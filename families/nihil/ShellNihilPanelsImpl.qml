@@ -59,6 +59,8 @@ Item {
     OnDemandPanelLoader { identifier: "nToday"; open: NihilState.todayOpen; source: "./today/NihilToday.qml" }
     OnDemandPanelLoader { identifier: "nPower"; open: GlobalStates.sessionOpen; source: "./power/NihilPower.qml" }
     OnDemandPanelLoader { identifier: "nClipboard"; open: NihilState.clipboardOpen; closeGraceMs: 250; source: "./clipboard/NihilClipboard.qml" }
+    // Arranging the desktop: the pill, the shelf and the chosen widget's keys over the card.
+    OnDemandPanelLoader { identifier: "nBackground"; open: GlobalStates.widgetEditMode; closeGraceMs: 900; source: "./edit/NihilEditDesk.qml" }
     OnDemandPanelLoader { identifier: "nWallpapers"; open: NihilState.wallpapersOpen; closeGraceMs: 250; source: "./wallpapers/NihilWallpapers.qml" }
     // The dock answers to its own switch in Settings, so a NiHiL set up before it existed gets it too.
     LazyLoader {

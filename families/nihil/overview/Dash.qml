@@ -104,8 +104,8 @@ NGlass {
 
     Grid {
         anchors.centerIn: parent
-        rows: root.vertical ? -1 : 1
-        columns: root.vertical ? 1 : -1
+        rows: root.vertical ? root.keys : 1
+        columns: root.vertical ? 1 : root.keys
 
         Loader { active: root.showApps === "start"; visible: active; sourceComponent: appsKey }
 
