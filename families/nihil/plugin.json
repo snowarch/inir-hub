@@ -27,6 +27,7 @@
     "widgetFace.clock": "widgets/NihilClockFace.qml",
     "widgetFace.controls": "widgets/NihilControlsFace.qml",
     "widgetFace.date": "widgets/NihilDateFace.qml",
+    "widgetFace.notes": "widgets/NihilNotesFace.qml",
     "widgetFace.nowPlaying": "widgets/NihilNowPlayingFace.qml",
     "widgetFace.photo": "widgets/NihilPhotoFace.qml",
     "widgetFace.vitals": "widgets/NihilVitalsFace.qml",

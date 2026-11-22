@@ -4,6 +4,7 @@ FaceBar 1.0 FaceBar.qml
 FaceBlank 1.0 FaceBlank.qml
 NihilClockFace 1.0 NihilClockFace.qml
 NihilDateFace 1.0 NihilDateFace.qml
+NihilNotesFace 1.0 NihilNotesFace.qml
 NihilBatteryFace 1.0 NihilBatteryFace.qml
 NihilNowPlayingFace 1.0 NihilNowPlayingFace.qml
 NihilWeatherFace 1.0 NihilWeatherFace.qml
