@@ -33,11 +33,12 @@ NGlass {
     readonly property var pinnedIds: (TaskbarApps.apps ?? []).filter(app => app.pinned).map(app => app.appId)
     readonly property bool gridKey: (Config.options?.nihil?.modules?.appGrid ?? true) && (root.options?.appGrid ?? true)
 
-    readonly property real iconSize: NihilStyle.s(root.options?.iconSize ?? 44)
-    readonly property real magnify: NihilStyle.clamp(Number(root.options?.magnify ?? 0.35), 0, 1)
+    readonly property real iconSize: NihilStyle.s(root.options?.iconSize ?? 36)
+    readonly property real magnify: NihilStyle.clamp(Number(root.options?.magnify ?? 0.18), 0, 1)
     // Whole pixels: a cell of 52.8 put every icon between two pixels, and the dock read soft beside the sharp dash.
-    readonly property real inset: Math.round(NihilStyle.clamp(root.iconSize * 0.2, NihilStyle.s(6), NihilStyle.s(12)))
-    readonly property real cell: root.iconSize + root.inset
+    // The glass keeps its body as the icons shrink: smaller icons sit in more air, never in a thinner dock.
+    readonly property real inset: Math.round(NihilStyle.clamp(root.iconSize * 0.25, NihilStyle.s(8), NihilStyle.s(14)))
+    readonly property real cell: Math.round(Math.max(root.iconSize * 1.3, NihilStyle.s(46)))
     readonly property real across: root.cell + root.inset
     // How far a swollen icon reaches past the glass.
     readonly property real reach: root.iconSize * root.magnify
@@ -53,16 +54,24 @@ NGlass {
         : Qt.alpha(NihilStyle.background, Math.max(root.options?.opacity ?? 0.6, NihilStyle.legibleGlass))
     followPointer: true
 
-    // Where the pointer is along the strip, -1 while it is away.
+    // Where the pointer is along the strip, -1 while it is away; `swellAt` keeps its last place, so the icons settle
+    // where it left. Along the strip the swell follows the pointer at once; it grows and settles as the pointer comes and
+    // goes (`presence`), never with a jump. Only the icon under it and its two neighbours swell, so none overlaps another.
     property real pointer: -1
+    property real swellAt: -1
+    property real presence: root.pointer >= 0 ? 1 : 0
+    Behavior on presence { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
     HoverHandler {
-        onPointChanged: root.pointer = hovered ? (root.vertical ? point.position.y : point.position.x) : -1
+        onPointChanged: {
+            root.pointer = hovered ? (root.vertical ? point.position.y : point.position.x) : -1
+            if (root.pointer >= 0) root.swellAt = root.pointer
+        }
         onHoveredChanged: if (!hovered) root.pointer = -1
     }
     function swell(center: real): real {
-        if (root.pointer < 0 || root.magnify <= 0 || drag.key) return 1
-        const d = Math.abs(center - root.pointer) / (root.cell * 2.4)
-        return d >= 1 ? 1 : 1 + root.magnify * (Math.cos(d * Math.PI) + 1) / 2
+        if (root.swellAt < 0 || root.magnify <= 0 || root.presence <= 0 || drag.key) return 1
+        const d = Math.abs(center - root.swellAt) / (root.cell * 1.6)
+        return d >= 1 ? 1 : 1 + root.magnify * root.presence * (Math.cos(d * Math.PI) + 1) / 2
     }
 
     // Running apps are keyed by their lowercase resolved identity (TaskbarApps), so a window matches on the same key.
@@ -239,13 +248,15 @@ NGlass {
                         visible: !big.visible
                         opacity: key.dragged ? 0.85 : 1
                         transformOrigin: root.edge === "left" ? Item.Left : root.edge === "right" ? Item.Right : Item.Bottom
-                        scale: icon.grow * (key.pressed && !key.dragged ? 0.92 : 1)
+                        // A press sinks the icon a little and lets it back, on its own easing.
+                        property real sink: key.pressed && !key.dragged ? 0.92 : 1
+                        Behavior on sink { NumberAnimation { duration: NihilStyle.durationShort; easing.type: Easing.OutCubic } }
+                        scale: icon.grow * icon.sink
                         // A pinned icon follows the hand while dragged; a starting app hops away from the edge.
                         transform: Translate {
                             x: root.vertical ? (root.edge === "left" ? hop.offset : -hop.offset) : key.shift
                             y: root.vertical ? key.shift : -hop.offset
                         }
-                        Behavior on scale { enabled: root.pointer < 0; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
                     }
                     // The same icon while it is swollen: decoded large and mipmapped, so it stays sharp at every size. It
                     // stands on the small one's foot (the side towards the edge), where both scale from.

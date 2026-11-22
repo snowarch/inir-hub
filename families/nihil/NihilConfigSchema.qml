@@ -178,12 +178,12 @@ JsonObject {
         // Pixels from the screen's edge.
         property int margin: 8
         // Its own size and glass, apart from the overview's dash.
-        property int iconSize: 44
+        property int iconSize: 36
         property string tone: "default"
         property real opacity: 0.6
         property int radius: 22
         // How much icons swell under the pointer, 0 for not at all.
-        property real magnify: 0.35
+        property real magnify: 0.18
         // Pictures of an app's windows when the pointer rests on its icon.
         property bool previews: true
         // A click on the app already in front sends its window away.
