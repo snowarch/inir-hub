@@ -162,6 +162,17 @@ Item {
         }
     }
 
+    // Places it on one of nine spots of its screen, a margin in from the edges. The drop plan keeps it clear of the bar
+    // and the dock, as a drag would.
+    function placeAt(col: int, row: int): void {
+        const w = root.widget
+        if (!w || w.screenWidth <= 0 || w.screenHeight <= 0) return
+        const margin = NihilStyle.s(24)
+        const along = (room, size, i) => i === 0 ? margin : i === 1 ? (room - size) / 2 : room - size - margin
+        const plan = w._planDrop(along(w.screenWidth, w.width, col), along(w.screenHeight, w.height, row))
+        w._setOutputValues({ x: plan.x, y: plan.y, placementStrategy: "free" })
+    }
+
     // ── Chosen: a floating pill ──
     component Key: NButton {
         property bool chosen: false
@@ -257,6 +268,49 @@ Item {
                                 color: sizeKey.chosen && !(root.widget?.freeSized ?? false) ? NihilStyle.accentText
                                     : sizeKey.containsMouse ? NihilStyle.text : NihilStyle.textSecondary
                             }
+                        }
+                    }
+                }
+            }
+            // Where on its screen it stands: nine spots on a pad, the one it stands nearest lit.
+            Grid {
+                id: placePad
+                readonly property real cell: NihilStyle.s(10)
+                readonly property var names: [Translation.tr("Top left"), Translation.tr("Top"), Translation.tr("Top right"),
+                    Translation.tr("Left"), Translation.tr("Centre"), Translation.tr("Right"),
+                    Translation.tr("Bottom left"), Translation.tr("Bottom"), Translation.tr("Bottom right")]
+                readonly property int at: {
+                    const w = root.widget
+                    if (!w || w.screenWidth <= 0 || w.screenHeight <= 0) return -1
+                    const col = NihilStyle.clamp(Math.floor((w.x + w.width / 2) / w.screenWidth * 3), 0, 2)
+                    const row = NihilStyle.clamp(Math.floor((w.y + w.height / 2) / w.screenHeight * 3), 0, 2)
+                    return row * 3 + col
+                }
+                anchors.verticalCenter: parent.verticalCenter
+                visible: !root.locked
+                leftPadding: NihilStyle.s(6)
+                rightPadding: NihilStyle.s(2)
+                columns: 3
+                Repeater {
+                    model: 9
+                    delegate: MouseArea {
+                        id: spot
+                        required property int index
+                        readonly property bool lit: placePad.at === spot.index
+                        width: placePad.cell
+                        height: placePad.cell
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        Accessible.role: Accessible.Button
+                        Accessible.name: placePad.names[spot.index]
+                        onClicked: root.placeAt(spot.index % 3, Math.floor(spot.index / 3))
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: spot.lit || spot.containsMouse ? NihilStyle.s(6) : NihilStyle.s(4)
+                            height: width
+                            radius: width / 2
+                            color: spot.lit ? NihilStyle.accent : spot.containsMouse ? NihilStyle.text : NihilStyle.textTertiary
+                            Behavior on width { NumberAnimation { duration: NihilStyle.durationShort; easing.type: Easing.OutCubic } }
                         }
                     }
                 }
