@@ -35,11 +35,14 @@ NGlass {
 
     readonly property real iconSize: NihilStyle.s(root.options?.iconSize ?? 44)
     readonly property real magnify: NihilStyle.clamp(Number(root.options?.magnify ?? 0.35), 0, 1)
-    readonly property real inset: NihilStyle.clamp(root.iconSize * 0.2, NihilStyle.s(6), NihilStyle.s(12))
+    // Whole pixels: a cell of 52.8 put every icon between two pixels, and the dock read soft beside the sharp dash.
+    readonly property real inset: Math.round(NihilStyle.clamp(root.iconSize * 0.2, NihilStyle.s(6), NihilStyle.s(12)))
     readonly property real cell: root.iconSize + root.inset
     readonly property real across: root.cell + root.inset
     // How far a swollen icon reaches past the glass.
     readonly property real reach: root.iconSize * root.magnify
+    // A swollen icon is drawn from a picture decoded at its largest and scaled down, never from the small one scaled up.
+    readonly property real bigSize: Math.round(root.iconSize * (1 + root.magnify))
     readonly property string tone: root.options?.tone ?? "default"
 
     implicitWidth: root.vertical ? root.across : row.implicitWidth + root.inset
@@ -233,16 +236,37 @@ NGlass {
                         anchors.centerIn: parent
                         appId: key.app.appId
                         size: root.iconSize
+                        visible: !big.visible
                         opacity: key.dragged ? 0.85 : 1
                         transformOrigin: root.edge === "left" ? Item.Left : root.edge === "right" ? Item.Right : Item.Bottom
                         scale: icon.grow * (key.pressed && !key.dragged ? 0.92 : 1)
                         // A pinned icon follows the hand while dragged; a starting app hops away from the edge.
                         transform: Translate {
-                            id: lift
                             x: root.vertical ? (root.edge === "left" ? hop.offset : -hop.offset) : key.shift
                             y: root.vertical ? key.shift : -hop.offset
                         }
                         Behavior on scale { enabled: root.pointer < 0; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+                    }
+                    // The same icon while it is swollen: decoded large and mipmapped, so it stays sharp at every size. It
+                    // stands on the small one's foot (the side towards the edge), where both scale from.
+                    NAppIcon {
+                        id: big
+                        readonly property real over: root.bigSize / root.iconSize
+                        visible: root.bigSize > root.iconSize && icon.scale > 1.005
+                        appId: key.app.appId
+                        size: root.bigSize
+                        width: root.bigSize
+                        height: root.bigSize
+                        mipmap: true
+                        x: root.edge === "left" ? icon.x : root.edge === "right" ? icon.x + icon.width - width : icon.x + (icon.width - width) / 2
+                        y: root.vertical ? icon.y + (icon.height - height) / 2 : icon.y + icon.height - height
+                        opacity: icon.opacity
+                        transformOrigin: icon.transformOrigin
+                        scale: icon.scale / big.over
+                        transform: Translate {
+                            x: root.vertical ? (root.edge === "left" ? hop.offset : -hop.offset) : key.shift
+                            y: root.vertical ? key.shift : -hop.offset
+                        }
                     }
                     QtObject {
                         id: hop

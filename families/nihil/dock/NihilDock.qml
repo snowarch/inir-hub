@@ -11,9 +11,9 @@ import qs.modules.nihil.state
 import qs.modules.nihil.overview
 
 // The dock: a strip of glass on an edge of each screen with the pinned and running apps (DockStrip). Resting on an
-// icon shows the app's windows over it (DockPreview); a right click opens its menu. It steps aside while the overview is
-// open (the overview carries its own dash) and, unless it is always shown, while windows cover the workspace; the pointer
-// at the edge brings it back.
+// icon shows the app's windows over it (DockPreview); a right click opens its menu. It stays through the compositor's
+// overview, and steps aside for the launcher, for the shell's own overview (which carries its dash) and, unless it is
+// always shown, while windows cover the workspace; the pointer at the edge brings it back.
 Item {
     id: root
 
@@ -42,8 +42,10 @@ Item {
             readonly property real depth: strip.across + dock.margin * 2
             readonly property bool menuOpen: menu.app !== null
             readonly property bool previewOpen: preview.app !== null
-            readonly property bool wanted: !NihilState.overviewOpen && !GlobalStates.widgetEditMode && (dock.menuOpen || dock.previewOpen || hover.hovered
-                || dock.visibility === "always" || (dock.visibility === "desktop" && dock.bare))
+            // The compositor's overview keeps the dock where it is, as the one dock (the overview's dash steps aside for it).
+            readonly property bool overStage: NihilState.overviewOpen && NihilState.nativeStage && NihilState.view === "windows"
+            readonly property bool wanted: !GlobalStates.widgetEditMode && (dock.overStage || !NihilState.overviewOpen
+                && (dock.menuOpen || dock.previewOpen || hover.hovered || dock.visibility === "always" || (dock.visibility === "desktop" && dock.bare)))
             property bool shown: dock.wanted
             // Room past the glass for swollen icons and the preview; an open menu takes the whole screen, so a click anywhere
             // else closes it.
@@ -68,7 +70,7 @@ Item {
                 item: dock.menuOpen ? frame : dock.shown || dock.reveal > 0.01 ? zone : trigger
                 Region { item: dock.previewOpen ? preview : null }
             }
-            BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur && dock.reveal > 0.5 ? strip.region : null
+            BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur && dock.reveal > 0.01 ? strip.region : null
 
             // Where the strip rests on its screen, worked out from its edge and not from where it is now (away while
             // arranging): arranging keeps widgets clear of it, and the card shows it. A bar always shown on the same edge
@@ -157,11 +159,12 @@ Item {
                     id: strip
                     output: dock.output
                     edge: dock.edge
-                    opacity: dock.reveal
+                    // It slides whole, its blur with it; it is all but gone from the screen before it fades.
+                    opacity: Math.min(1, dock.reveal * 4)
                     readonly property real away: (1 - dock.reveal) * (strip.across + dock.margin)
-                    x: !dock.vertical ? (frame.width - width) / 2
+                    x: !dock.vertical ? Math.round((frame.width - width) / 2)
                         : dock.edge === "left" ? dock.margin - strip.away : frame.width - width - dock.margin + strip.away
-                    y: dock.vertical ? (frame.height - height) / 2 : frame.height - height - dock.margin + strip.away
+                    y: dock.vertical ? Math.round((frame.height - height) / 2) : frame.height - height - dock.margin + strip.away
                     onPointed: (app, key) => {
                         dock.pointedApp = app
                         dock.pointedKey = key

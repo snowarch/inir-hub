@@ -41,7 +41,10 @@ PanelWindow {
     function inBand(band: real, size: real): real {
         return Math.max(NihilStyle.s(6), (band - size) / 2)
     }
-    readonly property string dashAt: (root.modules?.dash ?? true) ? (root.nihil?.dash?.position ?? "left") : "hidden"
+    // A screen with the dock keeps it through the overview: one dock, never a second one beside it.
+    readonly property bool dockHere: (root.modules?.dock ?? true)
+        && ((root.nihil?.dock?.screenList ?? []).length === 0 || Array.from(root.nihil.dock.screenList).includes(root.output))
+    readonly property string dashAt: (root.modules?.dash ?? true) && !root.dockHere ? (root.nihil?.dash?.position ?? "left") : "hidden"
     readonly property bool indexShown: (root.modules?.thumbnails ?? true)
     readonly property string indexAt: root.dashAt === "right" ? "left" : "right"
     readonly property bool entryShown: (root.modules?.search ?? true) && (root.nihil?.search?.showEntry ?? true)

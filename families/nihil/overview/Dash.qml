@@ -36,7 +36,7 @@ NGlass {
         return NihilStyle.clamp((root.room - NihilStyle.s(12)) / Math.max(1, root.keys) - NihilStyle.s(12), NihilStyle.s(24), NihilStyle.s(64))
     }
     // The room around each icon grows with it, so a small dash stays small.
-    readonly property real inset: NihilStyle.clamp(root.iconSize * 0.2, NihilStyle.s(5), NihilStyle.s(12))
+    readonly property real inset: Math.round(NihilStyle.clamp(root.iconSize * 0.2, NihilStyle.s(5), NihilStyle.s(12)))
     readonly property real cell: root.iconSize + root.inset
     readonly property real along: root.keys * root.cell + root.inset
     readonly property real across: root.cell + root.inset
