@@ -15,7 +15,8 @@ Item {
 
     readonly property date now: DateTime.clock.date
     readonly property date first: new Date(root.now.getFullYear(), root.now.getMonth() + root.shift, 1)
-    readonly property int startDay: Qt.locale().firstDayOfWeek % 7
+    // The week starts where the desktop calendar's does.
+    readonly property int startDay: Number(Config.options?.background?.widgets?.monthCalendar?.weekStart ?? 1) % 7
     readonly property int lead: (root.first.getDay() - root.startDay + 7) % 7
     readonly property int days: new Date(root.first.getFullYear(), root.first.getMonth() + 1, 0).getDate()
     readonly property int rows: Math.ceil((root.lead + root.days) / 7)

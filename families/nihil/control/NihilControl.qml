@@ -30,7 +30,10 @@ Item {
     readonly property var monitor: Brightness.getMonitorForScreen(root.screen)
     readonly property bool hasBrightness: Number.isFinite(root.monitor?.brightness)
     readonly property bool muted: Audio.sink?.audio?.muted ?? false
-    readonly property bool airplane: !Network.wifiEnabled && !BluetoothStatus.enabled
+    // Airplane is every radio there is turned off; a PC with no radio has no airplane mode.
+    readonly property bool radios: Network.wifiDevice || BluetoothStatus.available
+    readonly property bool airplane: root.radios && !(Network.wifiDevice && Network.wifiEnabled)
+        && !(BluetoothStatus.available && BluetoothStatus.enabled)
     readonly property var player: MprisController.activePlayer
 
 
@@ -67,6 +70,7 @@ Item {
         property string note: ""
         property bool on: false
         property bool usable: true
+        property bool listed: true
         readonly property color foreground: radio.on ? NihilStyle.accentText : NihilStyle.text
 
         signal tapped()
@@ -125,7 +129,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: NihilStyle.s(36)
             height: width
-            visible: radio.usable
+            visible: radio.usable && radio.listed
             tone: radio.on ? Qt.alpha(NihilStyle.accentText, 0.1) : NihilStyle.fill
             icon: "chevron_right"
             iconSize: NihilStyle.s(16)
@@ -245,12 +249,20 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: NihilStyle.spacing
                 Radio {
-                    glyph: Network.ethernet ? "lan" : Network.wifiEnabled ? "wifi" : "wifi_off"
-                    name: Translation.tr("Wi-Fi")
-                    note: Network.ethernet ? Translation.tr("Wired")
+                    // A PC on a cable with no Wi-Fi adapter shows its cable; a tap opens the network settings.
+                    readonly property bool cable: Network.ethernet && !Network.wifiDevice
+                    glyph: cable ? "lan" : Network.wifiEnabled ? "wifi" : "wifi_off"
+                    name: cable ? Translation.tr("Ethernet") : Translation.tr("Wi-Fi")
+                    note: cable ? (Network.online ? Translation.tr("Connected") : Network.offlineReason)
                         : net.toggled ? (Network.networkName || Translation.tr("On")) : Translation.tr("Off")
-                    on: net.toggled || Network.ethernet
-                    onTapped: net.mainAction()
+                    on: cable || net.toggled
+                    usable: cable || Network.wifiDevice
+                    listed: !cable
+                    onTapped: {
+                        if (!cable) return net.mainAction()
+                        NihilState.controlOpen = false
+                        net.altAction()
+                    }
                     onOpened: root.page = "wifi"
                 }
                 Radio {
@@ -296,6 +308,7 @@ Item {
                     glyph: "flight"
                     word: Translation.tr("Airplane")
                     on: root.airplane
+                    usable: root.radios
                     onTapped: {
                         if (root.airplane) {
                             Network.enableWifi(true)

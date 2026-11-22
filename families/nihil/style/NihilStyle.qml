@@ -81,7 +81,8 @@ Singleton {
     readonly property color insetShadow: Qt.alpha("#000000", root.dark ? 0.4 : 0.08)
     readonly property color insetHighlight: Qt.alpha("#FFFFFF", root.dark ? 0.07 : 0.6)
     readonly property color outline: root.dark ? Qt.alpha("#FFFFFF", 0.18) : Qt.alpha("#000000", 0.12)
-    readonly property color scrim: Qt.alpha("#000000", 0.42)
+    // A veil under a surface that takes the whole screen: the glass colour, so its words read in either mode.
+    readonly property color scrim: Qt.alpha(root.background, root.dark ? 0.6 : 0.66)
     readonly property color danger: root.dark ? "#FF7B72" : "#C62F2F"
 
     // Glass.

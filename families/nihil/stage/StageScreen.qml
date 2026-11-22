@@ -130,6 +130,10 @@ Scope {
                 height: bannerTag.opacity > 0.6 ? bannerTag.height : 0
                 radius: bannerGlass.radius
             }
+            Region {
+                width: ringShown.value > 0.5 ? veil.width : 0
+                height: ringShown.value > 0.5 ? veil.height : 0
+            }
         }
 
         // The bar slides out of its edge and back.
@@ -330,8 +334,15 @@ Scope {
             }
         }
 
-        // The way out: the ring over the whole screen.
+        // The way out: the ring over the whole screen, on a veil that keeps the desktop out of its words.
         NSpring { id: ringShown; to: stage.powerHere ? 1 : 0; pace: 12 }
+        Rectangle {
+            id: veil
+            anchors.fill: parent
+            visible: powerLoader.active
+            color: NihilStyle.scrim
+            opacity: ringShown.value
+        }
         Loader {
             id: powerLoader
             anchors.fill: parent
