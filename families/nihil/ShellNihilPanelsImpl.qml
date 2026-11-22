@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 
-import qs.modules.shared.bootGreeting
 import qs.modules.shared.lock
 import qs.modules.shared.mascot
 import qs.modules.shared.regionSelector
@@ -60,7 +59,8 @@ Item {
     DeferredPanelLoader { identifier: "nPolkit"; component: NihilPolkit {} }
     DeferredPanelLoader { identifier: "nLock"; component: Lock {} }
 
-    DeferredPanelLoader { identifier: "iiBootGreeting"; extraCondition: GlobalStates.bootGreetingOpen; component: BootGreeting {} }
+    // The welcome at startup: the base says when, NiHiL draws it.
+    DeferredPanelLoader { identifier: "iiBootGreeting"; extraCondition: GlobalStates.bootGreetingOpen; source: "./welcome/NihilWelcome.qml" }
     OnDemandPanelLoader { identifier: "iiCheatsheet"; open: GlobalStates.cheatsheetOpen; source: Plugins.baseUrl("modules/shared/cheatsheet/Cheatsheet.qml") }
     OnDemandPanelLoader { identifier: "iiOnScreenKeyboard"; open: GlobalStates.oskOpen; source: Plugins.baseUrl("modules/shared/onScreenKeyboard/OnScreenKeyboard.qml") }
     OnDemandPanelLoader { identifier: "iiOverlay"; open: OverlayContext.wanted ?? (GlobalStates.overlayOpen || OverlayContext.hasPinnedWidgets || OverlayContext.nativeDialogOpen); source: Plugins.baseUrl("modules/shared/overlay/Overlay.qml") }
