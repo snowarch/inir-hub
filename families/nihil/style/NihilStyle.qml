@@ -124,6 +124,11 @@ Singleton {
     // Menus and lists that open over other controls: dense enough to read over anything, whatever the glass is set to.
     readonly property color menuBackground: Qt.alpha(root.background, Math.max(0.95, root.glassOpacity))
     readonly property bool blur: Boolean(root.opt("blur", true))
+    // The compositor's overview draws no blur behind the shell's glass, and a thin pane read as clear there. In it a pane
+    // takes `bareGlass` of body, easing in and out with the overview (`bare`).
+    property real bare: NiriService.inOverview && root.blur ? 1 : 0
+    Behavior on bare { NumberAnimation { duration: root.durationMedium; easing.type: Easing.OutCubic } }
+    readonly property real bareGlass: 0.82
     readonly property real glassGrain: root.clamp(Number(root.opt("grain", 0.25)), 0, 1.5)
     readonly property real glassEdgeLight: root.clamp(Number(root.opt("edgeLight", 1)), 0, 1.5)
     readonly property real glassEdgeGlow: root.clamp(Number(root.opt("edgeGlow", 1)), 0, 1.5)

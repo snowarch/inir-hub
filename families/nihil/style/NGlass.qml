@@ -18,6 +18,11 @@ Item {
     property bool followPointer: false
     property point lightPosition: Qt.point(root.width * 0.5, -root.height * 0.4)
     property bool blurred: true
+    // Set on a pane that carries its own blur under it (a desktop widget): the compositor's blur is not what holds it.
+    property bool frosted: false
+    // Where the compositor draws no blur behind the pane (its overview), the pane takes the body it needs.
+    readonly property color shownTint: !root.blurred || root.frosted || NihilStyle.bare <= 0 ? root.tint
+        : Qt.alpha(root.tint, root.tint.a + Math.max(0, NihilStyle.bareGlass - root.tint.a) * NihilStyle.bare)
     readonly property real pad: NihilStyle.s(30)
     // The compositor blurs whole pixels with no soft edge. A region on the pane's own outline stepped past the curve this
     // draws and showed as a saw on every corner, so the blur stops a pixel inside, under the lit rim (iRiS does the same).
@@ -59,7 +64,7 @@ Item {
         readonly property real shadow: root.shadow
         readonly property real material: root.material
         readonly property real ribWidth: NihilStyle.ribWidth
-        readonly property color tint: root.tint
+        readonly property color tint: root.shownTint
         readonly property color highlight: NihilStyle.highlight
         readonly property color highlightTint: NihilStyle.highlightTint
     }

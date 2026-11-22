@@ -72,9 +72,11 @@ Item {
                 void (root.widget.x + root.widget.y + (root.widget.parent?.x ?? 0) + (root.widget.parent?.y ?? 0))
                 return frost.desktopLayer ? root.mapToItem(frost.desktopLayer, 0, 0) : Qt.point(root.widget.x, root.widget.y)
             }
-            readonly property real blurMax: 48
+            readonly property real blurMax: 32
+            // The picture is blurred at a quarter of its size, so the blur reaches as far as the compositor's under the bar.
+            readonly property int down: 4
             // Wide enough for the blur to find picture all round, so the rim does not darken.
-            readonly property real margin: Math.ceil(2 * frost.blurMax) + NihilStyle.s(8)
+            readonly property real margin: Math.ceil(frost.blurMax * frost.down) + NihilStyle.s(8)
             // Parallax and a fading wallpaper run on for about a second after the bump that announced them.
             Timer { id: settling; interval: 1500 }
             onLayerRevisionChanged: settling.restart()
@@ -98,7 +100,6 @@ Item {
                 sourceSize.height: Math.round(root.widget.screenHeight / 2)
                 onStatusChanged: crop.scheduleUpdate()
             }
-            // Blurred at half resolution, so the blur reaches as far on screen as the compositor's does under the bar.
             ShaderEffectSource {
                 id: crop
                 x: -frost.margin
@@ -108,7 +109,7 @@ Item {
                 sourceItem: frost.desktopLayer ?? wallpaper
                 live: frost.moving
                 sourceRect: Qt.rect(frost.at.x - frost.margin, frost.at.y - frost.margin, crop.width, crop.height)
-                textureSize: Qt.size(Math.max(1, Math.round(crop.width / 2)), Math.max(1, Math.round(crop.height / 2)))
+                textureSize: Qt.size(Math.max(1, Math.round(crop.width / frost.down)), Math.max(1, Math.round(crop.height / frost.down)))
                 smooth: true
                 layer.enabled: true
                 layer.textureSize: crop.textureSize
@@ -126,6 +127,7 @@ Item {
         anchors.fill: parent
         visible: root.plated && !root.clear
         radius: root.radius
+        frosted: NihilStyle.blur
         tint: root.material === "glass" ? NihilStyle.glassTint : NihilStyle.background
         activeGlow: root.widget.stackDropHint ? 1 : 0
     }
