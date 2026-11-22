@@ -96,16 +96,28 @@ Item {
         menu.show(row, anchor)
     }
 
-    // A row with `when` shows only while what it depends on holds: a path on ("path"), off ("!path"), at a value
-    // ("path=value"), or more than one screen ("#screens").
+    // A row shows only while its part (`module`) is on and each condition of its `when` holds, joined by " & ": a path
+    // on ("path"), off ("!path"), at a value ("path=value") or away from one ("path!=value"), or more than one screen
+    // ("#screens").
     function shown(row: var): bool {
-        const when = String(row.when ?? "")
+        if (row.module && root.read(row.module) === false) return false
+        return String(row.when ?? "").split(" & ").every(condition => root.holds(condition))
+    }
+
+    function holds(when: string): bool {
         if (when.length === 0) return true
         if (when === "#screens") return Quickshell.screens.length > 1
+        const away = when.indexOf("!=")
+        if (away > 0) return String(Config.getNestedValue(when.slice(0, away), "")) !== when.slice(away + 2)
         if (when.startsWith("!")) return Config.getNestedValue(when.slice(1), false) !== true
         const at = when.indexOf("=")
         if (at > 0) return String(Config.getNestedValue(when.slice(0, at), "")) === when.slice(at + 1)
         return Config.getNestedValue(when, false) === true
+    }
+
+    // The switch of a whole part, as Modules lists it; it leads the part's first section on its own page.
+    function moduleRow(key: string): var {
+        return Options.allRows().find(row => row.key === key && !row.module) ?? null
     }
 
     function act(name: string): void {

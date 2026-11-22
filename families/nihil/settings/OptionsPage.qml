@@ -37,10 +37,19 @@ NScroller {
         delegate: Column {
             id: section
             required property var modelData
+            required property int index
             readonly property bool screens: section.modelData.screenPicker === true
+            // A section of one part (the dock, the bar…): the part's own switch leads the first of them, and the rest of
+            // the rows wait while it is off.
+            readonly property string module: section.modelData.module ?? ""
+            readonly property bool leads: section.module.length > 0
+                && !root.sections.slice(0, section.index).some(item => item.module === section.module)
             readonly property var rows: {
                 CompositorConfig.revision
-                let rows = []
+                const lead = section.leads ? [root.host.moduleRow(section.module)].filter(row => row !== null) : []
+                if (section.module.length > 0 && root.host.read(section.module) === false)
+                    return lead
+                let rows = lead
                 if (section.screens && CompositorConfig.has("display", "scale")) rows.push({ type: "compositor", spec: root.scaleSpec })
                 if (section.modelData.group) rows = rows.concat(CompositorRows.of(section.modelData.group).map(spec => ({ type: "compositor", spec: spec })))
                 return rows.concat(section.modelData.rows)

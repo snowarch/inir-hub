@@ -38,6 +38,12 @@ function onEngine(engine, row) {
     return row
 }
 
+// A row that only means something while `condition` holds (see the view's `shown`); one more joins with " & ".
+function when(row, condition) {
+    row.when = row.when ? row.when + " & " + condition : condition
+    return row
+}
+
 function screens(key, label, note) {
     return { type: "screens", key: key, label: label, note: note || "" }
 }
@@ -101,7 +107,7 @@ var pages = [
             ] },
             { title: "Glass", rows: [
                 choice("look.material", "Material", [["smoke", "Smoked"], ["frost", "Frosted"], ["fluted", "Fluted"], ["prism", "Prism"]]),
-                level("look.ribWidth", "Rib width", 6, 32, 1, "px", "Only for fluted glass"),
+                when(level("look.ribWidth", "Rib width", 6, 32, 1, "px"), "nihil.look.material=fluted"),
                 level("look.glass", "Opacity", 0, 1, 0.01, "percent"),
                 toggle("look.blur", "Blur what is behind"),
                 level("look.grain", "Grain", 0, 1, 0.01, "percent"),
@@ -129,17 +135,17 @@ var pages = [
     {
         id: "bar", summary: "Where the bar sits and what it holds", title: "Bar", glyph: "bar",
         sections: [
-            { title: "Bar", rows: [
+            { title: "Bar", module: "modules.panel", rows: [
                 choice("panel.position", "Edge", [["left", "Left"], ["right", "Right"], ["top", "Top"], ["bottom", "Bottom"]]),
                 choice("panel.style", "Style", [["float", "Floating"], ["edge", "Attached"]]),
                 level("panel.thickness", "Thickness", 40, 72, 1, "px"),
-                level("panel.margin", "Space from the edge", 0, 32, 1, "px", "Only when floating"),
+                when(level("panel.margin", "Space from the edge", 0, 32, 1, "px"), "nihil.panel.style=float"),
                 choice("panel.visibility", "Shown", [["always", "Always"], ["desktop", "On an empty desktop"],
                                                      ["overview", "In the overview"], ["hidden", "Never"]]),
-                choice("panel.overviewStyle", "In the overview", [["same", "Keep the glass"], ["transparent", "Transparent"]]),
+                when(choice("panel.overviewStyle", "In the overview", [["same", "Keep the glass"], ["transparent", "Transparent"]]), "nihil.panel.visibility!=hidden"),
                 screens("panel.screenList", "Screens", "With none marked it shows on all of them")
             ] },
-            { title: "On the bar", rows: [
+            { title: "On the bar", module: "modules.panel", rows: [
                 choice("panel.parts.logo", "Dashboard key", places),
                 choice("panel.parts.workspaces", "Workspaces", places),
                 choice("panel.parts.windows", "Open windows", places, "Middle click closes one, right click minimizes"),
@@ -148,10 +154,10 @@ var pages = [
                 choice("panel.parts.status", "Status", places, "Network, Bluetooth, sound and battery"),
                 choice("panel.parts.clock", "Clock", places),
                 choice("panel.parts.power", "Power", places),
-                choice("panel.workspaceStyle", "Workspaces as", [["dots", "Dots"], ["numbers", "Numbers"]]),
-                level("panel.windowsMax", "Windows shown", 1, 16, 1, "", "Fewer when the bar has no room"),
-                level("panel.trayMax", "Tray icons shown", 1, 16, 1, "", "The rest wait behind one key"),
-                toggle("panel.date", "Date beside the time", "On a horizontal bar")
+                when(choice("panel.workspaceStyle", "Workspaces as", [["dots", "Dots"], ["numbers", "Numbers"]]), "nihil.panel.parts.workspaces!=off"),
+                when(level("panel.windowsMax", "Windows shown", 1, 16, 1, "", "Fewer when the bar has no room"), "nihil.panel.parts.windows!=off"),
+                when(level("panel.trayMax", "Tray icons shown", 1, 16, 1, "", "The rest wait behind one key"), "nihil.panel.parts.tray!=off"),
+                when(toggle("panel.date", "Date beside the time", "On a horizontal bar"), "nihil.panel.parts.clock!=off")
             ] }
         ]
     },
@@ -193,7 +199,7 @@ var pages = [
                 choice("windows.middleClick", "Middle click", windowActions),
                 choice("windows.rightClick", "Right click", windowActions)
             ] },
-            { title: "Search", rows: [
+            { title: "Search", module: "modules.search", rows: [
                 toggle("search.showEntry", "Always show the search field"),
                 toggle("search.center", "Centre the field"),
                 level("search.width", "Width", 0.5, 2, 0.05, "times"),
@@ -203,19 +209,19 @@ var pages = [
                 choice("overview.superKey", "One press", superActions),
                 choice("overview.superKeyDouble", "Two presses", superActions)
             ] },
-            { title: "Hot corner", rows: [
+            { title: "Hot corner", module: "modules.hotCorner", rows: [
                 choice("overview.hotCorner", "Place", [["none", "Off"], ["topLeft", "Top left"], ["topRight", "Top right"], ["bottomLeft", "Bottom left"],
                                                        ["bottomRight", "Bottom right"], ["topEdge", "Top edge"], ["bottomEdge", "Bottom edge"]]),
-                choice("overview.hotCornerAction", "Opens", [["none", "Nothing"], ["windows", "Windows"], ["apps", "App grid"], ["searchWindows", "Search windows"]]),
-                toggle("overview.hotCornerFullscreen", "Works over a fullscreen window"),
-                toggle("overview.hotCornerRipples", "Ripple of light where it is hit")
+                when(choice("overview.hotCornerAction", "Opens", [["none", "Nothing"], ["windows", "Windows"], ["apps", "App grid"], ["searchWindows", "Search windows"]]), "nihil.overview.hotCorner!=none"),
+                when(toggle("overview.hotCornerFullscreen", "Works over a fullscreen window"), "nihil.overview.hotCorner!=none"),
+                when(toggle("overview.hotCornerRipples", "Ripple of light where it is hit"), "nihil.overview.hotCorner!=none")
             ] }
         ]
     },
     {
         id: "workspaces", summary: "The strip, the preview and the switcher", title: "Workspaces", glyph: "layers",
         sections: [
-            { title: "Workspace strip", rows: [
+            { title: "Workspace strip", module: "modules.thumbnails", rows: [
                 choice("thumbnails.position", "Position", edges),
                 level("thumbnails.adjust", "Shift along the edge", -1, 1, 0.05),
                 level("thumbnails.scale", "Size", 0.05, 0.3, 0.01, "percent"),
@@ -223,7 +229,7 @@ var pages = [
                 toggle("thumbnails.background", "Glass behind the strip"),
                 choice("thumbnails.labels", "Labels", [["none", "None"], ["index", "Number"], ["indexApp", "Number and app"],
                                                        ["app", "App"], ["name", "Workspace name"], ["windowTitle", "Window title"]]),
-                toggle("thumbnails.labelsOnHover", "Labels only under the pointer"),
+                when(toggle("thumbnails.labelsOnHover", "Labels only under the pointer"), "nihil.thumbnails.labels!=none"),
                 choice("thumbnails.closeButton", "Close workspace key", [["hidden", "Hidden"], ["click", "One click"],
                                                                          ["doubleClick", "Double click"], ["ctrlClick", "Ctrl and click"]])
             ] },
@@ -242,35 +248,35 @@ var pages = [
                 toggle("stage.adjacent", "Show the workspaces beside it"),
                 toggle("stage.background", "Wallpaper on each workspace")
             ] },
-            { title: "Workspace switcher", rows: [
+            { title: "Workspace switcher", module: "modules.switcher", rows: [
                 choice("switcher.popup", "Popup", [["off", "Off"], ["current", "Focused screen"], ["all", "Every screen"]]),
-                choice("switcher.popupScope", "Popup draws", [["all", "Every workspace"], ["active", "Only the one reached"]]),
+                when(choice("switcher.popupScope", "Popup draws", [["all", "Every workspace"], ["active", "Only the one reached"]]), "nihil.switcher.popup!=off"),
                 choice("switcher.mode", "Movement", [["default", "Spring"], ["static", "Jump"]]),
-                choice("switcher.animation", "Popup arrives", arrivals),
+                when(choice("switcher.animation", "Popup arrives", arrivals), "nihil.switcher.popup!=off"),
                 toggle("switcher.wrap", "Wrap around at the ends"),
                 toggle("switcher.ignoreLast", "Skip the empty last workspace"),
-                level("switcher.horizontal", "Horizontal position", 0, 1, 0.01, "percent"),
-                level("switcher.vertical", "Vertical position", 0, 1, 0.01, "percent"),
-                level("switcher.timeout", "Stays for", 100, 3000, 50, "ms")
+                when(level("switcher.horizontal", "Horizontal position", 0, 1, 0.01, "percent"), "nihil.switcher.popup!=off"),
+                when(level("switcher.vertical", "Vertical position", 0, 1, 0.01, "percent"), "nihil.switcher.popup!=off"),
+                when(level("switcher.timeout", "Stays for", 100, 3000, 50, "ms"), "nihil.switcher.popup!=off")
             ] }
         ]
     },
     {
         id: "dock", summary: "The dash beside the overview and the dock on the desktop", title: "Dash and dock", glyph: "pin",
         sections: [
-            { title: "Dash", rows: [
+            { title: "Dash", module: "modules.dash", rows: [
                 choice("dash.position", "Position", edges),
                 level("dash.adjust", "Shift along the edge", -1, 1, 0.05),
                 toggle("dash.centerToWorkspaces", "Centre on the workspace preview"),
                 level("dash.iconSize", "Icon size", 16, 96, 1, "px", "", fitted),
                 choice("dash.showApps", "App grid key", [["start", "First"], ["end", "Last"], ["hidden", "Hidden"]]),
                 toggle("dash.runningDots", "Mark running apps"),
-                choice("dash.runningStyle", "Running mark", [["dot", "Dot"], ["line", "Line"]]),
+                when(choice("dash.runningStyle", "Running mark", [["dot", "Dot"], ["line", "Line"]]), "nihil.dash.runningDots"),
                 choice("dash.tone", "Tone", [["default", "Glass"], ["light", "Light"], ["dark", "Dark"]]),
                 level("dash.opacity", "Glass opacity", 0, 1, 0.05, "percent"),
                 level("dash.radius", "Corner radius", 0, 48, 1, "px")
             ] },
-            { title: "Clicks and menu", rows: [
+            { title: "Clicks and menu", module: "modules.dash", rows: [
                 choice("dash.click", "Click on an app", [["activate", "Focus or open"], ["workspaceFirst", "Go to its workspace"],
                                                          ["newWindow", "Open a new window"], ["preferCurrent", "Prefer one on this workspace"]]),
                 choice("dash.scroll", "Scroll over an app", [["none", "Nothing"], ["workspace", "Switch workspace"], ["cycleWindows", "Its windows here"],
@@ -281,7 +287,7 @@ var pages = [
                 toggle("dash.menuMoveApp", "Menu offers moving the app here"),
                 toggle("dash.menuThumbnail", "Menu offers a floating thumbnail")
             ] },
-            { title: "Dock", rows: [
+            { title: "Dock", module: "modules.dock", rows: [
                 choice("dock.position", "Position", [["bottom", "Bottom"], ["left", "Left"], ["right", "Right"]]),
                 choice("dock.visibility", "Shown", [["always", "Always"], ["desktop", "On an empty desktop"],
                                                     ["hover", "Only at the pointer"]],
@@ -302,7 +308,7 @@ var pages = [
     {
         id: "apps", summary: "How the app grid is laid out and sorted", title: "App grid", glyph: "apps",
         sections: [
-            { title: "Pages", rows: [
+            { title: "Pages", module: "modules.appGrid", rows: [
                 choice("apps.orientation", "Pages turn", [["workspaces", "Like the workspaces"], ["horizontal", "Sideways"], ["vertical", "Up and down"]]),
                 toggle("apps.center", "Centre the icons on the page"),
                 toggle("apps.pageArrows", "Page arrows"),
@@ -312,7 +318,7 @@ var pages = [
                 choice("apps.animation", "Page turn", arrivals),
                 toggle("apps.performance", "Lighter drawing for slow machines")
             ] },
-            { title: "Icons", rows: [
+            { title: "Icons", module: "modules.appGrid", rows: [
                 level("apps.iconSize", "Size", 32, 256, 1, "px", "", fittedLow),
                 level("apps.columns", "Columns", 1, 16, 1, "", "", fitted),
                 level("apps.rows", "Rows", 1, 12, 1, "", "", fitted),
@@ -320,13 +326,13 @@ var pages = [
                 choice("apps.names", "Names", [["ellipsized", "Shortened"], ["expanded", "Whole"], ["hidden", "Only the selected"]]),
                 toggle("apps.packageBadge", "Mark Flatpak, Snap and AppImage apps")
             ] },
-            { title: "What it holds", rows: [
+            { title: "What it holds", module: "modules.appGrid", rows: [
                 choice("apps.order", "Order", [["custom", "Arranged by hand"], ["name", "By name"], ["foldersFirst", "Folders first"],
                                                ["foldersLast", "Folders last"], ["usage", "Most used first"]]),
                 choice("apps.content", "Apps shown", [["all", "All"], ["favoritesFirst", "Favorites and running first"], ["noFavorites", "Without favorites"],
                                                       ["noRunning", "Without running apps"], ["noFavoritesNoRunning", "Without either"]])
             ] },
-            { title: "Folders", rows: [
+            { title: "Folders", module: "modules.appGrid", rows: [
                 choice("folders.order", "Order inside", [["custom", "Arranged by hand"], ["name", "By name"], ["usage", "Most used first"]]),
                 level("folders.iconSize", "Icon size", 32, 128, 1, "px", "", fittedLow),
                 level("folders.columns", "Columns", 1, 8, 1, "", "", fitted),
@@ -343,8 +349,8 @@ var pages = [
                 toggle("results.fuzzy", "Match loosely"),
                 toggle("results.includeSettings", "Include system settings"),
                 toggle("results.includeWindows", "Include open windows"),
-                choice("results.windowsOrder", "Open windows rank", [["first", "First"], ["last", "Last"]]),
-                choice("results.activateSettings", "Choosing a window", [["default", "Focus it"], ["switch", "Go to its workspace"], ["bring", "Bring it here"]]),
+                when(choice("results.windowsOrder", "Open windows rank", [["first", "First"], ["last", "Last"]]), "nihil.results.includeWindows"),
+                when(choice("results.activateSettings", "Choosing a window", [["default", "Focus it"], ["switch", "Go to its workspace"], ["bring", "Bring it here"]]), "nihil.results.includeWindows"),
                 level("results.iconSize", "Larger rows", 0, 48, 1, "px")
             ] }
         ]
@@ -372,11 +378,11 @@ var pages = [
                 toggle("modules.media", "Media page"),
                 toggle("modules.focus", "Focus page", "Tasks, a timer and a note")
             ] },
-            { title: "Volume and brightness popup", rows: [
-                choice("osd.position", "Position", [["off", "Off"], ["center", "Centre"]].concat(corners)),
+            { title: "Volume and brightness popup", module: "modules.osd", rows: [
+                choice("osd.position", "Position", [["center", "Centre"]].concat(corners)),
                 level("osd.holdMs", "Stays for", 400, 5000, 100, "ms")
             ] },
-            { title: "Notifications", rows: [
+            { title: "Notifications", module: "modules.notifications", rows: [
                 choice("notifications.position", "Position", corners),
                 level("notifications.maxVisible", "Shown at once", 1, 8, 1)
             ] },
@@ -386,7 +392,7 @@ var pages = [
             ] },
             { title: "Windows asking for attention", rows: [
                 choice("attention.mode", "When one asks", [["show", "Notify"], ["focus", "Go to it"], ["hide", "Ignore it"]]),
-                toggle("attention.favoritesNotify", "Notify only for pinned apps")
+                when(toggle("attention.favoritesNotify", "Notify only for pinned apps"), "nihil.attention.mode=show")
             ] }
         ]
     },
@@ -605,7 +611,7 @@ function allRows() {
     pages.forEach(function (page) {
         (page.sections || []).forEach(function (section) {
             section.rows.forEach(function (row) {
-                rows.push(Object.assign({ page: page.title, section: section.title }, row))
+                rows.push(Object.assign({ page: page.title, section: section.title, module: section.module }, row))
             })
         })
     })
