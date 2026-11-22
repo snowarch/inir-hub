@@ -21,8 +21,9 @@ Item {
         : Math.ceil(root.held / Math.max(1, root.columns))
     readonly property real iconSize: (root.options.iconSize ?? -1) > 0 ? root.options.iconSize : NihilStyle.s(64)
     readonly property real spacing: NihilStyle.s(root.options.spacing ?? 12)
-    readonly property real cell: root.iconSize + NihilStyle.s(44)
-    readonly property real shownHeight: root.rows * root.cell + Math.max(0, root.rows - 1) * root.spacing
+    readonly property real cell: NihilStyle.appCellWidth(root.iconSize)
+    readonly property real cellHeight: NihilStyle.appCellHeight(root.iconSize, Config.options?.nihil?.apps?.names ?? "ellipsized")
+    readonly property real shownHeight: root.rows * root.cellHeight + Math.max(0, root.rows - 1) * root.spacing
     readonly property string removeMode: root.options.removeButton ?? "click"
     property bool armed: false
     property bool carrying: false
@@ -133,7 +134,7 @@ Item {
                         required property var modelData
                         item: tile.modelData
                         width: root.cell
-                        height: root.cell
+                        height: root.cellHeight
                         iconSize: root.iconSize
                         onActivated: {
                             root.catalog.launch(tile.modelData)

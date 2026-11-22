@@ -169,6 +169,15 @@ Singleton {
     readonly property real textTitle: root.s(22)
     readonly property real textHeadline: root.s(34)
     readonly property real textDisplay: root.s(56)
+    // One line of body text, for a place that keeps room for its lines before they are written.
+    readonly property FontMetrics bodyMetrics: FontMetrics { font.family: root.fontFamily; font.pixelSize: root.textBody }
+    readonly property real bodyLine: Math.ceil(root.bodyMetrics.height)
+    // An app's place in a grid: its icon, and under it the lines its name keeps ("hidden" keeps none, "expanded" three).
+    // However small the icon, the place stays wide enough for a long word of a name on one line.
+    function appCellWidth(iconSize: real): real { return Math.max(iconSize + root.s(48), root.s(112)) }
+    function appCellHeight(iconSize: real, names: string): real {
+        return iconSize + root.s(20) + (names === "hidden" ? 0 : names === "expanded" ? 3 : 2) * root.bodyLine
+    }
 
     // Motion: `motion` multiplies every duration, 0 turns movement off.
     readonly property real motion: root.clamp(Number(root.opt("motion", 1)) * Number(Config.options?.nihil?.motion?.speed ?? 1), 0, 4)

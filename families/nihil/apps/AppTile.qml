@@ -21,6 +21,8 @@ MouseArea {
     readonly property bool highlighted: root.selected || root.containsMouse
     readonly property bool showName: root.names !== "hidden" || root.highlighted
     readonly property bool wholeName: root.names === "expanded" || (root.names === "ellipsized" && root.highlighted)
+    // The lines the grid keeps for the name (NihilStyle.appCellHeight); a whole name that needs more grows the plate.
+    readonly property int keptLines: root.names === "hidden" ? 0 : root.names === "expanded" ? 3 : 2
 
     // 2x2 always; 3x3 once a folder holds at least five (3) or nine (4) apps.
     readonly property int previewSide: {
@@ -38,7 +40,7 @@ MouseArea {
 
     enabled: root.item.kind !== "gap"
     opacity: root.item.kind === "gap" ? 0 : 1
-    z: root.drag.active ? 10 : 0
+    z: root.drag.active ? 10 : plate.grown ? 5 : 0
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -72,19 +74,26 @@ MouseArea {
         scale: root.drag.active ? 1.08 : 1
         Behavior on scale { NumberAnimation { duration: NihilStyle.durationShort; easing.type: Easing.OutCubic } }
 
+        // Lit, the plate holds the whole name. Where it reaches past its place it covers the next row, so it is solid there.
         Rectangle {
-            anchors.fill: parent
+            id: plate
+            readonly property bool grown: root.highlighted && height > parent.height + 0.5
+            width: parent.width
+            height: Math.max(parent.height, content.y + content.height + NihilStyle.s(6))
             radius: NihilStyle.r(22)
-            color: NihilStyle.fillHover
+            color: plate.grown ? Qt.tint(NihilStyle.menuBackground, NihilStyle.fillHover) : NihilStyle.fillHover
             opacity: root.highlighted ? 1 : 0
             visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: NihilStyle.durationShort } }
         }
 
         Column {
-            anchors.centerIn: parent
-            width: parent.width - NihilStyle.s(12)
-            spacing: NihilStyle.s(8)
+            id: content
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            anchors.topMargin: NihilStyle.s(8)
+            width: parent.width - NihilStyle.s(8)
+            spacing: NihilStyle.s(6)
 
             Item {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -155,18 +164,19 @@ MouseArea {
 
             Item {
                 width: parent.width
-                height: name.implicitHeight + NihilStyle.s(6)
+                height: Math.max(name.implicitHeight, root.keptLines * NihilStyle.bodyLine)
                 visible: root.showName
 
                 NText {
                     id: name
-                    anchors.centerIn: parent
-                    width: parent.width - NihilStyle.s(8)
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.top: parent.top
+                    width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     text: root.item.name ?? ""
-                    elide: root.wholeName ? Text.ElideNone : Text.ElideRight
-                    wrapMode: root.wholeName ? Text.Wrap : Text.NoWrap
-                    maximumLineCount: root.wholeName ? 3 : 1
+                    elide: Text.ElideRight
+                    wrapMode: Text.Wrap
+                    maximumLineCount: root.wholeName ? 3 : Math.max(1, root.keptLines)
                     font.pixelSize: NihilStyle.textBody
                     font.weight: Font.Normal
                     color: root.highlighted ? NihilStyle.text : Qt.alpha(NihilStyle.text, 0.78)

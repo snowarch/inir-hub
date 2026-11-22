@@ -34,8 +34,8 @@ FocusScope {
     readonly property real rowGap: Math.round(root.gap * 0.53)
     readonly property real iconSize: (root.options.iconSize ?? -1) > 0 ? root.options.iconSize
         : NihilStyle.clamp(root.pageWidth / 19, NihilStyle.s(48), NihilStyle.s(96))
-    readonly property real cellWidth: root.iconSize + NihilStyle.s(48)
-    readonly property real cellHeight: root.iconSize + NihilStyle.s(56)
+    readonly property real cellWidth: NihilStyle.appCellWidth(root.iconSize)
+    readonly property real cellHeight: NihilStyle.appCellHeight(root.iconSize, root.options.names ?? "ellipsized")
     // The columns spread over the whole width, so the grid ends where the search field does.
     readonly property real columnGap: catalog.columns > 1
         ? Math.max(root.gap, (root.pageWidth - catalog.columns * root.cellWidth) / (catalog.columns - 1)) : 0
