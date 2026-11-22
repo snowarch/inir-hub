@@ -42,8 +42,10 @@ Item {
             readonly property real depth: strip.across + dock.margin * 2
             readonly property bool menuOpen: menu.app !== null
             readonly property bool previewOpen: preview.app !== null
-            // The compositor's overview keeps the dock where it is, as the one dock (the overview's dash steps aside for it).
-            readonly property bool overStage: NihilState.onStage
+            // The compositor's overview keeps the dock where it is, as the one dock: the overview's dash steps aside for it on
+            // this edge. A dash on another edge takes over, and the dock leaves.
+            readonly property string dashPlace: (Config.options?.nihil?.modules?.dash ?? true) ? (Config.options?.nihil?.dash?.position ?? "left") : "hidden"
+            readonly property bool overStage: NihilState.onStage && (dock.dashPlace === "hidden" || dock.dashPlace === dock.edge)
             readonly property bool wanted: !GlobalStates.widgetEditMode && (dock.overStage || !NihilState.overviewOpen
                 && (dock.menuOpen || dock.previewOpen || hover.hovered || dock.visibility === "always" || (dock.visibility === "desktop" && dock.bare)))
             property bool shown: dock.wanted

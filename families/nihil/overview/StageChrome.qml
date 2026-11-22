@@ -41,10 +41,14 @@ PanelWindow {
     function inBand(band: real, size: real): real {
         return Math.max(NihilStyle.s(6), (band - size) / 2)
     }
-    // A screen with the dock keeps it through the overview: one dock, never a second one beside it.
+    // On the dock's own edge the dash would be a second dock: the dock stays through the overview and the dash steps aside.
+    // On another edge the dash takes over and the dock leaves (NihilDock).
+    readonly property string dockEdge: ["left", "right"].includes(root.nihil?.dock?.position) ? root.nihil.dock.position : "bottom"
     readonly property bool dockHere: (root.modules?.dock ?? true)
         && ((root.nihil?.dock?.screenList ?? []).length === 0 || Array.from(root.nihil.dock.screenList).includes(root.output))
-    readonly property string dashAt: (root.modules?.dash ?? true) && !root.dockHere ? (root.nihil?.dash?.position ?? "left") : "hidden"
+    readonly property string dashPlace: root.nihil?.dash?.position ?? "left"
+    readonly property string dashAt: (root.modules?.dash ?? true) && !(root.dockHere && root.dashPlace === root.dockEdge)
+        ? root.dashPlace : "hidden"
     readonly property bool indexShown: (root.modules?.thumbnails ?? true)
     readonly property string indexAt: root.dashAt === "right" ? "left" : "right"
     readonly property bool entryShown: (root.modules?.search ?? true) && (root.nihil?.search?.showEntry ?? true)
