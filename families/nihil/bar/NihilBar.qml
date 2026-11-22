@@ -184,6 +184,7 @@ Item {
     Component {
         id: logoPart
         BarKey {
+            id: logoKey
             name: Translation.tr("Dashboard")
             highlighted: NihilState.dashboardOpen && NihilState.askedOn === bar.output
             onClicked: mouse => {
@@ -194,6 +195,7 @@ Item {
             NLogo {
                 anchors.centerIn: parent
                 size: NihilStyle.s(22)
+                ink: logoKey.highlighted ? NihilStyle.accentText : "transparent"
             }
         }
     }
