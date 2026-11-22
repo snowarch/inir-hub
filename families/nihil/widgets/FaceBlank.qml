@@ -25,6 +25,8 @@ Column {
         horizontalAlignment: Text.AlignHCenter
         text: root.title
         color: root.face.foreground
+        wrapMode: Text.Wrap
+        maximumLineCount: 2
         elide: Text.ElideRight
         font.pixelSize: root.face.dp(14)
     }

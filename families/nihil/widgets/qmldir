@@ -12,3 +12,16 @@ NihilVitalsFace 1.0 NihilVitalsFace.qml
 NihilPhotoFace 1.0 NihilPhotoFace.qml
 NihilCalendarFace 1.0 NihilCalendarFace.qml
 NihilControlsFace 1.0 NihilControlsFace.qml
+FaceHead 1.0 FaceHead.qml
+FaceKey 1.0 FaceKey.qml
+NihilWorldClockFace 1.0 NihilWorldClockFace.qml
+NihilDayFace 1.0 NihilDayFace.qml
+NihilUptimeFace 1.0 NihilUptimeFace.qml
+NihilAgendaFace 1.0 NihilAgendaFace.qml
+NihilTodoFace 1.0 NihilTodoFace.qml
+NihilTimerFace 1.0 NihilTimerFace.qml
+NihilNewsFace 1.0 NihilNewsFace.qml
+NihilProfileFace 1.0 NihilProfileFace.qml
+NihilScreenTimeFace 1.0 NihilScreenTimeFace.qml
+NihilPaletteFace 1.0 NihilPaletteFace.qml
+NihilLyricsFace 1.0 NihilLyricsFace.qml
