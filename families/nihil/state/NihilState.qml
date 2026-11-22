@@ -51,8 +51,11 @@ Singleton {
     readonly property bool wallpapersOpen: GlobalStates.wallpaperSelectorOpen || GlobalStates.wallpaperLauncherOpen
         || GlobalStates.coverflowSelectorOpen
 
+    // The apps and the search opened from the desktop: a page of the dashboard, with the overview shut. The dock's grid
+    // key, the bar and the IPC open them so; only a letter typed over the windows opens them over the overview.
+    property bool appsOpen: false
     // The apps and the search are a page of the sheet; the windows are the overview's.
-    readonly property bool launcherOpen: root.overviewOpen && root.view !== "windows"
+    readonly property bool launcherOpen: (root.overviewOpen || root.appsOpen) && root.view !== "windows"
     // Where the search falls back to once its words are gone, and whether the windows wait under the launcher.
     property string launcherHome: "windows"
     property bool overWindows: false
@@ -116,6 +119,20 @@ Singleton {
         root.view = "windows"
     }
     function openOverview(which: string): void {
+        // Away from the windows, the apps and the search stand alone: the overview never opens under them.
+        if (which !== "windows" && !(root.overviewOpen && root.view === "windows")) {
+            // A launcher already over the windows keeps them under it.
+            if (!root.overWindows) {
+                root.appsOpen = true
+                if (root.overviewOpen) root.overviewOpen = false
+            }
+            root.launcherHome = "apps"
+            root.view = which
+            root.query = ""
+            root.searchScope = "all"
+            return
+        }
+        root.appsOpen = false
         root.overWindows = root.overviewOpen && root.view === "windows" && which !== "windows"
         root.launcherHome = which === "windows" ? "windows" : "apps"
         root.view = which
@@ -127,6 +144,7 @@ Singleton {
         root.overviewOpen = true
     }
     function closeOverview(): void {
+        root.appsOpen = false
         root.overviewOpen = false
         root.overWindows = false
         root.query = ""
@@ -135,7 +153,7 @@ Singleton {
         root.holdStatic = false
     }
     function toggleOverview(which: string): void {
-        if (root.overviewOpen && root.view === which) root.closeOverview()
+        if ((root.overviewOpen || root.appsOpen) && root.view === which) root.closeOverview()
         else root.openOverview(which)
     }
     function setQuery(text: string): void {
