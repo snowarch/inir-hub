@@ -405,6 +405,15 @@ Item {
                         current: root.nihil.dock?.visibility ?? "desktop"
                         onPicked: value => root.set("dock.visibility", value)
                     }
+                    Caption { visible: dockPart.on; text: Translation.tr("Shape") }
+                    NSegmented {
+                        width: parent.width
+                        visible: dockPart.on
+                        options: [{ value: "float", label: "Floating" }, { value: "attached", label: "On the edge" }, { value: "panel", label: "Whole side" }]
+                        current: ["attached", "panel"].includes(root.nihil.dock?.style) ? root.nihil.dock.style : "float"
+                        accessibleName: Translation.tr("Shape")
+                        onPicked: value => root.set("dock.style", value)
+                    }
                 }
 
                 Part {

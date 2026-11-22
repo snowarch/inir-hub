@@ -45,10 +45,19 @@ NGlass {
     // A swollen icon is drawn from a picture decoded at its largest and scaled down, never from the small one scaled up.
     readonly property real bigSize: Math.round(root.iconSize * (1 + root.magnify))
     readonly property string tone: root.options?.tone ?? "default"
+    // "float" stands clear of the edge; "attached" sits on it, its outer corners past the screen; "panel" runs the whole
+    // side with its icons in the middle.
+    readonly property string shape: ["attached", "panel"].includes(root.options?.style) ? root.options.style : "float"
+    // The length of the whole side, for "panel".
+    property real span: 0
+    // How far the glass reaches past the screen's edge, so only its inner corners are round.
+    readonly property real overhang: root.shape === "attached" ? root.radius : 0
+    readonly property real length: root.vertical ? row.implicitHeight + root.inset : row.implicitWidth + root.inset
+    readonly property real stretch: root.shape === "panel" ? Math.max(root.span, root.length) : root.length
 
-    implicitWidth: root.vertical ? root.across : row.implicitWidth + root.inset
-    implicitHeight: root.vertical ? row.implicitHeight + root.inset : root.across
-    radius: Math.min(NihilStyle.s(root.options?.radius ?? 22), root.across / 2)
+    implicitWidth: root.vertical ? root.across + root.overhang : root.stretch
+    implicitHeight: root.vertical ? root.stretch : root.across + root.overhang
+    radius: root.shape === "panel" ? 0 : Math.min(NihilStyle.s(root.options?.radius ?? 22), root.across / 2)
     // In the scheme's own tone the glass keeps the floor that holds its marks over the picture.
     tint: root.tone === "light" ? Qt.alpha("#FFFFFF", root.options?.opacity ?? 0.6) : root.tone === "dark" ? Qt.alpha("#000000", root.options?.opacity ?? 0.6)
         : Qt.alpha(NihilStyle.background, Math.max(root.options?.opacity ?? 0.6, NihilStyle.legibleGlass))
@@ -158,8 +167,9 @@ NGlass {
     Grid {
         id: row
         anchors.centerIn: parent
-        rows: root.vertical ? -1 : 1
-        columns: root.vertical ? 1 : -1
+        anchors.horizontalCenterOffset: !root.vertical ? 0 : root.edge === "left" ? root.overhang / 2 : -root.overhang / 2
+        anchors.verticalCenterOffset: root.vertical ? 0 : -root.overhang / 2
+        columns: root.vertical ? 1 : Math.max(1, children.length)
 
         Repeater {
             model: root.entries
@@ -186,7 +196,7 @@ NGlass {
                     readonly property bool focused: key.windows.some(win => win.is_focused)
                     readonly property bool urgent: key.windows.some(win => win.is_urgent)
                     readonly property bool launching: !!root.starting[key.app.appId]
-                    readonly property real center: (root.vertical ? slot.y : slot.x) + (root.vertical ? slot.height : slot.width) / 2
+                    readonly property real center: (root.vertical ? row.y + slot.y : row.x + slot.x) + (root.vertical ? slot.height : slot.width) / 2
                     readonly property bool dragged: drag.key === key
                     property real pressAt: 0
                     property real shift: 0
@@ -212,7 +222,7 @@ NGlass {
                         drag.key = key
                         key.moved = true
                         key.shift = moved
-                        const at = Math.round((key.center + moved - root.inset / 2 - root.cell / 2) / root.cell)
+                        const at = Math.round((key.center + moved - (root.vertical ? row.y : row.x) - root.cell / 2) / root.cell)
                         drag.target = NihilStyle.clamp(at, 0, root.pinnedIds.length - 1)
                     }
                     onReleased: {
@@ -295,8 +305,7 @@ NGlass {
                     // Running marks, on the side towards the edge of the screen.
                     Grid {
                         visible: key.windows.length > 0 && !key.dragged
-                        rows: root.vertical ? -1 : 1
-                        columns: root.vertical ? 1 : -1
+                        columns: root.vertical ? 1 : Math.max(1, children.length)
                         spacing: NihilStyle.s(3)
                         x: root.vertical ? (root.edge === "left" ? NihilStyle.s(1) : parent.width - width - NihilStyle.s(1)) : (parent.width - width) / 2
                         y: root.vertical ? (parent.height - height) / 2 : parent.height - height - NihilStyle.s(1)

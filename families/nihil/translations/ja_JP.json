@@ -501,10 +501,12 @@
   "Network, Bluetooth, sound and battery": "ネットワーク、Bluetooth、サウンド、バッテリー",
   "On a horizontal bar": "横向きのバーで",
   "On the bar": "バーに表示",
+  "On the edge": "端に接する",
   "Resting on an icon shows its windows": "アイコンに留まるとウィンドウを表示",
   "Swell under the pointer": "ポインタの下で拡大",
   "The rest wait behind one key": "残りはひとつのボタンの奥に",
   "Tray icons shown": "表示するトレイアイコン",
   "What plays": "再生中",
+  "Whole side": "辺いっぱい",
   "Workspaces as": "ワークスペースの表示"
 }

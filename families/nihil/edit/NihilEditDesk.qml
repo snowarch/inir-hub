@@ -20,7 +20,7 @@ Scope {
     // Where NiHiL's bar, dock and popups sit is part of the arranging: Undo and Cancel take it back with the widgets.
     Component.onCompleted: DesktopEditHistory.familyPaths = ["nihil.panel.position", "nihil.panel.style", "nihil.panel.visibility",
         "nihil.modules.dock", "nihil.dock.position", "nihil.dock.visibility", "nihil.modules.notifications", "nihil.notifications.position",
-        "nihil.modules.osd", "nihil.osd.position", "nihil.panel.thickness", "nihil.dock.iconSize"]
+        "nihil.modules.osd", "nihil.osd.position", "nihil.panel.thickness", "nihil.dock.iconSize", "nihil.dock.style"]
     Component.onDestruction: DesktopEditHistory.familyPaths = []
 
     Variants {
@@ -481,7 +481,7 @@ Scope {
                 const edge = NihilStyle.barEdge
                 const sw = desk.width, sh = desk.height
                 // Clear of the dock where it rests, as the stage does.
-                const dock = (desk.nihilOptions.dock?.visibility ?? "desktop") === "pointer" ? null
+                const dock = (desk.nihilOptions.dock?.visibility ?? "desktop") === "hover" ? null
                     : desk.bodies.find(body => body.id === "@dock") ?? null
                 const dockEdge = desk.nihilOptions.dock?.position ?? "bottom"
                 const left = Math.max(gap + (edge === "left" ? room : 0), dock && dockEdge === "left" ? dock.x + dock.w + gap : 0)
@@ -622,7 +622,7 @@ Scope {
                     const gap = edge === "left" ? body.x : edge === "right" ? sw - body.x - body.w : sh - body.y - body.h
                     const now = Number(desk.nihilOptions.dock?.iconSize ?? 36)
                     const value = Math.round(NihilStyle.clamp(now * (away(edge) - gap) / Math.max(1, thick), 16, 96))
-                    const t = thick * value / now, l = length * value / now
+                    const t = thick * value / now, l = desk.nihilOptions.dock?.style === "panel" ? length : length * value / now
                     desk.sizeRect = edge === "left" ? desk.onCard(gap, (sh - l) / 2, t, l)
                         : edge === "right" ? desk.onCard(sw - gap - t, (sh - l) / 2, t, l)
                         : desk.onCard((sw - l) / 2, sh - gap - t, l, t)

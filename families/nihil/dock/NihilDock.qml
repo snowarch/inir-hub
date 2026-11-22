@@ -38,7 +38,7 @@ Item {
             readonly property string output: dock.modelData.name
             readonly property var workspace: NihilState.workspacesOn(dock.output).find(ws => ws.is_active)
             readonly property bool bare: NihilState.windowsOn(dock.workspace?.id).length === 0
-            readonly property real margin: NihilStyle.s(dock.options?.margin ?? 8)
+            readonly property real margin: strip.shape === "float" ? NihilStyle.s(dock.options?.margin ?? 8) : 0
             readonly property real depth: strip.across + dock.margin * 2
             readonly property bool menuOpen: menu.app !== null
             readonly property bool previewOpen: preview.app !== null
@@ -57,7 +57,9 @@ Item {
             screen: dock.modelData
             visible: dock.outputs.length === 0 || dock.outputs.includes(dock.output)
             color: "transparent"
-            WlrLayershell.namespace: "quickshell:nihil-dock"
+            // A side dock and a bottom dock are two surfaces: a live surface turned from one to the other kept its new
+            // size but drew nowhere, and a new namespace makes a new surface.
+            WlrLayershell.namespace: dock.vertical ? "quickshell:nihil-dock-side" : "quickshell:nihil-dock"
             WlrLayershell.layer: WlrLayer.Top
             exclusiveZone: dock.visibility === "always" && !GlobalStates.widgetEditMode ? dock.depth : 0
             anchors {
@@ -66,8 +68,10 @@ Item {
                 left: dock.edge !== "right"
                 right: dock.edge !== "left"
             }
-            implicitHeight: dock.vertical ? 0 : dock.depth + dock.room
-            implicitWidth: dock.vertical ? dock.depth + dock.room : 0
+            // The axis along the edge is the compositor's, yet it gets the screen's length and never 0: a window that is 0
+            // wide for a moment, as its anchors turn, draws no frame, and the compositor then never sizes it.
+            implicitHeight: dock.vertical ? dock.modelData.height : dock.depth + dock.room
+            implicitWidth: dock.vertical ? dock.depth + dock.room : dock.modelData.width
             mask: Region {
                 item: dock.menuOpen ? frame : dock.shown || dock.reveal > 0.01 ? zone : trigger
                 Region { item: dock.previewOpen ? preview : null }
@@ -80,8 +84,8 @@ Item {
             readonly property var restBody: {
                 const sw = dock.modelData.width
                 const sh = dock.modelData.height
-                const w = strip.width
-                const h = strip.height
+                const w = strip.width - (dock.vertical ? strip.overhang : 0)
+                const h = strip.height - (dock.vertical ? 0 : strip.overhang)
                 if (!dock.visible || w < 2 || h < 2)
                     return []
                 const nihil = Config.options?.nihil
@@ -161,12 +165,13 @@ Item {
                     id: strip
                     output: dock.output
                     edge: dock.edge
+                    span: dock.vertical ? frame.height : frame.width
                     // It slides whole, its blur with it; it is all but gone from the screen before it fades.
                     opacity: Math.min(1, dock.reveal * 4)
                     readonly property real away: (1 - dock.reveal) * (strip.across + dock.margin)
                     x: !dock.vertical ? Math.round((frame.width - width) / 2)
-                        : dock.edge === "left" ? dock.margin - strip.away : frame.width - width - dock.margin + strip.away
-                    y: dock.vertical ? Math.round((frame.height - height) / 2) : frame.height - height - dock.margin + strip.away
+                        : dock.edge === "left" ? dock.margin - strip.away - strip.overhang : frame.width - width - dock.margin + strip.away + strip.overhang
+                    y: dock.vertical ? Math.round((frame.height - height) / 2) : frame.height - height - dock.margin + strip.away + strip.overhang
                     onPointed: (app, key) => {
                         dock.pointedApp = app
                         dock.pointedKey = key

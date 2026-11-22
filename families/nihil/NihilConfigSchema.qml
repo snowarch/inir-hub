@@ -177,6 +177,8 @@ JsonObject {
         property string visibility: "desktop"
         // Pixels from the screen's edge.
         property int margin: 8
+        // "float", "attached" (on the edge, only its inner corners round) or "panel" (the whole side).
+        property string style: "float"
         // Its own size and glass, apart from the overview's dash.
         property int iconSize: 36
         property string tone: "default"

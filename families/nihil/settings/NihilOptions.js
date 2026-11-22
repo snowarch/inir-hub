@@ -292,6 +292,7 @@ var pages = [
                 choice("dock.visibility", "Shown", [["always", "Always"], ["desktop", "On an empty desktop"],
                                                     ["hover", "Only at the pointer"]],
                        "Away, it comes back when the pointer reaches the edge"),
+                choice("dock.style", "Shape", [["float", "Floating"], ["attached", "On the edge"], ["panel", "Whole side"]]),
                 level("dock.iconSize", "Icon size", 16, 96, 1, "px"),
                 level("dock.magnify", "Swell under the pointer", 0, 1, 0.05, "percent"),
                 toggle("dock.previews", "Window previews", "Resting on an icon shows its windows"),
@@ -299,8 +300,8 @@ var pages = [
                 toggle("dock.appGrid", "App grid key"),
                 choice("dock.tone", "Tone", [["default", "Glass"], ["light", "Light"], ["dark", "Dark"]]),
                 level("dock.opacity", "Glass opacity", 0, 1, 0.05, "percent"),
-                level("dock.radius", "Corner radius", 0, 48, 1, "px"),
-                level("dock.margin", "Space from the edge", 0, 48, 1, "px"),
+                when(level("dock.radius", "Corner radius", 0, 48, 1, "px"), "nihil.dock.style!=panel"),
+                when(level("dock.margin", "Space from the edge", 0, 48, 1, "px"), "nihil.dock.style!=attached & nihil.dock.style!=panel"),
                 screens("dock.screenList", "Screens", "With none marked it shows on all of them")
             ] }
         ]

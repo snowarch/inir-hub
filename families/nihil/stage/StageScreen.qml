@@ -206,7 +206,7 @@ Scope {
 
         // A tag stands in its corner of the screen, clear of the bar, and clear of the dock where it rests (unless the
         // dock only comes to the pointer).
-        readonly property var dockBody: (stage.nihil?.dock?.visibility ?? "desktop") === "pointer" ? null
+        readonly property var dockBody: (stage.nihil?.dock?.visibility ?? "desktop") === "hover" ? null
             : DesktopArrange.bodiesOf(stage.output).find(body => body.id === "@dock") ?? null
         readonly property string dockEdge: stage.nihil?.dock?.position ?? "bottom"
         function tagX(position: string, width: real): real {
