@@ -70,6 +70,29 @@ Item {
             }
             BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur && dock.reveal > 0.5 ? strip.region : null
 
+            // Where the strip rests on its screen, worked out from its edge and not from where it is now (away while
+            // arranging): arranging keeps widgets clear of it, and the card shows it. A bar always shown on the same edge
+            // holds its room there, and the dock stands past it.
+            readonly property var restBody: {
+                const sw = dock.modelData.width
+                const sh = dock.modelData.height
+                const w = strip.width
+                const h = strip.height
+                if (!dock.visible || w < 2 || h < 2)
+                    return []
+                const nihil = Config.options?.nihil
+                const past = NihilStyle.barEdge === dock.edge && (nihil?.modules?.panel ?? true)
+                    && (nihil?.panel?.visibility ?? "always") === "always" ? NihilStyle.barSpace : 0
+                const inset = dock.margin + past
+                const x = !dock.vertical ? (sw - w) / 2 : dock.edge === "left" ? inset : sw - w - inset
+                const y = dock.vertical ? (sh - h) / 2 : sh - h - inset
+                return [{ id: "dock", name: Translation.tr("Dock"), x: Math.round(x), y: Math.round(y), w: Math.round(w),
+                    h: Math.round(h), radius: Math.round(strip.radius) }]
+            }
+            onRestBodyChanged: DesktopArrange.setBodies(dock.output, "dock", dock.restBody)
+            Component.onCompleted: DesktopArrange.setBodies(dock.output, "dock", dock.restBody)
+            Component.onDestruction: DesktopArrange.setBodies(dock.output, "dock", [])
+
             // Hiding waits a moment, so a pointer crossing the edge does not make it flicker.
             onWantedChanged: {
                 if (dock.wanted) { hideDelay.stop(); dock.shown = true }

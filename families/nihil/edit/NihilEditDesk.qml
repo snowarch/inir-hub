@@ -19,7 +19,8 @@ Scope {
 
     // Where NiHiL's bar, dock and popups sit is part of the arranging: Undo and Cancel take it back with the widgets.
     Component.onCompleted: DesktopEditHistory.familyPaths = ["nihil.panel.position", "nihil.panel.style", "nihil.panel.visibility",
-        "nihil.modules.dock", "nihil.dock.position", "nihil.dock.visibility", "nihil.notifications.position", "nihil.osd.position"]
+        "nihil.modules.dock", "nihil.dock.position", "nihil.dock.visibility", "nihil.modules.notifications", "nihil.notifications.position",
+        "nihil.modules.osd", "nihil.osd.position"]
     Component.onDestruction: DesktopEditHistory.familyPaths = []
 
     Variants {
@@ -59,6 +60,11 @@ Scope {
                 Region { item: keysHit }
                 Region { item: rightGripHit }
                 Region { item: bottomGripHit }
+                Region { item: edgesHit }
+                Region { item: barKey }
+                Region { item: dockKey }
+                Region { item: notesGhost }
+                Region { item: osdGhost }
             }
             component Hit: Item {
                 property rect at: Qt.rect(0, 0, 0, 0)
@@ -84,7 +90,10 @@ Scope {
             }
             // Held until the desktop has made the card's parts, so the zoom, the pill and the shelf start together.
             Binding { target: desk; property: "p"; value: desk.entered && desk.present && DesktopEditStage.prepared(desk.outputName) ? 1 : 0 }
-            onPresentChanged: if (desk.present) desk.enter()
+            onPresentChanged: {
+                if (desk.present) desk.enter()
+                else desk.edgesOpen = false
+            }
             function enter(): void {
                 desk.seeding = true
                 seedTimer.restart()
@@ -110,6 +119,10 @@ Scope {
             readonly property var stageNow: [desk.outputName, Math.max(0, Math.min(1, desk.p)),
                 desk.margin + head.height, desk.margin + shelfGlass.height]
             onStageNowChanged: DesktopEditStage.setStage(desk.stageNow[0], desk.stageNow[1], desk.stageNow[2], desk.stageNow[3])
+            // The edges sheet takes the right side; the card steps over for it.
+            property real aside: desk.edgesOpen ? edges.fullWidth + edges.gap : 0
+            Behavior on aside { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+            onAsideChanged: DesktopEditStage.setAside(desk.outputName, 0, desk.aside)
             readonly property bool parks: desk.present && (GlobalStates.focusedScreen?.name ?? desk.outputName) === desk.outputName
             onParksChanged: if (desk.parks) DesktopEditStage.park(desk.outputName)
             readonly property bool settledHome: !desk.present && desk.p < 0.04
@@ -117,6 +130,7 @@ Scope {
             Component.onDestruction: {
                 DesktopArrange.setBodies(desk.outputName, "bar", [])
                 DesktopEditStage.setStage(desk.outputName, 0, 0, 0)
+                DesktopEditStage.setAside(desk.outputName, 0, 0)
                 DesktopEditStage.setHost(desk.outputName, false)
                 if (!desk.present)
                     DesktopEditStage.unpark()
@@ -131,6 +145,7 @@ Scope {
                 enabled: desk.holdsKeyboard
                 onActivated: {
                     if (shelf.searching) shelf.escapeSearch()
+                    else if (desk.edgesOpen) desk.edgesOpen = false
                     else if (desk.selecting) GlobalStates.clearDesktopWidgetSelection()
                     else GlobalStates.setWidgetEditMode(false)
                 }
@@ -244,6 +259,14 @@ Scope {
                         onName: Translation.tr("Unlock every widget")
                         offName: Translation.tr("Lock every widget")
                     }
+                    NButton {
+                        anchors.verticalCenter: parent.verticalCenter
+                        icon: "desktop"
+                        tone: "transparent"
+                        highlighted: desk.edgesOpen
+                        Accessible.name: Translation.tr("Screen edges")
+                        onClicked: desk.showEdges(desk.edgesOpen ? "" : "bar", !desk.edgesOpen)
+                    }
                     Item { width: NihilStyle.s(4); height: 1 }
                     // Leaves with the desktop as it was when the mode opened; quiet until something changed.
                     NButton {
@@ -340,6 +363,153 @@ Scope {
                 y: sheet.hitRect.y
                 width: sheet.hitRect.width
                 height: sheet.hitRect.height
+            }
+
+            // ── Where the bar, the dock and the popups sit: the sheet at the side, and keys for them on the card ──
+            property bool edgesOpen: false
+            property string edgeFocus: ""
+            function showEdges(part: string, open: bool): void {
+                desk.edgeFocus = part
+                desk.edgesOpen = open
+                if (open) GlobalStates.clearDesktopWidgetSelection()
+            }
+            // One sheet at a time: a widget chosen on the card takes the side.
+            Connections {
+                target: sheet
+                function onOpenChanged(): void { if (sheet.open) desk.edgesOpen = false }
+            }
+            NihilEdgeSheet {
+                id: edges
+                anchors.fill: parent
+                open: desk.edgesOpen
+                focusPart: desk.edgeFocus
+                aspect: desk.height / Math.max(1, desk.width)
+                avoidTop: Qt.rect(head.x, head.y, head.width, head.height)
+                avoidBottom: Qt.rect(shelfGlass.x, shelfGlass.y, shelfGlass.width, shelfGlass.height)
+                onCloseAsked: desk.edgesOpen = false
+            }
+            Hit { id: edgesHit; at: edges.hitRect }
+
+            // A rect in desktop px, where it shows on the card.
+            function onCard(x: real, y: real, w: real, h: real): rect {
+                return Qt.rect(desk.card.x + x * desk.card.s, desk.card.y + y * desk.card.s, w * desk.card.s, h * desk.card.s)
+            }
+            readonly property var bodies: DesktopArrange.bodiesOf(desk.outputName)
+            // The bar and the dock on the card open their part of the sheet.
+            component CardKey: MouseArea {
+                id: cardKey
+                required property string part
+                readonly property var body: desk.bodies.find(entry => entry.id === "@" + cardKey.part) ?? null
+                // The card alone: read here, the desk's `present` would run enter(), which writes the bodies this reads.
+                readonly property rect at: cardKey.body
+                    ? desk.onCard(cardKey.body.x, cardKey.body.y, cardKey.body.w, cardKey.body.h) : Qt.rect(0, 0, 0, 0)
+                x: cardKey.at.x
+                y: cardKey.at.y
+                width: cardKey.at.width
+                height: cardKey.at.height
+                visible: desk.present && cardKey.at.width > 0
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                Accessible.role: Accessible.Button
+                Accessible.name: cardKey.body?.name ?? ""
+                onClicked: desk.showEdges(cardKey.part, true)
+                Rectangle {
+                    anchors.fill: parent
+                    radius: (cardKey.body?.radius ?? 0) * desk.card.s
+                    color: Qt.alpha(NihilStyle.accent, cardKey.containsMouse ? 0.12 : 0)
+                    border.width: 1.5
+                    border.color: NihilStyle.accent
+                    opacity: cardKey.containsMouse || (desk.edgesOpen && desk.edgeFocus === cardKey.part) ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: NihilStyle.durationShort } }
+                }
+            }
+            CardKey { id: barKey; part: "bar" }
+            CardKey { id: dockKey; part: "dock" }
+
+            // While the sheet is open, where each popup comes up, on the card. The same places as the stage's (its
+            // gap beside the bar), so what is picked is what shows.
+            readonly property var nihilOptions: Config.options?.nihil ?? ({})
+            function popupAt(position: string, w: real, h: real): rect {
+                const gap = NihilStyle.s(10)
+                const room = (desk.nihilOptions.panel?.visibility ?? "always") !== "hidden" ? NihilStyle.barSpace : 0
+                const edge = NihilStyle.barEdge
+                const sw = desk.width, sh = desk.height
+                const left = gap + (edge === "left" ? room : 0)
+                const right = sw - gap - w - (edge === "right" ? room : 0)
+                const top = gap + (edge === "top" ? room : 0)
+                const bottom = sh - gap - h - (edge === "bottom" ? room : 0)
+                const x = position.endsWith("Left") ? left : position.endsWith("Right") ? right : (left + right) / 2
+                const y = position.startsWith("top") ? top : position.startsWith("bottom") ? bottom : (top + bottom) / 2
+                return desk.onCard(x, y, w, h)
+            }
+            component Ghost: MouseArea {
+                id: ghost
+                required property string part
+                required property string glyph
+                required property string name
+                property bool on: true
+                property rect at: Qt.rect(0, 0, 0, 0)
+                readonly property real shown: desk.edgesOpen && ghost.on ? 1 : 0
+                x: ghost.at.x
+                y: ghost.at.y
+                // Gone, it takes no room in the window's input.
+                width: plate.opacity > 0.01 ? ghost.at.width : 0
+                height: plate.opacity > 0.01 ? ghost.at.height : 0
+                visible: plate.opacity > 0.01
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                Accessible.role: Accessible.Button
+                Accessible.name: ghost.name
+                onClicked: desk.showEdges(ghost.part, true)
+                Behavior on x { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+                Behavior on y { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+                Rectangle {
+                    id: plate
+                    anchors.fill: parent
+                    radius: Math.min(NihilStyle.r(26) * desk.card.s, height / 2)
+                    color: Qt.alpha(NihilStyle.menuBackground, 0.72)
+                    border.width: ghost.containsMouse || desk.edgeFocus === ghost.part ? 1.5 : 1
+                    border.color: ghost.containsMouse || desk.edgeFocus === ghost.part ? NihilStyle.accent : NihilStyle.outline
+                    opacity: ghost.shown
+                    Behavior on opacity { NumberAnimation { duration: NihilStyle.durationMedium } }
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: NihilStyle.s(6)
+                        width: Math.min(implicitWidth, parent.width - NihilStyle.s(16))
+                        NIcon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: ghost.glyph
+                            size: NihilStyle.s(14)
+                            color: NihilStyle.textSecondary
+                        }
+                        NText {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.min(implicitWidth, plate.width - NihilStyle.s(36))
+                            text: ghost.name
+                            elide: Text.ElideRight
+                            color: NihilStyle.textSecondary
+                            font.pixelSize: NihilStyle.textCaption
+                            font.weight: Font.Medium
+                        }
+                    }
+                }
+            }
+            Ghost {
+                id: notesGhost
+                part: "notifications"
+                glyph: "bell"
+                name: Translation.tr("Notifications")
+                on: desk.nihilOptions.modules?.notifications ?? true
+                at: desk.popupAt(desk.nihilOptions.notifications?.position ?? "top", NihilStyle.s(432), NihilStyle.s(92))
+            }
+            Ghost {
+                id: osdGhost
+                readonly property string position: desk.nihilOptions.osd?.position ?? "bottom"
+                part: "osd"
+                glyph: "volume_up"
+                name: Translation.tr("Volume and brightness popup")
+                on: (desk.nihilOptions.modules?.osd ?? true) && osdGhost.position !== "off"
+                at: desk.popupAt(osdGhost.position === "off" ? "bottom" : osdGhost.position, NihilStyle.s(420), NihilStyle.s(72))
             }
 
             Item { id: ghostLayer; anchors.fill: parent; z: 50 }

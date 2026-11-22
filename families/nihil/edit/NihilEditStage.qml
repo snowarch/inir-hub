@@ -9,7 +9,7 @@ import qs.modules.nihil.style
 
 // Arranging widgets under NiHiL: what the desktop recedes onto, and the card's edge. Loaded three times by the shared
 // Background: `under` lays the void with the person's wallpaper out of focus behind the shrunk desktop, `over` draws the
-// card's rim and gives the desktop `cardMask` to cut its corners, `inside` draws where the bar rests.
+// card's rim and gives the desktop `cardMask` to cut its corners, `inside` draws where the bar and the dock rest.
 Item {
     id: root
     property string side: "under"
@@ -104,7 +104,7 @@ Item {
         }
     }
 
-    // ── inside: where the bar rests, in desktop px ──
+    // ── inside: where the bar and the dock rest, in desktop px ──
     readonly property real hair: 1 / Math.max(0.2, root.card.s)
     readonly property var lit: {
         const out = {}
@@ -126,6 +126,7 @@ Item {
             y: body.modelData.y
             width: body.modelData.w
             height: body.modelData.h
+            radius: body.modelData.radius ?? 0
             color: Qt.alpha(NihilStyle.background, body.hot ? 0.7 : 0.45)
             border.width: root.hair
             border.color: body.hot ? NihilStyle.accent : Qt.alpha(NihilStyle.text, 0.14)
@@ -136,7 +137,7 @@ Item {
                 visible: implicitHeight + 4 * root.hair <= body.height
                 NIcon {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "bar"
+                    text: body.modelData.id === "@dock" ? "dock_to_bottom" : "bar"
                     size: NihilStyle.s(14) * root.hair
                     color: body.hot ? NihilStyle.accent : NihilStyle.textSecondary
                 }
