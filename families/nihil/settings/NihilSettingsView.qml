@@ -24,7 +24,7 @@ Item {
     signal overlayRequested(int index)
     signal windowRequested(string key)
 
-    property string pageId: "profiles"
+    property string pageId: "home"
     property string query: ""
 
     readonly property var page: Options.pages.find(item => item.id === root.pageId) ?? Options.pages[0]
@@ -292,44 +292,37 @@ Item {
         anchors.top: parent.top
         anchors.bottom: parent.bottom
 
-        // The page's name; a search says how much it found beside it.
-        NDisplay {
-            id: title
-            y: NihilStyle.s(26)
-            width: Math.min(implicitWidth, parent.width - controls.width - count.implicitWidth - NihilStyle.s(32))
-            text: root.query.length > 0 ? Translation.tr("Results") : Translation.tr(root.page.title)
-            size: NihilStyle.s(28)
-            font.weight: Font.DemiBold
-            font.letterSpacing: -NihilStyle.s(28) * 0.02
-        }
-        NText {
-            id: summary
-            anchors.top: title.bottom
-            anchors.topMargin: NihilStyle.s(2)
+        // The page's head; a search shows what it found in its place. Home leads with its own.
+        PageBanner {
+            id: banner
+            y: NihilStyle.s(20)
             width: parent.width
-            visible: root.query.length === 0
-            text: Translation.tr(root.page.summary ?? "")
-            font.pixelSize: NihilStyle.textBody
-            color: NihilStyle.textSecondary
-        }
-        NText {
-            id: count
-            anchors.left: title.right
-            anchors.leftMargin: NihilStyle.s(12)
-            anchors.baseline: title.baseline
-            visible: root.query.length > 0
-            text: root.found.length === 1 ? Translation.tr("1 option matches") : Translation.tr("%1 options match").arg(root.found.length)
-            font.pixelSize: NihilStyle.textSmall
-            color: NihilStyle.textSecondary
+            height: NihilStyle.s(120)
+            visible: root.query.length > 0 || root.page.view !== "home"
+            reserve: controls.width
+            glyph: root.query.length > 0 ? "search" : root.page.glyph ?? "tune"
+            title: root.query.length > 0 ? Translation.tr("Results") : Translation.tr(root.page.title)
+            summary: root.query.length === 0 ? Translation.tr(root.page.summary ?? "")
+                : root.found.length === 1 ? Translation.tr("1 option matches") : Translation.tr("%1 options match").arg(root.found.length)
+            seed: root.query.length > 0 ? 0.91 : (root.pageIndex * 0.173 + 0.21) % 1
         }
 
         // How Settings is held: over the desktop or in its own window, and closed from here in either.
+        // A plate of their own keeps them readable over the banner and over Home's wallpaper.
+        Rectangle {
+            anchors.fill: controls
+            anchors.margins: -NihilStyle.s(4)
+            radius: height / 2
+            color: Qt.alpha(NihilStyle.surface, 0.82)
+            z: 1
+        }
         Row {
             id: controls
             anchors.right: parent.right
-            anchors.rightMargin: -NihilStyle.s(10)
-            y: NihilStyle.s(26)
+            anchors.rightMargin: NihilStyle.s(18)
+            y: NihilStyle.s(38)
             spacing: NihilStyle.s(2)
+            z: 1
 
             NButton {
                 icon: root.windowed ? "layers" : "open"
@@ -355,9 +348,10 @@ Item {
         Loader {
             id: body
             anchors.fill: parent
-            anchors.topMargin: NihilStyle.s(108)
+            anchors.topMargin: banner.visible ? banner.y + banner.height + NihilStyle.s(22) : NihilStyle.s(20)
             active: root.query.length === 0 || root.found.length > 0
             sourceComponent: root.query.length > 0 ? foundPage
+                : root.page.view === "home" ? homePage
                 : root.page.view === "profiles" ? profilesPage
                 : root.page.view === "about" ? aboutPage : optionsPage
         }
@@ -398,6 +392,12 @@ Item {
         id: foundPage
         OptionsPage {
             sections: root.foundSections
+            host: root
+        }
+    }
+    Component {
+        id: homePage
+        HomeView {
             host: root
         }
     }

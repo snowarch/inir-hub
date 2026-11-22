@@ -87,116 +87,10 @@ var places = [["start", "Start"], ["center", "Centre"], ["end", "End"], ["off", 
 
 var pages = [
     {
-        id: "profiles", summary: "Start from a whole desktop layout", title: "Profiles", glyph: "dashboard_customize", view: "profiles"
+        id: "home", summary: "Your desktop at a glance", title: "Home", glyph: "home", view: "home"
     },
     {
-        id: "layout", summary: "Where the bar, the dash and the workspaces sit", title: "Layout", glyph: "desktop",
-        sections: [
-            { title: "Bar", rows: [
-                choice("panel.position", "Edge", [["left", "Left"], ["right", "Right"], ["top", "Top"], ["bottom", "Bottom"]]),
-                choice("panel.style", "Style", [["float", "Floating"], ["edge", "Attached"]]),
-                level("panel.thickness", "Thickness", 40, 72, 1, "px"),
-                level("panel.margin", "Space from the edge", 0, 32, 1, "px", "Only when floating"),
-                choice("panel.visibility", "Shown", [["always", "Always"], ["desktop", "On an empty desktop"],
-                                                     ["overview", "In the overview"], ["hidden", "Never"]]),
-                choice("panel.overviewStyle", "In the overview", [["same", "Keep the glass"], ["transparent", "Transparent"]]),
-                screens("panel.screenList", "Screens", "With none marked it shows on all of them")
-            ] },
-            { title: "On the bar", rows: [
-                choice("panel.parts.logo", "Dashboard key", places),
-                choice("panel.parts.workspaces", "Workspaces", places),
-                choice("panel.parts.windows", "Open windows", places, "Middle click closes one, right click minimizes"),
-                choice("panel.parts.media", "What plays", places, "Middle click plays or pauses, right click skips"),
-                choice("panel.parts.tray", "Tray", places),
-                choice("panel.parts.status", "Status", places, "Network, Bluetooth, sound and battery"),
-                choice("panel.parts.clock", "Clock", places),
-                choice("panel.parts.power", "Power", places),
-                choice("panel.workspaceStyle", "Workspaces as", [["dots", "Dots"], ["numbers", "Numbers"]]),
-                level("panel.windowsMax", "Windows shown", 1, 16, 1, "", "Fewer when the bar has no room"),
-                level("panel.trayMax", "Tray icons shown", 1, 16, 1, "", "The rest wait behind one key"),
-                toggle("panel.date", "Date beside the time", "On a horizontal bar")
-            ] },
-            { title: "Dashboard", rows: [
-                choice("dashboard.sidebar", "Sidebar", [["full", "Icons and names"], ["icons", "Icons only"]]),
-                level("dashboard.width", "Width", 860, 1600, 10, "px"),
-                level("dashboard.height", "Height", 520, 960, 10, "px"),
-                level("dashboard.dim", "Dim the desktop behind", 0, 0.6, 0.01, "percent"),
-                toggle("modules.media", "Media page"),
-                toggle("modules.focus", "Focus page", "Tasks, a timer and a note")
-            ] },
-            { title: "Dash", rows: [
-                choice("dash.position", "Position", edges),
-                level("dash.adjust", "Shift along the edge", -1, 1, 0.05),
-                toggle("dash.centerToWorkspaces", "Centre on the workspace preview"),
-                level("dash.iconSize", "Icon size", 16, 96, 1, "px", "", fitted),
-                choice("dash.showApps", "App grid key", [["start", "First"], ["end", "Last"], ["hidden", "Hidden"]]),
-                toggle("dash.runningDots", "Mark running apps"),
-                choice("dash.runningStyle", "Running mark", [["dot", "Dot"], ["line", "Line"]]),
-                choice("dash.tone", "Tone", [["default", "Glass"], ["light", "Light"], ["dark", "Dark"]]),
-                level("dash.opacity", "Glass opacity", 0, 1, 0.05, "percent"),
-                level("dash.radius", "Corner radius", 0, 48, 1, "px")
-            ] },
-            { title: "Dock", rows: [
-                choice("dock.position", "Position", [["bottom", "Bottom"], ["left", "Left"], ["right", "Right"]]),
-                choice("dock.visibility", "Shown", [["always", "Always"], ["desktop", "On an empty desktop"],
-                                                    ["hover", "Only at the pointer"]],
-                       "Away, it comes back when the pointer reaches the edge"),
-                level("dock.iconSize", "Icon size", 16, 96, 1, "px"),
-                level("dock.magnify", "Swell under the pointer", 0, 1, 0.05, "percent"),
-                toggle("dock.previews", "Window previews", "Resting on an icon shows its windows"),
-                toggle("dock.clickMinimizes", "Click the app in front to hide it"),
-                toggle("dock.appGrid", "App grid key"),
-                choice("dock.tone", "Tone", [["default", "Glass"], ["light", "Light"], ["dark", "Dark"]]),
-                level("dock.opacity", "Glass opacity", 0, 1, 0.05, "percent"),
-                level("dock.radius", "Corner radius", 0, 48, 1, "px"),
-                level("dock.margin", "Space from the edge", 0, 48, 1, "px"),
-                screens("dock.screenList", "Screens", "With none marked it shows on all of them")
-            ] },
-            { title: "Workspace strip", rows: [
-                choice("thumbnails.position", "Position", edges),
-                level("thumbnails.adjust", "Shift along the edge", -1, 1, 0.05),
-                level("thumbnails.scale", "Size", 0.05, 0.3, 0.01, "percent"),
-                toggle("thumbnails.fullLength", "Glass along the whole edge"),
-                toggle("thumbnails.background", "Glass behind the strip"),
-                choice("thumbnails.labels", "Labels", [["none", "None"], ["index", "Number"], ["indexApp", "Number and app"],
-                                                       ["app", "App"], ["name", "Workspace name"], ["windowTitle", "Window title"]]),
-                toggle("thumbnails.labelsOnHover", "Labels only under the pointer"),
-                choice("thumbnails.closeButton", "Close workspace key", [["hidden", "Hidden"], ["click", "One click"],
-                                                                         ["doubleClick", "Double click"], ["ctrlClick", "Ctrl and click"]])
-            ] },
-            { title: "Other screens", rows: [
-                choice("thumbnails.secondaryPosition", "Strip position", [["same", "Same as the main screen"], ["start", "Start"],
-                                                                          ["end", "End"], ["hidden", "Hidden"]]),
-                level("thumbnails.secondaryScale", "Strip size", 0.05, 0.3, 0.01, "percent"),
-                level("thumbnails.secondaryAdjust", "Strip shift", -1, 1, 0.05),
-                level("stage.secondaryScale", "Workspace size", 0.5, 1, 0.01, "percent"),
-                toggle("stage.secondaryShift", "Leave room for the strip")
-            ] },
-            { title: "Workspace preview", rows: [
-                level("stage.scale", "Size", 0.5, 1, 0.01, "percent"),
-                level("stage.radius", "Corner radius", 0, 60, 1, "px"),
-                level("stage.spacing", "Space between workspaces", 0, 120, 1, "px"),
-                toggle("stage.adjacent", "Show the workspaces beside it"),
-                toggle("stage.background", "Wallpaper on each workspace")
-            ] },
-            { title: "Search", rows: [
-                toggle("search.showEntry", "Always show the search field"),
-                toggle("search.center", "Centre the field"),
-                level("search.width", "Width", 0.5, 2, 0.05, "times"),
-                level("search.maxRows", "Rows for each kind of result", 1, 20, 1)
-            ] },
-            { title: "Workspace switcher", rows: [
-                choice("switcher.popup", "Popup", [["off", "Off"], ["current", "Focused screen"], ["all", "Every screen"]]),
-                choice("switcher.popupScope", "Popup draws", [["all", "Every workspace"], ["active", "Only the one reached"]]),
-                choice("switcher.mode", "Movement", [["default", "Spring"], ["static", "Jump"]]),
-                choice("switcher.animation", "Popup arrives", arrivals),
-                toggle("switcher.wrap", "Wrap around at the ends"),
-                toggle("switcher.ignoreLast", "Skip the empty last workspace"),
-                level("switcher.horizontal", "Horizontal position", 0, 1, 0.01, "percent"),
-                level("switcher.vertical", "Vertical position", 0, 1, 0.01, "percent"),
-                level("switcher.timeout", "Stays for", 100, 3000, 50, "ms")
-            ] }
-        ]
+        id: "profiles", summary: "Start from a whole desktop layout", title: "Profiles", glyph: "dashboard_customize", view: "profiles"
     },
     {
         id: "appearance", summary: "Colour, glass, shape and type", title: "Appearance", glyph: "palette",
@@ -225,6 +119,45 @@ var pages = [
                 level("backdrop.variation", "Variation", 0, 1, 0.01),
                 level("backdrop.glow", "Glow", 0, 2, 0.05, "times")
             ] },
+            { title: "Motion", rows: [
+                level("look.motion", "Amount of movement", 0, 2, 0.05, "times", "At zero nothing animates"),
+                level("motion.speed", "Animation length", 0.25, 3, 0.05, "times", "Under one is faster"),
+                choice("motion.workspaces", "Live workspaces", [["none", "None"], ["activeOnly", "Only the active one"], ["all", "All of them"]])
+            ] }
+        ]
+    },
+    {
+        id: "bar", summary: "Where the bar sits and what it holds", title: "Bar", glyph: "bar",
+        sections: [
+            { title: "Bar", rows: [
+                choice("panel.position", "Edge", [["left", "Left"], ["right", "Right"], ["top", "Top"], ["bottom", "Bottom"]]),
+                choice("panel.style", "Style", [["float", "Floating"], ["edge", "Attached"]]),
+                level("panel.thickness", "Thickness", 40, 72, 1, "px"),
+                level("panel.margin", "Space from the edge", 0, 32, 1, "px", "Only when floating"),
+                choice("panel.visibility", "Shown", [["always", "Always"], ["desktop", "On an empty desktop"],
+                                                     ["overview", "In the overview"], ["hidden", "Never"]]),
+                choice("panel.overviewStyle", "In the overview", [["same", "Keep the glass"], ["transparent", "Transparent"]]),
+                screens("panel.screenList", "Screens", "With none marked it shows on all of them")
+            ] },
+            { title: "On the bar", rows: [
+                choice("panel.parts.logo", "Dashboard key", places),
+                choice("panel.parts.workspaces", "Workspaces", places),
+                choice("panel.parts.windows", "Open windows", places, "Middle click closes one, right click minimizes"),
+                choice("panel.parts.media", "What plays", places, "Middle click plays or pauses, right click skips"),
+                choice("panel.parts.tray", "Tray", places),
+                choice("panel.parts.status", "Status", places, "Network, Bluetooth, sound and battery"),
+                choice("panel.parts.clock", "Clock", places),
+                choice("panel.parts.power", "Power", places),
+                choice("panel.workspaceStyle", "Workspaces as", [["dots", "Dots"], ["numbers", "Numbers"]]),
+                level("panel.windowsMax", "Windows shown", 1, 16, 1, "", "Fewer when the bar has no room"),
+                level("panel.trayMax", "Tray icons shown", 1, 16, 1, "", "The rest wait behind one key"),
+                toggle("panel.date", "Date beside the time", "On a horizontal bar")
+            ] }
+        ]
+    },
+    {
+        id: "overview", summary: "How you see and reach every window", title: "Overview", glyph: "grid",
+        sections: [
             { title: "Overview stage", rows: [
                 choice("overview.engine", "Overview", [["compositor", "The compositor's own"], ["shell", "Drawn by NiHiL"]],
                        "The compositor's moves live windows with no lag; NiHiL's own works anywhere"),
@@ -237,12 +170,7 @@ var pages = [
                 onEngine("shell", level("overview.backgroundBlur", "Blur", 0, 1, 0.01, "percent")),
                 onEngine("shell", level("overview.backgroundBrightness", "Brightness with windows", 0, 1, 0.01, "percent")),
                 onEngine("shell", toggle("overview.smoothAnimation", "Blur grows with the opening"))
-            ] }
-        ]
-    },
-    {
-        id: "behavior", summary: "How the overview, search and keys respond", title: "Behavior", glyph: "tune",
-        sections: [
+            ] },
             { title: "Overview", rows: [
                 onEngine("shell", choice("overview.mode", "Windows", [["default", "Spread out"], ["static", "Stay in place"], ["hover", "Spread under the pointer"]])),
                 choice("overview.startup", "When the session starts", [["desktop", "Desktop"], ["overview", "Overview"], ["apps", "App grid"]]),
@@ -255,17 +183,6 @@ var pages = [
                 choice("overview.highlight", "Matches in results", [["bold", "Bold"], ["underline", "Underlined"], ["none", "Unmarked"]]),
                 toggle("overview.pageShortcuts", "Page keys switch workspaces")
             ] },
-            { title: "Super key", rows: [
-                choice("overview.superKey", "One press", superActions),
-                choice("overview.superKeyDouble", "Two presses", superActions)
-            ] },
-            { title: "Hot corner", rows: [
-                choice("overview.hotCorner", "Place", [["none", "Off"], ["topLeft", "Top left"], ["topRight", "Top right"], ["bottomLeft", "Bottom left"],
-                                                       ["bottomRight", "Bottom right"], ["topEdge", "Top edge"], ["bottomEdge", "Bottom edge"]]),
-                choice("overview.hotCornerAction", "Opens", [["none", "Nothing"], ["windows", "Windows"], ["apps", "App grid"], ["searchWindows", "Search windows"]]),
-                toggle("overview.hotCornerFullscreen", "Works over a fullscreen window"),
-                toggle("overview.hotCornerRipples", "Ripple of light where it is hit")
-            ] },
             { title: "Windows in the overview", rows: [
                 choice("windows.iconSize", "App icon", [[64, "Large"], [48, "Medium"], [32, "Small"], [22, "Tiny"], [0, "None"]]),
                 choice("windows.titlePosition", "Title", [["below", "Below, under the pointer"], ["inside", "Inside, under the pointer"], ["insideAlways", "Inside, always"],
@@ -276,7 +193,84 @@ var pages = [
                 choice("windows.middleClick", "Middle click", windowActions),
                 choice("windows.rightClick", "Right click", windowActions)
             ] },
+            { title: "Search", rows: [
+                toggle("search.showEntry", "Always show the search field"),
+                toggle("search.center", "Centre the field"),
+                level("search.width", "Width", 0.5, 2, 0.05, "times"),
+                level("search.maxRows", "Rows for each kind of result", 1, 20, 1)
+            ] },
+            { title: "Super key", rows: [
+                choice("overview.superKey", "One press", superActions),
+                choice("overview.superKeyDouble", "Two presses", superActions)
+            ] },
+            { title: "Hot corner", rows: [
+                choice("overview.hotCorner", "Place", [["none", "Off"], ["topLeft", "Top left"], ["topRight", "Top right"], ["bottomLeft", "Bottom left"],
+                                                       ["bottomRight", "Bottom right"], ["topEdge", "Top edge"], ["bottomEdge", "Bottom edge"]]),
+                choice("overview.hotCornerAction", "Opens", [["none", "Nothing"], ["windows", "Windows"], ["apps", "App grid"], ["searchWindows", "Search windows"]]),
+                toggle("overview.hotCornerFullscreen", "Works over a fullscreen window"),
+                toggle("overview.hotCornerRipples", "Ripple of light where it is hit")
+            ] }
+        ]
+    },
+    {
+        id: "workspaces", summary: "The strip, the preview and the switcher", title: "Workspaces", glyph: "layers",
+        sections: [
+            { title: "Workspace strip", rows: [
+                choice("thumbnails.position", "Position", edges),
+                level("thumbnails.adjust", "Shift along the edge", -1, 1, 0.05),
+                level("thumbnails.scale", "Size", 0.05, 0.3, 0.01, "percent"),
+                toggle("thumbnails.fullLength", "Glass along the whole edge"),
+                toggle("thumbnails.background", "Glass behind the strip"),
+                choice("thumbnails.labels", "Labels", [["none", "None"], ["index", "Number"], ["indexApp", "Number and app"],
+                                                       ["app", "App"], ["name", "Workspace name"], ["windowTitle", "Window title"]]),
+                toggle("thumbnails.labelsOnHover", "Labels only under the pointer"),
+                choice("thumbnails.closeButton", "Close workspace key", [["hidden", "Hidden"], ["click", "One click"],
+                                                                         ["doubleClick", "Double click"], ["ctrlClick", "Ctrl and click"]])
+            ] },
+            { title: "Other screens", rows: [
+                choice("thumbnails.secondaryPosition", "Strip position", [["same", "Same as the main screen"], ["start", "Start"],
+                                                                          ["end", "End"], ["hidden", "Hidden"]]),
+                level("thumbnails.secondaryScale", "Strip size", 0.05, 0.3, 0.01, "percent"),
+                level("thumbnails.secondaryAdjust", "Strip shift", -1, 1, 0.05),
+                level("stage.secondaryScale", "Workspace size", 0.5, 1, 0.01, "percent"),
+                toggle("stage.secondaryShift", "Leave room for the strip")
+            ] },
+            { title: "Workspace preview", rows: [
+                level("stage.scale", "Size", 0.5, 1, 0.01, "percent"),
+                level("stage.radius", "Corner radius", 0, 60, 1, "px"),
+                level("stage.spacing", "Space between workspaces", 0, 120, 1, "px"),
+                toggle("stage.adjacent", "Show the workspaces beside it"),
+                toggle("stage.background", "Wallpaper on each workspace")
+            ] },
+            { title: "Workspace switcher", rows: [
+                choice("switcher.popup", "Popup", [["off", "Off"], ["current", "Focused screen"], ["all", "Every screen"]]),
+                choice("switcher.popupScope", "Popup draws", [["all", "Every workspace"], ["active", "Only the one reached"]]),
+                choice("switcher.mode", "Movement", [["default", "Spring"], ["static", "Jump"]]),
+                choice("switcher.animation", "Popup arrives", arrivals),
+                toggle("switcher.wrap", "Wrap around at the ends"),
+                toggle("switcher.ignoreLast", "Skip the empty last workspace"),
+                level("switcher.horizontal", "Horizontal position", 0, 1, 0.01, "percent"),
+                level("switcher.vertical", "Vertical position", 0, 1, 0.01, "percent"),
+                level("switcher.timeout", "Stays for", 100, 3000, 50, "ms")
+            ] }
+        ]
+    },
+    {
+        id: "dock", summary: "The dash beside the overview and the dock on the desktop", title: "Dash and dock", glyph: "pin",
+        sections: [
             { title: "Dash", rows: [
+                choice("dash.position", "Position", edges),
+                level("dash.adjust", "Shift along the edge", -1, 1, 0.05),
+                toggle("dash.centerToWorkspaces", "Centre on the workspace preview"),
+                level("dash.iconSize", "Icon size", 16, 96, 1, "px", "", fitted),
+                choice("dash.showApps", "App grid key", [["start", "First"], ["end", "Last"], ["hidden", "Hidden"]]),
+                toggle("dash.runningDots", "Mark running apps"),
+                choice("dash.runningStyle", "Running mark", [["dot", "Dot"], ["line", "Line"]]),
+                choice("dash.tone", "Tone", [["default", "Glass"], ["light", "Light"], ["dark", "Dark"]]),
+                level("dash.opacity", "Glass opacity", 0, 1, 0.05, "percent"),
+                level("dash.radius", "Corner radius", 0, 48, 1, "px")
+            ] },
+            { title: "Clicks and menu", rows: [
                 choice("dash.click", "Click on an app", [["activate", "Focus or open"], ["workspaceFirst", "Go to its workspace"],
                                                          ["newWindow", "Open a new window"], ["preferCurrent", "Prefer one on this workspace"]]),
                 choice("dash.scroll", "Scroll over an app", [["none", "Nothing"], ["workspace", "Switch workspace"], ["cycleWindows", "Its windows here"],
@@ -287,14 +281,21 @@ var pages = [
                 toggle("dash.menuMoveApp", "Menu offers moving the app here"),
                 toggle("dash.menuThumbnail", "Menu offers a floating thumbnail")
             ] },
-            { title: "Motion", rows: [
-                level("look.motion", "Amount of movement", 0, 2, 0.05, "times", "At zero nothing animates"),
-                level("motion.speed", "Animation length", 0.25, 3, 0.05, "times", "Under one is faster"),
-                choice("motion.workspaces", "Live workspaces", [["none", "None"], ["activeOnly", "Only the active one"], ["all", "All of them"]])
-            ] },
-            { title: "Windows asking for attention", rows: [
-                choice("attention.mode", "When one asks", [["show", "Notify"], ["focus", "Go to it"], ["hide", "Ignore it"]]),
-                toggle("attention.favoritesNotify", "Notify only for pinned apps")
+            { title: "Dock", rows: [
+                choice("dock.position", "Position", [["bottom", "Bottom"], ["left", "Left"], ["right", "Right"]]),
+                choice("dock.visibility", "Shown", [["always", "Always"], ["desktop", "On an empty desktop"],
+                                                    ["hover", "Only at the pointer"]],
+                       "Away, it comes back when the pointer reaches the edge"),
+                level("dock.iconSize", "Icon size", 16, 96, 1, "px"),
+                level("dock.magnify", "Swell under the pointer", 0, 1, 0.05, "percent"),
+                toggle("dock.previews", "Window previews", "Resting on an icon shows its windows"),
+                toggle("dock.clickMinimizes", "Click the app in front to hide it"),
+                toggle("dock.appGrid", "App grid key"),
+                choice("dock.tone", "Tone", [["default", "Glass"], ["light", "Light"], ["dark", "Dark"]]),
+                level("dock.opacity", "Glass opacity", 0, 1, 0.05, "percent"),
+                level("dock.radius", "Corner radius", 0, 48, 1, "px"),
+                level("dock.margin", "Space from the edge", 0, 48, 1, "px"),
+                screens("dock.screenList", "Screens", "With none marked it shows on all of them")
             ] }
         ]
     },
@@ -349,7 +350,7 @@ var pages = [
         ]
     },
     {
-        id: "modules", summary: "Turn each part of NiHiL on or off", title: "Modules", glyph: "widgets",
+        id: "modules", summary: "Turn each part on or off and shape its panels", title: "Modules", glyph: "widgets",
         sections: [
             { title: "Surfaces", rows: [
                 toggle("modules.panel", "Panel"),
@@ -363,6 +364,14 @@ var pages = [
                 toggle("modules.osd", "Volume and brightness popup"),
                 toggle("modules.notifications", "Notification popups")
             ] },
+            { title: "Dashboard", rows: [
+                choice("dashboard.sidebar", "Sidebar", [["full", "Icons and names"], ["icons", "Icons only"]]),
+                level("dashboard.width", "Width", 860, 1600, 10, "px"),
+                level("dashboard.height", "Height", 520, 960, 10, "px"),
+                level("dashboard.dim", "Dim the desktop behind", 0, 0.6, 0.01, "percent"),
+                toggle("modules.media", "Media page"),
+                toggle("modules.focus", "Focus page", "Tasks, a timer and a note")
+            ] },
             { title: "Volume and brightness popup", rows: [
                 choice("osd.position", "Position", [["off", "Off"], ["center", "Centre"]].concat(corners)),
                 level("osd.holdMs", "Stays for", 400, 5000, 100, "ms")
@@ -374,6 +383,10 @@ var pages = [
             { title: "Lock screen", rows: [
                 toggle("lock.blur", "Blur the wallpaper"),
                 toggle("lock.showBattery", "Show the battery")
+            ] },
+            { title: "Windows asking for attention", rows: [
+                choice("attention.mode", "When one asks", [["show", "Notify"], ["focus", "Go to it"], ["hide", "Ignore it"]]),
+                toggle("attention.favoritesNotify", "Notify only for pinned apps")
             ] }
         ]
     },

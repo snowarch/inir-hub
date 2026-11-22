@@ -6,6 +6,8 @@ SettingRow 1.0 SettingRow.qml
 ChoiceMenu 1.0 ChoiceMenu.qml
 ProfilesView 1.0 ProfilesView.qml
 AboutView 1.0 AboutView.qml
+HomeView 1.0 HomeView.qml
+PageBanner 1.0 PageBanner.qml
 NihilSettingsView 1.0 NihilSettingsView.qml
 NihilSettingsHost 1.0 NihilSettingsHost.qml
 WindowGrip 1.0 WindowGrip.qml
