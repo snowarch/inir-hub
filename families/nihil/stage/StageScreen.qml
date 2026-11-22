@@ -99,10 +99,12 @@ Scope {
         readonly property real gap: NihilStyle.s(10)
         readonly property real margin: NihilStyle.barFloats ? NihilStyle.barMargin : 0
 
+        // Only what is on show takes the pointer: a tag that folded away keeps its last size, and held the windows under
+        // it (the banner's last card at the top, the level at the bottom) until a page opened and closed again.
         readonly property Region rest: Region {
-            Region { item: barBox }
-            Region { item: osdTag }
-            Region { item: bannerTag }
+            Region { item: barBox.visible ? barBox : null }
+            Region { item: osdTag.visible ? osdTag : null }
+            Region { item: bannerTag.visible ? bannerTag : null }
         }
 
         // Only the glass on show is blurred, each pane by its own region: it moves with the pane and stays a pixel inside it.
