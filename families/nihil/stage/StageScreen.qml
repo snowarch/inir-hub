@@ -102,7 +102,10 @@ Scope {
         // Only what is on show takes the pointer: a tag that folded away keeps its last size, and held the windows under
         // it (the banner's last card at the top, the level at the bottom) until a page opened and closed again.
         readonly property Region rest: Region {
-            Region { item: barBox.visible ? barBox : null }
+            Region { item: barBox.visible && !bar.islands ? barBox : null }
+            Region { item: barBox.visible && bar.islandItems[0].visible ? bar.islandItems[0] : null }
+            Region { item: barBox.visible && bar.islandItems[1].visible ? bar.islandItems[1] : null }
+            Region { item: barBox.visible && bar.islandItems[2].visible ? bar.islandItems[2] : null }
             Region { item: osdTag.visible ? osdTag : null }
             Region { item: bannerTag.visible ? bannerTag : null }
         }
@@ -111,7 +114,7 @@ Scope {
         BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur ? glassZone : null
         Region {
             id: glassZone
-            regions: [bar.glass.region, dashboardLoader.item?.glass?.region ?? null, osdGlass.region, bannerGlass.region, veilZone]
+            regions: [bar.glass.region].concat(bar.islandRegions, [dashboardLoader.item?.glass?.region ?? null, osdGlass.region, bannerGlass.region, veilZone])
         }
         Region {
             id: veilZone
@@ -201,15 +204,24 @@ Scope {
             }
         }
 
-        // A tag stands in its corner of the screen, clear of the bar.
+        // A tag stands in its corner of the screen, clear of the bar, and clear of the dock where it rests (unless the
+        // dock only comes to the pointer).
+        readonly property var dockBody: (stage.nihil?.dock?.visibility ?? "desktop") === "pointer" ? null
+            : DesktopArrange.bodiesOf(stage.output).find(body => body.id === "@dock") ?? null
+        readonly property string dockEdge: stage.nihil?.dock?.position ?? "bottom"
         function tagX(position: string, width: real): real {
-            const left = chassis.gap + (stage.edge === "left" ? chassis.barSpace : 0)
-            const right = chassis.width - chassis.gap - width - (stage.edge === "right" ? chassis.barSpace : 0)
+            const dock = chassis.dockBody
+            const left = Math.max(chassis.gap + (stage.edge === "left" ? chassis.barSpace : 0),
+                dock && chassis.dockEdge === "left" ? dock.x + dock.w + chassis.gap : 0)
+            const right = Math.min(chassis.width - chassis.gap - width - (stage.edge === "right" ? chassis.barSpace : 0),
+                dock && chassis.dockEdge === "right" ? dock.x - chassis.gap - width : chassis.width)
             return position.endsWith("Left") ? left : position.endsWith("Right") ? right : (left + right) / 2
         }
         function tagY(position: string, height: real): real {
+            const dock = chassis.dockBody
             const top = chassis.gap + (stage.edge === "top" ? chassis.barSpace : 0)
-            const bottom = chassis.height - chassis.gap - height - (stage.edge === "bottom" ? chassis.barSpace : 0)
+            const bottom = Math.min(chassis.height - chassis.gap - height - (stage.edge === "bottom" ? chassis.barSpace : 0),
+                dock && chassis.dockEdge !== "left" && chassis.dockEdge !== "right" ? dock.y - chassis.gap - height : chassis.height)
             return position.startsWith("top") ? top : position.startsWith("bottom") ? bottom : (top + bottom) / 2
         }
         // Which way a tag arrives from: the edge it stands nearest.

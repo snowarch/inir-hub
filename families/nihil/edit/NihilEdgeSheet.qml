@@ -365,8 +365,8 @@ Item {
                     Caption { text: Translation.tr("Style") }
                     NSegmented {
                         width: parent.width
-                        options: [{ value: "float", label: "Floating" }, { value: "edge", label: "Attached" }]
-                        current: NihilStyle.barFloats ? "float" : "edge"
+                        options: [{ value: "float", label: "Floating" }, { value: "islands", label: "Islands" }, { value: "edge", label: "Attached" }]
+                        current: ["edge", "islands"].includes(root.nihil.panel?.style) ? root.nihil.panel.style : "float"
                         accessibleName: Translation.tr("Style")
                         onPicked: value => root.set("panel.style", value)
                     }

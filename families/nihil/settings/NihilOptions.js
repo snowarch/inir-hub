@@ -137,9 +137,9 @@ var pages = [
         sections: [
             { title: "Bar", module: "modules.panel", rows: [
                 choice("panel.position", "Edge", [["left", "Left"], ["right", "Right"], ["top", "Top"], ["bottom", "Bottom"]]),
-                choice("panel.style", "Style", [["float", "Floating"], ["edge", "Attached"]]),
+                choice("panel.style", "Style", [["float", "Floating"], ["islands", "Islands"], ["edge", "Attached"]]),
                 level("panel.thickness", "Thickness", 40, 72, 1, "px"),
-                when(level("panel.margin", "Space from the edge", 0, 32, 1, "px"), "nihil.panel.style=float"),
+                when(level("panel.margin", "Space from the edge", 0, 32, 1, "px"), "nihil.panel.style!=edge"),
                 choice("panel.visibility", "Shown", [["always", "Always"], ["desktop", "On an empty desktop"],
                                                      ["overview", "In the overview"], ["hidden", "Never"]]),
                 when(choice("panel.overviewStyle", "In the overview", [["same", "Keep the glass"], ["transparent", "Transparent"]]), "nihil.panel.visibility!=hidden"),

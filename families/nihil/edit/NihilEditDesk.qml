@@ -447,10 +447,15 @@ Scope {
                 const room = (desk.nihilOptions.panel?.visibility ?? "always") !== "hidden" ? NihilStyle.barSpace : 0
                 const edge = NihilStyle.barEdge
                 const sw = desk.width, sh = desk.height
-                const left = gap + (edge === "left" ? room : 0)
-                const right = sw - gap - w - (edge === "right" ? room : 0)
+                // Clear of the dock where it rests, as the stage does.
+                const dock = (desk.nihilOptions.dock?.visibility ?? "desktop") === "pointer" ? null
+                    : desk.bodies.find(body => body.id === "@dock") ?? null
+                const dockEdge = desk.nihilOptions.dock?.position ?? "bottom"
+                const left = Math.max(gap + (edge === "left" ? room : 0), dock && dockEdge === "left" ? dock.x + dock.w + gap : 0)
+                const right = Math.min(sw - gap - w - (edge === "right" ? room : 0), dock && dockEdge === "right" ? dock.x - gap - w : sw)
                 const top = gap + (edge === "top" ? room : 0)
-                const bottom = sh - gap - h - (edge === "bottom" ? room : 0)
+                const bottom = Math.min(sh - gap - h - (edge === "bottom" ? room : 0),
+                    dock && dockEdge !== "left" && dockEdge !== "right" ? dock.y - gap - h : sh)
                 const x = position.endsWith("Left") ? left : position.endsWith("Right") ? right : (left + right) / 2
                 const y = position.startsWith("top") ? top : position.startsWith("bottom") ? bottom : (top + bottom) / 2
                 return desk.onCard(x, y, w, h)

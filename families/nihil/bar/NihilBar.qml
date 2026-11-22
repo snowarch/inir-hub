@@ -35,6 +35,10 @@ Item {
     readonly property alias glass: body
     // In the overview the bar may drop its glass and keep only its keys.
     property bool clear: false
+    // "islands": each zone on a pane of its own, as long as what it holds, the screen showing between them.
+    readonly property bool islands: String(bar.panel?.style ?? "float") === "islands"
+    readonly property var islandRegions: [startIsland.region, centerIsland.region, endIsland.region]
+    readonly property var islandItems: [startIsland, centerIsland, endIsland]
 
     // The parts in their order along the bar, and the zone each one stands in.
     readonly property var order: ["logo", "workspaces", "windows", "media", "tray", "status", "clock", "power"]
@@ -60,10 +64,39 @@ Item {
         radius: NihilStyle.barFloats ? Math.min(NihilStyle.r(26), NihilStyle.barThickness / 2) : 0
         shadow: NihilStyle.barFloats ? 1 : 0
         followPointer: true
-        opacity: bar.clear ? 0 : 1
+        opacity: bar.clear || bar.islands ? 0 : 1
         visible: opacity > 0.01
         Behavior on opacity { NumberAnimation { duration: NihilStyle.durationMedium } }
     }
+
+    // One island: the pane under one zone's parts, from its packed end to its last part. A zone packs one spacing
+    // past its last part (the filler's), which the island leaves out.
+    component Island: NGlass {
+        id: island
+        required property Item zone
+        property bool atEnd: false
+        readonly property real inset: NihilStyle.s(6)
+        readonly property real room: bar.vertical ? island.zone.height : island.zone.width
+        readonly property real span: island.zone.parts.length === 0 ? 0
+            : Math.max(0, Math.min((bar.vertical ? island.zone.implicitHeight : island.zone.implicitWidth) - NihilStyle.s(4), island.room))
+        readonly property real from: (bar.vertical ? island.zone.y : island.zone.x) + (island.atEnd ? island.room - island.span : 0)
+        x: bar.vertical ? 0 : track.x + island.from - island.inset
+        y: bar.vertical ? track.y + island.from - island.inset : 0
+        width: bar.vertical ? bar.width : island.span + island.inset * 2
+        height: bar.vertical ? island.span + island.inset * 2 : bar.height
+        radius: Math.min(NihilStyle.r(26), NihilStyle.barThickness / 2)
+        followPointer: true
+        opacity: bar.islands && !bar.clear && island.zone.visible && island.span > 0 ? 1 : 0
+        visible: opacity > 0.01
+        Behavior on opacity { NumberAnimation { duration: NihilStyle.durationMedium } }
+        Behavior on x { enabled: island.visible; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+        Behavior on y { enabled: island.visible; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+        Behavior on width { enabled: island.visible; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+        Behavior on height { enabled: island.visible; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+    }
+    Island { id: startIsland; zone: start }
+    Island { id: centerIsland; zone: center }
+    Island { id: endIsland; zone: end; atEnd: true }
 
     // A round key: quiet glass, a brighter plate under the pointer, solid accent when on.
     component BarKey: MouseArea {
