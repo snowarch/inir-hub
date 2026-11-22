@@ -268,8 +268,7 @@ PanelWindow {
         Grid {
             id: strip
             visible: root.stripShown
-            rows: root.thumbsVertical ? -1 : 1
-            columns: root.thumbsVertical ? 1 : -1
+            columns: root.thumbsVertical ? 1 : Math.max(1, children.length)
             spacing: NihilStyle.s(10)
             readonly property real dashLeft: root.dashAt === "left" ? dash.width + root.margin : 0
             readonly property real dashRight: root.dashAt === "right" ? dash.width + root.margin : 0

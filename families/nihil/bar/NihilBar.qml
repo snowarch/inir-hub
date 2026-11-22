@@ -319,8 +319,7 @@ Item {
             Grid {
                 x: bar.vertical ? 0 : list.lead
                 y: bar.vertical ? list.lead : 0
-                rows: bar.vertical ? -1 : 1
-                columns: bar.vertical ? 1 : -1
+                columns: bar.vertical ? 1 : Math.max(1, children.length)
                 spacing: NihilStyle.s(2)
                 Repeater {
                     model: bar.windows.slice(0, list.fits)
@@ -512,8 +511,7 @@ Item {
             Grid {
                 id: machine
                 anchors.centerIn: parent
-                rows: bar.vertical ? -1 : 1
-                columns: bar.vertical ? 1 : -1
+                columns: bar.vertical ? 1 : Math.max(1, children.length)
                 spacing: NihilStyle.s(9)
                 NIcon {
                     text: Network.ethernet ? "lan" : Network.wifiEnabled ? "wifi" : "wifi_off"

@@ -49,8 +49,7 @@ NGlass {
         visible: root.showsWindows
         x: root.pad
         y: NihilStyle.s(36)
-        rows: root.vertical ? -1 : 1
-        columns: root.vertical ? 1 : -1
+        columns: root.vertical ? 1 : Math.max(1, children.length)
         spacing: NihilStyle.s(8)
         Repeater {
             model: root.showsWindows ? root.windows : []
