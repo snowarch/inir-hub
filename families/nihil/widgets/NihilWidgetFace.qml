@@ -2,6 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Effects
+import Quickshell
+import Quickshell.Widgets
+import qs
 import qs.services
 import qs.modules.common.functions
 import qs.modules.nihil.style
@@ -49,6 +52,74 @@ Item {
 
     function dp(value: real): real {
         return Math.round(NihilStyle.s(value) * root.widget.scaleFactor)
+    }
+
+    // Glass blurs what lies under it, as the bar's does. A widget sits on the desktop's own surface, where the
+    // compositor has nothing under it to blur, so the face blurs the desktop's wallpaper layer itself. The layer is copied
+    // again only when it or the widget moved, or on its own paced beat (`wallpaperLayerFrame`), never every frame.
+    Loader {
+        anchors.fill: parent
+        active: NihilStyle.blur && root.plated && !root.clear
+        sourceComponent: ClippingRectangle {
+            id: frost
+            readonly property var host: root.QsWindow?.window ?? null
+            readonly property Item desktopLayer: frost.host?.wallpaperLayer ?? null
+            readonly property int layerRevision: frost.host?.wallpaperLayerRevision ?? 0
+            readonly property int layerFrame: frost.host?.wallpaperLayerFrame ?? 0
+            readonly property bool moving: settling.running || GlobalStates.widgetEditMode
+                || Boolean(frost.host?.wallpaperLayerAnimating)
+            readonly property point at: {
+                void (root.widget.x + root.widget.y + (root.widget.parent?.x ?? 0) + (root.widget.parent?.y ?? 0))
+                return frost.desktopLayer ? root.mapToItem(frost.desktopLayer, 0, 0) : Qt.point(root.widget.x, root.widget.y)
+            }
+            readonly property real blurMax: 48
+            // Wide enough for the blur to find picture all round, so the rim does not darken.
+            readonly property real margin: Math.ceil(2 * frost.blurMax) + NihilStyle.s(8)
+            // Parallax and a fading wallpaper run on for about a second after the bump that announced them.
+            Timer { id: settling; interval: 1500 }
+            onLayerRevisionChanged: settling.restart()
+            onLayerFrameChanged: if (!frost.moving) crop.scheduleUpdate()
+            onAtChanged: crop.scheduleUpdate()
+            onWidthChanged: crop.scheduleUpdate()
+            onHeightChanged: crop.scheduleUpdate()
+            radius: root.radius
+            color: "transparent"
+            visible: frost.desktopLayer !== null || wallpaper.status === Image.Ready
+
+            Image {
+                id: wallpaper
+                visible: false
+                width: root.widget.screenWidth
+                height: root.widget.screenHeight
+                source: frost.desktopLayer ? "" : WallpaperListener.wallpaperUrlForScreen(root.QsWindow?.window?.screen ?? null)
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                sourceSize.width: Math.round(root.widget.screenWidth / 2)
+                sourceSize.height: Math.round(root.widget.screenHeight / 2)
+                onStatusChanged: crop.scheduleUpdate()
+            }
+            // Blurred at half resolution, so the blur reaches as far on screen as the compositor's does under the bar.
+            ShaderEffectSource {
+                id: crop
+                x: -frost.margin
+                y: -frost.margin
+                width: root.width + frost.margin * 2
+                height: root.height + frost.margin * 2
+                sourceItem: frost.desktopLayer ?? wallpaper
+                live: frost.moving
+                sourceRect: Qt.rect(frost.at.x - frost.margin, frost.at.y - frost.margin, crop.width, crop.height)
+                textureSize: Qt.size(Math.max(1, Math.round(crop.width / 2)), Math.max(1, Math.round(crop.height / 2)))
+                smooth: true
+                layer.enabled: true
+                layer.textureSize: crop.textureSize
+                layer.effect: MultiEffect {
+                    blurEnabled: true
+                    blur: 1
+                    blurMax: frost.blurMax
+                    saturation: 0.2
+                }
+            }
+        }
     }
 
     NGlass {
