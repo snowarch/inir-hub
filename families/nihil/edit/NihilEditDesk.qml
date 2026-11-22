@@ -20,7 +20,7 @@ Scope {
     // Where NiHiL's bar, dock and popups sit is part of the arranging: Undo and Cancel take it back with the widgets.
     Component.onCompleted: DesktopEditHistory.familyPaths = ["nihil.panel.position", "nihil.panel.style", "nihil.panel.visibility",
         "nihil.modules.dock", "nihil.dock.position", "nihil.dock.visibility", "nihil.modules.notifications", "nihil.notifications.position",
-        "nihil.modules.osd", "nihil.osd.position"]
+        "nihil.modules.osd", "nihil.osd.position", "nihil.panel.thickness", "nihil.dock.iconSize"]
     Component.onDestruction: DesktopEditHistory.familyPaths = []
 
     Variants {
@@ -426,6 +426,39 @@ Scope {
                 onReleased: if (cardKey.moved) desk.carryDrop()
                 onCanceled: desk.carryEnd()
                 onClicked: if (!cardKey.moved) desk.showEdges(cardKey.part, true)
+                // A grip on the side away from the edge: drawn out or in, the bar grows thicker or thinner, the dock's
+                // icons larger or smaller. What it comes to shows while held; it is written on release.
+                MouseArea {
+                    id: grip
+                    readonly property string edge: cardKey.part === "bar" ? NihilStyle.barEdge : (desk.nihilOptions.dock?.position ?? "bottom")
+                    readonly property bool across: grip.edge === "left" || grip.edge === "right"
+                    z: 1
+                    width: grip.across ? NihilStyle.s(14) : Math.min(NihilStyle.s(72), parent.width)
+                    height: grip.across ? Math.min(NihilStyle.s(72), parent.height) : NihilStyle.s(14)
+                    x: grip.edge === "left" ? parent.width - width : grip.edge === "right" ? 0 : (parent.width - width) / 2
+                    y: grip.edge === "top" ? parent.height - height : grip.edge === "bottom" ? 0 : (parent.height - height) / 2
+                    visible: desk.carry.length === 0
+                    hoverEnabled: true
+                    preventStealing: true
+                    cursorShape: grip.across ? Qt.SizeHorCursor : Qt.SizeVerCursor
+                    Accessible.role: Accessible.Grip
+                    Accessible.name: cardKey.part === "bar" ? Translation.tr("Thickness") : Translation.tr("Icon size")
+                    onPositionChanged: mouse => {
+                        if (grip.pressed)
+                            desk.sizeTo(cardKey.part, cardKey.x + grip.x + mouse.x, cardKey.y + grip.y + mouse.y)
+                    }
+                    onReleased: desk.sizeDrop()
+                    onCanceled: desk.sizeEnd()
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: grip.across ? NihilStyle.s(4) : NihilStyle.s(36)
+                        height: grip.across ? NihilStyle.s(36) : NihilStyle.s(4)
+                        radius: NihilStyle.s(2)
+                        color: NihilStyle.accent
+                        opacity: grip.pressed || grip.containsMouse ? 1 : cardKey.containsMouse ? 0.6 : 0
+                        Behavior on opacity { NumberAnimation { duration: NihilStyle.durationShort } }
+                    }
+                }
                 Rectangle {
                     anchors.fill: parent
                     radius: (cardKey.body?.radius ?? 0) * desk.card.s
@@ -564,6 +597,45 @@ Scope {
                 desk.carryEnd()
             }
             function carryEnd(): void { desk.carry = "" }
+            // ── The bar's thickness and the dock's icon size, drawn by their grip ──
+            property string sizing: ""
+            property int sizeValue: 0
+            property rect sizeRect: Qt.rect(0, 0, 0, 0)
+            readonly property var sizePaths: ({ bar: "nihil.panel.thickness", dock: "nihil.dock.iconSize" })
+            function sizeTo(part: string, px: real, py: real): void {
+                const c = desk.card, sw = desk.width, sh = desk.height, unit = NihilStyle.s(1)
+                const dx = (px - c.x) / c.s, dy = (py - c.y) / c.s
+                const away = edge => edge === "top" ? dy : edge === "bottom" ? sh - dy : edge === "left" ? dx : sw - dx
+                if (part === "bar") {
+                    const edge = NihilStyle.barEdge
+                    const value = Math.round(NihilStyle.clamp((away(edge) - NihilStyle.barMargin) / unit, 40, 72))
+                    const t = NihilStyle.barMargin + value * unit
+                    const band = ({ top: [0, 0, sw, t], bottom: [0, sh - t, sw, t], left: [0, 0, t, sh], right: [sw - t, 0, t, sh] })[edge]
+                    desk.sizeRect = desk.onCard(band[0], band[1], band[2], band[3])
+                    desk.sizeValue = value
+                } else {
+                    const body = desk.bodies.find(entry => entry.id === "@dock")
+                    if (!body)
+                        return
+                    const edge = desk.nihilOptions.dock?.position ?? "bottom"
+                    const thick = Math.min(body.w, body.h), length = Math.max(body.w, body.h)
+                    const gap = edge === "left" ? body.x : edge === "right" ? sw - body.x - body.w : sh - body.y - body.h
+                    const now = Number(desk.nihilOptions.dock?.iconSize ?? 36)
+                    const value = Math.round(NihilStyle.clamp(now * (away(edge) - gap) / Math.max(1, thick), 16, 96))
+                    const t = thick * value / now, l = length * value / now
+                    desk.sizeRect = edge === "left" ? desk.onCard(gap, (sh - l) / 2, t, l)
+                        : edge === "right" ? desk.onCard(sw - gap - t, (sh - l) / 2, t, l)
+                        : desk.onCard((sw - l) / 2, sh - gap - t, l, t)
+                    desk.sizeValue = value
+                }
+                desk.sizing = part
+            }
+            function sizeDrop(): void {
+                if (desk.sizing.length > 0 && Number(Config.getNestedValue(desk.sizePaths[desk.sizing], 0)) !== desk.sizeValue)
+                    Config.setNestedValue(desk.sizePaths[desk.sizing], desk.sizeValue)
+                desk.sizeEnd()
+            }
+            function sizeEnd(): void { desk.sizing = "" }
             // The edge of the bar: a band as thick as the bar's room.
             function barBand(edge: string): rect {
                 const t = NihilStyle.barSpace, sw = desk.width, sh = desk.height
@@ -606,13 +678,14 @@ Scope {
             // While carrying, the whole window takes the pointer, so the hand is never dropped on the way.
             Item {
                 id: carryHit
-                width: desk.carry.length > 0 ? desk.width : 0
-                height: desk.carry.length > 0 ? desk.height : 0
+                width: desk.carry.length > 0 || desk.sizing.length > 0 ? desk.width : 0
+                height: desk.carry.length > 0 || desk.sizing.length > 0 ? desk.height : 0
             }
             // Where it lands, lit; it moves to the next place as the hand crosses into it.
             Rectangle {
                 id: landingMark
-                readonly property rect at: desk.landing?.at ?? Qt.rect(0, 0, 0, 0)
+                readonly property bool sizing: desk.sizing.length > 0
+                readonly property rect at: landingMark.sizing ? desk.sizeRect : desk.landing?.at ?? Qt.rect(0, 0, 0, 0)
                 z: 49
                 x: landingMark.at.x
                 y: landingMark.at.y
@@ -622,13 +695,31 @@ Scope {
                 color: Qt.alpha(NihilStyle.accent, 0.18)
                 border.width: NihilStyle.s(2)
                 border.color: NihilStyle.accent
-                opacity: desk.carry.length > 0 ? 1 : 0
+                opacity: desk.carry.length > 0 || landingMark.sizing ? 1 : 0
                 visible: opacity > 0.01
+                // The size it comes to, while a grip is held.
+                Rectangle {
+                    anchors.centerIn: parent
+                    visible: landingMark.sizing
+                    width: sizeText.implicitWidth + NihilStyle.s(20)
+                    height: NihilStyle.s(28)
+                    radius: height / 2
+                    color: NihilStyle.accent
+                    NText {
+                        id: sizeText
+                        anchors.centerIn: parent
+                        text: desk.sizeValue + " px"
+                        figures: true
+                        font.pixelSize: NihilStyle.textSmall
+                        font.weight: Font.DemiBold
+                        color: NihilStyle.accentText
+                    }
+                }
                 Behavior on opacity { NumberAnimation { duration: NihilStyle.durationShort } }
-                Behavior on x { enabled: landingMark.visible; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
-                Behavior on y { enabled: landingMark.visible; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
-                Behavior on width { enabled: landingMark.visible; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
-                Behavior on height { enabled: landingMark.visible; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+                Behavior on x { enabled: landingMark.visible && !landingMark.sizing; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+                Behavior on y { enabled: landingMark.visible && !landingMark.sizing; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+                Behavior on width { enabled: landingMark.visible && !landingMark.sizing; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+                Behavior on height { enabled: landingMark.visible && !landingMark.sizing; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
             }
             // What is in hand, under the pointer.
             Rectangle {
