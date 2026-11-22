@@ -105,42 +105,16 @@ Scope {
             Region { item: bannerTag }
         }
 
-        // Only the glass on show is blurred.
+        // Only the glass on show is blurred, each pane by its own region: it moves with the pane and stays a pixel inside it.
         BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur ? glassZone : null
         Region {
             id: glassZone
-            Region {
-                x: barBox.x
-                y: barBox.y
-                width: barShown.value > 0.5 && !stage.clear ? barBox.width : 0
-                height: barShown.value > 0.5 && !stage.clear ? barBox.height : 0
-                radius: bar.glass.radius
-            }
-            Region {
-                x: dashboardBox.x
-                y: dashboardBox.y
-                width: dashboardShown.value > 0.6 ? dashboardBox.width : 0
-                height: dashboardShown.value > 0.6 ? dashboardBox.height : 0
-                radius: NihilStyle.radiusWindow
-            }
-            Region {
-                x: osdTag.x
-                y: osdTag.y
-                width: osdTag.opacity > 0.6 ? osdTag.width : 0
-                height: osdTag.opacity > 0.6 ? osdTag.height : 0
-                radius: osdGlass.radius
-            }
-            Region {
-                x: bannerTag.x
-                y: bannerTag.y
-                width: bannerTag.opacity > 0.6 ? bannerTag.width : 0
-                height: bannerTag.opacity > 0.6 ? bannerTag.height : 0
-                radius: bannerGlass.radius
-            }
-            Region {
-                width: ringShown.value > 0.5 ? veil.width : 0
-                height: ringShown.value > 0.5 ? veil.height : 0
-            }
+            regions: [bar.glass.region, dashboardLoader.item?.glass?.region ?? null, osdGlass.region, bannerGlass.region, veilZone]
+        }
+        Region {
+            id: veilZone
+            width: ringShown.value > 0.5 ? veil.width : 0
+            height: ringShown.value > 0.5 ? veil.height : 0
         }
 
         // The bar slides out of its edge and back.
@@ -203,23 +177,8 @@ Scope {
             x: stage.edge === "left" ? dashboardBox.lead : stage.edge === "right" ? chassis.width - dashboardBox.lead - width : (chassis.width - width) / 2
             y: stage.edge === "top" ? dashboardBox.lead : stage.edge === "bottom" ? chassis.height - dashboardBox.lead - height : (chassis.height - height) / 2
             visible: dashboardShown.value > 0.01
-            opacity: dashboardShown.value
             Behavior on width { enabled: dashboardShown.value > 0.98; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
             Behavior on height { enabled: dashboardShown.value > 0.98; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
-            // It comes out of the bar.
-            transform: [
-                Scale {
-                    origin.x: stage.edge === "right" ? dashboardBox.width : stage.edge === "left" ? 0 : dashboardBox.width / 2
-                    origin.y: stage.edge === "bottom" ? dashboardBox.height : stage.edge === "top" ? 0 : dashboardBox.height / 2
-                    xScale: 0.96 + 0.04 * dashboardShown.value
-                    yScale: 0.96 + 0.04 * dashboardShown.value
-                },
-                Translate {
-                    readonly property real slide: (1 - dashboardShown.value) * NihilStyle.s(-18)
-                    x: stage.edge === "left" ? slide : stage.edge === "right" ? -slide : 0
-                    y: stage.edge === "top" ? slide : stage.edge === "bottom" ? -slide : 0
-                }
-            ]
 
             Loader {
                 id: dashboardLoader
@@ -229,6 +188,9 @@ Scope {
                     screen: stage.modelData
                     page: stage.page
                     open: stage.page.length > 0
+                    // It unfolds out of the bar.
+                    unfold: dashboardShown.value
+                    from: stage.edge
                     roomWidth: dashboardBox.roomWidth
                     roomHeight: dashboardBox.roomHeight
                     focus: true
@@ -264,6 +226,7 @@ Scope {
             NGlass {
                 id: osdGlass
                 anchors.fill: parent
+                blurred: osdTag.opacity > 0.6
                 radius: Math.min(NihilStyle.r(26), height / 2)
                 activeGlow: 0.35
             }
@@ -288,6 +251,7 @@ Scope {
             NGlass {
                 id: bannerGlass
                 anchors.fill: parent
+                blurred: bannerTag.opacity > 0.6
                 radius: NihilStyle.r(26)
                 followPointer: true
             }

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Widgets
 import qs
 import qs.modules.common
 import qs.modules.common.functions
@@ -58,6 +59,13 @@ FocusScope {
     implicitHeight: Math.min(NihilStyle.s(Number(Config.options?.nihil?.dashboard?.height ?? 680)), dashboard.roomHeight)
 
     readonly property alias glass: pane
+    // It unfolds out of the bar on `from`: the pane grows from that side and the compositor's blur grows with it, so no
+    // blurred box shows ahead of the glass, as it did under a fade (a blur cannot fade). The words arrive once it is mostly
+    // open, and leave first.
+    property real unfold: 1
+    property string from: "top"
+    readonly property real reach: Math.max(0, Math.min(1, dashboard.unfold))
+    readonly property bool across: dashboard.from === "left" || dashboard.from === "right"
 
     Keys.onEscapePressed: NihilState.dismiss()
     Keys.onPressed: event => {
@@ -83,212 +91,238 @@ FocusScope {
 
     NGlass {
         id: pane
-        anchors.fill: parent
+        width: dashboard.across ? Math.round(dashboard.width * dashboard.reach) : dashboard.width
+        height: dashboard.across ? dashboard.height : Math.round(dashboard.height * dashboard.reach)
+        x: dashboard.from === "right" ? dashboard.width - width : 0
+        y: dashboard.from === "bottom" ? dashboard.height - height : 0
+        visible: dashboard.reach > 0.005
         radius: NihilStyle.radiusWindow
         followPointer: true
     }
     // Takes the press, so a click on the pane's glass does not close it.
-    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
+    MouseArea { anchors.fill: pane; acceptedButtons: Qt.AllButtons }
 
-    // The side: the pages, then the person and the ways out.
+    // What the pane holds, laid out at its full size and shown through the pane as it opens.
     Item {
-        id: side
-        x: dashboard.pad
-        y: dashboard.pad
-        width: dashboard.sideWidth - dashboard.pad
-        height: parent.height - dashboard.pad * 2
+        id: reveal
+        x: pane.x
+        y: pane.y
+        width: pane.width
+        height: pane.height
+        clip: dashboard.reach < 1
+        Item {
+            id: body
+            readonly property real arrive: Math.max(0, Math.min(1, (dashboard.reach - 0.45) / 0.55))
+            readonly property real lag: (1 - body.arrive) * NihilStyle.s(12)
+            x: -reveal.x + (dashboard.from === "left" ? -body.lag : dashboard.from === "right" ? body.lag : 0)
+            y: -reveal.y + (dashboard.from === "top" ? -body.lag : dashboard.from === "bottom" ? body.lag : 0)
+            width: dashboard.width
+            height: dashboard.height
+            opacity: body.arrive * body.arrive
 
-        Rectangle {
-            anchors.fill: parent
-            radius: NihilStyle.radiusWindow - dashboard.pad
-            color: NihilStyle.fill
-        }
+            // The side: the pages, then the person and the ways out.
+            Item {
+                id: side
+                x: dashboard.pad
+                y: dashboard.pad
+                width: dashboard.sideWidth - dashboard.pad
+                height: parent.height - dashboard.pad * 2
 
-        Column {
-            id: nav
-            x: NihilStyle.s(8)
-            y: NihilStyle.s(12)
-            width: parent.width - NihilStyle.s(16)
-            spacing: NihilStyle.s(2)
-
-            // NiHiL's name over its pages.
-            Row {
-                visible: !dashboard.compact
-                height: NihilStyle.s(40)
-                leftPadding: NihilStyle.s(8)
-                spacing: NihilStyle.s(10)
-                NLogo { anchors.verticalCenter: parent.verticalCenter; size: NihilStyle.s(22) }
-                NText {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "NiHiL"
-                    font.pixelSize: NihilStyle.textLarge
-                    font.weight: Font.DemiBold
-                }
-            }
-            Item { visible: !dashboard.compact; width: 1; height: NihilStyle.s(6) }
-
-            Repeater {
-                model: dashboard.entries
-                MouseArea {
-                    id: row
-                    required property var modelData
-                    required property int index
-                    readonly property bool chosen: dashboard.page === row.modelData.id
-                    readonly property color foreground: row.chosen ? NihilStyle.accentText : NihilStyle.text
-                    width: nav.width
-                    height: NihilStyle.s(42)
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    Accessible.role: Accessible.PageTab
-                    Accessible.name: row.modelData.name
-                    onClicked: NihilState.show(row.modelData.id)
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: height / 2
-                        color: row.chosen ? NihilStyle.accent : row.containsMouse ? NihilStyle.fillHover : "transparent"
-                        Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
-                    }
-                    NIcon {
-                        x: dashboard.compact ? (parent.width - width) / 2 : NihilStyle.s(14)
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: row.modelData.glyph
-                        size: NihilStyle.s(19)
-                        color: row.foreground
-                    }
-                    NText {
-                        visible: !dashboard.compact
-                        x: NihilStyle.s(46)
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - x - NihilStyle.s(40)
-                        text: row.modelData.name
-                        font.weight: row.chosen ? Font.DemiBold : Font.Medium
-                        color: row.foreground
-                    }
-                    // Its key, once the pointer is on it.
-                    NText {
-                        visible: !dashboard.compact && row.index < 9 && (row.containsMouse || row.chosen)
-                        anchors.right: parent.right
-                        anchors.rightMargin: NihilStyle.s(14)
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Alt " + (row.index + 1)
-                        font.pixelSize: NihilStyle.textCaption
-                        color: Qt.alpha(row.foreground, 0.5)
-                    }
-                }
-            }
-        }
-
-        Column {
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: NihilStyle.s(10)
-            x: NihilStyle.s(8)
-            width: parent.width - NihilStyle.s(16)
-            spacing: NihilStyle.s(8)
-
-            // The person at this machine.
-            Row {
-                visible: !dashboard.compact
-                width: parent.width
-                leftPadding: NihilStyle.s(6)
-                spacing: NihilStyle.s(10)
                 Rectangle {
-                    id: avatar
-                    width: NihilStyle.s(34)
-                    height: width
-                    radius: width / 2
-                    color: NihilStyle.fillHover
-                    clip: true
-                    NText {
-                        anchors.centerIn: parent
-                        visible: face.status !== Image.Ready
-                        text: String(SystemInfo.displayName || SystemInfo.username).charAt(0).toUpperCase()
-                        font.weight: Font.DemiBold
-                    }
-                    Image {
-                        id: face
-                        anchors.fill: parent
-                        source: Directories.userAvatarSourcePrimary
-                        sourceSize: Qt.size(width * 2, height * 2)
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        visible: face.status === Image.Ready
-                    }
+                    anchors.fill: parent
+                    radius: NihilStyle.radiusWindow - dashboard.pad
+                    color: NihilStyle.fill
                 }
+
                 Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - avatar.width - NihilStyle.s(20)
-                    NText {
+                    id: nav
+                    x: NihilStyle.s(8)
+                    y: NihilStyle.s(12)
+                    width: parent.width - NihilStyle.s(16)
+                    spacing: NihilStyle.s(2)
+
+                    // NiHiL's name over its pages.
+                    Row {
+                        visible: !dashboard.compact
+                        height: NihilStyle.s(40)
+                        leftPadding: NihilStyle.s(8)
+                        spacing: NihilStyle.s(10)
+                        NLogo { anchors.verticalCenter: parent.verticalCenter; size: NihilStyle.s(22) }
+                        NText {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "NiHiL"
+                            font.pixelSize: NihilStyle.textLarge
+                            font.weight: Font.DemiBold
+                        }
+                    }
+                    Item { visible: !dashboard.compact; width: 1; height: NihilStyle.s(6) }
+
+                    Repeater {
+                        model: dashboard.entries
+                        MouseArea {
+                            id: row
+                            required property var modelData
+                            required property int index
+                            readonly property bool chosen: dashboard.page === row.modelData.id
+                            readonly property color foreground: row.chosen ? NihilStyle.accentText : NihilStyle.text
+                            width: nav.width
+                            height: NihilStyle.s(42)
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            Accessible.role: Accessible.PageTab
+                            Accessible.name: row.modelData.name
+                            onClicked: NihilState.show(row.modelData.id)
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: height / 2
+                                color: row.chosen ? NihilStyle.accent : row.containsMouse ? NihilStyle.fillHover : "transparent"
+                                Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
+                            }
+                            NIcon {
+                                x: dashboard.compact ? (parent.width - width) / 2 : NihilStyle.s(14)
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: row.modelData.glyph
+                                size: NihilStyle.s(19)
+                                color: row.foreground
+                            }
+                            NText {
+                                visible: !dashboard.compact
+                                x: NihilStyle.s(46)
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - x - NihilStyle.s(40)
+                                text: row.modelData.name
+                                font.weight: row.chosen ? Font.DemiBold : Font.Medium
+                                color: row.foreground
+                            }
+                            // Its key, once the pointer is on it.
+                            NText {
+                                visible: !dashboard.compact && row.index < 9 && (row.containsMouse || row.chosen)
+                                anchors.right: parent.right
+                                anchors.rightMargin: NihilStyle.s(14)
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "Alt " + (row.index + 1)
+                                font.pixelSize: NihilStyle.textCaption
+                                color: Qt.alpha(row.foreground, 0.5)
+                            }
+                        }
+                    }
+                }
+
+                Column {
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: NihilStyle.s(10)
+                    x: NihilStyle.s(8)
+                    width: parent.width - NihilStyle.s(16)
+                    spacing: NihilStyle.s(8)
+
+                    // The person at this machine.
+                    Row {
+                        visible: !dashboard.compact
                         width: parent.width
-                        text: SystemInfo.displayName || SystemInfo.username
-                        font.weight: Font.Medium
+                        leftPadding: NihilStyle.s(6)
+                        spacing: NihilStyle.s(10)
+                        Rectangle {
+                            id: avatar
+                            width: NihilStyle.s(34)
+                            height: width
+                            radius: width / 2
+                            color: NihilStyle.fillHover
+                            clip: true
+                            NText {
+                                anchors.centerIn: parent
+                                visible: face.status !== Image.Ready
+                                text: String(SystemInfo.displayName || SystemInfo.username).charAt(0).toUpperCase()
+                                font.weight: Font.DemiBold
+                            }
+                            Image {
+                                id: face
+                                anchors.fill: parent
+                                source: Directories.userAvatarSourcePrimary
+                                sourceSize: Qt.size(width * 2, height * 2)
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                                visible: face.status === Image.Ready
+                            }
+                        }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - avatar.width - NihilStyle.s(20)
+                            NText {
+                                width: parent.width
+                                text: SystemInfo.displayName || SystemInfo.username
+                                font.weight: Font.Medium
+                            }
+                            NText {
+                                width: parent.width
+                                text: Translation.tr("Up %1").arg(DateTime.uptime)
+                                font.pixelSize: NihilStyle.textCaption
+                                color: NihilStyle.textTertiary
+                            }
+                        }
                     }
-                    NText {
+
+                    Flow {
                         width: parent.width
-                        text: Translation.tr("Up %1").arg(DateTime.uptime)
-                        font.pixelSize: NihilStyle.textCaption
-                        color: NihilStyle.textTertiary
+                        spacing: NihilStyle.s(6)
+                        NButton {
+                            icon: "gear"
+                            label: dashboard.compact ? "" : Translation.tr("Settings")
+                            width: dashboard.compact ? parent.width : implicitWidth
+                            onClicked: {
+                                NihilState.dismiss()
+                                Quickshell.execDetached([Quickshell.shellPath("scripts/inir"), "settings"])
+                            }
+                        }
+                        NButton {
+                            icon: "lock"
+                            width: dashboard.compact ? parent.width : implicitWidth
+                            Accessible.name: Translation.tr("Lock")
+                            onClicked: {
+                                NihilState.dismiss()
+                                Session.lock()
+                            }
+                        }
+                        NButton {
+                            icon: "power"
+                            width: dashboard.compact ? parent.width : implicitWidth
+                            Accessible.name: Translation.tr("Power")
+                            onClicked: NihilState.toggle("power")
+                        }
                     }
                 }
             }
 
-            Flow {
-                width: parent.width
-                spacing: NihilStyle.s(6)
-                NButton {
-                    icon: "gear"
-                    label: dashboard.compact ? "" : Translation.tr("Settings")
-                    width: dashboard.compact ? parent.width : implicitWidth
-                    onClicked: {
-                        NihilState.dismiss()
-                        Quickshell.execDetached([Quickshell.shellPath("scripts/inir"), "settings"])
+            // The page, on a plate whose corners run with the pane's: a page that paints to its edges (Media's cover) keeps
+            // round corners, as a square clip there poked past the pane's own.
+            ClippingRectangle {
+                id: holder
+                x: dashboard.sideWidth + dashboard.pad
+                y: dashboard.pad
+                width: parent.width - x - dashboard.pad
+                height: parent.height - dashboard.pad * 2
+                radius: NihilStyle.radiusWindow - dashboard.pad
+                color: "transparent"
+
+                Loader {
+                    id: pageLoader
+                    width: holder.width
+                    height: holder.height
+                    active: dashboard.carried.length > 0
+                    source: dashboard.sources[dashboard.carried] ?? ""
+                    opacity: 0
+                    onLoaded: {
+                        pageLoader.item.screen = dashboard.screen
+                        pageLoader.item.open = Qt.binding(() => dashboard.open && dashboard.page === dashboard.carried)
+                        arrive.restart()
+                        dashboard.forceActiveFocus()
+                        pageLoader.item.forceActiveFocus()
+                    }
+                    ParallelAnimation {
+                        id: arrive
+                        NumberAnimation { target: pageLoader; property: "opacity"; from: 0; to: 1; duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic }
+                        NumberAnimation { target: pageLoader; property: "y"; from: NihilStyle.s(10); to: 0; duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic }
                     }
                 }
-                NButton {
-                    icon: "lock"
-                    width: dashboard.compact ? parent.width : implicitWidth
-                    Accessible.name: Translation.tr("Lock")
-                    onClicked: {
-                        NihilState.dismiss()
-                        Session.lock()
-                    }
-                }
-                NButton {
-                    icon: "power"
-                    width: dashboard.compact ? parent.width : implicitWidth
-                    Accessible.name: Translation.tr("Power")
-                    onClicked: NihilState.toggle("power")
-                }
-            }
-        }
-    }
-
-    // The page.
-    Item {
-        id: holder
-        x: dashboard.sideWidth + dashboard.pad
-        y: dashboard.pad
-        width: parent.width - x - dashboard.pad
-        height: parent.height - dashboard.pad * 2
-        clip: true
-
-        Loader {
-            id: pageLoader
-            width: holder.width
-            height: holder.height
-            active: dashboard.carried.length > 0
-            source: dashboard.sources[dashboard.carried] ?? ""
-            opacity: 0
-            onLoaded: {
-                pageLoader.item.screen = dashboard.screen
-                pageLoader.item.open = Qt.binding(() => dashboard.open && dashboard.page === dashboard.carried)
-                arrive.restart()
-                dashboard.forceActiveFocus()
-                pageLoader.item.forceActiveFocus()
-            }
-            ParallelAnimation {
-                id: arrive
-                NumberAnimation { target: pageLoader; property: "opacity"; from: 0; to: 1; duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic }
-                NumberAnimation { target: pageLoader; property: "y"; from: NihilStyle.s(10); to: 0; duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic }
             }
         }
     }
