@@ -8,7 +8,8 @@ import qs.modules.nihil.style
 import qs.modules.nihil.state
 import "Expose.js" as Expose
 
-// One workspace in the overview's centre: the wallpaper on a rounded page, its windows spread over it.
+// One workspace in the overview's centre: the wallpaper on a rounded page with a lit rim, its windows spread over it;
+// an empty one says so.
 Item {
     id: root
 
@@ -55,6 +56,37 @@ Item {
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
         }
+    }
+
+    // The rim: light on the page in use, a hairline on the others.
+    Rectangle {
+        anchors.fill: parent
+        radius: root.nihil?.stage?.radius ?? 30
+        color: "transparent"
+        border.width: drop.containsDrag ? NihilStyle.s(3) : root.current ? NihilStyle.s(1.5) : 1
+        border.color: drop.containsDrag ? NihilStyle.accent : root.current ? Qt.alpha(NihilStyle.text, 0.22) : NihilStyle.border
+        Behavior on border.color { ColorAnimation { duration: NihilStyle.durationShort } }
+    }
+
+    // A window held over the page moves to its workspace when let go.
+    DropArea {
+        id: drop
+        anchors.fill: parent
+        keys: ["nihil-window"]
+        onDropped: event => {
+            const id = event.source?.windowId
+            if (id !== undefined && event.source.win?.workspace_id !== root.workspace.id)
+                NiriService.moveWindowToWorkspaceById(id, root.workspace.id, false)
+            event.accept()
+        }
+    }
+
+    NEmpty {
+        anchors.centerIn: parent
+        visible: root.windows.length === 0 && root.current
+        icon: "windows"
+        title: Translation.tr("Empty")
+        note: Translation.tr("Open an app from the dash, or drop a window here")
     }
 
     MouseArea {

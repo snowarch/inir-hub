@@ -222,7 +222,9 @@ PanelWindow {
                     required property var modelData
                     required property int index
                     readonly property int away: page.index - root.activeIndex
-                    readonly property real step: (root.thumbsVertical ? stage.height : stage.width) + stage.spacing
+                    // A neighbour stands back: smaller and dim, so the page in use leads and the next only peeks.
+                    readonly property real back: page.away === 0 ? 1 : 0.86
+                    readonly property real step: (root.thumbsVertical ? stage.height : stage.width) * (1 + page.back) / 2 + stage.spacing
                     workspace: page.modelData
                     screenWidth: root.screenW
                     width: stage.width
@@ -233,6 +235,10 @@ PanelWindow {
                     built: Math.abs(page.away) <= 1
                     open: root.open
                     visible: page.away === 0 || (Math.abs(page.away) === 1 && (root.nihil?.stage?.adjacent ?? true))
+                    scale: page.back
+                    opacity: page.away === 0 ? 1 : 0.42
+                    Behavior on scale { NumberAnimation { duration: NihilStyle.durationLong; easing.type: Easing.OutQuint } }
+                    Behavior on opacity { NumberAnimation { duration: NihilStyle.durationMedium } }
                     selectedKey: page.away === 0 ? root.selectedKey : ""
                     onWindowActivated: win => root.focusWindow(win)
                     onEmptyClicked: {
@@ -325,7 +331,7 @@ PanelWindow {
                 color: "transparent"
                 radius: parent.radius
                 glyph: "search"
-                placeholder: Translation.tr("Type to search")
+                placeholder: Translation.tr("Search apps, windows, files")
                 value: NihilState.query
             }
             // The launcher's own field takes the words: a press opens it.
@@ -333,7 +339,7 @@ PanelWindow {
                 anchors.fill: parent
                 cursorShape: Qt.IBeamCursor
                 Accessible.role: Accessible.Button
-                Accessible.name: Translation.tr("Type to search")
+                Accessible.name: Translation.tr("Search apps, windows, files")
                 onClicked: NihilState.openOverview("apps")
             }
         }

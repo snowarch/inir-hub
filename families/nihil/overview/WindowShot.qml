@@ -22,7 +22,7 @@ ClippingRectangle {
         anchors.centerIn: parent
         visible: root.iconWhileEmpty && shot.status !== Image.Ready && !stream.streaming
         appId: root.appId
-        size: Math.min(root.width, root.height) * 0.5
+        size: Math.min(Math.min(root.width, root.height) * 0.5, NihilStyle.s(56))
     }
     Image {
         id: shot

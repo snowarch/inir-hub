@@ -32,6 +32,9 @@ Item {
     width: root.slot.w
     height: root.slot.h
     z: hand.drag.active ? 100 : root.hot ? 2 : 1
+    // Held, it shrinks under the hand so the pages it can land on stay in sight.
+    scale: hand.drag.active ? 0.55 : 1
+    Behavior on scale { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
 
     Behavior on x { enabled: !hand.drag.active; NumberAnimation { duration: NihilStyle.durationLong; easing.type: Easing.OutQuint } }
     Behavior on y { enabled: !hand.drag.active; NumberAnimation { duration: NihilStyle.durationLong; easing.type: Easing.OutQuint } }
