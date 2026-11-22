@@ -31,6 +31,13 @@ function compositor(comp, key, label, kind, note, range) {
     return row
 }
 
+// A row that only means something on one overview: "compositor" (Niri's or Umbriel's, NiHiL's parts over it) or "shell"
+// (drawn by NiHiL). It shows only while that overview is the one in use.
+function onEngine(engine, row) {
+    row.when = "nihil.overview.engine=" + engine
+    return row
+}
+
 function screens(key, label, note) {
     return { type: "screens", key: key, label: label, note: note || "" }
 }
@@ -221,17 +228,15 @@ var pages = [
             { title: "Overview stage", rows: [
                 choice("overview.engine", "Overview", [["compositor", "The compositor's own"], ["shell", "Drawn by NiHiL"]],
                        "The compositor's moves live windows with no lag; NiHiL's own works anywhere"),
-                choice("overview.backdrop", "Background", [["wallpaper", "Blurred wallpaper"], ["pattern", "Pattern"], ["off", "Plain"]]),
-                level("overview.backdropWallpaper", "Wallpaper strength", 0, 1, 0.01, "percent"),
-                compositor("layout", "overview.zoom", "Workspace size", "range", "How big the compositor draws each workspace", [0.2, 0.75, 0.05, "percent"]),
-                compositor("glass", "overview", "Blur behind the overview", "switch")
-            ] },
-            { title: "Overview background", rows: [
-                choice("overview.background", "Behind the overview", [["desktop", "Sharp wallpaper"], ["transparent", "Nothing"],
-                                                                      ["blurFast", "Fast blur"], ["blurSmooth", "Smooth blur"]]),
-                level("overview.backgroundBlur", "Blur", 0, 1, 0.01, "percent"),
-                level("overview.backgroundBrightness", "Brightness with windows", 0, 1, 0.01, "percent"),
-                toggle("overview.smoothAnimation", "Blur grows with the opening")
+                onEngine("compositor", choice("overview.backdrop", "Background", [["wallpaper", "Blurred wallpaper"], ["pattern", "Pattern"], ["off", "Plain"]])),
+                onEngine("compositor", level("overview.backdropWallpaper", "Wallpaper strength", 0, 1, 0.01, "percent")),
+                onEngine("compositor", compositor("layout", "overview.zoom", "Workspace size", "range", "How big the compositor draws each workspace", [0.2, 0.75, 0.05, "percent"])),
+                onEngine("compositor", compositor("glass", "overview", "Blur behind the overview", "switch")),
+                onEngine("shell", choice("overview.background", "Behind the overview", [["desktop", "Sharp wallpaper"], ["transparent", "Nothing"],
+                                                                                         ["blurFast", "Fast blur"], ["blurSmooth", "Smooth blur"]])),
+                onEngine("shell", level("overview.backgroundBlur", "Blur", 0, 1, 0.01, "percent")),
+                onEngine("shell", level("overview.backgroundBrightness", "Brightness with windows", 0, 1, 0.01, "percent")),
+                onEngine("shell", toggle("overview.smoothAnimation", "Blur grows with the opening"))
             ] }
         ]
     },
@@ -239,14 +244,14 @@ var pages = [
         id: "behavior", summary: "How the overview, search and keys respond", title: "Behavior", glyph: "tune",
         sections: [
             { title: "Overview", rows: [
-                choice("overview.mode", "Windows", [["default", "Spread out"], ["static", "Stay in place"], ["hover", "Spread under the pointer"]]),
+                onEngine("shell", choice("overview.mode", "Windows", [["default", "Spread out"], ["static", "Stay in place"], ["hover", "Spread under the pointer"]])),
                 choice("overview.startup", "When the session starts", [["desktop", "Desktop"], ["overview", "Overview"], ["apps", "App grid"]]),
-                toggle("overview.closeOnEmptyClick", "A click on nothing closes it"),
+                onEngine("shell", toggle("overview.closeOnEmptyClick", "A click on nothing closes it")),
                 choice("overview.escapeKey", "Escape", [["default", "One view back"], ["close", "Close at once"]]),
                 choice("overview.sortWindows", "Window order", [["position", "As laid out"], ["recent", "Last used first"], ["stable", "Oldest first"]]),
-                choice("overview.selectWindow", "Selected on opening", [["pointer", "None"], ["first", "The first"], ["focused", "The focused one"],
-                                                                        ["previous", "The previous one"]]),
-                toggle("overview.alwaysActivateSelected", "Leaving focuses the selected window"),
+                onEngine("shell", choice("overview.selectWindow", "Selected on opening", [["pointer", "None"], ["first", "The first"],
+                                                                                         ["focused", "The focused one"], ["previous", "The previous one"]])),
+                onEngine("shell", toggle("overview.alwaysActivateSelected", "Leaving focuses the selected window")),
                 choice("overview.highlight", "Matches in results", [["bold", "Bold"], ["underline", "Underlined"], ["none", "Unmarked"]]),
                 toggle("overview.pageShortcuts", "Page keys switch workspaces")
             ] },
