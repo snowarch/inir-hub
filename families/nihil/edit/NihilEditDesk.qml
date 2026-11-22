@@ -64,6 +64,7 @@ Scope {
                 Region { item: dockKey }
                 Region { item: notesGhost }
                 Region { item: osdGhost }
+                Region { item: carryHit }
             }
             component Hit: Item {
                 property rect at: Qt.rect(0, 0, 0, 0)
@@ -398,6 +399,9 @@ Scope {
             component CardKey: MouseArea {
                 id: cardKey
                 required property string part
+                required property string glyph
+                property point from: Qt.point(0, 0)
+                property bool moved: false
                 readonly property var body: desk.bodies.find(entry => entry.id === "@" + cardKey.part) ?? null
                 // The card alone: read here, the desk's `present` would run enter(), which writes the bodies this reads.
                 readonly property rect at: cardKey.body
@@ -411,19 +415,29 @@ Scope {
                 cursorShape: Qt.PointingHandCursor
                 Accessible.role: Accessible.Button
                 Accessible.name: cardKey.body?.name ?? ""
-                onClicked: desk.showEdges(cardKey.part, true)
+                preventStealing: true
+                onPressed: mouse => { cardKey.from = Qt.point(mouse.x, mouse.y); cardKey.moved = false }
+                onPositionChanged: mouse => {
+                    if (!cardKey.pressed || (!cardKey.moved && Math.hypot(mouse.x - cardKey.from.x, mouse.y - cardKey.from.y) < NihilStyle.s(6)))
+                        return
+                    cardKey.moved = true
+                    desk.carryTo(cardKey.part, cardKey.glyph, cardKey.body?.name ?? "", Qt.point(cardKey.x + mouse.x, cardKey.y + mouse.y))
+                }
+                onReleased: if (cardKey.moved) desk.carryDrop()
+                onCanceled: desk.carryEnd()
+                onClicked: if (!cardKey.moved) desk.showEdges(cardKey.part, true)
                 Rectangle {
                     anchors.fill: parent
                     radius: (cardKey.body?.radius ?? 0) * desk.card.s
-                    color: Qt.alpha(NihilStyle.accent, cardKey.containsMouse ? 0.12 : 0)
+                    color: Qt.alpha(NihilStyle.accent, desk.carry === cardKey.part ? 0.08 : cardKey.containsMouse ? 0.12 : 0)
                     border.width: 1.5
                     border.color: NihilStyle.accent
                     opacity: cardKey.containsMouse || (desk.edgesOpen && desk.edgeFocus === cardKey.part) ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: NihilStyle.durationShort } }
                 }
             }
-            CardKey { id: barKey; part: "bar" }
-            CardKey { id: dockKey; part: "dock" }
+            CardKey { id: barKey; part: "bar"; glyph: "bar" }
+            CardKey { id: dockKey; part: "dock"; glyph: "pin" }
 
             // While the sheet is open, where each popup comes up, on the card. The same places as the stage's (its
             // gap beside the bar), so what is picked is what shows.
@@ -448,7 +462,9 @@ Scope {
                 required property string name
                 property bool on: true
                 property rect at: Qt.rect(0, 0, 0, 0)
-                readonly property real shown: desk.edgesOpen && ghost.on ? 1 : 0
+                property point from: Qt.point(0, 0)
+                property bool moved: false
+                readonly property real shown: desk.edgesOpen && ghost.on ? (desk.carry === ghost.part ? 0.4 : 1) : 0
                 x: ghost.at.x
                 y: ghost.at.y
                 // Gone, it takes no room in the window's input.
@@ -459,7 +475,17 @@ Scope {
                 cursorShape: Qt.PointingHandCursor
                 Accessible.role: Accessible.Button
                 Accessible.name: ghost.name
-                onClicked: desk.showEdges(ghost.part, true)
+                preventStealing: true
+                onPressed: mouse => { ghost.from = Qt.point(mouse.x, mouse.y); ghost.moved = false }
+                onPositionChanged: mouse => {
+                    if (!ghost.pressed || (!ghost.moved && Math.hypot(mouse.x - ghost.from.x, mouse.y - ghost.from.y) < NihilStyle.s(6)))
+                        return
+                    ghost.moved = true
+                    desk.carryTo(ghost.part, ghost.glyph, ghost.name, Qt.point(ghost.x + mouse.x, ghost.y + mouse.y))
+                }
+                onReleased: if (ghost.moved) desk.carryDrop()
+                onCanceled: desk.carryEnd()
+                onClicked: if (!ghost.moved) desk.showEdges(ghost.part, true)
                 Behavior on x { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
                 Behavior on y { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
                 Rectangle {
@@ -509,6 +535,125 @@ Scope {
                 name: Translation.tr("Volume and brightness popup")
                 on: (desk.nihilOptions.modules?.osd ?? true) && osdGhost.position !== "off"
                 at: desk.popupAt(osdGhost.position === "off" ? "bottom" : osdGhost.position, NihilStyle.s(420), NihilStyle.s(72))
+            }
+
+            // ── A part carried by hand: the bar, the dock and the popups land on the nearest place they can take, shown
+            // while they are carried; Undo and Cancel take it back like any other change ──
+            property string carry: ""
+            property string carryGlyph: ""
+            property string carryName: ""
+            property point hand: Qt.point(0, 0)
+            readonly property var landing: desk.carry.length > 0 ? desk.placeFor(desk.carry, desk.hand.x, desk.hand.y) : null
+            readonly property var carryPaths: ({ bar: "nihil.panel.position", dock: "nihil.dock.position",
+                                                 notifications: "nihil.notifications.position", osd: "nihil.osd.position" })
+            function carryTo(part: string, glyph: string, name: string, at: point): void {
+                desk.carryGlyph = glyph
+                desk.carryName = name
+                desk.hand = at
+                desk.carry = part
+            }
+            function carryDrop(): void {
+                const place = desk.landing
+                if (place && String(Config.getNestedValue(desk.carryPaths[desk.carry], "")) !== place.value)
+                    Config.setNestedValue(desk.carryPaths[desk.carry], place.value)
+                desk.carryEnd()
+            }
+            function carryEnd(): void { desk.carry = "" }
+            // The edge of the bar: a band as thick as the bar's room.
+            function barBand(edge: string): rect {
+                const t = NihilStyle.barSpace, sw = desk.width, sh = desk.height
+                const band = ({ top: [0, 0, sw, t], bottom: [0, sh - t, sw, t], left: [0, 0, t, sh], right: [sw - t, 0, t, sh] })[edge]
+                return desk.onCard(band[0], band[1], band[2], band[3])
+            }
+            // The dock as it is now, turned and centred on the edge asked for, as far from it as it is now.
+            function dockBand(edge: string): rect {
+                const body = desk.bodies.find(entry => entry.id === "@dock")
+                if (!body)
+                    return Qt.rect(0, 0, 0, 0)
+                const sw = desk.width, sh = desk.height
+                const length = Math.max(body.w, body.h), thick = Math.min(body.w, body.h)
+                const now = desk.nihilOptions.dock?.position ?? "bottom"
+                // The dock sits past the bar when they share an edge and the bar always shows (as NihilDock does).
+                const past = side => side === NihilStyle.barEdge && (desk.nihilOptions.modules?.panel ?? true)
+                    && (desk.nihilOptions.panel?.visibility ?? "always") === "always" ? NihilStyle.barSpace : 0
+                const gap = Math.max(0, (now === "left" ? body.x : now === "right" ? sw - body.x - body.w : sh - body.y - body.h) - past(now)) + past(edge)
+                if (edge === "left") return desk.onCard(gap, (sh - length) / 2, thick, length)
+                if (edge === "right") return desk.onCard(sw - gap - thick, (sh - length) / 2, thick, length)
+                return desk.onCard((sw - length) / 2, sh - gap - thick, length, thick)
+            }
+            // Where a part carried to (px, py) on the card lands: the bar and the dock on the nearest edge they can take,
+            // a popup in the corner, side or (the OSD) centre of the part of the card the hand is over.
+            function placeFor(part: string, px: real, py: real): var {
+                const c = desk.onCard(0, 0, desk.width, desk.height)
+                const u = NihilStyle.clamp((px - c.x) / Math.max(1, c.width), 0, 1)
+                const v = NihilStyle.clamp((py - c.y) / Math.max(1, c.height), 0, 1)
+                if (part === "bar" || part === "dock") {
+                    const away = { top: v * c.height, bottom: (1 - v) * c.height, left: u * c.width, right: (1 - u) * c.width }
+                    const edges = part === "bar" ? ["top", "bottom", "left", "right"] : ["bottom", "left", "right"]
+                    const edge = edges.reduce((best, next) => away[next] < away[best] ? next : best, edges[0])
+                    return { value: edge, at: part === "bar" ? desk.barBand(edge) : desk.dockBand(edge) }
+                }
+                const column = u < 1 / 3 ? "Left" : u > 2 / 3 ? "Right" : ""
+                const value = part === "osd" && column === "" && v > 0.3 && v < 0.7 ? "center" : (v < 0.5 ? "top" : "bottom") + column
+                return part === "osd" ? { value: value, at: desk.popupAt(value, NihilStyle.s(420), NihilStyle.s(72)) }
+                    : { value: value, at: desk.popupAt(value, NihilStyle.s(432), NihilStyle.s(92)) }
+            }
+            // While carrying, the whole window takes the pointer, so the hand is never dropped on the way.
+            Item {
+                id: carryHit
+                width: desk.carry.length > 0 ? desk.width : 0
+                height: desk.carry.length > 0 ? desk.height : 0
+            }
+            // Where it lands, lit; it moves to the next place as the hand crosses into it.
+            Rectangle {
+                id: landingMark
+                readonly property rect at: desk.landing?.at ?? Qt.rect(0, 0, 0, 0)
+                z: 49
+                x: landingMark.at.x
+                y: landingMark.at.y
+                width: landingMark.at.width
+                height: landingMark.at.height
+                radius: Math.min(NihilStyle.r(22) * desk.card.s, Math.min(width, height) / 2)
+                color: Qt.alpha(NihilStyle.accent, 0.18)
+                border.width: NihilStyle.s(2)
+                border.color: NihilStyle.accent
+                opacity: desk.carry.length > 0 ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: NihilStyle.durationShort } }
+                Behavior on x { enabled: landingMark.visible; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+                Behavior on y { enabled: landingMark.visible; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+                Behavior on width { enabled: landingMark.visible; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+                Behavior on height { enabled: landingMark.visible; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+            }
+            // What is in hand, under the pointer.
+            Rectangle {
+                z: 51
+                x: desk.hand.x - width / 2
+                y: desk.hand.y - height / 2
+                visible: desk.carry.length > 0
+                width: handRow.implicitWidth + NihilStyle.s(28)
+                height: NihilStyle.s(38)
+                radius: height / 2
+                color: NihilStyle.accent
+
+                Row {
+                    id: handRow
+                    anchors.centerIn: parent
+                    spacing: NihilStyle.s(8)
+                    NIcon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: desk.carryGlyph
+                        size: NihilStyle.s(16)
+                        color: NihilStyle.accentText
+                    }
+                    NText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: desk.carryName
+                        font.pixelSize: NihilStyle.textSmall
+                        font.weight: Font.DemiBold
+                        color: NihilStyle.accentText
+                    }
+                }
             }
 
             Item { id: ghostLayer; anchors.fill: parent; z: 50 }

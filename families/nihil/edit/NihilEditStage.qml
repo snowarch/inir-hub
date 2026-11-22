@@ -143,6 +143,8 @@ Item {
                 }
                 NText {
                     anchors.verticalCenter: parent.verticalCenter
+                    // A band along a side is too narrow for the name: the glyph alone says it.
+                    visible: implicitWidth + NihilStyle.s(30) * root.hair <= body.width
                     text: body.modelData.name ?? ""
                     color: body.hot ? NihilStyle.text : NihilStyle.textSecondary
                     font.pixelSize: NihilStyle.textCaption * root.hair
