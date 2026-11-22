@@ -53,8 +53,15 @@ Scope {
     onPowerAskedChanged: stage.powerHere = stage.powerAsked && stage.asksHere
 
     readonly property bool interactive: stage.page.length > 0 || stage.powerHere
-    readonly property bool ownOverview: NihilState.overviewOpen && (!NihilState.nativeStage || NihilState.view !== "windows")
-    readonly property bool overlaid: stage.powerHere || ((stage.interactive || osd.wanted || banners.wanted) && (stage.fullscreen || stage.ownOverview))
+    // The overview's keys stay on this surface, with no input taken from the pointer.
+    readonly property bool overviewHere: NihilState.overviewOpen && NihilState.view === "windows" && stage.here
+    onOverviewHereChanged: if (stage.overviewHere) overviewKeys.forceActiveFocus()
+    readonly property bool shellOverview: NihilState.overviewOpen && !NihilState.nativeStage
+    // The sheet keeps one layer while it holds the overview's keys: a change of layer, or the compositor's own overview
+    // closing over a sheet on the overlay, takes the keys away for a moment, and what is typed meanwhile reaches the
+    // window under it. NiHiL's own overview stands on the overlay, so the sheet goes there with it as it opens.
+    readonly property bool overlaid: stage.powerHere
+        || ((stage.interactive || stage.overviewHere || osd.wanted || banners.wanted) && (stage.fullscreen || stage.shellOverview))
 
     // Holds the bar's room while the surface itself stays clear of the desktop's layout.
     PanelWindow {
@@ -86,7 +93,7 @@ Scope {
         anchors { top: true; bottom: true; left: true; right: true }
         WlrLayershell.namespace: "quickshell:nihil-sheet"
         WlrLayershell.layer: stage.overlaid ? WlrLayer.Overlay : WlrLayer.Top
-        WlrLayershell.keyboardFocus: stage.interactive ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: stage.interactive || stage.overviewHere ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         mask: stage.interactive ? null : rest
 
         readonly property real gap: NihilStyle.s(10)
@@ -146,6 +153,12 @@ Scope {
             color: "#000000"
             opacity: dashboardShown.value * (stage.nihil?.dashboard?.dim ?? 0.22)
             visible: opacity > 0.002
+        }
+
+        // The overview on this screen reads its keys here; the first letter opens the launcher in this same surface.
+        Item {
+            id: overviewKeys
+            Keys.onPressed: event => NihilState.overviewKey(stage.output, event)
         }
 
         // A click beside the dashboard or the ring closes it.

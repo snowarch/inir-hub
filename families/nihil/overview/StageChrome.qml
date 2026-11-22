@@ -18,7 +18,6 @@ PanelWindow {
 
     required property var modelData
     readonly property string output: root.modelData.name
-    readonly property bool focusedHere: (GlobalStates.focusedScreen?.name ?? root.output) === root.output
     readonly property bool open: NihilState.overviewOpen && NihilState.nativeStage && NiriService.inOverview
         && NihilState.view === "windows"
     property real shown: root.open ? 1 : 0
@@ -43,6 +42,8 @@ PanelWindow {
     readonly property var workspaces: NihilState.workspacesOn(root.output)
     readonly property int activeIndex: NihilState.activeIndexOn(root.output)
     readonly property var activeWindows: NihilState.windowsOn(root.workspaces[root.activeIndex]?.id)
+    // The column the workspace keeps in front. While the sheet holds the keys no window has the focus, so this is it.
+    readonly property var activeWindowId: root.workspaces[root.activeIndex]?.active_window_id ?? null
 
     screen: root.modelData
     visible: root.open || root.shown > 0.01
@@ -50,7 +51,6 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "quickshell:nihil-stage"
-    WlrLayershell.keyboardFocus: root.open && root.focusedHere ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     anchors { top: true; bottom: true; left: true; right: true }
     mask: Region {
         Region { item: entryGlass }
@@ -64,50 +64,53 @@ PanelWindow {
         Region { item: dash; radius: dash.radius }
     }
 
-    onOpenChanged: if (root.open) keys.forceActiveFocus()
+    // The keys come from the sheet, which holds them through the overview and the launcher a letter opens.
+    Connections {
+        target: NihilState
+        enabled: root.open
+        function onOverviewKey(output: string, event: var): void {
+            if (output === root.output) root.press(event)
+        }
+    }
+    function press(event: var): void {
+        const pages = root.nihil?.overview?.pageShortcuts ?? true
+        switch (event.key) {
+        case Qt.Key_Escape:
+        case Qt.Key_Return:
+        case Qt.Key_Enter: NihilState.closeOverview(); break
+        case Qt.Key_Left: NiriService.focusColumnLeft(); break
+        case Qt.Key_Right: NiriService.focusColumnRight(); break
+        case Qt.Key_Tab: root.stepWindow(1); break
+        case Qt.Key_Backtab: root.stepWindow(-1); break
+        case Qt.Key_Up: NiriService.focusWorkspaceUp(); break
+        case Qt.Key_Down: NiriService.focusWorkspaceDown(); break
+        case Qt.Key_PageUp: if (pages) NihilState.stepWorkspace(root.output, -1); break
+        case Qt.Key_PageDown: if (pages) NihilState.stepWorkspace(root.output, 1); break
+        case Qt.Key_Delete: {
+            if (root.activeWindowId !== null) NiriService.closeWindow(root.activeWindowId)
+            break
+        }
+        default:
+            if ((root.modules?.search ?? true) && event.text.length === 1 && event.text.trim().length === 1
+                    && !(event.modifiers & Qt.ControlModifier)) {
+                NihilState.setQuery(NihilState.query + event.text)
+                break
+            }
+            return
+        }
+        event.accepted = true
+    }
 
     function stepWindow(by: int): void {
         const list = root.activeWindows
         if (list.length === 0) return
-        const at = list.findIndex(win => win.is_focused)
+        const at = list.findIndex(win => win.id === root.activeWindowId)
         NiriService.focusWindow(list[(at + by + list.length) % list.length].id)
     }
 
     Item {
-        id: keys
         anchors.fill: parent
-        focus: true
         opacity: root.shown
-
-        Keys.onPressed: event => {
-            const pages = root.nihil?.overview?.pageShortcuts ?? true
-            switch (event.key) {
-            case Qt.Key_Escape:
-            case Qt.Key_Return:
-            case Qt.Key_Enter: NihilState.closeOverview(); break
-            case Qt.Key_Left: NiriService.focusColumnLeft(); break
-            case Qt.Key_Right: NiriService.focusColumnRight(); break
-            case Qt.Key_Tab: root.stepWindow(1); break
-            case Qt.Key_Backtab: root.stepWindow(-1); break
-            case Qt.Key_Up: NiriService.focusWorkspaceUp(); break
-            case Qt.Key_Down: NiriService.focusWorkspaceDown(); break
-            case Qt.Key_PageUp: if (pages) NihilState.stepWorkspace(root.output, -1); break
-            case Qt.Key_PageDown: if (pages) NihilState.stepWorkspace(root.output, 1); break
-            case Qt.Key_Delete: {
-                const win = root.activeWindows.find(item => item.is_focused)
-                if (win) NiriService.closeWindow(win.id)
-                break
-            }
-            default:
-                if ((root.modules?.search ?? true) && event.text.length === 1 && event.text.trim().length === 1
-                        && !(event.modifiers & Qt.ControlModifier)) {
-                    NihilState.setQuery(NihilState.query + event.text)
-                    break
-                }
-                return
-            }
-            event.accepted = true
-        }
 
         // The search line, at the head of the page.
         NGlass {
@@ -126,7 +129,14 @@ PanelWindow {
                 glyph: "search"
                 placeholder: Translation.tr("Search apps, windows, files")
                 value: NihilState.query
-                onEdited: text => NihilState.setQuery(text)
+            }
+            // The launcher's own field takes the words: a press opens it.
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.IBeamCursor
+                Accessible.role: Accessible.Button
+                Accessible.name: Translation.tr("Search apps, windows, files")
+                onClicked: NihilState.openOverview("apps")
             }
         }
         Dash {

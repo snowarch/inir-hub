@@ -77,7 +77,8 @@ NGlass {
         const everywhere = (root.options?.scroll ?? "workspace") === "cycleWindowsAll"
         const windows = root.windowsOf(app).filter(win => everywhere || win.workspace_id === root.activeWorkspace?.id)
         if (windows.length === 0) return
-        const at = windows.findIndex(win => win.is_focused)
+        // Over the overview the sheet holds the keys and no window has the focus: the workspace's front column counts.
+        const at = windows.findIndex(win => win.is_focused || win.id === root.activeWorkspace?.active_window_id)
         NiriService.focusWindow(windows[(at + by + windows.length) % windows.length].id)
     }
 

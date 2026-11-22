@@ -18,6 +18,9 @@ Singleton {
         && (CompositorService.niriNative || CompositorService.isUmbriel)
 
     property bool overviewOpen: false
+    // A key pressed while the overview shows the windows, for the overview on that screen. The sheet holds the keys through
+    // the overview and the launcher a letter opens: one surface, so no key is lost while the keys would move to another.
+    signal overviewKey(string output, var event)
     // "windows", "apps" or "search".
     property string view: "windows"
     property string query: ""

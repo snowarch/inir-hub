@@ -97,7 +97,7 @@ NGlass {
                     anchors.rightMargin: NihilStyle.s(10)
                     anchors.verticalCenter: parent.verticalCenter
                     text: row.name.length > 0 ? row.name
-                        : row.windows.length > 0 ? root.appName(row.windows.find(win => win.is_focused) ?? row.windows[0]) : Translation.tr("Empty")
+                        : row.windows.length > 0 ? root.appName(row.windows.find(win => win.id === row.modelData.active_window_id) ?? row.windows[0]) : Translation.tr("Empty")
                     color: row.active ? NihilStyle.text : NihilStyle.textSecondary
                     font.weight: row.active ? Font.DemiBold : Font.Medium
                 }
