@@ -16,6 +16,17 @@ Singleton {
     // compositor has one (Niri and Umbriel). "shell" draws NiHiL's own pages instead.
     readonly property bool nativeStage: (root.nihil?.overview?.engine ?? "compositor") === "compositor"
         && (CompositorService.niriNative || CompositorService.isUmbriel)
+    onNativeStageChanged: root.readStage()
+    // How big the compositor draws a workspace in its overview: NiHiL's parts over it keep to the room left around it.
+    // Niri and Umbriel both draw half size when nothing is set.
+    readonly property var stageZoomSpec: CompositorRows.rows.find(row => row.comp === "layout" && row.key === "overview.zoom") ?? null
+    readonly property real stageZoom: {
+        const zoom = Number(root.stageZoomSpec ? CompositorConfig.value(root.stageZoomSpec) : 0.5)
+        return zoom > 0 && zoom <= 1 ? zoom : 0.5
+    }
+    function readStage(): void {
+        if (root.nativeStage) CompositorConfig.reload(["layout"])
+    }
 
     property bool overviewOpen: false
     // A key pressed while the overview shows the windows, for the overview on that screen. The sheet holds the keys through
@@ -272,6 +283,9 @@ Singleton {
     Connections {
         target: NiriService
         enabled: root.nativeStage
+        function onConfigLoadFinished(ok: bool): void {
+            if (ok) root.readStage()
+        }
         function onInOverviewChanged(): void {
             root._stageMovedAt = Date.now()
             // The answer to NiHiL's own request: only what was asked for since then is left to do.
@@ -298,6 +312,7 @@ Singleton {
     function start(): void {
         if (root._started || !Config.ready) return
         root._started = true
+        root.readStage()
         if (root.nativeStage && NiriService.inOverview && !root.overviewOpen) {
             root.openOverview("windows")
             return

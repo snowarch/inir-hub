@@ -7,20 +7,23 @@ import qs.modules.nihil.style
 import qs.modules.nihil.state
 
 // The workspaces of one screen as a list: the icons of what lives there and its name. The active one sits on a raised
-// plate; a click goes there, the wheel walks through them.
+// plate; a click goes there, the wheel walks through them. Short of room, the list keeps the icons only.
 NGlass {
     id: root
 
     required property string output
     readonly property var workspaces: NihilState.workspacesOn(root.output)
     readonly property real rowH: NihilStyle.s(44)
+    // The width it may take; the overview gives it the room the compositor leaves beside the workspace.
+    property real room: NihilStyle.s(210)
+    readonly property bool compact: root.room < NihilStyle.s(132)
 
-    implicitWidth: NihilStyle.s(210)
+    implicitWidth: root.compact ? NihilStyle.s(88) : Math.min(NihilStyle.s(210), root.room)
     implicitHeight: column.implicitHeight + NihilStyle.s(20)
     width: implicitWidth
     height: implicitHeight
     radius: NihilStyle.radiusPanel
-        followPointer: true
+    followPointer: true
 
     function appName(win: var): string {
         return AppSearch.lookupDesktopEntry(win?.app_id ?? "")?.name ?? String(win?.app_id ?? "")
@@ -52,7 +55,7 @@ NGlass {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 Accessible.role: Accessible.Button
-                Accessible.name: Translation.tr("Workspace %1").arg(row.index + 1)
+                Accessible.name: Translation.tr("Workspace %1").arg(row.index + 1) + (row.name.length > 0 ? ": " + row.name : "")
                 onClicked: NiriService.switchToWorkspaceById(row.modelData.id)
 
                 Rectangle {
@@ -64,9 +67,12 @@ NGlass {
                 // What lives there: up to three icons, overlapping a little; an empty workspace shows a quiet ring.
                 Item {
                     id: faces
-                    x: NihilStyle.s(10)
+                    // As wide as the icons when the list keeps only them, so they sit in the middle.
+                    readonly property real content: row.windows.length === 0 ? NihilStyle.s(20)
+                        : NihilStyle.s(22) + (Math.min(row.windows.length, 3) - 1) * NihilStyle.s(14)
+                    x: root.compact ? (row.width - faces.width) / 2 : NihilStyle.s(10)
                     anchors.verticalCenter: parent.verticalCenter
-                    width: NihilStyle.s(52)
+                    width: root.compact ? faces.content : NihilStyle.s(52)
                     height: NihilStyle.s(22)
                     Rectangle {
                         visible: row.windows.length === 0
@@ -91,6 +97,7 @@ NGlass {
                     }
                 }
                 NText {
+                    visible: !root.compact
                     anchors.left: faces.right
                     anchors.leftMargin: NihilStyle.s(6)
                     anchors.right: parent.right

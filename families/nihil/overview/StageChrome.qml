@@ -34,6 +34,13 @@ PanelWindow {
     readonly property real trail: NihilStyle.barEdge === "right" ? root.bar : 0
     readonly property real roomHeight: root.height - root.top - root.bottom
     readonly property real margin: NihilStyle.s(18)
+    // The room the compositor leaves around the workspace it zooms out, measured from the screen's edges. Each part
+    // sits in the middle of its band, so it keeps clear of the workspace while there is room for it.
+    readonly property real aside: root.width * (1 - NihilState.stageZoom) / 2
+    readonly property real above: root.height * (1 - NihilState.stageZoom) / 2
+    function inBand(band: real, size: real): real {
+        return Math.max(NihilStyle.s(6), (band - size) / 2)
+    }
     readonly property string dashAt: (root.modules?.dash ?? true) ? (root.nihil?.dash?.position ?? "left") : "hidden"
     readonly property bool indexShown: (root.modules?.thumbnails ?? true)
     readonly property string indexAt: root.dashAt === "right" ? "left" : "right"
@@ -117,7 +124,7 @@ PanelWindow {
             id: entryGlass
             visible: root.entryShown
             x: root.lead + (root.width - root.lead - root.trail - width) / 2
-            y: root.top + root.margin + (1 - root.shown) * -NihilStyle.s(16)
+            y: root.top + root.inBand(root.above - root.top, height) + (1 - root.shown) * -NihilStyle.s(16)
             width: NihilStyle.s(440) * (root.nihil?.search?.width ?? 1)
             height: NihilStyle.s(42)
             radius: height / 2
@@ -145,10 +152,13 @@ PanelWindow {
             visible: root.dashAt !== "hidden"
             room: dash.vertical ? root.roomHeight - root.margin * 2 : root.width - root.lead - root.trail - root.margin * 2
             readonly property real slide: (1 - root.shown) * NihilStyle.s(28)
-            x: dash.vertical ? (root.dashAt === "left" ? root.lead + root.margin - dash.slide : root.width - root.trail - width - root.margin + dash.slide)
+            x: dash.vertical ? (root.dashAt === "left" ? root.lead + root.inBand(root.aside - root.lead, width) - dash.slide
+                    : root.width - root.trail - width - root.inBand(root.aside - root.trail, width) + dash.slide)
                 : root.lead + (root.width - root.lead - root.trail - width) / 2
+            // At the top it stands under the search line.
             y: dash.vertical ? root.top + (root.roomHeight - height) / 2
-                : root.dashAt === "top" ? root.top + root.margin : root.height - root.bottom - height - root.margin + dash.slide
+                : root.dashAt === "top" ? (root.entryShown ? entryGlass.y + entryGlass.height + NihilStyle.s(8) : root.top + root.inBand(root.above - root.top, height))
+                : root.height - root.bottom - height - root.inBand(root.above - root.bottom, height) + dash.slide
             onMenuAsked: (app, at) => { menu.at = at; menu.app = app }
         }
 
@@ -157,7 +167,10 @@ PanelWindow {
             visible: root.indexShown
             output: root.output
             readonly property real slide: (1 - root.shown) * NihilStyle.s(28)
-            x: root.indexAt === "right" ? root.width - root.trail - width - root.margin + index.slide : root.lead + root.margin - index.slide
+            readonly property real band: root.aside - (root.indexAt === "right" ? root.trail : root.lead)
+            room: index.band - root.margin * 2
+            x: root.indexAt === "right" ? root.width - root.trail - width - root.inBand(index.band, width) + index.slide
+                : root.lead + root.inBand(index.band, width) - index.slide
             y: root.top + (root.roomHeight - height) / 2
         }
 
