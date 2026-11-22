@@ -29,7 +29,9 @@ Item {
 
     readonly property var monitor: Brightness.getMonitorForScreen?.(root.screen) ?? null
     readonly property bool muted: root.kind === "volume" && (Audio.sink?.audio?.muted ?? false)
-    readonly property real level: root.kind === "volume" ? (root.muted ? 0 : Audio.value ?? 0) : (root.monitor?.brightness ?? 0)
+    // A screen whose brightness cannot be read (no backlight, no DDC) has no level to show.
+    readonly property bool lit: Number.isFinite(Number(root.monitor?.brightness))
+    readonly property real level: root.kind === "volume" ? (root.muted ? 0 : Audio.value ?? 0) : (root.lit ? root.monitor.brightness : 0)
     readonly property string glyph: root.kind === "brightness" ? "light_mode"
         : (root.muted || root.level <= 0) ? "volume_off"
         : root.level < 0.5 ? "volume_down" : "volume_up"
@@ -42,7 +44,7 @@ Item {
     height: implicitHeight
 
     function show(kind: string): void {
-        if (!root.enabled_ || !root.ready || !root.here || GameMode.suppressNiriToast)
+        if (!root.enabled_ || !root.ready || !root.here || GameMode.suppressNiriToast || (kind === "brightness" && !root.lit))
             return
         root.kind = kind
         root.shown = true
