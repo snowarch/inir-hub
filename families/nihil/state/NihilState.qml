@@ -251,8 +251,15 @@ Singleton {
         case "thumbnail": root.pin(win); break
         }
     }
+    // Each keeps its screen, the spot it rests on and its width.
     function pin(win: var): void {
-        if (!root.pips.some(item => item.id === win.id)) root.pips = [...root.pips, { id: win.id, appId: win.app_id }]
+        if (root.pips.some(item => item.id === win.id)) return
+        const taken = root.pips.map(item => item.spot)
+        const spot = ["bottomRight", "topRight", "bottomLeft", "topLeft"].find(item => !taken.includes(item)) ?? "bottomRight"
+        root.pips = [...root.pips, { id: win.id, appId: win.app_id, output: root.outputOf(win), spot: spot, side: 0 }]
+    }
+    function setPip(id: var, changes: var): void {
+        root.pips = root.pips.map(item => item.id === id ? Object.assign({}, item, changes) : item)
     }
     function unpin(id: var): void { root.pips = root.pips.filter(item => item.id !== id) }
 
