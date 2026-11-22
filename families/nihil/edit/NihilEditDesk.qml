@@ -17,6 +17,11 @@ import qs.modules.nihil.style
 Scope {
     id: scope
 
+    // Where NiHiL's bar, dock and popups sit is part of the arranging: Undo and Cancel take it back with the widgets.
+    Component.onCompleted: DesktopEditHistory.familyPaths = ["nihil.panel.position", "nihil.panel.style", "nihil.panel.visibility",
+        "nihil.modules.dock", "nihil.dock.position", "nihil.dock.visibility", "nihil.notifications.position", "nihil.osd.position"]
+    Component.onDestruction: DesktopEditHistory.familyPaths = []
+
     Variants {
         model: Quickshell.screens
 
@@ -85,15 +90,20 @@ Scope {
                 seedTimer.restart()
                 DesktopEditStage.look = (NihilStyle.dark ? "dark" : "light") + "-nihil"
                 Quickshell.execDetached(["mkdir", "-p", DesktopEditStage.pictureDir])
-                // NiHiL's bar is a band along its edge, margin included; widgets keep clear of it.
+                DesktopArrange.setBodies(desk.outputName, "bar", desk.barBodies)
+            }
+            // NiHiL's bar is a band along its edge, margin included; widgets keep clear of it. It follows the bar when
+            // its edge changes here, by Undo or by Cancel.
+            readonly property var barBodies: {
                 const sw = desk.screen?.width ?? 0
                 const sh = desk.screen?.height ?? 0
                 const shows = (Config.options?.nihil?.panel?.visibility ?? "always") !== "hidden"
                 const t = NihilStyle.barSpace
                 const band = ({ top: [0, 0, sw, t], bottom: [0, sh - t, sw, t], left: [0, 0, t, sh], right: [sw - t, 0, t, sh] })[NihilStyle.barEdge]
-                DesktopArrange.setBodies(desk.outputName, "bar", shows && sw > 0 && band
-                    ? [{ id: "bar", name: Translation.tr("Bar"), x: band[0], y: band[1], w: band[2], h: band[3], radius: 0 }] : [])
+                return shows && sw > 0 && band
+                    ? [{ id: "bar", name: Translation.tr("Bar"), x: band[0], y: band[1], w: band[2], h: band[3], radius: 0 }] : []
             }
+            onBarBodiesChanged: if (desk.present) DesktopArrange.setBodies(desk.outputName, "bar", desk.barBodies)
 
             // ── The card between the pill and the shelf; windows step aside ──
             readonly property real margin: NihilStyle.screenMargin
@@ -235,6 +245,15 @@ Scope {
                         offName: Translation.tr("Lock every widget")
                     }
                     Item { width: NihilStyle.s(4); height: 1 }
+                    // Leaves with the desktop as it was when the mode opened; quiet until something changed.
+                    NButton {
+                        anchors.verticalCenter: parent.verticalCenter
+                        label: Translation.tr("Cancel")
+                        enabled: DesktopEditHistory.changed
+                        opacity: enabled ? 1 : 0.35
+                        radius: height / 2
+                        onClicked: DesktopEditHistory.cancel()
+                    }
                     NButton {
                         anchors.verticalCenter: parent.verticalCenter
                         icon: "check"
