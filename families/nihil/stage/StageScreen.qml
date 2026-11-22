@@ -38,7 +38,7 @@ Scope {
     readonly property bool fullscreen: GameMode.hasFullscreenOnOutput(stage.output)
     readonly property bool barOn: stage.panelOn("nBar") && (stage.nihil?.modules?.panel ?? true) && (GlobalStates.barOpen ?? true)
         && (stage.outputs.length === 0 || stage.outputs.includes(stage.output))
-    readonly property bool barWanted: stage.barOn && !stage.fullscreen && stage.visibility !== "hidden"
+    readonly property bool barWanted: stage.barOn && !stage.fullscreen && stage.visibility !== "hidden" && !GlobalStates.widgetEditMode
         && (stage.visibility === "always" || NihilState.overviewOpen || NihilState.dashboardOpen
             || (stage.visibility === "desktop" && stage.bare))
     readonly property bool clear: NihilState.overviewOpen && (stage.panel?.overviewStyle ?? "same") === "transparent"
@@ -59,7 +59,7 @@ Scope {
     // Holds the bar's room while the surface itself stays clear of the desktop's layout.
     PanelWindow {
         screen: stage.modelData
-        visible: stage.barOn && stage.visibility === "always" && !stage.fullscreen
+        visible: stage.barOn && stage.visibility === "always" && !stage.fullscreen && !GlobalStates.widgetEditMode
         color: "transparent"
         exclusionMode: ExclusionMode.Normal
         exclusiveZone: NihilStyle.barSpace

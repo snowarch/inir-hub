@@ -42,7 +42,7 @@ Item {
             readonly property real depth: strip.across + dock.margin * 2
             readonly property bool menuOpen: menu.app !== null
             readonly property bool previewOpen: preview.app !== null
-            readonly property bool wanted: !NihilState.overviewOpen && (dock.menuOpen || dock.previewOpen || hover.hovered
+            readonly property bool wanted: !NihilState.overviewOpen && !GlobalStates.widgetEditMode && (dock.menuOpen || dock.previewOpen || hover.hovered
                 || dock.visibility === "always" || (dock.visibility === "desktop" && dock.bare))
             property bool shown: dock.wanted
             // Room past the glass for swollen icons and the preview; an open menu takes the whole screen, so a click anywhere
@@ -55,7 +55,7 @@ Item {
             color: "transparent"
             WlrLayershell.namespace: "quickshell:nihil-dock"
             WlrLayershell.layer: WlrLayer.Top
-            exclusiveZone: dock.visibility === "always" ? dock.depth : 0
+            exclusiveZone: dock.visibility === "always" && !GlobalStates.widgetEditMode ? dock.depth : 0
             anchors {
                 bottom: dock.edge === "bottom" || dock.vertical
                 top: dock.vertical
