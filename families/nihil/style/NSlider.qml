@@ -1,8 +1,8 @@
 import QtQuick
 
-// A level set by hand: a pill of ticks that the light fills, with a grip at its end. Under a pill's height it is a thin
-// line with a bead. Also the shell's scrubber (part control.scrubber): `moved` follows the hand, `seekRequested` is where
-// it let go.
+// A level set by hand. Thin (under a pill's height): a hairline track that thickens under the hand, the accent run up
+// to a round knob. A pill (the OSD): a capsule the accent fills, nothing drawn on its end. Also the shell's scrubber
+// (part control.scrubber): `moved` follows the hand, `seekRequested` is where it let go.
 Item {
     id: root
 
@@ -13,6 +13,8 @@ Item {
     property bool knob: true
     property color fillColor: NihilStyle.accent
     property string name: ""
+    // A thin track's thickness when the holder sets it (an OSD's meter); 0 keeps the hairline that thickens under the hand.
+    property real weight: 0
     signal moved(real value)
     signal seekRequested(real value)
 
@@ -21,10 +23,17 @@ Item {
     property real _held: 0
     readonly property real shown: hand.pressed ? root._held : root.share
     readonly property bool pill: root.height >= NihilStyle.s(26)
-    readonly property real fillWidth: root.pill ? root.height + root.shown * (root.width - root.height) : root.shown * root.width
+    readonly property bool engaged: root.enabled && (hand.containsMouse || hand.pressed || root.activeFocus)
+    readonly property bool hasKnob: !root.pill && root.knob
+    readonly property real knobSize: NihilStyle.s(hand.pressed ? 18 : 16)
+    // Where the value runs: a knob stays whole inside the item, a pill's run keeps its round start.
+    readonly property real lead: root.pill ? root.height / 2 : root.hasKnob ? NihilStyle.s(9) : 0
+    readonly property real lane: Math.max(1, root.width - root.lead * 2)
+    readonly property real at: Math.round(root.lead + root.shown * root.lane)
+    readonly property real thickness: root.pill ? root.height : root.weight > 0 ? root.weight : NihilStyle.s(root.engaged ? 6 : 4)
 
     implicitWidth: NihilStyle.s(220)
-    implicitHeight: NihilStyle.s(32)
+    implicitHeight: NihilStyle.s(20)
     activeFocusOnTab: true
     Accessible.role: Accessible.Slider
     Accessible.name: root.name
@@ -34,8 +43,7 @@ Item {
         return NihilStyle.clamp(Number(stepped.toFixed(4)), root.from, root.to)
     }
     function held(px: real): real {
-        const inset = root.pill ? root.height / 2 : 0
-        const share = NihilStyle.clamp((px - inset) / Math.max(1, root.width - inset * 2), 0, 1)
+        const share = NihilStyle.clamp((px - root.lead) / root.lane, 0, 1)
         const next = root.snap(root.from + share * root.span)
         root._held = (next - root.from) / root.span
         root.moved(next)
@@ -52,54 +60,52 @@ Item {
     Keys.onUpPressed: root.nudge(1)
 
     Rectangle {
+        id: track
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
-        height: root.pill ? root.height : NihilStyle.s(4)
+        height: root.thickness
         radius: height / 2
-        color: root.pill ? NihilStyle.fillHover : Qt.alpha(NihilStyle.text, 0.16)
+        color: root.pill ? NihilStyle.fillHover : Qt.alpha(NihilStyle.text, root.engaged ? 0.2 : 0.14)
+        Behavior on height { NumberAnimation { duration: NihilStyle.durationShort; easing.type: Easing.OutCubic } }
     }
+    // The run: from the start to the knob's centre, or for a pill to its end, never shorter than its own height.
     Rectangle {
         anchors.verticalCenter: parent.verticalCenter
-        width: root.fillWidth
-        height: root.pill ? root.height : NihilStyle.s(4)
+        width: root.pill ? Math.max(root.height, root.at + root.height / 2) : root.at
+        visible: width > 0
+        height: track.height
         radius: height / 2
         color: root.fillColor
+        opacity: root.enabled ? 1 : 0.5
     }
-    Repeater {
-        model: root.pill ? Math.max(0, Math.floor((root.width - root.height) / NihilStyle.s(11))) : 0
-        Rectangle {
-            required property int index
-            readonly property real along: root.height / 2 + (index + 1) * NihilStyle.s(11)
-            x: along
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(1, NihilStyle.s(1.5))
-            height: root.height * 0.3
-            radius: width / 2
-            color: along < root.fillWidth - root.height * 0.4 ? Qt.alpha(NihilStyle.accentText, 0.26) : Qt.alpha(NihilStyle.text, 0.2)
-        }
-    }
+    // The knob: paper on dark, white with a hairline on light, a soft shade under it.
     Rectangle {
-        visible: root.pill
-        x: root.fillWidth - root.height * 0.42
-        anchors.verticalCenter: parent.verticalCenter
-        width: Math.max(2, NihilStyle.s(3))
-        height: root.height * 0.5
-        radius: width / 2
-        color: NihilStyle.accentText
-    }
-    Rectangle {
-        visible: !root.pill && root.knob
-        x: root.fillWidth - width / 2
-        anchors.verticalCenter: parent.verticalCenter
-        width: NihilStyle.s(14)
+        visible: root.hasKnob
+        x: root.at - width / 2
+        y: Math.round((root.height - height) / 2) + NihilStyle.s(1)
+        width: root.knobSize + NihilStyle.s(2)
         height: width
         radius: width / 2
-        color: root.fillColor
+        color: Qt.alpha("#000000", NihilStyle.dark ? 0.35 : 0.14)
+    }
+    Rectangle {
+        visible: root.hasKnob
+        x: root.at - width / 2
+        y: Math.round((root.height - height) / 2)
+        width: root.knobSize
+        height: width
+        radius: width / 2
+        color: NihilStyle.dark ? "#F5F6F8" : "#FFFFFF"
+        border.width: NihilStyle.dark ? 0 : 1
+        border.color: Qt.alpha("#000000", 0.14)
+        Behavior on width { NumberAnimation { duration: NihilStyle.durationShort; easing.type: Easing.OutCubic } }
     }
 
     MouseArea {
         id: hand
         anchors.fill: parent
+        anchors.topMargin: -NihilStyle.s(6)
+        anchors.bottomMargin: -NihilStyle.s(6)
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         property real last: 0

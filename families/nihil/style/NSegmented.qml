@@ -17,7 +17,10 @@ Rectangle {
     readonly property real inset: NihilStyle.s(3)
     readonly property real slot: (root.width - root.inset * 2) / Math.max(1, root.options.length)
 
-    implicitWidth: NihilStyle.s(92) * root.options.length + root.inset * 2
+    // Each slot as wide as the longest word needs, so no choice is cut short.
+    readonly property bool glyphs: root.options.some(option => String(option?.glyph ?? "").length > 0)
+    readonly property real widest: measure.implicitWidth + (root.glyphs ? NihilStyle.s(20) : 0)
+    implicitWidth: Math.max(NihilStyle.s(72), root.widest + NihilStyle.s(28)) * root.options.length + root.inset * 2
     implicitHeight: NihilStyle.s(34)
     radius: height / 2
     color: NihilStyle.fillHover
@@ -31,6 +34,21 @@ Rectangle {
     }
     Keys.onLeftPressed: root.step(-1)
     Keys.onRightPressed: root.step(1)
+
+    Column {
+        id: measure
+        opacity: 0
+        enabled: false
+        Repeater {
+            model: root.options
+            NText {
+                required property var modelData
+                text: Translation.tr(String(modelData?.label ?? ""))
+                font.pixelSize: NihilStyle.textSmall
+                font.weight: Font.DemiBold
+            }
+        }
+    }
 
     Rectangle {
         visible: root.at >= 0

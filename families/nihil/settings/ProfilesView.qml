@@ -173,7 +173,9 @@ NScroller {
                     }
                     NText {
                         width: parent.width
-                        height: NihilStyle.s(34)
+                        // Two whole lines: at 34 px only one fit, and every description was cut after a few words.
+                        height: Math.ceil(fontMetrics.lineSpacing * 2) + NihilStyle.s(2)
+                        FontMetrics { id: fontMetrics; font.family: NihilStyle.fontFamily; font.pixelSize: NihilStyle.textBody }
                         text: Translation.tr(card.modelData.description)
                         wrapMode: Text.Wrap
                         maximumLineCount: 2

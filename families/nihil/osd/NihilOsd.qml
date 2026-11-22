@@ -97,7 +97,9 @@ Item {
         x: mark.x + mark.width + NihilStyle.s(12)
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width - x - NihilStyle.s(76)
-        height: NihilStyle.s(36)
+        height: NihilStyle.s(24)
+        weight: NihilStyle.s(8)
+        knob: false
         name: root.kind === "volume" ? Translation.tr("Sound") : Translation.tr("Brightness")
         value: root.level
         onMoved: value => {

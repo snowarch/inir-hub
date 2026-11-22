@@ -86,8 +86,9 @@ Item {
     }
 
     function figure(value: real): string {
+        // Automatic: the key beside the slider already says so.
         if (root.isFit)
-            return Translation.tr(root.option.fitLabel)
+            return ""
         if (root.spec)
             return root.factor === 100 ? Math.round(value * 100) + " %" : String(Math.round(value * root.factor * 100) / 100) + String(root.spec.unit ?? "")
         switch (root.option.unit) {
@@ -103,13 +104,20 @@ Item {
         }
     }
 
-    implicitHeight: Math.max(NihilStyle.s(68), words.implicitHeight + NihilStyle.s(24))
+    // A control wider than the room beside its name (three long choices) goes under the name, across the row.
+    readonly property bool stacked: control.item !== null && root.kind === "choice" && root.choices.length <= 3
+        && labelText.implicitWidth + NihilStyle.s(52) + control.item.implicitWidth > root.width
+    readonly property real pad: NihilStyle.s(12)
+
+    implicitHeight: root.stacked
+        ? words.implicitHeight + control.height + root.pad * 2 + NihilStyle.s(10)
+        : Math.max(NihilStyle.s(56), words.implicitHeight + root.pad * 2, control.height + root.pad * 2)
 
     // Changed from how NiHiL came: a small dot of the accent at the row's edge.
     Rectangle {
         visible: root.changed
         x: -NihilStyle.s(11)
-        anchors.verticalCenter: parent.verticalCenter
+        y: Math.round(words.y + labelText.height / 2 - height / 2)
         width: NihilStyle.s(5)
         height: width
         radius: width / 2
@@ -118,14 +126,14 @@ Item {
 
     Column {
         id: words
-        anchors.left: parent.left
-        anchors.right: undo.left
-        anchors.rightMargin: NihilStyle.s(12)
-        anchors.verticalCenter: parent.verticalCenter
+        x: 0
+        y: root.stacked ? root.pad : Math.round((root.height - implicitHeight) / 2)
+        width: (root.stacked ? root.width : control.x) - undo.width - NihilStyle.s(18)
 
         spacing: NihilStyle.s(2)
 
         NText {
+            id: labelText
             width: parent.width
             text: root.label
             elide: Text.ElideRight
@@ -137,6 +145,8 @@ Item {
             width: parent.width
             visible: root.note.length > 0
             text: root.note
+            wrapMode: Text.Wrap
+            maximumLineCount: 2
             elide: Text.ElideRight
             font.pixelSize: NihilStyle.textSmall
             color: NihilStyle.textSecondary
@@ -145,9 +155,8 @@ Item {
 
     NButton {
         id: undo
-        anchors.right: control.left
-        anchors.rightMargin: NihilStyle.s(6)
-        anchors.verticalCenter: parent.verticalCenter
+        x: root.stacked ? root.width - width : control.x - width - NihilStyle.s(6)
+        y: root.stacked ? Math.round(words.y + labelText.height / 2 - height / 2) : Math.round((root.height - height) / 2)
         width: NihilStyle.s(28)
         height: NihilStyle.s(28)
         icon: "undo"
@@ -160,8 +169,10 @@ Item {
 
     Loader {
         id: control
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
+        x: root.stacked ? 0 : root.width - width
+        y: root.stacked ? words.y + words.height + NihilStyle.s(10) : Math.round((root.height - height) / 2)
+        width: root.stacked ? root.width : (item?.implicitWidth ?? 0)
+        height: item?.implicitHeight ?? 0
         sourceComponent: ({ switch: switchControl, level: levelControl, screens: screensControl, text: textControl,
                             action: actionControl })[root.kind] ?? (root.choices.length <= 3 ? segmentControl : menuControl)
     }
@@ -180,7 +191,6 @@ Item {
         id: segmentControl
 
         NSegmented {
-            width: NihilStyle.s(112) * root.choices.length
             options: root.choices
             current: root.choices.find(option => String(option.value) === String(root.value))?.value ?? root.value
             accessibleName: root.label
@@ -191,12 +201,30 @@ Item {
     Component {
         id: menuControl
 
+        // A pick of many: what is chosen, and a chevron after it that says a list opens.
         NButton {
             id: opener
             readonly property var chosen: root.choices.find(option => String(option.value) === String(root.value))
-            icon: "expand_more"
-            label: opener.chosen?.label ?? String(root.value ?? "")
+            implicitWidth: Math.min(NihilStyle.s(260), picked.implicitWidth + NihilStyle.s(30))
+            Accessible.name: root.label
             onClicked: root.host.openMenu(root, opener)
+            Row {
+                id: picked
+                anchors.centerIn: parent
+                spacing: NihilStyle.s(6)
+                NText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(implicitWidth, NihilStyle.s(208))
+                    text: opener.chosen?.label ?? String(root.value ?? "")
+                    elide: Text.ElideRight
+                }
+                NIcon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "expand_more"
+                    size: NihilStyle.s(16)
+                    color: NihilStyle.textSecondary
+                }
+            }
         }
     }
 
@@ -215,8 +243,8 @@ Item {
             }
             NSlider {
                 anchors.verticalCenter: parent.verticalCenter
-                width: NihilStyle.s(250)
-                height: NihilStyle.s(32)
+                width: NihilStyle.s(220)
+                height: NihilStyle.s(20)
                 enabled: !root.isFit
                 opacity: root.isFit ? 0.4 : 1
                 from: root.from
@@ -230,7 +258,7 @@ Item {
             }
             NText {
                 anchors.verticalCenter: parent.verticalCenter
-                width: NihilStyle.s(46)
+                width: NihilStyle.s(52)
                 horizontalAlignment: Text.AlignRight
                 text: root.figure(Number(root.value))
                 figures: true

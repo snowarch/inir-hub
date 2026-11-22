@@ -230,7 +230,7 @@ Item {
                     readonly property real lead: entry.modelData.heading ? NihilStyle.s(36) : 0
 
                     width: index.innerWidth
-                    height: NihilStyle.s(44) + entry.lead
+                    height: NihilStyle.s(40) + entry.lead
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
@@ -298,8 +298,9 @@ Item {
             y: NihilStyle.s(26)
             width: Math.min(implicitWidth, parent.width - controls.width - count.implicitWidth - NihilStyle.s(32))
             text: root.query.length > 0 ? Translation.tr("Results") : Translation.tr(root.page.title)
-            size: NihilStyle.s(34)
-            font.weight: Font.Bold
+            size: NihilStyle.s(28)
+            font.weight: Font.DemiBold
+            font.letterSpacing: -NihilStyle.s(28) * 0.02
         }
         NText {
             id: summary
@@ -354,7 +355,7 @@ Item {
         Loader {
             id: body
             anchors.fill: parent
-            anchors.topMargin: NihilStyle.s(118)
+            anchors.topMargin: NihilStyle.s(108)
             active: root.query.length === 0 || root.found.length > 0
             sourceComponent: root.query.length > 0 ? foundPage
                 : root.page.view === "profiles" ? profilesPage
