@@ -47,6 +47,9 @@ Item {
         activeAsync: enabledPanel && GlobalStates.deferredPanelsReady && resident
     }
 
+    // Arranging the desktop: the pill, the shelf and the chosen widget's keys over the card; held a beat after Done so
+    // the card can grow back.
+    OnDemandPanelLoader { identifier: "nBackground"; open: GlobalStates.widgetEditMode; closeGraceMs: 900; source: "./edit/NihilEditDesk.qml" }
     // The dock answers to its own switch in Settings, so a NiHiL set up before it existed gets it too.
     LazyLoader {
         readonly property bool wanted: Config.ready && (Config.options?.nihil?.modules?.dock ?? true)
