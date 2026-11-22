@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import qs.modules.common
+import qs.modules.common.functions
 import qs.services
 
 // Every colour, measure and material of NiHiL, all of it driven by `nihil.look`: neutral smoked glass over the blurred
@@ -59,8 +60,10 @@ Singleton {
         return Qt.hsla(Math.max(0, c.hslHue), Math.min(c.hslSaturation, root.dark ? 0.85 : 0.6), lightness, 1)
     }
     function luma(c: color): real { return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b }
-    readonly property color accent: root.monochrome ? root.text
+    readonly property color accentToned: root.monochrome ? root.text
         : root.dark ? root.tone(root.baseColor, Math.max(0.7, root.baseColor.hslLightness)) : root.tone(root.baseColor, 0.36)
+    // Deep or pale enough to read as words on the glass over the worst part of the picture.
+    readonly property color accent: root.backdrop ? Lume.mark(root.accentToned, root.glassLevel, 0, !root.dark, 4.5) : root.accentToned
     readonly property color accentText: root.luma(root.accent) > 0.5 ? "#0D0E11" : "#F7F8FA"
     // The colour the glass edge and its glow are drawn in: white for the white accent, the accent otherwise.
     readonly property color highlight: root.monochrome ? "#FFFFFF" : root.accent
@@ -89,7 +92,34 @@ Singleton {
     // "smoke", "frost", "fluted" or "prism".
     readonly property string material: String(root.opt("material", "smoke"))
     readonly property int materialIndex: ({ smoke: 0, frost: 1, fluted: 2, prism: 3 })[root.material] ?? 0
-    readonly property real glassOpacity: root.clamp(Number(root.opt("glass", 0.62)), 0.05, 1)
+    // The glass holds its words over the picture it stands on. Lume reads each screen's wallpaper: its darkest and
+    // brightest parts (gamma levels), as far as the picture strays either way.
+    readonly property var backdrop: {
+        void Lume.revision
+        let darkest = 1
+        let brightest = 0
+        let read = false
+        for (const screen of Quickshell.screens) {
+            const sample = Lume.read(screen.name, 0, 0, screen.width, screen.height)
+            if (!sample) continue
+            read = true
+            darkest = Math.min(darkest, Math.max(0, sample.level - sample.spread))
+            brightest = Math.max(brightest, Math.min(1, sample.level + sample.spread))
+        }
+        return read ? { darkest: darkest, brightest: brightest } : null
+    }
+    // The least veil, in dark, or frost, in light, that keeps the text at 7:1 over the worst part, so the secondary text
+    // still reads. The chosen opacity can thicken the glass, never thin it below that.
+    readonly property real legibleGlass: !root.backdrop ? 0 : root.dark
+        ? Lume.veil(root.backdrop.brightest, 0, 0, root.background, root.text, 7, 0, 0.9)
+        : Lume.frost(root.backdrop.darkest, 0, 0, root.background, root.text, 7, 0, 0.9)
+    readonly property real glassOpacity: Math.max(root.clamp(Number(root.opt("glass", 0.62)), 0.05, 1), root.legibleGlass)
+    // How light the glass reads over that worst part.
+    readonly property real glassLevel: {
+        const own = Math.pow(ColorUtils.relativeLuminance(root.background), 1 / 2.2)
+        const under = !root.backdrop ? own : root.dark ? root.backdrop.brightest : root.backdrop.darkest
+        return under * (1 - root.glassOpacity) + own * root.glassOpacity
+    }
     readonly property color glassTint: Qt.alpha(root.background, root.glassOpacity)
     // Menus and lists that open over other controls: dense enough to read over anything, whatever the glass is set to.
     readonly property color menuBackground: Qt.alpha(root.background, Math.max(0.95, root.glassOpacity))

@@ -45,7 +45,9 @@ NGlass {
     implicitWidth: root.vertical ? root.across : root.along
     implicitHeight: root.vertical ? root.along : root.across
     radius: Math.min(NihilStyle.s(root.look?.radius ?? 999), root.across / 2)
-    tint: Qt.alpha(root.tone === "light" ? "#FFFFFF" : root.tone === "dark" ? "#000000" : NihilStyle.background, root.look?.opacity ?? 0.74)
+    // In the scheme's own tone the glass keeps the floor that holds its marks over the picture.
+    tint: root.tone === "light" ? Qt.alpha("#FFFFFF", root.look?.opacity ?? 0.74) : root.tone === "dark" ? Qt.alpha("#000000", root.look?.opacity ?? 0.74)
+        : Qt.alpha(NihilStyle.background, Math.max(root.look?.opacity ?? 0.74, NihilStyle.legibleGlass))
     followPointer: true
 
     function windowsOf(app: var): var { return (NiriService.windows ?? []).filter(win => win.app_id === app.appId) }

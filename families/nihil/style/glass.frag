@@ -41,11 +41,14 @@ void main() {
     float d = rounded(p - c, c, r);
     float inside = smoothstep(0.75, -0.75, d);
     vec2 uv = clamp(p / max(box, vec2(1.0)), 0.0, 1.0);
+    // Qt hands a colour to a shader premultiplied: the tint's own colour is its rgb over its alpha. Taken as it came,
+    // the alpha counted twice, and a thin light pane went dark and read as smoke.
+    vec3 tintInk = tint.a > 0.0 ? tint.rgb / tint.a : vec3(0.0);
     // Is the tint light (paper) or dark (smoke)?
-    float paper = step(0.5, dot(tint.rgb, vec3(0.2126, 0.7152, 0.0722)));
+    float paper = step(0.5, dot(tintInk, vec3(0.2126, 0.7152, 0.0722)));
     vec3 white = vec3(1.0);
 
-    vec3 body = tint.rgb;
+    vec3 body = tintInk;
     float bodyAlpha = tint.a;
     // A pane under a lamp: a little brighter along its top.
     body += white * 0.045 * pow(1.0 - uv.y, 1.6) * (1.0 - paper * 0.6);

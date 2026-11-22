@@ -45,7 +45,9 @@ NGlass {
     implicitWidth: root.vertical ? root.across : row.implicitWidth + root.inset
     implicitHeight: root.vertical ? row.implicitHeight + root.inset : root.across
     radius: Math.min(NihilStyle.s(root.options?.radius ?? 22), root.across / 2)
-    tint: Qt.alpha(root.tone === "light" ? "#FFFFFF" : root.tone === "dark" ? "#000000" : NihilStyle.background, root.options?.opacity ?? 0.6)
+    // In the scheme's own tone the glass keeps the floor that holds its marks over the picture.
+    tint: root.tone === "light" ? Qt.alpha("#FFFFFF", root.options?.opacity ?? 0.6) : root.tone === "dark" ? Qt.alpha("#000000", root.options?.opacity ?? 0.6)
+        : Qt.alpha(NihilStyle.background, Math.max(root.options?.opacity ?? 0.6, NihilStyle.legibleGlass))
     followPointer: true
 
     // Where the pointer is along the strip, -1 while it is away.
