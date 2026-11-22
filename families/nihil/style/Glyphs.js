@@ -98,13 +98,15 @@ var set = {
     star: "M12 4l2.5 5.2 5.7.8-4.1 4 1 5.7L12 17l-5.1 2.7 1-5.7-4.1-4 5.7-.8z",
     battery: "M3.5 8h15v8h-15z|M21 10.5v3",
     windows: "M3.5 5h7.5v14H3.5z|M14 5h6.5v6H14z|M14 14h6.5v5H14z",
-    dot: "O 12 12 3.5"
+    dot: "O 12 12 3.5",
+    gamepad: "M7 7.5h10a4.5 4.5 0 0 1 4.5 4.5v1a3.5 3.5 0 0 1-6.2 2.2l-.8-1h-5l-.8 1A3.5 3.5 0 0 1 2.5 13v-1A4.5 4.5 0 0 1 7 7.5z|M7.5 10.5v3|M6 12h3|O 15.5 11 0.9|O 17.5 13 0.9"
 }
 
 // The shell's service glyph names, said in NiHiL's words.
 var alias = {
     settings: "gear", settings_applications: "gear", page_info: "tune",
     power_settings_new: "power", restart_alt: "restart", refresh: "restart", autorenew: "restart", sync: "restart",
+    sports_esports: "gamepad", videogame_asset: "gamepad",
     bedtime: "moon", dark_mode: "moon", nightlight: "moon", nightlight_round: "moon", mode_night: "moon",
     light_mode: "sun", brightness_empty: "sun", brightness_high: "sun", brightness_medium: "sun", brightness_low: "sun",
     keyboard_arrow_up: "expand_less", keyboard_arrow_down: "expand_more", keyboard_arrow_right: "chevron_right",
