@@ -43,7 +43,7 @@ Item {
             readonly property bool menuOpen: menu.app !== null
             readonly property bool previewOpen: preview.app !== null
             // The compositor's overview keeps the dock where it is, as the one dock (the overview's dash steps aside for it).
-            readonly property bool overStage: NihilState.overviewOpen && NihilState.nativeStage && NihilState.view === "windows"
+            readonly property bool overStage: NihilState.onStage
             readonly property bool wanted: !GlobalStates.widgetEditMode && (dock.overStage || !NihilState.overviewOpen
                 && (dock.menuOpen || dock.previewOpen || hover.hovered || dock.visibility === "always" || (dock.visibility === "desktop" && dock.bare)))
             property bool shown: dock.wanted

@@ -56,6 +56,8 @@ Singleton {
     // Where the search falls back to once its words are gone, and whether the windows wait under the launcher.
     property string launcherHome: "windows"
     property bool overWindows: false
+    // The compositor's overview stays on screen: it shows the windows, or waits under a launcher opened from it.
+    readonly property bool onStage: root.nativeStage && root.overviewOpen && (root.view === "windows" || root.overWindows)
 
     // The one page the dashboard carries, or nothing: the dashboard is open while there is one.
     readonly property var pages: ["apps", "control", "today", "media", "focus", "clipboard", "wallpapers"]
@@ -108,6 +110,7 @@ Singleton {
         root.showWindows()
     }
     function showWindows(): void {
+        root.overWindows = false
         root.query = ""
         root.searchScope = "all"
         root.view = "windows"
@@ -125,6 +128,7 @@ Singleton {
     }
     function closeOverview(): void {
         root.overviewOpen = false
+        root.overWindows = false
         root.query = ""
         root.view = "windows"
         root.searchScope = "all"
@@ -135,6 +139,8 @@ Singleton {
         else root.openOverview(which)
     }
     function setQuery(text: string): void {
+        // A letter typed over the windows opens the search over them; the windows wait under it.
+        if (root.overviewOpen && root.view === "windows" && text.length > 0) root.overWindows = true
         root.query = text
         root.view = text.length > 0 || root.searchScope !== "all" ? "search" : root.launcherHome
     }
@@ -232,12 +238,14 @@ Singleton {
     }
     function unpin(id: var): void { root.pips = root.pips.filter(item => item.id !== id) }
 
-    // The compositor's overview stands under NiHiL only while the windows are on show. The apps and a search are a page of
-    // the sheet over the desktop, and the compositor would keep Escape for itself.
+    // The compositor's overview stands under NiHiL while the windows are on show, and stays under the apps or a search
+    // opened from it: going there and back moves nothing behind the sheet. Opened from the desktop they are a page of the
+    // sheet over it. The sheet holds the keys throughout, so the compositor never takes Escape.
     // The compositor only offers a toggle and answers later: one request at a time, or a second one undoes the first.
     function followStage(): void {
         if (!root.nativeStage || root._stageAsked) return
-        const wantsStage = root.overviewOpen && root.view === "windows"
+        // Worked out here: a handler can run before the `onStage` binding has seen the change.
+        const wantsStage = root.overviewOpen && (root.view === "windows" || root.overWindows)
         if (wantsStage === NiriService.inOverview) return
         root._stageAsked = true
         stageAnswer.restart()
@@ -297,7 +305,9 @@ Singleton {
             }
             if (NiriService.inOverview && !root.overviewOpen) root.openOverview("windows")
             else if (!NiriService.inOverview && root.overviewOpen && root.view === "windows") root.closeOverview()
-            else if (NiriService.inOverview && root.launcherOpen) root.showWindows()
+            // The overview left from under the launcher: the launcher stays, over the desktop now.
+            else if (!NiriService.inOverview && root.overWindows) root.overWindows = false
+            else if (NiriService.inOverview && root.launcherOpen && !root.overWindows) root.showWindows()
         }
     }
     onViewChanged: if (root.overviewOpen) root.followStage()
