@@ -37,7 +37,7 @@ Scope {
             WlrLayershell.namespace: "quickshell:nihil-edit"
             // The keyboard is held a beat when the mode opens (Escape works at once), then taken on demand so the
             // widgets on the card keep the pointer.
-            WlrLayershell.keyboardFocus: !desk.present ? WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: PolkitService.active || !desk.present ? WlrKeyboardFocus.None
                 : desk.seeding ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
             anchors { top: true; bottom: true; left: true; right: true }
 
@@ -68,7 +68,7 @@ Scope {
 
             property bool seeding: false
             Timer { id: seedTimer; interval: 350; onTriggered: desk.seeding = false }
-            Behavior on p { NumberAnimation { duration: NihilStyle.slow; easing.type: Easing.OutCubic } }
+            Behavior on p { NumberAnimation { duration: NihilStyle.durationLong; easing.type: Easing.OutCubic } }
             property bool entered: false
             Timer { id: enterTimer; interval: 0; onTriggered: desk.entered = true }
             Component.onCompleted: {
@@ -83,20 +83,20 @@ Scope {
             function enter(): void {
                 desk.seeding = true
                 seedTimer.restart()
-                DesktopEditStage.look = "dark-nihil"
+                DesktopEditStage.look = (NihilStyle.dark ? "dark" : "light") + "-nihil"
                 Quickshell.execDetached(["mkdir", "-p", DesktopEditStage.pictureDir])
-                // NiHiL's bar is a band at its edge; widgets keep clear of it.
+                // NiHiL's bar is a band along its edge, margin included; widgets keep clear of it.
                 const sw = desk.screen?.width ?? 0
                 const sh = desk.screen?.height ?? 0
                 const shows = (Config.options?.nihil?.panel?.visibility ?? "always") !== "hidden"
-                const bottom = (Config.options?.nihil?.panel?.position ?? "top") === "bottom"
-                const t = NihilStyle.barHeight + NihilStyle.edge
-                DesktopArrange.setBodies(desk.outputName, "bar", shows && sw > 0
-                    ? [{ id: "bar", name: Translation.tr("Bar"), x: 0, y: bottom ? sh - t : 0, w: sw, h: t, radius: 0 }] : [])
+                const t = NihilStyle.barSpace
+                const band = ({ top: [0, 0, sw, t], bottom: [0, sh - t, sw, t], left: [0, 0, t, sh], right: [sw - t, 0, t, sh] })[NihilStyle.barEdge]
+                DesktopArrange.setBodies(desk.outputName, "bar", shows && sw > 0 && band
+                    ? [{ id: "bar", name: Translation.tr("Bar"), x: band[0], y: band[1], w: band[2], h: band[3], radius: 0 }] : [])
             }
 
             // ── The card between the pill and the shelf; windows step aside ──
-            readonly property real margin: NihilStyle.edge
+            readonly property real margin: NihilStyle.screenMargin
             readonly property var stageNow: [desk.outputName, Math.max(0, Math.min(1, desk.p)),
                 desk.margin + head.height, desk.margin + shelfGlass.height]
             onStageNowChanged: DesktopEditStage.setStage(desk.stageNow[0], desk.stageNow[1], desk.stageNow[2], desk.stageNow[3])
@@ -149,7 +149,8 @@ Scope {
                 readonly property bool on: every.shared === "true" || (every.option !== "locked" && every.shared !== "false")
                 visible: every.shared !== ""
                 icon: every.on ? every.onGlyph : every.offGlyph
-                tone: every.on ? NihilStyle.chosen : "transparent"
+                tone: "transparent"
+                highlighted: every.on
                 Accessible.name: every.on ? every.onName : every.offName
                 onClicked: DesktopWidgetOptions.setEvery(every.option, !every.on)
             }
@@ -164,7 +165,7 @@ Scope {
                 height: NihilStyle.s(50)
                 radius: height / 2
                 opacity: Math.min(1, desk.p * 1.4)
-                ignite: desk.present ? 0.35 : 0
+                activeGlow: desk.present ? 0.35 : 0
 
                 MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
 
@@ -205,14 +206,15 @@ Scope {
                             id: hint
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: Translation.tr("Drag to place · click to use")
-                            color: NihilStyle.inkSoft
-                            font.pixelSize: NihilStyle.textLabel
+                            color: NihilStyle.textSecondary
+                            font.pixelSize: NihilStyle.textCaption
                         }
                     }
                     NButton {
                         anchors.verticalCenter: parent.verticalCenter
                         icon: "grid"
-                        tone: head.gridOn ? NihilStyle.chosen : "transparent"
+                        tone: "transparent"
+                        highlighted: head.gridOn
                         Accessible.name: head.gridOn ? Translation.tr("Snap to grid: on") : Translation.tr("Snap to grid: off")
                         onClicked: Config.setNestedValue("background.widgets.editGrid.snap", !head.gridOn)
                     }
@@ -237,7 +239,7 @@ Scope {
                         anchors.verticalCenter: parent.verticalCenter
                         icon: "check"
                         label: Translation.tr("Done")
-                        lit: true
+                        highlighted: true
                         radius: height / 2
                         onClicked: GlobalStates.setWidgetEditMode(false)
                     }
@@ -251,7 +253,7 @@ Scope {
                 width: Math.min(NihilStyle.s(1640), desk.width - NihilStyle.s(96))
                 height: shelf.fullHeight
                 y: desk.height - desk.margin - shelfGlass.height + (shelfGlass.height + desk.margin + NihilStyle.s(12)) * (1 - desk.p)
-                radius: NihilStyle.rPanel
+                radius: NihilStyle.radiusPanel
                 opacity: Math.min(1, desk.p * 1.4)
 
                 WidgetShelf {

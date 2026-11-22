@@ -13,21 +13,21 @@ QtObject {
     id: face
 
     readonly property real d: NihilStyle.s(1)
-    readonly property color ink: NihilStyle.ink
-    readonly property color subtext: NihilStyle.inkSoft
-    readonly property color muted: NihilStyle.inkFaint
+    readonly property color ink: NihilStyle.text
+    readonly property color subtext: NihilStyle.textSecondary
+    readonly property color muted: NihilStyle.textTertiary
     readonly property color accent: NihilStyle.accent
-    readonly property color inkOnAccent: NihilStyle.accentInk
-    readonly property color fillQuiet: NihilStyle.piece
-    readonly property color fillActive: NihilStyle.pieceRaised
-    readonly property color raised: NihilStyle.chosen
-    readonly property color hairline: NihilStyle.hair
-    readonly property color hairlineStrong: NihilStyle.line
+    readonly property color inkOnAccent: NihilStyle.accentText
+    readonly property color fillQuiet: NihilStyle.fill
+    readonly property color fillActive: NihilStyle.fillHover
+    readonly property color raised: NihilStyle.fillPressed
+    readonly property color hairline: NihilStyle.border
+    readonly property color hairlineStrong: NihilStyle.outline
     readonly property color danger: NihilStyle.danger
-    readonly property string fontMain: NihilStyle.grotesk
-    readonly property real typeMeta: NihilStyle.textLabel
+    readonly property string fontMain: NihilStyle.fontFamily
+    readonly property real typeMeta: NihilStyle.textCaption
     readonly property real typeBody: NihilStyle.textSmall
-    readonly property real plateRadius: NihilStyle.rCard
+    readonly property real plateRadius: NihilStyle.radiusCard
     readonly property var morphCurve: [0.2, 0, 0, 1, 1, 1]
     readonly property int feedbackEasing: Easing.OutCubic
     function duration(ms: int): int { return ms }
@@ -75,7 +75,8 @@ QtObject {
                 property bool chosen: false
                 implicitHeight: NihilStyle.s(30)
                 radius: height / 2
-                tone: chosen ? NihilStyle.chosen : "transparent"
+                tone: "transparent"
+                highlighted: chosen
             }
             Row {
                 anchors.verticalCenter: parent.verticalCenter
@@ -94,7 +95,7 @@ QtObject {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: NihilStyle.s(18)
-                    color: NihilStyle.hair
+                    color: NihilStyle.border
                 }
                 Repeater {
                     model: (head.shelf?.onWidgets ?? false) && (head.shelf?.categories?.length ?? 0) > 2 ? head.shelf.categories : []
@@ -113,8 +114,8 @@ QtObject {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: !(head.shelf?.onWidgets ?? true)
                 text: DesktopEditHistory.notice
-                font.pixelSize: NihilStyle.textLabel
-                color: NihilStyle.inkSoft
+                font.pixelSize: NihilStyle.textCaption
+                color: NihilStyle.textSecondary
             }
 
             NField {

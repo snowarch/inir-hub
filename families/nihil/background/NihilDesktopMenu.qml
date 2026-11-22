@@ -60,11 +60,11 @@ Item {
                 id: card
                 width: NihilStyle.s(232)
                 height: column.implicitHeight + NihilStyle.s(12)
-                radius: NihilStyle.rCard
-                tint: NihilStyle.menuTint
-                tracks: true
-                x: NihilStyle.clamp(root.at.x, NihilStyle.edge, popup.width - width - NihilStyle.edge)
-                y: root.at.y + height + NihilStyle.edge <= popup.height ? root.at.y : Math.max(NihilStyle.edge, root.at.y - height)
+                radius: NihilStyle.radiusCard
+                tint: NihilStyle.menuBackground
+                followPointer: true
+                x: NihilStyle.clamp(root.at.x, NihilStyle.screenMargin, popup.width - width - NihilStyle.screenMargin)
+                y: root.at.y + height + NihilStyle.screenMargin <= popup.height ? root.at.y : Math.max(NihilStyle.screenMargin, root.at.y - height)
                 MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
 
                 Column {
@@ -83,7 +83,7 @@ Item {
                                 id: lineRow
                                 Item {
                                     height: NihilStyle.s(9)
-                                    Rectangle { anchors.centerIn: parent; width: parent.width - NihilStyle.s(16); height: 1; color: NihilStyle.hair }
+                                    Rectangle { anchors.centerIn: parent; width: parent.width - NihilStyle.s(16); height: 1; color: NihilStyle.border }
                                 }
                             }
                             Component {
@@ -116,7 +116,7 @@ Item {
                                         anchors.verticalCenter: parent.verticalCenter
                                         visible: text.length > 0
                                         text: slot.modelData.detail ?? ""
-                                        color: NihilStyle.inkSoft
+                                        color: NihilStyle.textSecondary
                                         font.pixelSize: NihilStyle.textSmall
                                     }
                                     NIcon {

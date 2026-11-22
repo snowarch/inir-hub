@@ -35,7 +35,7 @@ Item {
         root.widget?.scaledScreenHeight ?? 0)
     readonly property real hair: root.overlay ? 1 : 1 / Math.max(0.2, root.card.s)
     readonly property real gap: NihilStyle.s(5) * root.hair
-    readonly property real cardRadius: Math.round((root.widget?.widgetCardRadius ?? NihilStyle.rCard) * (root.widget?.scaleFactor ?? 1))
+    readonly property real cardRadius: Math.round((root.widget?.widgetCardRadius ?? NihilStyle.radiusCard) * (root.widget?.scaleFactor ?? 1))
         * (root.overlay ? root.card.s : 1)
     readonly property string name: {
         const key = String(root.widget?.configEntryName ?? "")
@@ -47,7 +47,7 @@ Item {
     readonly property string size: root.widget?.sizeClass ?? ""
 
     property real lit: root.dressed ? (root.selected ? 1 : root.hovered ? 0.6 : 0) : 0
-    Behavior on lit { NumberAnimation { duration: NihilStyle.quick; easing.type: Easing.OutCubic } }
+    Behavior on lit { NumberAnimation { duration: NihilStyle.durationShort; easing.type: Easing.OutCubic } }
     Rectangle {
         visible: root.lit > 0.01
         anchors.fill: parent
@@ -55,7 +55,7 @@ Item {
         radius: root.cardRadius + root.gap
         color: "transparent"
         border.width: (root.selected ? 2 : 1) * root.hair
-        border.color: root.locked ? NihilStyle.danger : root.selected ? NihilStyle.accent : Qt.alpha(NihilStyle.ink, 0.45)
+        border.color: root.locked ? NihilStyle.danger : root.selected ? NihilStyle.accent : Qt.alpha(NihilStyle.text, 0.45)
         opacity: root.lit
         antialiasing: true
     }
@@ -75,9 +75,9 @@ Item {
             width: grip.horizontal ? NihilStyle.s(5) : NihilStyle.s(30)
             height: grip.horizontal ? NihilStyle.s(30) : NihilStyle.s(5)
             radius: width / 2
-            color: gripArea.containsMouse || gripArea.pressed ? NihilStyle.accent : NihilStyle.ink
+            color: gripArea.containsMouse || gripArea.pressed ? NihilStyle.accent : NihilStyle.text
             border.width: 1
-            border.color: NihilStyle.void_
+            border.color: NihilStyle.background
         }
         MouseArea {
             id: gripArea
@@ -129,7 +129,7 @@ Item {
         id: chip
         readonly property bool shown: root.dressed && root.hovered && !root.carried
         property real show: chip.shown ? 1 : 0
-        Behavior on show { NumberAnimation { duration: NihilStyle.quick; easing.type: Easing.OutCubic } }
+        Behavior on show { NumberAnimation { duration: NihilStyle.durationShort; easing.type: Easing.OutCubic } }
         visible: chip.show > 0.01
         opacity: chip.show
         width: chipRow.implicitWidth + NihilStyle.s(20)
@@ -140,9 +140,9 @@ Item {
         x: root.inside(root.leftNow + (root.width - chip.width * root.hair) / 2, chip.width * root.hair) - root.leftNow
             + (chip.width * root.hair - chip.width) / 2
         y: root.chipBelow ? root.height + 2 * root.gap : -2 * root.gap - chip.height
-        color: NihilStyle.menuTint
+        color: NihilStyle.menuBackground
         border.width: 1
-        border.color: NihilStyle.hair
+        border.color: NihilStyle.border
         Row {
             id: chipRow
             anchors.centerIn: parent
@@ -151,12 +151,12 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.locked ? "lock" : (root.widget?.identityGlyph ?? "widgets")
                 size: NihilStyle.s(13)
-                color: NihilStyle.inkSoft
+                color: NihilStyle.textSecondary
             }
             NText {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.name
-                font.pixelSize: NihilStyle.textLabel
+                font.pixelSize: NihilStyle.textCaption
                 font.weight: Font.DemiBold
             }
         }
@@ -169,10 +169,11 @@ Item {
         implicitHeight: NihilStyle.s(32)
         iconSize: NihilStyle.s(16)
         radius: height / 2
-        tone: chosen ? NihilStyle.chosen : "transparent"
+        tone: "transparent"
+        highlighted: chosen
     }
     property real rise: root.dressed && root.selected && !root.carried ? 1 : 0
-    Behavior on rise { NumberAnimation { duration: NihilStyle.calm; easing.type: Easing.OutCubic } }
+    Behavior on rise { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
     NGlass {
         id: bar
         visible: root.rise > 0.01
@@ -181,7 +182,7 @@ Item {
         width: barRow.implicitWidth + NihilStyle.s(10)
         height: NihilStyle.s(42)
         radius: height / 2
-        tint: NihilStyle.menuTint
+        tint: NihilStyle.menuBackground
         scale: root.hair * (0.9 + 0.1 * root.rise)
         transformOrigin: root.barAt === "below" ? Item.Top : Item.Bottom
         x: root.inside(root.leftNow + (root.width - root.barWidth) / 2, root.barWidth) - root.leftNow + (root.barWidth - bar.width) / 2
@@ -222,15 +223,15 @@ Item {
                 width: sizeTrack.shown.length * sizeTrack.cell + NihilStyle.s(6)
                 height: NihilStyle.s(32)
                 radius: height / 2
-                color: NihilStyle.piece
+                color: NihilStyle.fill
                 Rectangle {
                     x: NihilStyle.s(3) + sizeTrack.chosenIndex * sizeTrack.cell
                     y: NihilStyle.s(3)
                     width: sizeTrack.cell
                     height: sizeTrack.height - NihilStyle.s(6)
                     radius: height / 2
-                    color: root.widget?.freeSized ? NihilStyle.chosen : NihilStyle.accent
-                    Behavior on x { NumberAnimation { duration: NihilStyle.calm; easing.type: Easing.OutCubic } }
+                    color: root.widget?.freeSized ? NihilStyle.fillPressed : NihilStyle.accent
+                    Behavior on x { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
                 }
                 Row {
                     x: NihilStyle.s(3)
@@ -251,10 +252,10 @@ Item {
                             NText {
                                 anchors.centerIn: parent
                                 text: sizeKey.modelData.charAt(0).toUpperCase()
-                                font.pixelSize: NihilStyle.textLabel
+                                font.pixelSize: NihilStyle.textCaption
                                 font.weight: sizeKey.chosen ? Font.Bold : Font.Medium
-                                color: sizeKey.chosen && !(root.widget?.freeSized ?? false) ? NihilStyle.accentInk
-                                    : sizeKey.containsMouse ? NihilStyle.ink : NihilStyle.inkSoft
+                                color: sizeKey.chosen && !(root.widget?.freeSized ?? false) ? NihilStyle.accentText
+                                    : sizeKey.containsMouse ? NihilStyle.text : NihilStyle.textSecondary
                             }
                         }
                     }

@@ -27,7 +27,7 @@ Item {
     }
     readonly property bool open: root.widget !== null && GlobalStates.widgetEditMode
     property real presentation: root.open ? 1 : 0
-    Behavior on presentation { NumberAnimation { duration: NihilStyle.calm; easing.type: Easing.OutCubic } }
+    Behavior on presentation { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
     readonly property bool shown: root.presentation > 0.002
     onShownChanged: if (!root.shown && !root.open) root.held = null
 
@@ -71,8 +71,8 @@ Item {
         visible: root.shown
         opacity: root.g
         scale: 0.96 + 0.04 * root.g
-        radius: NihilStyle.rCard
-        tint: NihilStyle.menuTint
+        radius: NihilStyle.radiusCard
+        tint: NihilStyle.menuBackground
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
         Flickable {
             id: scroller

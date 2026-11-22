@@ -23,13 +23,13 @@ Item {
     readonly property real p: Math.max(0, Math.min(1, root.card.p))
     readonly property real cardW: root.width * root.card.s
     readonly property real cardH: root.height * root.card.s
-    readonly property real cornerSize: NihilStyle.rPanel * root.p
+    readonly property real cornerSize: NihilStyle.radiusPanel * root.p
 
     Item {
         visible: root.side === "under"
         anchors.fill: parent
         opacity: root.waiting ? 0 : Math.min(1, root.p * 1.6)
-        Rectangle { anchors.fill: parent; color: NihilStyle.void_ }
+        Rectangle { anchors.fill: parent; color: NihilStyle.background }
         Image {
             id: stageStill
             anchors.fill: parent
@@ -51,7 +51,7 @@ Item {
             brightness: -0.12
             autoPaddingEnabled: false
         }
-        Rectangle { anchors.fill: parent; color: Qt.alpha(NihilStyle.void_, 0.55) }
+        Rectangle { anchors.fill: parent; color: Qt.alpha(NihilStyle.background, 0.55) }
     }
     RectangularShadow {
         visible: root.side === "under"
@@ -85,7 +85,7 @@ Item {
         radius: root.cornerSize
         color: "transparent"
         border.width: 1
-        border.color: Qt.alpha(NihilStyle.ink, 0.16 * root.p)
+        border.color: Qt.alpha(NihilStyle.text, 0.16 * root.p)
         antialiasing: true
     }
     Rectangle {
@@ -98,8 +98,8 @@ Item {
         gradient: Gradient {
             orientation: Gradient.Horizontal
             GradientStop { position: 0; color: "transparent" }
-            GradientStop { position: 0.3; color: NihilStyle.specA }
-            GradientStop { position: 0.7; color: NihilStyle.specB }
+            GradientStop { position: 0.3; color: NihilStyle.highlight }
+            GradientStop { position: 0.7; color: NihilStyle.highlightTint }
             GradientStop { position: 1; color: "transparent" }
         }
     }
@@ -126,10 +126,10 @@ Item {
             y: body.modelData.y
             width: body.modelData.w
             height: body.modelData.h
-            color: Qt.alpha(NihilStyle.void_, body.hot ? 0.7 : 0.45)
+            color: Qt.alpha(NihilStyle.background, body.hot ? 0.7 : 0.45)
             border.width: root.hair
-            border.color: body.hot ? NihilStyle.accent : Qt.alpha(NihilStyle.ink, 0.14)
-            Behavior on color { ColorAnimation { duration: NihilStyle.quick } }
+            border.color: body.hot ? NihilStyle.accent : Qt.alpha(NihilStyle.text, 0.14)
+            Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
             Row {
                 anchors.centerIn: parent
                 spacing: NihilStyle.s(6) * root.hair
@@ -138,13 +138,13 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "bar"
                     size: NihilStyle.s(14) * root.hair
-                    color: body.hot ? NihilStyle.accent : NihilStyle.inkSoft
+                    color: body.hot ? NihilStyle.accent : NihilStyle.textSecondary
                 }
                 NText {
                     anchors.verticalCenter: parent.verticalCenter
                     text: body.modelData.name ?? ""
-                    color: body.hot ? NihilStyle.ink : NihilStyle.inkSoft
-                    font.pixelSize: NihilStyle.textLabel * root.hair
+                    color: body.hot ? NihilStyle.text : NihilStyle.textSecondary
+                    font.pixelSize: NihilStyle.textCaption * root.hair
                     font.weight: Font.Medium
                 }
             }
