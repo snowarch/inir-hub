@@ -50,8 +50,7 @@ Scope {
             BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur && desk.shown ? glassZone : null
             Region {
                 id: glassZone
-                Region { item: head; radius: head.radius }
-                Region { item: shelfGlass; radius: shelfGlass.radius }
+                regions: [head.region, shelfGlass.region]
             }
             mask: Region {
                 item: head

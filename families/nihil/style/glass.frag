@@ -109,9 +109,15 @@ void main() {
     float rimAlpha = edgeBand * clamp(catchLight * (paper > 0.5 ? 0.8 : 1.0) + glow * 0.4, 0.0, 1.0);
     if (paper > 0.5) rimInk = mix(rimInk, white, 0.6);
 
-    // A soft shadow, a little below the pane.
-    float sd = rounded(p - c - vec2(0.0, pad * 0.18), c, r);
-    float drop = (1.0 - inside) * exp(-max(sd, 0.0) / (pad * 0.38 + 1.0)) * 0.22 * shadow;
+    // The shadow: a wide, soft one cast down from a light above, and a thin one where the pane meets what is under it.
+    // The wide one starts under the pane and falls smoothly to nothing inside the pad, so no ring hugs the edge and no
+    // edge of the effect shows. The thin one lies mostly along the foot and gives the pane its outline on a dark desk.
+    float spread = pad * 0.08;
+    float keyD = rounded(p - c - vec2(0.0, pad * 0.22), c - spread, max(r - spread, 0.0));
+    float key = 1.0 - smoothstep(-pad * 0.35, pad * 0.7, keyD);
+    float footD = rounded(p - c - vec2(0.0, 1.0), c, r);
+    float foot = 1.0 - smoothstep(-1.0, 2.5, footD);
+    float drop = (1.0 - inside) * (key * key * 0.2 + foot * 0.07) * shadow;
 
     vec3 rgb = body * inside * bodyAlpha;
     float alpha = bodyAlpha * inside;

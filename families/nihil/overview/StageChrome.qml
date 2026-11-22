@@ -67,8 +67,7 @@ PanelWindow {
     BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur && root.open ? glassZone : null
     Region {
         id: glassZone
-        Region { item: entryGlass; radius: entryGlass.radius }
-        Region { item: dash; radius: dash.radius }
+        regions: [entryGlass.region, dash.region]
     }
 
     // The keys come from the sheet, which holds them through the overview and the launcher a letter opens.

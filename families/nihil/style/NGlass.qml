@@ -3,6 +3,7 @@ import Quickshell
 
 // A pane of NiHiL glass. `region` is its shape for the compositor's blur; with `followPointer` the light follows the pointer.
 // `activeGlow` raises the glow from its bottom edge (what is active); `material` overrides the material for one pane.
+// `blurred` lets the owner hold the blur back while the pane fades: the compositor cannot fade a blur.
 Item {
     id: root
 
@@ -16,8 +17,21 @@ Item {
     property real activeGlow: 0
     property bool followPointer: false
     property point lightPosition: Qt.point(root.width * 0.5, -root.height * 0.4)
+    property bool blurred: true
     readonly property real pad: NihilStyle.s(30)
-    readonly property Region region: Region { item: root; radius: root.radius }
+    // The compositor blurs whole pixels with no soft edge. A region on the pane's own outline stepped past the curve this
+    // draws and showed as a saw on every corner, so the blur stops a pixel inside, under the lit rim (iRiS does the same).
+    // The region follows the pane's every move and scale, and is empty while the pane is hidden or held back.
+    readonly property Region region: Region {
+        item: root.blurred && root.visible && root.width > 2 && root.height > 2 ? blurShape : null
+        radius: Math.max(0, Math.floor(root.radius - 1))
+    }
+    Item {
+        id: blurShape
+        anchors.fill: parent
+        // A square pane has no curve to step past, and an attached bar keeps its blur to the screen's edge.
+        anchors.margins: root.radius > 0 ? 1 : 0
+    }
 
     Behavior on activeGlow { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
 
