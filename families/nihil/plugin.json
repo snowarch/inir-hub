@@ -82,9 +82,16 @@
     "plain": "material",
     "choices": [
       "nihil",
+      "iris",
+      "prism",
       "material",
       "instrument",
       "readout"
+    ],
+    "faces": [
+      { "value": "iris", "label": "iRiS", "glyph": "blur_on", "family": "iris", "part": "widgetFace" },
+      { "value": "prism", "label": "Prism", "glyph": "flare", "family": "iris", "part": "widgetPrism",
+        "ignores": ["showBorder", "borderOpacity", "borderWidth", "showWeather"] }
     ]
   },
   "flags": {

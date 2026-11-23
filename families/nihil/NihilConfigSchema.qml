@@ -30,6 +30,11 @@ JsonObject {
         // Titles: "geist" or "system".
         property string titleFont: "geist"
     }
+    // What draws every desktop widget that keeps "auto": NiHiL's faces ("nihil"), iRiS's ("iris", "prism"), each
+    // widget's own style ("material"), "instrument" or "readout".
+    property JsonObject widgets: JsonObject {
+        property string design: "nihil"
+    }
     // The pattern the overview can stand on: 0 beam, 1 streaks, 2 haze, 3 plain.
     property JsonObject backdrop: JsonObject {
         property int pattern: 0
