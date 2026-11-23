@@ -51,8 +51,10 @@ Item {
             property bool shown: dock.wanted
             // Room past the glass for swollen icons and the preview; an open menu takes the whole screen, so a click anywhere
             // else closes it.
+            // The preview's room is kept whether it shows or not: a window that grew as it opened drew it in the wrong place
+            // for a frame, and a preview that changed size moved it again.
             readonly property real room: dock.menuOpen ? (dock.vertical ? dock.modelData.width : dock.modelData.height) - dock.depth
-                : dock.previewOpen ? preview.across + NihilStyle.s(16) : strip.reach + NihilStyle.s(4)
+                : Math.max(strip.reach + NihilStyle.s(4), preview.reach + NihilStyle.s(16))
 
             screen: dock.modelData
             visible: dock.outputs.length === 0 || dock.outputs.includes(dock.output)
@@ -119,13 +121,17 @@ Item {
             // Where along the strip the menu was asked for.
             property real menuAlong: 0
             property var pointedApp: null
-            property var pointedKey: null
+            property Item pointedKey: null
+            // While a preview shows, another icon takes it after a short rest, so a pointer that crosses a neighbour on its
+            // way up to the pictures keeps the app it came from.
             Timer {
                 id: warmUp
-                interval: dock.previewOpen ? 80 : 420
+                interval: dock.previewOpen ? 150 : 420
                 onTriggered: {
-                    preview.app = dock.pointedApp
+                    if (!dock.pointedKey) return
+                    // The key first: a preview that opens stands at its icon at once; one already open glides there.
                     preview.key = dock.pointedKey
+                    preview.app = dock.pointedApp
                 }
             }
             Timer {
@@ -173,6 +179,9 @@ Item {
                         : dock.edge === "left" ? dock.margin - strip.away - strip.overhang : frame.width - width - dock.margin + strip.away + strip.overhang
                     y: dock.vertical ? Math.round((frame.height - height) / 2) : frame.height - height - dock.margin + strip.away + strip.overhang
                     onPointed: (app, key) => {
+                        // Two icons change in no set order as the pointer crosses between them: a leave from one that is no
+                        // longer the pointed one must not cancel the next.
+                        if (!app && key !== dock.pointedKey) return
                         dock.pointedApp = app
                         dock.pointedKey = key
                         if (app && !dock.menuOpen) { coolDown.stop(); warmUp.restart() }
@@ -188,19 +197,32 @@ Item {
 
                 DockPreview {
                     id: preview
-                    property var key: null
-                    // Distance it stands from the edge, across the dock.
-                    readonly property real across: preview.vertical ? preview.implicitWidth : preview.implicitHeight
-                    readonly property point anchor: preview.key ? preview.key.mapToItem(frame, preview.key.width / 2, preview.key.height / 2) : Qt.point(0, 0)
+                    // The icon it belongs to; it turns null when the icon leaves the dock, and the preview goes with it.
+                    property Item key: null
+                    // The icon's middle along the edge, followed live: the strip centres itself again as apps come and go.
+                    readonly property real along: preview.key ? (dock.vertical ? strip.y : strip.x) + preview.key.center : 0
+                    onKeyChanged: if (!preview.key) preview.app = null
+                    appWindows: preview.app ? strip.windowsOf(preview.app) : []
                     vertical: dock.vertical
+                    space: dock.vertical ? frame.height : frame.width
                     pictures: dock.options?.previews ?? true
                     visible: preview.app !== null && dock.reveal > 0.9
                     width: implicitWidth
                     height: implicitHeight
-                    x: dock.edge === "bottom" ? NihilStyle.clamp(preview.anchor.x - width / 2, NihilStyle.s(8), frame.width - width - NihilStyle.s(8))
-                        : dock.edge === "left" ? dock.depth + NihilStyle.s(4) : frame.width - dock.depth - width - NihilStyle.s(4)
-                    y: dock.edge === "bottom" ? frame.height - dock.depth - height - NihilStyle.s(4)
-                        : NihilStyle.clamp(preview.anchor.y - height / 2, NihilStyle.s(8), frame.height - height - NihilStyle.s(8))
+                    x: Math.round(dock.edge === "bottom" ? NihilStyle.clamp(preview.along - width / 2, NihilStyle.s(8), frame.width - width - NihilStyle.s(8))
+                        : dock.edge === "left" ? dock.depth + NihilStyle.s(4) : frame.width - dock.depth - width - NihilStyle.s(4))
+                    y: Math.round(dock.edge === "bottom" ? frame.height - dock.depth - height - NihilStyle.s(4)
+                        : NihilStyle.clamp(preview.along - height / 2, NihilStyle.s(8), frame.height - height - NihilStyle.s(8)))
+                    // Along the edge it glides from icon to icon; it opens where it stands, and away from the edge it grows
+                    // from the dock without moving.
+                    Behavior on x {
+                        enabled: preview.visible && !dock.vertical
+                        NumberAnimation { duration: NihilStyle.durationShort; easing.type: Easing.OutCubic }
+                    }
+                    Behavior on y {
+                        enabled: preview.visible && dock.vertical
+                        NumberAnimation { duration: NihilStyle.durationShort; easing.type: Easing.OutCubic }
+                    }
                     onHoveredChanged: if (!preview.hovered && !dock.pointedApp) coolDown.restart()
                     onChosen: {
                         warmUp.stop()

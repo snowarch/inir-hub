@@ -173,7 +173,9 @@ NGlass {
         rows: root.vertical ? -1 : 1
 
         Repeater {
-            model: root.entries
+            // Keyed by app: every change of a window (focus, title) built the list anew, and a plain list rebuilt every
+            // icon with it, so a preview lost the icon it stood on and a swell or a drag started over.
+            model: ScriptModel { values: root.entries; objectProp: "appId" }
             Item {
                 id: slot
                 required property var modelData
@@ -199,6 +201,11 @@ NGlass {
                     readonly property bool launching: !!root.starting[key.app.appId]
                     readonly property real center: (root.vertical ? row.y + slot.y : row.x + slot.x) + (root.vertical ? slot.height : slot.width) / 2
                     readonly property bool dragged: drag.key === key
+                    // The pointer is over this icon's span of the strip. It is read from the strip's hover and not from
+                    // this area's: the area lost its hover for a moment each time the window's input changed, as a preview
+                    // opened, and the preview closed again.
+                    readonly property bool under: !slot.separator && root.pointer >= 0
+                        && Math.abs(root.pointer - key.center) < (root.vertical ? slot.height : slot.width) / 2
                     property real pressAt: 0
                     property real shift: 0
                     property bool moved: false
@@ -210,7 +217,7 @@ NGlass {
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                     Accessible.role: Accessible.Button
                     Accessible.name: AppSearch.lookupDesktopEntry(key.app.appId)?.name ?? key.app.appId
-                    onContainsMouseChanged: root.pointed(key.containsMouse ? key.app : null, key)
+                    onUnderChanged: root.pointed(key.under ? key.app : null, key)
                     onPressed: mouse => {
                         key.pressAt = root.vertical ? mouse.y : mouse.x
                         key.moved = false

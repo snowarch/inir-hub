@@ -14,12 +14,33 @@ NGlass {
     id: root
 
     property var app: null
+    // The app's windows as the dock matched them to its icon, by the app's resolved identity: a raw app id differs in
+    // case or form (Alacritty, org.gnome.Nautilus) and showed no window at all.
+    property var appWindows: []
     property bool pictures: true
     property bool vertical: false
+    // The screen's length along the dock: no more pictures than fit on it.
+    property real space: 0
+
+    readonly property real shotWidth: NihilStyle.s(208)
+    readonly property real shotHeight: NihilStyle.s(124)
+    readonly property real gap: NihilStyle.s(8)
+    readonly property real pad: NihilStyle.s(10)
+    readonly property real head: NihilStyle.s(36)
+    // A long name ends in an ellipsis, so the pane never grows past this with it.
+    readonly property real nameMax: NihilStyle.s(280)
+    readonly property int fits: {
+        const step = root.vertical ? root.shotHeight + NihilStyle.s(26) + root.gap : root.shotWidth + root.gap
+        const room = root.space - NihilStyle.s(16) - (root.vertical ? root.head + root.pad : root.pad * 2) + root.gap
+        return NihilStyle.clamp(Math.floor(room / step), 1, 6)
+    }
+    // The most it reaches out from the dock: the dock keeps this room, so its window never resizes as a preview opens.
+    readonly property real reach: root.vertical
+        ? (root.pictures ? Math.max(root.shotWidth, root.nameMax + NihilStyle.s(8)) + root.pad * 2 : root.nameMax + NihilStyle.s(28))
+        : (root.pictures ? root.head + root.shotHeight + NihilStyle.s(26) + root.pad : root.head)
 
     // In a steady order, so focusing one does not shuffle the pictures.
-    readonly property var windows: root.app ? (NiriService.windows ?? []).filter(win => win.app_id === root.app.appId)
-        .sort((a, b) => a.id - b.id).slice(0, 6) : []
+    readonly property var windows: root.app ? root.appWindows.slice().sort((a, b) => a.id - b.id).slice(0, root.fits) : []
     readonly property var byId: {
         const map = {}
         for (const win of root.windows) map[win.id] = win
@@ -28,15 +49,13 @@ NGlass {
     readonly property string pictured: root.showsWindows ? root.windows.map(win => win.id).join(",") : ""
     readonly property string name: root.app ? (AppSearch.lookupDesktopEntry(root.app.appId)?.name ?? root.app.appId) : ""
     readonly property bool showsWindows: root.pictures && root.windows.length > 0
-    readonly property real shotWidth: NihilStyle.s(208)
-    readonly property real shotHeight: NihilStyle.s(124)
-    readonly property real pad: NihilStyle.s(10)
+    readonly property real nameWidth: Math.min(title.implicitWidth, root.nameMax)
     readonly property bool hovered: hover.hovered
     // A window was picked: the dock closes the preview.
     signal chosen()
 
-    implicitWidth: root.showsWindows ? Math.max(shots.implicitWidth, title.implicitWidth) + root.pad * 2 : title.implicitWidth + NihilStyle.s(28)
-    implicitHeight: root.showsWindows ? NihilStyle.s(36) + shots.implicitHeight + root.pad : NihilStyle.s(36)
+    implicitWidth: root.showsWindows ? Math.max(shots.implicitWidth, root.nameWidth + NihilStyle.s(8)) + root.pad * 2 : root.nameWidth + NihilStyle.s(28)
+    implicitHeight: root.showsWindows ? root.head + shots.implicitHeight + root.pad : root.head
     radius: root.showsWindows ? NihilStyle.radiusCard : root.height / 2
     tint: NihilStyle.menuBackground
     followPointer: true
@@ -61,10 +80,10 @@ NGlass {
 
     NText {
         id: title
-        x: root.showsWindows ? root.pad + NihilStyle.s(4) : (parent.width - width) / 2
+        x: root.showsWindows ? root.pad + NihilStyle.s(4) : NihilStyle.s(14)
         y: root.showsWindows ? NihilStyle.s(10) : (parent.height - height) / 2
-        width: root.showsWindows ? Math.min(implicitWidth, parent.width - root.pad * 2) : implicitWidth
-        text: root.windows.length > 1 ? Translation.tr("%1 · %2 windows").arg(root.name).arg(root.windows.length) : root.name
+        width: root.showsWindows ? parent.width - root.pad * 2 - NihilStyle.s(8) : parent.width - NihilStyle.s(28)
+        text: root.appWindows.length > 1 ? Translation.tr("%1 · %2 windows").arg(root.name).arg(root.appWindows.length) : root.name
         font.weight: Font.DemiBold
     }
 
@@ -72,10 +91,10 @@ NGlass {
         id: shots
         visible: root.showsWindows
         x: root.pad
-        y: NihilStyle.s(36)
+        y: root.head
         columns: root.vertical ? 1 : -1
         rows: root.vertical ? -1 : 1
-        spacing: NihilStyle.s(8)
+        spacing: root.gap
         Repeater {
             // Keyed by window id: a window that changes keeps its picture instead of being built again.
             model: ScriptModel { values: root.showsWindows ? root.windows.map(win => win.id) : [] }
