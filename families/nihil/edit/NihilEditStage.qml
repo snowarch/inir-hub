@@ -18,51 +18,59 @@ Item {
     property var card: ({ x: 0, y: 0, s: 1, p: 0 })
     property bool waiting: false
     property string still: ""
-    readonly property bool ready: root.side !== "under" || root.still === ""
-        || stageStill.status === Image.Ready || stageStill.status === Image.Error
+    readonly property bool ready: root.side !== "under" || (under.item?.done ?? false)
     readonly property real p: Math.max(0, Math.min(1, root.card.p))
     readonly property real cardW: root.width * root.card.s
     readonly property real cardH: root.height * root.card.s
     readonly property real cornerSize: NihilStyle.radiusPanel * root.p
 
-    Item {
-        visible: root.side === "under"
+    // Only the side that shows it builds it, and off the frame that asks for it: the blur and the shadow are the stage's
+    // costly parts, and the other sides never draw them.
+    Loader {
+        id: under
         anchors.fill: parent
-        opacity: root.waiting ? 0 : Math.min(1, root.p * 1.6)
-        Rectangle { anchors.fill: parent; color: NihilStyle.background }
-        Image {
-            id: stageStill
-            anchors.fill: parent
-            visible: false
-            source: root.side === "under" ? root.still : ""
-            sourceSize: Qt.size(Math.round(root.width / 3), Math.round(root.height / 3))
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            cache: true
+        active: root.side === "under"
+        asynchronous: true
+        sourceComponent: Item {
+            readonly property bool done: root.still === "" || stageStill.status === Image.Ready || stageStill.status === Image.Error
+            Item {
+                anchors.fill: parent
+                opacity: root.waiting ? 0 : Math.min(1, root.p * 1.6)
+                Rectangle { anchors.fill: parent; color: NihilStyle.background }
+                Image {
+                    id: stageStill
+                    anchors.fill: parent
+                    visible: false
+                    source: root.still
+                    sourceSize: Qt.size(Math.round(root.width / 3), Math.round(root.height / 3))
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    cache: true
+                }
+                MultiEffect {
+                    anchors.fill: parent
+                    source: stageStill
+                    visible: stageStill.status === Image.Ready
+                    blurEnabled: true
+                    blur: 1
+                    blurMax: 48
+                    saturation: -0.3
+                    brightness: -0.12
+                    autoPaddingEnabled: false
+                }
+                Rectangle { anchors.fill: parent; color: Qt.alpha(NihilStyle.background, 0.55) }
+            }
+            RectangularShadow {
+                x: root.card.x
+                y: root.card.y + NihilStyle.s(10) * root.p
+                width: root.cardW
+                height: root.cardH
+                radius: root.cornerSize
+                blur: 44
+                spread: -8
+                color: Qt.alpha("#000000", 0.6 * root.p)
+            }
         }
-        MultiEffect {
-            anchors.fill: parent
-            source: stageStill
-            visible: stageStill.status === Image.Ready
-            blurEnabled: true
-            blur: 1
-            blurMax: 48
-            saturation: -0.3
-            brightness: -0.12
-            autoPaddingEnabled: false
-        }
-        Rectangle { anchors.fill: parent; color: Qt.alpha(NihilStyle.background, 0.55) }
-    }
-    RectangularShadow {
-        visible: root.side === "under"
-        x: root.card.x
-        y: root.card.y + NihilStyle.s(10) * root.p
-        width: root.cardW
-        height: root.cardH
-        radius: root.cornerSize
-        blur: 44
-        spread: -8
-        color: Qt.alpha("#000000", 0.6 * root.p)
     }
 
     readonly property Item cardMask: root.side === "over" ? mask : null
