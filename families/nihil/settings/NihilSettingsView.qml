@@ -26,6 +26,8 @@ Item {
     signal windowRequested(string key)
 
     property string pageId: "home"
+    // The side keeps the page on show in sight, however it was opened.
+    onPageIdChanged: Qt.callLater(() => pages.keep(entries.itemAt(root.pageIndex)))
     property string query: ""
 
     readonly property var page: Options.pages.find(item => item.id === root.pageId) ?? Options.pages[0]
@@ -135,6 +137,20 @@ Item {
         Config.setNestedValues(updates)
     }
 
+    // The next or the previous page, round the ends.
+    function stepPage(by: int): void {
+        const at = Math.max(0, Options.pages.findIndex(item => item.id === root.pageId))
+        root.goTo(Options.pages[(at + by + Options.pages.length) % Options.pages.length].id)
+    }
+    // Takes the keys to a page of the side and opens it.
+    function enterPage(at: int): void {
+        const entry = entries.itemAt(NihilStyle.clamp(at, 0, Options.pages.length - 1))
+        if (!entry) return
+        entry.forceActiveFocus()
+        if (root.pageId !== entry.modelData.id || root.query.length > 0) root.goTo(entry.modelData.id)
+        pages.keep(entry)
+    }
+
     // A page by its id or its number; anything else leaves the page as it is.
     function goTo(page: var): void {
         const number = parseInt(page)
@@ -182,6 +198,23 @@ Item {
     NihilConfigSchema { id: factoryValues }
 
     Component.onCompleted: CompositorConfig.ensure()
+
+    // Ctrl+F searches from anywhere in here; Ctrl+Tab and Ctrl+Page Down walk the pages, with Shift or Page Up back.
+    Shortcut {
+        sequence: "Ctrl+F"
+        enabled: root.visible
+        onActivated: search.take()
+    }
+    Shortcut {
+        sequences: ["Ctrl+Tab", "Ctrl+PgDown"]
+        enabled: root.visible
+        onActivated: root.stepPage(1)
+    }
+    Shortcut {
+        sequences: ["Ctrl+Shift+Tab", "Ctrl+Backtab", "Ctrl+PgUp"]
+        enabled: root.visible
+        onActivated: root.stepPage(-1)
+    }
 
     // Escape first closes what is open in here; then it goes on to whoever holds this view (the overlay closes).
     Keys.onEscapePressed: event => {
@@ -246,10 +279,17 @@ Item {
             placeholder: Translation.tr("Search options")
             clearable: true
             onEdited: text => root.query = text
+            // Down leaves the search: into what it found, or to the page on show in the side.
+            onStepped: by => {
+                if (by < 0) return
+                if (root.query.length > 0) body.item?.nextItemInFocusChain(true)?.forceActiveFocus()
+                else root.enterPage(Math.max(0, root.pageIndex))
+            }
+            onEntered: if (root.query.length > 0) body.item?.nextItemInFocusChain(true)?.forceActiveFocus()
         }
 
         NScroller {
-            id: index
+            id: pages
             x: NihilStyle.s(20)
             y: NihilStyle.s(134)
             width: parent.width - NihilStyle.s(30)
@@ -257,24 +297,35 @@ Item {
             spacing: NihilStyle.s(2)
 
             Repeater {
+                id: entries
                 model: Options.pages
 
                 delegate: MouseArea {
                     id: entry
 
                     required property var modelData
+                    required property int index
                     readonly property bool here: root.query.length === 0 && root.pageId === entry.modelData.id
                     readonly property real lead: entry.modelData.heading ? NihilStyle.s(36) : 0
 
-                    width: index.innerWidth
+                    width: pages.innerWidth
                     height: NihilStyle.s(40) + entry.lead
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.PageTab
+                    Accessible.name: Translation.tr(entry.modelData.title)
+                    Accessible.selected: entry.here
                     onClicked: {
                         search.clear()
                         root.query = ""
                         root.pageId = entry.modelData.id
                     }
+                    // Up and Down open the page above or below; Up from the first goes back to the search.
+                    Keys.onUpPressed: entry.index > 0 ? root.enterPage(entry.index - 1) : search.resume()
+                    Keys.onDownPressed: root.enterPage(entry.index + 1)
+                    Keys.onReturnPressed: root.goTo(entry.modelData.id)
+                    Keys.onSpacePressed: root.goTo(entry.modelData.id)
 
                     // The pages of the computer itself start under their own quiet heading.
                     NText {
@@ -292,6 +343,11 @@ Item {
                         color: entry.here ? NihilStyle.accent : NihilStyle.fillHover
                         visible: entry.here || entry.containsMouse
                         Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
+                    }
+                    Item {
+                        anchors.fill: parent
+                        anchors.topMargin: entry.lead
+                        NFocusRing { shown: entry.activeFocus; round: height / 2 }
                     }
                     NIcon {
                         id: glyph

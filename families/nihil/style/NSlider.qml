@@ -114,4 +114,5 @@ Item {
         onReleased: root.seekRequested(hand.last)
         onWheel: event => root.nudge(event.angleDelta.y > 0 ? 1 : -1)
     }
+    NFocusRing { round: height / 2 }
 }

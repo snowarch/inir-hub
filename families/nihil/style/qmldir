@@ -12,6 +12,7 @@ NDial 1.0 NDial.qml
 NRing 1.0 NRing.qml
 NSegmented 1.0 NSegmented.qml
 NField 1.0 NField.qml
+NFocusRing 1.0 NFocusRing.qml
 NScroller 1.0 NScroller.qml
 NPopup 1.0 NPopup.qml
 NLabel 1.0 NLabel.qml

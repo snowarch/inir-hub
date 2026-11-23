@@ -89,4 +89,5 @@ Item {
         Accessible.name: root.word
         onClicked: root.tapped()
     }
+    NFocusRing { round: width / 2 }
 }

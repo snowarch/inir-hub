@@ -43,6 +43,7 @@ Item {
         Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
     }
 
+    NFocusRing {}
     MouseArea {
         id: tap
         anchors.fill: parent

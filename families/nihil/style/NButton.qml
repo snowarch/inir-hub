@@ -30,7 +30,7 @@ MouseArea {
         color: root.highlighted ? NihilStyle.accent : root.pressed ? NihilStyle.fillHover
             : root.containsMouse || root.activeFocus ? NihilStyle.fillHover : root.tone
         border.width: 1
-        border.color: root.highlighted ? "transparent" : root.containsMouse || root.activeFocus ? NihilStyle.border : "transparent"
+        border.color: root.highlighted ? "transparent" : root.containsMouse ? NihilStyle.border : "transparent"
         scale: root.pressed ? 0.97 : 1
         Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
         Behavior on scale { NumberAnimation { duration: NihilStyle.durationShort } }
@@ -56,4 +56,5 @@ MouseArea {
     }
 
     Item { id: holder; anchors.fill: parent }
+    NFocusRing { round: root.radius }
 }

@@ -303,7 +303,7 @@ var pages = [
                 toggle("modules.panel", "Panel"),
                 toggle("modules.dash", "Dash"),
                 toggle("modules.dock", "Dock on the desktop"),
-                toggle("modules.thumbnails", "Workspace strip"),
+                toggle("modules.thumbnails", "Workspace list"),
                 toggle("modules.search", "Search"),
                 toggle("modules.appGrid", "App grid"),
                 toggle("modules.switcher", "Workspace switcher"),

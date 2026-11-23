@@ -8,8 +8,8 @@ import qs.modules.nihil.style
 import "NihilOptions.js" as Options
 import "../state/NihilProfiles.js" as Profiles
 
-// Settings' first page: the desktop as it stands over its wallpaper, the switches people reach for most, and a way into
-// every page.
+// Settings' first page: the desktop as it stands over its wallpaper, with the accent to wear; then the look, the parts
+// people turn on and off most, and the keys NiHiL answers to. The side lists every page, so Home does not.
 NScroller {
     id: root
 
@@ -23,26 +23,34 @@ NScroller {
         const worn = Profiles.list.find(profile => profile.id === (root.nihil?.profile ?? "vertical"))
         return worn ? Translation.tr(worn.name) : Translation.tr("Custom")
     }
-    readonly property string materialName: ({ smoke: "Smoked", frost: "Frosted", fluted: "Fluted", prism: "Prism" })[root.nihil?.look?.material ?? "smoke"] ?? "Smoked"
-    // A switch writes `yes` or `no`; `says` names the two states when "On" and "Off" would not.
+    // The look, as Appearance sets it: the same rows.
+    readonly property var lookRows: ["look.scheme", "look.material", "look.blur"]
+        .map(key => Options.allRows().find(row => row.key === key && !row.module)).filter(row => row)
+    // The parts people turn on and off most.
     readonly property var quick: [
-        { glyph: "moon", word: "Dark mode", key: "look.scheme", yes: "dark", no: "light" },
-        { glyph: "contrast", word: "Blur", key: "look.blur", yes: true, no: false },
-        { glyph: "pin", word: "Dock", key: "modules.dock", yes: true, no: false },
-        { glyph: "bolt", word: "Hot corner", key: "modules.hotCorner", yes: true, no: false },
-        { glyph: "layers", word: "Workspace list", key: "modules.thumbnails", yes: true, no: false }
+        { glyph: "dock_to_bottom", word: "Dock", key: "modules.dock" },
+        { glyph: "bolt", word: "Hot corner", key: "modules.hotCorner" },
+        { glyph: "layers", word: "Workspace list", key: "modules.thumbnails" },
+        { glyph: "search", word: "Search line", key: "search.showEntry" },
+        { glyph: "volume_up", word: "Volume popup", key: "modules.osd" },
+        { glyph: "notifications", word: "Notifications", key: "modules.notifications" }
     ]
-    readonly property int split: Options.pages.findIndex(page => (page.heading ?? "").length > 0)
-    readonly property var groups: [
-        { title: "NiHiL", pages: Options.pages.slice(0, root.split).filter(page => page.view !== "home") },
-        { title: Options.pages[root.split].heading, pages: Options.pages.slice(root.split) }
-    ]
+    // NiHiL's own keys, inside its surfaces; the compositor's keys are its own.
+    readonly property bool escapeCloses: (root.nihil?.overview?.escapeKey ?? "default") === "close"
+    readonly property var keys: [
+        { caps: ["Alt", "1–9"], word: "A page of the dashboard" },
+        { caps: ["Ctrl", "Tab"], word: "The next page, here and in the dashboard" },
+        { caps: ["Ctrl", "F"], word: "Search the page" },
+        { caps: ["Esc"], word: root.escapeCloses ? "Close at once" : "One view back" },
+        { caps: ["A–Z"], word: "Search, typed over the overview" },
+        { caps: ["Page Up", "Page Down"], word: "Another workspace, in the overview", off: !(root.nihil?.overview?.pageShortcuts ?? true) }
+    ].filter(item => !item.off)
     readonly property real gap: NihilStyle.s(10)
 
     spacing: NihilStyle.s(26)
     bottomPad: NihilStyle.s(32)
 
-    // The desktop as it stands: the wallpaper, the greeting and what is worn.
+    // The desktop as it stands: the wallpaper, the greeting, the profile worn and the accent over it.
     ClippingRectangle {
         width: root.innerWidth
         height: NihilStyle.s(236)
@@ -60,8 +68,8 @@ NScroller {
         Rectangle {
             anchors.fill: parent
             gradient: Gradient {
-                GradientStop { position: 0.25; color: Qt.alpha("#0B0C0F", 0) }
-                GradientStop { position: 1; color: Qt.alpha("#0B0C0F", 0.82) }
+                GradientStop { position: 0.25; color: Qt.alpha(NihilStyle.pictureShade, 0) }
+                GradientStop { position: 1; color: Qt.alpha(NihilStyle.pictureShade, 0.82) }
             }
         }
 
@@ -76,66 +84,69 @@ NScroller {
                 text: DateTime.date
                 font.pixelSize: NihilStyle.textSmall
                 font.weight: Font.Medium
-                color: Qt.alpha("#FFFFFF", 0.78)
+                color: Qt.alpha(NihilStyle.pictureInk, 0.78)
             }
             NDisplay {
                 width: parent.width
                 text: root.greeting
                 size: NihilStyle.s(40)
-                color: "#FFFFFF"
+                color: NihilStyle.pictureInk
                 rightPadding: NihilStyle.s(4)
             }
-            Item { width: 1; height: NihilStyle.s(6) }
-            Flow {
-                width: parent.width
+            Item { width: 1; height: NihilStyle.s(8) }
+            AccentSwatches {
+                host: root.host
+            }
+        }
+        // The profile worn, and the way to the others.
+        MouseArea {
+            id: worn
+            x: NihilStyle.s(22)
+            y: NihilStyle.s(22)
+            width: wornRow.implicitWidth + NihilStyle.s(28)
+            height: NihilStyle.s(34)
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: Translation.tr("Profiles")
+            Keys.onSpacePressed: root.host.goTo("profiles")
+            Keys.onReturnPressed: root.host.goTo("profiles")
+            onClicked: root.host.goTo("profiles")
+
+            Rectangle {
+                anchors.fill: parent
+                radius: height / 2
+                color: Qt.alpha(NihilStyle.pictureShade, worn.pressed ? 0.62 : worn.containsMouse ? 0.52 : 0.4)
+                border.width: 1
+                border.color: Qt.alpha(NihilStyle.pictureInk, 0.16)
+                Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
+            }
+            Row {
+                id: wornRow
+                anchors.centerIn: parent
                 spacing: NihilStyle.s(8)
-
-                Repeater {
-                    model: [
-                        { glyph: "dashboard_customize", word: root.profileName },
-                        { glyph: "contrast", word: Translation.tr(root.materialName) },
-                        { glyph: "palette", word: Translation.tr(root.nihil?.look?.scheme === "light" ? "Light" : "Dark"), dot: NihilStyle.accent }
-                    ]
-
-                    delegate: Rectangle {
-                        id: chip
-                        required property var modelData
-                        width: facts.implicitWidth + NihilStyle.s(24)
-                        height: NihilStyle.s(30)
-                        radius: height / 2
-                        color: Qt.alpha("#FFFFFF", 0.14)
-                        border.width: 1
-                        border.color: Qt.alpha("#FFFFFF", 0.18)
-
-                        Row {
-                            id: facts
-                            anchors.centerIn: parent
-                            spacing: NihilStyle.s(8)
-                            NIcon {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: chip.modelData.glyph
-                                size: NihilStyle.s(15)
-                                color: "#FFFFFF"
-                            }
-                            NText {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: chip.modelData.word
-                                font.pixelSize: NihilStyle.textSmall
-                                font.weight: Font.Medium
-                                color: "#FFFFFF"
-                            }
-                            Rectangle {
-                                visible: chip.modelData.dot !== undefined
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: NihilStyle.s(10)
-                                height: width
-                                radius: width / 2
-                                color: chip.modelData.dot ?? "transparent"
-                            }
-                        }
-                    }
+                NIcon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "dashboard_customize"
+                    size: NihilStyle.s(15)
+                    color: NihilStyle.pictureInk
+                }
+                NText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.profileName
+                    font.pixelSize: NihilStyle.textSmall
+                    font.weight: Font.Medium
+                    color: NihilStyle.pictureInk
+                }
+                NIcon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "chevron_right"
+                    size: NihilStyle.s(15)
+                    color: Qt.alpha(NihilStyle.pictureInk, 0.7)
                 }
             }
+            NFocusRing { round: height / 2 }
         }
 
         // The wallpaper itself: choose one, or move on to the next.
@@ -162,14 +173,17 @@ NScroller {
                     cursorShape: Qt.PointingHandCursor
                     Accessible.role: Accessible.Button
                     Accessible.name: key.modelData.word
+                    activeFocusOnTab: true
+                    Keys.onSpacePressed: root.host.act(key.modelData.act)
+                    Keys.onReturnPressed: root.host.act(key.modelData.act)
                     onClicked: root.host.act(key.modelData.act)
 
                     Rectangle {
                         anchors.fill: parent
                         radius: height / 2
-                        color: Qt.alpha("#FFFFFF", key.pressed ? 0.3 : key.containsMouse ? 0.24 : 0.16)
+                        color: Qt.alpha(NihilStyle.pictureInk, key.pressed ? 0.3 : key.containsMouse ? 0.24 : 0.16)
                         border.width: 1
-                        border.color: Qt.alpha("#FFFFFF", 0.2)
+                        border.color: Qt.alpha(NihilStyle.pictureInk, 0.2)
                         Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
                     }
                     Row {
@@ -180,7 +194,7 @@ NScroller {
                             anchors.verticalCenter: parent.verticalCenter
                             text: key.modelData.glyph
                             size: NihilStyle.s(16)
-                            color: "#FFFFFF"
+                            color: NihilStyle.pictureInk
                         }
                         NText {
                             visible: key.modelData.wide
@@ -188,29 +202,68 @@ NScroller {
                             text: key.modelData.word
                             font.pixelSize: NihilStyle.textSmall
                             font.weight: Font.Medium
-                            color: "#FFFFFF"
+                            color: NihilStyle.pictureInk
                         }
                     }
+                    NFocusRing { round: height / 2 }
                 }
             }
         }
     }
 
-    // The switches people reach for most, each one press away.
+
+    // The look: scheme, material and blur, as Appearance sets them.
     Column {
         width: root.innerWidth
         spacing: NihilStyle.s(10)
 
         NText {
             x: NihilStyle.s(18)
-            text: Translation.tr("Quick settings")
+            text: Translation.tr("Look")
+            font.pixelSize: NihilStyle.textSmall
+            font.weight: Font.DemiBold
+            color: NihilStyle.textSecondary
+        }
+        Rectangle {
+            width: parent.width
+            height: look.implicitHeight
+            radius: NihilStyle.r(22)
+            color: NihilStyle.fill
+            border.width: 1
+            border.color: NihilStyle.border
+
+            Column {
+                id: look
+                x: NihilStyle.s(20)
+                width: parent.width - NihilStyle.s(40)
+                Repeater {
+                    model: root.lookRows
+                    delegate: SettingRow {
+                        required property var modelData
+                        width: look.width
+                        option: modelData
+                        host: root.host
+                    }
+                }
+            }
+        }
+    }
+
+    // The parts people turn on and off most, each one press away.
+    Column {
+        width: root.innerWidth
+        spacing: NihilStyle.s(10)
+
+        NText {
+            x: NihilStyle.s(18)
+            text: Translation.tr("On the desktop")
             font.pixelSize: NihilStyle.textSmall
             font.weight: Font.DemiBold
             color: NihilStyle.textSecondary
         }
         Grid {
             id: switches
-            readonly property int across: root.innerWidth >= NihilStyle.s(760) ? 5 : 3
+            readonly property int across: root.innerWidth >= NihilStyle.s(640) ? 3 : 2
             width: parent.width
             columns: switches.across
             spacing: root.gap
@@ -221,154 +274,139 @@ NScroller {
                 delegate: MouseArea {
                     id: tile
                     required property var modelData
-                    readonly property bool on: root.host.read(tile.modelData.key) === tile.modelData.yes
-                    readonly property var says: tile.modelData.says ?? ["On", "Off"]
+                    readonly property bool on: root.host.read(tile.modelData.key) !== false
+                    function flip(): void { root.host.write(tile.modelData.key, !tile.on) }
 
                     width: (switches.width - root.gap * (switches.across - 1)) / switches.across
-                    height: NihilStyle.s(76)
+                    height: NihilStyle.s(64)
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
+                    activeFocusOnTab: true
                     Accessible.role: Accessible.CheckBox
                     Accessible.name: Translation.tr(tile.modelData.word)
                     Accessible.checked: tile.on
-                    onClicked: root.host.write(tile.modelData.key, tile.on ? tile.modelData.no : tile.modelData.yes)
+                    Keys.onSpacePressed: tile.flip()
+                    Keys.onReturnPressed: tile.flip()
+                    onClicked: tile.flip()
 
-                    NInset {
+                    Rectangle {
                         anchors.fill: parent
                         radius: NihilStyle.r(20)
-                        highlighted: tile.on ? 1 : 0
-                        hovered: tile.containsMouse
-                    }
-                    Rectangle {
-                        id: mark
-                        x: NihilStyle.s(14)
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: NihilStyle.s(40)
-                        height: width
-                        radius: width / 2
-                        color: tile.on ? NihilStyle.accent : NihilStyle.fill
+                        color: tile.pressed ? NihilStyle.fillPressed : tile.containsMouse ? NihilStyle.fillHover : NihilStyle.fill
+                        border.width: 1
+                        border.color: NihilStyle.border
                         Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
-
-                        NIcon {
-                            anchors.centerIn: parent
-                            text: tile.modelData.glyph
-                            size: NihilStyle.s(18)
-                            color: tile.on ? NihilStyle.accentText : NihilStyle.textSecondary
-                        }
                     }
-                    Column {
-                        anchors.left: mark.right
-                        anchors.leftMargin: NihilStyle.s(12)
-                        anchors.right: parent.right
-                        anchors.rightMargin: NihilStyle.s(12)
+                    NIcon {
+                        id: mark
+                        x: NihilStyle.s(18)
                         anchors.verticalCenter: parent.verticalCenter
-                        spacing: NihilStyle.s(2)
-
-                        NText {
-                            width: parent.width
-                            text: Translation.tr(tile.modelData.word)
-                            elide: Text.ElideRight
-                            font.pixelSize: NihilStyle.textBody
-                            font.weight: Font.Medium
-                        }
-                        NText {
-                            width: parent.width
-                            text: Translation.tr(tile.on ? tile.says[0] : tile.says[1])
-                            elide: Text.ElideRight
-                            font.pixelSize: NihilStyle.textCaption
-                            color: NihilStyle.textSecondary
-                        }
+                        text: tile.modelData.glyph
+                        size: NihilStyle.s(20)
+                        color: tile.on ? NihilStyle.text : NihilStyle.textTertiary
+                        Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
                     }
+                    NText {
+                        anchors.left: mark.right
+                        anchors.leftMargin: NihilStyle.s(14)
+                        anchors.right: flick.left
+                        anchors.rightMargin: NihilStyle.s(10)
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Translation.tr(tile.modelData.word)
+                        elide: Text.ElideRight
+                        font.pixelSize: NihilStyle.textBody
+                        font.weight: Font.Medium
+                        color: tile.on ? NihilStyle.text : NihilStyle.textSecondary
+                    }
+                    NSwitch {
+                        id: flick
+                        anchors.right: parent.right
+                        anchors.rightMargin: NihilStyle.s(16)
+                        anchors.verticalCenter: parent.verticalCenter
+                        activeFocusOnTab: false
+                        name: Translation.tr(tile.modelData.word)
+                        on: tile.on
+                        onToggled: tile.flip()
+                    }
+                    NFocusRing { round: NihilStyle.r(20) }
                 }
             }
         }
     }
 
-    // Every page, NiHiL's own first, then the computer's.
-    Repeater {
-        model: root.groups
+    // NiHiL's keys, so the keyboard reaches everything the pointer does.
+    Column {
+        width: root.innerWidth
+        spacing: NihilStyle.s(10)
 
-        delegate: Column {
-            id: group
-            required property var modelData
-            width: root.innerWidth
-            spacing: NihilStyle.s(10)
+        NText {
+            x: NihilStyle.s(18)
+            text: Translation.tr("Keys")
+            font.pixelSize: NihilStyle.textSmall
+            font.weight: Font.DemiBold
+            color: NihilStyle.textSecondary
+        }
+        Rectangle {
+            width: parent.width
+            height: keyGrid.implicitHeight + NihilStyle.s(16)
+            radius: NihilStyle.r(22)
+            color: NihilStyle.fill
+            border.width: 1
+            border.color: NihilStyle.border
 
-            NText {
-                x: NihilStyle.s(18)
-                text: Translation.tr(group.modelData.title)
-                font.pixelSize: NihilStyle.textSmall
-                font.weight: Font.DemiBold
-                color: NihilStyle.textSecondary
-            }
             Grid {
-                id: doors
-                readonly property int across: root.innerWidth >= NihilStyle.s(720) ? 3 : 2
-                width: parent.width
-                columns: doors.across
-                spacing: root.gap
+                id: keyGrid
+                x: NihilStyle.s(20)
+                y: NihilStyle.s(8)
+                readonly property int across: root.innerWidth >= NihilStyle.s(640) ? 2 : 1
+                width: parent.width - NihilStyle.s(40)
+                columns: keyGrid.across
+                columnSpacing: NihilStyle.s(28)
 
                 Repeater {
-                    model: group.modelData.pages
+                    model: root.keys
 
-                    delegate: MouseArea {
-                        id: door
+                    delegate: Item {
+                        id: line
                         required property var modelData
+                        width: (keyGrid.width - keyGrid.columnSpacing * (keyGrid.across - 1)) / keyGrid.across
+                        height: NihilStyle.s(48)
 
-                        width: (doors.width - root.gap * (doors.across - 1)) / doors.across
-                        height: NihilStyle.s(84)
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        Accessible.role: Accessible.Button
-                        Accessible.name: Translation.tr(door.modelData.title)
-                        onClicked: root.host.goTo(door.modelData.id)
-
-                        NInset {
-                            anchors.fill: parent
-                            radius: NihilStyle.r(20)
-                            hovered: door.containsMouse
-                        }
-                        Rectangle {
-                            id: seal
-                            x: NihilStyle.s(14)
+                        Row {
+                            id: caps
                             anchors.verticalCenter: parent.verticalCenter
-                            width: NihilStyle.s(40)
-                            height: width
-                            radius: width / 2
-                            color: door.containsMouse ? NihilStyle.accent : NihilStyle.fill
-                            Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
-
-                            NIcon {
-                                anchors.centerIn: parent
-                                text: door.modelData.glyph ?? "tune"
-                                size: NihilStyle.s(18)
-                                color: door.containsMouse ? NihilStyle.accentText : NihilStyle.text
+                            spacing: NihilStyle.s(4)
+                            Repeater {
+                                model: line.modelData.caps
+                                delegate: Rectangle {
+                                    id: cap
+                                    required property string modelData
+                                    width: Math.max(height, word.implicitWidth + NihilStyle.s(16))
+                                    height: NihilStyle.s(26)
+                                    radius: NihilStyle.s(7)
+                                    color: NihilStyle.fillHover
+                                    border.width: 1
+                                    border.color: NihilStyle.border
+                                    NText {
+                                        id: word
+                                        anchors.centerIn: parent
+                                        text: cap.modelData
+                                        figures: true
+                                        font.pixelSize: NihilStyle.textCaption
+                                        font.weight: Font.DemiBold
+                                    }
+                                }
                             }
                         }
-                        Column {
-                            anchors.left: seal.right
+                        NText {
+                            anchors.left: caps.right
                             anchors.leftMargin: NihilStyle.s(14)
                             anchors.right: parent.right
-                            anchors.rightMargin: NihilStyle.s(14)
                             anchors.verticalCenter: parent.verticalCenter
-                            spacing: NihilStyle.s(3)
-
-                            NText {
-                                width: parent.width
-                                text: Translation.tr(door.modelData.title)
-                                elide: Text.ElideRight
-                                font.pixelSize: NihilStyle.textBody
-                                font.weight: Font.DemiBold
-                            }
-                            NText {
-                                width: parent.width
-                                text: Translation.tr(door.modelData.summary ?? "")
-                                wrapMode: Text.Wrap
-                                maximumLineCount: 2
-                                elide: Text.ElideRight
-                                font.pixelSize: NihilStyle.textCaption
-                                color: NihilStyle.textSecondary
-                            }
+                            text: Translation.tr(line.modelData.word)
+                            elide: Text.ElideRight
+                            font.pixelSize: NihilStyle.textSmall
+                            color: NihilStyle.textSecondary
                         }
                     }
                 }

@@ -67,6 +67,9 @@ Singleton {
     readonly property color accentText: root.luma(root.accent) > 0.5 ? "#0D0E11" : "#F7F8FA"
     // The colour the glass edge and its glow are drawn in: white for the white accent, the accent otherwise.
     readonly property color highlight: root.monochrome ? "#FFFFFF" : root.accent
+    // Words and marks over a photo under its own shade: the photo stays as it is in light and dark, so they do too.
+    readonly property color pictureInk: "#FFFFFF" // literal: a token, the one ink over photos
+    readonly property color pictureShade: "#0B0C0F" // literal: a token, the one shade under it
     readonly property color highlightTint: root.monochrome ? "#DCE6FF" : Qt.lighter(root.accent, 1.25)
 
     // The glass and what is written on it: neutral graphite and neutral paper.

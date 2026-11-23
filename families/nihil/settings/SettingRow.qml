@@ -90,7 +90,7 @@ Item {
         if (root.isFit)
             return ""
         if (root.spec)
-            return root.factor === 100 ? Math.round(value * 100) + " %" : String(Math.round(value * root.factor * 100) / 100) + String(root.spec.unit ?? "")
+            return root.factor === 100 ? Math.round(value * 100) + "%" : String(Math.round(value * root.factor * 100) / 100) + String(root.spec.unit ?? "")
         switch (root.option.unit) {
         case "percent": return Math.round(value * 100) + "%"
         case "share": return Math.round(value) + "%"
