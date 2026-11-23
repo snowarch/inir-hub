@@ -27,9 +27,9 @@ var set = {
     arrow_forward: "M4 12h15.5|M13.5 6l6 6-6 6",
     more: "O 5 12 1.9|O 12 12 1.9|O 19 12 1.9",
     apps: "O 5.5 5.5 2|O 12 5.5 2|O 18.5 5.5 2|O 5.5 12 2|O 12 12 2|O 18.5 12 2|O 5.5 18.5 2|O 12 18.5 2|O 18.5 18.5 2",
-    widgets: "o 7.5 7.5 3.6|o 16.5 7.5 3.6|o 7.5 16.5 3.6|O 16.5 16.5 3.6",
+    widgets: "o 7 7 3|o 17 7 3|o 7 17 3|O 17 17 4",
     home: "M4 11.5 12 4.5l8 7|M6.5 10v9.5h11V10",
-    gear: "o 12 12 2.8|o 12 12 6.6|M12 2.6v2.8|M12 18.6v2.8|M2.6 12h2.8|M18.6 12h2.8|M5.35 5.35l2 2|M16.65 16.65l2 2|M5.35 18.65l2-2|M16.65 7.35l2-2",
+    gear: "o 12 12 6.2|o 12 12 2.2|M12 3.2v1.6|M12 19.2v1.6|M3.2 12h1.6|M19.2 12h1.6|M17.1 6.9l1.1-1.1|M17.1 17.1l1.1 1.1|M6.9 6.9 5.8 5.8|M6.9 17.1l-1.1 1.1",
     tune: "M4 8h9|M19 8h1|o 16 8 2.6|M4 16h1|M11 16h9|o 8 16 2.6",
     power: "M12 3.5v8|M7 6.2a8 8 0 1 0 10 0",
     restart: "M5 12a7 7 0 1 0 2.4-5.3L4.5 9.5|M4.5 4.5v5h5",
@@ -189,20 +189,22 @@ function _segment(part, color, k, line) {
         var c = part.slice(2).split(" ").map(Number)
         // A ring sits where its stroke covers whole pixels; a disc where its edge does.
         var r = head === "o" ? Math.max(1, Math.round(c[2] * k)) : Math.max(0.5, Math.round(c[2] * k * 2) / 2)
-        var off = head === "o" ? line % 2 / 2 : (r * 2) % 2 / 2
+        var off = head === "o" ? line / 2 % 1 : (r * 2) % 2 / 2
         var cx = Math.round(c[0] * k - off) + off, cy = Math.round(c[1] * k - off) + off
         return '<circle cx="' + _fix(cx) + '" cy="' + _fix(cy) + '" r="' + _fix(r) + '"' + (head === "O" ? ' fill="' + color + '" stroke="none"' : "") + "/>"
     }
     if (head === "*") return '<path d="' + _hinted(part.slice(1), k, 0) + '" fill="' + color + '" stroke="none"/>'
-    return '<path d="' + _hinted(part, k, line % 2 / 2) + '"/>'
+    return '<path d="' + _hinted(part, k, line / 2 % 1) + '"/>'
 }
 
 // The glyph as an SVG address an Image can load, in one color, hinted for a side of px device pixels.
 function url(name, color, weight, px) {
     var found = resolve(name)
     var side = px > 0 ? px : 24, k = side / 24
-    // A stroke a hair past one and a half pixels stays one: two would crowd the small glyphs.
-    var line = Math.max(1, Math.round(weight * k - 0.1))
+    // The line keeps the weight it is drawn with, to the nearest half pixel and at least one. Whole pixels left a glyph of
+    // 13 to 19 px one pixel thin, a third lighter than drawn and grey beside the text; two crowded it. A half pixel lies
+    // against one edge of a pixel (_segment), so that edge stays sharp.
+    var line = Math.max(1, Math.round(weight * k * 2) / 2)
     var parts = set[found.glyph].split("|")
     if (found.struck) parts.push("M4 4l16 16")
     var body = parts.map(function (part) { return _segment(part, color, k, line) }).join("")
