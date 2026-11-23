@@ -38,6 +38,8 @@ FocusScope {
     onOpenChanged: if (root.open) field.resume()
     Component.onCompleted: if (root.open) field.resume()
 
+    // Ctrl+F: the search, with what is written chosen.
+    function find(): void { field.take() }
     function setScope(scope: string): void {
         NihilState.searchScope = scope
         NihilState.setQuery(NihilState.query)

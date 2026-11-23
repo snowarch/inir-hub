@@ -39,6 +39,8 @@ Item {
         grid.positionViewAtIndex(grid.currentIndex, GridView.Center)
     }
 
+    // Ctrl+F: the search, with what is written chosen.
+    function find(): void { search.take() }
     function close(): void {
         GlobalStates.wallpaperSelectorOpen = false
         GlobalStates.wallpaperLauncherOpen = false

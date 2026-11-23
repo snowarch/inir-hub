@@ -53,6 +53,8 @@ Item {
         Cliphist.refresh()
     }
 
+    // Ctrl+F: the search, with what is written chosen.
+    function find(): void { search.take() }
     function use(row: var): void {
         if (!row)
             return

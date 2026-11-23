@@ -3,7 +3,8 @@
   "version": "4.3.0",
   "changes": {
     "4.3.0": [
-      "One overview, the compositor's own on Niri and Umbriel: it moves the live windows, and NiHiL dresses it"
+      "One overview, the compositor's own on Niri and Umbriel: it moves the live windows, and NiHiL dresses it",
+      "Alt and a number move between dashboard pages from inside a search too; Ctrl+F searches on every page"
     ],
     "4.2.0": [
       "The bar has start, centre and end zones; Settings puts each part in one of them or hides it, and nothing overlaps",

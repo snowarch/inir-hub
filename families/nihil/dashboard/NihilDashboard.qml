@@ -13,7 +13,7 @@ import qs.modules.nihil.state
 // The dashboard: one pane of glass beside the bar that holds every page of NiHiL. The sidebar lists the pages, the
 // person and the ways out; the rest is the page. The pane keeps one size for every page (`nihil.dashboard.width` and
 // `height`, within the screen), so moving between pages never moves the frame. Alt and a number, or Ctrl and Tab, move
-// between pages from the keyboard.
+// between pages from the keyboard, and Ctrl+F searches.
 FocusScope {
     id: dashboard
 
@@ -78,10 +78,27 @@ FocusScope {
         } else if (ctrl && (event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp)) {
             dashboard.step(event.key === Qt.Key_PageDown ? 1 : -1)
             event.accepted = true
-        } else if ((event.modifiers & Qt.AltModifier) && event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
-            const entry = dashboard.entries[event.key - Qt.Key_1]
-            if (entry) NihilState.show(entry.id)
-            event.accepted = true
+        }
+    }
+    // Alt and a number, and Ctrl+F, are shortcuts of the window: they come before a field with the keys, which would
+    // type the number. Ctrl+F takes the page's own search, or the search of the apps on a page with none.
+    Repeater {
+        model: dashboard.open ? Math.min(9, dashboard.entries.length) : 0
+        Item {
+            id: chord
+            required property int index
+            Shortcut {
+                sequence: "Alt+" + (chord.index + 1)
+                onActivated: NihilState.show(dashboard.entries[chord.index].id)
+            }
+        }
+    }
+    Shortcut {
+        sequence: "Ctrl+F"
+        enabled: dashboard.open
+        onActivated: {
+            if (typeof pageLoader.item?.find === "function") pageLoader.item.find()
+            else NihilState.show("apps")
         }
     }
     function step(by: int): void {
