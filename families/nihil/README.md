@@ -1,31 +1,43 @@
 # NiHiL
 
-A desktop family for iNiR built as panes of glass in front of the wallpaper: a floating bar on any edge of the screen,
-and beside it one dashboard that holds every page (apps, controls, today, media, focus, clipboard and wallpapers).
-Everything chosen wears one accent, and every part of it can be set.
+NiHiL is a desktop family for iNiR. Its idea is one sheet of glass in front of the wallpaper, lit by one light.
+
+## The idea
+
+- **Glass, never boxes.** Every surface is a pane over the wallpaper: the bar, the dashboard, the dock, the popups. A
+  place in a pane is pressed into it, never drawn as a box on top. You set how clear the glass is, its blur and its
+  material, and every pane follows.
+- **One light.** The mark is a dark disc with light caught along its lower edge. The same light crosses the page
+  banners and what stands behind the overview, and it rises from the lower edge of what is on. On a dark sheet it shines;
+  on a light one it tints the paper with its colour.
+- **One accent.** What is chosen wears the accent, and nothing else does. It comes from the wallpaper or from a swatch
+  you pick.
+- **One dashboard.** Apps, Control, Today, Media, Focus, Clipboard and Wallpapers are pages of the same sheet, never
+  separate windows. Alt and a number go to a page from anywhere in it, even from inside a search.
+- **The compositor moves the windows.** The overview is Niri's or Umbriel's own, so the windows in it are live. NiHiL
+  dresses it: the search line, the dash, the workspace list and what stands behind it.
+- **Keys reach everything.** Each control shows a ring when the keys reach it. The arrows walk a page, Space or Enter
+  acts, Delete lets go of an item, Escape goes one step back and Ctrl+F searches.
+- **Sharp at any scale.** Glyphs and edges land on whole pixels, in light and dark, in every language.
 
 ## Using it
 
-Pick NiHiL in the family switcher. Click NiHiL's logo on the bar to open the dashboard, or the clock, the status or the
-power key for their own pages; Alt and a number move between pages. Press Super to open the overview and type to
-search apps, windows and files.
+Pick NiHiL in the family switcher. Click NiHiL's mark on the bar to open the dashboard, or click the clock, the status or
+the power key to open their own pages. Press Super to open the overview and type to search apps, windows and files.
 
-The overview is the compositor's own (Niri's or Umbriel's): it moves the live windows. NiHiL dresses it with the search
-line, the dash, the workspace list and what stands behind it.
+## Settings
 
-## Options
+Settings opens on Home: the desktop over its wallpaper, the accent, the look, the parts you switch most and the keys.
+Its search reaches every option, and Ctrl+Tab turns the page.
 
-Settings holds every option, and its search reaches all of them.
-
-- **Profiles**: four whole desktop layouts to wear, overwrite with your own and restore.
-- **Layout**: the bar (edge, floating or attached, thickness, which part goes in which zone, how many windows and tray
-  icons), the dock (edge, size, swell, previews), the dashboard (size, sidebar, dim), the dash, the workspace list and
-  the workspace switcher.
+- **Profiles**: four whole desktop layouts, each drawn from its own values. Wear one, keep the current desktop over it,
+  or restore it.
 - **Appearance**: the accent, the glass, shape, type and motion.
-- **Behavior**: the overview (what stands behind it, its keys, its search), Super key, hot corner, dash actions and
-  windows asking for attention.
-- **App grid**: pages, icons, order, folders and search results.
+- **Bar**, **Overview**, **Workspaces**, **Dash and dock**, **App grid**: where each part sits and what it holds.
 - **Modules**: each surface on or off, and the volume popup, notifications and lock screen.
+- **This computer**: screens, windows, keyboard and mouse, sound, power, wallpaper and system. Screens, windows and
+  input write the compositor's own settings, on Niri and Umbriel alike.
+- **About**: every option you changed, page by page, each with its own key back, and the way back to how NiHiL came.
 
 ## License
 

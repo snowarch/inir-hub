@@ -5,10 +5,10 @@
     "4.3.0": [
       "One overview, the compositor's own on Niri and Umbriel: it moves the live windows, and NiHiL dresses it",
       "Settings opens on Home: the accent over the wallpaper, the look, the parts you switch most and the keys",
-      "The keys reach everything: a ring shows where they are, arrows walk, Space or Enter acts, Delete lets go, Ctrl+F searches",
-      "Alt and a number turn the dashboard page, from inside a search too; Ctrl+Tab turns the Settings page",
+      "The keys reach everything: a ring shows where, arrows walk, Space or Enter acts, Delete lets go, Ctrl+F searches, Alt+1-9 turns pages",
+      "About lists every option you changed, each live with its key back; each profile draws its own layout over your wallpaper",
       "Under the sound and microphone dials sits the device in use: a click or Enter opens the others",
-      "Scroll bars show only while a page moves; glyphs stay sharp at every scale; Today keeps banners away; a missing icon shows an initial"
+      "Scroll bars show only while a page moves; glyphs stay sharp; page heads read in light; Today holds banners back; no icon shows an initial"
     ],
     "4.2.0": [
       "The bar has start, centre and end zones; Settings puts each part in one of them or hides it, and nothing overlaps",

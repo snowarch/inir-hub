@@ -312,7 +312,8 @@ Item {
                     height: NihilStyle.s(40) + entry.lead
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    activeFocusOnTab: true
+                    // The side is one stop for Tab, the page on show; the arrows walk the rest, so Tab goes on into the page.
+                    activeFocusOnTab: root.pageId === entry.modelData.id
                     Accessible.role: Accessible.PageTab
                     Accessible.name: Translation.tr(entry.modelData.title)
                     Accessible.selected: entry.here

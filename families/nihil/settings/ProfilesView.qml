@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Widgets
 import qs.services
 import qs.modules.common
 import qs.modules.nihil.style
@@ -54,67 +55,164 @@ NScroller {
 
     bottomPad: NihilStyle.s(32)
 
-    // A profile drawn as a small screen: the panel, where the dash stands, how the workspaces line up.
-    component Plan: Rectangle {
-        id: plan
-        property string profile: ""
-        property bool worn: false
-        readonly property bool dashLeft: plan.profile === "vertical"
-        readonly property bool dashBottom: plan.profile === "horizontal" || plan.profile === "dock"
-        readonly property bool rowOfWorkspaces: plan.profile === "horizontal"
-        readonly property real u: plan.width / 100
-        radius: NihilStyle.r(10)
-        color: Qt.alpha("#000000", 0.28)
+    // A pane of glass in a profile's picture.
+    component Pane: Rectangle {
+        radius: Math.min(width, height) / 2
+        color: Qt.alpha(NihilStyle.pictureInk, 0.2)
         border.width: 1
-        border.color: plan.worn ? Qt.alpha(NihilStyle.accent, 0.5) : NihilStyle.border
-        clip: true
+        border.color: Qt.alpha(NihilStyle.pictureInk, 0.34)
+    }
 
-        // The panel.
-        Rectangle {
-            visible: plan.profile !== "corner"
-            x: plan.u * 3; y: plan.u * 3; width: plan.width - plan.u * 6; height: plan.u * 3.2
-            radius: height / 2; color: NihilStyle.fillHover
+    // A profile drawn over the wallpaper as its overview stands: the bar and the dash at their edges, the workspace list,
+    // the search line and the hot corner, each where the profile's own values put them, so a kept profile shows itself.
+    component Plan: ClippingRectangle {
+        id: plan
+        property var values: ({})
+        property bool worn: false
+        readonly property string bar: plan.values["panel.position"] ?? "left"
+        readonly property string dash: plan.values["dash.position"] ?? "left"
+        readonly property bool list: plan.values["modules.thumbnails"] !== false
+        readonly property bool line: plan.values["search.showEntry"] !== false
+        readonly property string corner: plan.values["overview.hotCorner"] ?? "topLeft"
+        readonly property real u: plan.width / 100
+        readonly property real m: Math.round(plan.u * 2.4)
+        readonly property real t: Math.round(plan.u * 3.6)
+        readonly property real g: Math.round(plan.u * 1.8)
+        readonly property bool vertical: plan.bar === "left" || plan.bar === "right"
+        // What the bar leaves: the room the overview lays out in.
+        readonly property rect room: Qt.rect(plan.m + (plan.bar === "left" ? plan.t + plan.g : 0),
+            plan.m + (plan.bar === "top" ? plan.t + plan.g : 0),
+            plan.width - plan.m * 2 - (plan.vertical ? plan.t + plan.g : 0),
+            plan.height - plan.m * 2 - (plan.vertical ? 0 : plan.t + plan.g))
+        // The workspace list stands on the side the bar and the dash leave free.
+        readonly property bool listLeft: plan.bar === "right" || plan.dash === "right"
+        readonly property real listWidth: Math.round(plan.u * 13)
+        // Where the workspace itself shows, between the others.
+        readonly property rect stage: {
+            const room = plan.room
+            const left = room.x + (plan.dash === "left" ? plan.t + plan.g : 0) + (plan.list && plan.listLeft ? plan.listWidth + plan.g : 0)
+            const right = room.x + room.width - (plan.dash === "right" ? plan.t + plan.g : 0) - (plan.list && !plan.listLeft ? plan.listWidth + plan.g : 0)
+            const top = room.y + (plan.line || plan.dash === "top" ? plan.t + plan.g : 0)
+            const bottom = room.y + room.height - (plan.dash === "bottom" ? plan.t + plan.g : 0)
+            return Qt.rect(left, top, right - left, bottom - top)
         }
-        // The hot corner.
-        Rectangle {
-            visible: plan.profile === "corner"
-            x: plan.u * 3; y: plan.u * 3; width: plan.u * 5; height: width
-            radius: width / 2; color: NihilStyle.accent
+
+        radius: NihilStyle.r(12)
+        color: NihilStyle.inset
+
+        Image {
+            anchors.fill: parent
+            source: Wallpapers.effectiveWallpaperUrl
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            sourceSize.width: Math.ceil(plan.width)
         }
-        // The dash.
+        // The overview's dim, which keeps the glass readable over any picture.
         Rectangle {
-            visible: plan.dashLeft
-            x: plan.u * 3; y: plan.height * 0.3; width: plan.u * 3.4; height: plan.height * 0.44
-            radius: width / 2; color: NihilStyle.fillHover
+            anchors.fill: parent
+            color: Qt.alpha(NihilStyle.pictureShade, 0.38)
         }
+
+        // The hot corner: a quarter of light in its corner, or a line of it along its edge, under the glass.
         Rectangle {
-            visible: plan.dashBottom
-            x: plan.width * 0.32; y: plan.height - plan.u * 7; width: plan.width * 0.36; height: plan.u * 3.6
-            radius: height / 2; color: NihilStyle.fillHover
+            readonly property bool along: plan.corner.endsWith("Edge")
+            readonly property real reach: Math.round(plan.u * (along ? 1.4 : 7))
+            visible: plan.corner !== "none"
+            x: along ? Math.round(plan.width * 0.3) : plan.corner.endsWith("Right") ? plan.width - reach : -reach
+            y: plan.corner.startsWith("bottom") ? plan.height - reach : -reach
+            width: along ? Math.round(plan.width * 0.4) : reach * 2
+            height: reach * 2
+            radius: reach
+            color: Qt.alpha(NihilStyle.accent, 0.85)
         }
-        // The workspaces.
-        Repeater {
-            model: plan.profile === "dock" ? 0 : 3
-            delegate: Rectangle {
-                required property int index
-                x: plan.rowOfWorkspaces ? plan.width * 0.3 + index * plan.width * 0.14 : plan.width - plan.u * 13
-                y: plan.rowOfWorkspaces ? plan.u * 9 : plan.height * 0.26 + index * plan.height * 0.17
-                width: plan.rowOfWorkspaces ? plan.width * 0.12 : plan.u * 9
-                height: plan.rowOfWorkspaces ? plan.u * 6 : plan.height * 0.13
-                radius: plan.u * 1.2
-                color: index === 0 ? Qt.alpha(NihilStyle.text, 0.3) : NihilStyle.fill
+        // The bar, with the mark at its start.
+        Pane {
+            x: plan.bar === "right" ? plan.width - plan.m - plan.t : plan.m
+            y: plan.bar === "bottom" ? plan.height - plan.m - plan.t : plan.m
+            width: plan.vertical ? plan.t : plan.width - plan.m * 2
+            height: plan.vertical ? plan.height - plan.m * 2 : plan.t
+            Rectangle {
+                x: Math.round((plan.t - width) / 2)
+                y: x
+                width: Math.round(plan.t * 0.5)
+                height: width
+                radius: width / 2
+                color: NihilStyle.accent
             }
         }
-        // The windows.
-        Rectangle {
-            x: plan.width * (plan.dashLeft ? 0.2 : 0.16)
-            y: plan.height * (plan.rowOfWorkspaces ? 0.4 : 0.26)
-            width: plan.width * (plan.rowOfWorkspaces || plan.profile === "dock" ? 0.68 : 0.56)
-            height: plan.height * (plan.dashBottom ? 0.42 : 0.5)
-            radius: plan.u * 1.6
-            color: NihilStyle.fill
+        // The dash, a few apps in a row.
+        Pane {
+            readonly property bool upright: plan.dash === "left" || plan.dash === "right"
+            x: plan.dash === "left" ? plan.room.x : plan.dash === "right" ? plan.room.x + plan.room.width - plan.t
+                : Math.round(plan.stage.x + (plan.stage.width - width) / 2)
+            y: plan.dash === "top" ? plan.room.y : plan.dash === "bottom" ? plan.room.y + plan.room.height - plan.t
+                : Math.round(plan.stage.y + (plan.stage.height - height) / 2)
+            width: upright ? plan.t : Math.round(plan.stage.width * 0.46)
+            height: upright ? Math.round(plan.stage.height * 0.62) : plan.t
+        }
+        // The search line.
+        Pane {
+            visible: plan.line
+            x: Math.round(plan.stage.x + (plan.stage.width - width) / 2)
+            y: plan.room.y
+            width: Math.round(plan.stage.width * 0.42)
+            height: plan.t
+        }
+        // The workspace list: the one on show first, in the accent.
+        Column {
+            visible: plan.list
+            x: plan.listLeft ? plan.room.x + (plan.bar === "left" || plan.dash !== "left" ? 0 : plan.t + plan.g) : plan.room.x + plan.room.width - plan.listWidth
+                - (plan.dash === "right" ? plan.t + plan.g : 0)
+            y: Math.round(plan.stage.y + (plan.stage.height - height) / 2)
+            spacing: plan.g
+            Repeater {
+                model: 3
+                delegate: Rectangle {
+                    required property int index
+                    width: plan.listWidth
+                    height: Math.round(plan.listWidth * 0.6)
+                    radius: Math.round(plan.u * 1.4)
+                    color: Qt.alpha(NihilStyle.pictureInk, index === 0 ? 0.28 : 0.14)
+                    border.width: index === 0 ? 2 : 1
+                    border.color: index === 0 ? NihilStyle.accent : Qt.alpha(NihilStyle.pictureInk, 0.3)
+                }
+            }
+        }
+        // The workspace on show, its windows in columns that run past its edge.
+        ClippingRectangle {
+            x: plan.stage.x
+            y: plan.stage.y
+            width: plan.stage.width
+            height: plan.stage.height
+            radius: Math.round(plan.u * 1.8)
+            color: Qt.alpha(NihilStyle.pictureShade, 0.3)
             border.width: 1
-            border.color: NihilStyle.border
+            border.color: Qt.alpha(NihilStyle.pictureInk, 0.22)
+
+            Repeater {
+                model: [0.06, 0.58, 0.9]
+                delegate: Rectangle {
+                    required property real modelData
+                    required property int index
+                    x: Math.round(parent.width * modelData)
+                    y: Math.round(plan.u * 2)
+                    width: Math.round(parent.width * (index === 0 ? 0.48 : 0.28))
+                    height: Math.round(parent.height - plan.u * 4)
+                    radius: Math.round(plan.u * 1.4)
+                    color: Qt.alpha(NihilStyle.pictureInk, index === 0 ? 0.3 : 0.18)
+                    border.width: 1
+                    border.color: Qt.alpha(NihilStyle.pictureInk, 0.4)
+                }
+            }
+        }
+
+        // The profile worn wears the accent along its edge.
+        Rectangle {
+            anchors.fill: parent
+            radius: plan.radius
+            color: "transparent"
+            border.width: plan.worn ? 2 : 1
+            border.color: plan.worn ? NihilStyle.accent : NihilStyle.border
         }
     }
 
@@ -152,8 +250,8 @@ NScroller {
                     x: NihilStyle.s(14)
                     y: NihilStyle.s(14)
                     width: card.width - NihilStyle.s(28)
-                    height: Math.round(width * 0.4)
-                    profile: card.modelData.id
+                    height: Math.round(width * 0.5)
+                    values: root.valuesOf(card.modelData.id) ?? ({})
                     worn: card.isWorn
                 }
 
