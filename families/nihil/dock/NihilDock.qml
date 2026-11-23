@@ -202,6 +202,11 @@ Item {
                     y: dock.edge === "bottom" ? frame.height - dock.depth - height - NihilStyle.s(4)
                         : NihilStyle.clamp(preview.anchor.y - height / 2, NihilStyle.s(8), frame.height - height - NihilStyle.s(8))
                     onHoveredChanged: if (!preview.hovered && !dock.pointedApp) coolDown.restart()
+                    onChosen: {
+                        warmUp.stop()
+                        coolDown.stop()
+                        preview.app = null
+                    }
                 }
 
                 // Bound to the frame, which grows to make room for it after it opens.
