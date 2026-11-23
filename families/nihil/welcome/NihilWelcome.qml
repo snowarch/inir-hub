@@ -46,6 +46,22 @@ Scope {
         departure.start()
     }
 
+    // The desktop opens once it stands under the welcome: on its timing alone it opened onto a wallpaper with no bar.
+    property bool held: false
+    function finishWhenReady(): void {
+        root.held = !GlobalStates.desktopReady
+        if (!root.held)
+            root.finish()
+    }
+    Connections {
+        target: GlobalStates
+        enabled: root.held
+        function onDesktopReadyChanged(): void {
+            if (GlobalStates.desktopReady)
+                root.finish()
+        }
+    }
+
     SequentialAnimation {
         id: arrival
         running: true
@@ -56,7 +72,7 @@ Scope {
         }
         // Still, the greeting stays as long as the ring would take to fill.
         PauseAnimation { duration: root.motion ? 450 : 2250 }
-        ScriptAction { script: root.finish() }
+        ScriptAction { script: root.finishWhenReady() }
     }
 
     SequentialAnimation {

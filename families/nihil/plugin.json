@@ -10,6 +10,7 @@
   "parts": {
     "critical": "critical/ShellNihilCriticalPanels.qml",
     "panels": "ShellNihilPanelsImpl.qml",
+    "greeting": "welcome/NihilWelcome.qml",
     "style": "NihilFamilyStyle.qml",
     "config": "NihilConfigSchema.qml",
     "layout": "NihilLayout.qml",
