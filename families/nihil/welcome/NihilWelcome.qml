@@ -70,6 +70,8 @@ Scope {
             NumberAnimation { target: root; property: "words"; to: 1; duration: NihilStyle.ms(520); easing.type: Easing.OutCubic }
             NumberAnimation { target: root; property: "fill"; to: 1; duration: root.motion ? 1800 : 0; easing.type: Easing.InOutCubic }
         }
+        // The ring is full: the shell builds the desktop under a still welcome from here.
+        ScriptAction { script: GlobalStates.bootGreetingStill = true }
         // Still, the greeting stays as long as the ring would take to fill.
         PauseAnimation { duration: root.motion ? 450 : 2250 }
         ScriptAction { script: root.finishWhenReady() }
