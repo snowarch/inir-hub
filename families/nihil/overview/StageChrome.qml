@@ -140,16 +140,15 @@ PanelWindow {
                 color: "transparent"
                 radius: parent.radius
                 glyph: "search"
-                placeholder: Translation.tr("Search apps, windows, files")
+                placeholder: Translation.tr("Search apps, windows and files")
                 value: NihilState.query
+                // Every letter typed over the windows lands here and opens the search over them.
+                live: root.open && (root.modules?.search ?? true)
             }
-            // The launcher's own field takes the words: a press opens it.
+            // A click on a live line leaves it as it is: the caret stays, the overview with it.
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.IBeamCursor
-                Accessible.role: Accessible.Button
-                Accessible.name: Translation.tr("Search apps, windows, files")
-                onClicked: NihilState.openOverview("apps")
             }
         }
         Dash {

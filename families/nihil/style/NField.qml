@@ -16,6 +16,8 @@ Rectangle {
     property real textSize: 0
     property real glyphSize: NihilStyle.s(18)
     property int textWeight: Font.Medium
+    // A line whose keys come from elsewhere (the overview's, through the sheet) shows its caret all the same.
+    property bool live: false
     readonly property alias text: input.text
     readonly property bool typing: input.activeFocus
     property alias echoMode: input.echoMode
@@ -86,6 +88,7 @@ Rectangle {
             root.committed(input.text)
         }
         onEditingFinished: input.keep()
+        Binding on cursorVisible { value: true; when: root.live }
         Keys.onEscapePressed: event => {
             event.accepted = input.text !== root.value
             input.text = root.value
