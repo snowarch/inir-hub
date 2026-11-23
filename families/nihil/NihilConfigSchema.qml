@@ -201,6 +201,8 @@ JsonObject {
     property JsonObject motion: JsonObject {
         // Multiplies how long every animation lasts: under 1 is faster.
         property real speed: 1
+        // How panes open: "rise", "unfold" (out of the bar), "fade" or "none".
+        property string open: "rise"
     }
     property JsonObject attention: JsonObject {
         // A window asking for attention: "show" (notify), "hide" (nothing) or "focus" (take it there).

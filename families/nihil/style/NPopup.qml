@@ -35,10 +35,10 @@ PanelWindow {
 
     // A blur cannot fade: it comes once the glass mostly covers it and leaves before the glass is gone. The pieces follow
     // the glass as it grows (a Region follows the scale of every item above it).
-    BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur && root.open && fold.value > 0.3 ? zone : null
+    BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur && fold.blurs ? zone : null
     Region { id: zone; regions: root.blurPieces }
 
-    NFold { id: fold; open: root.open }
+    NFold { id: fold; open: root.open; from: root.from }
 
     MouseArea {
         anchors.fill: parent
@@ -52,8 +52,8 @@ PanelWindow {
         x: root.origin.x
         y: root.origin.y
         transformOrigin: Item.TopLeft
-        scale: root.from + (1 - root.from) * fold.value
-        opacity: Math.min(1, fold.value / 0.4)
+        scale: fold.grow
+        opacity: fold.fade
 
         Item {
             id: stage

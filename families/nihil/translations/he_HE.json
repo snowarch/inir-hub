@@ -444,5 +444,11 @@
   "Panes of glass in front of your wallpaper: a bar on any edge, one dashboard for every page and the compositor's own overview.": "לוחות זכוכית מול הטפט שלך: סרגל בכל קצה, לוח מחוונים אחד לכל עמוד והסקירה של המרכיב עצמו.",
   "Changed from how NiHiL came": "שונה מברירת המחדל של NiHiL",
   "Every option is as NiHiL came": "כל האפשרויות בברירת המחדל של NiHiL",
-  "Kept profiles and the compositor's settings stay as they are": "פרופילים שמורים והגדרות המרכיב נשארים כמו שהם"
+  "Kept profiles and the compositor's settings stay as they are": "פרופילים שמורים והגדרות המרכיב נשארים כמו שהם",
+  "How panes open": "איך חלוניות נפתחות",
+  "Rise": "התרוממות",
+  "Unfold": "פריסה",
+  "Fade": "דהייה",
+  "At once": "מיד",
+  "The dashboard, menus and popups": "לוח המחוונים, התפריטים והחלונות הקופצים"
 }

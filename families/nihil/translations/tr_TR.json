@@ -444,5 +444,11 @@
   "Panes of glass in front of your wallpaper: a bar on any edge, one dashboard for every page and the compositor's own overview.": "Duvar kâğıdının önünde cam paneller: herhangi bir kenarda bir çubuk, her sayfa için tek bir pano ve kompozitörün kendi genel bakışı.",
   "Changed from how NiHiL came": "NiHiL'in varsayılanından değiştirilenler",
   "Every option is as NiHiL came": "Tüm seçenekler NiHiL'in varsayılanında",
-  "Kept profiles and the compositor's settings stay as they are": "Saklanan profiller ve kompozitör ayarları olduğu gibi kalır"
+  "Kept profiles and the compositor's settings stay as they are": "Saklanan profiller ve kompozitör ayarları olduğu gibi kalır",
+  "How panes open": "Paneller nasıl açılır",
+  "Rise": "Yükselme",
+  "Unfold": "Açılma",
+  "Fade": "Solma",
+  "At once": "Anında",
+  "The dashboard, menus and popups": "Pano, menüler ve açılır pencereler"
 }

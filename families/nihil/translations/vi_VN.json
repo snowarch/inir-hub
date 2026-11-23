@@ -444,5 +444,11 @@
   "Panes of glass in front of your wallpaper: a bar on any edge, one dashboard for every page and the compositor's own overview.": "Những tấm kính trước hình nền của bạn: thanh ở bất kỳ cạnh nào, một bảng điều khiển cho mọi trang và màn tổng quan của chính compositor.",
   "Changed from how NiHiL came": "Đã đổi so với mặc định của NiHiL",
   "Every option is as NiHiL came": "Mọi tùy chọn vẫn như mặc định của NiHiL",
-  "Kept profiles and the compositor's settings stay as they are": "Hồ sơ đã lưu và cài đặt của compositor vẫn giữ nguyên"
+  "Kept profiles and the compositor's settings stay as they are": "Hồ sơ đã lưu và cài đặt của compositor vẫn giữ nguyên",
+  "How panes open": "Cách bảng mở ra",
+  "Rise": "Nổi lên",
+  "Unfold": "Mở cuộn",
+  "Fade": "Mờ dần",
+  "At once": "Ngay lập tức",
+  "The dashboard, menus and popups": "Bảng điều khiển, menu và cửa sổ bật lên"
 }

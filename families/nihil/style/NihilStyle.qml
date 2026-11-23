@@ -187,15 +187,21 @@ Singleton {
         return iconSize + root.s(20) + (names === "hidden" ? 0 : names === "expanded" ? 3 : 2) * root.bodyLine
     }
 
-    // Motion: `motion` multiplies every duration, 0 turns movement off.
-    readonly property real motion: root.clamp(Number(root.opt("motion", 1)) * Number(Config.options?.nihil?.motion?.speed ?? 1), 0, 4)
+    // Motion: `travel` (the amount of movement) is how far things move as they come and go, and 0 turns movement off;
+    // `motion` (the animation length) multiplies every duration.
+    readonly property real travel: root.clamp(Number(root.opt("motion", 1)), 0, 2)
+    readonly property real motion: root.travel > 0 ? root.clamp(Number(Config.options?.nihil?.motion?.speed ?? 1), 0, 4) : 0
     function ms(value: real): int { return Math.round(value * root.motion) }
     readonly property int durationShort: root.ms(120)
     readonly property int durationMedium: root.ms(260)
     readonly property int durationLong: root.ms(460)
-    // Opening and closing (NFold), after iRiS's tuned motion: a quick roll out on a decelerating curve, a quicker whip
-    // away, nothing that bounces.
-    readonly property int durationEmerge: root.ms(220)
-    readonly property int durationRecede: root.ms(150)
-    readonly property var curveFold: [0.2, 0, 0, 1, 1, 1]
+    // How panes open (NFold): "rise" grows one a little out of where it comes from as it clears, "unfold" rolls the
+    // dashboard out of the bar, "fade" clears it in place, "none" shows it at once.
+    readonly property string opening: ["rise", "unfold", "fade", "none"].includes(Config.options?.nihil?.motion?.open)
+        ? Config.options.nihil.motion.open : "rise"
+    // Short and decelerating, a quicker way out, nothing that bounces. A roll covers the whole pane, so it takes a
+    // little longer on a gentler curve; a rise lands at once on a steep one.
+    readonly property int durationEmerge: root.ms(root.opening === "unfold" ? 220 : 180)
+    readonly property int durationRecede: root.ms(root.opening === "unfold" ? 150 : 120)
+    readonly property var curveFold: root.opening === "unfold" ? [0.2, 0, 0, 1, 1, 1] : [0.16, 1, 0.3, 1, 1, 1]
 }

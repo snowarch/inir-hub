@@ -444,5 +444,11 @@
   "Panes of glass in front of your wallpaper: a bar on any edge, one dashboard for every page and the compositor's own overview.": "आपके वॉलपेपर के सामने काँच के पैनल: किसी भी किनारे पर एक बार, हर पेज के लिए एक डैशबोर्ड और कंपोज़िटर का अपना ओवरव्यू।",
   "Changed from how NiHiL came": "NiHiL की मूल सेटिंग से बदला हुआ",
   "Every option is as NiHiL came": "हर विकल्प NiHiL की मूल सेटिंग पर है",
-  "Kept profiles and the compositor's settings stay as they are": "सहेजे गए प्रोफ़ाइल और कंपोज़िटर की सेटिंग वैसी ही रहती हैं"
+  "Kept profiles and the compositor's settings stay as they are": "सहेजे गए प्रोफ़ाइल और कंपोज़िटर की सेटिंग वैसी ही रहती हैं",
+  "How panes open": "पैनल कैसे खुलें",
+  "Rise": "उभरना",
+  "Unfold": "खुलना",
+  "Fade": "फीका होना",
+  "At once": "तुरंत",
+  "The dashboard, menus and popups": "डैशबोर्ड, मेनू और पॉपअप"
 }

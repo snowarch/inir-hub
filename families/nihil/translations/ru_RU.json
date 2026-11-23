@@ -444,5 +444,11 @@
   "Panes of glass in front of your wallpaper: a bar on any edge, one dashboard for every page and the compositor's own overview.": "Стёкла перед вашими обоями: панель у любого края, один дашборд для всех страниц и собственный обзор композитора.",
   "Changed from how NiHiL came": "Отличается от исходного NiHiL",
   "Every option is as NiHiL came": "Все параметры как в исходном NiHiL",
-  "Kept profiles and the compositor's settings stay as they are": "Сохранённые профили и настройки композитора остаются прежними"
+  "Kept profiles and the compositor's settings stay as they are": "Сохранённые профили и настройки композитора остаются прежними",
+  "How panes open": "Как открываются панели",
+  "Rise": "Подъём",
+  "Unfold": "Развёртывание",
+  "Fade": "Проявление",
+  "At once": "Сразу",
+  "The dashboard, menus and popups": "Панель управления, меню и всплывающие окна"
 }

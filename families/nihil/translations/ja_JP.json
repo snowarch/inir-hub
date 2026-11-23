@@ -444,5 +444,11 @@
   "Panes of glass in front of your wallpaper: a bar on any edge, one dashboard for every page and the compositor's own overview.": "壁紙の前に置いたガラスの板：どの端にも置けるバー、すべてのページをまとめた一つのダッシュボード、そしてコンポジター自身のオーバービュー。",
   "Changed from how NiHiL came": "NiHiL の初期設定から変えたもの",
   "Every option is as NiHiL came": "すべてのオプションが NiHiL の初期設定のままです",
-  "Kept profiles and the compositor's settings stay as they are": "保存したプロファイルとコンポジターの設定はそのまま残ります"
+  "Kept profiles and the compositor's settings stay as they are": "保存したプロファイルとコンポジターの設定はそのまま残ります",
+  "How panes open": "パネルの開き方",
+  "Rise": "浮上",
+  "Unfold": "展開",
+  "Fade": "フェード",
+  "At once": "即時",
+  "The dashboard, menus and popups": "ダッシュボード、メニュー、ポップアップ"
 }

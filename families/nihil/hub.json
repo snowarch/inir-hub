@@ -4,7 +4,7 @@
   "changes": {
     "4.3.0": [
       "One overview, the compositor's own on Niri and Umbriel: it moves the live windows, and NiHiL dresses it",
-      "Settings opens on Home: the accent over the wallpaper, the look, the parts you switch most and the keys",
+      "Settings opens on Home with the accent, the look and the keys; panes rise in a blink, or unfold, fade or come at once",
       "The keys reach everything: a ring shows where, arrows walk, Space or Enter acts, Delete lets go, Ctrl+F searches, Alt+1-9 turns pages",
       "About lists every option you changed, each live with its key back; each profile draws its own layout over your wallpaper",
       "Under the sound and microphone dials sits the device in use; dock previews stay by their icon and show every window",

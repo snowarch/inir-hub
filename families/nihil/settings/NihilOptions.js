@@ -116,6 +116,7 @@ var pages = [
                 level("backdrop.glow", "Glow", 0, 2, 0.05, "times")
             ] },
             { title: "Motion", rows: [
+                choice("motion.open", "How panes open", [["rise", "Rise"], ["unfold", "Unfold"], ["fade", "Fade"], ["none", "At once"]], "The dashboard, menus and popups"),
                 level("look.motion", "Amount of movement", 0, 2, 0.05, "times", "At zero nothing animates"),
                 level("motion.speed", "Animation length", 0.25, 3, 0.05, "times", "Under one is faster")
             ] }

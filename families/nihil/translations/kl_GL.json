@@ -444,5 +444,11 @@
   "Panes of glass in front of your wallpaper: a bar on any edge, one dashboard for every page and the compositor's own overview.": "Panes of glass in front of your wallpaper: a bar on any edge, one dashboard for every page and the compositor's own overview.",
   "Changed from how NiHiL came": "Changed from how NiHiL came",
   "Every option is as NiHiL came": "Every option is as NiHiL came",
-  "Kept profiles and the compositor's settings stay as they are": "Kept profiles and the compositor's settings stay as they are"
+  "Kept profiles and the compositor's settings stay as they are": "Kept profiles and the compositor's settings stay as they are",
+  "How panes open": "How panes open",
+  "Rise": "Rise",
+  "Unfold": "Unfold",
+  "Fade": "Fade",
+  "At once": "At once",
+  "The dashboard, menus and popups": "The dashboard, menus and popups"
 }

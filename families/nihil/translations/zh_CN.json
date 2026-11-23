@@ -444,5 +444,11 @@
   "Panes of glass in front of your wallpaper: a bar on any edge, one dashboard for every page and the compositor's own overview.": "壁纸前的一块块玻璃：任意边缘的栏、容纳所有页面的一个仪表板，以及合成器自带的概览。",
   "Changed from how NiHiL came": "与 NiHiL 初始设置不同的项",
   "Every option is as NiHiL came": "所有选项均为 NiHiL 初始设置",
-  "Kept profiles and the compositor's settings stay as they are": "保存的配置和合成器设置保持不变"
+  "Kept profiles and the compositor's settings stay as they are": "保存的配置和合成器设置保持不变",
+  "How panes open": "面板打开方式",
+  "Rise": "浮现",
+  "Unfold": "展开",
+  "Fade": "淡入",
+  "At once": "立即",
+  "The dashboard, menus and popups": "仪表板、菜单和弹出窗口"
 }

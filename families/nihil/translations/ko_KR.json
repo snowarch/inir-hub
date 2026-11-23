@@ -444,5 +444,11 @@
   "Panes of glass in front of your wallpaper: a bar on any edge, one dashboard for every page and the compositor's own overview.": "배경화면 앞의 유리판: 어느 가장자리에나 둘 수 있는 바, 모든 페이지를 담은 하나의 대시보드, 그리고 컴포지터 자체의 개요.",
   "Changed from how NiHiL came": "NiHiL 기본값에서 바꾼 항목",
   "Every option is as NiHiL came": "모든 옵션이 NiHiL 기본값입니다",
-  "Kept profiles and the compositor's settings stay as they are": "저장한 프로필과 컴포지터 설정은 그대로 유지됩니다"
+  "Kept profiles and the compositor's settings stay as they are": "저장한 프로필과 컴포지터 설정은 그대로 유지됩니다",
+  "How panes open": "패널 열기 방식",
+  "Rise": "떠오르기",
+  "Unfold": "펼치기",
+  "Fade": "페이드",
+  "At once": "즉시",
+  "The dashboard, menus and popups": "대시보드, 메뉴, 팝업"
 }

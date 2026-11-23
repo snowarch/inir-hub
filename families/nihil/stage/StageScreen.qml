@@ -114,7 +114,7 @@ Scope {
         BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur ? glassZone : null
         Region {
             id: glassZone
-            regions: [bar.glass.region].concat(bar.islandRegions, [dashboardLoader.item?.glass?.region ?? null, osdGlass.region, bannerGlass.region, veilZone])
+            regions: [bar.glass.region].concat(bar.islandRegions, [dashboardShown.blurs ? (dashboardLoader.item?.glass?.region ?? null) : null, osdGlass.region, bannerGlass.region, veilZone])
         }
         Region {
             id: veilZone
@@ -171,7 +171,7 @@ Scope {
         }
 
         // The dashboard.
-        NFold { id: dashboardShown; open: stage.page.length > 0 }
+        NFold { id: dashboardShown; open: stage.page.length > 0; rolls: true }
         Item {
             id: dashboardBox
             readonly property real lead: chassis.barSpace + chassis.gap
@@ -182,6 +182,14 @@ Scope {
             x: stage.edge === "left" ? dashboardBox.lead : stage.edge === "right" ? chassis.width - dashboardBox.lead - width : (chassis.width - width) / 2
             y: stage.edge === "top" ? dashboardBox.lead : stage.edge === "bottom" ? chassis.height - dashboardBox.lead - height : (chassis.height - height) / 2
             visible: dashboardShown.value > 0.01
+            // A rising pane grows out of the bar's side and comes the last few pixels from it.
+            opacity: dashboardShown.fade
+            scale: dashboardShown.grow
+            transformOrigin: stage.edge === "left" ? Item.Left : stage.edge === "right" ? Item.Right : stage.edge === "bottom" ? Item.Bottom : Item.Top
+            transform: Translate {
+                x: stage.edge === "left" ? -dashboardShown.lift : stage.edge === "right" ? dashboardShown.lift : 0
+                y: stage.edge === "top" ? -dashboardShown.lift : stage.edge === "bottom" ? dashboardShown.lift : 0
+            }
             Behavior on width { enabled: dashboardShown.value > 0.98; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
             Behavior on height { enabled: dashboardShown.value > 0.98; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
 
@@ -193,8 +201,8 @@ Scope {
                     screen: stage.modelData
                     page: stage.page
                     open: stage.page.length > 0
-                    // It unfolds out of the bar; its words come a beat after the glass.
-                    unfold: dashboardShown.value
+                    // Under "unfold" it rolls out of the bar and its words come a beat after the glass.
+                    unfold: dashboardShown.reach
                     arrive: dashboardShown.content
                     from: stage.edge
                     roomWidth: dashboardBox.roomWidth

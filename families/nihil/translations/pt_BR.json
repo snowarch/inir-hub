@@ -444,5 +444,11 @@
   "Panes of glass in front of your wallpaper: a bar on any edge, one dashboard for every page and the compositor's own overview.": "Painéis de vidro na frente do seu papel de parede: uma barra em qualquer borda, um painel para cada página e a visão geral do próprio compositor.",
   "Changed from how NiHiL came": "Alterado em relação ao NiHiL original",
   "Every option is as NiHiL came": "Todas as opções estão como o NiHiL veio",
-  "Kept profiles and the compositor's settings stay as they are": "Perfis guardados e as configurações do compositor continuam como estão"
+  "Kept profiles and the compositor's settings stay as they are": "Perfis guardados e as configurações do compositor continuam como estão",
+  "How panes open": "Como os painéis abrem",
+  "Rise": "Elevar",
+  "Unfold": "Desdobrar",
+  "Fade": "Esmaecer",
+  "At once": "Na hora",
+  "The dashboard, menus and popups": "O painel, os menus e os pop-ups"
 }

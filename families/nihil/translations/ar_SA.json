@@ -444,5 +444,11 @@
   "Panes of glass in front of your wallpaper: a bar on any edge, one dashboard for every page and the compositor's own overview.": "ألواح زجاجية أمام خلفيتك: شريط على أي حافة، ولوحة واحدة لكل الصفحات، والنظرة العامة الخاصة بالمركّب.",
   "Changed from how NiHiL came": "ما تغيّر عن إعدادات NiHiL الأصلية",
   "Every option is as NiHiL came": "كل الخيارات كما جاءت مع NiHiL",
-  "Kept profiles and the compositor's settings stay as they are": "تبقى الملفات الشخصية المحفوظة وإعدادات المركّب كما هي"
+  "Kept profiles and the compositor's settings stay as they are": "تبقى الملفات الشخصية المحفوظة وإعدادات المركّب كما هي",
+  "How panes open": "كيف تُفتح اللوحات",
+  "Rise": "ارتفاع",
+  "Unfold": "انبساط",
+  "Fade": "تلاشٍ",
+  "At once": "فوراً",
+  "The dashboard, menus and popups": "اللوحة الرئيسية والقوائم والنوافذ المنبثقة"
 }

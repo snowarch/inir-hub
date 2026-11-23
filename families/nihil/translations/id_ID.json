@@ -444,5 +444,11 @@
   "Panes of glass in front of your wallpaper: a bar on any edge, one dashboard for every page and the compositor's own overview.": "Panel kaca di depan wallpaper-mu: bilah di tepi mana pun, satu dasbor untuk setiap halaman, dan ikhtisar milik compositor sendiri.",
   "Changed from how NiHiL came": "Berubah dari bawaan NiHiL",
   "Every option is as NiHiL came": "Semua opsi masih bawaan NiHiL",
-  "Kept profiles and the compositor's settings stay as they are": "Profil yang disimpan dan pengaturan compositor tetap seperti semula"
+  "Kept profiles and the compositor's settings stay as they are": "Profil yang disimpan dan pengaturan compositor tetap seperti semula",
+  "How panes open": "Cara panel terbuka",
+  "Rise": "Naik",
+  "Unfold": "Bentang",
+  "Fade": "Pudar",
+  "At once": "Langsung",
+  "The dashboard, menus and popups": "Dasbor, menu, dan popup"
 }
