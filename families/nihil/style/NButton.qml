@@ -13,7 +13,8 @@ MouseArea {
     readonly property color foreground: root.highlighted ? NihilStyle.accentText : NihilStyle.text
     default property alias content: holder.data
 
-    implicitWidth: root.label.length > 0 ? row.implicitWidth + NihilStyle.s(24) : NihilStyle.s(36)
+    // Whole pixels: a key a fraction wide set every key after it, and the glyphs in them, off the pixel grid.
+    implicitWidth: root.label.length > 0 ? Math.round(row.implicitWidth + NihilStyle.s(24)) : NihilStyle.s(36)
     implicitHeight: NihilStyle.s(36)
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
@@ -38,7 +39,8 @@ MouseArea {
 
     Row {
         id: row
-        anchors.centerIn: parent
+        x: Math.round((root.width - row.width) / 2)
+        y: Math.round((root.height - row.height) / 2)
         spacing: NihilStyle.s(7)
         NIcon {
             anchors.verticalCenter: parent.verticalCenter

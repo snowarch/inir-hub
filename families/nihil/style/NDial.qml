@@ -1,7 +1,7 @@
 import QtQuick
 
 // A level as a dial: ticks round three quarters of a circle, its value in the middle, its glyph in the open quarter.
-// Drag round it or scroll on it; the glyph is a key of its own.
+// Drag round it, scroll on it or turn it with the arrows; the glyph is a key of its own, and Space or Enter with it.
 Item {
     id: root
 
@@ -28,6 +28,8 @@ Item {
     Keys.onDownPressed: root.nudge(-root.stepSize)
     Keys.onRightPressed: root.nudge(root.stepSize)
     Keys.onUpPressed: root.nudge(root.stepSize)
+    Keys.onSpacePressed: if (root.keyed) root.tapped()
+    Keys.onReturnPressed: if (root.keyed) root.tapped()
 
     ShaderEffect {
         anchors.fill: parent
@@ -86,6 +88,8 @@ Item {
         icon: root.glyph
         iconSize: NihilStyle.s(20)
         enabled: root.keyed
+        // The dial holds the keys: Space or Enter is this key.
+        activeFocusOnTab: false
         Accessible.name: root.word
         onClicked: root.tapped()
     }

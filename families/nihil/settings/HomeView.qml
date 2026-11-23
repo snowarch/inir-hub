@@ -103,7 +103,7 @@ NScroller {
             id: worn
             x: NihilStyle.s(22)
             y: NihilStyle.s(22)
-            width: wornRow.implicitWidth + NihilStyle.s(28)
+            width: Math.ceil(wornRow.implicitWidth + NihilStyle.s(28))
             height: NihilStyle.s(34)
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
@@ -124,7 +124,8 @@ NScroller {
             }
             Row {
                 id: wornRow
-                anchors.centerIn: parent
+                x: Math.round((worn.width - width) / 2)
+                y: Math.round((worn.height - height) / 2)
                 spacing: NihilStyle.s(8)
                 NIcon {
                     anchors.verticalCenter: parent.verticalCenter
@@ -134,6 +135,8 @@ NScroller {
                 }
                 NText {
                     anchors.verticalCenter: parent.verticalCenter
+                    // Whole pixels: the chevron after it lands on the grid.
+                    width: Math.ceil(implicitWidth)
                     text: root.profileName
                     font.pixelSize: NihilStyle.textSmall
                     font.weight: Font.Medium
@@ -152,10 +155,9 @@ NScroller {
         // The wallpaper itself: choose one, or move on to the next.
         Row {
             id: shuffle
-            anchors.right: parent.right
-            anchors.rightMargin: NihilStyle.s(22)
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: NihilStyle.s(22)
+            // On whole pixels, so the glyphs in its keys stay sharp.
+            x: Math.round(parent.width - width - NihilStyle.s(22))
+            y: Math.round(parent.height - height - NihilStyle.s(22))
             spacing: NihilStyle.s(6)
 
             Repeater {
@@ -167,7 +169,7 @@ NScroller {
                 delegate: MouseArea {
                     id: key
                     required property var modelData
-                    width: key.modelData.wide ? keyRow.implicitWidth + NihilStyle.s(28) : height
+                    width: key.modelData.wide ? Math.ceil(keyRow.implicitWidth + NihilStyle.s(28)) : height
                     height: NihilStyle.s(36)
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
@@ -188,7 +190,8 @@ NScroller {
                     }
                     Row {
                         id: keyRow
-                        anchors.centerIn: parent
+                        x: Math.round((key.width - width) / 2)
+                        y: Math.round((key.height - height) / 2)
                         spacing: NihilStyle.s(8)
                         NIcon {
                             anchors.verticalCenter: parent.verticalCenter
@@ -277,7 +280,7 @@ NScroller {
                     readonly property bool on: root.host.read(tile.modelData.key) !== false
                     function flip(): void { root.host.write(tile.modelData.key, !tile.on) }
 
-                    width: (switches.width - root.gap * (switches.across - 1)) / switches.across
+                    width: Math.floor((switches.width - root.gap * (switches.across - 1)) / switches.across)
                     height: NihilStyle.s(64)
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
@@ -369,7 +372,7 @@ NScroller {
                     delegate: Item {
                         id: line
                         required property var modelData
-                        width: (keyGrid.width - keyGrid.columnSpacing * (keyGrid.across - 1)) / keyGrid.across
+                        width: Math.floor((keyGrid.width - keyGrid.columnSpacing * (keyGrid.across - 1)) / keyGrid.across)
                         height: NihilStyle.s(48)
 
                         Row {

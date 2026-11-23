@@ -5,10 +5,21 @@ import qs.services
 import qs.modules.common
 import qs.modules.nihil.style
 
-// The date set large, the month under it and what comes next at the foot. The wheel walks the months; the large number
-// then names the month shown, and a tap on it comes back to today.
+// The date set large, the month under it and what comes next at the foot. The wheel or the arrows walk the months; the
+// large number then names the month shown, and a tap on it, Enter or Home comes back to today.
 Item {
     id: root
+
+    activeFocusOnTab: true
+    Keys.onLeftPressed: root.shift -= 1
+    Keys.onUpPressed: root.shift -= 1
+    Keys.onRightPressed: root.shift += 1
+    Keys.onDownPressed: root.shift += 1
+    Keys.onReturnPressed: root.shift = 0
+    Keys.onSpacePressed: root.shift = 0
+    Keys.onPressed: event => { if (event.key === Qt.Key_Home) root.shift = 0 }
+    Accessible.role: Accessible.Grouping
+    Accessible.name: Translation.locale.standaloneMonthName(root.first.getMonth(), Locale.LongFormat) + " " + root.first.getFullYear()
 
     property bool live: true
     property int shift: 0
@@ -65,6 +76,7 @@ Item {
         enabled: root.shift !== 0
         cursorShape: root.shift !== 0 ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: root.shift = 0
+        NFocusRing { shown: root.activeFocus; gap: NihilStyle.s(6); round: NihilStyle.r(20) }
 
         Text {
             id: figure

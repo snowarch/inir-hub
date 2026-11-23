@@ -39,6 +39,25 @@ Item {
     signal back()
     signal picked(string page)
 
+    // Room round the rows for the ring that marks the one holding the keys.
+    readonly property real room: NihilStyle.s(5)
+    readonly property real lane: list.width - root.room * 2
+
+    // The keys go down the rows one by one; the list follows them. Above the first row is the head.
+    function go(at: int): void {
+        if (at < 0) return backKey.forceActiveFocus()
+        if (at >= list.count) return
+        list.positionViewAtIndex(at, ListView.Contain)
+        const slot = list.itemAtIndex(at)
+        ;(slot?.item?.line ?? slot?.item)?.forceActiveFocus()
+    }
+    function walk(row: Item, by: int): void {
+        root.go(list.indexAt(root.room, row.mapToItem(list.contentItem, 0, row.height / 2).y) + by)
+    }
+
+    Keys.onEscapePressed: root.back()
+    Keys.onDownPressed: root.go(0)
+
     function _refresh(): void {
         if (root.live && root.wifi && Network.wifiEnabled)
             Network.rescanWifi()
@@ -102,9 +121,14 @@ Item {
 
     ListView {
         id: list
-        y: head.height + NihilStyle.spacing
-        width: parent.width
+        x: -root.room
+        y: head.height + NihilStyle.spacing - root.room
+        width: parent.width + root.room * 2
         height: parent.height - y
+        leftMargin: root.room
+        rightMargin: root.room
+        topMargin: root.room
+        bottomMargin: root.room
         clip: true
         spacing: NihilStyle.spacing
         boundsBehavior: Flickable.StopAtBounds
@@ -113,7 +137,7 @@ Item {
         delegate: Loader {
             id: slot
             required property var modelData
-            width: list.width
+            width: root.lane
             sourceComponent: root.wifi ? wifiRow : root.bluetooth ? deviceRow : soundRow
             onLoaded: slot.item.entry = Qt.binding(() => slot.modelData)
         }
@@ -163,9 +187,22 @@ Item {
         property bool current: false
 
         signal tapped()
+        // Up or Down by one, or nought when the line takes the keys and the list should bring it into sight.
+        signal walked(int by)
 
         width: parent?.width ?? 0
         height: NihilStyle.s(60)
+        activeFocusOnTab: true
+        Keys.onSpacePressed: line.tapped()
+        Keys.onReturnPressed: line.tapped()
+        Keys.onUpPressed: line.walked(-1)
+        Keys.onDownPressed: line.walked(1)
+        onActiveFocusChanged: if (line.activeFocus) line.walked(0)
+        Accessible.role: Accessible.Button
+        Accessible.name: line.name
+        Accessible.description: line.note
+        Accessible.checkable: true
+        Accessible.checked: line.current
 
         Rectangle {
             anchors.fill: parent
@@ -212,6 +249,7 @@ Item {
                 color: line.current ? Qt.alpha(NihilStyle.accentText, 0.72) : NihilStyle.textSecondary
             }
         }
+        NFocusRing { round: height / 2 }
     }
 
     Component {
@@ -221,12 +259,15 @@ Item {
             id: net
 
             property var entry: null
+            readonly property Item line: netLine
 
-            width: list.width
+            width: root.lane
             spacing: NihilStyle.s(2)
 
             Line {
+                id: netLine
                 width: net.width
+                onWalked: by => root.walk(net, by)
                 current: net.entry?.active ?? false
                 glyph: "wifi"
                 name: net.entry?.ssid ?? ""
@@ -249,6 +290,7 @@ Item {
                 placeholder: Translation.tr("Password for %1").arg(net.entry?.ssid ?? "")
                 echoMode: TextInput.Password
                 onVisibleChanged: if (pass.visible) pass.take()
+                onStepped: by => root.walk(net, by)
                 onEntered: if (pass.text.length > 0) Network.changePassword(net.entry, pass.text)
             }
         }
@@ -262,7 +304,8 @@ Item {
 
             property var entry: null
 
-            width: list.width
+            width: root.lane
+            onWalked: by => root.walk(device, by)
             current: device.entry?.connected ?? false
             glyph: "bluetooth"
             name: device.entry?.name || device.entry?.deviceName || device.entry?.address || ""
@@ -293,7 +336,8 @@ Item {
             property var entry: null
             readonly property var inUse: root.page === "output" ? (Audio.rawSink ?? Audio.sink) : Audio.source
 
-            width: list.width
+            width: root.lane
+            onWalked: by => root.walk(node, by)
             current: !!node.entry && !!node.inUse && node.entry.id === node.inUse.id
             glyph: root.page === "input" ? "mic"
                 : String(node.entry?.name ?? "").includes("bluez") ? "headphones" : "speaker"

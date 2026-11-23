@@ -37,7 +37,7 @@ FocusScope {
         id: tasksSide
         x: root.pad
         y: root.pad
-        width: (root.width - root.pad * 3) * 0.52
+        width: Math.round((root.width - root.pad * 3) * 0.52)
         height: root.height - root.pad * 2
 
         NDisplay {
@@ -62,13 +62,14 @@ FocusScope {
 
         NField {
             id: newTask
-            anchors.top: tasksTitle.bottom
-            anchors.topMargin: NihilStyle.s(16)
+            // On whole pixels: the title's line is a fraction tall, and the list hangs from this field.
+            y: Math.round(tasksTitle.height + NihilStyle.s(16))
             width: parent.width
             height: NihilStyle.s(44)
             glyph: "add"
             placeholder: Translation.tr("Add a task and press Enter")
             focus: true
+            onStepped: by => { if (by > 0) list.go(0) }
             onEntered: {
                 const task = newTask.text.trim()
                 if (task.length === 0) return
@@ -79,10 +80,29 @@ FocusScope {
 
         ListView {
             id: list
+            // Room round the tasks for the ring that marks the one holding the keys.
+            readonly property real room: NihilStyle.s(5)
+            function go(at: int): void {
+                if (at < 0) return newTask.take()
+                if (at >= list.count) return
+                list.positionViewAtIndex(at, ListView.Contain)
+                list.itemAtIndex(at)?.forceActiveFocus()
+            }
+            // A tick or a removal draws the list anew: the keys stay at the same place in it.
+            property int held: -1
+            onModelChanged: if (list.held >= 0) Qt.callLater(() => {
+                list.go(Math.min(list.held, list.count - 1))
+                list.held = -1
+            })
             anchors.top: newTask.bottom
-            anchors.topMargin: NihilStyle.s(10)
+            anchors.topMargin: NihilStyle.s(10) - list.room
             anchors.bottom: parent.bottom
-            width: parent.width
+            x: -list.room
+            width: parent.width + list.room * 2
+            leftMargin: list.room
+            rightMargin: list.room
+            topMargin: list.room
+            bottomMargin: list.room
             clip: true
             spacing: NihilStyle.s(2)
             model: root.tasks
@@ -93,16 +113,30 @@ FocusScope {
             delegate: MouseArea {
                 id: task
                 required property var modelData
-                width: list.width
+                required property int index
+                width: list.width - list.room * 2
                 height: NihilStyle.s(46)
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
+                // Space or Enter ticks it, Delete takes it away, the arrows walk the list and Up from the first goes back
+                // to the field.
+                activeFocusOnTab: true
+                Keys.onSpacePressed: { list.held = task.index; task.clicked(null) }
+                Keys.onReturnPressed: { list.held = task.index; task.clicked(null) }
+                Keys.onDeletePressed: { list.held = task.index; Todo.deleteItem(task.modelData.index) }
+                Keys.onUpPressed: list.go(task.index - 1)
+                Keys.onDownPressed: list.go(task.index + 1)
+                onActiveFocusChanged: if (task.activeFocus) list.positionViewAtIndex(task.index, ListView.Contain)
+                Accessible.role: Accessible.CheckBox
+                Accessible.name: task.modelData.content
+                Accessible.checked: task.modelData.done
                 onClicked: task.modelData.done ? Todo.markUnfinished(task.modelData.index) : Todo.markDone(task.modelData.index)
                 Rectangle {
                     anchors.fill: parent
                     radius: NihilStyle.radiusSmall
-                    color: task.containsMouse ? NihilStyle.fill : "transparent"
+                    color: task.containsMouse || task.activeFocus ? NihilStyle.fill : "transparent"
                 }
+                NFocusRing { round: NihilStyle.radiusSmall }
                 // The check: a ring, solid in the light once done.
                 Rectangle {
                     id: check
@@ -144,7 +178,8 @@ FocusScope {
                     icon: "close"
                     iconSize: NihilStyle.s(14)
                     tone: "transparent"
-                    opacity: task.containsMouse || remove.containsMouse ? 1 : 0
+                    opacity: task.containsMouse || remove.containsMouse || task.activeFocus ? 1 : 0
+                    activeFocusOnTab: false
                     Accessible.name: Translation.tr("Remove")
                     onClicked: Todo.deleteItem(task.modelData.index)
                 }
@@ -166,7 +201,7 @@ FocusScope {
         x: tasksSide.x + tasksSide.width + root.pad
         y: root.pad
         width: root.width - x - root.pad
-        height: (root.height - root.pad * 3) * 0.56
+        height: Math.round((root.height - root.pad * 3) * 0.56)
         radius: NihilStyle.radiusCard
         color: NihilStyle.fill
 
@@ -232,9 +267,9 @@ FocusScope {
         }
 
         Row {
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: NihilStyle.s(14)
+            // On whole pixels: the card's height is a share of the page's.
+            x: Math.round((parent.width - width) / 2)
+            y: Math.round(parent.height - height - NihilStyle.s(14))
             spacing: NihilStyle.s(8)
             NButton {
                 visible: !root.pomodoro && !TimerService.countdownRunning

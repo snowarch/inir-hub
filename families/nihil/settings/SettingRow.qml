@@ -169,7 +169,7 @@ Item {
 
     Loader {
         id: control
-        x: root.stacked ? 0 : root.width - width
+        x: root.stacked ? 0 : Math.round(root.width - width)
         y: root.stacked ? words.y + words.height + NihilStyle.s(10) : Math.round((root.height - height) / 2)
         width: root.stacked ? root.width : (item?.implicitWidth ?? 0)
         height: item?.implicitHeight ?? 0
@@ -205,16 +205,18 @@ Item {
         NButton {
             id: opener
             readonly property var chosen: root.choices.find(option => String(option.value) === String(root.value))
-            implicitWidth: Math.min(NihilStyle.s(260), picked.implicitWidth + NihilStyle.s(30))
+            implicitWidth: Math.ceil(Math.min(NihilStyle.s(260), picked.implicitWidth + NihilStyle.s(30)))
             Accessible.name: root.label
             onClicked: root.host.openMenu(root, opener)
             Row {
                 id: picked
-                anchors.centerIn: parent
+                x: Math.round((opener.width - width) / 2)
+                y: Math.round((opener.height - height) / 2)
                 spacing: NihilStyle.s(6)
                 NText {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(implicitWidth, NihilStyle.s(208))
+                    // Whole pixels: the chevron after it lands on the grid.
+                    width: Math.ceil(Math.min(implicitWidth, NihilStyle.s(208)))
                     text: opener.chosen?.label ?? String(root.value ?? "")
                     elide: Text.ElideRight
                 }

@@ -5,8 +5,8 @@ import qs.services
 import qs.modules.common
 import qs.modules.nihil.style
 
-// One notification kept: the app's mark, the summary and when, the body under them. A tap does its first action; the
-// cross on the body's line lets it go.
+// One notification kept: the app's mark, the summary and when, the body under them. A tap or Enter does its first
+// action; the cross on the body's line, or Delete, lets it go.
 MouseArea {
     id: root
 
@@ -28,14 +28,22 @@ MouseArea {
     height: Math.max(NihilStyle.s(76), words.implicitHeight + NihilStyle.s(30))
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
+    // Enter opens it; Delete, which the list it sits in handles, lets it go.
+    activeFocusOnTab: true
+    Keys.onSpacePressed: root.clicked(null)
+    Keys.onReturnPressed: root.clicked(null)
     Accessible.role: Accessible.Button
     Accessible.name: root.entry?.summary ?? ""
+    Accessible.description: root.body
     onClicked: Notifications.attemptInvokeAction(root.entry.notificationId, root.entry?.actions?.[0]?.identifier ?? "default")
+    function drop(): void {
+        Notifications.discardNotification(root.entry.notificationId)
+    }
 
     Rectangle {
         anchors.fill: parent
         radius: NihilStyle.r(22)
-        color: root.containsMouse || drop.containsMouse ? NihilStyle.fillHover : NihilStyle.fill
+        color: root.containsMouse || drop.containsMouse || root.activeFocus ? NihilStyle.fillHover : NihilStyle.fill
         Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
     }
     NAppIcon {
@@ -89,10 +97,12 @@ MouseArea {
         width: NihilStyle.s(28)
         height: width
         radius: width / 2
-        opacity: root.containsMouse || drop.containsMouse ? 1 : 0
+        opacity: root.containsMouse || drop.containsMouse || root.activeFocus ? 1 : 0
         icon: "close"
         iconSize: NihilStyle.s(14)
+        activeFocusOnTab: false
         Accessible.name: Translation.tr("Dismiss")
-        onClicked: Notifications.discardNotification(root.entry.notificationId)
+        onClicked: root.drop()
     }
+    NFocusRing { round: NihilStyle.r(22) }
 }

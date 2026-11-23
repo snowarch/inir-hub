@@ -33,6 +33,8 @@ Rectangle {
     function clear(): void { input.text = ""; root.edited("") }
 
     onValueChanged: if (!input.activeFocus) input.text = root.value
+    // The tile given the keys (`focus: true` in its scope) hands them to the line inside it.
+    onActiveFocusChanged: if (root.activeFocus) input.forceActiveFocus()
     Component.onCompleted: input.text = root.value
 
     implicitWidth: NihilStyle.s(230)

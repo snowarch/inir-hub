@@ -77,7 +77,7 @@ Item {
             ClippingRectangle {
                 id: picture
                 width: hero.width
-                height: hero.height - foot.height - NihilStyle.s(16)
+                height: Math.round(hero.height - foot.height - NihilStyle.s(16))
                 radius: NihilStyle.r(26)
                 color: NihilStyle.fill
 

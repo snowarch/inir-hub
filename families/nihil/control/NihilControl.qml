@@ -23,7 +23,20 @@ Item {
 
     // The list on show: "wifi", "bluetooth", "output" or "input". Empty is the controls themselves.
     property string page: ""
-    onOpenChanged: if (!root.open) root.page = ""
+    // What held the keys when a list opened: they go back to it when the list closes.
+    property Item from: null
+    onOpenChanged: if (!root.open) { root.from = null; root.page = "" }
+    function show(page: string): void {
+        root.from = root.Window.activeFocusItem
+        root.page = page
+        lists.forceActiveFocus()
+    }
+    onPageChanged: {
+        if (root.page.length > 0 || !root.from) return
+        const back = root.from
+        root.from = null
+        Qt.callLater(() => back.forceActiveFocus())
+    }
 
     readonly property real side: NihilStyle.s(28)
     readonly property real inner: root.width - root.side * 2
@@ -82,8 +95,16 @@ Item {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         opacity: radio.usable ? 1 : 0.45
+        activeFocusOnTab: radio.usable
+        Keys.onSpacePressed: radio.tapped()
+        Keys.onReturnPressed: radio.tapped()
+        // Right is the arrow at the end of the pill.
+        Keys.onRightPressed: if (radio.listed && radio.usable) radio.opened()
+        Keys.onUpPressed: radio.nextItemInFocusChain(false)?.forceActiveFocus()
+        Keys.onDownPressed: radio.nextItemInFocusChain(true)?.forceActiveFocus()
         Accessible.role: Accessible.Button
         Accessible.name: radio.name
+        Accessible.description: radio.note
         Accessible.checkable: true
         Accessible.checked: radio.on
         onClicked: radio.tapped()
@@ -133,9 +154,11 @@ Item {
             tone: radio.on ? Qt.alpha(NihilStyle.accentText, 0.1) : NihilStyle.fill
             icon: "chevron_right"
             iconSize: NihilStyle.s(16)
+            activeFocusOnTab: false
             Accessible.name: Translation.tr("More")
             onClicked: radio.opened()
         }
+        NFocusRing { round: height / 2 }
     }
 
     // A round key, solid in the light while on, its word under it.
@@ -149,12 +172,28 @@ Item {
 
         signal tapped()
 
+        // Arrows walk the grid, past the keys that do nothing here.
+        function walk(by: int): void {
+            const keys = key.parent.children
+            let at = 0
+            while (at < keys.length && keys[at] !== key) ++at
+            for (at += by; at >= 0 && at < keys.length; at += by)
+                if (keys[at].enabled && keys[at].visible) return keys[at].forceActiveFocus()
+        }
+
         width: parent.width / 3
         height: NihilStyle.s(86)
         enabled: key.usable
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         opacity: key.usable ? 1 : 0.4
+        activeFocusOnTab: key.usable
+        Keys.onSpacePressed: key.tapped()
+        Keys.onReturnPressed: key.tapped()
+        Keys.onLeftPressed: key.walk(-1)
+        Keys.onRightPressed: key.walk(1)
+        Keys.onUpPressed: key.walk(-key.parent.columns)
+        Keys.onDownPressed: key.walk(key.parent.columns)
         Accessible.role: Accessible.Button
         Accessible.name: key.word
         Accessible.checkable: true
@@ -177,6 +216,7 @@ Item {
                 size: NihilStyle.s(22)
                 color: key.on ? NihilStyle.accentText : NihilStyle.text
             }
+            NFocusRing { shown: key.activeFocus }
         }
         NText {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -188,7 +228,85 @@ Item {
         }
     }
 
+    // Where a dial's sound goes, under it: the device's name, which opens the list of the others.
+    component Route: MouseArea {
+        id: route
+
+        property string name: ""
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.ceil(Math.min(routeName.implicitWidth + NihilStyle.s(46), NihilStyle.s(208)))
+        height: NihilStyle.s(32)
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        activeFocusOnTab: true
+        Keys.onSpacePressed: route.clicked(null)
+        Keys.onReturnPressed: route.clicked(null)
+        Accessible.role: Accessible.Button
+        Accessible.name: route.name
+
+        Rectangle {
+            anchors.fill: parent
+            radius: height / 2
+            color: route.containsMouse || route.activeFocus ? NihilStyle.fillHover : NihilStyle.fill
+            Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
+        }
+        NText {
+            id: routeName
+            x: NihilStyle.s(14)
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - NihilStyle.s(46)
+            text: route.name
+            elide: Text.ElideRight
+            font.pixelSize: NihilStyle.textSmall
+            color: NihilStyle.textSecondary
+        }
+        NIcon {
+            anchors.right: parent.right
+            anchors.rightMargin: NihilStyle.s(12)
+            anchors.verticalCenter: parent.verticalCenter
+            text: "chevron_right"
+            size: NihilStyle.s(14)
+            color: NihilStyle.textSecondary
+        }
+        NFocusRing { round: height / 2 }
+    }
+
+    // A key over the cover, in the picture's own ink whatever the scheme.
+    component Deck: MouseArea {
+        id: deck
+
+        property string glyph: ""
+        property bool solid: false
+
+        anchors.verticalCenter: parent.verticalCenter
+        width: deck.solid ? NihilStyle.s(56) : NihilStyle.s(36)
+        height: width
+        cursorShape: Qt.PointingHandCursor
+        activeFocusOnTab: true
+        Keys.onSpacePressed: deck.clicked(null)
+        Keys.onReturnPressed: deck.clicked(null)
+        Accessible.role: Accessible.Button
+
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            visible: deck.solid
+            color: NihilStyle.pictureInk
+            scale: deck.pressed ? 0.94 : 1
+            Behavior on scale { NumberAnimation { duration: NihilStyle.durationShort } }
+        }
+        NIcon {
+            anchors.centerIn: parent
+            text: deck.glyph
+            size: deck.solid ? NihilStyle.s(24) : NihilStyle.s(20)
+            color: deck.solid ? NihilStyle.pictureShade : NihilStyle.pictureInk
+        }
+        NFocusRing { round: width / 2 }
+    }
+
     ControlList {
+        id: lists
         anchors.fill: parent
         anchors.margins: root.side
         visible: root.page.length > 0
@@ -208,28 +326,43 @@ Item {
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: NihilStyle.s(40)
-            NDial {
-                word: Translation.tr("Sound")
-                glyph: root.muted ? "volume_off" : "volume_up"
-                value: root.muted ? 0 : Audio.value
-                keyed: true
-                onTapped: if (Audio.sink?.audio) Audio.sink.audio.muted = !root.muted
-                onMoved: value => Audio.setSinkVolume(value)
-                TapHandler {
-                    acceptedButtons: Qt.RightButton
-                    onTapped: root.page = "output"
+            Column {
+                spacing: NihilStyle.s(6)
+                NDial {
+                    word: Translation.tr("Sound")
+                    glyph: root.muted ? "volume_off" : "volume_up"
+                    value: root.muted ? 0 : Audio.value
+                    keyed: true
+                    onTapped: if (Audio.sink?.audio) Audio.sink.audio.muted = !root.muted
+                    onMoved: value => Audio.setSinkVolume(value)
+                    TapHandler {
+                        acceptedButtons: Qt.RightButton
+                        onTapped: root.show("output")
+                    }
+                }
+                Route {
+                    readonly property var device: Audio.rawSink ?? Audio.sink
+                    name: device ? Audio.friendlyDeviceName(device) : Translation.tr("No output")
+                    onClicked: root.show("output")
                 }
             }
-            NDial {
-                word: Translation.tr("Microphone")
-                glyph: Audio.source?.audio?.muted ? "mic_off" : "mic"
-                value: Audio.source?.audio?.muted ? 0 : (Audio.source?.audio?.volume ?? 0)
-                keyed: true
-                onTapped: if (Audio.source?.audio) Audio.source.audio.muted = !Audio.source.audio.muted
-                onMoved: value => { if (Audio.source?.audio) Audio.source.audio.volume = value }
-                TapHandler {
-                    acceptedButtons: Qt.RightButton
-                    onTapped: root.page = "input"
+            Column {
+                spacing: NihilStyle.s(6)
+                NDial {
+                    word: Translation.tr("Microphone")
+                    glyph: Audio.source?.audio?.muted ? "mic_off" : "mic"
+                    value: Audio.source?.audio?.muted ? 0 : (Audio.source?.audio?.volume ?? 0)
+                    keyed: true
+                    onTapped: if (Audio.source?.audio) Audio.source.audio.muted = !Audio.source.audio.muted
+                    onMoved: value => { if (Audio.source?.audio) Audio.source.audio.volume = value }
+                    TapHandler {
+                        acceptedButtons: Qt.RightButton
+                        onTapped: root.show("input")
+                    }
+                }
+                Route {
+                    name: Audio.source ? Audio.friendlyDeviceName(Audio.source) : Translation.tr("No input")
+                    onClicked: root.show("input")
                 }
             }
             NDial {
@@ -263,7 +396,7 @@ Item {
                         NihilState.controlOpen = false
                         net.altAction()
                     }
-                    onOpened: root.page = "wifi"
+                    onOpened: root.show("wifi")
                 }
                 Radio {
                     glyph: bt.toggled ? "bluetooth" : "bluetooth_disabled"
@@ -274,7 +407,7 @@ Item {
                     on: bt.toggled
                     usable: bt.available
                     onTapped: bt.mainAction()
-                    onOpened: root.page = "bluetooth"
+                    onOpened: root.show("bluetooth")
                 }
             }
             Grid {
@@ -357,8 +490,8 @@ Item {
                 anchors.fill: parent
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: Qt.alpha("#0B0C0F", 0.86) }
-                    GradientStop { position: 1; color: Qt.alpha("#0B0C0F", cover.status === Image.Ready ? 0.42 : 0.86) }
+                    GradientStop { position: 0; color: Qt.alpha(NihilStyle.pictureShade, 0.86) }
+                    GradientStop { position: 1; color: Qt.alpha(NihilStyle.pictureShade, cover.status === Image.Ready ? 0.42 : 0.86) }
                 }
             }
             Column {
@@ -372,13 +505,13 @@ Item {
                     text: root.player?.trackTitle ?? ""
                     font.pixelSize: NihilStyle.textLarge
                     font.weight: Font.Medium
-                    color: "#F5F6F8"
+                    color: NihilStyle.pictureInk
                 }
                 NText {
                     width: parent.width
                     text: root.player?.trackArtist ?? ""
                     font.pixelSize: NihilStyle.textSmall
-                    color: Qt.alpha("#F5F6F8", 0.7)
+                    color: Qt.alpha(NihilStyle.pictureInk, 0.7)
                 }
             }
             Row {
@@ -387,36 +520,21 @@ Item {
                 anchors.rightMargin: NihilStyle.s(16)
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: NihilStyle.s(6)
-                MouseArea {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: NihilStyle.s(36)
-                    height: width
-                    cursorShape: Qt.PointingHandCursor
-                    Accessible.role: Accessible.Button
+                Deck {
+                    glyph: "previous"
                     Accessible.name: Translation.tr("Previous")
                     onClicked: root.player?.previous()
-                    NIcon { anchors.centerIn: parent; text: "previous"; size: NihilStyle.s(20); color: "#F5F6F8" }
                 }
-                MouseArea {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: NihilStyle.s(56)
-                    height: width
-                    cursorShape: Qt.PointingHandCursor
-                    Accessible.role: Accessible.Button
+                Deck {
+                    solid: true
+                    glyph: root.player?.isPlaying ? "pause" : "play"
                     Accessible.name: root.player?.isPlaying ? Translation.tr("Pause") : Translation.tr("Play")
                     onClicked: root.player?.togglePlaying()
-                    Rectangle { anchors.fill: parent; radius: width / 2; color: "#F5F6F8" }
-                    NIcon { anchors.centerIn: parent; text: root.player?.isPlaying ? "pause" : "play"; size: NihilStyle.s(24); color: "#0B0C0F" }
                 }
-                MouseArea {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: NihilStyle.s(36)
-                    height: width
-                    cursorShape: Qt.PointingHandCursor
-                    Accessible.role: Accessible.Button
+                Deck {
+                    glyph: "next"
                     Accessible.name: Translation.tr("Next")
                     onClicked: root.player?.next()
-                    NIcon { anchors.centerIn: parent; text: "next"; size: NihilStyle.s(20); color: "#F5F6F8" }
                 }
             }
         }

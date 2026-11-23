@@ -95,7 +95,21 @@ Singleton {
     }
     onLauncherOpenChanged: if (root.launcherOpen) root.closePages("apps")
     onControlOpenChanged: if (root.controlOpen) root.closePages("control")
-    onTodayOpenChanged: if (root.todayOpen) root.closePages("today")
+    onTodayOpenChanged: {
+        if (!root.todayOpen) return
+        root.closePages("today")
+        // Today lists what arrived: its banners go, and it counts as read.
+        Notifications.timeoutAll()
+        Notifications.markAllRead()
+    }
+    // What arrives while Today is open lands in its list, with no banner over it.
+    Connections {
+        target: Notifications
+        enabled: root.todayOpen
+        function onPopupListChanged(): void {
+            if (Notifications.popupList.length > 0) Notifications.timeoutAll()
+        }
+    }
     onMediaOpenChanged: if (root.mediaOpen) root.closePages("media")
     onFocusOpenChanged: if (root.focusOpen) root.closePages("focus")
     onClipboardOpenChanged: if (root.clipboardOpen) root.closePages("clipboard")

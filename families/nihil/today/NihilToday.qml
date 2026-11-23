@@ -69,9 +69,27 @@ Item {
 
         ListView {
             id: list
-            y: heading.height + NihilStyle.s(16)
-            width: parent.width
+            // Room round the notices for the ring that marks the one holding the keys.
+            readonly property real room: NihilStyle.s(5)
+            function go(at: int): void {
+                if (at < 0 || at >= list.count) return
+                list.positionViewAtIndex(at, ListView.Contain)
+                list.itemAtIndex(at)?.forceActiveFocus()
+            }
+            // Delete draws the list anew: the keys stay at the same place in it.
+            property int held: -1
+            onModelChanged: if (list.held >= 0) Qt.callLater(() => {
+                list.go(Math.min(list.held, list.count - 1))
+                list.held = -1
+            })
+            x: -list.room
+            y: heading.height + NihilStyle.s(16) - list.room
+            width: parent.width + list.room * 2
             height: parent.height - y
+            leftMargin: list.room
+            rightMargin: list.room
+            topMargin: list.room
+            bottomMargin: list.room
             clip: true
             spacing: NihilStyle.s(9)
             boundsBehavior: Flickable.StopAtBounds
@@ -79,8 +97,13 @@ Item {
             delegate: TodayNotice {
                 id: notice
                 required property var modelData
-                width: list.width
+                required property int index
+                width: list.width - list.room * 2
                 entry: notice.modelData
+                Keys.onDeletePressed: { list.held = notice.index; notice.drop() }
+                Keys.onUpPressed: list.go(notice.index - 1)
+                Keys.onDownPressed: list.go(notice.index + 1)
+                onActiveFocusChanged: if (notice.activeFocus) list.positionViewAtIndex(notice.index, ListView.Contain)
             }
         }
 
