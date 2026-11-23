@@ -119,11 +119,13 @@ Singleton {
         root.view = "windows"
     }
     function openOverview(which: string): void {
-        // Away from the windows, the apps and the search stand alone: the overview never opens under them.
-        if (which !== "windows" && !(root.overviewOpen && root.view === "windows")) {
-            // A launcher already over the windows keeps them under it.
-            if (!root.overWindows) {
+        // The app grid always stands alone, and so does the search away from the windows: the overview never opens under
+        // them, and the grid asked for over the windows (the dash, a second Super) takes their place.
+        if (which === "apps" || (which !== "windows" && !(root.overviewOpen && root.view === "windows"))) {
+            // A search already over the windows keeps them under it.
+            if (which === "apps" || !root.overWindows) {
                 root.appsOpen = true
+                root.overWindows = false
                 if (root.overviewOpen) root.overviewOpen = false
             }
             root.launcherHome = "apps"
