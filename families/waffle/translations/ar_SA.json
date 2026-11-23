@@ -134,7 +134,6 @@
   "File Explorer": "مستكشف الملفات",
   "Filename format": "تنسيق اسم الملف",
   "Files shortcut": "اختصار الملفات",
-  "Filter apps...": "تطبيقات التصفية...",
   "Find a setting": "ابحث عن الإعداد",
   "Fix toggle switch handle alignment": "إصلاح محاذاة مقبض مفتاح التبديل",
   "Focusing": "التركيز",
@@ -590,5 +589,10 @@
   "How windows open, move and look": "كيف تُفتح النوافذ وتتحرك وتبدو",
   "Floating taskbar": "شريط مهام عائم",
   "Lift the taskbar off the screen edge, with rounded corners": "ارفع شريط المهام عن حافة الشاشة بزوايا مستديرة",
-  "Apps you open show up here": "تظهر هنا التطبيقات التي تفتحها"
+  "Apps you open show up here": "تظهر هنا التطبيقات التي تفتحها",
+  "Firmware settings": "إعدادات البرنامج الثابت",
+  "Up for %1": "يعمل منذ %1",
+  "Jump to a letter": "انتقل إلى حرف",
+  "Copy text or an image and it shows up here": "انسخ نصًا أو صورة وسيظهر هنا",
+  "Link": "رابط"
 }

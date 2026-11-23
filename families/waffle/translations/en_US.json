@@ -134,7 +134,6 @@
   "File Explorer": "File Explorer",
   "Filename format": "Filename format",
   "Files shortcut": "Files shortcut",
-  "Filter apps...": "Filter apps...",
   "Find a setting": "Find a setting",
   "Fix toggle switch handle alignment": "Fix toggle switch handle alignment",
   "Focusing": "Focusing",
@@ -590,5 +589,10 @@
   "How windows open, move and look": "How windows open, move and look",
   "Floating taskbar": "Floating taskbar",
   "Lift the taskbar off the screen edge, with rounded corners": "Lift the taskbar off the screen edge, with rounded corners",
-  "Apps you open show up here": "Apps you open show up here"
+  "Apps you open show up here": "Apps you open show up here",
+  "Firmware settings": "Firmware settings",
+  "Up for %1": "Up for %1",
+  "Jump to a letter": "Jump to a letter",
+  "Copy text or an image and it shows up here": "Copy text or an image and it shows up here",
+  "Link": "Link"
 }

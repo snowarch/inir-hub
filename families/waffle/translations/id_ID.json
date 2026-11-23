@@ -134,7 +134,6 @@
   "File Explorer": "Penjelajah Berkas",
   "Filename format": "Format nama berkas",
   "Files shortcut": "Pintasan berkas",
-  "Filter apps...": "Filter aplikasi...",
   "Find a setting": "Cari pengaturan",
   "Fix toggle switch handle alignment": "Perbaiki perataan pegangan sakelar",
   "Focusing": "Memfokuskan",
@@ -590,5 +589,10 @@
   "How windows open, move and look": "Cara jendela terbuka, bergerak, dan tampil",
   "Floating taskbar": "Bilah tugas mengambang",
   "Lift the taskbar off the screen edge, with rounded corners": "Angkat bilah tugas dari tepi layar, dengan sudut membulat",
-  "Apps you open show up here": "Aplikasi yang Anda buka muncul di sini"
+  "Apps you open show up here": "Aplikasi yang Anda buka muncul di sini",
+  "Firmware settings": "Pengaturan firmware",
+  "Up for %1": "Menyala selama %1",
+  "Jump to a letter": "Lompat ke huruf",
+  "Copy text or an image and it shows up here": "Salin teks atau gambar dan akan muncul di sini",
+  "Link": "Tautan"
 }

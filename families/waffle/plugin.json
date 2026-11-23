@@ -5,11 +5,12 @@
   "summary": "Windows 11 for people who want it: taskbar, Start, Action Center.",
   "tagline": "Taskbar, Start menu, Action Center and notification center.",
   "icon": "grid_view",
-  "version": "2.34.24",
+  "version": "2.34.28",
   "provides": "modules/waffle",
   "parts": {
     "critical": "critical/ShellWaffleCriticalPanels.qml",
     "panels": "ShellWafflePanelsImpl.qml",
+    "greeting": "screens/WaffleGreeting.qml",
     "closeConfirm": "closeConfirm/WCloseConfirmContent.qml",
     "lockSurface": "lock/WaffleLockSurfaceSafe.qml",
     "lockSurface.hyprland": "lock/WaffleLockSurface.qml",

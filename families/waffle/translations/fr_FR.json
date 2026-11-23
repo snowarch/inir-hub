@@ -134,7 +134,6 @@
   "File Explorer": "Explorateur de fichiers",
   "Filename format": "Format du nom de fichier",
   "Files shortcut": "Raccourci fichiers",
-  "Filter apps...": "Filtrer les applications...",
   "Find a setting": "Trouver un paramètre",
   "Fix toggle switch handle alignment": "Correction de l'alignement de la poignée de l'interrupteur à bascule",
   "Focusing": "Mise au point",
@@ -590,5 +589,10 @@
   "How windows open, move and look": "Comment les fenêtres s'ouvrent, bougent et s'affichent",
   "Floating taskbar": "Barre des tâches flottante",
   "Lift the taskbar off the screen edge, with rounded corners": "Détache la barre des tâches du bord de l'écran, avec des coins arrondis",
-  "Apps you open show up here": "Les applications ouvertes apparaissent ici"
+  "Apps you open show up here": "Les applications ouvertes apparaissent ici",
+  "Firmware settings": "Paramètres du micrologiciel",
+  "Up for %1": "Allumé depuis %1",
+  "Jump to a letter": "Aller à une lettre",
+  "Copy text or an image and it shows up here": "Copiez du texte ou une image et il apparaîtra ici",
+  "Link": "Lien"
 }

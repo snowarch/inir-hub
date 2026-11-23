@@ -134,7 +134,6 @@
   "File Explorer": "Datei-Explorer",
   "Filename format": "Dateinamenformat",
   "Files shortcut": "Dateiverknüpfung",
-  "Filter apps...": "Apps filtern...",
   "Find a setting": "Finde eine Einstellung",
   "Fix toggle switch handle alignment": "Korrigiere die Ausrichtung des Kippschaltergriffs",
   "Focusing": "Fokussieren",
@@ -590,5 +589,10 @@
   "How windows open, move and look": "Wie Fenster sich öffnen, bewegen und aussehen",
   "Floating taskbar": "Schwebende Taskleiste",
   "Lift the taskbar off the screen edge, with rounded corners": "Die Taskleiste löst sich vom Bildschirmrand, mit runden Ecken",
-  "Apps you open show up here": "Geöffnete Apps erscheinen hier"
+  "Apps you open show up here": "Geöffnete Apps erscheinen hier",
+  "Firmware settings": "Firmware-Einstellungen",
+  "Up for %1": "Läuft seit %1",
+  "Jump to a letter": "Zu einem Buchstaben springen",
+  "Copy text or an image and it shows up here": "Kopiere Text oder ein Bild, und es erscheint hier",
+  "Link": "Link"
 }

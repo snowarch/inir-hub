@@ -134,7 +134,6 @@
   "File Explorer": "Trình khám phá tệp",
   "Filename format": "Định dạng tên tệp",
   "Files shortcut": "Phím tắt tập tin",
-  "Filter apps...": "Lọc ứng dụng...",
   "Find a setting": "Tìm một cài đặt",
   "Fix toggle switch handle alignment": "Sửa lỗi căn chỉnh tay cầm công tắc bật tắt",
   "Focusing": "Lấy nét",
@@ -590,5 +589,10 @@
   "How windows open, move and look": "Cách cửa sổ mở, di chuyển và hiển thị",
   "Floating taskbar": "Thanh tác vụ nổi",
   "Lift the taskbar off the screen edge, with rounded corners": "Tách thanh tác vụ khỏi mép màn hình, với các góc bo tròn",
-  "Apps you open show up here": "Ứng dụng bạn mở sẽ hiện ở đây"
+  "Apps you open show up here": "Ứng dụng bạn mở sẽ hiện ở đây",
+  "Firmware settings": "Cài đặt firmware",
+  "Up for %1": "Đã bật %1",
+  "Jump to a letter": "Chuyển đến chữ cái",
+  "Copy text or an image and it shows up here": "Sao chép văn bản hoặc hình ảnh và nó sẽ hiện ở đây",
+  "Link": "Liên kết"
 }
