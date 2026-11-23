@@ -12,10 +12,9 @@ Singleton {
     id: root
 
     readonly property var nihil: Config.options?.nihil
-    // The windows view is the compositor's own overview, with NiHiL's parts injected over and behind it, wherever the
-    // compositor has one (Niri and Umbriel). "shell" draws NiHiL's own pages instead.
-    readonly property bool nativeStage: (root.nihil?.overview?.engine ?? "compositor") === "compositor"
-        && (CompositorService.niriNative || CompositorService.isUmbriel)
+    // The overview is the compositor's own (Niri's and Umbriel's), with NiHiL's parts over and behind it: it moves the
+    // live windows, so nothing NiHiL draws stands in for them.
+    readonly property bool nativeStage: CompositorService.niriNative || CompositorService.isUmbriel
     onNativeStageChanged: root.readStage()
     // How big the compositor draws a workspace in its overview: NiHiL's parts over it keep to the room left around it.
     // Niri and Umbriel both draw half size when nothing is set.
@@ -37,8 +36,6 @@ Singleton {
     property string query: ""
     // What the search looks through: "all", "windows" or "recent".
     property string searchScope: "all"
-    // Windows left in place for this opening, whatever the mode says.
-    property bool holdStatic: false
     property bool controlOpen: false
     property bool todayOpen: false
     property bool mediaOpen: false
@@ -140,7 +137,6 @@ Singleton {
         root.view = which
         root.query = ""
         root.searchScope = "all"
-        root.holdStatic = false
         root.controlOpen = false
         root.todayOpen = false
         root.overviewOpen = true
@@ -152,7 +148,6 @@ Singleton {
         root.query = ""
         root.view = "windows"
         root.searchScope = "all"
-        root.holdStatic = false
     }
     function toggleOverview(which: string): void {
         if ((root.overviewOpen || root.appsOpen) && root.view === which) root.closeOverview()
@@ -215,11 +210,6 @@ Singleton {
         case "follow": root.toggleOverview("windows"); break
         case "windows": root.openOverview("windows"); break
         case "apps": root.toggleOverview("apps"); break
-        case "staticWindows":
-        case "staticWorkspace":
-            root.openOverview("windows")
-            root.holdStatic = true
-            break
         case "searchWindows": root.searchFor("", "windows"); break
         case "recentFiles": root.searchFor("", "recent"); break
         }
@@ -233,26 +223,6 @@ Singleton {
         root.trigger(twice ? (root.nihil?.overview?.superKeyDouble ?? "apps") : (root.nihil?.overview?.superKey ?? "follow"))
     }
 
-    // What a window's mouse buttons and icon can be set to do.
-    function windowAction(action: string, win: var): void {
-        switch (action) {
-        case "activate":
-            NiriService.focusWindow(win.id)
-            root.closeOverview()
-            break
-        case "close": NiriService.closeWindow(win.id); break
-        case "minimize": MinimizedWindows.minimize(win.id); break
-        case "next": {
-            const list = root.cycleOn(root.outputOf(win))
-            const at = list.findIndex(ws => ws.id === win.workspace_id)
-            const next = list[at + 1] ?? list[0]
-            if (next) NiriService.moveWindowToWorkspaceById(win.id, next.id, false)
-            break
-        }
-        case "search": root.searchFor(win.title ?? "", "windows"); break
-        case "thumbnail": root.pin(win); break
-        }
-    }
     // Each keeps its screen, the spot it rests on and its width.
     function pin(win: var): void {
         if (root.pips.some(item => item.id === win.id)) return

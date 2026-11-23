@@ -31,13 +31,6 @@ function compositor(comp, key, label, kind, note, range) {
     return row
 }
 
-// A row that only means something on one overview: "compositor" (Niri's or Umbriel's, NiHiL's parts over it) or "shell"
-// (drawn by NiHiL). It shows only while that overview is the one in use.
-function onEngine(engine, row) {
-    row.when = "nihil.overview.engine=" + engine
-    return row
-}
-
 // A row that only means something while `condition` holds (see the view's `shown`); one more joins with " & ".
 function when(row, condition) {
     row.when = row.when ? row.when + " & " + condition : condition
@@ -83,10 +76,7 @@ var arrivals = [["default", "Default"], ["none", "None"], ["left", "From the lef
 var corners = [["topLeft", "Top left"], ["top", "Top"], ["topRight", "Top right"], ["bottomLeft", "Bottom left"],
                ["bottom", "Bottom"], ["bottomRight", "Bottom right"]]
 var superActions = [["none", "Nothing"], ["follow", "Open or close the overview"], ["windows", "Windows"], ["apps", "App grid"],
-                    ["staticWindows", "Windows in place"], ["staticWorkspace", "Workspace in place"],
                     ["searchWindows", "Search windows"], ["recentFiles", "Recent files"]]
-var windowActions = [["none", "Nothing"], ["activate", "Focus it"], ["close", "Close it"], ["minimize", "Minimize it"],
-                     ["next", "Send to next workspace"], ["search", "Search its title"], ["thumbnail", "Pin as thumbnail"]]
 
 // Where a part of the bar stands.
 var places = [["start", "Start"], ["center", "Centre"], ["end", "End"], ["off", "Hidden"]]
@@ -127,8 +117,7 @@ var pages = [
             ] },
             { title: "Motion", rows: [
                 level("look.motion", "Amount of movement", 0, 2, 0.05, "times", "At zero nothing animates"),
-                level("motion.speed", "Animation length", 0.25, 3, 0.05, "times", "Under one is faster"),
-                choice("motion.workspaces", "Live workspaces", [["none", "None"], ["activeOnly", "Only the active one"], ["all", "All of them"]])
+                level("motion.speed", "Animation length", 0.25, 3, 0.05, "times", "Under one is faster")
             ] }
         ]
     },
@@ -164,46 +153,23 @@ var pages = [
     {
         id: "overview", summary: "How you see and reach every window", title: "Overview", glyph: "grid",
         sections: [
-            { title: "Overview stage", rows: [
-                choice("overview.engine", "Overview", [["compositor", "The compositor's own"], ["shell", "Drawn by NiHiL"]],
-                       "The compositor's moves live windows with no lag; NiHiL's own works anywhere"),
-                onEngine("compositor", choice("overview.backdrop", "Background", [["wallpaper", "Blurred wallpaper"], ["pattern", "Pattern"], ["off", "Plain"]])),
-                onEngine("compositor", level("overview.backdropWallpaper", "Wallpaper strength", 0, 1, 0.01, "percent")),
-                onEngine("compositor", compositor("layout", "overview.zoom", "Workspace size", "range", "How big the compositor draws each workspace", [0.2, 0.75, 0.05, "percent"])),
-                onEngine("compositor", compositor("glass", "overview", "Blur behind the overview", "switch")),
-                onEngine("shell", choice("overview.background", "Behind the overview", [["desktop", "Sharp wallpaper"], ["transparent", "Nothing"],
-                                                                                         ["blurFast", "Fast blur"], ["blurSmooth", "Smooth blur"]])),
-                onEngine("shell", level("overview.backgroundBlur", "Blur", 0, 1, 0.01, "percent")),
-                onEngine("shell", level("overview.backgroundBrightness", "Brightness with windows", 0, 1, 0.01, "percent")),
-                onEngine("shell", toggle("overview.smoothAnimation", "Blur grows with the opening"))
+            { title: "Behind the overview", rows: [
+                choice("overview.backdrop", "Background", [["wallpaper", "Blurred wallpaper"], ["pattern", "Pattern"], ["off", "Plain"]]),
+                when(level("overview.backdropWallpaper", "Wallpaper strength", 0, 1, 0.01, "percent"), "nihil.overview.backdrop=wallpaper"),
+                compositor("layout", "overview.zoom", "Workspace size", "range", "How big the compositor draws each workspace", [0.2, 0.75, 0.05, "percent"]),
+                compositor("glass", "overview", "Blur behind the overview", "switch")
             ] },
-            { title: "Overview", rows: [
-                onEngine("shell", choice("overview.mode", "Windows", [["default", "Spread out"], ["static", "Stay in place"], ["hover", "Spread under the pointer"]])),
+            { title: "Keys", rows: [
                 choice("overview.startup", "When the session starts", [["desktop", "Desktop"], ["overview", "Overview"], ["apps", "App grid"]]),
-                onEngine("shell", toggle("overview.closeOnEmptyClick", "A click on nothing closes it")),
                 choice("overview.escapeKey", "Escape", [["default", "One view back"], ["close", "Close at once"]]),
-                choice("overview.sortWindows", "Window order", [["position", "As laid out"], ["recent", "Last used first"], ["stable", "Oldest first"]]),
-                onEngine("shell", choice("overview.selectWindow", "Selected on opening", [["pointer", "None"], ["first", "The first"],
-                                                                                         ["focused", "The focused one"], ["previous", "The previous one"]])),
-                onEngine("shell", toggle("overview.alwaysActivateSelected", "Leaving focuses the selected window")),
-                choice("overview.highlight", "Matches in results", [["bold", "Bold"], ["underline", "Underlined"], ["none", "Unmarked"]]),
+                choice("overview.sortWindows", "Tab walks the windows", [["position", "As laid out"], ["recent", "Last used first"], ["stable", "Oldest first"]]),
                 toggle("overview.pageShortcuts", "Page keys switch workspaces")
             ] },
-            { title: "Windows in the overview", rows: [
-                choice("windows.iconSize", "App icon", [[64, "Large"], [48, "Medium"], [32, "Small"], [22, "Tiny"], [0, "None"]]),
-                choice("windows.titlePosition", "Title", [["below", "Below, under the pointer"], ["inside", "Inside, under the pointer"], ["insideAlways", "Inside, always"],
-                                                          ["top", "Above, under the pointer"], ["topAlways", "Above, always"]]),
-                choice("windows.closeButton", "Close key", [["selected", "Under the pointer"], ["all", "On every window"], ["hidden", "Hidden"]]),
-                level("windows.heightCompensation", "Room for the title", 0, 64, 1, "px"),
-                choice("windows.iconClick", "Click on the icon", [["none", "Nothing"], ["activate", "Focus it"], ["search", "Search its title"], ["thumbnail", "Pin as thumbnail"]]),
-                choice("windows.middleClick", "Middle click", windowActions),
-                choice("windows.rightClick", "Right click", windowActions)
-            ] },
             { title: "Search", module: "modules.search", rows: [
-                toggle("search.showEntry", "Always show the search field"),
-                toggle("search.center", "Centre the field"),
-                level("search.width", "Width", 0.5, 2, 0.05, "times"),
-                level("search.maxRows", "Rows for each kind of result", 1, 20, 1)
+                toggle("search.showEntry", "Search line over the workspaces"),
+                when(level("search.width", "Width", 0.5, 2, 0.05, "times"), "nihil.search.showEntry"),
+                level("search.maxRows", "Rows for each kind of result", 1, 20, 1),
+                choice("overview.highlight", "Matches in results", [["bold", "Bold"], ["underline", "Underlined"], ["none", "Unmarked"]])
             ] },
             { title: "Super key", rows: [
                 choice("overview.superKey", "One press", superActions),
@@ -219,34 +185,10 @@ var pages = [
         ]
     },
     {
-        id: "workspaces", summary: "The strip, the preview and the switcher", title: "Workspaces", glyph: "layers",
+        id: "workspaces", summary: "The list beside the overview and the switcher", title: "Workspaces", glyph: "layers",
         sections: [
-            { title: "Workspace strip", module: "modules.thumbnails", rows: [
-                choice("thumbnails.position", "Position", edges),
-                level("thumbnails.adjust", "Shift along the edge", -1, 1, 0.05),
-                level("thumbnails.scale", "Size", 0.05, 0.3, 0.01, "percent"),
-                toggle("thumbnails.fullLength", "Glass along the whole edge"),
-                toggle("thumbnails.background", "Glass behind the strip"),
-                choice("thumbnails.labels", "Labels", [["none", "None"], ["index", "Number"], ["indexApp", "Number and app"],
-                                                       ["app", "App"], ["name", "Workspace name"], ["windowTitle", "Window title"]]),
-                when(toggle("thumbnails.labelsOnHover", "Labels only under the pointer"), "nihil.thumbnails.labels!=none"),
-                choice("thumbnails.closeButton", "Close workspace key", [["hidden", "Hidden"], ["click", "One click"],
-                                                                         ["doubleClick", "Double click"], ["ctrlClick", "Ctrl and click"]])
-            ] },
-            { title: "Other screens", rows: [
-                choice("thumbnails.secondaryPosition", "Strip position", [["same", "Same as the main screen"], ["start", "Start"],
-                                                                          ["end", "End"], ["hidden", "Hidden"]]),
-                level("thumbnails.secondaryScale", "Strip size", 0.05, 0.3, 0.01, "percent"),
-                level("thumbnails.secondaryAdjust", "Strip shift", -1, 1, 0.05),
-                level("stage.secondaryScale", "Workspace size", 0.5, 1, 0.01, "percent"),
-                toggle("stage.secondaryShift", "Leave room for the strip")
-            ] },
-            { title: "Workspace preview", rows: [
-                level("stage.scale", "Size", 0.5, 1, 0.01, "percent"),
-                level("stage.radius", "Corner radius", 0, 60, 1, "px"),
-                level("stage.spacing", "Space between workspaces", 0, 120, 1, "px"),
-                toggle("stage.adjacent", "Show the workspaces beside it"),
-                toggle("stage.background", "Wallpaper on each workspace")
+            { title: "Workspace list", rows: [
+                toggle("modules.thumbnails", "Workspace list in the overview", "What lives on each workspace, opposite the dash")
             ] },
             { title: "Workspace switcher", module: "modules.switcher", rows: [
                 choice("switcher.popup", "Popup", [["off", "Off"], ["current", "Focused screen"], ["all", "Every screen"]]),
@@ -265,9 +207,7 @@ var pages = [
         id: "dock", summary: "The dash beside the overview and the dock on the desktop", title: "Dash and dock", glyph: "pin",
         sections: [
             { title: "Dash", module: "modules.dash", rows: [
-                choice("dash.position", "Position", edges),
-                level("dash.adjust", "Shift along the edge", -1, 1, 0.05),
-                toggle("dash.centerToWorkspaces", "Centre on the workspace preview"),
+                choice("dash.position", "Position", edges, "On the dock's own edge the dock stays and the dash steps aside"),
                 level("dash.iconSize", "Icon size", 16, 96, 1, "px", "", fitted),
                 choice("dash.showApps", "App grid key", [["start", "First"], ["end", "Last"], ["hidden", "Hidden"]]),
                 toggle("dash.runningDots", "Mark running apps"),
@@ -310,7 +250,7 @@ var pages = [
         id: "apps", summary: "How the app grid is laid out and sorted", title: "App grid", glyph: "apps",
         sections: [
             { title: "Pages", module: "modules.appGrid", rows: [
-                choice("apps.orientation", "Pages turn", [["workspaces", "Like the workspaces"], ["horizontal", "Sideways"], ["vertical", "Up and down"]]),
+                choice("apps.orientation", "Pages turn", [["vertical", "Up and down"], ["horizontal", "Sideways"]]),
                 toggle("apps.center", "Centre the icons on the page"),
                 toggle("apps.pageArrows", "Page arrows"),
                 toggle("apps.pageIndicators", "Page indicators"),

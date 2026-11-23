@@ -16,11 +16,6 @@ Scope {
 
     readonly property var nihil: Config.options?.nihil
 
-    Variants {
-        model: Quickshell.screens
-        OverviewScreen {}
-    }
-
     // On the compositor's own overview: the backdrop behind its workspaces and NiHiL's parts over them.
     Loader {
         active: NihilState.nativeStage

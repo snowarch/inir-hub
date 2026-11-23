@@ -23,15 +23,14 @@ NScroller {
         const worn = Profiles.list.find(profile => profile.id === (root.nihil?.profile ?? "vertical"))
         return worn ? Translation.tr(worn.name) : Translation.tr("Custom")
     }
-    readonly property bool shellOverview: root.nihil?.overview?.engine === "shell"
+    readonly property string materialName: ({ smoke: "Smoked", frost: "Frosted", fluted: "Fluted", prism: "Prism" })[root.nihil?.look?.material ?? "smoke"] ?? "Smoked"
     // A switch writes `yes` or `no`; `says` names the two states when "On" and "Off" would not.
     readonly property var quick: [
         { glyph: "moon", word: "Dark mode", key: "look.scheme", yes: "dark", no: "light" },
         { glyph: "contrast", word: "Blur", key: "look.blur", yes: true, no: false },
         { glyph: "pin", word: "Dock", key: "modules.dock", yes: true, no: false },
         { glyph: "bolt", word: "Hot corner", key: "modules.hotCorner", yes: true, no: false },
-        { glyph: "grid", word: "Overview", key: "overview.engine", yes: "shell", no: "compositor",
-          says: ["NiHiL", "Compositor"] }
+        { glyph: "layers", word: "Workspace list", key: "modules.thumbnails", yes: true, no: false }
     ]
     readonly property int split: Options.pages.findIndex(page => (page.heading ?? "").length > 0)
     readonly property var groups: [
@@ -94,7 +93,7 @@ NScroller {
                 Repeater {
                     model: [
                         { glyph: "dashboard_customize", word: root.profileName },
-                        { glyph: "grid", word: root.shellOverview ? Translation.tr("Drawn by NiHiL") : Translation.tr("The compositor's own") },
+                        { glyph: "contrast", word: Translation.tr(root.materialName) },
                         { glyph: "palette", word: Translation.tr(root.nihil?.look?.scheme === "light" ? "Light" : "Dark"), dot: NihilStyle.accent }
                     ]
 

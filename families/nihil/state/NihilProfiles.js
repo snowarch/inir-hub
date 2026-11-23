@@ -3,13 +3,10 @@
 // Everything a profile holds: the desktop's structure, never its look.
 var keys = [
     "panel.position", "panel.style", "panel.visibility", "panel.overviewStyle",
-    "overview.mode", "overview.background", "overview.hotCorner", "overview.hotCornerAction", "overview.superKey",
-    "overview.superKeyDouble", "overview.backgroundBrightness",
-    "dash.position", "dash.adjust", "dash.iconSize", "dash.showApps", "dash.isolateWorkspace", "dash.click", "dash.scroll",
-    "thumbnails.position", "thumbnails.adjust", "thumbnails.scale", "thumbnails.labels", "thumbnails.closeButton",
-    "stage.scale", "stage.radius", "stage.spacing", "stage.adjacent",
-    "windows.iconSize", "windows.titlePosition", "windows.closeButton", "windows.middleClick", "windows.rightClick",
-    "search.showEntry", "search.center", "switcher.popup", "switcher.horizontal", "switcher.vertical"
+    "overview.hotCorner", "overview.hotCornerAction", "overview.superKey", "overview.superKeyDouble",
+    "dash.position", "dash.iconSize", "dash.showApps", "dash.isolateWorkspace", "dash.click", "dash.scroll",
+    "modules.dock", "modules.thumbnails", "dock.position", "dock.visibility", "dock.style",
+    "search.showEntry", "switcher.popup", "switcher.horizontal", "switcher.vertical"
 ]
 
 // Four whole desktop layouts to start from.
@@ -17,40 +14,41 @@ var list = [
     {
         id: "vertical",
         name: "Vertical",
-        description: "Dash on the left, workspaces stacked on the right",
+        description: "Bar and dash on the left, the workspace list on the right",
         values: {
-            "dash.position": "left", "thumbnails.position": "right", "panel.position": "left",
-            "panel.visibility": "always", "overview.hotCorner": "topLeft", "overview.mode": "default",
+            "dash.position": "left", "panel.position": "left", "modules.thumbnails": true, "dock.visibility": "desktop",
+            "panel.visibility": "always", "overview.hotCorner": "topLeft",
             "search.showEntry": true, "switcher.vertical": 0.95, "switcher.horizontal": 0.5
         }
     },
     {
         id: "horizontal",
         name: "Horizontal",
-        description: "Dash along the bottom, workspaces in a row on top",
+        description: "Bar along the top, dash along the bottom",
         values: {
-            "dash.position": "bottom", "thumbnails.position": "top", "panel.position": "top",
-            "panel.visibility": "always", "overview.hotCorner": "bottomEdge", "overview.mode": "default",
+            "dash.position": "bottom", "panel.position": "top", "modules.thumbnails": true, "dock.visibility": "desktop",
+            "panel.visibility": "always", "overview.hotCorner": "bottomEdge",
             "search.showEntry": true, "switcher.vertical": 0.5, "switcher.horizontal": 0.5
         }
     },
     {
         id: "corner",
         name: "Hot corner",
-        description: "No panel: the top-left corner opens everything",
+        description: "The bar only in the overview: the top-left corner opens it",
         values: {
-            "dash.position": "left", "thumbnails.position": "right", "panel.position": "left",
-            "panel.visibility": "overview", "overview.hotCorner": "topLeft", "overview.mode": "default",
+            "dash.position": "left", "panel.position": "left", "modules.thumbnails": false, "dock.visibility": "hover",
+            "panel.visibility": "overview", "overview.hotCorner": "topLeft",
             "search.showEntry": false, "switcher.vertical": 0.95, "switcher.horizontal": 0.5
         }
     },
     {
         id: "dock",
         name: "Dock",
-        description: "Windows stay in place, the dash stays at the bottom",
+        description: "A dock always at the bottom, the bar on the left",
         values: {
-            "dash.position": "bottom", "thumbnails.position": "right", "panel.position": "left",
-            "panel.visibility": "always", "overview.hotCorner": "none", "overview.mode": "static",
+            "dash.position": "bottom", "panel.position": "left", "modules.thumbnails": true, "modules.dock": true,
+            "dock.position": "bottom", "dock.visibility": "always", "dock.style": "float",
+            "panel.visibility": "always", "overview.hotCorner": "none",
             "search.showEntry": true, "switcher.vertical": 0.95, "switcher.horizontal": 0.5
         }
     }

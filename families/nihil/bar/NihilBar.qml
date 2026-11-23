@@ -331,7 +331,7 @@ Item {
                             + (String(win.modelData.title ?? "").length > 0 ? " · " + win.modelData.title : "")
                         onClicked: mouse => {
                             if (mouse.button === Qt.MiddleButton) NiriService.closeWindow(win.modelData.id)
-                            else if (mouse.button === Qt.RightButton) NihilState.windowAction("minimize", win.modelData)
+                            else if (mouse.button === Qt.RightButton) MinimizedWindows.minimize(win.modelData.id)
                             else NiriService.focusWindow(win.modelData.id)
                         }
                         Rectangle {

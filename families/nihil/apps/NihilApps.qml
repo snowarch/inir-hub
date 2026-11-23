@@ -20,10 +20,8 @@ FocusScope {
     signal folderClosed()
 
     readonly property var options: Config.options?.nihil?.apps ?? ({})
-    readonly property string orientation: root.options.orientation ?? "workspaces"
-    readonly property bool vertical: root.orientation === "vertical"
-        || (root.orientation === "workspaces"
-            && ["left", "right"].includes(Config.options?.nihil?.thumbnails?.position ?? "right"))
+    // Pages turn up and down, as the compositor stacks workspaces, unless they are set to turn sideways.
+    readonly property bool vertical: (root.options.orientation ?? "vertical") !== "horizontal"
     readonly property string animation: root.options.animation ?? "default"
     readonly property bool still: root.animation === "none" || (root.options.performance ?? false)
 

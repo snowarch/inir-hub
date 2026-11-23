@@ -56,12 +56,11 @@ Scope {
     // The overview's keys stay on this surface, with no input taken from the pointer.
     readonly property bool overviewHere: NihilState.overviewOpen && NihilState.view === "windows" && stage.here
     onOverviewHereChanged: if (stage.overviewHere) overviewKeys.forceActiveFocus()
-    readonly property bool shellOverview: NihilState.overviewOpen && !NihilState.nativeStage
     // The sheet keeps one layer while it holds the overview's keys: a change of layer, or the compositor's own overview
     // closing over a sheet on the overlay, takes the keys away for a moment, and what is typed meanwhile reaches the
-    // window under it. NiHiL's own overview stands on the overlay, so the sheet goes there with it as it opens.
+    // window under it. Only a fullscreen window lifts it to the overlay.
     readonly property bool overlaid: stage.powerHere
-        || ((stage.interactive || stage.overviewHere || osd.wanted || banners.wanted) && (stage.fullscreen || stage.shellOverview))
+        || ((stage.interactive || stage.overviewHere || osd.wanted || banners.wanted) && stage.fullscreen)
 
     // Holds the bar's room while the surface itself stays clear of the desktop's layout.
     PanelWindow {

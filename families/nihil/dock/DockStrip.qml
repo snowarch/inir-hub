@@ -117,7 +117,7 @@ NGlass {
         const rank = id => { const at = recent.indexOf(id); return at < 0 ? recent.length : at }
         const best = pool.slice().sort((a, b) => rank(a.id) - rank(b.id))[0]
         // A click on the app already in front sends its window away, the way a dock does.
-        if (best.is_focused && pool.length === 1 && (root.options?.clickMinimizes ?? true)) NihilState.windowAction("minimize", best)
+        if (best.is_focused && pool.length === 1 && (root.options?.clickMinimizes ?? true)) MinimizedWindows.minimize(best.id)
         else NiriService.focusWindow(best.id)
     }
     function cycle(app: var, by: int): void {

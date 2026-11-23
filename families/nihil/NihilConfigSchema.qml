@@ -97,34 +97,22 @@ JsonObject {
         property bool media: true
         property bool focus: true
     }
+    // The overview is the compositor's own (Niri's or Umbriel's): it moves the live windows. NiHiL dresses it with the
+    // search line, the dash, the workspace list and what stands behind it.
     property JsonObject overview: JsonObject {
-        // "compositor" puts NiHiL's parts over Niri's or Umbriel's own overview; "shell" draws the whole overview.
-        property string engine: "compositor"
         // Behind the compositor's overview: "wallpaper" (blurred), "pattern" or "off".
         property string backdrop: "wallpaper"
         property real backdropWallpaper: 0.6
-        // "default" spreads the windows, "static" leaves them in place, "hover" spreads them under the pointer.
-        property string mode: "default"
         // "desktop", "overview" or "apps": where the session starts.
         property string startup: "desktop"
-        // "desktop" (sharp wallpaper), "transparent" (nothing behind), "blurFast" or "blurSmooth".
-        property string background: "blurSmooth"
-        property real backgroundBlur: 1
-        // How bright the wallpaper stays in each view, 0 to 1.
-        property real backgroundBrightness: 0.5
-        property bool closeOnEmptyClick: true
         // "default" steps back one view at a time, "close" leaves the overview at once.
         property string escapeKey: "default"
         // "position" (as laid out), "recent" (last used first) or "stable" (oldest first).
         property string sortWindows: "position"
-        // On opening, which window is selected: "pointer" (none), "first", "focused" or "previous".
-        property string selectWindow: "pointer"
-        // Leaving the overview focuses the selected window.
-        property bool alwaysActivateSelected: false
         // How matches are marked in results: "bold", "underline" or "none".
         property string highlight: "bold"
         // What `inir nihil superKey` does on one press and on two: "none", "follow" (open or close the overview),
-        // "windows", "apps", "staticWindows", "staticWorkspace", "searchWindows" or "recentFiles".
+        // "windows", "apps", "searchWindows" or "recentFiles".
         property string superKey: "follow"
         property string superKeyDouble: "apps"
         // "none", "topLeft", "topRight", "bottomLeft", "bottomRight", "topEdge" or "bottomEdge".
@@ -135,18 +123,12 @@ JsonObject {
         property bool hotCornerFullscreen: false
         // A ripple of light where the corner was hit.
         property bool hotCornerRipples: true
-        // The blur grows with the opening instead of being there from the start.
-        property bool smoothAnimation: true
         // Page Up and Page Down switch workspaces.
         property bool pageShortcuts: true
     }
     property JsonObject dash: JsonObject {
         // "left", "right", "top", "bottom" or "hidden".
         property string position: "left"
-        // -1 to 1 along its edge.
-        property real adjust: 0
-        // Follow the workspace preview's centre instead of the screen's.
-        property bool centerToWorkspaces: false
         // Pixels; 0 fits the icons to the room there is.
         property int iconSize: 48
         // "start", "end" or "hidden".
@@ -194,57 +176,8 @@ JsonObject {
         property bool appGrid: true
         property list<string> screenList: []
     }
-    property JsonObject thumbnails: JsonObject {
-        // "left", "right", "top", "bottom" or "hidden".
-        property string position: "right"
-        property real adjust: 0
-        // Share of the screen's width, 0.05 to 0.3.
-        property real scale: 0.13
-        // The same in the app grid and in search; 0 hides the strip there.
-        // The strip's glass runs the whole edge.
-        property bool fullLength: false
-        // Glass behind the strip.
-        property bool background: false
-        // On other screens: "same", "start", "end" or "hidden".
-        property string secondaryPosition: "same"
-        property real secondaryScale: 0.1
-        property real secondaryAdjust: 0
-        // "none", "index", "indexApp", "app", "name" (the workspace's) or "windowTitle".
-        property string labels: "indexApp"
-        property bool labelsOnHover: true
-        // The key that closes a workspace's windows: "hidden", "click", "doubleClick" or "ctrlClick".
-        property string closeButton: "doubleClick"
-    }
-    property JsonObject stage: JsonObject {
-        property real scale: 0.95
-        // On other screens.
-        property real secondaryScale: 0.95
-        // Other screens leave room for their strip instead of centring on the screen.
-        property bool secondaryShift: true
-        property int radius: 30
-        property int spacing: 30
-        property bool adjacent: true
-        // The wallpaper on each workspace's page.
-        property bool background: true
-    }
-    property JsonObject windows: JsonObject {
-        // Pixels: 64, 48, 32, 22, or 0 for none.
-        property int iconSize: 48
-        // "below", "inside", "insideAlways", "top" or "topAlways": the bare ones show under the pointer only.
-        property string titlePosition: "below"
-        // What a click on the icon does: "none", "activate", "search" or "thumbnail".
-        property string iconClick: "activate"
-        // "selected" (under the pointer), "all" or "hidden".
-        property string closeButton: "selected"
-        // Extra room in pixels kept under each row for the icon and title.
-        property int heightCompensation: 0
-        // "none", "activate", "close", "minimize", "next" (next workspace), "search" or "thumbnail".
-        property string middleClick: "close"
-        property string rightClick: "next"
-    }
     property JsonObject search: JsonObject {
         property bool showEntry: true
-        property bool center: true
         property real width: 1
         property int maxRows: 8
     }
@@ -268,8 +201,6 @@ JsonObject {
     property JsonObject motion: JsonObject {
         // Multiplies how long every animation lasts: under 1 is faster.
         property real speed: 1
-        // Which workspaces stay live in the overview: "none", "activeOnly" or "all".
-        property string workspaces: "activeOnly"
     }
     property JsonObject attention: JsonObject {
         // A window asking for attention: "show" (notify), "hide" (nothing) or "focus" (take it there).
@@ -280,8 +211,8 @@ JsonObject {
     // Profiles saved over the four presets: { id: { "dash.position": value, ... } }.
     property var savedProfiles: ({})
     property JsonObject apps: JsonObject {
-        // "workspaces" follows the way workspaces stack, or "horizontal", "vertical".
-        property string orientation: "workspaces"
+        // "vertical" turns pages up and down, as the compositor stacks workspaces; "horizontal" turns them sideways.
+        property string orientation: "vertical"
         // -1 fits the page; otherwise pixels, 32 to 256.
         property int iconSize: -1
         // 0 fits the page.
@@ -339,10 +270,6 @@ JsonObject {
         // Where open windows rank: "first" or "last".
         property string windowsOrder: "last"
         property int iconSize: 0
-        // "transparent" or "dark".
-        property string background: "transparent"
-        // "default", "none", "left", "right", "up" or "down".
-        property string animation: "default"
         // "default", "switch" (jump to the window's workspace) or "bring" (move it here).
         property string activateSettings: "switch"
     }
