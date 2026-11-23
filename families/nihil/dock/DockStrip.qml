@@ -169,7 +169,8 @@ NGlass {
         anchors.centerIn: parent
         anchors.horizontalCenterOffset: !root.vertical ? 0 : root.edge === "left" ? root.overhang / 2 : -root.overhang / 2
         anchors.verticalCenterOffset: root.vertical ? 0 : -root.overhang / 2
-        columns: root.vertical ? 1 : Math.max(1, children.length)
+        columns: root.vertical ? 1 : -1
+        rows: root.vertical ? -1 : 1
 
         Repeater {
             model: root.entries
@@ -305,7 +306,8 @@ NGlass {
                     // Running marks, on the side towards the edge of the screen.
                     Grid {
                         visible: key.windows.length > 0 && !key.dragged
-                        columns: root.vertical ? 1 : Math.max(1, children.length)
+                        columns: root.vertical ? 1 : -1
+                        rows: root.vertical ? -1 : 1
                         spacing: NihilStyle.s(3)
                         x: root.vertical ? (root.edge === "left" ? NihilStyle.s(1) : parent.width - width - NihilStyle.s(1)) : (parent.width - width) / 2
                         y: root.vertical ? (parent.height - height) / 2 : parent.height - height - NihilStyle.s(1)
