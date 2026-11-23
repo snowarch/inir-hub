@@ -124,6 +124,7 @@ Singleton {
         root.showWindows()
     }
     function showWindows(): void {
+        root.launcherHome = "windows"
         root.overWindows = false
         root.query = ""
         root.searchScope = "all"
@@ -166,6 +167,16 @@ Singleton {
     function toggleOverview(which: string): void {
         if ((root.overviewOpen || root.appsOpen) && root.view === which) root.closeOverview()
         else root.openOverview(which)
+    }
+    // The shell's launcher key (Super+Space): the launcher, from wherever. Over the windows it opens in place, as a letter
+    // typed there would, and the windows wait under it.
+    function openLauncher(): void {
+        root.openOverview(root.overviewOpen && root.view === "windows" ? "search" : "apps")
+    }
+    // A second press goes back to what was there: the windows, or the desktop.
+    function toggleLauncher(): void {
+        if (root.launcherOpen) root.leaveLauncher()
+        else root.openLauncher()
     }
     function setQuery(text: string): void {
         // A letter typed over the windows opens the search over them; the windows wait under it.

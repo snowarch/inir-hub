@@ -23,7 +23,8 @@ NiHiL is a desktop family for iNiR. Its idea is one sheet of glass in front of t
 ## Using it
 
 Pick NiHiL in the family switcher. Click NiHiL's mark on the bar to open the dashboard, or click the clock, the status or
-the power key to open their own pages. Press Super to open the overview and type to search apps, windows and files.
+the power key to open their own pages. Press Super to open the overview and type to search apps, windows and files;
+Super+Space opens the launcher.
 
 ## Settings
 
