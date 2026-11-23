@@ -235,14 +235,47 @@ Scope {
         }
         // Which way a tag arrives from: the edge it stands nearest.
         function tagFrom(position: string): real { return position.startsWith("bottom") ? 1 : position === "center" ? 0 : -1 }
+        // While the dashboard is out, a tag that would fall on it takes the room left beside it, away from the bar, in
+        // the same corner or middle: this is how far it moves, in step with the dashboard.
+        function tagShift(position: string, width: real, height: real): point {
+            const x = chassis.tagX(position, width)
+            const y = chassis.tagY(position, height)
+            const pane = dashboardBox
+            const gap = chassis.gap
+            const out = dashboardShown.value
+            if (out < 0.01 || x >= pane.x + pane.width + gap || x + width <= pane.x - gap
+                    || y >= pane.y + pane.height + gap || y + height <= pane.y - gap)
+                return Qt.point(0, 0)
+            if (stage.vertical) {
+                let low = chassis.tagX("Left", width)
+                let high = chassis.tagX("Right", width)
+                if (stage.edge === "left") low = Math.min(Math.max(low, pane.x + pane.width + gap), high)
+                else high = Math.max(Math.min(high, pane.x - gap - width), low)
+                const to = Math.round(position.endsWith("Left") ? low : position.endsWith("Right") ? high : (low + high) / 2)
+                return Qt.point((to - x) * out, 0)
+            }
+            let low = chassis.tagY("top", height)
+            let high = chassis.tagY("bottom", height)
+            if (stage.edge === "top") low = Math.min(Math.max(low, pane.y + pane.height + gap), high)
+            else high = Math.max(Math.min(high, pane.y - gap - height), low)
+            const to = Math.round(position.startsWith("top") ? low : position.startsWith("bottom") ? high : (low + high) / 2)
+            return Qt.point(0, (to - y) * out)
+        }
+        // Once the dashboard is out, a tag that grows onto it or shrinks off it glides to its new room.
+        readonly property bool tagsGlide: dashboardShown.open && dashboardShown.value > 0.98
 
         Item {
             id: osdTag
             readonly property string position: osd.position === "off" ? "bottom" : osd.position
+            readonly property point shift: chassis.tagShift(osdTag.position, width, height)
+            property real shiftX: osdTag.shift.x
+            property real shiftY: osdTag.shift.y
+            Behavior on shiftX { enabled: chassis.tagsGlide; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+            Behavior on shiftY { enabled: chassis.tagsGlide; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
             width: osd.implicitWidth
             height: osd.implicitHeight
-            x: chassis.tagX(osdTag.position, width)
-            y: chassis.tagY(osdTag.position, height) + (1 - osdTag.opacity) * NihilStyle.s(14) * chassis.tagFrom(osdTag.position)
+            x: chassis.tagX(osdTag.position, width) + osdTag.shiftX
+            y: chassis.tagY(osdTag.position, height) + osdTag.shiftY + (1 - osdTag.opacity) * NihilStyle.s(14) * chassis.tagFrom(osdTag.position)
             opacity: osd.wanted ? 1 : 0
             visible: opacity > 0.01
             Behavior on opacity { NumberAnimation { duration: osd.wanted ? NihilStyle.durationMedium : NihilStyle.durationLong; easing.type: Easing.OutCubic } }
@@ -263,10 +296,15 @@ Scope {
         Item {
             id: bannerTag
             readonly property string position: banners.position
+            readonly property point shift: chassis.tagShift(bannerTag.position, width, height)
+            property real shiftX: bannerTag.shift.x
+            property real shiftY: bannerTag.shift.y
+            Behavior on shiftX { enabled: chassis.tagsGlide; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+            Behavior on shiftY { enabled: chassis.tagsGlide; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
             width: banners.implicitWidth
             height: banners.implicitHeight
-            x: chassis.tagX(bannerTag.position, width)
-            y: chassis.tagY(bannerTag.position, height) + (1 - bannerTag.opacity) * NihilStyle.s(18) * chassis.tagFrom(bannerTag.position)
+            x: chassis.tagX(bannerTag.position, width) + bannerTag.shiftX
+            y: chassis.tagY(bannerTag.position, height) + bannerTag.shiftY + (1 - bannerTag.opacity) * NihilStyle.s(18) * chassis.tagFrom(bannerTag.position)
             opacity: banners.wanted ? 1 : 0
             visible: opacity > 0.01
             Behavior on opacity { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
