@@ -158,13 +158,14 @@ PanelWindow {
             visible: root.dashAt !== "hidden"
             room: dash.vertical ? root.roomHeight - root.margin * 2 : root.width - root.lead - root.trail - root.margin * 2
             readonly property real slide: (1 - root.shown) * NihilStyle.s(28)
-            x: dash.vertical ? (root.dashAt === "left" ? root.lead + root.inBand(root.aside - root.lead, width) - dash.slide
+            // On whole pixels: centred in an odd span it stood half a pixel off, and every icon in it drew soft.
+            x: Math.round(dash.vertical ? (root.dashAt === "left" ? root.lead + root.inBand(root.aside - root.lead, width) - dash.slide
                     : root.width - root.trail - width - root.inBand(root.aside - root.trail, width) + dash.slide)
-                : root.lead + (root.width - root.lead - root.trail - width) / 2
+                : root.lead + (root.width - root.lead - root.trail - width) / 2)
             // At the top it stands under the search line.
-            y: dash.vertical ? root.top + (root.roomHeight - height) / 2
+            y: Math.round(dash.vertical ? root.top + (root.roomHeight - height) / 2
                 : root.dashAt === "top" ? (root.entryShown ? entryGlass.y + entryGlass.height + NihilStyle.s(8) : root.top + root.inBand(root.above - root.top, height))
-                : root.height - root.bottom - height - root.inBand(root.above - root.bottom, height) + dash.slide
+                : root.height - root.bottom - height - root.inBand(root.above - root.bottom, height) + dash.slide)
             onMenuAsked: (app, at) => { menu.at = at; menu.app = app }
         }
 
@@ -175,9 +176,9 @@ PanelWindow {
             readonly property real slide: (1 - root.shown) * NihilStyle.s(28)
             readonly property real band: root.aside - (root.indexAt === "right" ? root.trail : root.lead)
             room: index.band - root.margin * 2
-            x: root.indexAt === "right" ? root.width - root.trail - width - root.inBand(index.band, width) + index.slide
-                : root.lead + root.inBand(index.band, width) - index.slide
-            y: root.top + (root.roomHeight - height) / 2
+            x: Math.round(root.indexAt === "right" ? root.width - root.trail - width - root.inBand(index.band, width) + index.slide
+                : root.lead + root.inBand(index.band, width) - index.slide)
+            y: Math.round(root.top + (root.roomHeight - height) / 2)
         }
 
         DashMenu {
