@@ -190,4 +190,9 @@ Singleton {
     readonly property int durationShort: root.ms(120)
     readonly property int durationMedium: root.ms(260)
     readonly property int durationLong: root.ms(460)
+    // Opening and closing (NFold), after iRiS's tuned motion: a quick roll out on a decelerating curve, a quicker whip
+    // away, nothing that bounces.
+    readonly property int durationEmerge: root.ms(220)
+    readonly property int durationRecede: root.ms(150)
+    readonly property var curveFold: [0.2, 0, 0, 1, 1, 1]
 }

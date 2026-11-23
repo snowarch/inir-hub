@@ -20,7 +20,8 @@ Item {
 
     readonly property var handle: root.item?.menu ?? null
     readonly property var current: root.trail.length > 0 ? root.trail[root.trail.length - 1] : root.handle
-    readonly property bool open: root.item !== null
+    // Open while it is wanted; the item and its rows stay until it has folded away, so it leaves whole.
+    property bool open: false
 
     function show(item: var, screen: var, at: point, edge: string): void {
         root.trail = []
@@ -29,8 +30,9 @@ Item {
         root.at = at
         root.edge = edge
         root.item = item
+        root.open = true
     }
-    function close(): void { root.item = null; root.trail = [] }
+    function close(): void { root.open = false }
     // An entry the app already took back (a new layout, or the app went away): its wrapper outlives it.
     function alive(entry: var): bool { return !!entry && typeof entry.triggered === "function" }
     function label(text: string): string {
@@ -92,12 +94,29 @@ Item {
     // A layout the app replaces under the open menu: a submenu whose entry is gone falls back to the top.
     onRowsChanged: if (root.trail.some(entry => !root.alive(entry))) root.trail = []
 
-    property bool lingering: false
-    onOpenChanged: if (!root.open) { root.lingering = true; linger.restart() }
-    Timer { id: linger; interval: NihilStyle.durationMedium + 60; onTriggered: root.lingering = false }
+    // Loaded from its opening until it has folded away.
+    property bool held: false
+    onOpenChanged: {
+        if (root.open) {
+            release.stop()
+            root.held = true
+        } else {
+            release.restart()
+        }
+    }
+    Timer {
+        id: release
+        interval: NihilStyle.durationRecede + 60
+        onTriggered: {
+            root.held = false
+            if (root.open) return
+            root.item = null
+            root.trail = []
+        }
+    }
 
     LazyLoader {
-        active: root.open || root.lingering
+        active: root.open || root.held
 
         NPopup {
             id: popup
@@ -106,6 +125,11 @@ Item {
             namespace: "nihil-tray-menu"
             blurPieces: [card.region]
             onDismissed: root.close()
+            // It grows out of the bar, under the icon that opened it.
+            origin: Qt.point(root.edge === "left" ? card.x : root.edge === "right" ? card.x + card.width
+                    : NihilStyle.clamp(root.at.x, card.x, card.x + card.width),
+                root.edge === "top" ? card.y : root.edge === "bottom" ? card.y + card.height
+                    : NihilStyle.clamp(root.at.y, card.y, card.y + card.height))
 
             NGlass {
                 id: card

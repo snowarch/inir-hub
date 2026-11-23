@@ -112,8 +112,8 @@ Item {
                 onTriggered: dock.shown = dock.wanted
             }
 
-            property real reveal: dock.shown ? 1 : 0
-            Behavior on reveal { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+            NFold { id: revealFold; open: dock.shown }
+            readonly property real reveal: revealFold.value
 
             // The app the pointer rests on: its preview comes after a moment and leaves a moment after the pointer does.
             // Where along the strip the menu was asked for.

@@ -20,4 +20,5 @@ NLogo 1.0 NLogo.qml
 NInset 1.0 NInset.qml
 NEmpty 1.0 NEmpty.qml
 NSpring 1.0 NSpring.qml
+NFold 1.0 NFold.qml
 NihilShared 1.0 NihilShared.qml

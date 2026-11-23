@@ -45,8 +45,20 @@ Item {
         root.open = true
     }
 
+    // Loaded from its opening until it has folded away.
+    property bool held: false
+    onOpenChanged: {
+        if (root.open) {
+            release.stop()
+            root.held = true
+        } else {
+            release.restart()
+        }
+    }
+    Timer { id: release; interval: NihilStyle.durationRecede + 60; onTriggered: root.held = false }
+
     LazyLoader {
-        active: root.open
+        active: root.open || root.held
 
         NPopup {
             id: popup
@@ -55,6 +67,8 @@ Item {
             namespace: "nihil-desktop-menu"
             blurPieces: [card.region]
             onDismissed: root.open = false
+            // It grows out of the click.
+            origin: Qt.point(NihilStyle.clamp(root.at.x, card.x, card.x + card.width), NihilStyle.clamp(root.at.y, card.y, card.y + card.height))
 
             NGlass {
                 id: card

@@ -468,7 +468,7 @@ Item {
                         height: NihilStyle.s(17)
                         sourceSize: Qt.size(width * 2, height * 2)
                         source: trayItem.modelData ? TrayService.getSafeIcon(trayItem.modelData) : ""
-                        opacity: trayItem.containsMouse || trayMenu.item === trayItem.modelData ? 1 : 0.66
+                        opacity: trayItem.containsMouse || (trayMenu.open && trayMenu.item === trayItem.modelData) ? 1 : 0.66
                         Behavior on opacity { NumberAnimation { duration: NihilStyle.durationShort } }
                     }
                     Rectangle {

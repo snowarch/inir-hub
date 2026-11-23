@@ -19,8 +19,8 @@ PanelWindow {
     readonly property string output: root.modelData.name
     readonly property bool primary: Quickshell.screens[0]?.name === root.output
     readonly property bool open: NihilState.overviewOpen && !NihilState.nativeStage && NihilState.view === "windows"
-    property real shown: root.open ? 1 : 0
-    Behavior on shown { NumberAnimation { duration: NihilStyle.durationLong; easing.type: Easing.OutQuint } }
+    NFold { id: fold; open: root.open }
+    readonly property real shown: fold.value
 
     readonly property var nihil: Config.options?.nihil
     readonly property var modules: root.nihil?.modules

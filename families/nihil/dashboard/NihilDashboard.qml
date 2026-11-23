@@ -63,6 +63,8 @@ FocusScope {
     // blurred box shows ahead of the glass, as it did under a fade (a blur cannot fade). The words arrive once it is mostly
     // open, and leave first.
     property real unfold: 1
+    // How far the words have come in (NFold's content): they arrive after the glass and leave before it.
+    property real arrive: 1
     property string from: "top"
     readonly property real reach: Math.max(0, Math.min(1, dashboard.unfold))
     readonly property bool across: dashboard.from === "left" || dashboard.from === "right"
@@ -112,13 +114,13 @@ FocusScope {
         clip: dashboard.reach < 1
         Item {
             id: body
-            readonly property real arrive: Math.max(0, Math.min(1, (dashboard.reach - 0.45) / 0.55))
-            readonly property real lag: (1 - body.arrive) * NihilStyle.s(12)
+            readonly property real arrive: Math.max(0, Math.min(1, dashboard.arrive))
+            readonly property real lag: (1 - body.arrive) * NihilStyle.s(8)
             x: -reveal.x + (dashboard.from === "left" ? -body.lag : dashboard.from === "right" ? body.lag : 0)
             y: -reveal.y + (dashboard.from === "top" ? -body.lag : dashboard.from === "bottom" ? body.lag : 0)
             width: dashboard.width
             height: dashboard.height
-            opacity: body.arrive * body.arrive
+            opacity: body.arrive
 
             // The side: the pages, then the person and the ways out.
             Item {

@@ -171,7 +171,7 @@ Scope {
         }
 
         // The dashboard.
-        NSpring { id: dashboardShown; to: stage.page.length > 0 ? 1 : 0; pace: 17 }
+        NFold { id: dashboardShown; open: stage.page.length > 0 }
         Item {
             id: dashboardBox
             readonly property real lead: chassis.barSpace + chassis.gap
@@ -193,8 +193,9 @@ Scope {
                     screen: stage.modelData
                     page: stage.page
                     open: stage.page.length > 0
-                    // It unfolds out of the bar.
+                    // It unfolds out of the bar; its words come a beat after the glass.
                     unfold: dashboardShown.value
+                    arrive: dashboardShown.content
                     from: stage.edge
                     roomWidth: dashboardBox.roomWidth
                     roomHeight: dashboardBox.roomHeight
