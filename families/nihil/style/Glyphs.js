@@ -141,22 +141,72 @@ function resolve(name) {
     return { glyph: "dot", struck: false }
 }
 
-function _segment(part, color) {
-    var head = part.charAt(0)
-    if (head === "o" || head === "O") {
-        var c = part.slice(2).split(" ")
-        return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '"' + (head === "O" ? ' fill="' + color + '" stroke="none"' : "") + "/>"
+// Hinting: the 24 grid laid on the glyph's real pixels. A stroke takes a whole number of pixels, and every point moves
+// to where that stroke covers whole pixels (a filled shape: where its edges do), so straight lines stay sharp at any
+// size; control points move with their ends, so curves keep their shape.
+function _fix(n) { return String(Math.round(n * 1000) / 1000) }
+
+function _hinted(d, k, off) {
+    var tokens = d.match(/[A-Za-z]|-?(?:\d*\.\d+|\d+)(?:e-?\d+)?/g) || []
+    var snap = function (v) { return Math.round(v * k - off) + off }
+    var at = 0, cmd = "", x = 0, y = 0, sx = 0, sy = 0, out = []
+    var num = function () { return parseFloat(tokens[at++]) }
+    while (at < tokens.length) {
+        if (/[A-Za-z]/.test(tokens[at])) cmd = tokens[at++]
+        var rel = cmd === cmd.toLowerCase(), up = cmd.toUpperCase()
+        var bx = rel ? x : 0, by = rel ? y : 0
+        if (up === "Z") { x = sx; y = sy; out.push("Z"); continue }
+        if (up === "H") { x = bx + num(); out.push("H" + _fix(snap(x))); continue }
+        if (up === "V") { y = by + num(); out.push("V" + _fix(snap(y))); continue }
+        if (up === "A") {
+            var rx = num(), ry = num(), turn = num(), large = num(), sweep = num()
+            x = bx + num(); y = by + num()
+            out.push("A" + [_fix(rx * k), _fix(ry * k), turn, large, sweep, _fix(snap(x)), _fix(snap(y))].join(" "))
+            continue
+        }
+        // From the point before: its shift, for the control point beside it.
+        var fx = snap(x) - x * k, fy = snap(y) - y * k
+        var pts = []
+        var count = up === "C" ? 3 : up === "S" || up === "Q" ? 2 : 1
+        for (var i = 0; i < count; i++) pts.push([bx + num(), by + num()])
+        var end = pts[pts.length - 1]
+        var ex = snap(end[0]) - end[0] * k, ey = snap(end[1]) - end[1] * k
+        var coords = pts.map(function (p, i) {
+            var last = i === pts.length - 1
+            var dx = last ? ex : up === "C" && i === 0 ? fx : ex, dy = last ? ey : up === "C" && i === 0 ? fy : ey
+            return _fix(p[0] * k + dx) + " " + _fix(p[1] * k + dy)
+        })
+        out.push((up === "M" ? "M" : up) + coords.join(" "))
+        x = end[0]; y = end[1]
+        if (up === "M") { sx = x; sy = y; cmd = rel ? "l" : "L" }
     }
-    if (head === "*") return '<path d="' + part.slice(1) + '" fill="' + color + '" stroke="none"/>'
-    return '<path d="' + part + '"/>'
+    return out.join("")
 }
 
-// The glyph as an SVG address an Image can load, in one color.
-function url(name, color, weight) {
+function _segment(part, color, k, line) {
+    var head = part.charAt(0)
+    if (head === "o" || head === "O") {
+        var c = part.slice(2).split(" ").map(Number)
+        // A ring sits where its stroke covers whole pixels; a disc where its edge does.
+        var r = head === "o" ? Math.max(1, Math.round(c[2] * k)) : Math.max(0.5, Math.round(c[2] * k * 2) / 2)
+        var off = head === "o" ? line % 2 / 2 : (r * 2) % 2 / 2
+        var cx = Math.round(c[0] * k - off) + off, cy = Math.round(c[1] * k - off) + off
+        return '<circle cx="' + _fix(cx) + '" cy="' + _fix(cy) + '" r="' + _fix(r) + '"' + (head === "O" ? ' fill="' + color + '" stroke="none"' : "") + "/>"
+    }
+    if (head === "*") return '<path d="' + _hinted(part.slice(1), k, 0) + '" fill="' + color + '" stroke="none"/>'
+    return '<path d="' + _hinted(part, k, line % 2 / 2) + '"/>'
+}
+
+// The glyph as an SVG address an Image can load, in one color, hinted for a side of px device pixels.
+function url(name, color, weight, px) {
     var found = resolve(name)
-    var body = set[found.glyph].split("|").map(function (part) { return _segment(part, color) }).join("")
-    if (found.struck) body += '<path d="M4 4l16 16"/>'
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="' + weight
-        + '" stroke-linecap="round" stroke-linejoin="round">' + body + "</svg>"
+    var side = px > 0 ? px : 24, k = side / 24
+    // A stroke a hair past one and a half pixels stays one: two would crowd the small glyphs.
+    var line = Math.max(1, Math.round(weight * k - 0.1))
+    var parts = set[found.glyph].split("|")
+    if (found.struck) parts.push("M4 4l16 16")
+    var body = parts.map(function (part) { return _segment(part, color, k, line) }).join("")
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + side + '" height="' + side + '" viewBox="0 0 ' + side + " " + side
+        + '" fill="none" stroke="' + color + '" stroke-width="' + line + '" stroke-linecap="round" stroke-linejoin="round">' + body + "</svg>"
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg)
 }

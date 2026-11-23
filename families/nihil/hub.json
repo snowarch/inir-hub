@@ -7,7 +7,8 @@
       "Alt and a number move between dashboard pages from inside a search too; Ctrl+F searches on every page",
       "Settings opens on Home: the accent over the wallpaper, the look, the parts you switch most and the keys",
       "Every control shows a ring under the keys; arrows walk the side, Ctrl+Tab turns the page, Ctrl+F searches",
-      "Scroll bars show only while the page moves or the pointer rests at the edge"
+      "Scroll bars show only while the page moves or the pointer rests at the edge",
+      "Glyphs stay sharp at every size and scale: their lines land on whole pixels"
     ],
     "4.2.0": [
       "The bar has start, centre and end zones; Settings puts each part in one of them or hides it, and nothing overlaps",

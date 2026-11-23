@@ -29,7 +29,7 @@ Item {
     Image {
         anchors.fill: parent
         sourceSize: Qt.size(root._px, root._px)
-        source: Glyphs.url(root.text, root._ink, root.weight)
+        source: Glyphs.url(root.text, root._ink, root.weight, root._px)
         fillMode: Image.PreserveAspectFit
         smooth: false
     }
