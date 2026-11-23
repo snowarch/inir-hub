@@ -14,6 +14,24 @@ Scope {
     id: root
 
     readonly property bool overlay: Config.options?.nihil?.settings?.overlay ?? false
+    // Loaded from its opening until it has folded away.
+    property bool held: false
+    Connections {
+        target: GlobalStates
+        function onSettingsOverlayOpenChanged(): void {
+            if (GlobalStates.settingsOverlayOpen) {
+                release.stop()
+                root.held = true
+            } else {
+                release.restart()
+            }
+        }
+    }
+    Timer {
+        id: release
+        interval: NihilStyle.durationRecede + 60
+        onTriggered: root.held = false
+    }
 
     Binding {
         target: GlobalStates
@@ -23,7 +41,7 @@ Scope {
     Component.onDestruction: GlobalStates.settingsPageKeys = []
 
     LazyLoader {
-        active: root.overlay && GlobalStates.settingsOverlayOpen
+        active: root.overlay && (GlobalStates.settingsOverlayOpen || root.held)
 
         component: NPopup {
             id: popup
@@ -33,11 +51,20 @@ Scope {
             blurPieces: [card.region]
             onDismissed: GlobalStates.settingsOverlayOpen = false
 
+            // A page asked for by name or number; taken once, so a plain opening later comes back where it was left.
             function follow(): void {
                 const key = GlobalStates.settingsOverlayRequestedKey
-                view.goTo(key.length > 0 ? key : GlobalStates.settingsOverlayRequestedPage)
+                const page = GlobalStates.settingsOverlayRequestedPage
+                if (key.length === 0 && page < 0) return
+                view.goTo(key.length > 0 ? key : page)
+                GlobalStates.settingsOverlayRequestedKey = ""
+                GlobalStates.settingsOverlayRequestedPage = -1
             }
-            Component.onCompleted: popup.follow()
+            Component.onCompleted: {
+                view.recall()
+                popup.follow()
+            }
+            onOpenChanged: if (!popup.open) view.remember()
 
             Connections {
                 target: GlobalStates

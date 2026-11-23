@@ -16,7 +16,10 @@ Window {
     minimumWidth: 860
     minimumHeight: 520
     color: NihilStyle.background
-    onClosing: Qt.quit()
+    onClosing: {
+        view.remember()
+        Qt.quit()
+    }
 
     NihilSettingsView {
         id: view
@@ -28,11 +31,13 @@ Window {
             Quickshell.execDetached([Quickshell.shellPath("scripts/inir"), "ipc", "settings", "openOverlayAt", String(index)])
             Qt.quit()
         }
-        // `inir settingsNav open <page>` and the shell's own links name the page to start on.
+        // `inir settingsNav open <page>` and the shell's own links name the page to start on; else it is where it was left.
         Component.onCompleted: {
             const start = Quickshell.env("QS_SETTINGS_PAGE") ?? ""
             if (start.length > 0)
                 view.goTo(start)
+            else
+                view.recall()
         }
     }
 }

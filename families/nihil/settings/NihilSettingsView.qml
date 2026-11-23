@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Window
 import Quickshell
+import Quickshell.Io
 import qs.services
 import qs.modules.common
 import qs.modules.nihil
@@ -143,6 +144,30 @@ Item {
         search.clear()
         root.query = ""
         root.pageId = found.id
+    }
+
+    // Where Settings was left, for the overlay and the window alike: opened again within five minutes it comes back to
+    // that page and spot; later it starts on its home.
+    FileView {
+        id: memory
+        path: Directories.stateUserPath + "/nihil-settings.json"
+        blockLoading: true
+        blockWrites: true
+        printErrors: false
+    }
+    function remember(): void {
+        memory.setText(JSON.stringify({ page: root.pageId, scroll: body.item?.contentY ?? 0, at: Date.now() }))
+    }
+    function recall(): void {
+        let kept = null
+        try {
+            kept = JSON.parse(memory.text())
+        } catch (error) {
+            return
+        }
+        if (!kept || Date.now() - Number(kept.at ?? 0) > 5 * 60 * 1000) return
+        root.goTo(String(kept.page ?? ""))
+        if (root.pageId === kept.page && Number(kept.scroll) > 0) body.item?.scrollTo?.(Number(kept.scroll))
     }
 
     function toggleMaximized(): void {
