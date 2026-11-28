@@ -39,6 +39,21 @@ WSettingsPage {
     }
 
     WSettingsCard {
+        title: Translation.tr("Edit Desktop")
+        icon: "desktop"
+
+        WSettingsButton {
+            label: Translation.tr("Edit Desktop")
+            icon: "desktop"
+            buttonText: Translation.tr("Open editor")
+            onButtonClicked: {
+                ShellExec.ipc("background", "setEditMode", "true")
+                Qt.quit()
+            }
+        }
+    }
+
+    WSettingsCard {
         title: Translation.tr("Taskbar placement")
         icon: "desktop"
 

@@ -133,7 +133,9 @@ AbstractWidget {
     implicitHeight: contentColumn.implicitHeight
     width: implicitWidth
     height: implicitHeight
-    draggable: placementStrategy === "free" && !GlobalStates.screenLocked && !GlobalStates.overviewOpen
+    draggable: (placementStrategy === "free" || GlobalStates.widgetEditMode)
+        && !GlobalStates.screenLocked && !GlobalStates.overviewOpen
+    dragAboveContent: GlobalStates.widgetEditMode
     grabCursor: GlobalStates.widgetEditMode
     visible: opacity > 0
     opacity: clockEnabled ? 1 : 0
@@ -143,13 +145,15 @@ AbstractWidget {
         target: root
         property: "x"
         value: root.targetX
-        when: root.placementStrategy !== "free" && !root.forceCenter
+        when: root.placementStrategy !== "free" && !root.forceCenter && !root.containsPress
+        restoreMode: Binding.RestoreNone
     }
     Binding {
         target: root
         property: "y"
         value: root.targetY
-        when: root.placementStrategy !== "free" && !root.forceCenter
+        when: root.placementStrategy !== "free" && !root.forceCenter && !root.containsPress
+        restoreMode: Binding.RestoreNone
     }
     Binding {
         target: root
@@ -165,13 +169,14 @@ AbstractWidget {
     }
 
     onReleased: {
-        if (GlobalStates.screenLocked || placementStrategy !== "free")
+        const editing = GlobalStates.widgetEditMode
+        if (GlobalStates.screenLocked || (editing ? !root.dragMoved : placementStrategy !== "free"))
             return
-        root.targetX = root.x
-        root.targetY = root.y
+        root.targetX = editing ? Math.max(0, Math.min(root.x, root.scaledScreenWidth - root.width)) : root.x
+        root.targetY = editing ? Math.max(0, Math.min(root.y, root.scaledScreenHeight - root.height)) : root.y
         DesktopWidgetLayout.setValues(root.outputName, "waffle.clock", {
-            x: Math.round(root.x),
-            y: Math.round(root.y),
+            x: Math.round(root.targetX),
+            y: Math.round(root.targetY),
             placementStrategy: "free"
         })
     }

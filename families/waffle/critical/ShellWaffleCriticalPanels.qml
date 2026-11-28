@@ -49,6 +49,19 @@ Item {
         function open(): void { WaffleState.widgetsOpen = true }
     }
 
+    /// Waffle desktop clock and wallpaper editor.
+    IpcHandler {
+        target: "background"
+        enabled: Config.options?.panelFamily === "waffle" && Config.options?.enabledPanels.includes("wBackground")
+        /// Open or close desktop editing.
+        function setEditMode(enabled: bool): string {
+            GlobalStates.setWidgetEditMode(enabled)
+            return GlobalStates.widgetEditMode ? "edit mode on" : "edit mode off"
+        }
+        /// Toggle desktop editing.
+        function toggleEditMode(): string { return setEditMode(!GlobalStates.widgetEditMode) }
+    }
+
     component CriticalPanelLoader: LazyLoader {
         required property string identifier
         property bool extraCondition: true

@@ -124,6 +124,31 @@ Variants {
         WlrLayershell.namespace: "quickshell:wBackground"
         anchors { top: true; bottom: true; left: true; right: true }
         color: "transparent"
+        readonly property string outputName: modelData?.name ?? ""
+        readonly property bool editing: panelRoot._familyOwnsScreen && GlobalStates.widgetEditMode
+        property real editProgress: panelRoot.editing ? 1 : 0
+        Behavior on editProgress {
+            NumberAnimation { duration: Looks.effectiveDuration(240); easing.type: Easing.OutCubic }
+        }
+        readonly property real barInset: Looks.barReach(panelRoot.screen)
+        readonly property var editStage: [panelRoot.outputName, panelRoot.editProgress,
+            editControls.item?.reserveTop ?? 0, panelRoot.barAtBottom ? panelRoot.barInset : 0]
+        onEditStageChanged: DesktopEditStage.setStage(editStage[0], editStage[1], editStage[2], editStage[3])
+        readonly property var editCard: DesktopEditStage.cardFor(panelRoot.outputName, panelRoot.width, panelRoot.height)
+        readonly property bool ownsEditFocus: panelRoot.editing
+            && (GlobalStates.focusedScreen?.name ?? panelRoot.outputName) === panelRoot.outputName
+        WlrLayershell.keyboardFocus: PolkitService.active ? WlrKeyboardFocus.None : panelRoot.ownsEditFocus ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        onEditingChanged: {
+            if (panelRoot.ownsEditFocus) DesktopEditStage.park(panelRoot.outputName)
+            else if (!panelRoot.editing) DesktopEditStage.unpark()
+        }
+        Component.onDestruction: if (panelRoot.editProgress > 0) {
+            DesktopEditStage.setStage(panelRoot.outputName, 0, 0, 0)
+            DesktopEditStage.unpark()
+        }
+        Shortcut { sequence: "Escape"; enabled: panelRoot.ownsEditFocus; onActivated: GlobalStates.setWidgetEditMode(false) }
+        Shortcut { sequences: [StandardKey.Undo]; enabled: panelRoot.ownsEditFocus; onActivated: DesktopEditHistory.undo() }
+        Shortcut { sequences: [StandardKey.Redo]; enabled: panelRoot.ownsEditFocus; onActivated: DesktopEditHistory.redo() }
 
         readonly property int _wallpaperTransitionDurationMs: {
             const transitionBaseDuration = Config.options?.background?.transition?.duration ?? 800
@@ -228,8 +253,35 @@ Variants {
             return focusPresenceProgress * _blurTransitionFactor;
         }
 
+        Rectangle {
+            anchors.fill: parent
+            visible: panelRoot.editProgress > 0
+            opacity: panelRoot.editProgress * 0.92
+            color: Looks.colors.bg0
+        }
+
         Item {
             anchors.fill: parent
+            transform: [
+                Scale { xScale: panelRoot.editCard.s; yScale: panelRoot.editCard.s },
+                Translate { x: panelRoot.editCard.x; y: panelRoot.editCard.y }
+            ]
+            Rectangle {
+                anchors.fill: parent
+                visible: panelRoot.editProgress > 0
+                border.width: 1 / Math.max(0.2, panelRoot.editCard.s)
+                border.color: Looks.colors.bg0Border
+                color: "transparent"
+                z: 18
+            }
+            Image {
+                anchors.fill: parent
+                visible: panelRoot.editProgress > 0 && panelRoot.externalMainWallpaperActive
+                source: visible ? Wallpapers.stillUrlFor(panelRoot.wallpaperSourceRaw) : ""
+                fillMode: Wallpapers.imageFillFor(panelRoot.fillMode)
+                sourceSize: Qt.size(panelRoot.width, panelRoot.height)
+                asynchronous: true
+            }
 
             Item {
                 id: wallpaperContainer
@@ -467,6 +519,18 @@ Variants {
                     color: Qt.rgba(1, 1, 1, 0.5)
                     anchors.right: parent.right
                 }
+            }
+        }
+
+        Loader {
+            id: editControls
+            anchors.fill: parent
+            active: panelRoot.editing || panelRoot.editProgress > 0
+            enabled: panelRoot.editing
+            sourceComponent: WaffleDesktopControls {
+                screenData: panelRoot.screen
+                presentation: panelRoot.editProgress
+                topInset: panelRoot.barAtBottom ? 0 : panelRoot.barInset
             }
         }
     }
