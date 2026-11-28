@@ -131,12 +131,21 @@ Item {
     }
 
     // ── Room round the widget, in this item's pixels ──
+    // The desktop's free area (inside the bar and dock bands, inside the card when drawn over it): the toolbar never
+    // covers a shell body's band nor leaves the picture of the desktop it edits.
     readonly property real topNow: root.overlay ? (root.parent?.y ?? 0) + root.y : (root.widget?.y ?? 0)
     readonly property real leftNow: root.overlay ? (root.parent?.x ?? 0) + root.x : (root.widget?.x ?? 0)
-    readonly property real roomTop: root.overlay ? root.room.y : (root.widget?.placement.safeTop ?? 0)
-    readonly property real roomBottom: root.overlay ? root.room.y + root.room.height : (root.widget?.placement.safeBottom ?? 1080)
-    readonly property real roomLeft: root.overlay ? root.room.x : 0
-    readonly property real roomRight: root.overlay ? root.room.x + root.room.width : (root.widget?.scaledScreenWidth ?? 1920)
+    // The zone area: the work area less the bar and dock (free placement may still put a widget under them).
+    readonly property real safeTop: root.widget?.placement.zoneTop ?? 0
+    readonly property real safeBottom: root.widget?.placement.zoneBottom ?? (root.widget?.scaledScreenHeight ?? 1080)
+    readonly property real safeLeft: root.widget?.placement.zoneLeft ?? 0
+    readonly property real safeRight: root.widget?.placement.zoneRight ?? (root.widget?.scaledScreenWidth ?? 1920)
+    readonly property real roomTop: root.overlay ? Math.max(root.room.y, root.card.y + root.safeTop * root.card.s) : root.safeTop
+    readonly property real roomBottom: root.overlay ? Math.min(root.room.y + root.room.height, root.card.y + root.safeBottom * root.card.s)
+        : root.safeBottom
+    readonly property real roomLeft: root.overlay ? Math.max(root.room.x, root.card.x + root.safeLeft * root.card.s) : root.safeLeft
+    readonly property real roomRight: root.overlay ? Math.min(root.room.x + root.room.width, root.card.x + root.safeRight * root.card.s)
+        : root.safeRight
     function inside(x: real, w: real): real {
         return Math.max(root.roomLeft + 2 * root.gap, Math.min(root.roomRight - 2 * root.gap - w, x))
     }

@@ -5,6 +5,7 @@ import qs
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
+import qs.services
 
 // Material's size grip: a tonal tab on the bottom-right corner; dragging it shows the footprint it lands on.
 Item {
@@ -15,6 +16,10 @@ Item {
     readonly property real tab: 26
     property real reachWidth: 0
     property real reachHeight: 0
+    // Where Material's desk arranges, the chosen widget's outfit already sizes it (S M L, and its edge grips for a free
+    // size): the corner tab would be a third control, too small to read in the card.
+    readonly property bool covered: DesktopEditStage.hosted(root.widget.outputName) && root.widget.freeAllowed
+    enabled: !root.covered
 
     function sizeOf(name: string): size { return root.widget.footprintOf(name) }
     function nearest(width: real, height: real): string {
@@ -74,6 +79,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
+        visible: !root.covered
         radius: Appearance.rounding.full
         color: root.active || area.containsMouse ? Appearance.colors.colPrimary : Appearance.colors.colPrimaryContainer
         border.width: 2
