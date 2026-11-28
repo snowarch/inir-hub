@@ -8,6 +8,7 @@ import Quickshell
 import Quickshell.Widgets
 import qs.services
 import qs.modules.common
+import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.ii.kit
 import qs.modules.common.functions as CF
@@ -731,7 +732,7 @@ Item {
                 IconAction {
                     symbol: "lock"
                     tip: Translation.tr("Lock")
-                    onClicked: Quickshell.execDetached([Quickshell.shellPath("scripts/inir"), "lock", "activate"])
+                    onClicked: ShellExec.ipc("lock", "activate")
                 }
                 IconAction {
                     visible: !root.windowed
@@ -980,7 +981,8 @@ Item {
                     RailAction {
                         visible: root.classic
                         symbol: root.navEditMode ? "done" : "edit"
-                        label: root.navEditMode ? Translation.tr("Done") : Translation.tr("Arrange")
+                        // "Edit", not "Arrange": the Arrange page sits in this same list, a row above.
+                        label: root.navEditMode ? Translation.tr("Done") : Translation.tr("Edit")
                         toggled: root.navEditMode
                         onClicked: root.navEditMode = !root.navEditMode
                         StyledToolTip { text: root.navEditMode ? Translation.tr("Done arranging") : Translation.tr("Arrange this list") }

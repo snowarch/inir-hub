@@ -59,6 +59,61 @@ Item {
     readonly property bool glass: root.material === "glass"
     readonly property bool clear: root.material === "clear"
     readonly property bool opaque: !root.glass && !root.clear
+    // On Rin, desktop widgets sit in Background's Bottom layer above the Background wallpaper layer
+    // (awww or rinWallpaperHost), so Rin's chosen GPU Blur or Liquid Glass blurs and refracts static,
+    // shader, GIF and live video wallpapers natively with zero per-widget Qt blur FBOs.
+    readonly property var _hostWindow: root.QsWindow?.window ?? null
+    readonly property bool rinBlurUsable: CompositorService.isRin
+        && IrisCompositorBlur.usable
+        && IrisCompositorBlur.background !== "solid"
+        && IrisCompositorBlur.background !== "none"
+    readonly property bool compositorGlass: root.glass && !root.ownPlate
+        && Boolean(root._hostWindow?.compositorWidgetGlass)
+        && (IrisStyle.glassCompositor || root.rinBlurUsable)
+    readonly property bool rinLiquid: root.compositorGlass && IrisCompositorBlur.background === "liquid"
+    readonly property string _blurKey: String(root.widget.configEntryName ?? root.widget.objectName ?? "") + "@" + String(root)
+    function _syncCompositorBlur(): void {
+        const win = root._hostWindow
+        if (!win || typeof win.setWidgetBlurRect !== "function") return
+        if (!root.compositorGlass || !root.plated || !root.visible || !(root.width >= 8) || !(root.height >= 8)) {
+            win.clearWidgetBlurRect(root._blurKey)
+            return
+        }
+        const pos = root.mapToItem(win.contentItem, 0, 0)
+        win.setWidgetBlurRect(root._blurKey, {
+            item: root, x: pos.x, y: pos.y, width: root.width, height: root.height, radius: root.radius
+        })
+    }
+    onCompositorGlassChanged: root._syncCompositorBlur()
+    onPlatedChanged: root._syncCompositorBlur()
+    onVisibleChanged: root._syncCompositorBlur()
+    onWidthChanged: if (root.compositorGlass) root._syncCompositorBlur()
+    onHeightChanged: if (root.compositorGlass) root._syncCompositorBlur()
+    onRadiusChanged: if (root.compositorGlass) root._syncCompositorBlur()
+    Connections {
+        target: root.widget
+        ignoreUnknownSignals: true
+        function onXChanged(): void { if (root.compositorGlass) root._syncCompositorBlur() }
+        function onYChanged(): void { if (root.compositorGlass) root._syncCompositorBlur() }
+        function onVisibleChanged(): void { root._syncCompositorBlur() }
+    }
+    Connections {
+        target: root.widget?.parent ?? null
+        ignoreUnknownSignals: true
+        function onXChanged(): void { if (root.compositorGlass) root._syncCompositorBlur() }
+        function onYChanged(): void { if (root.compositorGlass) root._syncCompositorBlur() }
+    }
+    Timer {
+        id: blurSettleTimer
+        interval: 80
+        repeat: false
+        onTriggered: if (root.compositorGlass) root._syncCompositorBlur()
+    }
+    Component.onCompleted: if (root.compositorGlass) { Qt.callLater(root._syncCompositorBlur); blurSettleTimer.restart() }
+    Component.onDestruction: {
+        const win = root._hostWindow
+        if (win && typeof win.clearWidgetBlurRect === "function") win.clearWidgetBlurRect(root._blurKey)
+    }
     readonly property real strength: root.widget.look.surfaceOpacity(root.widget)
     // Glass and transparent faces over a light region turn over: frost and near-black ink instead of
     // a veil darkened until the glass is gone. An opaque plate keeps its own polarity.
@@ -81,6 +136,8 @@ Item {
     // A worn Design's glass keeps at least its own share of the plate, as every body's does (IrisDesign.glassTint).
     readonly property real veil: root.opaque ? root.strength
         : root.clear ? 0
+        : root.rinLiquid ? IrisStyle.liquidVeil(root.strength, root.readMaterial, root.readLevel, root.readSpread, root.lightBackdrop)
+        : root.compositorGlass ? Math.max(0.14, Math.min(0.46, root.strength * 0.44))
         : Math.max(IrisDesign.glassTint * root.strength, (root.paper ? IrisStyle.legibleVeil(root.readMaterial, root.frostLevel, root.readSpread, 1)
             : root.lightBackdrop ? IrisStyle.legibleFrost(root.readMaterial, root.frostLevel, root.readSpread, 1)
             : IrisStyle.legibleVeil(root.readMaterial, root.readLevel, root.readSpread, 1))
@@ -133,8 +190,24 @@ Item {
             : root.accent
     }
     readonly property color ink: root.stockInk ? stockLoader.item.ink : root.paper ? IrisStyle.text : root.lightBackdrop ? IrisStyle.inkOnLight : IrisStyle.light ? IrisStyle.inkOnDark : IrisStyle.text
-    readonly property color inkSecondary: IrisStyle.secondaryOf(root.ink)
-    readonly property color inkTertiary: IrisStyle.tertiaryOf(root.ink)
+    readonly property color inkSecondary: root.clearLevel(IrisStyle.secondaryOf(root.ink))
+    readonly property color inkTertiary: root.clearLevel(IrisStyle.tertiaryOf(root.ink))
+    // A clear face has no plate: a level of ink made by alpha mixes with the wallpaper under it, and a timer's "Ready"
+    // or a second figure sank into a busy patch. There each level takes the least alpha, from its own, that still reads
+    // 4.5:1 on the worst ground of its region (the brightest under light ink, the darkest under dark).
+    function clearLevel(level: color): color {
+        const seen = root.widget.regionBrightness
+        if (!root.clear || root.stockInk || seen < 0) return level
+        const ground = root.lightBackdrop ? Math.max(0, seen - root.readSpread) : Math.min(1, seen + root.readSpread)
+        const groundY = Math.pow(ground, 2.2)
+        const inkV = Math.pow(ColorUtils.relativeLuminance(root.ink), 1 / 2.2)
+        let alpha = level.a
+        for (; alpha < 1; alpha = Math.min(1, alpha + 0.02)) {
+            const mixedY = Math.pow(alpha * inkV + (1 - alpha) * ground, 2.2)
+            if ((Math.max(mixedY, groundY) + 0.05) / (Math.min(mixedY, groundY) + 0.05) >= 4.5) break
+        }
+        return ColorUtils.applyAlpha(root.ink, alpha)
+    }
     readonly property color fillQuiet: root.ownInk ? IrisStyle.fillQuietOf(root.ink) : IrisStyle.fillQuiet
     readonly property color fill: root.ownInk ? IrisStyle.fillOf(root.ink) : IrisStyle.fill
     readonly property color fillHover: root.ownInk ? IrisStyle.fillHoverOf(root.ink) : IrisStyle.fillHover
@@ -185,7 +258,7 @@ Item {
     Loader {
         id: glassLoader
         anchors.fill: parent
-        active: root.glass
+        active: root.glass && !root.compositorGlass && !(CompositorService.isRin && GlobalStates.widgetEditMode)
         visible: root.plated
         sourceComponent: ClippingRectangle {
             id: glassPane
@@ -198,7 +271,9 @@ Item {
             readonly property int layerRevision: glassPane.host?.wallpaperLayerRevision ?? 0
             readonly property int layerFrame: glassPane.host?.wallpaperLayerFrame ?? 0
             onLayerFrameChanged: if (!glassPane.moving) crop.scheduleUpdate()
-            readonly property bool moving: settling.running || GlobalStates.widgetEditMode
+            // Copied live only while it flies to or from the shelf by a transform; arranging otherwise moves it by its place
+            // (`at`, below), which retakes the copy.
+            readonly property bool moving: settling.running || Boolean(root.widget._shelfMoving)
                 || Boolean(glassPane.host?.wallpaperLayerAnimating)
             readonly property point at: {
                 void (root.widget.x + root.widget.y + (root.widget.parent?.x ?? 0) + (root.widget.parent?.y ?? 0))

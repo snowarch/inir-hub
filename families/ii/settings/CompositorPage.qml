@@ -196,7 +196,7 @@ ContentPage {
                         { displayName: Translation.tr("Dwindle"), value: "dwindle", icon: "dashboard" },
                         { displayName: Translation.tr("Main and stack"), value: "master", icon: "view_quilt" },
                         { displayName: Translation.tr("Floating"), value: "stacking", icon: "filter_none" }
-                    ]
+                    ].filter(option => CompositorConfig.layoutModes.includes(option.value))
                     currentValue: CompositorRows.layoutMode()
                     onSelected: newValue => CompositorConfig.set({ comp: "layout", key: "mode", fallback: "scrolling" }, newValue)
                 }
@@ -245,8 +245,8 @@ ContentPage {
             { group: "Shape", icon: "rounded_corner", title: Translation.tr("Shape") },
             { group: "Tabs", icon: "tab", title: Translation.tr("Tabs") },
             { group: "Title bars", icon: "web_asset", title: Translation.tr("Title bars") },
-            { group: "Glass behind apps", icon: "blur_on", title: Translation.tr("Glass behind apps") },
-            { group: "Movement", icon: "animation", title: Translation.tr("Movement") },
+            { group: "Glass behind apps", icon: "blur_on", title: CompositorService.isRin ? Translation.tr("Glass & liquid effects") : Translation.tr("Glass behind apps") },
+            { group: "Movement", icon: "animation", title: CompositorService.isRin ? Translation.tr("Overview & movement") : Translation.tr("Movement") },
             { group: "Keyboard", icon: "keyboard", title: Translation.tr("Keyboard") },
             { group: "Mouse", icon: "mouse", title: Translation.tr("Mouse") },
             { group: "Trackpad", icon: "touchpad_mouse", title: Translation.tr("Trackpad") },

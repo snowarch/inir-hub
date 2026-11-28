@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects as GE
 import Quickshell
+import qs
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
@@ -85,7 +86,7 @@ Rectangle {
                 iconName: "settings",
                 text: Translation.tr("Taskbar settings"),
                 action: () => {
-                    Quickshell.execDetached([Quickshell.shellPath("scripts/inir"), "settings"])
+                    GlobalStates.toggleSettings()
                 }
             }
         ]
@@ -94,7 +95,8 @@ Rectangle {
     // Glass background for aurora/angel styles
     GlassBackground {
         anchors.fill: parent
-        visible: root.glassActive && !root.nativeBlurActive && !Looks.gameModeMinimal
+        visible: root.glassActive && !Looks.gameModeMinimal
+        compositorBacked: root.nativeBlurActive
         radius: root.radius
         screenX: Looks.barGap
         screenY: root.barAtBottom ? (root._screenH - root.height - Looks.barGap) : Looks.barGap

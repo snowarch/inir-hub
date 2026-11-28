@@ -100,7 +100,7 @@ Item {
     readonly property bool deskShown: ["layout", "windows", "glass"].includes(root.pageId) && CompositorConfig.available && CompositorConfig.output !== null
     // What a page shows before its groups: the person's own thing, as it is now.
     readonly property Component hero: PrismState.searching ? null
-        : (({ general: homeHero, wallpaper: wallpaperHero, colour: colourHero, typeIcons: typeHero, lock: lockHero })[root.pageId]
+        : (({ general: homeHero, wallpaper: wallpaperHero, colour: colourHero, typeIcons: typeHero, lock: lockHero, login: loginHero })[root.pageId]
             ?? (root.keyboardShown ? keyboardHero : root.displayShown ? displayHero : root.deskShown ? deskHero : root.lead ? leadHero : null))
     // What acts on the page's own thing, at the head: arrange the Control Center, send a notice, take the screen.
     readonly property var pageActions: ({
@@ -167,6 +167,20 @@ Item {
         glider.start()
     }
     NumberAnimation { id: glider; target: centre; property: "contentY"; duration: PrismTheme.ms(360); easing.type: Easing.OutCubic }
+    function cancelAim(): void {
+        glider.stop()
+        aimLater.stop()
+        root.aimed = ""
+        root.aimUntil = 0
+    }
+    Connections {
+        target: Config
+        function onRevisionChanged(): void { root.cancelAim() }
+    }
+    Connections {
+        target: CompositorConfig
+        function onRevisionChanged(): void { root.cancelAim() }
+    }
     // The page under a group asked for is still growing (cards are placed over a few frames): aim again once it rests.
     Timer {
         id: aimLater
@@ -399,7 +413,15 @@ Item {
             contentHeight: content.y + content.implicitHeight + PrismTheme.dp(96)
             boundsBehavior: Flickable.StopAtBounds
             clip: true
-            onContentHeightChanged: { if (Date.now() < root.aimUntil) aimLater.restart(); readLater.restart() }
+            onMovingChanged: if (centre.moving) root.cancelAim()
+            onContentHeightChanged: {
+                if (Date.now() < root.aimUntil) aimLater.restart()
+                else if (!glider.running && centre.contentHeight > 0) {
+                    const maxScroll = Math.max(0, centre.contentHeight - centre.height)
+                    if (centre.contentY > maxScroll) centre.contentY = maxScroll
+                }
+                readLater.restart()
+            }
             onContentYChanged: readLater.restart()
             // Over glass the rows fade out through a mask, as the sidebar's do: a band of the fill would stand darker
             // than the glass, and rows cut square at the edge read as a fault (his 11-21).
@@ -421,6 +443,7 @@ Item {
                 transform: Translate { y: Math.round((1 - root.enter) * PrismTheme.dp(14)) }
 
                 PrismPageHead {
+                    id: pageHead
                     width: content.width
                     plain: PrismState.searching
                     person: root.home
@@ -571,6 +594,9 @@ Item {
             flick: centre
             anchors.fill: centre
             reach: PrismTheme.dp(36)
+            // Rows that run under the window's keys are gone before they reach them.
+            headReach: chrome.overRows ? chrome.y + chrome.height + PrismTheme.dp(12) : PrismTheme.dp(36)
+            Behavior on headReach { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
             veil: PrismTheme.glass ? "transparent" : PrismTheme.canvas
             // The veil alone: a blurred band read the page into a texture on every scrolled frame (11-11).
             blurs: false
@@ -580,21 +606,26 @@ Item {
 
         // The window's own keys, where every window keeps them: as a window or over the desktop, the whole room, close.
         // With the side column open they head it, plain on its ground, so a scrolled card never runs under them; without
-        // it they stand inside the page art's top corner, smoked, so they never hang half off its edge.
+        // it they stand inside the page art's top corner, smoked, so they never hang half off its edge. As the page
+        // scrolls they ride the art up to the window's corner and stay there; once the art has gone from under them they
+        // turn plain, and the rows fade out before they reach them (centreEdge's head).
         Row {
             id: chrome
             readonly property bool plain: PrismState.searching || root.asideOpen
+            readonly property real artBottom: content.y + pageHead.y + pageHead.height - centre.contentY
+            readonly property bool overRows: !chrome.plain && chrome.artBottom < chrome.y + chrome.height + PrismTheme.dp(8)
+            readonly property bool bare: chrome.plain || chrome.overRows
             anchors.right: parent.right
             anchors.rightMargin: chrome.plain ? PrismTheme.dp(14)
                 : Math.round((centre.width - root.measure) / 2) + PrismTheme.dp(14)
-            y: chrome.plain ? PrismTheme.dp(14) : PrismTheme.dp(24) + PrismTheme.dp(14)
+            y: chrome.plain ? PrismTheme.dp(14) : Math.max(PrismTheme.dp(14), content.y + PrismTheme.dp(14) - centre.contentY)
             z: 5
             spacing: PrismTheme.dp(2)
             PrismRound {
                 visible: root.asideFits
-                ghost: chrome.plain
-                overArt: !chrome.plain
-                smoked: !chrome.plain
+                ghost: chrome.bare
+                overArt: !chrome.bare
+                smoked: !chrome.bare
                 glyph: root.asideOpen ? "right_panel_close" : "right_panel_open"
                 glyphSize: PrismTheme.dp(17)
                 Accessible.role: Accessible.Button
@@ -602,9 +633,9 @@ Item {
                 onClicked: root.toggleAside()
             }
             PrismRound {
-                ghost: chrome.plain
-                overArt: !chrome.plain
-                smoked: !chrome.plain
+                ghost: chrome.bare
+                overArt: !chrome.bare
+                smoked: !chrome.bare
                 glyph: root.windowed ? "picture_in_picture_center" : "open_in_new"
                 glyphSize: PrismTheme.dp(17)
                 Accessible.role: Accessible.Button
@@ -613,9 +644,9 @@ Item {
             }
             PrismRound {
                 visible: root.windowed
-                ghost: chrome.plain
-                overArt: !chrome.plain
-                smoked: !chrome.plain
+                ghost: chrome.bare
+                overArt: !chrome.bare
+                smoked: !chrome.bare
                 glyph: "remove"
                 glyphSize: PrismTheme.dp(17)
                 Accessible.role: Accessible.Button
@@ -623,9 +654,9 @@ Item {
                 onClicked: root.minimizeRequested()
             }
             PrismRound {
-                ghost: chrome.plain
-                overArt: !chrome.plain
-                smoked: !chrome.plain
+                ghost: chrome.bare
+                overArt: !chrome.bare
+                smoked: !chrome.bare
                 glyph: root.windowed || !PrismState.wide ? "open_in_full" : "close_fullscreen"
                 glyphSize: PrismTheme.dp(16)
                 Accessible.role: Accessible.Button
@@ -633,9 +664,9 @@ Item {
                 onClicked: root.windowed ? root.growRequested() : (PrismState.wide = !PrismState.wide)
             }
             PrismRound {
-                ghost: chrome.plain
-                overArt: !chrome.plain
-                smoked: !chrome.plain
+                ghost: chrome.bare
+                overArt: !chrome.bare
+                smoked: !chrome.bare
                 glyph: "close"
                 glyphSize: PrismTheme.dp(18)
                 Accessible.role: Accessible.Button
@@ -660,6 +691,7 @@ Item {
     Component { id: typeHero; PrismTypeHero { onPickGroup: title => root.showGroup(title) } }
     Component { id: leadHero; PrismLead { page: root.pageId } }
     Component { id: lockHero; PrismLockHero { onAction: id => root.act(id); onPickGroup: title => root.showGroup(title) } }
+    Component { id: loginHero; PrismLoginHero {} }
     // Displays: the screen itself, live, then the page's own switches.
     Component {
         id: displayHero

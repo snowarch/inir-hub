@@ -1,7 +1,23 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.34.28",
+    "version": "2.34.39",
     "changes": {
+    "2.34.39": ["Edit Desktop stages the native clock and wallpapers, with undo and redo for the clock"],
+    "2.34.38": [
+      "Buttons that act on the shell run inside it, with no process started; the rest call the inir command directly"
+    ],
+    "2.34.37": [
+      "Settings buttons open Settings in the shell itself, with no script in between"
+    ],
+    "2.34.36": [
+      "Album art in Widgets, the media OSD and the lock screen keeps the old cover until the next is ready, with rounded corners"
+    ],
+      "2.34.35": ["On Rin the taskbar and its menus wear the compositor's glass under their own veil."],
+      "2.34.34": ["App rules work on Rin."],
+      "2.34.33": ["The focused window's pill stays right when another window of the app is minimized"],
+      "2.34.32": ["A minimized window shows one dimmed pill, not two"],
+      "2.34.31": ["Taskbar buttons glow when an app asks for attention; a click goes to that window"],
+      "2.34.30": ["Shortcuts read in your language: each bind and its group"],
       "2.34.28": ["All apps: a name with an accent files under its plain letter, so É sits with E"],
       "2.34.27": ["Clipboard: each entry is a card that says if it is text, a link, an image or pinned; a friendly empty state; keys on chips"],
       "2.34.26": ["All apps: one search, a letter opens the alphabet to jump through the list, pinned apps wear a dot, a right click pins"],

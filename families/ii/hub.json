@@ -1,7 +1,25 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.36.8",
+    "version": "2.36.19",
     "changes": {
+    "2.36.19": ["Edit Desktop has a wallpaper strip with live preview and a separate remembered arrangement"],
+    "2.36.18": [
+      "Buttons that act on the shell run inside it, with no process started; the rest call the inir command directly"
+    ],
+    "2.36.17": [
+      "Settings buttons open Settings in the shell itself, with no script in between",
+      "Settings' rail names its reorder button Edit, apart from the Arrange page above it"
+    ],
+    "2.36.16": [
+      "The rest screen's spinning cover keeps the old one until the next track's is ready: no blank flash"
+    ],
+    "2.36.15": [
+      "Widget edit mode: the blurred surface crossfades to a picked wallpaper instead of flashing"
+    ],
+      "2.36.14": ["Widget edit mode: a wallpaper picked there applies on Done, Escape puts the old one back"],
+      "2.36.13": ["App rules work on Rin."],
+      "2.36.12": ["Workspaces show a badge when a window asks for attention"],
+      "2.36.10": ["Cheatsheet settings read in your language: each bind and its group"],
       "2.36.8": ["The bar's distro icon and the sidebar profile's banner, avatar and icons draw sharp, on whole pixels"],
       "2.36.7": ["Links and the Anki pages open from Settings as fast as apps from the launcher, outside the shell"],
       "2.36.6": ["Settings lists every installed family from the Hub next to the three built in"],

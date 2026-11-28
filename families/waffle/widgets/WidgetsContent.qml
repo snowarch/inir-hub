@@ -42,12 +42,12 @@ WBarAttachedPanelContent {
             AppLauncher.launch("terminal")
             break
         case "settings":
-            ShellExec.execDetachedArgs([Quickshell.shellPath("scripts/inir"), "settings"], "Open iNiR settings")
+            GlobalStates.toggleSettings()
             break
         case "wallpaper": {
             const useMain = Config.options?.waffles?.background?.useMainWallpaper ?? true
             Config.setNestedValue("wallpaperSelector.selectionTarget", useMain ? "main" : "waffle")
-            Quickshell.execDetached([Quickshell.shellPath("scripts/inir"), "wallpaperSelector", "toggle"])
+            ShellExec.ipc("wallpaperSelector", "toggle")
             break
         }
         case "screenshot":
@@ -145,7 +145,7 @@ WBarAttachedPanelContent {
                             implicitSize: Looks.dp(16)
                         }
                         onClicked: {
-                            Quickshell.execDetached([Quickshell.shellPath("scripts/inir"), "settings"])
+                            GlobalStates.toggleSettings()
                             WaffleState.widgetsOpen = false
                         }
                     }
@@ -596,27 +596,26 @@ WBarAttachedPanelContent {
                         spacing: Looks.dp(16)
 
                         // Album art
-                        Rectangle {
+                        ClippingRectangle {
                             Layout.preferredWidth: Looks.dp(108)
                             Layout.preferredHeight: Looks.dp(108)
                             radius: Looks.radius.xLarge
                             color: Looks.colors.bg1Base
-                            clip: true
 
-                            Image {
+                            StyledImage {
                                 id: mediaArtImage
                                 anchors.fill: parent
                                 source: MediaArtwork.displaySource
                                 fillMode: Image.PreserveAspectCrop
                                 asynchronous: true
                                 cache: false
-                                visible: MediaArtwork.ready && status === Image.Ready
+                                visible: MediaArtwork.ready && mediaArtImage.painted
                             }
                             FluentIcon {
                                 anchors.centerIn: parent
                                 icon: "music-note-2"
                                 implicitSize: Looks.dp(40)
-                                visible: !MediaArtwork.ready || mediaArtImage.status !== Image.Ready
+                                visible: !MediaArtwork.ready || !mediaArtImage.painted
                             }
                         }
 

@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import qs.services
 import qs.modules.common
+import qs.modules.common.functions
 import qs.modules.waffle.looks
 import qs.modules.waffle.settings
 
@@ -20,11 +21,7 @@ WSettingsPage {
         "waffleBar", "")
 
     function openLiveEditor(): void {
-        Quickshell.execDetached([
-            Quickshell.shellPath("scripts/inir"),
-            "shellLayout",
-            "open"
-        ])
+        ShellExec.ipc("shellLayout", "open")
         Qt.quit()
     }
 
@@ -38,6 +35,21 @@ WSettingsPage {
             description: Translation.tr("Show the real taskbar and placement targets on the desktop")
             buttonText: Translation.tr("Open editor")
             onButtonClicked: root.openLiveEditor()
+        }
+    }
+
+    WSettingsCard {
+        title: Translation.tr("Edit Desktop")
+        icon: "desktop"
+
+        WSettingsButton {
+            label: Translation.tr("Edit Desktop")
+            icon: "desktop"
+            buttonText: Translation.tr("Open editor")
+            onButtonClicked: {
+                ShellExec.ipc("background", "setEditMode", "true")
+                Qt.quit()
+            }
         }
     }
 

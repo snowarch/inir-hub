@@ -47,6 +47,7 @@ Scope {
             mask: Region {
                 item: headBody
                 Region { item: shelfBody }
+                Region { item: wallpaperHit }
                 Region { item: sheetHit }
                 Region { item: keysHit }
                 Region { item: rightGripHit }
@@ -58,6 +59,10 @@ Scope {
                 y: at.y
                 width: at.width
                 height: at.height
+            }
+            Hit {
+                id: wallpaperHit
+                at: Qt.rect(wallpapers.hitRect.x, wallpapers.y + wallpapers.hitRect.y, wallpapers.hitRect.width, wallpapers.hitRect.height)
             }
             Hit { id: keysHit; at: chosen.item?.keysRect ?? Qt.rect(0, 0, 0, 0) }
             Hit { id: rightGripHit; at: chosen.item?.rightGripRect ?? Qt.rect(0, 0, 0, 0) }
@@ -94,7 +99,7 @@ Scope {
             // ── The card between the toolbar and the shelf; windows step aside ──
             readonly property real margin: 14
             readonly property var stageNow: [desk.outputName, Math.max(0, Math.min(1, desk.p)),
-                desk.margin + headBody.height, desk.margin + shelfBody.height]
+                wallpapers.y + (wallpapers.visible ? wallpapers.reserveTop : 0), desk.margin + shelfBody.height]
             onStageNowChanged: DesktopEditStage.setStage(desk.stageNow[0], desk.stageNow[1], desk.stageNow[2], desk.stageNow[3])
             readonly property bool parks: desk.present && (GlobalStates.focusedScreen?.name ?? desk.outputName) === desk.outputName
             onParksChanged: if (desk.parks) DesktopEditStage.park(desk.outputName)
@@ -304,7 +309,7 @@ Scope {
                         colBackground: Appearance.colors.colPrimary
                         colBackgroundHover: Appearance.colors.colPrimaryHover
                         Accessible.name: Translation.tr("Done")
-                        onClicked: GlobalStates.setWidgetEditMode(false)
+                        onClicked: DesktopEditHistory.finish()
                         contentItem: Row {
                             id: doneRow
                             anchors.centerIn: parent
@@ -325,6 +330,23 @@ Scope {
                         }
                     }
                 }
+            }
+
+            EditWallpaperStrip {
+                id: wallpapers
+                anchors.fill: parent
+                anchors.topMargin: desk.margin + headBody.height
+                screenData: desk.screen
+                presentation: desk.p
+                palette: ({
+                    accent: Appearance.colors.colPrimary,
+                    inkOnAccent: Appearance.colors.colOnPrimary,
+                    onMedia: Appearance.colors.colOnLayer2,
+                    onMediaFill: Appearance.colors.colOutlineVariant,
+                    onMediaTertiary: Appearance.colors.colOutline,
+                    veil: Appearance.colors.colLayer2,
+                    veilStrong: Appearance.colors.colLayer2Hover
+                })
             }
 
             // ── The shelf ──
@@ -393,7 +415,7 @@ Scope {
                 anchors.fill: parent
                 outputName: desk.outputName
                 card: desk.card
-                avoidTop: Qt.rect(headBody.x, headBody.y, headBody.width, headBody.height)
+                avoidTop: Qt.rect(0, 0, desk.width, wallpapers.y + (wallpapers.visible ? wallpapers.reserveTop : 0))
                 avoidBottom: Qt.rect(shelfBody.x, shelfBody.y, shelfBody.width, shelfBody.height)
             }
             Item {

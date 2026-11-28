@@ -4,6 +4,7 @@ import Quickshell
 import qs
 import qs.services
 import qs.modules.common
+import qs.modules.common.functions
 import qs.modules.iris.settings
 import qs.modules.iris.prism.core
 
@@ -106,7 +107,9 @@ Singleton {
         capture: { tiles: [["regionSelector.targetRegions.windows", "web_asset"], ["regionSelector.annotation.useSatty", "draw"], ["search.imageSearch.useCircleSelection", "gesture"]] },
         display: { tiles: [["light.night.enabled", "nightlight"], ["light.night.automatic", "schedule"], ["light.antiFlashbang.enable", "flash_off"]] },
         sources: { tiles: [["weather.enable", "partly_cloudy_day"], ["calendar.externalSync.enable", "calendar_month"], ["shellUpdates.enabled", "system_update"]] },
-        player: { tiles: [["background.edgeWidgets.organic.enable", "graphic_eq"], ["background.edgeWidgets.organic.audioReactive", "equalizer"]] }    })
+        player: { tiles: [["background.edgeWidgets.organic.enable", "graphic_eq"], ["background.edgeWidgets.organic.audioReactive", "equalizer"]] },
+        anime: { scene: "anime", tiles: [["iris.bubbles.extras.anime.enable", "live_tv"], ["iris.bubbles.extras.watching.enable", "play_circle"], ["iris.appearance.anime.enabled", "palette"]] }
+    })
     // The page a row of IrisOptions' `section`, group `group` lives on.
     function pageOf(section: string, group: string): string {
         const list = root.chapters[section]
@@ -144,12 +147,24 @@ Singleton {
             for (const id of extras.filter(id => root.dress[id].after === section.id)) add(id, null, section.id)
         }
         // The compositor's pages stand together after the desktop's, in their own order, wherever their areas sit.
-        const own = out.filter(page => page.cluster === 5).sort((a, b) => a.order - b.order)
+        const bare = root.bareCompositorPages.split(",")
+        const own = out.filter(page => page.cluster === 5 && !bare.includes(page.pageId)).sort((a, b) => a.order - b.order)
         const rest = out.filter(page => page.cluster !== 5)
         const at = rest.reduce((last, page, i) => page.cluster <= 1 ? i : last, -1) + 1
         return rest.slice(0, at).concat(own, rest.slice(at))
     }
     readonly property var ids: root.pages.map(page => page.pageId)
+    // The pages whose rows the compositor in use shows none of (Glass on one without blur): left out, never drawn
+    // empty. A string, so the page list is rebuilt only when the set itself changes.
+    readonly property string bareCompositorPages: {
+        const seen = ({})
+        for (const row of root.rows) {
+            if (!row.spec || row.spec.notice) continue
+            if (!(row.page in seen)) seen[row.page] = false
+            if (!seen[row.page] && IrisOptions.shown(row.spec)) seen[row.page] = true
+        }
+        return Object.keys(seen).filter(id => !seen[id]).sort().join(",")
+    }
 
     // ── Rows. Every IrisOptions row once, as a line of the chart: its spec, the page and group it lives in, the key
     // that names it and the cover it wears. Home's "Every day" copies are Prism's tiles, not rows; Settings window's
@@ -210,8 +225,9 @@ Singleton {
                 glyph: root.coverOf(spec),
                 get choices() { return spec.choices ?? [] },
                 keywords: Array.from(spec.keywords ?? []),
-                // Drawn by the page's stage (the keyboard), not again among the rows; search still finds it.
-                onStage: String(spec.view ?? "").endsWith("IrisKeyboardMap.qml")
+                // Drawn by the page's stage (the keyboard, the login's styles), not again among the rows; search still
+                // finds it.
+                onStage: String(spec.view ?? "").endsWith("IrisKeyboardMap.qml") || path === "lock.loginStyle"
             })
         }
         // One home per option (his 11-10: "cosas que están repetidas por cualquier lado"): where IrisOptions lists
@@ -574,6 +590,6 @@ Singleton {
     function runShow(page: var): void {
         if (!page?.show) return
         GlobalStates.settingsOverlayOpen = false
-        Quickshell.execDetached([Quickshell.shellPath("scripts/inir"), String(page.show.target), String(page.show.fn)])
+        ShellExec.ipc(String(page.show.target), String(page.show.fn))
     }
 }

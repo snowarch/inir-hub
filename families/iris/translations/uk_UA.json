@@ -1,4 +1,7 @@
 {
+  "Glass style": "Стиль скла",
+  "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "Як вбудований огляд розташовує вікна (Mod+Tab; 1–4 перемикають наживо).",
+  "Mute the microphone": "Вимкнути мікрофон",
   "Legibility": "Розбірливість",
   "Use as accent": "Зробити акцентом",
   "The voice of iRiS: alerts, startup, the lock and the interface.": "Голос iRiS: сповіщення, запуск, блокування й інтерфейс.",
@@ -1680,7 +1683,6 @@
   "Nothing OS": "Nothing OS",
   "Volume and brightness": "Гучність і яскравість",
   "Size: %1": "Розмір: %1",
-  "Shelf pages": "Сторінки полиці",
   "Hide automatically": "Приховувати автоматично",
   "Play something and it shows here": "Увімкніть щось, і воно з’явиться тут",
   "Nothing waiting on you": "Нічого не чекає",
@@ -2592,7 +2594,6 @@
   "A split keeps its direction when resized.": "Поділ зберігає напрямок під час зміни розміру.",
   "An edge fills half; a corner, a quarter.": "Край заповнює половину; кут — чверть.",
   "How one app's windows open.": "Як відкриваються вікна цього застосунку.",
-  "What shows through is frosted.": "Те, що видно крізь вікно, стає матовим.",
   "Frosts what shows through every window.": "Розмиває все, що видно крізь кожне вікно.",
   "Borders never show through a see-through window.": "Рамки ніколи не просвічують крізь напівпрозоре вікно.",
   "Picking the current one goes back.": "Вибір поточного робочого простору повертає назад.",
@@ -2637,7 +2638,6 @@
   "Search what is on the screen": "Шукати те, що на екрані",
   "Screenshot of the whole screen": "Знімок усього екрана",
   "Screenshot of a window": "Знімок вікна",
-  "Mute the microphone": "Вимкнути мікрофон",
   "Brighter": "Яскравіше",
   "Dimmer": "Тьмяніше",
   "Search apps and more": "Пошук програм і не тільки",
@@ -2669,7 +2669,6 @@
   "What each button does": "Що робить кожна кнопка",
   "Left button": "Ліва кнопка",
   "Right button": "Права кнопка",
-  "Wheel": "Коліщатко",
   "Wheel press": "Натискання коліщатка",
   "Wheel tilt": "Нахил коліщатка",
   "Opens the menu": "Відкриває меню",
@@ -2709,5 +2708,9 @@
   "Swap with the accent": "Поміняти з акцентом",
   "The accent takes the highlight's colour, and the highlight the accent's.": "Акцент бере колір виділення, а виділення — колір акценту.",
   "Control Center sliders filled in grey or in one of your colours.": "Повзунки Центру керування сірі або в одному з ваших кольорів.",
-  "The artwork's, one of your colours, the wallpaper's or ink.": "Колір обкладинки, один із ваших кольорів, колір шпалер або чорнило."
+  "The artwork's, one of your colours, the wallpaper's or ink.": "Колір обкладинки, один із ваших кольорів, колір шпалер або чорнило.",
+  "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin використовує власні клавіші, доки не підключено клавіші iNiR: зміна тут підключить їх",
+  "Back to widgets": "Назад до віджетів",
+  "Customize Desktop": "Налаштувати стільницю",
+  "Search widgets...": "Пошук віджетів..."
 }
