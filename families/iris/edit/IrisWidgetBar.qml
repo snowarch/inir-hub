@@ -107,7 +107,8 @@ Item {
         sequence: "Escape"
         enabled: root.holdsKeyboard
         onActivated: {
-            if (root.confirmingClear) { root.confirmingClear = false }
+            if (presetsLoader.item?.naming) presetsLoader.item.naming = ""
+            else if (root.confirmingClear) { root.confirmingClear = false }
             else if (root.searchQuery.length > 0) searchBox.clear()
             else if (root.onOptionsPage && optionsLoader.item?.clearSearch()) {}
             else if (root.inspecting || root.selecting) {

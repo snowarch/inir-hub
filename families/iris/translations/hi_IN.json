@@ -1,6 +1,5 @@
 {
   "Glass style": "ग्लास का अंदाज",
-  "Open wallpaper gallery": "वॉलपेपर गैलरी खोलें",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "नेटिव ओवरव्यू विंडो कैसे व्यवस्थित करता है (Mod+Tab; 1–4 से तुरंत बदलें)।",
   "Mute the microphone": "माइक्रोफ़ोन म्यूट करें",
   "Legibility": "सुपाठ्यता",
@@ -2713,6 +2712,5 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "जब तक iNiR की कुंजियाँ नहीं जुड़तीं, Rin अपनी कुंजियाँ चलाता है: यहाँ एक बदलाव उन्हें जोड़ देता है",
   "Back to widgets": "विजेट्स पर वापस जाएँ",
   "Customize Desktop": "डेस्कटॉप कस्टमाइज़ करें",
-  "Search widgets...": "विजेट्स खोजें...",
-  "Preview: Done applies it": "पूर्वावलोकन: हो गया दबाने पर लागू होगा"
+  "Search widgets...": "विजेट्स खोजें..."
 }

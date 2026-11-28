@@ -1,6 +1,5 @@
 {
   "Glass style": "Gaya kaca",
-  "Open wallpaper gallery": "Buka galeri wallpaper",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "Cara ikhtisar asli menata jendela (Mod+Tab; 1–4 ganti langsung).",
   "Mute the microphone": "Bisukan mikrofon",
   "Legibility": "Keterbacaan",
@@ -2713,6 +2712,5 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin memakai tombolnya sendiri sampai tombol iNiR terpasang: satu perubahan di sini memasangnya",
   "Back to widgets": "Kembali ke widget",
   "Customize Desktop": "Sesuaikan Desktop",
-  "Search widgets...": "Cari widget...",
-  "Preview: Done applies it": "Pratinjau: Selesai menerapkannya"
+  "Search widgets...": "Cari widget..."
 }

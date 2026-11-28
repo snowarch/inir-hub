@@ -1,6 +1,5 @@
 {
   "Glass style": "Phong cách kính",
-  "Open wallpaper gallery": "Mở thư viện hình nền",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "Cách tổng quan sắp xếp cửa sổ (Mod+Tab; 1–4 đổi trực tiếp).",
   "Mute the microphone": "Tắt tiếng micrô",
   "Legibility": "Mức độ dễ đọc",
@@ -2713,6 +2712,5 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin dùng phím riêng cho đến khi phím của iNiR được đưa vào: một thay đổi ở đây sẽ đưa chúng vào",
   "Back to widgets": "Quay lại tiện ích",
   "Customize Desktop": "Tùy chỉnh màn hình nền",
-  "Search widgets...": "Tìm tiện ích...",
-  "Preview: Done applies it": "Xem trước: Đã xong để áp dụng"
+  "Search widgets...": "Tìm tiện ích..."
 }

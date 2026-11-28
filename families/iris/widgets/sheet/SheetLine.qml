@@ -20,7 +20,7 @@ Item {
     property real controlWidth: control.children.length > 0 ? control.children[0].implicitWidth : 0
     default property alias control: control.data
     property alias under: underBox.data
-    readonly property bool hovered: hover.hovered
+    readonly property bool hovered: root.tappable && hover.hovered
     signal tapped()
     // The lit number of a changed line puts its factory value back.
     signal restore()
@@ -35,11 +35,13 @@ Item {
     implicitHeight: line.height + (root.underHeight > 0 ? root.underHeight + PrismTheme.dp(12) : 0)
     Behavior on implicitHeight { NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic } }
 
-    HoverHandler { id: hover; cursorShape: root.tappable ? Qt.PointingHandCursor : Qt.ArrowCursor }
+    HoverHandler { id: hover; enabled: root.tappable; cursorShape: Qt.PointingHandCursor }
     Rectangle {
-        anchors.fill: parent
-        anchors.leftMargin: -PrismTheme.dp(8)
-        anchors.rightMargin: -PrismTheme.dp(8)
+        anchors.fill: line
+        anchors.leftMargin: -PrismTheme.dp(4)
+        anchors.rightMargin: -PrismTheme.dp(4)
+        anchors.topMargin: PrismTheme.dp(2)
+        anchors.bottomMargin: PrismTheme.dp(2)
         radius: PrismTheme.dp(12)
         color: root.tappable && tap.pressed ? (root.danger ? Qt.alpha(PrismTheme.tint("red"), 0.18) : PrismTheme.fillPress)
             : root.hovered ? (root.danger ? Qt.alpha(PrismTheme.tint("red"), 0.1) : PrismTheme.fill) : "transparent"

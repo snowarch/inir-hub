@@ -8,6 +8,8 @@ Item {
     property string text: ""
     property string placeholder: ""
     property string glyph: ""
+    property int textSize: PrismTheme.small
+    property bool outlined: false
     property bool commitOnEdit: false
     property alias input: input
     signal committed(string text)
@@ -25,6 +27,8 @@ Item {
         id: pill
         anchors.fill: parent
         hovered: area.containsMouse || input.activeFocus
+        border.width: root.outlined ? 1 : 0
+        border.color: PrismTheme.fillHover
     }
     Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -64,7 +68,7 @@ Item {
         selectionColor: PrismTheme.accent
         selectedTextColor: PrismTheme.inkAccent
         font.family: PrismTheme.fontMain
-        font.pixelSize: PrismTheme.small
+        font.pixelSize: root.textSize
         clip: true
         text: root.text
         onAccepted: { root.entered(text); root.committed(text); focus = false }
@@ -82,7 +86,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: root.placeholder
             color: PrismTheme.ink2
-            font.pixelSize: PrismTheme.small
+            font.pixelSize: root.textSize
         }
     }
     MouseArea {

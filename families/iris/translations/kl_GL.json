@@ -1,6 +1,5 @@
 {
   "Glass style": "Glasip isikkua",
-  "Open wallpaper gallery": "Tunuliaquttat ammakkit",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "Takutitsinerup igalaasat inissinnerat (Mod+Tab; 1–4).",
   "Mute the microphone": "Mikrofoni nipeqanngitsoortiguk",
   "Legibility": "Atuaruminassuseq",
@@ -2713,6 +2712,5 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin-ip tasti-ni namminerisamik atorpai iNiR-ip tasti-ii ilanngutinnginneranni: maani allannguineq ilanngussavai",
   "Back to widgets": "Widgetinut uterit",
   "Customize Desktop": "Desktopimik naleqqussaaneq",
-  "Search widgets...": "Widgetinik ujarlerit...",
-  "Preview: Done applies it": "Takussutissaq: Naammassivoq tooruk atuutilersinniarlugu"
+  "Search widgets...": "Widgetinik ujarlerit..."
 }

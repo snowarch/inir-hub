@@ -1,6 +1,5 @@
 {
   "Glass style": "Estilo del cristal",
-  "Open wallpaper gallery": "Abrir galería de fondos",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "Cómo organiza las ventanas la vista general nativa (Mod+Tab; 1–4 cambia en vivo).",
   "Mute the microphone": "Silenciar el micrófono",
   "Legibility": "Legibilidad",
@@ -2713,6 +2712,5 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin usa sus propias teclas hasta que entren las de iNiR: un cambio aquí las pone",
   "Back to widgets": "Volver a widgets",
   "Customize Desktop": "Personalizar escritorio",
-  "Search widgets...": "Buscar widgets...",
-  "Preview: Done applies it": "Vista previa: se aplica con Listo"
+  "Search widgets...": "Buscar widgets..."
 }

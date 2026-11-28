@@ -1,6 +1,5 @@
 {
   "Glass style": "Стиль скла",
-  "Open wallpaper gallery": "Відкрити галерею шпалер",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "Як вбудований огляд розташовує вікна (Mod+Tab; 1–4 перемикають наживо).",
   "Mute the microphone": "Вимкнути мікрофон",
   "Legibility": "Розбірливість",
@@ -2713,6 +2712,5 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin використовує власні клавіші, доки не підключено клавіші iNiR: зміна тут підключить їх",
   "Back to widgets": "Назад до віджетів",
   "Customize Desktop": "Налаштувати стільницю",
-  "Search widgets...": "Пошук віджетів...",
-  "Preview: Done applies it": "Попередній перегляд: Готово застосує"
+  "Search widgets...": "Пошук віджетів..."
 }

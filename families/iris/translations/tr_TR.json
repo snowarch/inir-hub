@@ -1,6 +1,5 @@
 {
   "Glass style": "Cam stili",
-  "Open wallpaper gallery": "Duvar kağıdı galerisini aç",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "Genel bakış pencere düzeni (Mod+Tab; 1–4 anında değiştirir).",
   "Mute the microphone": "Mikrofonu sustur",
   "Legibility": "Okunabilirlik",
@@ -2713,6 +2712,5 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin, iNiR'in tuşları eklenene kadar kendi tuşlarını kullanır: burada bir değişiklik onları ekler",
   "Back to widgets": "Araç takımlarına dön",
   "Customize Desktop": "Masaüstünü özelleştir",
-  "Search widgets...": "Araç takımlarında ara...",
-  "Preview: Done applies it": "Önizleme: Bitti ile uygulanır"
+  "Search widgets...": "Araç takımlarında ara..."
 }

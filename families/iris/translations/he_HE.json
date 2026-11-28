@@ -1,6 +1,5 @@
 {
   "Glass style": "סגנון זכוכית",
-  "Open wallpaper gallery": "פתח גלריית רקעים",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "כיצד תצוגת־העל מסדרת חלונות (Mod+Tab; 1–4 מחליף מיד).",
   "Mute the microphone": "השתקת המיקרופון",
   "Legibility": "קריאות",
@@ -2713,6 +2712,5 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin משתמש במקשים שלו עד שהמקשים של iNiR נכנסים: שינוי כאן מכניס אותם",
   "Back to widgets": "חזרה לווידג'טים",
   "Customize Desktop": "התאמה אישית של שולחן העבודה",
-  "Search widgets...": "חפש ווידג'טים...",
-  "Preview: Done applies it": "תצוגה מקדימה: הושלם מחיל אותו"
+  "Search widgets...": "חפש ווידג'טים..."
 }

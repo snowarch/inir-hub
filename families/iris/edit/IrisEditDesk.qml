@@ -74,13 +74,6 @@ PanelWindow {
         windowHeight: root.height
     }
 
-    IrisEditStage {
-        anchors.fill: parent
-        side: "lit"
-        output: root.outputName
-        card: root.card
-    }
-
     // The chosen widget's ring, name and keys, and the name of the one under the pointer, over the card at true size.
     component Outfit: Loader {
         id: outfit

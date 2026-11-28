@@ -1,6 +1,5 @@
 {
   "Glass style": "Стиль стекла",
-  "Open wallpaper gallery": "Открыть галерею обоев",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "Как встроенный обзор располагает окна (Mod+Tab; 1–4 переключают на лету).",
   "Mute the microphone": "Отключить микрофон",
   "Legibility": "Читаемость",
@@ -2713,6 +2712,5 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin использует свои клавиши, пока не подключены клавиши iNiR: изменение здесь подключит их",
   "Back to widgets": "Назад к виджетам",
   "Customize Desktop": "Настроить рабочий стол",
-  "Search widgets...": "Поиск виджетов...",
-  "Preview: Done applies it": "Предпросмотр: Готово применит"
+  "Search widgets...": "Поиск виджетов..."
 }

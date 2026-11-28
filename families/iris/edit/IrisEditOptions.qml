@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs
 import qs.services
 import qs.modules.common
@@ -114,11 +115,11 @@ Item {
                 spacing: Math.round(6 * root.d)
 
                 Repeater {
-                    model: root.shownGroups
+                    // A config write can add/remove rows without rebuilding open controls in the section.
+                    model: ScriptModel { objectProp: "name"; values: root.shownGroups }
                     delegate: Rectangle {
                         id: block
                         required property var modelData
-                        required property int index
                         readonly property bool open: root.isOpen(block.modelData.name)
                         readonly property bool hovered: headArea.containsMouse
                         Layout.fillWidth: true
