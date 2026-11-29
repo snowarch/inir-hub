@@ -236,6 +236,11 @@ Scope {
                 readonly property real bodyWidth: dockBackground.width
                 onBodyWidthChanged: bodyTimer.restart()
                 Component.onCompleted: bodyTimer.restart()
+                // Made while arranging (a reload in the mode), nothing else asks again once it ends.
+                Connections {
+                    target: GlobalStates
+                    function onWidgetEditModeChanged(): void { if (!GlobalStates.widgetEditMode) bodyTimer.restart() }
+                }
                 Component.onDestruction: DesktopArrange.setBodies(dockRoot.screen?.name ?? "", "dock", [])
 
                 MouseArea {
