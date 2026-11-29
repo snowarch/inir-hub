@@ -139,22 +139,32 @@ Item {
             border.color: body.hot ? Appearance.colors.colPrimary : ColorUtils.applyAlpha(Appearance.colors.colOutline, 0.55)
             Behavior on border.color { ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
             Behavior on color { ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
-            Row {
+            // The name sits on its own solid chip: over the see-through zone it read grey on grey, a light scheme over
+            // a dark wallpaper most of all.
+            Rectangle {
                 anchors.centerIn: parent
-                spacing: 6 * root.hair
-                visible: implicitWidth + 16 * root.hair <= body.width && implicitHeight + 4 * root.hair <= body.height
-                MaterialSymbol {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: body.modelData.id === "dock" ? "dock_to_bottom" : "toolbar"
-                    iconSize: 16 * root.hair
-                    color: body.hot ? Appearance.colors.colPrimary : Appearance.colors.colSubtext
-                }
-                StyledText {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: body.modelData.name ?? ""
-                    color: body.hot ? Appearance.colors.colOnLayer0 : Appearance.colors.colSubtext
-                    font.pixelSize: Appearance.font.pixelSize.smaller * root.hair
-                    font.weight: Font.Medium
+                width: nameRow.implicitWidth + 16 * root.hair
+                height: nameRow.implicitHeight + 6 * root.hair
+                radius: height / 2
+                color: Appearance.colors.colLayer0
+                visible: width <= body.width && height <= body.height
+                Row {
+                    id: nameRow
+                    anchors.centerIn: parent
+                    spacing: 6 * root.hair
+                    MaterialSymbol {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: body.modelData.id === "@dock" ? "dock_to_bottom" : "toolbar"
+                        iconSize: 16 * root.hair
+                        color: body.hot ? Appearance.colors.colPrimary : Appearance.colors.colSubtext
+                    }
+                    StyledText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: body.modelData.name ?? ""
+                        color: Appearance.colors.colOnLayer0
+                        font.pixelSize: Appearance.font.pixelSize.smaller * root.hair
+                        font.weight: Font.Medium
+                    }
                 }
             }
         }
