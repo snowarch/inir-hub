@@ -1,0 +1,13 @@
+{
+	"id": "vinyl-player",
+	"edit": "https://github.com/snowarch/inir-hub/edit/main/docs/vinyl-player/",
+	"order": 25,
+	"groups": [
+		{
+			"label": "Components",
+			"pages": [
+				"VINYL-PLAYER"
+			]
+		}
+	]
+}
