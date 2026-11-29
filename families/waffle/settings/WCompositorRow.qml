@@ -6,7 +6,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.waffle.looks
 
-// One row of the compositor pages: a function of the base's vocabulary (CompositorRows) drawn as Windows' own
+// One row of the compositor pages: a function of the base's vocabulary (CompositorSettingRows) drawn as Windows' own
 // setting card: a switch says On or Off, a number steps, a choice drops down, a name is typed. It writes only a value
 // that differs from what the compositor holds, so a row settling on its value never touches the person's file.
 Item {

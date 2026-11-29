@@ -1,6 +1,6 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.36.19",
+    "version": "2.36.20",
     "changes": {
     "2.36.19": ["Edit Desktop has a wallpaper strip with live preview and a separate remembered arrangement"],
     "2.36.18": [

@@ -105,7 +105,7 @@ ContentPage {
                 }
             }
             Repeater {
-                model: ScriptModel { values: CompositorRows.of("Screen"); objectProp: "key" }
+                model: ScriptModel { values: CompositorSettingRows.of("Screen"); objectProp: "key" }
                 CompositorRow {}
             }
         }
@@ -173,10 +173,10 @@ ContentPage {
         expanded: true
         icon: "palette"
         title: Translation.tr("Colour")
-        visible: CompositorRows.of("Colour").length > 0
+        visible: CompositorSettingRows.of("Colour").length > 0
         SettingsGroup {
             Repeater {
-                model: ScriptModel { values: CompositorRows.of("Colour"); objectProp: "key" }
+                model: ScriptModel { values: CompositorSettingRows.of("Colour"); objectProp: "key" }
                 CompositorRow {}
             }
         }
@@ -197,13 +197,13 @@ ContentPage {
                         { displayName: Translation.tr("Main and stack"), value: "master", icon: "view_quilt" },
                         { displayName: Translation.tr("Floating"), value: "stacking", icon: "filter_none" }
                     ].filter(option => CompositorConfig.layoutModes.includes(option.value))
-                    currentValue: CompositorRows.layoutMode()
+                    currentValue: CompositorSettingRows.layoutMode()
                     onSelected: newValue => CompositorConfig.set({ comp: "layout", key: "mode", fallback: "scrolling" }, newValue)
                 }
             }
             ContentSubsection {
                 title: Translation.tr("New windows open")
-                visible: { CompositorConfig.revision; return CompositorConfig.has("layout", "new-width") && CompositorRows.layoutMode() === "scrolling" }
+                visible: { CompositorConfig.revision; return CompositorConfig.has("layout", "new-width") && CompositorSettingRows.layoutMode() === "scrolling" }
                 ConfigSelectionArray {
                     options: root.widths
                     currentValue: { CompositorConfig.revision; return root.nearest(root.widths, Number(CompositorConfig.value({ comp: "layout", key: "new-width", fallback: 0.5 }))) }
@@ -231,7 +231,7 @@ ContentPage {
                 }
             }
             Repeater {
-                model: ScriptModel { values: CompositorRows.of("Layout"); objectProp: "key" }
+                model: ScriptModel { values: CompositorSettingRows.of("Layout"); objectProp: "key" }
                 CompositorRow {}
             }
         }
@@ -257,7 +257,7 @@ ContentPage {
         SettingsCardSection {
             id: card
             required property var modelData
-            readonly property var mine: CompositorRows.of(card.modelData.group)
+            readonly property var mine: CompositorSettingRows.of(card.modelData.group)
             expanded: true
             icon: card.modelData.icon
             title: card.modelData.title
@@ -287,7 +287,7 @@ ContentPage {
                 CompositorRow {}
             }
             Repeater {
-                model: ScriptModel { values: CompositorRows.of("Hot corners"); objectProp: "key" }
+                model: ScriptModel { values: CompositorSettingRows.of("Hot corners"); objectProp: "key" }
                 CompositorRow {}
             }
         }

@@ -48,11 +48,11 @@ WSettingsPage {
                 { displayName: Translation.tr("Scrolling"), value: "scrolling" }, { displayName: Translation.tr("Dwindle"), value: "dwindle" },
                 { displayName: Translation.tr("Main and stack"), value: "master" }, { displayName: Translation.tr("Floating"), value: "stacking" }
             ].filter(option => CompositorConfig.layoutModes.includes(option.value))
-            currentValue: CompositorRows.layoutMode()
-            onSelected: newValue => { if (newValue !== CompositorRows.layoutMode()) CompositorConfig.set({ comp: "layout", key: "mode", fallback: "scrolling" }, newValue) }
+            currentValue: CompositorSettingRows.layoutMode()
+            onSelected: newValue => { if (newValue !== CompositorSettingRows.layoutMode()) CompositorConfig.set({ comp: "layout", key: "mode", fallback: "scrolling" }, newValue) }
         }
         WSettingsDropdown {
-            visible: { CompositorConfig.revision; return CompositorConfig.has("layout", "new-width") && CompositorRows.layoutMode() === "scrolling" }
+            visible: { CompositorConfig.revision; return CompositorConfig.has("layout", "new-width") && CompositorSettingRows.layoutMode() === "scrolling" }
             label: Translation.tr("New windows open")
             description: root.sideways ? Translation.tr("Workspaces sit side by side on %1, so windows there stack top to bottom: this is how tall they open.").arg(CompositorConfig.screenName(CompositorConfig.output)) : ""
             options: root.widths
@@ -80,7 +80,7 @@ WSettingsPage {
             }
         }
         Repeater {
-            model: ScriptModel { values: CompositorRows.of("Layout"); objectProp: "key" }
+            model: ScriptModel { values: CompositorSettingRows.of("Layout"); objectProp: "key" }
             WCompositorRow {}
         }
     }
@@ -127,6 +127,6 @@ WSettingsPage {
             { comp: "corners", key: "top-right", label: Translation.tr("Top right"), kind: "choice", fallback: "" },
             { comp: "corners", key: "bottom-left", label: Translation.tr("Bottom left"), kind: "choice", fallback: "" },
             { comp: "corners", key: "bottom-right", label: Translation.tr("Bottom right"), kind: "choice", fallback: "" }
-        ].concat(CompositorRows.of("Hot corners"))
+        ].concat(CompositorSettingRows.of("Hot corners"))
     }
 }
