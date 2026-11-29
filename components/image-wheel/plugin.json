@@ -1,0 +1,12 @@
+{
+    "id": "image-wheel",
+    "kind": "component",
+    "name": "Image Wheel",
+    "summary": "Convert selected images to PNG, JPG, WebP or AVIF from a wheel",
+    "icon": "image",
+    "version": "1.0.0",
+    "parts": {
+        "panel": "Panel.qml"
+    },
+    "families": []
+}
