@@ -88,16 +88,16 @@ WSettingsPage {
             onSelected: newValue => { if (String(newValue) !== String(root.display("scale"))) CompositorConfig.applyDisplay("scale", newValue) }
         }
         Repeater {
-            model: ScriptModel { values: CompositorRows.of("Screen"); objectProp: "key" }
+            model: ScriptModel { values: CompositorSettingRows.of("Screen"); objectProp: "key" }
             WCompositorRow {}
         }
     }
 
     WSettingsCard {
         title: Translation.tr("Colour")
-        visible: CompositorRows.of("Colour").length > 0
+        visible: CompositorSettingRows.of("Colour").length > 0
         Repeater {
-            model: ScriptModel { values: CompositorRows.of("Colour"); objectProp: "key" }
+            model: ScriptModel { values: CompositorSettingRows.of("Colour"); objectProp: "key" }
             WCompositorRow {}
         }
     }

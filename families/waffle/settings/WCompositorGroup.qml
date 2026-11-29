@@ -8,12 +8,12 @@ import qs.modules.common
 import qs.modules.waffle.looks
 
 // One group of the compositor's settings as a Windows expander: its icon, its name and a line of what it holds,
-// closed until pressed. Rows come from CompositorRows by group; a group the running compositor cannot do hides.
+// closed until pressed. Rows come from CompositorSettingRows by group; a group the running compositor cannot do hides.
 WSettingsCard {
     id: root
 
     property string group: ""
-    property var rows: CompositorRows.of(root.group)
+    property var rows: CompositorSettingRows.of(root.group)
 
     collapsible: true
     expanded: false

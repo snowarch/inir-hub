@@ -1,6 +1,6 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.34.39",
+    "version": "2.34.40",
     "changes": {
     "2.34.39": ["Edit Desktop stages the native clock and wallpapers, with undo and redo for the clock"],
     "2.34.38": [
