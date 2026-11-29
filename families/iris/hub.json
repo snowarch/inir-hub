@@ -1,6 +1,6 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.157",
+  "version": "2.33.158",
   "changes": {
     "2.33.157": ["Customize Desktop: softer wallpaper edges, a grouped widget inspector and one large preview per preset"],
     "2.33.156": [

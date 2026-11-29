@@ -52,7 +52,6 @@ Item {
         // rather than with this file. Built at idle and kept for good (10-26), Settings, both sidebars and the overlay held ~16k objects and
         // ~160 MB from start on a shell that never opened them.
         property bool keep: false
-        // -1: kept for good once built, let go only when the system runs short of memory.
         property int keepMs: 60000
         property bool resident: open
         property Timer closeGrace: Timer {
@@ -60,7 +59,7 @@ Item {
             onTriggered: loader.resident = loader.open
         }
         // With the system short of memory, a closed panel lets go now rather than after its keep.
-        property Connections budget: Connections {
+        property Connections pressure: Connections {
             target: MemoryPressureService
             function onOverChanged(): void {
                 if (MemoryPressureService.over && !loader.open && loader.resident) loader.closeGrace.restart()
@@ -74,7 +73,7 @@ Item {
             if (open) {
                 closeGrace.stop()
                 resident = true
-            } else if (!loader.keep || loader.keepMs >= 0 || MemoryPressureService.over) {
+            } else {
                 closeGrace.restart()
             }
         }
