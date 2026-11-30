@@ -100,7 +100,6 @@ PanelWindow {
         Behavior on height { NumberAnimation { duration: PrismTheme.ms(260 / PrismTheme.openSpeed); easing.type: Easing.OutCubic } }
         active: GlobalStates.settingsOverlayOpen
         backdrop: glassLoader.item?.ready ? glassLoader.item.texture : null
-        clearBackdrop: glassLoader.item?.ready ? glassLoader.item.clearTexture : null
         screenAt: Qt.point(panel.x, panel.y)
         focus: true
         onCloseRequested: root.close()

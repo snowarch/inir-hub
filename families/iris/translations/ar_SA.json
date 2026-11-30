@@ -1,4 +1,5 @@
 {
+  "Edge light": "ضوء الحافة",
   "Glass style": "نمط الزجاج",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "كيف يرتب العرض العام النوافذ (Mod+Tab؛ الأرقام 1–4 للتبديل المباشر).",
   "Mute the microphone": "كتم الميكروفون",
@@ -2710,16 +2711,5 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "يستخدم Rin مفاتيحه الخاصة حتى تُضاف مفاتيح iNiR: أي تغيير هنا يضيفها",
   "Back to widgets": "العودة إلى الأدوات",
   "Customize Desktop": "تخصيص سطح المكتب",
-  "Search widgets...": "البحث عن الأدوات...",
-  "Glass recipe": "وصفة الزجاج",
-  "A whole recipe for the glass.": "وصفة كاملة للزجاج.",
-  "Light colours": "ألوان الضوء",
-  "The colours the light leaves in the glass.": "الألوان التي يتركها الضوء في الزجاج.",
-  "How thick the cut edge is.": "مدى سماكة الحافة المصقولة.",
-  "How far the edge bends the wallpaper behind it.": "مدى ثني الحافة للخلفية وراءها.",
-  "Rainbow where the edge bends light.": "قوس قزح حيث تثني الحافة الضوء.",
-  "How far the face sits above its walls.": "مدى ارتفاع الوجه فوق جدرانه.",
-  "How bright the edges shine.": "مدى سطوع الحواف.",
-  "Coloured light across the face.": "ضوء ملوّن عبر الوجه.",
-  "Where the light comes from.": "من أين يأتي الضوء."
+  "Search widgets...": "البحث عن الأدوات..."
 }

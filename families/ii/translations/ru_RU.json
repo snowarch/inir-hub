@@ -1,4 +1,6 @@
 {
+  "Clear glass that bends what is behind it": "Прозрачное стекло, преломляющее то, что за ним",
+  "Rim light": "Свет кромки",
   "Group bar sections": "Группировать секции панели",
   "Join radius": "Радиус соединения",
   "Framed layout": "Компоновка с рамкой",
@@ -463,7 +465,6 @@
   "Drag lock": "Перетащите блокировку",
   "Drag to reorder • release to drop": "Перетащите, чтобы изменить порядок • отпустите, чтобы удалить",
   "Drag to reposition, scroll to zoom.\nWhen repositioned or zoomed, the shell renders the wallpaper internally.": "Перетащите, чтобы изменить положение, прокрутите, чтобы увеличить.\nПри изменении положения или масштабировании оболочка отображает обои внутри.",
-  "Drop": "Перетащить",
   "Duration before notification auto-closes": "Продолжительность до автоматического закрытия уведомления",
   "Duration in milliseconds before a notification automatically closes": "Продолжительность в миллисекундах до автоматического закрытия уведомления",
   "Duration of overlay open/close animations": "Продолжительность наложенной анимации открытия/закрытия",
@@ -3213,19 +3214,9 @@
   "At the edge": "У края",
   "Rest screen after (min)": "Экран покоя через (мин)",
   "A calm clock over the desktop when nothing happens for this long, before the screen goes off": "Спокойные часы поверх рабочего стола, если ничего не происходит так долго, перед отключением экрана",
-  "Cut glass that bends and colours what is behind it": "Гранёное стекло преломляет и окрашивает то, что за ним",
-  "Colour of the light": "Цвет света",
   "Behind the glass": "За стеклом",
   "Wallpaper, refracted": "Обои с преломлением",
   "Windows, blurred": "Окна, размытые",
-  "How soft what is behind looks": "Насколько мягким выглядит то, что позади",
   "How much of the theme's colour covers what is behind": "Насколько цвет темы закрывает то, что позади",
-  "How wide the cut edge is": "Ширина гранёного края",
-  "How far the face sits above its walls": "Насколько грань поднята над стенками",
-  "How far the edge bends what is behind": "Насколько край преломляет то, что позади",
-  "Rainbow where the wall bends light": "Радуга там, где стенка преломляет свет",
-  "How bright the edges shine": "Насколько ярко светятся края",
-  "Coloured light across the face": "Цветной свет по грани",
-  "Where the light comes from": "Откуда падает свет",
-  "Cut glass and prism light": "Гранёное стекло и свет призмы"
+  "How far the edge bends what is behind": "Насколько край преломляет то, что позади"
 }

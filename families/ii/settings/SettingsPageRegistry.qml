@@ -968,9 +968,9 @@ Singleton {
         {
             pageIndex: 4, pageName: root.pages[4].name,
             section: Translation.tr("Global Style"),
-            label: Translation.tr("Crystal"),
-            description: Translation.tr("Cut glass and prism light"),
-            keywords: ["crystal", "glass", "refraction", "liquid", "glassmorphism", "prism", "iridescent", "blur", "style"]
+            label: Translation.tr("Liquid"),
+            description: Translation.tr("A lens over the wallpaper"),
+            keywords: ["liquid", "glass", "refraction", "lens", "glassmorphism", "dispersion", "blur", "style"]
         },
         {
             pageIndex: 4, pageName: root.pages[4].name,

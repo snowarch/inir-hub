@@ -25,10 +25,9 @@ WidgetPlate {
     glass: !plate.island && plate.backed && plate.surface.surfaceUseBlur
         && Appearance.blurBackendFor("widgets", Appearance.blurTopology.unsupported) === "wallpaper"
         && (!plate.editorial || Appearance.editorial.glassActive)
-    crystal: plate.dialect === "aurora" && Appearance.crystalEverywhere
-    crystalTint: Appearance.colors.colLayer0Base
-    // Its coloured light takes some of what separates the ink from a busy picture, so it stands a step thicker.
-    crystalOpacity: plate.glassTint + (1 - plate.glassTint) * (Appearance.m3colors.darkmode ? 0.2 : 0.4)
+    liquid: plate.dialect === "aurora" && Appearance.liquidEverywhere
+    liquidTint: Appearance.colors.colLayer0Base
+    liquidOpacity: plate.glassTint
     // The tint over the frosted wallpaper: the style's own at the usual 16 %, lighter below it and nearly solid at 100 %.
     readonly property real styleTint: 1 - Math.min(1, plate.angel ? Appearance.angel.overlayOpacity : Appearance.aurora.popupTransparentize * 1.2)
     readonly property real glassTint: plate.strength <= 0.16 ? plate.styleTint * (0.6 + plate.strength / 0.16 * 0.4)
@@ -47,7 +46,7 @@ WidgetPlate {
     color: plate.editorialStack || plate.island || plate.glass || plate.zzz || plate.cookie || plate.regalia || plate.inir
         ? "transparent" : plate.backed ? plate.flatFill : "transparent"
 
-    rimShown: !plate.crystal && !plate.editorialStack && !plate.zzz && !plate.cookie && !plate.regalia && !plate.island && !plate.angel
+    rimShown: !plate.liquid && !plate.editorialStack && !plate.zzz && !plate.cookie && !plate.regalia && !plate.island && !plate.angel
     rimColor: plate.inir ? ColorUtils.applyAlpha(Appearance.inir.colBorder, plate.surface.surfaceBorderOpacity * 3)
         : plate.aurora ? ColorUtils.applyAlpha(Appearance.aurora.colTooltipBorder, plate.surface.surfaceBorderOpacity)
         : plate.editorial ? ColorUtils.applyAlpha(Appearance.editorial.edge, Math.min(1, plate.surface.surfaceBorderOpacity * 2))
@@ -93,16 +92,16 @@ WidgetPlate {
 
     Rectangle {
         anchors.fill: parent
-        visible: plate.glass && !plate.crystal && !plate.island && !plate.editorialStack
+        visible: plate.glass && !plate.liquid && !plate.island && !plate.editorialStack
         color: plate.editorial ? plate.flatFill
             : ColorUtils.applyAlpha(Appearance.colors.colLayer0Base, plate.glassTint)
     }
 
-    // Crystal with the widget's Blur off: the slab's walls and light over the solid plate.
+    // Liquid with the widget's Blur off: the rim over the solid plate.
     Loader {
         anchors.fill: parent
-        active: plate.crystal && plate.backed && !plate.glass && plate.visible
-        sourceComponent: CrystalGlass {
+        active: plate.liquid && plate.backed && !plate.glass && plate.visible
+        sourceComponent: LiquidGlass {
             radius: plate.radius
             compositorBacked: true
             light: !ColorUtils.isDark(plate.baseFill)

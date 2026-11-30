@@ -242,7 +242,7 @@ ContentPage {
 
     // Global style detection
     readonly property string currentGlobalStyle: Config.options?.material?.style?.globalStyle ?? "material"
-    readonly property bool isAurora: currentGlobalStyle === "aurora" || currentGlobalStyle === "crystal"
+    readonly property bool isAurora: currentGlobalStyle === "aurora" || currentGlobalStyle === "liquid"
     readonly property bool isInir: currentGlobalStyle === "inir"
     readonly property bool isCards: currentGlobalStyle === "cards"
     readonly property bool isMaterial: currentGlobalStyle === "material"

@@ -70,11 +70,11 @@ The background opacity control changes the tint, not the opacity of text or icon
 
 ## Its looks
 
-**Settings › Themes › Global Style** changes the whole family at once: Material, Cards, Aurora, Crystal, Inir, Angel,
+**Settings › Themes › Global Style** changes the whole family at once: Material, Cards, Aurora, Liquid, Inir, Angel,
 Regalia, ZZZ, Cookie Shapes or [Editorial](EDITORIAL_STYLE.md). Some styles bring their own editor on the same page.
-Crystal is cut glass: a clear face over thick walls that bend the wallpaper and split it into a rainbow. Its editor
-picks a recipe (Crystal, Clear glass, Frost, Liquid, Ember, Soft), the colour of the light, and every part of the glass:
-blur, tint, walls, perspective, refraction, dispersion and light. It bends the wallpaper; with **Windows, blurred**
+Liquid bends what is behind a surface the way a lens does, as Rin's own liquid glass: soft, clear, with a thin colour
+split on its rim. Its editor picks a recipe (Liquid, Clear glass, Soft, Frosted, Drop) and every part of the lens: blur,
+tint, bevel, depth, refractive index, dispersion, dome and rim. It bends the wallpaper; with **Windows, blurred**
 it lies over the windows, which the compositor blurs (Niri). Colours follow the wallpaper or a colour theme: [Colours and themes](THEMING_PRESETS.md).
 
 ## Common changes

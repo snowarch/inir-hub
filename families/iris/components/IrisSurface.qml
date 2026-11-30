@@ -56,22 +56,6 @@ PanelSurface {
             base: IrisStyle.surface
         }
     }
-    // Crystal: the slab's walls and light laid over the surface's fill.
-    Loader {
-        anchors.fill: parent
-        z: -1
-        active: IrisStyle.crystal && !root.quiet
-        sourceComponent: CrystalGlass {
-            topLeftRadius: root.notchTop ? 0 : root.radius
-            topRightRadius: root.notchTop ? 0 : root.radius
-            bottomRightRadius: root.notchBottom ? 0 : root.radius
-            bottomLeftRadius: root.notchBottom ? 0 : root.radius
-            compositorBacked: true
-            light: IrisStyle.light
-            tint: IrisStyle.surface
-            tintOpacity: 0
-        }
-    }
     // Light streak: the aurora and the streak of the field's bodies, laid over the surface's fill.
     Loader {
         anchors.fill: parent

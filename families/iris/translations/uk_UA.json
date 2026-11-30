@@ -1,4 +1,5 @@
 {
+  "Edge light": "Світло краю",
   "Glass style": "Стиль скла",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "Як вбудований огляд розташовує вікна (Mod+Tab; 1–4 перемикають наживо).",
   "Mute the microphone": "Вимкнути мікрофон",
@@ -2710,16 +2711,5 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin використовує власні клавіші, доки не підключено клавіші iNiR: зміна тут підключить їх",
   "Back to widgets": "Назад до віджетів",
   "Customize Desktop": "Налаштувати стільницю",
-  "Search widgets...": "Пошук віджетів...",
-  "Glass recipe": "Рецепт скла",
-  "A whole recipe for the glass.": "Готовий рецепт скла цілком.",
-  "Light colours": "Кольори світла",
-  "The colours the light leaves in the glass.": "Кольори, які світло лишає у склі.",
-  "How thick the cut edge is.": "Товщина граненого краю.",
-  "How far the edge bends the wallpaper behind it.": "Наскільки край заломлює шпалери за ним.",
-  "Rainbow where the edge bends light.": "Веселка там, де край заломлює світло.",
-  "How far the face sits above its walls.": "Наскільки грань піднята над стінками.",
-  "How bright the edges shine.": "Наскільки яскраво сяють краї.",
-  "Coloured light across the face.": "Кольорове світло по грані.",
-  "Where the light comes from.": "Звідки падає світло."
+  "Search widgets...": "Пошук віджетів..."
 }

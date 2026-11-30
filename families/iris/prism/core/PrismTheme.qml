@@ -49,7 +49,9 @@ Singleton {
     readonly property bool glass: root.glassBlur || root.glassWallpaper
     // How much canvas lies over the glass: the person's Tint, held to the floor where the ink still reads. Dark, the
     // desktop behind is a black haze (his 11-16: "negro difuminado"), never the wallpaper's colour through a thin veil.
-    readonly property real veil: root.glass ? Math.max(root.light ? 0.5 : 0.74, IrisStyle.glassTint) : 1
+    // Liquid holds the picture's light down itself, so its veil is thin enough for the lens to show.
+    readonly property bool liquid: root.glassWallpaper && IrisStyle.liquidGlass
+    readonly property real veil: root.glass ? Math.max(root.light ? (root.liquid ? 0.42 : 0.5) : root.liquid ? 0.52 : 0.74, IrisStyle.glassTint) : 1
 
     // The three columns, each a step apart as in the reference. Dark, the steps climb from the shell's surface toward
     // its raised one: the side rails a touch lighter than the middle. Light (Ink too), the ground sinks toward the

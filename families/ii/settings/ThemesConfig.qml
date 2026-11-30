@@ -1727,7 +1727,7 @@ ContentPage {
     }
 
     SettingsTaskLoader {
-        requested: root.activeSection === "style" && Appearance.auroraEverywhere && !Appearance.angelEverywhere && !Appearance.crystalEverywhere && !root.irisFamily
+        requested: root.activeSection === "style" && Appearance.auroraEverywhere && !Appearance.angelEverywhere && !Appearance.liquidEverywhere && !root.irisFamily
         sourceComponent: Component {
     SettingsCardSection {
         id: auroraStyleEditorSection
@@ -1739,7 +1739,7 @@ ContentPage {
         SettingsGroup {
             SettingsTaskLoader {
                 requested: root.activeSection === "style" && auroraStyleEditorSection.expanded
-                    && Appearance.auroraEverywhere && !Appearance.angelEverywhere && !Appearance.crystalEverywhere
+                    && Appearance.auroraEverywhere && !Appearance.angelEverywhere && !Appearance.liquidEverywhere
                 source: "AuroraStyleEditor.qml"
             }
         }
@@ -1748,20 +1748,20 @@ ContentPage {
     }
 
     SettingsTaskLoader {
-        requested: root.activeSection === "style" && Appearance.crystalEverywhere
+        requested: root.activeSection === "style" && Appearance.liquidEverywhere
         sourceComponent: Component {
     SettingsCardSection {
-        id: crystalStyleEditorSection
+        id: liquidStyleEditorSection
         settingsTaskSection: "style"
         expanded: true
-        icon: "diamond"
-        title: Translation.tr("Crystal")
+        icon: "water_drop"
+        title: Translation.tr("Liquid")
 
         SettingsGroup {
             SettingsTaskLoader {
-                requested: root.activeSection === "style" && crystalStyleEditorSection.expanded
-                    && Appearance.crystalEverywhere
-                source: "CrystalStyleEditor.qml"
+                requested: root.activeSection === "style" && liquidStyleEditorSection.expanded
+                    && Appearance.liquidEverywhere
+                source: "LiquidStyleEditor.qml"
             }
         }
     }

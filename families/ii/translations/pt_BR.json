@@ -1,4 +1,6 @@
 {
+  "Clear glass that bends what is behind it": "Vidro claro que curva o que está atrás",
+  "Rim light": "Luz da borda",
   "Group bar sections": "Agrupar seções da barra",
   "Join radius": "Raio de junção",
   "Framed layout": "Layout emoldurado",
@@ -463,7 +465,6 @@
   "Drag lock": "Arrastar bloqueio",
   "Drag to reorder • release to drop": "Arraste para reordenar • solte para soltar",
   "Drag to reposition, scroll to zoom.\nWhen repositioned or zoomed, the shell renders the wallpaper internally.": "Arraste para reposicionar, role para ampliar.\nQuando reposicionado ou ampliado, o shell renderiza o papel de parede internamente.",
-  "Drop": "Soltar",
   "Duration before notification auto-closes": "Duração antes do fechamento automático da notificação",
   "Duration in milliseconds before a notification automatically closes": "Duração em milissegundos antes que uma notificação feche automaticamente",
   "Duration of overlay open/close animations": "Duração das animações de abertura/fechamento da sobreposição",
@@ -3213,19 +3214,9 @@
   "At the edge": "Na borda",
   "Rest screen after (min)": "Tela de descanso após (min)",
   "A calm clock over the desktop when nothing happens for this long, before the screen goes off": "Um relógio tranquilo sobre a área de trabalho quando nada acontece por esse tempo, antes de a tela desligar",
-  "Cut glass that bends and colours what is behind it": "Vidro lapidado que curva e colore o que está atrás",
-  "Colour of the light": "Cor da luz",
   "Behind the glass": "Atrás do vidro",
   "Wallpaper, refracted": "Papel de parede, refratado",
   "Windows, blurred": "Janelas, desfocadas",
-  "How soft what is behind looks": "Quão suave parece o que está atrás",
   "How much of the theme's colour covers what is behind": "Quanto da cor do tema cobre o que está atrás",
-  "How wide the cut edge is": "Largura da borda lapidada",
-  "How far the face sits above its walls": "Quanto a face fica acima das bordas",
-  "How far the edge bends what is behind": "Quanto a borda curva o que está atrás",
-  "Rainbow where the wall bends light": "Arco-íris onde a borda curva a luz",
-  "How bright the edges shine": "Quanto as bordas brilham",
-  "Coloured light across the face": "Luz colorida sobre a face",
-  "Where the light comes from": "De onde vem a luz",
-  "Cut glass and prism light": "Vidro lapidado e luz de prisma"
+  "How far the edge bends what is behind": "Quanto a borda curva o que está atrás"
 }

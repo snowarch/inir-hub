@@ -1,4 +1,5 @@
 {
+  "Edge light": "אור השוליים",
   "Glass style": "סגנון זכוכית",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "כיצד תצוגת־העל מסדרת חלונות (Mod+Tab; 1–4 מחליף מיד).",
   "Mute the microphone": "השתקת המיקרופון",
@@ -2710,16 +2711,5 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin משתמש במקשים שלו עד שהמקשים של iNiR נכנסים: שינוי כאן מכניס אותם",
   "Back to widgets": "חזרה לווידג'טים",
   "Customize Desktop": "התאמה אישית של שולחן העבודה",
-  "Search widgets...": "חפש ווידג'טים...",
-  "Glass recipe": "מתכון הזכוכית",
-  "A whole recipe for the glass.": "מתכון שלם לזכוכית.",
-  "Light colours": "צבעי האור",
-  "The colours the light leaves in the glass.": "הצבעים שהאור משאיר בזכוכית.",
-  "How thick the cut edge is.": "כמה עבים השוליים המלוטשים.",
-  "How far the edge bends the wallpaper behind it.": "כמה השוליים מכופפים את הרקע שמאחוריהם.",
-  "Rainbow where the edge bends light.": "קשת בענן היכן שהשוליים מכופפים את האור.",
-  "How far the face sits above its walls.": "כמה גבוה הפן מעל הדפנות.",
-  "How bright the edges shine.": "כמה בוהקים השוליים.",
-  "Coloured light across the face.": "אור צבעוני על פני הפן.",
-  "Where the light comes from.": "מאיפה מגיע האור."
+  "Search widgets...": "חפש ווידג'טים..."
 }

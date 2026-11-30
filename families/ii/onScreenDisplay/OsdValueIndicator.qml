@@ -53,7 +53,6 @@ Item {
             id: valueRow
             Layout.margins: 10
             anchors.fill: parent
-            transform: Translate { y: -valueIndicator.faceLift }
             spacing: 10
 
             Item {

@@ -1,4 +1,6 @@
 {
+  "Clear glass that bends what is behind it": "زجاج صافٍ يحني ما خلفه",
+  "Rim light": "ضوء الحافة",
   "Group bar sections": "تجميع أقسام الشريط",
   "Join radius": "نصف قطر الوصلة",
   "Framed layout": "تخطيط بإطار",
@@ -463,7 +465,6 @@
   "Drag lock": "قفل السحب",
   "Drag to reorder • release to drop": "اسحب لإعادة الترتيب • حرر للإسقاط",
   "Drag to reposition, scroll to zoom.\nWhen repositioned or zoomed, the shell renders the wallpaper internally.": "اسحب لتغيير الموضع، ثم قم بالتمرير للتكبير/التصغير.\nعند تغيير موضعه أو تكبيره، يعرض shell خلفية الشاشة داخليًا.",
-  "Drop": "إسقاط",
   "Duration before notification auto-closes": "المدة قبل إغلاق الإشعارات تلقائيًا",
   "Duration in milliseconds before a notification automatically closes": "المدة بالمللي ثانية قبل إغلاق الإشعار تلقائيًا",
   "Duration of overlay open/close animations": "مدة تراكب الرسوم المتحركة المفتوحة/المغلقة",
@@ -3213,19 +3214,9 @@
   "At the edge": "عند الحافة",
   "Rest screen after (min)": "شاشة الراحة بعد (دقيقة)",
   "A calm clock over the desktop when nothing happens for this long, before the screen goes off": "ساعة هادئة فوق سطح المكتب عندما لا يحدث شيء طوال هذه المدة، قبل أن تنطفئ الشاشة",
-  "Cut glass that bends and colours what is behind it": "زجاج مصقول يحني ويلوّن ما خلفه",
-  "Colour of the light": "لون الضوء",
   "Behind the glass": "خلف الزجاج",
   "Wallpaper, refracted": "الخلفية، منكسرة",
   "Windows, blurred": "النوافذ، مموّهة",
-  "How soft what is behind looks": "مدى نعومة ما في الخلف",
   "How much of the theme's colour covers what is behind": "مقدار لون السمة الذي يغطي ما في الخلف",
-  "How wide the cut edge is": "مدى عرض الحافة المصقولة",
-  "How far the face sits above its walls": "مدى ارتفاع الوجه فوق جدرانه",
-  "How far the edge bends what is behind": "مدى ثني الحافة لما خلفها",
-  "Rainbow where the wall bends light": "قوس قزح حيث يثني الجدار الضوء",
-  "How bright the edges shine": "مدى سطوع الحواف",
-  "Coloured light across the face": "ضوء ملوّن عبر الوجه",
-  "Where the light comes from": "من أين يأتي الضوء",
-  "Cut glass and prism light": "زجاج مصقول وضوء موشوري"
+  "How far the edge bends what is behind": "مدى ثني الحافة لما خلفها"
 }

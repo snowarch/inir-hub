@@ -602,8 +602,8 @@ WSettingsPage {
                     displayName: Translation.tr("Aurora")
                 },
                 {
-                    value: "crystal",
-                    displayName: Translation.tr("Crystal")
+                    value: "liquid",
+                    displayName: Translation.tr("Liquid")
                 },
                 {
                     value: "inir",

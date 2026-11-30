@@ -1,4 +1,6 @@
 {
+  "Clear glass that bends what is behind it": "साफ़ काँच जो पीछे की चीज़ों को मोड़ता है",
+  "Rim light": "किनारे की रोशनी",
   "Group bar sections": "बार के खंड समूहित करें",
   "Join radius": "जोड़ की त्रिज्या",
   "Framed layout": "फ़्रेमयुक्त लेआउट",
@@ -463,7 +465,6 @@
   "Drag lock": "ताला खींचें",
   "Drag to reorder • release to drop": "पुनः व्यवस्थित करने के लिए खींचें • ड्रॉप करने के लिए छोड़ें",
   "Drag to reposition, scroll to zoom.\nWhen repositioned or zoomed, the shell renders the wallpaper internally.": "स्थिति बदलने के लिए खींचें, ज़ूम करने के लिए स्क्रॉल करें।\nजब पुनर्स्थापित या ज़ूम किया जाता है, तो shell आंतरिक रूप से वॉलपेपर प्रस्तुत करता है।",
-  "Drop": "छोड़ें",
   "Duration before notification auto-closes": "अधिसूचना स्वतः बंद होने से पहले की अवधि",
   "Duration in milliseconds before a notification automatically closes": "अधिसूचना स्वचालित रूप से बंद होने से पहले मिलीसेकंड में अवधि",
   "Duration of overlay open/close animations": "ओवरले ओपन/क्लोज एनिमेशन की अवधि",
@@ -3213,19 +3214,9 @@
   "At the edge": "किनारे पर",
   "Rest screen after (min)": "विश्राम स्क्रीन इसके बाद (मिनट)",
   "A calm clock over the desktop when nothing happens for this long, before the screen goes off": "इतनी देर तक कुछ न होने पर, स्क्रीन बंद होने से पहले डेस्कटॉप पर एक शांत घड़ी",
-  "Cut glass that bends and colours what is behind it": "तराशा हुआ काँच जो पीछे की चीज़ों को मोड़ता और रंगता है",
-  "Colour of the light": "रोशनी का रंग",
   "Behind the glass": "काँच के पीछे",
   "Wallpaper, refracted": "वॉलपेपर, अपवर्तित",
   "Windows, blurred": "विंडो, धुंधली",
-  "How soft what is behind looks": "पीछे की चीज़ें कितनी धुंधली दिखें",
   "How much of the theme's colour covers what is behind": "थीम का रंग पीछे की चीज़ों को कितना ढके",
-  "How wide the cut edge is": "तराशा हुआ किनारा कितना चौड़ा है",
-  "How far the face sits above its walls": "सतह अपनी दीवारों से कितनी ऊपर है",
-  "How far the edge bends what is behind": "किनारा पीछे की चीज़ों को कितना मोड़े",
-  "Rainbow where the wall bends light": "जहाँ दीवार रोशनी मोड़ती है वहाँ इंद्रधनुष",
-  "How bright the edges shine": "किनारे कितने चमकें",
-  "Coloured light across the face": "सतह पर रंगीन रोशनी",
-  "Where the light comes from": "रोशनी कहाँ से आती है",
-  "Cut glass and prism light": "तराशा काँच और प्रिज़्म की रोशनी"
+  "How far the edge bends what is behind": "किनारा पीछे की चीज़ों को कितना मोड़े"
 }

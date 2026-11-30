@@ -99,7 +99,7 @@ Rectangle {
         readonly property bool wanted: root.visible && !root.gameModeMinimal
             && (!Appearance.editorialEverywhere || root.editorialGlassActive)
             && !root.nativeBlurActive
-        readonly property bool requested: wanted && !Appearance.crystalEverywhere
+        readonly property bool requested: wanted && !Appearance.liquidEverywhere
         visible: requested && status === Image.Ready
         source: requested ? root.wallpaperUrl : ""
         fillMode: Image.PreserveAspectCrop
@@ -155,8 +155,8 @@ Rectangle {
 
     Loader {
         anchors.fill: parent
-        active: Appearance.crystalEverywhere && (macBlurWall.wanted || root.nativeBlurActive)
-        sourceComponent: CrystalGlass {
+        active: Appearance.liquidEverywhere && (macBlurWall.wanted || root.nativeBlurActive)
+        sourceComponent: LiquidGlass {
             radius: root.radius
             screenX: -macBlurWall.x
             screenY: -macBlurWall.y

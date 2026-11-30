@@ -472,7 +472,7 @@ Item {
         // Mask to the rounded panel shape in ZZZ so NO child (backdrop grid,
         // corner ticks, cards) can re-square the corners — surfaces must never break.
         layer.enabled: root.panelVisible
-            && ((useWallpaperBackdrop && !Appearance.crystalEverywhere) || (zzzEverywhere && !gameModeMinimal))
+            && ((useWallpaperBackdrop && !Appearance.liquidEverywhere) || (zzzEverywhere && !gameModeMinimal))
         layer.smooth: false
         layer.mipmap: false
         layer.effect: GE.OpacityMask {
@@ -490,8 +490,8 @@ Item {
             y: -Appearance.sizes.hyprlandGapsOut
             width: root.screenWidth
             height: root.screenHeight
-            visible: !Appearance.crystalEverywhere && sidebarLeftBackground.useWallpaperBackdrop && status === Image.Ready
-            source: sidebarLeftBackground.useWallpaperBackdrop && !Appearance.crystalEverywhere ? sidebarLeftBackground.wallpaperUrl : ""
+            visible: !Appearance.liquidEverywhere && sidebarLeftBackground.useWallpaperBackdrop && status === Image.Ready
+            source: sidebarLeftBackground.useWallpaperBackdrop && !Appearance.liquidEverywhere ? sidebarLeftBackground.wallpaperUrl : ""
             fillMode: Image.PreserveAspectCrop
             cache: true
             sourceSize.width: root.screenWidth
@@ -499,7 +499,7 @@ Item {
             asynchronous: true
 
             // OPTIMIZATION: Release FBO when sidebar is hidden (saves ~16 MiB VRAM)
-            layer.enabled: !Appearance.crystalEverywhere && Appearance.effectsEnabled && sidebarLeftBackground.useWallpaperBackdrop && root.panelVisible
+            layer.enabled: !Appearance.liquidEverywhere && Appearance.effectsEnabled && sidebarLeftBackground.useWallpaperBackdrop && root.panelVisible
             layer.effect: MultiEffect {
                 source: sidebarLeftBlurredWallpaper
                 anchors.fill: source
@@ -529,8 +529,8 @@ Item {
 
         Loader {
             anchors.fill: parent
-            active: Appearance.crystalEverywhere && (sidebarLeftBackground.useWallpaperBackdrop || sidebarLeftBackground.nativeBlurActive)
-            sourceComponent: CrystalGlass {
+            active: Appearance.liquidEverywhere && (sidebarLeftBackground.useWallpaperBackdrop || sidebarLeftBackground.nativeBlurActive)
+            sourceComponent: LiquidGlass {
                 radius: sidebarLeftBackground.radius
                 screenX: -sidebarLeftBlurredWallpaper.x
                 screenY: -sidebarLeftBlurredWallpaper.y

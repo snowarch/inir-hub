@@ -27,7 +27,7 @@ ColumnLayout {
         { value: "material", name: Translation.tr("Material"), line: Translation.tr("Tonal, soft, expressive") },
         { value: "cards", name: Translation.tr("Cards"), line: Translation.tr("Material in separate cards") },
         { value: "aurora", name: Translation.tr("Aurora"), line: Translation.tr("Frosted glass panels") },
-        { value: "crystal", name: Translation.tr("Crystal"), line: Translation.tr("Cut glass and prism light") },
+        { value: "liquid", name: Translation.tr("Liquid"), line: Translation.tr("A lens over the wallpaper") },
         { value: "inir", name: Translation.tr("Inir"), line: Translation.tr("Terminal calm, lines and type") },
         { value: "angel", name: Translation.tr("Angel"), line: Translation.tr("Glass, offset shadows, gold") },
         { value: "regalia", name: Translation.tr("Regalia"), line: Translation.tr("Dark, ivory and gold") },

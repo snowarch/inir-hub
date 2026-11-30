@@ -1,4 +1,6 @@
 {
+  "Clear glass that bends what is behind it": "Прозоре скло, що заломлює те, що за ним",
+  "Rim light": "Світло крайки",
   "Group bar sections": "Групувати секції панелі",
   "Join radius": "Радіус з’єднання",
   "Framed layout": "Компонування з рамкою",
@@ -463,7 +465,6 @@
   "Drag lock": "Перетягнути замок",
   "Drag to reorder • release to drop": "Перетягніть, щоб змінити порядок • відпустіть, щоб скинути",
   "Drag to reposition, scroll to zoom.\nWhen repositioned or zoomed, the shell renders the wallpaper internally.": "Перетягніть, щоб змінити положення, прокрутіть, щоб збільшити.\nПри зміні положення або масштабуванні оболонка відтворює шпалери всередині.",
-  "Drop": "Відпустити",
   "Duration before notification auto-closes": "Тривалість до автоматичного закриття сповіщень",
   "Duration in milliseconds before a notification automatically closes": "Тривалість у мілісекундах перед автоматичним закриттям сповіщення",
   "Duration of overlay open/close animations": "Тривалість накладання анімації відкриття/закриття",
@@ -3213,19 +3214,9 @@
   "At the edge": "Біля краю",
   "Rest screen after (min)": "Екран спокою через (хв)",
   "A calm clock over the desktop when nothing happens for this long, before the screen goes off": "Спокійний годинник поверх робочого столу, якщо нічого не відбувається так довго, перед вимкненням екрана",
-  "Cut glass that bends and colours what is behind it": "Гранене скло заломлює і забарвлює те, що за ним",
-  "Colour of the light": "Колір світла",
   "Behind the glass": "За склом",
   "Wallpaper, refracted": "Шпалери із заломленням",
   "Windows, blurred": "Вікна, розмиті",
-  "How soft what is behind looks": "Наскільки м’яким виглядає те, що позаду",
   "How much of the theme's colour covers what is behind": "Наскільки колір теми закриває те, що позаду",
-  "How wide the cut edge is": "Ширина граненого краю",
-  "How far the face sits above its walls": "Наскільки грань піднята над стінками",
-  "How far the edge bends what is behind": "Наскільки край заломлює те, що позаду",
-  "Rainbow where the wall bends light": "Веселка там, де стінка заломлює світло",
-  "How bright the edges shine": "Наскільки яскраво сяють краї",
-  "Coloured light across the face": "Кольорове світло по грані",
-  "Where the light comes from": "Звідки падає світло",
-  "Cut glass and prism light": "Гранене скло і світло призми"
+  "How far the edge bends what is behind": "Наскільки край заломлює те, що позаду"
 }

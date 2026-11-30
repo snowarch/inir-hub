@@ -1,4 +1,5 @@
 {
+  "Edge light": "Luce del bordo",
   "Glass style": "Stile del vetro",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "Come la panoramica nativa dispone le finestre (Mod+Tab; 1–4 cambia al volo).",
   "Mute the microphone": "Disattiva il microfono",
@@ -2710,16 +2711,5 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin usa i propri tasti finché non ci sono quelli di iNiR: una modifica qui li inserisce",
   "Back to widgets": "Torna ai widget",
   "Customize Desktop": "Personalizza desktop",
-  "Search widgets...": "Cerca widget...",
-  "Glass recipe": "Ricetta del vetro",
-  "A whole recipe for the glass.": "Una ricetta completa per il vetro.",
-  "Light colours": "Colori della luce",
-  "The colours the light leaves in the glass.": "I colori che la luce lascia nel vetro.",
-  "How thick the cut edge is.": "Quanto è spesso il bordo tagliato.",
-  "How far the edge bends the wallpaper behind it.": "Quanto il bordo piega lo sfondo dietro di sé.",
-  "Rainbow where the edge bends light.": "Arcobaleno dove il bordo piega la luce.",
-  "How far the face sits above its walls.": "Quanto la faccia sta sopra i suoi bordi.",
-  "How bright the edges shine.": "Quanto brillano i bordi.",
-  "Coloured light across the face.": "Luce colorata sulla faccia.",
-  "Where the light comes from.": "Da dove viene la luce."
+  "Search widgets...": "Cerca widget..."
 }

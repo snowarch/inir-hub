@@ -1,4 +1,5 @@
 {
+  "Edge light": "Kantenlicht",
   "Glass style": "Glasstil",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "Wie die Compositor-Übersicht Fenster anordnet (Mod+Tab; 1–4 wechselt live).",
   "Mute the microphone": "Mikrofon stummschalten",
@@ -2710,16 +2711,5 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin nutzt seine eigenen Tasten, bis die von iNiR drin sind: eine Änderung hier setzt sie ein",
   "Back to widgets": "Zurück zu Widgets",
   "Customize Desktop": "Desktop anpassen",
-  "Search widgets...": "Widgets suchen...",
-  "Glass recipe": "Glasrezept",
-  "A whole recipe for the glass.": "Ein ganzes Rezept für das Glas.",
-  "Light colours": "Lichtfarben",
-  "The colours the light leaves in the glass.": "Die Farben, die das Licht im Glas hinterlässt.",
-  "How thick the cut edge is.": "Wie dick die geschliffene Kante ist.",
-  "How far the edge bends the wallpaper behind it.": "Wie stark die Kante das Hintergrundbild bricht.",
-  "Rainbow where the edge bends light.": "Regenbogen, wo die Kante das Licht bricht.",
-  "How far the face sits above its walls.": "Wie weit die Fläche über ihren Wänden liegt.",
-  "How bright the edges shine.": "Wie hell die Kanten leuchten.",
-  "Coloured light across the face.": "Farbiges Licht über der Fläche.",
-  "Where the light comes from.": "Woher das Licht kommt."
+  "Search widgets...": "Widgets suchen..."
 }

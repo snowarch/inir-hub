@@ -39,7 +39,7 @@ PreviewScene {
         source: lockWall.textureItem
         blurEnabled: lockPreview.blur > 0
         blur: lockPreview.blur
-        blurMax: IrisStyle.glassBlurMax
+        blurMax: 48
         saturation: Number(lockPreview.opt("iris.lock.scene.saturation", 15)) / 100 - 1
         autoPaddingEnabled: false
     }

@@ -553,25 +553,31 @@ QtObject {
 
     readonly property var glassOptions: root.appearance?.glass ?? ({})
     // Off is the flat plate, the factory's (his 11-07: flat and black, or Niri's blur; Niri's cost 7-8x its CPU in motion).
-    readonly property string glassRequested: ["wallpaper", "compositor"].includes(String(root.glassOptions?.mode ?? ""))
-        ? root.glassOptions.mode : "off"
+    // Liquid is the shell's own lens over the wallpaper; on Rin it is the compositor's, which bends the windows too.
+    readonly property string glassMode: String(root.glassOptions?.mode ?? "")
+    readonly property string glassRequested: root.glassMode === "liquid" && CompositorService.isRin ? "compositor"
+        : ["wallpaper", "compositor", "liquid"].includes(root.glassMode) ? root.glassMode : "off"
     // Blur is the compositor's or nothing (his 11-07): where Niri cannot blur, the body is the flat plate, never the
     // wallpaper's glass standing in for it. Glass on the wallpaper is only ever the person's own pick.
     readonly property bool compositorGlassReady: root.glassRequested === "compositor" && IrisCompositorBlur.active
         && IrisCompositorBlur.usable
     readonly property bool glassy: Appearance.effectsEnabled && !IrisDesign.refusesGlass
-        && (root.glassRequested === "wallpaper" || root.compositorGlassReady)
+        && (root.glassRequested === "wallpaper" || root.glassRequested === "liquid" || root.compositorGlassReady)
     readonly property bool menuCompact: String(root.appearance?.surfaces?.menus?.density ?? "compact") === "compact"
     readonly property bool glassCompositor: root.glassy && root.compositorGlassReady
-    readonly property bool glassWallpaper: root.glassy && root.glassRequested === "wallpaper"
-    readonly property real glassBlurAmount: Math.max(0, Math.min(1, Number(root.glassOptions?.blur ?? 100) / 100))
+    readonly property bool liquidGlass: root.glassy && root.glassRequested === "liquid"
+    readonly property bool glassWallpaper: root.glassy && !root.glassCompositor
+    readonly property vector4d lens: Qt.vector4d(LiquidStyle.bevel, LiquidStyle.depth, LiquidStyle.strength, LiquidStyle.dispersion)
+    // Liquid's frost is its recipe's own, a radius in pixels (glassBlurMax); Glass takes a share of its full blur.
+    readonly property real glassBlurAmount: root.liquidGlass ? (LiquidStyle.blur > 0 ? 1 : 0)
+        : Math.max(0, Math.min(1, Number(root.glassOptions?.blur ?? 100) / 100))
     // Solved at the panel's 7:1 so secondary ink still reads on the worst part; the chosen tint is a floor, and so is the
     // worn Design's (his 11-21: under glass every Design looked the same, the wallpaper showing through each alike).
     readonly property real wallpaperGlassTint: {
         const chosen = Math.max(0.12, IrisDesign.glassTint, Math.min(0.96, root.bodyRecipe.tint * Number(root.glassOptions?.tint ?? 58) / 100))
-        // Rin's liquid glass is one material: a body wears the veil a widget wears (liquidVeil), so the lens shows the same
+        // Liquid glass, the shell's or Rin's, is one material: a body wears the veil a widget wears (liquidVeil), so the lens shows the same
         // on the bar, the dock, menus and widgets. The factory tint (58) gives the widgets' own default.
-        if (root.rinLiquid) return root.liquidVeil(root.bodyRecipe.tint * Number(root.glassOptions?.tint ?? 58) / 58, "panel",
+        if (root.rinLiquid || root.liquidGlass) return root.liquidVeil(root.bodyRecipe.tint * Number(root.glassOptions?.tint ?? 58) / 58, "panel",
             IrisMood.sampled ? IrisMood.luminance : -1, IrisMood.contrast * 0.5, root.light)
         const needed = IrisMood.sampled ? root.legibleVeil("panel", IrisMood.luminance, IrisMood.contrast * 0.5, 1) : 0
         return Math.max(chosen, Math.min(0.9, needed))
@@ -616,15 +622,14 @@ QtObject {
     // What a plain body is made of (Style › Texture, his 11-02: Material's global styles on one engine, every Design the
     // same; "flat" is the factory's since his 11-07, "solid" Ricelin's card). `top` and `foot` how far its tint leans to the light up there and
     // down here, `edge` the lit top or the hairline, `sheen` the lit top's strength, `tint` the glass's thickness, `cast`
-    // its shadow. Afterglow, Light leak and Crystal light themselves; Light streak keeps a plain body under its own light.
+    // its shadow. Afterglow and Light leak light themselves; Light streak keeps a plain body under its own light.
     readonly property var bodyRecipes: ({
         solid: { top: 0.2, foot: 0.06, edge: "light", sheen: 1, tint: 1, cast: 1 },
         aurora: { top: 0.09, foot: 0.09, edge: "line", sheen: 0.5, tint: 0.72, cast: 0.6 },
         angel: { top: 0.14, foot: 0.03, edge: "light", sheen: 2.2, tint: 0.84, cast: 0.5 },
         regalia: { top: 0.13, foot: 0.13, edge: "line", sheen: 1, tint: 1.6, cast: 1.2 },
         flat: { top: 0, foot: 0, edge: "line", sheen: 1, tint: 1, cast: 0.4 },
-        streak: { top: 0.12, foot: 0.04, edge: "light", sheen: 0.4, tint: 0.9, cast: 0.8 },
-        crystal: { top: 0, foot: 0, edge: "light", sheen: 0, tint: 0.72, cast: 0.7 }
+        streak: { top: 0.12, foot: 0.04, edge: "light", sheen: 0.4, tint: 0.9, cast: 0.8 }
     })
     readonly property string textureName: String(IrisDesign.worn("material.texture", root.appearance?.texture))
     readonly property var bodyRecipe: root.bodyRecipes[root.textureName] ?? root.bodyRecipes.flat
@@ -722,18 +727,9 @@ QtObject {
     }
     // How far past a silhouette the streak's fall reaches.
     readonly property real streakReach: root.streak && root.streakLight + root.streakAurora > 0 ? Math.round(64 * root.density) : 0
-    // Crystal: every body is a slab of cut glass, its recipe the shell's own (CrystalStyle, appearance.crystal), so
-    // Material, Waffle and iRiS wear one glass.
-    readonly property bool crystal: root.textureName === "crystal"
-    readonly property real crystalWall: root.crystal ? CrystalStyle.depth * root.density : 0
-    readonly property vector4d crystalPose: Qt.vector4d(root.crystalWall, CrystalStyle.lean, CrystalStyle.angle,
-        root.crystalWall * 2.6 * CrystalStyle.refraction)
-    readonly property vector4d crystalLook: Qt.vector4d(CrystalStyle.light, CrystalStyle.dispersion, CrystalStyle.iridescence, root.light ? 1 : 0)
-    readonly property vector4d crystalA: Qt.vector4d(CrystalStyle.reach[0].x, CrystalStyle.reach[0].y, CrystalStyle.reach[0].z, 0)
-    readonly property vector4d crystalB: Qt.vector4d(CrystalStyle.reach[1].x, CrystalStyle.reach[1].y, CrystalStyle.reach[1].z, 0)
-    readonly property bool textured: root.afterglow || root.leak || root.streak || root.crystal
+    readonly property bool textured: root.afterglow || root.leak || root.streak
     // A texture that paints its own body light, so the plain body's lean and lit top step aside.
-    readonly property bool selfLit: root.afterglow || root.leak || root.crystal
+    readonly property bool selfLit: root.afterglow || root.leak
     readonly property var leakOptions: root.appearance?.leak ?? ({})
     function leakPercent(name: string, fallback: real): real {
         const value = Number(root.leakOptions?.[name] ?? fallback)
@@ -1394,8 +1390,8 @@ QtObject {
     readonly property real glassBlur: 1
     readonly property real glassWash: 0.55
     readonly property color clearRim: ColorUtils.applyAlpha(root.text, 0.07)
-    readonly property int glassBlurMax: 48
-    readonly property real glassSaturation: 0.3
+    readonly property int glassBlurMax: root.liquidGlass ? Math.max(2, Math.round(LiquidStyle.blur)) : 48
+    readonly property real glassSaturation: root.liquidGlass ? 0 : 0.3
     // The glass a widget shows the wallpaper through gains or loses colour as the scheme's Widget colour moves from
     // what iRiS ships. On paper the frost is light: a saturation boost under it glows (a lit pane of the wallpaper's
     // colour), so it stays neutral.

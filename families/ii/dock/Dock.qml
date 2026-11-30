@@ -38,8 +38,8 @@ Scope {
     readonly property bool isMacosStyle:  root.dockStyle === "macos"
     readonly property bool isIslandStyle: root.dockStyle === "island"
     readonly property bool isM3Style:     root.dockStyle === "m3"
-    // The M3 shelf keeps its own opaque face under every style but Crystal: there it is a slab like the rest.
-    readonly property bool m3Face:        root.isM3Style && (root.framed || !Appearance.crystalEverywhere)
+    // The M3 shelf keeps its own opaque face under every style but Liquid: there it is a lens like the rest.
+    readonly property bool m3Face:        root.isM3Style && (root.framed || !Appearance.liquidEverywhere)
     readonly property bool isNotchStyle:  root.dockStyle === "notch"
     readonly property bool isPanelStyle:  root.dockStyle === "panel"
     // Island is a complete Ricelin material. Pill and macOS are layout modes
@@ -398,7 +398,7 @@ Scope {
                                     readonly property bool angelEverywhere: !root.isM3Style && root.surfaceDialect === "angel"
                                     readonly property bool auroraEverywhere: !root.m3Face && (root.surfaceDialect === "aurora" || angelEverywhere)
                                     // The notch's flares are no slab's shape: it stays frosted.
-                                    readonly property bool crystal: auroraEverywhere && Appearance.crystalEverywhere && !root.isNotchStyle
+                                    readonly property bool liquid: auroraEverywhere && Appearance.liquidEverywhere && !root.isNotchStyle
                                     readonly property bool inirEverywhere: !root.isM3Style && root.surfaceDialect === "inir"
                                     readonly property bool gameModeMinimal: Appearance.gameModeMinimal
                                     readonly property bool editorialGlassActive: Appearance.editorialEverywhere
@@ -559,7 +559,7 @@ Scope {
                                 layer.enabled: (auroraEverywhere || dockVisualBackground.editorialGlassActive)
                                     && !inirEverywhere && !root.zzzEverywhere
                                     && !gameModeMinimal && !dockRoot.nativeBlurActive
-                                    && !dockVisualBackground.crystal
+                                    && !dockVisualBackground.liquid
                                 layer.effect: GE.OpacityMask {
                                     maskSource: Item {
                                         width: dockVisualBackground.width
@@ -597,7 +597,7 @@ Scope {
                                         && !root.zzzEverywhere
                                         && !dockVisualBackground.gameModeMinimal
                                         && !dockRoot.nativeBlurActive
-                                    readonly property bool requested: wanted && !dockVisualBackground.crystal
+                                    readonly property bool requested: wanted && !dockVisualBackground.liquid
                                     x: root.isVertical 
                                         ? (root.isLeft ? 0 : (-(dockRoot.screen?.width ?? 1920) + dockVisualBackground.width + (root.isNotchStyle ? 0 : dockRoot.edgeGap)))
                                         : (-(dockRoot.screen?.width ?? 1920) / 2 + dockVisualBackground.width / 2)
@@ -649,8 +649,8 @@ Scope {
 
                                 Loader {
                                     anchors.fill: parent
-                                    active: dockVisualBackground.crystal && (dockBlurredWallpaper.wanted || dockRoot.nativeBlurActive)
-                                    sourceComponent: CrystalGlass {
+                                    active: dockVisualBackground.liquid && (dockBlurredWallpaper.wanted || dockRoot.nativeBlurActive)
+                                    sourceComponent: LiquidGlass {
                                         topLeftRadius: dockVisualBackground.topLeftRadius
                                         topRightRadius: dockVisualBackground.topRightRadius
                                         bottomLeftRadius: dockVisualBackground.bottomLeftRadius

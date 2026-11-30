@@ -51,13 +51,14 @@ PreviewScene {
     readonly property real plateY: Math.round((widgetsRoot.height - widgetsRoot.unit) / 2)
     readonly property color plateColor: widgetsRoot.bare ? "transparent" : !widgetsRoot.iris ? Appearance.colors.colLayer2 : widgetsRoot.glass || widgetsRoot.clear
         ? ColorUtils.applyAlpha(IrisStyle.surface, widgetsRoot.clear ? 0
-            : IrisStyle.legibleVeil(widgetsRoot.material, 0, 0, 1)
+            : (IrisStyle.liquidGlass ? IrisStyle.liquidVeil(1, widgetsRoot.material, 0, 0, false) : IrisStyle.legibleVeil(widgetsRoot.material, 0, 0, 1))
                 * (Boolean(widgetsRoot.opt("iris.widgets.legibleAlways", false)) ? 1 : widgetsRoot.strength))
         : ColorUtils.applyAlpha(widgetsRoot.material === "tinted"
             ? ColorUtils.mix(IrisStyle.surface, Appearance.colors.colPrimary, 0.82) : IrisStyle.surface, widgetsRoot.strength)
 
     ShaderEffectSource {
         id: widgetsWall
+        mipmap: IrisStyle.liquidGlass
         anchors.fill: parent
         visible: false
         sourceItem: widgetsRoot.glass ? widgetsRoot.wallpaperView.textureItem : null
@@ -77,7 +78,17 @@ PreviewScene {
             height: frost.modelData.height
             radius: widgetsRoot.plateRadius
             color: "transparent"
+            // The plate over it carries the colour.
+            PreviewLens {
+                anchors.fill: parent
+                backdrop: IrisStyle.liquidGlass ? widgetsWall : null
+                radius: frost.radius
+                screenX: frost.x
+                screenY: frost.y
+                tintOpacity: 0
+            }
             MultiEffect {
+                visible: !IrisStyle.liquidGlass
                 x: -frost.x
                 y: -frost.y
                 width: widgetsRoot.width

@@ -9,14 +9,14 @@ import qs.modules.common.widgets
 import qs.modules.ii.kit
 import qs.services
 
-// The Crystal recipe (appearance.crystal) with the glass itself on top: every control writes what the slab reads.
+// The Liquid recipe (appearance.liquid) with the glass itself on top: every control writes what the lens reads.
 ColumnLayout {
     id: root
     Layout.fillWidth: true
     spacing: 14
 
-    readonly property var presetNames: ({ crystal: Translation.tr("Crystal"), clear: Translation.tr("Clear glass"), frost: Translation.tr("Frost"),
-        liquid: Translation.tr("Liquid"), ember: Translation.tr("Ember"), quiet: Translation.tr("Soft") })
+    readonly property var presetNames: ({ liquid: Translation.tr("Liquid"), clear: Translation.tr("Clear glass"), soft: Translation.tr("Soft"),
+        frosted: Translation.tr("Frost"), drop: Translation.tr("Drop") })
 
     component SliderRow: ColumnLayout {
         id: row
@@ -24,8 +24,10 @@ ColumnLayout {
         required property string label
         property string description: ""
         property string suffix: "%"
+        property real from: 0
         property real to: 100
-        readonly property real current: Number(CrystalStyle.cfg?.[row.key] ?? CrystalStyle.factory[row.key])
+        property real fallback: LiquidStyle.factory[row.key]
+        readonly property real current: Number(LiquidStyle.cfg?.[row.key] ?? row.fallback) || row.fallback
         Layout.fillWidth: true
         Layout.alignment: Qt.AlignTop
         spacing: 3
@@ -55,15 +57,15 @@ ColumnLayout {
         StyledSlider {
             id: slider
             Layout.fillWidth: true
-            from: 0
+            from: row.from
             to: row.to
             stepSize: 1
             value: row.current
             configuration: StyledSlider.Configuration.S
             settingsSearchLabel: row.label
             settingsSearchDescription: row.description
-            settingsSearchKeywords: ["crystal", "glass", row.label.toLowerCase()]
-            onMoved: Config.setNestedValue("appearance.crystal." + row.key, Math.round(slider.value))
+            settingsSearchKeywords: ["liquid", "glass", row.label.toLowerCase()]
+            onMoved: Config.setNestedValue("appearance.liquid." + row.key, Math.round(slider.value))
         }
     }
 
@@ -74,7 +76,7 @@ ColumnLayout {
         color: Appearance.colors.colOnLayer1
     }
 
-    // The slab over the wallpaper, sharp around it so the wall's bend shows.
+    // The lens over the wallpaper, sharp around it so the bend shows.
     Item {
         id: stage
         Layout.fillWidth: true
@@ -97,15 +99,15 @@ ColumnLayout {
                 }
             }
         }
-        CrystalGlass {
-            id: slab
+        LiquidGlass {
+            id: lens
             x: 24
             y: 24
             width: stage.width - stage.height - 12
             height: stage.height - 48
             radius: Appearance.rounding.large
-            screenX: slab.x
-            screenY: slab.y
+            screenX: lens.x
+            screenY: lens.y
             screenWidth: stage.width
             screenHeight: stage.height
             ColumnLayout {
@@ -113,7 +115,7 @@ ColumnLayout {
                 spacing: 4
                 StyledText {
                     Layout.fillWidth: true
-                    text: Translation.tr("Crystal")
+                    text: Translation.tr("Liquid")
                     elide: Text.ElideRight
                     font.pixelSize: Appearance.font.pixelSize.huge
                     font.weight: Font.DemiBold
@@ -121,7 +123,7 @@ ColumnLayout {
                 }
                 StyledText {
                     Layout.fillWidth: true
-                    text: Translation.tr("Cut glass that bends and colours what is behind it")
+                    text: Translation.tr("Clear glass that bends what is behind it")
                     wrapMode: Text.WordWrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
@@ -130,7 +132,7 @@ ColumnLayout {
                 }
             }
         }
-        CrystalGlass {
+        LiquidGlass {
             id: disc
             x: stage.width - disc.width - 24
             anchors.verticalCenter: parent.verticalCenter
@@ -147,30 +149,15 @@ ColumnLayout {
 
     ConfigSelectionArray {
         enableSettingsSearch: false
-        currentValue: CrystalStyle.preset
-        onSelected: value => CrystalStyle.applyPreset(value)
-        options: Object.keys(CrystalStyle.presets).map(name => ({ displayName: root.presetNames[name] ?? name, value: name }))
-    }
-
-    Caption { text: Translation.tr("Colour of the light") }
-    ConfigSelectionArray {
-        currentValue: CrystalStyle.colours
-        onSelected: value => Config.setNestedValue("appearance.crystal.colours", value)
-        options: [
-            { displayName: Translation.tr("Prism"), value: "prism" },
-            { displayName: Translation.tr("Ice"), value: "ice" },
-            { displayName: Translation.tr("Emerald"), value: "emerald" },
-            { displayName: Translation.tr("Ember"), value: "ember" },
-            { displayName: Translation.tr("Mono"), value: "mono" },
-            { displayName: Translation.tr("Accent"), value: "accent" },
-            { displayName: Translation.tr("Wallpaper"), value: "wallpaper" }
-        ]
+        currentValue: LiquidStyle.preset
+        onSelected: value => LiquidStyle.applyPreset(value)
+        options: Object.keys(LiquidStyle.presets).map(name => ({ displayName: root.presetNames[name] ?? name, value: name }))
     }
 
     Caption { text: Translation.tr("Behind the glass") }
     ConfigSelectionArray {
-        currentValue: CrystalStyle.refracts ? "wallpaper" : "compositor"
-        onSelected: value => Config.setNestedValue("appearance.crystal.behind", value)
+        currentValue: LiquidStyle.refracts ? "wallpaper" : "compositor"
+        onSelected: value => Config.setNestedValue("appearance.liquid.behind", value)
         options: [
             { displayName: Translation.tr("Wallpaper, refracted"), icon: "wallpaper", value: "wallpaper" },
             { displayName: Translation.tr("Windows, blurred"), icon: "blur_on", value: "compositor" }
@@ -185,13 +172,13 @@ ColumnLayout {
         uniformCellWidths: true
 
         SliderRow { key: "blur"; label: Translation.tr("Blur"); to: 64; suffix: " px"; description: Translation.tr("How soft what is behind looks") }
-        SliderRow { key: "tint"; label: Translation.tr("Tint"); to: 95; description: Translation.tr("How much of the theme's colour covers what is behind") }
-        SliderRow { key: "depth"; label: Translation.tr("Wall thickness"); to: 24; suffix: " px"; description: Translation.tr("How wide the cut edge is") }
-        SliderRow { key: "lean"; label: Translation.tr("Perspective"); description: Translation.tr("How far the face sits above its walls") }
-        SliderRow { key: "refraction"; label: Translation.tr("Refraction"); to: 200; description: Translation.tr("How far the edge bends what is behind") }
-        SliderRow { key: "dispersion"; label: Translation.tr("Dispersion"); description: Translation.tr("Rainbow where the wall bends light") }
-        SliderRow { key: "light"; label: Translation.tr("Edge light"); to: 150; description: Translation.tr("How bright the edges shine") }
-        SliderRow { key: "iridescence"; label: Translation.tr("Iridescence"); to: 150; description: Translation.tr("Coloured light across the face") }
-        SliderRow { key: "angle"; label: Translation.tr("Light angle"); to: 360; suffix: "°"; description: Translation.tr("Where the light comes from") }
+        SliderRow { key: "tint"; label: Translation.tr("Tint"); from: 1; to: 95; fallback: LiquidStyle.tintPercent; description: Translation.tr("How much of the theme's colour covers what is behind") }
+        SliderRow { key: "bevel"; label: Translation.tr("Liquid rim bevel"); from: 4; to: 160; suffix: " px"; description: Translation.tr("Width of the refracting liquid glass rim.") }
+        SliderRow { key: "depth"; label: Translation.tr("Refraction depth"); to: 400; suffix: " px"; description: Translation.tr("How far the edge bends what is behind") }
+        SliderRow { key: "ior"; label: Translation.tr("Refractive index"); from: 100; to: 250; description: Translation.tr("How strongly liquid glass bends light (crown glass is 1.52).") }
+        SliderRow { key: "dispersion"; label: Translation.tr("Chromatic dispersion"); description: Translation.tr("Subtle prism colour separation along liquid glass edges.") }
+        SliderRow { key: "bulge"; label: Translation.tr("Lens dome"); to: 20; description: Translation.tr("Subtle convex bulge across the centre of liquid glass.") }
+        SliderRow { key: "adapt"; label: Translation.tr("Adaptive tint"); description: Translation.tr("Thickens the tint over a clashing background") }
+        SliderRow { key: "rim"; label: Translation.tr("Rim light"); to: 200 }
     }
 }

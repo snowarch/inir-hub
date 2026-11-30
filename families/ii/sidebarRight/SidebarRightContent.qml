@@ -591,8 +591,8 @@ Item {
             y: -Appearance.sizes.hyprlandGapsOut
             width: root.screenWidth ?? 1920
             height: root.screenHeight ?? 1080
-            visible: !Appearance.crystalEverywhere && sidebarRightBackground.useWallpaperBackdrop && status === Image.Ready
-            source: sidebarRightBackground.useWallpaperBackdrop && !Appearance.crystalEverywhere ? sidebarRightBackground.wallpaperUrl : ""
+            visible: !Appearance.liquidEverywhere && sidebarRightBackground.useWallpaperBackdrop && status === Image.Ready
+            source: sidebarRightBackground.useWallpaperBackdrop && !Appearance.liquidEverywhere ? sidebarRightBackground.wallpaperUrl : ""
             fillMode: Image.PreserveAspectCrop
             cache: true
             sourceSize.width: root.screenWidth ?? 1920
@@ -600,7 +600,7 @@ Item {
             asynchronous: true
 
             // OPTIMIZATION: Release FBO when sidebar is hidden (saves ~16 MiB VRAM)
-            layer.enabled: !Appearance.crystalEverywhere && Appearance.effectsEnabled && sidebarRightBackground.useWallpaperBackdrop && root.panelVisible
+            layer.enabled: !Appearance.liquidEverywhere && Appearance.effectsEnabled && sidebarRightBackground.useWallpaperBackdrop && root.panelVisible
             layer.effect: MultiEffect {
                 source: sidebarRightBlurredWallpaper
                 anchors.fill: source
@@ -630,8 +630,8 @@ Item {
 
         Loader {
             anchors.fill: parent
-            active: Appearance.crystalEverywhere && (sidebarRightBackground.useWallpaperBackdrop || sidebarRightBackground.nativeBlurActive)
-            sourceComponent: CrystalGlass {
+            active: Appearance.liquidEverywhere && (sidebarRightBackground.useWallpaperBackdrop || sidebarRightBackground.nativeBlurActive)
+            sourceComponent: LiquidGlass {
                 radius: sidebarRightBackground.radius
                 screenX: -sidebarRightBlurredWallpaper.x
                 screenY: -sidebarRightBlurredWallpaper.y

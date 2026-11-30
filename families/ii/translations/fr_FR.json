@@ -1,4 +1,6 @@
 {
+  "Clear glass that bends what is behind it": "Un verre clair qui courbe ce qui est derrière",
+  "Rim light": "Lumière du bord",
   "Group bar sections": "Grouper les sections de la barre",
   "Join radius": "Rayon de raccord",
   "Framed layout": "Disposition encadrée",
@@ -463,7 +465,6 @@
   "Drag lock": "Glisser le verrouillage",
   "Drag to reorder • release to drop": "Faites glisser pour réorganiser • relâchez pour déposer",
   "Drag to reposition, scroll to zoom.\nWhen repositioned or zoomed, the shell renders the wallpaper internally.": "Faites glisser pour repositionner, faites défiler pour zoomer.\nLorsqu'elle est repositionnée ou agrandie, la shell restitue le papier peint en interne.",
-  "Drop": "Déposer",
   "Duration before notification auto-closes": "Durée avant la fermeture automatique de la notification",
   "Duration in milliseconds before a notification automatically closes": "Durée en millisecondes avant la fermeture automatique d'une notification",
   "Duration of overlay open/close animations": "Durée des animations d'ouverture/fermeture de superposition",
@@ -3213,19 +3214,9 @@
   "At the edge": "Au bord",
   "Rest screen after (min)": "Écran de repos après (min)",
   "A calm clock over the desktop when nothing happens for this long, before the screen goes off": "Une horloge apaisée sur le bureau quand rien ne se passe pendant ce temps, avant que l'écran ne s'éteigne",
-  "Cut glass that bends and colours what is behind it": "Verre taillé qui courbe et colore ce qui est derrière",
-  "Colour of the light": "Couleur de la lumière",
   "Behind the glass": "Derrière le verre",
   "Wallpaper, refracted": "Fond d’écran réfracté",
   "Windows, blurred": "Fenêtres, floutées",
-  "How soft what is behind looks": "À quel point l’arrière-plan paraît doux",
   "How much of the theme's colour covers what is behind": "Quelle part de la couleur du thème couvre l’arrière-plan",
-  "How wide the cut edge is": "Largeur du bord taillé",
-  "How far the face sits above its walls": "De combien la face s’élève au-dessus de ses bords",
-  "How far the edge bends what is behind": "De combien le bord courbe l’arrière-plan",
-  "Rainbow where the wall bends light": "Arc-en-ciel là où le bord courbe la lumière",
-  "How bright the edges shine": "À quel point les bords brillent",
-  "Coloured light across the face": "Lumière colorée sur la face",
-  "Where the light comes from": "D’où vient la lumière",
-  "Cut glass and prism light": "Verre taillé et lumière de prisme"
+  "How far the edge bends what is behind": "De combien le bord courbe l’arrière-plan"
 }

@@ -78,7 +78,7 @@ Item {
         }
         ClippingRectangle {
             anchors.fill: parent
-            visible: !glass.skinned && glass.material === "glass" && root.frost !== null
+            visible: !glass.skinned && glass.material === "glass" && root.frost !== null && !IrisStyle.liquidGlass
             radius: glass.radius
             color: "transparent"
             ShaderEffectSource {
@@ -88,6 +88,22 @@ Item {
                 width: root.width / glass.zoom
                 height: root.height / glass.zoom
                 live: true
+            }
+        }
+        Loader {
+            anchors.fill: parent
+            active: !glass.skinned && glass.material === "glass" && root.frost !== null && IrisStyle.liquidGlass
+            sourceComponent: LiquidGlass {
+                radius: glass.radius
+                backdrop: root.frost
+                blur: 0
+                screenX: glass.at.x / glass.zoom
+                screenY: glass.at.y / glass.zoom
+                screenWidth: root.width / glass.zoom
+                screenHeight: root.height / glass.zoom
+                readable: false
+                rimStrength: 0
+                tintOpacity: 0
             }
         }
         Rectangle {

@@ -312,11 +312,11 @@ Item { // Bar content region
         anchors.fill: barBackground
         visible: root.auroraEverywhere && !root.inirEverywhere && !root.gameModeMinimal
             && (Config.options?.material?.bar?.showBackground ?? true)
-            && (!root.nativeBlurActive || Appearance.crystalEverywhere) && !root.isIslands
+            && (!root.nativeBlurActive || Appearance.liquidEverywhere) && !root.isIslands
 
         // Clip + mask to barBackground shape
         clip: true
-        layer.enabled: visible && !Appearance.crystalEverywhere
+        layer.enabled: visible && !Appearance.liquidEverywhere
         layer.effect: GE.OpacityMask {
             maskSource: Rectangle {
                 width: auroraBlurLayer.width
@@ -336,15 +336,15 @@ Item { // Bar content region
             y: -barMargin
             width: root.screen?.width ?? 1920
             height: root.screen?.height ?? 1080
-            visible: !Appearance.crystalEverywhere
-            source: Appearance.crystalEverywhere || root.nativeBlurActive ? "" : root.wallpaperUrl
+            visible: !Appearance.liquidEverywhere
+            source: Appearance.liquidEverywhere || root.nativeBlurActive ? "" : root.wallpaperUrl
             fillMode: Image.PreserveAspectCrop
             cache: true
             sourceSize.width: root.screen?.width ?? 1920
             sourceSize.height: root.screen?.height ?? 1080
             asynchronous: true
 
-            layer.enabled: !Appearance.crystalEverywhere && Appearance.effectsEnabled && root.auroraEverywhere && !root.inirEverywhere && !root.nativeBlurActive
+            layer.enabled: !Appearance.liquidEverywhere && Appearance.effectsEnabled && root.auroraEverywhere && !root.inirEverywhere && !root.nativeBlurActive
             layer.effect: MultiEffect {
                 source: blurredWallpaper
                 anchors.fill: source
@@ -368,10 +368,10 @@ Item { // Bar content region
 
         Loader {
             anchors.fill: parent
-            active: Appearance.crystalEverywhere && auroraBlurLayer.visible
-            sourceComponent: CrystalGlass {
+            active: Appearance.liquidEverywhere && auroraBlurLayer.visible
+            sourceComponent: LiquidGlass {
                 radius: barBackground.radius
-                depth: barBackground.floatingStyle ? CrystalStyle.depthFor(width, height) : 0
+                rimStrength: barBackground.floatingStyle ? LiquidStyle.rim : 0
                 screenX: -blurredWallpaper.x
                 screenY: -blurredWallpaper.y
                 screenWidth: blurredWallpaper.width

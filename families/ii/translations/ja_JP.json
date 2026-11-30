@@ -1,4 +1,6 @@
 {
+  "Clear glass that bends what is behind it": "背後を屈折させる透明なガラス",
+  "Rim light": "縁の光",
   "Group bar sections": "バーのセクションをグループ化",
   "Join radius": "接合部の半径",
   "Framed layout": "フレーム付きレイアウト",
@@ -463,7 +465,6 @@
   "Drag lock": "ドラッグロック",
   "Drag to reorder • release to drop": "ドラッグして順序を変更します。放してドロップします。",
   "Drag to reposition, scroll to zoom.\nWhen repositioned or zoomed, the shell renders the wallpaper internally.": "ドラッグして位置を変更し、スクロールしてズームします。\n位置を変更したりズームしたりすると、シェルは内部的に壁紙をレンダリングします。",
-  "Drop": "ドロップ",
   "Duration before notification auto-closes": "通知が自動的に閉じるまでの時間",
   "Duration in milliseconds before a notification automatically closes": "通知が自動的に閉じるまでの期間 (ミリ秒)",
   "Duration of overlay open/close animations": "オーバーレイの開閉アニメーションの長さ",
@@ -3213,19 +3214,9 @@
   "At the edge": "端に接しています",
   "Rest screen after (min)": "休止画面までの時間（分）",
   "A calm clock over the desktop when nothing happens for this long, before the screen goes off": "この時間なにも操作がないと、画面が消える前にデスクトップに静かな時計を表示します",
-  "Cut glass that bends and colours what is behind it": "背後のものを曲げ、色づけるカットガラス",
-  "Colour of the light": "光の色",
   "Behind the glass": "ガラスの背後",
   "Wallpaper, refracted": "壁紙（屈折）",
   "Windows, blurred": "ウィンドウ（ぼかし）",
-  "How soft what is behind looks": "背後の見え方の柔らかさ",
   "How much of the theme's colour covers what is behind": "テーマの色が背後を覆う度合い",
-  "How wide the cut edge is": "カットされた縁の幅",
-  "How far the face sits above its walls": "面が縁からどれだけ浮くか",
-  "How far the edge bends what is behind": "縁が背後を曲げる度合い",
-  "Rainbow where the wall bends light": "縁が光を曲げる所の虹色",
-  "How bright the edges shine": "縁の輝きの強さ",
-  "Coloured light across the face": "面に広がる色の光",
-  "Where the light comes from": "光の来る方向",
-  "Cut glass and prism light": "カットガラスとプリズムの光"
+  "How far the edge bends what is behind": "縁が背後を曲げる度合い"
 }

@@ -24,9 +24,9 @@
 // (centre.x, centre.y, half.x, half.y) in screen pixels, `cornersN` its corner radii
 // (upper left, upper right, lower right, lower left), `linkN` how it meets the others.
 //
-// Five shaders come out of this file (`field-bench.py build`): the plain one, and with
-// FIELD_GLOW, FIELD_LEAK, FIELD_STREAK or FIELD_CRYSTAL the texture that lights its bodies. IrisField.qml
-// picks by IrisStyle's texture. Every look in one shader was 36000 instructions on Tiger
+// Four shaders come out of this file (`field-bench.py build`): the plain one, and with
+// FIELD_GLOW, FIELD_LEAK or FIELD_STREAK the texture that lights its bodies. IrisField.qml
+// picks by IrisStyle's texture. Each comes again with FIELD_LIQUID, its glass a lens (IrisStyle.liquidGlass). Every look in one shader was 36000 instructions on Tiger
 // Lake: SIMD8 only, 323 spills, the lag of every Intel laptop (testers, 11-02). What holds
 // it down: no per-pixel array of the bodies (each element is registers for the whole
 // pass), one walk over them bounded by how many there are, a far body rejected by two
@@ -157,13 +157,11 @@ layout(std140, binding = 0) uniform buf {
     vec4 trail5; vec4 trail6; vec4 trail7; vec4 trail8; vec4 trail9; 
     vec4 trail10; vec4 trail11; vec4 trail12; vec4 trail13; vec4 trail14; 
     vec4 trail15; vec4 trail16; vec4 trail17; vec4 trail18; vec4 trail19;
-    // Crystal (IrisStyle.crystal*, the recipe is the base's CrystalStyle). x: the wall's thickness in pixels; y: how far
-    // the face leans up; z: the key light's angle; w: how far the wall bends what is behind it, in pixels.
-    vec4 crystalPose;
-    // x: light, y: dispersion, z: iridescence; w: 1 on a paper scheme.
-    vec4 crystalLook;
-    // Where each channel of the two sheets of light dies.
-    vec4 crystalA; vec4 crystalB;
+    // Liquid glass, Rin's lens (the base's LiquidStyle). x: the bevel, how far in from the silhouette it reaches; y: depth,
+    // how far the rim throws its picture; z: 1 - 1 / refractive index; w: dispersion.
+    vec4 lens;
+    // x: the dome, y: how much the tint thickens where it and what is behind clash.
+    vec4 dome;
 } u;
 layout(binding = 1) uniform sampler2D backdrop;
 // The wallpaper before the blur: glass materialises from it to `backdrop` as its frost rises.
@@ -212,11 +210,6 @@ float bodyBox(vec2 p, vec2 centre, vec2 halfSize, vec4 corners) {
     return squircleBox(p, centre, halfSize, d.y < 0.0 ? (d.x < 0.0 ? corners.x : corners.y) : (d.x < 0.0 ? corners.w : corners.z));
 }
 
-#ifdef FIELD_CRYSTAL
-// The base's own optics (modules/common/widgets), laid in by field-bench.py.
-#include "Crystal.glsl"
-#endif
-
 #ifdef FIELD_GLOW
 // The chrome bevel's environment by elevation e: -1 ground, 0 horizon, 1 sky.
 vec3 chromeAt(float e, vec3 sky, vec3 hot, vec3 ground, vec3 deep) {
@@ -235,6 +228,43 @@ float bayer4(vec2 p) {
 
 // Polynomial smooth minimum: the join is a fillet `k` pixels deep, which is what
 // makes two bodies read as one that swelled rather than two that overlap.
+// A strip that fills a weld's seam; the lens bends by the strip's own side there.
+#ifdef FIELD_LIQUID
+#define SEAM(C, H) { vec2 c_ = C; vec2 h_ = H; float d_ = roundedBox(p, c_, h_, 0.0); if (d_ < deeper) { deeper = d_; seamCentre = c_; seamHalf = h_; } }
+#else
+#define SEAM(C, H) deeper = min(deeper, roundedBox(p, C, H, 0.0))
+#endif
+
+#ifdef FIELD_LIQUID
+// Which way is out of the box, for the same corners squircleBox draws. The quartic's own gradient past the corner's reach,
+// and Rin's bevel normal inside it, so the direction turns smoothly and never flips along a diagonal.
+vec2 boxOut(vec2 p, vec2 centre, vec2 halfSize, float radius) {
+    vec2 d = p - centre;
+    float m = min(halfSize.x, halfSize.y);
+    float r = min(radius, m);
+    bool round_ = r < 0.5 || r >= m - 0.5;
+    float reach = round_ ? r : min(r * SQUIRCLE_REACH, m);
+    vec2 q = abs(d) - (halfSize - reach);
+    vec2 g = q.x > 0.0 && q.y > 0.0 ? (round_ ? q : q * q * q) : q.x > q.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+    return g / max(length(g), 1e-6) * vec2(d.x < 0.0 ? -1.0 : 1.0, d.y < 0.0 ? -1.0 : 1.0);
+}
+
+vec2 bodyOut(vec2 p, vec4 s, vec4 corners) {
+    vec2 d = p - s.xy;
+    return boxOut(p, s.xy, s.zw, d.y < 0.0 ? (d.x < 0.0 ? corners.x : corners.y) : (d.x < 0.0 ? corners.w : corners.z));
+}
+
+// How near a body is to bend a point, as Rin weighs its panes.
+float bendWeight(float d) {
+    return exp2(-max(d, 0.0) * 0.25);
+}
+
+// Past the screen's edge the picture mirrors, so a rim that lies on it still bends something.
+vec3 seenAt(vec2 at, float level) {
+    return textureLod(backdrop, 1.0 - abs(1.0 - mod(at, 2.0)), level).rgb;
+}
+#endif
+
 float smoothUnion(float a, float b, float k) {
     if (k <= 0.001)
         return min(a, b);
@@ -486,14 +516,10 @@ void main() {
     vec2 size = max(u.scene.zw, vec2(1.0));
     // The band one shadow's fall lower.
     float frameCast = FAR * 10.0;
-#if defined(FIELD_GLOW) || defined(FIELD_CRYSTAL)
-    // The normal of Afterglow's bevel and of Crystal's wall comes from the joined field with every corner at least the
-    // bevel (a tighter corner creased it along its diagonal).
 #ifdef FIELD_GLOW
+    // Afterglow's normal comes from the joined field with every corner at least the bevel (a tighter corner creased the
+    // bevel along its diagonal).
     float bevel = max(1.0, u.glowShape.x);
-#else
-    float bevel = max(1.0, 1.5 * u.crystalPose.x);
-#endif
     float frameN = FAR * 10.0;
 #endif
     if (u.field.y > 0.5) {
@@ -512,11 +538,27 @@ void main() {
         frameDistance = -squircleBox(frameP, frameCentre, frameHalf, u.field.w);
         united = frameDistance;
         frameCast = -squircleBox(frameP - vec2(0.0, u.shadeShape.x), frameCentre, frameHalf, u.field.w);
-#if defined(FIELD_GLOW) || defined(FIELD_CRYSTAL)
+#ifdef FIELD_GLOW
         frameN = -squircleBox(frameP, frameCentre, frameHalf, max(u.field.w, bevel));
 #endif
     }
     float frameClusterDistance = frameDistance;
+#ifdef FIELD_LIQUID
+    // The lens over the joined field: which way is out (every join's gradient is its two sides' by the union's own share),
+    // how thick the glass is here and how far its dome pulls, both by nearness, so a weld turns from one into the other.
+    vec2 frameOut = vec2(0.0);
+    vec2 out_ = vec2(0.0, -1.0);
+    float thick = 0.0;
+    float thickWeight = 1e-5;
+    vec2 swell = vec2(0.0);
+    if (u.field.y > 0.5) {
+        frameOut = -boxOut(frameP, size * 0.5, max(size * 0.5 - u.field.z, vec2(0.0)), u.field.w);
+        out_ = frameOut;
+        float w = bendWeight(frameDistance);
+        thick += w * 0.5 * u.field.z;
+        thickWeight += w;
+    }
+#endif
 
     // Material is blended by a soft minimum of distances, so where a solid body
     // melts into glass the fillet shades from one to the other instead of cutting.
@@ -562,22 +604,6 @@ void main() {
         weightSum += w;
     }
 #endif
-#ifdef FIELD_CRYSTAL
-    // Each body is a slab of its own, lit across itself; blended by nearness, so a weld shades from one into the other.
-    // A small body is cut thinner, the band thinnest.
-    float unitedN = frameN;
-    vec2 slabAt = vec2(0.0);
-    vec2 slabQ = vec2(0.0);
-    float slabWall = 0.0;
-    float slabWeight = 1e-6;
-    if (u.field.y > 0.5) {
-        float w = nearnessOf(frameDistance);
-        slabAt += w * (frameP / size - 0.5);
-        slabQ += w * (frameP - 0.5 * size) / min(size.x, size.y);
-        slabWall += w * min(u.crystalPose.x, 0.35 * u.field.z);
-        slabWeight += w;
-    }
-#endif
 #ifdef FIELD_STREAK
     // Light streak's light past a silhouette faces the light by a softened field: the nearest body's normal jumps where
     // two bodies are equally near (between two bubbles) and cut the fall into straight-edged strips.
@@ -607,6 +633,18 @@ void main() {
         float k = max(0.0, link.x);
         bool casts = link.w < 3.0;
         float m = casts ? link.w : link.w - 4.0;
+#ifdef FIELD_LIQUID
+        vec2 bodyDir = vec2(0.0);
+        if (d < 24.0) {
+            bodyDir = bodyOut(p, s, corners);
+            if (d < united)
+                out_ = bodyDir;
+            float w = bendWeight(d);
+            thick += w * min(s.z, s.w);
+            swell += w * (s.xy - p);
+            thickWeight += w;
+        }
+#endif
         united = min(united, d);
         if (m > 1.5)
             held = min(held, d);
@@ -644,18 +682,6 @@ void main() {
 #ifdef FIELD_STREAK
         unitedN = smoothUnion(unitedN, d, soft);
 #endif
-#ifdef FIELD_CRYSTAL
-        float dN = bodyBox(p, s.xy, s.zw, max(corners, vec4(min(bevel, min(s.z, s.w)))));
-        unitedN = min(unitedN, dN);
-        {
-            float w = nearnessOf(d);
-            float small = min(s.z, s.w);
-            slabAt += w * clamp((p - s.xy) / max(2.0 * s.zw, vec2(1.0)), -0.6, 0.6);
-            slabQ += w * (p - s.xy) / max(2.0 * small, 1.0);
-            slabWall += w * min(u.crystalPose.x, 0.24 * small);
-            slabWeight += w;
-        }
-#endif
         // The joins, each only between a body and the one it belongs to. A smooth union is never above the plain one, so
         // taking the minimum adds the fillet there and nowhere else.
         for (int n = 0; n < 2; ++n) {
@@ -666,8 +692,15 @@ void main() {
             if (other > FAR)
                 continue;
             float fused = smoothUnion(other, d, k);
+#ifdef FIELD_LIQUID
+            if (fused < united && d < 24.0 && k > 0.001) {
+                int mateAt = int(name + 0.5) - 1;
+                vec2 otherDir = name < 0.0 ? frameOut : bodyOut(p, shapeAt(mateAt), cornersAt(mateAt));
+                out_ = mix(bodyDir, otherDir, clamp(0.5 + 0.5 * (d - other) / k, 0.0, 1.0));
+            }
+#endif
             united = min(united, fused);
-#if defined(FIELD_GLOW) || defined(FIELD_CRYSTAL)
+#ifdef FIELD_GLOW
             unitedN = min(unitedN, smoothUnion(name < 0.0 ? frameN : other, dN, k));
 #endif
             if (name < 0.0) {
@@ -693,21 +726,16 @@ void main() {
     // burn). A body welded to the frame that only meets the band's inner line (the Island at rest, the widget bar) unites
     // with it by a smooth minimum just k/4 deep along that line, and the bevel and the burn drew it as a crease across
     // the body. For the depth alone that seam is filled: the silhouette stays as it is, the inside whole.
-#if defined(FIELD_GLOW) || defined(FIELD_LEAK) || defined(FIELD_STREAK) || defined(FIELD_CRYSTAL)
+#if defined(FIELD_GLOW) || defined(FIELD_LEAK) || defined(FIELD_STREAK) || defined(FIELD_LIQUID)
     float inner = united;
     if (u.field.y > 0.5 && united < 0.0) {
         // The band at rest: what is welded to it stays there while music swells it.
         vec2 lo = vec2(u.field.z) - u.scene.xy;
         vec2 hi = size - vec2(u.field.z) - u.scene.xy;
         float deeper = united;
-        // How far into the band a body may reach and still be one with it, and how deep the filled seam runs. Crystal's
-        // wall is thicker than the band is, so there it runs past the output.
-#ifdef FIELD_CRYSTAL
-        float into = u.field.z + 3.0;
-        float under = u.field.z + 2.0 + 3.0 * u.crystalPose.x;
-#else
-        float into = 3.0;
-        float under = u.field.z + 2.0;
+#ifdef FIELD_LIQUID
+        vec2 seamCentre = p;
+        vec2 seamHalf = vec2(1.0);
 #endif
         for (int i = 0; i < count; ++i) {
             vec4 s = shapeAt(i);
@@ -716,6 +744,7 @@ void main() {
                 continue;
             vec4 corners = cornersAt(i);
             float r = min(max(max(corners.x, corners.y), max(corners.z, corners.w)), min(s.z, s.w));
+            float under = u.field.z + 2.0;
             vec2 a = s.xy - s.zw;
             vec2 b = s.xy + s.zw;
             // A strip over the run of each side that meets the band, from a radius inside the body to past the band. It runs
@@ -726,18 +755,21 @@ void main() {
             float e = sqrt(max(0.0, r * r - (r - c) * (r - c)));
             vec2 run = min(s.zw, s.zw - r + e);
             if (s.w > r + 0.5) {
-                if (a.x - lo.x < 3.0 && lo.x - a.x < into)
-                    deeper = min(deeper, roundedBox(p, vec2((lo.x - under + a.x + r) * 0.5, s.y), vec2((a.x + r - lo.x + under) * 0.5, run.y), 0.0));
-                if (hi.x - b.x < 3.0 && b.x - hi.x < into)
-                    deeper = min(deeper, roundedBox(p, vec2((b.x - r + hi.x + under) * 0.5, s.y), vec2((hi.x + under - b.x + r) * 0.5, run.y), 0.0));
+                if (abs(a.x - lo.x) < 3.0)
+                    SEAM(vec2((lo.x - under + a.x + r) * 0.5, s.y), vec2((a.x + r - lo.x + under) * 0.5, run.y));
+                if (abs(b.x - hi.x) < 3.0)
+                    SEAM(vec2((b.x - r + hi.x + under) * 0.5, s.y), vec2((hi.x + under - b.x + r) * 0.5, run.y));
             }
             if (s.z > r + 0.5) {
-                if (a.y - lo.y < 3.0 && lo.y - a.y < into)
-                    deeper = min(deeper, roundedBox(p, vec2(s.x, (lo.y - under + a.y + r) * 0.5), vec2(run.x, (a.y + r - lo.y + under) * 0.5), 0.0));
-                if (hi.y - b.y < 3.0 && b.y - hi.y < into)
-                    deeper = min(deeper, roundedBox(p, vec2(s.x, (b.y - r + hi.y + under) * 0.5), vec2(run.x, (hi.y + under - b.y + r) * 0.5), 0.0));
+                if (abs(a.y - lo.y) < 3.0)
+                    SEAM(vec2(s.x, (lo.y - under + a.y + r) * 0.5), vec2(run.x, (a.y + r - lo.y + under) * 0.5));
+                if (abs(b.y - hi.y) < 3.0)
+                    SEAM(vec2(s.x, (b.y - r + hi.y + under) * 0.5), vec2(run.x, (hi.y + under - b.y + r) * 0.5));
             }
         }
+#ifdef FIELD_LIQUID
+        out_ = mix(out_, boxOut(p, seamCentre, seamHalf, 0.0), smoothstep(2.0, 5.0, united - deeper));
+#endif
         inner = mix(united, deeper, smoothstep(2.0, 5.0, united - deeper));
     }
 #endif
@@ -746,7 +778,7 @@ void main() {
     vec2 dp = vec2(dFdx(p.x), dFdy(p.y));
     dp = vec2(abs(dp.x) > 1e-6 ? dp.x : 1.0, abs(dp.y) > 1e-6 ? dp.y : 1.0);
     vec2 unitedSlope = vec2(dFdx(united), dFdy(united)) / dp;
-#if defined(FIELD_GLOW) || defined(FIELD_STREAK) || defined(FIELD_CRYSTAL)
+#if defined(FIELD_GLOW) || defined(FIELD_STREAK)
     vec2 normalSlope = vec2(dFdx(unitedN), dFdy(unitedN)) / dp;
 #endif
     if (united > u.extent.y) {
@@ -796,35 +828,34 @@ void main() {
     }
     if (u.glass.x < 0.5) { share.x += share.y; share.y = 0.0; }
     vec2 sceneAt = clamp((p + u.scene.xy) / max(u.scene.zw, vec2(1.0)), 0.0, 1.0);
+#ifdef FIELD_LIQUID
+    vec3 behind = vec3(0.0);
+    if (share.y > 0.0 && coverage > 0.0) {
+        float bevel = clamp(thick / thickWeight, 1.0, max(u.lens.x, 1.0));
+        float depthHere = u.lens.y * bevel / max(u.lens.x, 1.0);
+        float rise = 1.0 - clamp(max(-inner, 0.0) / bevel, 0.0, 1.0);
+        float tangent = rise * inversesqrt(max(1.0 - rise * rise, 4e-6));
+        float throw_ = min(tangent * u.lens.z, 1.0) * rise * rise * depthHere;
+        vec2 bend = (swell / thickWeight * u.dome.x + out_ / max(length(out_), 1e-4) * throw_) / max(u.scene.zw, vec2(1.0));
+        // Where the rim packs many pixels of the picture into one it reads a smaller copy: else they break into streaks.
+        float packed_ = (tangent * u.lens.z < 1.0 ? u.lens.z * (rise * rise * pow(max(1.0 - rise * rise, 4e-3), -1.5) + 2.0 * rise * tangent)
+            : 2.0 * rise) * depthHere / bevel;
+        float level = clamp(log2(max(packed_, 1.0)), 0.0, 4.0);
+        float apart = u.lens.w / (1.0 + 0.5 * packed_);
+        behind = seenAt(sceneAt + bend, level);
+        if (apart > 0.0) {
+            behind.r = seenAt(sceneAt + bend * (1.0 - apart), level).r;
+            behind.b = seenAt(sceneAt + bend * (1.0 + apart), level).b;
+        }
+        const vec3 luma = vec3(0.2126, 0.7152, 0.0722);
+        float clash = clamp(abs(dot(behind, luma) - dot(paint, luma)) * 2.0 - 0.35, 0.0, 1.0);
+        frostTint = min(frostTint * (1.0 + u.dome.y * clash), max(frostTint, 0.76));
+    }
+#else
     vec3 behind = share.y > 0.0 ? texture(backdrop, sceneAt).rgb : vec3(0.0);
+#endif
     if (share.y > 0.0 && frosting < 0.999)
         behind = mix(texture(clearBackdrop, sceneAt).rgb, behind, frosting);
-#ifdef FIELD_CRYSTAL
-    // The slab at this pixel: how thick its wall is here (the face leans up, so the far wall is wider), where in it the
-    // pixel sits and what the wall shows. The wall is clear: it bends the wallpaper before the blur and splits it.
-    vec2 slabN = normalSlope / max(length(normalSlope), 1e-4);
-    slabAt /= slabWeight;
-    slabQ /= slabWeight;
-    float crystalPx = max(u.edge.z, 0.05);
-    float wall = max(slabWall / slabWeight * (1.0 + u.crystalPose.y * slabN.y), crystalPx);
-    float slabDepth = max(0.0, -inner / clamp(length(unitedSlope), 0.5, 1.0));
-    float slabT = clamp(slabDepth / wall, 0.0, 1.0);
-    float toFace = smoothstep(0.35, 1.0, slabT);
-    if (share.y > 0.0 && slabT < 1.0 && united < 1.0) {
-        float bend = u.crystalPose.w * wall / max(u.crystalPose.x, 1.0) * crystalBend(slabT);
-        vec3 sum = vec3(0.0);
-        vec3 weight = vec3(0.0);
-        for (int i = 0; i < 6; ++i) {
-            float w = (float(i) + 0.5) / 6.0;
-            vec3 hue = clamp(vec3(1.6 - 3.4 * w, 1.0 - abs(w - 0.5) * 3.0, 3.4 * w - 1.8), 0.0, 1.0) + 0.02;
-            vec2 from = frameP - slabN * bend * (1.0 + 0.65 * u.crystalLook.y * (w - 0.5));
-            sum += textureLod(clearBackdrop, clamp(from / size, 0.0, 1.0), 0.0).rgb * hue;
-            weight += hue;
-        }
-        behind = mix(sum / weight, behind, toFace);
-    }
-    frostTint *= mix(0.55, 1.0, toFace);
-#endif
     if (share.x < 0.999) {
         float a = coverage * u.qt_Opacity;
         vec4 solid = vec4(paint, 1.0) * u.tint.a;
@@ -1117,41 +1148,6 @@ void main() {
             colour += mix(hue, vec3(1.0), 0.3) * smear * 0.6;
             alpha += smear * 0.22;
         }
-    }
-#endif
-    // Crystal: every body is a slab of cut glass. Its wall bends the wallpaper and returns two studio lights and their
-    // glints, its face is crossed by coloured light held under its ink, and hairlines close both (Crystal.glsl).
-#ifdef FIELD_CRYSTAL
-    if (united < 1.0) {
-        bool paper = u.crystalLook.w > 0.5;
-        vec3 look = u.crystalLook.xyz;
-        float key = u.crystalPose.z;
-        float inFace = clamp(0.5 - (wall - slabDepth) / crystalPx, 0.0, 1.0);
-        float inWall = 1.0 - inFace;
-        vec3 base = alpha > 1e-4 ? colour / alpha : u.tint.rgb;
-        float away = 0.5 - 0.5 * cos(atan(slabN.y, slabN.x) - key);
-        float dim = inWall * (paper ? 0.04 + 0.10 * away : 0.10 + 0.26 * away) * smoothstep(0.0, 0.35, slabT);
-        base *= 1.0 - dim;
-        vec3 light = crystalWall(slabN, slabAt, slabT, key, look) * inWall;
-        vec3 within = crystalFace(slabAt, slabQ, key, look, u.crystalA.rgb, u.crystalB.rgb) * (0.35 + 0.65 * inFace);
-        vec3 lines = crystalLines(slabN, slabAt, slabDepth / crystalPx, (wall - slabDepth) / crystalPx, key, look);
-        vec3 lit;
-        if (paper) {
-            lit = crystalFilmOver(base, within + light);
-            lit = mix(lit, vec3(1.0), clamp(dot(lines, vec3(0.333)) * 0.9, 0.0, 1.0));
-            lit *= 1.0 - 0.16 * (1.0 - smoothstep(0.4, 1.6, slabDepth / crystalPx)) * away;
-        } else {
-            // Text stands on the face: the light keeps its colour there and gives up its white.
-            within -= 0.65 * inFace * min(within.r, min(within.g, within.b));
-            base = crystalDye(base, within, inFace);
-            lit = crystalHold(crystalScreen(base, within * (1.0 + 0.5 * inFace)), base, mix(1.0, 0.16, inFace));
-            lit = crystalScreen(lit, light + lines);
-        }
-        vec3 added = max(lit - base, vec3(0.0));
-        float full = coverage * u.qt_Opacity;
-        // Over the compositor's blur there is nothing to light but the light itself, so it covers.
-        colour = lit * alpha + added * max(0.0, full - alpha);
-        alpha += max(0.0, full - alpha) * clamp(0.45 * max(added.r, max(added.g, added.b)) + 0.8 * dim, 0.0, 1.0);
     }
 #endif
     // Glass has a cut edge that catches the light from above, like Liquid Glass: bright where it faces up, a faint

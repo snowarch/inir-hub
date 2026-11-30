@@ -30,8 +30,6 @@ Singleton {
     property bool useMaterial: root.editorialEverywhere || (Config.options?.waffles?.theming?.useMaterialColors ?? false)
     // Glass mode: aurora/angel active (not iNiR which has its own aesthetic)
     readonly property bool glassActive: root.auroraEverywhere && !root.inirEverywhere
-    // a pane drawn as a Crystal slab: its content lies inside the slab's walls
-    readonly property bool crystal: root.glassActive && root.useMaterial && Appearance.crystalEverywhere
 
     readonly property bool effectsEnabled: Appearance.effectsEnabled
     // Waffle Next floats the taskbar off its edge; barReach is the room it takes there, its gap included

@@ -1022,7 +1022,7 @@ Item { // Bar content region
 
         layer.enabled: (auroraEverywhere || barBackground.editorialGlassActive)
             && !root.inirEverywhere && !root.zzzEverywhere && !gameModeMinimal
-            && !root.nativeBlurActive && root.barAppearance === "classic" && !Appearance.crystalEverywhere
+            && !root.nativeBlurActive && root.barAppearance === "classic" && !Appearance.liquidEverywhere
         layer.effect: GE.OpacityMask {
             maskSource: Rectangle {
                 width: barBackground.width
@@ -1037,7 +1037,7 @@ Item { // Bar content region
                 && !root.inirEverywhere && !root.zzzEverywhere
                 && !barBackground.gameModeMinimal && !root.nativeBlurActive
                 && root.barAppearance === "classic"
-            readonly property bool requested: wanted && !Appearance.crystalEverywhere
+            readonly property bool requested: wanted && !Appearance.liquidEverywhere
             x: -barBackground.barMargin
             y: barBackground.isBottom ? -(root.screen?.height ?? 1080) + barBackground.height + barBackground.barMargin : -barBackground.barMargin
             width: root.screen?.width ?? 1920
@@ -1086,14 +1086,14 @@ Item { // Bar content region
 
         Loader {
             anchors.fill: parent
-            active: Appearance.crystalEverywhere && root.barAppearance === "classic" && (blurredWallpaper.wanted || root.nativeBlurActive)
-            sourceComponent: CrystalGlass {
+            active: Appearance.liquidEverywhere && root.barAppearance === "classic" && (blurredWallpaper.wanted || root.nativeBlurActive)
+            sourceComponent: LiquidGlass {
                 topLeftRadius: barBackground.topLeftRadius
                 topRightRadius: barBackground.topRightRadius
                 bottomLeftRadius: barBackground.bottomLeftRadius
                 bottomRightRadius: barBackground.bottomRightRadius
-                // Hugging, the bar runs into the corner pieces beside it: a wall would cut across them.
-                depth: barBackground.cornerStyle === 0 ? 0 : CrystalStyle.depthFor(width, height)
+                // Hugging, the bar runs into the corner pieces beside it: a rim would cut across them.
+                rimStrength: barBackground.cornerStyle === 0 ? 0 : LiquidStyle.rim
                 screenX: -blurredWallpaper.x
                 screenY: -blurredWallpaper.y
                 screenWidth: blurredWallpaper.width

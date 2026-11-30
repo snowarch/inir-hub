@@ -332,7 +332,7 @@ Item {
         clip: true
 
         // ZZZ: mask to rounded shape so children never re-square the corners.
-        layer.enabled: (root.useWallpaperBackdrop && !Appearance.crystalEverywhere) || (root.zzzEverywhere && !Appearance.gameModeMinimal)
+        layer.enabled: (root.useWallpaperBackdrop && !Appearance.liquidEverywhere) || (root.zzzEverywhere && !Appearance.gameModeMinimal)
         layer.effect: GE.OpacityMask {
             maskSource: Rectangle {
                 width: background.width
@@ -347,15 +347,15 @@ Item {
             anchors.centerIn: parent
             width: root.screenWidth
             height: root.screenHeight
-            visible: !Appearance.crystalEverywhere && root.useWallpaperBackdrop
-            source: root.useWallpaperBackdrop && !Appearance.crystalEverywhere ? root.wallpaperUrl : ""
+            visible: !Appearance.liquidEverywhere && root.useWallpaperBackdrop
+            source: root.useWallpaperBackdrop && !Appearance.liquidEverywhere ? root.wallpaperUrl : ""
             fillMode: Image.PreserveAspectCrop
             cache: true
             sourceSize.width: root.screenWidth
             sourceSize.height: root.screenHeight
             asynchronous: true
 
-            layer.enabled: !Appearance.crystalEverywhere && Appearance.effectsEnabled && root.auroraEverywhere && !root.inirEverywhere
+            layer.enabled: !Appearance.liquidEverywhere && Appearance.effectsEnabled && root.auroraEverywhere && !root.inirEverywhere
             layer.effect: MultiEffect {
                 source: blurredWallpaper
                 anchors.fill: source
@@ -379,8 +379,8 @@ Item {
 
         Loader {
             anchors.fill: parent
-            active: Appearance.crystalEverywhere && root.useWallpaperBackdrop
-            sourceComponent: CrystalGlass {
+            active: Appearance.liquidEverywhere && root.useWallpaperBackdrop
+            sourceComponent: LiquidGlass {
                 radius: background.radius
                 screenX: -blurredWallpaper.x
                 screenY: -blurredWallpaper.y

@@ -398,6 +398,7 @@ Item {
                     return chassis.mapToItem(root.QsWindow.window?.contentItem, 0, 0)
                 }
                 windowOffset: root.windowOffset
+                corners: chassis.corners
                 live: root.presentation > 0
             }
         }

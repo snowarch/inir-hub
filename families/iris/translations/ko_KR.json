@@ -1,4 +1,5 @@
 {
+  "Edge light": "가장자리 빛",
   "Glass style": "글래스 스타일",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "오버뷰 창 배치 방식 (Mod+Tab, 1–4로 즉시 전환).",
   "Mute the microphone": "마이크 음소거",
@@ -2710,16 +2711,5 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "iNiR의 키가 적용되기 전까지 Rin은 자체 키를 사용합니다. 여기서 변경하면 적용됩니다",
   "Back to widgets": "위젯으로 돌아가기",
   "Customize Desktop": "데스크톱 사용자 지정",
-  "Search widgets...": "위젯 검색...",
-  "Glass recipe": "유리 레시피",
-  "A whole recipe for the glass.": "유리를 위한 전체 레시피.",
-  "Light colours": "빛의 색",
-  "The colours the light leaves in the glass.": "빛이 유리에 남기는 색.",
-  "How thick the cut edge is.": "깎인 가장자리의 두께.",
-  "How far the edge bends the wallpaper behind it.": "가장자리가 뒤의 배경화면을 굴절시키는 정도.",
-  "Rainbow where the edge bends light.": "가장자리가 빛을 굴절시키는 곳의 무지개.",
-  "How far the face sits above its walls.": "면이 벽 위로 올라온 정도.",
-  "How bright the edges shine.": "가장자리가 빛나는 정도.",
-  "Coloured light across the face.": "면 위의 색빛.",
-  "Where the light comes from.": "빛이 오는 방향."
+  "Search widgets...": "위젯 검색..."
 }

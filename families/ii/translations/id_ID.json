@@ -1,4 +1,6 @@
 {
+  "Clear glass that bends what is behind it": "Kaca bening yang membiaskan apa yang di belakangnya",
+  "Rim light": "Cahaya tepi",
   "Group bar sections": "Kelompokkan bagian bilah",
   "Join radius": "Radius sambungan",
   "Framed layout": "Tata letak berbingkai",
@@ -463,7 +465,6 @@
   "Drag lock": "Kunci seret",
   "Drag to reorder • release to drop": "Seret untuk menyusun ulang • lepaskan untuk menaruh",
   "Drag to reposition, scroll to zoom.\nWhen repositioned or zoomed, the shell renders the wallpaper internally.": "Seret untuk memosisikan ulang, gulir untuk memperbesar.\nSaat diposisikan ulang atau diperbesar, shell merender wallpaper secara internal.",
-  "Drop": "Jatuhkan",
   "Duration before notification auto-closes": "Durasi sebelum notifikasi tertutup otomatis",
   "Duration in milliseconds before a notification automatically closes": "Durasi dalam milidetik sebelum notifikasi tertutup otomatis",
   "Duration of overlay open/close animations": "Durasi animasi buka/tutup hamparan",
@@ -3213,19 +3214,9 @@
   "At the edge": "Di tepi",
   "Rest screen after (min)": "Layar istirahat setelah (menit)",
   "A calm clock over the desktop when nothing happens for this long, before the screen goes off": "Jam yang tenang di atas desktop saat tidak ada aktivitas selama ini, sebelum layar mati",
-  "Cut glass that bends and colours what is behind it": "Kaca potong yang membelokkan dan mewarnai apa di baliknya",
-  "Colour of the light": "Warna cahaya",
   "Behind the glass": "Di balik kaca",
   "Wallpaper, refracted": "Wallpaper, terbias",
   "Windows, blurred": "Jendela, diburamkan",
-  "How soft what is behind looks": "Seberapa lembut tampilan di baliknya",
   "How much of the theme's colour covers what is behind": "Seberapa banyak warna tema menutupi apa di baliknya",
-  "How wide the cut edge is": "Seberapa lebar tepi potongannya",
-  "How far the face sits above its walls": "Seberapa tinggi permukaan di atas dindingnya",
-  "How far the edge bends what is behind": "Seberapa jauh tepi membelokkan apa di baliknya",
-  "Rainbow where the wall bends light": "Pelangi di tempat dinding membelokkan cahaya",
-  "How bright the edges shine": "Seberapa terang tepinya bersinar",
-  "Coloured light across the face": "Cahaya berwarna di permukaan",
-  "Where the light comes from": "Arah datangnya cahaya",
-  "Cut glass and prism light": "Kaca potong dan cahaya prisma"
+  "How far the edge bends what is behind": "Seberapa jauh tepi membelokkan apa di baliknya"
 }

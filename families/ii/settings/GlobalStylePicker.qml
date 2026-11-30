@@ -22,7 +22,7 @@ Item {
         { value: "material", name: Translation.tr("Material"), line: Translation.tr("Tonal, soft, expressive") },
         { value: "cards", name: Translation.tr("Cards"), line: Translation.tr("Material in separate cards") },
         { value: "aurora", name: Translation.tr("Aurora"), line: Translation.tr("Frosted glass panels") },
-        { value: "crystal", name: Translation.tr("Crystal"), line: Translation.tr("Cut glass and prism light") },
+        { value: "liquid", name: Translation.tr("Liquid"), line: Translation.tr("A lens over the wallpaper") },
         { value: "inir", name: Translation.tr("Inir"), line: Translation.tr("Terminal calm, lines and type") },
         { value: "angel", name: Translation.tr("Angel"), line: Translation.tr("Glass, offset shadows, gold") },
         { value: "regalia", name: Translation.tr("Regalia"), line: Translation.tr("Dark, ivory and gold") },
@@ -94,7 +94,7 @@ Item {
                                 switch (card.modelData.value) {
                                 case "cards": return cardsPicture
                                 case "aurora": return auroraPicture
-                                case "crystal": return crystalPicture
+                                case "liquid": return liquidPicture
                                 case "inir": return inirPicture
                                 case "angel": return angelPicture
                                 case "regalia": return regaliaPicture
@@ -235,11 +235,11 @@ Item {
     }
     // The glass itself, over the wallpaper it would bend.
     Component {
-        id: crystalPicture
+        id: liquidPicture
         Item {
-            id: crystalDesk
+            id: liquidDesk
             Image {
-                id: crystalScene
+                id: liquidScene
                 anchors.fill: parent
                 source: WallpaperListener.wallpaperUrlForScreen(root.QsWindow?.window?.screen ?? null)
                 sourceSize.width: 480
@@ -249,20 +249,22 @@ Item {
                 layer.enabled: true
                 layer.effect: OpacityMask {
                     maskSource: Rectangle {
-                        width: crystalScene.width
-                        height: crystalScene.height
+                        width: liquidScene.width
+                        height: liquidScene.height
                         radius: Appearance.rounding.normal - 4
                     }
                 }
             }
-            CrystalGlass {
+            LiquidGlass {
                 anchors { fill: parent; margins: 10 }
                 radius: 14
                 screenX: 10
                 screenY: 10
-                screenWidth: crystalDesk.width
-                screenHeight: crystalDesk.height
-                blur: CrystalStyle.blur / 4
+                screenWidth: liquidDesk.width
+                screenHeight: liquidDesk.height
+                blur: LiquidStyle.blur / 4
+                bevel: LiquidStyle.bevel / 3
+                depth: LiquidStyle.depth / 3
                 Column {
                     x: 16; y: 16; width: parent.width - 32; spacing: 6
                     Line { share: 0.55; color: root.m.m3onSurface; opacity: 0.9 }

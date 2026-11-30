@@ -1,4 +1,5 @@
 {
+  "Edge light": "Edge light",
   "Glass style": "Glass style",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).",
   "Mute the microphone": "Mute the microphone",
@@ -2710,16 +2711,5 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin runs its own keys until iNiR's are in: a change here puts them in",
   "Back to widgets": "Back to widgets",
   "Customize Desktop": "Customize Desktop",
-  "Search widgets...": "Search widgets...",
-  "Glass recipe": "Glass recipe",
-  "A whole recipe for the glass.": "A whole recipe for the glass.",
-  "Light colours": "Light colours",
-  "The colours the light leaves in the glass.": "The colours the light leaves in the glass.",
-  "How thick the cut edge is.": "How thick the cut edge is.",
-  "How far the edge bends the wallpaper behind it.": "How far the edge bends the wallpaper behind it.",
-  "Rainbow where the edge bends light.": "Rainbow where the edge bends light.",
-  "How far the face sits above its walls.": "How far the face sits above its walls.",
-  "How bright the edges shine.": "How bright the edges shine.",
-  "Coloured light across the face.": "Coloured light across the face.",
-  "Where the light comes from.": "Where the light comes from."
+  "Search widgets...": "Search widgets..."
 }
