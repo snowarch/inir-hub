@@ -1727,7 +1727,7 @@ ContentPage {
     }
 
     SettingsTaskLoader {
-        requested: root.activeSection === "style" && Appearance.auroraEverywhere && !Appearance.angelEverywhere && !root.irisFamily
+        requested: root.activeSection === "style" && Appearance.auroraEverywhere && !Appearance.angelEverywhere && !Appearance.crystalEverywhere && !root.irisFamily
         sourceComponent: Component {
     SettingsCardSection {
         id: auroraStyleEditorSection
@@ -1739,8 +1739,29 @@ ContentPage {
         SettingsGroup {
             SettingsTaskLoader {
                 requested: root.activeSection === "style" && auroraStyleEditorSection.expanded
-                    && Appearance.auroraEverywhere && !Appearance.angelEverywhere
+                    && Appearance.auroraEverywhere && !Appearance.angelEverywhere && !Appearance.crystalEverywhere
                 source: "AuroraStyleEditor.qml"
+            }
+        }
+    }
+        }
+    }
+
+    SettingsTaskLoader {
+        requested: root.activeSection === "style" && Appearance.crystalEverywhere
+        sourceComponent: Component {
+    SettingsCardSection {
+        id: crystalStyleEditorSection
+        settingsTaskSection: "style"
+        expanded: true
+        icon: "diamond"
+        title: Translation.tr("Crystal")
+
+        SettingsGroup {
+            SettingsTaskLoader {
+                requested: root.activeSection === "style" && crystalStyleEditorSection.expanded
+                    && Appearance.crystalEverywhere
+                source: "CrystalStyleEditor.qml"
             }
         }
     }

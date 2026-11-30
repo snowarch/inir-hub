@@ -591,8 +591,8 @@ Item {
             y: -Appearance.sizes.hyprlandGapsOut
             width: root.screenWidth ?? 1920
             height: root.screenHeight ?? 1080
-            visible: sidebarRightBackground.useWallpaperBackdrop && status === Image.Ready
-            source: sidebarRightBackground.useWallpaperBackdrop ? sidebarRightBackground.wallpaperUrl : ""
+            visible: !Appearance.crystalEverywhere && sidebarRightBackground.useWallpaperBackdrop && status === Image.Ready
+            source: sidebarRightBackground.useWallpaperBackdrop && !Appearance.crystalEverywhere ? sidebarRightBackground.wallpaperUrl : ""
             fillMode: Image.PreserveAspectCrop
             cache: true
             sourceSize.width: root.screenWidth ?? 1920
@@ -600,7 +600,7 @@ Item {
             asynchronous: true
 
             // OPTIMIZATION: Release FBO when sidebar is hidden (saves ~16 MiB VRAM)
-            layer.enabled: Appearance.effectsEnabled && sidebarRightBackground.useWallpaperBackdrop && root.panelVisible
+            layer.enabled: !Appearance.crystalEverywhere && Appearance.effectsEnabled && sidebarRightBackground.useWallpaperBackdrop && root.panelVisible
             layer.effect: MultiEffect {
                 source: sidebarRightBlurredWallpaper
                 anchors.fill: source
@@ -625,6 +625,22 @@ Item {
                     : sidebarRightBackground.editorialGlassActive
                         ? (Appearance.editorial.paperStack ? "transparent" : Appearance.editorial.glassPaper)
                     : ColorUtils.transparentize((sidebarRightBackground.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base), Appearance.aurora.overlayTransparentize)
+            }
+        }
+
+        Loader {
+            anchors.fill: parent
+            active: Appearance.crystalEverywhere && (sidebarRightBackground.useWallpaperBackdrop || sidebarRightBackground.nativeBlurActive)
+            sourceComponent: CrystalGlass {
+                radius: sidebarRightBackground.radius
+                screenX: -sidebarRightBlurredWallpaper.x
+                screenY: -sidebarRightBlurredWallpaper.y
+                screenWidth: sidebarRightBlurredWallpaper.width
+                screenHeight: sidebarRightBlurredWallpaper.height
+                wallpaperUrl: sidebarRightBackground.wallpaperUrl
+                compositorBacked: sidebarRightBackground.nativeBlurActive
+                tint: sidebarRightBackground.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base
+                tintOpacity: sidebarRightBackground.nativeBlurActive ? 0 : 1 - Appearance.aurora.overlayTransparentize
             }
         }
 

@@ -96,9 +96,10 @@ Rectangle {
     // ─── Blurred wallpaper ────────────────────────────────────────────
     Image {
         id: macBlurWall
-        readonly property bool requested: root.visible && !root.gameModeMinimal
+        readonly property bool wanted: root.visible && !root.gameModeMinimal
             && (!Appearance.editorialEverywhere || root.editorialGlassActive)
             && !root.nativeBlurActive
+        readonly property bool requested: wanted && !Appearance.crystalEverywhere
         visible: requested && status === Image.Ready
         source: requested ? root.wallpaperUrl : ""
         fillMode: Image.PreserveAspectCrop
@@ -118,7 +119,7 @@ Rectangle {
             : (-(scrH)     + root.height + Appearance.sizes.hyprlandGapsOut)
 
         // See #159 — skip QML blur when compositor blur covers this layer
-        layer.enabled: root.visible && Appearance.effectsEnabled
+        layer.enabled: requested && root.visible && Appearance.effectsEnabled
             && !root.gameModeMinimal && !root.nativeBlurActive
         layer.effect: MultiEffect {
             source: macBlurWall
@@ -149,6 +150,22 @@ Rectangle {
                 : ColorUtils.transparentize(
                       root.blendedLayer0,
                       (Appearance.aurora.overlayTransparentize ?? 0.5) * 0.65)
+        }
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: Appearance.crystalEverywhere && (macBlurWall.wanted || root.nativeBlurActive)
+        sourceComponent: CrystalGlass {
+            radius: root.radius
+            screenX: -macBlurWall.x
+            screenY: -macBlurWall.y
+            screenWidth: macBlurWall.width
+            screenHeight: macBlurWall.height
+            wallpaperUrl: root.wallpaperUrl
+            compositorBacked: root.nativeBlurActive
+            tint: root.blendedLayer0
+            tintOpacity: root.nativeBlurActive ? 0 : 1 - Appearance.aurora.overlayTransparentize
         }
     }
 

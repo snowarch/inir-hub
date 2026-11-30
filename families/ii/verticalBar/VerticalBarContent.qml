@@ -311,12 +311,12 @@ Item { // Bar content region
         id: auroraBlurLayer
         anchors.fill: barBackground
         visible: root.auroraEverywhere && !root.inirEverywhere && !root.gameModeMinimal
-            && (Config.options?.material?.bar?.showBackground ?? true) && !root.nativeBlurActive
-            && !root.isIslands
+            && (Config.options?.material?.bar?.showBackground ?? true)
+            && (!root.nativeBlurActive || Appearance.crystalEverywhere) && !root.isIslands
 
         // Clip + mask to barBackground shape
         clip: true
-        layer.enabled: visible
+        layer.enabled: visible && !Appearance.crystalEverywhere
         layer.effect: GE.OpacityMask {
             maskSource: Rectangle {
                 width: auroraBlurLayer.width
@@ -336,14 +336,15 @@ Item { // Bar content region
             y: -barMargin
             width: root.screen?.width ?? 1920
             height: root.screen?.height ?? 1080
-            source: root.nativeBlurActive ? "" : root.wallpaperUrl
+            visible: !Appearance.crystalEverywhere
+            source: Appearance.crystalEverywhere || root.nativeBlurActive ? "" : root.wallpaperUrl
             fillMode: Image.PreserveAspectCrop
             cache: true
             sourceSize.width: root.screen?.width ?? 1920
             sourceSize.height: root.screen?.height ?? 1080
             asynchronous: true
 
-            layer.enabled: Appearance.effectsEnabled && root.auroraEverywhere && !root.inirEverywhere && !root.nativeBlurActive
+            layer.enabled: !Appearance.crystalEverywhere && Appearance.effectsEnabled && root.auroraEverywhere && !root.inirEverywhere && !root.nativeBlurActive
             layer.effect: MultiEffect {
                 source: blurredWallpaper
                 anchors.fill: source
@@ -362,6 +363,23 @@ Item { // Bar content region
                 color: Appearance.angelEverywhere
                     ? ColorUtils.transparentize((root.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base), Appearance.angel.overlayOpacity)
                     : ColorUtils.transparentize((root.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base), Appearance.aurora.overlayTransparentize)
+            }
+        }
+
+        Loader {
+            anchors.fill: parent
+            active: Appearance.crystalEverywhere && auroraBlurLayer.visible
+            sourceComponent: CrystalGlass {
+                radius: barBackground.radius
+                depth: barBackground.floatingStyle ? CrystalStyle.depthFor(width, height) : 0
+                screenX: -blurredWallpaper.x
+                screenY: -blurredWallpaper.y
+                screenWidth: blurredWallpaper.width
+                screenHeight: blurredWallpaper.height
+                wallpaperUrl: root.wallpaperUrl
+                compositorBacked: root.nativeBlurActive
+                tint: root.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base
+                tintOpacity: root.nativeBlurActive ? 0 : 1 - Appearance.aurora.overlayTransparentize
             }
         }
     }

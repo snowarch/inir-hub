@@ -211,7 +211,7 @@ Item {
         width: root.bounds.width
         height: root.bounds.height
         // One shader per texture: every look in one pass cost every Intel laptop its frames (IrisField.frag).
-        fragmentShader: Qt.resolvedUrl("IrisField" + (IrisStyle.afterglow ? "Glow" : IrisStyle.leak ? "Leak" : IrisStyle.streak ? "Streak" : "Plain") + ".frag.qsb")
+        fragmentShader: Qt.resolvedUrl("IrisField" + (IrisStyle.afterglow ? "Glow" : IrisStyle.leak ? "Leak" : IrisStyle.streak ? "Streak" : IrisStyle.crystal ? "Crystal" : "Plain") + ".frag.qsb")
         blending: true
         // Kept as a texture: a frame the chassis draws for its content alone (a bubble's live number, the clock) copies it
         // instead of running the field over the output again. The pass reruns only when a uniform or a texture it reads
@@ -283,15 +283,19 @@ Item {
         readonly property color sheen: root.sheen
         readonly property vector4d bodyTop: IrisStyle.bodyTop
         readonly property vector4d bodyFoot: IrisStyle.bodyFoot
-        readonly property vector4d edgeGlass: IrisStyle.afterglow || IrisStyle.streak ? Qt.vector4d(0, 0, 1, 0)
+        readonly property vector4d edgeGlass: IrisStyle.afterglow || IrisStyle.streak || IrisStyle.crystal ? Qt.vector4d(0, 0, 1, 0)
             : Qt.vector4d(IrisStyle.glassEdgeLight, IrisStyle.glassEdgeLine, IrisStyle.edgeWidth, IrisStyle.edgeLit ? 1 : 0)
         // z: one device pixel in the field's units; both edges are drawn that many pixels wide.
-        readonly property vector4d edge: Qt.vector4d(root.rimWidth, root.rim.a > 0 ? 1 : 0, IrisStyle.devicePx / Math.max(0.2, root.renderScale), 0)
+        readonly property vector4d edge: Qt.vector4d(root.rimWidth, root.rim.a > 0 && !IrisStyle.crystal ? 1 : 0, IrisStyle.devicePx / Math.max(0.2, root.renderScale), 0)
         readonly property vector4d glowMix: IrisStyle.afterglowMix
         readonly property vector4d glowShadow: IrisStyle.afterglowShadow
         readonly property vector4d glowLight: IrisStyle.afterglowLight
         readonly property vector4d glowBloom: IrisStyle.afterglowBloomInk
         readonly property vector4d glowShape: IrisStyle.afterglowShape
+        readonly property vector4d crystalPose: IrisStyle.crystalPose
+        readonly property vector4d crystalLook: IrisStyle.crystalLook
+        readonly property vector4d crystalA: IrisStyle.crystalA
+        readonly property vector4d crystalB: IrisStyle.crystalB
         readonly property vector4d streakMix: IrisStyle.streakMix
         readonly property vector4d streakHue0: IrisStyle.streakHue0
         readonly property vector4d streakHue1: IrisStyle.streakHue1

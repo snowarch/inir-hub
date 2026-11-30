@@ -160,7 +160,7 @@ Scope {
                         ? CF.ColorUtils.transparentize(Appearance.colors.colLayer0Base, panel.glassTransparency) : "transparent")
                     : CF.ColorUtils.applyAlpha(SettingsMaterialPreset.windowColor, panel.bgOpacity)
                 // glass needs a lit rim to read as a pane over a dimmed desktop, not a patch of it
-                border.width: Appearance.inirEverywhere || Appearance.angelEverywhere || Appearance.zzzEverywhere || SettingsMaterialPreset.glass ? 1 : 0
+                border.width: Appearance.inirEverywhere || Appearance.angelEverywhere || Appearance.zzzEverywhere || (SettingsMaterialPreset.glass && !Appearance.crystalEverywhere) ? 1 : 0
                 border.color: Appearance.angelEverywhere ? Appearance.angel.colPanelBorder
                     : Appearance.zzzEverywhere ? Appearance.zzz.hairline
                     : Appearance.inirEverywhere ? Appearance.inir.colBorder
@@ -206,7 +206,16 @@ Scope {
 
                 SettingsChrome {
                     id: chrome
-                    anchors.fill: parent
+                    // Pages scroll on the slab's face, never over its walls.
+                    readonly property real wall: Appearance.crystalEverywhere && SettingsMaterialPreset.glass
+                        ? CrystalStyle.depthFor(card.width, card.height) : 0
+                    anchors {
+                        fill: parent
+                        leftMargin: chrome.wall
+                        rightMargin: chrome.wall
+                        topMargin: chrome.wall * (1 - CrystalStyle.lean)
+                        bottomMargin: chrome.wall * (1 + CrystalStyle.lean)
+                    }
                     focus: true
                     active: root.settingsOpen
                     onCloseRequested: GlobalStates.settingsOverlayOpen = false

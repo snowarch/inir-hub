@@ -28,6 +28,8 @@ Item {
     property bool windowed: false
     // Under Glass the overlay lends the blurred wallpaper and where the panel lies on it.
     property Item backdrop: null
+    // The same picture before its blur, which Crystal bends in its walls and blurs itself.
+    property Item clearBackdrop: null
     property point screenAt: Qt.point(0, 0)
     signal closeRequested()
     // In a window: the window goes to the dock as any app's would.
@@ -327,12 +329,58 @@ Item {
     Timer { id: readLater; interval: 60; onTriggered: root.readNow() }
     onSubsectionsChanged: readLater.restart()
 
+    // Crystal (Style › Texture): over the wallpaper's glass the panel is the slab itself, cut from a copy of the picture
+    // with room around it for its walls to bend; over any other body its walls and light are laid on. A window's corners
+    // are the compositor's, so there it stays plain.
+    readonly property real corner: root.windowed ? 0 : PrismTheme.corner
+    readonly property bool crystal: IrisStyle.crystal && !root.windowed
+    readonly property bool slab: root.crystal && PrismTheme.glassWallpaper && root.clearBackdrop !== null
+    Loader {
+        anchors.fill: parent
+        active: root.slab
+        sourceComponent: Item {
+            id: cut
+            readonly property real margin: Math.ceil(IrisStyle.crystalWall * 3)
+            Item {
+                id: copy
+                x: -cut.margin
+                y: -cut.margin
+                width: cut.width + 2 * cut.margin
+                height: cut.height + 2 * cut.margin
+                visible: false
+                clip: true
+                layer.enabled: true
+                layer.mipmap: true
+                layer.textureSize: Qt.size(Math.max(1, Math.round(width / 2)), Math.max(1, Math.round(height / 2)))
+                ShaderEffect {
+                    x: cut.margin - root.screenAt.x
+                    y: cut.margin - root.screenAt.y
+                    width: root.backdrop?.width ?? 0
+                    height: root.backdrop?.height ?? 0
+                    property variant source: root.clearBackdrop
+                }
+            }
+            CrystalGlass {
+                anchors.fill: parent
+                radius: root.corner
+                backdrop: copy
+                screenX: cut.margin
+                screenY: cut.margin
+                screenWidth: copy.width
+                screenHeight: copy.height
+                depth: IrisStyle.crystalWall
+                light: PrismTheme.light
+                tint: PrismTheme.canvas
+                tintOpacity: PrismTheme.veil
+            }
+        }
+    }
     // The panel wears the shell's glass (his 11-20: "tiene que respetar la shell"): under Glass the wallpaper, blurred,
     // where the panel lies on it, cut by the body's own round (a fill: a clip is square); under Blur nothing, the
     // compositor blurs behind. Over either, the body is the canvas at the veil's share.
     Loader {
         anchors.fill: parent
-        active: PrismTheme.glassWallpaper && root.backdrop !== null
+        active: PrismTheme.glassWallpaper && root.backdrop !== null && !root.slab
         sourceComponent: Item {
             id: glass
             // The cut fills only once the picture's layer stands (a fill that is no texture yet warns, draws nothing).
@@ -362,16 +410,36 @@ Item {
                     fillItem: glass.built ? picture : null
                     strokeColor: "transparent"
                     strokeWidth: -1
-                    PathRectangle { width: glass.width; height: glass.height; radius: body.radius }
+                    PathRectangle { width: glass.width; height: glass.height; radius: root.corner }
                 }
             }
         }
     }
     Rectangle {
+        anchors.fill: parent
+        visible: !root.slab
+        radius: root.corner
+        color: PrismTheme.glass ? ColorUtils.applyAlpha(PrismTheme.canvas, PrismTheme.veil) : PrismTheme.canvas
+    }
+    Loader {
+        anchors.fill: parent
+        active: root.crystal && !root.slab
+        sourceComponent: CrystalGlass {
+            radius: root.corner
+            compositorBacked: true
+            depth: IrisStyle.crystalWall
+            light: PrismTheme.light
+            tint: PrismTheme.canvas
+            tintOpacity: 0
+        }
+    }
+    Rectangle {
         id: body
         anchors.fill: parent
-        radius: root.windowed ? 0 : PrismTheme.corner
-        color: PrismTheme.glass ? ColorUtils.applyAlpha(PrismTheme.canvas, PrismTheme.veil) : PrismTheme.canvas
+        // Inside the slab's walls, so no row ever passes over them.
+        anchors.margins: root.crystal ? Math.ceil(IrisStyle.crystalWall) : 0
+        radius: Math.max(0, root.corner - anchors.margins)
+        color: "transparent"
         clip: true
 
         PrismSidebar {

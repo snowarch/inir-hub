@@ -255,6 +255,8 @@ Item {
     // Under a Design's own plate the blur is lent to it (`frost`), cut by its die: AIRISU's clear lacquer read as a film
     // over the raw wall, no glass at all.
     readonly property Item frost: glassLoader.item?.frost ?? null
+    // Crystal with the wallpaper behind it: the plate is the slab itself, glass, tint, walls and light in one pass.
+    readonly property bool slab: IrisStyle.crystal && glassLoader.active && root.plated && !root.clear && !root.ownPlate
     Loader {
         id: glassLoader
         anchors.fill: parent
@@ -289,6 +291,8 @@ Item {
             radius: root.radius
             color: "transparent"
             readonly property Item frost: frostLoader.item?.texture ?? null
+            readonly property Item copy: crop
+            readonly property real copyMargin: glassPane.margin
             // the blur as an item of its own: a layered item hands out its source, never its effect
             Loader {
                 id: frostLoader
@@ -349,10 +353,12 @@ Item {
                 sourceRect: Qt.rect(glassPane.at.x - glassPane.margin, glassPane.at.y - glassPane.margin, crop.width, crop.height)
                 textureSize: Qt.size(Math.max(1, Math.round(crop.width / 2)), Math.max(1, Math.round(crop.height / 2)))
                 smooth: true
-                visible: !root.ownPlate
+                visible: !root.ownPlate && !root.slab
+                // Crystal blurs it itself, from its mipmaps (the slab below), and bends it in its walls.
+                mipmap: root.slab
                 // The field's recipe: blurred at half resolution, so blurMax reaches as far on screen as the field's
                 // glass does (at full size it reached half as far and the face read as clear, not frosted).
-                layer.enabled: !root.ownPlate
+                layer.enabled: !root.ownPlate && !root.slab
                 layer.textureSize: crop.textureSize
                 layer.effect: MultiEffect {
                     blurEnabled: true
@@ -374,10 +380,10 @@ Item {
 
     IrisPlate {
         anchors.fill: parent
-        visible: root.plated && !root.ownPlate
+        visible: root.plated && !root.ownPlate && !root.slab
         radius: root.radius
         color: root.plateColor
-        border.width: root.flatRim ? 1 : 0
+        border.width: root.flatRim && !IrisStyle.crystal ? 1 : 0
         border.color: root.lightBackdrop ? root.hairline : root.clear || IrisStyle.rim.a === 0 ? IrisStyle.clearRim : IrisStyle.rim
         Behavior on color { ColorAnimation { duration: IrisStyle.revealDuration; easing.type: IrisStyle.feedbackEasing } }
         Behavior on border.width { NumberAnimation { duration: IrisStyle.revealDuration; easing.type: IrisStyle.feedbackEasing } }
@@ -404,6 +410,23 @@ Item {
             base: root.plateColor
         }
     }
+    // Crystal: over a solid plate, or the compositor's blur, its walls and light alone.
+    Loader {
+        anchors.fill: parent
+        active: IrisStyle.crystal && root.plated && !root.clear && !root.ownPlate
+        sourceComponent: CrystalGlass {
+            radius: root.radius
+            compositorBacked: !root.slab
+            backdrop: root.slab ? glassLoader.item?.copy ?? null : null
+            screenX: glassLoader.item?.copyMargin ?? 0
+            screenY: glassLoader.item?.copyMargin ?? 0
+            screenWidth: Math.max(1, root.width + 2 * (glassLoader.item?.copyMargin ?? 0))
+            screenHeight: Math.max(1, root.height + 2 * (glassLoader.item?.copyMargin ?? 0))
+            light: root.lightBackdrop
+            tint: root.plateBase
+            tintOpacity: root.slab ? root.veil : 0
+        }
+    }
     // Light streak: the field's aurora and streak laid over the plate.
     Loader {
         anchors.fill: parent
@@ -421,7 +444,7 @@ Item {
 
     IrisGlassEdge {
         anchors.fill: parent
-        visible: root.glassEdge && root.rimShown && root.plated && !root.ownPlate
+        visible: root.glassEdge && root.rimShown && root.plated && !root.ownPlate && !IrisStyle.crystal
         radius: root.radius
     }
 

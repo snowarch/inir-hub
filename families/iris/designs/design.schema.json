@@ -76,7 +76,7 @@
                     "additionalProperties": false,
                     "properties": {
                         "glass": { "description": "refuse: every body is opaque and Settings says the Design is made that way.", "type": "string", "enum": ["allow", "refuse"] },
-                        "texture": { "type": "string", "enum": ["", "solid", "aurora", "angel", "regalia", "flat", "streak", "afterglow", "leak"] },
+                        "texture": { "type": "string", "enum": ["", "solid", "aurora", "angel", "regalia", "flat", "streak", "afterglow", "leak", "crystal"] },
                         "edge": { "type": "string", "enum": ["", "light", "line", "none"] },
                         "edgeWidth": { "description": "In device pixels; 0 keeps the person's.", "type": "integer", "minimum": 0, "maximum": 3 },
                         "tint": { "description": "How much of its surface every glass body keeps over the wallpaper, as a floor under the person's: a smoked or lacquered Design reads as itself on any wallpaper; 0 keeps theirs.", "type": "number", "minimum": 0, "maximum": 0.95 },

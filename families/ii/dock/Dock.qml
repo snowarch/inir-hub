@@ -38,6 +38,8 @@ Scope {
     readonly property bool isMacosStyle:  root.dockStyle === "macos"
     readonly property bool isIslandStyle: root.dockStyle === "island"
     readonly property bool isM3Style:     root.dockStyle === "m3"
+    // The M3 shelf keeps its own opaque face under every style but Crystal: there it is a slab like the rest.
+    readonly property bool m3Face:        root.isM3Style && (root.framed || !Appearance.crystalEverywhere)
     readonly property bool isNotchStyle:  root.dockStyle === "notch"
     readonly property bool isPanelStyle:  root.dockStyle === "panel"
     // Island is a complete Ricelin material. Pill and macOS are layout modes
@@ -385,7 +387,9 @@ Scope {
                                         && (Config.options?.material?.style?.zzz?.glass ?? true)
                                     readonly property bool regaliaEverywhere: !root.isM3Style && !root.isNotchStyle && root.surfaceDialect === "regalia"
                                     readonly property bool angelEverywhere: !root.isM3Style && root.surfaceDialect === "angel"
-                                    readonly property bool auroraEverywhere: !root.isM3Style && (root.surfaceDialect === "aurora" || angelEverywhere)
+                                    readonly property bool auroraEverywhere: !root.m3Face && (root.surfaceDialect === "aurora" || angelEverywhere)
+                                    // The notch's flares are no slab's shape: it stays frosted.
+                                    readonly property bool crystal: auroraEverywhere && Appearance.crystalEverywhere && !root.isNotchStyle
                                     readonly property bool inirEverywhere: !root.isM3Style && root.surfaceDialect === "inir"
                                     readonly property bool gameModeMinimal: Appearance.gameModeMinimal
                                     readonly property bool editorialGlassActive: Appearance.editorialEverywhere
@@ -430,7 +434,7 @@ Scope {
                                         : dockRoot.nativeBlurActive && !Appearance.editorial.paperStack ? Appearance.editorial.glassRail
                                         : "transparent")
                                     : Appearance.editorialEverywhere ? Appearance.editorial.rail
-                                    : root.isM3Style ? Appearance.colors.colLayer0
+                                    : root.m3Face ? Appearance.colors.colLayer0
                                     : root.zzzEverywhere || regaliaEverywhere ? "transparent"
                                     : auroraEverywhere ? ColorUtils.applyAlpha(
                                         (blendedColors?.colLayer0 ?? Appearance.colors.colLayer0),
@@ -439,10 +443,10 @@ Scope {
                                     : (cardStyle ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0)
                                 color: root.isNotchStyle ? "transparent" : surfaceColor
                                 border.width: root.isNotchStyle ? 0
-                                    : root.isM3Style ? 1
+                                    : root.m3Face ? 1
                                     : root.zzzEverywhere || regaliaEverywhere ? 0
                                     : angelEverywhere ? Appearance.angel.panelBorderWidth : 1
-                                border.color: root.isM3Style ? Appearance.colors.colLayer0Border
+                                border.color: root.m3Face ? Appearance.colors.colLayer0Border
                                     : root.zzzEverywhere || regaliaEverywhere ? "transparent"
                                     : angelEverywhere ? Appearance.angel.colPanelBorder
                                     : inirEverywhere ? Appearance.inir.colBorder
@@ -561,6 +565,7 @@ Scope {
                                 layer.enabled: (auroraEverywhere || dockVisualBackground.editorialGlassActive)
                                     && !inirEverywhere && !root.zzzEverywhere
                                     && !gameModeMinimal && !dockRoot.nativeBlurActive
+                                    && !dockVisualBackground.crystal
                                 layer.effect: GE.OpacityMask {
                                     maskSource: Item {
                                         width: dockVisualBackground.width
@@ -602,11 +607,12 @@ Scope {
 
                                 Image {
                                     id: dockBlurredWallpaper
-                                    readonly property bool requested: (dockVisualBackground.auroraEverywhere || dockVisualBackground.editorialGlassActive)
+                                    readonly property bool wanted: (dockVisualBackground.auroraEverywhere || dockVisualBackground.editorialGlassActive)
                                         && !dockVisualBackground.inirEverywhere
                                         && !root.zzzEverywhere
                                         && !dockVisualBackground.gameModeMinimal
                                         && !dockRoot.nativeBlurActive
+                                    readonly property bool requested: wanted && !dockVisualBackground.crystal
                                     x: root.isVertical 
                                         ? (root.isLeft ? 0 : (-(dockRoot.screen?.width ?? 1920) + dockVisualBackground.width + (root.isNotchStyle ? 0 : dockRoot.edgeGap)))
                                         : (-(dockRoot.screen?.width ?? 1920) / 2 + dockVisualBackground.width / 2)
@@ -626,7 +632,7 @@ Scope {
                                     asynchronous: true
 
                                     // See #159 — skip QML blur when compositor blur covers this layer
-                                    layer.enabled: Appearance.effectsEnabled
+                                    layer.enabled: requested && Appearance.effectsEnabled
                                         && (dockVisualBackground.auroraEverywhere || dockVisualBackground.editorialGlassActive)
                                         && !dockVisualBackground.inirEverywhere && !dockVisualBackground.gameModeMinimal && !dockRoot.nativeBlurActive
                                     layer.effect: MultiEffect {
@@ -653,6 +659,25 @@ Scope {
                                             : dockVisualBackground.editorialGlassActive
                                                 ? (Appearance.editorial.paperStack ? "transparent" : Appearance.editorial.glassRail)
                                             : ColorUtils.transparentize((dockVisualBackground.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base), Appearance.aurora.overlayTransparentize)
+                                    }
+                                }
+
+                                Loader {
+                                    anchors.fill: parent
+                                    active: dockVisualBackground.crystal && (dockBlurredWallpaper.wanted || dockRoot.nativeBlurActive)
+                                    sourceComponent: CrystalGlass {
+                                        topLeftRadius: dockVisualBackground.topLeftRadius
+                                        topRightRadius: dockVisualBackground.topRightRadius
+                                        bottomLeftRadius: dockVisualBackground.bottomLeftRadius
+                                        bottomRightRadius: dockVisualBackground.bottomRightRadius
+                                        screenX: -dockBlurredWallpaper.x
+                                        screenY: -dockBlurredWallpaper.y
+                                        screenWidth: dockBlurredWallpaper.width
+                                        screenHeight: dockBlurredWallpaper.height
+                                        wallpaperUrl: dockVisualBackground.wallpaperUrl
+                                        compositorBacked: dockRoot.nativeBlurActive
+                                        tint: dockVisualBackground.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base
+                                        tintOpacity: dockRoot.nativeBlurActive ? 0 : 1 - Appearance.aurora.overlayTransparentize
                                     }
                                 }
 

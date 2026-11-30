@@ -918,14 +918,14 @@ Item {
             y: -Appearance.sizes.hyprlandGapsOut
             width:  root.screenWidth  ?? 1920
             height: root.screenHeight ?? 1080
-            visible: bg.useWallpaperBackdrop
-            source: bg.useWallpaperBackdrop ? bg.wallpaperUrl : ""
+            visible: !Appearance.crystalEverywhere && bg.useWallpaperBackdrop
+            source: bg.useWallpaperBackdrop && !Appearance.crystalEverywhere ? bg.wallpaperUrl : ""
             fillMode: Image.PreserveAspectCrop
             cache: true; asynchronous: true
             sourceSize.width: root.screenWidth ?? 1920
             sourceSize.height: root.screenHeight ?? 1080
             // OPTIMIZATION: Release FBO when sidebar is hidden (saves ~16 MiB VRAM)
-            layer.enabled: Appearance.effectsEnabled && bg.useWallpaperBackdrop && root.panelVisible
+            layer.enabled: !Appearance.crystalEverywhere && Appearance.effectsEnabled && bg.useWallpaperBackdrop && root.panelVisible
             layer.effect: MultiEffect {
                 source: bgBlurWallpaper
                 anchors.fill: source
@@ -946,6 +946,22 @@ Item {
                                                Appearance.angel.overlayOpacity * Appearance.angel.panelTransparentize)
                     : ColorUtils.transparentize((bg.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base),
                                                Appearance.aurora.overlayTransparentize)
+            }
+        }
+
+        Loader {
+            anchors.fill: parent
+            active: Appearance.crystalEverywhere && (bg.useWallpaperBackdrop || bg.nativeBlurActive)
+            sourceComponent: CrystalGlass {
+                radius: bg.radius
+                screenX: -bgBlurWallpaper.x
+                screenY: -bgBlurWallpaper.y
+                screenWidth: bgBlurWallpaper.width
+                screenHeight: bgBlurWallpaper.height
+                wallpaperUrl: bg.wallpaperUrl
+                compositorBacked: bg.nativeBlurActive
+                tint: bg.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base
+                tintOpacity: bg.nativeBlurActive ? 0 : 1 - Appearance.aurora.overlayTransparentize
             }
         }
 

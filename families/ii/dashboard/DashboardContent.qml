@@ -342,15 +342,15 @@ Item {
             anchors.centerIn: parent
             width: root.screenWidth
             height: root.screenHeight
-            visible: root.useWallpaperBackdrop
-            source: root.useWallpaperBackdrop ? root.wallpaperUrl : ""
+            visible: !Appearance.crystalEverywhere && root.useWallpaperBackdrop
+            source: root.useWallpaperBackdrop && !Appearance.crystalEverywhere ? root.wallpaperUrl : ""
             fillMode: Image.PreserveAspectCrop
             cache: true
             sourceSize.width: root.screenWidth
             sourceSize.height: root.screenHeight
             asynchronous: true
 
-            layer.enabled: Appearance.effectsEnabled && root.auroraEverywhere && !root.inirEverywhere
+            layer.enabled: !Appearance.crystalEverywhere && Appearance.effectsEnabled && root.auroraEverywhere && !root.inirEverywhere
             layer.effect: MultiEffect {
                 source: blurredWallpaper
                 anchors.fill: source
@@ -369,6 +369,21 @@ Item {
                 color: root.angelEverywhere
                     ? ColorUtils.transparentize((root.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base), Appearance.angel.overlayOpacity)
                     : ColorUtils.transparentize((root.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base), Appearance.aurora.overlayTransparentize)
+            }
+        }
+
+        Loader {
+            anchors.fill: parent
+            active: Appearance.crystalEverywhere && root.useWallpaperBackdrop
+            sourceComponent: CrystalGlass {
+                radius: background.radius
+                screenX: -blurredWallpaper.x
+                screenY: -blurredWallpaper.y
+                screenWidth: blurredWallpaper.width
+                screenHeight: blurredWallpaper.height
+                wallpaperUrl: root.wallpaperUrl
+                tint: root.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base
+                tintOpacity: 1 - Appearance.aurora.overlayTransparentize
             }
         }
 

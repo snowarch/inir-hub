@@ -243,6 +243,7 @@ DockButton {
     // Pill background (replaces shared panel for this item)
     DockPillItem {
         id: pillBackground
+        z: -1
         anchors.fill: parent
         visible: pillStyle && !isSeparator && !Appearance.gameModeMinimal
         surfaceDialect: root.surfaceDialect

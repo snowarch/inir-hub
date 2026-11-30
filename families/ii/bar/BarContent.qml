@@ -1022,7 +1022,7 @@ Item { // Bar content region
 
         layer.enabled: (auroraEverywhere || barBackground.editorialGlassActive)
             && !root.inirEverywhere && !root.zzzEverywhere && !gameModeMinimal
-            && !root.nativeBlurActive && root.barAppearance === "classic"
+            && !root.nativeBlurActive && root.barAppearance === "classic" && !Appearance.crystalEverywhere
         layer.effect: GE.OpacityMask {
             maskSource: Rectangle {
                 width: barBackground.width
@@ -1033,10 +1033,11 @@ Item { // Bar content region
 
         Image {
             id: blurredWallpaper
-            readonly property bool requested: (barBackground.auroraEverywhere || barBackground.editorialGlassActive)
+            readonly property bool wanted: (barBackground.auroraEverywhere || barBackground.editorialGlassActive)
                 && !root.inirEverywhere && !root.zzzEverywhere
                 && !barBackground.gameModeMinimal && !root.nativeBlurActive
                 && root.barAppearance === "classic"
+            readonly property bool requested: wanted && !Appearance.crystalEverywhere
             x: -barBackground.barMargin
             y: barBackground.isBottom ? -(root.screen?.height ?? 1080) + barBackground.height + barBackground.barMargin : -barBackground.barMargin
             width: root.screen?.width ?? 1920
@@ -1054,7 +1055,7 @@ Item { // Bar content region
 
             // Skip QML blur when the compositor is already blurring this layer
             // (avoids double-blur and the FBO cost). See #159.
-            layer.enabled: Appearance.effectsEnabled
+            layer.enabled: requested && Appearance.effectsEnabled
                 && (barBackground.auroraEverywhere || barBackground.editorialGlassActive)
                 && !root.inirEverywhere && !root.nativeBlurActive
             layer.effect: MultiEffect {
@@ -1080,6 +1081,27 @@ Item { // Bar content region
                     ? ColorUtils.transparentize((barBackground.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base), Appearance.angel.overlayOpacity * Appearance.angel.panelTransparentize)
                     : barBackground.editorialGlassActive ? Appearance.editorial.glassPaper
                     : ColorUtils.transparentize((barBackground.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base), Appearance.aurora.overlayTransparentize)
+            }
+        }
+
+        Loader {
+            anchors.fill: parent
+            active: Appearance.crystalEverywhere && root.barAppearance === "classic" && (blurredWallpaper.wanted || root.nativeBlurActive)
+            sourceComponent: CrystalGlass {
+                topLeftRadius: barBackground.topLeftRadius
+                topRightRadius: barBackground.topRightRadius
+                bottomLeftRadius: barBackground.bottomLeftRadius
+                bottomRightRadius: barBackground.bottomRightRadius
+                // Hugging, the bar runs into the corner pieces beside it: a wall would cut across them.
+                depth: barBackground.cornerStyle === 0 ? 0 : CrystalStyle.depthFor(width, height)
+                screenX: -blurredWallpaper.x
+                screenY: -blurredWallpaper.y
+                screenWidth: blurredWallpaper.width
+                screenHeight: blurredWallpaper.height
+                wallpaperUrl: root.wallpaperUrl
+                compositorBacked: root.nativeBlurActive
+                tint: barBackground.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base
+                tintOpacity: root.nativeBlurActive ? 0 : 1 - Appearance.aurora.overlayTransparentize
             }
         }
 

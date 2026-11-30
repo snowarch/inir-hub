@@ -968,6 +968,13 @@ Singleton {
         {
             pageIndex: 4, pageName: root.pages[4].name,
             section: Translation.tr("Global Style"),
+            label: Translation.tr("Crystal"),
+            description: Translation.tr("Cut glass and prism light"),
+            keywords: ["crystal", "glass", "refraction", "liquid", "glassmorphism", "prism", "iridescent", "blur", "style"]
+        },
+        {
+            pageIndex: 4, pageName: root.pages[4].name,
+            section: Translation.tr("Global Style"),
             label: Translation.tr("Regalia"),
             description: Translation.tr("Luxury layered surfaces with optional wallpaper glass"),
             keywords: ["regalia", "glass", "blur", "luxury", "layered", "surface", "rounding"]

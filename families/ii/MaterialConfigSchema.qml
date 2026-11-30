@@ -690,7 +690,7 @@ JsonObject {
         }
     }
     property JsonObject style: JsonObject {
-        property string globalStyle: "material" // "material" | "cards" | "aurora" | "inir" | "angel" | "regalia" | "zzz" | "cookie" | "editorial"
+        property string globalStyle: "material" // "material" | "cards" | "aurora" | "crystal" | "inir" | "angel" | "regalia" | "zzz" | "cookie" | "editorial"
         // Shared skin for every island surface (islands bar, island dock,
         // island sidebars, island search). Consumed by IslandPanel.
         property JsonObject island: JsonObject {
@@ -835,6 +835,7 @@ JsonObject {
             property int material: 1
             property int cards: 3
             property int aurora: 0
+            property int crystal: 1
             property int inir: 1
             property int angel: 1
             property int regalia: 1
