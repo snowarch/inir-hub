@@ -183,6 +183,26 @@ ContentPage {
             }
 
             ContentSubsection {
+                visible: !MaterialFrame.active && Config.options.material.dock.style === "notch"
+                title: Translation.tr("Notch")
+
+                ConfigSpinBox {
+                    icon: "rounded_corner"
+                    text: Translation.tr("Corner radius")
+                    from: 0; to: 64; stepSize: 2
+                    value: Config.options.material.dock.notchRadius
+                    onValueModified: Config.setNestedValue("material.dock.notchRadius", value)
+                }
+                ConfigSpinBox {
+                    icon: "gesture"
+                    text: Translation.tr("Join radius")
+                    from: 0; to: 64; stepSize: 2
+                    value: Config.options.material.dock.notchJoin
+                    onValueModified: Config.setNestedValue("material.dock.notchJoin", value)
+                }
+            }
+
+            ContentSubsection {
                 title: Translation.tr("Appearance")
 
                 SettingsSwitch {

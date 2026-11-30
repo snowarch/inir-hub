@@ -407,13 +407,13 @@ Item {
              : regaliaEverywhere ? "transparent"
              : editorialGlassActive ? (!editorialBackdropReady ? Appearance.editorial.paper
                 : nativeBlurActive ? Appearance.editorial.glassPaper : "transparent")
-             : inirEverywhere ? (cardStyle ? Appearance.inir.colLayer1 : Appearance.inir.colLayer0)
+             : inirEverywhere ? Appearance.glassTint(cardStyle ? Appearance.inir.colLayer1 : Appearance.inir.colLayer0, nativeBlurActive)
              : auroraEverywhere ? (nativeBlurActive
                 ? ColorUtils.transparentize((blendedColors?.colLayer0 ?? Appearance.colors.colLayer0),
                     angelEverywhere ? Appearance.angel.compositorPanelTransparentize
                         : Appearance.aurora.compositorOverlayTransparentize)
                 : ColorUtils.applyAlpha((blendedColors?.colLayer0 ?? Appearance.colors.colLayer0), 1))
-             : (cardStyle ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0)
+             : Appearance.glassTint(cardStyle ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0, nativeBlurActive)
         border.width: (gameModeMinimal || islandStyle || regaliaEverywhere) ? 0 : zzzEverywhere ? 1 : (angelEverywhere ? Appearance.angel.panelBorderWidth : 1)
         border.color: regaliaEverywhere ? "transparent"
             : zzzEverywhere ? Appearance.zzz.hairline

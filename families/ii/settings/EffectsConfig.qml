@@ -83,6 +83,16 @@ ContentPage {
                 checked: Config.options?.performance?.compositorBlur ?? true
                 onCheckedChanged: Config.setNestedValue("performance.compositorBlur", checked)
             }
+            ConfigSpinBox {
+                icon: "opacity"
+                text: Translation.tr("Background opacity (%)")
+                description: Translation.tr("Background fill opacity. Widgets stay fully opaque.")
+                from: 15; to: 100; stepSize: 5
+                value: Config.options.material.glassOpacity
+                enabled: Appearance.nativeBlurSupported
+                    && (Config.options?.performance?.compositorBlur ?? true)
+                onValueModified: Config.setNestedValue("material.glassOpacity", value)
+            }
             ContentSubsection {
                 visible: CompositorService.isRin && (Config.options?.performance?.compositorBlur ?? true)
                 title: Translation.tr("Rin glass material")

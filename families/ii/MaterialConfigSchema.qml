@@ -5,6 +5,14 @@ import Quickshell.Io
 // this plugin is installed (plugin.json `configKey`). Only what Material draws lives here; behaviour every family
 // shares stays in the shell's sections.
 JsonObject {
+    property JsonObject frame: JsonObject {
+        property int width: 8
+        property int radius: 24
+        property int joinRadius: 28
+        property bool groupedBar: true
+        property bool reserveSpace: true
+    }
+    property int glassOpacity: 72
     property bool framed: false // M3 bar and dock share a continuous desktop frame
     property int factoryLook: 1 // the factory look a file was moved to (ConfigMigrations.js)
     property JsonObject bar: JsonObject {
@@ -600,6 +608,8 @@ JsonObject {
     property JsonObject dock: JsonObject {
         property string style: "m3" // "panel" | "pill" | "macos" | "island" | "m3" | "notch"
         property int lift: 0 // px between the dock and its edge beyond the usual gap (edit mode grip), 0..120
+        property int notchRadius: 24
+        property int notchJoin: 28
         property string styleBeforeNotch: "m3" // style a notch dock goes back to when pulled out of the edge
         property bool cardStyle: false
         property bool enable: true

@@ -857,9 +857,9 @@ Item { // Bar content region
             }
             // Material/Cards
             if (root.cardStyleEverywhere || cornerStyle === 3) {
-                return Appearance.colors.colLayer1
+                return Appearance.glassTint(Appearance.colors.colLayer1, root.nativeBlurActive)
             }
-            return Appearance.colors.colLayer0
+            return Appearance.glassTint(Appearance.colors.colLayer0, root.nativeBlurActive)
         }
         Behavior on color {
             enabled: Appearance.animationsEnabled

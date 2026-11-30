@@ -1,3 +1,4 @@
+import qs.modules.ii.kit
 import qs
 import qs.modules.common
 import qs.modules.common.widgets
@@ -69,6 +70,14 @@ Scope {
                 WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
                 exclusiveZone: 0
 
+                readonly property bool nativeBlurActive: !Appearance.gameModeMinimal
+                    && !Appearance.zzzEverywhere && !Appearance.regaliaEverywhere
+                    && Appearance.useCompositorBlur("panels", Appearance.blurTopology.islandsUnion)
+                property MaterialBlurRegion nativeBlurRegion: MaterialBlurRegion {
+                    surfaces: listview.blurItems
+                }
+                BackgroundEffect.blurRegion: CompositorService.blurRegions && nativeBlurActive ? nativeBlurRegion : null
+
                 // Only capture input on actual notification area
                 mask: Region {
                     item: listview
@@ -109,6 +118,7 @@ Scope {
                     // Clip content to prevent overflow while PanelWindow resizes asynchronously
                     clip: true
                     popup: true
+                    nativeBlurActive: popupWindow.nativeBlurActive
                 }
             }
         }

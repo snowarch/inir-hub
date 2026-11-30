@@ -257,7 +257,11 @@ Item {
     }
 
     readonly property string wallpaperUrl: Wallpapers.effectiveWallpaperUrl
-    readonly property bool useWallpaperBackdrop: root.auroraEverywhere && !root.inirEverywhere && !Appearance.gameModeMinimal && root.wallpaperUrl.length > 0
+    readonly property bool nativeBlurActive: !Appearance.gameModeMinimal
+        && !Appearance.zzzEverywhere && !Appearance.regaliaEverywhere
+        && Appearance.useCompositorBlur("panels", Appearance.blurTopology.roundedRectangle)
+    property alias blurSurface: background
+    readonly property bool useWallpaperBackdrop: !root.nativeBlurActive && root.auroraEverywhere && !root.inirEverywhere && !Appearance.gameModeMinimal && root.wallpaperUrl.length > 0
 
     ColorQuantizer {
         id: wallpaperColorQuantizer
@@ -290,7 +294,8 @@ Item {
         id: background
         anchors.fill: parent
 
-        color: Appearance.zzzEverywhere ? "transparent"
+        color: root.nativeBlurActive ? Appearance.glassTint(Appearance.colors.colLayer0, true)
+             : Appearance.zzzEverywhere ? "transparent"
              : root.inirEverywhere ? Appearance.inir.colLayer0
              : root.auroraEverywhere ? ColorUtils.applyAlpha((root.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0), 1)
              : Appearance.colors.colLayer0

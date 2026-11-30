@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs
 import qs.modules.common
+import qs.services
 import qs.modules.ii.frame
 
 Variants {
@@ -20,7 +21,7 @@ Variants {
 
         function reserve(edge: string): real {
             if (!output.painting) return 0
-            return Math.ceil(Math.max(MaterialFrame.band,
+            return Math.ceil(Math.max(MaterialFrame.reserveSpace ? MaterialFrame.band : 0,
                 MaterialFrame.barEdge === edge ? (output.bar?.framedReserve ?? 0) : 0,
                 MaterialFrame.dockEdge === edge ? (output.dock?.framedReserve ?? 0) : 0))
         }
@@ -41,13 +42,27 @@ Variants {
             Component.onCompleted: MaterialFrame.register("frames", output.outputName, frame)
             Component.onDestruction: MaterialFrame.unregister("frames", output.outputName, frame)
 
+            readonly property bool nativeBlurActive: output.painting
+                && Appearance.useCompositorBlur("bar", Appearance.blurTopology.islandsUnion)
+            BackgroundEffect.blurRegion: CompositorService.blurRegions && nativeBlurActive ? nativeRegion : null
+            MaterialContourRegion {
+                id: nativeRegion
+                contour: outline
+                enabled: frame.nativeBlurActive
+                clipWidth: frame.width
+                clipHeight: frame.height
+            }
             MaterialFrameContour {
+                id: outline
                 anchors.fill: parent
                 visible: output.painting
-                fill: MaterialFrame.fill
+                fill: Appearance.glassTint(MaterialFrame.fill, frame.nativeBlurActive)
+                joinRadius: MaterialFrame.join
+                capRadius: MaterialFrame.curve
+                barBodies: output.bar?.framedBodies ?? []
                 corner: MaterialFrame.curve
-                topDepth: Math.max(MaterialFrame.band, MaterialFrame.barEdge === "top" ? (output.bar?.framedDepth ?? 0) : 0)
-                bottomDepth: Math.max(MaterialFrame.band, MaterialFrame.barEdge === "bottom" ? (output.bar?.framedDepth ?? 0) : 0)
+                topDepth: Math.max(MaterialFrame.band, !MaterialFrame.groupedBar && MaterialFrame.barEdge === "top" ? (output.bar?.framedDepth ?? 0) : 0)
+                bottomDepth: Math.max(MaterialFrame.band, !MaterialFrame.groupedBar && MaterialFrame.barEdge === "bottom" ? (output.bar?.framedDepth ?? 0) : 0)
                 leftDepth: MaterialFrame.band
                 rightDepth: MaterialFrame.band
                 dockEdge: MaterialFrame.dockEdge

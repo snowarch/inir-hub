@@ -61,7 +61,11 @@ Item {
     readonly property bool editorial: Appearance.editorialEverywhere
     
     readonly property string wallpaperUrl: Wallpapers.effectiveWallpaperUrl
-    readonly property bool useWallpaperBackdrop: !root.islandStyle && root.auroraEverywhere && !root.inirEverywhere && !Appearance.gameModeMinimal && root.wallpaperUrl.length > 0
+    readonly property bool nativeBlurActive: !Appearance.gameModeMinimal
+        && !Appearance.zzzEverywhere && !Appearance.regaliaEverywhere
+        && !root.islandStyle && Appearance.useCompositorBlur("panels", Appearance.blurTopology.roundedRectangle)
+    property alias blurSurface: background
+    readonly property bool useWallpaperBackdrop: !root.nativeBlurActive && !root.islandStyle && root.auroraEverywhere && !root.inirEverywhere && !Appearance.gameModeMinimal && root.wallpaperUrl.length > 0
     
     ColorQuantizer {
         id: wallpaperColorQuantizer
@@ -95,7 +99,8 @@ Item {
         anchors.top: parent.top
         implicitHeight: flickable.contentHeight + (root.compactMode ? 20 : 24)
 
-        color: root.islandStyle ? "transparent"
+        color: root.nativeBlurActive ? Appearance.glassTint(Appearance.colors.colLayer0, true)
+             : root.islandStyle ? "transparent"
              : root.zzzEverywhere ? Appearance.zzz.bg0
              : root.regaliaEverywhere ? "transparent"
              : root.editorial ? Appearance.editorial.paper

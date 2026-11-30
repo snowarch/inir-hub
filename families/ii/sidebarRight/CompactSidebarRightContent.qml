@@ -876,7 +876,7 @@ Item {
                     angelEverywhere ? Appearance.angel.compositorPanelTransparentize
                         : Appearance.aurora.compositorOverlayTransparentize)
                 : ColorUtils.applyAlpha((blendedColors?.colLayer0 ?? Appearance.colors.colLayer0), 1))
-             : (cardStyle ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0)
+             : Appearance.glassTint(cardStyle ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0, nativeBlurActive)
 
         border.width: (gameModeMinimal || islandStyle) ? 0 : (zzzEverywhere ? 0 : (angelEverywhere ? Appearance.angel.panelBorderWidth : 1))
         Behavior on border.width {

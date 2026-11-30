@@ -69,6 +69,15 @@ Scope {
                 readonly property bool framed: MaterialFrame.active
                 readonly property real framedDepth: Math.max(0, barContent.height
                     + (Config.options.material.bar.bottom ? barContent.anchors.bottomMargin : barContent.anchors.topMargin))
+                readonly property var framedBodies: barRoot.framed && MaterialFrame.groupedBar
+                    ? barContent.framedSections.map(section => ({
+                        edge: MaterialFrame.barEdge,
+                        center: Config.options.material.bar.bottom
+                            ? barRoot.width - (barContent.x + section.x + section.width / 2)
+                            : barContent.x + section.x + section.width / 2,
+                        span: section.width + 2 * Appearance.sizes.spacingSmall,
+                        depth: barRoot.framedDepth, corner: true
+                    })) : []
                 readonly property real framedReserve: !autoHideEnabled || (pushWindowsWhenShown && reservationActive)
                     ? barContent.height : 0
                 readonly property real layerGap: framed ? 0 : Config.options.material.bar.m3.cornerStyle === 3
@@ -140,6 +149,21 @@ Scope {
                     }
                 }
                 color: "transparent"
+                readonly property bool nativeBlurActive: !framed && showBarBackground
+                    && Appearance.useCompositorBlur("bar", Appearance.blurTopology.islandsUnion)
+                    && !Appearance.gameModeMinimal
+                property Region nativeBlurRegion: Region {
+                    Region { item: barRoot.nativeBlurActive && barContent.blurItems[0]?.visible
+                        && barContent.blurItems[0]?.color.a > 0 ? barContent.blurItems[0] : null
+                        radius: barContent.blurItems[0]?.radius ?? 0 }
+                    Region { item: barRoot.nativeBlurActive && barContent.blurItems[1]?.visible
+                        && barContent.blurItems[1]?.color.a > 0 ? barContent.blurItems[1] : null
+                        radius: barContent.blurItems[1]?.radius ?? 0 }
+                    Region { item: barRoot.nativeBlurActive && barContent.blurItems[2]?.visible
+                        && barContent.blurItems[2]?.color.a > 0 ? barContent.blurItems[2] : null
+                        radius: barContent.blurItems[2]?.radius ?? 0 }
+                }
+                BackgroundEffect.blurRegion: CompositorService.blurRegions && nativeBlurActive ? nativeBlurRegion : null
 
                 function edgeCornerName(left: bool): string {
                     const bottom = Config.options?.material?.bar?.bottom ?? false
@@ -299,7 +323,7 @@ Scope {
 
                     RoundCorner {
                         id: leftPillCorner
-                        visible: !barRoot.framed && barContent.centerOnly && showBarBackground && Config.options.material.bar.m3.cornerStyle === 0
+                        visible: !barRoot.nativeBlurActive && !barRoot.framed && barContent.centerOnly && showBarBackground && Config.options.material.bar.m3.cornerStyle === 0
                         x: barContent.centerPillX - implicitSize
                         implicitSize: Appearance.rounding.screenRounding
                         color: Appearance.colors.colLayer0
@@ -328,6 +352,7 @@ Scope {
                     BarContent {
                         id: barContent
                         framed: barRoot.framed
+                        nativeBlurActive: barRoot.nativeBlurActive
 
                         implicitHeight: Appearance.sizes.barHeight
                         anchors {
@@ -377,7 +402,7 @@ Scope {
 
                     RoundCorner {
                         id: rightPillCorner
-                        visible: !barRoot.framed && barContent.centerOnly && showBarBackground && Config.options.material.bar.m3.cornerStyle === 0
+                        visible: !barRoot.nativeBlurActive && !barRoot.framed && barContent.centerOnly && showBarBackground && Config.options.material.bar.m3.cornerStyle === 0
                         x: barContent.centerPillX + barContent.centerPillWidth
                         implicitSize: Appearance.rounding.screenRounding
                         color: Appearance.colors.colLayer0
@@ -413,7 +438,7 @@ Scope {
                             bottom: undefined
                         }
                         height: Appearance.rounding.screenRounding
-                        active: !barRoot.framed && showBarBackground && Config.options.material.bar.m3.cornerStyle === 0 && !barContent.centerOnly// Hug
+                        active: !barRoot.nativeBlurActive && !barRoot.framed && showBarBackground && Config.options.material.bar.m3.cornerStyle === 0 && !barContent.centerOnly// Hug
 
                         states: State {
                             name: "bottom"
