@@ -38,7 +38,7 @@ Item {
         for (const page of Options.pages)
             for (const section of page.sections ?? [])
                 if (section.group)
-                    for (const spec of CompositorRows.of(section.group))
+                    for (const spec of CompositorSettingRows.of(section.group))
                         rows.push({ type: "compositor", spec: spec, label: spec.label, note: spec.description ?? "", page: page.title, section: section.title })
         return rows.filter(row => root.shown(row))
     }

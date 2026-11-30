@@ -18,7 +18,7 @@ Singleton {
     onNativeStageChanged: root.readStage()
     // How big the compositor draws a workspace in its overview: NiHiL's parts over it keep to the room left around it.
     // Niri and Umbriel both draw half size when nothing is set.
-    readonly property var stageZoomSpec: CompositorRows.rows.find(row => row.comp === "layout" && row.key === "overview.zoom") ?? null
+    readonly property var stageZoomSpec: CompositorSettingRows.rows.find(row => row.comp === "layout" && row.key === "overview.zoom") ?? null
     readonly property real stageZoom: {
         const zoom = Number(root.stageZoomSpec ? CompositorConfig.value(root.stageZoomSpec) : 0.5)
         return zoom > 0 && zoom <= 1 ? zoom : 0.5

@@ -22,7 +22,7 @@ function level(key, label, from, to, step, unit, note, extra) {
     return row
 }
 
-// A setting of the compositor itself (a row of CompositorRows), written to Niri's or Umbriel's own config.
+// A setting of the compositor itself (a row of CompositorSettingRows), written to Niri's or Umbriel's own config.
 function compositor(comp, key, label, kind, note, range) {
     var row = { type: "compositor", comp: comp, key: key, label: label, note: note || "", kind: kind, options: [] }
     if (range) {
@@ -58,7 +58,7 @@ function action(act, label, note, button) {
     return { type: "action", act: act, label: label, note: note || "", button: button }
 }
 
-// A whole group of the compositor's own settings (CompositorRows), as Niri or Umbriel can do them right now.
+// A whole group of the compositor's own settings (CompositorSettingRows), as Niri or Umbriel can do them right now.
 function compositorGroup(title, group) {
     return { title: title, group: group, rows: [] }
 }

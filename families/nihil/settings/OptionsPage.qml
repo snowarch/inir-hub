@@ -51,7 +51,7 @@ NScroller {
                     return lead
                 let rows = lead
                 if (section.screens && CompositorConfig.has("display", "scale")) rows.push({ type: "compositor", spec: root.scaleSpec })
-                if (section.modelData.group) rows = rows.concat(CompositorRows.of(section.modelData.group).map(spec => ({ type: "compositor", spec: spec })))
+                if (section.modelData.group) rows = rows.concat(CompositorSettingRows.of(section.modelData.group).map(spec => ({ type: "compositor", spec: spec })))
                 return rows.concat(section.modelData.rows)
                     .filter(row => root.host.shown(row) && !(root.leadsWithLight && row.key === "look.accent"))
             }

@@ -17,7 +17,7 @@ Item {
     // A compositor row reads and writes the compositor's own setting, for Niri and Umbriel alike: its spec comes with the
     // row (a whole group) or is found by the row's `comp` and `key`.
     readonly property var spec: root.option.spec
-        ?? (root.option.type === "compositor" ? CompositorRows.rows.find(row => row.comp === root.option.comp && row.key === root.option.key) ?? null : null)
+        ?? (root.option.type === "compositor" ? CompositorSettingRows.rows.find(row => row.comp === root.option.comp && row.key === root.option.key) ?? null : null)
     readonly property bool base: root.option.base === true
     // The control this row draws: switch, level, choice, text, screens or action.
     readonly property string kind: root.spec ? (root.spec.kind === "range" ? "level" : root.spec.kind) : root.option.type
