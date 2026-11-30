@@ -4,6 +4,14 @@ Select images in your file manager, open Image Wheel and pick a format from the 
 AVIF is written beside each image. The originals are never touched, and an existing file is never overwritten
 (`photo.webp` becomes `photo-1.webp`).
 
+## Works with
+
+- **GNOME Files** (Nautilus)
+- **iNiR Files**
+
+Both are tested: select images in either one and the wheel picks them up. Nemo, Thunar, Dolphin, PCManFM and Caja
+get the same Ctrl+C treatment and should work too, but they are not tested.
+
 ## Open it
 
 - With the mouse: select the images, then open **Image Wheel** from your family's app launcher.
@@ -15,7 +23,7 @@ AVIF is written beside each image. The originals are never touched, and an exist
   }
   ```
 
-  Click an image in Nautilus, hold Super+Alt, tap Space, move the mouse towards a format and release Alt.
+  Click an image in GNOME Files or iNiR Files, hold Super+Alt, tap Space, move the mouse towards a format and release Alt.
 
 ## Pick a format
 
@@ -25,14 +33,14 @@ AVIF is written beside each image. The originals are never touched, and an exist
 
 ## How it finds the images
 
-When the focused window is a file manager (Nautilus, Nemo, Thunar, Dolphin, PCManFM, Caja), Image Wheel presses
+When the focused window is a file manager (GNOME Files, iNiR Files, Nemo, Thunar, Dolphin, PCManFM, Caja), Image Wheel presses
 Ctrl+C in it and reads the copied files from the clipboard, so the selection replaces what you had copied. In any
 other window it only reads what is already on the clipboard; copy files yourself first.
 
 ## Needs
 
 `python3`, `wl-clipboard` (`wl-paste`), `wtype` and ImageMagick (`magick`, or `convert` from ImageMagick 6). AVIF
-needs ImageMagick built with libheif. A missing program is named in the error toast.
+needs ImageMagick built with libheif. A missing program is named in a notification.
 
 ## IPC
 
