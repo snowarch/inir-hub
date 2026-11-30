@@ -638,6 +638,12 @@ ContentPage {
         runNextSetRequest()
     }
 
+    // A row's way back to what iNiR's own Niri files ship.
+    function factorySetting(section, path, put) {
+        const read = ({ input: root.inputData, layout: root.layoutData, animations: root.animationsData, "window-rules": root.windowRulesData })
+        return ConfigFactory.kept(CompositorConfig.lookup(section, path, read), CompositorConfig.lookup(section, path, CompositorConfig.shipped), put)
+    }
+
     function setBooleanConfig(section, key, enabled) {
         setConfig(section, key, enabled ? "on" : "off")
     }
@@ -686,6 +692,7 @@ ContentPage {
     Component.onCompleted: {
         root.pageReady = true
         root.refreshInitial()
+        CompositorConfig.reload(["input", "layout", "animations", "window-rules"])
     }
 
     onActiveSectionChanged: {
@@ -1655,6 +1662,7 @@ ContentPage {
                 tooltip: Translation.tr("Space between windows and screen edges in pixels")
 
                 ConfigSpinBox {
+                    setting: root.factorySetting("layout", "gaps", value => root.setConfig("layout", "gaps", value))
                     text: Translation.tr("Gap size (px)")
                     value: root.layoutData?.gaps ?? 25
                     from: 0
@@ -1672,6 +1680,7 @@ ContentPage {
                 tooltip: Translation.tr("When to center the focused column on screen")
 
                 ConfigSelectionArray {
+                    setting: root.factorySetting("layout", "center_focused", value => root.setConfig("layout", "center-focused-column", value))
                     currentValue: root.layoutData?.center_focused ?? "never"
                     options: [
                         { displayName: Translation.tr("Never"), icon: "align_horizontal_left", value: "never" },
@@ -1685,17 +1694,19 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("layout", "always_center_single_column", value => root.setBooleanConfig("layout", "always-center-single-column", value))
                 Layout.fillWidth: true
                 buttonIcon: "center_focus_strong"
                 text: Translation.tr("Always center a single column")
                 checked: root.layoutData?.always_center_single_column ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.layoutReady) return
                     root.setBooleanConfig("layout", "always-center-single-column", checked)
                 }
             }
 
             SettingsSwitch {
+                setting: "compositor.autoExpandSingleTilingWindow"
                 Layout.fillWidth: true
                 buttonIcon: "fullscreen"
                 text: Translation.tr("Auto-expand a single tiling window")
@@ -1712,11 +1723,12 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("layout", "empty_workspace_above_first", value => root.setBooleanConfig("layout", "empty-workspace-above-first", value))
                 Layout.fillWidth: true
                 buttonIcon: "vertical_align_top"
                 text: Translation.tr("Empty workspace above first")
                 checked: root.layoutData?.empty_workspace_above_first ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.layoutReady) return
                     root.setBooleanConfig("layout", "empty-workspace-above-first", checked)
                 }
@@ -1727,6 +1739,7 @@ ContentPage {
                 tooltip: Translation.tr("Choose whether new columns open normally or in tabbed mode.")
 
                 StyledComboBox {
+                    setting: root.factorySetting("layout", "default_column_display", value => root.setConfig("layout", "default-column-display", value))
                     Layout.fillWidth: true
                     model: root.defaultColumnDisplayOptions
                     textRole: "displayName"
@@ -1742,11 +1755,12 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("layout", "border.enabled", value => root.setBooleanConfig("layout", "border.enabled", value))
                 Layout.fillWidth: true
                 buttonIcon: "border_style"
                 text: Translation.tr("Enable border")
                 checked: root.layoutData?.border?.enabled ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.layoutReady) return
                     root.setBooleanConfig("layout", "border.enabled", checked)
                 }
@@ -1757,6 +1771,7 @@ ContentPage {
                 visible: root.layoutData?.border?.enabled ?? false
 
                 ConfigSpinBox {
+                    setting: root.factorySetting("layout", "border.width", value => root.setConfig("layout", "border.width", value))
                     text: Translation.tr("Width (px)")
                     value: root.layoutData?.border?.width ?? 4
                     from: 1
@@ -1774,6 +1789,7 @@ ContentPage {
                 visible: root.layoutData?.border?.enabled ?? false
 
                 MaterialTextField {
+                    setting: root.factorySetting("layout", "border.active_color", value => root.setConfig("layout", "border.active-color", value))
                     Layout.fillWidth: true
                     placeholderText: "#RRGGBB"
                     text: root.layoutData?.border?.active_color ?? "#707070"
@@ -1790,6 +1806,7 @@ ContentPage {
                 visible: root.layoutData?.border?.enabled ?? false
 
                 MaterialTextField {
+                    setting: root.factorySetting("layout", "border.inactive_color", value => root.setConfig("layout", "border.inactive-color", value))
                     Layout.fillWidth: true
                     placeholderText: "#RRGGBB"
                     text: root.layoutData?.border?.inactive_color ?? "#d0d0d0"
@@ -1806,6 +1823,7 @@ ContentPage {
                 visible: root.layoutData?.border?.enabled ?? false
 
                 MaterialTextField {
+                    setting: root.factorySetting("layout", "border.urgent_color", value => root.setConfig("layout", "border.urgent-color", value))
                     Layout.fillWidth: true
                     placeholderText: "#RRGGBB"
                     text: root.layoutData?.border?.urgent_color ?? "#cc4444"
@@ -1824,11 +1842,12 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("layout", "focus_ring.enabled", value => root.setBooleanConfig("layout", "focus-ring.enabled", value))
                 Layout.fillWidth: true
                 buttonIcon: "radio_button_checked"
                 text: Translation.tr("Enable focus ring")
                 checked: root.layoutData?.focus_ring?.enabled ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.layoutReady) return
                     root.setBooleanConfig("layout", "focus-ring.enabled", checked)
                 }
@@ -1839,6 +1858,7 @@ ContentPage {
                 visible: root.layoutData?.focus_ring?.enabled ?? false
 
                 ConfigSpinBox {
+                    setting: root.factorySetting("layout", "focus_ring.width", value => root.setConfig("layout", "focus-ring.width", value))
                     text: Translation.tr("Width (px)")
                     value: root.layoutData?.focus_ring?.width ?? 1
                     from: 1
@@ -1856,6 +1876,7 @@ ContentPage {
                 visible: root.layoutData?.focus_ring?.enabled ?? false
 
                 MaterialTextField {
+                    setting: root.factorySetting("layout", "focus_ring.active_color", value => root.setConfig("layout", "focus-ring.active-color", value))
                     Layout.fillWidth: true
                     placeholderText: "#RRGGBB"
                     text: root.layoutData?.focus_ring?.active_color ?? "#808080"
@@ -1872,6 +1893,7 @@ ContentPage {
                 visible: root.layoutData?.focus_ring?.enabled ?? false
 
                 MaterialTextField {
+                    setting: root.factorySetting("layout", "focus_ring.inactive_color", value => root.setConfig("layout", "focus-ring.inactive-color", value))
                     Layout.fillWidth: true
                     placeholderText: "#RRGGBB"
                     text: root.layoutData?.focus_ring?.inactive_color ?? "#505050"
@@ -1886,11 +1908,12 @@ ContentPage {
             SettingsDivider {}
 
             SettingsSwitch {
+                setting: root.factorySetting("layout", "shadow.enabled", value => root.setBooleanConfig("layout", "shadow.enabled", value))
                 Layout.fillWidth: true
                 buttonIcon: "shadow"
                 text: Translation.tr("Window shadow")
                 checked: root.layoutData?.shadow?.enabled ?? true
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.layoutReady) return
                     root.setBooleanConfig("layout", "shadow.enabled", checked)
                 }
@@ -1901,6 +1924,7 @@ ContentPage {
                 visible: root.layoutData?.shadow?.enabled ?? true
 
                 ConfigSpinBox {
+                    setting: root.factorySetting("layout", "shadow.softness", value => root.setConfig("layout", "shadow.softness", value))
                     text: Translation.tr("Softness")
                     unit: "px"
                     value: root.layoutData?.shadow?.softness ?? 30
@@ -1919,6 +1943,7 @@ ContentPage {
                 visible: root.layoutData?.shadow?.enabled ?? true
 
                 ConfigSpinBox {
+                    setting: root.factorySetting("layout", "shadow.spread", value => root.setConfig("layout", "shadow.spread", value))
                     text: Translation.tr("Spread")
                     unit: "px"
                     value: root.layoutData?.shadow?.spread ?? 5
@@ -1942,6 +1967,7 @@ ContentPage {
 
                     ConfigSpinBox {
                         id: shadowOffsetXSpin
+                        setting: root.factorySetting("layout", "shadow.offset_x", value => root.setConfig("layout", "shadow.offset", `${value},${shadowOffsetYSpin.value}`))
                         Layout.fillWidth: true
                         text: "X"
                         unit: "px"
@@ -1957,6 +1983,7 @@ ContentPage {
 
                     ConfigSpinBox {
                         id: shadowOffsetYSpin
+                        setting: root.factorySetting("layout", "shadow.offset_y", value => root.setConfig("layout", "shadow.offset", `${shadowOffsetXSpin.value},${value}`))
                         Layout.fillWidth: true
                         text: "Y"
                         unit: "px"
@@ -1977,6 +2004,7 @@ ContentPage {
                 visible: root.layoutData?.shadow?.enabled ?? true
 
                 MaterialTextField {
+                    setting: root.factorySetting("layout", "shadow.color", value => root.setConfig("layout", "shadow.color", value))
                     Layout.fillWidth: true
                     placeholderText: "#RRGGBBAA"
                     text: root.layoutData?.shadow?.color ?? "#0007"
@@ -2000,6 +2028,7 @@ ContentPage {
                 spacing: 8
 
                 ConfigSpinBox {
+                    setting: root.factorySetting("layout", "struts.left", value => root.setConfig("layout", "struts.left", value))
                     Layout.fillWidth: true
                     text: Translation.tr("Left")
                     unit: "px"
@@ -2015,6 +2044,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: root.factorySetting("layout", "struts.right", value => root.setConfig("layout", "struts.right", value))
                     Layout.fillWidth: true
                     text: Translation.tr("Right")
                     unit: "px"
@@ -2035,6 +2065,7 @@ ContentPage {
                 spacing: 8
 
                 ConfigSpinBox {
+                    setting: root.factorySetting("layout", "struts.top", value => root.setConfig("layout", "struts.top", value))
                     Layout.fillWidth: true
                     text: Translation.tr("Top")
                     unit: "px"
@@ -2050,6 +2081,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: root.factorySetting("layout", "struts.bottom", value => root.setConfig("layout", "struts.bottom", value))
                     Layout.fillWidth: true
                     text: Translation.tr("Bottom")
                     unit: "px"
@@ -2072,6 +2104,7 @@ ContentPage {
                 tooltip: Translation.tr("How much workspaces are scaled in the overview")
 
                 ConfigSpinBox {
+                    setting: root.factorySetting("layout", "overview_zoom", value => root.setConfig("layout", "overview.zoom", Number(value).toFixed(2)))
                     text: Translation.tr("Zoom (%)")
                     value: Math.round((root.layoutData?.overview_zoom ?? 0.75) * 100)
                     from: 30
@@ -2124,6 +2157,10 @@ ContentPage {
                         }
                     }
 
+                    SettingResetMark {
+                        setting: root.factorySetting("window-rules", "corner_radius", value => root.setConfig("window-rules", "corner-radius", value))
+                    }
+
                     StyledText {
                         text: Math.round(cornerRadiusSlider.value) + "px"
                         font.pixelSize: Appearance.font.pixelSize.smallest
@@ -2160,6 +2197,10 @@ ContentPage {
                         }
                     }
 
+                    SettingResetMark {
+                        setting: root.factorySetting("window-rules", "inactive_opacity", value => root.setConfig("window-rules", "inactive-opacity", Number(value).toFixed(2)))
+                    }
+
                     StyledText {
                         text: (inactiveOpacitySlider.value / 100.0).toFixed(2)
                         font.pixelSize: Appearance.font.pixelSize.smallest
@@ -2172,11 +2213,12 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("window-rules", "clip_to_geometry", value => root.setConfig("window-rules", "clip-to-geometry", value))
                 Layout.fillWidth: true
                 buttonIcon: "crop"
                 text: Translation.tr("Clip windows to rounded geometry")
                 checked: root.windowRulesData?.clip_to_geometry ?? true
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.windowRulesReady) return
                     root.setConfig("window-rules", "clip-to-geometry", checked ? "true" : "false")
                 }
@@ -2242,11 +2284,12 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("input", "keyboard.numlock", value => root.setBooleanConfig("input", "keyboard.numlock", value))
                 Layout.fillWidth: true
                 buttonIcon: "dialpad"
                 text: Translation.tr("Numlock on startup")
                 checked: root.keyboardData?.numlock ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setBooleanConfig("input", "keyboard.numlock", checked)
                 }
@@ -2257,6 +2300,7 @@ ContentPage {
                 tooltip: Translation.tr("Keep the same layout globally or remember it per window.")
 
                 StyledComboBox {
+                    setting: root.factorySetting("input", "keyboard.track_layout", value => root.setConfig("input", "keyboard.track-layout", value))
                     Layout.fillWidth: true
                     model: root.trackLayoutOptions
                     textRole: "displayName"
@@ -2298,6 +2342,7 @@ ContentPage {
                     spacing: 8
 
                     StyledComboBox {
+                        setting: root.factorySetting("input", "general.mod_key", value => root.setConfig("input", "mod-key", value))
                         Layout.fillWidth: true
                         model: root.modKeyOptions.map(value => ({ displayName: value, value }))
                         textRole: "displayName"
@@ -2306,6 +2351,7 @@ ContentPage {
                     }
 
                     StyledComboBox {
+                        setting: root.factorySetting("input", "general.mod_key_nested", value => root.setConfig("input", "mod-key-nested", value))
                         Layout.fillWidth: true
                         model: root.modKeyOptions.map(value => ({ displayName: value, value }))
                         textRole: "displayName"
@@ -2322,6 +2368,7 @@ ContentPage {
                 tooltip: Translation.tr("Milliseconds before a held key starts repeating")
 
                 ConfigSpinBox {
+                    setting: root.factorySetting("input", "keyboard.repeat_delay", value => root.setConfig("input", "keyboard.repeat-delay", value))
                     text: Translation.tr("Delay (ms)")
                     value: root.keyboardData?.repeat_delay ?? 250
                     from: 100
@@ -2339,6 +2386,7 @@ ContentPage {
                 tooltip: Translation.tr("Characters per second when a key is held")
 
                 ConfigSpinBox {
+                    setting: root.factorySetting("input", "keyboard.repeat_rate", value => root.setConfig("input", "keyboard.repeat-rate", value))
                     text: Translation.tr("Rate (chars/s)")
                     value: root.keyboardData?.repeat_rate ?? 50
                     from: 10
@@ -2369,88 +2417,96 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: root.factorySetting("input", "touchpad.tap", value => root.setBooleanConfig("input", "touchpad.tap", value))
                 Layout.fillWidth: true
                 buttonIcon: "touch_app"
                 text: Translation.tr("Tap to click")
                 checked: root.touchpadData?.tap ?? true
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setBooleanConfig("input", "touchpad.tap", checked)
                 }
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("input", "touchpad.natural_scroll", value => root.setBooleanConfig("input", "touchpad.natural-scroll", value))
                 Layout.fillWidth: true
                 buttonIcon: "swipe"
                 text: Translation.tr("Natural scroll")
                 checked: root.touchpadData?.natural_scroll ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setBooleanConfig("input", "touchpad.natural-scroll", checked)
                 }
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("input", "touchpad.dwt", value => root.setBooleanConfig("input", "touchpad.dwt", value))
                 Layout.fillWidth: true
                 buttonIcon: "block"
                 text: Translation.tr("Disable while typing")
                 checked: root.touchpadData?.dwt ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setBooleanConfig("input", "touchpad.dwt", checked)
                 }
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("input", "touchpad.dwtp", value => root.setBooleanConfig("input", "touchpad.dwtp", value))
                 Layout.fillWidth: true
                 buttonIcon: "joystick"
                 text: Translation.tr("Disable while trackpointing")
                 checked: root.touchpadData?.dwtp ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setBooleanConfig("input", "touchpad.dwtp", checked)
                 }
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("input", "touchpad.disabled_on_external_mouse", value => root.setBooleanConfig("input", "touchpad.disabled-on-external-mouse", value))
                 Layout.fillWidth: true
                 buttonIcon: "mouse"
                 text: Translation.tr("Disable with external mouse")
                 checked: root.touchpadData?.disabled_on_external_mouse ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setBooleanConfig("input", "touchpad.disabled-on-external-mouse", checked)
                 }
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("input", "touchpad.left_handed", value => root.setBooleanConfig("input", "touchpad.left-handed", value))
                 Layout.fillWidth: true
                 buttonIcon: "left_click"
                 text: Translation.tr("Left-handed")
                 checked: root.touchpadData?.left_handed ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setBooleanConfig("input", "touchpad.left-handed", checked)
                 }
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("input", "touchpad.middle_emulation", value => root.setBooleanConfig("input", "touchpad.middle-emulation", value))
                 Layout.fillWidth: true
                 buttonIcon: "ads_click"
                 text: Translation.tr("Middle-click emulation")
                 checked: root.touchpadData?.middle_emulation ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setBooleanConfig("input", "touchpad.middle-emulation", checked)
                 }
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("input", "touchpad.drag_lock", value => root.setBooleanConfig("input", "touchpad.drag-lock", value))
                 Layout.fillWidth: true
                 buttonIcon: "pan_tool"
                 text: Translation.tr("Drag lock")
                 checked: root.touchpadData?.drag_lock ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setBooleanConfig("input", "touchpad.drag-lock", checked)
                 }
@@ -2460,6 +2516,7 @@ ContentPage {
                 title: Translation.tr("Touchpad acceleration")
 
                 ConfigSelectionArray {
+                    setting: root.factorySetting("input", "touchpad.accel_profile", value => root.setConfig("input", "touchpad.accel-profile", value))
                     currentValue: root.touchpadData?.accel_profile ?? "adaptive"
                     options: [
                         { displayName: Translation.tr("Adaptive"), icon: "tune", value: "adaptive" },
@@ -2475,6 +2532,7 @@ ContentPage {
                 title: Translation.tr("Touchpad scrolling")
 
                 StyledComboBox {
+                    setting: root.factorySetting("input", "touchpad.scroll_method", value => root.setConfig("input", "touchpad.scroll-method", value))
                     Layout.fillWidth: true
                     model: root.touchpadScrollMethodOptions
                     textRole: "displayName"
@@ -2484,11 +2542,12 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("input", "touchpad.scroll_button_lock", value => root.setBooleanConfig("input", "touchpad.scroll-button-lock", value))
                 Layout.fillWidth: true
                 buttonIcon: "lock"
                 text: Translation.tr("Scroll button lock")
                 checked: root.touchpadData?.scroll_button_lock ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setBooleanConfig("input", "touchpad.scroll-button-lock", checked)
                 }
@@ -2498,6 +2557,7 @@ ContentPage {
                 title: Translation.tr("Tap button map")
 
                 StyledComboBox {
+                    setting: root.factorySetting("input", "touchpad.tap_button_map", value => root.setConfig("input", "touchpad.tap-button-map", value))
                     Layout.fillWidth: true
                     model: root.tapButtonMapOptions
                     textRole: "displayName"
@@ -2510,6 +2570,7 @@ ContentPage {
                 title: Translation.tr("Click method")
 
                 StyledComboBox {
+                    setting: root.factorySetting("input", "touchpad.click_method", value => root.setConfig("input", "touchpad.click-method", value))
                     Layout.fillWidth: true
                     model: root.clickMethodOptions
                     textRole: "displayName"
@@ -2541,6 +2602,10 @@ ContentPage {
                         }
                     }
 
+                    SettingResetMark {
+                        setting: root.factorySetting("input", "touchpad.accel_speed", value => root.setConfig("input", "touchpad.accel-speed", Number(value).toFixed(2)))
+                    }
+
                     StyledText {
                         text: (touchpadSpeedSlider.value / 100.0).toFixed(2)
                         font.pixelSize: Appearance.font.pixelSize.smallest
@@ -2570,33 +2635,36 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: root.factorySetting("input", "mouse.natural_scroll", value => root.setBooleanConfig("input", "mouse.natural-scroll", value))
                 Layout.fillWidth: true
                 buttonIcon: "swipe"
                 text: Translation.tr("Natural scroll")
                 checked: root.mouseData?.natural_scroll ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setBooleanConfig("input", "mouse.natural-scroll", checked)
                 }
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("input", "mouse.left_handed", value => root.setBooleanConfig("input", "mouse.left-handed", value))
                 Layout.fillWidth: true
                 buttonIcon: "left_click"
                 text: Translation.tr("Left-handed")
                 checked: root.mouseData?.left_handed ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setBooleanConfig("input", "mouse.left-handed", checked)
                 }
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("input", "mouse.middle_emulation", value => root.setBooleanConfig("input", "mouse.middle-emulation", value))
                 Layout.fillWidth: true
                 buttonIcon: "ads_click"
                 text: Translation.tr("Middle-click emulation")
                 checked: root.mouseData?.middle_emulation ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setBooleanConfig("input", "mouse.middle-emulation", checked)
                 }
@@ -2606,6 +2674,7 @@ ContentPage {
                 title: Translation.tr("Mouse acceleration")
 
                 ConfigSelectionArray {
+                    setting: root.factorySetting("input", "mouse.accel_profile", value => root.setConfig("input", "mouse.accel-profile", value))
                     currentValue: root.mouseData?.accel_profile ?? "flat"
                     options: [
                         { displayName: Translation.tr("Adaptive"), icon: "tune", value: "adaptive" },
@@ -2621,6 +2690,7 @@ ContentPage {
                 title: Translation.tr("Mouse scrolling")
 
                 StyledComboBox {
+                    setting: root.factorySetting("input", "mouse.scroll_method", value => root.setConfig("input", "mouse.scroll-method", value))
                     Layout.fillWidth: true
                     model: root.pointerScrollMethodOptions
                     textRole: "displayName"
@@ -2630,11 +2700,12 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("input", "mouse.scroll_button_lock", value => root.setBooleanConfig("input", "mouse.scroll-button-lock", value))
                 Layout.fillWidth: true
                 buttonIcon: "lock"
                 text: Translation.tr("Scroll button lock")
                 checked: root.mouseData?.scroll_button_lock ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setBooleanConfig("input", "mouse.scroll-button-lock", checked)
                 }
@@ -2661,6 +2732,10 @@ ContentPage {
                             if (pressed) return
                             root.setConfig("input", "mouse.accel-speed", (value / 100.0).toFixed(2))
                         }
+                    }
+
+                    SettingResetMark {
+                        setting: root.factorySetting("input", "mouse.accel_speed", value => root.setConfig("input", "mouse.accel-speed", Number(value).toFixed(2)))
                     }
 
                     StyledText {
@@ -2692,33 +2767,36 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: root.factorySetting("input", "trackpoint.natural_scroll", value => root.setBooleanConfig("input", "trackpoint.natural-scroll", value))
                 Layout.fillWidth: true
                 buttonIcon: "swap_vert"
                 text: Translation.tr("Natural scroll")
                 checked: root.trackpointData?.natural_scroll ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setBooleanConfig("input", "trackpoint.natural-scroll", checked)
                 }
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("input", "trackpoint.left_handed", value => root.setBooleanConfig("input", "trackpoint.left-handed", value))
                 Layout.fillWidth: true
                 buttonIcon: "left_click"
                 text: Translation.tr("Left-handed")
                 checked: root.trackpointData?.left_handed ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setBooleanConfig("input", "trackpoint.left-handed", checked)
                 }
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("input", "trackpoint.middle_emulation", value => root.setBooleanConfig("input", "trackpoint.middle-emulation", value))
                 Layout.fillWidth: true
                 buttonIcon: "ads_click"
                 text: Translation.tr("Middle-click emulation")
                 checked: root.trackpointData?.middle_emulation ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setBooleanConfig("input", "trackpoint.middle-emulation", checked)
                 }
@@ -2728,6 +2806,7 @@ ContentPage {
                 title: Translation.tr("Trackpoint acceleration")
 
                 ConfigSelectionArray {
+                    setting: root.factorySetting("input", "trackpoint.accel_profile", value => root.setConfig("input", "trackpoint.accel-profile", value))
                     currentValue: root.trackpointData?.accel_profile ?? "flat"
                     options: [
                         { displayName: Translation.tr("Adaptive"), icon: "tune", value: "adaptive" },
@@ -2741,6 +2820,7 @@ ContentPage {
                 title: Translation.tr("Trackpoint scrolling")
 
                 StyledComboBox {
+                    setting: root.factorySetting("input", "trackpoint.scroll_method", value => root.setConfig("input", "trackpoint.scroll-method", value))
                     Layout.fillWidth: true
                     model: root.pointerScrollMethodOptions
                     textRole: "displayName"
@@ -2750,11 +2830,12 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("input", "trackpoint.scroll_button_lock", value => root.setBooleanConfig("input", "trackpoint.scroll-button-lock", value))
                 Layout.fillWidth: true
                 buttonIcon: "lock"
                 text: Translation.tr("Scroll button lock")
                 checked: root.trackpointData?.scroll_button_lock ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setBooleanConfig("input", "trackpoint.scroll-button-lock", checked)
                 }
@@ -2781,6 +2862,10 @@ ContentPage {
                             if (pressed) return
                             root.setConfig("input", "trackpoint.accel-speed", (value / 100.0).toFixed(2))
                         }
+                    }
+
+                    SettingResetMark {
+                        setting: root.factorySetting("input", "trackpoint.accel_speed", value => root.setConfig("input", "trackpoint.accel-speed", Number(value).toFixed(2)))
                     }
 
                     StyledText {
@@ -2816,6 +2901,7 @@ ContentPage {
                 visible: root.cursorThemes.length > 0
 
                 StyledComboBox {
+                    setting: root.factorySetting("input", "cursor.theme", value => root.setConfig("input", "cursor.xcursor-theme", value))
                     Layout.fillWidth: true
                     model: root.cursorThemes
                     currentIndex: root.cursorThemes.indexOf(root.cursorData?.theme ?? "")
@@ -2846,6 +2932,10 @@ ContentPage {
                         }
                     }
 
+                    SettingResetMark {
+                        setting: root.factorySetting("input", "cursor.size", value => root.setConfig("input", "cursor.xcursor-size", value))
+                    }
+
                     StyledText {
                         text: Math.round(cursorSizeSlider.value) + "px"
                         font.pixelSize: Appearance.font.pixelSize.smallest
@@ -2858,11 +2948,12 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("input", "cursor.hide_when_typing", value => root.setBooleanConfig("input", "cursor.hide-when-typing", value))
                 Layout.fillWidth: true
                 buttonIcon: "keyboard_hide"
                 text: Translation.tr("Hide cursor while typing")
                 checked: root.cursorData?.hide_when_typing ?? true
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setBooleanConfig("input", "cursor.hide-when-typing", checked)
                 }
@@ -2886,33 +2977,36 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: root.factorySetting("input", "general.disable_power_key_handling", value => root.setBooleanConfig("input", "disable-power-key-handling", value))
                 Layout.fillWidth: true
                 buttonIcon: "power_settings_new"
                 text: Translation.tr("Disable power key handling")
                 checked: root.generalInputData?.disable_power_key_handling ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setBooleanConfig("input", "disable-power-key-handling", checked)
                 }
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("input", "general.workspace_auto_back_and_forth", value => root.setBooleanConfig("input", "workspace-auto-back-and-forth", value))
                 Layout.fillWidth: true
                 buttonIcon: "history"
                 text: Translation.tr("Workspace auto back-and-forth")
                 checked: root.generalInputData?.workspace_auto_back_and_forth ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setBooleanConfig("input", "workspace-auto-back-and-forth", checked)
                 }
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("input", "general.warp_mouse_to_focus", value => root.setWarpMouseMode(value ? root.generalInputData?.warp_mouse_to_focus_mode ?? "separate" : "off"))
                 Layout.fillWidth: true
                 buttonIcon: "center_focus_strong"
                 text: Translation.tr("Warp pointer to focused window")
                 checked: root.generalInputData?.warp_mouse_to_focus ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setWarpMouseMode(checked ? (root.generalInputData?.warp_mouse_to_focus_mode ?? "separate") : "off")
                 }
@@ -2923,6 +3017,7 @@ ContentPage {
                 visible: root.generalInputData?.warp_mouse_to_focus ?? false
 
                 StyledComboBox {
+                    setting: root.factorySetting("input", "general.warp_mouse_to_focus_mode", value => root.setWarpMouseMode(value))
                     Layout.fillWidth: true
                     model: root.warpMouseModeOptions
                     textRole: "displayName"
@@ -2932,11 +3027,12 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: root.factorySetting("input", "general.focus_follows_mouse", value => root.setFocusFollowsMouse(value))
                 Layout.fillWidth: true
                 buttonIcon: "mouse"
                 text: Translation.tr("Focus follows mouse")
                 checked: root.generalInputData?.focus_follows_mouse ?? false
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.inputReady) return
                     root.setFocusFollowsMouse(checked)
                 }
@@ -2948,6 +3044,7 @@ ContentPage {
                 visible: root.generalInputData?.focus_follows_mouse ?? false
 
                 ConfigSpinBox {
+                    setting: root.factorySetting("input", "general.focus_follows_mouse_max_scroll", value => root.setFocusFollowsMouse(true, value))
                     text: Translation.tr("Max scroll (%)")
                     value: root.generalInputData?.focus_follows_mouse_max_scroll ?? 0
                     from: 0
@@ -2986,11 +3083,12 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: root.factorySetting("animations", "enabled", value => root.setBooleanConfig("animations", "enabled", value))
                 Layout.fillWidth: true
                 buttonIcon: "animation"
                 text: Translation.tr("Enable animations")
                 checked: root.animationsData?.enabled ?? true
-                onCheckedChanged: {
+                onToggledByUser: checked => {
                     if (!root.animationsReady) return
                     root.setBooleanConfig("animations", "enabled", checked)
                 }
@@ -3028,6 +3126,10 @@ ContentPage {
                         }
                     }
 
+                    SettingResetMark {
+                        setting: root.factorySetting("animations", "slowdown", value => root.setConfig("animations", "slowdown", Number(value).toFixed(2)))
+                    }
+
                     StyledText {
                         text: (slowdownSlider.value / 100.0).toFixed(2) + "x"
                         font.pixelSize: Appearance.font.pixelSize.smallest
@@ -3057,6 +3159,7 @@ ContentPage {
 
                     required property string modelData
                     readonly property var springData: root.animationsData?.types?.[modelData] ?? {}
+                    readonly property var shippedData: CompositorConfig.shipped.animations?.types?.[modelData]
 
                     SettingsDivider {}
 
@@ -3067,9 +3170,12 @@ ContentPage {
                     SettingsSwitch {
                         Layout.fillWidth: true
                         buttonIcon: "animation"
+                        setting: ConfigFactory.kept(root.animationIsEnabled(animDelegate.springData),
+                            animDelegate.shippedData ? root.animationIsEnabled(animDelegate.shippedData) : undefined,
+                            value => root.setBooleanConfig("animations", animDelegate.modelData + ".enabled", value))
                         text: Translation.tr("Enable this animation")
                         checked: root.animationIsEnabled(animDelegate.springData)
-                        onCheckedChanged: {
+                        onToggledByUser: checked => {
                             if (!root.animationsReady) return
                             root.setBooleanConfig("animations", animDelegate.modelData + ".enabled", checked)
                         }
@@ -3100,6 +3206,11 @@ ContentPage {
                                 if (pressed) return
                                 root.setConfig("animations", animDelegate.modelData + ".damping-ratio", (value / 100.0).toFixed(2))
                             }
+                        }
+
+                        SettingResetMark {
+                            setting: root.factorySetting("animations", "types." + animDelegate.modelData + ".damping_ratio",
+                                value => root.setConfig("animations", animDelegate.modelData + ".damping-ratio", Number(value).toFixed(2)))
                         }
 
                         StyledText {
@@ -3137,6 +3248,11 @@ ContentPage {
                                 if (pressed) return
                                 root.setConfig("animations", animDelegate.modelData + ".stiffness", String(Math.round(value)))
                             }
+                        }
+
+                        SettingResetMark {
+                            setting: root.factorySetting("animations", "types." + animDelegate.modelData + ".stiffness",
+                                value => root.setConfig("animations", animDelegate.modelData + ".stiffness", value))
                         }
 
                         StyledText {

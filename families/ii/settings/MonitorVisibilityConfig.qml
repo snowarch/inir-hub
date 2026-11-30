@@ -1153,7 +1153,7 @@ ContentPage {
                         enabled: outputBlock.globallyVisible
                         enableSettingsSearch: false
                         autoToggle: false
-                        buttonIcon: widgetOutputRow.modelData.icon
+                        buttonIcon: widgetOutputRow.modelData.icon ?? ""
                         text: widgetOutputRow.modelData.title
                         description: outputBlock.outputName
                         checked: root.desktopWidgetEnabled(
@@ -1375,6 +1375,7 @@ ContentPage {
                 tooltip: Translation.tr("Used as the default output when a popup cannot infer the focused monitor.")
 
                 ConfigSelectionArray {
+                    setting: "display.primaryMonitor"
                     currentValue: Config.options?.display?.primaryMonitor ?? ""
                     options: root.monitorOptions()
                     onSelected: newValue => Config.setNestedValue("display.primaryMonitor", newValue)
@@ -1414,6 +1415,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "overview.activeScreenOnly"
                 buttonIcon: "screen_share"
                 text: Translation.tr("Active screen only")
                 checked: Config.options?.overview?.activeScreenOnly ?? true

@@ -141,6 +141,7 @@ ColumnLayout {
                 font.pixelSize: Appearance.font.pixelSize.small
                 color: Appearance.editorial.ink
             }
+            SettingResetMark { setting: sliderRoot.configPath }
             StyledText {
                 text: (sliderRoot.commitOnRelease && slider.pressed ? slider.value : sliderRoot.value)
                     .toFixed(sliderRoot.stepSize >= 1 ? 0 : 2) + sliderRoot.suffix
@@ -413,6 +414,7 @@ ColumnLayout {
                 StudioColumnLabel { text: Translation.tr("PAPER") }
 
                 ConfigSelectionArray {
+                    setting: "material.style.editorial.paperMode"
                     currentValue: Appearance.editorial.paperMode
                     options: [
                         { displayName: Translation.tr("Follow theme"), value: "theme" },
@@ -423,6 +425,7 @@ ColumnLayout {
                 }
 
                 ConfigSelectionArray {
+                    setting: "material.style.editorial.paperTone"
                     currentValue: Appearance.editorial.paperTone
                     options: [
                         { displayName: Translation.tr("Neutral"), value: "neutral" },
@@ -458,6 +461,7 @@ ColumnLayout {
                 }
 
                 ConfigSwitch {
+                    setting: "material.style.editorial.paperStack"
                     buttonIcon: "layers"
                     text: Translation.tr("Second paper layer")
                     description: Translation.tr("A restrained backing sheet beneath major surfaces; compact controls stay flat.")
@@ -484,6 +488,7 @@ ColumnLayout {
                 StudioColumnLabel { text: Translation.tr("ATMOSPHERE") }
 
                 ConfigSwitch {
+                    setting: "material.style.editorial.glass"
                     buttonIcon: "blur_on"
                     text: Translation.tr("Glass background")
                     description: Translation.tr("Frost wallpaper beneath Editorial paper without changing host geometry.")
@@ -501,6 +506,7 @@ ColumnLayout {
                 }
 
                 ConfigSelectionArray {
+                    setting: "material.style.editorial.sidebarGlassBackground"
                     visible: Appearance.editorial.glass
                     currentValue: Appearance.editorial.sidebarGlassBackground ? "full" : "leading"
                     options: [
@@ -551,6 +557,7 @@ ColumnLayout {
                 StudioColumnLabel { text: Translation.tr("TYPOGRAPHY") }
 
                 ConfigSelectionArray {
+                    setting: "material.style.editorial.typography"
                     currentValue: root.value("typography", "poster")
                     options: [
                         { displayName: Translation.tr("Poster sans"), icon: "text_fields", value: "poster" },
@@ -609,6 +616,7 @@ ColumnLayout {
                 StudioColumnLabel { text: Translation.tr("ACCENT INK") }
 
                 ConfigSelectionArray {
+                    setting: "material.style.editorial.accentRole"
                     currentValue: Appearance.editorial.accentRole
                     options: [
                         { displayName: Translation.tr("Primary"), value: "primary" },
@@ -707,6 +715,7 @@ ColumnLayout {
             }
 
             ConfigSwitch {
+                setting: "material.style.editorial.ornaments"
                 Layout.fillWidth: true
                 buttonIcon: "flare"
                 text: Translation.tr("Flower accents")

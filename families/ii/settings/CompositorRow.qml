@@ -14,6 +14,7 @@ ColumnLayout {
     required property var modelData
     readonly property var spec: row.modelData
     readonly property var now: { CompositorConfig.revision; return CompositorConfig.value(row.spec) }
+    readonly property var setting: ConfigFactory.kept(row.now, CompositorConfig.factory(row.spec), value => CompositorConfig.set(row.spec, value))
     // A fraction is shown as a percentage: Material's stepper counts whole steps.
     readonly property real factor: Number(row.spec.scale ?? (Number(row.spec.step ?? 1) < 1 ? 100 : 1))
     readonly property var picks: {
@@ -39,6 +40,7 @@ ColumnLayout {
         id: switchRow
         ConfigSwitch {
             id: flip
+            setting: row.setting
             text: row.spec.label
             description: row.spec.description ?? ""
             Binding { target: flip; property: "checked"; value: row.now === true }
@@ -49,6 +51,7 @@ ColumnLayout {
         id: rangeRow
         ConfigSpinBox {
             id: stepper
+            setting: row.setting
             text: row.spec.label
             description: row.spec.description ?? ""
             unit: row.factor === 100 ? "%" : String(row.spec.unit ?? "").trim()
@@ -66,6 +69,7 @@ ColumnLayout {
             tooltip: row.spec.description ?? ""
             MaterialTextField {
                 id: field
+                setting: row.setting
                 Layout.fillWidth: true
                 font.pixelSize: Appearance.font.pixelSize.small
                 color: Appearance.colors.colOnSurface
@@ -86,6 +90,7 @@ ColumnLayout {
             title: row.spec.label
             tooltip: row.spec.description ?? ""
             ConfigSelectionArray {
+                setting: row.setting
                 options: row.picks
                 currentValue: row.now
                 onSelected: newValue => CompositorConfig.set(row.spec, newValue)
@@ -99,6 +104,7 @@ ColumnLayout {
             tooltip: row.spec.description ?? ""
             StyledComboBox {
                 id: combo
+                setting: row.setting
                 Layout.fillWidth: true
                 model: row.picks
                 textRole: "displayName"

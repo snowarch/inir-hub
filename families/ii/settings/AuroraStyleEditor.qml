@@ -55,6 +55,8 @@ ColumnLayout {
             }
         }
 
+        SettingResetMark { setting: sliderRowRoot.configPath }
+
         StyledText {
             text: Math.round(slider.value * 100) + "%"
             font.pixelSize: Appearance.font.pixelSize.small

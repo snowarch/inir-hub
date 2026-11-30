@@ -45,6 +45,11 @@ actions, a slim list of pages, and every section in its own card. The history bu
 of the page list in Expressive and in the header in Classic; **Modules › Interface › Settings UI › Design** holds the same
 choice.
 
+A setting you changed shows a small turning arrow beside it: click it (or focus it and press Space or Enter) and that
+setting alone goes back to its default, which the tooltip names. A setting at its default shows none. It covers
+iNiR's options and the ones kept in Niri, Umbriel and each desktop widget; what belongs to your machine or to you
+(screens, keyboard layout, app rules) has no default to go back to.
+
 ## Framed layout
 
 Select **M3** as the bar style (on any edge), then enable **Settings › Shell Layout › Frame › Framed layout**.

@@ -55,6 +55,8 @@ ColumnLayout {
             }
         }
 
+        SettingResetMark { setting: sliderRowRoot.configPath }
+
         StyledText {
             text: Math.round(slider.value * 100) + "%"
             font.pixelSize: Appearance.font.pixelSize.small
@@ -97,6 +99,7 @@ ColumnLayout {
 
         ConfigSpinBox {
             Layout.fillWidth: true
+            setting: spinRowRoot.configPath
             icon: spinRowRoot.icon
             text: spinRowRoot.label
             value: spinRowRoot.configValue
@@ -131,6 +134,7 @@ ColumnLayout {
 
         ConfigSpinBox {
             Layout.fillWidth: true
+            setting: realSpinRowRoot.configPath
             icon: realSpinRowRoot.icon
             text: realSpinRowRoot.label
             value: Math.round(realSpinRowRoot.configValue * 10)
@@ -870,6 +874,7 @@ ColumnLayout {
         }
 
         ConfigSwitch {
+            setting: "material.style.angel.escalonadoShadow.glass"
             Layout.fillWidth: true
             text: Translation.tr("Glass blur on shadow")
             checked: Appearance.angel.shadowGlass

@@ -29,6 +29,9 @@ ColumnLayout {
         { key: "workspaceStrip", icon: "dock_to_right", label: Translation.tr("Workspace strip") }
     ]
 
+    readonly property var surfaceStyles: ({ dock: "material.dock.style", sidebars: "material.sidebar.style", search: "search.style",
+        controlPanel: "material.controlPanel.style", widgets: "background.widgets.style", workspaceStrip: "workspaceStrip.style" })
+
     function surfaceEnabled(key) {
         switch (key) {
         case "dock": return (Config.options?.material?.dock?.style ?? "panel") === "island";
@@ -166,6 +169,7 @@ ColumnLayout {
         ConfigRow {
             uniform: true
             ConfigSpinBox {
+                setting: "material.style.island.opacity"
                 icon: "opacity"
                 text: Translation.tr("Body opacity (%)")
                 value: Math.round(root.bodyOpacity * 100)
@@ -176,6 +180,7 @@ ColumnLayout {
                 StyledToolTip { text: Translation.tr("Only the Ricelin card body fades. Content stays fully opaque.") }
             }
             SettingsSwitch {
+                setting: "material.style.island.glass"
                 buttonIcon: "blur_on"
                 text: Translation.tr("Glass background")
                 checked: root.glassEnabled
@@ -187,6 +192,7 @@ ColumnLayout {
         ConfigRow {
             uniform: true
             ConfigSpinBox {
+                setting: "material.style.island.glassBlur"
                 icon: "lens_blur"
                 text: Translation.tr("Glass blur (%)")
                 enabled: root.glassEnabled
@@ -197,6 +203,7 @@ ColumnLayout {
                 onValueModified: Config.setNestedValue("material.style.island.glassBlur", value / 100)
             }
             ConfigSpinBox {
+                setting: "material.style.island.radius"
                 icon: "rounded_corner"
                 text: Translation.tr("Base radius (px)")
                 value: Config.options?.material?.style?.island?.radius ?? 18
@@ -211,12 +218,14 @@ ColumnLayout {
         ConfigRow {
             uniform: true
             SettingsSwitch {
+                setting: "material.style.island.shadow"
                 buttonIcon: "ev_shadow"
                 text: Translation.tr("Drop shadow")
                 checked: Config.options?.material?.style?.island?.shadow ?? true
                 onCheckedChanged: Config.setNestedValue("material.style.island.shadow", checked)
             }
             SettingsSwitch {
+                setting: "material.style.island.sheen"
                 buttonIcon: "flare"
                 text: Translation.tr("Lit top edge")
                 checked: Config.options?.material?.style?.island?.sheen ?? true
@@ -256,6 +265,7 @@ ColumnLayout {
                         required property var modelData
                         buttonIcon: modelData.icon
                         text: modelData.label
+                        setting: root.surfaceStyles[modelData.key]
                         checked: root.surfaceEnabled(modelData.key)
                         onCheckedChanged: root.setSurfaceEnabled(modelData.key, checked)
                     }

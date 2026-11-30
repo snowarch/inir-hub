@@ -59,6 +59,8 @@ ColumnLayout {
             }
         }
 
+        SettingResetMark { setting: sliderRowRoot.configPath }
+
         StyledText {
             text: Math.round(slider.value * 100) + "%"
             font.pixelSize: Appearance.font.pixelSize.small
@@ -84,6 +86,7 @@ ColumnLayout {
     }
 
     ConfigSelectionArray {
+        setting: "material.style.zzz.shape"
         Layout.fillWidth: true
         currentValue: Config.options?.material?.style?.zzz?.shape ?? "square"
         onSelected: (newValue) => {
@@ -104,6 +107,7 @@ ColumnLayout {
     }
 
     ConfigSwitch {
+        setting: "material.style.zzz.glass"
         Layout.fillWidth: true
         text: Translation.tr("Wallpaper glass")
         checked: Config.options?.material?.style?.zzz?.glass ?? true
@@ -134,6 +138,7 @@ ColumnLayout {
         }
 
         ConfigSwitch {
+            setting: "material.style.zzz.backdrop.burst"
             Layout.fillWidth: true
             text: Translation.tr("Diagonal burst")
             checked: Config.options?.material?.style?.zzz?.backdrop?.burst ?? true
@@ -141,6 +146,7 @@ ColumnLayout {
         }
 
         ConfigSwitch {
+            setting: "material.style.zzz.backdrop.ghost"
             Layout.fillWidth: true
             text: Translation.tr("Ghost wordmark")
             checked: Config.options?.material?.style?.zzz?.backdrop?.ghost ?? true
@@ -148,6 +154,7 @@ ColumnLayout {
         }
 
         ConfigSwitch {
+            setting: "material.style.zzz.backdrop.grid"
             Layout.fillWidth: true
             text: Translation.tr("Technical grid")
             checked: Config.options?.material?.style?.zzz?.backdrop?.grid ?? true
@@ -155,6 +162,7 @@ ColumnLayout {
         }
 
         ConfigSwitch {
+            setting: "material.style.zzz.backdrop.ticks"
             Layout.fillWidth: true
             text: Translation.tr("Scan ticks")
             checked: Config.options?.material?.style?.zzz?.backdrop?.ticks ?? true

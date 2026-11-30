@@ -54,6 +54,7 @@ ContentPage {
         SettingsGroup {
             ConfigRow {
                 ConfigSpinBox {
+                    setting: "idle.restTimeout"
                     Layout.fillWidth: true
                     icon: "aod"
                     text: Translation.tr("Rest screen after (min)")
@@ -75,6 +76,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "idle.screenOffTimeout"
                 icon: "monitor"
                 text: Translation.tr("Screen off after (min)")
                 specialValueText: Translation.tr("Never")
@@ -89,6 +91,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "idle.lockTimeout"
                 icon: "lock"
                 text: Translation.tr("Lock after (min)")
                 specialValueText: Translation.tr("Never")
@@ -103,6 +106,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "idle.suspendTimeout"
                 icon: "dark_mode"
                 text: Translation.tr("Suspend after (min)")
                 specialValueText: Translation.tr("Never")
@@ -117,6 +121,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "idle.lockBeforeSleep"
                 buttonIcon: "lock_clock"
                 text: Translation.tr("Lock before sleep")
                 checked: Config.options?.idle?.lockBeforeSleep ?? true
@@ -128,6 +133,7 @@ ContentPage {
 
             // Battery profile is meaningless without a battery.
             SettingsSwitch {
+                setting: "idle.onBattery.enable"
                 visible: Battery.available
                 buttonIcon: "battery_saver"
                 text: Translation.tr("Separate timeouts on battery")
@@ -139,6 +145,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "idle.onBattery.screenOffTimeout"
                 visible: Battery.available
                 enabled: Config.options?.idle?.onBattery?.enable ?? false
                 icon: "lock_clock"
@@ -153,6 +160,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "idle.onBattery.lockTimeout"
                 visible: Battery.available
                 enabled: Config.options?.idle?.onBattery?.enable ?? false
                 icon: "lock"
@@ -167,6 +175,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "idle.onBattery.suspendTimeout"
                 visible: Battery.available
                 enabled: Config.options?.idle?.onBattery?.enable ?? false
                 icon: "dark_mode"
@@ -207,6 +216,7 @@ ContentPage {
 
         SettingsGroup {
             ConfigSpinBox {
+                setting: "musicRecognition.timeout"
                 icon: "timer_off"
                 text: Translation.tr("Total duration timeout (s)")
                 value: Config.options?.musicRecognition?.timeout ?? 16
@@ -221,6 +231,7 @@ ContentPage {
                 }
             }
             ConfigSpinBox {
+                setting: "musicRecognition.interval"
                 icon: "av_timer"
                 text: Translation.tr("Polling interval (s)")
                 value: Config.options?.musicRecognition?.interval ?? 4
@@ -250,6 +261,7 @@ ContentPage {
 
         SettingsGroup {
             MaterialTextArea {
+                setting: "networking.userAgent"
                 Layout.fillWidth: true
                 placeholderText: Translation.tr("User agent (for services that require it)")
                 text: Config.options?.networking?.userAgent ?? "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36"
@@ -274,6 +286,7 @@ ContentPage {
 
         SettingsGroup {
             MaterialTextArea {
+                setting: "hotspot.ssid"
                 Layout.fillWidth: true
                 placeholderText: Translation.tr("Network name (SSID)")
                 text: Config.options?.hotspot?.ssid ?? "iNiR Hotspot"
@@ -285,6 +298,7 @@ ContentPage {
             }
 
             MaterialTextArea {
+                setting: "hotspot.password"
                 Layout.fillWidth: true
                 placeholderText: Translation.tr("Password")
                 text: Config.options?.hotspot?.password ?? ""
@@ -296,6 +310,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "hotspot.band"
                 text: Translation.tr("Use 5 GHz band")
                 checked: (Config.options?.hotspot?.band ?? "bg") === "a"
                 onCheckedChanged: Config.setNestedValue("hotspot.band", checked ? "a" : "bg")
@@ -319,6 +334,7 @@ ContentPage {
 
         SettingsGroup {
             ConfigSpinBox {
+                setting: "resources.updateInterval"
                 icon: "av_timer"
                 text: Translation.tr("Polling interval (ms)")
                 value: Config.options?.resources?.updateInterval ?? 3000
@@ -351,6 +367,7 @@ ContentPage {
                 title: Translation.tr("Surface style")
 
                 ConfigSelectionArray {
+                    setting: "search.style"
                     currentValue: Config.options?.search?.style ?? "default"
                     onSelected: newValue => {
                         Config.setNestedValue("search.style", newValue);
@@ -371,6 +388,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "search.sloppy"
                 text: Translation.tr("Use Levenshtein distance-based algorithm instead of fuzzy")
                 checked: Config.options?.search?.sloppy ?? false
                 onCheckedChanged: {
@@ -386,6 +404,7 @@ ContentPage {
                 ConfigRow {
                     uniform: true
                     MaterialTextArea {
+                        setting: "search.prefix.action"
                         Layout.fillWidth: true
                         placeholderText: Translation.tr("Action")
                         text: Config.options?.search?.prefix?.action ?? "/"
@@ -395,6 +414,7 @@ ContentPage {
                         }
                     }
                     MaterialTextArea {
+                        setting: "search.prefix.clipboard"
                         Layout.fillWidth: true
                         placeholderText: Translation.tr("Clipboard")
                         text: Config.options?.search?.prefix?.clipboard ?? ";"
@@ -404,6 +424,7 @@ ContentPage {
                         }
                     }
                     MaterialTextArea {
+                        setting: "search.prefix.emojis"
                         Layout.fillWidth: true
                         placeholderText: Translation.tr("Emojis")
                         text: Config.options?.search?.prefix?.emojis ?? ":"
@@ -417,6 +438,7 @@ ContentPage {
                 ConfigRow {
                     uniform: true
                     MaterialTextArea {
+                        setting: "search.prefix.math"
                         Layout.fillWidth: true
                         placeholderText: Translation.tr("Math")
                         text: Config.options?.search?.prefix?.math ?? "="
@@ -426,6 +448,7 @@ ContentPage {
                         }
                     }
                     MaterialTextArea {
+                        setting: "search.prefix.shellCommand"
                         Layout.fillWidth: true
                         placeholderText: Translation.tr("Shell command")
                         text: Config.options?.search?.prefix?.shellCommand ?? "$"
@@ -435,6 +458,7 @@ ContentPage {
                         }
                     }
                     MaterialTextArea {
+                        setting: "search.prefix.webSearch"
                         Layout.fillWidth: true
                         placeholderText: Translation.tr("Web search")
                         text: Config.options?.search?.prefix?.webSearch ?? "?"
@@ -448,6 +472,7 @@ ContentPage {
             ContentSubsection {
                 title: Translation.tr("Web search")
                 MaterialTextArea {
+                    setting: "search.engineBaseUrl"
                     Layout.fillWidth: true
                     placeholderText: Translation.tr("Base URL")
                     text: Config.options?.search?.engineBaseUrl ?? "https://www.google.com/search?q="
@@ -473,6 +498,7 @@ ContentPage {
 
         SettingsGroup {
             ConfigSpinBox {
+                setting: "updates.checkInterval"
                 icon: "av_timer"
                 text: Translation.tr("Check interval")
                 unit: "min"
@@ -487,6 +513,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "updates.adviseUpdateThreshold"
                 icon: "notifications"
                 text: Translation.tr("Show icon threshold")
                 value: Config.options?.updates?.adviseUpdateThreshold ?? 10
@@ -500,6 +527,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "updates.stronglyAdviseUpdateThreshold"
                 icon: "warning"
                 text: Translation.tr("Warning threshold")
                 value: Config.options?.updates?.stronglyAdviseUpdateThreshold ?? 50
@@ -513,6 +541,7 @@ ContentPage {
             }
 
             MaterialTextArea {
+                setting: "apps.update"
                 Layout.fillWidth: true
                 placeholderText: Translation.tr("Update command")
                 text: Config.options?.apps?.update ?? ""
@@ -543,6 +572,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "shellUpdates.enabled"
                 buttonIcon: "toggle_on"
                 text: Translation.tr("Enable shell update checker")
                 checked: Config.options?.shellUpdates?.enabled ?? true
@@ -550,6 +580,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "shellUpdates.checkIntervalMinutes"
                 icon: "schedule"
                 text: Translation.tr("Check interval")
                 unit: "min"
@@ -565,6 +596,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "shellUpdates.openTerminalOnUpdate"
                 buttonIcon: "terminal"
                 text: Translation.tr("Open terminal during update")
                 checked: Config.options?.shellUpdates?.openTerminalOnUpdate ?? true
@@ -1033,6 +1065,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "weather.enable"
                 buttonIcon: "toggle_on"
                 text: Translation.tr("Enable weather service")
                 checked: Config.options?.weather?.enable ?? false
@@ -1040,6 +1073,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "material.bar.modules.weather"
                 buttonIcon: "view_timeline"
                 text: Translation.tr("Show in top bar")
                 checked: Config.options?.material?.bar?.modules?.weather ?? false
@@ -1048,6 +1082,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "weather.hideLocation"
                 buttonIcon: "visibility_off"
                 text: Translation.tr("Hide weather location")
                 checked: Config.options?.weather?.hideLocation ?? false
@@ -1069,6 +1104,7 @@ ContentPage {
 
                 MaterialTextField {
                     id: weatherCityInput
+                    setting: "weather.city"
                     Layout.fillWidth: true
                     placeholderText: Translation.tr("e.g. Buenos Aires, London, Tokyo")
                     font.pixelSize: Appearance.font.pixelSize.small
@@ -1102,6 +1138,7 @@ ContentPage {
 
                     MaterialTextField {
                         id: weatherLatInput
+                        setting: "weather.manualLat"
                         Layout.fillWidth: true
                         placeholderText: Translation.tr("Latitude (e.g. -34.6037)")
                         font.pixelSize: Appearance.font.pixelSize.small
@@ -1125,6 +1162,7 @@ ContentPage {
 
                     MaterialTextField {
                         id: weatherLonInput
+                        setting: "weather.manualLon"
                         Layout.fillWidth: true
                         placeholderText: Translation.tr("Longitude (e.g. -58.3816)")
                         font.pixelSize: Appearance.font.pixelSize.small
@@ -1149,6 +1187,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "weather.enableGPS"
                 buttonIcon: "my_location"
                 text: Translation.tr("Use GPS location (requires geoclue)")
                 checked: Config.options?.weather?.enableGPS ?? false
@@ -1171,6 +1210,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "weather.useUSCS"
                 buttonIcon: "thermometer"
                 text: Translation.tr("Use Fahrenheit (°F)")
                 checked: Config.options?.weather?.useUSCS ?? false
@@ -1179,6 +1219,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "weather.fetchInterval"
                 icon: "update"
                 text: Translation.tr("Update interval (minutes)")
                 value: Config.options?.weather?.fetchInterval ?? 10
@@ -1204,6 +1245,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "calendar.externalSync.enable"
                 buttonIcon: "sync"
                 text: Translation.tr("Enable external calendar sync")
                 checked: Config.options?.calendar?.externalSync?.enable ?? false
@@ -1211,6 +1253,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "calendar.externalSync.refreshMinutes"
                 icon: "update"
                 text: Translation.tr("Refresh interval (minutes)")
                 value: Config.options?.calendar?.externalSync?.refreshMinutes ?? 15
@@ -1222,6 +1265,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "calendar.showUpcoming"
                 buttonIcon: "event"
                 text: Translation.tr("Show upcoming events below calendar")
                 checked: Config.options?.calendar?.showUpcoming ?? true
@@ -1229,6 +1273,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "calendar.upcomingDays"
                 icon: "date_range"
                 text: Translation.tr("Upcoming days to show")
                 value: Config.options?.calendar?.upcomingDays ?? 3

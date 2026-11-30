@@ -11,6 +11,12 @@ Item {
     property string selectedFont: ""
     property string label: ""
     property string icon: "font_download"
+    // The option it sets: while that differs from its factory value, a mark beside the label puts it back.
+    property var setting: ""
+    readonly property SettingDefault factoryState: SettingDefault {
+        setting: root.setting
+        describe: value => typeof value === "string" ? value : ""
+    }
     signal fontChosen(string fontFamily)
     
     implicitHeight: column.implicitHeight
@@ -30,9 +36,11 @@ Item {
                 color: Appearance.colors.colSubtext
             }
             StyledText {
+                Layout.fillWidth: true
                 text: root.label
                 font.pixelSize: Appearance.font.pixelSize.small
             }
+            SettingResetMark { states: [root.factoryState] }
         }
 
         RippleButton {

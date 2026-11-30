@@ -2204,6 +2204,7 @@ ColumnLayout {
 
                     ColorPickerRow {
                         required property var modelData
+                        setting: ""
                         Layout.fillWidth: true
                         label: modelData.label
                         colorKey: modelData.key

@@ -19,13 +19,8 @@ ContentPage {
     readonly property bool isIris: modulesPage.activeFamily === "iris"
 
     readonly property var defaultPanels: ({
-        "ii": [
-            "iiBar", "iiBackground", "iiBackdrop", "iiCheatsheet", "iiControlPanel", "iiDock", "iiLock", 
-            "iiMediaControls", "iiNotificationPopup", "iiOnScreenDisplay", "iiOnScreenKeyboard", 
-            "iiOverlay", "iiOverview", "iiPolkit", "iiRegionSelector", "iiScreenCorners", 
-            "iiSessionScreen", "iiSidebarLeft", "iiSidebarRight", "iiTilingOverlay", "iiVerticalBar", 
-            "iiWallpaperSelector", "iiWallpaperLauncher", "iiCoverflowSelector", "iiClipboard", "iiShellUpdate"
-        ],
+        // Material's are what a fresh install gets.
+        "ii": ConfigFactory.value("enabledPanels"),
         "waffle": [
             "wBar", "wBackground", "wBackdrop", "wStartMenu", "wActionCenter", "wNotificationCenter", "wNotificationPopup", "wOnScreenDisplay", "wWidgets", "wTaskView", "wLock", "wPolkit", "wSessionScreen",
             "iiCheatsheet", "iiOnScreenKeyboard", "iiOverlay", "iiOverview",
@@ -74,6 +69,10 @@ ContentPage {
         }
 
         Config.setNestedValue("enabledPanels", panels)
+    }
+
+    function panelSetting(...panelIds): var {
+        return ConfigFactory.member("enabledPanels", panelIds, modulesPage.defaultPanels[modulesPage.activeFamily])
     }
 
     function resetToDefaults() {
@@ -321,6 +320,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                setting: "familyTransitionAnimation"
                 Layout.fillWidth: true
                 buttonIcon: "animation"
                 text: Translation.tr("Animated switch")
@@ -661,6 +661,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "toolbar"
                 text: Translation.tr("Bar")
+                setting: modulesPage.panelSetting("iiBar", "iiVerticalBar")
                 checked: modulesPage.isIiBarEnabled()
                 onCheckedChanged: modulesPage.setIiBarEnabled(checked)
                 StyledToolTip { text: Translation.tr("Main bar module. Orientation (horizontal/vertical) is configured in Bar settings.") }
@@ -669,6 +670,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "wallpaper"
                 text: Translation.tr("Background")
+                setting: modulesPage.panelSetting("iiBackground")
                 checked: modulesPage.isPanelEnabled("iiBackground")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiBackground", checked)
                 StyledToolTip { text: Translation.tr("Desktop wallpaper with parallax effect and widgets") }
@@ -677,6 +679,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "blur_on"
                 text: Translation.tr("Niri Overview Backdrop")
+                setting: modulesPage.panelSetting("iiBackdrop")
                 checked: modulesPage.isPanelEnabled("iiBackdrop")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiBackdrop", checked)
                 StyledToolTip { text: Translation.tr("Blurred wallpaper shown in Niri's native overview (Mod+Tab)") }
@@ -685,6 +688,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "search"
                 text: Translation.tr("Overview")
+                setting: modulesPage.panelSetting("iiOverview")
                 checked: modulesPage.isPanelEnabled("iiOverview")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiOverview", checked)
                 StyledToolTip { text: Translation.tr("App launcher, search and workspace grid (Super+Space)") }
@@ -693,6 +697,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "view_sidebar"
                 text: Translation.tr("Workspace Strip")
+                setting: modulesPage.panelSetting("iiWorkspaceStrip")
                 checked: modulesPage.isPanelEnabled("iiWorkspaceStrip")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiWorkspaceStrip", checked)
                 StyledToolTip { text: Translation.tr("Hover a screen edge for visual workspace navigation") }
@@ -701,6 +706,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "widgets"
                 text: Translation.tr("Floating tools (Super+G)")
+                setting: modulesPage.panelSetting("iiOverlay")
                 checked: modulesPage.isPanelEnabled("iiOverlay")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiOverlay", checked)
                 StyledToolTip { text: Translation.tr("Floating image and widgets panel (Super+G)") }
@@ -709,6 +715,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "left_panel_open"
                 text: Translation.tr("Left Sidebar")
+                setting: modulesPage.panelSetting("iiSidebarLeft")
                 checked: modulesPage.isPanelEnabled("iiSidebarLeft")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiSidebarLeft", checked)
                 StyledToolTip { text: Translation.tr("AI assistant, translator, image browser") }
@@ -717,6 +724,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "right_panel_open"
                 text: Translation.tr("Right Sidebar")
+                setting: modulesPage.panelSetting("iiSidebarRight")
                 checked: modulesPage.isPanelEnabled("iiSidebarRight")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiSidebarRight", checked)
                 StyledToolTip { text: Translation.tr("Quick settings, notifications, calendar, system info") }
@@ -739,6 +747,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "notifications"
                 text: Translation.tr("Notification Popups")
+                setting: modulesPage.panelSetting("iiNotificationPopup")
                 checked: modulesPage.isPanelEnabled("iiNotificationPopup")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiNotificationPopup", checked)
                 StyledToolTip { text: Translation.tr("Toast notifications that appear on screen") }
@@ -747,6 +756,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "volume_up"
                 text: Translation.tr("OSD")
+                setting: modulesPage.panelSetting("iiOnScreenDisplay")
                 checked: modulesPage.isPanelEnabled("iiOnScreenDisplay")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiOnScreenDisplay", checked)
                 StyledToolTip { text: Translation.tr("On-screen display for volume and brightness changes") }
@@ -755,6 +765,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "music_note"
                 text: Translation.tr("Media Controls")
+                setting: modulesPage.panelSetting("iiMediaControls")
                 checked: modulesPage.isPanelEnabled("iiMediaControls")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiMediaControls", checked)
                 StyledToolTip { text: Translation.tr("Floating media player controls") }
@@ -777,6 +788,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "lock"
                 text: Translation.tr("Lock Screen")
+                setting: modulesPage.panelSetting("iiLock")
                 checked: modulesPage.isPanelEnabled("iiLock")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiLock", checked)
                 StyledToolTip { text: Translation.tr("Custom lock screen with clock and password input") }
@@ -785,6 +797,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "power_settings_new"
                 text: Translation.tr("Session Screen")
+                setting: modulesPage.panelSetting("iiSessionScreen")
                 checked: modulesPage.isPanelEnabled("iiSessionScreen")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiSessionScreen", checked)
                 StyledToolTip { text: Translation.tr("Power menu: lock, logout, suspend, reboot, shutdown") }
@@ -793,6 +806,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "admin_panel_settings"
                 text: Translation.tr("Polkit Agent")
+                setting: modulesPage.panelSetting("iiPolkit")
                 checked: modulesPage.isPanelEnabled("iiPolkit")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiPolkit", checked)
                 StyledToolTip { text: Translation.tr("Password prompt for administrative actions") }
@@ -801,6 +815,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "screenshot_region"
                 text: Translation.tr("Region Selector")
+                setting: modulesPage.panelSetting("iiRegionSelector")
                 checked: modulesPage.isPanelEnabled("iiRegionSelector")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiRegionSelector", checked)
                 StyledToolTip { text: Translation.tr("Screen capture, OCR text extraction, color picker") }
@@ -809,6 +824,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "image"
                 text: Translation.tr("Wallpaper Selector")
+                setting: modulesPage.panelSetting("iiWallpaperSelector")
                 checked: modulesPage.isPanelEnabled("iiWallpaperSelector")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiWallpaperSelector", checked)
                 StyledToolTip { text: Translation.tr("File picker for changing wallpaper") }
@@ -817,6 +833,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "keyboard"
                 text: Translation.tr("Cheatsheet")
+                setting: modulesPage.panelSetting("iiCheatsheet")
                 checked: modulesPage.isPanelEnabled("iiCheatsheet")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiCheatsheet", checked)
                 StyledToolTip { text: Translation.tr("Keyboard shortcuts reference overlay") }
@@ -825,6 +842,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "keyboard_alt"
                 text: Translation.tr("On-Screen Keyboard")
+                setting: modulesPage.panelSetting("iiOnScreenKeyboard")
                 checked: modulesPage.isPanelEnabled("iiOnScreenKeyboard")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiOnScreenKeyboard", checked)
                 StyledToolTip { text: Translation.tr("Virtual keyboard for touch input") }
@@ -841,6 +859,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "content_paste"
                 text: Translation.tr("Clipboard History")
+                setting: modulesPage.panelSetting("iiClipboard")
                 checked: modulesPage.isPanelEnabled("iiClipboard")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiClipboard", checked)
                 StyledToolTip { text: Translation.tr("Clipboard manager with history") }
@@ -863,6 +882,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "dock_to_bottom"
                 text: Translation.tr("Dock")
+                setting: modulesPage.panelSetting("iiDock")
                 checked: modulesPage.isPanelEnabled("iiDock")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiDock", checked)
                 StyledToolTip { text: Translation.tr("macOS-style dock with pinned and running apps") }
@@ -871,6 +891,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "rounded_corner"
                 text: Translation.tr("Screen Corners")
+                setting: modulesPage.panelSetting("iiScreenCorners")
                 checked: modulesPage.isPanelEnabled("iiScreenCorners")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiScreenCorners", checked)
                 StyledToolTip { text: Translation.tr("Rounded corner overlays for screens without hardware rounding") }
@@ -887,6 +908,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "graphic_eq"
                 text: Translation.tr("EasyEffects Equalizer")
+                setting: modulesPage.panelSetting("iiEqualizer")
                 checked: modulesPage.isPanelEnabled("iiEqualizer")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiEqualizer", checked)
                 StyledToolTip { text: Translation.tr("Load the native 10-band EasyEffects equalizer and its shell integration. Disabled means the equalizer panel and IPC owner are not constructed.") }
@@ -910,6 +932,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "toolbar"
                 text: Translation.tr("Taskbar")
+                setting: modulesPage.panelSetting("wBar")
                 checked: modulesPage.isPanelEnabled("wBar")
                 onCheckedChanged: modulesPage.setPanelEnabled("wBar", checked)
                 StyledToolTip { text: Translation.tr("Windows 11 style taskbar with app icons and system tray") }
@@ -918,6 +941,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "wallpaper"
                 text: Translation.tr("Background")
+                setting: modulesPage.panelSetting("wBackground")
                 checked: modulesPage.isPanelEnabled("wBackground")
                 onCheckedChanged: modulesPage.setPanelEnabled("wBackground", checked)
                 StyledToolTip { text: Translation.tr("Desktop wallpaper") }
@@ -926,6 +950,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "grid_view"
                 text: Translation.tr("Start Menu")
+                setting: modulesPage.panelSetting("wStartMenu")
                 checked: modulesPage.isPanelEnabled("wStartMenu")
                 onCheckedChanged: modulesPage.setPanelEnabled("wStartMenu", checked)
                 StyledToolTip { text: Translation.tr("Windows 11 style start menu with search and pinned apps (Super+Space)") }
@@ -934,6 +959,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "toggle_on"
                 text: Translation.tr("Action Center")
+                setting: modulesPage.panelSetting("wActionCenter")
                 checked: modulesPage.isPanelEnabled("wActionCenter")
                 onCheckedChanged: modulesPage.setPanelEnabled("wActionCenter", checked)
                 StyledToolTip { text: Translation.tr("Quick settings panel with toggles and sliders") }
@@ -942,6 +968,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "notifications"
                 text: Translation.tr("Notification Center")
+                setting: modulesPage.panelSetting("wNotificationCenter")
                 checked: modulesPage.isPanelEnabled("wNotificationCenter")
                 onCheckedChanged: modulesPage.setPanelEnabled("wNotificationCenter", checked)
                 StyledToolTip { text: Translation.tr("Notification panel with calendar") }
@@ -950,6 +977,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "notifications_active"
                 text: Translation.tr("Notification Popups")
+                setting: modulesPage.panelSetting("wNotificationPopup")
                 checked: modulesPage.isPanelEnabled("wNotificationPopup")
                 onCheckedChanged: modulesPage.setPanelEnabled("wNotificationPopup", checked)
                 StyledToolTip { text: Translation.tr("Toast notifications that appear on screen (Windows 11 style)") }
@@ -958,6 +986,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "volume_up"
                 text: Translation.tr("OSD")
+                setting: modulesPage.panelSetting("wOnScreenDisplay")
                 checked: modulesPage.isPanelEnabled("wOnScreenDisplay")
                 onCheckedChanged: modulesPage.setPanelEnabled("wOnScreenDisplay", checked)
                 StyledToolTip { text: Translation.tr("On-screen display for volume and brightness") }
@@ -966,6 +995,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "widgets"
                 text: Translation.tr("Widgets Panel")
+                setting: modulesPage.panelSetting("wWidgets")
                 checked: modulesPage.isPanelEnabled("wWidgets")
                 onCheckedChanged: modulesPage.setPanelEnabled("wWidgets", checked)
                 StyledToolTip { text: Translation.tr("Windows 11 style widgets sidebar") }
@@ -996,6 +1026,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "blur_on"
                 text: Translation.tr("Niri Overview Backdrop")
+                setting: modulesPage.panelSetting("iiBackdrop")
                 checked: modulesPage.isPanelEnabled("iiBackdrop")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiBackdrop", checked)
                 StyledToolTip { text: Translation.tr("Blurred wallpaper shown in Niri's native overview (Mod+Tab)") }
@@ -1004,6 +1035,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "search"
                 text: Translation.tr("Overview")
+                setting: modulesPage.panelSetting("iiOverview")
                 checked: modulesPage.isPanelEnabled("iiOverview")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiOverview", checked)
                 StyledToolTip { text: Translation.tr("Workspace grid (used by Start Menu)") }
@@ -1012,6 +1044,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "widgets"
                 text: Translation.tr("Floating tools (Super+G)")
+                setting: modulesPage.panelSetting("iiOverlay")
                 checked: modulesPage.isPanelEnabled("iiOverlay")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiOverlay", checked)
                 StyledToolTip { text: Translation.tr("Floating image and widgets panel (Super+G)") }
@@ -1020,6 +1053,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "lock"
                 text: Translation.tr("Lock Screen")
+                setting: modulesPage.panelSetting("wLock")
                 checked: modulesPage.isPanelEnabled("wLock")
                 onCheckedChanged: modulesPage.setPanelEnabled("wLock", checked)
                 StyledToolTip { text: Translation.tr("Custom lock screen with clock and password input") }
@@ -1028,6 +1062,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "power_settings_new"
                 text: Translation.tr("Session Screen")
+                setting: modulesPage.panelSetting("wSessionScreen")
                 checked: modulesPage.isPanelEnabled("wSessionScreen")
                 onCheckedChanged: modulesPage.setPanelEnabled("wSessionScreen", checked)
                 StyledToolTip { text: Translation.tr("Power menu: lock, logout, suspend, reboot, shutdown") }
@@ -1036,6 +1071,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "admin_panel_settings"
                 text: Translation.tr("Polkit Agent")
+                setting: modulesPage.panelSetting("wPolkit")
                 checked: modulesPage.isPanelEnabled("wPolkit")
                 onCheckedChanged: modulesPage.setPanelEnabled("wPolkit", checked)
                 StyledToolTip { text: Translation.tr("Password prompt for administrative actions") }
@@ -1044,6 +1080,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "screenshot_region"
                 text: Translation.tr("Region Selector")
+                setting: modulesPage.panelSetting("iiRegionSelector")
                 checked: modulesPage.isPanelEnabled("iiRegionSelector")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiRegionSelector", checked)
                 StyledToolTip { text: Translation.tr("Screen capture, OCR text extraction, color picker") }
@@ -1052,6 +1089,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "image"
                 text: Translation.tr("Wallpaper Selector")
+                setting: modulesPage.panelSetting("iiWallpaperSelector")
                 checked: modulesPage.isPanelEnabled("iiWallpaperSelector")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiWallpaperSelector", checked)
                 StyledToolTip { text: Translation.tr("File picker for changing wallpaper") }
@@ -1060,6 +1098,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "keyboard"
                 text: Translation.tr("Cheatsheet")
+                setting: modulesPage.panelSetting("iiCheatsheet")
                 checked: modulesPage.isPanelEnabled("iiCheatsheet")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiCheatsheet", checked)
                 StyledToolTip { text: Translation.tr("Keyboard shortcuts reference overlay") }
@@ -1068,6 +1107,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "keyboard_alt"
                 text: Translation.tr("On-Screen Keyboard")
+                setting: modulesPage.panelSetting("iiOnScreenKeyboard")
                 checked: modulesPage.isPanelEnabled("iiOnScreenKeyboard")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiOnScreenKeyboard", checked)
                 StyledToolTip { text: Translation.tr("Virtual keyboard for touch input") }
@@ -1084,6 +1124,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "content_paste"
                 text: Translation.tr("Clipboard History")
+                setting: modulesPage.panelSetting("iiClipboard")
                 checked: modulesPage.isPanelEnabled("iiClipboard")
                 onCheckedChanged: modulesPage.setPanelEnabled("iiClipboard", checked)
                 StyledToolTip { text: Translation.tr("Clipboard manager with history") }
@@ -1114,6 +1155,7 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 ConfigSpinBox {
+                    setting: "appearance.typography.sizeScale"
                     icon: "zoom_in"
                     text: Translation.tr("UI scale (%)")
                     value: Math.round((Config.options?.appearance?.typography?.sizeScale ?? 1.0) * 100)
@@ -1160,6 +1202,7 @@ ContentPage {
                 title: Translation.tr("Selector style")
 
                 ConfigSelectionArray {
+                    setting: "wallpaperSelector.style"
                     currentValue: Config.options?.wallpaperSelector?.style ?? "grid"
                     options: [
                         { displayName: Translation.tr("Grid"), icon: "grid_view", value: "grid" },
@@ -1170,6 +1213,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "wallpaperSelector.coverflowView"
                     visible: (Config.options?.wallpaperSelector?.style ?? "grid") === "coverflow"
                     buttonIcon: "view_array"
                     text: Translation.tr("Skew view (parallelogram cards)")
@@ -1185,6 +1229,7 @@ ContentPage {
                 title: Translation.tr("Behavior")
 
                 SettingsSwitch {
+                    setting: "wallpaperSelector.useSystemFileDialog"
                     buttonIcon: "open_in_new"
                     text: Translation.tr("Use system file picker")
                     checked: Config.options?.wallpaperSelector?.useSystemFileDialog ?? false
@@ -1213,6 +1258,7 @@ ContentPage {
             title: Translation.tr("Design")
             tooltip: Translation.tr("Classic is the Settings window of v2.33: a header with the search, a slim list of pages and every section in its own card. Every page and option is in both.")
             ConfigSelectionArray {
+                setting: "material.settingsUi.design"
                 currentValue: Config.options?.material?.settingsUi?.design ?? "expressive"
                 onSelected: newValue => Config.setNestedValue("material.settingsUi.design", newValue)
                 options: [
@@ -1224,6 +1270,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "material.settingsUi.easyMode"
                 buttonIcon: "school"
                 text: Translation.tr("Easy mode (essentials only)")
                 checked: Config.options?.material?.settingsUi?.easyMode ?? false
@@ -1254,6 +1301,7 @@ ContentPage {
                 visible: Config.options?.material?.settingsUi?.overlayMode ?? false
 
                 ConfigSpinBox {
+                    setting: "material.settingsUi.overlayAppearance.backdropBlur"
                     icon: "blur_on"
                     text: Translation.tr("Backdrop blur (%)")
                     value: Config.options?.material?.settingsUi?.overlayAppearance?.backdropBlur ?? 0
@@ -1267,6 +1315,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "material.settingsUi.overlayAppearance.scrimDim"
                     icon: "water"
                     text: Translation.tr("Background dim (%)")
                     value: Config.options?.material?.settingsUi?.overlayAppearance?.scrimDim ?? 35
@@ -1285,6 +1334,7 @@ ContentPage {
                 // hosts clamp on read too, so an older stored value cannot reach
                 // the panel even if this page is never opened.
                 ConfigSpinBox {
+                    setting: "material.settingsUi.overlayAppearance.backgroundOpacity"
                     icon: "opacity"
                     text: Translation.tr("Panel background opacity (%)")
                     value: Math.round((Config.options?.material?.settingsUi?.overlayAppearance?.backgroundOpacity ?? 1.0) * 100)

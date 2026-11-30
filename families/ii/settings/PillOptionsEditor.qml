@@ -241,6 +241,7 @@ ColumnLayout {
         ConfigRow {
             uniform: true
             SettingsSwitch {
+                setting: "material.bar.pill.barMode"
                 buttonIcon: "expand_content"
                 text: Translation.tr("Persistent bar mode")
                 checked: Config.options?.material?.bar?.pill?.barMode ?? false
@@ -248,6 +249,7 @@ ColumnLayout {
                 StyledToolTip { text: Translation.tr("Keep the expanded Ricelin row visible without hovering.") }
             }
             SettingsSwitch {
+                setting: "material.bar.pill.compactAnnounces"
                 buttonIcon: "unfold_less"
                 text: Translation.tr("Compact feedback")
                 enabled: (Config.options?.material?.bar?.pill?.toasts ?? true) || (Config.options?.material?.bar?.pill?.osd ?? true)
@@ -258,6 +260,7 @@ ColumnLayout {
         }
 
         SettingsSwitch {
+            setting: "material.bar.pill.floatOverWindows"
             buttonIcon: "picture_in_picture"
             text: Translation.tr("Float over windows")
             enabled: !(Config.options?.material?.bar?.autoHide?.enable ?? false)
@@ -278,6 +281,7 @@ ColumnLayout {
             font.weight: Font.Medium
         }
         ConfigSelectionArray {
+            setting: "material.bar.pill.superSpaceLauncher"
             Layout.fillWidth: true
             currentValue: Config.options?.material?.bar?.pill?.superSpaceLauncher ?? "overview"
             onSelected: (newValue) => Config.setNestedValue("material.bar.pill.superSpaceLauncher", newValue)
@@ -295,6 +299,7 @@ ColumnLayout {
             font.weight: Font.Medium
         }
         ConfigSelectionArray {
+            setting: "material.bar.pill.mediaAccess"
             Layout.fillWidth: true
             currentValue: (Config.options?.material?.bar?.pill?.mediaAccess ?? "row") === "bud" ? "bud" : "row"
             onSelected: (newValue) => Config.setNestedValue("material.bar.pill.mediaAccess", newValue)
@@ -307,12 +312,14 @@ ColumnLayout {
         ConfigRow {
             uniform: true
             SettingsSwitch {
+                setting: "material.bar.pill.toasts"
                 buttonIcon: "notifications"
                 text: Translation.tr("Notifications in Pill")
                 checked: Config.options?.material?.bar?.pill?.toasts ?? true
                 onCheckedChanged: Config.setNestedValue("material.bar.pill.toasts", checked)
             }
             SettingsSwitch {
+                setting: "material.bar.pill.osd"
                 buttonIcon: "page_info"
                 text: Translation.tr("OSD in Pill")
                 checked: Config.options?.material?.bar?.pill?.osd ?? true
@@ -328,6 +335,7 @@ ColumnLayout {
         title: Translation.tr("Size & readability")
 
         ConfigSpinBox {
+            setting: "material.bar.pill.scale"
             icon: "zoom_in"
             text: Translation.tr("Scale (%)")
             value: Math.round((Config.options?.material?.bar?.pill?.scale ?? 1) * 100)
@@ -348,6 +356,7 @@ ColumnLayout {
         ConfigRow {
             uniform: true
             ConfigSpinBox {
+                setting: "material.bar.pill.iconSize"
                 icon: "pinch"
                 text: Translation.tr("Icon size (px)")
                 value: Config.options?.material?.bar?.pill?.iconSize ?? 19
@@ -357,6 +366,7 @@ ColumnLayout {
                 onValueModified: Config.setNestedValue("material.bar.pill.iconSize", value)
             }
             ConfigSpinBox {
+                setting: "material.bar.pill.iconSpacing"
                 icon: "space_bar"
                 text: Translation.tr("Icon spacing (px)")
                 value: Config.options?.material?.bar?.pill?.iconSpacing ?? 14
@@ -368,6 +378,7 @@ ColumnLayout {
         }
 
         ConfigSpinBox {
+            setting: "material.bar.pill.rowSpacing"
             icon: "format_letter_spacing"
             text: Translation.tr("Group spacing (px)")
             value: Config.options?.material?.bar?.pill?.rowSpacing ?? 24
@@ -380,6 +391,7 @@ ColumnLayout {
         ConfigRow {
             uniform: true
             ConfigSpinBox {
+                setting: "material.bar.pill.restWidth"
                 icon: "width"
                 text: Translation.tr("Rest width (px)")
                 value: Config.options?.material?.bar?.pill?.restWidth ?? 176
@@ -389,6 +401,7 @@ ColumnLayout {
                 onValueModified: Config.setNestedValue("material.bar.pill.restWidth", value)
             }
             ConfigSpinBox {
+                setting: "material.bar.pill.restHeight"
                 icon: "height"
                 text: Translation.tr("Rest height (px)")
                 value: Config.options?.material?.bar?.pill?.restHeight ?? 44
@@ -400,6 +413,7 @@ ColumnLayout {
         }
 
         ConfigSpinBox {
+            setting: "material.bar.pill.expandedHeight"
             icon: "unfold_more"
             text: Translation.tr("Expanded height (px)")
             value: Config.options?.material?.bar?.pill?.expandedHeight ?? 66
@@ -433,6 +447,7 @@ ColumnLayout {
                 Repeater {
                     model: root.surfaceDescriptors.slice(index * 2, index * 2 + 2)
                     SettingsSwitch {
+                        setting: "material.bar.pill.surfaces." + modelData.key
                         required property var modelData
                         buttonIcon: modelData.icon
                         text: modelData.label
@@ -459,6 +474,7 @@ ColumnLayout {
                 Repeater {
                     model: root.moduleDescriptors.slice(index * 2, index * 2 + 2)
                     SettingsSwitch {
+                        setting: "material.bar.pill.modules." + modelData.key
                         required property var modelData
                         buttonIcon: modelData.icon
                         text: modelData.label
@@ -479,6 +495,7 @@ ColumnLayout {
             visible: Config.options?.material?.bar?.pill?.modules?.battery ?? true
         }
         ConfigSelectionArray {
+            setting: "material.bar.pill.batteryDisplay"
             Layout.fillWidth: true
             visible: Config.options?.material?.bar?.pill?.modules?.battery ?? true
             currentValue: Config.options?.material?.bar?.pill?.batteryDisplay ?? "both"
@@ -499,12 +516,14 @@ ColumnLayout {
         ConfigRow {
             uniform: true
             SettingsSwitch {
+                setting: "material.bar.pill.showGlyphs"
                 buttonIcon: "translate"
                 text: Translation.tr("Kanji glyphs")
                 checked: Config.options?.material?.bar?.pill?.showGlyphs ?? true
                 onCheckedChanged: Config.setNestedValue("material.bar.pill.showGlyphs", checked)
             }
             SettingsSwitch {
+                setting: "material.bar.pill.clockSeconds"
                 buttonIcon: "schedule"
                 text: Translation.tr("Clock seconds")
                 checked: Config.options?.material?.bar?.pill?.clockSeconds ?? false
@@ -512,6 +531,7 @@ ColumnLayout {
             }
         }
         SettingsSwitch {
+            setting: "material.bar.pill.time12h"
             buttonIcon: "update"
             text: Translation.tr("12-hour time")
             checked: Config.options?.material?.bar?.pill?.time12h ?? false
@@ -548,6 +568,7 @@ ColumnLayout {
                         elide: Text.ElideRight
                     }
                     MaterialTextField {
+                        setting: "material.bar.pill.glyphs." + parent.modelData.key
                         Layout.fillWidth: true
                         placeholderText: PillTheme.glyphDefaults[parent.modelData.key] ?? ""
                         text: Config.options?.material?.bar?.pill?.glyphs?.[parent.modelData.key] ?? ""
@@ -571,6 +592,7 @@ ColumnLayout {
         ConfigRow {
             uniform: true
             ConfigSpinBox {
+                setting: "material.bar.pill.topGap"
                 icon: "vertical_align_top"
                 text: Translation.tr("Top gap (px)")
                 value: Math.round((Config.options?.material?.bar?.pill?.topGap ?? 1) * 8)
@@ -580,6 +602,7 @@ ColumnLayout {
                 onValueModified: Config.setNestedValue("material.bar.pill.topGap", value / 8)
             }
             ConfigSpinBox {
+                setting: "material.bar.pill.appGap"
                 icon: "expand"
                 text: Translation.tr("Window gap (%)")
                 enabled: !(Config.options?.material?.bar?.pill?.floatOverWindows ?? false)
@@ -593,6 +616,7 @@ ColumnLayout {
             }
         }
         ConfigSpinBox {
+            setting: "material.bar.pill.mixerAppRows"
             icon: "format_list_numbered"
             text: Translation.tr("Visible app faders")
             value: Config.options?.material?.bar?.pill?.mixerAppRows ?? 5
@@ -605,12 +629,14 @@ ColumnLayout {
         ConfigRow {
             uniform: true
             SettingsSwitch {
+                setting: "material.bar.pill.soul.enable"
                 buttonIcon: "motion_photos_on"
                 text: Translation.tr("Soul bead")
                 checked: Config.options?.material?.bar?.pill?.soul?.enable ?? true
                 onCheckedChanged: Config.setNestedValue("material.bar.pill.soul.enable", checked)
             }
             ConfigSpinBox {
+                setting: "material.bar.pill.soul.size"
                 icon: "zoom_in"
                 text: Translation.tr("Bead size (%)")
                 value: Math.round((Config.options?.material?.bar?.pill?.soul?.size ?? 1) * 100)
@@ -622,6 +648,7 @@ ColumnLayout {
         }
 
         ConfigSelectionArray {
+            setting: "material.bar.pill.soul.style"
             Layout.fillWidth: true
             currentValue: Config.options?.material?.bar?.pill?.soul?.style ?? "orb"
             onSelected: (newValue) => Config.setNestedValue("material.bar.pill.soul.style", newValue)

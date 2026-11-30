@@ -134,6 +134,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "dashboard_customize"
                 text: Translation.tr("Enable")
+                setting: ConfigFactory.member("enabledPanels", ["iiOverlay"])
                 checked: root.floatingToolsEnabled()
                 onCheckedChanged: root.setFloatingToolsEnabled(checked)
             }
@@ -150,6 +151,7 @@ ContentPage {
                 title: Translation.tr("Background & dim")
 
                 SettingsSwitch {
+                    setting: "overlay.darkenScreen"
                     buttonIcon: "water"
                     text: Translation.tr("Darken screen behind overlay")
                     checked: Config.options?.overlay?.darkenScreen ?? false
@@ -160,6 +162,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "overlay.scrimDim"
                     icon: "contrast"
                     text: Translation.tr("Overlay scrim dim (%)")
                     value: Config.options?.overlay?.scrimDim ?? 30
@@ -174,6 +177,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "overlay.backgroundOpacity"
                     icon: "opacity"
                     text: Translation.tr("Overlay background opacity (%)")
                     value: Math.round((Config.options?.overlay?.backgroundOpacity ?? 0.9) * 100)
@@ -187,6 +191,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "overlay.clickthroughOpacity"
                     icon: "ads_click"
                     text: Translation.tr("Pinned tools when clicks pass through (%)")
                     value: Math.round((Config.options?.overlay?.clickthroughOpacity ?? 0.8) * 100)
@@ -200,6 +205,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "overlay.gamePerformance.backgroundOpacity"
                     icon: "monitor_heart"
                     text: Translation.tr("Game Performance background opacity (%)")
                     value: Math.round(root.gamePerformanceBackgroundOpacity() * 100)
@@ -215,6 +221,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "overlay.gamePerformance.transparentBackground"
                     buttonIcon: "opacity"
                     text: Translation.tr("Transparent Game Performance background")
                     checked: Config.options?.overlay?.gamePerformance?.transparentBackground ?? false
@@ -230,6 +237,7 @@ ContentPage {
                 title: Translation.tr("Animations")
 
                 SettingsSwitch {
+                    setting: "overlay.openingZoomAnimation"
                     buttonIcon: "movie"
                     text: Translation.tr("Enable opening zoom animation")
                     checked: Config.options?.overlay?.openingZoomAnimation ?? true
@@ -240,6 +248,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "overlay.animationDurationMs"
                     icon: "timer"
                     text: Translation.tr("Overlay animation duration (ms)")
                     value: Config.options?.overlay?.animationDurationMs ?? 180
@@ -253,6 +262,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "overlay.scrimAnimationDurationMs"
                     icon: "speed"
                     text: Translation.tr("Background dim animation (ms)")
                     value: Config.options?.overlay?.scrimAnimationDurationMs ?? 140
@@ -287,6 +297,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "material.style.desaturation.enable"
                 buttonIcon: "filter_b_and_w"
                 text: Translation.tr("Desaturation effect")
                 checked: Boolean(Config.options?.material?.style?.desaturation?.enable)
@@ -302,6 +313,7 @@ ContentPage {
                 enabled: Boolean(Config.options?.material?.style?.desaturation?.enable)
                 uniform: true
                 ConfigSpinBox {
+                    setting: "material.style.desaturation.saturation"
                     icon: "invert_colors"
                     text: Translation.tr("Saturation")
                     unit: "%"
@@ -315,6 +327,7 @@ ContentPage {
                     }
                 }
                 ConfigSpinBox {
+                    setting: "material.style.desaturation.brightness"
                     icon: "brightness_6"
                     text: Translation.tr("Dim")
                     unit: "%"
@@ -379,30 +392,35 @@ ContentPage {
                 spacing: 0
 
                 SettingsSwitch {
+                    setting: "material.style.desaturation.bar"
                     buttonIcon: "toolbar"
                     text: Translation.tr("Bar")
                     checked: Config.options?.material?.style?.desaturation?.bar ?? true
                     onCheckedChanged: Config.setNestedValue("material.style.desaturation.bar", checked)
                 }
                 SettingsSwitch {
+                    setting: "material.style.desaturation.dock"
                     buttonIcon: "dock_to_bottom"
                     text: Translation.tr("Dock")
                     checked: Config.options?.material?.style?.desaturation?.dock ?? true
                     onCheckedChanged: Config.setNestedValue("material.style.desaturation.dock", checked)
                 }
                 SettingsSwitch {
+                    setting: "material.style.desaturation.sidebars"
                     buttonIcon: "view_sidebar"
                     text: Translation.tr("Sidebars")
                     checked: Config.options?.material?.style?.desaturation?.sidebars ?? true
                     onCheckedChanged: Config.setNestedValue("material.style.desaturation.sidebars", checked)
                 }
                 SettingsSwitch {
+                    setting: "material.style.desaturation.overlays"
                     buttonIcon: "layers"
                     text: Translation.tr("Overlays")
                     checked: Config.options?.material?.style?.desaturation?.overlays ?? true
                     onCheckedChanged: Config.setNestedValue("material.style.desaturation.overlays", checked)
                 }
                 SettingsSwitch {
+                    setting: "material.style.desaturation.popups"
                     buttonIcon: "picture_in_picture"
                     text: Translation.tr("Popups")
                     checked: Config.options?.material?.style?.desaturation?.popups ?? true
@@ -425,6 +443,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "altSwitcher.noVisualUi"
                 enabled: (Config.options?.altSwitcher?.preset ?? "default") !== "skew"
                 buttonIcon: "visibility_off"
                 text: Translation.tr("No visual UI (cycle windows only)")
@@ -438,6 +457,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "altSwitcher.monochromeIcons"
                 buttonIcon: "colors"
                 text: Translation.tr("Tint app icons")
                 checked: Config.options?.altSwitcher?.monochromeIcons ?? false
@@ -448,6 +468,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "altSwitcher.enableAnimation"
                 buttonIcon: "movie"
                 text: Translation.tr("Enable slide animation")
                 checked: Config.options?.altSwitcher?.enableAnimation ?? true
@@ -458,6 +479,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "altSwitcher.animationDurationMs"
                 icon: "speed"
                 text: Translation.tr("Animation duration (ms)")
                 value: Config.options?.altSwitcher?.animationDurationMs ?? 200
@@ -471,6 +493,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "altSwitcher.useMostRecentFirst"
                 buttonIcon: "history"
                 text: Translation.tr("Most recently used first")
                 checked: Config.options?.altSwitcher?.useMostRecentFirst ?? true
@@ -481,6 +504,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "altSwitcher.backgroundOpacity"
                 icon: "opacity"
                 text: Translation.tr("Background opacity (%)")
                 value: Math.round((Config.options?.altSwitcher?.backgroundOpacity ?? 0.9) * 100)
@@ -494,6 +518,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "altSwitcher.blurAmount"
                 icon: "blur_on"
                 text: Translation.tr("Blur amount (%)")
                 value: Math.round((Config.options?.altSwitcher?.blurAmount ?? 0.4) * 100)
@@ -507,6 +532,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "altSwitcher.scrimDim"
                 icon: "opacity"
                 text: Translation.tr("Scrim dim (%)")
                 value: Config.options?.altSwitcher?.scrimDim ?? 35
@@ -520,6 +546,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "altSwitcher.autoHideDelayMs"
                 icon: "hourglass_top"
                 text: Translation.tr("Auto-hide delay after selection (ms)")
                 value: Config.options?.altSwitcher?.autoHideDelayMs ?? 500
@@ -533,6 +560,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "altSwitcher.showOverviewWhileSwitching"
                 buttonIcon: "overview_key"
                 text: Translation.tr("Show Niri overview while switching")
                 checked: Config.options?.altSwitcher?.showOverviewWhileSwitching ?? false
@@ -543,6 +571,7 @@ ContentPage {
             }
 
             ConfigSelectionArray {
+                setting: "altSwitcher.preset"
                 options: [
                     { displayName: Translation.tr("Default (sidebar)"), icon: "side_navigation", value: "default" },
                     { displayName: Translation.tr("List (centered)"), icon: "list", value: "list" },
@@ -559,6 +588,7 @@ ContentPage {
                 title: Translation.tr("Layout & alignment")
 
                 SettingsSwitch {
+                    setting: "altSwitcher.compactStyle"
                     enabled: (Config.options?.altSwitcher?.preset ?? "default") !== "list"
                         && (Config.options?.altSwitcher?.preset ?? "default") !== "skew"
                     buttonIcon: "view_compact"
@@ -571,6 +601,7 @@ ContentPage {
                 }
 
                 ConfigSelectionArray {
+                    setting: "altSwitcher.panelAlignment"
                     enabled: !(Config.options?.altSwitcher?.compactStyle ?? false)
                         && (Config.options?.altSwitcher?.preset ?? "default") !== "list"
                         && (Config.options?.altSwitcher?.preset ?? "default") !== "skew"
@@ -583,6 +614,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "altSwitcher.useM3Layout"
                     enabled: !(Config.options?.altSwitcher?.compactStyle ?? false)
                         && (Config.options?.altSwitcher?.preset ?? "default") !== "list"
                         && (Config.options?.altSwitcher?.preset ?? "default") !== "skew"
@@ -611,6 +643,7 @@ ContentPage {
 
         SettingsGroup {
             ConfigSpinBox {
+                setting: "notifications.timeoutNormal"
                 icon: "av_timer"
                 text: Translation.tr("Timeout (ms)")
                 value: Config.options?.notifications?.timeoutNormal ?? 7000
@@ -626,6 +659,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                setting: "material.notifications.scaleOnHover"
                 buttonIcon: "pinch"
                 text: Translation.tr("Scale on hover")
                 checked: Config.options?.material?.notifications?.scaleOnHover ?? false
@@ -638,6 +672,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                setting: "notifications.quietHours.enable"
                 buttonIcon: "bedtime"
                 text: Translation.tr("Quiet hours")
                 checked: Config.options?.notifications?.quietHours?.enable ?? false
@@ -660,6 +695,7 @@ ContentPage {
                         : Appearance.inirEverywhere ? Appearance.inir.colText : Appearance.colors.colOnSurface
                 }
                 MaterialTextField {
+                    setting: "notifications.quietHours.start"
                     Layout.preferredWidth: 90
                     placeholderText: "22:00"
                     text: Config.options?.notifications?.quietHours?.start ?? "22:00"
@@ -677,6 +713,7 @@ ContentPage {
                         : Appearance.inirEverywhere ? Appearance.inir.colText : Appearance.colors.colOnSurface
                 }
                 MaterialTextField {
+                    setting: "notifications.quietHours.end"
                     Layout.preferredWidth: 90
                     placeholderText: "08:00"
                     text: Config.options?.notifications?.quietHours?.end ?? "08:00"
@@ -690,6 +727,7 @@ ContentPage {
                 Item { Layout.fillWidth: true }
             }
             ConfigSpinBox {
+                setting: "material.notifications.edgeMargin"
                 icon: "vertical_align_top"
                 text: Translation.tr("Margin (px)")
                 value: Config.options?.material?.notifications?.edgeMargin ?? 4
@@ -705,6 +743,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                setting: "notifications.useLegacyCounter"
                 buttonIcon: "sync"
                 text: Translation.tr("Auto-sync badge with popup list")
                 checked: !(Config.options?.notifications?.useLegacyCounter ?? true)
@@ -720,6 +759,7 @@ ContentPage {
                 title: Translation.tr("Anchor")
 
                 ConfigSelectionArray {
+                    setting: "material.notifications.position"
                     currentValue: Config.options?.material?.notifications?.position ?? "topRight"
                     onSelected: newValue => {
                         Config.setNestedValue("material.notifications.position", newValue)
@@ -748,6 +788,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "material.controlPanel.compactMode"
                 buttonIcon: "density_medium"
                 text: Translation.tr("Compact cards")
                 checked: Config.options?.material?.controlPanel?.compactMode ?? true
@@ -758,6 +799,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "material.controlPanel.showWallpaperSection"
                 buttonIcon: "wallpaper"
                 text: Translation.tr("Show wallpaper card")
                 checked: Config.options?.material?.controlPanel?.showWallpaperSection ?? true
@@ -768,6 +810,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "material.controlPanel.showWallpaperSchemeChips"
                 buttonIcon: "palette"
                 text: Translation.tr("Show wallpaper scheme buttons")
                 enabled: Config.options?.material?.controlPanel?.showWallpaperSection ?? true
@@ -782,6 +825,7 @@ ContentPage {
                 title: Translation.tr("Visible sections")
 
                 SettingsSwitch {
+                    setting: "material.controlPanel.showMediaSection"
                     buttonIcon: "music_note"
                     text: Translation.tr("Media")
                     checked: Config.options?.material?.controlPanel?.showMediaSection ?? true
@@ -789,6 +833,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.controlPanel.showWeatherSection"
                     buttonIcon: "partly_cloudy_day"
                     text: Translation.tr("Weather")
                     checked: Config.options?.material?.controlPanel?.showWeatherSection ?? true
@@ -796,6 +841,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.controlPanel.showSystemSection"
                     buttonIcon: "monitoring"
                     text: Translation.tr("System status")
                     checked: Config.options?.material?.controlPanel?.showSystemSection ?? true
@@ -803,6 +849,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.controlPanel.showSlidersSection"
                     buttonIcon: "tune"
                     text: Translation.tr("Sliders")
                     checked: Config.options?.material?.controlPanel?.showSlidersSection ?? true
@@ -810,6 +857,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.controlPanel.showQuickActionsSection"
                     buttonIcon: "apps"
                     text: Translation.tr("Quick actions")
                     checked: Config.options?.material?.controlPanel?.showQuickActionsSection ?? true
@@ -818,6 +866,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "material.controlPanel.keepLoaded"
                 buttonIcon: "memory"
                 text: Translation.tr("Keep control panel loaded")
                 checked: Config.options?.material?.controlPanel?.keepLoaded ?? false
@@ -846,6 +895,7 @@ ContentPage {
                 tooltip: Translation.tr("Toggle which widgets appear in the sidebar")
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.media"
                     buttonIcon: "music_note"
                     text: Translation.tr("Media player")
                     checked: Config.options?.material?.sidebar?.widgets?.media ?? true
@@ -853,6 +903,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.week"
                     buttonIcon: "calendar_today"
                     text: Translation.tr("Week strip")
                     checked: Config.options?.material?.sidebar?.widgets?.week ?? true
@@ -860,6 +911,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.context"
                     buttonIcon: "partly_cloudy_day"
                     text: Translation.tr("Context card (Weather/Timer)")
                     checked: Config.options?.material?.sidebar?.widgets?.context ?? true
@@ -867,6 +919,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.contextShowWeather"
                     buttonIcon: "cloud"
                     text: Translation.tr("Show weather in context card")
                     checked: Config.options?.material?.sidebar?.widgets?.contextShowWeather ?? true
@@ -875,6 +928,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.note"
                     buttonIcon: "edit_note"
                     text: Translation.tr("Quick note")
                     checked: Config.options?.material?.sidebar?.widgets?.note ?? true
@@ -882,6 +936,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.launch"
                     buttonIcon: "apps"
                     text: Translation.tr("Quick launch")
                     checked: Config.options?.material?.sidebar?.widgets?.launch ?? true
@@ -1092,6 +1147,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.controls"
                     buttonIcon: "toggle_on"
                     text: Translation.tr("Controls")
                     checked: Config.options?.material?.sidebar?.widgets?.controls ?? true
@@ -1099,6 +1155,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.status"
                     buttonIcon: "monitoring"
                     text: Translation.tr("System status")
                     checked: Config.options?.material?.sidebar?.widgets?.status ?? true
@@ -1106,6 +1163,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.crypto"
                     buttonIcon: "currency_bitcoin"
                     text: Translation.tr("Crypto prices")
                     checked: Config.options?.material?.sidebar?.widgets?.crypto ?? false
@@ -1113,6 +1171,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.wallpaper"
                     buttonIcon: "wallpaper"
                     text: Translation.tr("Wallpaper picker")
                     checked: Config.options?.material?.sidebar?.widgets?.wallpaper ?? false
@@ -1120,6 +1179,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.worldClock"
                     buttonIcon: "schedule"
                     text: Translation.tr("World Clock")
                     checked: Config.options?.material?.sidebar?.widgets?.worldClock ?? true
@@ -1135,6 +1195,7 @@ ContentPage {
                         return String(face?.path ?? "").length > 0 && (slots.length === 0 || slots.includes("sidebar.left"))
                     }) : []
                     delegate: SettingsSwitch {
+                        setting: "material.sidebar.widgets.hidden"
                         required property var modelData
                         readonly property string widgetId: "custom." + modelData.id
                         buttonIcon: modelData.icon
@@ -1155,6 +1216,7 @@ ContentPage {
                 title: Translation.tr("Layout")
 
                 ConfigSpinBox {
+                    setting: "material.sidebar.widgets.spacing"
                     icon: "format_line_spacing"
                     text: Translation.tr("Widget spacing")
                     unit: "px"
@@ -1209,6 +1271,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "material.sidebar.widgets.crypto_settings.refreshInterval"
                     icon: "schedule"
                     text: Translation.tr("Refresh interval (seconds)")
                     value: Config.options?.material?.sidebar?.widgets?.crypto_settings?.refreshInterval ?? 60
@@ -1551,6 +1614,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.worldClock_settings.use24Hour"
                     buttonIcon: "schedule"
                     text: Translation.tr("24-hour format")
                     checked: Config.options?.material?.sidebar?.widgets?.worldClock_settings?.use24Hour ?? true
@@ -1561,6 +1625,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.worldClock_settings.showSeconds"
                     buttonIcon: "timer"
                     text: Translation.tr("Show seconds")
                     checked: Config.options?.material?.sidebar?.widgets?.worldClock_settings?.showSeconds ?? false
@@ -1571,6 +1636,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.worldClock_settings.showDate"
                     buttonIcon: "today"
                     text: Translation.tr("Show date & GMT offset")
                     checked: Config.options?.material?.sidebar?.widgets?.worldClock_settings?.showDate ?? true
@@ -1581,6 +1647,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.worldClock_settings.highlightLocal"
                     buttonIcon: "my_location"
                     text: Translation.tr("Highlight local timezone")
                     checked: Config.options?.material?.sidebar?.widgets?.worldClock_settings?.highlightLocal ?? true
@@ -1948,6 +2015,7 @@ ContentPage {
                 visible: Config.options?.material?.sidebar?.widgets?.wallpaper ?? false
 
                 ConfigSpinBox {
+                    setting: "material.sidebar.widgets.quickWallpaper.itemSize"
                     icon: "photo_size_select_large"
                     text: Translation.tr("Thumbnail size")
                     unit: "px"
@@ -1959,6 +2027,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.quickWallpaper.showHeader"
                     buttonIcon: "title"
                     text: Translation.tr("Show header")
                     checked: Config.options?.material?.sidebar?.widgets?.quickWallpaper?.showHeader ?? true
@@ -1977,6 +2046,7 @@ ContentPage {
                 tooltip: Translation.tr("Configure the header with time and quick indicators")
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.glance.showVolume"
                     buttonIcon: "volume_up"
                     text: Translation.tr("Volume button")
                     checked: Config.options?.material?.sidebar?.widgets?.glance?.showVolume ?? true
@@ -1984,6 +2054,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.glance.showGameMode"
                     buttonIcon: "sports_esports"
                     text: Translation.tr("Game mode indicator")
                     checked: Config.options?.material?.sidebar?.widgets?.glance?.showGameMode ?? true
@@ -1991,6 +2062,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.glance.showDnd"
                     buttonIcon: "do_not_disturb_on"
                     text: Translation.tr("Do not disturb indicator")
                     checked: Config.options?.material?.sidebar?.widgets?.glance?.showDnd ?? true
@@ -2003,6 +2075,7 @@ ContentPage {
                 tooltip: Translation.tr("Configure which system metrics to show")
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.statusRings.showCpu"
                     buttonIcon: "memory"
                     text: Translation.tr("CPU usage")
                     checked: Config.options?.material?.sidebar?.widgets?.statusRings?.showCpu ?? true
@@ -2010,6 +2083,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.statusRings.showRam"
                     buttonIcon: "memory_alt"
                     text: Translation.tr("RAM usage")
                     checked: Config.options?.material?.sidebar?.widgets?.statusRings?.showRam ?? true
@@ -2017,6 +2091,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.statusRings.showDisk"
                     buttonIcon: "hard_drive"
                     text: Translation.tr("Disk usage")
                     checked: Config.options?.material?.sidebar?.widgets?.statusRings?.showDisk ?? true
@@ -2024,6 +2099,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.statusRings.showTemp"
                     buttonIcon: "thermostat"
                     text: Translation.tr("Temperature")
                     checked: Config.options?.material?.sidebar?.widgets?.statusRings?.showTemp ?? true
@@ -2031,6 +2107,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.statusRings.showBattery"
                     buttonIcon: "battery_full"
                     text: Translation.tr("Battery")
                     checked: Config.options?.material?.sidebar?.widgets?.statusRings?.showBattery ?? true
@@ -2045,6 +2122,7 @@ ContentPage {
                 ContentSubsectionLabel { text: Translation.tr("Toggles") }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.controlsCard.showDarkMode"
                     buttonIcon: "dark_mode"
                     text: Translation.tr("Dark mode")
                     checked: Config.options?.material?.sidebar?.widgets?.controlsCard?.showDarkMode ?? true
@@ -2052,6 +2130,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.controlsCard.showDnd"
                     buttonIcon: "do_not_disturb_on"
                     text: Translation.tr("Do not disturb")
                     checked: Config.options?.material?.sidebar?.widgets?.controlsCard?.showDnd ?? true
@@ -2059,6 +2138,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.controlsCard.showNightLight"
                     buttonIcon: "nightlight"
                     text: Translation.tr("Night light")
                     checked: Config.options?.material?.sidebar?.widgets?.controlsCard?.showNightLight ?? true
@@ -2066,6 +2146,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.controlsCard.showGameMode"
                     buttonIcon: "sports_esports"
                     text: Translation.tr("Game mode")
                     checked: Config.options?.material?.sidebar?.widgets?.controlsCard?.showGameMode ?? true
@@ -2075,6 +2156,7 @@ ContentPage {
                 ContentSubsectionLabel { text: Translation.tr("Actions") }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.controlsCard.showNetwork"
                     buttonIcon: "wifi"
                     text: Translation.tr("Network")
                     checked: Config.options?.material?.sidebar?.widgets?.controlsCard?.showNetwork ?? true
@@ -2082,6 +2164,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.controlsCard.showBluetooth"
                     buttonIcon: "bluetooth"
                     text: Translation.tr("Bluetooth")
                     checked: Config.options?.material?.sidebar?.widgets?.controlsCard?.showBluetooth ?? true
@@ -2089,6 +2172,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.controlsCard.showSettings"
                     buttonIcon: "settings"
                     text: Translation.tr("Settings")
                     checked: Config.options?.material?.sidebar?.widgets?.controlsCard?.showSettings ?? true
@@ -2096,6 +2180,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.controlsCard.showLock"
                     buttonIcon: "lock"
                     text: Translation.tr("Lock")
                     checked: Config.options?.material?.sidebar?.widgets?.controlsCard?.showLock ?? true
@@ -2118,6 +2203,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "overview.enable"
                 buttonIcon: "check"
                 text: Translation.tr("Enable")
                 checked: Config.options?.overview?.enable ?? true
@@ -2128,6 +2214,7 @@ ContentPage {
                 }
             }
             SettingsSwitch {
+                setting: "overview.dashboard.enable"
                 buttonIcon: "dashboard"
                 text: Translation.tr("Dashboard panel")
                 checked: Config.options?.overview?.dashboard?.enable ?? false
@@ -2139,6 +2226,7 @@ ContentPage {
                 StyledToolTip { text: Translation.tr("Show a control center dashboard below workspace previews") }
             }
             SettingsSwitch {
+                setting: "overview.dashboard.showToggles"
                 buttonIcon: "toggle_on"
                 text: Translation.tr("Dashboard: Quick toggles")
                 checked: Config.options?.overview?.dashboard?.showToggles ?? true
@@ -2146,6 +2234,7 @@ ContentPage {
                 visible: Config.options?.overview?.dashboard?.enable ?? false
             }
             SettingsSwitch {
+                setting: "overview.dashboard.showMedia"
                 buttonIcon: "music_note"
                 text: Translation.tr("Dashboard: Media player")
                 checked: Config.options?.overview?.dashboard?.showMedia ?? true
@@ -2153,6 +2242,7 @@ ContentPage {
                 visible: Config.options?.overview?.dashboard?.enable ?? false
             }
             SettingsSwitch {
+                setting: "overview.dashboard.showVolume"
                 buttonIcon: "volume_up"
                 text: Translation.tr("Dashboard: Volume slider")
                 checked: Config.options?.overview?.dashboard?.showVolume ?? true
@@ -2160,6 +2250,7 @@ ContentPage {
                 visible: Config.options?.overview?.dashboard?.enable ?? false
             }
             SettingsSwitch {
+                setting: "overview.dashboard.showWeather"
                 buttonIcon: "cloud"
                 text: Translation.tr("Dashboard: Weather")
                 checked: Config.options?.overview?.dashboard?.showWeather ?? true
@@ -2167,6 +2258,7 @@ ContentPage {
                 visible: Config.options?.overview?.dashboard?.enable ?? false
             }
             SettingsSwitch {
+                setting: "overview.dashboard.showSystem"
                 buttonIcon: "memory"
                 text: Translation.tr("Dashboard: System stats")
                 checked: Config.options?.overview?.dashboard?.showSystem ?? true
@@ -2177,6 +2269,7 @@ ContentPage {
                 title: Translation.tr("All-apps grid")
 
                 SettingsSwitch {
+                    setting: "overview.allAppsGrid"
                     buttonIcon: "apps"
                     text: Translation.tr("Show all-apps grid")
                     checked: Config.options?.overview?.allAppsGrid ?? false
@@ -2188,6 +2281,7 @@ ContentPage {
                 }
 
                 ConfigSelectionArray {
+                    setting: "overview.allAppsGridMode"
                     currentValue: Config.options?.overview?.allAppsGridMode ?? "minimal"
                     enabled: (Config.options?.overview?.allAppsGrid ?? false) && !(Config.options?.overview?.dashboard?.enable ?? false)
                     onSelected: (newValue) => {
@@ -2200,6 +2294,7 @@ ContentPage {
                 }
             }
             SettingsSwitch {
+                setting: "overview.centerIcons"
                 buttonIcon: "center_focus_strong"
                 text: Translation.tr("Center icons")
                 checked: Config.options.overview.centerIcons
@@ -2211,6 +2306,7 @@ ContentPage {
                 }
             }
             SettingsSwitch {
+                setting: "overview.showPreviews"
                 buttonIcon: "preview"
                 text: Translation.tr("Show window previews")
                 checked: Config.options?.overview?.showPreviews !== false
@@ -2222,6 +2318,7 @@ ContentPage {
                 }
             }
             ConfigSpinBox {
+                setting: "overview.scale"
                 icon: "loupe"
                 text: Translation.tr("Scale (%)")
                 value: Config.options.overview.scale * 100
@@ -2238,6 +2335,7 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 ConfigSpinBox {
+                    setting: "overview.rows"
                     icon: "splitscreen_bottom"
                     text: Translation.tr("Rows")
                     value: Config.options.overview.rows
@@ -2252,6 +2350,7 @@ ContentPage {
                     }
                 }
                 ConfigSpinBox {
+                    setting: "overview.columns"
                     icon: "splitscreen_right"
                     text: Translation.tr("Columns")
                     value: Config.options.overview.columns
@@ -2270,6 +2369,7 @@ ContentPage {
                 title: Translation.tr("Wallpaper background")
 
                 SettingsSwitch {
+                    setting: "overview.backgroundBlurEnable"
                     buttonIcon: "blur_on"
                     text: Translation.tr("Enable wallpaper blur")
                     checked: !Config.options.overview || Config.options.overview.backgroundBlurEnable !== false
@@ -2282,6 +2382,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "overview.backgroundBlurRadius"
                     icon: "loupe"
                     text: Translation.tr("Wallpaper blur radius")
                     unit: "px"
@@ -2301,6 +2402,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "overview.backgroundDim"
                     icon: "brightness_4"
                     text: Translation.tr("Wallpaper dim (%)")
                     value: Config.options.overview && Config.options.overview.backgroundDim !== undefined
@@ -2318,6 +2420,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "overview.scrimDim"
                     icon: "opacity"
                     text: Translation.tr("Overlay scrim dim (%)")
                     value: Config.options.overview && Config.options.overview.scrimDim !== undefined
@@ -2338,6 +2441,7 @@ ContentPage {
                 title: Translation.tr("Positioning")
 
                 SettingsSwitch {
+                    setting: "overview.respectBar"
                     buttonIcon: "dashboard_customize"
                     text: Translation.tr("Respect bar area (never overlap)")
                     checked: !Config.options.overview || Config.options.overview.respectBar !== false
@@ -2352,6 +2456,7 @@ ContentPage {
                 ConfigRow {
                     uniform: true
                     ConfigSpinBox {
+                        setting: "overview.topMargin"
                         icon: "vertical_align_top"
                         text: Translation.tr("Extra top margin (px)")
                         value: Config.options.overview && Config.options.overview.topMargin !== undefined
@@ -2368,6 +2473,7 @@ ContentPage {
                         }
                     }
                     ConfigSpinBox {
+                        setting: "overview.bottomMargin"
                         icon: "vertical_align_bottom"
                         text: Translation.tr("Extra bottom margin (px)")
                         value: Config.options.overview && Config.options.overview.bottomMargin !== undefined
@@ -2389,6 +2495,7 @@ ContentPage {
                 title: Translation.tr("Layout & gaps")
 
                 ConfigSpinBox {
+                    setting: "overview.maxPanelWidthRatio"
                     icon: "open_in_full"
                     text: Translation.tr("Max panel width")
                     unit: "%"
@@ -2409,6 +2516,7 @@ ContentPage {
                 ConfigRow {
                     uniform: true
                     ConfigSpinBox {
+                        setting: "overview.workspaceSpacing"
                         icon: "grid_3x3"
                         text: Translation.tr("Workspace gap (px)")
                         value: Config.options.overview && Config.options.overview.workspaceSpacing !== undefined
@@ -2425,6 +2533,7 @@ ContentPage {
                         }
                     }
                     ConfigSpinBox {
+                        setting: "overview.windowTileMargin"
                         icon: "view_comfy_alt"
                         text: Translation.tr("Window tile gap (px)")
                         value: Config.options.overview && Config.options.overview.windowTileMargin !== undefined
@@ -2448,6 +2557,7 @@ ContentPage {
                 ConfigRow {
                     uniform: true
                     ConfigSpinBox {
+                        setting: "overview.iconMinSize"
                         icon: "format_size"
                         text: Translation.tr("Min icon size (px)")
                         value: Config.options.overview && Config.options.overview.iconMinSize !== undefined
@@ -2464,6 +2574,7 @@ ContentPage {
                         }
                     }
                     ConfigSpinBox {
+                        setting: "overview.iconMaxSize"
                         icon: "format_overline"
                         text: Translation.tr("Max icon size (px)")
                         value: Config.options.overview && Config.options.overview.iconMaxSize !== undefined
@@ -2485,6 +2596,7 @@ ContentPage {
                 title: Translation.tr("Behaviour")
 
                 SettingsSwitch {
+                    setting: "overview.switchToWorkspaceOnOpen"
                     buttonIcon: "workspaces"
                     text: Translation.tr("Switch to dedicated workspace when opening Overview")
                     checked: Config.options.overview && Config.options.overview.switchToWorkspaceOnOpen
@@ -2497,6 +2609,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "overview.switchWorkspaceIndex"
                     icon: "looks_one"
                     text: Translation.tr("Workspace number (1-based)")
                     enabled: Config.options.overview && Config.options.overview.switchToWorkspaceOnOpen
@@ -2514,6 +2627,7 @@ ContentPage {
                     }
                 }
                 ConfigSpinBox {
+                    setting: "overview.scrollWorkspaceSteps"
                     icon: "swap_vert"
                     text: Translation.tr("Wheel steps per workspace (Overview)")
                     unit: ""
@@ -2531,6 +2645,7 @@ ContentPage {
                     }
                 }
                 SettingsSwitch {
+                    setting: "overview.keepOverviewOpenOnWindowClick"
                     buttonIcon: "overview_key"
                     text: Translation.tr("Keep Overview open when clicking windows")
                     checked: !Config.options.overview || Config.options.overview.keepOverviewOpenOnWindowClick !== false
@@ -2542,6 +2657,7 @@ ContentPage {
                     }
                 }
                 SettingsSwitch {
+                    setting: "overview.closeAfterWindowMove"
                     buttonIcon: "close_fullscreen"
                     text: Translation.tr("Close Overview after moving window")
                     checked: !Config.options.overview || Config.options.overview.closeAfterWindowMove !== false
@@ -2553,6 +2669,7 @@ ContentPage {
                     }
                 }
                 SettingsSwitch {
+                    setting: "overview.showWorkspaceNumbers"
                     buttonIcon: "looks_one"
                     text: Translation.tr("Show workspace numbers")
                     checked: !Config.options.overview || Config.options.overview.showWorkspaceNumbers !== false
@@ -2568,6 +2685,7 @@ ContentPage {
                 title: Translation.tr("Animation")
 
                 SettingsSwitch {
+                    setting: "overview.focusAnimationEnable"
                     buttonIcon: "motion_play"
                     text: Translation.tr("Enable focus animation")
                     checked: !Config.options.overview || Config.options.overview.focusAnimationEnable !== false
@@ -2580,6 +2698,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "overview.focusAnimationDurationMs"
                     icon: "speed"
                     text: Translation.tr("Focus animation duration (ms)")
                     enabled: !Config.options.overview || Config.options.overview.focusAnimationEnable !== false

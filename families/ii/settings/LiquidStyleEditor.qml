@@ -39,6 +39,7 @@ ColumnLayout {
                 font.pixelSize: Appearance.font.pixelSize.small
                 color: Appearance.colors.colOnLayer1
             }
+            SettingResetMark { setting: "appearance.liquid." + row.key }
             StyledText {
                 text: Math.round(slider.pressed ? slider.value : row.current) + row.suffix
                 font.family: Appearance.font.family.monospace
@@ -156,6 +157,7 @@ ColumnLayout {
 
     Caption { text: Translation.tr("Behind the glass") }
     ConfigSelectionArray {
+        setting: "appearance.liquid.behind"
         currentValue: LiquidStyle.refracts ? "wallpaper" : "compositor"
         onSelected: value => Config.setNestedValue("appearance.liquid.behind", value)
         options: [

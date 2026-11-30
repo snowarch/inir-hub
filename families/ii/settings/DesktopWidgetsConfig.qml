@@ -161,6 +161,12 @@ ContentPage {
         const at = root._widgetPath(path)
         return at ? DesktopWidgetOptions.value(at.widget, at.key, fallback) : Config.getNestedValue(path, fallback)
     }
+    // A widget option keeps a copy per screen: it is compared and put back through the one the rows read and write.
+    function pathSetting(path: string): var {
+        if (!root._widgetPath(path)) return path
+        void Config.revision
+        return ConfigFactory.kept(root.readPath(path, undefined), ConfigFactory.value(path), value => root.writePath(path, value))
+    }
     function writePath(path: string, value: var): void {
         root.writePaths({ [path]: value })
     }
@@ -603,6 +609,7 @@ ContentPage {
         property string label: ""
         property string icon: ""
         property bool trailing: true
+        property var setting: ""
         default property alias controlData: controlRow.data
 
         Layout.fillWidth: true
@@ -625,6 +632,11 @@ ContentPage {
             font.pixelSize: Appearance.font.pixelSize.small
             wrapMode: Text.WordWrap
             Layout.fillWidth: wsr.trailing
+            Layout.alignment: Qt.AlignVCenter
+        }
+
+        SettingResetMark {
+            setting: wsr.setting
             Layout.alignment: Qt.AlignVCenter
         }
 
@@ -809,6 +821,7 @@ ContentPage {
         required property string psKey
         property bool psDefault: true
         readonly property string _psPath: "background.widgets.powerSaving." + psKey
+        setting: psRow._psPath
         StyledSwitch {
             checked: Boolean(root.readPath(psRow._psPath, psRow.psDefault))
             onCheckedChanged: {
@@ -831,6 +844,7 @@ ContentPage {
         // 0..100 values are accepted and clamped instead of displaying 10000%.
         property bool isNormalized: false
 
+        setting: root.pathSetting(sliderRow.configPath)
         trailing: false
 
         function _clamp(value: real): real {
@@ -1206,6 +1220,8 @@ ContentPage {
                 elide: Text.ElideRight
             }
 
+            SettingResetMark { setting: root.pathSetting(root._japanesePath + "." + colorRow.configKey) }
+
             RippleButton {
                 implicitWidth: 132
                 implicitHeight: 34
@@ -1380,10 +1396,17 @@ ContentPage {
         void Config.revision
         return spec?.path ? DesktopWidgetOptions.read(spec) : undefined
     }
+    function _rowSetting(spec: var): var {
+        if (!spec?.path || spec.kind === "action") return ""
+        if (spec.shell) return spec.shell
+        return ConfigFactory.kept(root._rowValue(spec), ConfigFactory.value(spec.path) ?? spec.fallback,
+            value => DesktopWidgetOptions.write(spec, value))
+    }
     Component {
         id: switchRow
         SettingsSwitch {
             property var spec: ({})
+            setting: root._rowSetting(spec)
             text: root._rowLabel(spec)
             description: spec.description ? Translation.tr(spec.description) : ""
             autoToggle: false
@@ -1397,6 +1420,7 @@ ContentPage {
             id: range
             property var spec: ({})
             readonly property real factor: Number(range.spec.scale ?? 1)
+            setting: root._rowSetting(range.spec)
             text: root._rowLabel(range.spec)
             description: range.spec.description ? Translation.tr(range.spec.description) : ""
             unit: String(range.spec.unit ?? "").trim()
@@ -1414,6 +1438,7 @@ ContentPage {
         WidgetSettingRow {
             id: choice
             property var spec: ({})
+            setting: root._rowSetting(choice.spec)
             label: root._rowLabel(choice.spec)
             trailing: false
             ConfigSelectionArray {
@@ -1430,6 +1455,7 @@ ContentPage {
             id: combo
             property var spec: ({})
             readonly property var picks: root._rowPicks(combo.spec)
+            setting: root._rowSetting(combo.spec)
             label: root._rowLabel(combo.spec)
             trailing: false
             StyledComboBox {
@@ -1446,6 +1472,7 @@ ContentPage {
         WidgetSettingRow {
             id: words
             property var spec: ({})
+            setting: root._rowSetting(words.spec)
             label: root._rowLabel(words.spec)
             trailing: false
             MaterialTextField {
@@ -1487,6 +1514,7 @@ ContentPage {
         FontSelector {
             id: face
             property var spec: ({})
+            setting: root._rowSetting(face.spec)
             label: root._rowLabel(face.spec)
             icon: "font_download"
             selectedFont: String(root._rowValue(face.spec) ?? "")
@@ -1501,6 +1529,7 @@ ContentPage {
             readonly property string path: "background.widgets." + String(placement.spec.widget ?? "")
             spacing: 4
             WidgetSettingRow {
+                setting: root.pathSetting(placement.path + ".placementStrategy")
                 label: Translation.tr("Position")
                 trailing: false
                 WidgetPlacementSelector {
@@ -1587,6 +1616,7 @@ ContentPage {
 
                 delegate: WidgetSettingRow {
                     required property var modelData
+                    setting: root.pathSetting(colours.configPath + ".palette." + modelData.key)
                     label: modelData.label
                     icon: modelData.icon
                     trailing: false
@@ -1756,6 +1786,7 @@ ContentPage {
                 }
             }
             WidgetSettingRow {
+                setting: ["background.widgets.editGrid.snap", "background.widgets.editGrid.size"]
                 label: Translation.tr("Grid")
                 icon: "grid_3x3"
                 WidgetToggleChip {
@@ -1774,6 +1805,7 @@ ContentPage {
                 }
             }
             WidgetSettingRow {
+                setting: "background.widgets.editCard"
                 label: Translation.tr("Shrink the desktop while editing")
                 icon: "zoom_in_map"
                 WidgetToggleChip {
@@ -2150,6 +2182,7 @@ ContentPage {
                     trailing: false
 
                     ConfigSelectionArray {
+                        setting: root.pathSetting("background.widgets.customImage.sourceMode")
                         Layout.fillWidth: true
                         currentValue: root.readPath("background.widgets.customImage.sourceMode", "file")
                         onSelected: newValue => {
@@ -2179,6 +2212,7 @@ ContentPage {
                     trailing: false
 
                     MaterialTextField {
+                        setting: root.pathSetting("background.widgets.customImage.path")
                         Layout.fillWidth: true
                         placeholderText: Translation.tr("Image, GIF, or video")
                         text: root.readPath("background.widgets.customImage.path", "")
@@ -2225,6 +2259,7 @@ ContentPage {
                     trailing: false
 
                     MaterialTextField {
+                        setting: root.pathSetting("background.widgets.customImage.folder")
                         Layout.fillWidth: true
                         placeholderText: Translation.tr("Folder containing images or videos")
                         text: root.readPath("background.widgets.customImage.folder", "")
@@ -2263,6 +2298,7 @@ ContentPage {
                     trailing: false
 
                     ConfigSelectionArray {
+                        setting: root.pathSetting("background.widgets.customImage.mediaFilter")
                         Layout.fillWidth: true
                         currentValue: root.readPath("background.widgets.customImage.mediaFilter", "all")
                         onSelected: newValue => root.writePath("background.widgets.customImage.mediaFilter", newValue)
@@ -2492,6 +2528,7 @@ ContentPage {
                     icon: "image"
                     trailing: false
                     MaterialTextField {
+                        setting: root.pathSetting("background.widgets.mascot.customPath")
                         Layout.fillWidth: true
                         placeholderText: Translation.tr("Path to any image or GIF (empty = pose above)")
                         text: root.readPath("background.widgets.mascot.customPath", "")

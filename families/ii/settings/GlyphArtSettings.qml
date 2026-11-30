@@ -30,6 +30,7 @@ ColumnLayout {
     ContentSubsection {
         title: Translation.tr("Shows")
         ConfigSelectionArray {
+            setting: root.base + "source"
             currentValue: root.source
             options: [{ displayName: Translation.tr("Your wallpaper"), icon: "image", value: "wallpaper" }]
                 .concat(Glyphs.subjects().map(entry => ({ displayName: Translation.tr(entry.label), value: entry.value })))
@@ -38,6 +39,7 @@ ColumnLayout {
         }
         MaterialTextField {
             Layout.fillWidth: true
+            setting: root.base + "word"
             visible: root.source === "word"
             placeholderText: Translation.tr("A word, | for a new line")
             text: String(root.held.word ?? "")
@@ -102,6 +104,7 @@ ColumnLayout {
                     Component {
                         id: switchRow
                         SettingsSwitch {
+                            setting: root.base + row.spec.key
                             width: row.width
                             buttonIcon: root.icons[row.spec.group]
                             text: Translation.tr(row.spec.label)
@@ -112,6 +115,7 @@ ColumnLayout {
                     Component {
                         id: rangeRow
                         ConfigSpinBox {
+                            setting: root.base + row.spec.key
                             width: row.width
                             icon: root.icons[row.spec.group]
                             text: Translation.tr(row.spec.label)
@@ -134,6 +138,7 @@ ColumnLayout {
                                 font.pixelSize: Appearance.font.pixelSize.small
                             }
                             ConfigSelectionArray {
+                                setting: root.base + row.spec.key
                                 currentValue: row.value
                                 options: row.spec.choices.map(choice => ({ displayName: Translation.tr(choice[1]), value: choice[0] }))
                                 onSelected: newValue => root.write(row.spec.key, newValue)
@@ -153,6 +158,7 @@ ColumnLayout {
                     Component {
                         id: textRow
                         MaterialTextField {
+                            setting: root.base + row.spec.key
                             width: row.width
                             placeholderText: Translation.tr(row.spec.label)
                             text: String(row.value)

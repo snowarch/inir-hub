@@ -20,10 +20,10 @@ RippleButton {
     colBackground: isMaterial ? M3Palette.primary : "transparent"
     colBackgroundHover: isMaterial
         ? ColorUtils.mix(M3Palette.primary, M3Palette.primaryForeground, 0.90)
-        : Appearance.colors.colLayer1Hover
+        : Appearance.colInkHover
     colRipple: isMaterial
         ? ColorUtils.mix(M3Palette.primary, M3Palette.primaryForeground, 0.78)
-        : Appearance.colors.colLayer1Active
+        : Appearance.colInkPressed
 
     onPressed: {
         GlobalStates.sessionOpen = !GlobalStates.sessionOpen

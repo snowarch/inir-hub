@@ -358,6 +358,7 @@ ContentPage {
         required property string title
         required property string path
         required property string openLabel
+        property var setting: ""
         signal changeRequested()
 
         MaterialSymbol {
@@ -381,6 +382,7 @@ ContentPage {
                 elide: Text.ElideMiddle
             }
         }
+        SettingResetMark { setting: folderRow.setting }
         RowLayout {
             spacing: 8
             RippleButtonWithIcon {
@@ -405,6 +407,13 @@ ContentPage {
         required property var options
         required property var currentValue
         property bool fieldEnabled: true
+        // The option it sets, taken the way a pick from the list is.
+        property var setting: ""
+        readonly property SettingDefault factoryState: SettingDefault {
+            setting: field.setting
+            apply: value => field.selected(value)
+            describe: value => field.options[root.choiceIndex(field.options, value)]?.displayName ?? ""
+        }
         signal selected(var newValue)
 
         ColumnLayout {
@@ -426,6 +435,11 @@ ContentPage {
                 font.pixelSize: SettingsMaterialPreset.supportingSize
                 wrapMode: Text.WordWrap
             }
+        }
+
+        SettingResetMark {
+            Layout.alignment: Qt.AlignVCenter
+            states: [field.factoryState]
         }
 
         StyledComboBox {
@@ -524,6 +538,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "screenRecord.showOsd"
                 buttonIcon: "pip"
                 text: Translation.tr("Show recording overlay")
                 checked: Config.options?.screenRecord?.showOsd ?? false
@@ -542,6 +557,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "screenRecord.recordingOsd.autoHide"
                 buttonIcon: "mouse"
                 text: Translation.tr("Auto-hide recording OSD")
                 checked: Config.options?.screenRecord?.recordingOsd?.autoHide ?? false
@@ -549,6 +565,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "screenRecord.showNotifications"
                 visible: !root.irisFamily
                 buttonIcon: "notifications"
                 text: Translation.tr("Recording notifications")
@@ -557,6 +574,7 @@ ContentPage {
             }
 
             FolderRow {
+                setting: "screenRecord.savePath"
                 title: Translation.tr("Recording folder")
                 path: root.effectiveRecordingPath
                 openLabel: Translation.tr("Open recordings folder")
@@ -567,6 +585,7 @@ ContentPage {
                 uniform: true
 
                 RecordingDropdownField {
+                    setting: "screenRecord.qualityPreset"
                     title: Translation.tr("Quality preset")
                     description: Translation.tr("Tradeoff between file size and quality.")
                     options: root.recordingQualityPresetOptions
@@ -580,6 +599,7 @@ ContentPage {
                 }
 
                 RecordingDropdownField {
+                    setting: "screenRecord.accelerationMode"
                     title: Translation.tr("Acceleration")
                     description: !root.recordingCapabilitiesLoaded ? Translation.tr("Detecting available encoders…")
                         : root.gpuRecordingAvailable ? Translation.tr("GPU recording available. Hardware acceleration will be used when possible.")
@@ -591,16 +611,18 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "screenRecord.enableFallback"
                 buttonIcon: "swap_horiz"
                 text: Translation.tr("Fallback to safe mode if preferred encoder fails")
                 checked: Config.options?.screenRecord?.enableFallback ?? true
-                onCheckedChanged: root.setRecordingConfig("screenRecord.enableFallback", checked)
+                onToggledByUser: checked => root.setRecordingConfig("screenRecord.enableFallback", checked)
             }
 
             ContentSubsection {
                 title: Translation.tr("Audio capture")
 
                 RecordingDropdownField {
+                    setting: "screenRecord.audioMode"
                     title: Translation.tr("Recording audio")
                     description: Translation.tr("Choose whether recordings include system audio, microphone, both, or no audio.")
                     options: root.recordingAudioModeOptions
@@ -618,6 +640,7 @@ ContentPage {
                 }
 
                 RecordingDropdownField {
+                    setting: "screenRecord.systemAudioSource"
                     visible: root.recordingAudioMode === "system" || root.recordingAudioMode === "both"
                     title: Translation.tr("System audio source")
                     description: Translation.tr("Auto follows the current default output device.")
@@ -627,6 +650,7 @@ ContentPage {
                 }
 
                 RecordingDropdownField {
+                    setting: "screenRecord.microphoneSource"
                     visible: root.recordingAudioMode === "microphone" || root.recordingAudioMode === "both"
                     title: Translation.tr("Microphone source")
                     description: Translation.tr("Auto follows the current default microphone.")
@@ -640,6 +664,7 @@ ContentPage {
                 title: Translation.tr("Discord compression")
 
                 SettingsSwitch {
+                    setting: "screenRecord.discordCompress.enabled"
                     buttonIcon: "compress"
                     text: Translation.tr("Compress recordings for Discord")
                     checked: Config.options?.screenRecord?.discordCompress?.enabled ?? false
@@ -661,6 +686,7 @@ ContentPage {
                     uniform: true
 
                     RecordingDropdownField {
+                        setting: "screenRecord.discordCompress.targetSizeMb"
                         title: Translation.tr("Target size")
                         description: Translation.tr("10 MB fits Discord Free. A safety margin is applied automatically.")
                         options: root.recordingDiscordTargetSizeOptions
@@ -669,6 +695,7 @@ ContentPage {
                     }
 
                     RecordingDropdownField {
+                        setting: "screenRecord.discordCompress.maxDimension"
                         title: Translation.tr("Max dimension")
                         description: Translation.tr("Lower values help long clips fit without turning into soup.")
                         options: root.recordingDiscordDimensionOptions
@@ -682,6 +709,7 @@ ContentPage {
                     uniform: true
 
                     RecordingDropdownField {
+                        setting: "screenRecord.discordCompress.preset"
                         title: Translation.tr("Encoder speed")
                         description: Translation.tr("Slower is smaller and cleaner, because physics remains annoying.")
                         options: root.recordingSoftwarePresetOptions
@@ -690,6 +718,7 @@ ContentPage {
                     }
 
                     RecordingDropdownField {
+                        setting: "screenRecord.discordCompress.audioBitrateKbps"
                         title: Translation.tr("Audio bitrate")
                         description: Translation.tr("Automatically reduced if the clip needs more video budget.")
                         options: root.recordingAudioBitrateOptions
@@ -699,6 +728,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "screenRecord.discordCompress.onlyIfNeeded"
                     visible: Config.options?.screenRecord?.discordCompress?.enabled ?? false
                     buttonIcon: "done_all"
                     text: Translation.tr("Skip compression when already under target")
@@ -715,6 +745,7 @@ ContentPage {
                     uniform: true
 
                     RecordingDropdownField {
+                        setting: "screenRecord.videoCodec"
                         title: Translation.tr("Codec")
                         description: ""
                         options: root.availableVideoCodecOptions()
@@ -723,6 +754,7 @@ ContentPage {
                     }
 
                     RecordingDropdownField {
+                        setting: "screenRecord.fps"
                         title: Translation.tr("Frame rate")
                         description: ""
                         options: root.recordingFpsOptions
@@ -735,6 +767,7 @@ ContentPage {
                     uniform: true
 
                     RecordingDropdownField {
+                        setting: "screenRecord.videoBitrateKbps"
                         title: Translation.tr("Bitrate")
                         description: Translation.tr("Higher = better quality, bigger file.")
                         options: root.recordingVideoBitrateOptions
@@ -743,6 +776,7 @@ ContentPage {
                     }
 
                     RecordingDropdownField {
+                        setting: "screenRecord.crf"
                         title: Translation.tr("CRF")
                         description: Translation.tr("Lower = better quality. Software mode only.")
                         options: root.recordingCrfOptions
@@ -755,6 +789,7 @@ ContentPage {
                     uniform: true
 
                     RecordingDropdownField {
+                        setting: "screenRecord.preset"
                         title: Translation.tr("Encoder speed")
                         description: Translation.tr("Software mode only.")
                         options: root.recordingSoftwarePresetOptions
@@ -763,6 +798,7 @@ ContentPage {
                     }
 
                     RecordingDropdownField {
+                        setting: "screenRecord.pixelFormat"
                         title: Translation.tr("Pixel format")
                         description: ""
                         options: root.recordingPixelFormatOptions
@@ -780,6 +816,7 @@ ContentPage {
                     uniform: true
 
                     RecordingDropdownField {
+                        setting: "screenRecord.audioCodec"
                         title: Translation.tr("Codec")
                         description: ""
                         options: root.availableAudioCodecOptions()
@@ -788,6 +825,7 @@ ContentPage {
                     }
 
                     RecordingDropdownField {
+                        setting: "screenRecord.audioBitrateKbps"
                         title: Translation.tr("Bitrate")
                         description: ""
                         options: root.recordingAudioBitrateOptions
@@ -800,6 +838,7 @@ ContentPage {
                     uniform: true
 
                     RecordingDropdownField {
+                        setting: "screenRecord.audioSampleRate"
                         title: Translation.tr("Sample rate")
                         description: ""
                         options: root.recordingSampleRateOptions
@@ -808,6 +847,7 @@ ContentPage {
                     }
 
                     RecordingDropdownField {
+                        setting: "screenRecord.audioBackend"
                         title: Translation.tr("Backend")
                         description: ""
                         options: root.recordingAudioBackendOptions
@@ -825,6 +865,7 @@ ContentPage {
                     uniform: true
 
                     RecordingDropdownField {
+                        setting: "screenRecord.hardwareDevice"
                         title: Translation.tr("Render device")
                         description: ""
                         options: root.availableHardwareDeviceOptions()
@@ -833,6 +874,7 @@ ContentPage {
                     }
 
                     RecordingDropdownField {
+                        setting: "screenRecord.vaapiFilter"
                         title: Translation.tr("VAAPI filter")
                         description: ""
                         options: root.ensureOption(root.recordingVaapiFilterOptions, Config.options?.screenRecord?.vaapiFilter ?? "scale_vaapi=format=nv12:out_range=full", `${Translation.tr("Configured filter")}: ${Config.options?.screenRecord?.vaapiFilter ?? "scale_vaapi=format=nv12:out_range=full"}`)
@@ -849,6 +891,7 @@ ContentPage {
                     text: Translation.tr("Recording filename format (date tokens)")
                 }
                 MaterialTextField {
+                    setting: "screenRecord.recordingNameFormat"
                     Layout.fillWidth: true
                     placeholderText: "recording_%Y-%m-%d_%H.%M.%S"
                     text: Config.options?.screenRecord?.recordingNameFormat ?? "recording_%Y-%m-%d_%H.%M.%S"
@@ -874,6 +917,7 @@ ContentPage {
                 title: Translation.tr("Snip behavior")
 
                 SettingsSwitch {
+                    setting: "regionSelector.rememberSnipChoice"
                     buttonIcon: "history"
                     text: Translation.tr("Remember last snip choice")
                     checked: Config.options?.regionSelector?.rememberSnipChoice ?? true
@@ -888,6 +932,7 @@ ContentPage {
                 title: Translation.tr("Text recognition (OCR)")
 
                 RecordingDropdownField {
+                    setting: "regionSelector.ocrLanguage"
                     visible: !root.irisFamily
                     title: Translation.tr("Text language")
                     description: Translation.tr("Pick the language you expect to capture. Auto follows the system language. Use the vertical Japanese/Chinese choices for vertical writing.")
@@ -944,6 +989,7 @@ ContentPage {
                         implicitHeight: customOcrLanguageField.implicitHeight
                         MaterialTextField {
                             id: customOcrLanguageField
+                            setting: "regionSelector.ocrLanguage"
                             anchors.left: parent.left
                             anchors.right: parent.right
                             placeholderText: "deu  ·  fra  ·  kor  ·  eng+deu"
@@ -968,6 +1014,7 @@ ContentPage {
                 title: Translation.tr("Japanese study assistant")
 
                 SettingsSwitch {
+                    setting: "regionSelector.japaneseLookup.enabled"
                     visible: !root.irisFamily
                     buttonIcon: "dictionary"
                     text: Translation.tr("Open study card after Japanese OCR")
@@ -1044,6 +1091,7 @@ ContentPage {
                 }
 
                 RecordingDropdownField {
+                    setting: "regionSelector.japaneseLookup.translationTarget"
                     title: Translation.tr("Translate to")
                     description: Translation.tr("Translation is optional and uses the existing translate-shell service, so it needs an internet connection. Dictionary definitions remain local after Jitendex is installed.")
                     options: root.ocrTranslationTargetOptions
@@ -1117,6 +1165,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "regionSelector.japaneseLookup.anki.enabled"
                     visible: !root.irisFamily
                     buttonIcon: "school"
                     text: Translation.tr("Show Anki actions in the study card")
@@ -1205,25 +1254,25 @@ ContentPage {
                     ContentSubsectionLabel { text: Translation.tr("AnkiConnect endpoint") }
                     Item {
                         Layout.fillWidth: true; implicitHeight: ankiEndpointField.implicitHeight
-                        MaterialTextField { id: ankiEndpointField; anchors.left: parent.left; anchors.right: parent.right; text: Config.options?.regionSelector?.japaneseLookup?.anki?.endpoint ?? "http://127.0.0.1:8765"; onEditingFinished: { Config.setNestedValue("regionSelector.japaneseLookup.anki.endpoint", text.trim()); JapaneseDictionary.checkAnki() } }
+                        MaterialTextField { id: ankiEndpointField; setting: "regionSelector.japaneseLookup.anki.endpoint"; anchors.left: parent.left; anchors.right: parent.right; text: Config.options?.regionSelector?.japaneseLookup?.anki?.endpoint ?? "http://127.0.0.1:8765"; onEditingFinished: { Config.setNestedValue("regionSelector.japaneseLookup.anki.endpoint", text.trim()); JapaneseDictionary.checkAnki() } }
                     }
                     ContentSubsectionLabel { text: Translation.tr("Deck name") }
                     Item {
                         visible: !root.irisFamily
                         Layout.fillWidth: true; implicitHeight: ankiDeckField.implicitHeight
-                        MaterialTextField { id: ankiDeckField; anchors.left: parent.left; anchors.right: parent.right; text: Config.options?.regionSelector?.japaneseLookup?.anki?.deck ?? "Default"; onEditingFinished: Config.setNestedValue("regionSelector.japaneseLookup.anki.deck", text.trim()) }
+                        MaterialTextField { id: ankiDeckField; setting: "regionSelector.japaneseLookup.anki.deck"; anchors.left: parent.left; anchors.right: parent.right; text: Config.options?.regionSelector?.japaneseLookup?.anki?.deck ?? "Default"; onEditingFinished: Config.setNestedValue("regionSelector.japaneseLookup.anki.deck", text.trim()) }
                     }
                     ContentSubsectionLabel { text: Translation.tr("Note model") }
                     Item {
                         Layout.fillWidth: true; implicitHeight: ankiModelField.implicitHeight
-                        MaterialTextField { id: ankiModelField; anchors.left: parent.left; anchors.right: parent.right; text: Config.options?.regionSelector?.japaneseLookup?.anki?.model ?? "Basic"; onEditingFinished: Config.setNestedValue("regionSelector.japaneseLookup.anki.model", text.trim()) }
+                        MaterialTextField { id: ankiModelField; setting: "regionSelector.japaneseLookup.anki.model"; anchors.left: parent.left; anchors.right: parent.right; text: Config.options?.regionSelector?.japaneseLookup?.anki?.model ?? "Basic"; onEditingFinished: Config.setNestedValue("regionSelector.japaneseLookup.anki.model", text.trim()) }
                     }
                     ContentSubsectionLabel { text: Translation.tr("Front / back field names") }
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: Appearance.sizes.spacingSmall
-                        Item { Layout.fillWidth: true; implicitHeight: ankiFrontField.implicitHeight; MaterialTextField { id: ankiFrontField; anchors.left: parent.left; anchors.right: parent.right; text: Config.options?.regionSelector?.japaneseLookup?.anki?.frontField ?? "Front"; onEditingFinished: Config.setNestedValue("regionSelector.japaneseLookup.anki.frontField", text.trim()) } }
-                        Item { Layout.fillWidth: true; implicitHeight: ankiBackField.implicitHeight; MaterialTextField { id: ankiBackField; anchors.left: parent.left; anchors.right: parent.right; text: Config.options?.regionSelector?.japaneseLookup?.anki?.backField ?? "Back"; onEditingFinished: Config.setNestedValue("regionSelector.japaneseLookup.anki.backField", text.trim()) } }
+                        Item { Layout.fillWidth: true; implicitHeight: ankiFrontField.implicitHeight; MaterialTextField { id: ankiFrontField; setting: "regionSelector.japaneseLookup.anki.frontField"; anchors.left: parent.left; anchors.right: parent.right; text: Config.options?.regionSelector?.japaneseLookup?.anki?.frontField ?? "Front"; onEditingFinished: Config.setNestedValue("regionSelector.japaneseLookup.anki.frontField", text.trim()) } }
+                        Item { Layout.fillWidth: true; implicitHeight: ankiBackField.implicitHeight; MaterialTextField { id: ankiBackField; setting: "regionSelector.japaneseLookup.anki.backField"; anchors.left: parent.left; anchors.right: parent.right; text: Config.options?.regionSelector?.japaneseLookup?.anki?.backField ?? "Back"; onEditingFinished: Config.setNestedValue("regionSelector.japaneseLookup.anki.backField", text.trim()) } }
                     }
                 }
             }
@@ -1278,6 +1327,7 @@ ContentPage {
             }
 
             FolderRow {
+                setting: "regionSelector.savePath"
                 title: Translation.tr("Screenshots folder")
                 path: root.effectiveScreenshotPath
                 openLabel: Translation.tr("Open screenshots folder")
@@ -1289,6 +1339,7 @@ ContentPage {
                 ConfigRow {
                     uniform: true
                     SettingsSwitch {
+                        setting: "regionSelector.targetRegions.windows"
                         visible: !root.irisFamily
                         buttonIcon: "select_window"
                         text: Translation.tr('Windows')
@@ -1301,6 +1352,7 @@ ContentPage {
                         }
                     }
                     SettingsSwitch {
+                        setting: "regionSelector.targetRegions.layers"
                         buttonIcon: "right_panel_open"
                         text: Translation.tr('Layers')
                         checked: Config.options?.regionSelector?.targetRegions?.layers ?? true
@@ -1312,6 +1364,7 @@ ContentPage {
                         }
                     }
                     SettingsSwitch {
+                        setting: "regionSelector.targetRegions.content"
                         buttonIcon: "nearby"
                         text: Translation.tr('Content')
                         checked: Config.options?.regionSelector?.targetRegions?.content ?? false
@@ -1329,6 +1382,7 @@ ContentPage {
                 title: Translation.tr("Google Lens")
 
                 ConfigSelectionArray {
+                    setting: "search.imageSearch.useCircleSelection"
                     currentValue: (Config.options?.search?.imageSearch?.useCircleSelection ?? false) ? "circle" : "rectangles"
                     onSelected: newValue => {
                         Config.setNestedValue("search.imageSearch.useCircleSelection", newValue === "circle");
@@ -1344,6 +1398,7 @@ ContentPage {
                 title: Translation.tr("Element appearance")
 
                 ConfigSpinBox {
+                    setting: "regionSelector.borderSize"
                     icon: "border_style"
                     text: Translation.tr("Border size (px)")
                     value: Config.options?.regionSelector?.borderSize ?? 2
@@ -1358,6 +1413,7 @@ ContentPage {
                     }
                 }
                 ConfigSpinBox {
+                    setting: "regionSelector.numSize"
                     icon: "format_size"
                     text: Translation.tr("Numbers size (px)")
                     value: Config.options?.regionSelector?.numSize ?? 30
@@ -1377,6 +1433,7 @@ ContentPage {
                 title: Translation.tr("Rectangular selection")
 
                 SettingsSwitch {
+                    setting: "regionSelector.rect.showAimLines"
                     buttonIcon: "point_scan"
                     text: Translation.tr("Show aim lines")
                     checked: Config.options?.regionSelector?.rect?.showAimLines ?? true
@@ -1393,6 +1450,7 @@ ContentPage {
                 title: Translation.tr("Circle selection")
 
                 ConfigSpinBox {
+                    setting: "regionSelector.circle.strokeWidth"
                     icon: "eraser_size_3"
                     text: Translation.tr("Stroke width")
                     unit: "px"
@@ -1409,6 +1467,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "regionSelector.circle.padding"
                     icon: "screenshot_frame_2"
                     text: Translation.tr("Padding")
                     unit: "px"
@@ -1432,6 +1491,7 @@ ContentPage {
                     text: Translation.tr("Screenshot filename format (date tokens)")
                 }
                 MaterialTextField {
+                    setting: "regionSelector.screenshotNameFormat"
                     Layout.fillWidth: true
                     placeholderText: "ss-%Y%m%d-%H%M%S"
                     text: Config.options?.regionSelector?.screenshotNameFormat ?? "ss-%Y%m%d-%H%M%S"
@@ -1454,6 +1514,7 @@ ContentPage {
 
         SettingsGroup {
             MaterialTextArea {
+                setting: "crosshair.code"
                 Layout.fillWidth: true
                 placeholderText: Translation.tr("Crosshair code (in Valorant's format)")
                 text: Config.options?.crosshair?.code ?? ""
@@ -1502,6 +1563,7 @@ ContentPage {
 
         SettingsGroup {
             MaterialTextArea {
+                setting: "apps.discord"
                 Layout.fillWidth: true
                 placeholderText: Translation.tr("Discord launch command (e.g., discord, vesktop, webcord)")
                 text: Config.options?.apps?.discord ?? ""
@@ -1526,6 +1588,7 @@ ContentPage {
 
         SettingsGroup {
             ConfigSwitch {
+                setting: "osd.mediaEnabled"
                 buttonIcon: "music_note"
                 text: Translation.tr("Media OSD")
                 checked: Config.options?.osd?.mediaEnabled ?? true
@@ -1538,6 +1601,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "osd.timeout"
                 icon: "av_timer"
                 text: Translation.tr("Timeout (ms)")
                 value: Config.options?.osd?.timeout ?? 1500
@@ -1555,6 +1619,7 @@ ContentPage {
 
         SettingsGroup {
             ConfigSwitch {
+                setting: "osd.connections.enable"
                 buttonIcon: "cable"
                 text: Translation.tr("Connection notices")
                 checked: Config.options?.osd?.connections?.enable ?? true
@@ -1565,6 +1630,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                setting: "osd.connections.network"
                 visible: Config.options?.osd?.connections?.enable ?? true
                 buttonIcon: "lan"
                 text: Translation.tr("Network")
@@ -1574,6 +1640,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                setting: "osd.connections.internet"
                 visible: Config.options?.osd?.connections?.enable ?? true
                 buttonIcon: "cloud_off"
                 text: Translation.tr("Internet")
@@ -1583,6 +1650,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                setting: "osd.connections.bluetooth"
                 visible: Config.options?.osd?.connections?.enable ?? true
                 buttonIcon: "bluetooth_connected"
                 text: Translation.tr("Bluetooth devices")
@@ -1592,6 +1660,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                setting: "osd.connections.usb"
                 visible: Config.options?.osd?.connections?.enable ?? true
                 buttonIcon: "mouse"
                 text: Translation.tr("USB devices")
@@ -1601,6 +1670,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                setting: "osd.connections.power"
                 visible: Config.options?.osd?.connections?.enable ?? true
                 buttonIcon: "battery_charging_full"
                 text: Translation.tr("Charger")
@@ -1610,6 +1680,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                setting: "osd.connections.audio"
                 visible: Config.options?.osd?.connections?.enable ?? true
                 buttonIcon: "headphones"
                 text: Translation.tr("Sound output")
@@ -1619,6 +1690,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                setting: "osd.connections.displays"
                 visible: Config.options?.osd?.connections?.enable ?? true
                 buttonIcon: "desktop_windows"
                 text: Translation.tr("Displays")
@@ -1628,6 +1700,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                setting: "osd.connections.drives"
                 visible: Config.options?.osd?.connections?.enable ?? true
                 buttonIcon: "usb"
                 text: Translation.tr("Drives and memory cards")

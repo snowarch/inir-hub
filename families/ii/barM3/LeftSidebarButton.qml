@@ -21,8 +21,8 @@ RippleButton {
 
     buttonRadius: Appearance.rounding.full
     colBackground: isMaterial ? M3Palette.primaryContainer : "transparent"
-    colBackgroundHover: isMaterial ? M3Palette.primaryContainerHover : Appearance.colors.colLayer1Hover
-    colRipple: isMaterial ? M3Palette.primaryContainerActive : Appearance.colors.colLayer1Active
+    colBackgroundHover: isMaterial ? M3Palette.primaryContainerHover : Appearance.colInkHover
+    colRipple: isMaterial ? M3Palette.primaryContainerActive : Appearance.colInkPressed
     colBackgroundToggled: isMaterial ? M3Palette.secondaryContainer : Appearance.colors.colSecondaryContainer
     colBackgroundToggledHover: isMaterial ? M3Palette.secondaryContainerHover : Appearance.colors.colSecondaryContainerHover
     colRippleToggled: isMaterial ? M3Palette.secondaryContainerActive : Appearance.colors.colSecondaryContainerActive

@@ -122,6 +122,7 @@ ContentPage {
 
         SettingsGroup {
             ConfigSwitch {
+                setting: "material.framed"
                 buttonIcon: "crop_free"
                 text: Translation.tr("Framed layout")
                 description: Translation.tr("Join the M3 bar and dock to a continuous screen frame.")
@@ -134,6 +135,7 @@ ContentPage {
                 }
             }
             ConfigSwitch {
+                setting: "material.frame.groupedBar"
                 buttonIcon: "view_column"
                 text: Translation.tr("Group bar sections")
                 enabled: MaterialFrame.active
@@ -142,6 +144,7 @@ ContentPage {
                 onToggledByUser: value => Config.setNestedValue("material.frame.groupedBar", value)
             }
             ConfigSpinBox {
+                setting: "material.frame.width"
                 icon: "width"
                 text: Translation.tr("Width (px)")
                 enabled: MaterialFrame.active
@@ -150,6 +153,7 @@ ContentPage {
                 onValueModified: Config.setNestedValue("material.frame.width", value)
             }
             ConfigSpinBox {
+                setting: "material.frame.radius"
                 icon: "rounded_corner"
                 text: Translation.tr("Corner radius")
                 enabled: MaterialFrame.active
@@ -158,6 +162,7 @@ ContentPage {
                 onValueModified: Config.setNestedValue("material.frame.radius", value)
             }
             ConfigSpinBox {
+                setting: "material.frame.joinRadius"
                 icon: "gesture"
                 text: Translation.tr("Join radius")
                 enabled: MaterialFrame.active
@@ -166,6 +171,7 @@ ContentPage {
                 onValueModified: Config.setNestedValue("material.frame.joinRadius", value)
             }
             ConfigSpinBox {
+                setting: "material.frame.bodyRadius"
                 icon: "capture"
                 text: Translation.tr("Body radius")
                 enabled: MaterialFrame.active
@@ -177,6 +183,7 @@ ContentPage {
                 }
             }
             ConfigSpinBox {
+                setting: "material.frame.smoothing"
                 icon: "line_curve"
                 text: Translation.tr("Curve smoothing (%)")
                 enabled: MaterialFrame.active
@@ -188,6 +195,7 @@ ContentPage {
                 }
             }
             ConfigSwitch {
+                setting: "material.frame.reserveSpace"
                 buttonIcon: "space_dashboard"
                 text: Translation.tr("Reserve workspace space")
                 enabled: MaterialFrame.active

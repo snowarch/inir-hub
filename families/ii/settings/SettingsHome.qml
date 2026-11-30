@@ -303,6 +303,7 @@ ColumnLayout {
                     }
                 }
                 ConfigSelectionArray {
+                    setting: "appearance.palette.type"
                     Layout.fillWidth: true
                     enableSettingsSearch: false
                     currentValue: Config.options?.appearance?.palette?.type ?? "auto"

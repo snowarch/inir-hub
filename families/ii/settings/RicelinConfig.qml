@@ -26,6 +26,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "material.bar.appearanceStyle"
                 buttonIcon: "blur_on"
                 text: Translation.tr("Use Pill bar")
                 checked: root.pillActive

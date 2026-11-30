@@ -216,8 +216,7 @@ DockButton {
         : root.zzzStyle ? "transparent"
         : root.angelStyle ? Appearance.angel.colGlassCard
         : root.inirStyle ? Appearance.inir.colLayer1Hover
-        : root.auroraStyle ? Appearance.aurora.colSubSurface
-        : Appearance.colors.colLayer0Hover)
+        : Appearance.colInkHover)
     colRipple: Appearance.editorialEverywhere
         ? (root.editorialGlassActive ? Appearance.editorial.glassSelectionActive : Appearance.colors.colPrimaryContainerActive)
         : macosStyle ? "transparent" : root.islandStyle ? Qt.alpha(PillTheme.vermLit, 0.18)
@@ -225,8 +224,7 @@ DockButton {
         : root.zzzStyle ? ColorUtils.applyAlpha(Appearance.zzz.accent, 0.22)
         : root.angelStyle ? Appearance.angel.colGlassCardActive
         : root.inirStyle ? Appearance.inir.colLayer1Active
-        : root.auroraStyle ? Appearance.aurora.colSubSurfaceActive
-        : Appearance.colors.colLayer0Active)
+        : Appearance.colInkPressed)
 
     // Tune the inherited zzz tile (DockButton owns the only ZzzPlate).
     // Hover lifts the tile with a fuller cut; active keeps a moderate chamfer so

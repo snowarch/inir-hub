@@ -1,7 +1,11 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.36.26",
+    "version": "2.36.27",
     "changes": {
+    "2.36.27": ["Every option in Settings goes back to its default on its own: a mark shows beside what you changed",
+      "Dock and bar hovers are clear glass instead of black with compositor blur",
+      "Opening Settings no longer changes the recording preset or turns off terminals that are not installed",
+      "Theme schedule accepts midnight; motion sliders line up"],
     "2.36.26": ["The M3 bar works on the left and right edges, with every corner style, Framed layout and editing",
       "Compositor glass is even: hugged corners, loose groups and the dock share one tint, with smooth edges",
       "A fine lit edge around glass surfaces, adjustable in Settings › Effects › Edge light",

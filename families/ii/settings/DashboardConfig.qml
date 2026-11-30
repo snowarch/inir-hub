@@ -57,18 +57,21 @@ ContentPage {
 
         SettingsGroup {
             ConfigSwitch {
+                setting: "material.dashboard.enable"
                 text: Translation.tr("Enable dashboard")
                 description: Translation.tr("Centered hub with clock, notifications, media, weather and more")
                 checked: Config.options?.material?.dashboard?.enable ?? true
                 onCheckedChanged: Config.setNestedValue("material.dashboard.enable", checked)
             }
             ConfigSwitch {
+                setting: "material.dashboard.showHeader"
                 text: Translation.tr("Show header")
                 description: Translation.tr("Uptime chip and quick action buttons at the top")
                 checked: Config.options?.material?.dashboard?.showHeader ?? true
                 onCheckedChanged: Config.setNestedValue("material.dashboard.showHeader", checked)
             }
             ConfigSwitch {
+                setting: "material.dashboard.showPowerButtons"
                 text: Translation.tr("Show power buttons")
                 description: Translation.tr("Lock and session buttons in the header")
                 enabled: Config.options?.material?.dashboard?.showHeader ?? true
@@ -76,12 +79,14 @@ ContentPage {
                 onCheckedChanged: Config.setNestedValue("material.dashboard.showPowerButtons", checked)
             }
             ConfigSwitch {
+                setting: "material.dashboard.keepLoaded"
                 text: Translation.tr("Keep loaded in memory")
                 description: Translation.tr("Faster opening at the cost of RAM")
                 checked: Config.options?.material?.dashboard?.keepLoaded ?? false
                 onCheckedChanged: Config.setNestedValue("material.dashboard.keepLoaded", checked)
             }
             ConfigSpinBox {
+                setting: "material.dashboard.widthRatio"
                 text: Translation.tr("Panel width (% of screen)")
                 value: Math.round((Config.options?.material?.dashboard?.widthRatio ?? 0.62) * 100)
                 from: 40
@@ -94,6 +99,7 @@ ContentPage {
         ContentSubsection {
             title: Translation.tr("Welcome subtitle")
             MaterialTextField {
+                setting: "material.dashboard.subtitle"
                 Layout.fillWidth: true
                 placeholderText: Translation.tr("Custom phrase under the greeting (optional)")
                 text: Config.options?.material?.dashboard?.subtitle ?? ""
@@ -108,6 +114,7 @@ ContentPage {
         ContentSubsection {
             title: Translation.tr("GitHub username")
             MaterialTextField {
+                setting: "material.dashboard.github.username"
                 Layout.fillWidth: true
                 placeholderText: Translation.tr("e.g. octocat")
                 text: Config.options?.material?.dashboard?.github?.username ?? ""
@@ -161,6 +168,7 @@ ContentPage {
             ContentSubsection {
                 title: Translation.tr("Density")
                 ConfigSelectionArray {
+                    setting: "material.dashboard.appearance.density"
                     currentValue: Config.options?.material?.dashboard?.appearance?.density ?? "comfortable"
                     onSelected: newValue => Config.setNestedValue("material.dashboard.appearance.density", newValue)
                     options: [
@@ -170,6 +178,7 @@ ContentPage {
                 }
             }
             ConfigSpinBox {
+                setting: "material.dashboard.appearance.cardOpacity"
                 text: Translation.tr("Card opacity (%)")
                 value: Math.round((Config.options?.material?.dashboard?.appearance?.cardOpacity ?? 1) * 100)
                 from: 30
@@ -178,6 +187,7 @@ ContentPage {
                 onValueModified: Config.setNestedValue("material.dashboard.appearance.cardOpacity", value / 100)
             }
             ConfigSwitch {
+                setting: "material.dashboard.appearance.showCardTitles"
                 text: Translation.tr("Show card titles")
                 description: Translation.tr("Icon and name header on each widget card")
                 checked: Config.options?.material?.dashboard?.appearance?.showCardTitles ?? true

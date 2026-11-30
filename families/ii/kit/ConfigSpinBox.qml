@@ -22,6 +22,28 @@ Item {
     readonly property string label: root._tail && root.unit === root._tail[2] ? root._tail[1] : root.text
     // only a person's step or typing, never a bound value catching up
     signal valueModified()
+    // The option it sets: while that differs from its factory value, a mark beside the stepper puts it back.
+    property var setting: ""
+    readonly property SettingDefault factoryState: SettingDefault {
+        setting: root.setting
+        readonly property bool plain: stored === root.value
+        apply: value => {
+            if (!plain || !Number.isInteger(value) || value < root.from || value > root.to) return
+            stepBack.value = value
+            stepBack.when = true
+            root.valueModified()
+            stepBack.when = false
+        }
+        describe: value => plain ? spinBoxWidget.textFromValue(value, spinBoxWidget.locale) + (root.unit.length > 0 ? (root.unit === "%" ? "" : " ") + root.unit : "") : ""
+    }
+    // Shows a value for one step and gives `value` its own binding back.
+    Binding {
+        id: stepBack
+        target: spinBoxWidget
+        property: "value"
+        when: false
+        restoreMode: Binding.RestoreBindingOrValue
+    }
     // Expose hover state for tooltips and other helpers
     readonly property bool hovered: rowHover.hovered
     // Integración con buscador global de Settings
@@ -156,6 +178,10 @@ Item {
             }
         }
 
+        SettingResetMark {
+            Layout.alignment: Qt.AlignVCenter
+            states: [root.factoryState]
+        }
         StyledSpinBox {
             id: spinBoxWidget
             Layout.fillWidth: false

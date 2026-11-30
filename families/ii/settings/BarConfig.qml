@@ -439,6 +439,7 @@ ContentPage {
                 title: Translation.tr("Bar appearance")
 
                 ConfigSelectionArray {
+                    setting: "material.bar.appearanceStyle"
                     currentValue: Config.options?.material?.bar?.appearanceStyle ?? "classic"
                     onSelected: newValue => {
                         Config.setNestedValue("material.bar.appearanceStyle", newValue);
@@ -499,6 +500,7 @@ ContentPage {
                     title: Translation.tr("Position")
 
                     ConfigSelectionArray {
+                        setting: ["material.bar.bottom", "material.bar.vertical"]
                         currentValue: ((Config.options?.material?.bar?.bottom ?? false) ? 1 : 0) | ((Config.options?.material?.bar?.vertical ?? false) ? 2 : 0)
                         onSelected: newValue => {
                             Config.setNestedValues({ "material.bar.bottom": (newValue & 1) !== 0,
@@ -517,6 +519,7 @@ ContentPage {
                     title: Translation.tr("Corner style")
 
                     ConfigSelectionArray {
+                        setting: "material.bar.cornerStyle"
                         enabled: root.cornerStyleApplies
                         opacity: enabled ? 1 : 0.5
                         currentValue: Config.options?.material?.bar?.cornerStyle ?? 0
@@ -621,6 +624,7 @@ ContentPage {
                 }
 
                     ConfigSelectionArray {
+                        setting: "material.bar.m3.borderless"
                         currentValue: Config.options?.material?.bar?.m3?.borderless ?? "pills"
                         onSelected: newValue => root.setM3Value("material.bar.m3.borderless", newValue)
                         options: [
@@ -722,12 +726,14 @@ ContentPage {
                 ConfigRow {
                     uniform: true
                     SettingsSwitch {
+                        setting: "material.bar.m3.showBackground"
                         buttonIcon: "branding_watermark"
                         text: Translation.tr("Show background")
                         checked: Config.options?.material?.bar?.m3?.showBackground ?? true
                         onCheckedChanged: root.setM3Value("material.bar.m3.showBackground", checked)
                     }
                     SettingsSwitch {
+                        setting: "material.bar.m3.tooltips.clickToShow"
                         enabled: root.m3HasWidget("weatherBar") || root.m3HasWidget("clockWidget")
                             || root.m3HasWidget("resources") || root.m3HasWidget("networkSpeed")
                             || root.m3HasWidget("batteryIndicator")
@@ -750,6 +756,7 @@ ContentPage {
                 ConfigRow {
                     uniform: true
                     SettingsSwitch {
+                        setting: "material.bar.m3.indicators.notifications.showUnreadCount"
                         enabled: root.m3HasWidget("systemIcons") || root.m3HasWidget("notificationUnreadCount")
                         opacity: enabled ? 1 : 0.45
                         buttonIcon: "notifications"
@@ -758,6 +765,7 @@ ContentPage {
                         onCheckedChanged: root.setM3Value("material.bar.m3.indicators.notifications.showUnreadCount", checked)
                     }
                     SettingsSwitch {
+                        setting: "material.bar.m3.verbose"
                         enabled: root.m3HasWidget("clockWidget") || root.m3HasWidget("systemIcons")
                             || root.m3HasWidget("media")
                         opacity: enabled ? 1 : 0.45
@@ -792,6 +800,7 @@ ContentPage {
 
                         FontSelector {
                             id: m3TimeFontSelector
+                            setting: "material.bar.m3.clock.timeFontFamily"
                             label: Translation.tr("Time font")
                             icon: "schedule"
                             selectedFont: Config.options?.material?.bar?.m3?.clock?.timeFontFamily ?? ""
@@ -807,6 +816,7 @@ ContentPage {
                         }
 
                         ConfigSpinBox {
+                            setting: "material.bar.m3.clock.timePixelSize"
                             icon: "schedule"
                             text: Translation.tr("Time size (px)")
                             description: Translation.tr("0 = inherit global size")
@@ -826,6 +836,7 @@ ContentPage {
 
                         FontSelector {
                             id: m3DateFontSelector
+                            setting: "material.bar.m3.clock.dateFontFamily"
                             label: Translation.tr("Date font")
                             icon: "font_download"
                             selectedFont: Config.options?.material?.bar?.m3?.clock?.dateFontFamily ?? ""
@@ -841,6 +852,7 @@ ContentPage {
                         }
 
                         ConfigSpinBox {
+                            setting: "material.bar.m3.clock.datePixelSize"
                             icon: "calendar_today"
                             text: Translation.tr("Date size (px)")
                             description: Translation.tr("0 = inherit global size")
@@ -906,6 +918,7 @@ ContentPage {
                     title: Translation.tr("Surface")
 
                     ConfigSelectionArray {
+                        setting: "material.bar.m3.cornerStyle"
                         currentValue: Config.options?.material?.bar?.m3?.cornerStyle ?? 3
                         onSelected: newValue => root.setM3Value("material.bar.m3.cornerStyle", newValue)
                         options: [
@@ -919,6 +932,7 @@ ContentPage {
                     ConfigRow {
                         uniform: true
                         ConfigSpinBox {
+                            setting: "material.bar.m3.gapsOut"
                             icon: "space_dashboard"
                             text: Translation.tr("Outer gap (px)")
                             value: Config.options?.material?.bar?.m3?.gapsOut ?? 5
@@ -945,6 +959,7 @@ ContentPage {
                     title: Translation.tr("Divider")
 
                     ConfigSelectionArray {
+                        setting: "material.bar.m3.divider.style"
                         currentValue: Config.options?.material?.bar?.m3?.divider?.style ?? "rect"
                         onSelected: newValue => root.setM3Value("material.bar.m3.divider.style", newValue)
                         options: [
@@ -955,6 +970,7 @@ ContentPage {
                     }
 
                     ConfigSpinBox {
+                        setting: "material.bar.m3.divider.spacing"
                         icon: "width"
                         text: Translation.tr("Space width (px)")
                         value: Config.options?.material?.bar?.m3?.divider?.spacing ?? 20
@@ -975,12 +991,14 @@ ContentPage {
                     ConfigRow {
                         uniform: true
                         SettingsSwitch {
+                            setting: "material.bar.m3.media.alwaysVisible"
                             buttonIcon: "keep"
                             text: Translation.tr("Keep media visible")
                             checked: Config.options?.material?.bar?.m3?.media?.alwaysVisible ?? false
                             onCheckedChanged: root.setM3Value("material.bar.m3.media.alwaysVisible", checked)
                         }
                         SettingsSwitch {
+                            setting: "material.bar.m3.media.onlyTitle"
                             buttonIcon: "title"
                             text: Translation.tr("Media title only")
                             checked: Config.options?.material?.bar?.m3?.media?.onlyTitle ?? false
@@ -993,6 +1011,7 @@ ContentPage {
                         spacing: 8
 
                         MaterialTextField {
+                            setting: "material.bar.m3.media.preferredPlayer"
                             Layout.fillWidth: true
                             placeholderText: Translation.tr("Preferred player — blank for any")
                             text: Config.options?.material?.bar?.m3?.media?.preferredPlayer ?? ""
@@ -1003,6 +1022,7 @@ ContentPage {
                     ConfigRow {
                         uniform: true
                         ConfigSpinBox {
+                            setting: "material.bar.m3.media.minWidth"
                             icon: "width_normal"
                             text: Translation.tr("Minimum width (px)")
                             value: Config.options?.material?.bar?.m3?.media?.minWidth ?? 100
@@ -1016,6 +1036,7 @@ ContentPage {
                             }
                         }
                         ConfigSpinBox {
+                            setting: "material.bar.m3.media.maxWidth"
                             icon: "width_full"
                             text: Translation.tr("Maximum width (px)")
                             value: Config.options?.material?.bar?.m3?.media?.maxWidth ?? 280
@@ -1036,6 +1057,7 @@ ContentPage {
                     title: Translation.tr("Resources")
 
                     ConfigSelectionArray {
+                        setting: "material.bar.m3.resources.style"
                         currentValue: Config.options?.material?.bar?.m3?.resources?.style ?? "filled"
                         onSelected: newValue => root.setM3Value("material.bar.m3.resources.style", newValue)
                         options: [
@@ -1047,18 +1069,21 @@ ContentPage {
                     ConfigRow {
                         uniform: true
                         SettingsSwitch {
+                            setting: "material.bar.m3.resources.showValue"
                             buttonIcon: "percent"
                             text: Translation.tr("Show values")
                             checked: Config.options?.material?.bar?.m3?.resources?.showValue ?? false
                             onCheckedChanged: root.setM3Value("material.bar.m3.resources.showValue", checked)
                         }
                         SettingsSwitch {
+                            setting: "material.bar.m3.resources.alwaysShowRam"
                             buttonIcon: "memory"
                             text: Translation.tr("RAM")
                             checked: Config.options?.material?.bar?.m3?.resources?.alwaysShowRam ?? true
                             onCheckedChanged: root.setM3Value("material.bar.m3.resources.alwaysShowRam", checked)
                         }
                         SettingsSwitch {
+                            setting: "material.bar.m3.resources.alwaysShowCpu"
                             buttonIcon: "developer_board"
                             text: Translation.tr("CPU")
                             checked: Config.options?.material?.bar?.m3?.resources?.alwaysShowCpu ?? true
@@ -1069,18 +1094,21 @@ ContentPage {
                     ConfigRow {
                         uniform: true
                         SettingsSwitch {
+                            setting: "material.bar.m3.resources.alwaysShowCpuTemp"
                             buttonIcon: "thermostat"
                             text: Translation.tr("CPU temperature")
                             checked: Config.options?.material?.bar?.m3?.resources?.alwaysShowCpuTemp ?? false
                             onCheckedChanged: root.setM3Value("material.bar.m3.resources.alwaysShowCpuTemp", checked)
                         }
                         SettingsSwitch {
+                            setting: "material.bar.m3.resources.alwaysShowDisk"
                             buttonIcon: "hard_drive"
                             text: Translation.tr("Disk usage")
                             checked: Config.options?.material?.bar?.m3?.resources?.alwaysShowDisk ?? false
                             onCheckedChanged: root.setM3Value("material.bar.m3.resources.alwaysShowDisk", checked)
                         }
                         SettingsSwitch {
+                            setting: "material.bar.m3.resources.alwaysShowSwap"
                             buttonIcon: "swap_horiz"
                             text: Translation.tr("Swap usage")
                             checked: Config.options?.material?.bar?.m3?.resources?.alwaysShowSwap ?? false
@@ -1091,6 +1119,7 @@ ContentPage {
                     ConfigRow {
                         uniform: true
                         ConfigSpinBox {
+                            setting: "material.bar.m3.resources.memoryWarningThreshold"
                             icon: "memory"
                             text: Translation.tr("RAM warning (%)")
                             value: Config.options?.material?.bar?.m3?.resources?.memoryWarningThreshold ?? 95
@@ -1100,6 +1129,7 @@ ContentPage {
                             onValueModified: root.setM3Value("material.bar.m3.resources.memoryWarningThreshold", value)
                         }
                         ConfigSpinBox {
+                            setting: "material.bar.m3.resources.cpuWarningThreshold"
                             icon: "developer_board"
                             text: Translation.tr("CPU warning (%)")
                             value: Config.options?.material?.bar?.m3?.resources?.cpuWarningThreshold ?? 90
@@ -1109,6 +1139,7 @@ ContentPage {
                             onValueModified: root.setM3Value("material.bar.m3.resources.cpuWarningThreshold", value)
                         }
                         ConfigSpinBox {
+                            setting: "material.bar.m3.resources.swapWarningThreshold"
                             icon: "swap_horiz"
                             text: Translation.tr("Swap warning (%)")
                             value: Config.options?.material?.bar?.m3?.resources?.swapWarningThreshold ?? 85
@@ -1129,12 +1160,14 @@ ContentPage {
                     ConfigRow {
                         uniform: true
                         SettingsSwitch {
+                            setting: "material.bar.m3.workspaces.showAppIcons"
                             buttonIcon: "apps"
                             text: Translation.tr("Show app icons")
                             checked: Config.options?.material?.bar?.m3?.workspaces?.showAppIcons ?? true
                             onCheckedChanged: root.setM3Value("material.bar.m3.workspaces.showAppIcons", checked)
                         }
                         SettingsSwitch {
+                            setting: "material.bar.m3.workspaces.alwaysShowNumbers"
                             buttonIcon: "filter_1"
                             text: Translation.tr("Always show numbers")
                             checked: Config.options?.material?.bar?.m3?.workspaces?.alwaysShowNumbers ?? false
@@ -1143,6 +1176,7 @@ ContentPage {
                     }
 
                     SettingsSwitch {
+                        setting: "material.bar.m3.workspaces.monochromeIcons"
                         Layout.fillWidth: true
                         enabled: Config.options?.material?.bar?.m3?.workspaces?.showAppIcons ?? true
                         opacity: enabled ? 1 : 0.45
@@ -1153,6 +1187,7 @@ ContentPage {
                     }
 
                     ConfigSelectionArray {
+                        setting: "material.bar.m3.workspaces.indicatorStyle"
                         currentValue: Config.options?.material?.bar?.m3?.workspaces?.indicatorStyle ?? "dot"
                         onSelected: newValue => root.setM3Value("material.bar.m3.workspaces.indicatorStyle", newValue)
                         options: [
@@ -1162,6 +1197,7 @@ ContentPage {
                     }
 
                     SettingsSwitch {
+                        setting: "material.bar.m3.workspaces.useNerdFont"
                         buttonIcon: "font_download"
                         text: Translation.tr("Use Nerd Font workspace labels")
                         checked: Config.options?.material?.bar?.m3?.workspaces?.useNerdFont ?? false
@@ -1169,6 +1205,7 @@ ContentPage {
                     }
 
                     MaterialTextField {
+                        setting: "material.bar.m3.workspaces.numberMap"
                         Layout.fillWidth: true
                         placeholderText: Translation.tr("Workspace labels, comma separated")
                         text: (Config.options?.material?.bar?.m3?.workspaces?.numberMap ?? ["1", "2"]).join(", ")
@@ -1185,6 +1222,7 @@ ContentPage {
                     title: Translation.tr("System tray")
 
                     SettingsSwitch {
+                        setting: "material.bar.m3.tray.monochromeIcons"
                         Layout.fillWidth: true
                         buttonIcon: "colors"
                         text: Translation.tr("Match M3 colors")
@@ -1203,18 +1241,21 @@ ContentPage {
                     ConfigRow {
                         uniform: true
                         SettingsSwitch {
+                            setting: "material.bar.m3.utilButtons.showScreenSnip"
                             buttonIcon: "screenshot_region"
                             text: Translation.tr("Screen snip")
                             checked: Config.options?.material?.bar?.m3?.utilButtons?.showScreenSnip ?? true
                             onCheckedChanged: root.setM3Value("material.bar.m3.utilButtons.showScreenSnip", checked)
                         }
                         SettingsSwitch {
+                            setting: "material.bar.m3.utilButtons.showColorPicker"
                             buttonIcon: "colorize"
                             text: Translation.tr("Color picker")
                             checked: Config.options?.material?.bar?.m3?.utilButtons?.showColorPicker ?? false
                             onCheckedChanged: root.setM3Value("material.bar.m3.utilButtons.showColorPicker", checked)
                         }
                         SettingsSwitch {
+                            setting: "material.bar.m3.utilButtons.showScreenRecord"
                             buttonIcon: "screen_record"
                             text: Translation.tr("Screen recording")
                             checked: Config.options?.material?.bar?.m3?.utilButtons?.showScreenRecord ?? false
@@ -1225,18 +1266,21 @@ ContentPage {
                     ConfigRow {
                         uniform: true
                         SettingsSwitch {
+                            setting: "material.bar.m3.utilButtons.showMicToggle"
                             buttonIcon: "mic"
                             text: Translation.tr("Microphone")
                             checked: Config.options?.material?.bar?.m3?.utilButtons?.showMicToggle ?? false
                             onCheckedChanged: root.setM3Value("material.bar.m3.utilButtons.showMicToggle", checked)
                         }
                         SettingsSwitch {
+                            setting: "material.bar.m3.utilButtons.showKeyboardToggle"
                             buttonIcon: "keyboard"
                             text: Translation.tr("Keyboard layout")
                             checked: Config.options?.material?.bar?.m3?.utilButtons?.showKeyboardToggle ?? true
                             onCheckedChanged: root.setM3Value("material.bar.m3.utilButtons.showKeyboardToggle", checked)
                         }
                         SettingsSwitch {
+                            setting: "material.bar.m3.utilButtons.showWallpaperToggle"
                             buttonIcon: "wallpaper"
                             text: Translation.tr("Wallpaper")
                             checked: Config.options?.material?.bar?.m3?.utilButtons?.showWallpaperToggle ?? false
@@ -1247,12 +1291,14 @@ ContentPage {
                     ConfigRow {
                         uniform: true
                         SettingsSwitch {
+                            setting: "material.bar.m3.utilButtons.showDarkModeToggle"
                             buttonIcon: "dark_mode"
                             text: Translation.tr("Dark mode")
                             checked: Config.options?.material?.bar?.m3?.utilButtons?.showDarkModeToggle ?? true
                             onCheckedChanged: root.setM3Value("material.bar.m3.utilButtons.showDarkModeToggle", checked)
                         }
                         SettingsSwitch {
+                            setting: "material.bar.m3.utilButtons.showPerformanceProfileToggle"
                             buttonIcon: "speed"
                             text: Translation.tr("Performance profile")
                             checked: Config.options?.material?.bar?.m3?.utilButtons?.showPerformanceProfileToggle ?? false
@@ -1273,6 +1319,7 @@ ContentPage {
                     ConfigRow {
                         uniform: true
                         ConfigSpinBox {
+                            setting: "material.bar.m3.dockToPanel.iconSize"
                             icon: "apps"
                             text: Translation.tr("Icon size (px)")
                             value: Config.options?.material?.bar?.m3?.dockToPanel?.iconSize ?? 0
@@ -1282,6 +1329,7 @@ ContentPage {
                             onValueModified: root.setM3Value("material.bar.m3.dockToPanel.iconSize", value)
                         }
                         ConfigSpinBox {
+                            setting: "material.bar.m3.dockToPanel.buttonSize"
                             icon: "crop_square"
                             text: Translation.tr("Button size (px)")
                             value: Config.options?.material?.bar?.m3?.dockToPanel?.buttonSize ?? 0
@@ -1291,6 +1339,7 @@ ContentPage {
                             onValueModified: root.setM3Value("material.bar.m3.dockToPanel.buttonSize", value)
                         }
                         ConfigSpinBox {
+                            setting: "material.bar.m3.dockToPanel.buttonSpacing"
                             icon: "space_bar"
                             text: Translation.tr("Button spacing (px)")
                             value: Config.options?.material?.bar?.m3?.dockToPanel?.buttonSpacing ?? 2
@@ -1359,6 +1408,7 @@ ContentPage {
                 ConfigRow {
                     uniform: true
                     ConfigSpinBox {
+                        setting: "material.bar.islands.inset"
                         icon: "height"
                         text: Translation.tr("Inset (px)")
                         value: Config.options?.material?.bar?.islands?.inset ?? 4
@@ -1371,6 +1421,7 @@ ContentPage {
                         }
                     }
                     ConfigSpinBox {
+                        setting: "material.bar.islands.padding"
                         icon: "width"
                         text: Translation.tr("Capsule padding (px)")
                         value: Config.options?.material?.bar?.islands?.padding ?? 12
@@ -1409,6 +1460,7 @@ ContentPage {
         SettingsGroup {
 
             ConfigSpinBox {
+                setting: "material.bar.customRounding"
                 visible: root.barAppearance !== "islands"
                 icon: "rounded_corner"
                 text: Translation.tr("Bar rounding (px)")
@@ -1431,6 +1483,7 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 ConfigSpinBox {
+                    setting: "material.bar.height"
                     icon: "height"
                     text: Translation.tr("Bar height (px)")
                     value: Config.options?.material?.bar?.height ?? 40
@@ -1443,6 +1496,7 @@ ContentPage {
                     }
                 }
                 ConfigSpinBox {
+                    setting: "material.bar.opacity"
                     icon: "opacity"
                     text: Translation.tr("Bar opacity (%)")
                     value: Math.round((Config.options?.material?.bar?.opacity ?? 1) * 100)
@@ -1485,6 +1539,7 @@ ContentPage {
                 ConfigSwitch {
                     buttonIcon: "graphic_eq"
                     text: Translation.tr("Show spectrum in the bar")
+                    setting: root.barAppearance === "pill" ? "material.bar.pill.musicViz" : "material.bar.visualizer.enable"
                     checked: root.spectrumEnabled
                     onCheckedChanged: root.setSpectrumEnabled(checked)
                     StyledToolTip {
@@ -1495,6 +1550,7 @@ ContentPage {
                 }
 
                 ConfigSelectionArray {
+                    setting: "material.bar.visualizer.multiMonitorMode"
                     enabled: root.spectrumEnabled
                     opacity: enabled ? 1 : 0.5
                     currentValue: Config.options?.material?.bar?.visualizer?.multiMonitorMode ?? "primary"
@@ -1507,6 +1563,7 @@ ContentPage {
                 }
 
                 ConfigSelectionArray {
+                    setting: "material.bar.visualizer.type"
                     enabled: root.spectrumEnabled
                     opacity: enabled ? 1 : 0.5
                     currentValue: Config.options?.material?.bar?.visualizer?.type ?? "bars"
@@ -1519,6 +1576,7 @@ ContentPage {
                 }
 
                 ConfigSelectionArray {
+                    setting: "material.bar.visualizer.barsOrigin"
                     visible: (Config.options?.material?.bar?.visualizer?.type ?? "bars") === "bars"
                     enabled: root.spectrumEnabled
                     opacity: enabled ? 1 : 0.5
@@ -1533,6 +1591,7 @@ ContentPage {
                 }
 
                 ConfigSelectionArray {
+                    setting: "material.bar.visualizer.waveMode"
                     visible: (Config.options?.material?.bar?.visualizer?.type ?? "bars") === "wave"
                     enabled: root.spectrumEnabled
                     opacity: enabled ? 1 : 0.5
@@ -1546,6 +1605,7 @@ ContentPage {
                 }
 
                 ConfigSelectionArray {
+                    setting: "material.bar.visualizer.organicFit"
                     visible: (Config.options?.material?.bar?.visualizer?.type ?? "bars") === "organic"
                     enabled: root.spectrumEnabled
                     opacity: enabled ? 1 : 0.5
@@ -1562,6 +1622,7 @@ ContentPage {
                 }
 
                 ConfigSelectionArray {
+                    setting: "material.bar.visualizer.frequencyProfile"
                     enabled: root.spectrumEnabled
                     opacity: enabled ? 1 : 0.5
                     currentValue: Config.options?.material?.bar?.visualizer?.frequencyProfile ?? "flat"
@@ -1588,6 +1649,7 @@ ContentPage {
                     ConfigRow {
                         uniform: true
                         ConfigSpinBox {
+                            setting: "material.bar.visualizer.density"
                             icon: "view_column"
                             text: Translation.tr("Band density (px)")
                             value: Config.options?.material?.bar?.visualizer?.density ?? 12
@@ -1597,6 +1659,7 @@ ContentPage {
                             onValueModified: root.setSpectrumValue("material.bar.visualizer.density", value)
                         }
                         ConfigSpinBox {
+                            setting: "material.bar.visualizer.gap"
                             icon: "space_bar"
                             text: Translation.tr("Band gap (px)")
                             value: Config.options?.material?.bar?.visualizer?.gap ?? 2
@@ -1606,6 +1669,7 @@ ContentPage {
                             onValueModified: root.setSpectrumValue("material.bar.visualizer.gap", value)
                         }
                         ConfigSpinBox {
+                            setting: "material.bar.visualizer.smoothing"
                             icon: "blur_on"
                             text: Translation.tr("Smoothing")
                             value: Config.options?.material?.bar?.visualizer?.smoothing ?? 2
@@ -1619,6 +1683,7 @@ ContentPage {
                     ConfigRow {
                         uniform: true
                         ConfigSpinBox {
+                            setting: "material.bar.visualizer.height"
                             icon: "height"
                             text: Translation.tr("Spectrum height (%)")
                             value: Math.round((Config.options?.material?.bar?.visualizer?.height ?? 0.6) * 100)
@@ -1628,6 +1693,7 @@ ContentPage {
                             onValueModified: root.setSpectrumValue("material.bar.visualizer.height", value / 100)
                         }
                         ConfigSpinBox {
+                            setting: "material.bar.visualizer.opacity"
                             icon: "opacity"
                             text: Translation.tr("Spectrum opacity (%)")
                             value: Math.round((Config.options?.material?.bar?.visualizer?.opacity ?? 0.35) * 100)
@@ -1641,6 +1707,7 @@ ContentPage {
                     ConfigRow {
                         uniform: true
                         ConfigSpinBox {
+                            setting: "material.bar.visualizer.lineWidth"
                             icon: "line_weight"
                             text: Translation.tr("Wave edge (px)")
                             value: Config.options?.material?.bar?.visualizer?.lineWidth ?? 2
@@ -1652,6 +1719,7 @@ ContentPage {
                             onValueModified: root.setSpectrumValue("material.bar.visualizer.lineWidth", value)
                         }
                         ConfigSpinBox {
+                            setting: "material.bar.visualizer.edgeInset"
                             icon: "width_full"
                             text: Translation.tr("Edge inset (px)")
                             value: Math.max(6, Config.options?.material?.bar?.visualizer?.edgeInset ?? 6)
@@ -1661,6 +1729,7 @@ ContentPage {
                             onValueModified: root.setSpectrumValue("material.bar.visualizer.edgeInset", value)
                         }
                         ConfigSpinBox {
+                            setting: "material.bar.visualizer.edgeSoftness"
                             icon: "rounded_corner"
                             text: Translation.tr("Curve headroom (%)")
                             value: Config.options?.material?.bar?.visualizer?.edgeSoftness ?? 36
@@ -1675,6 +1744,7 @@ ContentPage {
                     }
 
                     ConfigSpinBox {
+                        setting: "material.bar.visualizer.accentStrength"
                         Layout.fillWidth: true
                         icon: "tune"
                         text: Translation.tr("Frequency accent strength (%)")
@@ -1691,6 +1761,7 @@ ContentPage {
                         visible: (Config.options?.material?.bar?.visualizer?.type ?? "bars") === "organic"
                         uniform: true
                         ConfigSpinBox {
+                            setting: "material.bar.visualizer.organicSensitivity"
                             icon: "graphic_eq"
                             text: Translation.tr("Organic response (%)")
                             value: Config.options?.material?.bar?.visualizer?.organicSensitivity ?? 42
@@ -1700,6 +1771,7 @@ ContentPage {
                             onValueModified: root.setSpectrumValue("material.bar.visualizer.organicSensitivity", value)
                         }
                         ConfigSpinBox {
+                            setting: "material.bar.visualizer.organicPulse"
                             icon: "pulse_alert"
                             text: Translation.tr("Beat pulse (%)")
                             value: Config.options?.material?.bar?.visualizer?.organicPulse ?? 55
@@ -1709,6 +1781,7 @@ ContentPage {
                             onValueModified: root.setSpectrumValue("material.bar.visualizer.organicPulse", value)
                         }
                         ConfigSpinBox {
+                            setting: "material.bar.visualizer.organicMotionSpeed"
                             icon: "speed"
                             text: Translation.tr("Motion speed (%)")
                             value: Config.options?.material?.bar?.visualizer?.organicMotionSpeed ?? 80
@@ -1723,6 +1796,7 @@ ContentPage {
                         visible: (Config.options?.material?.bar?.visualizer?.type ?? "bars") === "organic"
                         uniform: true
                         ConfigSpinBox {
+                            setting: "material.bar.visualizer.organicIdleMotion"
                             icon: "motion_blur"
                             text: Translation.tr("Idle motion (%)")
                             value: Config.options?.material?.bar?.visualizer?.organicIdleMotion ?? 0
@@ -1732,6 +1806,7 @@ ContentPage {
                             onValueModified: root.setSpectrumValue("material.bar.visualizer.organicIdleMotion", value)
                         }
                         ConfigSpinBox {
+                            setting: "material.bar.visualizer.organicGlow"
                             icon: "flare"
                             text: Translation.tr("Glow (%)")
                             value: Config.options?.material?.bar?.visualizer?.organicGlow ?? 25
@@ -1741,6 +1816,7 @@ ContentPage {
                             onValueModified: root.setSpectrumValue("material.bar.visualizer.organicGlow", value)
                         }
                         ConfigSpinBox {
+                            setting: "material.bar.visualizer.organicBaseRadius"
                             icon: "rounded_corner"
                             text: Translation.tr("Contour roundness (%)")
                             value: Config.options?.material?.bar?.visualizer?.organicBaseRadius ?? 36
@@ -1752,6 +1828,7 @@ ContentPage {
                     }
 
                     ConfigSelectionArray {
+                        setting: "material.bar.visualizer.pillWingMode"
                         visible: root.barAppearance === "pill"
                         currentValue: Config.options?.material?.bar?.visualizer?.pillWingMode ?? "bounded"
                         onSelected: newValue => root.setSpectrumValue("material.bar.visualizer.pillWingMode", newValue)
@@ -1767,6 +1844,7 @@ ContentPage {
                             && (Config.options?.material?.bar?.visualizer?.pillWingMode ?? "bounded") === "bounded"
                         uniform: true
                         ConfigSpinBox {
+                            setting: "material.bar.visualizer.pillWingLength"
                             icon: "swap_horiz"
                             text: Translation.tr("Wing length (px)")
                             value: Config.options?.material?.bar?.visualizer?.pillWingLength ?? 180
@@ -1776,6 +1854,7 @@ ContentPage {
                             onValueModified: root.setSpectrumValue("material.bar.visualizer.pillWingLength", value)
                         }
                         ConfigSpinBox {
+                            setting: "material.bar.visualizer.pillWingGap"
                             icon: "space_bar"
                             text: Translation.tr("Wing gap (px)")
                             value: Config.options?.material?.bar?.visualizer?.pillWingGap ?? 12
@@ -1791,6 +1870,7 @@ ContentPage {
                             && (Config.options?.material?.bar?.visualizer?.pillWingMode ?? "bounded") === "screen"
                         uniform: true
                         ConfigSpinBox {
+                            setting: "material.bar.visualizer.pillScreenPadding"
                             icon: "width_full"
                             text: Translation.tr("Screen padding (px)")
                             value: Config.options?.material?.bar?.visualizer?.pillScreenPadding ?? 24
@@ -1800,6 +1880,7 @@ ContentPage {
                             onValueModified: root.setSpectrumValue("material.bar.visualizer.pillScreenPadding", value)
                         }
                         ConfigSpinBox {
+                            setting: "material.bar.visualizer.pillWingGap"
                             icon: "space_bar"
                             text: Translation.tr("Pill gap (px)")
                             value: Config.options?.material?.bar?.visualizer?.pillWingGap ?? 12
@@ -1815,6 +1896,7 @@ ContentPage {
                             && (Config.options?.material?.bar?.visualizer?.pillWingMode ?? "bounded") === "bleed"
                         uniform: true
                         ConfigSpinBox {
+                            setting: "material.bar.visualizer.pillScreenPadding"
                             icon: "width_full"
                             text: Translation.tr("Screen padding (px)")
                             value: Config.options?.material?.bar?.visualizer?.pillScreenPadding ?? 24
@@ -1824,6 +1906,7 @@ ContentPage {
                             onValueModified: root.setSpectrumValue("material.bar.visualizer.pillScreenPadding", value)
                         }
                         ConfigSpinBox {
+                            setting: "material.bar.visualizer.pillUnderlap"
                             icon: "layers"
                             text: Translation.tr("Underlap (px)")
                             value: Config.options?.material?.bar?.visualizer?.pillUnderlap ?? 28
@@ -1835,6 +1918,7 @@ ContentPage {
                     }
 
                     ConfigSpinBox {
+                        setting: "material.bar.visualizer.pillEdgeFade"
                         visible: root.barAppearance === "pill"
                         Layout.fillWidth: true
                         icon: "gradient"
@@ -1912,6 +1996,7 @@ ContentPage {
                     title: Translation.tr("Group style")
 
                     ConfigSelectionArray {
+                        setting: "material.bar.borderless"
                         currentValue: Config.options?.material?.bar?.borderless ?? false
                         onSelected: newValue => {
                             Config.setNestedValue("material.bar.borderless", newValue);
@@ -1927,6 +2012,7 @@ ContentPage {
                     title: Translation.tr("Auto-hide")
 
                     ConfigSelectionArray {
+                        setting: "material.bar.autoHide.enable"
                         currentValue: Config.options?.material?.bar?.autoHide?.enable ?? false
                         onSelected: newValue => {
                             Config.setNestedValue("material.bar.autoHide.enable", newValue);
@@ -1964,6 +2050,7 @@ ContentPage {
                     ConfigRow {
                         uniform: true
                         ConfigSpinBox {
+                            setting: "material.bar.autoHide.hoverRegionWidth"
                             icon: "linear_scale"
                             text: Translation.tr("Hover trigger height (px)")
                             value: Config.options?.material?.bar?.autoHide?.hoverRegionWidth ?? 2
@@ -1976,6 +2063,7 @@ ContentPage {
                             }
                         }
                         ConfigSpinBox {
+                            setting: "material.bar.autoHide.showWhenPressingSuper.delay"
                             icon: "timer"
                             text: Translation.tr("Super peek delay (ms)")
                             value: Config.options?.material?.bar?.autoHide?.showWhenPressingSuper?.delay ?? 140
@@ -1992,6 +2080,7 @@ ContentPage {
                     ConfigRow {
                         uniform: true
                         SettingsSwitch {
+                            setting: "material.bar.autoHide.showWhenPressingSuper.enable"
                             buttonIcon: "keyboard_command_key"
                             text: Translation.tr("Peek on Super press")
                             checked: Config.options?.material?.bar?.autoHide?.showWhenPressingSuper?.enable ?? true
@@ -2005,6 +2094,7 @@ ContentPage {
                             }
                         }
                         SettingsSwitch {
+                            setting: "material.bar.autoHide.pushWindows"
                             buttonIcon: "open_in_full"
                             text: Translation.tr("Push windows when shown")
                             checked: Config.options?.material?.bar?.autoHide?.pushWindows ?? false
@@ -2020,6 +2110,7 @@ ContentPage {
             SettingsDivider {}
 
             SettingsSwitch {
+                setting: "material.bar.showBackground"
                 buttonIcon: "layers"
                 text: Translation.tr("Show background")
                 checked: Config.options?.material?.bar?.showBackground ?? true
@@ -2030,6 +2121,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "material.bar.showScrollHints"
                 buttonIcon: "touch_app"
                 text: Translation.tr("Show scroll hints")
                 checked: Config.options?.material?.bar?.showScrollHints ?? true
@@ -2040,6 +2132,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "material.bar.verbose"
                 buttonIcon: "unfold_more"
                 text: Translation.tr("Verbose mode")
                 checked: Config.options?.material?.bar?.verbose ?? true
@@ -2058,6 +2151,7 @@ ContentPage {
 
                     FontSelector {
                         id: barTimeFontSelector
+                        setting: "material.bar.clock.timeFontFamily"
                         label: Translation.tr("Time font")
                         icon: "schedule"
                         selectedFont: Config.options?.material?.bar?.clock?.timeFontFamily ?? ""
@@ -2073,6 +2167,7 @@ ContentPage {
                     }
 
                     ConfigSpinBox {
+                        setting: "material.bar.clock.timePixelSize"
                         icon: "schedule"
                         text: Translation.tr("Time size (px)")
                         description: Translation.tr("0 = inherit global size")
@@ -2092,6 +2187,7 @@ ContentPage {
 
                     FontSelector {
                         id: barDateFontSelector
+                        setting: "material.bar.clock.dateFontFamily"
                         label: Translation.tr("Date font")
                         icon: "font_download"
                         selectedFont: Config.options?.material?.bar?.clock?.dateFontFamily ?? ""
@@ -2107,6 +2203,7 @@ ContentPage {
                     }
 
                     ConfigSpinBox {
+                        setting: "material.bar.clock.datePixelSize"
                         icon: "calendar_today"
                         text: Translation.tr("Date size (px)")
                         description: Translation.tr("0 = inherit global size")
@@ -2169,6 +2266,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "material.bar.floatStyleShadow"
                 buttonIcon: "deployed_code"
                 text: Translation.tr("Float style drop shadow")
                 checked: Config.options?.material?.bar?.floatStyleShadow ?? true
@@ -2187,6 +2285,7 @@ ContentPage {
                     title: Translation.tr("Left scroll action")
 
                     ConfigSelectionArray {
+                        setting: "material.bar.leftScrollAction"
                         currentValue: Config.options?.material?.bar?.leftScrollAction ?? "brightness"
                         onSelected: newValue => {
                             Config.setNestedValue("material.bar.leftScrollAction", newValue)
@@ -2204,6 +2303,7 @@ ContentPage {
                     title: Translation.tr("Right scroll action")
 
                     ConfigSelectionArray {
+                        setting: "material.bar.rightScrollAction"
                         currentValue: Config.options?.material?.bar?.rightScrollAction ?? "volume"
                         onSelected: newValue => {
                             Config.setNestedValue("material.bar.rightScrollAction", newValue)
@@ -2227,6 +2327,7 @@ ContentPage {
             SettingsDivider {}
 
             SettingsSwitch {
+                setting: "material.bar.vignette.enabled"
                 buttonIcon: "vignette"
                 text: Translation.tr("Vignette effect")
                 checked: root.hasVignette
@@ -2239,6 +2340,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "material.bar.vignette.intensity"
                 visible: root.hasVignette
                 icon: "opacity"
                 text: Translation.tr("Intensity (%)")
@@ -2252,6 +2354,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "material.bar.vignette.radius"
                 visible: root.hasVignette
                 icon: "blur_on"
                 text: Translation.tr("Radius (%)")
@@ -2288,6 +2391,7 @@ ContentPage {
 
                 SettingsGroup {
                     SettingsSwitch {
+                        setting: "material.bar.modules.taskbar"
                         visible: root.taskbarModeSupported
                         buttonIcon: "dock_to_bottom"
                         text: Translation.tr("Taskbar (apps in bar)")
@@ -2302,6 +2406,7 @@ ContentPage {
                     }
 
                     SettingsSwitch {
+                        setting: "material.bar.activeWindow.showTitle"
                         visible: (Config.options?.material?.bar?.modules?.activeWindow ?? true)
                             && (!root.taskbarModeSupported || !(Config.options?.material?.bar?.modules?.taskbar ?? false))
                         buttonIcon: "subtitles"
@@ -2311,6 +2416,7 @@ ContentPage {
                     }
 
                     ConfigSpinBox {
+                        setting: "material.bar.media.maxWidth"
                         visible: Config.options?.material?.bar?.modules?.media ?? true
                         icon: "music_note"
                         text: Translation.tr("Music width (px)")
@@ -2338,6 +2444,7 @@ ContentPage {
 
                         MaterialTextField {
                             id: topLeftIconField
+                            setting: "material.bar.topLeftIcon"
                             Layout.fillWidth: true
                             placeholderText: "distro"
                             text: Config.options?.material?.bar?.topLeftIcon ?? "distro"
@@ -2392,6 +2499,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "material.bar.layout.spacerWidth"
                 visible: root.stockHorizontalLayoutActive
                 icon: "space_bar"
                 text: Translation.tr("Flexible spacer width")
@@ -2407,6 +2515,7 @@ ContentPage {
             }
 
             ConfigSelectionArray {
+                setting: "material.bar.layout.spacerMode"
                 visible: root.stockHorizontalLayoutActive
                 currentValue: Config.options?.material?.bar?.layout?.spacerMode ?? "auto"
                 onSelected: (newValue) => Config.setNestedValue("material.bar.layout.spacerMode", newValue)
@@ -2451,12 +2560,14 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 SettingsSwitch {
+                    setting: "material.bar.resources.showMemoryIndicator"
                     buttonIcon: "memory"
                     text: Translation.tr("Show RAM indicator")
                     checked: Config.options?.material?.bar?.resources?.showMemoryIndicator ?? true
                     onCheckedChanged: Config.setNestedValue("material.bar.resources.showMemoryIndicator", checked)
                 }
                 SettingsSwitch {
+                    setting: "material.bar.resources.showTempIndicator"
                     buttonIcon: "thermostat"
                     text: Translation.tr("Show temp indicator")
                     checked: Config.options?.material?.bar?.resources?.showTempIndicator ?? true
@@ -2467,12 +2578,14 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 SettingsSwitch {
+                    setting: "material.bar.resources.showCpuIndicator"
                     buttonIcon: "planner_review"
                     text: Translation.tr("Show CPU indicator")
                     checked: Config.options?.material?.bar?.resources?.showCpuIndicator ?? true
                     onCheckedChanged: Config.setNestedValue("material.bar.resources.showCpuIndicator", checked)
                 }
                 SettingsSwitch {
+                    setting: "material.bar.resources.showGpuIndicator"
                     buttonIcon: "videocam"
                     text: Translation.tr("Show GPU indicator")
                     checked: Config.options?.material?.bar?.resources?.showGpuIndicator ?? true
@@ -2483,6 +2596,7 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 SettingsSwitch {
+                    setting: "material.bar.resources.showSwapIndicator"
                     buttonIcon: "swap_horiz"
                     text: Translation.tr("Show swap indicator")
                     checked: Config.options?.material?.bar?.resources?.showSwapIndicator ?? true
@@ -2496,12 +2610,14 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 SettingsSwitch {
+                    setting: "material.bar.resources.alwaysShowCpu"
                     buttonIcon: "memory"
                     text: Translation.tr("Always show CPU")
                     checked: Config.options?.material?.bar?.resources?.alwaysShowCpu ?? true
                     onCheckedChanged: Config.setNestedValue("material.bar.resources.alwaysShowCpu", checked)
                 }
                 SettingsSwitch {
+                    setting: "material.bar.resources.alwaysShowGpu"
                     buttonIcon: "developer_board"
                     text: Translation.tr("Always show GPU")
                     checked: Config.options?.material?.bar?.resources?.alwaysShowGpu ?? true
@@ -2512,6 +2628,7 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 SettingsSwitch {
+                    setting: "material.bar.resources.alwaysShowTemp"
                     buttonIcon: "thermostat"
                     text: Translation.tr("Always show temp")
                     checked: Config.options?.material?.bar?.resources?.alwaysShowTemp ?? true
@@ -2525,6 +2642,7 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 ConfigSpinBox {
+                    setting: "resources.memoryWarningThreshold"
                     icon: "memory"
                     text: Translation.tr("RAM warning (%)")
                     value: Config.options?.resources?.memoryWarningThreshold ?? 90
@@ -2534,6 +2652,7 @@ ContentPage {
                     onValueModified: Config.setNestedValue("resources.memoryWarningThreshold", value)
                 }
                 ConfigSpinBox {
+                    setting: "resources.cpuWarningThreshold"
                     icon: "planner_review"
                     text: Translation.tr("CPU warning (%)")
                     value: Config.options?.resources?.cpuWarningThreshold ?? 90
@@ -2547,6 +2666,7 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 ConfigSpinBox {
+                    setting: "resources.gpuWarningThreshold"
                     icon: "videocam"
                     text: Translation.tr("GPU warning (%)")
                     value: Config.options?.resources?.gpuWarningThreshold ?? 90
@@ -2556,6 +2676,7 @@ ContentPage {
                     onValueModified: Config.setNestedValue("resources.gpuWarningThreshold", value)
                 }
                 ConfigSpinBox {
+                    setting: "resources.swapWarningThreshold"
                     icon: "swap_horiz"
                     text: Translation.tr("Swap warning (%)")
                     value: Config.options?.resources?.swapWarningThreshold ?? 85
@@ -2569,6 +2690,7 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 ConfigSpinBox {
+                    setting: "resources.tempCautionThreshold"
                     icon: "thermostat"
                     text: Translation.tr("Temp caution (°C)")
                     value: Config.options?.resources?.tempCautionThreshold ?? 65
@@ -2578,6 +2700,7 @@ ContentPage {
                     onValueModified: Config.setNestedValue("resources.tempCautionThreshold", value)
                 }
                 ConfigSpinBox {
+                    setting: "resources.tempWarningThreshold"
                     icon: "device_thermostat"
                     text: Translation.tr("Temp warning (°C)")
                     value: Config.options?.resources?.tempWarningThreshold ?? 80
@@ -2609,6 +2732,7 @@ ContentPage {
                 title: Translation.tr("Popup mode")
 
                 ConfigSelectionArray {
+                    setting: "media.popupMode"
                     currentValue: Config.options?.media?.popupMode ?? "dock"
                     onSelected: newValue => {
                         Config.setNestedValue("media.popupMode", newValue)
@@ -2649,6 +2773,7 @@ ContentPage {
                 visible: CompositorService.isNiri
 
                 ConfigSelectionArray {
+                    setting: "material.bar.workspaces.scrollBehavior"
                     currentValue: Config.options?.material?.bar?.workspaces?.scrollBehavior ?? "workspace"
                     onSelected: newValue => {
                         Config.setNestedValue("material.bar.workspaces.scrollBehavior", newValue)
@@ -2663,6 +2788,7 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 SettingsSwitch {
+                    setting: "material.bar.workspaces.alwaysShowNumbers"
                     buttonIcon: "counter_1"
                     text: Translation.tr("Always show numbers")
                     checked: Config.options?.material?.bar?.workspaces?.alwaysShowNumbers ?? false
@@ -2672,6 +2798,7 @@ ContentPage {
                     }
                 }
                 SettingsSwitch {
+                    setting: "material.bar.workspaces.showAppIcons"
                     buttonIcon: "award_star"
                     text: Translation.tr("Show app icons")
                     checked: Config.options?.material?.bar?.workspaces?.showAppIcons ?? true
@@ -2682,6 +2809,7 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 SettingsSwitch {
+                    setting: "material.bar.workspaces.monochromeIcons"
                     buttonIcon: "colors"
                     text: Translation.tr("Tint app icons")
                     checked: Config.options?.material?.bar?.workspaces?.monochromeIcons ?? true
@@ -2690,6 +2818,7 @@ ContentPage {
                     opacity: enabled ? 1 : 0.5
                 }
                 SettingsSwitch {
+                    setting: "material.bar.workspaces.dynamicCount"
                     buttonIcon: "dynamic_feed"
                     text: Translation.tr("Dynamic count")
                     checked: Config.options?.material?.bar?.workspaces?.dynamicCount ?? true
@@ -2701,6 +2830,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "material.bar.workspaces.wrapAround"
                 buttonIcon: "all_inclusive"
                 text: Translation.tr("Wrap around")
                 checked: Config.options?.material?.bar?.workspaces?.wrapAround ?? true
@@ -2711,6 +2841,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "material.bar.workspaces.perMonitor"
                 buttonIcon: "desktop_windows"
                 text: Translation.tr("Per-monitor")
                 checked: Config.options?.material?.bar?.workspaces?.perMonitor ?? true
@@ -2722,6 +2853,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "interactions.scrolling.invertWorkspaces"
                 buttonIcon: "swap_vert"
                 text: Translation.tr("Invert scroll")
                 checked: Config.options?.interactions?.scrolling?.invertWorkspaces ?? false
@@ -2740,6 +2872,7 @@ ContentPage {
                     uniform: true
 
                     SettingsSwitch {
+                        setting: "material.bar.workspaces.automaticIndicatorColor"
                         buttonIcon: "auto_awesome"
                         text: Translation.tr("Automatic")
                         checked: Config.options?.material?.bar?.workspaces?.automaticIndicatorColor ?? true
@@ -2800,6 +2933,7 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 ConfigSpinBox {
+                    setting: "material.bar.workspaces.shown"
                     icon: "view_column"
                     text: Translation.tr("Shown")
                     value: Config.options?.material?.bar?.workspaces?.shown ?? 10
@@ -2811,6 +2945,7 @@ ContentPage {
                     opacity: enabled ? 1 : 0.5
                 }
                 ConfigSpinBox {
+                    setting: "material.bar.workspaces.scrollSteps"
                     icon: "mouse"
                     text: Translation.tr("Scroll steps")
                     value: Config.options?.material?.bar?.workspaces?.scrollSteps ?? 3
@@ -2822,6 +2957,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "material.bar.workspaces.showNumberDelay"
                 icon: "touch_long"
                 text: Translation.tr("Number reveal delay (ms)")
                 value: Config.options?.material?.bar?.workspaces?.showNumberDelay ?? 300
@@ -2845,6 +2981,7 @@ ContentPage {
                 title: Translation.tr("Number style")
 
                 ConfigSelectionArray {
+                    setting: "material.bar.workspaces.numberMap"
                     enabled: Config.options?.material?.bar?.workspaces?.alwaysShowNumbers ?? false
                     opacity: enabled ? 1 : 0.5
                     currentValue: JSON.stringify(Config.options?.material?.bar?.workspaces?.numberMap ?? ["1","2"])
@@ -2883,6 +3020,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "material.bar.tray.invertPinnedItems"
                 buttonIcon: "keep"
                 text: Translation.tr("Pin icons by default")
                 checked: Config.options?.material?.bar?.tray?.invertPinnedItems ?? true
@@ -2893,6 +3031,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "material.bar.tray.monochromeIcons"
                 buttonIcon: "colors"
                 text: Translation.tr("Tint icons")
                 checked: Config.options?.material?.bar?.tray?.monochromeIcons ?? true
@@ -2903,6 +3042,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "material.bar.tray.showItemId"
                 buttonIcon: "bug_report"
                 text: Translation.tr("Show item ID in tooltip")
                 checked: Config.options?.material?.bar?.tray?.showItemId ?? false
@@ -2946,12 +3086,14 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 SettingsSwitch {
+                    setting: "material.bar.utilButtons.showScreenSnip"
                     buttonIcon: "content_cut"
                     text: Translation.tr("Screen snip")
                     checked: Config.options?.material?.bar?.utilButtons?.showScreenSnip ?? true
                     onCheckedChanged: Config.setNestedValue("material.bar.utilButtons.showScreenSnip", checked)
                 }
                 SettingsSwitch {
+                    setting: "material.bar.utilButtons.showScreenRecord"
                     buttonIcon: "videocam"
                     text: Translation.tr("Screen record")
                     checked: Config.options?.material?.bar?.utilButtons?.showScreenRecord ?? true
@@ -2962,6 +3104,7 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 SettingsSwitch {
+                    setting: "material.bar.utilButtons.showScreenCast"
                     buttonIcon: "visibility"
                     text: Translation.tr("Screen cast")
                     checked: Config.options?.material?.bar?.utilButtons?.showScreenCast ?? false
@@ -2971,6 +3114,7 @@ ContentPage {
                     }
                 }
                 SettingsSwitch {
+                    setting: "material.bar.utilButtons.showColorPicker"
                     buttonIcon: "colorize"
                     text: Translation.tr("Color picker")
                     checked: Config.options?.material?.bar?.utilButtons?.showColorPicker ?? false
@@ -2981,6 +3125,7 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 SettingsSwitch {
+                    setting: "material.bar.utilButtons.showNotepad"
                     buttonIcon: "edit_note"
                     text: Translation.tr("Notepad")
                     checked: Config.options?.material?.bar?.utilButtons?.showNotepad ?? true
@@ -3000,6 +3145,7 @@ ContentPage {
             }
 
             MaterialTextArea {
+                setting: "material.bar.utilButtons.screenCastOutput"
                 visible: Config.options?.material?.bar?.utilButtons?.showScreenCast ?? false
                 Layout.fillWidth: true
                 placeholderText: "HDMI-A-1"
@@ -3024,12 +3170,14 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 SettingsSwitch {
+                    setting: "material.bar.utilButtons.showKeyboardToggle"
                     buttonIcon: "keyboard"
                     text: Translation.tr("Virtual keyboard")
                     checked: Config.options?.material?.bar?.utilButtons?.showKeyboardToggle ?? true
                     onCheckedChanged: Config.setNestedValue("material.bar.utilButtons.showKeyboardToggle", checked)
                 }
                 SettingsSwitch {
+                    setting: "material.bar.utilButtons.showKeyboardLayoutSwitch"
                     buttonIcon: "language"
                     text: Translation.tr("Keyboard layout switch")
                     checked: Config.options?.material?.bar?.utilButtons?.showKeyboardLayoutSwitch ?? false
@@ -3040,12 +3188,14 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 SettingsSwitch {
+                    setting: "material.bar.utilButtons.showMicToggle"
                     buttonIcon: "mic"
                     text: Translation.tr("Mic toggle")
                     checked: Config.options?.material?.bar?.utilButtons?.showMicToggle ?? false
                     onCheckedChanged: Config.setNestedValue("material.bar.utilButtons.showMicToggle", checked)
                 }
                 SettingsSwitch {
+                    setting: "material.bar.utilButtons.showDarkModeToggle"
                     buttonIcon: "dark_mode"
                     text: Translation.tr("Dark/Light mode")
                     checked: Config.options?.material?.bar?.utilButtons?.showDarkModeToggle ?? true
@@ -3056,6 +3206,7 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 SettingsSwitch {
+                    setting: "material.bar.utilButtons.showPerformanceProfileToggle"
                     buttonIcon: "speed"
                     text: Translation.tr("Power profile")
                     checked: Config.options?.material?.bar?.utilButtons?.showPerformanceProfileToggle ?? false
@@ -3081,6 +3232,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "material.bar.indicators.notifications.showUnreadCount"
                 buttonIcon: "counter_2"
                 text: Translation.tr("Show unread count")
                 checked: Config.options?.material?.bar?.indicators?.notifications?.showUnreadCount ?? false

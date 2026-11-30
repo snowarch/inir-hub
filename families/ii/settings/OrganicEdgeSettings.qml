@@ -693,6 +693,7 @@ ColumnLayout {
                         required property var modelData
                         Layout.fillWidth: true
                         ColorPickerRow {
+                            setting: ""
                             Layout.fillWidth: true
                             label: Translation.tr(modelData.label)
                             colorKey: modelData.key
