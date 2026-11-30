@@ -290,7 +290,6 @@
   "Show upcoming events": "Tampilkan acara mendatang",
   "Show update icon when packages exceed this": "Tampilkan ikon pembaruan saat paket melebihi ini",
   "Show warning color when packages exceed this": "Tampilkan warna peringatan saat paket melebihi ini",
-  "Sign out": "Keluar",
   "Single Alt+Tab switches instantly without UI": "Alt+Tab tunggal berpindah secara instan tanpa UI",
   "Size preset": "Preset ukuran",
   "Slower is smaller and cleaner": "Lebih lambat berarti lebih kecil dan lebih bersih",
@@ -594,6 +593,5 @@
   "Firmware settings": "Pengaturan firmware",
   "Up for %1": "Menyala selama %1",
   "Jump to a letter": "Lompat ke huruf",
-  "Copy text or an image and it shows up here": "Salin teks atau gambar dan akan muncul di sini",
-  "Link": "Tautan"
+  "Copy text or an image and it shows up here": "Salin teks atau gambar dan akan muncul di sini"
 }

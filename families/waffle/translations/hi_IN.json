@@ -290,7 +290,6 @@
   "Show upcoming events": "आगामी ईवेंट दिखाएँ",
   "Show update icon when packages exceed this": "जब पैकेज इससे अधिक हो तो अपडेट आइकन दिखाएं",
   "Show warning color when packages exceed this": "जब पैकेज इससे अधिक हो तो चेतावनी रंग दिखाएँ",
-  "Sign out": "साइन आउट करें",
   "Single Alt+Tab switches instantly without UI": "सिंगल Alt+Tab बिना UI के तुरंत स्विच हो जाता है",
   "Size preset": "आकार पूर्व निर्धारित",
   "Slower is smaller and cleaner": "धीमा छोटा और साफ है",
@@ -594,6 +593,5 @@
   "Firmware settings": "फ़र्मवेयर सेटिंग्स",
   "Up for %1": "%1 से चालू",
   "Jump to a letter": "किसी अक्षर पर जाएँ",
-  "Copy text or an image and it shows up here": "कोई टेक्स्ट या छवि कॉपी करें, वह यहाँ दिखेगी",
-  "Link": "लिंक"
+  "Copy text or an image and it shows up here": "कोई टेक्स्ट या छवि कॉपी करें, वह यहाँ दिखेगी"
 }

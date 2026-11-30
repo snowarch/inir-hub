@@ -290,7 +290,6 @@
   "Show upcoming events": "הצג אירועים קרובים",
   "Show update icon when packages exceed this": "הצג סמל עדכון כאשר החבילות חורגות מזה",
   "Show warning color when packages exceed this": "הצג צבע אזהרה כאשר החבילות חורגות מזה",
-  "Sign out": "צא",
   "Single Alt+Tab switches instantly without UI": "יחיד Alt+Tab עוברים באופן מיידי ללא ממשק משתמש",
   "Size preset": "גודל מוגדר מראש",
   "Slower is smaller and cleaner": "איטי יותר הוא קטן ונקי יותר",
@@ -594,6 +593,5 @@
   "Firmware settings": "הגדרות קושחה",
   "Up for %1": "פועל כבר %1",
   "Jump to a letter": "מעבר לאות",
-  "Copy text or an image and it shows up here": "העתיקו טקסט או תמונה והם יופיעו כאן",
-  "Link": "קישור"
+  "Copy text or an image and it shows up here": "העתיקו טקסט או תמונה והם יופיעו כאן"
 }

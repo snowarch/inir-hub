@@ -290,7 +290,6 @@
   "Show upcoming events": "Event-it aggersut takutiguk",
   "Show update icon when packages exceed this": "Package-t killiffik una qaangerpagu update icon takutiguk",
   "Show warning color when packages exceed this": "Package-t killiffik una qaangerpagu warning color takutiguk",
-  "Sign out": "Logout",
   "Single Alt+Tab switches instantly without UI": "Alt+Tab ataasiinnaq ingerlaannaq switch-issaaq UI-mik takutitaqanngitsumik",
   "Size preset": "Angissuseq preset",
   "Slower is smaller and cleaner": "Arriinnerusoq = minnerullunilu salinneruvoq",
@@ -594,6 +593,5 @@
   "Firmware settings": "Firmware settings-it",
   "Up for %1": "%1 ingerlavoq",
   "Jump to a letter": "Naqinnermut ingerlaarit",
-  "Copy text or an image and it shows up here": "Allagaq assiliarluunniit assilillugu maani takuneqarsinnaassaaq",
-  "Link": "Attaveqaat"
+  "Copy text or an image and it shows up here": "Allagaq assiliarluunniit assilillugu maani takuneqarsinnaassaaq"
 }

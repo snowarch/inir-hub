@@ -290,7 +290,6 @@
   "Show upcoming events": "Yaklaşan etkinlikleri göster",
   "Show update icon when packages exceed this": "Paketler bu sayıyı aştığında güncelleme simgesini göster",
   "Show warning color when packages exceed this": "Paketler bu sayıyı aştığında uyarı rengini göster",
-  "Sign out": "Çıkış yap",
   "Single Alt+Tab switches instantly without UI": "Tek Alt+Tab, arayüz olmadan anında geçiş yapar",
   "Size preset": "Boyut ön ayarı",
   "Slower is smaller and cleaner": "Daha yavaş, daha küçük ve daha temizdir",
@@ -594,6 +593,5 @@
   "Firmware settings": "Ürün yazılımı ayarları",
   "Up for %1": "%1 süredir açık",
   "Jump to a letter": "Bir harfe git",
-  "Copy text or an image and it shows up here": "Bir metin veya görsel kopyalayın, burada görünür",
-  "Link": "Bağlantı"
+  "Copy text or an image and it shows up here": "Bir metin veya görsel kopyalayın, burada görünür"
 }
