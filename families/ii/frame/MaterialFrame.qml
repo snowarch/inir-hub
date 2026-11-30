@@ -11,8 +11,14 @@ QtObject {
     readonly property bool supported: !(Config.options?.material?.bar?.vertical ?? false)
         && (Config.options?.material?.bar?.appearanceStyle ?? "classic") === "m3"
     readonly property bool active: supported && (Config.options?.material?.framed ?? false)
-    readonly property real band: Math.max(4, Math.round(8 * Appearance.fontSizeScale))
-    readonly property real curve: Math.max(8, Appearance.rounding.screenRounding)
+    readonly property var options: Config.options?.material?.frame ?? ({})
+    readonly property real band: Math.round(Math.max(2, Math.min(40, Number(options.width ?? 8))) * Appearance.fontSizeScale)
+    readonly property real curve: Math.max(0, Math.min(64, Number(options.radius ?? 24))) * Appearance.fontSizeScale
+    readonly property real join: Math.max(0, Math.min(64, Number(options.joinRadius ?? 28))) * Appearance.fontSizeScale
+    readonly property bool groupedBar: options.groupedBar ?? true
+    readonly property bool reserveSpace: options.reserveSpace ?? true
+    readonly property real notchRadius: Math.max(0, Math.min(64, Number(Config.options?.material?.dock?.notchRadius ?? 24))) * Appearance.fontSizeScale
+    readonly property real notchJoin: Math.max(0, Math.min(64, Number(Config.options?.material?.dock?.notchJoin ?? 28))) * Appearance.fontSizeScale
     readonly property color fill: Appearance.colors.colLayer0
     readonly property string barEdge: Config.options?.material?.bar?.bottom ? "bottom" : "top"
     readonly property string dockEdge: {

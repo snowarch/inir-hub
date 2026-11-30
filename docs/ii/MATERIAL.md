@@ -49,12 +49,23 @@ choice.
 
 Select **M3** for the horizontal bar, then enable **Settings › Shell Layout › Frame › Framed layout**.
 The bar and dock share the screen frame, including the dock’s curved connection to any of its four edges.
-The frame reserves a thin band along each edge; auto-hidden surfaces retract into it, and a pinned dock
-reserves its full depth. Bar module layouts, dock icons, drag reordering and previews remain available.
+Choose grouped bar sections for separate welded left, centre and right bodies, or turn grouping off for a continuous bar.
+Adjust the frame width, corner radius and join radius in the same section. Reserve workspace space controls the
+frame band; auto-hidden surfaces retract into it, and a pinned dock reserves its full depth. Bar module layouts, dock icons, drag reordering and previews remain available.
 Framed temporarily uses the M3 dock face and replaces its independent background and lift.
 Disabling Framed restores the saved dock style, lift and background options. If both bar and dock were
 placed on the same edge, the dock uses the opposite edge in Framed. Other bar layouts leave the
 Framed preference intact but inactive.
+
+Outside Framed, **Settings › Dock › Notch** offers separate corner and join radius controls for the edge-attached dock.
+
+## Compositor glass
+
+**Settings › Effects** offers the default blur backend, per-area overrides and background opacity. On Niri 26.04+
+with compositor blur enabled, Material and Cards select native glass automatically for supported surfaces.
+Choose Compositor blur explicitly to request it, or Off to disable it. The frame and its attached dock share the
+Bars blur policy. Unsupported shapes retain their existing material; the compositor must itself support and enable blur.
+The background opacity control changes the tint, not the opacity of text or icons.
 
 ## Its looks
 

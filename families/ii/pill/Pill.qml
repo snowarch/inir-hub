@@ -22,6 +22,9 @@ import qs.modules.common.pill
  */
 Item {
     id: pill
+    property bool nativeBlurActive: false
+    property alias blurSurface: body
+    property alias blurBud: bud
 
     property real s: 1
     property string screenName: ""
@@ -366,8 +369,8 @@ Item {
         border.width: 1
         border.color: PillTheme.border
         gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.alpha(PillTheme.cardTop, PillTheme.pillOpacity) }
-            GradientStop { position: 1.0; color: Qt.alpha(PillTheme.cardBot, PillTheme.pillOpacity) }
+            GradientStop { position: 0.0; color: Appearance.glassTint(Qt.alpha(PillTheme.cardTop, PillTheme.pillOpacity), pill.nativeBlurActive) }
+            GradientStop { position: 1.0; color: Appearance.glassTint(Qt.alpha(PillTheme.cardBot, PillTheme.pillOpacity), pill.nativeBlurActive) }
         }
         Behavior on budR { NumberAnimation { duration: PillMotion.fast; easing.type: PillMotion.easeStandard } }
         Behavior on opacity { NumberAnimation { duration: PillMotion.standard } }
@@ -482,8 +485,8 @@ Item {
         bottomRightRadius: pill.morphRadius * (1 - gameFlat)
         border.width: 0
         gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.alpha(PillTheme.cardTop, PillTheme.pillOpacity) }
-            GradientStop { position: 1.0; color: Qt.alpha(PillTheme.cardBot, PillTheme.pillOpacity) }
+            GradientStop { position: 0.0; color: Appearance.glassTint(Qt.alpha(PillTheme.cardTop, PillTheme.pillOpacity), pill.nativeBlurActive) }
+            GradientStop { position: 1.0; color: Appearance.glassTint(Qt.alpha(PillTheme.cardBot, PillTheme.pillOpacity), pill.nativeBlurActive) }
         }
 
         Rectangle {

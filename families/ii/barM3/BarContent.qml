@@ -18,6 +18,20 @@ Item {
     implicitHeight: Appearance.sizes.barHeight
     width: parent.width
     property bool framed: false
+    readonly property var framedSections: [
+        { x: leftSection.x, width: root.leftHostWidth },
+        { x: absoluteCenter.x, width: root.centerHostWidth },
+        { x: rightSection.x, width: root.rightHostWidth }
+    ].filter(section => section.width > 1)
+    property bool nativeBlurActive: false
+    // Crystal cuts the floating plates into slabs; a hugging bar keeps its solid face, as its corner pieces do.
+    readonly property bool crystal: Appearance.crystalEverywhere && Appearance.effectsEnabled && !root.framed
+        && [1, 3].includes(Config.options?.material?.bar?.m3?.cornerStyle)
+    readonly property color glassFill: root.crystal ? ColorUtils.applyAlpha(Appearance.colors.colLayer0, root.nativeBlurActive ? 0.46 : 0.01)
+        : Appearance.glassTint(Appearance.colors.colLayer0, root.nativeBlurActive)
+    readonly property var blurItems: root.isMaterial
+        ? [leftMaterialPill, centerMaterialPill, rightMaterialPill]
+        : root.centerOnly ? [centerPill] : [barBackground]
     property var screen: root.QsWindow.window?.screen
     readonly property real barPadding: 0
     readonly property bool isMaterial: Config.options.material.bar.m3.cornerStyle === 3
@@ -313,15 +327,31 @@ Item {
         return "";
     }
 
+    component CrystalPlate: Loader {
+        id: slab
+        required property Rectangle plate
+        anchors.fill: parent
+        active: root.crystal && slab.plate.visible && slab.plate.color.a > 0
+        sourceComponent: GlassBackground {
+            radius: slab.plate.radius
+            followWindow: true
+            compositorBacked: root.nativeBlurActive
+            fallbackColor: Appearance.colors.colLayer0
+            auroraTransparency: root.nativeBlurActive ? 1 : Appearance.aurora.overlayTransparentize
+        }
+    }
+
     Rectangle {
         id: barBackground
         anchors.fill: parent
         anchors.margins: !root.framed && Config.options.material.bar.m3.cornerStyle === 1 ? Config.options.material.bar.m3.gapsOut : 0
         color: (!root.framed && !centerOnly && Config.options.material.bar.m3.showBackground && Config.options.material.bar.m3.cornerStyle !== 2 && !root.isMaterial)
-            ? Appearance.colors.colLayer0 : "transparent"
+            ? root.glassFill : "transparent"
         radius: Config.options.material.bar.m3.cornerStyle === 1 ? Appearance.rounding.windowRounding : 0
-        border.width: (!root.framed && !centerOnly && Config.options.material.bar.m3.cornerStyle === 1) ? 1 : 0
+        border.width: (!root.crystal && !root.framed && !centerOnly && Config.options.material.bar.m3.cornerStyle === 1) ? 1 : 0
         border.color: Appearance.colors.colLayer0Border
+
+        CrystalPlate { plate: barBackground }
 
         SurfaceSpectrum {
             id: backgroundVisualizer
@@ -347,15 +377,17 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         width: middleRow.implicitWidth + 10
         height: parent.height - (Config.options.material.bar.m3.cornerStyle === 1 ? Config.options.material.bar.m3.gapsOut * 2 : 0)
-        color: root.framed ? "transparent" : Appearance.colors.colLayer0
+        color: root.framed ? "transparent" : root.glassFill
         radius: Config.options.material.bar.m3.cornerStyle === 1 ? Appearance.rounding.windowRounding : 0
-        border.width: !root.framed && Config.options.material.bar.m3.cornerStyle === 1 ? 1 : 0
+        border.width: !root.crystal && !root.framed && Config.options.material.bar.m3.cornerStyle === 1 ? 1 : 0
         border.color: Appearance.colors.colLayer0Border
 
         bottomLeftRadius:  Config.options.material.bar.m3.cornerStyle === 0 && !Config.options.material.bar.bottom ? Appearance.rounding.screenRounding : radius
         bottomRightRadius: Config.options.material.bar.m3.cornerStyle === 0 && !Config.options.material.bar.bottom ? Appearance.rounding.screenRounding : radius
         topLeftRadius:     Config.options.material.bar.m3.cornerStyle === 0 && Config.options.material.bar.bottom  ? Appearance.rounding.screenRounding : radius
         topRightRadius:    Config.options.material.bar.m3.cornerStyle === 0 && Config.options.material.bar.bottom  ? Appearance.rounding.screenRounding : radius
+
+        CrystalPlate { plate: centerPill }
 
         SurfaceSpectrum {
             anchors.fill: parent
@@ -447,7 +479,9 @@ Item {
                 radius: Appearance.rounding.full
                 color: (Config.options?.material?.bar?.m3?.showBackground ?? true)
                     && (Config.options?.material?.bar?.m3?.borderless ?? "pills") === "pills"
-                    ? (root.framed ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0) : "transparent"
+                    ? (root.framed ? "transparent" : root.glassFill) : "transparent"
+
+                CrystalPlate { plate: leftMaterialPill }
 
                 SurfaceSpectrum {
                     id: leftMaterialSpectrum
@@ -568,7 +602,9 @@ Item {
                 radius: Appearance.rounding.full
                 color: (Config.options?.material?.bar?.m3?.showBackground ?? true)
                     && (Config.options?.material?.bar?.m3?.borderless ?? "pills") === "pills"
-                    ? (root.framed ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0) : "transparent"
+                    ? (root.framed ? "transparent" : root.glassFill) : "transparent"
+
+                CrystalPlate { plate: centerMaterialPill }
 
                 SurfaceSpectrum {
                     id: centerMaterialSpectrum
@@ -689,7 +725,9 @@ Item {
                 radius: Appearance.rounding.full
                 color: (Config.options?.material?.bar?.m3?.showBackground ?? true)
                     && (Config.options?.material?.bar?.m3?.borderless ?? "pills") === "pills"
-                    ? (root.framed ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0) : "transparent"
+                    ? (root.framed ? "transparent" : root.glassFill) : "transparent"
+
+                CrystalPlate { plate: rightMaterialPill }
 
                 SurfaceSpectrum {
                     id: rightMaterialSpectrum

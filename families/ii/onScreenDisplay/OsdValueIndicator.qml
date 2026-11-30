@@ -6,6 +6,9 @@ import Quickshell.Widgets
 
 Item {
     id: root
+    readonly property bool nativeBlurActive: !Appearance.gameModeMinimal && !Appearance.zzzEverywhere
+        && !Appearance.regaliaEverywhere && Appearance.useCompositorBlur("panels", Appearance.blurTopology.roundedRectangle)
+    property alias blurSurface: valueIndicator
     required property real value
     required property string icon
     required property string name
@@ -28,6 +31,7 @@ Item {
     }
     GlassBackground {
         id: valueIndicator
+        compositorBacked: root.nativeBlurActive
         anchors {
             fill: parent
             margins: Appearance.sizes.elevationMargin

@@ -133,6 +133,47 @@ ContentPage {
                     text: Translation.tr("Available with the horizontal M3 bar.")
                 }
             }
+            ConfigSwitch {
+                buttonIcon: "view_column"
+                text: Translation.tr("Group bar sections")
+                enabled: MaterialFrame.active
+                autoToggle: false
+                checked: MaterialFrame.groupedBar
+                onToggledByUser: value => Config.setNestedValue("material.frame.groupedBar", value)
+            }
+            ConfigSpinBox {
+                icon: "width"
+                text: Translation.tr("Width (px)")
+                enabled: MaterialFrame.active
+                from: 2; to: 40; stepSize: 1
+                value: Config.options.material.frame.width
+                onValueModified: Config.setNestedValue("material.frame.width", value)
+            }
+            ConfigSpinBox {
+                icon: "rounded_corner"
+                text: Translation.tr("Corner radius")
+                enabled: MaterialFrame.active
+                from: 0; to: 64; stepSize: 2
+                value: Config.options.material.frame.radius
+                onValueModified: Config.setNestedValue("material.frame.radius", value)
+            }
+            ConfigSpinBox {
+                icon: "gesture"
+                text: Translation.tr("Join radius")
+                enabled: MaterialFrame.active
+                from: 0; to: 64; stepSize: 2
+                value: Config.options.material.frame.joinRadius
+                onValueModified: Config.setNestedValue("material.frame.joinRadius", value)
+            }
+            ConfigSwitch {
+                buttonIcon: "space_dashboard"
+                text: Translation.tr("Reserve workspace space")
+                enabled: MaterialFrame.active
+                autoToggle: false
+                checked: MaterialFrame.reserveSpace
+                onToggledByUser: value => Config.setNestedValue("material.frame.reserveSpace", value)
+            }
+
         }
     }
 

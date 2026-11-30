@@ -10,6 +10,9 @@ import QtQuick.Layouts
 
 Item {
     id: root
+    readonly property bool nativeBlurActive: !Appearance.gameModeMinimal && !Appearance.zzzEverywhere
+        && !Appearance.regaliaEverywhere && Appearance.useCompositorBlur("panels", Appearance.blurTopology.roundedRectangle)
+    property alias blurSurface: mediaCard
 
     property var track: MprisController.activeTrack
     property bool isPlaying: MprisController.isPlaying
@@ -294,6 +297,7 @@ Item {
     }
 
     GlassBackground {
+        compositorBacked: root.nativeBlurActive
         id: mediaCard
         anchors {
             fill: parent

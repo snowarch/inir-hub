@@ -196,7 +196,7 @@ Item { // Bar content region
                     return ColorUtils.transparentize(base, Appearance.aurora.compositorOverlayTransparentize)
                 return ColorUtils.applyAlpha(base, 1)
             }
-            return root.cardStyleEverywhere ? Appearance.colors.colLayer1 : ((Config.options?.material?.bar?.cornerStyle ?? 0) === 3 ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0)
+            return Appearance.glassTint(root.cardStyleEverywhere || (Config.options?.material?.bar?.cornerStyle ?? 0) === 3 ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0, root.nativeBlurActive)
         }
         radius: root.zzzEverywhere ? 0
             : Appearance.angelEverywhere ? Appearance.angel.roundingNormal
