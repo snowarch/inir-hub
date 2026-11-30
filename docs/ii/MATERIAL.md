@@ -73,8 +73,8 @@ The background opacity control changes the tint, not the opacity of text or icon
 Regalia, ZZZ, Cookie Shapes or [Editorial](EDITORIAL_STYLE.md). Some styles bring their own editor on the same page.
 Crystal is cut glass: a clear face over thick walls that bend the wallpaper and split it into a rainbow. Its editor
 picks a recipe (Crystal, Clear glass, Frost, Liquid, Ember, Soft), the colour of the light, and every part of the glass:
-blur, tint, walls, perspective, refraction, dispersion and light. It bends the wallpaper; with **Windows, compositor
-blur** it lies over the windows, blurred by the compositor (Niri). Colours follow the wallpaper or a colour theme: [Colours and themes](THEMING_PRESETS.md).
+blur, tint, walls, perspective, refraction, dispersion and light. It bends the wallpaper; with **Windows, blurred**
+it lies over the windows, which the compositor blurs (Niri). Colours follow the wallpaper or a colour theme: [Colours and themes](THEMING_PRESETS.md).
 
 ## Common changes
 

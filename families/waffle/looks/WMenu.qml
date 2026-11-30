@@ -30,7 +30,8 @@ Menu {
     implicitWidth: background.implicitWidth + margins * 2
     implicitHeight: background.implicitHeight + margins * 2
     margins: Looks.dp(10)
-    padding: Looks.dp(3)
+    padding: Looks.dp(3) + root.wall
+    readonly property real wall: Looks.crystal ? CrystalStyle.depth : 0
     property real sourceEdgeMargin: -implicitHeight
     clip: true
     
@@ -81,6 +82,7 @@ Menu {
         implicitHeight: bgPane.implicitHeight
         WPane {
             id: bgPane
+            followWindow: true
             anchors {
                 left: parent.left
                 right: parent.right
@@ -90,6 +92,7 @@ Menu {
                 topMargin: root.downDirection ? root.sourceEdgeMargin : root.margins
                 bottomMargin: root.downDirection ? root.margins : root.sourceEdgeMargin
             }
+            insetContent: false
             contentItem: Rectangle {
                 color: root.color
                 implicitWidth: menuListView.implicitWidth + root.padding * 2
@@ -112,6 +115,7 @@ Menu {
                 topMargin: root.downDirection ? root.sourceEdgeMargin : root.margins
                 bottomMargin: root.downDirection ? root.margins : root.sourceEdgeMargin
             }
+            transform: Translate { y: -Math.round(root.wall * CrystalStyle.lean) }
             implicitHeight: contentHeight
             implicitWidth: Array.from({
                 length: count

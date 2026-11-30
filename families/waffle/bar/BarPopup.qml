@@ -14,6 +14,7 @@ Loader {
 
     // What the popup shows, built with its window: a closed menu costs nothing (every task button keeps one).
     required property Component content
+    readonly property bool crystal: Looks.glassActive && Appearance.crystalEverywhere
     property real padding: Looks.radius.large - Looks.radius.medium
     property bool noSmoothClosing: !(Config.options?.waffles?.tweaks?.smootherMenuAnimations ?? true)
     property bool closeOnFocusLost: true
@@ -213,12 +214,14 @@ Loader {
             border.width: 1
             border.color: Looks.colors.bg2Border
 
-            implicitWidth: contentLoader.implicitWidth + (root.padding * 2)
-            implicitHeight: contentLoader.implicitHeight + (root.padding * 2)
+            readonly property real wall: root.crystal ? Math.round(CrystalStyle.depthFor(contentLoader.implicitWidth, contentLoader.implicitHeight)) : 0
+            implicitWidth: contentLoader.implicitWidth + (root.padding + realContent.wall) * 2
+            implicitHeight: contentLoader.implicitHeight + (root.padding + realContent.wall) * 2
 
             Loader {
                 id: contentLoader
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: -Math.round(realContent.wall * CrystalStyle.lean)
                 sourceComponent: root.content
             }
         }

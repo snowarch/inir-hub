@@ -18,12 +18,19 @@ Item {
     property alias borderWidth: borderRect.border.width
 
     // Glass background support — screen coordinates for blur alignment
+    // (a pane given none asks its window where it is)
+    property alias followWindow: glassBackground.followWindow
     property real screenX: 0
     property real screenY: 0
     property real screenWidth: Quickshell.screens[0]?.width ?? 1920
     property real screenHeight: Quickshell.screens[0]?.height ?? 1080
 
     readonly property bool glassActive: Looks.glassActive
+    // Under Crystal the content lies on the slab's face, inside its walls: the lower one shows more, the upper less.
+    property bool insetContent: true
+    readonly property real wall: root.insetContent && Looks.crystal && root.contentItem
+        ? Math.round(CrystalStyle.depthFor(root.contentItem.implicitWidth, root.contentItem.implicitHeight)) : 0
+    readonly property real faceLift: Math.round(root.wall * CrystalStyle.lean)
 
     implicitWidth: borderRect.implicitWidth
     implicitHeight: borderRect.implicitHeight
@@ -45,8 +52,8 @@ Item {
         // Use Looks' glass-aware subtle border instead of raw Angel/Aurora primary borders
         border.color: root.glassActive ? Looks.colors.tooltipBorder : Looks.colors.ring
         border.width: 1
-        implicitWidth: contentItem.implicitWidth + border.width * 2
-        implicitHeight: contentItem.implicitHeight + border.width * 2
+        implicitWidth: contentRect.implicitWidth + border.width * 2
+        implicitHeight: contentRect.implicitHeight + border.width * 2
         anchors.fill: contentRect
         anchors.margins: -border.width
     }
@@ -57,8 +64,8 @@ Item {
         z: 0
 
         color: root.glassActive && Looks.useMaterial ? "transparent" : Looks.colors.bgPanelFooterBase
-        implicitWidth: contentItem.implicitWidth
-        implicitHeight: contentItem.implicitHeight
+        implicitWidth: root.contentItem.implicitWidth + root.wall * 2
+        implicitHeight: root.contentItem.implicitHeight + root.wall * 2
         layer.enabled: root.visible && Looks.effectsEnabled
         layer.effect: OpacityMask {
             maskSource: Rectangle {
@@ -85,7 +92,15 @@ Item {
             screenHeight: root.screenHeight
         }
 
-        children: [glassBackground, root.contentItem]
+        Item {
+            anchors {
+                fill: parent
+                margins: root.wall
+                topMargin: root.wall - root.faceLift
+                bottomMargin: root.wall + root.faceLift
+            }
+            children: [root.contentItem]
+        }
     }
 
     // the glass edge: a lit hairline inside the dark ring, brightest along the top

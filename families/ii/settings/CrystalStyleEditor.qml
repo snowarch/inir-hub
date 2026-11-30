@@ -173,7 +173,7 @@ ColumnLayout {
         onSelected: value => Config.setNestedValue("appearance.crystal.behind", value)
         options: [
             { displayName: Translation.tr("Wallpaper, refracted"), icon: "wallpaper", value: "wallpaper" },
-            { displayName: Translation.tr("Windows, compositor blur"), icon: "blur_on", value: "compositor" }
+            { displayName: Translation.tr("Windows, blurred"), icon: "blur_on", value: "compositor" }
         ]
     }
 

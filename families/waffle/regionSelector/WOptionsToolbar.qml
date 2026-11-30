@@ -10,6 +10,7 @@ import qs.services
 // Windows 11 style options toolbar for region selector — unified snip controls.
 WPane {
     id: root
+    followWindow: true
 
     property var action
     property var selectionMode

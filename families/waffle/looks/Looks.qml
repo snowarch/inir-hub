@@ -30,6 +30,8 @@ Singleton {
     property bool useMaterial: root.editorialEverywhere || (Config.options?.waffles?.theming?.useMaterialColors ?? false)
     // Glass mode: aurora/angel active (not iNiR which has its own aesthetic)
     readonly property bool glassActive: root.auroraEverywhere && !root.inirEverywhere
+    // a pane drawn as a Crystal slab: its content lies inside the slab's walls
+    readonly property bool crystal: root.glassActive && root.useMaterial && Appearance.crystalEverywhere
 
     readonly property bool effectsEnabled: Appearance.effectsEnabled
     // Waffle Next floats the taskbar off its edge; barReach is the room it takes there, its gap included
@@ -332,7 +334,7 @@ Singleton {
         property color accentHover: Appearance.colors.colPrimaryHover
         property color accentActive: Appearance.colors.colPrimaryActive
         property color accentUnfocused: root.useMaterial 
-            ? Appearance.colors.colOutline 
+            ? (root.glassActive ? colors.subfg : Appearance.colors.colOutline)
             : (root.dark ? root.darkColors.accentUnfocused : root.lightColors.accentUnfocused)
         property color accentFg: ColorUtils.isDark(accent) ? "#FFFFFF" : "#000000"
         property color selection: Appearance.colors.colPrimaryContainer
