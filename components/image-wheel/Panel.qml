@@ -25,7 +25,7 @@ Scope {
         { id: "avif", label: "AVIF" }
     ]
     // Only these get a Ctrl+C pressed for them; anywhere else (a terminal!) the wheel reads the clipboard as it is.
-    readonly property var fileManagers: ["org.gnome.nautilus", "nautilus", "nemo", "thunar", "org.xfce.thunar",
+    readonly property var fileManagers: ["inir-files", "org.gnome.nautilus", "nautilus", "nemo", "thunar", "org.xfce.thunar",
         "org.kde.dolphin", "dolphin", "pcmanfm", "pcmanfm-qt", "caja"]
 
     function toggle(): void {
