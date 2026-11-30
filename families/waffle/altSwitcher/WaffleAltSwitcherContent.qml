@@ -485,6 +485,7 @@ Item {
                             windowId: skewSlice.modelData?.id ?? -1
                             active: WaffleState.altSwitcherOpen
                             live: skewSlice.ListView.isCurrentItem
+                            masked: true
                         }
 
                         Rectangle {
