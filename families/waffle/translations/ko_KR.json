@@ -290,7 +290,6 @@
   "Show upcoming events": "다가오는 이벤트 표시",
   "Show update icon when packages exceed this": "패키지가 이 값을 초과하면 업데이트 아이콘 표시",
   "Show warning color when packages exceed this": "패키지가 이 값을 초과하면 경고 색상 표시",
-  "Sign out": "로그아웃",
   "Single Alt+Tab switches instantly without UI": "단일 Alt+Tab은 UI 없이 즉시 전환됩니다.",
   "Size preset": "크기 사전 설정",
   "Slower is smaller and cleaner": "느릴수록 더 작고 깨끗해집니다.",
@@ -594,6 +593,5 @@
   "Firmware settings": "펌웨어 설정",
   "Up for %1": "%1 동안 켜짐",
   "Jump to a letter": "문자로 이동",
-  "Copy text or an image and it shows up here": "텍스트나 이미지를 복사하면 여기에 표시됩니다",
-  "Link": "링크"
+  "Copy text or an image and it shows up here": "텍스트나 이미지를 복사하면 여기에 표시됩니다"
 }

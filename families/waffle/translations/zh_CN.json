@@ -290,7 +290,6 @@
   "Show upcoming events": "显示即将举行的活动",
   "Show update icon when packages exceed this": "当软件包超出此范围时显示更新图标",
   "Show warning color when packages exceed this": "当包裹超出此范围时显示警告颜色",
-  "Sign out": "退出",
   "Single Alt+Tab switches instantly without UI": "单次 Alt+Tab 即时切换，无需 UI",
   "Size preset": "尺寸预设",
   "Slower is smaller and cleaner": "越慢越小、越干净",
@@ -594,6 +593,5 @@
   "Firmware settings": "固件设置",
   "Up for %1": "已运行 %1",
   "Jump to a letter": "跳转到字母",
-  "Copy text or an image and it shows up here": "复制文字或图片后会显示在这里",
-  "Link": "链接"
+  "Copy text or an image and it shows up here": "复制文字或图片后会显示在这里"
 }

@@ -290,7 +290,6 @@
   "Show upcoming events": "Показати майбутні події",
   "Show update icon when packages exceed this": "Показувати значок оновлення, коли пакети перевищують це значення",
   "Show warning color when packages exceed this": "Показувати колір попередження, якщо пакети перевищують це значення",
-  "Sign out": "Вийти",
   "Single Alt+Tab switches instantly without UI": "Одинарний Alt+Tab миттєво перемикається без інтерфейсу користувача",
   "Size preset": "Попередній розмір",
   "Slower is smaller and cleaner": "Повільніший – менший і чистіший",
@@ -594,6 +593,5 @@
   "Firmware settings": "Налаштування мікропрограми",
   "Up for %1": "Працює %1",
   "Jump to a letter": "Перейти до літери",
-  "Copy text or an image and it shows up here": "Скопіюйте текст або зображення, і воно з’явиться тут",
-  "Link": "Посилання"
+  "Copy text or an image and it shows up here": "Скопіюйте текст або зображення, і воно з’явиться тут"
 }

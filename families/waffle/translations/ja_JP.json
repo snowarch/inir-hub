@@ -290,7 +290,6 @@
   "Show upcoming events": "今後のイベントを表示する",
   "Show update icon when packages exceed this": "パッケージがこれを超える場合に更新アイコンを表示する",
   "Show warning color when packages exceed this": "パッケージがこれを超える場合に警告色を表示する",
-  "Sign out": "サインアウト",
   "Single Alt+Tab switches instantly without UI": "1 回の Alt+Tab で UI なしで瞬時に切り替わります",
   "Size preset": "サイズプリセット",
   "Slower is smaller and cleaner": "遅いほど小さくてきれいです",
@@ -594,6 +593,5 @@
   "Firmware settings": "ファームウェア設定",
   "Up for %1": "起動から %1",
   "Jump to a letter": "文字へ移動",
-  "Copy text or an image and it shows up here": "テキストや画像をコピーするとここに表示されます",
-  "Link": "リンク"
+  "Copy text or an image and it shows up here": "テキストや画像をコピーするとここに表示されます"
 }

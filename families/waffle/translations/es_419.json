@@ -290,7 +290,6 @@
   "Show upcoming events": "Mostrar próximos eventos",
   "Show update icon when packages exceed this": "Mostrar icono de actualización cuando los paquetes superen esto",
   "Show warning color when packages exceed this": "Mostrar color de advertencia cuando los paquetes exceden esto",
-  "Sign out": "Cerrar sesión",
   "Single Alt+Tab switches instantly without UI": "Un solo Alt+Tab cambia instantáneamente sin interfaz de usuario",
   "Size preset": "Tamaño preestablecido",
   "Slower is smaller and cleaner": "Más lento es más pequeño y más limpio",
@@ -594,6 +593,5 @@
   "Firmware settings": "Ajustes del firmware",
   "Up for %1": "Encendido hace %1",
   "Jump to a letter": "Ir a una letra",
-  "Copy text or an image and it shows up here": "Copia un texto o una imagen y aparecerá aquí",
-  "Link": "Enlace"
+  "Copy text or an image and it shows up here": "Copia un texto o una imagen y aparecerá aquí"
 }

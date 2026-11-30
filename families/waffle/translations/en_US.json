@@ -290,7 +290,6 @@
   "Show upcoming events": "Show upcoming events",
   "Show update icon when packages exceed this": "Show update icon when packages exceed this",
   "Show warning color when packages exceed this": "Show warning color when packages exceed this",
-  "Sign out": "Sign out",
   "Single Alt+Tab switches instantly without UI": "Single Alt+Tab switches instantly without UI",
   "Size preset": "Size preset",
   "Slower is smaller and cleaner": "Slower is smaller and cleaner",
@@ -594,6 +593,5 @@
   "Firmware settings": "Firmware settings",
   "Up for %1": "Up for %1",
   "Jump to a letter": "Jump to a letter",
-  "Copy text or an image and it shows up here": "Copy text or an image and it shows up here",
-  "Link": "Link"
+  "Copy text or an image and it shows up here": "Copy text or an image and it shows up here"
 }

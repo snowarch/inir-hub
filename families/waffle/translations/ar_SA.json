@@ -290,7 +290,6 @@
   "Show upcoming events": "عرض الأحداث القادمة",
   "Show update icon when packages exceed this": "إظهار أيقونة التحديث عندما تتجاوز الحزم هذا الحد",
   "Show warning color when packages exceed this": "إظهار لون التحذير عندما تتجاوز العبوات هذا الحد",
-  "Sign out": "تسجيل الخروج",
   "Single Alt+Tab switches instantly without UI": "Alt+Tab واحد يقوم بالتبديل على الفور بدون واجهة المستخدم",
   "Size preset": "الحجم محدد مسبقًا",
   "Slower is smaller and cleaner": "أبطأ أصغر وأنظف",
@@ -594,6 +593,5 @@
   "Firmware settings": "إعدادات البرنامج الثابت",
   "Up for %1": "يعمل منذ %1",
   "Jump to a letter": "انتقل إلى حرف",
-  "Copy text or an image and it shows up here": "انسخ نصًا أو صورة وسيظهر هنا",
-  "Link": "رابط"
+  "Copy text or an image and it shows up here": "انسخ نصًا أو صورة وسيظهر هنا"
 }

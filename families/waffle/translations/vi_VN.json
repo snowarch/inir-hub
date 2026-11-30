@@ -290,7 +290,6 @@
   "Show upcoming events": "Hiển thị các sự kiện sắp tới",
   "Show update icon when packages exceed this": "Hiển thị biểu tượng cập nhật khi các gói vượt quá mức này",
   "Show warning color when packages exceed this": "Hiển thị màu cảnh báo khi gói vượt quá mức này",
-  "Sign out": "Đăng xuất",
   "Single Alt+Tab switches instantly without UI": "Alt+Tab đơn chuyển đổi ngay lập tức mà không cần giao diện người dùng",
   "Size preset": "Kích thước đặt trước",
   "Slower is smaller and cleaner": "Chậm hơn là nhỏ hơn và sạch hơn",
@@ -594,6 +593,5 @@
   "Firmware settings": "Cài đặt firmware",
   "Up for %1": "Đã bật %1",
   "Jump to a letter": "Chuyển đến chữ cái",
-  "Copy text or an image and it shows up here": "Sao chép văn bản hoặc hình ảnh và nó sẽ hiện ở đây",
-  "Link": "Liên kết"
+  "Copy text or an image and it shows up here": "Sao chép văn bản hoặc hình ảnh và nó sẽ hiện ở đây"
 }

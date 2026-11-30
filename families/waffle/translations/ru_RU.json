@@ -290,7 +290,6 @@
   "Show upcoming events": "Показать предстоящие события",
   "Show update icon when packages exceed this": "Показывать значок обновления, когда пакеты превышают это значение",
   "Show warning color when packages exceed this": "Показывать предупреждающий цвет, когда количество пакетов превышает это значение",
-  "Sign out": "Выйти",
   "Single Alt+Tab switches instantly without UI": "Одиночное нажатие Alt+Tab мгновенно переключается без пользовательского интерфейса.",
   "Size preset": "Предустановка размера",
   "Slower is smaller and cleaner": "Чем медленнее, тем меньше и чище",
@@ -594,6 +593,5 @@
   "Firmware settings": "Настройки прошивки",
   "Up for %1": "Работает %1",
   "Jump to a letter": "Перейти к букве",
-  "Copy text or an image and it shows up here": "Скопируйте текст или изображение, и оно появится здесь",
-  "Link": "Ссылка"
+  "Copy text or an image and it shows up here": "Скопируйте текст или изображение, и оно появится здесь"
 }
