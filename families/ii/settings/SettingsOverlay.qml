@@ -70,9 +70,9 @@ Scope {
                     width: shown ? panel.width : 0
                     height: shown ? panel.height : 0
                 }
-                Region {
-                    item: panel.nativeBlur && root.settingsOpen && card.color.a < 0.999 ? card : noBlur
-                    radius: card.radius
+                SurfaceBlurRegion {
+                    plate: card
+                    active: panel.nativeBlur && root.settingsOpen && card.color.a < 0.999
                 }
             }
             BackgroundEffect.blurRegion: CompositorService.blurRegions && panel.nativeBlur ? nativeBlurRegion : null
@@ -96,7 +96,10 @@ Scope {
             Rectangle {
                 anchors.fill: parent
                 color: Appearance.colors.colScrim
-                opacity: root.settingsOpen ? (panel.look.scrimDim ?? 35) / 100 : 0
+                opacity: root.settingsOpen
+                    ? Math.max((panel.look.scrimDim ?? 35) / 100,
+                        Appearance.umbrielNativeGlass && panel.nativeBlur && panel.backdropWanted ? 0.04 : 0)
+                    : 0
                 visible: opacity > 0
                 Behavior on opacity {
                     enabled: Appearance.animationsEnabled

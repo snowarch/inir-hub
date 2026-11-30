@@ -1,8 +1,9 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.36.24",
+    "version": "2.36.25",
     "changes": {
-    "2.36.24": ["Crystal style: cut glass that refracts the wallpaper, with its own editor", "Crystal bars, dock, sidebars, menus, overview and widgets"],
+    "2.36.25": ["Crystal style: cut glass that refracts the wallpaper, with its own editor", "Crystal bars, dock, sidebars, menus, overview and widgets"],
+    "2.36.24": ["Shape-aware compositor glass, rounded menus and tooltips, and crisp M3 task icons"],
     "2.36.23": ["Adjustable grouped frames and curved dock notches", "Native compositor glass on Material surfaces, with opacity control; dock edit grips stay in edit mode"],
     "2.36.22": ["Framed mode joins the horizontal M3 bar and dock to a continuous screen frame."],
     "2.36.19": ["Edit Desktop has a wallpaper strip with live preview and a separate remembered arrangement"],

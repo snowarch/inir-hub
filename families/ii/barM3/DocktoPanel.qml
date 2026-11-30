@@ -8,7 +8,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Effects
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
+import QtQuick.Window
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
@@ -248,21 +248,16 @@ Item {
                                 source: Quickshell.iconPath(
                                     AppSearch.guessIcon(slotItem.appId), "image-missing")
                                 implicitSize: root.iconSize
-                            }
-
-                            Loader {
-                                active: Config.options.material.dock.monochromeIcons
-                                anchors.fill: pinnedIcon
-                                sourceComponent: Item {
-                                    Desaturate {
-                                        id: desat; visible: false
-                                        anchors.fill: parent
-                                        source: pinnedIcon; desaturation: 0.8
-                                    }
-                                    ColorOverlay {
-                                        anchors.fill: desat; source: desat
-                                        color: ColorUtils.transparentize(Appearance.colors.colPrimary, 0.9)
-                                    }
+                                readonly property real rasterScale: Math.max(1, Screen.devicePixelRatio)
+                                backer.sourceSize: Qt.size(Math.ceil(actualSize * rasterScale), Math.ceil(actualSize * rasterScale))
+                                layer.enabled: Config.options.material.dock.monochromeIcons
+                                layer.textureSize: Qt.size(Math.ceil(width * rasterScale), Math.ceil(height * rasterScale))
+                                layer.smooth: true
+                                layer.effect: MultiEffect {
+                                    autoPaddingEnabled: false
+                                    saturation: -0.8
+                                    colorization: 0.1
+                                    colorizationColor: Appearance.colors.colPrimary
                                 }
                             }
 
@@ -456,21 +451,16 @@ Item {
                                 source: Quickshell.iconPath(
                                     AppSearch.guessIcon(activeSlot.modelData.appId), "image-missing")
                                 implicitSize: root.iconSize
-                            }
-
-                            Loader {
-                                active: Config.options.material.dock.monochromeIcons
-                                anchors.fill: activeIcon
-                                sourceComponent: Item {
-                                    Desaturate {
-                                        id: desat2; visible: false
-                                        anchors.fill: parent
-                                        source: activeIcon; desaturation: 0.8
-                                    }
-                                    ColorOverlay {
-                                        anchors.fill: desat2; source: desat2
-                                        color: ColorUtils.transparentize(Appearance.colors.colPrimary, 0.9)
-                                    }
+                                readonly property real rasterScale: Math.max(1, Screen.devicePixelRatio)
+                                backer.sourceSize: Qt.size(Math.ceil(actualSize * rasterScale), Math.ceil(actualSize * rasterScale))
+                                layer.enabled: Config.options.material.dock.monochromeIcons
+                                layer.textureSize: Qt.size(Math.ceil(width * rasterScale), Math.ceil(height * rasterScale))
+                                layer.smooth: true
+                                layer.effect: MultiEffect {
+                                    autoPaddingEnabled: false
+                                    saturation: -0.8
+                                    colorization: 0.1
+                                    colorizationColor: Appearance.colors.colPrimary
                                 }
                             }
 

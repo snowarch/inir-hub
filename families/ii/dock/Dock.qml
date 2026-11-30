@@ -200,14 +200,14 @@ Scope {
                 readonly property Item nativeBlurItem: root.isMacosStyle ? macBackground
                     : root.isIslandStyle ? dockIslandBackground : dockVisualBackground
 
-                property Region nativeBlurRegion: Region {
-                    item: dockRoot.nativeBlurActive && !root.isNotchStyle ? dockRoot.nativeBlurItem : null
-                    radius: dockRoot.nativeBlurItem?.radius ?? 0
+                property SurfaceBlurRegion nativeBlurRegion: SurfaceBlurRegion {
+                    plate: dockRoot.nativeBlurItem
+                    active: dockRoot.nativeBlurActive && !root.isNotchStyle
                 }
                 // ext-background-effect regions only where the compositor takes them (Niri); Umbriel blurs by layer rules.
                 MaterialContourRegion {
                     id: notchRegion
-                    enabled: root.isNotchStyle && dockRoot.nativeBlurActive
+                    enabled: CompositorService.blurRegions && root.isNotchStyle && dockRoot.nativeBlurActive
                     contour: notchLoader.item
                     origin: {
                         // Include the animated dock translation, not merely its rest geometry.
@@ -478,6 +478,7 @@ Scope {
                                     active: root.isNotchStyle && dockVisualBackground.visible
                                     sourceComponent: MaterialFrameContour {
                                         fill: dockVisualBackground.surfaceColor
+                                        glassEdge: dockRoot.nativeBlurActive
                                         corner: 0
                                         topDepth: 0
                                         rightDepth: 0

@@ -153,15 +153,34 @@ Scope {
                     && Appearance.useCompositorBlur("bar", Appearance.blurTopology.islandsUnion)
                     && !Appearance.gameModeMinimal
                 property Region nativeBlurRegion: Region {
-                    Region { item: barRoot.nativeBlurActive && barContent.blurItems[0]?.visible
-                        && barContent.blurItems[0]?.color.a > 0 ? barContent.blurItems[0] : null
-                        radius: barContent.blurItems[0]?.radius ?? 0 }
-                    Region { item: barRoot.nativeBlurActive && barContent.blurItems[1]?.visible
-                        && barContent.blurItems[1]?.color.a > 0 ? barContent.blurItems[1] : null
-                        radius: barContent.blurItems[1]?.radius ?? 0 }
-                    Region { item: barRoot.nativeBlurActive && barContent.blurItems[2]?.visible
-                        && barContent.blurItems[2]?.color.a > 0 ? barContent.blurItems[2] : null
-                        radius: barContent.blurItems[2]?.radius ?? 0 }
+                    SurfaceBlurRegion {
+                        plate: barContent.blurItems[0] ?? null
+                        active: barRoot.nativeBlurActive && (plate?.color.a ?? 0) > 0
+                    }
+                    SurfaceBlurRegion {
+                        plate: barContent.blurItems[1] ?? null
+                        active: barRoot.nativeBlurActive && (plate?.color.a ?? 0) > 0
+                    }
+                    CornerBlurRegion {
+                        plate: leftPillCorner
+                        active: barRoot.nativeBlurActive && leftPillCorner.visible
+                    }
+                    CornerBlurRegion {
+                        plate: rightPillCorner
+                        active: barRoot.nativeBlurActive && rightPillCorner.visible
+                    }
+                    CornerBlurRegion {
+                        plate: roundDecorators.item?.leftPlate ?? null
+                        active: barRoot.nativeBlurActive && roundDecorators.active
+                    }
+                    CornerBlurRegion {
+                        plate: roundDecorators.item?.rightPlate ?? null
+                        active: barRoot.nativeBlurActive && roundDecorators.active
+                    }
+                    SurfaceBlurRegion {
+                        plate: barContent.blurItems[2] ?? null
+                        active: barRoot.nativeBlurActive && (plate?.color.a ?? 0) > 0
+                    }
                 }
                 BackgroundEffect.blurRegion: CompositorService.blurRegions && nativeBlurActive ? nativeBlurRegion : null
 
@@ -323,10 +342,10 @@ Scope {
 
                     RoundCorner {
                         id: leftPillCorner
-                        visible: !barRoot.nativeBlurActive && !barRoot.framed && barContent.centerOnly && showBarBackground && Config.options.material.bar.m3.cornerStyle === 0
+                        visible: !barRoot.framed && barContent.centerOnly && showBarBackground && Config.options.material.bar.m3.cornerStyle === 0
                         x: barContent.centerPillX - implicitSize
                         implicitSize: Appearance.rounding.screenRounding
-                        color: Appearance.colors.colLayer0
+                        color: barContent.glassFill
                         corner: RoundCorner.CornerEnum.TopRight
 
                         states: State {
@@ -402,10 +421,10 @@ Scope {
 
                     RoundCorner {
                         id: rightPillCorner
-                        visible: !barRoot.nativeBlurActive && !barRoot.framed && barContent.centerOnly && showBarBackground && Config.options.material.bar.m3.cornerStyle === 0
+                        visible: !barRoot.framed && barContent.centerOnly && showBarBackground && Config.options.material.bar.m3.cornerStyle === 0
                         x: barContent.centerPillX + barContent.centerPillWidth
                         implicitSize: Appearance.rounding.screenRounding
-                        color: Appearance.colors.colLayer0
+                        color: barContent.glassFill
                         corner: RoundCorner.CornerEnum.TopLeft
 
                         states: State {
@@ -438,7 +457,7 @@ Scope {
                             bottom: undefined
                         }
                         height: Appearance.rounding.screenRounding
-                        active: !barRoot.nativeBlurActive && !barRoot.framed && showBarBackground && Config.options.material.bar.m3.cornerStyle === 0 && !barContent.centerOnly// Hug
+                        active: !barRoot.framed && showBarBackground && Config.options.material.bar.m3.cornerStyle === 0 && !barContent.centerOnly// Hug
 
                         states: State {
                             name: "bottom"
@@ -455,6 +474,8 @@ Scope {
                         }
 
                         sourceComponent: Item {
+                            property alias leftPlate: leftCorner
+                            property alias rightPlate: rightCorner
                             implicitHeight: Appearance.rounding.screenRounding
                             RoundCorner {
                                 id: leftCorner
@@ -465,7 +486,7 @@ Scope {
                                 }
 
                                 implicitSize: Appearance.rounding.screenRounding
-                                color: showBarBackground ? Appearance.colors.colLayer0 : "transparent"
+                                color: showBarBackground ? barContent.glassFill : "transparent"
 
                                 corner: RoundCorner.CornerEnum.TopLeft
                                 states: State {
@@ -484,7 +505,7 @@ Scope {
                                     bottom: Config.options.material.bar.bottom ? parent.bottom : undefined
                                 }
                                 implicitSize: Appearance.rounding.screenRounding
-                                color: showBarBackground ? Appearance.colors.colLayer0 : "transparent"
+                                color: showBarBackground ? barContent.glassFill : "transparent"
 
                                 corner: RoundCorner.CornerEnum.TopRight
                                 states: State {

@@ -92,9 +92,9 @@ Scope {
                 }
                 color: "transparent"
 
-                property Region nativeBlurRegion: Region {
-                    item: barContent.nativeBlurActive ? barContent.backgroundItem : emptyMask
-                    radius: barContent.backgroundItem.radius
+                property SurfaceBlurRegion nativeBlurRegion: SurfaceBlurRegion {
+                    plate: barContent.backgroundItem
+                    active: barContent.nativeBlurActive
                 }
                 // ext-background-effect regions only where the compositor takes them (Niri); Umbriel blurs by layer rules.
                 BackgroundEffect.blurRegion: CompositorService.blurRegions ? nativeBlurRegion : null
