@@ -15,8 +15,8 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: 14
 
-    readonly property var presetNames: ({ crystal: Translation.tr("Crystal"), clear: Translation.tr("Clear"), frost: Translation.tr("Frost"),
-        liquid: Translation.tr("Liquid"), ember: Translation.tr("Ember"), quiet: Translation.tr("Quiet") })
+    readonly property var presetNames: ({ crystal: Translation.tr("Crystal"), clear: Translation.tr("Clear glass"), frost: Translation.tr("Frost"),
+        liquid: Translation.tr("Liquid"), ember: Translation.tr("Ember"), quiet: Translation.tr("Soft") })
 
     component SliderRow: ColumnLayout {
         id: row
@@ -190,7 +190,7 @@ ColumnLayout {
         SliderRow { key: "lean"; label: Translation.tr("Perspective"); description: Translation.tr("How far the face sits above its walls") }
         SliderRow { key: "refraction"; label: Translation.tr("Refraction"); to: 200; description: Translation.tr("How far the edge bends what is behind") }
         SliderRow { key: "dispersion"; label: Translation.tr("Dispersion"); description: Translation.tr("Rainbow where the wall bends light") }
-        SliderRow { key: "light"; label: Translation.tr("Light"); to: 150; description: Translation.tr("How bright the edges shine") }
+        SliderRow { key: "light"; label: Translation.tr("Edge light"); to: 150; description: Translation.tr("How bright the edges shine") }
         SliderRow { key: "iridescence"; label: Translation.tr("Iridescence"); to: 150; description: Translation.tr("Coloured light across the face") }
         SliderRow { key: "angle"; label: Translation.tr("Light angle"); to: 360; suffix: "°"; description: Translation.tr("Where the light comes from") }
     }

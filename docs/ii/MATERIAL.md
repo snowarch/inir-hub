@@ -1,6 +1,6 @@
 # Material
 
-Material (ii) is the default family: a bar on an edge, two sidebars, a dock and an overview, in nine global styles.
+Material (ii) is the default family: a bar on an edge, two sidebars, a dock and an overview, in ten global styles.
 Everything here is set in **Settings**, which opens with **Super+,**.
 
 <!-- preview shot=material-bar -->
@@ -69,9 +69,12 @@ The background opacity control changes the tint, not the opacity of text or icon
 
 ## Its looks
 
-**Settings › Themes › Global Style** changes the whole family at once: Material, Cards, Aurora, Inir, Angel, Regalia,
-ZZZ, Cookie Shapes or [Editorial](EDITORIAL_STYLE.md). Some styles bring their own editor on the same page. Colours
-follow the wallpaper or a colour theme: [Colours and themes](THEMING_PRESETS.md).
+**Settings › Themes › Global Style** changes the whole family at once: Material, Cards, Aurora, Crystal, Inir, Angel,
+Regalia, ZZZ, Cookie Shapes or [Editorial](EDITORIAL_STYLE.md). Some styles bring their own editor on the same page.
+Crystal is cut glass: a clear face over thick walls that bend the wallpaper and split it into a rainbow. Its editor
+picks a recipe (Crystal, Clear glass, Frost, Liquid, Ember, Soft), the colour of the light, and every part of the glass:
+blur, tint, walls, perspective, refraction, dispersion and light. It bends the wallpaper; with **Windows, compositor
+blur** it lies over the windows, blurred by the compositor (Niri). Colours follow the wallpaper or a colour theme: [Colours and themes](THEMING_PRESETS.md).
 
 ## Common changes
 
