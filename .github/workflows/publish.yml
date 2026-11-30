@@ -4,9 +4,10 @@ name: Publish
 # secret (a fine-grained token on snowarch/inir-site with Contents: read and write) asks for that deploy at once, and a
 # token that stopped working fails this run instead of passing in silence. Without it the site's own schedule picks
 # main up, which GitHub runs late (hours, measured 11-03), so the token is the path that counts.
+# A push to prerelease rebuilds inir.space/hub/prerelease, which a base on its prerelease branch reads.
 on:
   push:
-    branches: [main]
+    branches: [main, prerelease]
   workflow_dispatch:
 
 permissions:
