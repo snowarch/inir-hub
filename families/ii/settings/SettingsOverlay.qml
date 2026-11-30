@@ -84,6 +84,7 @@ Scope {
                 visible: active && root.settingsOpen
                 sourceComponent: GlassBackground {
                     radius: 0
+                    crystal: false
                     forceBackdrop: true
                     blurStrength: (panel.look.backdropBlur ?? 0) / 100
                     screenWidth: panel.width
