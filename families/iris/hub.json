@@ -1,7 +1,10 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.159",
+  "version": "2.33.160",
   "changes": {
+    "2.33.160": [
+      "Words this family shares with the rest of the shell read the same everywhere, in every language"
+    ],
     "2.33.159": ["Liquid glass: every body is a lens over the wallpaper, as Rin draws it, with recipes and every part adjustable"],
     "2.33.157": ["Customize Desktop: softer wallpaper edges, a grouped widget inspector and one large preview per preset"],
     "2.33.156": [

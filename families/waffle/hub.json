@@ -1,7 +1,10 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.34.42",
+    "version": "2.34.43",
     "changes": {
+    "2.34.43": [
+      "Words this family shares with the rest of the shell read the same everywhere, in every language"
+    ],
     "2.34.42": ["Liquid glass on the taskbar and its panels, picked with Material's style"],
     "2.34.41": ["Keep compositor blur inside rounded popup edges"],
     "2.34.39": ["Edit Desktop stages the native clock and wallpapers, with undo and redo for the clock"],

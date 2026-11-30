@@ -23,7 +23,7 @@ The kind sets the native file and its rules: `widget.json` (`hub-widgets.md`), `
 
 The listing. Its fields:
 
-- `version`: `x.y.z`. A widget's and a web app's native `version` must equal it; CI checks both.
+- `version`: `x.y.z`. The native file's `version` must equal it, except in a theme; CI checks both.
 - `summary`: 8 to 80 characters, what it does.
 - `description`: optional, up to 600 characters. A `description` in the native file is used first.
 - `authors`: GitHub handles. `license`: an SPDX id. `tags`: up to 6 lowercase words.
