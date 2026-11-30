@@ -164,7 +164,7 @@ PopupWindow {
             border.color: Appearance.zzzEverywhere ? "transparent"
                 : Appearance.angelEverywhere ? Appearance.angel.colBorder
                 : Appearance.inirEverywhere ? Appearance.inir.colBorder
-                : Appearance.colors.colLayer0Border
+                : Appearance.glassBorder(Appearance.colors.colLayer0Border, root.nativeBlurActive)
             Behavior on border.width {
                 enabled: Appearance.animationsEnabled
                 NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }

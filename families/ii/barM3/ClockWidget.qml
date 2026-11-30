@@ -97,7 +97,7 @@ BarWidgetSwitcher {
                             ? Appearance.font.pixelSize.smallest - 2
                             : (root._timePixelSize > 0
                                 ? root._timePixelSize : Appearance.font.pixelSize.small)
-                        color: Appearance.colors.colPrimary
+                        color: M3Palette.pillInk("clockWidget")
                         text: modelData.padStart(2, "0")
                     }
                 }
@@ -131,7 +131,7 @@ BarWidgetSwitcher {
                 font.pixelSize: root._datePixelSize > 0
                     ? root._datePixelSize : Appearance.font.pixelSize.small
                 color: Appearance.colors.colOnLayer1
-                text: DateTime.longDate ?? ""
+                text: DateTime.date
             }
             StyledText {
                 visible: root.showDate

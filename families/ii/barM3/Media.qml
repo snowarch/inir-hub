@@ -81,7 +81,7 @@ Item {
                 Config.options.material.bar.m3.media.maxWidth
             )
         )
-    implicitHeight: vertical ? (isMaterial ? 32 : mediaCircProg.implicitHeight) : Appearance.sizes.barHeight
+    implicitHeight: vertical ? (!root.shouldShow ? 0 : isMaterial ? 32 : mediaCircProg.implicitHeight) : Appearance.sizes.barHeight
 
     Timer {
         running: activePlayer?.playbackState == MprisPlaybackState.Playing
@@ -150,8 +150,9 @@ Item {
             anchor {
                 window: root.QsWindow.window
                 item: root
-                edges: (Config.options?.material?.bar?.bottom ?? false) ? Edges.Top : Edges.Bottom
-                gravity: (Config.options?.material?.bar?.bottom ?? false) ? Edges.Top : Edges.Bottom
+                edges: BarEdge.inward
+                gravity: BarEdge.inward
+                adjustment: BarEdge.vertical ? PopupAdjustment.SlideY : PopupAdjustment.SlideX
             }
             implicitWidth: mediaPopupContent.width + Appearance.sizes.elevationMargin * 2
             implicitHeight: mediaPopupContent.height + Appearance.sizes.elevationMargin * 2
@@ -172,7 +173,7 @@ Item {
                 }
                 opacity: presented ? 1 : 0
                 scale: presented ? 1 : 0.975
-                transformOrigin: (Config.options?.material?.bar?.bottom ?? false) ? Item.Bottom : Item.Top
+                transformOrigin: BarEdge.popupOrigin
                 Behavior on opacity {
                     enabled: Appearance.animationsEnabled
                     NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
@@ -224,21 +225,52 @@ Item {
         }
     }
 
-    // Vertical Material
-    Rectangle {
-        visible: root.vertical && root.isMaterial
+    // Vertical Material: the artwork, ringed by the track's progress
+    Loader {
+        active: root.vertical && root.isMaterial
+        visible: active
         anchors.centerIn: parent
-        color: root.mediaContainer
-        radius: Appearance.rounding.full
-        implicitWidth: 32
-        implicitHeight: 32
+        sourceComponent: Item {
+            implicitWidth: 32
+            implicitHeight: 32
 
-        MaterialSymbol {
-            anchors.centerIn: parent
-            fill: 1
-            text: root.activePlayer?.isPlaying ? "pause" : "music_note"
-            iconSize: Appearance.font.pixelSize.normal
-            color: root.mediaInk
+            CircularProgress {
+                anchors.fill: parent
+                visible: root.hasTrack
+                implicitSize: 32
+                lineWidth: 2
+                value: MprisController.lengthOf(root.activePlayer) > 0 ? MprisController.positionOf(root.activePlayer) / MprisController.lengthOf(root.activePlayer) : 0
+                colPrimary: root.mediaInk
+                colSecondary: ColorUtils.applyAlpha(root.mediaInk, 0.2)
+                enableAnimation: false
+            }
+            Rectangle {
+                id: verticalArt
+                anchors.centerIn: parent
+                width: 24
+                height: 24
+                radius: 12
+                color: root.mediaContainer
+                MediaCrossSlideImage {
+                    anchors.fill: parent
+                    visible: root.hasTrack
+                    source: root.displayedArtFilePath
+                    transitionKey: root.artworkTransitionKey
+                    downloaded: root.artDownloaded
+                    artRadius: verticalArt.radius
+                    placeholderColor: root.mediaContainer
+                    iconColor: root.mediaInk
+                    iconSize: Appearance.font.pixelSize.normal
+                }
+                MaterialSymbol {
+                    anchors.centerIn: parent
+                    visible: !root.hasTrack
+                    fill: 1
+                    text: "music_note"
+                    iconSize: Appearance.font.pixelSize.normal
+                    color: root.mediaInk
+                }
+            }
         }
     }
 

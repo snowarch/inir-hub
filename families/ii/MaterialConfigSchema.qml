@@ -9,10 +9,13 @@ JsonObject {
         property int width: 8
         property int radius: 24
         property int joinRadius: 28
+        property int bodyRadius: -1 // corners of the bar's and dock's bodies; -1: the frame's own radius
+        property int smoothing: 100 // how gently every curve leaves its straight, %: 0 a circular arc, 100 continuous
         property bool groupedBar: true
         property bool reserveSpace: true
     }
     property int glassOpacity: 72
+    property int glassEdge: 8 // strength of the light on a native glass edge, %
     property bool framed: false // M3 bar and dock share a continuous desktop frame
     property int factoryLook: 1 // the factory look a file was moved to (ConfigMigrations.js)
     property JsonObject bar: JsonObject {
@@ -224,7 +227,7 @@ JsonObject {
         property int height: 40 // Bar content height in px (pre-scale). 0 keeps the theme default (40). Range: 24–80.
         property real opacity: 1.0 // Background opacity (0–1). Lets you make the bar translucent without changing global style.
         property int cornerStyle: 1 // 0: Hug | 1: Float | 2: Plain rectangle
-        property string appearanceStyle: "m3" // "classic" | "islands" (separate floating groups; works in both horizontal and vertical bar) | "scenic" (gradient scrim) | "frame" (outlined floating frame) | "m3" (no bar surface; each section is a colLayer0 capsule and each module wears a Material 3 tonal container) | "pill" (morphing centre island, see bar.pill). Horizontal bar only, except islands.
+        property string appearanceStyle: "m3" // "classic" | "islands" (separate floating groups; works in both horizontal and vertical bar) | "scenic" (gradient scrim) | "frame" (outlined floating frame) | "m3" (no bar surface; each section is a colLayer0 capsule and each module wears a Material 3 tonal container) | "pill" (morphing centre island, see bar.pill). Horizontal bar only, except islands and m3.
         property int customRounding: -1 // -1: use global theme rounding | 0+: override bar rounding (px)
         property bool floatStyleShadow: true // Show shadow behind bar when cornerStyle == 1 (Float)
         property bool borderless: true // true for no grouping of items

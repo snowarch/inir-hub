@@ -88,7 +88,7 @@ MouseArea {
                         Layout.alignment: Qt.AlignHCenter
                         Layout.topMargin: root.isCharging ? 2 : 4
                         font: batteryProgress.font
-                        text: root.percentage * 100
+                        text: Math.round(root.percentage * 100)
                         visible: root.percentage < 1
                     }
                 }

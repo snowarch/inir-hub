@@ -138,7 +138,7 @@ PopupWindow {
             border.color: Appearance.zzzEverywhere ? "transparent"
                 : Appearance.angelEverywhere ? Appearance.angel.colBorder
                 : Appearance.inirEverywhere ? Appearance.inir.colBorder
-                : Appearance.colors.colLayer0Border
+                : Appearance.glassBorder(Appearance.colors.colLayer0Border, root.nativeBlurActive)
             clip: true
 
             opacity: 0

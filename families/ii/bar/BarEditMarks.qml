@@ -23,6 +23,8 @@ Item {
     property var zones: []
     property var screenObject: null
     property bool barBottom: false
+    // A side bar: modules follow one another down it. Positions below are along the bar, whichever way it runs.
+    property bool vertical: false
 
     // Module slots in this item's coordinates, refreshed by a timer while idle (never mid-drag).
     property var slots: []
@@ -33,8 +35,11 @@ Item {
     property real py: 0
     readonly property real removeReach: 40
     readonly property bool removing: root.drag !== null
-        && (root.barBottom ? -root.py : root.py - root.height) > root.removeReach
-    readonly property var landing: (root.drag !== null && !root.removing) ? root._landing(root.px) : null
+        && (root.vertical ? (root.barBottom ? -root.px : root.px - root.width)
+            : (root.barBottom ? -root.py : root.py - root.height)) > root.removeReach
+    readonly property var landing: (root.drag !== null && !root.removing) ? root._landing(root.vertical ? root.py : root.px) : null
+    function _at(slot) { return root.vertical ? slot.y : slot.x }
+    function _length(slot) { return root.vertical ? slot.h : slot.w }
 
     readonly property string screenName: root.screenObject?.name ?? ""
     readonly property int animMs: Appearance.animationsEnabled ? Appearance.animation.elementMoveFast.duration : 0
@@ -48,13 +53,13 @@ Item {
             if (!rep) continue
             for (let i = 0; i < rep.count && i < ids.length; ++i) {
                 const host = rep.itemAt(i)
-                if (!host || !host.visible || !(host.width > 0)) continue
+                if (!host || !host.visible || !((root.vertical ? host.height : host.width) > 0)) continue
                 const holder = (host.items && host.items.length > 0) ? host.items[0] : host
                 const content = holder.item ?? null
                 const p = host.mapToItem(root, 0, 0)
                 out.push({
                     zone: z.name, index: i, id: ids[i], rtl: z.rtl === true, host: host,
-                    standIn: !content || !(content.implicitWidth >= 1) || content.visible === false,
+                    standIn: !content || !((root.vertical ? content.implicitHeight : content.implicitWidth) >= 1) || content.visible === false,
                     x: Math.round(p.x), y: Math.round(p.y), w: Math.round(host.width), h: Math.round(host.height)
                 })
             }
@@ -75,7 +80,7 @@ Item {
         onTriggered: root.refresh()
     }
 
-    // Where a drop at pointer x would land: the zone nearest to it and the slot among its modules.
+    // Where a drop at x along the bar would land: the zone nearest to it and the slot among its modules.
     function _landing(x) {
         const byZone = {}
         for (const s of root.slots) (byZone[s.zone] = byZone[s.zone] ?? []).push(s)
@@ -83,18 +88,17 @@ Item {
         for (const name of Object.keys(byZone)) {
             const list = byZone[name]
             let lo = 1e9, hi = -1e9
-            for (const s of list) { lo = Math.min(lo, s.x); hi = Math.max(hi, s.x + s.w) }
+            for (const s of list) { lo = Math.min(lo, root._at(s)); hi = Math.max(hi, root._at(s) + root._length(s)) }
             const d = x < lo ? lo - x : x > hi ? x - hi : 0
             if (d < bestD) { bestD = d; best = { zone: name, list: list } }
         }
         if (!best) return null
         const list = best.list, rtl = list[0].rtl
         let idx = 0
-        for (const s of list) if (rtl ? (s.x + s.w / 2 > x) : (s.x + s.w / 2 < x)) idx++
+        for (const s of list) if (rtl ? (root._at(s) + root._length(s) / 2 > x) : (root._at(s) + root._length(s) / 2 < x)) idx++
         const n = list.length
-        let cx
-        if (rtl) cx = idx < n ? list[idx].x + list[idx].w + 3 : list[n - 1].x - 3
-        else cx = idx < n ? list[idx].x - 3 : list[n - 1].x + list[n - 1].w + 3
+        const start = s => root._at(s) - 3, end = s => root._at(s) + root._length(s) + 3
+        const cx = idx < n ? (rtl ? end(list[idx]) : start(list[idx])) : (rtl ? start(list[n - 1]) : end(list[n - 1]))
         return { zone: best.zone, index: idx, x: cx, rtl: rtl }
     }
 
@@ -130,7 +134,7 @@ Item {
         anchors.fill: parent
         acceptedButtons: Qt.RightButton
         onPressed: ShellEditSession.openSheet("bar", "", root.screenName,
-            BarModules.screenRect(root, root.Window.window, root.screenObject, root.barBottom))
+            BarModules.screenRect(root, root.Window.window, root.screenObject, root.barBottom, root.vertical))
     }
 
     Repeater {
@@ -141,29 +145,29 @@ Item {
             readonly property bool lifted: root.drag !== null && root.drag.zone === modelData.zone
                 && root.drag.index === modelData.index
             readonly property var meta: BarModules.info(modelData.id)
-            // Modules after the caret in the landing zone step aside by the ghost's width.
+            // Modules after the caret in the landing zone step aside by the ghost's length.
             readonly property real shift: {
                 const l = root.landing
                 if (!l || lifted || l.zone !== modelData.zone) return 0
-                const after = l.rtl ? modelData.index >= l.index : modelData.index >= l.index
-                if (!after) return 0
-                return (l.rtl ? -1 : 1) * (ghost.width + 6)
+                if (modelData.index < l.index) return 0
+                return (l.rtl ? -1 : 1) * ((root.vertical ? ghost.height : ghost.width) + 6)
             }
             x: modelData.x; y: modelData.y; width: modelData.w; height: modelData.h
 
-            Translate { id: slide; x: mark.shift
-                Behavior on x { enabled: root.animMs > 0; NumberAnimation { duration: root.animMs; easing.type: Easing.OutCubic } } }
+            property real slid: mark.shift
+            Behavior on slid { enabled: root.animMs > 0; NumberAnimation { duration: root.animMs; easing.type: Easing.OutCubic } }
+            Translate { id: slide; x: root.vertical ? 0 : mark.slid; y: root.vertical ? mark.slid : 0 }
             transform: slide
             readonly property Item host: modelData.host
             onHostChanged: if (host) host.transform = [hostSlide]
             Component.onCompleted: if (host) host.transform = [hostSlide]
             Component.onDestruction: if (host) host.transform = []
-            Translate { id: hostSlide; x: slide.x }
+            Translate { id: hostSlide; x: slide.x; y: slide.y }
 
             Rectangle {
                 anchors.fill: parent
                 visible: !modelData.standIn
-                radius: Math.min(height / 2, Appearance.rounding.small)
+                radius: Math.min(width / 2, height / 2, Appearance.rounding.small)
                 color: mark.lifted ? ColorUtils.applyAlpha(Appearance.colors.colLayer0, 0.7) : "transparent"
                 border.width: 1
                 border.color: mark.lifted ? Appearance.colors.colPrimary : Appearance.colors.colOutline
@@ -199,6 +203,7 @@ Item {
                         text: mark.meta.icon; iconSize: Appearance.font.pixelSize.normal
                         color: Appearance.colors.colSubtext }
                     StyledText { anchors.verticalCenter: parent.verticalCenter
+                        visible: !root.vertical
                         text: mark.meta.name; font.pixelSize: Appearance.font.pixelSize.smaller
                         color: Appearance.colors.colSubtext }
                 }
@@ -207,7 +212,9 @@ Item {
             // Name on hover
             Rectangle {
                 visible: hover.hovered && !root.dragging && !modelData.standIn
-                anchors.centerIn: parent
+                // Beside a side bar's module: the bar is too narrow for the name.
+                x: !root.vertical ? (parent.width - width) / 2 : root.barBottom ? -width - 6 : parent.width + 6
+                y: (parent.height - height) / 2
                 width: tagText.implicitWidth + 12
                 height: tagText.implicitHeight + 6
                 radius: height / 2
@@ -237,7 +244,7 @@ Item {
                 anchors.fill: parent
                 acceptedButtons: Qt.RightButton
                 onPressed: ShellEditSession.openSheet("module", mark.modelData.id, root.screenName,
-                    BarModules.screenRect(mark, root.Window.window, root.screenObject, root.barBottom))
+                    BarModules.screenRect(mark, root.Window.window, root.screenObject, root.barBottom, root.vertical))
             }
         }
     }
@@ -245,13 +252,14 @@ Item {
     // Caret: where the module lands.
     Rectangle {
         visible: root.landing !== null
-        x: (root.landing?.x ?? 0) - width / 2
-        y: root.height * 0.15
-        width: 3
-        height: root.height * 0.7
+        property real at: root.landing?.x ?? 0
+        Behavior on at { enabled: root.animMs > 0; NumberAnimation { duration: root.animMs; easing.type: Easing.OutCubic } }
+        x: root.vertical ? root.width * 0.15 : at - width / 2
+        y: root.vertical ? at - height / 2 : root.height * 0.15
+        width: root.vertical ? root.width * 0.7 : 3
+        height: root.vertical ? 3 : root.height * 0.7
         radius: 2
         color: Appearance.colors.colPrimary
-        Behavior on x { enabled: root.animMs > 0; NumberAnimation { duration: root.animMs; easing.type: Easing.OutCubic } }
     }
 
     // Ghost of the carried module; tints to the error colour and says Remove when it is off the bar.
@@ -259,10 +267,11 @@ Item {
         id: ghost
         visible: root.dragging
         z: 100
-        width: ghostRow.implicitWidth + 20
-        height: Math.min(root.height - 6, 34)
-        x: root.px - width / 2
-        y: Math.max(3, Math.min(root.height - height - 3, root.py - height / 2))
+        width: root.vertical ? height : ghostRow.implicitWidth + 20
+        height: Math.min((root.vertical ? root.width : root.height) - 6, 34)
+        // Carried along the bar, held inside it across; a side bar's ghost is its icon alone.
+        x: root.vertical ? Math.max(3, Math.min(root.width - width - 3, root.px - width / 2)) : root.px - width / 2
+        y: root.vertical ? root.py - height / 2 : Math.max(3, Math.min(root.height - height - 3, root.py - height / 2))
         radius: height / 2
         color: root.removing ? Appearance.colors.colError : Appearance.colors.colPrimaryContainer
         border.width: 1
@@ -277,6 +286,7 @@ Item {
                 iconSize: Appearance.font.pixelSize.normal
                 color: root.removing ? Appearance.colors.colOnError : Appearance.colors.colOnPrimaryContainer }
             StyledText { anchors.verticalCenter: parent.verticalCenter
+                visible: !root.vertical
                 text: root.removing ? Translation.tr("Remove") : root.dragInfo.name
                 font.pixelSize: Appearance.font.pixelSize.smaller
                 color: root.removing ? Appearance.colors.colOnError : Appearance.colors.colOnPrimaryContainer }

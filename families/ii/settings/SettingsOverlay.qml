@@ -164,12 +164,12 @@ Scope {
                         ? CF.ColorUtils.transparentize(Appearance.colors.colLayer0Base, panel.glassTransparency) : "transparent")
                     : Appearance.glassTint(CF.ColorUtils.applyAlpha(SettingsMaterialPreset.windowColor, panel.bgOpacity), panel.nativeBlur)
                 // glass needs a lit rim to read as a pane over a dimmed desktop, not a patch of it
-                border.width: Appearance.inirEverywhere || Appearance.angelEverywhere || Appearance.zzzEverywhere || (SettingsMaterialPreset.glass && !Appearance.liquidEverywhere) ? 1 : 0
+                border.width: Appearance.inirEverywhere || Appearance.angelEverywhere || Appearance.zzzEverywhere || ((SettingsMaterialPreset.glass || panel.nativeBlur) && !Appearance.liquidEverywhere) ? 1 : 0
                 border.color: Appearance.angelEverywhere ? Appearance.angel.colPanelBorder
                     : Appearance.zzzEverywhere ? Appearance.zzz.hairline
                     : Appearance.inirEverywhere ? Appearance.inir.colBorder
                     : SettingsMaterialPreset.glass ? CF.ColorUtils.transparentize(Appearance.colors.colOnSurface, SettingsMaterialPreset.dark ? 0.86 : 0.7)
-                    : "transparent"
+                    : Appearance.glassBorder("transparent", panel.nativeBlur)
                 opacity: root.settingsOpen ? 1 : 0
                 visible: opacity > 0
                 clip: true

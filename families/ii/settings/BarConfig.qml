@@ -253,7 +253,8 @@ ContentPage {
     readonly property bool cornerStyleApplies: (Config.options?.material?.bar?.appearanceStyle ?? "classic") === "classic"
     readonly property bool stockHorizontalLayoutActive: !(Config.options?.material?.bar?.vertical ?? false)
         && !["m3", "pill"].includes(Config.options?.material?.bar?.appearanceStyle ?? "classic")
-    readonly property bool taskbarModeSupported: (Config.options?.material?.bar?.vertical ?? false)
+    readonly property bool taskbarModeSupported: ((Config.options?.material?.bar?.vertical ?? false)
+            && (Config.options?.material?.bar?.appearanceStyle ?? "classic") !== "m3")
         || root.stockHorizontalLayoutActive
 
     function detectM3LayoutPreset(): string {
@@ -454,7 +455,7 @@ ContentPage {
 
                 SettingsNote {
                     icon: "toolbar"
-                    text: Translation.tr("Decides the bar surface style. Islands works in horizontal and vertical bars; the rest are horizontal only.")
+                    text: Translation.tr("Decides the bar surface style. Islands and M3 work on any edge; the rest are horizontal only.")
                 }
 
                 RippleButton {
@@ -500,8 +501,8 @@ ContentPage {
                     ConfigSelectionArray {
                         currentValue: ((Config.options?.material?.bar?.bottom ?? false) ? 1 : 0) | ((Config.options?.material?.bar?.vertical ?? false) ? 2 : 0)
                         onSelected: newValue => {
-                            Config.setNestedValue("material.bar.bottom", (newValue & 1) !== 0);
-                            Config.setNestedValue("material.bar.vertical", (newValue & 2) !== 0);
+                            Config.setNestedValues({ "material.bar.bottom": (newValue & 1) !== 0,
+                                "material.bar.vertical": (newValue & 2) !== 0 });
                         }
                         options: [
                             { displayName: Translation.tr("Top"), icon: "arrow_upward", value: 0 },
@@ -2385,6 +2386,7 @@ ContentPage {
                 visible: !root.stockHorizontalLayoutActive
                 materialIcon: "info"
                 text: (Config.options?.material?.bar?.vertical ?? false)
+                        && (Config.options?.material?.bar?.appearanceStyle ?? "classic") !== "m3"
                     ? Translation.tr("The vertical bar has its own fixed adaptive composition. Switch to a horizontal bar to reorder these modules.")
                     : Translation.tr("This editor belongs to the horizontal Stock, Islands, Scenic and Frame bars. M3 and Pill use their own layout systems.")
             }

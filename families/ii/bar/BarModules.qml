@@ -218,12 +218,12 @@ Singleton {
 
     // Rect of an item in screen coordinates. A layer-shell window does not know where it sits, but a
     // bar is full width on its edge, so the origin follows from the window and the screen.
-    function screenRect(item, win, screen, bottom) {
+    function screenRect(item, win, screen, far, vertical) {
         if (!item || !win) return ({ x: 0, y: 0, width: 0, height: 0 })
         const outW = screen?.width > 0 ? screen.width : win.width
         const outH = screen?.height > 0 ? screen.height : win.height
-        const originX = win.width >= outW - 2 ? 0 : (outW - win.width) / 2
-        const originY = bottom ? outH - win.height : 0
+        const originX = vertical ? (far ? outW - win.width : 0) : win.width >= outW - 2 ? 0 : (outW - win.width) / 2
+        const originY = vertical ? (win.height >= outH - 2 ? 0 : (outH - win.height) / 2) : far ? outH - win.height : 0
         const p = item.mapToItem(null, 0, 0)
         return { x: originX + p.x, y: originY + p.y, width: item.width, height: item.height }
     }

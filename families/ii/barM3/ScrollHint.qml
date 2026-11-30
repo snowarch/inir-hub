@@ -1,5 +1,6 @@
 import qs.modules.ii.barM3
 import qs.modules.common
+import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.common.m3
 import QtQuick
@@ -9,12 +10,16 @@ Revealer { // Scroll hint
     property string icon
     property string side: "left"
     property string tooltipText: ""
+    // Over the bare desktop the hint stands on a plate of its own, readable on any wallpaper.
+    property bool plated: false
+    readonly property real plateMargin: root.plated ? Appearance.sizes.spacingSmall / 2 : 0
+    readonly property real demand: root.vertical ? contentColumn.implicitHeight : contentColumn.implicitWidth + 2 * root.plateMargin
 
     MouseArea {
         id: mouseArea
         anchors.right: root.side === "left" ? parent.right : undefined
         anchors.left: root.side === "right" ? parent.left : undefined
-        implicitWidth: contentColumn.implicitWidth
+        implicitWidth: contentColumn.implicitWidth + 2 * root.plateMargin
         implicitHeight: contentColumn.implicitHeight
         property bool hovered: false
 
@@ -32,14 +37,24 @@ Revealer { // Scroll hint
         }
 
         M3ToolTip {
+            anchorEdges: BarEdge.inward
             extraVisibleCondition: (tooltipText.length > 0 && mouseArea.showHintTimedOut)
             text: tooltipText
+        }
+
+        Rectangle {
+            visible: root.plated
+            anchors.fill: parent
+            radius: Math.min(width, height) / 2
+            color: ColorUtils.applyAlpha(Appearance.colors.colLayer0, 1)
         }
 
         Column {
             id: contentColumn
             anchors {
                 fill: parent
+                leftMargin: root.plateMargin
+                rightMargin: root.plateMargin
             }
             spacing: -5
             MaterialSymbol {

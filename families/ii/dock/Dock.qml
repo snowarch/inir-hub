@@ -122,6 +122,11 @@ Scope {
                 property string edgeHint: "" // "notch" | "float" while the grip is held
                 readonly property real lift: root.framed || root.isNotchStyle ? 0 : Math.max(0, Math.min(120,
                     liftPreview >= 0 ? liftPreview : (Config.options?.material?.dock?.lift ?? 0)))
+                // Clear of the body's curve, so the first and last plates never cross it.
+                readonly property real endInset: root.framed || root.isNotchStyle
+                    ? Math.round(MaterialFrame.endInset(dockHeight, Math.max(0, (dockHeight
+                        - (root.isVertical ? dockColumn.implicitWidth : dockRow.implicitHeight)) / 2), Appearance.rounding.normal)) : 5
+                readonly property real notchFlare: MaterialFrame.notchFlare(dockRoot.dockHeight)
                 readonly property real edgeGap: root.framed ? MaterialFrame.band : Appearance.sizes.hyprlandGapsOut + lift
 
                 function beginDockResize(): void {
@@ -178,8 +183,8 @@ Scope {
 
                 exclusiveZone: root.framed ? -1 : root.pinned ? (dockHeight + Appearance.sizes.elevationMargin + dockRoot.lift) : 0
 
-                implicitWidth: root.isVertical ? (dockHeight + (root.framed ? MaterialFrame.band : Appearance.sizes.elevationMargin + (root.isNotchStyle ? 0 : dockRoot.edgeGap))) : (dockBackground.implicitWidth + (root.isNotchStyle ? 2 * MaterialFrame.notchJoin : 0))
-                implicitHeight: root.isVertical ? (dockBackground.implicitHeight + (root.isNotchStyle ? 2 * MaterialFrame.notchJoin : 0)) : (dockHeight + (root.framed ? MaterialFrame.band : Appearance.sizes.elevationMargin + (root.isNotchStyle ? 0 : dockRoot.edgeGap)))
+                implicitWidth: root.isVertical ? (dockHeight + (root.framed ? MaterialFrame.band : Appearance.sizes.elevationMargin + (root.isNotchStyle ? 0 : dockRoot.edgeGap))) : (dockBackground.implicitWidth + (root.isNotchStyle ? 2 * dockRoot.notchFlare : 0))
+                implicitHeight: root.isVertical ? (dockBackground.implicitHeight + (root.isNotchStyle ? 2 * dockRoot.notchFlare : 0)) : (dockHeight + (root.framed ? MaterialFrame.band : Appearance.sizes.elevationMargin + (root.isNotchStyle ? 0 : dockRoot.edgeGap)))
 
                 WlrLayershell.namespace: "quickshell:dock"
                 color: "transparent"
@@ -286,9 +291,9 @@ Scope {
 
                     width: root.isVertical
                         ? parent.width
-                        : (dockBackground.implicitWidth + Math.max(Appearance.sizes.elevationMargin, root.isNotchStyle ? MaterialFrame.notchJoin : 0) * 2)
+                        : (dockBackground.implicitWidth + Math.max(Appearance.sizes.elevationMargin, root.isNotchStyle ? dockRoot.notchFlare : 0) * 2)
                     height: root.isVertical
-                        ? (dockBackground.implicitHeight + Math.max(Appearance.sizes.elevationMargin, root.isNotchStyle ? MaterialFrame.notchJoin : 0) * 2)
+                        ? (dockBackground.implicitHeight + Math.max(Appearance.sizes.elevationMargin, root.isNotchStyle ? dockRoot.notchFlare : 0) * 2)
                         : parent.height
 
                     anchors {
@@ -358,8 +363,8 @@ Scope {
                             anchors.centerIn: parent
 
                             // Use dockRoot dimensions to avoid binding loop
-                            implicitWidth: root.isVertical ? (dockRoot.width - (root.framed ? 0 : Appearance.sizes.elevationMargin + (root.isNotchStyle ? 0 : dockRoot.edgeGap))) : (dockRow.implicitWidth + 10)
-                            implicitHeight: root.isVertical ? (dockColumn.implicitHeight + 10) : (dockRoot.height - (root.framed ? 0 : Appearance.sizes.elevationMargin + (root.isNotchStyle ? 0 : dockRoot.edgeGap)))
+                            implicitWidth: root.isVertical ? (dockRoot.width - (root.framed ? 0 : Appearance.sizes.elevationMargin + (root.isNotchStyle ? 0 : dockRoot.edgeGap))) : (dockRow.implicitWidth + 2 * dockRoot.endInset)
+                            implicitHeight: root.isVertical ? (dockColumn.implicitHeight + 2 * dockRoot.endInset) : (dockRoot.height - (root.framed ? 0 : Appearance.sizes.elevationMargin + (root.isNotchStyle ? 0 : dockRoot.edgeGap)))
                             width: root.isVertical ? parent.width : implicitWidth
                             height: root.isVertical ? implicitHeight : parent.height
 
@@ -390,7 +395,7 @@ Scope {
                                 Rectangle {
                                     id: dockVisualBackground
                                     property bool cardStyle: Config.options?.material?.dock?.cardStyle ?? false
-                                    readonly property real flareSize: root.isNotchStyle ? MaterialFrame.notchJoin : 0
+                                    readonly property real flareSize: root.isNotchStyle ? dockRoot.notchFlare : 0
                                     readonly property bool zzzGlassActive: root.zzzEverywhere
                                         && Appearance.effectsEnabled
                                         && (Config.options?.material?.style?.zzz?.glass ?? true)
@@ -445,9 +450,11 @@ Scope {
                                     : Appearance.editorialEverywhere ? Appearance.editorial.rail
                                     : root.m3Face ? Appearance.glassTint(Appearance.colors.colLayer0, dockRoot.nativeBlurActive)
                                     : root.zzzEverywhere || regaliaEverywhere ? "transparent"
-                                    : auroraEverywhere ? ColorUtils.applyAlpha(
-                                        (blendedColors?.colLayer0 ?? Appearance.colors.colLayer0),
-                                        dockRoot.nativeBlurActive ? 0.46 : 1)
+                                    : auroraEverywhere ? (dockRoot.nativeBlurActive
+                                        ? ColorUtils.transparentize((blendedColors?.colLayer0 ?? Appearance.colors.colLayer0),
+                                            angelEverywhere ? Appearance.angel.compositorPanelTransparentize
+                                                : Appearance.aurora.compositorOverlayTransparentize)
+                                        : ColorUtils.applyAlpha((blendedColors?.colLayer0 ?? Appearance.colors.colLayer0), 1))
                                     : inirEverywhere ? Appearance.glassTint(Appearance.inir.colLayer1, dockRoot.nativeBlurActive)
                                     : Appearance.glassTint(cardStyle ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0, dockRoot.nativeBlurActive)
                                 color: root.isNotchStyle ? "transparent" : surfaceColor
@@ -455,11 +462,11 @@ Scope {
                                     : root.m3Face ? 1
                                     : root.zzzEverywhere || regaliaEverywhere ? 0
                                     : angelEverywhere ? Appearance.angel.panelBorderWidth : 1
-                                border.color: root.m3Face ? Appearance.colors.colLayer0Border
+                                border.color: root.m3Face ? Appearance.glassBorder(Appearance.colors.colLayer0Border, dockRoot.nativeBlurActive)
                                     : root.zzzEverywhere || regaliaEverywhere ? "transparent"
                                     : angelEverywhere ? Appearance.angel.colPanelBorder
                                     : inirEverywhere ? Appearance.inir.colBorder
-                                    : Appearance.colors.colLayer0Border
+                                    : Appearance.glassBorder(Appearance.colors.colLayer0Border, dockRoot.nativeBlurActive)
                                 radius: (root.isM3Style || root.isNotchStyle) ? Appearance.rounding.normal + 6
                                     : root.zzzEverywhere ? Appearance.zzz.panelRadius
                                     : regaliaEverywhere && root.isPanelStyle ? Appearance.regalia.roundLarge

@@ -57,13 +57,9 @@ MouseArea {
             anchor {
                 window: root.QsWindow.window
                 item: root
-                gravity: Config.options.material.bar.vertical
-                    ? (Config.options.material.bar.bottom ? Edges.Left : Edges.Right)
-                    : (Config.options.material.bar.bottom ? Edges.Top : Edges.Bottom)
-                edges: Config.options.material.bar.vertical
-                    ? (Config.options.material.bar.bottom ? Edges.Left : Edges.Right)
-                    : (Config.options.material.bar.bottom ? Edges.Top : Edges.Bottom)
-                adjustment: Config.options.material.bar.vertical
+                gravity: BarEdge.inward
+                edges: BarEdge.inward
+                adjustment: BarEdge.vertical
                     ? PopupAdjustment.SlideY
                     : PopupAdjustment.SlideX
             }
@@ -98,7 +94,7 @@ MouseArea {
         id: tooltip
         extraVisibleCondition: root.containsMouse
         alternativeVisibleCondition: extraVisibleCondition
-        anchorEdges: (!Config.options.material.bar.bottom && !Config.options.material.bar.vertical) ? Edges.Bottom : Edges.Top
+        anchorEdges: BarEdge.inward
     }
 
 }

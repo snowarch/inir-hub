@@ -43,10 +43,11 @@ Item {
              : Appearance.auroraEverywhere ? Appearance.aurora.colPopupSurface
              : Appearance.colors.colLayer0
         border.width: Appearance.angelEverywhere ? Appearance.angel.cardBorderWidth
-            : Appearance.auroraEverywhere || Appearance.inirEverywhere ? 1 : 0
+            : Appearance.auroraEverywhere || Appearance.inirEverywhere || root.nativeBlurActive ? 1 : 0
         border.color: Appearance.angelEverywhere ? Appearance.angel.colCardBorder
             : Appearance.inirEverywhere ? Appearance.inir.colBorder
-            : Appearance.auroraEverywhere ? Appearance.aurora.colTooltipBorder : "transparent"
+            : Appearance.auroraEverywhere ? Appearance.aurora.colTooltipBorder
+            : Appearance.glassBorder("transparent", root.nativeBlurActive)
         implicitHeight: contentRow.implicitHeight + contentRow.anchors.topMargin + contentRow.anchors.bottomMargin
 
         RowLayout {

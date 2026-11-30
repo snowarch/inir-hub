@@ -47,17 +47,20 @@ choice.
 
 ## Framed layout
 
-Select **M3** for the horizontal bar, then enable **Settings › Shell Layout › Frame › Framed layout**.
+Select **M3** as the bar style (on any edge), then enable **Settings › Shell Layout › Frame › Framed layout**.
 The bar and dock share the screen frame, including the dock’s curved connection to any of its four edges.
 Choose grouped bar sections for separate welded left, centre and right bodies, or turn grouping off for a continuous bar.
-Adjust the frame width, corner radius and join radius in the same section. Reserve workspace space controls the
+Adjust the frame width and its curves in the same section: corner radius, join radius, the radius of the bar's and
+dock's own bodies (it follows the frame's corners until changed) and curve smoothing, from plain circular corners (0)
+to continuous ones (100). A body too low for its radii leans its side out, so the join and the cap stay one line. Reserve workspace space controls the
 frame band; auto-hidden surfaces retract into it, and a pinned dock reserves its full depth. Bar module layouts, dock icons, drag reordering and previews remain available.
 Framed temporarily uses the M3 dock face and replaces its independent background and lift.
 Disabling Framed restores the saved dock style, lift and background options. If both bar and dock were
 placed on the same edge, the dock uses the opposite edge in Framed. Other bar layouts leave the
 Framed preference intact but inactive.
 
-Outside Framed, **Settings › Dock › Notch** offers separate corner and join radius controls for the edge-attached dock.
+Outside Framed, **Settings › Dock › Notch** offers separate corner and join radius controls for the edge-attached dock;
+curve smoothing is shared with the frame.
 
 ## Compositor glass
 
@@ -66,7 +69,9 @@ with compositor blur enabled, Material and Cards select native glass automatical
 Choose Compositor blur explicitly to request it, or Off to disable it. The frame and its attached dock share the
 Bars blur policy. Unsupported shapes retain their existing material; the compositor must itself support and enable blur.
 On managed Umbriel configurations, native glass uses generated layer rules with alpha thresholds instead of Wayland blur regions. Effects updates refresh those rules; custom compositor configurations remain untouched.
-The background opacity control changes the tint, not the opacity of text or icons.
+The background opacity control changes the tint, not the opacity of text or icons. **Edge light** sets how bright the
+fine line around a glass surface is; 0 removes it. The M3 bar's separate groups and its hugged corners each take their own glass.
+Desktop widgets lie on the wallpaper's own surface, so a widget with **Blur** on frosts the wallpaper itself.
 
 ## Its looks
 

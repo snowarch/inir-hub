@@ -980,7 +980,7 @@ Item { // Bar content region
             if (root.regaliaEverywhere) return "transparent"
             // Frame is defined by its outline — use the visible outline token
             if (root.isFrame && !root.angelEverywhere && !root.inirEverywhere) {
-                return Appearance.colors.colOutlineVariant
+                return Appearance.glassBorder(Appearance.colors.colOutlineVariant, root.nativeBlurActive)
             }
             if (root.angelEverywhere) return Appearance.angel.colPanelBorder
             if (root.inirEverywhere) {
@@ -989,7 +989,7 @@ Item { // Bar content region
             if (auroraEverywhere) {
                 return Appearance.aurora.colTooltipBorder
             }
-            return Appearance.colors.colLayer0Border
+            return Appearance.glassBorder(Appearance.colors.colLayer0Border, root.nativeBlurActive)
         }
         Behavior on border.color {
             enabled: Appearance.animationsEnabled

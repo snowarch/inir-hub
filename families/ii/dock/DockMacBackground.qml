@@ -50,6 +50,7 @@ Rectangle {
         ? ColorUtils.transparentize(blendedLayer0, 0.18)
         : inirEverywhere
             ? ColorUtils.transparentize(Appearance.inir.colLayer1, 0.28)
+            : root.nativeBlurActive ? Appearance.glassTint(Appearance.colors.colLayer0, true)
             : ColorUtils.transparentize(Appearance.colors.colLayer0, 0.22)
 
     Behavior on color {
@@ -69,7 +70,7 @@ Rectangle {
         ? Appearance.angel.colPanelBorder
         : inirEverywhere
             ? ColorUtils.transparentize(Appearance.inir.colBorder, 0.4)
-            : ColorUtils.transparentize(Appearance.colors.colLayer0Border, 0.5)
+            : Appearance.glassBorder(ColorUtils.transparentize(Appearance.colors.colLayer0Border, 0.5), root.nativeBlurActive)
 
     Behavior on border.color {
         enabled: Appearance.animationsEnabled

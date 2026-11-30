@@ -419,7 +419,7 @@ Item {
             : zzzEverywhere ? Appearance.zzz.hairline
             : angelEverywhere ? Appearance.angel.colPanelBorder
             : inirEverywhere ? Appearance.inir.colBorder
-            : Appearance.colors.colLayer0Border
+            : Appearance.glassBorder(Appearance.colors.colLayer0Border, nativeBlurActive)
         radius: islandStyle ? (Config.options?.material?.style?.island?.radius ?? 18)
             : zzzEverywhere ? Appearance.zzz.panelRadius
             : regaliaEverywhere ? Appearance.regalia.panelRadius

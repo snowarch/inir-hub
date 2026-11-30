@@ -125,7 +125,7 @@ Item {
                     : root.angelEverywhere ? Appearance.angel.colBorder
                     : root.inirEverywhere ? Appearance.inir.colBorder
                     : root.auroraEverywhere ? Appearance.aurora.colTooltipBorder
-                    : Appearance.colors.colLayer0Border
+                    : Appearance.glassBorder(Appearance.colors.colLayer0Border, root.nativeBlurActive)
 
         Behavior on radius {
             enabled: Appearance.animationsEnabled

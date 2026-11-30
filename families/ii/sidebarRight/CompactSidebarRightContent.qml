@@ -886,7 +886,7 @@ Item {
         border.color: zzzEverywhere ? Appearance.zzz.hairline
                     : angelEverywhere  ? Appearance.angel.colPanelBorder
                     : inirEverywhere   ? Appearance.inir.colBorder
-                    : Appearance.colors.colLayer0Border
+                    : Appearance.glassBorder(Appearance.colors.colLayer0Border, nativeBlurActive)
         Behavior on border.color {
             enabled: Appearance.animationsEnabled
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }

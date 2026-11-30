@@ -12,6 +12,7 @@ Item {
     id: root
     signal clicked(event: var)
     property alias iconText: symbol.text
+    property bool vertical: BarEdge.vertical
     property bool isActive: false
     property bool forceHovered: false
     property string toolTipText: ""
@@ -77,6 +78,6 @@ Item {
         text: root.toolTipText
         extraVisibleCondition: root.toolTipText.length > 0 && mouseArea.containsMouse
         alternativeVisibleCondition: extraVisibleCondition
-        anchorEdges: Config.options?.material?.bar?.bottom ?? false ? Edges.Top : Edges.Bottom
+        anchorEdges: BarEdge.inward
     }
 }

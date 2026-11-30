@@ -146,7 +146,7 @@ LazyLoader {
             border.width: Appearance.regaliaEverywhere ? 0 : 1
             border.color: Appearance.angelEverywhere ? Appearance.angel.colBorder
                 : Appearance.inirEverywhere ? Appearance.inir.colBorder 
-                : Appearance.colors.colLayer0Border
+                : Appearance.glassBorder(Appearance.colors.colLayer0Border, popupWindow.nativeBlurActive)
         }
 
         

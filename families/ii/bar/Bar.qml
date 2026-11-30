@@ -143,9 +143,10 @@ Scope {
                         && (Config.options?.material?.bar?.visualizer?.organicFit ?? "auto") === "aura"
                     ? Math.ceil(barRoot.panelSurfaceHeight * 1.75) : 0
                 exclusionMode: ExclusionMode.Ignore
-                exclusiveZone: GlobalStates.coverflowSelectorOpen || GlobalStates.widgetEditMode ? 0
+                // With nothing reserved it spans its whole edge all the same: a zone of 0 would lay it out inside the dock's.
+                exclusiveZone: GlobalStates.coverflowSelectorOpen || GlobalStates.widgetEditMode ? -1
                     : !autoHideEnabled ? barRoot.panelSurfaceHeight
-                    : (pushWindowsWhenShown && reservationActive ? barRoot.panelSurfaceHeight : 0)
+                    : (pushWindowsWhenShown && reservationActive ? barRoot.panelSurfaceHeight : -1)
                 WlrLayershell.namespace: "quickshell:bar"
                 WlrLayershell.keyboardFocus: barContent.editDragging ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
                 implicitHeight: barRoot.panelSurfaceHeight + barRoot.roundDecoratorAllowance
@@ -294,82 +295,39 @@ Scope {
                 // Shaped compositor blur; Niri applies the request only inside the
                 // actual bar content rather than across the whole layer surface.
                 property Region nativeBlurRegion: Region {
-                    Region {
-                        item: barContent.nativeBlurActive && !barContent.isIslands
-                            ? barContent.backgroundItem : emptyMask
-                        radius: barContent.backgroundItem.radius
+                    SurfaceBlurRegion {
+                        // Flush with the screen and its hug corners there is no drawn edge to keep the blur under.
+                        inset: barContent.backgroundItem.border.width > 0 || barContent.backgroundItem.radius > 0 ? 1 : 0
+                        plate: barContent.backgroundItem
+                        active: barContent.nativeBlurActive && !barContent.isIslands
                     }
-                    // Hug's concave corners: each a square less the circle the screen's corner curves around.
-                    Region {
-                        id: hugBlurLeft
-                        readonly property real r: Appearance.rounding.screenRounding
-                        readonly property bool shown: barContent.nativeBlurActive && barRoot.hugCorners
-                        readonly property bool bottom: Config.options?.material?.bar?.bottom ?? false
-                        readonly property point o: {
-                            void barContent.x; void barContent.y; void barContent.width; void barContent.height
-                            return barContent.mapToItem(null, 0, 0)
-                        }
-                        x: Math.round(o.x)
-                        y: bottom ? Math.round(o.y - r) : Math.round(o.y + barContent.height)
-                        width: shown ? Math.round(r) : 0
-                        height: shown ? Math.round(r) : 0
-                        Region {
-                            shape: RegionShape.Ellipse
-                            intersection: Intersection.Subtract
-                            x: Math.round(hugBlurLeft.o.x)
-                            y: hugBlurLeft.bottom ? Math.round(hugBlurLeft.o.y - hugBlurLeft.r * 2)
-                                : Math.round(hugBlurLeft.o.y + barContent.height)
-                            width: Math.round(hugBlurLeft.r * 2)
-                            height: Math.round(hugBlurLeft.r * 2)
-                        }
+                    CornerBlurRegion {
+                        plate: roundDecorators.item?.leftPlate ?? null
+                        active: barContent.nativeBlurActive && barRoot.hugCorners
                     }
-                    Region {
-                        id: hugBlurRight
-                        readonly property real r: Appearance.rounding.screenRounding
-                        readonly property bool shown: barContent.nativeBlurActive && barRoot.hugCorners
-                        readonly property bool bottom: Config.options?.material?.bar?.bottom ?? false
-                        readonly property point o: {
-                            void barContent.x; void barContent.y; void barContent.width; void barContent.height
-                            return barContent.mapToItem(null, 0, 0)
-                        }
-                        x: Math.round(o.x + barContent.width - r)
-                        y: bottom ? Math.round(o.y - r) : Math.round(o.y + barContent.height)
-                        width: shown ? Math.round(r) : 0
-                        height: shown ? Math.round(r) : 0
-                        Region {
-                            shape: RegionShape.Ellipse
-                            intersection: Intersection.Subtract
-                            x: Math.round(hugBlurRight.o.x + barContent.width - hugBlurRight.r * 2)
-                            y: hugBlurRight.bottom ? Math.round(hugBlurRight.o.y - hugBlurRight.r * 2)
-                                : Math.round(hugBlurRight.o.y + barContent.height)
-                            width: Math.round(hugBlurRight.r * 2)
-                            height: Math.round(hugBlurRight.r * 2)
-                        }
+                    CornerBlurRegion {
+                        plate: roundDecorators.item?.rightPlate ?? null
+                        active: barContent.nativeBlurActive && barRoot.hugCorners
                     }
-                    Region {
-                        item: barContent.nativeBlurActive && barContent.isIslands
-                            ? barContent.nativeBlurLeftIsland : emptyMask
-                        radius: barContent.nativeBlurLeftIsland?.radius ?? 0
+                    SurfaceBlurRegion {
+                        plate: barContent.nativeBlurLeftIsland
+                        active: barContent.nativeBlurActive && barContent.isIslands
                     }
-                    Region {
-                        item: barContent.nativeBlurActive && barContent.isIslands
-                            ? barContent.nativeBlurCenterLeftIsland : emptyMask
-                        radius: barContent.nativeBlurCenterLeftIsland?.radius ?? 0
+                    SurfaceBlurRegion {
+                        plate: barContent.nativeBlurCenterLeftIsland
+                        active: barContent.nativeBlurActive && barContent.isIslands
                     }
-                    Region {
-                        item: barContent.nativeBlurActive && barContent.isIslands
-                            ? barContent.nativeBlurCenterIsland : emptyMask
-                        radius: barContent.nativeBlurCenterIsland?.radius ?? 0
+                    SurfaceBlurRegion {
+                        plate: barContent.nativeBlurCenterIsland
+                        active: barContent.nativeBlurActive && barContent.isIslands
                     }
-                    Region {
-                        item: barContent.nativeBlurActive && barContent.isIslands
-                            ? barContent.nativeBlurCenterRightIsland : emptyMask
-                        radius: barContent.nativeBlurCenterRightIsland?.radius ?? 0
+                    SurfaceBlurRegion {
+                        plate: barContent.nativeBlurCenterRightIsland
+                        active: barContent.nativeBlurActive && barContent.isIslands
                     }
-                    Region {
-                        item: barContent.nativeBlurActive && barContent.isIslands
-                            ? barContent.nativeBlurRightIsland : emptyMask
-                        radius: barContent.nativeBlurRightIsland?.radius ?? 0
+                    SurfaceBlurRegion {
+                        plate: barContent.nativeBlurRightIsland
+                        active: barContent.nativeBlurActive && barContent.isIslands
                     }
                 }
                 // ext-background-effect regions only where the compositor takes them (Niri); Umbriel blurs by layer rules.
@@ -413,7 +371,7 @@ Scope {
                             left: parent.left
                             top: parent.top
                             bottom: undefined
-                            topMargin: DesktopEditStage.receding ? -barRoot.implicitHeight : ((Config?.options.material.bar.autoHide.enable && !mustShow) || GlobalStates.coverflowSelectorOpen || !GlobalStates.shellEntryReady) ? -(barRoot.panelSurfaceHeight + barRoot.islandShadowAllowance) : 0
+                            topMargin: DesktopEditStage.receding ? -barRoot.implicitHeight : ((Config?.options.material.bar.autoHide.enable && !mustShow) || GlobalStates.coverflowSelectorOpen || !GlobalStates.shellEntryReady) ? -(barRoot.panelSurfaceHeight + barRoot.islandShadowAllowance + barRoot.roundDecoratorAllowance) : 0
                             bottomMargin: barRoot.bottomDeadPixelWorkaround ? -1 : 0
                             rightMargin: barRoot.rightDeadPixelWorkaround ? -1 : 0
                         }
@@ -441,7 +399,7 @@ Scope {
                             PropertyChanges {
                                 target: barContent
                                 anchors.topMargin: 0
-                                anchors.bottomMargin: DesktopEditStage.receding ? -barRoot.implicitHeight : ((Config?.options.material.bar.autoHide.enable && !mustShow) || GlobalStates.coverflowSelectorOpen || !GlobalStates.shellEntryReady) ? -(barRoot.panelSurfaceHeight + barRoot.islandShadowAllowance) : 0
+                                anchors.bottomMargin: DesktopEditStage.receding ? -barRoot.implicitHeight : ((Config?.options.material.bar.autoHide.enable && !mustShow) || GlobalStates.coverflowSelectorOpen || !GlobalStates.shellEntryReady) ? -(barRoot.panelSurfaceHeight + barRoot.islandShadowAllowance + barRoot.roundDecoratorAllowance) : 0
                             }
                         }
                     }
@@ -503,6 +461,8 @@ Scope {
 
                         sourceComponent: Item {
                             id: hugDecorators
+                            property alias leftPlate: leftCorner
+                            property alias rightPlate: rightCorner
                             implicitHeight: Appearance.rounding.screenRounding
                             
                             readonly property bool isAurora: Appearance.auroraEverywhere

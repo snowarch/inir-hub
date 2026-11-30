@@ -634,12 +634,15 @@ Scope {
             }
             return Qt.rect(Math.round(x0), Math.round(y0), Math.max(0, Math.round(x1 - x0)), Math.max(0, Math.round(y1 - y0)))
         }
+        // The rim stands outside the region: blurred colour under a translucent line reads as a bright edge.
+        readonly property int nativeBlurInset: (sidebarRoot.nativeBlurItem?.border?.width ?? 0) > 0 ? 1 : 0
         property Region nativeBlurRegion: Region {
-            x: sidebarRoot.nativeBlurRect.x
-            y: sidebarRoot.nativeBlurRect.y
-            width: sidebarRoot.nativeBlurRect.width
-            height: sidebarRoot.nativeBlurRect.height
-            radius: Math.round((sidebarRoot.nativeBlurItem?.radius ?? 0) * sidebarContentLoader.animScale)
+            x: sidebarRoot.nativeBlurRect.x + sidebarRoot.nativeBlurInset
+            y: sidebarRoot.nativeBlurRect.y + sidebarRoot.nativeBlurInset
+            width: Math.max(0, sidebarRoot.nativeBlurRect.width - 2 * sidebarRoot.nativeBlurInset)
+            height: Math.max(0, sidebarRoot.nativeBlurRect.height - 2 * sidebarRoot.nativeBlurInset)
+            radius: Math.max(0, Math.round((sidebarRoot.nativeBlurItem?.radius ?? 0) * sidebarContentLoader.animScale)
+                - sidebarRoot.nativeBlurInset)
         }
         // ext-background-effect regions only where the compositor takes them (Niri).
         BackgroundEffect.blurRegion: CompositorService.blurRegions && sidebarRoot.nativeBlurItem

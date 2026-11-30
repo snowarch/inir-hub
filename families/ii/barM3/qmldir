@@ -40,3 +40,4 @@ GroupedList 1.0 GroupedList.qml
 StyledPopupValueRow 1.0 StyledPopupValueRow.qml
 BarWidgetSwitcher 1.0 BarWidgetSwitcher.qml
 BarWidgetSwitcherArea 1.0 BarWidgetSwitcherArea.qml
+singleton BarEdge 1.0 BarEdge.qml

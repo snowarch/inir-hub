@@ -1546,8 +1546,8 @@ ContentPage {
                     ConfigSelectionArray {
                         currentValue: ((Config.options?.material?.bar?.bottom ?? false) ? 1 : 0) | ((Config.options?.material?.bar?.vertical ?? false) ? 2 : 0)
                         onSelected: newValue => {
-                            Config.setNestedValue("material.bar.bottom", (newValue & 1) !== 0)
-                            Config.setNestedValue("material.bar.vertical", (newValue & 2) !== 0)
+                            Config.setNestedValues({ "material.bar.bottom": (newValue & 1) !== 0,
+                                "material.bar.vertical": (newValue & 2) !== 0 })
                         }
                         options: [
                             {

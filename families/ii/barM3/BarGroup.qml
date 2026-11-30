@@ -18,12 +18,25 @@ Item {
         ? gridLayout.implicitHeight < 1
         : gridLayout.implicitWidth < 1
     readonly property Item spectrumClipItem: background
+    // Alone over the desktop, with no bar behind it: it carries the glass itself.
+    property bool glass: false
+    readonly property color plateColor: !(Config.options?.material?.bar?.m3?.showBackground ?? true)
+        ? "transparent"
+        : (root.isMaterial && !root.paintMaterialPill)
+            ? "transparent"
+            : (root.isMaterial && root.paintMaterialPill)
+                ? root.bgColor
+                : (Config.options?.material?.bar.m3.borderless === "transparent"
+                    ? "transparent"
+                    : Config.options.material.bar.m3.cornerStyle === 2
+                    ? M3Palette.surface
+                    : M3Palette.surfaceContainerLow)
     readonly property var spectrumClipRadii: [
         background.topLeftRadius, background.topRightRadius,
         background.bottomRightRadius, background.bottomLeftRadius
     ]
 
-    readonly property real fullRadius: height / 2
+    readonly property real fullRadius: root.vertical ? Math.min(background.width, background.height) / 2 : height / 2
     readonly property real midRadius: Config.options.material.bar.m3.cornerStyle === 2 ? Appearance.rounding.unsharpenmore + 2 : Appearance.rounding.unsharpenmore
     property real startRadius: {
         if (totalCount <= 1) return fullRadius;
@@ -38,9 +51,7 @@ Item {
 
     visible: !root.empty
     implicitWidth: root.empty ? 0
-        : vertical && root.isMaterial
-            ? Appearance.sizes.baseVerticalBarWidth - 6
-            : (gridLayout.implicitWidth + padding * 2)
+        : vertical ? BarEdge.groupThickness : (gridLayout.implicitWidth + padding * 2)
     implicitHeight: root.empty ? 0
         : vertical
             ? (gridLayout.implicitHeight + padding * 2)
@@ -57,20 +68,10 @@ Item {
             leftMargin: root.vertical ? 4 : 0
             rightMargin: root.vertical ? 4 : 0
         }
-        color: !(Config.options?.material?.bar?.m3?.showBackground ?? true)
-            ? "transparent"
-            : (root.isMaterial && !root.paintMaterialPill)
-                ? "transparent"
-                : (root.isMaterial && root.paintMaterialPill)
-                    ? root.bgColor
-                    : (Config.options?.material?.bar.m3.borderless === "transparent"
-                        ? "transparent"
-                        : Config.options.material.bar.m3.cornerStyle === 2
-                        ? M3Palette.surface
-                        : M3Palette.surfaceContainerLow)
-        border.width: root.isMaterial && root.paintMaterialPill
-            && (Config.options?.material?.bar?.m3?.borderless ?? "pills") === "separated" ? 1 : 0
-        border.color: M3Palette.outlineVariant
+        color: Appearance.glassTint(root.plateColor, root.glass)
+        border.width: (root.glass && root.plateColor.a > 0) || (root.isMaterial && root.paintMaterialPill
+            && (Config.options?.material?.bar?.m3?.borderless ?? "pills") === "separated") ? 1 : 0
+        border.color: Appearance.glassBorder(M3Palette.outlineVariant, root.glass)
 
         topLeftRadius: (root.isMaterial && root.paintMaterialPill) ? root.fullRadius : (Config.options?.material?.bar.m3.borderless === "separated" ? root.fullRadius : root.startRadius)
         bottomLeftRadius: (root.isMaterial && root.paintMaterialPill) ? root.fullRadius : (Config.options?.material?.bar.m3.borderless === "separated" ? root.fullRadius : root.vertical ? root.endRadius : root.startRadius)

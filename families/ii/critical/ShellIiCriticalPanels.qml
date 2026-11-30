@@ -74,8 +74,10 @@ Item {
     CriticalPanelLoader { identifier: "iiBar"; extraCondition: !root.barVertical && root.barPill; source: "../pill/PillBar.qml" }
     LazyLoader { active: Config.ready && MaterialFrame.active; component: MaterialFrameSurface {} }
     CriticalPanelLoader { identifier: "iiBar"; extraCondition: !root.barVertical && root.barM3 && !MaterialFrame.active; source: "../barM3/M3Bar.qml" }
-    CriticalPanelLoader { identifier: "iiBar"; extraCondition: MaterialFrame.active; source: "../barM3/M3Bar.qml" }
-    CriticalPanelLoader { identifier: "iiVerticalBar"; extraCondition: root.barVertical; source: "../verticalBar/VerticalBar.qml" }
+    CriticalPanelLoader { identifier: "iiBar"; extraCondition: !root.barVertical && MaterialFrame.active; source: "../barM3/M3Bar.qml" }
+    CriticalPanelLoader { identifier: "iiVerticalBar"; extraCondition: root.barVertical && root.barM3 && !MaterialFrame.active; source: "../barM3/M3Bar.qml" }
+    CriticalPanelLoader { identifier: "iiVerticalBar"; extraCondition: root.barVertical && MaterialFrame.active; source: "../barM3/M3Bar.qml" }
+    CriticalPanelLoader { identifier: "iiVerticalBar"; extraCondition: root.barVertical && !root.barM3; source: "../verticalBar/VerticalBar.qml" }
     CriticalPanelLoader { identifier: "iiDock"; extraCondition: !MaterialFrame.active && (Config.options?.material?.dock?.enable ?? true); component: Dock {} }
     CriticalPanelLoader { identifier: "iiDock"; extraCondition: MaterialFrame.active && (Config.options?.material?.dock?.enable ?? true); component: Dock {} }
 }

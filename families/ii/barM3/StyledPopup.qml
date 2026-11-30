@@ -67,18 +67,11 @@ LazyLoader {
             root.popupHovered = false
     }
 
-    readonly property bool barVertical: Config.options?.material?.bar?.vertical ?? false
-    readonly property string barEdge: {
-        if (!root.barVertical)
-            return (Config.options?.material?.bar?.bottom ?? false) ? "bottom" : "top"
-        return (Config.options?.material?.bar?.bottom ?? false) ? "right" : "left"
-    }
+    readonly property string barEdge: BarEdge.edge
     readonly property real m3OuterGap: (Config.options?.material?.bar?.m3?.cornerStyle ?? 0) === 3
         ? (Config.options?.material?.bar?.m3?.gapsOut ?? 0)
         : 0
-    readonly property real barThickness: root.barVertical
-        ? Appearance.sizes.verticalBarWidth + root.m3OuterGap
-        : Appearance.sizes.barHeight + root.m3OuterGap
+    readonly property real barThickness: BarEdge.thickness + root.m3OuterGap
 
     // A click outside a clicked-open popup closes it. A property: an inline child here would be taken as the
     // default `content` and never built (it never was: the popup stayed until clicked again).
@@ -203,7 +196,7 @@ LazyLoader {
             color: Appearance.glassTint(M3Palette.surfaceContainer, popupWindow.nativeBlurActive)
             radius: Appearance.rounding.normal + 4
             border.width: 1
-            border.color: M3Palette.outlineVariant
+            border.color: Appearance.glassBorder(M3Palette.outlineVariant, popupWindow.nativeBlurActive)
             opacity: shown ? 1 : 0
             scale: shown ? 1 : 0.94
             transformOrigin: root.barEdge === "bottom" ? Item.Bottom

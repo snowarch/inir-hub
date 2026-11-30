@@ -200,6 +200,16 @@ ContentPage {
                     value: Config.options.material.dock.notchJoin
                     onValueModified: Config.setNestedValue("material.dock.notchJoin", value)
                 }
+                ConfigSpinBox {
+                    icon: "line_curve"
+                    text: Translation.tr("Curve smoothing (%)")
+                    from: 0; to: 100; stepSize: 10
+                    value: Config.options.material.frame.smoothing
+                    onValueModified: Config.setNestedValue("material.frame.smoothing", value)
+                    StyledToolTip {
+                        text: Translation.tr("How gently every curve leaves its straight edge. 0 draws plain circular corners")
+                    }
+                }
             }
 
             ContentSubsection {

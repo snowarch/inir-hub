@@ -8,6 +8,7 @@ import qs
 import qs.services
 import qs.modules.ii.barM3
 import qs.modules.ii.bar as BarKit
+import qs.modules.ii.frame
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
@@ -15,63 +16,65 @@ import qs.modules.common.m3
 
 Item {
     id: root
-    implicitHeight: Appearance.sizes.barHeight
-    width: parent.width
+    readonly property bool vertical: BarEdge.vertical
+    // The bar's two axes: everything along it is a position or a length, whichever screen edge it stands on.
+    readonly property real barLength: root.vertical ? root.height : root.width
     property bool framed: false
-    readonly property var framedSections: [
-        { x: leftSection.x, width: root.leftHostWidth },
-        { x: absoluteCenter.x, width: root.centerHostWidth },
-        { x: rightSection.x, width: root.rightHostWidth }
-    ].filter(section => section.width > 1)
+    readonly property var framedSections: [leftSection, centerSection, rightSection].map(section => ({
+        pos: section.pos, length: section.length })).filter(section => section.length > 1)
     property bool nativeBlurActive: false
+    readonly property int cornerStyle: Config.options?.material?.bar?.m3?.cornerStyle ?? 3
+    readonly property string groupStyle: Config.options?.material?.bar?.m3?.borderless ?? "pills"
+    readonly property bool showBackground: Config.options?.material?.bar?.m3?.showBackground ?? true
+    readonly property real gapsOut: Config.options?.material?.bar?.m3?.gapsOut ?? 5
+    readonly property bool floating: root.cornerStyle === 1 && !root.framed
     // Liquid draws the floating plates as lenses; a hugging bar keeps its solid face, as its corner pieces do.
     readonly property bool liquid: Appearance.liquidEverywhere && Appearance.effectsEnabled && !root.framed
-        && [1, 3].includes(Config.options?.material?.bar?.m3?.cornerStyle)
+        && [1, 3].includes(root.cornerStyle)
     readonly property color glassFill: root.liquid ? ColorUtils.applyAlpha(Appearance.colors.colLayer0, root.nativeBlurActive ? 0.46 : 0.01)
         : Appearance.glassTint(Appearance.colors.colLayer0, root.nativeBlurActive)
-    readonly property var blurItems: root.isMaterial
-        ? [leftMaterialPill, centerMaterialPill, rightMaterialPill]
+    readonly property bool litEdge: root.nativeBlurActive && !root.liquid && !root.framed
+    // Groups with no bar or section behind them are the plates.
+    readonly property bool looseGroups: root.showBackground && !root.framed
+        && (root.cornerStyle === 2 || (root.isMaterial && root.groupStyle === "separated"))
+    readonly property var blurItems: root.looseGroups
+        ? [...leftSection.groups, ...centerSection.groups, ...rightSection.groups].map(group => group.spectrumClipItem)
+        : root.isMaterial
+        ? [leftSection.pill, centerSection.pill, rightSection.pill]
         : root.centerOnly ? [centerPill] : [barBackground]
+    // A plate with a drawn edge keeps its blur a pixel in; one flush with the screen and its hug corners takes it all.
+    readonly property real blurInset: root.looseGroups || root.isMaterial || root.cornerStyle === 1 ? 1 : 0
     property var screen: root.QsWindow.window?.screen
-    readonly property real barPadding: 0
-    readonly property bool isMaterial: Config.options.material.bar.m3.cornerStyle === 3
-    readonly property real centerPillX: centerPill.x
-    readonly property real centerPillWidth: centerPill.width
-    readonly property real sectionOuterMargin: Math.round(root.isMaterial
-        ? (Config.options?.material?.bar?.m3?.gapsOut ?? 5)
-        : (Config.options?.material?.bar?.m3?.cornerStyle === 1 ? 4 : 10))
-    readonly property real leftHostDemand: root.isMaterial
-        ? leftMaterialPill.implicitWidth : leftRow.implicitWidth
-    readonly property real centerHostDemand: root.isMaterial
-        ? centerMaterialPill.implicitWidth : middleRow.implicitWidth
-    readonly property real rightHostDemand: root.isMaterial
-        ? rightMaterialPill.implicitWidth : rightRow.implicitWidth
-    readonly property real availableHostWidth: Math.max(0, root.width - root.sectionOuterMargin * 2)
+    readonly property bool isMaterial: root.cornerStyle === 3
+    readonly property real centerPillPos: root.vertical ? centerPill.y : centerPill.x
+    readonly property real centerPillLength: root.vertical ? centerPill.height : centerPill.width
+    readonly property real sectionOuterMargin: Math.round(root.isMaterial ? root.gapsOut
+        : (root.cornerStyle === 1 ? 4 : 10))
+    readonly property real contentOrigin: root.floating ? root.gapsOut : 0
+    readonly property real contentLength: Math.max(0, root.barLength - root.contentOrigin * 2)
+    readonly property real availableHostLength: Math.max(0, root.contentLength - root.sectionOuterMargin * 2)
     readonly property real hostGap: 6 * Appearance.fontSizeScale
-    readonly property bool hasLeftHost: root.leftHostDemand > 0.5
-    readonly property bool hasCenterHost: root.centerHostDemand > 0.5
-    readonly property bool hasRightHost: root.rightHostDemand > 0.5
+    readonly property bool hasLeftHost: leftSection.demand > 0.5
+    readonly property bool hasCenterHost: centerSection.demand > 0.5
+    readonly property bool hasRightHost: rightSection.demand > 0.5
     readonly property real leftCenterGap: root.hasLeftHost && root.hasCenterHost ? root.hostGap : 0
     readonly property real centerRightGap: root.hasCenterHost && root.hasRightHost ? root.hostGap : 0
     readonly property real sideOnlyGap: !root.hasCenterHost && root.hasLeftHost && root.hasRightHost ? root.hostGap : 0
     readonly property real totalHostGap: root.leftCenterGap + root.centerRightGap + root.sideOnlyGap
-    readonly property real naturalHostWidth: root.leftHostDemand + root.centerHostDemand
-        + root.rightHostDemand + root.totalHostGap
-    readonly property real hostScale: root.naturalHostWidth > root.totalHostGap
-        ? Math.min(1, Math.max(0, root.availableHostWidth - root.totalHostGap)
-            / Math.max(1, root.naturalHostWidth - root.totalHostGap))
+    readonly property real naturalHostLength: leftSection.demand + centerSection.demand
+        + rightSection.demand + root.totalHostGap
+    readonly property real hostScale: root.naturalHostLength > root.totalHostGap
+        ? Math.min(1, Math.max(0, root.availableHostLength - root.totalHostGap)
+            / Math.max(1, root.naturalHostLength - root.totalHostGap))
         : 1
     readonly property bool layoutCompressionActive: root.hostScale < 0.999
-    readonly property real leftHostWidth: root.leftHostDemand * root.hostScale
-    readonly property real centerHostWidth: root.centerHostDemand * root.hostScale
-    readonly property real rightHostWidth: root.rightHostDemand * root.hostScale
-    readonly property real preferredCenterX: (root.width - root.centerHostWidth) / 2
-    readonly property real minimumCenterX: root.sectionOuterMargin + root.leftHostWidth + root.leftCenterGap
-    readonly property real maximumCenterX: root.width - root.sectionOuterMargin - root.rightHostWidth
-        - root.centerRightGap - root.centerHostWidth
-    readonly property real centerHostX: root.layoutCompressionActive
-        ? root.minimumCenterX
-        : Math.round(Math.max(root.minimumCenterX, Math.min(root.preferredCenterX, root.maximumCenterX)))
+    readonly property real preferredCenter: (root.contentLength - centerSection.length) / 2
+    readonly property real minimumCenter: root.sectionOuterMargin + leftSection.length + root.leftCenterGap
+    readonly property real maximumCenter: root.contentLength - root.sectionOuterMargin - rightSection.length
+        - root.centerRightGap - centerSection.length
+    readonly property real centerHostPos: root.layoutCompressionActive
+        ? root.minimumCenter
+        : Math.round(Math.max(root.minimumCenter, Math.min(root.preferredCenter, root.maximumCenter)))
 
     readonly property bool trayHasItems: SystemTray.items.values.length > 0
     readonly property bool spectrumOutputEnabled:
@@ -80,8 +83,9 @@ Item {
         || String(root.screen?.name ?? "") === String(GlobalStates.primaryScreen?.name ?? "")
 
     // In edit mode nothing is filtered: every module on the bar keeps its slot, so a mark can carry it.
-    function editMinWidth(item) {
-        return ShellEditSession.active && (!item || !(item.implicitWidth >= 1)) ? BarKit.BarModules.standInWidth : 0
+    function editMinLength(item) {
+        if (!ShellEditSession.active || (item && (root.vertical ? item.implicitHeight : item.implicitWidth) >= 1)) return 0
+        return root.vertical ? Appearance.sizes.baseVerticalBarWidth - 10 : BarKit.BarModules.standInWidth
     }
 
     function filterLayout(layout) {
@@ -157,21 +161,20 @@ Item {
     readonly property real spectrumOrganicBaseRadius: Math.max(0, Math.min(1,
         (Config.options?.material?.bar?.visualizer?.organicBaseRadius ?? 36) / 100))
     readonly property bool spectrumOrganicEdgeAura: spectrumOrganicFit === "aura"
-    readonly property bool materialSpectrum: root.isMaterial
-        && (Config.options?.material?.bar?.m3?.borderless ?? "pills") !== "transparent"
+    readonly property bool materialSpectrum: root.isMaterial && root.groupStyle !== "transparent"
 
     function spectrumStartRatio(item): real {
-        if (!item || !(root.width > 0))
+        if (!item || !(root.barLength > 0))
             return 0
-        return Math.max(0, Math.min(1, item.mapToItem(root, 0, 0).x / root.width))
+        const at = item.mapToItem(root, 0, 0)
+        return Math.max(0, Math.min(1, (root.vertical ? at.y : at.x) / root.barLength))
     }
 
     function spectrumEndRatio(item): real {
-        if (!item || !(root.width > 0))
+        if (!item || !(root.barLength > 0))
             return 1
         const start = root.spectrumStartRatio(item)
-        return Math.max(start,
-            Math.min(1, (item.mapToItem(root, 0, 0).x + item.width) / root.width))
+        return Math.max(start, Math.min(1, start + (root.vertical ? item.height : item.width) / root.barLength))
     }
 
     CavaProcess {
@@ -179,44 +182,18 @@ Item {
         active: (root.wantsVisualizer || root.wantsBackgroundVisualizer)
             && root.audioPlaying
         sampleCount: root.wantsBackgroundVisualizer
-            ? Math.max(50, Math.round(Math.max(1, root.width) / root.spectrumDensity))
+            ? Math.max(50, Math.round(Math.max(1, root.barLength) / root.spectrumDensity))
             : 20
     }
     readonly property bool spectrumSignalActive: barCava.audioSignalActive
-
-    component SurfaceSpectrum: AudioVisualizerLayer {
-        threadedRendering: true
-        points: active ? barCava.points : []
-        normalizationCeiling: active ? barCava.normalizationCeiling : 100
-        visualizerType: root.spectrumType
-        spectrumOpacity: root.spectrumOpacity
-        fillRatio: root.spectrumFillRatio
-        spectrumColor: Appearance.colors.colPrimary
-        barsOrigin: root.spectrumBarsOrigin
-        pixelsPerBar: root.spectrumDensity
-        barSpacing: root.spectrumGap
-        smoothing: root.spectrumSmoothing
-        waveMode: root.spectrumWaveMode
-        lineWidth: root.spectrumLineWidth
-        edgeInset: root.spectrumEdgeInset
-        edgeSoftness: root.spectrumEdgeSoftness
-        frequencyProfile: root.spectrumFrequencyProfile
-        accentStrength: root.spectrumAccentStrength
-        organicSensitivity: root.spectrumOrganicSensitivity
-        organicPulse: root.spectrumOrganicPulse
-        organicMotionSpeed: root.spectrumOrganicMotionSpeed
-        organicIdleMotion: root.spectrumOrganicIdleMotion
-        organicGlow: root.spectrumOrganicGlow
-        organicOpacity: root.spectrumOpacity
-        organicEdgeAura: root.spectrumOrganicEdgeAura
-        organicBaseRadius: root.spectrumOrganicBaseRadius
-    }
 
     // Every widget is loaded through a URL, so its optional inputs are wired
     // here rather than declared. `sharedPoints` must stay a binding: assigned
     // by value it would freeze on the first spectrum frame.
     function wireWidget(item, layout, idx) {
         if (!item) return
+        if (item.hasOwnProperty("vertical"))
+            item.vertical = Qt.binding(() => root.vertical)
         if (item.hasOwnProperty("spectrumMirrored"))
             item.spectrumMirrored = root.getMirroredForIndex(layout, idx)
         if (item.hasOwnProperty("sharedPoints"))
@@ -228,12 +205,9 @@ Item {
     }
 
     function shouldPaintMaterialPill(name) {
-        if (Config.options?.material?.bar?.m3?.cornerStyle !== 3) return false
-        if (!(Config.options?.material?.bar?.m3?.showBackground ?? true)) return false
-
-        const groupStyle = Config.options?.material?.bar?.m3?.borderless ?? "pills"
-        if (groupStyle === "transparent") return false
-        if (groupStyle === "separated") return name !== "divisor"
+        if (!root.isMaterial || !root.showBackground) return false
+        if (root.groupStyle === "transparent") return false
+        if (root.groupStyle === "separated") return name !== "divisor"
 
         // Preserve the Material hierarchy in joined mode: the section keeps
         // its base capsule while information-rich widgets retain tonal pills.
@@ -279,7 +253,7 @@ Item {
 
     function materialSectionSegments(repeater, surface): var {
         const segments = []
-        if ((Config.options?.material?.bar?.m3?.borderless ?? "pills") === "separated")
+        if (root.groupStyle === "separated")
             root.appendRepeaterSegments(segments, repeater, surface)
         return segments
     }
@@ -341,27 +315,208 @@ Item {
         }
     }
 
+    // The spectrum renderer runs horizontally: on a side bar it is turned, so it follows the bar's long axis and
+    // stands on the desktop's side, as a top bar's does.
+    component SurfaceSpectrum: Item {
+        id: surface
+        required property Rectangle plate
+        property bool active: false
+        property var clipSegments: []
+        property real sampleStartRatio: 0
+        property real sampleEndRatio: 1
+        readonly property bool turned: root.vertical && root.spectrumType !== "organic"
+        readonly property var radii: {
+            const p = surface.plate
+            if (!surface.turned) return [p.topLeftRadius, p.topRightRadius, p.bottomRightRadius, p.bottomLeftRadius]
+            return BarEdge.far ? [p.topRightRadius, p.bottomRightRadius, p.bottomLeftRadius, p.topLeftRadius]
+                : [p.bottomLeftRadius, p.topLeftRadius, p.topRightRadius, p.bottomRightRadius]
+        }
+        // A module's rectangle and corners, turned as the renderer is.
+        function turn(segment) {
+            if (!surface.turned) return segment
+            const r = segment.radii
+            return BarEdge.far
+                ? { x: segment.y, y: surface.width - segment.x - segment.width, width: segment.height, height: segment.width,
+                    radii: [r[1], r[2], r[3], r[0]] }
+                : { x: surface.height - segment.y - segment.height, y: segment.x, width: segment.height, height: segment.width,
+                    radii: [r[3], r[0], r[1], r[2]] }
+        }
+        anchors.fill: parent
+
+        AudioVisualizerLayer {
+            anchors.centerIn: parent
+            width: surface.turned ? surface.height : surface.width
+            height: surface.turned ? surface.width : surface.height
+            rotation: surface.turned ? (BarEdge.far ? 90 : -90) : 0
+            threadedRendering: true
+            active: surface.active
+            points: active ? barCava.points : []
+            normalizationCeiling: active ? barCava.normalizationCeiling : 100
+            visualizerType: root.spectrumType
+            spectrumOpacity: root.spectrumOpacity
+            fillRatio: root.spectrumFillRatio
+            spectrumColor: Appearance.colors.colPrimary
+            barsOrigin: root.spectrumBarsOrigin
+            pixelsPerBar: root.spectrumDensity
+            barSpacing: root.spectrumGap
+            smoothing: root.spectrumSmoothing
+            waveMode: root.spectrumWaveMode
+            lineWidth: root.spectrumLineWidth
+            edgeInset: root.spectrumEdgeInset
+            edgeSoftness: root.spectrumEdgeSoftness
+            frequencyProfile: root.spectrumFrequencyProfile
+            accentStrength: root.spectrumAccentStrength
+            organicSensitivity: root.spectrumOrganicSensitivity
+            organicPulse: root.spectrumOrganicPulse
+            organicMotionSpeed: root.spectrumOrganicMotionSpeed
+            organicIdleMotion: root.spectrumOrganicIdleMotion
+            organicGlow: root.spectrumOrganicGlow
+            organicOpacity: root.spectrumOpacity
+            organicEdgeAura: root.spectrumOrganicEdgeAura
+            organicBaseRadius: root.spectrumOrganicBaseRadius
+            sampleStartRatio: surface.turned && !BarEdge.far ? 1 - surface.sampleEndRatio : surface.sampleStartRatio
+            sampleEndRatio: surface.turned && !BarEdge.far ? 1 - surface.sampleStartRatio : surface.sampleEndRatio
+            clipSegments: surface.clipSegments.map(segment => surface.turn(segment))
+            topLeftRadius: surface.radii[0]
+            topRightRadius: surface.radii[1]
+            bottomRightRadius: surface.radii[2]
+            bottomLeftRadius: surface.radii[3]
+        }
+    }
+
+    // One stretch of the bar: its modules in order, the plate behind them, and what it asks of the bar's length.
+    component Section: Item {
+        id: section
+        required property var layout
+        property real pos: 0
+        readonly property alias pill: plate
+        readonly property alias repeater: modules
+        property var groups: []
+        readonly property real padding: root.isMaterial ? 10 : 0
+        readonly property real rowLength: root.vertical ? row.implicitHeight : row.implicitWidth
+        readonly property real demand: section.rowLength > 0 ? section.rowLength + section.padding : 0
+        readonly property real length: section.demand * root.hostScale
+
+        x: root.vertical ? 0 : section.pos
+        y: root.vertical ? section.pos : 0
+        width: root.vertical ? parent.width : section.length
+        height: root.vertical ? section.length : parent.height
+        clip: root.layoutCompressionActive
+
+        Rectangle {
+            id: plate
+            visible: root.isMaterial && section.demand > 0
+            anchors.centerIn: parent
+            width: root.vertical ? row.implicitWidth : section.length
+            height: root.vertical ? section.length : row.implicitHeight
+            radius: Math.min(width, height) / 2
+            color: root.showBackground && root.groupStyle === "pills"
+                ? (root.framed ? "transparent" : root.glassFill) : "transparent"
+            border.width: root.litEdge && plate.color.a > 0 ? 1 : 0
+            border.color: Appearance.glassRim
+
+            LiquidPlate { plate: section.pill }
+
+            SurfaceSpectrum {
+                id: sectionSpectrum
+                plate: section.pill
+                z: 2
+                active: root.wantsBackgroundVisualizer && root.materialSpectrum
+                    && plate.visible && root.spectrumSignalActive
+                sampleStartRatio: root.spectrumStartRatio(plate)
+                sampleEndRatio: root.spectrumEndRatio(plate)
+                clipSegments: root.materialSectionSegments(modules, plate)
+            }
+        }
+
+        GridLayout {
+            id: row
+            anchors.centerIn: parent
+            // Plain groups fill the bar across; Material's keep their own capsule.
+            width: root.vertical && !root.isMaterial ? section.width : implicitWidth
+            height: !root.vertical && !root.isMaterial ? section.height : implicitHeight
+            columns: root.vertical ? 1 : -1
+            columnSpacing: root.isMaterial ? 3 : root.groupStyle === "transparent" ? -7 : 2
+            rowSpacing: columnSpacing
+            scale: root.layoutCompressionActive && section.demand > 0 ? Math.min(1, section.length / section.demand) : 1
+
+            Repeater {
+                id: modules
+                model: section.layout
+                onItemAdded: (index, item) => section.groups = [...section.groups, item]
+                onItemRemoved: (index, item) => section.groups = section.groups.filter(group => group !== item)
+                delegate: BarGroup {
+                    id: group
+                    required property int index
+                    required property string modelData
+                    vertical: root.vertical
+                    Layout.fillHeight: !root.vertical
+                    Layout.fillWidth: root.vertical
+                    currentIndex: group.index
+                    totalCount: section.layout.length
+                    paintMaterialPill: root.shouldPaintMaterialPill(group.modelData)
+                    bgColor: root.getMaterialPillColor(group.modelData)
+                    glass: root.looseGroups && root.nativeBlurActive
+                    Loader {
+                        Layout.fillHeight: !root.vertical
+                        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+                        Layout.minimumWidth: root.vertical ? -1 : root.editMinLength(item)
+                        Layout.minimumHeight: root.vertical ? root.editMinLength(item) : -1
+                        source: root.getWidgetUrl(group.modelData)
+                        onLoaded: root.wireWidget(item, section.layout, group.index)
+                    }
+                }
+            }
+        }
+    }
+
+    component EdgeScroll: FocusedScrollMouseArea {
+        id: scrollArea
+        required property string action
+        // The end that meets the centre: true for the bar's first stretch.
+        required property bool leading
+        // The bare stretch between the sections: the hint shows only where it fits, never over a module.
+        required property real gap
+        readonly property bool overFrame: root.framed && MaterialFrame.groupedBar
+        // Clear of the section beside it, and of its join to the frame.
+        readonly property real hintInset: Appearance.sizes.spacingLarge + (scrollArea.overFrame ? MaterialFrame.join : 0)
+        onScrollDown: root.performScrollAction(scrollArea.action, false)
+        onScrollUp: root.performScrollAction(scrollArea.action, true)
+        onMovedAway: root.closeOSD(scrollArea.action)
+
+        ScrollHint {
+            reveal: scrollArea.hovered && (Config.options?.material?.bar?.showScrollHints ?? true)
+                && scrollArea.action !== "none" && scrollArea.gap >= demand + 2 * scrollArea.hintInset
+            vertical: root.vertical
+            plated: root.framed ? scrollArea.overFrame : !barBackground.painted
+            icon: root.getScrollIcon(scrollArea.action)
+            tooltipText: root.getScrollTooltip(scrollArea.action)
+            side: scrollArea.leading ? "left" : "right"
+            x: root.vertical ? (parent.width - width) / 2
+                : scrollArea.leading ? parent.width - width - scrollArea.hintInset : scrollArea.hintInset
+            y: !root.vertical ? (parent.height - height) / 2
+                : scrollArea.leading ? parent.height - height - scrollArea.hintInset : scrollArea.hintInset
+            z: 1
+        }
+    }
+
     Rectangle {
         id: barBackground
+        readonly property bool painted: !root.framed && !root.centerOnly && root.showBackground
+            && root.cornerStyle !== 2 && !root.isMaterial
         anchors.fill: parent
-        anchors.margins: !root.framed && Config.options.material.bar.m3.cornerStyle === 1 ? Config.options.material.bar.m3.gapsOut : 0
-        color: (!root.framed && !centerOnly && Config.options.material.bar.m3.showBackground && Config.options.material.bar.m3.cornerStyle !== 2 && !root.isMaterial)
-            ? root.glassFill : "transparent"
-        radius: Config.options.material.bar.m3.cornerStyle === 1 ? Appearance.rounding.windowRounding : 0
-        border.width: (!root.liquid && !root.framed && !centerOnly && Config.options.material.bar.m3.cornerStyle === 1) ? 1 : 0
-        border.color: Appearance.colors.colLayer0Border
+        anchors.margins: root.contentOrigin
+        color: barBackground.painted ? root.glassFill : "transparent"
+        radius: root.cornerStyle === 1 ? Appearance.rounding.windowRounding : 0
+        border.width: barBackground.painted && !root.liquid && root.cornerStyle === 1 ? 1 : 0
+        border.color: Appearance.glassBorder(Appearance.colors.colLayer0Border, root.litEdge)
 
         LiquidPlate { plate: barBackground }
 
         SurfaceSpectrum {
-            id: backgroundVisualizer
-            anchors.fill: parent
+            plate: barBackground
             active: root.wantsBackgroundVisualizer && !root.isMaterial
                 && !root.centerOnly && root.spectrumSignalActive
-            topLeftRadius: barBackground.radius
-            topRightRadius: barBackground.radius
-            bottomLeftRadius: barBackground.radius
-            bottomRightRadius: barBackground.radius
         }
     }
 
@@ -372,464 +527,76 @@ Item {
 
     Rectangle {
         id: centerPill
-        visible: centerOnly && Config.options.material.bar.m3.showBackground && Config.options.material.bar.m3.cornerStyle !== 2
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: middleRow.implicitWidth + 10
-        height: parent.height - (Config.options.material.bar.m3.cornerStyle === 1 ? Config.options.material.bar.m3.gapsOut * 2 : 0)
+        readonly property bool hugging: root.cornerStyle === 0
+        readonly property real hugRadius: Appearance.rounding.screenRounding
+        visible: root.centerOnly && root.showBackground && root.cornerStyle !== 2
+        anchors.centerIn: parent
+        width: root.vertical ? parent.width - root.contentOrigin * 2 : centerSection.demand + 10
+        height: root.vertical ? centerSection.demand + 10 : parent.height - root.contentOrigin * 2
         color: root.framed ? "transparent" : root.glassFill
-        radius: Config.options.material.bar.m3.cornerStyle === 1 ? Appearance.rounding.windowRounding : 0
-        border.width: !root.liquid && !root.framed && Config.options.material.bar.m3.cornerStyle === 1 ? 1 : 0
-        border.color: Appearance.colors.colLayer0Border
+        radius: root.cornerStyle === 1 ? Appearance.rounding.windowRounding : 0
+        border.width: !root.liquid && !root.framed && root.cornerStyle === 1 ? 1 : 0
+        border.color: Appearance.glassBorder(Appearance.colors.colLayer0Border, root.litEdge)
 
-        bottomLeftRadius:  Config.options.material.bar.m3.cornerStyle === 0 && !Config.options.material.bar.bottom ? Appearance.rounding.screenRounding : radius
-        bottomRightRadius: Config.options.material.bar.m3.cornerStyle === 0 && !Config.options.material.bar.bottom ? Appearance.rounding.screenRounding : radius
-        topLeftRadius:     Config.options.material.bar.m3.cornerStyle === 0 && Config.options.material.bar.bottom  ? Appearance.rounding.screenRounding : radius
-        topRightRadius:    Config.options.material.bar.m3.cornerStyle === 0 && Config.options.material.bar.bottom  ? Appearance.rounding.screenRounding : radius
+        // Hugging, only the corners on the desktop's side are round.
+        topLeftRadius: hugging && (BarEdge.edge === "bottom" || BarEdge.edge === "right") ? hugRadius : radius
+        topRightRadius: hugging && (BarEdge.edge === "bottom" || BarEdge.edge === "left") ? hugRadius : radius
+        bottomLeftRadius: hugging && (BarEdge.edge === "top" || BarEdge.edge === "right") ? hugRadius : radius
+        bottomRightRadius: hugging && (BarEdge.edge === "top" || BarEdge.edge === "left") ? hugRadius : radius
 
         LiquidPlate { plate: centerPill }
 
         SurfaceSpectrum {
-            anchors.fill: parent
+            plate: centerPill
             active: root.wantsBackgroundVisualizer && root.centerOnly
                 && root.spectrumSignalActive
-            topLeftRadius: centerPill.topLeftRadius
-            topRightRadius: centerPill.topRightRadius
-            bottomLeftRadius: centerPill.bottomLeftRadius
-            bottomRightRadius: centerPill.bottomRightRadius
         }
     }
 
     Item {
         id: contentContainer
         anchors.fill: barBackground
-        anchors.margins: root.barPadding
 
         // Declared before the sections so a widget always wins the click; only
         // the bare bar around them feeds these.
-        FocusedScrollMouseArea {
-            id: barLeftScrollArea
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.left: parent.left
-            width: Math.max(0, absoluteCenter.x)
-
-            onScrollDown: root.performScrollAction(root.leftAction, false)
-            onScrollUp: root.performScrollAction(root.leftAction, true)
-            onMovedAway: root.closeOSD(root.leftAction)
-
-            ScrollHint {
-                reveal: barLeftScrollArea.hovered
-                    && (Config.options?.material?.bar?.showScrollHints ?? true)
-                    && root.leftAction !== "none"
-                icon: root.getScrollIcon(root.leftAction)
-                tooltipText: root.getScrollTooltip(root.leftAction)
-                side: "left"
-                anchors.right: parent.right
-                anchors.rightMargin: Appearance.sizes.spacingLarge
-                anchors.verticalCenter: parent.verticalCenter
-                z: 1
-            }
+        EdgeScroll {
+            action: root.leftAction
+            leading: true
+            gap: centerSection.pos - leftSection.pos - leftSection.length
+            width: root.vertical ? parent.width : Math.max(0, centerSection.pos)
+            height: root.vertical ? Math.max(0, centerSection.pos) : parent.height
+        }
+        EdgeScroll {
+            readonly property real start: centerSection.pos + centerSection.length
+            action: root.rightAction
+            leading: false
+            gap: rightSection.pos - start
+            x: root.vertical ? 0 : start
+            y: root.vertical ? start : 0
+            width: root.vertical ? parent.width : Math.max(0, parent.width - start)
+            height: root.vertical ? Math.max(0, parent.height - start) : parent.height
         }
 
-        FocusedScrollMouseArea {
-            id: barRightScrollArea
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.right: parent.right
-            width: Math.max(0, parent.width - (absoluteCenter.x + absoluteCenter.width))
-
-            onScrollDown: root.performScrollAction(root.rightAction, false)
-            onScrollUp: root.performScrollAction(root.rightAction, true)
-            onMovedAway: root.closeOSD(root.rightAction)
-
-            ScrollHint {
-                reveal: barRightScrollArea.hovered
-                    && (Config.options?.material?.bar?.showScrollHints ?? true)
-                    && root.rightAction !== "none"
-                icon: root.getScrollIcon(root.rightAction)
-                tooltipText: root.getScrollTooltip(root.rightAction)
-                side: "right"
-                anchors.left: parent.left
-                anchors.leftMargin: Appearance.sizes.spacingLarge
-                anchors.verticalCenter: parent.verticalCenter
-                z: 1
-            }
-        }
-
-        // Left
-        Item {
+        Section {
             id: leftSection
-            anchors.left: parent.left
-            anchors.leftMargin: root.sectionOuterMargin
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            width: root.leftHostWidth
-            clip: root.layoutCompressionActive
-
-            // Material pill wrapper
-            Rectangle {
-                id: leftMaterialPill
-                visible: root.isMaterial
-                anchors.centerIn: parent
-                implicitWidth: leftMaterialRow.implicitWidth + 10
-                implicitHeight: leftMaterialRow.implicitHeight
-                width: root.layoutCompressionActive ? parent.width : implicitWidth
-                clip: root.layoutCompressionActive
-                radius: Appearance.rounding.full
-                color: (Config.options?.material?.bar?.m3?.showBackground ?? true)
-                    && (Config.options?.material?.bar?.m3?.borderless ?? "pills") === "pills"
-                    ? (root.framed ? "transparent" : root.glassFill) : "transparent"
-
-                LiquidPlate { plate: leftMaterialPill }
-
-                SurfaceSpectrum {
-                    id: leftMaterialSpectrum
-                    anchors.fill: parent
-                    z: 2
-                    active: root.wantsBackgroundVisualizer && root.materialSpectrum
-                        && leftMaterialPill.visible && root.spectrumSignalActive
-                    sampleStartRatio: root.spectrumStartRatio(leftMaterialPill)
-                    sampleEndRatio: root.spectrumEndRatio(leftMaterialPill)
-                    clipSegments: root.materialSectionSegments(
-                        leftMaterialRepeater, leftMaterialSpectrum)
-                    topLeftRadius: leftMaterialPill.radius
-                    topRightRadius: leftMaterialPill.radius
-                    bottomLeftRadius: leftMaterialPill.radius
-                    bottomRightRadius: leftMaterialPill.radius
-                }
-
-                RowLayout {
-                    id: leftMaterialRow
-                    anchors.centerIn: parent
-                    spacing: 3
-                    scale: implicitWidth > 0 ? Math.min(1, root.leftHostWidth / (implicitWidth + 10)) : 1
-                    transformOrigin: Item.Center
-
-                    Repeater {
-                        id: leftMaterialRepeater
-                        model: root.effectiveLeftLayout
-                        delegate: leftMaterialGroupDelegate
-                    }
-
-                    Component {
-                        id: leftMaterialGroupDelegate
-                        BarGroup {
-                            Layout.fillHeight: true
-                            currentIndex: index
-                            totalCount: root.effectiveLeftLayout.length
-                            paintMaterialPill: root.shouldPaintMaterialPill(modelData)
-                            bgColor: root.getMaterialPillColor(modelData)
-                            Loader {
-                                Layout.fillHeight: true
-                                Layout.minimumWidth: root.editMinWidth(item)
-                                source: root.getWidgetUrl(modelData)
-                                onLoaded: {
-                                    if (item)
-                                        root.wireWidget(item, root.effectiveLeftLayout, index)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Non-material layout
-            RowLayout {
-                id: leftRow
-                visible: !root.isMaterial
-                anchors.fill: parent
-                spacing: Config.options.material.bar.m3.borderless === "transparent" ? -7 : 2
-
-                Repeater {
-                    id: leftPlainRepeater
-                    model: root.effectiveLeftLayout
-                    delegate: leftBarGroupDelegate
-                }
-
-                    Component {
-                        id: leftBarGroupDelegate
-                        BarGroup {
-                        Layout.fillHeight: true
-                        currentIndex: index
-                        totalCount: root.effectiveLeftLayout.length
-                        Loader {
-                            Layout.fillHeight: true
-                            Layout.minimumWidth: root.editMinWidth(item)
-                            source: root.getWidgetUrl(modelData)
-                            onLoaded: {
-                                if (item)
-                                    root.wireWidget(item, root.effectiveLeftLayout, index)
-                            }
-                        }
-                    }
-                }
-
-                Component {
-                    id: leftNoGroupDelegate
-                    Loader {
-                        Layout.fillHeight: false
-                        Layout.topMargin: Config.options.material.bar.bottom ? -5 : 3
-                        Layout.alignment: Qt.AlignVCenter
-                        source: root.getWidgetUrl(modelData)
-                        onLoaded: {
-                            if (item)
-                                root.wireWidget(item, root.effectiveLeftLayout, index)
-                        }
-                    }
-                }
-            }
+            layout: root.effectiveLeftLayout
+            pos: root.sectionOuterMargin
         }
-
-        // Center
-        Item {
-            id: absoluteCenter
-            x: root.centerHostX
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            width: root.centerHostWidth
-            clip: root.layoutCompressionActive
-
-            // Material pill wrapper
-            Rectangle {
-                id: centerMaterialPill
-                visible: root.isMaterial
-                anchors.centerIn: parent
-                implicitWidth: centerMaterialRow.implicitWidth + 10
-                implicitHeight: centerMaterialRow.implicitHeight
-                width: root.layoutCompressionActive ? parent.width : implicitWidth
-                clip: root.layoutCompressionActive
-                radius: Appearance.rounding.full
-                color: (Config.options?.material?.bar?.m3?.showBackground ?? true)
-                    && (Config.options?.material?.bar?.m3?.borderless ?? "pills") === "pills"
-                    ? (root.framed ? "transparent" : root.glassFill) : "transparent"
-
-                LiquidPlate { plate: centerMaterialPill }
-
-                SurfaceSpectrum {
-                    id: centerMaterialSpectrum
-                    anchors.fill: parent
-                    z: 2
-                    active: root.wantsBackgroundVisualizer && root.materialSpectrum
-                        && centerMaterialPill.visible && root.spectrumSignalActive
-                    sampleStartRatio: root.spectrumStartRatio(centerMaterialPill)
-                    sampleEndRatio: root.spectrumEndRatio(centerMaterialPill)
-                    clipSegments: root.materialSectionSegments(
-                        centerMaterialRepeater, centerMaterialSpectrum)
-                    topLeftRadius: centerMaterialPill.radius
-                    topRightRadius: centerMaterialPill.radius
-                    bottomLeftRadius: centerMaterialPill.radius
-                    bottomRightRadius: centerMaterialPill.radius
-                }
-
-                RowLayout {
-                    id: centerMaterialRow
-                    anchors.centerIn: parent
-                    spacing: 3
-                    scale: implicitWidth > 0 ? Math.min(1, root.centerHostWidth / (implicitWidth + 10)) : 1
-                    transformOrigin: Item.Center
-
-                    Repeater {
-                        id: centerMaterialRepeater
-                        model: root.effectiveMiddleLayout
-                        delegate: middleMaterialGroupDelegate
-                    }
-
-                    Component {
-                        id: middleMaterialGroupDelegate
-                        BarGroup {
-                            Layout.fillHeight: true
-                            currentIndex: index
-                            totalCount: root.effectiveMiddleLayout.length
-                            paintMaterialPill: root.shouldPaintMaterialPill(modelData)
-                            bgColor: root.getMaterialPillColor(modelData)
-                            Loader {
-                                Layout.fillHeight: true
-                                Layout.minimumWidth: root.editMinWidth(item)
-                                source: root.getWidgetUrl(modelData)
-                                onLoaded: {
-                                    if (item)
-                                        root.wireWidget(item, root.effectiveMiddleLayout, index)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Non-material layout
-            RowLayout {
-                id: middleRow
-                visible: !root.isMaterial
-                anchors.fill: parent
-                spacing: Config.options.material.bar.m3.borderless === "transparent" ? -7 : 2
-
-                Repeater {
-                    id: middlePlainRepeater
-                    model: root.effectiveMiddleLayout
-                    delegate: middleBarGroupDelegate
-                }
-
-                    Component {
-                        id: middleBarGroupDelegate
-                        BarGroup {
-                        Layout.fillHeight: true
-                        currentIndex: index
-                        totalCount: root.effectiveMiddleLayout.length
-                        Loader {
-                            Layout.fillHeight: true
-                            Layout.minimumWidth: root.editMinWidth(item)
-                            source: root.getWidgetUrl(modelData)
-                            onLoaded: {
-                                if (item)
-                                    root.wireWidget(item, root.effectiveMiddleLayout, index)
-                            }
-                        }
-                    }
-                }
-
-                Component {
-                    id: middleNoGroupDelegate
-                    Loader {
-                        Layout.fillHeight: false
-                        Layout.topMargin: Config.options.material.bar.bottom ? -5 : 3
-                        source: root.getWidgetUrl(modelData)
-                        onLoaded: {
-                            if (item)
-                                root.wireWidget(item, root.effectiveMiddleLayout, index)
-                        }
-                    }
-                }
-            }
+        Section {
+            id: centerSection
+            layout: root.effectiveMiddleLayout
+            pos: root.centerHostPos
         }
-
-        // Right
-        Item {
+        Section {
             id: rightSection
-            anchors.right: parent.right
-            anchors.rightMargin: root.sectionOuterMargin
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            width: root.rightHostWidth
-            clip: root.layoutCompressionActive
-
-            // Material pill wrapper
-            Rectangle {
-                id: rightMaterialPill
-                visible: root.isMaterial
-                anchors.centerIn: parent
-                implicitWidth: rightMaterialRow.implicitWidth + 10
-                implicitHeight: rightMaterialRow.implicitHeight
-                width: root.layoutCompressionActive ? parent.width : implicitWidth
-                clip: root.layoutCompressionActive
-                radius: Appearance.rounding.full
-                color: (Config.options?.material?.bar?.m3?.showBackground ?? true)
-                    && (Config.options?.material?.bar?.m3?.borderless ?? "pills") === "pills"
-                    ? (root.framed ? "transparent" : root.glassFill) : "transparent"
-
-                LiquidPlate { plate: rightMaterialPill }
-
-                SurfaceSpectrum {
-                    id: rightMaterialSpectrum
-                    anchors.fill: parent
-                    z: 2
-                    active: root.wantsBackgroundVisualizer && root.materialSpectrum
-                        && rightMaterialPill.visible && root.spectrumSignalActive
-                    sampleStartRatio: root.spectrumStartRatio(rightMaterialPill)
-                    sampleEndRatio: root.spectrumEndRatio(rightMaterialPill)
-                    clipSegments: root.materialSectionSegments(
-                        rightMaterialRepeater, rightMaterialSpectrum)
-                    topLeftRadius: rightMaterialPill.radius
-                    topRightRadius: rightMaterialPill.radius
-                    bottomLeftRadius: rightMaterialPill.radius
-                    bottomRightRadius: rightMaterialPill.radius
-                }
-
-                RowLayout {
-                    id: rightMaterialRow
-                    anchors.centerIn: parent
-                    spacing: 3
-                    scale: implicitWidth > 0 ? Math.min(1, root.rightHostWidth / (implicitWidth + 10)) : 1
-                    transformOrigin: Item.Center
-
-                    Repeater {
-                        id: rightMaterialRepeater
-                        model: root.effectiveRightLayout
-                        delegate: rightMaterialGroupDelegate
-                    }
-
-                    Component {
-                        id: rightMaterialGroupDelegate
-                        BarGroup {
-                            Layout.fillHeight: true
-                            currentIndex: index
-                            totalCount: root.effectiveRightLayout.length
-                            paintMaterialPill: root.shouldPaintMaterialPill(modelData)
-                            bgColor: root.getMaterialPillColor(modelData)
-                            Loader {
-                                Layout.fillHeight: true
-                                Layout.minimumWidth: root.editMinWidth(item)
-                                source: root.getWidgetUrl(modelData)
-                                onLoaded: {
-                                    if (item)
-                                        root.wireWidget(item, root.effectiveRightLayout, index)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Non-material layout
-            RowLayout {
-                id: rightRow
-                visible: !root.isMaterial
-                anchors.fill: parent
-                spacing: Config.options.material.bar.m3.borderless === "transparent" ? -7 : 2
-
-                Repeater {
-                    id: rightPlainRepeater
-                    model: root.effectiveRightLayout
-                    delegate: rightBarGroupDelegate
-                }
-
-                    Component {
-                        id: rightBarGroupDelegate
-                        BarGroup {
-                        Layout.fillHeight: true
-                        currentIndex: index
-                        totalCount: root.effectiveRightLayout.length
-                        Loader {
-                            Layout.fillHeight: true
-                            Layout.minimumWidth: root.editMinWidth(item)
-                            source: root.getWidgetUrl(modelData)
-                            onLoaded: {
-                                if (item)
-                                    root.wireWidget(item, root.effectiveRightLayout, index)
-                            }
-                        }
-                    }
-                }
-
-                Component {
-                    id: rightNoGroupDelegate
-                    Loader {
-                        Layout.fillHeight: false
-                        Layout.topMargin: Config.options.material.bar.bottom ? -5 : 3
-                        source: root.getWidgetUrl(modelData)
-                        onLoaded: {
-                            if (item)
-                                root.wireWidget(item, root.effectiveRightLayout, index)
-                        }
-                    }
-                }
-            }
+            layout: root.effectiveRightLayout
+            pos: root.contentLength - root.sectionOuterMargin - rightSection.length
         }
     }
     readonly property var editZones: [
-        { name: "left", repeater: root.isMaterial ? leftMaterialRepeater : leftPlainRepeater, rtl: false },
-        { name: "middle", repeater: root.isMaterial ? centerMaterialRepeater : middlePlainRepeater, rtl: false },
-        { name: "right", repeater: root.isMaterial ? rightMaterialRepeater : rightPlainRepeater, rtl: false }
+        { name: "left", repeater: leftSection.repeater, rtl: false },
+        { name: "middle", repeater: centerSection.repeater, rtl: false },
+        { name: "right", repeater: rightSection.repeater, rtl: false }
     ]
     readonly property bool editDragging: editMarks.item ? editMarks.item.dragging : false
     Loader {
@@ -840,7 +607,8 @@ Item {
         sourceComponent: BarKit.BarEditMarks {
             zones: root.editZones
             screenObject: root.screen
-            barBottom: Config.options?.material?.bar?.bottom ?? false
+            vertical: root.vertical
+            barBottom: BarEdge.far
         }
     }
 }

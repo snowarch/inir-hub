@@ -21,10 +21,21 @@ Item {
     // icons floated as small chips in a taller bar. Scale off the real bar
     // size and let bar.m3.dockToPanel.* override with an explicit px value.
     readonly property real slotSize: root.vertical
-        ? Appearance.sizes.baseVerticalBarWidth
+        ? BarEdge.groupThickness
         : Appearance.sizes.baseBarHeight
     readonly property real cfgIconSize: Config.options?.material?.bar?.m3?.dockToPanel?.iconSize ?? 0
     readonly property real cfgBtnSize: Config.options?.material?.bar?.m3?.dockToPanel?.buttonSize ?? 0
+    // The desktop entry's own icon in the dock's theme, as the dock shows it.
+    function iconFor(appId): string {
+        const icon = AppSearch.lookupDesktopEntry(appId)?.icon || AppSearch.guessIcon(appId)
+        const name = IconThemeService.smartIconName(icon, appId)
+        if (name.startsWith("/") || name.startsWith("file://"))
+            return name.startsWith("file://") ? name : `file://${name}`
+        // One candidate is the dock theme's own file; more are guesses made before its index is read.
+        const themed = IconThemeService.dockIconCandidates(name)
+        return themed.length === 1 ? themed[0] : Quickshell.iconPath(name, "application-x-executable")
+    }
+
     readonly property real naturalIconSize: Math.round(root.slotSize * 0.68)
     readonly property real naturalButtonSize: Math.round(root.slotSize * 0.86)
     readonly property real requestedIconSize: root.cfgIconSize > 0
@@ -200,10 +211,8 @@ Item {
                             id: pinnedMenu
                             anchorItem: pinnedButton
                             anchorHovered: pinnedButton.hovered
-                            popupAbove: Config.options?.material?.bar?.bottom ?? false
-                            popupSide: root.vertical
-                                ? ((Config.options?.material?.bar?.bottom ?? false) ? Edges.Left : Edges.Right)
-                                : 0
+                            popupAbove: BarEdge.far
+                            popupSide: root.vertical ? BarEdge.inward : 0
                             closeOnHoverLost: false
                             model: [
                                 {
@@ -245,8 +254,7 @@ Item {
                             IconImage {
                                 id: pinnedIcon
                                 anchors.centerIn: parent
-                                source: Quickshell.iconPath(
-                                    AppSearch.guessIcon(slotItem.appId), "image-missing")
+                                source: root.iconFor(slotItem.appId)
                                 implicitSize: root.iconSize
                                 readonly property real rasterScale: Math.max(1, Screen.devicePixelRatio)
                                 backer.sourceSize: Qt.size(Math.ceil(actualSize * rasterScale), Math.ceil(actualSize * rasterScale))
@@ -405,10 +413,8 @@ Item {
                             id: activeMenu
                             anchorItem: activeButton
                             anchorHovered: activeButton.hovered
-                            popupAbove: Config.options?.material?.bar?.bottom ?? false
-                            popupSide: root.vertical
-                                ? ((Config.options?.material?.bar?.bottom ?? false) ? Edges.Left : Edges.Right)
-                                : 0
+                            popupAbove: BarEdge.far
+                            popupSide: root.vertical ? BarEdge.inward : 0
                             closeOnHoverLost: false
                             model: [
                                 {
@@ -448,8 +454,7 @@ Item {
                             IconImage {
                                 id: activeIcon
                                 anchors.centerIn: parent
-                                source: Quickshell.iconPath(
-                                    AppSearch.guessIcon(activeSlot.modelData.appId), "image-missing")
+                                source: root.iconFor(activeSlot.modelData.originalAppId ?? activeSlot.modelData.appId)
                                 implicitSize: root.iconSize
                                 readonly property real rasterScale: Math.max(1, Screen.devicePixelRatio)
                                 backer.sourceSize: Qt.size(Math.ceil(actualSize * rasterScale), Math.ceil(actualSize * rasterScale))

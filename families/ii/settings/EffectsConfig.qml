@@ -86,12 +86,22 @@ ContentPage {
             ConfigSpinBox {
                 icon: "opacity"
                 text: Translation.tr("Background opacity (%)")
-                description: Translation.tr("Background fill opacity. Widgets stay fully opaque.")
+                description: Translation.tr("How solid the glass tint is. Text and icons stay fully opaque.")
                 from: 15; to: 100; stepSize: 5
                 value: Config.options.material.glassOpacity
                 enabled: Appearance.nativeBlurSupported
                     && (Config.options?.performance?.compositorBlur ?? true)
                 onValueModified: Config.setNestedValue("material.glassOpacity", value)
+            }
+            ConfigSpinBox {
+                icon: "border_outer"
+                text: Translation.tr("Edge light (%)")
+                description: Translation.tr("How bright the thin line around glass surfaces is.")
+                from: 0; to: 60; stepSize: 2
+                value: Config.options.material.glassEdge
+                enabled: Appearance.nativeBlurSupported
+                    && (Config.options?.performance?.compositorBlur ?? true)
+                onValueModified: Config.setNestedValue("material.glassEdge", value)
             }
             ContentSubsection {
                 visible: CompositorService.isRin && (Config.options?.performance?.compositorBlur ?? true)

@@ -73,7 +73,7 @@ Scope {
                 readonly property bool nativeBlurActive: !Appearance.gameModeMinimal
                     && !Appearance.zzzEverywhere && !Appearance.regaliaEverywhere
                     && Appearance.useCompositorBlur("panels", Appearance.blurTopology.islandsUnion)
-                property MaterialBlurRegion nativeBlurRegion: MaterialBlurRegion {
+                property SurfaceBlurRegions nativeBlurRegion: SurfaceBlurRegions {
                     surfaces: listview.blurItems
                 }
                 BackgroundEffect.blurRegion: CompositorService.blurRegions && nativeBlurActive ? nativeBlurRegion : null

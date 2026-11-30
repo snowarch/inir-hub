@@ -40,11 +40,12 @@ Item {
         fallbackColor: root._zzz ? Appearance.zzz.bg0 : Appearance.colors.colLayer0
         inirColor: Appearance.inir.colLayer1
         auroraTransparency: Appearance.aurora.popupTransparentize
-        border.width: root._zzz || auroraEverywhere || inirEverywhere ? 1 : 0
+        border.width: root._zzz || auroraEverywhere || inirEverywhere || root.nativeBlurActive ? 1 : 0
         border.color: root._zzz ? Appearance.zzz.borderColor
             : Appearance.angelEverywhere ? Appearance.angel.colCardBorder
             : inirEverywhere ? Appearance.inir.colBorder
-            : Appearance.auroraEverywhere ? Appearance.aurora.colTooltipBorder : Appearance.colors.colLayer0Border
+            : Appearance.auroraEverywhere ? Appearance.aurora.colTooltipBorder
+            : Appearance.glassBorder(Appearance.colors.colLayer0Border, root.nativeBlurActive)
 
         implicitWidth: valueRow.implicitWidth
         implicitHeight: valueRow.implicitHeight

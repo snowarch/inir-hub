@@ -26,6 +26,11 @@ Variants {
                 MaterialFrame.dockEdge === edge ? (output.dock?.framedReserve ?? 0) : 0))
         }
 
+        function depth(edge: string): real {
+            return Math.max(MaterialFrame.band, !MaterialFrame.groupedBar && MaterialFrame.barEdge === edge
+                ? (output.bar?.framedDepth ?? 0) : 0)
+        }
+
         // The frame is mapped before the transparent interactive windows. Its
         // input region is empty, including the rounded joints and screen corners.
         PanelWindow {
@@ -42,8 +47,11 @@ Variants {
             Component.onCompleted: MaterialFrame.register("frames", output.outputName, frame)
             Component.onDestruction: MaterialFrame.unregister("frames", output.outputName, frame)
 
-            readonly property bool nativeBlurActive: output.painting
-                && Appearance.useCompositorBlur("bar", Appearance.blurTopology.islandsUnion)
+            readonly property string backend: Appearance.blurBackendFor("bar", Appearance.blurTopology.islandsUnion)
+            // Liquid bends the wallpaper inside a plate, and the frame has none: there it takes the compositor's blur.
+            readonly property bool nativeBlurActive: output.painting && (frame.backend === "compositor"
+                || (Appearance.liquidEverywhere && frame.backend === "wallpaper"
+                    && Appearance.useCompositorBlur("islands", Appearance.blurTopology.islandsUnion)))
             BackgroundEffect.blurRegion: CompositorService.blurRegions && nativeBlurActive ? nativeRegion : null
             MaterialContourRegion {
                 id: nativeRegion
@@ -59,13 +67,13 @@ Variants {
                 fill: Appearance.glassTint(MaterialFrame.fill, frame.nativeBlurActive)
                 glassEdge: frame.nativeBlurActive
                 joinRadius: MaterialFrame.join
-                capRadius: MaterialFrame.curve
+                capRadius: MaterialFrame.body
                 barBodies: output.bar?.framedBodies ?? []
                 corner: MaterialFrame.curve
-                topDepth: Math.max(MaterialFrame.band, !MaterialFrame.groupedBar && MaterialFrame.barEdge === "top" ? (output.bar?.framedDepth ?? 0) : 0)
-                bottomDepth: Math.max(MaterialFrame.band, !MaterialFrame.groupedBar && MaterialFrame.barEdge === "bottom" ? (output.bar?.framedDepth ?? 0) : 0)
-                leftDepth: MaterialFrame.band
-                rightDepth: MaterialFrame.band
+                topDepth: output.depth("top")
+                rightDepth: output.depth("right")
+                bottomDepth: output.depth("bottom")
+                leftDepth: output.depth("left")
                 dockEdge: MaterialFrame.dockEdge
                 dockDepth: output.dock?.framedDepth ?? 0
                 dockSpan: output.dock?.framedSpan ?? 0

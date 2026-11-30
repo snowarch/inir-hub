@@ -17,13 +17,14 @@ Scope {
         Appearance.sizes.hyprlandGapsOut * 2,
         Math.round(Math.min(screenWidth, screenHeight) * 0.02)
     )
-    readonly property real barReservedSpace: Appearance.sizes.baseBarHeight + Appearance.sizes.hyprlandGapsOut * 2
-    readonly property real topReservedSpace: safePadding
-        + (!(Config.options?.material?.bar?.bottom ?? false) ? barReservedSpace : 0)
-    readonly property real bottomReservedSpace: safePadding
-        + ((Config.options?.material?.bar?.bottom ?? false) ? barReservedSpace : 0)
+    // What the bar, the dock and the frame take of each edge, on any side.
+    readonly property var insets: ShellLayoutController.desktopInsets(String(panelRoot.screen?.name ?? ""))
+    readonly property real topReservedSpace: safePadding + insets.top
+    readonly property real bottomReservedSpace: safePadding + insets.bottom
+    readonly property real leftReservedSpace: safePadding + insets.left
+    readonly property real rightReservedSpace: safePadding + insets.right
     readonly property real availablePanelHeight: Math.max(360, screenHeight - topReservedSpace - bottomReservedSpace)
-    readonly property real availablePanelWidth: Math.max(480, screenWidth - safePadding * 2)
+    readonly property real availablePanelWidth: Math.max(480, screenWidth - leftReservedSpace - rightReservedSpace)
     readonly property real widthRatio: Math.min(0.9, Math.max(0.4, Config.options?.material?.dashboard?.widthRatio ?? 0.62))
     readonly property real panelWidth: Math.round(Math.min(availablePanelWidth, screenWidth * widthRatio))
     readonly property real panelHeight: Math.round(Math.min(availablePanelHeight, 860))
@@ -61,7 +62,7 @@ Scope {
             GlobalStates.dashboardOpen = false
         }
 
-        exclusiveZone: 0
+        exclusionMode: ExclusionMode.Ignore
         implicitWidth: screen?.width ?? 1920
         implicitHeight: screen?.height ?? 1080
         WlrLayershell.namespace: "quickshell:dashboard"
@@ -196,6 +197,7 @@ Scope {
 
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
+            anchors.horizontalCenterOffset: Math.round((root.leftReservedSpace - root.rightReservedSpace) / 2)
             anchors.verticalCenterOffset: Math.round((root.topReservedSpace - root.bottomReservedSpace) / 2)
 
             width: root.panelWidth
