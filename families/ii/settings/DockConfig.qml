@@ -9,6 +9,7 @@ import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.ii.kit
+import qs.modules.ii.frame
 
 ContentPage {
     id: root
@@ -54,7 +55,8 @@ ContentPage {
                 tooltip: Translation.tr("How the dock surface is drawn.")
 
                 ConfigSelectionArray {
-                    currentValue: Config.options?.material?.dock?.style ?? "panel"
+                    enabled: !MaterialFrame.active
+                    currentValue: MaterialFrame.dockStyle
                     onSelected: newValue => {
                         Config.setNestedValue("material.dock.style", newValue)
                     }
@@ -74,9 +76,12 @@ ContentPage {
                 title: Translation.tr("Dock position")
 
                 ConfigSelectionArray {
-                    currentValue: Config.options?.material?.dock?.position ?? "bottom"
+                    currentValue: MaterialFrame.dockEdge
                     onSelected: newValue => {
-                        Config.setNestedValue('material.dock.position', newValue);
+                        if (MaterialFrame.active)
+                            ShellLayoutController.moveSurface("iiDock", newValue, GlobalStates.primaryScreen?.name ?? "")
+                        else
+                            Config.setNestedValue("material.dock.position", newValue)
                     }
                     options: [
                         { displayName: Translation.tr("Top"), icon: "arrow_upward", value: "top" },
@@ -139,6 +144,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "widgets"
                 text: Translation.tr("Show dock background")
+                enabled: !MaterialFrame.active
                 checked: Config.options.material.dock.showBackground
                 onCheckedChanged: Config.setNestedValue("material.dock.showBackground", checked)
                 StyledToolTip {

@@ -1,3 +1,4 @@
+import qs.modules.ii.frame
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
@@ -93,12 +94,12 @@ DockButton {
     }
     property bool hasWindows: toplevels.length > 0
     surfaceDialect: Appearance.surfaceDialectFor(
-        Config.options?.material?.dock?.style === "island" ? "island" : "")
-    property bool pillStyle: Config.options?.material?.dock?.style === "pill" && !root.zzzStyle
+        MaterialFrame.active ? "material" : MaterialFrame.dockStyle === "island" ? "island" : "")
+    property bool pillStyle: MaterialFrame.dockStyle === "pill" && !root.zzzStyle
     property bool islandStyle: root.surfaceDialect === "island"
-    property bool macosStyle: Config.options?.material?.dock?.style === "macos" && !root.zzzStyle
+    property bool macosStyle: MaterialFrame.dockStyle === "macos" && !root.zzzStyle
     // M3 dock: an icon swells and lifts under the pointer.
-    property bool m3Style: Config.options?.material?.dock?.style === "m3" && !root.zzzStyle
+    property bool m3Style: MaterialFrame.dockStyle === "m3" && !root.zzzStyle
 
     readonly property int notificationCount: {
         if (root.isSeparator || (Config.options?.material?.dock?.notificationBadge ?? true) === false)

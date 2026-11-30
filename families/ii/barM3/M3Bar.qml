@@ -8,6 +8,7 @@ import qs
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.ii.frame
 
 // Separate Material 3 bar selected by `bar.appearanceStyle === "m3"`.
 // It replaces modules/ii/bar/Bar.qml entirely while active (see ShellIiPanelsImpl),
@@ -23,13 +24,14 @@ Scope {
         model: {
             const screens = Quickshell.screens;
             const list = Config.options.material.bar.screenList;
+            const ready = screens.filter(screen => MaterialFrame.readyOn(screen?.name ?? ""));
             if (!list || list.length === 0)
-                return screens;
+                return ready;
             const matched = screens.filter(screen => {
                 const screenName = screen?.name ?? "";
                 return screenName.length > 0 && list.includes(screenName);
             });
-            return matched.length > 0 ? matched : screens;
+            return matched.length > 0 ? matched.filter(screen => ready.includes(screen)) : ready;
         }
         LazyLoader {
             id: barLoader
@@ -64,7 +66,12 @@ Scope {
                 readonly property bool overviewOwnsEdge: GlobalStates.overviewOpen
                     || (CompositorService.isNiri && NiriService.inOverview)
                 readonly property string outputName: barRoot.screen?.name ?? ""
-                readonly property real layerGap: Config.options.material.bar.m3.cornerStyle === 3
+                readonly property bool framed: MaterialFrame.active
+                readonly property real framedDepth: Math.max(0, barContent.height
+                    + (Config.options.material.bar.bottom ? barContent.anchors.bottomMargin : barContent.anchors.topMargin))
+                readonly property real framedReserve: !autoHideEnabled || (pushWindowsWhenShown && reservationActive)
+                    ? barContent.height : 0
+                readonly property real layerGap: framed ? 0 : Config.options.material.bar.m3.cornerStyle === 3
                     ? Config.options.material.bar.m3.gapsOut : 0
                 readonly property real shownExclusiveZone: Appearance.sizes.baseBarHeight
                     + (Config.options.material.bar.m3.cornerStyle === 1 ? Config.options.material.bar.m3.gapsOut : 0)
@@ -87,7 +94,7 @@ Scope {
                 property bool mustShow: pointerShow || superShow || ShellEditSession.active || interactionHold
                 property bool reservationActive: false
                 exclusionMode: ExclusionMode.Ignore
-                exclusiveZone: GlobalStates.widgetEditMode ? 0 : !autoHideEnabled ? shownExclusiveZone
+                exclusiveZone: framed ? -1 : GlobalStates.widgetEditMode ? 0 : !autoHideEnabled ? shownExclusiveZone
                     : (pushWindowsWhenShown && reservationActive ? shownExclusiveZone : 0)
                 WlrLayershell.namespace: "quickshell:bar"
                 WlrLayershell.keyboardFocus: barContent.editDragging ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
@@ -181,7 +188,11 @@ Scope {
                 onInteractionHoldChanged: syncReservation()
                 onAutoHideEnabledChanged: syncReservation()
                 onPushWindowsWhenShownChanged: syncReservation()
-                Component.onCompleted: syncReservation()
+                Component.onCompleted: {
+                    syncReservation()
+                    if (framed) MaterialFrame.register("bars", outputName, barRoot)
+                }
+                Component.onDestruction: MaterialFrame.unregister("bars", outputName, barRoot)
 
                 Timer {
                     id: reservationShowTimer
@@ -288,7 +299,7 @@ Scope {
 
                     RoundCorner {
                         id: leftPillCorner
-                        visible: barContent.centerOnly && showBarBackground && Config.options.material.bar.m3.cornerStyle === 0
+                        visible: !barRoot.framed && barContent.centerOnly && showBarBackground && Config.options.material.bar.m3.cornerStyle === 0
                         x: barContent.centerPillX - implicitSize
                         implicitSize: Appearance.rounding.screenRounding
                         color: Appearance.colors.colLayer0
@@ -316,6 +327,7 @@ Scope {
 
                     BarContent {
                         id: barContent
+                        framed: barRoot.framed
 
                         implicitHeight: Appearance.sizes.barHeight
                         anchors {
@@ -329,7 +341,9 @@ Scope {
                                 ? (!mustShow ? -Appearance.sizes.barHeight : barRoot.layerGap)
                                 : 0
                             bottomMargin: (Config.options.interactions.deadPixelWorkaround.enable && barRoot.anchors.bottom) * -1
-                            rightMargin: (Config.options.interactions.deadPixelWorkaround.enable && barRoot.anchors.right) * -1
+                            leftMargin: barRoot.framed ? MaterialFrame.band : 0
+                            rightMargin: barRoot.framed ? MaterialFrame.band
+                                : (Config.options.interactions.deadPixelWorkaround.enable && barRoot.anchors.right) * -1
                         }
                         Behavior on anchors.topMargin {
                             animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
@@ -363,7 +377,7 @@ Scope {
 
                     RoundCorner {
                         id: rightPillCorner
-                        visible: barContent.centerOnly && showBarBackground && Config.options.material.bar.m3.cornerStyle === 0
+                        visible: !barRoot.framed && barContent.centerOnly && showBarBackground && Config.options.material.bar.m3.cornerStyle === 0
                         x: barContent.centerPillX + barContent.centerPillWidth
                         implicitSize: Appearance.rounding.screenRounding
                         color: Appearance.colors.colLayer0
@@ -399,7 +413,7 @@ Scope {
                             bottom: undefined
                         }
                         height: Appearance.rounding.screenRounding
-                        active: showBarBackground && Config.options.material.bar.m3.cornerStyle === 0 && !barContent.centerOnly// Hug
+                        active: !barRoot.framed && showBarBackground && Config.options.material.bar.m3.cornerStyle === 0 && !barContent.centerOnly// Hug
 
                         states: State {
                             name: "bottom"

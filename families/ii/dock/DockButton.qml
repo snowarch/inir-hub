@@ -1,3 +1,4 @@
+import qs.modules.ii.frame
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
@@ -8,7 +9,7 @@ RippleButton {
     id: root
     property bool vertical: false
     property string dockPosition: "bottom"
-    property string surfaceDialect: Appearance.surfaceDialectFor("")
+    property string surfaceDialect: Appearance.surfaceDialectFor(MaterialFrame.active ? "material" : "")
     readonly property bool zzzStyle: surfaceDialect === "zzz"
     readonly property bool regaliaStyle: surfaceDialect === "regalia"
     readonly property bool angelStyle: surfaceDialect === "angel"

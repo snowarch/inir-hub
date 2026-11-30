@@ -45,6 +45,17 @@ actions, a slim list of pages, and every section in its own card. The history bu
 of the page list in Expressive and in the header in Classic; **Modules › Interface › Settings UI › Design** holds the same
 choice.
 
+## Framed layout
+
+Select **M3** for the horizontal bar, then enable **Settings › Shell Layout › Frame › Framed layout**.
+The bar and dock share the screen frame, including the dock’s curved connection to any of its four edges.
+The frame reserves a thin band along each edge; auto-hidden surfaces retract into it, and a pinned dock
+reserves its full depth. Bar module layouts, dock icons, drag reordering and previews remain available.
+Framed temporarily uses the M3 dock face and replaces its independent background and lift.
+Disabling Framed restores the saved dock style, lift and background options. If both bar and dock were
+placed on the same edge, the dock uses the opposite edge in Framed. Other bar layouts leave the
+Framed preference intact but inactive.
+
 ## Its looks
 
 **Settings › Themes › Global Style** changes the whole family at once: Material, Cards, Aurora, Inir, Angel, Regalia,

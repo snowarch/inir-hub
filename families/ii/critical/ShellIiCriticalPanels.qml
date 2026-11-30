@@ -5,6 +5,7 @@ import Quickshell
 import qs
 import qs.modules.shared.background
 import qs.modules.ii.dock
+import qs.modules.ii.frame
 import qs.modules.common
 
 Item {
@@ -27,7 +28,10 @@ Item {
     CriticalPanelLoader { identifier: "iiBackground"; component: Background { family: "ii" } }
     CriticalPanelLoader { identifier: "iiBar"; extraCondition: !root.barVertical && root.barStock; source: "../bar/Bar.qml" }
     CriticalPanelLoader { identifier: "iiBar"; extraCondition: !root.barVertical && root.barPill; source: "../pill/PillBar.qml" }
-    CriticalPanelLoader { identifier: "iiBar"; extraCondition: !root.barVertical && root.barM3; source: "../barM3/M3Bar.qml" }
+    LazyLoader { active: Config.ready && MaterialFrame.active; component: MaterialFrameSurface {} }
+    CriticalPanelLoader { identifier: "iiBar"; extraCondition: !root.barVertical && root.barM3 && !MaterialFrame.active; source: "../barM3/M3Bar.qml" }
+    CriticalPanelLoader { identifier: "iiBar"; extraCondition: MaterialFrame.active; source: "../barM3/M3Bar.qml" }
     CriticalPanelLoader { identifier: "iiVerticalBar"; extraCondition: root.barVertical; source: "../verticalBar/VerticalBar.qml" }
-    CriticalPanelLoader { identifier: "iiDock"; extraCondition: Config.options?.material?.dock?.enable ?? true; component: Dock {} }
+    CriticalPanelLoader { identifier: "iiDock"; extraCondition: !MaterialFrame.active && (Config.options?.material?.dock?.enable ?? true); component: Dock {} }
+    CriticalPanelLoader { identifier: "iiDock"; extraCondition: MaterialFrame.active && (Config.options?.material?.dock?.enable ?? true); component: Dock {} }
 }

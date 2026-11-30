@@ -5,6 +5,7 @@ import Quickshell.Io
 // this plugin is installed (plugin.json `configKey`). Only what Material draws lives here; behaviour every family
 // shares stays in the shell's sections.
 JsonObject {
+    property bool framed: false // M3 bar and dock share a continuous desktop frame
     property int factoryLook: 1 // the factory look a file was moved to (ConfigMigrations.js)
     property JsonObject bar: JsonObject {
         // Options for bar.appearanceStyle === "pill": the morphing centre

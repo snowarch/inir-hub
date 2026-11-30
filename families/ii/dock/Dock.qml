@@ -6,6 +6,7 @@ import qs.modules.common
 import qs.modules.common.models
 import qs.modules.common.widgets
 import qs.modules.ii.kit
+import qs.modules.ii.frame
 import qs.modules.common.functions
 import QtQuick
 import QtQuick.Controls
@@ -27,42 +28,45 @@ Scope {
     // only applies when reveal mode is "Empty workspace".
     property bool pinned: (Config.options?.material?.dock?.pinnedOnStartup ?? false)
         && !(Config.options?.material?.dock?.hoverToReveal ?? false)
-    readonly property string position: Config.options?.material?.dock?.position ?? "bottom"
+    readonly property bool framed: MaterialFrame.active
+    readonly property string position: MaterialFrame.dockEdge
+    readonly property string dockStyle: MaterialFrame.dockStyle
     readonly property bool isVertical: root.position === "left" || root.position === "right"
     readonly property bool isTop: root.position === "top"
     readonly property bool isLeft: root.position === "left"
-    readonly property bool isPillStyle:   Config.options?.material?.dock?.style === "pill"
-    readonly property bool isMacosStyle:  Config.options?.material?.dock?.style === "macos"
-    readonly property bool isIslandStyle: Config.options?.material?.dock?.style === "island"
-    readonly property bool isM3Style:     Config.options?.material?.dock?.style === "m3"
-    readonly property bool isNotchStyle:  Config.options?.material?.dock?.style === "notch"
-    readonly property bool isPanelStyle:  Config.options?.material?.dock?.style === "panel"
+    readonly property bool isPillStyle:   root.dockStyle === "pill"
+    readonly property bool isMacosStyle:  root.dockStyle === "macos"
+    readonly property bool isIslandStyle: root.dockStyle === "island"
+    readonly property bool isM3Style:     root.dockStyle === "m3"
+    readonly property bool isNotchStyle:  root.dockStyle === "notch"
+    readonly property bool isPanelStyle:  root.dockStyle === "panel"
     // Island is a complete Ricelin material. Pill and macOS are layout modes
     // that still inherit the selected global worldview (except ZZZ, whose shelf
     // intentionally wins as before).
     readonly property string surfaceDialect: Appearance.surfaceDialectFor(
-        root.isIslandStyle ? "island" : "")
+        root.framed ? "material" : root.isIslandStyle ? "island" : "")
     readonly property bool zzzEverywhere: !root.isM3Style && !root.isNotchStyle && root.surfaceDialect === "zzz"
     readonly property bool regaliaEverywhere: !root.isM3Style && !root.isNotchStyle && root.surfaceDialect === "regalia"
 
     // Track bar position to force dock recreation when bar changes
-    readonly property bool barIsVertical: Config.options?.material?.bar?.bottom !== undefined
+    readonly property bool barIsVertical: Config.options?.material?.bar?.vertical ?? false
     // Key to force panel recreation when dock OR bar position changes
-    property string _positionKey: `${root.position}_${barIsVertical}`
+    property string _positionKey: `${root.position}_${barIsVertical}_${Config.options?.material?.bar?.bottom ?? false}`
 
     Variants {
         model: {
             const screens = Quickshell.screens;
             const list = Config.options?.material?.dock?.screenList ?? [];
+            const ready = screens.filter(screen => MaterialFrame.readyOn(screen?.name ?? ""));
             if (!list || list.length === 0)
-                return screens;
+                return ready;
             const matchedScreens = screens.filter(screen => {
                 const screenName = screen?.name ?? "";
                 return screenName.length > 0 && list.includes(screenName);
             });
             // Fallback safety: stale monitor names (e.g. output re-enumeration after VRR changes)
             // should never hide the dock on every screen.
-            return matchedScreens.length > 0 ? matchedScreens : screens;
+            return matchedScreens.length > 0 ? matchedScreens.filter(screen => ready.includes(screen)) : ready;
         }
 
         Loader {
@@ -114,9 +118,9 @@ Scope {
                 // Previews locally while held and writes once on release.
                 property real liftPreview: -1
                 property string edgeHint: "" // "notch" | "float" while the grip is held
-                readonly property real lift: root.isNotchStyle ? 0 : Math.max(0, Math.min(120,
+                readonly property real lift: root.framed || root.isNotchStyle ? 0 : Math.max(0, Math.min(120,
                     liftPreview >= 0 ? liftPreview : (Config.options?.material?.dock?.lift ?? 0)))
-                readonly property real edgeGap: Appearance.sizes.hyprlandGapsOut + lift
+                readonly property real edgeGap: root.framed ? MaterialFrame.band : Appearance.sizes.hyprlandGapsOut + lift
 
                 function beginDockResize(): void {
                     const baseline = Config.options?.material?.dock?.height ?? 70
@@ -170,10 +174,10 @@ Scope {
                     right: !root.isLeft || !root.isVertical
                 }
 
-                exclusiveZone: root.pinned ? (dockHeight + Appearance.sizes.elevationMargin + dockRoot.lift) : 0
+                exclusiveZone: root.framed ? -1 : root.pinned ? (dockHeight + Appearance.sizes.elevationMargin + dockRoot.lift) : 0
 
-                implicitWidth: root.isVertical ? (dockHeight + Appearance.sizes.elevationMargin + (root.isNotchStyle ? 0 : dockRoot.edgeGap)) : (dockBackground.implicitWidth + (root.isNotchStyle ? 32 : 0))
-                implicitHeight: root.isVertical ? (dockBackground.implicitHeight + (root.isNotchStyle ? 32 : 0)) : (dockHeight + Appearance.sizes.elevationMargin + (root.isNotchStyle ? 0 : dockRoot.edgeGap))
+                implicitWidth: root.isVertical ? (dockHeight + (root.framed ? MaterialFrame.band : Appearance.sizes.elevationMargin + (root.isNotchStyle ? 0 : dockRoot.edgeGap))) : (dockBackground.implicitWidth + (root.isNotchStyle ? 32 : 0))
+                implicitHeight: root.isVertical ? (dockBackground.implicitHeight + (root.isNotchStyle ? 32 : 0)) : (dockHeight + (root.framed ? MaterialFrame.band : Appearance.sizes.elevationMargin + (root.isNotchStyle ? 0 : dockRoot.edgeGap)))
 
                 WlrLayershell.namespace: "quickshell:dock"
                 color: "transparent"
@@ -181,7 +185,7 @@ Scope {
                 // The dock publishes one concrete Region item. Standard, macOS and
                 // island capsules are exact rounded rectangles; the morphing pill,
                 // concave notch and sharp/chamfered ZZZ silhouettes keep their wallpaper material.
-                readonly property string nativeBlurTopology: !root.isPillStyle
+                readonly property string nativeBlurTopology: !root.framed && !root.isPillStyle
                     && !root.isNotchStyle
                     && !(root.zzzEverywhere && !Appearance.zzz.round)
                     ? Appearance.blurTopology.roundedRectangle
@@ -215,7 +219,7 @@ Scope {
                     if (name.length === 0 || GlobalStates.widgetEditMode)
                         return
                     const item = dockRoot.nativeBlurItem
-                    if (!dockRoot.showsOnDesktop || !item || !(Config.options?.material?.dock?.showBackground ?? true)) {
+                    if (!dockRoot.showsOnDesktop || !item || (!root.framed && !(Config.options?.material?.dock?.showBackground ?? true))) {
                         DesktopArrange.setBodies(name, "dock", [])
                         return
                     }
@@ -235,13 +239,25 @@ Scope {
                 onShowsOnDesktopChanged: bodyTimer.restart()
                 readonly property real bodyWidth: dockBackground.width
                 onBodyWidthChanged: bodyTimer.restart()
-                Component.onCompleted: bodyTimer.restart()
+                readonly property string frameOutput: dockRoot.screen?.name ?? ""
+                readonly property real framedSpan: root.isVertical ? dockBackground.height : dockBackground.width
+                readonly property real framedDepth: Math.max(0, (root.isVertical ? dockRoot.width : dockRoot.height)
+                    - (root.isTop ? dockMouseArea.anchors.bottomMargin : root.isLeft ? dockMouseArea.anchors.rightMargin
+                        : root.isVertical ? dockMouseArea.anchors.leftMargin : dockMouseArea.anchors.topMargin))
+                readonly property real framedReserve: root.pinned ? dockHeight + MaterialFrame.band : 0
+                Component.onCompleted: {
+                    bodyTimer.restart()
+                    if (root.framed) MaterialFrame.register("docks", frameOutput, dockRoot)
+                }
                 // Made while arranging (a reload in the mode), nothing else asks again once it ends.
                 Connections {
                     target: GlobalStates
                     function onWidgetEditModeChanged(): void { if (!GlobalStates.widgetEditMode) bodyTimer.restart() }
                 }
-                Component.onDestruction: DesktopArrange.setBodies(dockRoot.screen?.name ?? "", "dock", [])
+                Component.onDestruction: {
+                    MaterialFrame.unregister("docks", frameOutput, dockRoot)
+                    DesktopArrange.setBodies(dockRoot.screen?.name ?? "", "dock", [])
+                }
 
                 MouseArea {
                     id: dockMouseArea
@@ -320,24 +336,17 @@ Scope {
                             layer.enabled: Appearance.shouldDesaturate("dock") && dockBackground.visible
                             layer.effect: ShellDesaturationEffect {}
 
-                            anchors {
-                                top: !root.isVertical ? parent.top : undefined
-                                bottom: !root.isVertical ? parent.bottom : undefined
-                                left: root.isVertical ? parent.left : undefined
-                                right: root.isVertical ? parent.right : undefined
-                                horizontalCenter: !root.isVertical ? parent.horizontalCenter : undefined
-                                verticalCenter: root.isVertical ? parent.verticalCenter : undefined
-                            }
+                            anchors.centerIn: parent
 
                             // Use dockRoot dimensions to avoid binding loop
-                            implicitWidth: root.isVertical ? (dockRoot.width - Appearance.sizes.elevationMargin - (root.isNotchStyle ? 0 : dockRoot.edgeGap)) : (dockRow.implicitWidth + 10)
-                            implicitHeight: root.isVertical ? (dockColumn.implicitHeight + 10) : (dockRoot.height - Appearance.sizes.elevationMargin - (root.isNotchStyle ? 0 : dockRoot.edgeGap))
-                            width: implicitWidth
-                            height: implicitHeight
+                            implicitWidth: root.isVertical ? (dockRoot.width - (root.framed ? 0 : Appearance.sizes.elevationMargin + (root.isNotchStyle ? 0 : dockRoot.edgeGap))) : (dockRow.implicitWidth + 10)
+                            implicitHeight: root.isVertical ? (dockColumn.implicitHeight + 10) : (dockRoot.height - (root.framed ? 0 : Appearance.sizes.elevationMargin + (root.isNotchStyle ? 0 : dockRoot.edgeGap)))
+                            width: root.isVertical ? parent.width : implicitWidth
+                            height: root.isVertical ? implicitHeight : parent.height
 
                             StyledRectangularShadow {
                                 target: dockVisualBackground
-                                visible: (Config.options?.material?.dock?.showBackground ?? true) && !Appearance.gameModeMinimal && !root.zzzEverywhere && !root.isPillStyle && !root.isMacosStyle && !root.isIslandStyle && !root.isNotchStyle
+                                visible: !root.framed && (Config.options?.material?.dock?.showBackground ?? true) && !Appearance.gameModeMinimal && !root.zzzEverywhere && !root.isPillStyle && !root.isMacosStyle && !root.isIslandStyle && !root.isNotchStyle
                             }
 
                             // Island style carries its own surface (gradient card,
@@ -404,17 +413,17 @@ Scope {
                                     }
 
                                     anchors.fill: parent
-                                    anchors.topMargin: root.isTop ? (root.isNotchStyle ? 0 : dockRoot.edgeGap) : (root.isVertical ? -dockVisualBackground.flareSize : Appearance.sizes.elevationMargin)
-                                    anchors.bottomMargin: root.position === "bottom" ? (root.isNotchStyle ? 0 : dockRoot.edgeGap) : (root.isVertical ? -dockVisualBackground.flareSize : Appearance.sizes.elevationMargin)
-                                    anchors.leftMargin: root.isLeft ? (root.isNotchStyle ? 0 : dockRoot.edgeGap) : (root.isVertical ? Appearance.sizes.elevationMargin : -dockVisualBackground.flareSize)
-                                    anchors.rightMargin: root.position === "right" ? (root.isNotchStyle ? 0 : dockRoot.edgeGap) : (root.isVertical ? Appearance.sizes.elevationMargin : -dockVisualBackground.flareSize)
+                                    anchors.topMargin: root.framed ? (root.isTop ? MaterialFrame.band : 0) : root.isTop ? (root.isNotchStyle ? 0 : dockRoot.edgeGap) : (root.isVertical ? -dockVisualBackground.flareSize : Appearance.sizes.elevationMargin)
+                                    anchors.bottomMargin: root.framed ? (root.position === "bottom" ? MaterialFrame.band : 0) : root.position === "bottom" ? (root.isNotchStyle ? 0 : dockRoot.edgeGap) : (root.isVertical ? -dockVisualBackground.flareSize : Appearance.sizes.elevationMargin)
+                                    anchors.leftMargin: root.framed ? (root.isLeft ? MaterialFrame.band : 0) : root.isLeft ? (root.isNotchStyle ? 0 : dockRoot.edgeGap) : (root.isVertical ? Appearance.sizes.elevationMargin : -dockVisualBackground.flareSize)
+                                    anchors.rightMargin: root.framed ? (root.position === "right" ? MaterialFrame.band : 0) : root.position === "right" ? (root.isNotchStyle ? 0 : dockRoot.edgeGap) : (root.isVertical ? Appearance.sizes.elevationMargin : -dockVisualBackground.flareSize)
 
                                 // Hide shared background in pill mode — each pill is its own background
                                 // Hide in macOS mode — DockMacBackground is the unified shelf
                                 // Island is an explicit opt-in to the Ricelin dialect,
                                 // so it replaces the zzz surface too (same rule as the
                                 // islands bar).
-                                visible: (Config.options?.material?.dock?.showBackground ?? true) && !gameModeMinimal && ((root.zzzEverywhere && !root.isIslandStyle) || (!root.isPillStyle && !root.isMacosStyle && !root.isIslandStyle))
+                                visible: !root.framed && (Config.options?.material?.dock?.showBackground ?? true) && !gameModeMinimal && ((root.zzzEverywhere && !root.isIslandStyle) || (!root.isPillStyle && !root.isMacosStyle && !root.isIslandStyle))
                                 // ZZZ: the visible shelf is the chamfered ZzzPlate below.
                                 readonly property color surfaceColor: dockVisualBackground.editorialGlassActive
                                     ? (!dockVisualBackground.editorialBackdropReady ? Appearance.editorial.rail
@@ -791,6 +800,7 @@ Scope {
                     // out of the edge to float a notch again. Nothing is written until release.
                     ShellEditResizeHandle {
                         id: dockLiftGrip
+                        visible: !root.framed
                         z: 11000
                         width: root.isVertical ? 16 : 64
                         height: root.isVertical ? 64 : 16
@@ -801,7 +811,7 @@ Scope {
                             ? dockEditFrame.y + (dockEditFrame.height - height) / 2
                             : (root.isTop ? dockEditFrame.y + 2 : dockEditFrame.y + dockEditFrame.height - height - 2)
                         axis: root.isVertical ? "horizontal" : "vertical"
-                        active: ShellEditSession.active && ShellEditSession.liftedSurfaceId.length === 0
+                        active: !root.framed && ShellEditSession.active && ShellEditSession.liftedSurfaceId.length === 0
                         accentColor: Appearance.colors.colPrimary
                         surfaceColor: Appearance.colors.colLayer2
                         animationsEnabled: Appearance.animationsEnabled

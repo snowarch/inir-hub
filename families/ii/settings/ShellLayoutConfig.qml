@@ -9,6 +9,7 @@ import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.ii.kit
+import qs.modules.ii.frame
 
 ContentPage {
     id: root
@@ -108,6 +109,28 @@ ContentPage {
                     font.pixelSize: Appearance.font.pixelSize.smaller
                     horizontalAlignment: Text.AlignRight
                     elide: Text.ElideRight
+                }
+            }
+        }
+    }
+
+    SettingsCardSection {
+        visible: root.activeFamily === "ii"
+        expanded: true
+        icon: "crop_free"
+        title: Translation.tr("Frame")
+
+        SettingsGroup {
+            ConfigSwitch {
+                buttonIcon: "crop_free"
+                text: Translation.tr("Framed layout")
+                description: Translation.tr("Join the horizontal M3 bar and dock to a continuous screen frame.")
+                autoToggle: false
+                checked: Config.options?.material?.framed ?? false
+                enabled: MaterialFrame.supported || checked
+                onToggledByUser: value => Config.setNestedValue("material.framed", value)
+                StyledToolTip {
+                    text: Translation.tr("Available with the horizontal M3 bar.")
                 }
             }
         }

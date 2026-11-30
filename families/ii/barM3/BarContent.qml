@@ -17,6 +17,7 @@ Item {
     id: root
     implicitHeight: Appearance.sizes.barHeight
     width: parent.width
+    property bool framed: false
     property var screen: root.QsWindow.window?.screen
     readonly property real barPadding: 0
     readonly property bool isMaterial: Config.options.material.bar.m3.cornerStyle === 3
@@ -315,11 +316,11 @@ Item {
     Rectangle {
         id: barBackground
         anchors.fill: parent
-        anchors.margins: Config.options.material.bar.m3.cornerStyle === 1 ? Config.options.material.bar.m3.gapsOut : 0
-        color: (!centerOnly && Config.options.material.bar.m3.showBackground && Config.options.material.bar.m3.cornerStyle !== 2 && !root.isMaterial)
+        anchors.margins: !root.framed && Config.options.material.bar.m3.cornerStyle === 1 ? Config.options.material.bar.m3.gapsOut : 0
+        color: (!root.framed && !centerOnly && Config.options.material.bar.m3.showBackground && Config.options.material.bar.m3.cornerStyle !== 2 && !root.isMaterial)
             ? Appearance.colors.colLayer0 : "transparent"
         radius: Config.options.material.bar.m3.cornerStyle === 1 ? Appearance.rounding.windowRounding : 0
-        border.width: (!centerOnly && Config.options.material.bar.m3.cornerStyle === 1) ? 1 : 0
+        border.width: (!root.framed && !centerOnly && Config.options.material.bar.m3.cornerStyle === 1) ? 1 : 0
         border.color: Appearance.colors.colLayer0Border
 
         SurfaceSpectrum {
@@ -346,9 +347,9 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         width: middleRow.implicitWidth + 10
         height: parent.height - (Config.options.material.bar.m3.cornerStyle === 1 ? Config.options.material.bar.m3.gapsOut * 2 : 0)
-        color: Appearance.colors.colLayer0
+        color: root.framed ? "transparent" : Appearance.colors.colLayer0
         radius: Config.options.material.bar.m3.cornerStyle === 1 ? Appearance.rounding.windowRounding : 0
-        border.width: Config.options.material.bar.m3.cornerStyle === 1 ? 1 : 0
+        border.width: !root.framed && Config.options.material.bar.m3.cornerStyle === 1 ? 1 : 0
         border.color: Appearance.colors.colLayer0Border
 
         bottomLeftRadius:  Config.options.material.bar.m3.cornerStyle === 0 && !Config.options.material.bar.bottom ? Appearance.rounding.screenRounding : radius
@@ -446,7 +447,7 @@ Item {
                 radius: Appearance.rounding.full
                 color: (Config.options?.material?.bar?.m3?.showBackground ?? true)
                     && (Config.options?.material?.bar?.m3?.borderless ?? "pills") === "pills"
-                    ? Appearance.colors.colLayer0 : "transparent"
+                    ? (root.framed ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0) : "transparent"
 
                 SurfaceSpectrum {
                     id: leftMaterialSpectrum
@@ -567,7 +568,7 @@ Item {
                 radius: Appearance.rounding.full
                 color: (Config.options?.material?.bar?.m3?.showBackground ?? true)
                     && (Config.options?.material?.bar?.m3?.borderless ?? "pills") === "pills"
-                    ? Appearance.colors.colLayer0 : "transparent"
+                    ? (root.framed ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0) : "transparent"
 
                 SurfaceSpectrum {
                     id: centerMaterialSpectrum
@@ -688,7 +689,7 @@ Item {
                 radius: Appearance.rounding.full
                 color: (Config.options?.material?.bar?.m3?.showBackground ?? true)
                     && (Config.options?.material?.bar?.m3?.borderless ?? "pills") === "pills"
-                    ? Appearance.colors.colLayer0 : "transparent"
+                    ? (root.framed ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0) : "transparent"
 
                 SurfaceSpectrum {
                     id: rightMaterialSpectrum

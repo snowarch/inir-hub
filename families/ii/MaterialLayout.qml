@@ -3,6 +3,7 @@ import Quickshell
 import qs
 import qs.modules.common
 import qs.services
+import qs.modules.ii.frame
 
 // Material's persistent surfaces for ShellLayoutController: the bar, the dock and the two sidebars, where each sits,
 // what can change about it, and the room they take on the desktop. Everything here reads Material's own section.
@@ -60,7 +61,7 @@ QtObject {
         }
     ]
     // What the shell edit mode snapshots for Undo and Revert.
-    readonly property var editKeys: ["material.bar", "material.dock", "material.sidebar.shellLayout"]
+    readonly property var editKeys: ["material.framed", "material.bar", "material.dock", "material.sidebar.shellLayout"]
     readonly property var rebuilds: ["featureSidebar", "systemSidebar", "iiBar", "iiDock"]
 
     function _roleKey(surfaceId: string): string {
@@ -130,7 +131,7 @@ QtObject {
             return {
                 ok: true,
                 id: surfaceId,
-                slot: Config.options?.material?.dock?.position ?? "bottom",
+                slot: MaterialFrame.dockEdge,
                 enabled: Config.options?.material?.dock?.enable ?? true,
                 thickness: Math.round(Config.options?.material?.dock?.height ?? 60),
                 scope: desc.layoutScope,
@@ -256,13 +257,19 @@ QtObject {
 
     function desktopInsets(outputName: string, result: var): var {
         const barVertical = Config.options?.material?.bar?.vertical ?? false
+        if (MaterialFrame.active) {
+            for (const edge of ["top", "right", "bottom", "left"])
+                ShellLayoutController.applyInset(result, edge, MaterialFrame.band)
+        }
         if (ShellLayoutController.panelEnabled(barVertical ? "iiVerticalBar" : "iiBar")
                 && ShellLayoutController.outputEnabled(Config.options?.material?.bar?.screenList ?? [], outputName)
                 && (GlobalStates.barOpen ?? true)) {
             const bar = root._state("iiBar", outputName)
             const style = Config.options?.material?.bar?.appearanceStyle ?? "classic"
             let thickness = 0
-            if (style === "pill" && !barVertical) {
+            if (MaterialFrame.active) {
+                thickness = Appearance.sizes.barHeight
+            } else if (style === "pill" && !barVertical) {
                 const screen = Quickshell.screens.find(item => (item?.name ?? "") === outputName) ?? Quickshell.screens[0]
                 const shortEdge = Math.min(screen?.width ?? 1920, screen?.height ?? 1080)
                 const resolutionScale = Math.max(0.78, Math.min(1.6, shortEdge / 1080))
@@ -296,7 +303,7 @@ QtObject {
             const dock = root._state("iiDock", outputName)
             result.dockEdge = dock.ok ? dock.slot : ""
             result.dockThickness = Math.round((Config.options?.material?.dock?.height ?? 70)
-                + Appearance.sizes.elevationMargin + Appearance.sizes.hyprlandGapsOut)
+                + (MaterialFrame.active ? MaterialFrame.band : Appearance.sizes.elevationMargin + Appearance.sizes.hyprlandGapsOut))
             ShellLayoutController.applyInset(result, result.dockEdge, result.dockThickness)
         }
         return result
