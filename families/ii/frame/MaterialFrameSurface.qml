@@ -48,7 +48,7 @@ Variants {
             MaterialContourRegion {
                 id: nativeRegion
                 contour: outline
-                enabled: frame.nativeBlurActive
+                enabled: CompositorService.blurRegions && frame.nativeBlurActive
                 clipWidth: frame.width
                 clipHeight: frame.height
             }
@@ -57,6 +57,7 @@ Variants {
                 anchors.fill: parent
                 visible: output.painting
                 fill: Appearance.glassTint(MaterialFrame.fill, frame.nativeBlurActive)
+                glassEdge: frame.nativeBlurActive
                 joinRadius: MaterialFrame.join
                 capRadius: MaterialFrame.curve
                 barBodies: output.bar?.framedBodies ?? []

@@ -3,6 +3,7 @@ import qs.modules.ii.barM3
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.m3
+import qs.services
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -142,6 +143,13 @@ LazyLoader {
             return Math.max(margin, Math.min(base, maxTop))
         }
 
+        readonly property bool nativeBlurActive: Appearance.useCompositorBlur("panels", Appearance.blurTopology.roundedRectangle)
+        property SurfaceBlurRegion nativeBlurRegion: SurfaceBlurRegion {
+            plate: popupBackground
+            active: popupWindow.nativeBlurActive && popupBackground.opacity > 0.01
+        }
+        BackgroundEffect.blurRegion: CompositorService.blurRegions && nativeBlurActive ? nativeBlurRegion : null
+
         mask: Region { item: popupBackground }
         exclusionMode: ExclusionMode.Ignore
         exclusiveZone: 0
@@ -192,7 +200,7 @@ LazyLoader {
             implicitWidth: contentLoader.implicitWidth + margin * 2
             implicitHeight: contentLoader.implicitHeight + margin * 2
 
-            color: M3Palette.surfaceContainer
+            color: Appearance.glassTint(M3Palette.surfaceContainer, popupWindow.nativeBlurActive)
             radius: Appearance.rounding.normal + 4
             border.width: 1
             border.color: M3Palette.outlineVariant

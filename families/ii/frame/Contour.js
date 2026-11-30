@@ -92,26 +92,40 @@ function path(w,h,points) {
 // are one region; the compositor never blurs the transparent opening.
 function runs(w,h,points,ox,oy,clipW,clipH) {
     if (!points.length || w<=0 || h<=0) return []
-    const ymin=Math.max(0,Math.ceil(oy-0.5)), ymax=Math.min(clipH,Math.ceil(oy+h-0.5))
-    const xmin=Math.max(0,Math.ceil(ox-0.5)), xmax=Math.min(clipW,Math.ceil(ox+w-0.5))
-    const rows=Array.from({length:Math.max(0,ymax-ymin)},()=>[])
-    for(let j=0;j<points.length;j++) {
-        const a=points[j], b=points[(j+1)%points.length]
-        if(a[1]===b[1]) continue
-        const lo=Math.max(ymin,Math.ceil(Math.min(a[1],b[1])+oy-0.5))
-        const hi=Math.min(ymax,Math.ceil(Math.max(a[1],b[1])+oy-0.5))
-        for(let y=lo;y<hi;y++) rows[y-ymin].push(ox+a[0]+(b[0]-a[0])*(y+0.5-oy-a[1])/(b[1]-a[1]))
+    const inset = 0.5
+    const ymin=Math.max(0,Math.ceil(oy+inset-0.5)), ymax=Math.min(clipH,Math.ceil(oy+h-inset-0.5))
+    const xmin=Math.max(0,Math.ceil(ox+inset-0.5)), xmax=Math.min(clipW,Math.ceil(ox+w-inset-0.5))
+    if (xmax<=xmin || ymax<=ymin) return []
+    // The hole is expanded by half a pixel in both directions. Sample the
+    // top, centre and bottom of a pixel row; all three must be outside it.
+    // This is linear in height and path edges, not a per-pixel screen walk.
+    const rows=Array.from({length:ymax-ymin},()=>[])
+    for (const dy of [-inset,0,inset]) {
+        const crossings=Array.from({length:ymax-ymin},()=>[])
+        for(let j=0;j<points.length;j++) {
+            const a=points[j], b=points[(j+1)%points.length]
+            if(a[1]===b[1]) continue
+            const lo=Math.max(ymin,Math.ceil(Math.min(a[1],b[1])+oy-0.5-dy))
+            const hi=Math.min(ymax,Math.ceil(Math.max(a[1],b[1])+oy-0.5-dy))
+            for(let y=lo;y<hi;y++) crossings[y-ymin].push(ox+a[0]+(b[0]-a[0])*(y+0.5+dy-oy-a[1])/(b[1]-a[1]))
+        }
+        for(let y=ymin;y<ymax;y++) {
+            const xs=crossings[y-ymin].sort((a,b)=>a-b)
+            for(let j=0;j+1<xs.length;j+=2) {
+                const a=Math.max(xmin,Math.min(xmax,Math.floor(xs[j]-inset-0.5)+1))
+                const b=Math.max(xmin,Math.min(xmax,Math.ceil(xs[j+1]+inset-0.5)))
+                if(b>a) rows[y-ymin].push([a,b])
+            }
+        }
     }
     const out=[], open={}
     for(let y=ymin;y<ymax;y++) {
-        const xs=rows[y-ymin].sort((a,b)=>a-b)
+        const holes=rows[y-ymin].sort((a,b)=>a[0]-b[0])
         const spans=[]
         let cursor=xmin
-        for(let j=0;j+1<xs.length;j+=2) {
-            const a=Math.max(xmin,Math.min(xmax,Math.floor(xs[j]-0.5)+1))
-            const b=Math.max(xmin,Math.min(xmax,Math.ceil(xs[j+1]-0.5)))
-            if(a>cursor) spans.push([cursor,a])
-            cursor=Math.max(cursor,b)
+        for(const hole of holes) {
+            if(hole[0]>cursor) spans.push([cursor,hole[0]])
+            cursor=Math.max(cursor,hole[1])
         }
         if(cursor<xmax) spans.push([cursor,xmax])
         const next={}

@@ -33,9 +33,9 @@ Item {
     readonly property bool isMaterial: Config.options.material.bar.m3.cornerStyle === 3
     readonly property real centerPillX: centerPill.x
     readonly property real centerPillWidth: centerPill.width
-    readonly property real sectionOuterMargin: root.isMaterial
+    readonly property real sectionOuterMargin: Math.round(root.isMaterial
         ? (Config.options?.material?.bar?.m3?.gapsOut ?? 5)
-        : (Config.options?.material?.bar?.m3?.cornerStyle === 1 ? 4 : 10)
+        : (Config.options?.material?.bar?.m3?.cornerStyle === 1 ? 4 : 10))
     readonly property real leftHostDemand: root.isMaterial
         ? leftMaterialPill.implicitWidth : leftRow.implicitWidth
     readonly property real centerHostDemand: root.isMaterial
@@ -67,7 +67,7 @@ Item {
         - root.centerRightGap - root.centerHostWidth
     readonly property real centerHostX: root.layoutCompressionActive
         ? root.minimumCenterX
-        : Math.max(root.minimumCenterX, Math.min(root.preferredCenterX, root.maximumCenterX))
+        : Math.round(Math.max(root.minimumCenterX, Math.min(root.preferredCenterX, root.maximumCenterX)))
 
     readonly property bool trayHasItems: SystemTray.items.values.length > 0
     readonly property bool spectrumOutputEnabled:

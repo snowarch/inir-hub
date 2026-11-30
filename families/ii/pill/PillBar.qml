@@ -414,13 +414,13 @@ Scope {
                 && Appearance.useCompositorBlur("bar", Appearance.blurTopology.islandsUnion)
                 && pill.mode !== "game"
             property Region nativeBlurRegion: Region {
-                Region {
-                    item: overlay.nativeBlurActive && pill.visible ? pill.blurSurface : null
-                    radius: pill.blurSurface.radius
+                SurfaceBlurRegion {
+                    plate: pill.blurSurface
+                    active: overlay.nativeBlurActive && pill.visible
                 }
-                Region {
-                    item: overlay.nativeBlurActive && pill.blurBud.visible ? pill.blurBud : null
-                    radius: pill.blurBud.radius
+                SurfaceBlurRegion {
+                    plate: pill.blurBud
+                    active: overlay.nativeBlurActive && pill.blurBud.visible
                 }
             }
             BackgroundEffect.blurRegion: CompositorService.blurRegions && nativeBlurActive ? nativeBlurRegion : null

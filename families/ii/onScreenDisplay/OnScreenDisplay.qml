@@ -320,10 +320,10 @@ Scope {
                 top: root.topNotice ? true : !(Config.options?.material?.bar?.bottom ?? false)
                 bottom: root.topNotice ? false : Config.options?.material?.bar?.bottom ?? false
             }
-            property Region nativeBlurRegion: Region {
-                item: columnLayout.visible && (osdIndicatorLoader.item?.nativeBlurActive ?? false)
-                    ? osdIndicatorLoader.item.blurSurface : null
-                radius: (osdIndicatorLoader.item?.blurSurface?.radius ?? 0) * columnLayout.scale
+            property SurfaceBlurRegion nativeBlurRegion: SurfaceBlurRegion {
+                plate: osdIndicatorLoader.item?.blurSurface ?? null
+                active: columnLayout.visible && (osdIndicatorLoader.item?.nativeBlurActive ?? false)
+                scaleFactor: columnLayout.scale
             }
             BackgroundEffect.blurRegion: CompositorService.blurRegions
                 && (osdIndicatorLoader.item?.nativeBlurActive ?? false) ? nativeBlurRegion : null

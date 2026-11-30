@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import qs.modules.common.widgets
 
 // A list of actual painted plates. Reuse Region objects as delegates come and go.
 Region {
@@ -9,7 +10,7 @@ Region {
     property var surfaces: []
     property var pool: []
     property Component piece: Component {
-        Region { radius: item?.radius ?? 0 }
+        SurfaceBlurRegion { active: !!plate }
     }
     function sync(): void {
         while (pool.length < surfaces.length) {
@@ -18,7 +19,7 @@ Region {
             pool.push(region)
         }
         for (let i = 0; i < pool.length; i++)
-            pool[i].item = surfaces[i] ?? null
+            pool[i].plate = surfaces[i] ?? null
     }
     onSurfacesChanged: sync()
     Component.onCompleted: sync()

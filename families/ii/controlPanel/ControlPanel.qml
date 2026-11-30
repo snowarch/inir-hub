@@ -122,11 +122,11 @@ Scope {
             }
         }
 
-        property Region nativeBlurRegion: Region {
-            item: panelRoot.visible && contentLoader.opacity > 0.01
+        property SurfaceBlurRegion nativeBlurRegion: SurfaceBlurRegion {
+            plate: contentLoader.item?.blurSurface ?? null
+            active: panelRoot.visible && contentLoader.opacity > 0.01
                 && (contentLoader.item?.nativeBlurActive ?? false)
-                ? contentLoader.item.blurSurface : null
-            radius: (contentLoader.item?.blurSurface?.radius ?? 0) * contentLoader.scale
+            scaleFactor: contentLoader.scale
         }
         BackgroundEffect.blurRegion: CompositorService.blurRegions
             && (contentLoader.item?.nativeBlurActive ?? false) ? nativeBlurRegion : null

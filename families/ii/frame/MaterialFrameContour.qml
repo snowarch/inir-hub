@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import qs.modules.common
 import "Contour.js" as Contour
 
 // One silhouette, including the concave joints, for both paint and blur.
@@ -11,6 +12,8 @@ Shape {
     required property real rightDepth
     required property real bottomDepth
     required property real leftDepth
+    property bool glassEdge: false
+    antialiasing: true
     property string dockEdge: "bottom"
     property real dockDepth: 0
     property real dockSpan: 0
@@ -28,7 +31,10 @@ Shape {
     preferredRendererType: Shape.CurveRenderer
 
     ShapePath {
-        strokeWidth: -1
+        // The compositor has a binary mask. A thin antialiased material rim
+        // covers its quantized boundary, without rasterizing any foreground.
+        strokeWidth: root.glassEdge ? 1 : -1
+        strokeColor: Appearance.colors.colLayer0Border
         fillColor: root.fill
         fillRule: ShapePath.OddEvenFill
         PathSvg { path: Contour.path(root.width,root.height,root.outline) }
