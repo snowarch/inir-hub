@@ -81,6 +81,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "waffles.background.useMainWallpaper"
                 buttonIcon: "link"
                 text: Translation.tr("Use main wallpaper")
                 checked: Config.options?.waffles?.background?.useMainWallpaper ?? true
@@ -116,6 +117,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "waffles.background.hideWhenFullscreen"
                 buttonIcon: "fullscreen_exit"
                 text: Translation.tr("Hide main wallpaper in fullscreen")
                 checked: Config.options?.waffles?.background?.hideWhenFullscreen ?? true
@@ -126,6 +128,7 @@ ContentPage {
             }
             
             SettingsSwitch {
+                setting: "waffles.background.enableAnimation"
                 buttonIcon: "play_circle"
                 text: Translation.tr("Enable animated wallpapers (videos/GIFs)")
                 checked: Config.options?.waffles?.background?.enableAnimation ?? true
@@ -151,6 +154,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "waffles.background.effects.enableBlur"
                 buttonIcon: "blur_on"
                 text: Translation.tr("Enable blur")
                 checked: Config.options?.waffles?.background?.effects?.enableBlur ?? false
@@ -158,6 +162,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "waffles.background.effects.blurRadius"
                 visible: Config.options?.waffles?.background?.effects?.enableBlur ?? false
                 icon: "blur_medium"
                 text: Translation.tr("Blur radius")
@@ -168,6 +173,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "waffles.background.effects.dim"
                 icon: "brightness_5"
                 text: Translation.tr("Dim (%)")
                 from: 0; to: 100; stepSize: 5
@@ -176,6 +182,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "waffles.background.effects.dynamicDim"
                 icon: "brightness_auto"
                 text: Translation.tr("Dynamic dim (%)")
                 from: 0; to: 100; stepSize: 5
@@ -206,6 +213,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "waffles.background.backdrop.enable"
                 buttonIcon: "texture"
                 text: Translation.tr("Enable backdrop layer for overview")
                 checked: Config.options?.waffles?.background?.backdrop?.enable ?? true
@@ -215,6 +223,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "waffles.background.backdrop.enableAnimation"
                 visible: Config.options?.waffles?.background?.backdrop?.enable ?? true
                 buttonIcon: "play_circle"
                 text: Translation.tr("Enable animated wallpapers (videos/GIFs)")
@@ -228,6 +237,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "waffles.background.backdrop.hideWallpaper"
                 visible: Config.options?.waffles?.background?.backdrop?.enable ?? true
                 buttonIcon: "visibility_off"
                 text: Translation.tr("Hide main wallpaper (show only backdrop)")
@@ -239,6 +249,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "waffles.background.backdrop.useMainWallpaper"
                 visible: Config.options?.waffles?.background?.backdrop?.enable ?? true
                 buttonIcon: "link"
                 text: Translation.tr("Use main wallpaper")
@@ -262,6 +273,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "waffles.background.backdrop.blurRadius"
                 visible: Config.options?.waffles?.background?.backdrop?.enable ?? true
                 icon: "blur_on"
                 text: Translation.tr("Blur radius")
@@ -272,6 +284,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "waffles.background.backdrop.dim"
                 visible: Config.options?.waffles?.background?.backdrop?.enable ?? true
                 icon: "brightness_5"
                 text: Translation.tr("Dim (%)")
@@ -281,6 +294,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "waffles.background.backdrop.saturation"
                 visible: Config.options?.waffles?.background?.backdrop?.enable ?? true
                 icon: "contrast"
                 text: Translation.tr("Saturation")
@@ -291,6 +305,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "waffles.background.backdrop.contrast"
                 visible: Config.options?.waffles?.background?.backdrop?.enable ?? true
                 icon: "exposure"
                 text: Translation.tr("Contrast")
@@ -301,6 +316,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "waffles.background.backdrop.vignetteEnabled"
                 visible: Config.options?.waffles?.background?.backdrop?.enable ?? true
                 buttonIcon: "vignette"
                 text: Translation.tr("Vignette")
@@ -309,6 +325,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "waffles.background.backdrop.vignetteIntensity"
                 visible: (Config.options?.waffles?.background?.backdrop?.enable ?? true) && (Config.options?.waffles?.background?.backdrop?.vignetteEnabled ?? false)
                 icon: "opacity"
                 text: Translation.tr("Vignette intensity")
@@ -332,6 +349,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "waffles.bar.bottom"
                 buttonIcon: "vertical_align_bottom"
                 text: Translation.tr("Bottom position")
                 checked: Config.options?.waffles?.bar?.bottom ?? true
@@ -339,6 +357,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "waffles.bar.leftAlignApps"
                 buttonIcon: "format_align_left"
                 text: Translation.tr("Left-align apps")
                 checked: Config.options?.waffles?.bar?.leftAlignApps ?? false
@@ -346,6 +365,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "waffles.bar.monochromeIcons"
                 buttonIcon: "palette"
                 text: Translation.tr("Tint app icons")
                 checked: Config.options?.waffles?.bar?.monochromeIcons ?? false
@@ -353,6 +373,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "waffles.bar.tintTrayIcons"
                 buttonIcon: "more_horiz"
                 text: Translation.tr("Tint tray icons")
                 checked: Config.options?.waffles?.bar?.tintTrayIcons ?? false
@@ -377,6 +398,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "waffles.theming.useMaterialColors"
                 buttonIcon: "format_color_fill"
                 text: Translation.tr("Use Material colors")
                 enabled: !Appearance.editorialEverywhere
@@ -388,6 +410,7 @@ ContentPage {
             }
 
             ConfigSelectionArray {
+                setting: "waffles.theming.font.family"
                 options: [
                     { displayName: "Segoe UI", icon: "window", value: "Segoe UI Variable" },
                     { displayName: "Inter", icon: "text_fields", value: "Inter" },
@@ -400,6 +423,7 @@ ContentPage {
             }
 
             FontSelector {
+                setting: "waffles.theming.font.family"
                 label: Translation.tr("Custom font")
                 icon: "font_download"
                 selectedFont: themingSection.currentFontFamily
@@ -407,6 +431,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "waffles.theming.font.scale"
                 icon: "format_size"
                 text: Translation.tr("Font scale (%)")
                 from: 80; to: 150; stepSize: 5
@@ -466,6 +491,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "waffles.behavior.allowMultiplePanels"
                 buttonIcon: "stacks"
                 text: Translation.tr("Allow multiple panels open")
                 checked: Config.options?.waffles?.behavior?.allowMultiplePanels ?? false
@@ -484,6 +510,7 @@ ContentPage {
 
         SettingsGroup {
             ConfigSelectionArray {
+                setting: "waffles.startMenu.sizePreset"
                 options: [
                     { displayName: Translation.tr("Mini"), icon: "crop_square", value: "mini" },
                     { displayName: Translation.tr("Compact"), icon: "view_compact", value: "compact" },
@@ -496,6 +523,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "waffles.startMenu.scale"
                 icon: "format_size"
                 text: Translation.tr("Text scale (%)")
                 from: 80; to: 150; stepSize: 5
@@ -514,6 +542,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "waffles.tweaks.smootherMenuAnimations"
                 buttonIcon: "animation"
                 text: Translation.tr("Smoother menu animations")
                 checked: Config.options?.waffles?.tweaks?.smootherMenuAnimations ?? true
@@ -521,6 +550,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "waffles.tweaks.switchHandlePositionFix"
                 buttonIcon: "toggle_on"
                 text: Translation.tr("Switch handle position fix")
                 checked: Config.options?.waffles?.tweaks?.switchHandlePositionFix ?? true
@@ -537,6 +567,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "waffles.calendar.force2CharDayOfWeek"
                 buttonIcon: "calendar_today"
                 text: Translation.tr("Force 2-character day of week")
                 checked: Config.options?.waffles?.calendar?.force2CharDayOfWeek ?? true
@@ -563,6 +594,7 @@ ContentPage {
                 onSelected: newValue => NiriKeybinds.setAltTabSource(newValue)
             }
             SettingsSwitch {
+                setting: "waffles.altSwitcher.noVisualUi"
                 enabled: {
                     const preset = Config.options?.waffles?.altSwitcher?.preset ?? "thumbnails"
                     return preset !== "skew" && preset !== "none"
@@ -582,6 +614,7 @@ ContentPage {
             }
 
             ConfigSelectionArray {
+                setting: ["waffles.altSwitcher.noVisualUi", "waffles.altSwitcher.preset"]
                 options: [
                     { displayName: Translation.tr("Thumbnails"), icon: "grid_view", value: "thumbnails" },
                     { displayName: Translation.tr("Cards"), icon: "view_carousel", value: "cards" },
@@ -598,6 +631,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "waffles.altSwitcher.quickSwitch"
                 buttonIcon: "bolt"
                 text: Translation.tr("Quick switch (Alt+Tab once to switch)")
                 checked: Config.options?.waffles?.altSwitcher?.quickSwitch ?? true
@@ -606,6 +640,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "waffles.altSwitcher.autoHide"
                 buttonIcon: "timer"
                 text: Translation.tr("Auto-hide after delay")
                 checked: Config.options?.waffles?.altSwitcher?.autoHide ?? true
@@ -613,6 +648,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "waffles.altSwitcher.autoHideDelayMs"
                 visible: Config.options?.waffles?.altSwitcher?.autoHide ?? true
                 icon: "hourglass_empty"
                 text: Translation.tr("Auto-hide delay (ms)")
@@ -622,6 +658,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "waffles.altSwitcher.closeOnFocus"
                 buttonIcon: "close"
                 text: Translation.tr("Close on window focus")
                 checked: Config.options?.waffles?.altSwitcher?.closeOnFocus ?? true
@@ -629,6 +666,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "waffles.altSwitcher.useMostRecentFirst"
                 buttonIcon: "history"
                 text: Translation.tr("Most recent first")
                 checked: Config.options?.waffles?.altSwitcher?.useMostRecentFirst ?? true
@@ -636,6 +674,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "waffles.altSwitcher.thumbnailWidth"
                 visible: (Config.options?.waffles?.altSwitcher?.preset ?? "thumbnails") === "thumbnails"
                 icon: "width"
                 text: Translation.tr("Thumbnail width")
@@ -646,6 +685,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "waffles.altSwitcher.thumbnailHeight"
                 visible: (Config.options?.waffles?.altSwitcher?.preset ?? "thumbnails") === "thumbnails"
                 icon: "height"
                 text: Translation.tr("Thumbnail height")
@@ -666,6 +706,7 @@ ContentPage {
             // }
 
             ConfigSpinBox {
+                setting: "waffles.altSwitcher.scrimOpacity"
                 icon: "opacity"
                 text: Translation.tr("Scrim opacity")
                 unit: "%"
@@ -675,6 +716,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "waffles.altSwitcher.showOverviewWhileSwitching"
                 buttonIcon: "grid_view"
                 text: Translation.tr("Show Niri overview while switching")
                 checked: Config.options?.waffles?.altSwitcher?.showOverviewWhileSwitching ?? false
@@ -692,6 +734,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "waffles.widgetsPanel.showDateTime"
                 buttonIcon: "schedule"
                 text: Translation.tr("Date & Time")
                 checked: Config.options?.waffles?.widgetsPanel?.showDateTime ?? true
@@ -699,6 +742,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "waffles.widgetsPanel.showWeather"
                 buttonIcon: "cloud"
                 text: Translation.tr("Weather")
                 checked: Config.options?.waffles?.widgetsPanel?.showWeather ?? true
@@ -706,6 +750,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "waffles.widgetsPanel.showSystem"
                 buttonIcon: "memory"
                 text: Translation.tr("System Resources")
                 checked: Config.options?.waffles?.widgetsPanel?.showSystem ?? true
@@ -713,6 +758,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "waffles.widgetsPanel.showMedia"
                 buttonIcon: "music_note"
                 text: Translation.tr("Media Player")
                 checked: Config.options?.waffles?.widgetsPanel?.showMedia ?? true
@@ -720,6 +766,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "waffles.widgetsPanel.showQuickActions"
                 buttonIcon: "bolt"
                 text: Translation.tr("Quick Actions")
                 checked: Config.options?.waffles?.widgetsPanel?.showQuickActions ?? true

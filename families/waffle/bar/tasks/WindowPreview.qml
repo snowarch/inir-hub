@@ -166,6 +166,7 @@ Button {
                     windowId: root.niriWindowId
                     active: root.live
                     fillMode: Image.PreserveAspectFit
+                    radius: Looks.radius.medium
                 }
 
                 // Rounded corners mask

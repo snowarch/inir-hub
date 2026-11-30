@@ -1,3 +1,4 @@
+import qs.modules.ii.frame
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
@@ -26,11 +27,11 @@ Item {
     property bool vertical: false
     property string dockPosition: "bottom"
     readonly property string surfaceDialect: Appearance.surfaceDialectFor(
-        Config.options?.material?.dock?.style === "island" ? "island" : "")
+        MaterialFrame.active ? "material" : MaterialFrame.dockStyle === "island" ? "island" : "")
     readonly property bool zzzStyle: surfaceDialect === "zzz"
     readonly property bool inirStyle: surfaceDialect === "inir"
-    readonly property bool pillStyle: Config.options?.material?.dock?.style === "pill" && !zzzStyle
-    readonly property bool macosStyle: Config.options?.material?.dock?.style === "macos" && !zzzStyle
+    readonly property bool pillStyle: MaterialFrame.dockStyle === "pill" && !zzzStyle
+    readonly property bool macosStyle: MaterialFrame.dockStyle === "macos" && !zzzStyle
 
     // Propagated hovered index for neighbor magnify in macOS style
     property int macHoveredIndex: -1

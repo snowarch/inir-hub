@@ -217,6 +217,7 @@ ContentPage {
         }
 
         StyledComboBox {
+            setting: "hub.sort"
             Layout.preferredWidth: Math.round(176 * Appearance.fontSizeScale)
             enableSettingsSearch: false
             model: Hub.sorts.map(entry => ({ displayName: Translation.tr(entry.label) }))

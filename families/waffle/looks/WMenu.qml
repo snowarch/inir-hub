@@ -81,6 +81,7 @@ Menu {
         implicitHeight: bgPane.implicitHeight
         WPane {
             id: bgPane
+            followWindow: true
             anchors {
                 left: parent.left
                 right: parent.right

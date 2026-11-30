@@ -876,7 +876,7 @@ Item {
                     angelEverywhere ? Appearance.angel.compositorPanelTransparentize
                         : Appearance.aurora.compositorOverlayTransparentize)
                 : ColorUtils.applyAlpha((blendedColors?.colLayer0 ?? Appearance.colors.colLayer0), 1))
-             : (cardStyle ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0)
+             : Appearance.glassTint(cardStyle ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0, nativeBlurActive)
 
         border.width: (gameModeMinimal || islandStyle) ? 0 : (zzzEverywhere ? 0 : (angelEverywhere ? Appearance.angel.panelBorderWidth : 1))
         Behavior on border.width {
@@ -886,7 +886,7 @@ Item {
         border.color: zzzEverywhere ? Appearance.zzz.hairline
                     : angelEverywhere  ? Appearance.angel.colPanelBorder
                     : inirEverywhere   ? Appearance.inir.colBorder
-                    : Appearance.colors.colLayer0Border
+                    : Appearance.glassBorder(Appearance.colors.colLayer0Border, nativeBlurActive)
         Behavior on border.color {
             enabled: Appearance.animationsEnabled
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
@@ -918,14 +918,14 @@ Item {
             y: -Appearance.sizes.hyprlandGapsOut
             width:  root.screenWidth  ?? 1920
             height: root.screenHeight ?? 1080
-            visible: bg.useWallpaperBackdrop
-            source: bg.useWallpaperBackdrop ? bg.wallpaperUrl : ""
+            visible: !Appearance.liquidEverywhere && bg.useWallpaperBackdrop
+            source: bg.useWallpaperBackdrop && !Appearance.liquidEverywhere ? bg.wallpaperUrl : ""
             fillMode: Image.PreserveAspectCrop
             cache: true; asynchronous: true
             sourceSize.width: root.screenWidth ?? 1920
             sourceSize.height: root.screenHeight ?? 1080
             // OPTIMIZATION: Release FBO when sidebar is hidden (saves ~16 MiB VRAM)
-            layer.enabled: Appearance.effectsEnabled && bg.useWallpaperBackdrop && root.panelVisible
+            layer.enabled: !Appearance.liquidEverywhere && Appearance.effectsEnabled && bg.useWallpaperBackdrop && root.panelVisible
             layer.effect: MultiEffect {
                 source: bgBlurWallpaper
                 anchors.fill: source
@@ -946,6 +946,22 @@ Item {
                                                Appearance.angel.overlayOpacity * Appearance.angel.panelTransparentize)
                     : ColorUtils.transparentize((bg.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base),
                                                Appearance.aurora.overlayTransparentize)
+            }
+        }
+
+        Loader {
+            anchors.fill: parent
+            active: Appearance.liquidEverywhere && (bg.useWallpaperBackdrop || bg.nativeBlurActive)
+            sourceComponent: LiquidGlass {
+                radius: bg.radius
+                screenX: -bgBlurWallpaper.x
+                screenY: -bgBlurWallpaper.y
+                screenWidth: bgBlurWallpaper.width
+                screenHeight: bgBlurWallpaper.height
+                wallpaperUrl: bg.wallpaperUrl
+                compositorBacked: bg.nativeBlurActive
+                tint: bg.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base
+                tintOpacity: bg.nativeBlurActive ? 0 : 1 - Appearance.aurora.overlayTransparentize
             }
         }
 

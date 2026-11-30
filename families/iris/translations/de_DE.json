@@ -1,4 +1,5 @@
 {
+  "Edge light": "Kantenlicht",
   "Glass style": "Glasstil",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "Wie die Compositor-Übersicht Fenster anordnet (Mod+Tab; 1–4 wechselt live).",
   "Mute the microphone": "Mikrofon stummschalten",
@@ -120,7 +121,6 @@
   "Imported “%1”": "„%1“ importiert",
   "Imported theme": "Theme importiert",
   "The clipboard does not hold an iRiS theme": "Die Zwischenablage enthält kein iRiS-Theme",
-  "Frost": "Frost",
   "Outline colour": "Umrissfarbe",
   "Frame width": "Rahmenbreite",
   "Screen corners": "Bildschirmecken",
@@ -1027,7 +1027,6 @@
   "Graphite": "Graphit",
   "Midnight": "Mitternacht",
   "Blur (beta)": "Unschärfe (Beta)",
-  "Edge light": "Kantenlicht",
   "Edge line": "Kantenlinie",
   "Edge width": "Kantenbreite",
   "Edge colour": "Kantenfarbe",

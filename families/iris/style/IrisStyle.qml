@@ -553,25 +553,31 @@ QtObject {
 
     readonly property var glassOptions: root.appearance?.glass ?? ({})
     // Off is the flat plate, the factory's (his 11-07: flat and black, or Niri's blur; Niri's cost 7-8x its CPU in motion).
-    readonly property string glassRequested: ["wallpaper", "compositor"].includes(String(root.glassOptions?.mode ?? ""))
-        ? root.glassOptions.mode : "off"
+    // Liquid is the shell's own lens over the wallpaper; on Rin it is the compositor's, which bends the windows too.
+    readonly property string glassMode: String(root.glassOptions?.mode ?? "")
+    readonly property string glassRequested: root.glassMode === "liquid" && CompositorService.isRin ? "compositor"
+        : ["wallpaper", "compositor", "liquid"].includes(root.glassMode) ? root.glassMode : "off"
     // Blur is the compositor's or nothing (his 11-07): where Niri cannot blur, the body is the flat plate, never the
     // wallpaper's glass standing in for it. Glass on the wallpaper is only ever the person's own pick.
     readonly property bool compositorGlassReady: root.glassRequested === "compositor" && IrisCompositorBlur.active
         && IrisCompositorBlur.usable
     readonly property bool glassy: Appearance.effectsEnabled && !IrisDesign.refusesGlass
-        && (root.glassRequested === "wallpaper" || root.compositorGlassReady)
+        && (root.glassRequested === "wallpaper" || root.glassRequested === "liquid" || root.compositorGlassReady)
     readonly property bool menuCompact: String(root.appearance?.surfaces?.menus?.density ?? "compact") === "compact"
     readonly property bool glassCompositor: root.glassy && root.compositorGlassReady
-    readonly property bool glassWallpaper: root.glassy && root.glassRequested === "wallpaper"
-    readonly property real glassBlurAmount: Math.max(0, Math.min(1, Number(root.glassOptions?.blur ?? 100) / 100))
+    readonly property bool liquidGlass: root.glassy && root.glassRequested === "liquid"
+    readonly property bool glassWallpaper: root.glassy && !root.glassCompositor
+    readonly property vector4d lens: Qt.vector4d(LiquidStyle.bevel, LiquidStyle.depth, LiquidStyle.strength, LiquidStyle.dispersion)
+    // Liquid's frost is its recipe's own, a radius in pixels (glassBlurMax); Glass takes a share of its full blur.
+    readonly property real glassBlurAmount: root.liquidGlass ? (LiquidStyle.blur > 0 ? 1 : 0)
+        : Math.max(0, Math.min(1, Number(root.glassOptions?.blur ?? 100) / 100))
     // Solved at the panel's 7:1 so secondary ink still reads on the worst part; the chosen tint is a floor, and so is the
     // worn Design's (his 11-21: under glass every Design looked the same, the wallpaper showing through each alike).
     readonly property real wallpaperGlassTint: {
         const chosen = Math.max(0.12, IrisDesign.glassTint, Math.min(0.96, root.bodyRecipe.tint * Number(root.glassOptions?.tint ?? 58) / 100))
-        // Rin's liquid glass is one material: a body wears the veil a widget wears (liquidVeil), so the lens shows the same
+        // Liquid glass, the shell's or Rin's, is one material: a body wears the veil a widget wears (liquidVeil), so the lens shows the same
         // on the bar, the dock, menus and widgets. The factory tint (58) gives the widgets' own default.
-        if (root.rinLiquid) return root.liquidVeil(root.bodyRecipe.tint * Number(root.glassOptions?.tint ?? 58) / 58, "panel",
+        if (root.rinLiquid || root.liquidGlass) return root.liquidVeil(root.bodyRecipe.tint * Number(root.glassOptions?.tint ?? 58) / 58, "panel",
             IrisMood.sampled ? IrisMood.luminance : -1, IrisMood.contrast * 0.5, root.light)
         const needed = IrisMood.sampled ? root.legibleVeil("panel", IrisMood.luminance, IrisMood.contrast * 0.5, 1) : 0
         return Math.max(chosen, Math.min(0.9, needed))
@@ -1384,8 +1390,8 @@ QtObject {
     readonly property real glassBlur: 1
     readonly property real glassWash: 0.55
     readonly property color clearRim: ColorUtils.applyAlpha(root.text, 0.07)
-    readonly property int glassBlurMax: 48
-    readonly property real glassSaturation: 0.3
+    readonly property int glassBlurMax: root.liquidGlass ? Math.max(2, Math.round(LiquidStyle.blur)) : 48
+    readonly property real glassSaturation: root.liquidGlass ? 0 : 0.3
     // The glass a widget shows the wallpaper through gains or loses colour as the scheme's Widget colour moves from
     // what iRiS ships. On paper the frost is light: a saturation boost under it glows (a lit pane of the wallpaper's
     // colour), so it stays neutral.

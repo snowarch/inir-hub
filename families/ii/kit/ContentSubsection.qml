@@ -27,6 +27,20 @@ Item {
         return kids.length === 1 && kids[0].popup !== undefined && kids[0].textRole !== undefined
     }
 
+    // Choices and menus have no label of their own: this title carries the way back to their factory values.
+    readonly property bool hostsSettingReset: true
+    readonly property var _resettable: root._collect(sectionContent, 0)
+    function _collect(item: Item, depth: int): var {
+        const found = []
+        for (const child of item.visibleChildren) {
+            const role = child.settingsTileRole ?? ""
+            if (role === "tile" || role === "subsection") continue
+            if (child.resetByTitle === true) found.push(child.factoryState)
+            else if (depth < 4 && child.factoryState === undefined) found.push(...root._collect(child, depth + 1))
+        }
+        return found
+    }
+
     readonly property int _padX: root.tileActive ? SettingsMaterialPreset.tilePaddingX : 0
     readonly property int _padY: root.tileActive ? SettingsMaterialPreset.tilePaddingY : 0
 
@@ -62,7 +76,7 @@ Item {
 
         ColumnLayout {
             readonly property string settingsTileRole: "caption"
-            visible: root.title.length > 0
+            visible: root.title.length > 0 || titleReset.shown
             Layout.fillWidth: true
             // as a sub-label it lines up with the text inside the tiles below it
             Layout.leftMargin: root.tileActive ? 0 : SettingsMaterialPreset.tilePaddingX
@@ -70,14 +84,25 @@ Item {
             Layout.bottomMargin: root.tileActive ? 0 : 6
             spacing: 2
 
-            ContentSubsectionLabel {
+            RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 0
-                text: root.title
-                wrapMode: Text.Wrap
-                font.pixelSize: root.tileActive ? SettingsMaterialPreset.labelSize : SettingsMaterialPreset.supportingSize
-                font.weight: root.tileActive ? Font.Normal : Font.Medium
-                color: root.tileActive ? SettingsMaterialPreset.labelColor : SettingsMaterialPreset.supportingColor
+                spacing: SettingsMaterialPreset.tilePaddingX
+                ContentSubsectionLabel {
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 0
+                    text: root.title
+                    wrapMode: Text.Wrap
+                    font.pixelSize: root.tileActive ? SettingsMaterialPreset.labelSize : SettingsMaterialPreset.supportingSize
+                    font.weight: root.tileActive ? Font.Normal : Font.Medium
+                    color: root.tileActive ? SettingsMaterialPreset.labelColor : SettingsMaterialPreset.supportingColor
+                }
+                SettingResetMark {
+                    id: titleReset
+                    // a one-line title keeps its height
+                    Layout.topMargin: -4
+                    Layout.bottomMargin: -4
+                    states: root._resettable
+                }
             }
             StyledText {
                 visible: root.tooltip.length > 0

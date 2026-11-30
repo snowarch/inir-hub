@@ -1,10 +1,12 @@
+import qs.modules.ii.frame
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
 import qs.modules.ii.pill
 import qs.modules.common.pill
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
+import QtQuick.Window
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -93,12 +95,12 @@ DockButton {
     }
     property bool hasWindows: toplevels.length > 0
     surfaceDialect: Appearance.surfaceDialectFor(
-        Config.options?.material?.dock?.style === "island" ? "island" : "")
-    property bool pillStyle: Config.options?.material?.dock?.style === "pill" && !root.zzzStyle
+        MaterialFrame.active ? "material" : MaterialFrame.dockStyle === "island" ? "island" : "")
+    property bool pillStyle: MaterialFrame.dockStyle === "pill" && !root.zzzStyle
     property bool islandStyle: root.surfaceDialect === "island"
-    property bool macosStyle: Config.options?.material?.dock?.style === "macos" && !root.zzzStyle
+    property bool macosStyle: MaterialFrame.dockStyle === "macos" && !root.zzzStyle
     // M3 dock: an icon swells and lifts under the pointer.
-    property bool m3Style: Config.options?.material?.dock?.style === "m3" && !root.zzzStyle
+    property bool m3Style: MaterialFrame.dockStyle === "m3" && !root.zzzStyle
 
     readonly property int notificationCount: {
         if (root.isSeparator || (Config.options?.material?.dock?.notificationBadge ?? true) === false)
@@ -143,7 +145,7 @@ DockButton {
 
     // Subtle highlight for active app (disabled in macOS and pill modes —
     // macOS uses magnify, pill uses its own background highlight)
-    scale: (!macosStyle && !pillStyle && appIsActive)
+    scale: (!macosStyle && !pillStyle && !m3Style && appIsActive)
         ? (Appearance.editorialEverywhere || root.regaliaStyle ? 1.0 : root.zzzStyle ? 1.02 : 1.05) : 1.0
     Behavior on scale {
         enabled: Appearance.animationsEnabled
@@ -214,8 +216,7 @@ DockButton {
         : root.zzzStyle ? "transparent"
         : root.angelStyle ? Appearance.angel.colGlassCard
         : root.inirStyle ? Appearance.inir.colLayer1Hover
-        : root.auroraStyle ? Appearance.aurora.colSubSurface
-        : Appearance.colors.colLayer0Hover)
+        : Appearance.colInkHover)
     colRipple: Appearance.editorialEverywhere
         ? (root.editorialGlassActive ? Appearance.editorial.glassSelectionActive : Appearance.colors.colPrimaryContainerActive)
         : macosStyle ? "transparent" : root.islandStyle ? Qt.alpha(PillTheme.vermLit, 0.18)
@@ -223,8 +224,7 @@ DockButton {
         : root.zzzStyle ? ColorUtils.applyAlpha(Appearance.zzz.accent, 0.22)
         : root.angelStyle ? Appearance.angel.colGlassCardActive
         : root.inirStyle ? Appearance.inir.colLayer1Active
-        : root.auroraStyle ? Appearance.aurora.colSubSurfaceActive
-        : Appearance.colors.colLayer0Active)
+        : Appearance.colInkPressed)
 
     // Tune the inherited zzz tile (DockButton owns the only ZzzPlate).
     // Hover lifts the tile with a fuller cut; active keeps a moderate chamfer so
@@ -242,6 +242,7 @@ DockButton {
     // Pill background (replaces shared panel for this item)
     DockPillItem {
         id: pillBackground
+        z: -1
         anchors.fill: parent
         visible: pillStyle && !isSeparator && !Appearance.gameModeMinimal
         surfaceDialect: root.surfaceDialect
@@ -609,12 +610,6 @@ DockButton {
               id: contentRoot
               anchors.centerIn: parent
 
-              // Cache the item into an FBO layer if shaders are present AND animating.
-              // This completely eliminates the horrific 100% CPU/GPU spike when macOS
-              // hover magnify continually rescales the Desaturate and ColorOverlay shaders.
-              layer.enabled: root.macosStyle && (Config.options?.material?.dock?.monochromeIcons ?? false)
-              layer.smooth: true
-
               // macOS magnify: scale around the bottom centre so icons grow upward.
               // Animation is driven by DockMacItem's own Behavior on _magnifyScale —
               // no extra Behavior needed here.
@@ -691,6 +686,21 @@ DockButton {
                         return Quickshell.iconPath(iconName, "image-missing");
                     }
                     implicitSize: root.iconSize
+                    // Request a stable source size, not one that follows the hover spring.
+                    // A macOS icon can magnify; retain enough source detail for it.
+                    readonly property real rasterScale: Math.max(1, Screen.devicePixelRatio)
+                        * (root.macosStyle ? 1.6 : root.m3Style ? 1.2 : 1.1)
+                    backer.sourceSize: Qt.size(Math.ceil(actualSize * rasterScale), Math.ceil(actualSize * rasterScale))
+                    layer.enabled: Config.options?.material?.dock?.monochromeIcons ?? false
+                    layer.textureSize: Qt.size(Math.ceil(width * rasterScale), Math.ceil(height * rasterScale))
+                    layer.smooth: true
+                    layer.effect: MultiEffect {
+                        autoPaddingEnabled: false
+                        saturation: -0.8
+                        colorization: 0.1
+                        colorizationColor: root.inirStyle ? Appearance.inir.colPrimary
+                            : root.zzzStyle ? Appearance.zzz.accent : Appearance.colors.colPrimary
+                    }
 
                     onStatusChanged: {
                         if (status === Image.Error) {
@@ -716,27 +726,6 @@ DockButton {
                                 }
                             });
                         }
-                    }
-                }
-            }
-
-            Loader {
-                active: Config.options?.material?.dock?.monochromeIcons ?? false
-                anchors.fill: iconImageLoader
-                sourceComponent: Item {
-                    Desaturate {
-                        id: desaturatedIcon
-                        visible: false // There's already color overlay
-                        anchors.fill: parent
-                        source: iconImageLoader
-                        desaturation: 0.8
-                    }
-                    ColorOverlay {
-                        anchors.fill: desaturatedIcon
-                        source: desaturatedIcon
-                        color: ColorUtils.transparentize(root.inirStyle ? Appearance.inir.colPrimary
-                            : root.zzzStyle ? Appearance.zzz.accent
-                            : Appearance.colors.colPrimary, 0.9)
                     }
                 }
             }

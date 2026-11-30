@@ -658,6 +658,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                setting: "appearance.softenColors"
                 buttonIcon: "opacity"
                 text: Translation.tr("Soften colors")
                 checked: Config.options?.appearance?.softenColors ?? true
@@ -674,6 +675,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                setting: "appearance.colorInvert"
                 buttonIcon: "invert_colors"
                 text: Translation.tr("Invert colors (complementary)")
                 checked: Config.options?.appearance?.colorInvert ?? false
@@ -707,6 +709,7 @@ ContentPage {
             }
 
             ConfigSelectionArray {
+                setting: "appearance.palette.type"
                 currentValue: Config.options?.appearance?.palette?.type ?? "auto"
                 onSelected: newValue => {
                     Config.setNestedValue("appearance.palette.type", newValue)
@@ -743,6 +746,7 @@ ContentPage {
                 color: Appearance.colors.colSubtext
             }
             ConfigSelectionArray {
+                setting: "appearance.palette.harmony"
                 currentValue: Config.options?.appearance?.palette?.harmony ?? "accent"
                 onSelected: newValue => Config.setNestedValue("appearance.palette.harmony", newValue)
                 options: [
@@ -752,6 +756,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                setting: "appearance.palette.swapAccents"
                 buttonIcon: "swap_horiz"
                 text: Translation.tr("Swap accent colours")
                 checked: Config.options?.appearance?.palette?.swapAccents ?? false
@@ -762,6 +767,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                setting: "appearance.wallpaperTheming.autoDarkLightMode"
                 buttonIcon: "contrast"
                 text: Translation.tr("Auto light/dark from wallpaper")
                 checked: Config.options?.appearance?.wallpaperTheming?.autoDarkLightMode ?? false
@@ -812,10 +818,13 @@ ContentPage {
             ]
 
             RowLayout {
-                Layout.preferredWidth: 90
-                spacing: 2
+                Layout.preferredWidth: Math.round(120 * Appearance.fontSizeScale)
+                Layout.fillWidth: false
+                spacing: 4
 
                 StyledText {
+                    Layout.maximumWidth: Math.round(100 * Appearance.fontSizeScale)
+                    elide: Text.ElideRight
                     text: motionRow.label
                     font.pixelSize: Appearance.font.pixelSize.small
                     color: Appearance.colors.colOnLayer1
@@ -836,6 +845,19 @@ ContentPage {
                             text: motionRow.tooltip
                         }
                     }
+                }
+
+                Item { Layout.fillWidth: true }
+            }
+
+            // Its place is kept: the four sliders stand under each other
+            Item {
+                implicitWidth: resetMark.size
+                implicitHeight: resetMark.size
+                SettingResetMark {
+                    id: resetMark
+                    anchors.centerIn: parent
+                    setting: ["material.style.animationSpeed." + motionRow.key, "material.style.animationCurve." + motionRow.key]
                 }
             }
 
@@ -874,6 +896,7 @@ ContentPage {
 
         SettingsGroup {
             ConfigSelectionArray {
+                setting: "material.style.iiMotionProfile"
                 currentValue: Config.options?.material?.style?.iiMotionProfile ?? "classic"
                 onSelected: newValue => Config.setNestedValue("material.style.iiMotionProfile", newValue)
                 options: [
@@ -926,13 +949,23 @@ ContentPage {
         requested: root.activeSection === "motion" && !(Config.options?.material?.settingsUi?.easyMode ?? false)
         sourceComponent: Component {
     SettingsCardSection {
+        id: scheduleRows
         settingsTaskSection: "motion"
         expanded: false
         icon: "schedule"
         title: Translation.tr("Theme Scheduling")
 
+        // "06:30" → hour 6, minute 30; a part that does not read falls to the factory's.
+        function part(key: string, index: int): int {
+            const path = "appearance.themeSchedule." + key
+            const read = time => parseInt(String(time ?? "").split(":")[index])
+            const own = read(Config.options?.appearance?.themeSchedule?.[key])
+            return isNaN(own) ? read(ConfigFactory.value(path)) || 0 : own
+        }
+
         SettingsGroup {
             ConfigSwitch {
+                setting: "appearance.themeSchedule.enabled"
                 buttonIcon: "schedule"
                 text: Translation.tr("Enable automatic theme switching")
                 checked: Config.options?.appearance?.themeSchedule?.enabled ?? false
@@ -947,6 +980,7 @@ ContentPage {
 
                 MaterialSymbol { text: "light_mode"; iconSize: 18; color: Appearance.colors.colSubtext }
                 StyledText { text: Translation.tr("Day theme"); Layout.fillWidth: true }
+                SettingResetMark { setting: "appearance.themeSchedule.dayTheme" }
 
                 Item {
                     Layout.preferredWidth: 150
@@ -1031,6 +1065,7 @@ ContentPage {
 
                 MaterialSymbol { text: "dark_mode"; iconSize: 18; color: Appearance.colors.colSubtext }
                 StyledText { text: Translation.tr("Night theme"); Layout.fillWidth: true }
+                SettingResetMark { setting: "appearance.themeSchedule.nightTheme" }
 
                 Item {
                     Layout.preferredWidth: 150
@@ -1115,22 +1150,23 @@ ContentPage {
 
                 MaterialSymbol { text: "wb_sunny"; iconSize: 18; color: Appearance.colors.colSubtext }
                 StyledText { text: Translation.tr("Day starts at"); Layout.fillWidth: true }
+                SettingResetMark { setting: "appearance.themeSchedule.dayStart" }
 
                 StyledSpinBox {
                     id: dayHourSpin
                     from: 0; to: 23
-                    value: parseInt((Config.options?.appearance?.themeSchedule?.dayStart ?? "06:00").split(":")[0]) || 6
+                    value: scheduleRows.part("dayStart", 0)
                     textFromValue: (v) => v.toString().padStart(2, '0')
-                    onValueChanged: Config.setNestedValue("appearance.themeSchedule.dayStart",
+                    onValueModified: Config.setNestedValue("appearance.themeSchedule.dayStart",
                         `${textFromValue(value)}:${dayMinSpin.textFromValue(dayMinSpin.value)}`)
                 }
                 StyledText { text: ":"; font.pixelSize: Appearance.font.pixelSize.large; color: Appearance.colors.colSubtext }
                 StyledSpinBox {
                     id: dayMinSpin
                     from: 0; to: 59; stepSize: 5
-                    value: parseInt((Config.options?.appearance?.themeSchedule?.dayStart ?? "06:00").split(":")[1]) || 0
+                    value: scheduleRows.part("dayStart", 1)
                     textFromValue: (v) => v.toString().padStart(2, '0')
-                    onValueChanged: Config.setNestedValue("appearance.themeSchedule.dayStart",
+                    onValueModified: Config.setNestedValue("appearance.themeSchedule.dayStart",
                         `${dayHourSpin.textFromValue(dayHourSpin.value)}:${textFromValue(value)}`)
                 }
             }
@@ -1142,22 +1178,23 @@ ContentPage {
 
                 MaterialSymbol { text: "bedtime"; iconSize: 18; color: Appearance.colors.colSubtext }
                 StyledText { text: Translation.tr("Night starts at"); Layout.fillWidth: true }
+                SettingResetMark { setting: "appearance.themeSchedule.nightStart" }
 
                 StyledSpinBox {
                     id: nightHourSpin
                     from: 0; to: 23
-                    value: parseInt((Config.options?.appearance?.themeSchedule?.nightStart ?? "18:00").split(":")[0]) || 18
+                    value: scheduleRows.part("nightStart", 0)
                     textFromValue: (v) => v.toString().padStart(2, '0')
-                    onValueChanged: Config.setNestedValue("appearance.themeSchedule.nightStart",
+                    onValueModified: Config.setNestedValue("appearance.themeSchedule.nightStart",
                         `${textFromValue(value)}:${nightMinSpin.textFromValue(nightMinSpin.value)}`)
                 }
                 StyledText { text: ":"; font.pixelSize: Appearance.font.pixelSize.large; color: Appearance.colors.colSubtext }
                 StyledSpinBox {
                     id: nightMinSpin
                     from: 0; to: 59; stepSize: 5
-                    value: parseInt((Config.options?.appearance?.themeSchedule?.nightStart ?? "18:00").split(":")[1]) || 0
+                    value: scheduleRows.part("nightStart", 1)
                     textFromValue: (v) => v.toString().padStart(2, '0')
-                    onValueChanged: Config.setNestedValue("appearance.themeSchedule.nightStart",
+                    onValueModified: Config.setNestedValue("appearance.themeSchedule.nightStart",
                         `${nightHourSpin.textFromValue(nightHourSpin.value)}:${textFromValue(value)}`)
                 }
             }
@@ -1197,6 +1234,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                setting: "appearance.wallpaperTheming.enableTerminal"
                 buttonIcon: "terminal"
                 text: Translation.tr("Enable terminal theming")
                 checked: Config.options?.appearance?.wallpaperTheming?.enableTerminal ?? true
@@ -1236,6 +1274,7 @@ ContentPage {
                 visible: Config.options?.appearance?.wallpaperTheming?.enableTerminal ?? true
 
                 ConfigSwitch {
+                    setting: "appearance.wallpaperTheming.terminals.kitty"
                     buttonIcon: "pets"
                     text: "Kitty"
                     description: terminalColorsSection.detectionDone && !(terminalColorsSection.installedTerminals["kitty"] ?? false) ? Translation.tr("Not installed") : ""
@@ -1245,6 +1284,7 @@ ContentPage {
                 }
 
                 ConfigSwitch {
+                    setting: "appearance.wallpaperTheming.terminals.alacritty"
                     buttonIcon: "speed"
                     text: "Alacritty"
                     description: terminalColorsSection.detectionDone && !(terminalColorsSection.installedTerminals["alacritty"] ?? false) ? Translation.tr("Not installed") : ""
@@ -1254,6 +1294,7 @@ ContentPage {
                 }
 
                 ConfigSwitch {
+                    setting: "appearance.wallpaperTheming.terminals.foot"
                     buttonIcon: "footprint"
                     text: "Foot"
                     description: terminalColorsSection.detectionDone && !(terminalColorsSection.installedTerminals["foot"] ?? false) ? Translation.tr("Not installed") : ""
@@ -1268,6 +1309,7 @@ ContentPage {
                 visible: Config.options?.appearance?.wallpaperTheming?.enableTerminal ?? true
 
                 ConfigSwitch {
+                    setting: "appearance.wallpaperTheming.terminals.wezterm"
                     buttonIcon: "terminal"
                     text: "WezTerm"
                     description: terminalColorsSection.detectionDone && !(terminalColorsSection.installedTerminals["wezterm"] ?? false) ? Translation.tr("Not installed") : ""
@@ -1277,6 +1319,7 @@ ContentPage {
                 }
 
                 ConfigSwitch {
+                    setting: "appearance.wallpaperTheming.terminals.ghostty"
                     buttonIcon: "cloud"
                     text: "Ghostty"
                     description: terminalColorsSection.detectionDone && !(terminalColorsSection.installedTerminals["ghostty"] ?? false) ? Translation.tr("Not installed") : ""
@@ -1286,6 +1329,7 @@ ContentPage {
                 }
 
                 ConfigSwitch {
+                    setting: "appearance.wallpaperTheming.terminals.konsole"
                     buttonIcon: "desktop_windows"
                     text: "Konsole"
                     description: terminalColorsSection.detectionDone && !(terminalColorsSection.installedTerminals["konsole"] ?? false) ? Translation.tr("Not installed") : ""
@@ -1300,6 +1344,7 @@ ContentPage {
                 visible: Config.options?.appearance?.wallpaperTheming?.enableTerminal ?? true
 
                 ConfigSwitch {
+                    setting: "appearance.wallpaperTheming.terminals.starship"
                     buttonIcon: "rocket_launch"
                     text: "Starship"
                     description: terminalColorsSection.detectionDone && !(terminalColorsSection.installedTerminals["starship"] ?? false) ? Translation.tr("Not installed") : ""
@@ -1317,6 +1362,7 @@ ContentPage {
                 visible: Config.options?.appearance?.wallpaperTheming?.enableTerminal ?? true
 
                 ConfigSwitch {
+                    setting: "appearance.wallpaperTheming.terminals.btop"
                     buttonIcon: "monitoring"
                     text: "btop"
                     description: terminalColorsSection.detectionDone && !(terminalColorsSection.installedTerminals["btop"] ?? false) ? Translation.tr("Not installed") : ""
@@ -1329,6 +1375,7 @@ ContentPage {
                 }
 
                 ConfigSwitch {
+                    setting: "appearance.wallpaperTheming.terminals.lazygit"
                     buttonIcon: "account_tree"
                     text: "lazygit"
                     description: terminalColorsSection.detectionDone && !(terminalColorsSection.installedTerminals["lazygit"] ?? false) ? Translation.tr("Not installed") : ""
@@ -1341,6 +1388,7 @@ ContentPage {
                 }
 
                 ConfigSwitch {
+                    setting: "appearance.wallpaperTheming.terminals.yazi"
                     buttonIcon: "folder_open"
                     text: "yazi"
                     description: terminalColorsSection.detectionDone && !(terminalColorsSection.installedTerminals["yazi"] ?? false) ? Translation.tr("Not installed") : ""
@@ -1405,14 +1453,10 @@ ContentPage {
                             if (parts.length === 2) {
                                 const term = parts[0].trim()
                                 const installed = parts[1].trim() === 'true'
-                                // Update installed tracking
+                                // Only told, never written: theming skips a terminal that is not there, and one installed later is themed
                                 const current = Object.assign({}, terminalColorsSection.installedTerminals)
                                 current[term] = installed
                                 terminalColorsSection.installedTerminals = current
-                                // Auto-disable terminals that aren't installed (only on first detection)
-                                if (!terminalColorsSection.detectionDone && !installed) {
-                                    Config.setNestedValue(`appearance.wallpaperTheming.terminals.${term}`, false)
-                                }
                             }
                         }
                     }
@@ -1486,6 +1530,7 @@ ContentPage {
 
             // Saturation slider
             ConfigSpinBox {
+                setting: "appearance.wallpaperTheming.terminalColorAdjustments.saturation"
                 visible: Config.options?.appearance?.wallpaperTheming?.enableTerminal ?? true
                 id: saturationSpinBox
                 icon: "palette"
@@ -1505,6 +1550,7 @@ ContentPage {
 
             // Brightness slider
             ConfigSpinBox {
+                setting: "appearance.wallpaperTheming.terminalColorAdjustments.brightness"
                 visible: Config.options?.appearance?.wallpaperTheming?.enableTerminal ?? true
                 id: brightnessSpinBox
                 icon: "brightness_6"
@@ -1524,6 +1570,7 @@ ContentPage {
 
             // Harmony slider
             ConfigSpinBox {
+                setting: "appearance.wallpaperTheming.terminalColorAdjustments.harmony"
                 visible: Config.options?.appearance?.wallpaperTheming?.enableTerminal ?? true
                 id: harmonySpinBox
                 icon: "tune"
@@ -1547,6 +1594,7 @@ ContentPage {
 
             // Background brightness slider
             ConfigSpinBox {
+                setting: "appearance.wallpaperTheming.terminalColorAdjustments.backgroundBrightness"
                 visible: Config.options?.appearance?.wallpaperTheming?.enableTerminal ?? true
                 id: bgBrightnessSpinBox
                 icon: "contrast"
@@ -1727,7 +1775,7 @@ ContentPage {
     }
 
     SettingsTaskLoader {
-        requested: root.activeSection === "style" && Appearance.auroraEverywhere && !Appearance.angelEverywhere && !root.irisFamily
+        requested: root.activeSection === "style" && Appearance.auroraEverywhere && !Appearance.angelEverywhere && !Appearance.liquidEverywhere && !root.irisFamily
         sourceComponent: Component {
     SettingsCardSection {
         id: auroraStyleEditorSection
@@ -1739,8 +1787,29 @@ ContentPage {
         SettingsGroup {
             SettingsTaskLoader {
                 requested: root.activeSection === "style" && auroraStyleEditorSection.expanded
-                    && Appearance.auroraEverywhere && !Appearance.angelEverywhere
+                    && Appearance.auroraEverywhere && !Appearance.angelEverywhere && !Appearance.liquidEverywhere
                 source: "AuroraStyleEditor.qml"
+            }
+        }
+    }
+        }
+    }
+
+    SettingsTaskLoader {
+        requested: root.activeSection === "style" && Appearance.liquidEverywhere
+        sourceComponent: Component {
+    SettingsCardSection {
+        id: liquidStyleEditorSection
+        settingsTaskSection: "style"
+        expanded: true
+        icon: "water_drop"
+        title: Translation.tr("Liquid")
+
+        SettingsGroup {
+            SettingsTaskLoader {
+                requested: root.activeSection === "style" && liquidStyleEditorSection.expanded
+                    && Appearance.liquidEverywhere
+                source: "LiquidStyleEditor.qml"
             }
         }
     }
@@ -1919,6 +1988,7 @@ ContentPage {
 
                     FontSelector {
                         id: mainFontSelector
+                        setting: "appearance.typography.mainFont"
                         label: Translation.tr("Main")
                         icon: "font_download"
                         selectedFont: Config.options?.appearance?.typography?.mainFont ?? "Google Sans Flex"
@@ -1934,6 +2004,7 @@ ContentPage {
 
                     FontSelector {
                         id: titleFontSelector
+                        setting: "appearance.typography.titleFont"
                         label: Translation.tr("Title")
                         icon: "title"
                         selectedFont: Config.options?.appearance?.typography?.titleFont ?? "Gabarito"
@@ -1949,6 +2020,7 @@ ContentPage {
 
                     FontSelector {
                         id: monoFontSelector
+                        setting: "appearance.typography.monospaceFont"
                         label: Translation.tr("Mono")
                         icon: "terminal"
                         selectedFont: Config.options?.appearance?.typography?.monospaceFont ?? "JetBrains Mono NF"
@@ -1964,6 +2036,7 @@ ContentPage {
                 }
 
                 ConfigSwitch {
+                    setting: "appearance.typography.syncWithSystem"
                     buttonIcon: "apps"
                     text: Translation.tr("Apps use this font")
                     checked: Config.options?.appearance?.typography?.syncWithSystem ?? true
@@ -1989,6 +2062,7 @@ ContentPage {
 
                 ConfigSpinBox {
                     id: weightSpinBox
+                    setting: "appearance.typography.variableAxes.wght"
                     icon: "line_weight"
                     text: Translation.tr("Weight")
                     from: 100
@@ -2010,6 +2084,7 @@ ContentPage {
 
                 ConfigSpinBox {
                     id: widthSpinBox
+                    setting: "appearance.typography.variableAxes.wdth"
                     icon: "width"
                     text: Translation.tr("Width")
                     unit: "%"
@@ -2032,6 +2107,7 @@ ContentPage {
 
                 ConfigSpinBox {
                     id: gradeSpinBox
+                    setting: "appearance.typography.variableAxes.grad"
                     icon: "gradient"
                     text: Translation.tr("Grade")
                     from: -200

@@ -3,7 +3,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.SystemTray
 import Quickshell.Widgets
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
+import QtQuick.Window
 import qs.services
 import qs.modules.ii.barM3
 import qs.modules.common
@@ -56,13 +57,9 @@ MouseArea {
             anchor {
                 window: root.QsWindow.window
                 item: root
-                gravity: Config.options.material.bar.vertical
-                    ? (Config.options.material.bar.bottom ? Edges.Left : Edges.Right)
-                    : (Config.options.material.bar.bottom ? Edges.Top : Edges.Bottom)
-                edges: Config.options.material.bar.vertical
-                    ? (Config.options.material.bar.bottom ? Edges.Left : Edges.Right)
-                    : (Config.options.material.bar.bottom ? Edges.Top : Edges.Bottom)
-                adjustment: Config.options.material.bar.vertical
+                gravity: BarEdge.inward
+                edges: BarEdge.inward
+                adjustment: BarEdge.vertical
                     ? PopupAdjustment.SlideY
                     : PopupAdjustment.SlideX
             }
@@ -80,24 +77,16 @@ MouseArea {
         anchors.centerIn: parent
         width: parent.width
         height: parent.height
-    }
-
-    Loader {
-        active: root.tintIcon
-        anchors.fill: trayIcon
-        sourceComponent: Item {
-            Desaturate {
-                id: desaturatedIcon
-                visible: false
-                anchors.fill: parent
-                source: trayIcon
-                desaturation: 0.8
-            }
-            ColorOverlay {
-                anchors.fill: desaturatedIcon
-                source: desaturatedIcon
-                color: ColorUtils.transparentize(M3Palette.pillInk("sysTray"), 0.9)
-            }
+        readonly property real rasterScale: Math.max(1, Screen.devicePixelRatio)
+        backer.sourceSize: Qt.size(Math.ceil(actualSize * rasterScale), Math.ceil(actualSize * rasterScale))
+        layer.enabled: root.tintIcon
+        layer.textureSize: Qt.size(Math.ceil(width * rasterScale), Math.ceil(height * rasterScale))
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            autoPaddingEnabled: false
+            saturation: -0.8
+            colorization: 0.1
+            colorizationColor: M3Palette.pillInk("sysTray")
         }
     }
 
@@ -105,7 +94,7 @@ MouseArea {
         id: tooltip
         extraVisibleCondition: root.containsMouse
         alternativeVisibleCondition: extraVisibleCondition
-        anchorEdges: (!Config.options.material.bar.bottom && !Config.options.material.bar.vertical) ? Edges.Bottom : Edges.Top
+        anchorEdges: BarEdge.inward
     }
 
 }

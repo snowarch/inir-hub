@@ -1,4 +1,5 @@
 {
+  "Edge light": "Luz da borda",
   "Glass style": "Estilo do vidro",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "Como a visão geral nativa organiza as janelas (Mod+Tab; 1–4 alterna na hora).",
   "Mute the microphone": "Silenciar o microfone",
@@ -120,7 +121,6 @@
   "Imported “%1”": "“%1” importado",
   "Imported theme": "Tema importado",
   "The clipboard does not hold an iRiS theme": "A área de transferência não contém um tema do iRiS",
-  "Frost": "Gelo",
   "Outline colour": "Cor do contorno",
   "Frame width": "Largura da moldura",
   "Screen corners": "Cantos da tela",
@@ -1027,7 +1027,6 @@
   "Graphite": "Grafite",
   "Midnight": "Meia-noite",
   "Blur (beta)": "Desfoque (beta)",
-  "Edge light": "Luz da borda",
   "Edge line": "Linha da borda",
   "Edge width": "Largura da borda",
   "Edge colour": "Cor da borda",

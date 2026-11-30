@@ -340,13 +340,15 @@ Scope {
     }
 
 
-    // Scrim overlay on all screens
+    // Scrim on the other screens. The switcher's own screen is dimmed inside its window: two windows on one layer
+    // have no fixed order, and a scrim above the switcher dims its pictures too
     Variants {
         model: Quickshell.screens
         PanelWindow {
             required property var modelData
             screen: modelData
-            visible: WaffleState.altSwitcherOpen && !root.getShowOverview()
+            visible: panelWindow.backingWindowVisible && !root.getShowOverview()
+                && modelData.name !== (panelWindow.screen?.name ?? "")
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
             WlrLayershell.namespace: "quickshell:wAltSwitcherScrim"
@@ -423,6 +425,12 @@ Scope {
                         break
                 }
             }
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            visible: !root.getShowOverview()
+            color: Qt.rgba(0, 0, 0, root.getScrimOpacity())
         }
 
         // Click outside to close

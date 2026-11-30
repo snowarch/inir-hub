@@ -24,7 +24,9 @@ Item {
     // Hidden by opacity, not visibility: a hidden subtree never renders a video frame into the texture.
     opacity: 0
 
-    readonly property size half: Qt.size(Math.max(1, Math.round(root.width / 2)), Math.max(1, Math.round(root.height / 2)))
+    // A light blur keeps more of the picture than half of it holds.
+    readonly property int grain: IrisStyle.liquidGlass && IrisStyle.glassBlurMax < 8 ? 1 : 2
+    readonly property size kept: Qt.size(Math.max(1, Math.round(root.width / root.grain)), Math.max(1, Math.round(root.height / root.grain)))
 
     IrisWallpaperView {
         id: view
@@ -35,8 +37,8 @@ Item {
         decodeFps: 15
         // Under a grade the grade captures the view itself.
         provideTexture: !grade.active
-        decodeSize: Qt.size(Math.max(1, Math.round((root.screen?.width ?? root.width) / 2)),
-            Math.max(1, Math.round((root.screen?.height ?? root.height) / 2)))
+        decodeSize: Qt.size(Math.max(1, Math.round((root.screen?.width ?? root.width) / root.grain)),
+            Math.max(1, Math.round((root.screen?.height ?? root.height) / root.grain)))
     }
 
     // The desktop wears a texture's light (Afterglow, Light leak): the glass blurs the same graded picture, so a body
@@ -52,7 +54,7 @@ Item {
         id: afterglowGrade
         IrisAfterglowWallpaper {
             source: view
-            textureSize: root.half
+            textureSize: root.kept
         }
     }
     Component {
@@ -60,7 +62,7 @@ Item {
         IrisLeakWallpaper {
             source: view
             develops: false
-            textureSize: root.half
+            textureSize: root.kept
         }
     }
 
@@ -69,7 +71,10 @@ Item {
         anchors.fill: parent
         visible: false
         layer.enabled: true
-        layer.textureSize: root.half
+        layer.textureSize: root.kept
+        // The lens reads smaller copies of it where it packs the picture at a rim.
+        layer.mipmap: IrisStyle.liquidGlass
+        layer.smooth: true
         source: grade.item?.texture ?? view.textureItem
         autoPaddingEnabled: false
         blurEnabled: true

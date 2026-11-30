@@ -28,6 +28,8 @@ Item {
         id: blurred
         anchors.fill: parent
         layer.enabled: glass.ready
+        layer.mipmap: IrisStyle.liquidGlass
+        layer.smooth: true
         source: sharp
         autoPaddingEnabled: false
         blurEnabled: true

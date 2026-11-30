@@ -18,6 +18,8 @@ Item {
     property alias borderWidth: borderRect.border.width
 
     // Glass background support — screen coordinates for blur alignment
+    // (a pane given none asks its window where it is)
+    property alias followWindow: glassBackground.followWindow
     property real screenX: 0
     property real screenY: 0
     property real screenWidth: Quickshell.screens[0]?.width ?? 1920

@@ -86,6 +86,7 @@ ContentPage {
                 title: Translation.tr("Style")
 
                 ConfigSelectionArray {
+                    setting: "material.sidebar.style"
                     currentValue: Config.options?.material?.sidebar?.style ?? "panel"
                     onSelected: newValue => {
                         Config.setNestedValue("material.sidebar.style", newValue);
@@ -105,6 +106,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.cardStyle"
                     buttonIcon: "branding_watermark"
                     text: Translation.tr("Use Card style")
                     enabled: Appearance.globalStyle === "material"
@@ -124,6 +126,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.collapseEmptyNotifications"
                     buttonIcon: "unfold_less"
                     text: Translation.tr("Collapse notifications when empty")
                     checked: Config.options.material.sidebar?.collapseEmptyNotifications ?? false
@@ -134,6 +137,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.collapseWidgetsTab"
                     buttonIcon: "fit_screen"
                     text: Translation.tr("Fit left sidebar to widgets")
                     checked: Config.options.material.sidebar?.collapseWidgetsTab ?? false
@@ -156,6 +160,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "material.sidebar.instantOpen"
                 buttonIcon: "animation"
                 text: Translation.tr("Instant sidebar opening")
                 checked: Config.options.material.sidebar?.instantOpen ?? false
@@ -171,6 +176,7 @@ ContentPage {
                 title: Translation.tr("Sidebar animation")
 
                 ConfigSelectionArray {
+                    setting: "material.sidebar.animationType"
                     currentValue: Config.options?.material?.sidebar?.animationType ?? "slide"
                     onSelected: newValue => Config.setNestedValue("material.sidebar.animationType", newValue)
                     options: [
@@ -186,6 +192,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "material.sidebar.openFolderOnDownload"
                 buttonIcon: "folder_open"
                 text: Translation.tr("Open folder after wallpaper download")
                 checked: Config.options.material.sidebar?.openFolderOnDownload ?? false
@@ -226,6 +233,7 @@ ContentPage {
                 tooltip: Translation.tr("Choose which tabs appear in the left sidebar")
 
                 SettingsSwitch {
+                    setting: "material.sidebar.widgets.enable"
                     buttonIcon: "widgets"
                     text: Translation.tr("Widgets")
                     checked: Config.options.material.sidebar?.widgets?.enable ?? true
@@ -236,6 +244,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "policies.ai"
                     buttonIcon: "neurology"
                     text: Translation.tr("AI Chat")
                     readonly property int currentAiPolicy: Config.options?.policies?.ai ?? 0
@@ -251,6 +260,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "translator.enable"
                     buttonIcon: "translate"
                     text: Translation.tr("Translator")
                     checked: Config.options?.translator?.enable ?? false
@@ -261,6 +271,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "policies.weeb"
                     buttonIcon: "bookmark_heart"
                     text: Translation.tr("Anime")
                     readonly property int currentWeebPolicy: Config.options?.policies?.weeb ?? 0
@@ -276,6 +287,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "wallhaven.enable"
                     buttonIcon: "image"
                     text: Translation.tr("Wallhaven")
                     checked: Config.options?.wallhaven?.enable ?? true
@@ -286,6 +298,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "news.enable"
                     buttonIcon: "newspaper"
                     text: Translation.tr("News")
                     checked: Config.options?.news?.enable ?? true
@@ -296,6 +309,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "animeSchedule.enable"
                     buttonIcon: "calendar_month"
                     text: Translation.tr("Anime Schedule")
                     checked: Config.options?.animeSchedule?.enable ?? false
@@ -306,6 +320,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.tools.enable"
                     buttonIcon: "build"
                     text: Translation.tr("Tools")
                     checked: Config.options.material.sidebar?.tools?.enable ?? false
@@ -316,6 +331,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.software.enable"
                     buttonIcon: "store"
                     text: Translation.tr("Software")
                     checked: Config.options.material.sidebar?.software?.enable ?? false
@@ -326,6 +342,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "ytmusic.enable"
                     buttonIcon: "library_music"
                     text: Translation.tr("YT Music")
                     checked: Config.options?.ytmusic?.enable ?? false
@@ -337,6 +354,7 @@ ContentPage {
 
                 // Only where the runtime can host Chromium (SidebarLeftContent.webAppsAvailable)
                 SettingsSwitch {
+                    setting: "material.sidebar.plugins.enable"
                     visible: SystemInfo.runtimeHas(["webengine"])
                     buttonIcon: "extension"
                     text: Translation.tr("Web Apps")
@@ -368,6 +386,7 @@ ContentPage {
                 tooltip: Translation.tr("Look of the system section at the top of the right sidebar")
 
                 ConfigSelectionArray {
+                    setting: "material.sidebar.right.headerStyle"
                     Layout.fillWidth: false
                     currentValue: Config.options?.material?.sidebar?.right?.headerStyle ?? "profile"
                     onSelected: newValue => {
@@ -487,6 +506,7 @@ ContentPage {
                 }
 
                 ConfigSelectionArray {
+                    setting: "material.sidebar.right.headerBanner"
                     Layout.fillWidth: false
                     visible: (Config.options?.material?.sidebar?.right?.headerStyle ?? "profile") === "profile"
                     currentValue: Config.options?.material?.sidebar?.right?.headerBanner ?? "wallpaper"
@@ -554,6 +574,12 @@ ContentPage {
                     return (Config.options?.material?.sidebar?.right?.enabledWidgets ?? defaults).includes(widgetId)
                 }
 
+                function settingOf(widgetId, alongside = []) {
+                    const own = ConfigFactory.member("material.sidebar.right.enabledWidgets", [widgetId])
+                    return { modified: own.modified || ConfigFactory.modified(alongside),
+                        restore: () => { own.restore(); ConfigFactory.restore(alongside) } }
+                }
+
                 function setWidget(widgetId, active) {
                     _log(`[RightSidebar] setWidget(${widgetId}, ${active})`)
                     let current = [...(Config.options?.material?.sidebar?.right?.enabledWidgets ?? defaults)]
@@ -575,9 +601,9 @@ ContentPage {
                 SettingsSwitch {
                     buttonIcon: "calendar_month"
                     text: Translation.tr("Calendar")
-                    Component.onCompleted: checked = rightSidebarWidgets.isEnabled("calendar")
+                    setting: rightSidebarWidgets.settingOf("calendar")
+                    checked: rightSidebarWidgets.isEnabled("calendar")
                     onClicked: {
-                        // checked ya fue invertido por ConfigSwitch.onClicked
                         rightSidebarWidgets.setWidget("calendar", checked)
                     }
                 }
@@ -585,7 +611,8 @@ ContentPage {
                 SettingsSwitch {
                     buttonIcon: "event_upcoming"
                     text: Translation.tr("Events")
-                    Component.onCompleted: checked = rightSidebarWidgets.isEnabled("events")
+                    setting: rightSidebarWidgets.settingOf("events")
+                    checked: rightSidebarWidgets.isEnabled("events")
                     onClicked: {
                         rightSidebarWidgets.setWidget("events", checked)
                     }
@@ -594,7 +621,8 @@ ContentPage {
                 SettingsSwitch {
                     buttonIcon: "done_outline"
                     text: Translation.tr("To Do")
-                    Component.onCompleted: checked = rightSidebarWidgets.isEnabled("todo")
+                    setting: rightSidebarWidgets.settingOf("todo")
+                    checked: rightSidebarWidgets.isEnabled("todo")
                     onClicked: {
                         rightSidebarWidgets.setWidget("todo", checked)
                     }
@@ -603,7 +631,8 @@ ContentPage {
                 SettingsSwitch {
                     buttonIcon: "edit_note"
                     text: Translation.tr("Notepad")
-                    Component.onCompleted: checked = rightSidebarWidgets.isEnabled("notepad")
+                    setting: rightSidebarWidgets.settingOf("notepad")
+                    checked: rightSidebarWidgets.isEnabled("notepad")
                     onClicked: {
                         rightSidebarWidgets.setWidget("notepad", checked)
                     }
@@ -612,7 +641,8 @@ ContentPage {
                 SettingsSwitch {
                     buttonIcon: "calculate"
                     text: Translation.tr("Calculator")
-                    Component.onCompleted: checked = rightSidebarWidgets.isEnabled("calculator")
+                    setting: rightSidebarWidgets.settingOf("calculator")
+                    checked: rightSidebarWidgets.isEnabled("calculator")
                     onClicked: {
                         rightSidebarWidgets.setWidget("calculator", checked)
                     }
@@ -621,7 +651,8 @@ ContentPage {
                 SettingsSwitch {
                     buttonIcon: "monitor_heart"
                     text: Translation.tr("System Monitor")
-                    Component.onCompleted: checked = rightSidebarWidgets.isEnabled("sysmon")
+                    setting: rightSidebarWidgets.settingOf("sysmon")
+                    checked: rightSidebarWidgets.isEnabled("sysmon")
                     onClicked: {
                         rightSidebarWidgets.setWidget("sysmon", checked)
                     }
@@ -630,7 +661,8 @@ ContentPage {
                 SettingsSwitch {
                     buttonIcon: "partly_cloudy_day"
                     text: Translation.tr("Weather")
-                    Component.onCompleted: checked = rightSidebarWidgets.isEnabled("weather")
+                    setting: rightSidebarWidgets.settingOf("weather")
+                    checked: rightSidebarWidgets.isEnabled("weather")
                     onClicked: {
                         rightSidebarWidgets.setWidget("weather", checked)
                     }
@@ -639,7 +671,8 @@ ContentPage {
                 SettingsSwitch {
                     buttonIcon: "schedule"
                     text: Translation.tr("Timer")
-                    Component.onCompleted: checked = rightSidebarWidgets.isEnabled("timer")
+                    setting: rightSidebarWidgets.settingOf("timer")
+                    checked: rightSidebarWidgets.isEnabled("timer")
                     onClicked: {
                         rightSidebarWidgets.setWidget("timer", checked)
                     }
@@ -648,7 +681,8 @@ ContentPage {
                 SettingsSwitch {
                     buttonIcon: "av_timer"
                     text: Translation.tr("Screen Time")
-                    Component.onCompleted: checked = rightSidebarWidgets.isEnabled("screentime")
+                    setting: rightSidebarWidgets.settingOf("screentime", ["screenTime.enable"])
+                    checked: rightSidebarWidgets.isEnabled("screentime")
                     onClicked: {
                         rightSidebarWidgets.setWidget("screentime", checked)
                         Config.setNestedValue("screenTime.enable", checked)
@@ -666,7 +700,8 @@ ContentPage {
                         required property var modelData
                         buttonIcon: modelData.icon
                         text: modelData.name
-                        Component.onCompleted: checked = rightSidebarWidgets.isEnabled("custom." + modelData.id)
+                        setting: rightSidebarWidgets.settingOf("custom." + modelData.id)
+                        checked: rightSidebarWidgets.isEnabled("custom." + modelData.id)
                         onClicked: rightSidebarWidgets.setWidget("custom." + modelData.id, checked)
                     }
                 }
@@ -676,6 +711,7 @@ ContentPage {
                 title: Translation.tr("Quick toggles")
 
                 ConfigSelectionArray {
+                    setting: "material.sidebar.quickToggles.style"
                     Layout.fillWidth: false
                     currentValue: Config.options.material.sidebar.quickToggles.style
                     onSelected: newValue => {
@@ -688,6 +724,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "material.sidebar.quickToggles.android.columns"
                     enabled: Config.options.material.sidebar.quickToggles.style === "android"
                     icon: "splitscreen_left"
                     text: Translation.tr("Columns")
@@ -709,6 +746,7 @@ ContentPage {
                 title: Translation.tr("Sliders")
 
                 SettingsSwitch {
+                    setting: "material.sidebar.quickSliders.enable"
                     buttonIcon: "check"
                     text: Translation.tr("Enable")
                     checked: Config.options.material.sidebar.quickSliders.enable
@@ -721,6 +759,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.quickSliders.showBrightness"
                     buttonIcon: "brightness_6"
                     text: Translation.tr("Brightness")
                     enabled: Config.options.material.sidebar.quickSliders.enable
@@ -734,6 +773,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.quickSliders.showVolume"
                     buttonIcon: "volume_up"
                     text: Translation.tr("Volume")
                     enabled: Config.options.material.sidebar.quickSliders.enable
@@ -747,6 +787,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.sidebar.quickSliders.showMic"
                     buttonIcon: "mic"
                     text: Translation.tr("Microphone")
                     enabled: Config.options.material.sidebar.quickSliders.enable
@@ -781,6 +822,7 @@ ContentPage {
                 visible: Config.options?.ytmusic?.enable ?? false
 
                 SettingsSwitch {
+                    setting: "ytmusic.upNextNotifications"
                     buttonIcon: "music_note"
                     text: Translation.tr("Up Next notifications")
                     checked: Config.options?.ytmusic?.upNextNotifications ?? true
@@ -791,6 +833,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "ytmusic.suppressUpNextInFullscreen"
                     buttonIcon: "sports_esports"
                     text: Translation.tr("Mute while fullscreen or GameMode")
                     enabled: Config.options?.ytmusic?.upNextNotifications ?? true
@@ -802,6 +845,7 @@ ContentPage {
                 }
 
                 ConfigSelectionArray {
+                    setting: "ytmusic.audioQuality"
                     options: [
                         { displayName: Translation.tr("Best"), icon: "high_quality", value: "best" },
                         { displayName: Translation.tr("Medium (≤128 kbps)"), icon: "graphic_eq", value: "medium" },
@@ -815,6 +859,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "ytmusic.normalizeVolume"
                     buttonIcon: "graphic_eq"
                     text: Translation.tr("Normalize loudness")
                     checked: Config.options?.ytmusic?.normalizeVolume ?? true
@@ -831,6 +876,7 @@ ContentPage {
                 visible: Config.options?.animeSchedule?.enable ?? false
 
                 SettingsSwitch {
+                    setting: "animeSchedule.showNsfw"
                     buttonIcon: "visibility_off"
                     text: Translation.tr("Show NSFW")
                     checked: Config.options?.animeSchedule?.showNsfw ?? false
@@ -861,6 +907,7 @@ ContentPage {
                         }
 
                         MaterialTextField {
+                            setting: "animeSchedule.watchSite"
                             Layout.fillWidth: true
                             placeholderText: "https://9animetv.to/search?keyword=%s"
                             text: Config.options?.animeSchedule?.watchSite ?? ""
@@ -901,6 +948,7 @@ ContentPage {
                     spacing: 6
 
                     MaterialTextField {
+                        setting: "booru.gelbooru.userId"
                         Layout.fillWidth: true
                         placeholderText: Translation.tr("User ID")
                         text: Config.options?.booru?.gelbooru?.userId ?? ""
@@ -908,6 +956,7 @@ ContentPage {
                     }
 
                     MaterialTextField {
+                        setting: "booru.gelbooru.apiKey"
                         Layout.fillWidth: true
                         placeholderText: Translation.tr("API key")
                         echoMode: TextInput.Password
@@ -925,6 +974,7 @@ ContentPage {
                     text: Translation.tr("SFW download folder (empty = wallpapers dir)")
                 }
                 MaterialTextField {
+                    setting: "booru.downloadPath.sfw"
                     Layout.fillWidth: true
                     placeholderText: Directories.wallpapersPath
                     text: Config.options?.booru?.downloadPath?.sfw ?? ""
@@ -935,6 +985,7 @@ ContentPage {
                     text: Translation.tr("NSFW download folder (empty = wallpapers/pepper)")
                 }
                 MaterialTextField {
+                    setting: "booru.downloadPath.nsfw"
                     Layout.fillWidth: true
                     placeholderText: Directories.wallpapersPath + "/pepper"
                     text: Config.options?.booru?.downloadPath?.nsfw ?? ""
@@ -948,6 +999,7 @@ ContentPage {
                 visible: Config.options?.wallhaven?.enable ?? true
 
                 ConfigSpinBox {
+                    setting: "wallhaven.limit"
                     icon: "format_list_numbered"
                     text: Translation.tr("Results per page")
                     value: Config.options?.wallhaven?.limit ?? 24
@@ -976,6 +1028,7 @@ ContentPage {
                     }
                     MaterialTextField {
                         id: wallhavenApiInput
+                        setting: "wallhaven.apiKey"
                         Layout.fillWidth: true
                         placeholderText: Translation.tr("Optional - for NSFW content")
                         font.pixelSize: Appearance.font.pixelSize.small
@@ -1016,12 +1069,14 @@ ContentPage {
                 ConfigRow {
                     uniform: true
                     SettingsSwitch {
+                        setting: "material.sidebar.edgeOpen.enable"
                         buttonIcon: "dock_to_left"
                         text: Translation.tr("Hover screen edges")
                         checked: Config.options?.material?.sidebar?.edgeOpen?.enable ?? false
                         onCheckedChanged: Config.setNestedValue("material.sidebar.edgeOpen.enable", checked)
                     }
                     ConfigSpinBox {
+                        setting: "material.sidebar.edgeOpen.regionWidth"
                         icon: "width"
                         text: Translation.tr("Trigger width (px)")
                         value: Config.options?.material?.sidebar?.edgeOpen?.regionWidth ?? 2
@@ -1042,6 +1097,7 @@ ContentPage {
                 ConfigRow {
                     uniform: true
                     SettingsSwitch {
+                        setting: "cornerOpen.enable"
                         buttonIcon: "check"
                         text: Translation.tr("Enable")
                         checked: Config.options.cornerOpen.enable
@@ -1054,6 +1110,7 @@ ContentPage {
                     }
                 }
                 SettingsSwitch {
+                    setting: "cornerOpen.clickless"
                     buttonIcon: "highlight_mouse_cursor"
                     text: Translation.tr("Hover to trigger")
                     checked: Config.options.cornerOpen.clickless
@@ -1067,6 +1124,7 @@ ContentPage {
                 }
                 ConfigRow {
                     SettingsSwitch {
+                        setting: "cornerOpen.clicklessCornerEnd"
                         enabled: !Config.options.cornerOpen.clickless
                         text: Translation.tr("Force hover open at absolute corner")
                         checked: Config.options.cornerOpen.clicklessCornerEnd
@@ -1079,6 +1137,7 @@ ContentPage {
                         }
                     }
                     ConfigSpinBox {
+                        setting: "cornerOpen.clicklessCornerVerticalOffset"
                         icon: "arrow_cool_down"
                         text: Translation.tr("with vertical offset")
                         unit: "px"
@@ -1098,6 +1157,7 @@ ContentPage {
                 ConfigRow {
                     uniform: true
                     SettingsSwitch {
+                        setting: "cornerOpen.bottom"
                         buttonIcon: "vertical_align_bottom"
                         text: Translation.tr("Place at bottom")
                         checked: Config.options.cornerOpen.bottom
@@ -1110,6 +1170,7 @@ ContentPage {
                         }
                     }
                     SettingsSwitch {
+                        setting: "cornerOpen.valueScroll"
                         buttonIcon: "unfold_more_double"
                         text: Translation.tr("Value scroll")
                         checked: Config.options.cornerOpen.valueScroll
@@ -1123,6 +1184,7 @@ ContentPage {
                     }
                 }
                 SettingsSwitch {
+                    setting: "cornerOpen.visualize"
                     buttonIcon: "visibility"
                     text: Translation.tr("Visualize region")
                     checked: Config.options.cornerOpen.visualize
@@ -1135,6 +1197,7 @@ ContentPage {
                 }
                 ConfigRow {
                     ConfigSpinBox {
+                        setting: "cornerOpen.cornerRegionWidth"
                         icon: "arrow_range"
                         text: Translation.tr("Region width")
                         unit: "px"
@@ -1150,6 +1213,7 @@ ContentPage {
                         }
                     }
                     ConfigSpinBox {
+                        setting: "cornerOpen.cornerRegionHeight"
                         icon: "height"
                         text: Translation.tr("Region height")
                         unit: "px"

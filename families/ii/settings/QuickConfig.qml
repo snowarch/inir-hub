@@ -289,6 +289,7 @@ ContentPage {
 
         SettingsGroup {
             ConfigSpinBox {
+                setting: "appearance.wallpaperTheming.colorStrength"
                 icon: "palette"
                 text: Translation.tr("Wallpaper color strength") + " (%)"
                 value: Math.round((Config.options?.appearance?.wallpaperTheming?.colorStrength ?? 1.0) * 100)
@@ -312,6 +313,7 @@ ContentPage {
             // ── Options strip ──
             ConfigRow {
                 SettingsSwitch {
+                    setting: "material.style.transparency.enable"
                     buttonIcon: "ev_shadow"
                     text: Translation.tr("Transparency")
                     checked: Config.options?.material?.style?.transparency?.enable ?? false
@@ -324,6 +326,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "appearance.wallpaperTheming.colorsOnlyMode"
                     buttonIcon: "palette"
                     text: Translation.tr("Colors only")
                     checked: Config.options?.appearance?.wallpaperTheming?.colorsOnlyMode ?? false
@@ -656,6 +659,7 @@ ContentPage {
 
         SettingsGroup {
             ConfigSwitch {
+                setting: "background.multiMonitor.enable"
                 buttonIcon: "monitor"
                 text: Translation.tr("Per-monitor wallpapers")
                 checked: Config.options?.background?.multiMonitor?.enable ?? false
@@ -1489,6 +1493,7 @@ ContentPage {
 
                             // Derive theme colors from backdrop
                             ConfigSwitch {
+                                setting: "appearance.wallpaperTheming.useBackdropForColors"
                                 visible: multiMonitorPanel.backdropEnabled
                                 buttonIcon: "palette"
                                 text: Translation.tr("Derive theme colors from backdrop")
@@ -1544,10 +1549,11 @@ ContentPage {
                 ContentSubsection {
                     title: Translation.tr("Bar position")
                     ConfigSelectionArray {
+                        setting: ["material.bar.bottom", "material.bar.vertical"]
                         currentValue: ((Config.options?.material?.bar?.bottom ?? false) ? 1 : 0) | ((Config.options?.material?.bar?.vertical ?? false) ? 2 : 0)
                         onSelected: newValue => {
-                            Config.setNestedValue("material.bar.bottom", (newValue & 1) !== 0)
-                            Config.setNestedValue("material.bar.vertical", (newValue & 2) !== 0)
+                            Config.setNestedValues({ "material.bar.bottom": (newValue & 1) !== 0,
+                                "material.bar.vertical": (newValue & 2) !== 0 })
                         }
                         options: [
                             {
@@ -1577,6 +1583,7 @@ ContentPage {
                     title: Translation.tr("Bar style")
 
                     ConfigSelectionArray {
+                        setting: "material.bar.cornerStyle"
                         currentValue: Config.options?.material?.bar?.cornerStyle ?? 0
                         onSelected: newValue => {
                             // HUG mode (0) is incompatible with Angel style — revert to Float
@@ -1621,6 +1628,7 @@ ContentPage {
                     title: Translation.tr("Screen round corner")
 
                     ConfigSelectionArray {
+                        setting: "appearance.fakeScreenRounding"
                         currentValue: Config.options?.appearance?.fakeScreenRounding ?? 0
                         onSelected: newValue => {
                             Config.setNestedValue("appearance.fakeScreenRounding", newValue)
@@ -1649,6 +1657,7 @@ ContentPage {
                     title: Translation.tr("Wallpaper mode")
 
                     ConfigSelectionArray {
+                        setting: "background.backdrop.hideWallpaper"
                         currentValue: Config.options?.background?.backdrop?.hideWallpaper ? 1 : 0
                         onSelected: newValue => {
                             Config.setNestedValue("background.backdrop.hideWallpaper", newValue === 1);
@@ -1685,6 +1694,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "gameMode.autoDetect"
                 buttonIcon: "fullscreen"
                 text: Translation.tr("Auto-detect fullscreen")
                 checked: Config.options?.gameMode?.autoDetect ?? true
@@ -1697,6 +1707,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "gameMode.disableAnimations"
                 buttonIcon: "animation"
                 text: Translation.tr("Disable animations")
                 checked: Config.options?.gameMode?.disableAnimations ?? true
@@ -1709,6 +1720,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "gameMode.disableEffects"
                 buttonIcon: "blur_on"
                 text: Translation.tr("Disable effects")
                 checked: Config.options?.gameMode?.disableEffects ?? true
@@ -1721,6 +1733,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "gameMode.disableVisualizers"
                 buttonIcon: "graphic_eq"
                 text: Translation.tr("Disable audio visualizers")
                 checked: Config.options?.gameMode?.disableVisualizers ?? true
@@ -1733,6 +1746,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "gameMode.disableNiriAnimations"
                 buttonIcon: "desktop_windows"
                 text: Translation.tr("Disable Niri animations")
                 checked: Config.options?.gameMode?.disableNiriAnimations ?? true
@@ -1745,6 +1759,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "gameMode.disableDiscoverOverlay"
                 visible: GameMode.discoverOverlayInstalled
                 buttonIcon: "visibility_off"
                 text: Translation.tr("Disable Discover overlay")
@@ -1758,6 +1773,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "gameMode.minimalMode"
                 buttonIcon: "density_small"
                 text: Translation.tr("Minimal mode")
                 checked: Config.options?.gameMode?.minimalMode ?? true
@@ -1770,6 +1786,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "gameMode.suppressNotifications"
                 buttonIcon: "notifications_off"
                 text: Translation.tr("Suppress notifications")
                 checked: Config.options?.gameMode?.suppressNotifications ?? true
@@ -2372,6 +2389,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "reloadToasts.enable"
                 buttonIcon: "notifications_active"
                 text: Translation.tr("Show reload toasts")
                 checked: Config.options?.reloadToasts?.enable ?? true
@@ -2382,6 +2400,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "gameMode.disableReloadToasts"
                 buttonIcon: "sports_esports"
                 text: Translation.tr("Hide reload toasts in Game Mode")
                 checked: Config.options?.gameMode?.disableReloadToasts ?? true
@@ -2394,6 +2413,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "closeConfirm.enabled"
                 visible: CompositorService.isNiri
                 buttonIcon: "help"
                 text: Translation.tr("Confirm before closing windows")

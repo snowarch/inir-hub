@@ -105,6 +105,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "background.parallax.enable"
                 buttonIcon: "image"
                 text: Translation.tr("Enable parallax")
                 checked: root.iiParallax.enable ?? ((root.iiParallax.enableWorkspace ?? false) || (root.iiParallax.enableSidebar ?? false))
@@ -140,6 +141,7 @@ ContentPage {
                 title: Translation.tr("Axis")
 
                 ConfigSelectionArray {
+                    setting: ["background.parallax.axis", "background.parallax.autoVertical", "background.parallax.vertical"]
                     currentValue: root.iiParallax.axis
                         ?? ((root.iiParallax.autoVertical ?? false) ? "auto" : ((root.iiParallax.vertical ?? false) ? "vertical" : "horizontal"))
                     options: [
@@ -154,6 +156,7 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 SettingsSwitch {
+                    setting: "background.parallax.enableWorkspace"
                     buttonIcon: "counter_1"
                     text: Translation.tr("Follow workspace")
                     checked: root.iiParallax.enableWorkspace ?? false
@@ -164,6 +167,7 @@ ContentPage {
                     }
                 }
                 SettingsSwitch {
+                    setting: "background.parallax.enableSidebar"
                     buttonIcon: "side_navigation"
                     text: Translation.tr("Follow sidebars")
                     checked: root.iiParallax.enableSidebar ?? false
@@ -176,6 +180,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: ["background.parallax.workspaceZoom", "background.parallax.zoom"]
                 icon: "loupe"
                 text: Translation.tr("Wallpaper zoom (%)")
                 value: Math.round((root.iiParallax.zoom ?? root.iiParallax.workspaceZoom ?? 1.0) * 100)
@@ -192,6 +197,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "background.parallax.workspaceShift"
                 icon: "north"
                 text: Translation.tr("Workspace travel (%)")
                 value: Math.round((root.iiParallax.workspaceShift ?? 1) * 100)
@@ -203,6 +209,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "background.parallax.panelShift"
                 icon: "left_panel_open"
                 text: Translation.tr("Sidebar travel (%)")
                 value: Math.round((root.iiParallax.panelShift ?? root.iiParallax.sidebarShift ?? 0.15) * 100)
@@ -214,6 +221,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: ["background.parallax.widgetDepth", "background.parallax.widgetsFactor"]
                 icon: "layers"
                 text: Translation.tr("Widget depth (%)")
                 value: Math.round((root.iiParallax.widgetDepth ?? root.iiParallax.widgetsFactor ?? 1.2) * 100)
@@ -228,6 +236,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "background.parallax.pauseDuringTransitions"
                 buttonIcon: "transition_fade"
                 text: Translation.tr("Pause during wallpaper transitions")
                 checked: root.iiParallax.pauseDuringTransitions ?? true
@@ -236,6 +245,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "background.parallax.transitionSettleMs"
                 icon: "timer"
                 text: Translation.tr("Transition settle (ms)")
                 value: root.iiParallax.transitionSettleMs ?? 220
@@ -261,6 +271,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "background.hideWhenFullscreen"
                 buttonIcon: "visibility_off"
                 text: Translation.tr("Hide main wallpaper in fullscreen")
                 checked: Config.options?.background?.hideWhenFullscreen ?? true
@@ -293,6 +304,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "background.multiMonitor.enable"
                 buttonIcon: "monitor"
                 text: Translation.tr("Per-monitor wallpapers")
                 checked: Config.options?.background?.multiMonitor?.enable ?? false
@@ -1089,6 +1101,7 @@ ContentPage {
 
                             // Derive theme colors from backdrop
                             ConfigSwitch {
+                                setting: "appearance.wallpaperTheming.useBackdropForColors"
                                 visible: Config.options?.background?.backdrop?.enable ?? true
                                 buttonIcon: "palette"
                                 text: Translation.tr("Derive theme colors from backdrop")
@@ -1142,6 +1155,7 @@ ContentPage {
 
         SettingsGroup {
             ConfigSelectionArray {
+                setting: "background.backend.provider"
                 currentValue: Config.options?.background?.backend?.provider ?? "awww"
                 options: [
                     { displayName: Translation.tr("Standard"), icon: "image", value: "awww" },
@@ -1181,6 +1195,7 @@ ContentPage {
                 tooltip: Translation.tr("Load a local HTML file or a web URL with JavaScript, WebGL and browser media support")
 
                 MaterialTextField {
+                    setting: "background.backend.web.source"
                     Layout.fillWidth: true
                     placeholderText: "/path/to/index.html  ·  https://example.com"
                     text: Config.options?.background?.backend?.web?.source ?? ""
@@ -1189,6 +1204,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "background.backend.web.interactive"
                 visible: (Config.options?.background?.backend?.provider ?? "awww") === "web"
                 buttonIcon: "sports_esports"
                 text: Translation.tr("Interactive mode")
@@ -1227,6 +1243,7 @@ ContentPage {
                 tooltip: Translation.tr("Leave empty for default ~/Pictures/Wallpapers")
 
                 MaterialTextField {
+                    setting: "wallpapers.directory"
                     Layout.fillWidth: true
                     placeholderText: "~/Pictures/Wallpapers"
                     text: Config.options?.wallpapers?.directory ?? ""
@@ -1250,6 +1267,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "background.autoWallpaper.enable"
                 buttonIcon: "autorenew"
                 text: Translation.tr("Shuffle wallpapers automatically")
                 checked: Config.options?.background?.autoWallpaper?.enable ?? false
@@ -1260,6 +1278,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "background.autoWallpaper.intervalMinutes"
                 enabled: Config.options?.background?.autoWallpaper?.enable ?? false
                 icon: "timer"
                 text: Translation.tr("Change every")
@@ -1275,6 +1294,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "background.autoWallpaper.generateColors"
                 enabled: Config.options?.background?.autoWallpaper?.enable ?? false
                 buttonIcon: "palette"
                 text: Translation.tr("Regenerate theme colors on shuffle")
@@ -1290,6 +1310,7 @@ ContentPage {
                 tooltip: Translation.tr("Leave empty to shuffle within the current wallpapers folder")
 
                 MaterialTextField {
+                    setting: "background.autoWallpaper.folder"
                     Layout.fillWidth: true
                     enabled: Config.options?.background?.autoWallpaper?.enable ?? false
                     placeholderText: Translation.tr("Use current wallpapers folder")
@@ -1313,6 +1334,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "background.transition.enable"
                 buttonIcon: "animation"
                 text: Translation.tr("Enable wallpaper transitions")
                 checked: Config.options?.background?.transition?.enable ?? true
@@ -1442,6 +1464,7 @@ ContentPage {
                             color: Appearance.colors.colSubtext
                         }
                         ConfigSelectionArray {
+                            setting: "background.transition.type"
                             Layout.fillWidth: true
                             currentValue: {
                                 const raw = Config.options?.background?.transition?.type ?? "crossfade"
@@ -1483,6 +1506,7 @@ ContentPage {
                 }
 
                 ConfigSelectionArray {
+                    setting: "background.transition.direction"
                     currentValue: Config.options?.background?.transition?.direction ?? "right"
                     onSelected: newValue => {
                         Config.setNestedValue("background.transition.direction", newValue);
@@ -1497,6 +1521,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "background.transition.duration"
                 visible: {
                     if (!(Config.options?.background?.transition?.enable ?? true))
                         return false
@@ -1524,6 +1549,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "background.backend.awww.transitionFps"
                 visible: root.awwwStepKind !== "" && (Config.options?.background?.transition?.enable ?? true)
                 icon: "speed"
                 text: Translation.tr("Frame rate")
@@ -1537,6 +1563,7 @@ ContentPage {
 
             // fades and sweeps keep their own step: the row edits the one the chosen transition reads
             ConfigSpinBox {
+                setting: root.awwwStepKind === "fade" ? "background.backend.awww.simpleStep" : "background.backend.awww.spatialStep"
                 visible: root.awwwStepKind !== "" && (Config.options?.background?.transition?.enable ?? true)
                 icon: "stairs"
                 text: Translation.tr("Change per frame")
@@ -1570,6 +1597,7 @@ ContentPage {
             ContentSubsection {
                 title: Translation.tr("Fill crops, Fit shows bars, Span lays one picture across every screen")
                 ConfigSelectionArray {
+                    setting: "background.fillMode"
                     currentValue: Config.options?.background?.fillMode ?? "fill"
                     onSelected: newValue => {
                         Config.setNestedValue("background.fillMode", newValue);
@@ -1894,6 +1922,7 @@ ContentPage {
             }
             
             SettingsSwitch {
+                setting: "background.enableAnimation"
                 buttonIcon: "play_circle"
                 text: Translation.tr("Enable animated wallpapers (videos/GIFs)")
                 checked: Config.options?.background?.enableAnimation ?? true
@@ -1906,6 +1935,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "background.pauseAnimationOnBattery"
                 visible: Config.options?.background?.enableAnimation ?? true
                 buttonIcon: "battery_saver"
                 text: Translation.tr("Pause animated wallpapers on battery")
@@ -1924,6 +1954,7 @@ ContentPage {
                 tooltip: Translation.tr("A hidden wallpaper stops decoding and keeps its frame.")
 
                 ConfigSelectionArray {
+                    setting: "background.videoPause"
                     currentValue: Config.options?.background?.videoPause ?? "covered"
                     options: [
                         { displayName: Translation.tr("Never"), icon: "play_arrow", value: "never" },
@@ -1935,6 +1966,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "background.effects.enableAnimatedBlur"
                 visible: Config.options?.background?.enableAnimation ?? true
                 buttonIcon: "motion_blur"
                 text: Translation.tr("Blur animated wallpapers (videos/GIFs)")
@@ -1962,6 +1994,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "background.effects.enableBlur"
                 buttonIcon: "blur_on"
                 text: Translation.tr("Enable wallpaper blur")
                 checked: Config.options?.background?.effects?.enableBlur ?? false
@@ -1974,6 +2007,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "background.effects.blurRadius"
                 visible: Config.options?.background?.effects?.enableBlur ?? false
                 icon: "blur_medium"
                 text: Translation.tr("Blur radius")
@@ -1991,6 +2025,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "background.effects.thumbnailBlurStrength"
                 visible: Config.options?.background?.effects?.enableBlur ?? false
                 icon: "blur_circular"
                 text: Translation.tr("Thumbnail blur strength (%)")
@@ -2007,6 +2042,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "background.effects.dim"
                 icon: "brightness_6"
                 text: Translation.tr("Dim overlay (%)")
                 value: Config.options?.background?.effects?.dim ?? 0
@@ -2025,6 +2061,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "background.effects.glyphs.enable"
                 buttonIcon: "grid_on"
                 text: Translation.tr("Draw the wallpaper as glyphs")
                 checked: Config.options?.background?.effects?.glyphs?.enable ?? false
@@ -2042,6 +2079,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: "background.effects.dynamicDim"
                 icon: "brightness_low"
                 text: Translation.tr("Extra dim when windows (%)")
                 value: Config.options?.background?.effects?.dynamicDim ?? 0
@@ -2062,6 +2100,7 @@ ContentPage {
                 title: Translation.tr("Fluid Ripple (AOSP Port)")
 
                 SettingsSwitch {
+                    setting: "background.effects.ripple.enable"
                     buttonIcon: "check_circle"
                     text: Translation.tr("Enable all ripples")
                     checked: Config.options?.background?.effects?.ripple?.enable ?? false
@@ -2077,6 +2116,7 @@ ContentPage {
                     visible: Config.options?.background?.effects?.ripple?.enable ?? false
 
                     SettingsSwitch {
+                        setting: "background.effects.ripple.charging"
                         buttonIcon: "bolt"
                         text: Translation.tr("On charging")
                         checked: Config.options?.background?.effects?.ripple?.charging ?? true
@@ -2086,6 +2126,7 @@ ContentPage {
                     }
 
                     SettingsSwitch {
+                        setting: "background.effects.ripple.overview"
                         buttonIcon: "grid_view"
                         text: Translation.tr("On Niri overview open")
                         checked: Config.options?.background?.effects?.ripple?.overview ?? true
@@ -2095,6 +2136,7 @@ ContentPage {
                     }
 
                     SettingsSwitch {
+                        setting: "background.effects.ripple.hotcorners"
                         buttonIcon: "near_me"
                         text: Translation.tr("On hotcorner activation")
                         checked: Config.options?.background?.effects?.ripple?.hotcorners ?? true
@@ -2104,6 +2146,7 @@ ContentPage {
                     }
 
                     SettingsSwitch {
+                        setting: "background.effects.ripple.reload"
                         buttonIcon: "refresh"
                         text: Translation.tr("On shell reload")
                         checked: Config.options?.background?.effects?.ripple?.reload ?? true
@@ -2113,6 +2156,7 @@ ContentPage {
                     }
 
                     SettingsSwitch {
+                        setting: "background.effects.ripple.lock"
                         buttonIcon: "lock"
                         text: Translation.tr("On screen lock")
                         checked: Config.options?.background?.effects?.ripple?.lock ?? true
@@ -2122,6 +2166,7 @@ ContentPage {
                     }
 
                     SettingsSwitch {
+                        setting: "background.effects.ripple.session"
                         buttonIcon: "logout"
                         text: Translation.tr("On session screen open")
                         checked: Config.options?.background?.effects?.ripple?.session ?? true
@@ -2133,6 +2178,7 @@ ContentPage {
                     SettingsDivider {}
 
                     ConfigSpinBox {
+                        setting: "background.effects.ripple.rippleDuration"
                         icon: "schedule"
                         text: Translation.tr("Animation duration (ms)")
                         value: Config.options?.background?.effects?.ripple?.rippleDuration ?? 3000
@@ -2158,6 +2204,7 @@ ContentPage {
                     }
 
                     ConfigSpinBox {
+                        setting: "background.effects.ripple.sparkleIntensity"
                         icon: "auto_awesome"
                         text: Translation.tr("Sparkle intensity")
                         unit: "%"
@@ -2174,6 +2221,7 @@ ContentPage {
                     }
 
                     ConfigSpinBox {
+                        setting: "background.effects.ripple.glowIntensity"
                         icon: "flare"
                         text: Translation.tr("Glow intensity")
                         unit: "%"
@@ -2190,6 +2238,7 @@ ContentPage {
                     }
 
                     ConfigSpinBox {
+                        setting: "background.effects.ripple.ringWidth"
                         icon: "radio_button_checked"
                         text: Translation.tr("Ring width")
                         unit: "px"
@@ -2211,6 +2260,7 @@ ContentPage {
                 title: Translation.tr("Backdrop (overview)")
 
                 SettingsSwitch {
+                    setting: "background.backdrop.enable"
                     buttonIcon: "texture"
                     text: Translation.tr("Enable backdrop layer for overview")
                     checked: Config.options?.background?.backdrop?.enable ?? true
@@ -2223,6 +2273,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "appearance.wallpaperTheming.useBackdropForColors"
                     visible: Config.options?.background?.backdrop?.enable ?? true
                     buttonIcon: "palette"
                     text: Translation.tr("Derive theme colors from backdrop")
@@ -2240,6 +2291,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "background.backdrop.enableAnimation"
                     visible: Config.options?.background?.backdrop?.enable ?? true
                     buttonIcon: "play_circle"
                     text: Translation.tr("Enable animated wallpapers (videos/GIFs)")
@@ -2253,6 +2305,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "background.backdrop.enableAnimatedBlur"
                     visible: (Config.options?.background?.backdrop?.enable ?? true) && (Config.options?.background?.backdrop?.enableAnimation ?? true)
                     buttonIcon: "blur_circular"
                     text: Translation.tr("Blur animated wallpapers (videos/GIFs)")
@@ -2266,6 +2319,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "background.backdrop.useAuroraStyle"
                     visible: Config.options?.background?.backdrop?.enable ?? true
                     buttonIcon: "blur_on"
                     text: Translation.tr("Aurora glass effect")
@@ -2279,6 +2333,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "background.backdrop.auroraOverlayOpacity"
                     visible: (Config.options?.background?.backdrop?.enable ?? true) && (Config.options?.background?.backdrop?.useAuroraStyle ?? false)
                     icon: "opacity"
                     text: Translation.tr("Aurora overlay opacity (%)")
@@ -2295,6 +2350,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "background.backdrop.hideWallpaper"
                     visible: Config.options?.background?.backdrop?.enable ?? true
                     buttonIcon: "visibility_off"
                     text: Translation.tr("Hide main wallpaper (show only backdrop)")
@@ -2308,6 +2364,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "background.backdrop.useMainWallpaper"
                     visible: (Config.options?.background?.backdrop?.enable ?? true) && !(Config.options?.background?.backdrop?.hideWallpaper ?? false)
                     buttonIcon: "image"
                     text: Translation.tr("Use main wallpaper")
@@ -2348,6 +2405,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "background.backdrop.blurRadius"
                     visible: Config.options?.background?.backdrop?.enable ?? true
                     icon: "blur_on"
                     text: Translation.tr("Backdrop blur radius")
@@ -2365,6 +2423,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "background.backdrop.dim"
                     visible: Config.options?.background?.backdrop?.enable ?? true
                     icon: "brightness_5"
                     text: Translation.tr("Backdrop dim (%)")
@@ -2381,6 +2440,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "background.backdrop.saturation"
                     visible: Config.options?.background?.backdrop?.enable ?? true
                     icon: "palette"
                     text: Translation.tr("Backdrop saturation")
@@ -2398,6 +2458,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "background.backdrop.contrast"
                     visible: Config.options?.background?.backdrop?.enable ?? true
                     icon: "contrast"
                     text: Translation.tr("Backdrop contrast")
@@ -2418,6 +2479,7 @@ ContentPage {
                     uniform: true
                     visible: Config.options?.background?.backdrop?.enable ?? true
                     SettingsSwitch {
+                        setting: "background.backdrop.vignetteEnabled"
                         buttonIcon: "gradient"
                         text: Translation.tr("Enable vignette")
                         checked: Config.options?.background?.backdrop?.vignetteEnabled ?? false
@@ -2431,6 +2493,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "background.backdrop.vignetteIntensity"
                     visible: (Config.options?.background?.backdrop?.enable ?? true) && (Config.options?.background?.backdrop?.vignetteEnabled ?? false)
                     icon: "blur_circular"
                     text: Translation.tr("Vignette intensity")
@@ -2448,6 +2511,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "background.backdrop.vignetteRadius"
                     visible: (Config.options?.background?.backdrop?.enable ?? true) && (Config.options?.background?.backdrop?.vignetteEnabled ?? false)
                     icon: "trip_origin"
                     text: Translation.tr("Vignette radius")
@@ -2482,6 +2546,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "background.hideUpscaleNotification"
                 buttonIcon: "hide_image"
                 text: Translation.tr("Hide wallpaper upscale notification")
                 checked: Config.options?.background?.hideUpscaleNotification ?? false

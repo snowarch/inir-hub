@@ -76,8 +76,9 @@ Item {
             height: active ? item?.implicitHeight ?? 0 : 0
             source: "HyprlandXkbIndicator.qml"
             onLoaded: {
-                if (item)
-                    item.color = Qt.binding(() => root.isMaterial ? M3Palette.pillInk("systemIcons") : Appearance.colors.colOnLayer1)
+                if (!item) return
+                item.vertical = Qt.binding(() => root.vertical)
+                item.color = Qt.binding(() => root.isMaterial ? M3Palette.pillInk("systemIcons") : Appearance.colors.colOnLayer1)
             }
         }
         MaterialSymbol {

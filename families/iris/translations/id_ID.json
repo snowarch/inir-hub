@@ -1,4 +1,5 @@
 {
+  "Edge light": "Cahaya tepi",
   "Glass style": "Gaya kaca",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "Cara ikhtisar asli menata jendela (Mod+Tab; 1–4 ganti langsung).",
   "Mute the microphone": "Bisukan mikrofon",
@@ -120,7 +121,6 @@
   "Imported “%1”": "“%1” diimpor",
   "Imported theme": "Tema diimpor",
   "The clipboard does not hold an iRiS theme": "Papan klip tidak berisi tema iRiS",
-  "Frost": "Buram",
   "Outline colour": "Warna garis tepi",
   "Frame width": "Lebar bingkai",
   "Screen corners": "Sudut layar",
@@ -1027,7 +1027,6 @@
   "Graphite": "Grafit",
   "Midnight": "Tengah malam",
   "Blur (beta)": "Blur (beta)",
-  "Edge light": "Cahaya tepi",
   "Edge line": "Garis tepi",
   "Edge width": "Lebar tepi",
   "Edge colour": "Warna tepi",

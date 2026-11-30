@@ -70,9 +70,9 @@ Scope {
                     width: shown ? panel.width : 0
                     height: shown ? panel.height : 0
                 }
-                Region {
-                    item: panel.nativeBlur && root.settingsOpen && card.color.a < 0.999 ? card : noBlur
-                    radius: card.radius
+                SurfaceBlurRegion {
+                    plate: card
+                    active: panel.nativeBlur && root.settingsOpen && card.color.a < 0.999
                 }
             }
             BackgroundEffect.blurRegion: CompositorService.blurRegions && panel.nativeBlur ? nativeBlurRegion : null
@@ -84,6 +84,7 @@ Scope {
                 visible: active && root.settingsOpen
                 sourceComponent: GlassBackground {
                     radius: 0
+                    liquid: false
                     forceBackdrop: true
                     blurStrength: (panel.look.backdropBlur ?? 0) / 100
                     screenWidth: panel.width
@@ -96,7 +97,10 @@ Scope {
             Rectangle {
                 anchors.fill: parent
                 color: Appearance.colors.colScrim
-                opacity: root.settingsOpen ? (panel.look.scrimDim ?? 35) / 100 : 0
+                opacity: root.settingsOpen
+                    ? Math.max((panel.look.scrimDim ?? 35) / 100,
+                        Appearance.umbrielNativeGlass && panel.nativeBlur && panel.backdropWanted ? 0.04 : 0)
+                    : 0
                 visible: opacity > 0
                 Behavior on opacity {
                     enabled: Appearance.animationsEnabled
@@ -158,14 +162,14 @@ Scope {
                 color: Appearance.regaliaEverywhere ? "transparent"
                     : SettingsMaterialPreset.glass ? (panel.nativeBlur
                         ? CF.ColorUtils.transparentize(Appearance.colors.colLayer0Base, panel.glassTransparency) : "transparent")
-                    : CF.ColorUtils.applyAlpha(SettingsMaterialPreset.windowColor, panel.bgOpacity)
+                    : Appearance.glassTint(CF.ColorUtils.applyAlpha(SettingsMaterialPreset.windowColor, panel.bgOpacity), panel.nativeBlur)
                 // glass needs a lit rim to read as a pane over a dimmed desktop, not a patch of it
-                border.width: Appearance.inirEverywhere || Appearance.angelEverywhere || Appearance.zzzEverywhere || SettingsMaterialPreset.glass ? 1 : 0
+                border.width: Appearance.inirEverywhere || Appearance.angelEverywhere || Appearance.zzzEverywhere || ((SettingsMaterialPreset.glass || panel.nativeBlur) && !Appearance.liquidEverywhere) ? 1 : 0
                 border.color: Appearance.angelEverywhere ? Appearance.angel.colPanelBorder
                     : Appearance.zzzEverywhere ? Appearance.zzz.hairline
                     : Appearance.inirEverywhere ? Appearance.inir.colBorder
                     : SettingsMaterialPreset.glass ? CF.ColorUtils.transparentize(Appearance.colors.colOnSurface, SettingsMaterialPreset.dark ? 0.86 : 0.7)
-                    : "transparent"
+                    : Appearance.glassBorder("transparent", panel.nativeBlur)
                 opacity: root.settingsOpen ? 1 : 0
                 visible: opacity > 0
                 clip: true

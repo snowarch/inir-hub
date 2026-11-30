@@ -332,7 +332,7 @@ Singleton {
         property color accentHover: Appearance.colors.colPrimaryHover
         property color accentActive: Appearance.colors.colPrimaryActive
         property color accentUnfocused: root.useMaterial 
-            ? Appearance.colors.colOutline 
+            ? (root.glassActive ? colors.subfg : Appearance.colors.colOutline)
             : (root.dark ? root.darkColors.accentUnfocused : root.lightColors.accentUnfocused)
         property color accentFg: ColorUtils.isDark(accent) ? "#FFFFFF" : "#000000"
         property color selection: Appearance.colors.colPrimaryContainer

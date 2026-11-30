@@ -41,8 +41,8 @@ MouseArea {
     Component {
         id: textComp
         StyledText {
-            leftPadding: 5
-            rightPadding: 3
+            leftPadding: root.vertical ? 0 : 5
+            rightPadding: root.vertical ? 0 : 3
             font.pixelSize: Appearance.font.pixelSize.small
             color: root.isMaterial
                 ? M3Palette.pillInk("updatesCount")

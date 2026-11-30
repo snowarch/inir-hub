@@ -61,6 +61,8 @@ ColumnLayout {
                 }
             }
 
+            SettingResetMark { setting: sliderRow.configPath }
+
             StyledText {
                 Layout.preferredWidth: 58
                 text: sliderRow.valueText
@@ -146,6 +148,7 @@ ColumnLayout {
         title: Translation.tr("Glass")
 
         ConfigSwitch {
+            setting: "material.style.regalia.glass"
             buttonIcon: "blur_on"
             text: Translation.tr("Wallpaper glass")
             checked: Config.options?.material?.style?.regalia?.glass ?? true

@@ -8,6 +8,9 @@ import QtQuick.Layouts
 
 Item {
     id: root
+    readonly property bool nativeBlurActive: !Appearance.gameModeMinimal && !Appearance.zzzEverywhere
+        && !Appearance.regaliaEverywhere && Appearance.useCompositorBlur("panels", Appearance.blurTopology.roundedRectangle)
+    property alias blurSurface: card
 
     readonly property var event: DeviceEvents.last
     readonly property string tone: root.event?.tone ?? "on"
@@ -34,15 +37,17 @@ Item {
             margins: Appearance.sizes.elevationMargin
         }
         radius: Appearance.editorialEverywhere ? Appearance.editorial.radius : Appearance.rounding.full
-        color: Appearance.angelEverywhere ? Appearance.angel.colGlassPopup
+        color: root.nativeBlurActive ? Appearance.glassTint(Appearance.colors.colLayer0, true)
+             : Appearance.angelEverywhere ? Appearance.angel.colGlassPopup
              : Appearance.inirEverywhere ? Appearance.inir.colLayer1
              : Appearance.auroraEverywhere ? Appearance.aurora.colPopupSurface
              : Appearance.colors.colLayer0
         border.width: Appearance.angelEverywhere ? Appearance.angel.cardBorderWidth
-            : Appearance.auroraEverywhere || Appearance.inirEverywhere ? 1 : 0
+            : Appearance.auroraEverywhere || Appearance.inirEverywhere || root.nativeBlurActive ? 1 : 0
         border.color: Appearance.angelEverywhere ? Appearance.angel.colCardBorder
             : Appearance.inirEverywhere ? Appearance.inir.colBorder
-            : Appearance.auroraEverywhere ? Appearance.aurora.colTooltipBorder : "transparent"
+            : Appearance.auroraEverywhere ? Appearance.aurora.colTooltipBorder
+            : Appearance.glassBorder("transparent", root.nativeBlurActive)
         implicitHeight: contentRow.implicitHeight + contentRow.anchors.topMargin + contentRow.anchors.bottomMargin
 
         RowLayout {

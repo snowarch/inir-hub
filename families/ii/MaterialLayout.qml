@@ -3,6 +3,8 @@ import Quickshell
 import qs
 import qs.modules.common
 import qs.services
+import qs.modules.ii.frame
+import qs.modules.ii.barM3
 
 // Material's persistent surfaces for ShellLayoutController: the bar, the dock and the two sidebars, where each sits,
 // what can change about it, and the room they take on the desktop. Everything here reads Material's own section.
@@ -60,7 +62,7 @@ QtObject {
         }
     ]
     // What the shell edit mode snapshots for Undo and Revert.
-    readonly property var editKeys: ["material.bar", "material.dock", "material.sidebar.shellLayout"]
+    readonly property var editKeys: ["material.framed", "material.bar", "material.dock", "material.sidebar.shellLayout"]
     readonly property var rebuilds: ["featureSidebar", "systemSidebar", "iiBar", "iiDock"]
 
     function _roleKey(surfaceId: string): string {
@@ -130,7 +132,7 @@ QtObject {
             return {
                 ok: true,
                 id: surfaceId,
-                slot: Config.options?.material?.dock?.position ?? "bottom",
+                slot: MaterialFrame.dockEdge,
                 enabled: Config.options?.material?.dock?.enable ?? true,
                 thickness: Math.round(Config.options?.material?.dock?.height ?? 60),
                 scope: desc.layoutScope,
@@ -256,13 +258,19 @@ QtObject {
 
     function desktopInsets(outputName: string, result: var): var {
         const barVertical = Config.options?.material?.bar?.vertical ?? false
+        if (MaterialFrame.active) {
+            for (const edge of ["top", "right", "bottom", "left"])
+                ShellLayoutController.applyInset(result, edge, MaterialFrame.band)
+        }
         if (ShellLayoutController.panelEnabled(barVertical ? "iiVerticalBar" : "iiBar")
                 && ShellLayoutController.outputEnabled(Config.options?.material?.bar?.screenList ?? [], outputName)
                 && (GlobalStates.barOpen ?? true)) {
             const bar = root._state("iiBar", outputName)
             const style = Config.options?.material?.bar?.appearanceStyle ?? "classic"
             let thickness = 0
-            if (style === "pill" && !barVertical) {
+            if (MaterialFrame.active) {
+                thickness = BarEdge.thickness
+            } else if (style === "pill" && !barVertical) {
                 const screen = Quickshell.screens.find(item => (item?.name ?? "") === outputName) ?? Quickshell.screens[0]
                 const shortEdge = Math.min(screen?.width ?? 1920, screen?.height ?? 1080)
                 const resolutionScale = Math.max(0.78, Math.min(1.6, shortEdge / 1080))
@@ -272,12 +280,12 @@ QtObject {
                     ? Math.max(58, pill?.expandedHeight ?? 66) * scale
                     : Math.max(38, pill?.restHeight ?? 44) * scale
                 thickness = Math.max(0, restHeight + 8 * (pill?.topGap ?? 1) * scale - 12 * (1 - (pill?.appGap ?? 1)) * scale)
-            } else if (barVertical) {
-                thickness = Appearance.sizes.verticalBarWidth + Appearance.rounding.screenRounding
             } else if (style === "m3") {
                 // M3Bar's layer surface includes the rounded screen decorator: its visual extent, not only the
                 // exclusive zone.
-                thickness = Appearance.sizes.barHeight + Appearance.rounding.screenRounding
+                thickness = BarEdge.thickness + Appearance.rounding.screenRounding
+            } else if (barVertical) {
+                thickness = Appearance.sizes.verticalBarWidth + Appearance.rounding.screenRounding
             } else {
                 const showBackground = Config.options?.material?.bar?.showBackground ?? true
                 const cornerStyle = Config.options?.material?.bar?.cornerStyle ?? 0
@@ -296,7 +304,7 @@ QtObject {
             const dock = root._state("iiDock", outputName)
             result.dockEdge = dock.ok ? dock.slot : ""
             result.dockThickness = Math.round((Config.options?.material?.dock?.height ?? 70)
-                + Appearance.sizes.elevationMargin + Appearance.sizes.hyprlandGapsOut)
+                + (MaterialFrame.active ? MaterialFrame.band : Appearance.sizes.elevationMargin + Appearance.sizes.hyprlandGapsOut))
             ShellLayoutController.applyInset(result, result.dockEdge, result.dockThickness)
         }
         return result

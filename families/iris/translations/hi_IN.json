@@ -1,4 +1,5 @@
 {
+  "Edge light": "किनारे की रोशनी",
   "Glass style": "ग्लास का अंदाज",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "नेटिव ओवरव्यू विंडो कैसे व्यवस्थित करता है (Mod+Tab; 1–4 से तुरंत बदलें)।",
   "Mute the microphone": "माइक्रोफ़ोन म्यूट करें",
@@ -120,7 +121,6 @@
   "Imported “%1”": "“%1” आयात किया",
   "Imported theme": "थीम आयात की गई",
   "The clipboard does not hold an iRiS theme": "क्लिपबोर्ड में कोई iRiS थीम नहीं है",
-  "Frost": "पाला",
   "Outline colour": "रूपरेखा का रंग",
   "Frame width": "फ़्रेम की चौड़ाई",
   "Screen corners": "स्क्रीन के कोने",
@@ -1027,7 +1027,6 @@
   "Graphite": "ग्रेफ़ाइट",
   "Midnight": "आधी रात",
   "Blur (beta)": "ब्लर (बीटा)",
-  "Edge light": "किनारे की रोशनी",
   "Edge line": "किनारे की रेखा",
   "Edge width": "किनारे की चौड़ाई",
   "Edge colour": "किनारे का रंग",

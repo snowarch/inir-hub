@@ -148,6 +148,7 @@ Item {
     Component {
         id: thumbnailsPreset
         WPane {
+            followWindow: true
             radius: Looks.radius.xLarge
             contentItem: Grid {
                 columns: root.columns
@@ -173,6 +174,7 @@ Item {
     Component {
         id: compactPreset
         WPane {
+            followWindow: true
             radius: Looks.radius.xLarge
             contentItem: Row {
                 spacing: 4
@@ -196,6 +198,7 @@ Item {
     Component {
         id: listPreset
         WPane {
+            followWindow: true
             radius: Looks.radius.large
 
             contentItem: Column {
@@ -482,6 +485,7 @@ Item {
                             windowId: skewSlice.modelData?.id ?? -1
                             active: WaffleState.altSwitcherOpen
                             live: skewSlice.ListView.isCurrentItem
+                            masked: true
                         }
 
                         Rectangle {

@@ -3,12 +3,14 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
+import Quickshell
 import qs.services
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
 
-// The nine Global Styles as cards, each with a small picture of its character drawn in the scheme's own colours
+// The Global Styles as cards, each with a small picture of its character drawn in the scheme's own colours
 // (only Appearance knows the style in use, so the others are sketched here, not rendered).
 Item {
     id: root
@@ -20,6 +22,7 @@ Item {
         { value: "material", name: Translation.tr("Material"), line: Translation.tr("Tonal, soft, expressive") },
         { value: "cards", name: Translation.tr("Cards"), line: Translation.tr("Material in separate cards") },
         { value: "aurora", name: Translation.tr("Aurora"), line: Translation.tr("Frosted glass panels") },
+        { value: "liquid", name: Translation.tr("Liquid"), line: Translation.tr("A lens over the wallpaper") },
         { value: "inir", name: Translation.tr("Inir"), line: Translation.tr("Terminal calm, lines and type") },
         { value: "angel", name: Translation.tr("Angel"), line: Translation.tr("Glass, offset shadows, gold") },
         { value: "regalia", name: Translation.tr("Regalia"), line: Translation.tr("Dark, ivory and gold") },
@@ -91,6 +94,7 @@ Item {
                                 switch (card.modelData.value) {
                                 case "cards": return cardsPicture
                                 case "aurora": return auroraPicture
+                                case "liquid": return liquidPicture
                                 case "inir": return inirPicture
                                 case "angel": return angelPicture
                                 case "regalia": return regaliaPicture
@@ -226,6 +230,46 @@ Item {
                     Line { share: 0.35; color: root.m.m3onSurface; opacity: 0.55 }
                 }
                 Rectangle { x: 12; anchors.bottom: parent.bottom; anchors.bottomMargin: 10; width: 40; height: 16; radius: 8; color: Qt.rgba(1, 1, 1, 0.22); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.35) }
+            }
+        }
+    }
+    // The glass itself, over the wallpaper it would bend.
+    Component {
+        id: liquidPicture
+        Item {
+            id: liquidDesk
+            Image {
+                id: liquidScene
+                anchors.fill: parent
+                source: WallpaperListener.wallpaperUrlForScreen(root.QsWindow?.window?.screen ?? null)
+                sourceSize.width: 480
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                cache: false
+                layer.enabled: true
+                layer.effect: OpacityMask {
+                    maskSource: Rectangle {
+                        width: liquidScene.width
+                        height: liquidScene.height
+                        radius: Appearance.rounding.normal - 4
+                    }
+                }
+            }
+            LiquidGlass {
+                anchors { fill: parent; margins: 10 }
+                radius: 14
+                screenX: 10
+                screenY: 10
+                screenWidth: liquidDesk.width
+                screenHeight: liquidDesk.height
+                blur: LiquidStyle.blur / 4
+                bevel: LiquidStyle.bevel / 3
+                depth: LiquidStyle.depth / 3
+                Column {
+                    x: 16; y: 16; width: parent.width - 32; spacing: 6
+                    Line { share: 0.55; color: root.m.m3onSurface; opacity: 0.9 }
+                    Line { share: 0.35; color: root.m.m3onSurface; opacity: 0.6 }
+                }
             }
         }
     }

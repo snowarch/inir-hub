@@ -11,6 +11,15 @@ Item {
     required property string colorKey
     property string configPath: "appearance.customTheme." + colorKey
     property string contrastAgainst: ""  // Key to check contrast against (e.g., "m3background")
+    // The option it sets; "" where a colour has no factory value (a theme of one's own) or its page marks it.
+    property var setting: root.configPath
+    readonly property SettingDefault factoryState: SettingDefault {
+        setting: root.setting
+        apply: value => {
+            Config.setNestedValue(root.configPath, value)
+            root.colorChanged()
+        }
+    }
     signal colorChanged()
 
     property color currentColor: Config.getNestedValue(root.configPath, "#888888")
@@ -27,6 +36,7 @@ Item {
         spacing: 4
 
         RowLayout {
+            Layout.fillWidth: true
             spacing: 4
 
             StyledText {
@@ -76,6 +86,9 @@ Item {
                         : Translation.tr("Poor contrast - hard to read")
                 }
             }
+
+            Item { Layout.fillWidth: true }
+            SettingResetMark { states: [root.factoryState] }
         }
 
         RippleButton {

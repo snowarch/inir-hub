@@ -10,7 +10,7 @@ QtObject {
     // Which catalogue it is, for the pages that take either.
     readonly property bool anime: false
     readonly property string sourceName: "Cinemeta"
-    // Why its last answer failed, in words; empty while it answers.
+    // Why its last answer failed, in words; empty while it answers. A page reads its own failure from the callback.
     property string down: ""
     readonly property string base: "https://v3-cinemeta.strem.io"
     // Cinemeta's pages are this long; a shorter one is the last.
@@ -22,9 +22,10 @@ QtObject {
         "Family", "Fantasy", "History", "Horror", "Mystery", "Romance", "Sci-Fi", "Sport", "Thriller", "War", "Western"].concat(root.seriesOnly)
 
     function _get(path: string, shape: var, callback: var): void {
-        CornerState.ask(root.base + path, "", shape, (value, error) => {
-            root.down = !error ? "" : !Network.online && error === "HTTP 0" ? Network.offlineReason : Translation.tr("%1 didn't answer (´・ω・`)").arg(root.sourceName)
-            callback(value, error)
+        CornerState.ask(root.base + path, "", shape, (value, error, retryAfter) => {
+            const message = CornerState.failureText(root.sourceName, error, retryAfter ?? "")
+            root.down = message
+            callback(value, error, message)
         })
     }
 

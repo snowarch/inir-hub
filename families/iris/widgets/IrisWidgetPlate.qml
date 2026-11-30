@@ -24,7 +24,7 @@ WidgetPlate {
     readonly property string readMaterial: plate.look.legibleAlways ? "panel" : plate.material
     readonly property bool rinLiquid: plate.compositorGlass && IrisCompositorBlur.background === "liquid"
     readonly property real glassAlpha: plate.clear ? 0
-        : plate.rinLiquid ? IrisStyle.liquidVeil(plate.share, plate.readMaterial, plate.readLevel, plate.readSpread, plate.lightBackdrop)
+        : plate.rinLiquid || plate.liquid ? IrisStyle.liquidVeil(plate.share, plate.readMaterial, plate.readLevel, plate.readSpread, plate.lightBackdrop)
         : plate.compositorGlass ? Math.max(0.14, Math.min(0.46, plate.share * 0.44))
         : (plate.paper ? IrisStyle.legibleVeil(plate.readMaterial, plate.frostLevel, plate.readSpread, 1)
             : plate.lightBackdrop ? IrisStyle.legibleFrost(plate.readMaterial, plate.frostLevel, plate.readSpread, 1)
@@ -39,13 +39,16 @@ WidgetPlate {
             plate.backed ? Math.min(1, 0.72 + plate.strength * 0.28) * plate.share : 0)
 
     glass: plate.backed && plate.material === "glass"
+    liquid: IrisStyle.liquidGlass && !plate.clear
+    liquidTint: plate.glassSurface
+    liquidOpacity: plate.glassAlpha
     color: plate.glass ? "transparent" : plate.fill
     rimShown: plate.outline === "always" || plate.outline !== "none" && (!plate.clear || plate.look.rim)
     rimColor: ColorUtils.applyAlpha(plate.surface.surfaceColor, plate.surface.surfaceBorderOpacity)
 
     Rectangle {
         anchors.fill: parent
-        visible: plate.glass
+        visible: plate.glass && !(plate.liquid && !plate.compositorGlass)
         color: plate.fill
     }
 }

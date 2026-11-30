@@ -1,3 +1,4 @@
+import qs.modules.ii.frame
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
@@ -8,7 +9,7 @@ RippleButton {
     id: root
     property bool vertical: false
     property string dockPosition: "bottom"
-    property string surfaceDialect: Appearance.surfaceDialectFor("")
+    property string surfaceDialect: Appearance.surfaceDialectFor(MaterialFrame.active ? "material" : "")
     readonly property bool zzzStyle: surfaceDialect === "zzz"
     readonly property bool regaliaStyle: surfaceDialect === "regalia"
     readonly property bool angelStyle: surfaceDialect === "angel"
@@ -38,16 +39,14 @@ RippleButton {
         : root.zzzStyle ? "transparent"
         : root.angelStyle ? Appearance.angel.colGlassCard
         : root.inirStyle ? Appearance.inir.colLayer1Hover
-        : root.auroraStyle ? Appearance.aurora.colSubSurface
-        : Appearance.colors.colLayer0Hover
+        : Appearance.colInkHover
     colRipple: Appearance.editorialEverywhere
         ? (Appearance.editorial.glassActive ? Appearance.editorial.glassSelectionActive : Appearance.colors.colPrimaryContainerActive)
         : root.regaliaStyle ? Appearance.regalia.pressPlate
         : root.zzzStyle ? ColorUtils.applyAlpha(Appearance.zzz.accent, 0.22)
         : root.angelStyle ? Appearance.angel.colGlassCardActive
         : root.inirStyle ? Appearance.inir.colLayer1Active
-        : root.auroraStyle ? Appearance.aurora.colSubSurfaceActive
-        : Appearance.colors.colLayer0Active
+        : Appearance.colInkPressed
 
     background.implicitHeight: 50
     background.implicitWidth: 50

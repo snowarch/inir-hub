@@ -9,6 +9,7 @@ import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.ii.kit
+import qs.modules.ii.frame
 
 ContentPage {
     id: root
@@ -110,6 +111,99 @@ ContentPage {
                     elide: Text.ElideRight
                 }
             }
+        }
+    }
+
+    SettingsCardSection {
+        visible: root.activeFamily === "ii"
+        expanded: true
+        icon: "crop_free"
+        title: Translation.tr("Frame")
+
+        SettingsGroup {
+            ConfigSwitch {
+                setting: "material.framed"
+                buttonIcon: "crop_free"
+                text: Translation.tr("Framed layout")
+                description: Translation.tr("Join the M3 bar and dock to a continuous screen frame.")
+                autoToggle: false
+                checked: Config.options?.material?.framed ?? false
+                enabled: MaterialFrame.supported || checked
+                onToggledByUser: value => Config.setNestedValue("material.framed", value)
+                StyledToolTip {
+                    text: Translation.tr("Available with the M3 bar.")
+                }
+            }
+            ConfigSwitch {
+                setting: "material.frame.groupedBar"
+                buttonIcon: "view_column"
+                text: Translation.tr("Group bar sections")
+                enabled: MaterialFrame.active
+                autoToggle: false
+                checked: MaterialFrame.groupedBar
+                onToggledByUser: value => Config.setNestedValue("material.frame.groupedBar", value)
+            }
+            ConfigSpinBox {
+                setting: "material.frame.width"
+                icon: "width"
+                text: Translation.tr("Width (px)")
+                enabled: MaterialFrame.active
+                from: 2; to: 40; stepSize: 1
+                value: Config.options.material.frame.width
+                onValueModified: Config.setNestedValue("material.frame.width", value)
+            }
+            ConfigSpinBox {
+                setting: "material.frame.radius"
+                icon: "rounded_corner"
+                text: Translation.tr("Corner radius")
+                enabled: MaterialFrame.active
+                from: 0; to: 64; stepSize: 2
+                value: Config.options.material.frame.radius
+                onValueModified: Config.setNestedValue("material.frame.radius", value)
+            }
+            ConfigSpinBox {
+                setting: "material.frame.joinRadius"
+                icon: "gesture"
+                text: Translation.tr("Join radius")
+                enabled: MaterialFrame.active
+                from: 0; to: 64; stepSize: 2
+                value: Config.options.material.frame.joinRadius
+                onValueModified: Config.setNestedValue("material.frame.joinRadius", value)
+            }
+            ConfigSpinBox {
+                setting: "material.frame.bodyRadius"
+                icon: "capture"
+                text: Translation.tr("Body radius")
+                enabled: MaterialFrame.active
+                from: 0; to: 64; stepSize: 2
+                value: Config.options.material.frame.bodyRadius < 0 ? Config.options.material.frame.radius : Config.options.material.frame.bodyRadius
+                onValueModified: Config.setNestedValue("material.frame.bodyRadius", value)
+                StyledToolTip {
+                    text: Translation.tr("Corners of the bar's and dock's bodies. They follow the frame's corner radius until you change this")
+                }
+            }
+            ConfigSpinBox {
+                setting: "material.frame.smoothing"
+                icon: "line_curve"
+                text: Translation.tr("Curve smoothing (%)")
+                enabled: MaterialFrame.active
+                from: 0; to: 100; stepSize: 10
+                value: Config.options.material.frame.smoothing
+                onValueModified: Config.setNestedValue("material.frame.smoothing", value)
+                StyledToolTip {
+                    text: Translation.tr("How gently every curve leaves its straight edge. 0 draws plain circular corners")
+                }
+            }
+            ConfigSwitch {
+                setting: "material.frame.reserveSpace"
+                buttonIcon: "space_dashboard"
+                text: Translation.tr("Reserve workspace space")
+                enabled: MaterialFrame.active
+                autoToggle: false
+                checked: MaterialFrame.reserveSpace
+                onToggledByUser: value => Config.setNestedValue("material.frame.reserveSpace", value)
+            }
+
         }
     }
 

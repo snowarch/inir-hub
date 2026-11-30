@@ -76,8 +76,9 @@ Scope {
                         && (Config.options?.material?.bar?.visualizer?.organicFit ?? "auto") === "aura"
                     ? Math.ceil(Appearance.sizes.verticalBarWidth * 1.75) : 0
                 exclusionMode: ExclusionMode.Ignore
+                // With nothing reserved it spans its whole edge all the same: a zone of 0 would lay it out inside the dock's.
                 exclusiveZone:
-                    (GlobalStates.coverflowSelectorOpen || GlobalStates.widgetEditMode || (Config?.options.material.bar.autoHide.enable && (!mustShow || !Config?.options.material.bar.autoHide.pushWindows))) ? 0 :
+                    (GlobalStates.coverflowSelectorOpen || GlobalStates.widgetEditMode || (Config?.options.material.bar.autoHide.enable && (!mustShow || !Config?.options.material.bar.autoHide.pushWindows))) ? -1 :
                     Appearance.sizes.baseVerticalBarWidth + ((Config.options?.material?.bar?.cornerStyle ?? 0) === 1 ? Appearance.sizes.hyprlandGapsOut : 0)
                 WlrLayershell.namespace: "quickshell:verticalBar"
                 // Default Top layer ON PURPOSE: fullscreen surfaces render
@@ -89,12 +90,26 @@ Scope {
                 Item { id: emptyMask; width: 0; height: 0 }
                 mask: Region {
                     item: hoverMaskRegion
+                    // The strip that calls a hidden bar back, wherever the bar itself has gone.
+                    Region { item: edgeStrip }
                 }
                 color: "transparent"
 
                 property Region nativeBlurRegion: Region {
-                    item: barContent.nativeBlurActive ? barContent.backgroundItem : emptyMask
-                    radius: barContent.backgroundItem.radius
+                    SurfaceBlurRegion {
+                        // Flush with the screen and its hug corners there is no drawn edge to keep the blur under.
+                        inset: barContent.backgroundItem.border.width > 0 || barContent.backgroundItem.radius > 0 ? 1 : 0
+                        plate: barContent.backgroundItem
+                        active: barContent.nativeBlurActive
+                    }
+                    CornerBlurRegion {
+                        plate: roundDecorators.item?.topPlate ?? null
+                        active: barContent.nativeBlurActive && roundDecorators.active
+                    }
+                    CornerBlurRegion {
+                        plate: roundDecorators.item?.bottomPlate ?? null
+                        active: barContent.nativeBlurActive && roundDecorators.active
+                    }
                 }
                 // ext-background-effect regions only where the compositor takes them (Niri); Umbriel blurs by layer rules.
                 BackgroundEffect.blurRegion: CompositorService.blurRegions ? nativeBlurRegion : null
@@ -122,6 +137,14 @@ Scope {
                         }
                     }
 
+                    Item {
+                        id: edgeStrip
+                        x: (Config.options?.material?.bar?.bottom ?? false) ? parent.width - width : 0
+                        width: !(Config.options?.material?.bar?.autoHide?.enable ?? false) ? 0
+                            : Math.max(1, Config.options?.material?.bar?.autoHide?.hoverRegionWidth ?? 2)
+                        height: parent.height
+                    }
+
                     VerticalBarContent {
                         id: barContent
 
@@ -131,7 +154,7 @@ Scope {
                             bottom: parent.bottom
                             left: parent.left
                             right: undefined
-                            leftMargin: DesktopEditStage.receding ? -barRoot.implicitWidth : ((Config?.options.material.bar.autoHide.enable && !mustShow) || GlobalStates.coverflowSelectorOpen || !GlobalStates.shellEntryReady) ? -Appearance.sizes.verticalBarWidth : 0
+                            leftMargin: DesktopEditStage.receding ? -barRoot.implicitWidth : ((Config?.options.material.bar.autoHide.enable && !mustShow) || GlobalStates.coverflowSelectorOpen || !GlobalStates.shellEntryReady) ? -(Appearance.sizes.verticalBarWidth + (roundDecorators.active ? Appearance.rounding.screenRounding : 0)) : 0
                             rightMargin: 0
                         }
                         Behavior on anchors.leftMargin {
@@ -156,7 +179,7 @@ Scope {
                             PropertyChanges {
                                 target: barContent
                                 anchors.topMargin: 0
-                                anchors.rightMargin: DesktopEditStage.receding ? -barRoot.implicitWidth : ((Config?.options.material.bar.autoHide.enable && !mustShow) || GlobalStates.coverflowSelectorOpen || !GlobalStates.shellEntryReady) ? -Appearance.sizes.verticalBarWidth : 0
+                                anchors.rightMargin: DesktopEditStage.receding ? -barRoot.implicitWidth : ((Config?.options.material.bar.autoHide.enable && !mustShow) || GlobalStates.coverflowSelectorOpen || !GlobalStates.shellEntryReady) ? -(Appearance.sizes.verticalBarWidth + (roundDecorators.active ? Appearance.rounding.screenRounding : 0)) : 0
                             }
                         }
                     }
@@ -216,14 +239,20 @@ Scope {
 
                         sourceComponent: Item {
                             id: hugDecorators
+                            property alias topPlate: topCorner
+                            property alias bottomPlate: bottomCorner
                             implicitHeight: Appearance.rounding.screenRounding
+                            opacity: barContent.backgroundItem.opacity
+                            // Under the compositor's blur the corners wear the strip's own translucent fill.
+                            readonly property bool nativeBlur: barContent.nativeBlurActive
 
                             readonly property bool isInir: Appearance.inirEverywhere
                             readonly property bool isAurora: Appearance.auroraEverywhere
                             readonly property bool isRight: Config.options?.material?.bar?.bottom ?? false
                             // Color must match the bar background color exactly
                             readonly property color solidColor: showBarBackground
-                                ? (isInir ? Appearance.inir.colLayer0
+                                ? nativeBlur ? barContent.backgroundItem.color
+                                : (isInir ? Appearance.inir.colLayer0
                                     : isAurora ? Appearance.aurora.colPopupSurface
                                     : Appearance.colors.colLayer0)
                                 : "transparent"
@@ -231,7 +260,7 @@ Scope {
                             // Top corner - solid for Material/Inir
                             RoundCorner {
                                 id: topCorner
-                                visible: !hugDecorators.isAurora
+                                visible: !hugDecorators.isAurora || hugDecorators.nativeBlur
                                 anchors {
                                     left: parent.left
                                     right: parent.right
@@ -254,7 +283,7 @@ Scope {
                             // Bottom corner - solid for Material/Inir
                             RoundCorner {
                                 id: bottomCorner
-                                visible: !hugDecorators.isAurora
+                                visible: !hugDecorators.isAurora || hugDecorators.nativeBlur
                                 anchors {
                                     bottom: parent.bottom
                                     left: !hugDecorators.isRight ? parent.left : undefined
@@ -275,7 +304,7 @@ Scope {
 
                             // Aurora blur corners
                             Loader {
-                                active: hugDecorators.isAurora
+                                active: hugDecorators.isAurora && !hugDecorators.nativeBlur
                                 anchors.fill: parent
                                 sourceComponent: Item {
                                     id: auroraCorners

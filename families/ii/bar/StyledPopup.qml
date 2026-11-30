@@ -1,3 +1,4 @@
+import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
@@ -24,6 +25,15 @@ LazyLoader {
 
     component: PanelWindow {
         id: popupWindow
+        readonly property bool nativeBlurActive: !Appearance.regaliaEverywhere
+            && !(Appearance.zzzEverywhere && !Appearance.zzz.round)
+            && Appearance.useCompositorBlur("panels", Appearance.blurTopology.roundedRectangle)
+        property SurfaceBlurRegion nativeBlurRegion: SurfaceBlurRegion {
+            plate: popupBackground
+            active: popupWindow.nativeBlurActive && popupBackground.opacity > 0.01
+        }
+        BackgroundEffect.blurRegion: CompositorService.blurRegions && nativeBlurActive ? nativeBlurRegion : null
+
         color: "transparent"
 
         HoverHandler {
@@ -119,10 +129,11 @@ LazyLoader {
             }
             implicitWidth: contentLoader.implicitWidth + margin * 2
             implicitHeight: contentLoader.implicitHeight + margin * 2
-            color: Appearance.regaliaEverywhere ? Appearance.regalia.bg2
+            readonly property color surfaceColor: Appearance.regaliaEverywhere ? Appearance.regalia.bg2
                 : Appearance.angelEverywhere ? Appearance.angel.colGlassPopup
                 : Appearance.inirEverywhere ? Appearance.inir.colLayer2
                 : Appearance.colors.colSurfaceContainer
+            color: Appearance.glassTint(surfaceColor, popupWindow.nativeBlurActive)
             radius: Appearance.regaliaEverywhere ? Appearance.regalia.roundNormal
                 : Appearance.angelEverywhere ? Appearance.angel.roundingNormal
                 : Appearance.inirEverywhere ? Appearance.inir.roundingNormal : Appearance.rounding.small
@@ -135,7 +146,7 @@ LazyLoader {
             border.width: Appearance.regaliaEverywhere ? 0 : 1
             border.color: Appearance.angelEverywhere ? Appearance.angel.colBorder
                 : Appearance.inirEverywhere ? Appearance.inir.colBorder 
-                : Appearance.colors.colLayer0Border
+                : Appearance.glassBorder(Appearance.colors.colLayer0Border, popupWindow.nativeBlurActive)
         }
 
         

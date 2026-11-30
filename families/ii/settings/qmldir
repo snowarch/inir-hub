@@ -27,6 +27,7 @@ AiConfig 1.0 AiConfig.qml
 AngelStyleEditor 1.0 AngelStyleEditor.qml
 ArrangeConfig 1.0 ArrangeConfig.qml
 AuroraStyleEditor 1.0 AuroraStyleEditor.qml
+LiquidStyleEditor 1.0 LiquidStyleEditor.qml
 BackgroundConfig 1.0 BackgroundConfig.qml
 GlyphArtSettings 1.0 GlyphArtSettings.qml
 BarConfig 1.0 BarConfig.qml

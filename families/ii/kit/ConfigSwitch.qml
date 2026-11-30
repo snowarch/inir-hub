@@ -1,5 +1,6 @@
 import qs.modules.common.widgets
 import qs.modules.common
+import qs.services
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -15,6 +16,22 @@ RippleButton {
     property bool enableSettingsSearch: true
     property int settingsSearchOptionId: -1
     signal toggledByUser(bool checked)
+    // The option it sets: while that differs from its factory value, a mark beside the switch puts it back.
+    property var setting: ""
+    readonly property SettingDefault factoryState: SettingDefault {
+        setting: root.setting
+        // A switch has one other state: its own click takes it there, with whatever its page does on a click.
+        apply: value => { if (typeof value === "boolean") root.click() }
+        describe: value => value === root.checked || typeof value !== "boolean" ? "" : stored === root.checked
+            ? (value ? Translation.tr("On") : Translation.tr("Off")) : ""
+    }
+    // Over the row's own pointer area.
+    SettingResetMark {
+        z: 3
+        x: root.width - root.rightPadding - switchWidget.width - width - SettingsMaterialPreset.tilePaddingX
+        anchors.verticalCenter: parent.verticalCenter
+        states: [root.factoryState]
+    }
     focusRingInward: true
 
     // One setting, one tile (SettingsMaterialPreset.layoutTiles rounds its outer corners).
@@ -103,8 +120,9 @@ RippleButton {
     onClicked: {
         const nextChecked = !checked;
         toggledByUser(nextChecked);
+        // toggle() leaves the binding on `checked` alone, so the row keeps following its option.
         if (autoToggle)
-            checked = nextChecked;
+            toggle();
     }
 
     contentItem: RowLayout {
@@ -140,6 +158,10 @@ RippleButton {
                 opacity: root.enabled ? 1 : 0.38
                 wrapMode: Text.Wrap
             }
+        }
+        Item {
+            visible: root.factoryState.modified
+            implicitWidth: Math.round(28 * Appearance.fontSizeScale)
         }
         StyledSwitch {
             id: switchWidget

@@ -56,6 +56,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "audio.protection.enable"
                 buttonIcon: "hearing"
                 text: Translation.tr("Earbang protection")
                 checked: Config.options?.audio?.protection?.enable ?? false
@@ -72,6 +73,7 @@ ContentPage {
             ConfigRow {
                 enabled: Config.options?.audio?.protection?.enable ?? false
                 ConfigSpinBox {
+                    setting: "audio.protection.maxAllowedIncrease"
                     icon: "arrow_warm_up"
                     text: Translation.tr("Max allowed increase")
                     unit: "%"
@@ -87,6 +89,7 @@ ContentPage {
                     }
                 }
                 ConfigSpinBox {
+                    setting: "audio.protection.maxAllowed"
                     icon: "vertical_align_top"
                     text: Translation.tr("Volume limit")
                     unit: "%"
@@ -120,6 +123,7 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 ConfigSpinBox {
+                    setting: "battery.low"
                     icon: "warning"
                     text: Translation.tr("Low warning")
                     unit: "%"
@@ -135,6 +139,7 @@ ContentPage {
                     }
                 }
                 ConfigSpinBox {
+                    setting: "battery.critical"
                     icon: "dangerous"
                     text: Translation.tr("Critical warning")
                     unit: "%"
@@ -157,6 +162,7 @@ ContentPage {
                 uniform: false
                 Layout.fillWidth: false
                 SettingsSwitch {
+                    setting: "battery.automaticSuspend"
                     buttonIcon: "pause"
                     text: Translation.tr("Automatic suspend")
                     checked: Config.options?.battery?.automaticSuspend ?? false
@@ -168,6 +174,7 @@ ContentPage {
                     }
                 }
                 ConfigSpinBox {
+                    setting: "battery.suspend"
                     enabled: Config.options?.battery?.automaticSuspend ?? false
                     text: Translation.tr("at")
                     unit: "%"
@@ -189,6 +196,7 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 ConfigSpinBox {
+                    setting: "battery.full"
                     icon: "charger"
                     text: Translation.tr("Full warning")
                     unit: "%"
@@ -212,6 +220,7 @@ ContentPage {
                 uniform: false
                 Layout.fillWidth: false
                 SettingsSwitch {
+                    setting: "battery.chargeLimit.enable"
                     buttonIcon: "battery_saver"
                     text: Translation.tr("Charge limit")
                     checked: Config.options?.battery?.chargeLimit?.enable ?? false
@@ -226,6 +235,7 @@ ContentPage {
                     }
                 }
                 ConfigSpinBox {
+                    setting: "battery.chargeLimit.threshold"
                     property bool _ready: false
                     visible: Battery.chargeLimitAdjustable
                     enabled: (Config.options?.battery?.chargeLimit?.enable ?? false) && Battery.chargeLimitAdjustable
@@ -279,6 +289,7 @@ ContentPage {
 
                 ConfigSelectionArray {
                     id: languageSelector
+                    setting: "language.ui"
                     currentValue: Config.options?.language?.ui ?? "auto"
                     onSelected: newValue => {
                         Config.setNestedValue("language.ui", newValue);
@@ -347,6 +358,7 @@ ContentPage {
                     title: Translation.tr("AI")
                     tooltip: Translation.tr("Control AI features availability")
                     ConfigSelectionArray {
+                        setting: "policies.ai"
                         currentValue: Config.options?.policies?.ai ?? 0
                         onSelected: newValue => {
                             Config.setNestedValue("policies.ai", newValue);
@@ -363,6 +375,7 @@ ContentPage {
                     title: Translation.tr("Weeb")
                     tooltip: Translation.tr("Control anime content visibility")
                     ConfigSelectionArray {
+                        setting: "policies.weeb"
                         currentValue: Config.options?.policies?.weeb ?? 0
                         onSelected: newValue => {
                             Config.setNestedValue("policies.weeb", newValue);
@@ -431,6 +444,7 @@ ContentPage {
                 wrapMode: Text.Wrap
             }
             ConfigSelectionArray {
+                setting: "sounds.pack"
                 readonly property var glyphs: ({ aurora: "auto_awesome", tactile: "touch_app", lounge: "weekend", orbit: "public", crystal: "diamond", arcade: "sports_esports" })
                 currentValue: Audio.soundPack
                 onSelected: newValue => Config.setNestedValue("sounds.pack", newValue)
@@ -439,6 +453,7 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 SettingsSwitch {
+                    setting: "sounds.session"
                     buttonIcon: "power_settings_new"
                     text: Translation.tr("Startup and lock")
                     checked: Config.options?.sounds?.session ?? true
@@ -448,6 +463,7 @@ ContentPage {
                     }
                 }
                 SettingsSwitch {
+                    setting: "sounds.ui"
                     buttonIcon: "touch_app"
                     text: Translation.tr("Interface sounds")
                     checked: Config.options?.sounds?.ui ?? false
@@ -457,11 +473,16 @@ ContentPage {
                     }
                 }
             }
-            StyledText {
+            RowLayout {
                 visible: Config.options?.sounds?.ui ?? false
-                text: Translation.tr("Interface volume")
-                font.pixelSize: Appearance.font.pixelSize.normal
-                color: Appearance.colors.colOnLayer1
+                Layout.fillWidth: true
+                StyledText {
+                    Layout.fillWidth: true
+                    text: Translation.tr("Interface volume")
+                    font.pixelSize: Appearance.font.pixelSize.normal
+                    color: Appearance.colors.colOnLayer1
+                }
+                SettingResetMark { setting: "sounds.uiVolume" }
             }
             StyledSlider {
                 visible: Config.options?.sounds?.ui ?? false
@@ -486,6 +507,7 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 SettingsSwitch {
+                    setting: "sounds.battery"
                     buttonIcon: "battery_android_full"
                     text: Translation.tr("Battery")
                     checked: Config.options?.sounds?.battery ?? false
@@ -497,6 +519,7 @@ ContentPage {
                     }
                 }
                 SettingsSwitch {
+                    setting: "sounds.timer"
                     buttonIcon: "hourglass_empty"
                     text: Translation.tr("Timer")
                     checked: Config.options?.sounds?.timer ?? false
@@ -508,6 +531,7 @@ ContentPage {
                     }
                 }
                 SettingsSwitch {
+                    setting: "sounds.pomodoro"
                     buttonIcon: "av_timer"
                     text: Translation.tr("Pomodoro")
                     checked: Config.options?.sounds?.pomodoro ?? false
@@ -519,6 +543,7 @@ ContentPage {
                     }
                 }
                 SettingsSwitch {
+                    setting: "sounds.notifications"
                     buttonIcon: "notifications"
                     text: Translation.tr("Notifications")
                     checked: Config.options?.sounds?.notifications ?? true
@@ -533,10 +558,15 @@ ContentPage {
         }
 
         SettingsGroup {
-            StyledText {
-                text: Translation.tr("Volume")
-                font.pixelSize: Appearance.font.pixelSize.normal
-                color: Appearance.colors.colOnLayer1
+            RowLayout {
+                Layout.fillWidth: true
+                StyledText {
+                    Layout.fillWidth: true
+                    text: Translation.tr("Volume")
+                    font.pixelSize: Appearance.font.pixelSize.normal
+                    color: Appearance.colors.colOnLayer1
+                }
+                SettingResetMark { setting: "sounds.volume" }
             }
             StyledSlider {
                 Layout.fillWidth: true
@@ -592,6 +622,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "time.secondPrecision"
                 buttonIcon: "pace"
                 text: Translation.tr("Second precision")
                 checked: Config.options?.time?.secondPrecision ?? false
@@ -610,6 +641,7 @@ ContentPage {
                 tooltip: Translation.tr("Choose between 12-hour and 24-hour clock formats")
 
                 ConfigSelectionArray {
+                    setting: "time.format"
                     currentValue: Config.options?.time?.format ?? "hh:mm"
                     onSelected: newValue => {
                         Config.setNestedValue("time.format", newValue);
@@ -642,6 +674,7 @@ ContentPage {
                 }
 
                 MaterialTextField {
+                    setting: "time.dateFormat"
                     Layout.fillWidth: true
                     placeholderText: Translation.tr("e.g. dddd, MMMM dd")
                     text: Config.options?.time?.dateFormat ?? "ddd, dd/MM"
@@ -653,6 +686,7 @@ ContentPage {
                 }
 
                 MaterialTextField {
+                    setting: "time.shortDateFormat"
                     Layout.fillWidth: true
                     placeholderText: Translation.tr("e.g. dd/MM")
                     text: Config.options?.time?.shortDateFormat ?? "dd/MM"
@@ -675,6 +709,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "keyboardIndicators.showPopup"
                 buttonIcon: "keyboard"
                 text: Translation.tr("Keyboard popups")
                 checked: Config.options?.keyboardIndicators?.showPopup ?? true
@@ -685,6 +720,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "keyboardIndicators.popup.layout"
                 buttonIcon: "language"
                 text: Translation.tr("Layout popup")
                 checked: Config.options?.keyboardIndicators?.popup?.layout ?? true
@@ -695,6 +731,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "keyboardIndicators.popup.caps"
                 buttonIcon: "keyboard_capslock"
                 text: Translation.tr("Caps Lock popup")
                 checked: Config.options?.keyboardIndicators?.popup?.caps ?? true
@@ -705,6 +742,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "keyboardIndicators.popup.num"
                 buttonIcon: "dialpad"
                 text: Translation.tr("Num Lock popup")
                 checked: Config.options?.keyboardIndicators?.popup?.num ?? false
@@ -715,6 +753,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "keyboardIndicators.showPanel"
                 buttonIcon: "dock_to_right"
                 text: Translation.tr("Keyboard panel indicators")
                 checked: Config.options?.keyboardIndicators?.showPanel ?? true
@@ -725,6 +764,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "keyboardIndicators.panel.layout"
                 buttonIcon: "language"
                 text: Translation.tr("Layout indicator")
                 checked: Config.options?.keyboardIndicators?.panel?.layout ?? true
@@ -735,6 +775,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "keyboardIndicators.panel.caps"
                 buttonIcon: "keyboard_capslock"
                 text: Translation.tr("Caps Lock indicator")
                 checked: Config.options?.keyboardIndicators?.panel?.caps ?? true
@@ -745,6 +786,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "keyboardIndicators.panel.num"
                 buttonIcon: "dialpad"
                 text: Translation.tr("Num Lock indicator")
                 checked: Config.options?.keyboardIndicators?.panel?.num ?? false
@@ -769,6 +811,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "closeConfirm.enabled"
                 visible: CompositorService.isNiri
                 buttonIcon: "help"
                 text: Translation.tr("Confirm before closing windows")
@@ -796,6 +839,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "workSafety.enable.clipboard"
                 buttonIcon: "assignment"
                 text: Translation.tr("Hide clipboard images copied from sussy sources")
                 checked: Config.options?.workSafety?.enable?.clipboard ?? false
@@ -810,6 +854,7 @@ ContentPage {
             SettingsDivider {}
 
             SettingsSwitch {
+                setting: "workSafety.enable.wallpaper"
                 buttonIcon: "wallpaper"
                 text: Translation.tr("Hide sussy/anime wallpapers")
                 checked: Config.options?.workSafety?.enable?.wallpaper ?? false
@@ -836,6 +881,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "bootGreeting.enable"
                 buttonIcon: "waving_hand"
                 text: Translation.tr("Show greeting on startup")
                 checked: Config.options?.bootGreeting?.enable ?? true
@@ -856,6 +902,7 @@ ContentPage {
             SettingsDivider {}
 
             ConfigSpinBox {
+                setting: "bootGreeting.autoDismissDelay"
                 enabled: Config.options?.bootGreeting?.enable ?? true
                 icon: "timer"
                 text: Translation.tr("Auto-dismiss delay (ms)")
@@ -876,6 +923,7 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 SettingsSwitch {
+                    setting: "bootGreeting.showWeather"
                     enabled: Config.options?.bootGreeting?.enable ?? true
                     buttonIcon: "thermostat"
                     text: Translation.tr("Show weather")
@@ -885,6 +933,7 @@ ContentPage {
                     }
                 }
                 SettingsSwitch {
+                    setting: "bootGreeting.showDate"
                     enabled: Config.options?.bootGreeting?.enable ?? true
                     buttonIcon: "calendar_today"
                     text: Translation.tr("Show date")
@@ -910,6 +959,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "lock.useHyprlock"
                 visible: CompositorService.isHyprland
                 buttonIcon: "water_drop"
                 text: Translation.tr('Use Hyprlock (instead of Quickshell)')
@@ -923,6 +973,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "lock.launchOnStartup"
                 buttonIcon: "account_circle"
                 text: Translation.tr('Launch on startup')
                 checked: Config.options?.lock?.launchOnStartup ?? false
@@ -938,6 +989,7 @@ ContentPage {
                 title: Translation.tr("Security")
 
                 SettingsSwitch {
+                    setting: "lock.security.requirePasswordToPower"
                     buttonIcon: "settings_power"
                     text: Translation.tr('Require password to power off/restart')
                     checked: Config.options?.lock?.security?.requirePasswordToPower ?? true
@@ -950,6 +1002,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "lock.security.unlockKeyring"
                     buttonIcon: "key_vertical"
                     text: Translation.tr('Also unlock keyring')
                     checked: Config.options?.lock?.security?.unlockKeyring ?? true
@@ -966,6 +1019,7 @@ ContentPage {
                 title: Translation.tr("Style: general")
 
                 SettingsSwitch {
+                    setting: "material.lock.notifications.enable"
                     buttonIcon: "notifications"
                     text: Translation.tr('Show notifications on lock screen')
                     checked: Config.options?.material?.lock?.notifications?.enable ?? false
@@ -978,6 +1032,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.lock.notifications.showBody"
                     visible: Config.options?.material?.lock?.notifications?.enable ?? false
                     buttonIcon: "visibility"
                     text: Translation.tr('Show notification body text')
@@ -991,6 +1046,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "material.lock.notifications.maxCount"
                     visible: Config.options?.material?.lock?.notifications?.enable ?? false
                     icon: "format_list_numbered"
                     text: Translation.tr("Max notifications shown")
@@ -1013,6 +1069,7 @@ ContentPage {
                 tooltip: Translation.tr("Auto centres on Material, right-aligns on Waffle.")
 
                 ConfigSelectionArray {
+                    setting: "material.lock.notifications.position"
                     currentValue: Config.options?.material?.lock?.notifications?.position ?? "auto"
                     options: [
                         { displayName: Translation.tr("Auto"), value: "auto" },
@@ -1029,6 +1086,7 @@ ContentPage {
                 tooltip: Translation.tr("Visual style for the lock screen clock")
 
                 ConfigSelectionArray {
+                    setting: "material.lock.clock.style"
                     currentValue: Config.options?.material?.lock?.clock?.style ?? "default"
                     options: [
                         { displayName: Translation.tr("Default"), value: "default" },
@@ -1044,6 +1102,7 @@ ContentPage {
                 tooltip: Translation.tr("Where the clock appears on the lock screen")
 
                 ConfigSelectionArray {
+                    setting: "material.lock.clock.position"
                     currentValue: Config.options?.material?.lock?.clock?.position ?? "center"
                     options: [
                         { displayName: Translation.tr("Center"), value: "center" },
@@ -1058,6 +1117,7 @@ ContentPage {
                 title: Translation.tr("Extras")
 
                 SettingsSwitch {
+                    setting: "material.lock.status.enable"
                     buttonIcon: "info"
                     text: Translation.tr('Show status indicators')
                     checked: Config.options?.material?.lock?.status?.enable ?? true
@@ -1070,6 +1130,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.lock.dim.enable"
                     buttonIcon: "brightness_6"
                     text: Translation.tr('Dim wallpaper')
                     checked: Config.options?.material?.lock?.dim?.enable ?? false
@@ -1082,6 +1143,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "material.lock.dim.opacity"
                     visible: Config.options?.material?.lock?.dim?.enable ?? false
                     text: Translation.tr("Dim amount")
                     unit: "%"
@@ -1097,6 +1159,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.lock.centerClock"
                     buttonIcon: "center_focus_weak"
                     text: Translation.tr('Center clock')
                     checked: Config.options?.material?.lock?.centerClock ?? false
@@ -1109,6 +1172,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.lock.showLockedText"
                     buttonIcon: "info"
                     text: Translation.tr('Show "Locked" text')
                     checked: Config.options?.material?.lock?.showLockedText ?? true
@@ -1121,6 +1185,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.lock.materialShapeChars"
                     buttonIcon: "shapes"
                     text: Translation.tr('Use varying shapes for password characters')
                     checked: Config.options?.material?.lock?.materialShapeChars ?? false
@@ -1133,6 +1198,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "lock.enableAnimation"
                     buttonIcon: "play_circle"
                     text: Translation.tr("Animate video/GIF wallpapers")
                     checked: Config.options?.lock?.enableAnimation ?? false
@@ -1147,6 +1213,7 @@ ContentPage {
                 title: Translation.tr("Widgets")
 
                 SettingsSwitch {
+                    setting: "material.lock.widgets.weather"
                     buttonIcon: "thermostat"
                     text: Translation.tr("Weather")
                     checked: Config.options?.material?.lock?.widgets?.weather ?? true
@@ -1154,6 +1221,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.lock.widgets.media"
                     buttonIcon: "music_note"
                     text: Translation.tr("Media player")
                     checked: Config.options?.material?.lock?.widgets?.media ?? true
@@ -1161,6 +1229,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.lock.widgets.lyrics"
                     visible: Config.options?.material?.lock?.widgets?.media ?? true
                     buttonIcon: "lyrics"
                     text: Translation.tr("Synced lyrics")
@@ -1172,6 +1241,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.lock.widgets.powerButtons"
                     buttonIcon: "power_settings_new"
                     text: Translation.tr("Power buttons")
                     checked: Config.options?.material?.lock?.widgets?.powerButtons ?? true
@@ -1179,6 +1249,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.lock.widgets.hintText"
                     buttonIcon: "touch_app"
                     text: Translation.tr("Unlock hint text")
                     checked: Config.options?.material?.lock?.widgets?.hintText ?? true
@@ -1189,6 +1260,7 @@ ContentPage {
                 title: Translation.tr("Style: Blurred")
 
                 SettingsSwitch {
+                    setting: "material.lock.blur.enable"
                     buttonIcon: "blur_on"
                     text: Translation.tr('Enable blur')
                     checked: Config.options?.material?.lock?.blur?.enable ?? true
@@ -1201,6 +1273,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "material.lock.blur.radius"
                     icon: "blur_linear"
                     text: Translation.tr("Blur radius")
                     unit: "px"
@@ -1217,6 +1290,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "material.lock.blur.extraZoom"
                     icon: "loupe"
                     text: Translation.tr("Extra wallpaper zoom (%)")
                     value: (Config.options?.material?.lock?.blur?.extraZoom ?? 1.1) * 100
@@ -1238,6 +1312,7 @@ ContentPage {
                 tooltip: Translation.tr("Where you sign in after starting the computer. Automatic wears the look of the family you use.")
 
                 ConfigSelectionArray {
+                    setting: "lock.loginScreen"
                     currentValue: Config.options?.lock?.loginScreen ?? "auto"
                     options: [
                         { displayName: Translation.tr("Automatic"), icon: "auto_awesome", value: "auto" },
@@ -1257,6 +1332,7 @@ ContentPage {
                 tooltip: Translation.tr("Cover shows your picture sharp, Frame hangs it in a mat, Lens cuts the time out of it.")
 
                 ConfigSelectionArray {
+                    setting: "lock.loginStyle"
                     currentValue: Config.options?.lock?.loginStyle ?? "lens"
                     options: [
                         { displayName: Translation.tr("Cover"), icon: "image", value: "cover" },

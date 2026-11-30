@@ -1,4 +1,5 @@
 {
+  "Edge light": "Світло краю",
   "Glass style": "Стиль скла",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "Як вбудований огляд розташовує вікна (Mod+Tab; 1–4 перемикають наживо).",
   "Mute the microphone": "Вимкнути мікрофон",
@@ -120,7 +121,6 @@
   "Imported “%1”": "Імпортовано «%1»",
   "Imported theme": "Тему імпортовано",
   "The clipboard does not hold an iRiS theme": "У буфері обміну немає теми iRiS",
-  "Frost": "Іній",
   "Outline colour": "Колір контуру",
   "Frame width": "Ширина рамки",
   "Screen corners": "Кути екрана",
@@ -1027,7 +1027,6 @@
   "Graphite": "Графіт",
   "Midnight": "Опівніч",
   "Blur (beta)": "Розмиття (бета)",
-  "Edge light": "Світло краю",
   "Edge line": "Лінія краю",
   "Edge width": "Ширина краю",
   "Edge colour": "Колір краю",

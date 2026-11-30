@@ -61,7 +61,11 @@ Item {
     readonly property bool editorial: Appearance.editorialEverywhere
     
     readonly property string wallpaperUrl: Wallpapers.effectiveWallpaperUrl
-    readonly property bool useWallpaperBackdrop: !root.islandStyle && root.auroraEverywhere && !root.inirEverywhere && !Appearance.gameModeMinimal && root.wallpaperUrl.length > 0
+    readonly property bool nativeBlurActive: !Appearance.gameModeMinimal
+        && !Appearance.zzzEverywhere && !Appearance.regaliaEverywhere
+        && !root.islandStyle && Appearance.useCompositorBlur("panels", Appearance.blurTopology.roundedRectangle)
+    property alias blurSurface: background
+    readonly property bool useWallpaperBackdrop: !root.nativeBlurActive && !root.islandStyle && root.auroraEverywhere && !root.inirEverywhere && !Appearance.gameModeMinimal && root.wallpaperUrl.length > 0
     
     ColorQuantizer {
         id: wallpaperColorQuantizer
@@ -95,7 +99,8 @@ Item {
         anchors.top: parent.top
         implicitHeight: flickable.contentHeight + (root.compactMode ? 20 : 24)
 
-        color: root.islandStyle ? "transparent"
+        color: root.nativeBlurActive ? Appearance.glassTint(Appearance.colors.colLayer0, true)
+             : root.islandStyle ? "transparent"
              : root.zzzEverywhere ? Appearance.zzz.bg0
              : root.regaliaEverywhere ? "transparent"
              : root.editorial ? Appearance.editorial.paper
@@ -120,7 +125,7 @@ Item {
                     : root.angelEverywhere ? Appearance.angel.colBorder
                     : root.inirEverywhere ? Appearance.inir.colBorder
                     : root.auroraEverywhere ? Appearance.aurora.colTooltipBorder
-                    : Appearance.colors.colLayer0Border
+                    : Appearance.glassBorder(Appearance.colors.colLayer0Border, root.nativeBlurActive)
 
         Behavior on radius {
             enabled: Appearance.animationsEnabled
@@ -149,7 +154,7 @@ Item {
         clip: true
 
         // ZZZ: mask to chamfered shape so children never escape the cut-corner.
-        layer.enabled: root.useWallpaperBackdrop || (root.zzzEverywhere && !Appearance.gameModeMinimal)
+        layer.enabled: (root.useWallpaperBackdrop && !Appearance.liquidEverywhere) || (root.zzzEverywhere && !Appearance.gameModeMinimal)
         layer.effect: GE.OpacityMask {
             maskSource: Item {
                 width: background.width
@@ -177,15 +182,15 @@ Item {
             anchors.centerIn: parent
             width: root.screenWidth
             height: root.screenHeight
-            visible: root.useWallpaperBackdrop
-            source: root.useWallpaperBackdrop ? root.wallpaperUrl : ""
+            visible: !Appearance.liquidEverywhere && root.useWallpaperBackdrop
+            source: root.useWallpaperBackdrop && !Appearance.liquidEverywhere ? root.wallpaperUrl : ""
             fillMode: Image.PreserveAspectCrop
             cache: true
             sourceSize.width: root.screenWidth
             sourceSize.height: root.screenHeight
             asynchronous: true
 
-            layer.enabled: Appearance.effectsEnabled && root.auroraEverywhere && !root.inirEverywhere
+            layer.enabled: !Appearance.liquidEverywhere && Appearance.effectsEnabled && root.auroraEverywhere && !root.inirEverywhere
             layer.effect: MultiEffect {
                 source: blurredWallpaper
                 anchors.fill: source
@@ -204,6 +209,21 @@ Item {
                 color: root.angelEverywhere
                     ? ColorUtils.transparentize((root.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base), Appearance.angel.overlayOpacity)
                     : ColorUtils.transparentize((root.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base), Appearance.aurora.overlayTransparentize)
+            }
+        }
+
+        Loader {
+            anchors.fill: parent
+            active: Appearance.liquidEverywhere && root.useWallpaperBackdrop
+            sourceComponent: LiquidGlass {
+                radius: background.radius
+                screenX: -blurredWallpaper.x
+                screenY: -blurredWallpaper.y
+                screenWidth: blurredWallpaper.width
+                screenHeight: blurredWallpaper.height
+                wallpaperUrl: root.wallpaperUrl
+                tint: root.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base
+                tintOpacity: 1 - Appearance.aurora.overlayTransparentize
             }
         }
 

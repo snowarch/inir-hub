@@ -68,6 +68,7 @@ Item {
 
     WPane {
         id: dialog
+        followWindow: true
         anchors.centerIn: parent
         radius: Looks.cookieEverywhere ? Looks.radius.xLarge : Looks.radius.large
         borderColor: Looks.glassActive ? Looks.colors.tooltipBorder : Looks.colors.bg2Border

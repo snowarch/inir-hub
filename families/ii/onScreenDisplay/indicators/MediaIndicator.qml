@@ -10,6 +10,9 @@ import QtQuick.Layouts
 
 Item {
     id: root
+    readonly property bool nativeBlurActive: !Appearance.gameModeMinimal && !Appearance.zzzEverywhere
+        && !Appearance.regaliaEverywhere && Appearance.useCompositorBlur("panels", Appearance.blurTopology.roundedRectangle)
+    property alias blurSurface: mediaCard
 
     property var track: MprisController.activeTrack
     property bool isPlaying: MprisController.isPlaying
@@ -294,6 +297,7 @@ Item {
     }
 
     GlassBackground {
+        compositorBacked: root.nativeBlurActive
         id: mediaCard
         anchors {
             fill: parent
@@ -312,10 +316,11 @@ Item {
         inirColor: Appearance.inir.colLayer1
         auroraTransparency: Appearance.aurora.popupTransparentize
         border.width: Appearance.zzzEverywhere ? Appearance.zzz.borderThick
-            : auroraEverywhere || inirEverywhere ? 1 : 0
+            : auroraEverywhere || inirEverywhere || root.nativeBlurActive ? 1 : 0
         border.color: Appearance.angelEverywhere ? Appearance.angel.colCardBorder
             : inirEverywhere ? Appearance.inir.colBorder
-            : Appearance.auroraEverywhere ? Appearance.aurora.colTooltipBorder : Appearance.colors.colLayer0Border
+            : Appearance.auroraEverywhere ? Appearance.aurora.colTooltipBorder
+            : Appearance.glassBorder(Appearance.colors.colLayer0Border, root.nativeBlurActive)
         implicitWidth: root.cardWidth
         implicitHeight: root.cardHeight
 

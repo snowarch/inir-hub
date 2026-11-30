@@ -122,6 +122,15 @@ Scope {
             }
         }
 
+        property SurfaceBlurRegion nativeBlurRegion: SurfaceBlurRegion {
+            plate: contentLoader.item?.blurSurface ?? null
+            active: panelRoot.visible && contentLoader.opacity > 0.01
+                && (contentLoader.item?.nativeBlurActive ?? false)
+            scaleFactor: contentLoader.scale
+        }
+        BackgroundEffect.blurRegion: CompositorService.blurRegions
+            && (contentLoader.item?.nativeBlurActive ?? false) ? nativeBlurRegion : null
+
         Loader {
             id: contentLoader
             active: GlobalStates.controlPanelOpen || (Config?.options?.material?.controlPanel?.keepLoaded ?? false)

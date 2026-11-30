@@ -75,6 +75,8 @@ Item {
     // A picture of a screen (Settings' previews) lends its own wallpaper instead: the window's would show what is behind
     // Settings, at the wrong place and scale. Anything with ready, texture and clearTexture, covering this field's scene.
     property Item backdropOverride: null
+    // A picture of a screen draws its bodies smaller: their lens shrinks with them.
+    property real lensScale: 1
     // A compositor-glass field about to fall back on the wallpaper's (the chassis carded while arranging) makes that
     // backdrop ahead, so its first frame on the card already has the glass.
     property bool warmBackdrop: false
@@ -210,8 +212,8 @@ Item {
         y: root.bounds.y
         width: root.bounds.width
         height: root.bounds.height
-        // One shader per texture: every look in one pass cost every Intel laptop its frames (IrisField.frag).
-        fragmentShader: Qt.resolvedUrl("IrisField" + (IrisStyle.afterglow ? "Glow" : IrisStyle.leak ? "Leak" : IrisStyle.streak ? "Streak" : "Plain") + ".frag.qsb")
+        // One shader per texture, each plain or Liquid: every look in one pass cost every Intel laptop its frames (IrisField.frag).
+        fragmentShader: Qt.resolvedUrl("IrisField" + (IrisStyle.afterglow ? "Glow" : IrisStyle.leak ? "Leak" : IrisStyle.streak ? "Streak" : "Plain") + (IrisStyle.liquidGlass ? "Liquid" : "") + ".frag.qsb")
         blending: true
         // Kept as a texture: a frame the chassis draws for its content alone (a bubble's live number, the clock) copies it
         // instead of running the field over the output again. The pass reruns only when a uniform or a texture it reads
@@ -292,6 +294,8 @@ Item {
         readonly property vector4d glowLight: IrisStyle.afterglowLight
         readonly property vector4d glowBloom: IrisStyle.afterglowBloomInk
         readonly property vector4d glowShape: IrisStyle.afterglowShape
+        readonly property vector4d lens: Qt.vector4d(IrisStyle.lens.x * root.lensScale, IrisStyle.lens.y * root.lensScale, IrisStyle.lens.z, IrisStyle.lens.w)
+        readonly property vector4d dome: Qt.vector4d(LiquidStyle.bulge, LiquidStyle.adapt, 0, 0)
         readonly property vector4d streakMix: IrisStyle.streakMix
         readonly property vector4d streakHue0: IrisStyle.streakHue0
         readonly property vector4d streakHue1: IrisStyle.streakHue1

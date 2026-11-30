@@ -8,6 +8,8 @@ import qs
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.ii.frame
+import qs.modules.ii.kit
 
 // Separate Material 3 bar selected by `bar.appearanceStyle === "m3"`.
 // It replaces modules/ii/bar/Bar.qml entirely while active (see ShellIiPanelsImpl),
@@ -23,13 +25,14 @@ Scope {
         model: {
             const screens = Quickshell.screens;
             const list = Config.options.material.bar.screenList;
+            const ready = screens.filter(screen => MaterialFrame.readyOn(screen?.name ?? ""));
             if (!list || list.length === 0)
-                return screens;
+                return ready;
             const matched = screens.filter(screen => {
                 const screenName = screen?.name ?? "";
                 return screenName.length > 0 && list.includes(screenName);
             });
-            return matched.length > 0 ? matched : screens;
+            return matched.length > 0 ? matched.filter(screen => ready.includes(screen)) : ready;
         }
         LazyLoader {
             id: barLoader
@@ -64,18 +67,34 @@ Scope {
                 readonly property bool overviewOwnsEdge: GlobalStates.overviewOpen
                     || (CompositorService.isNiri && NiriService.inOverview)
                 readonly property string outputName: barRoot.screen?.name ?? ""
-                readonly property real layerGap: Config.options.material.bar.m3.cornerStyle === 3
+                readonly property bool framed: MaterialFrame.active
+                readonly property bool vertical: BarEdge.vertical
+                readonly property bool far: BarEdge.far
+                readonly property real framedDepth: Math.max(0, BarEdge.thickness + barContent.slide)
+                readonly property var framedBodies: barRoot.framed && MaterialFrame.groupedBar
+                    ? barContent.framedSections.map(section => ({
+                        edge: MaterialFrame.barEdge,
+                        // The contour runs clockwise: the bottom and the left edge count from their far end.
+                        center: barRoot.vertical
+                            ? (barRoot.far ? barContent.y + section.pos + section.length / 2
+                                : barRoot.height - (barContent.y + section.pos + section.length / 2))
+                            : (barRoot.far ? barRoot.width - (barContent.x + section.pos + section.length / 2)
+                                : barContent.x + section.pos + section.length / 2),
+                        span: section.length + 2 * Appearance.sizes.spacingSmall,
+                        depth: barRoot.framedDepth, corner: true
+                    })) : []
+                readonly property real framedReserve: !autoHideEnabled || (pushWindowsWhenShown && reservationActive)
+                    ? BarEdge.thickness : 0
+                readonly property real layerGap: framed ? 0 : Config.options.material.bar.m3.cornerStyle === 3
                     ? Config.options.material.bar.m3.gapsOut : 0
-                readonly property real shownExclusiveZone: Appearance.sizes.baseBarHeight
-                    + (Config.options.material.bar.m3.cornerStyle === 1 ? Config.options.material.bar.m3.gapsOut : 0)
-                    + (Config.options.material.bar.m3.cornerStyle === 2 ? -6 : 0)
+                readonly property real shownExclusiveZone: BarEdge.exclusiveZone
                 // Keep Organic's exterior field inside the layer-shell buffer,
                 // while leaving shownExclusiveZone and the input mask untouched.
                 readonly property real organicAuraAllowance:
                     (Config.options?.material?.bar?.visualizer?.enable ?? false)
                         && (Config.options?.material?.bar?.visualizer?.type ?? "bars") === "organic"
                         && (Config.options?.material?.bar?.visualizer?.organicFit ?? "auto") === "aura"
-                    ? Math.ceil(Appearance.sizes.barHeight * 1.75) : 0
+                    ? Math.ceil(BarEdge.thickness * 1.75) : 0
                 property bool contextMenuHold: false
                 property bool leftSidebarHold: false
                 property bool rightSidebarHold: false
@@ -87,18 +106,23 @@ Scope {
                 property bool mustShow: pointerShow || superShow || ShellEditSession.active || interactionHold
                 property bool reservationActive: false
                 exclusionMode: ExclusionMode.Ignore
-                exclusiveZone: GlobalStates.widgetEditMode ? 0 : !autoHideEnabled ? shownExclusiveZone
-                    : (pushWindowsWhenShown && reservationActive ? shownExclusiveZone : 0)
-                WlrLayershell.namespace: "quickshell:bar"
+                // With nothing reserved it spans its whole edge all the same: a zone of 0 would lay it out inside the dock's.
+                exclusiveZone: framed || GlobalStates.widgetEditMode ? -1 : !autoHideEnabled ? shownExclusiveZone
+                    : (pushWindowsWhenShown && reservationActive ? shownExclusiveZone : -1)
+                WlrLayershell.namespace: barRoot.vertical ? "quickshell:verticalBar" : "quickshell:bar"
                 WlrLayershell.keyboardFocus: barContent.editDragging ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
                 // Upstream raised the bar to Overlay only while a Hyprland
                 // special workspace sat over a fullscreen window. Niri has no
                 // special workspace, so the bar stays on Top and fullscreen
                 // windows cover it, which is what iNiR's own bar does too.
                 WlrLayershell.layer: WlrLayer.Top
-                implicitHeight: Appearance.sizes.barHeight + Appearance.rounding.screenRounding
+                readonly property real surfaceThickness: BarEdge.thickness + Appearance.rounding.screenRounding
                     + (barRoot.autoHideEnabled ? barRoot.layerGap : 0)
                     + barRoot.organicAuraAllowance
+                // Both ways, though the stretched one is ignored: turning the bar live moves the anchors one by one, and a
+                // zero size between them is a protocol error that ends the shell.
+                implicitWidth: barRoot.surfaceThickness
+                implicitHeight: barRoot.surfaceThickness
                 // When Overlay-layer, bar shares a layer with the screen-corner click zones (ScreenCorners.qml)
                 // and same-layer overlap is resolved by stacking, not layer priority - bar was winning and
                 // swallowing the tiny corner-open hit rects. Carve them out of the bar's own mask so clicks
@@ -119,31 +143,63 @@ Scope {
                     }
                     Region {
                         intersection: Intersection.Subtract
-                        x: 0
-                        y: Config.options.material.bar.bottom ? (barRoot.height - barRoot.cornerOpenCutHeight) : 0
-                        width: barRoot.edgeCornerReserve(true)
-                        height: barRoot.cornerOpenCutHeight
+                        readonly property real cutWidth: barRoot.vertical ? barRoot.cornerOpenCutHeight : barRoot.edgeCornerReserve(true)
+                        readonly property real cutHeight: barRoot.vertical ? barRoot.edgeCornerReserve(true) : barRoot.cornerOpenCutHeight
+                        x: barRoot.vertical && barRoot.far ? barRoot.width - cutWidth : 0
+                        y: !barRoot.vertical && barRoot.far ? barRoot.height - cutHeight : 0
+                        width: cutWidth
+                        height: cutHeight
                     }
                     Region {
                         intersection: Intersection.Subtract
-                        x: barRoot.width - barRoot.edgeCornerReserve(false)
-                        y: Config.options.material.bar.bottom ? (barRoot.height - barRoot.cornerOpenCutHeight) : 0
-                        width: barRoot.edgeCornerReserve(false)
-                        height: barRoot.cornerOpenCutHeight
+                        readonly property real cutWidth: barRoot.vertical ? barRoot.cornerOpenCutHeight : barRoot.edgeCornerReserve(false)
+                        readonly property real cutHeight: barRoot.vertical ? barRoot.edgeCornerReserve(false) : barRoot.cornerOpenCutHeight
+                        x: barRoot.vertical && !barRoot.far ? 0 : barRoot.width - cutWidth
+                        y: !barRoot.vertical && !barRoot.far ? 0 : barRoot.height - cutHeight
+                        width: cutWidth
+                        height: cutHeight
                     }
                 }
                 color: "transparent"
+                readonly property bool nativeBlurActive: !framed && showBarBackground
+                    && Appearance.useCompositorBlur("bar", Appearance.blurTopology.islandsUnion)
+                    && !Appearance.gameModeMinimal
+                property Region nativeBlurRegion: Region {
+                    SurfaceBlurRegions {
+                        surfaces: barContent.blurItems
+                        inset: barContent.blurInset
+                        active: barRoot.nativeBlurActive
+                    }
+                    CornerBlurRegion {
+                        plate: startPillCorner
+                        active: barRoot.nativeBlurActive && startPillCorner.visible
+                    }
+                    CornerBlurRegion {
+                        plate: endPillCorner
+                        active: barRoot.nativeBlurActive && endPillCorner.visible
+                    }
+                    CornerBlurRegion {
+                        plate: startHugCorner
+                        active: barRoot.nativeBlurActive && startHugCorner.visible
+                    }
+                    CornerBlurRegion {
+                        plate: endHugCorner
+                        active: barRoot.nativeBlurActive && endHugCorner.visible
+                    }
+                }
+                BackgroundEffect.blurRegion: CompositorService.blurRegions && nativeBlurActive ? nativeBlurRegion : null
 
-                function edgeCornerName(left: bool): string {
-                    const bottom = Config.options?.material?.bar?.bottom ?? false
-                    return bottom ? (left ? "bottomLeft" : "bottomRight")
-                        : (left ? "topLeft" : "topRight")
+                // The screen corner at the bar's start (left or top) or end.
+                function edgeCornerName(start: bool): string {
+                    if (vertical)
+                        return (start ? "top" : "bottom") + (far ? "Right" : "Left")
+                    return (far ? "bottom" : "top") + (start ? "Left" : "Right")
                 }
 
-                function edgeCornerReserve(left: bool): real {
+                function edgeCornerReserve(start: bool): real {
                     if (!autoHideEnabled)
                         return 0
-                    const corner = edgeCornerName(left)
+                    const corner = edgeCornerName(start)
                     let reserve = 0
                     if (CompositorService.isNiri && NiriService.isOverviewHotCornerActive(outputName, corner))
                         reserve = Math.max(reserve, 12)
@@ -155,7 +211,7 @@ Scope {
                         reserve = Math.max(reserve, Config.options?.orbit?.hotCornerSize ?? 12)
                     const sidebarCornerEnabled = Config.options?.cornerOpen?.enable ?? false
                     const sidebarCornerBottom = Config.options?.cornerOpen?.bottom ?? false
-                    if (sidebarCornerEnabled && sidebarCornerBottom === (Config.options?.material?.bar?.bottom ?? false))
+                    if (sidebarCornerEnabled && sidebarCornerBottom === corner.startsWith("bottom"))
                         reserve = Math.max(reserve, Config.options?.cornerOpen?.cornerRegionWidth ?? 20)
                     return reserve
                 }
@@ -181,7 +237,11 @@ Scope {
                 onInteractionHoldChanged: syncReservation()
                 onAutoHideEnabledChanged: syncReservation()
                 onPushWindowsWhenShownChanged: syncReservation()
-                Component.onCompleted: syncReservation()
+                Component.onCompleted: {
+                    syncReservation()
+                    if (framed) MaterialFrame.register("bars", outputName, barRoot)
+                }
+                Component.onDestruction: MaterialFrame.unregister("bars", outputName, barRoot)
 
                 Timer {
                     id: reservationShowTimer
@@ -240,223 +300,119 @@ Scope {
 
                 Item {
                     id: autoHideEdgeRegion
-                    anchors {
-                        left: parent.left
-                        right: parent.right
-                        top: !Config.options.material.bar.bottom ? parent.top : undefined
-                        bottom: Config.options.material.bar.bottom ? parent.bottom : undefined
-                    }
-                    height: barRoot.autoHideEnabled
+                    readonly property real depth: barRoot.autoHideEnabled
                         ? Math.max(1, Config.options?.material?.bar?.autoHide?.hoverRegionWidth ?? 2) + barRoot.layerGap : 0
+                    x: barRoot.vertical && barRoot.far ? parent.width - width : 0
+                    y: !barRoot.vertical && barRoot.far ? parent.height - height : 0
+                    width: barRoot.vertical ? depth : parent.width
+                    height: barRoot.vertical ? parent.height : depth
                 }
 
                 // Positioning
                 anchors {
-                    top: !Config.options.material.bar.bottom
-                    bottom: Config.options.material.bar.bottom
-                    left: true
-                    right: true
+                    top: BarEdge.edge !== "bottom"
+                    bottom: BarEdge.edge !== "top"
+                    left: BarEdge.edge !== "right"
+                    right: BarEdge.edge !== "left"
                 }
 
+                readonly property bool deadPixel: Config.options.interactions.deadPixelWorkaround.enable
+                readonly property real shownGap: barRoot.autoHideEnabled ? 0 : barRoot.layerGap
                 margins {
-                    top: barRoot.anchors.top && !barRoot.autoHideEnabled
-                        ? barRoot.layerGap : 0
-                    right: (Config.options.interactions.deadPixelWorkaround.enable && barRoot.anchors.right) ? -1 : 0
-                    bottom: barRoot.anchors.bottom
-                        ? ((Config.options.interactions.deadPixelWorkaround.enable ? -1 : 0)
-                            + (!barRoot.autoHideEnabled ? barRoot.layerGap : 0))
-                        : 0
+                    top: BarEdge.edge === "top" ? barRoot.shownGap : 0
+                    left: BarEdge.edge === "left" ? barRoot.shownGap : 0
+                    right: (barRoot.deadPixel && barRoot.anchors.right ? -1 : 0)
+                        + (BarEdge.edge === "right" ? barRoot.shownGap : 0)
+                    bottom: (barRoot.deadPixel && barRoot.anchors.bottom ? -1 : 0)
+                        + (BarEdge.edge === "bottom" ? barRoot.shownGap : 0)
                 }
 
-                MouseArea  {
+                MouseArea {
                     id: hoverRegion
                     hoverEnabled: true
                     anchors {
                         fill: parent
-                        rightMargin: (Config.options.interactions.deadPixelWorkaround.enable && barRoot.anchors.right) * 1
-                        bottomMargin: (Config.options.interactions.deadPixelWorkaround.enable && barRoot.anchors.bottom) * 1
+                        rightMargin: barRoot.deadPixel && barRoot.anchors.right ? 1 : 0
+                        bottomMargin: barRoot.deadPixel && barRoot.anchors.bottom ? 1 : 0
                     }
 
                     Item {
                         id: hoverMaskRegion
+                        readonly property real reach: Config.options.material.bar.autoHide.hoverRegionWidth
                         anchors {
                             fill: barContent
-                            topMargin: -Config.options.material.bar.autoHide.hoverRegionWidth
-                            bottomMargin: -Config.options.material.bar.autoHide.hoverRegionWidth
-                        }
-                    }
-
-                    RoundCorner {
-                        id: leftPillCorner
-                        visible: barContent.centerOnly && showBarBackground && Config.options.material.bar.m3.cornerStyle === 0
-                        x: barContent.centerPillX - implicitSize
-                        implicitSize: Appearance.rounding.screenRounding
-                        color: Appearance.colors.colLayer0
-                        corner: RoundCorner.CornerEnum.TopRight
-
-                        states: State {
-                            name: "bottom"
-                            when: Config.options.material.bar.bottom
-                            AnchorChanges {
-                                target: leftPillCorner
-                                anchors.top: undefined
-                                anchors.bottom: barContent.bottom
-                            }
-                            PropertyChanges {
-                                target: leftPillCorner
-                                corner: RoundCorner.CornerEnum.BottomRight
-                            }
-                        }
-                        AnchorChanges {
-                            target: leftPillCorner
-                            anchors.top: barContent.top
-                            anchors.bottom: undefined
+                            topMargin: barRoot.vertical ? 0 : -reach
+                            bottomMargin: barRoot.vertical ? 0 : -reach
+                            leftMargin: barRoot.vertical ? -reach : 0
+                            rightMargin: barRoot.vertical ? -reach : 0
                         }
                     }
 
                     BarContent {
                         id: barContent
+                        framed: barRoot.framed
+                        nativeBlurActive: barRoot.nativeBlurActive
 
-                        implicitHeight: Appearance.sizes.barHeight
-                        anchors {
-                            right: parent.right
-                            left: parent.left
-                            top: parent.top
-                            bottom: undefined
-                            // Arranging: the whole surface, corners included, goes over its edge (kept, never rebuilt).
-                            topMargin: DesktopEditStage.receding ? -barRoot.implicitHeight
-                                : barRoot.autoHideEnabled
-                                ? (!mustShow ? -Appearance.sizes.barHeight : barRoot.layerGap)
-                                : 0
-                            bottomMargin: (Config.options.interactions.deadPixelWorkaround.enable && barRoot.anchors.bottom) * -1
-                            rightMargin: (Config.options.interactions.deadPixelWorkaround.enable && barRoot.anchors.right) * -1
-                        }
-                        Behavior on anchors.topMargin {
+                        // How far off its edge the bar stands: 0 at rest, the gap while auto-hide shows it, negative out of
+                        // sight. Arranging takes the whole surface, corners included, over the edge (kept, never rebuilt).
+                        readonly property real hidden: BarEdge.thickness + (hoverRegion.hugs ? Appearance.rounding.screenRounding : 0)
+                        property real slide: DesktopEditStage.receding ? -barRoot.surfaceThickness
+                            : barRoot.autoHideEnabled ? (!barRoot.mustShow ? -hidden : barRoot.layerGap) : 0
+                        Behavior on slide {
                             animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
                         }
-                        Behavior on anchors.bottomMargin {
-                            animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
-                        }
+                        readonly property real endInset: barRoot.framed ? MaterialFrame.band : 0
+                        readonly property real overshoot: barRoot.deadPixel && !barRoot.framed ? 1 : 0
 
-                        states: State {
-                            name: "bottom"
-                            when: Config.options.material.bar.bottom
-                            AnchorChanges {
-                                target: barContent
-                                anchors {
-                                    right: parent.right
-                                    left: parent.left
-                                    top: undefined
-                                    bottom: parent.bottom
-                                }
-                            }
-                            PropertyChanges {
-                                target: barContent
-                                anchors.topMargin: 0
-                                anchors.bottomMargin: DesktopEditStage.receding ? -barRoot.implicitHeight
-                                    : barRoot.autoHideEnabled
-                                    ? (!mustShow ? -Appearance.sizes.barHeight : barRoot.layerGap)
-                                    : 0
-                            }
-                        }
+                        x: !barRoot.vertical ? endInset : barRoot.far ? parent.width - width - slide : slide
+                        y: barRoot.vertical ? endInset : barRoot.far ? parent.height - height - slide : slide
+                        width: barRoot.vertical ? BarEdge.thickness : parent.width - 2 * endInset + overshoot
+                        height: barRoot.vertical ? parent.height - 2 * endInset + overshoot : BarEdge.thickness
                     }
 
-                    RoundCorner {
-                        id: rightPillCorner
-                        visible: barContent.centerOnly && showBarBackground && Config.options.material.bar.m3.cornerStyle === 0
-                        x: barContent.centerPillX + barContent.centerPillWidth
+                    // The concave pieces of a hugging bar: past its ends on the desktop's side, or beside a lone centre
+                    // pill on the screen's edge. All wear the plate's own fill, so they read as one surface.
+                    component HugCorner: RoundCorner {
                         implicitSize: Appearance.rounding.screenRounding
-                        color: Appearance.colors.colLayer0
-                        corner: RoundCorner.CornerEnum.TopLeft
-
-                        states: State {
-                            name: "bottom"
-                            when: Config.options.material.bar.bottom
-                            AnchorChanges {
-                                target: rightPillCorner
-                                anchors.top: undefined
-                                anchors.bottom: barContent.bottom
-                            }
-                            PropertyChanges {
-                                target: rightPillCorner
-                                corner: RoundCorner.CornerEnum.BottomLeft
-                            }
-                        }
-                        AnchorChanges {
-                            target: rightPillCorner
-                            anchors.top: barContent.top
-                            anchors.bottom: undefined
-                        }
+                        color: barContent.glassFill
                     }
+                    readonly property bool hugs: !barRoot.framed && bar.showBarBackground && barContent.cornerStyle === 0
 
-                    // Round decorators
-                    Loader {
-                        id: roundDecorators
-                        anchors {
-                            left: parent.left
-                            right: parent.right
-                            top: barContent.bottom
-                            bottom: undefined
-                        }
-                        height: Appearance.rounding.screenRounding
-                        active: showBarBackground && Config.options.material.bar.m3.cornerStyle === 0 && !barContent.centerOnly// Hug
-
-                        states: State {
-                            name: "bottom"
-                            when: Config.options.material.bar.bottom
-                            AnchorChanges {
-                                target: roundDecorators
-                                anchors {
-                                    right: parent.right
-                                    left: parent.left
-                                    top: undefined
-                                    bottom: barContent.top
-                                }
-                            }
-                        }
-
-                        sourceComponent: Item {
-                            implicitHeight: Appearance.rounding.screenRounding
-                            RoundCorner {
-                                id: leftCorner
-                                anchors {
-                                    top: parent.top
-                                    bottom: parent.bottom
-                                    left: parent.left
-                                }
-
-                                implicitSize: Appearance.rounding.screenRounding
-                                color: showBarBackground ? Appearance.colors.colLayer0 : "transparent"
-
-                                corner: RoundCorner.CornerEnum.TopLeft
-                                states: State {
-                                    name: "bottom"
-                                    when: Config.options.material.bar.bottom
-                                    PropertyChanges {
-                                        leftCorner.corner: RoundCorner.CornerEnum.BottomLeft
-                                    }
-                                }
-                            }
-                            RoundCorner {
-                                id: rightCorner
-                                anchors {
-                                    right: parent.right
-                                    top: !Config.options.material.bar.bottom ? parent.top : undefined
-                                    bottom: Config.options.material.bar.bottom ? parent.bottom : undefined
-                                }
-                                implicitSize: Appearance.rounding.screenRounding
-                                color: showBarBackground ? Appearance.colors.colLayer0 : "transparent"
-
-                                corner: RoundCorner.CornerEnum.TopRight
-                                states: State {
-                                    name: "bottom"
-                                    when: Config.options.material.bar.bottom
-                                    PropertyChanges {
-                                        rightCorner.corner: RoundCorner.CornerEnum.BottomRight
-                                    }
-                                }
-                            }
-                        }
+                    HugCorner {
+                        id: startPillCorner
+                        visible: hoverRegion.hugs && barContent.centerOnly
+                        x: barRoot.vertical ? (barRoot.far ? barContent.x + barContent.width - width : barContent.x)
+                            : barContent.x + barContent.centerPillPos - width
+                        y: barRoot.vertical ? barContent.y + barContent.centerPillPos - height
+                            : (barRoot.far ? barContent.y + barContent.height - height : barContent.y)
+                        corner: ({ top: RoundCorner.CornerEnum.TopRight, bottom: RoundCorner.CornerEnum.BottomRight,
+                            left: RoundCorner.CornerEnum.BottomLeft, right: RoundCorner.CornerEnum.BottomRight })[BarEdge.edge]
+                    }
+                    HugCorner {
+                        id: endPillCorner
+                        visible: startPillCorner.visible
+                        x: barRoot.vertical ? startPillCorner.x
+                            : barContent.x + barContent.centerPillPos + barContent.centerPillLength
+                        y: barRoot.vertical ? barContent.y + barContent.centerPillPos + barContent.centerPillLength
+                            : startPillCorner.y
+                        corner: ({ top: RoundCorner.CornerEnum.TopLeft, bottom: RoundCorner.CornerEnum.BottomLeft,
+                            left: RoundCorner.CornerEnum.TopLeft, right: RoundCorner.CornerEnum.TopRight })[BarEdge.edge]
+                    }
+                    HugCorner {
+                        id: startHugCorner
+                        visible: hoverRegion.hugs && !barContent.centerOnly
+                        x: !barRoot.vertical ? 0 : barRoot.far ? barContent.x - width : barContent.x + barContent.width
+                        y: barRoot.vertical ? 0 : barRoot.far ? barContent.y - height : barContent.y + barContent.height
+                        corner: ({ top: RoundCorner.CornerEnum.TopLeft, bottom: RoundCorner.CornerEnum.BottomLeft,
+                            left: RoundCorner.CornerEnum.TopLeft, right: RoundCorner.CornerEnum.TopRight })[BarEdge.edge]
+                    }
+                    HugCorner {
+                        id: endHugCorner
+                        visible: startHugCorner.visible
+                        x: barRoot.vertical ? startHugCorner.x : parent.width - width
+                        y: barRoot.vertical ? parent.height - height : startHugCorner.y
+                        corner: ({ top: RoundCorner.CornerEnum.TopRight, bottom: RoundCorner.CornerEnum.BottomRight,
+                            left: RoundCorner.CornerEnum.BottomLeft, right: RoundCorner.CornerEnum.BottomRight })[BarEdge.edge]
                     }
                 }
             }

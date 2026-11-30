@@ -71,6 +71,7 @@ ContentPage {
             SettingsSwitch {
                 buttonIcon: "dock_to_right"
                 text: Translation.tr("Enable workspace strip")
+                setting: ConfigFactory.member("enabledPanels", ["iiWorkspaceStrip"])
                 checked: root.isPanelEnabled()
                 onCheckedChanged: root.setPanelEnabled(checked)
                 StyledToolTip {
@@ -82,6 +83,7 @@ ContentPage {
                 title: Translation.tr("Edge")
 
                 ConfigSelectionArray {
+                    setting: "workspaceStrip.side"
                     currentValue: Config.options?.workspaceStrip?.side ?? "right"
                     onSelected: value => Config.setNestedValue("workspaceStrip.side", value)
                     options: [
@@ -95,6 +97,7 @@ ContentPage {
                 title: Translation.tr("Look")
 
                 ConfigSelectionArray {
+                    setting: "workspaceStrip.style"
                     currentValue: Config.options?.workspaceStrip?.style ?? "auto"
                     onSelected: value => Config.setNestedValue("workspaceStrip.style", value)
                     options: [
@@ -118,6 +121,7 @@ ContentPage {
                 // One spinbox per row: stacked three-up they collide because each
                 // ConfigSpinBox already carries its own label + control.
                 ConfigSpinBox {
+                    setting: "workspaceStrip.panelWidth"
                     Layout.fillWidth: true
                     icon: "width"
                     text: Translation.tr("Panel width")
@@ -133,6 +137,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "workspaceStrip.previewSize"
                     Layout.fillWidth: true
                     icon: "photo_size_select_large"
                     text: Translation.tr("Preview size")
@@ -148,6 +153,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "workspaceStrip.triggerWidth"
                     Layout.fillWidth: true
                     icon: "swipe"
                     text: Translation.tr("Trigger width")
@@ -167,6 +173,7 @@ ContentPage {
                 title: Translation.tr("Hover timing")
 
                 ConfigSpinBox {
+                    setting: "workspaceStrip.openDelay"
                     Layout.fillWidth: true
                     icon: "timer"
                     text: Translation.tr("Open delay")
@@ -180,6 +187,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "workspaceStrip.closeDelay"
                     Layout.fillWidth: true
                     icon: "timer_off"
                     text: Translation.tr("Close delay")
@@ -197,6 +205,7 @@ ContentPage {
                 title: Translation.tr("Navigation")
 
                 ConfigSwitch {
+                    setting: "workspaceStrip.scrollNavigation"
                     text: Translation.tr("Scroll to navigate")
                     description: Translation.tr("Use the mouse wheel over the strip to move between workspaces instead of scrolling the thumbnail list")
                     checked: Config.options?.workspaceStrip?.scrollNavigation ?? false
@@ -204,6 +213,7 @@ ContentPage {
                 }
 
                 ConfigSwitch {
+                    setting: "workspaceStrip.scrollNavigationSwitchWorkspace"
                     enabled: Config.options?.workspaceStrip?.scrollNavigation ?? false
                     text: Translation.tr("Switch workspace on scroll")
                     description: Translation.tr("Also focus the workspace in the compositor when scrolling through the strip")
@@ -212,6 +222,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "workspaceStrip.scrollNavigationDebounceMs"
                     Layout.fillWidth: true
                     enabled: Config.options?.workspaceStrip?.scrollNavigation ?? false
                     icon: "speed"
@@ -243,6 +254,7 @@ ContentPage {
 
         SettingsGroup {
             ConfigSwitch {
+                setting: "workspaceStrip.showPreviews"
                 text: Translation.tr("Window previews")
                 description: Translation.tr("Live preview for the active workspace and refreshed snapshots for hidden workspaces")
                 checked: Config.options?.workspaceStrip?.showPreviews ?? true
@@ -250,6 +262,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                setting: "workspaceStrip.showMetadata"
                 text: Translation.tr("Window metadata")
                 description: Translation.tr("Show workspace name, focused window title and window count")
                 checked: Config.options?.workspaceStrip?.showMetadata ?? true
@@ -257,6 +270,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                setting: "workspaceStrip.showAppIcons"
                 text: Translation.tr("App icons")
                 description: Translation.tr("Show icons for open applications on the selected workspace card")
                 checked: Config.options?.workspaceStrip?.showAppIcons ?? true
@@ -264,6 +278,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                setting: "workspaceStrip.showMediaPlayer"
                 text: Translation.tr("Now-playing player")
                 description: Translation.tr("Add a media card at the top of the strip with playback controls when music is playing")
                 checked: Config.options?.workspaceStrip?.showMediaPlayer ?? true
@@ -271,6 +286,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                setting: "workspaceStrip.perMonitor"
                 text: Translation.tr("Per-monitor workspaces")
                 description: CompositorService.isNiri
                     ? Translation.tr("Each screen shows only its own Niri workspaces")

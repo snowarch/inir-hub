@@ -1,4 +1,5 @@
 {
+  "Edge light": "Edge light",
   "Glass style": "Glasip isikkua",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "Takutitsinerup igalaasat inissinnerat (Mod+Tab; 1–4).",
   "Mute the microphone": "Mikrofoni nipeqanngitsoortiguk",
@@ -120,7 +121,6 @@
   "Imported “%1”": "“%1” eqqunneqarpoq",
   "Imported theme": "Tema eqqunneqarpoq",
   "The clipboard does not hold an iRiS theme": "Clipboard-imi iRiS-ip temaanik peqanngilaq",
-  "Frost": "Qerineq",
   "Outline colour": "Killeqarfiata qalipaataa",
   "Frame width": "Frame-p silissusia",
   "Screen corners": "Skærmip teqeqqui",
@@ -1027,7 +1027,6 @@
   "Graphite": "Graphite",
   "Midnight": "Unnuap qeqqa",
   "Blur (beta)": "Blur (beta)",
-  "Edge light": "Killeqarfiup qaamaneqarnera",
   "Edge line": "Killeqarfiup titarnera",
   "Edge width": "Killeqarfiup silissusia",
   "Edge colour": "Killeqarfiup qalipaataa",

@@ -1,7 +1,20 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.36.21",
+    "version": "2.36.27",
     "changes": {
+    "2.36.27": ["Every option in Settings goes back to its default on its own: a mark shows beside what you changed",
+      "Dock and bar hovers are clear glass instead of black with compositor blur",
+      "Opening Settings no longer changes the recording preset or turns off terminals that are not installed",
+      "Theme schedule accepts midnight; motion sliders line up"],
+    "2.36.26": ["The M3 bar works on the left and right edges, with every corner style, Framed layout and editing",
+      "Compositor glass is even: hugged corners, loose groups and the dock share one tint, with smooth edges",
+      "A fine lit edge around glass surfaces, adjustable in Settings › Effects › Edge light",
+      "Desktop widgets can frost the wallpaper in Material and Cards",
+      "Softer frame and notch curves, with body radius and curve smoothing to taste; dock hovers stay clear of them"],
+    "2.36.25": ["Liquid style: glass that bends the wallpaper like a lens, with its own editor", "Liquid bars, dock, sidebars, menus, overview and widgets"],
+    "2.36.24": ["Shape-aware compositor glass, rounded menus and tooltips, and crisp M3 task icons"],
+    "2.36.23": ["Adjustable grouped frames and curved dock notches", "Native compositor glass on Material surfaces, with opacity control; dock edit grips stay in edit mode"],
+    "2.36.22": ["Framed mode joins the horizontal M3 bar and dock to a continuous screen frame."],
     "2.36.19": ["Edit Desktop has a wallpaper strip with live preview and a separate remembered arrangement"],
     "2.36.18": [
       "Buttons that act on the shell run inside it, with no process started; the rest call the inir command directly"

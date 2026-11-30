@@ -196,7 +196,7 @@ Item { // Bar content region
                     return ColorUtils.transparentize(base, Appearance.aurora.compositorOverlayTransparentize)
                 return ColorUtils.applyAlpha(base, 1)
             }
-            return root.cardStyleEverywhere ? Appearance.colors.colLayer1 : ((Config.options?.material?.bar?.cornerStyle ?? 0) === 3 ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0)
+            return Appearance.glassTint(root.cardStyleEverywhere || (Config.options?.material?.bar?.cornerStyle ?? 0) === 3 ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0, root.nativeBlurActive)
         }
         radius: root.zzzEverywhere ? 0
             : Appearance.angelEverywhere ? Appearance.angel.roundingNormal
@@ -231,7 +231,7 @@ Item { // Bar content region
         border.color: root.zzzEverywhere ? Appearance.zzz.borderColor
             : Appearance.angelEverywhere ? "transparent"
             : root.inirEverywhere ? Appearance.inir.colBorder
-            : Appearance.colors.colLayer0Border
+            : Appearance.glassBorder(Appearance.colors.colLayer0Border, root.nativeBlurActive)
         Behavior on border.color {
             enabled: Appearance.animationsEnabled
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
@@ -311,12 +311,12 @@ Item { // Bar content region
         id: auroraBlurLayer
         anchors.fill: barBackground
         visible: root.auroraEverywhere && !root.inirEverywhere && !root.gameModeMinimal
-            && (Config.options?.material?.bar?.showBackground ?? true) && !root.nativeBlurActive
-            && !root.isIslands
+            && (Config.options?.material?.bar?.showBackground ?? true)
+            && (!root.nativeBlurActive || Appearance.liquidEverywhere) && !root.isIslands
 
         // Clip + mask to barBackground shape
         clip: true
-        layer.enabled: visible
+        layer.enabled: visible && !Appearance.liquidEverywhere
         layer.effect: GE.OpacityMask {
             maskSource: Rectangle {
                 width: auroraBlurLayer.width
@@ -336,14 +336,15 @@ Item { // Bar content region
             y: -barMargin
             width: root.screen?.width ?? 1920
             height: root.screen?.height ?? 1080
-            source: root.nativeBlurActive ? "" : root.wallpaperUrl
+            visible: !Appearance.liquidEverywhere
+            source: Appearance.liquidEverywhere || root.nativeBlurActive ? "" : root.wallpaperUrl
             fillMode: Image.PreserveAspectCrop
             cache: true
             sourceSize.width: root.screen?.width ?? 1920
             sourceSize.height: root.screen?.height ?? 1080
             asynchronous: true
 
-            layer.enabled: Appearance.effectsEnabled && root.auroraEverywhere && !root.inirEverywhere && !root.nativeBlurActive
+            layer.enabled: !Appearance.liquidEverywhere && Appearance.effectsEnabled && root.auroraEverywhere && !root.inirEverywhere && !root.nativeBlurActive
             layer.effect: MultiEffect {
                 source: blurredWallpaper
                 anchors.fill: source
@@ -362,6 +363,23 @@ Item { // Bar content region
                 color: Appearance.angelEverywhere
                     ? ColorUtils.transparentize((root.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base), Appearance.angel.overlayOpacity)
                     : ColorUtils.transparentize((root.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base), Appearance.aurora.overlayTransparentize)
+            }
+        }
+
+        Loader {
+            anchors.fill: parent
+            active: Appearance.liquidEverywhere && auroraBlurLayer.visible
+            sourceComponent: LiquidGlass {
+                radius: barBackground.radius
+                rimStrength: barBackground.floatingStyle ? LiquidStyle.rim : 0
+                screenX: -blurredWallpaper.x
+                screenY: -blurredWallpaper.y
+                screenWidth: blurredWallpaper.width
+                screenHeight: blurredWallpaper.height
+                wallpaperUrl: root.wallpaperUrl
+                compositorBacked: root.nativeBlurActive
+                tint: root.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base
+                tintOpacity: root.nativeBlurActive ? 0 : 1 - Appearance.aurora.overlayTransparentize
             }
         }
     }

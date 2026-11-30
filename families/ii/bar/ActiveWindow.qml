@@ -28,6 +28,12 @@ Item {
         return null
     }
 
+    // The id of the window the rows name, empty on a bare desktop.
+    readonly property string focusedAppId: CompositorService.isNiri
+        ? String(root.niriFocusedWindow?.app_id ?? root.niriFocusedWindow?.appId ?? "")
+        : root.focusingThisMonitor && root.activeWindow?.activated ? String(root.activeWindow?.appId ?? "")
+        : String(root.biggestWindow?.class ?? "")
+
     function shortenText(str, maxLen) {
         if (!str)
             return ""

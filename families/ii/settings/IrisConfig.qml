@@ -149,6 +149,7 @@ ContentPage {
                     ConfigRow {
                         uniform: true
                         ConfigSpinBox {
+                            setting: "iris.appearance.density"
                             icon: "density_medium"
                             text: Translation.tr("Density (%)")
                             value: Math.round((Config.options?.iris?.appearance?.density ?? 1.0) * 100)
@@ -159,6 +160,7 @@ ContentPage {
                         }
                     }
                     SettingsSwitch {
+                        setting: "iris.appearance.motion"
                         buttonIcon: "animation"
                         text: Translation.tr("Motion")
                         checked: Config.options?.iris?.appearance?.motion ?? true
@@ -185,6 +187,7 @@ ContentPage {
                             Layout.fillWidth: true
                             text: Translation.tr("Position")
                         }
+                        SettingResetMark { setting: "iris.bar.position" }
                         StyledComboBox {
                             Layout.preferredWidth: 150
                             model: [
@@ -199,6 +202,7 @@ ContentPage {
                     ConfigRow {
                         uniform: true
                         ConfigSpinBox {
+                            setting: "iris.bar.height"
                             icon: "height"
                             text: Translation.tr("Height")
                             unit: "px"
@@ -208,6 +212,7 @@ ContentPage {
                             onValueModified: Config.setNestedValue("iris.bar.height", value)
                         }
                         ConfigSpinBox {
+                            setting: "iris.bar.margin"
                             icon: "space_bar"
                             text: Translation.tr("Screen gap")
                             unit: "px"
@@ -218,12 +223,14 @@ ContentPage {
                         }
                     }
                     SettingsSwitch {
+                        setting: "iris.bar.autoHide"
                         buttonIcon: "visibility_off"
                         text: Translation.tr("Automatically hide")
                         checked: Config.options?.iris?.bar?.autoHide ?? false
                         onCheckedChanged: Config.setNestedValue("iris.bar.autoHide", checked)
                     }
                     SettingsSwitch {
+                        setting: "iris.bar.reserveSpace"
                         buttonIcon: "view_compact"
                         text: Translation.tr("Reserve workspace space")
                         visible: !(Config.options?.iris?.bar?.autoHide ?? false)
@@ -331,36 +338,42 @@ ContentPage {
 
                 SettingsGroup {
                     SettingsSwitch {
+                        setting: "iris.modules.desktopWidgets"
                         buttonIcon: "widgets"
                         text: Translation.tr("Desktop widgets")
                         checked: Config.options?.iris?.modules?.desktopWidgets ?? true
                         onCheckedChanged: Config.setNestedValue("iris.modules.desktopWidgets", checked)
                     }
                     SettingsSwitch {
+                        setting: "iris.dock.enable"
                         buttonIcon: "dock_to_bottom"
                         text: Translation.tr("Dock")
                         checked: Config.options?.iris?.dock?.enable ?? true
                         onCheckedChanged: Config.setNestedValue("iris.dock.enable", checked)
                     }
                     SettingsSwitch {
+                        setting: "iris.dock.autoHide"
                         buttonIcon: "visibility"
                         text: Translation.tr("Automatically hide dock")
                         checked: Config.options?.iris?.dock?.autoHide ?? true
                         onCheckedChanged: Config.setNestedValue("iris.dock.autoHide", checked)
                     }
                     SettingsSwitch {
+                        setting: "iris.dock.blur"
                         buttonIcon: "blur_on"
                         text: Translation.tr("Dock blur")
                         checked: Config.options?.iris?.dock?.blur ?? false
                         onCheckedChanged: Config.setNestedValue("iris.dock.blur", checked)
                     }
                     SettingsSwitch {
+                        setting: "iris.dock.magnification"
                         buttonIcon: "zoom_in"
                         text: Translation.tr("Magnify icons on hover")
                         checked: Config.options?.iris?.dock?.magnification ?? true
                         onCheckedChanged: Config.setNestedValue("iris.dock.magnification", checked)
                     }
                     ConfigSpinBox {
+                        setting: "iris.dock.iconSize"
                         icon: "photo_size_select_small"
                         text: Translation.tr("Dock icon size")
                         unit: "px"
@@ -371,42 +384,49 @@ ContentPage {
                         onValueModified: Config.setNestedValue("iris.dock.iconSize", value)
                     }
                     SettingsSwitch {
+                        setting: "iris.modules.palette"
                         buttonIcon: "search"
                         text: Translation.tr("Palette")
                         checked: Config.options?.iris?.modules?.palette ?? true
                         onCheckedChanged: Config.setNestedValue("iris.modules.palette", checked)
                     }
                     SettingsSwitch {
+                        setting: "iris.modules.controlCenter"
                         buttonIcon: "tune"
                         text: Translation.tr("Control center")
                         checked: Config.options?.iris?.modules?.controlCenter ?? true
                         onCheckedChanged: Config.setNestedValue("iris.modules.controlCenter", checked)
                     }
                     SettingsSwitch {
+                        setting: "iris.modules.notificationPopup"
                         buttonIcon: "notifications"
                         text: Translation.tr("Notification popups")
                         checked: Config.options?.iris?.modules?.notificationPopup ?? true
                         onCheckedChanged: Config.setNestedValue("iris.modules.notificationPopup", checked)
                     }
                     SettingsSwitch {
+                        setting: "iris.modules.osd"
                         buttonIcon: "monitoring"
                         text: Translation.tr("OSD")
                         checked: Config.options?.iris?.modules?.osd ?? true
                         onCheckedChanged: Config.setNestedValue("iris.modules.osd", checked)
                     }
                     SettingsSwitch {
+                        setting: "iris.modules.sessionScreen"
                         buttonIcon: "power_settings_new"
                         text: Translation.tr("Session screen")
                         checked: Config.options?.iris?.modules?.sessionScreen ?? true
                         onCheckedChanged: Config.setNestedValue("iris.modules.sessionScreen", checked)
                     }
                     SettingsSwitch {
+                        setting: "iris.modules.lock"
                         buttonIcon: "lock"
                         text: Translation.tr("Lock screen")
                         checked: Config.options?.iris?.modules?.lock ?? true
                         onCheckedChanged: Config.setNestedValue("iris.modules.lock", checked)
                     }
                     SettingsSwitch {
+                        setting: "iris.modules.polkit"
                         buttonIcon: "admin_panel_settings"
                         text: Translation.tr("Polkit authentication")
                         checked: Config.options?.iris?.modules?.polkit ?? true
@@ -428,6 +448,7 @@ ContentPage {
 
                 SettingsGroup {
                     ConfigSpinBox {
+                        setting: "iris.palette.width"
                         icon: "search"
                         text: Translation.tr("Palette width")
                         unit: "px"
@@ -438,6 +459,7 @@ ContentPage {
                         onValueModified: Config.setNestedValue("iris.palette.width", value)
                     }
                     ConfigSpinBox {
+                        setting: "iris.palette.maxResults"
                         icon: "format_list_numbered"
                         text: Translation.tr("Palette results")
                         value: Config.options?.iris?.palette?.maxResults ?? 8
@@ -446,6 +468,7 @@ ContentPage {
                         onValueModified: Config.setNestedValue("iris.palette.maxResults", value)
                     }
                     SettingsSwitch {
+                        setting: "iris.palette.showHints"
                         buttonIcon: "keyboard"
                         text: Translation.tr("Palette shortcut hints")
                         checked: Config.options?.iris?.palette?.showHints ?? true
@@ -454,6 +477,7 @@ ContentPage {
                     ConfigRow {
                         uniform: true
                         ConfigSpinBox {
+                            setting: "iris.controlCenter.width"
                             icon: "tune"
                             text: Translation.tr("Control width")
                             unit: "px"
@@ -464,6 +488,7 @@ ContentPage {
                             onValueModified: Config.setNestedValue("iris.controlCenter.width", value)
                         }
                         ConfigSpinBox {
+                            setting: "iris.notifications.width"
                             icon: "notifications"
                             text: Translation.tr("Notification width")
                             unit: "px"
@@ -475,6 +500,7 @@ ContentPage {
                         }
                     }
                     ConfigSpinBox {
+                        setting: "iris.osd.width"
                         icon: "monitoring"
                         text: Translation.tr("OSD width")
                         unit: "px"
@@ -507,11 +533,13 @@ ContentPage {
                         title: modelData === "left" ? Translation.tr("Focus · left") : Translation.tr("Today · right")
                         SettingsGroup {
                             SettingsSwitch {
+                                setting: sideSection.path + ".enable"
                                 text: Translation.tr("Enable panel")
                                 checked: sideSection.options.enable ?? true
                                 onCheckedChanged: Config.setNestedValue(sideSection.path + ".enable", checked)
                             }
                             ConfigSpinBox {
+                                setting: sideSection.path + ".width"
                                 text: Translation.tr("Width")
                                 unit: "px"
                                 value: sideSection.options.width ?? 380
@@ -519,6 +547,7 @@ ContentPage {
                                 onValueModified: Config.setNestedValue(sideSection.path + ".width", value)
                             }
                             ConfigSpinBox {
+                                setting: sideSection.path + ".height"
                                 text: Translation.tr("Height (%)")
                                 value: sideSection.options.height ?? 88
                                 from: 45; to: 100
@@ -527,6 +556,7 @@ ContentPage {
                             RowLayout {
                                 StyledText { Layout.fillWidth: true; text: Translation.tr("Alignment") }
                                 StyledComboBox {
+                                    setting: sideSection.path + ".alignment"
                                     model: [{displayName: Translation.tr("Top"), value:"top"}, {displayName: Translation.tr("Center"), value:"center"}, {displayName: Translation.tr("Bottom"), value:"bottom"}]
                                     textRole: "displayName"
                                     currentIndex: Math.max(0, model.findIndex(item => item.value === (sideSection.options.alignment ?? "center")))
@@ -534,16 +564,19 @@ ContentPage {
                                 }
                             }
                             SettingsSwitch {
+                                setting: sideSection.path + ".notch"
                                 text: Translation.tr("Attach to the screen edge")
                                 checked: sideSection.options.notch ?? false
                                 onCheckedChanged: Config.setNestedValue(sideSection.path + ".notch", checked)
                             }
                             SettingsSwitch {
+                                setting: sideSection.path + ".hoverReveal"
                                 text: Translation.tr("Reveal on hover")
                                 checked: sideSection.options.hoverReveal ?? false
                                 onCheckedChanged: Config.setNestedValue(sideSection.path + ".hoverReveal", checked)
                             }
                             SettingsSwitch {
+                                setting: sideSection.path + ".pinned"
                                 text: Translation.tr("Keep open")
                                 checked: sideSection.options.pinned ?? false
                                 onCheckedChanged: Config.setNestedValue(sideSection.path + ".pinned", checked)

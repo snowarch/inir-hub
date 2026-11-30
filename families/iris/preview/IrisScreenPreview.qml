@@ -253,6 +253,7 @@ ClippingRectangle {
         Field.IrisField {
             anchors.fill: parent
             backdropOverride: IrisStyle.glassy ? screenGlass : null
+            lensScale: root.s
             framed: root.framed
             band: IrisFrame.band * root.s
             cornerRadius: IrisFrame.cornerRadius * root.s

@@ -1,4 +1,5 @@
 {
+  "Edge light": "Свет края",
   "Glass style": "Стиль стекла",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "Как встроенный обзор располагает окна (Mod+Tab; 1–4 переключают на лету).",
   "Mute the microphone": "Отключить микрофон",
@@ -120,7 +121,6 @@
   "Imported “%1”": "Импортировано «%1»",
   "Imported theme": "Тема импортирована",
   "The clipboard does not hold an iRiS theme": "В буфере обмена нет темы iRiS",
-  "Frost": "Иней",
   "Outline colour": "Цвет контура",
   "Frame width": "Ширина рамки",
   "Screen corners": "Углы экрана",
@@ -1027,7 +1027,6 @@
   "Graphite": "Графит",
   "Midnight": "Полночь",
   "Blur (beta)": "Размытие (бета)",
-  "Edge light": "Свет края",
   "Edge line": "Линия края",
   "Edge width": "Ширина края",
   "Edge colour": "Цвет края",

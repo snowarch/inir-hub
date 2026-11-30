@@ -332,7 +332,7 @@ Item {
     // compositor blurs behind. Over either, the body is the canvas at the veil's share.
     Loader {
         anchors.fill: parent
-        active: PrismTheme.glassWallpaper && root.backdrop !== null
+        active: PrismTheme.glassWallpaper && !PrismTheme.liquid && root.backdrop !== null
         sourceComponent: Item {
             id: glass
             // The cut fills only once the picture's layer stands (a fill that is no texture yet warns, draws nothing).
@@ -367,11 +367,28 @@ Item {
             }
         }
     }
+    Loader {
+        anchors.fill: parent
+        active: PrismTheme.liquid && root.backdrop !== null
+        sourceComponent: LiquidGlass {
+            radius: body.radius
+            backdrop: root.backdrop
+            // The shell's copy is blurred already.
+            blur: 0
+            screenX: root.screenAt.x
+            screenY: root.screenAt.y
+            screenWidth: root.backdrop?.width ?? 1
+            screenHeight: root.backdrop?.height ?? 1
+            light: PrismTheme.light
+            tint: PrismTheme.canvas
+            tintOpacity: PrismTheme.veil
+        }
+    }
     Rectangle {
         id: body
         anchors.fill: parent
         radius: root.windowed ? 0 : PrismTheme.corner
-        color: PrismTheme.glass ? ColorUtils.applyAlpha(PrismTheme.canvas, PrismTheme.veil) : PrismTheme.canvas
+        color: PrismTheme.liquid && root.backdrop !== null ? "transparent" : PrismTheme.glass ? ColorUtils.applyAlpha(PrismTheme.canvas, PrismTheme.veil) : PrismTheme.canvas
         clip: true
 
         PrismSidebar {

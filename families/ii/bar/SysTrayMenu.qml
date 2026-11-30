@@ -19,6 +19,15 @@ PopupWindow {
     signal menuClosed
     signal menuOpened(qsWindow: var) // Correct type is QsWindow, but QML does not like that
 
+    readonly property bool nativeBlurActive: !Appearance.regaliaEverywhere
+        && !(Appearance.zzzEverywhere && !Appearance.zzz.round)
+        && Appearance.useCompositorBlur("panels", Appearance.blurTopology.roundedRectangle)
+    property SurfaceBlurRegion nativeBlurRegion: SurfaceBlurRegion {
+        plate: popupBackground
+        active: root.nativeBlurActive && popupBackground.opacity > 0.01
+    }
+    BackgroundEffect.blurRegion: CompositorService.blurRegions && nativeBlurActive ? nativeBlurRegion : null
+
     color: "transparent"
     property real padding: Appearance.sizes.elevationMargin
 
@@ -141,10 +150,11 @@ PopupWindow {
                 margins: root.padding
             }
 
-            color: Appearance.zzzEverywhere ? Appearance.zzz.bg1
+            readonly property color surfaceColor: Appearance.zzzEverywhere ? Appearance.zzz.bg1
                 : Appearance.angelEverywhere ? Appearance.angel.colGlassPopup
                 : Appearance.inirEverywhere ? Appearance.inir.colLayer1
                 : Appearance.colors.colLayer0
+            color: Appearance.glassTint(surfaceColor, root.nativeBlurActive)
             radius: Appearance.zzzEverywhere ? Appearance.zzz.cornerRadius
                 : Appearance.angelEverywhere ? Appearance.angel.roundingNormal
                 : Appearance.inirEverywhere ? Appearance.inir.roundingLarge : Appearance.rounding.windowRounding
@@ -154,7 +164,7 @@ PopupWindow {
             border.color: Appearance.zzzEverywhere ? "transparent"
                 : Appearance.angelEverywhere ? Appearance.angel.colBorder
                 : Appearance.inirEverywhere ? Appearance.inir.colBorder
-                : Appearance.colors.colLayer0Border
+                : Appearance.glassBorder(Appearance.colors.colLayer0Border, root.nativeBlurActive)
             Behavior on border.width {
                 enabled: Appearance.animationsEnabled
                 NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }

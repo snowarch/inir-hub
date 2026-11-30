@@ -928,6 +928,7 @@ ContentPage {
                 tooltip: Translation.tr("Custom instructions the assistant always receives")
 
                 MaterialTextArea {
+                    setting: "ai.systemPrompt"
                     Layout.fillWidth: true
                     placeholderText: Translation.tr("System prompt")
                     text: Config.options?.ai?.systemPrompt ?? ""
@@ -945,6 +946,7 @@ ContentPage {
                 tooltip: Translation.tr("What the assistant is allowed to do.")
 
                 ConfigSelectionArray {
+                    setting: "ai.tool"
                     enableSettingsSearch: false
                     currentValue: Config.options?.ai?.tool ?? "search"
                     onSelected: newValue => {
@@ -1022,6 +1024,7 @@ ContentPage {
                 tooltip: Translation.tr("Local only restricts the assistant to models running on this machine, such as Ollama or LM Studio")
 
                 ConfigSelectionArray {
+                    setting: "policies.ai"
                     enableSettingsSearch: false
                     currentValue: Config.options?.policies?.ai ?? 0
                     onSelected: newValue => {
@@ -1055,6 +1058,7 @@ ContentPage {
                 tooltip: Translation.tr("Auto prefers local Whisper, then connected online speech providers")
 
                 ConfigSelectionArray {
+                    setting: "voiceSearch.provider"
                     enableSettingsSearch: false
                     currentValue: Config.options?.voiceSearch?.provider ?? "auto"
                     onSelected: newValue => Config.setNestedValue("voiceSearch.provider", newValue)
@@ -1104,6 +1108,7 @@ ContentPage {
             ContentSubsection {
                 title: Translation.tr("Language")
                 ConfigSelectionArray {
+                    setting: "voiceSearch.language"
                     enableSettingsSearch: false
                     currentValue: Config.options?.voiceSearch?.language ?? "auto"
                     onSelected: newValue => Config.setNestedValue("voiceSearch.language", newValue)
@@ -1121,6 +1126,7 @@ ContentPage {
 
             ConfigSpinBox {
                 id: voiceDurationSpin
+                setting: "voiceSearch.duration"
                 // Without the guard the spin box writes its own default over the
                 // user's value while the page is still being created.
                 property bool _ready: false

@@ -1,4 +1,5 @@
 {
+  "Edge light": "가장자리 빛",
   "Glass style": "글래스 스타일",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "오버뷰 창 배치 방식 (Mod+Tab, 1–4로 즉시 전환).",
   "Mute the microphone": "마이크 음소거",
@@ -120,7 +121,6 @@
   "Imported “%1”": "“%1” 가져옴",
   "Imported theme": "테마를 가져옴",
   "The clipboard does not hold an iRiS theme": "클립보드에 iRiS 테마가 없습니다",
-  "Frost": "서리",
   "Outline colour": "윤곽선 색",
   "Frame width": "프레임 두께",
   "Screen corners": "화면 모서리",
@@ -1027,7 +1027,6 @@
   "Graphite": "그래파이트",
   "Midnight": "미드나이트",
   "Blur (beta)": "흐림(베타)",
-  "Edge light": "가장자리 빛",
   "Edge line": "가장자리 선",
   "Edge width": "가장자리 너비",
   "Edge colour": "가장자리 색",

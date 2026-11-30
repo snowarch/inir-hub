@@ -29,6 +29,10 @@ ContentPage {
         ]
     }
 
+    function glassSetting(spec: var): var {
+        return ConfigFactory.kept(CompositorConfig.value(spec), CompositorConfig.factory(spec), value => CompositorConfig.set(spec, value))
+    }
+
     readonly property var backendOptions: [
         { displayName: Translation.tr("Style default"), value: "auto" },
         { displayName: Translation.tr("Wallpaper glass"), value: "wallpaper" },
@@ -66,6 +70,7 @@ ContentPage {
                     text: Translation.tr("Default blur backend")
                     wrapMode: Text.Wrap
                 }
+                SettingResetMark { setting: "performance.blurBackend" }
                 StyledComboBox {
                     // Keep the selector readable at the Settings minimum width
                     // while letting it breathe in the normal window size.
@@ -77,17 +82,41 @@ ContentPage {
                 }
             }
             SettingsSwitch {
+                setting: "performance.compositorBlur"
                 visible: Appearance.nativeBlurSupported
                 buttonIcon: "blur_on"
                 text: Translation.tr("Allow compositor blur")
                 checked: Config.options?.performance?.compositorBlur ?? true
                 onCheckedChanged: Config.setNestedValue("performance.compositorBlur", checked)
             }
+            ConfigSpinBox {
+                setting: "material.glassOpacity"
+                icon: "opacity"
+                text: Translation.tr("Background opacity (%)")
+                description: Translation.tr("How solid the glass tint is. Text and icons stay fully opaque.")
+                from: 15; to: 100; stepSize: 5
+                value: Config.options.material.glassOpacity
+                enabled: Appearance.nativeBlurSupported
+                    && (Config.options?.performance?.compositorBlur ?? true)
+                onValueModified: Config.setNestedValue("material.glassOpacity", value)
+            }
+            ConfigSpinBox {
+                setting: "material.glassEdge"
+                icon: "border_outer"
+                text: Translation.tr("Edge light (%)")
+                description: Translation.tr("How bright the thin line around glass surfaces is.")
+                from: 0; to: 60; stepSize: 2
+                value: Config.options.material.glassEdge
+                enabled: Appearance.nativeBlurSupported
+                    && (Config.options?.performance?.compositorBlur ?? true)
+                onValueModified: Config.setNestedValue("material.glassEdge", value)
+            }
             ContentSubsection {
                 visible: CompositorService.isRin && (Config.options?.performance?.compositorBlur ?? true)
                 title: Translation.tr("Rin glass material")
                 Component.onCompleted: if (CompositorService.isRin) CompositorConfig.ensure()
                 ConfigSelectionArray {
+                    setting: root.glassSetting({ comp: "glass", key: "style", fallback: "liquid" })
                     options: [
                         { displayName: Translation.tr("Solid"), value: "solid", icon: "crop_square" },
                         { displayName: Translation.tr("Glass"), value: "glass", icon: "blur_on" },
@@ -99,6 +128,7 @@ ContentPage {
             }
             ConfigSpinBox {
                 id: rinBlurRadius
+                setting: root.glassSetting({ comp: "glass", key: "blur-radius", fallback: 32 })
                 visible: CompositorService.isRin && (Config.options?.performance?.compositorBlur ?? true)
                 icon: "blur_circular"
                 text: Translation.tr("Blur radius")
@@ -139,6 +169,7 @@ ContentPage {
                         text: modelData.label
                         wrapMode: Text.Wrap
                     }
+                    SettingResetMark { setting: "performance.blurAreas." + modelData.key }
                     StyledComboBox {
                         Layout.preferredWidth: Math.min(210, Math.max(140, root.width * 0.38))
                         readonly property var options: [{ displayName: Translation.tr("Inherit"), value: "inherit" }].concat(root.backendOptions)
@@ -164,18 +195,21 @@ ContentPage {
         title: Translation.tr("Motion and power")
         SettingsGroup {
             SettingsSwitch {
+                setting: "performance.reduceAnimations"
                 buttonIcon: "animation"
                 text: Translation.tr("Reduce animations")
                 checked: Config.options?.performance?.reduceAnimations ?? false
                 onCheckedChanged: Config.setNestedValue("performance.reduceAnimations", checked)
             }
             SettingsSwitch {
+                setting: "performance.lowPower"
                 buttonIcon: "energy_savings_leaf"
                 text: Translation.tr("Low power effects")
                 checked: Config.options?.performance?.lowPower ?? false
                 onCheckedChanged: Config.setNestedValue("performance.lowPower", checked)
             }
             SettingsSwitch {
+                setting: "performance.memoryWarningNotification"
                 buttonIcon: "memory"
                 text: Translation.tr("Notify when a restart would free memory")
                 checked: Config.options?.performance?.memoryWarningNotification ?? false

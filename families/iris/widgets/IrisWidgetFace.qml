@@ -71,6 +71,8 @@ Item {
         && Boolean(root._hostWindow?.compositorWidgetGlass)
         && (IrisStyle.glassCompositor || root.rinBlurUsable)
     readonly property bool rinLiquid: root.compositorGlass && IrisCompositorBlur.background === "liquid"
+    // Liquid: the plate is the shell's lens over the wallpaper's own copy.
+    readonly property bool lensed: root.glass && !root.compositorGlass && IrisStyle.liquidGlass
     readonly property string _blurKey: String(root.widget.configEntryName ?? root.widget.objectName ?? "") + "@" + String(root)
     function _syncCompositorBlur(): void {
         const win = root._hostWindow
@@ -136,7 +138,7 @@ Item {
     // A worn Design's glass keeps at least its own share of the plate, as every body's does (IrisDesign.glassTint).
     readonly property real veil: root.opaque ? root.strength
         : root.clear ? 0
-        : root.rinLiquid ? IrisStyle.liquidVeil(root.strength, root.readMaterial, root.readLevel, root.readSpread, root.lightBackdrop)
+        : root.rinLiquid || root.lensed ? IrisStyle.liquidVeil(root.strength, root.readMaterial, root.readLevel, root.readSpread, root.lightBackdrop)
         : root.compositorGlass ? Math.max(0.14, Math.min(0.46, root.strength * 0.44))
         : Math.max(IrisDesign.glassTint * root.strength, (root.paper ? IrisStyle.legibleVeil(root.readMaterial, root.frostLevel, root.readSpread, 1)
             : root.lightBackdrop ? IrisStyle.legibleFrost(root.readMaterial, root.frostLevel, root.readSpread, 1)
@@ -289,6 +291,19 @@ Item {
             radius: root.radius
             color: "transparent"
             readonly property Item frost: frostLoader.item?.texture ?? null
+            readonly property Item copy: crop
+            // The picture cut for this face. The lens mirrors past the screen's edge, so its cut stops there: past it the
+            // copy is empty and the rim came out black.
+            readonly property rect cut: {
+                const m = glassPane.margin, x = glassPane.at.x - m, y = glassPane.at.y - m
+                const w = root.width + 2 * m, h = root.height + 2 * m
+                if (!root.lensed) return Qt.rect(x, y, w, h)
+                const whole = glassPane.desktopLayer ?? wallpaper
+                const left = Math.max(0, x), top = Math.max(0, y)
+                return Qt.rect(left, top, Math.max(1, Math.min(whole.width, x + w) - left), Math.max(1, Math.min(whole.height, y + h) - top))
+            }
+            readonly property point into: Qt.point(glassPane.at.x - glassPane.cut.x, glassPane.at.y - glassPane.cut.y)
+            readonly property real blur: LiquidStyle.blur * root.widget.look.blur
             // the blur as an item of its own: a layered item hands out its source, never its effect
             Loader {
                 id: frostLoader
@@ -302,20 +317,40 @@ Item {
                     MultiEffect {
                         id: frostBlur
                         anchors.fill: parent
+                        visible: !root.lensed
                         source: crop
                         blurEnabled: true
                         blur: root.widget.look.blur
                         blurMax: IrisStyle.glassBlurMax
                         saturation: IrisStyle.widgetGlassSaturation
                     }
+                    // The lens bends what its die cuts: the Design's plate lays its own colour over it.
+                    LiquidGlass {
+                        id: frostLens
+                        x: glassPane.into.x
+                        y: glassPane.into.y
+                        width: root.width
+                        height: root.height
+                        visible: root.lensed
+                        radius: root.radius
+                        backdrop: crop
+                        blur: glassPane.blur
+                        screenX: glassPane.into.x
+                        screenY: glassPane.into.y
+                        screenWidth: crop.width
+                        screenHeight: crop.height
+                        readable: false
+                        rimStrength: 0
+                        tintOpacity: 0
+                    }
                     ShaderEffectSource {
                         id: frostSource
                         visible: false
                         width: root.width
                         height: root.height
-                        sourceItem: frostBlur
+                        sourceItem: root.lensed ? frostLens : frostBlur
                         hideSource: true
-                        sourceRect: Qt.rect(glassPane.margin, glassPane.margin, root.width, root.height)
+                        sourceRect: root.lensed ? Qt.rect(0, 0, 0, 0) : Qt.rect(glassPane.margin, glassPane.margin, root.width, root.height)
                         live: true
                     }
                 }
@@ -323,6 +358,7 @@ Item {
             // Wide enough for the blur to find picture all round: a narrower margin blurred the edge into transparent
             // and the face darkened toward its rim.
             readonly property real margin: Math.ceil(2 * IrisStyle.glassBlurMax * root.widget.look.blur) + root.dp(8)
+                + (root.lensed ? Math.ceil(LiquidStyle.throwOf(root.width, root.height)) : 0)
 
             Image {
                 id: wallpaper
@@ -340,19 +376,22 @@ Item {
 
             ShaderEffectSource {
                 id: crop
-                x: -glassPane.margin
-                y: -glassPane.margin
-                width: root.width + glassPane.margin * 2
-                height: root.height + glassPane.margin * 2
+                x: -glassPane.into.x
+                y: -glassPane.into.y
+                width: glassPane.cut.width
+                height: glassPane.cut.height
                 sourceItem: glassPane.desktopLayer ?? wallpaper
                 live: glassPane.moving
-                sourceRect: Qt.rect(glassPane.at.x - glassPane.margin, glassPane.at.y - glassPane.margin, crop.width, crop.height)
-                textureSize: Qt.size(Math.max(1, Math.round(crop.width / 2)), Math.max(1, Math.round(crop.height / 2)))
+                sourceRect: glassPane.cut
+                readonly property int grain: root.lensed && glassPane.blur < 8 ? 1 : 2
+                textureSize: Qt.size(Math.max(1, Math.round(crop.width / crop.grain)), Math.max(1, Math.round(crop.height / crop.grain)))
                 smooth: true
-                visible: !root.ownPlate
+                // The lens blurs the copy itself, from its mipmaps.
+                mipmap: root.lensed
+                visible: !root.ownPlate && !root.lensed
                 // The field's recipe: blurred at half resolution, so blurMax reaches as far on screen as the field's
                 // glass does (at full size it reached half as far and the face read as clear, not frosted).
-                layer.enabled: !root.ownPlate
+                layer.enabled: !root.ownPlate && !root.lensed
                 layer.textureSize: crop.textureSize
                 layer.effect: MultiEffect {
                     blurEnabled: true
@@ -372,11 +411,30 @@ Item {
         onLoaded: item.face = root
     }
 
+    Loader {
+        anchors.fill: parent
+        active: root.lensed && root.plated && !root.ownPlate && glassLoader.item !== null
+        sourceComponent: LiquidGlass {
+            radius: root.radius
+            backdrop: glassLoader.item?.copy ?? null
+            blur: glassLoader.item?.blur ?? 0
+            screenX: glassLoader.item?.into.x ?? 0
+            screenY: glassLoader.item?.into.y ?? 0
+            screenWidth: glassLoader.item?.cut.width ?? 1
+            screenHeight: glassLoader.item?.cut.height ?? 1
+            light: root.lightBackdrop
+            tint: root.plateBase
+            tintOpacity: root.veil
+            // The veil is solved for this face's own ink, and its edge is the shell's.
+            readable: false
+            rimStrength: 0
+        }
+    }
     IrisPlate {
         anchors.fill: parent
         visible: root.plated && !root.ownPlate
         radius: root.radius
-        color: root.plateColor
+        color: root.lensed ? "transparent" : root.plateColor
         border.width: root.flatRim ? 1 : 0
         border.color: root.lightBackdrop ? root.hairline : root.clear || IrisStyle.rim.a === 0 ? IrisStyle.clearRim : IrisStyle.rim
         Behavior on color { ColorAnimation { duration: IrisStyle.revealDuration; easing.type: IrisStyle.feedbackEasing } }

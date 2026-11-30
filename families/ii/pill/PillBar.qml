@@ -410,6 +410,21 @@ Scope {
             // While a fullscreen window owns this monitor the pill is hidden and
             // must not eat pointer input either.
             mask: modal ? fullRegion : (pill.fsHide ? emptyOverlay : interactiveRegion)
+            readonly property bool nativeBlurActive: !Appearance.gameModeMinimal
+                && Appearance.useCompositorBlur("bar", Appearance.blurTopology.islandsUnion)
+                && pill.mode !== "game"
+            property Region nativeBlurRegion: Region {
+                SurfaceBlurRegion {
+                    plate: pill.blurSurface
+                    active: overlay.nativeBlurActive && pill.visible
+                }
+                SurfaceBlurRegion {
+                    plate: pill.blurBud
+                    active: overlay.nativeBlurActive && pill.blurBud.visible
+                }
+            }
+            BackgroundEffect.blurRegion: CompositorService.blurRegions && nativeBlurActive ? nativeBlurRegion : null
+
             Region { id: emptyOverlay }
             Region {
                 id: pillRegion
@@ -533,6 +548,7 @@ Scope {
 
                 Pill {
                     id: pill
+                    nativeBlurActive: overlay.nativeBlurActive
                     s: overlay.s
                     screenName: overlay.modelData ? overlay.modelData.name : ""
                     barWindow: overlay

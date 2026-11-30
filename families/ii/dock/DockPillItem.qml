@@ -22,6 +22,7 @@ Item {
     readonly property bool angelStyle: surfaceDialect === "angel"
     readonly property bool inirStyle: surfaceDialect === "inir"
     readonly property bool auroraStyle: surfaceDialect === "aurora" || angelStyle
+    readonly property bool liquidStyle: surfaceDialect === "aurora" && Appearance.liquidEverywhere
     property int  windowCount: 1
     property int  focusedWindowIndex: 0
     property bool vertical: false
@@ -49,7 +50,7 @@ Item {
 
     // Border only on active apps - very subtle
     readonly property color _pillBorder: {
-        if (!appIsActive) return "transparent"
+        if (!appIsActive || root.liquidStyle) return "transparent"
         if (Appearance.editorialEverywhere && Appearance.editorial.glassActive)
             return Appearance.editorial.glassSelectionEdge
         if (root.zzzStyle) return Appearance.zzz.hairlineStrong
@@ -173,6 +174,17 @@ Item {
         Behavior on color {
             enabled: Appearance.animationsEnabled
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
+        }
+
+        Loader {
+            anchors.fill: parent
+            active: root.liquidStyle && pillRect.visible
+            sourceComponent: LiquidGlass {
+                radius: root.pillRadius
+                compositorBacked: true
+                tint: Appearance.aurora.colSubSurface
+                tintOpacity: 0
+            }
         }
 
         AngelPartialBorder {

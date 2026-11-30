@@ -1,4 +1,5 @@
 {
+  "Edge light": "ضوء الحافة",
   "Glass style": "نمط الزجاج",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "كيف يرتب العرض العام النوافذ (Mod+Tab؛ الأرقام 1–4 للتبديل المباشر).",
   "Mute the microphone": "كتم الميكروفون",
@@ -120,7 +121,6 @@
   "Imported “%1”": "استُورد «%1»",
   "Imported theme": "استُوردت السمة",
   "The clipboard does not hold an iRiS theme": "الحافظة لا تحتوي على سمة iRiS",
-  "Frost": "صقيع",
   "Outline colour": "لون الحدود",
   "Frame width": "عرض الإطار",
   "Screen corners": "زوايا الشاشة",
@@ -1027,7 +1027,6 @@
   "Graphite": "جرافيت",
   "Midnight": "منتصف الليل",
   "Blur (beta)": "تمويه (تجريبي)",
-  "Edge light": "ضوء الحافة",
   "Edge line": "خط الحافة",
   "Edge width": "عرض الحافة",
   "Edge colour": "لون الحافة",

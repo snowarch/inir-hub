@@ -71,9 +71,11 @@ WidgetLook {
             1 - (Appearance.angelEverywhere ? Appearance.angel.overlayOpacity : Appearance.aurora.popupTransparentize))
     }
 
+    readonly property bool _frosts: Appearance.blurBackendFor("widgets", Appearance.blurTopology.unsupported) === "wallpaper"
+        && (Appearance.globalStyle === "material" || Appearance.globalStyle === "cards" || Appearance.angelEverywhere
+            || (Appearance.auroraEverywhere && !Appearance.inirEverywhere))
     function blurAvailable(widget: var): bool {
-        return Appearance.effectsEnabled && (Appearance.angelEverywhere
-            || (Appearance.auroraEverywhere && !Appearance.inirEverywhere)
+        return Appearance.effectsEnabled && (look._frosts
             || (look._island && (Appearance.island?.glass ?? true) && (Appearance.island?.opacity ?? 1) < 0.999))
     }
     function titleFamily(widget: var): string { return look.editorial ? Appearance.editorial.displayFamily : Appearance.font.family.main }

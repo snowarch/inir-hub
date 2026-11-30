@@ -1,4 +1,5 @@
 {
+  "Edge light": "边缘光",
   "Glass style": "玻璃风格",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "原生概览的窗口排列方式（Mod+Tab 打开，1–4 实时切换）。",
   "Mute the microphone": "麦克风静音",
@@ -120,7 +121,6 @@
   "Imported “%1”": "已导入“%1”",
   "Imported theme": "已导入主题",
   "The clipboard does not hold an iRiS theme": "剪贴板中没有 iRiS 主题",
-  "Frost": "霜",
   "Outline colour": "轮廓颜色",
   "Frame width": "框架宽度",
   "Screen corners": "屏幕圆角",
@@ -1027,7 +1027,6 @@
   "Graphite": "石墨",
   "Midnight": "午夜",
   "Blur (beta)": "模糊（测试版）",
-  "Edge light": "边缘光",
   "Edge line": "边缘线",
   "Edge width": "边缘宽度",
   "Edge colour": "边缘颜色",

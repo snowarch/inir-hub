@@ -78,6 +78,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "appearance.wallpaperTheming.enableAppsAndShell"
                 visible: !root.irisFamily
                 buttonIcon: "hardware"
                 text: Translation.tr("Shell & utilities")
@@ -91,6 +92,7 @@ ContentPage {
                 }
             }
             SettingsSwitch {
+                setting: "appearance.wallpaperTheming.enableQtApps"
                 visible: !root.irisFamily
                 buttonIcon: "tv_options_input_settings"
                 text: Translation.tr("Qt apps")
@@ -104,6 +106,7 @@ ContentPage {
                 }
             }
             SettingsSwitch {
+                setting: "appearance.wallpaperTheming.enableTerminal"
                 visible: !root.irisFamily
                 buttonIcon: "terminal"
                 text: Translation.tr("Terminal")
@@ -117,6 +120,7 @@ ContentPage {
                 }
             }
             SettingsSwitch {
+                setting: "appearance.wallpaperTheming.enableVesktop"
                 visible: !root.irisFamily
                 buttonIcon: "chat"
                 text: Translation.tr("Vesktop/Discord")
@@ -130,6 +134,7 @@ ContentPage {
                 }
             }
             SettingsSwitch {
+                setting: "appearance.wallpaperTheming.enableSpicetify"
                 visible: !root.irisFamily
                 buttonIcon: "music_note"
                 text: Translation.tr("Spotify (Spicetify)")
@@ -149,6 +154,7 @@ ContentPage {
                 tooltip: Translation.tr("Choose the Spicetify layout while keeping iNiR wallpaper colors")
 
                 ConfigSelectionArray {
+                    setting: "appearance.wallpaperTheming.spicetifyTheme"
                     visible: !root.irisFamily
                     currentValue: Config.options?.appearance?.wallpaperTheming?.spicetifyTheme ?? "Inir"
                     onSelected: newValue => {
@@ -162,6 +168,7 @@ ContentPage {
                 }
             }
             SettingsSwitch {
+                setting: "appearance.wallpaperTheming.enableSteam"
                 visible: !root.irisFamily
                 buttonIcon: "sports_esports"
                 text: Translation.tr("Steam (Millennium)")
@@ -175,6 +182,7 @@ ContentPage {
                 }
             }
             SettingsSwitch {
+                setting: "appearance.wallpaperTheming.enablePearDesktop"
                 visible: !root.irisFamily
                 buttonIcon: "music_note"
                 text: Translation.tr("Pear Desktop (YouTube Music)")
@@ -188,6 +196,7 @@ ContentPage {
                 }
             }
             SettingsSwitch {
+                setting: "appearance.wallpaperTheming.enableLimusic"
                 visible: !root.irisFamily
                 buttonIcon: "headphones"
                 text: Translation.tr("LiMusic")
@@ -201,6 +210,7 @@ ContentPage {
                 }
             }
             SettingsSwitch {
+                setting: "appearance.wallpaperTheming.enableClaudeCode"
                 visible: !root.irisFamily
                 buttonIcon: "terminal"
                 text: Translation.tr("Claude Code")
@@ -214,6 +224,7 @@ ContentPage {
                 }
             }
             SettingsSwitch {
+                setting: "appearance.wallpaperTheming.enableZed"
                 visible: !root.irisFamily
                 buttonIcon: "bolt"
                 text: Translation.tr("Zed editor")
@@ -227,6 +238,7 @@ ContentPage {
                 }
             }
             SettingsSwitch {
+                setting: "appearance.wallpaperTheming.enableVSCode"
                 visible: !root.irisFamily
                 buttonIcon: "code"
                 text: Translation.tr("VSCode editors")
@@ -240,6 +252,7 @@ ContentPage {
                 }
             }
             SettingsSwitch {
+                setting: "appearance.wallpaperTheming.enableChrome"
                 visible: !root.irisFamily
                 buttonIcon: "language"
                 text: Translation.tr("Chrome / Chromium")
@@ -253,6 +266,7 @@ ContentPage {
                 }
             }
             SettingsSwitch {
+                setting: "appearance.wallpaperTheming.enableFirefox"
                 visible: !root.irisFamily
                 buttonIcon: "public"
                 text: Translation.tr("Firefox")
@@ -266,6 +280,7 @@ ContentPage {
                 }
             }
             SettingsSwitch {
+                setting: "appearance.wallpaperTheming.enableOpenCode"
                 visible: !root.irisFamily
                 buttonIcon: "smart_toy"
                 text: Translation.tr("OpenCode")
@@ -279,6 +294,7 @@ ContentPage {
                 }
             }
             SettingsSwitch {
+                setting: "appearance.wallpaperTheming.enableNeovim"
                 visible: !root.irisFamily
                 buttonIcon: "terminal"
                 text: Translation.tr("Neovim / LazyVim")
@@ -292,6 +308,7 @@ ContentPage {
                 }
             }
             SettingsSwitch {
+                setting: "appearance.wallpaperTheming.enableCava"
                 visible: !root.irisFamily
                 id: cavaSwitch
                 buttonIcon: "equalizer"
@@ -308,6 +325,7 @@ ContentPage {
                 title: Translation.tr("Cava & spectrum options")
 
                 ConfigSelectionArray {
+                    setting: "appearance.cava.colorSource"
                     currentValue: Config.options?.appearance?.cava?.colorSource ?? "theme"
                     onSelected: newValue => root.setCavaValue(
                         "appearance.cava.colorSource", newValue, true)
@@ -351,6 +369,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "appearance.cava.gradientCount"
                     icon: "gradient"
                     text: Translation.tr("Gradient colors")
                     value: Config.options?.appearance?.cava?.gradientCount ?? 8
@@ -364,6 +383,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "appearance.cava.sensitivity"
                     icon: "hearing"
                     text: Translation.tr("Sensitivity")
                     value: Config.options?.appearance?.cava?.sensitivity ?? 100
@@ -377,6 +397,7 @@ ContentPage {
                     }
                 }
                 ConfigSpinBox {
+                    setting: "appearance.cava.bars"
                     icon: "bar_chart"
                     text: Translation.tr("Bars")
                     value: Config.options?.appearance?.cava?.bars ?? 0
@@ -390,6 +411,7 @@ ContentPage {
                     }
                 }
                 ConfigSpinBox {
+                    setting: "appearance.cava.framerate"
                     icon: "speed"
                     text: Translation.tr("Framerate")
                     unit: "fps"
@@ -404,6 +426,7 @@ ContentPage {
                     }
                 }
                 SettingsSwitch {
+                    setting: "appearance.cava.stereo"
                     buttonIcon: "headphones"
                     text: Translation.tr("Stereo")
                     checked: Config.options?.appearance?.cava?.stereo ?? true
@@ -414,6 +437,7 @@ ContentPage {
                     }
                 }
                 ConfigSpinBox {
+                    setting: "appearance.cava.waveOpacity"
                     icon: "opacity"
                     text: Translation.tr("Wave opacity")
                     unit: "%"
@@ -453,6 +477,7 @@ ContentPage {
             ConfigRow {
                 uniform: true
                 SettingsSwitch {
+                    setting: "appearance.wallpaperTheming.terminalGenerationProps.forceDarkMode"
                     visible: !root.irisFamily
                     buttonIcon: "dark_mode"
                     text: Translation.tr("Force dark mode in terminal")
@@ -468,6 +493,7 @@ ContentPage {
             }
 
             ConfigSpinBox {
+                setting: ["appearance.wallpaperTheming.terminalColorAdjustments.harmony", "appearance.wallpaperTheming.terminalGenerationProps.harmony"]
                 icon: "invert_colors"
                 text: Translation.tr("Terminal: Harmony (%)")
                 value: Math.round(((Config.options?.appearance?.wallpaperTheming?.terminalColorAdjustments?.harmony ?? Config.options?.appearance?.wallpaperTheming?.terminalGenerationProps?.harmony ?? 0.4) * 100))
@@ -487,6 +513,7 @@ ContentPage {
                 }
             }
             ConfigSpinBox {
+                setting: "appearance.wallpaperTheming.terminalGenerationProps.harmonizeThreshold"
                 icon: "gradient"
                 text: Translation.tr("Terminal: Harmonize threshold")
                 value: Config.options?.appearance?.wallpaperTheming?.terminalGenerationProps?.harmonizeThreshold ?? 100
@@ -502,6 +529,7 @@ ContentPage {
                 }
             }
             ConfigSpinBox {
+                setting: "appearance.wallpaperTheming.terminalGenerationProps.termFgBoost"
                 icon: "format_color_text"
                 text: Translation.tr("Terminal: Foreground boost (%)")
                 value: Math.round((Config.options?.appearance?.wallpaperTheming?.terminalGenerationProps?.termFgBoost ?? 0) * 100)
@@ -532,6 +560,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "resources.monitorGpu"
                 buttonIcon: "memory_alt"
                 text: Translation.tr("GPU monitoring")
                 checked: Config.options?.resources?.monitorGpu ?? true

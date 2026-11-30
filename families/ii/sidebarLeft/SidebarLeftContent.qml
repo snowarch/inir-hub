@@ -407,19 +407,19 @@ Item {
              : regaliaEverywhere ? "transparent"
              : editorialGlassActive ? (!editorialBackdropReady ? Appearance.editorial.paper
                 : nativeBlurActive ? Appearance.editorial.glassPaper : "transparent")
-             : inirEverywhere ? (cardStyle ? Appearance.inir.colLayer1 : Appearance.inir.colLayer0)
+             : inirEverywhere ? Appearance.glassTint(cardStyle ? Appearance.inir.colLayer1 : Appearance.inir.colLayer0, nativeBlurActive)
              : auroraEverywhere ? (nativeBlurActive
                 ? ColorUtils.transparentize((blendedColors?.colLayer0 ?? Appearance.colors.colLayer0),
                     angelEverywhere ? Appearance.angel.compositorPanelTransparentize
                         : Appearance.aurora.compositorOverlayTransparentize)
                 : ColorUtils.applyAlpha((blendedColors?.colLayer0 ?? Appearance.colors.colLayer0), 1))
-             : (cardStyle ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0)
+             : Appearance.glassTint(cardStyle ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0, nativeBlurActive)
         border.width: (gameModeMinimal || islandStyle || regaliaEverywhere) ? 0 : zzzEverywhere ? 1 : (angelEverywhere ? Appearance.angel.panelBorderWidth : 1)
         border.color: regaliaEverywhere ? "transparent"
             : zzzEverywhere ? Appearance.zzz.hairline
             : angelEverywhere ? Appearance.angel.colPanelBorder
             : inirEverywhere ? Appearance.inir.colBorder
-            : Appearance.colors.colLayer0Border
+            : Appearance.glassBorder(Appearance.colors.colLayer0Border, nativeBlurActive)
         radius: islandStyle ? (Config.options?.material?.style?.island?.radius ?? 18)
             : zzzEverywhere ? Appearance.zzz.panelRadius
             : regaliaEverywhere ? Appearance.regalia.panelRadius
@@ -472,7 +472,7 @@ Item {
         // Mask to the rounded panel shape in ZZZ so NO child (backdrop grid,
         // corner ticks, cards) can re-square the corners — surfaces must never break.
         layer.enabled: root.panelVisible
-            && (useWallpaperBackdrop || (zzzEverywhere && !gameModeMinimal))
+            && ((useWallpaperBackdrop && !Appearance.liquidEverywhere) || (zzzEverywhere && !gameModeMinimal))
         layer.smooth: false
         layer.mipmap: false
         layer.effect: GE.OpacityMask {
@@ -490,8 +490,8 @@ Item {
             y: -Appearance.sizes.hyprlandGapsOut
             width: root.screenWidth
             height: root.screenHeight
-            visible: sidebarLeftBackground.useWallpaperBackdrop && status === Image.Ready
-            source: sidebarLeftBackground.useWallpaperBackdrop ? sidebarLeftBackground.wallpaperUrl : ""
+            visible: !Appearance.liquidEverywhere && sidebarLeftBackground.useWallpaperBackdrop && status === Image.Ready
+            source: sidebarLeftBackground.useWallpaperBackdrop && !Appearance.liquidEverywhere ? sidebarLeftBackground.wallpaperUrl : ""
             fillMode: Image.PreserveAspectCrop
             cache: true
             sourceSize.width: root.screenWidth
@@ -499,7 +499,7 @@ Item {
             asynchronous: true
 
             // OPTIMIZATION: Release FBO when sidebar is hidden (saves ~16 MiB VRAM)
-            layer.enabled: Appearance.effectsEnabled && sidebarLeftBackground.useWallpaperBackdrop && root.panelVisible
+            layer.enabled: !Appearance.liquidEverywhere && Appearance.effectsEnabled && sidebarLeftBackground.useWallpaperBackdrop && root.panelVisible
             layer.effect: MultiEffect {
                 source: sidebarLeftBlurredWallpaper
                 anchors.fill: source
@@ -524,6 +524,22 @@ Item {
                     : sidebarLeftBackground.editorialGlassActive
                         ? (Appearance.editorial.paperStack ? "transparent" : Appearance.editorial.glassPaper)
                     : ColorUtils.transparentize((sidebarLeftBackground.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base), Appearance.aurora.overlayTransparentize)
+            }
+        }
+
+        Loader {
+            anchors.fill: parent
+            active: Appearance.liquidEverywhere && (sidebarLeftBackground.useWallpaperBackdrop || sidebarLeftBackground.nativeBlurActive)
+            sourceComponent: LiquidGlass {
+                radius: sidebarLeftBackground.radius
+                screenX: -sidebarLeftBlurredWallpaper.x
+                screenY: -sidebarLeftBlurredWallpaper.y
+                screenWidth: sidebarLeftBlurredWallpaper.width
+                screenHeight: sidebarLeftBlurredWallpaper.height
+                wallpaperUrl: sidebarLeftBackground.wallpaperUrl
+                compositorBacked: sidebarLeftBackground.nativeBlurActive
+                tint: sidebarLeftBackground.blendedColors?.colLayer0 ?? Appearance.colors.colLayer0Base
+                tintOpacity: sidebarLeftBackground.nativeBlurActive ? 0 : 1 - Appearance.aurora.overlayTransparentize
             }
         }
 

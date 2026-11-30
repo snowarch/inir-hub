@@ -255,11 +255,15 @@ Scope {
                     SheetTitle { text: Translation.tr("Position") }
                     ConfigSelectionArray {
                         Layout.fillWidth: true
-                        currentValue: Config.options?.material?.bar?.bottom ?? false
-                        onSelected: newValue => Config.setNestedValue("material.bar.bottom", newValue)
+                        currentValue: ((Config.options?.material?.bar?.bottom ?? false) ? 1 : 0)
+                            | ((Config.options?.material?.bar?.vertical ?? false) ? 2 : 0)
+                        onSelected: newValue => Config.setNestedValues({
+                            "material.bar.bottom": (newValue & 1) !== 0, "material.bar.vertical": (newValue & 2) !== 0 })
                         options: [
-                            { displayName: Translation.tr("Top"), icon: "arrow_upward", value: false },
-                            { displayName: Translation.tr("Bottom"), icon: "arrow_downward", value: true }
+                            { displayName: Translation.tr("Top"), icon: "arrow_upward", value: 0 },
+                            { displayName: Translation.tr("Left"), icon: "arrow_back", value: 2 },
+                            { displayName: Translation.tr("Bottom"), icon: "arrow_downward", value: 1 },
+                            { displayName: Translation.tr("Right"), icon: "arrow_forward", value: 3 }
                         ]
                     }
                     SheetTitle { text: Translation.tr("Add to bar") }

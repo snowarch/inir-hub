@@ -9,6 +9,7 @@ import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.ii.kit
+import qs.modules.ii.frame
 
 ContentPage {
     id: root
@@ -30,6 +31,7 @@ ContentPage {
 
         SettingsGroup {
             SettingsSwitch {
+                setting: "material.dock.enable"
                 buttonIcon: "dock_to_bottom"
                 text: Translation.tr("Enable")
                 checked: Config.options.material.dock.enable
@@ -54,7 +56,9 @@ ContentPage {
                 tooltip: Translation.tr("How the dock surface is drawn.")
 
                 ConfigSelectionArray {
-                    currentValue: Config.options?.material?.dock?.style ?? "panel"
+                    setting: "material.dock.style"
+                    enabled: !MaterialFrame.active
+                    currentValue: MaterialFrame.dockStyle
                     onSelected: newValue => {
                         Config.setNestedValue("material.dock.style", newValue)
                     }
@@ -74,9 +78,13 @@ ContentPage {
                 title: Translation.tr("Dock position")
 
                 ConfigSelectionArray {
-                    currentValue: Config.options?.material?.dock?.position ?? "bottom"
+                    setting: "material.dock.position"
+                    currentValue: MaterialFrame.dockEdge
                     onSelected: newValue => {
-                        Config.setNestedValue('material.dock.position', newValue);
+                        if (MaterialFrame.active)
+                            ShellLayoutController.moveSurface("iiDock", newValue, GlobalStates.primaryScreen?.name ?? "")
+                        else
+                            Config.setNestedValue("material.dock.position", newValue)
                     }
                     options: [
                         { displayName: Translation.tr("Top"), icon: "arrow_upward", value: "top" },
@@ -92,6 +100,7 @@ ContentPage {
                 tooltip: Translation.tr("When the dock shows. Hover hides it until you reach the screen edge; Empty workspace keeps it visible on an empty desktop.")
 
                 ConfigSelectionArray {
+                    setting: "material.dock.hoverToReveal"
                     currentValue: Config.options?.material?.dock?.hoverToReveal ?? true
                     onSelected: newValue => {
                         Config.setNestedValue('material.dock.hoverToReveal', newValue);
@@ -104,6 +113,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "material.dock.showOnDesktop"
                 buttonIcon: "desktop_windows"
                 text: Translation.tr("Show on desktop")
                 checked: Config.options?.material?.dock?.showOnDesktop ?? true
@@ -113,6 +123,7 @@ ContentPage {
                 }
             }
             SettingsSwitch {
+                setting: "material.dock.pinnedOnStartup"
                 buttonIcon: "keep"
                 text: Translation.tr("Pinned on startup")
                 enabled: !(Config.options?.material?.dock?.hoverToReveal ?? true)
@@ -126,6 +137,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "material.dock.monochromeIcons"
                 buttonIcon: "colors"
                 text: Translation.tr("Tint app icons")
                 checked: Config.options.material.dock.monochromeIcons
@@ -137,8 +149,10 @@ ContentPage {
                 }
             }
             SettingsSwitch {
+                setting: "material.dock.showBackground"
                 buttonIcon: "widgets"
                 text: Translation.tr("Show dock background")
+                enabled: !MaterialFrame.active
                 checked: Config.options.material.dock.showBackground
                 onCheckedChanged: Config.setNestedValue("material.dock.showBackground", checked)
                 StyledToolTip {
@@ -147,6 +161,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "material.dock.separatePinnedFromRunning"
                 buttonIcon: "splitscreen"
                 text: Translation.tr("Separate pinned from running")
                 checked: Config.options?.material?.dock?.separatePinnedFromRunning ?? true
@@ -157,6 +172,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "material.dock.notificationBadge"
                 buttonIcon: "notifications"
                 text: Translation.tr("Notification badges")
                 checked: Config.options?.material?.dock?.notificationBadge ?? true
@@ -167,6 +183,7 @@ ContentPage {
             }
 
             SettingsSwitch {
+                setting: "material.dock.enableDragReorder"
                 buttonIcon: "drag_indicator"
                 text: Translation.tr("Drag to reorder")
                 checked: Config.options?.material?.dock?.enableDragReorder ?? true
@@ -177,9 +194,43 @@ ContentPage {
             }
 
             ContentSubsection {
+                visible: !MaterialFrame.active && Config.options.material.dock.style === "notch"
+                title: Translation.tr("Notch")
+
+                ConfigSpinBox {
+                    setting: "material.dock.notchRadius"
+                    icon: "rounded_corner"
+                    text: Translation.tr("Corner radius")
+                    from: 0; to: 64; stepSize: 2
+                    value: Config.options.material.dock.notchRadius
+                    onValueModified: Config.setNestedValue("material.dock.notchRadius", value)
+                }
+                ConfigSpinBox {
+                    setting: "material.dock.notchJoin"
+                    icon: "gesture"
+                    text: Translation.tr("Join radius")
+                    from: 0; to: 64; stepSize: 2
+                    value: Config.options.material.dock.notchJoin
+                    onValueModified: Config.setNestedValue("material.dock.notchJoin", value)
+                }
+                ConfigSpinBox {
+                    setting: "material.frame.smoothing"
+                    icon: "line_curve"
+                    text: Translation.tr("Curve smoothing (%)")
+                    from: 0; to: 100; stepSize: 10
+                    value: Config.options.material.frame.smoothing
+                    onValueModified: Config.setNestedValue("material.frame.smoothing", value)
+                    StyledToolTip {
+                        text: Translation.tr("How gently every curve leaves its straight edge. 0 draws plain circular corners")
+                    }
+                }
+            }
+
+            ContentSubsection {
                 title: Translation.tr("Appearance")
 
                 SettingsSwitch {
+                    setting: "material.dock.cardStyle"
                     buttonIcon: "branding_watermark"
                     text: Translation.tr("Use Card style")
                     checked: Config.options.material.dock?.cardStyle ?? false
@@ -192,6 +243,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "material.dock.height"
                     icon: "height"
                     text: Translation.tr("Dock height (px)")
                     value: Config.options.material.dock.height ?? 60
@@ -207,6 +259,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "material.dock.iconSize"
                     icon: "aspect_ratio"
                     text: Translation.tr("Icon size (px)")
                     value: Config.options.material.dock.iconSize ?? 35
@@ -222,6 +275,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "material.dock.hoverRegionHeight"
                     icon: {
                         const pos = Config.options?.material?.dock?.position ?? "bottom"
                         switch (pos) {
@@ -250,6 +304,7 @@ ContentPage {
                 title: Translation.tr("Window indicators")
 
                 SettingsSwitch {
+                    setting: "material.dock.smartIndicator"
                     buttonIcon: "my_location"
                     text: Translation.tr("Smart indicator (highlight focused window)")
                     checked: Config.options.material.dock.smartIndicator !== false
@@ -262,6 +317,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.dock.showAllWindowDots"
                     buttonIcon: "more_horiz"
                     text: Translation.tr("Show dots for inactive apps")
                     checked: Config.options.material.dock.showAllWindowDots !== false
@@ -274,6 +330,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "material.dock.maxIndicatorDots"
                     icon: "filter_5"
                     text: Translation.tr("Maximum indicator dots")
                     value: Config.options.material.dock.maxIndicatorDots ?? 5
@@ -293,6 +350,7 @@ ContentPage {
                 title: Translation.tr("Window preview")
 
                 SettingsSwitch {
+                    setting: "material.dock.hoverPreview"
                     buttonIcon: "preview"
                     text: Translation.tr("Show preview on hover")
                     checked: Config.options.material.dock.hoverPreview !== false
@@ -305,6 +363,7 @@ ContentPage {
                 }
 
                 ConfigSpinBox {
+                    setting: "material.dock.hoverPreviewDelay"
                     icon: "timer"
                     text: Translation.tr("Hover delay (ms)")
                     value: Config.options.material.dock.hoverPreviewDelay ?? 400
@@ -321,6 +380,7 @@ ContentPage {
                 }
 
                 SettingsSwitch {
+                    setting: "material.dock.keepPreviewOnClick"
                     buttonIcon: "keep"
                     text: Translation.tr("Keep preview on click")
                     enabled: Config.options.material.dock.hoverPreview !== false

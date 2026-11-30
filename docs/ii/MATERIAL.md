@@ -1,6 +1,6 @@
 # Material
 
-Material (ii) is the default family: a bar on an edge, two sidebars, a dock and an overview, in nine global styles.
+Material (ii) is the default family: a bar on an edge, two sidebars, a dock and an overview, in ten global styles.
 Everything here is set in **Settings**, which opens with **Super+,**.
 
 <!-- preview shot=material-bar -->
@@ -45,11 +45,47 @@ actions, a slim list of pages, and every section in its own card. The history bu
 of the page list in Expressive and in the header in Classic; **Modules › Interface › Settings UI › Design** holds the same
 choice.
 
+A setting you changed shows a small turning arrow beside it: click it (or focus it and press Space or Enter) and that
+setting alone goes back to its default, which the tooltip names. A setting at its default shows none. It covers
+iNiR's options and the ones kept in Niri, Umbriel and each desktop widget; what belongs to your machine or to you
+(screens, keyboard layout, app rules) has no default to go back to.
+
+## Framed layout
+
+Select **M3** as the bar style (on any edge), then enable **Settings › Shell Layout › Frame › Framed layout**.
+The bar and dock share the screen frame, including the dock’s curved connection to any of its four edges.
+Choose grouped bar sections for separate welded left, centre and right bodies, or turn grouping off for a continuous bar.
+Adjust the frame width and its curves in the same section: corner radius, join radius, the radius of the bar's and
+dock's own bodies (it follows the frame's corners until changed) and curve smoothing, from plain circular corners (0)
+to continuous ones (100). A body too low for its radii leans its side out, so the join and the cap stay one line. Reserve workspace space controls the
+frame band; auto-hidden surfaces retract into it, and a pinned dock reserves its full depth. Bar module layouts, dock icons, drag reordering and previews remain available.
+Framed temporarily uses the M3 dock face and replaces its independent background and lift.
+Disabling Framed restores the saved dock style, lift and background options. If both bar and dock were
+placed on the same edge, the dock uses the opposite edge in Framed. Other bar layouts leave the
+Framed preference intact but inactive.
+
+Outside Framed, **Settings › Dock › Notch** offers separate corner and join radius controls for the edge-attached dock;
+curve smoothing is shared with the frame.
+
+## Compositor glass
+
+**Settings › Effects** offers the default blur backend, per-area overrides and background opacity. On Niri 26.04+
+with compositor blur enabled, Material and Cards select native glass automatically for supported surfaces.
+Choose Compositor blur explicitly to request it, or Off to disable it. The frame and its attached dock share the
+Bars blur policy. Unsupported shapes retain their existing material; the compositor must itself support and enable blur.
+On managed Umbriel configurations, native glass uses generated layer rules with alpha thresholds instead of Wayland blur regions. Effects updates refresh those rules; custom compositor configurations remain untouched.
+The background opacity control changes the tint, not the opacity of text or icons. **Edge light** sets how bright the
+fine line around a glass surface is; 0 removes it. The M3 bar's separate groups and its hugged corners each take their own glass.
+Desktop widgets lie on the wallpaper's own surface, so a widget with **Blur** on frosts the wallpaper itself.
+
 ## Its looks
 
-**Settings › Themes › Global Style** changes the whole family at once: Material, Cards, Aurora, Inir, Angel, Regalia,
-ZZZ, Cookie Shapes or [Editorial](EDITORIAL_STYLE.md). Some styles bring their own editor on the same page. Colours
-follow the wallpaper or a colour theme: [Colours and themes](THEMING_PRESETS.md).
+**Settings › Themes › Global Style** changes the whole family at once: Material, Cards, Aurora, Liquid, Inir, Angel,
+Regalia, ZZZ, Cookie Shapes or [Editorial](EDITORIAL_STYLE.md). Some styles bring their own editor on the same page.
+Liquid bends what is behind a surface the way a lens does, as Rin's own liquid glass: soft, clear, with a thin colour
+split on its rim. Its editor picks a recipe (Liquid, Clear glass, Soft, Frosted, Drop) and every part of the lens: blur,
+tint, bevel, depth, refractive index, dispersion, dome and rim. It bends the wallpaper; with **Windows, blurred**
+it lies over the windows, which the compositor blurs (Niri). Colours follow the wallpaper or a colour theme: [Colours and themes](THEMING_PRESETS.md).
 
 ## Common changes
 

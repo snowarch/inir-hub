@@ -1,0 +1,10 @@
+Panel 1.0 Panel.qml
+PlayerCard 1.0 PlayerCard.qml
+VinylCover 1.0 VinylCover.qml
+Transport 1.0 Transport.qml
+LyricsTab 1.0 LyricsTab.qml
+EqualizerPane 1.0 EqualizerPane.qml
+TabSwitch 1.0 TabSwitch.qml
+SeekBar 1.0 SeekBar.qml
+singleton Skin 1.0 Skin.qml
+Glow 1.0 Glow.qml

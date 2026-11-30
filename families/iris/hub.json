@@ -1,7 +1,8 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.158",
+  "version": "2.33.159",
   "changes": {
+    "2.33.159": ["Liquid glass: every body is a lens over the wallpaper, as Rin draws it, with recipes and every part adjustable"],
     "2.33.157": ["Customize Desktop: softer wallpaper edges, a grouped widget inspector and one large preview per preset"],
     "2.33.156": [
       "Customize Desktop: choices stay open while you try them, and only the chip under the pointer highlights",

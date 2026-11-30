@@ -1,4 +1,5 @@
 {
+  "Edge light": "Kenar ışığı",
   "Glass style": "Cam stili",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "Genel bakış pencere düzeni (Mod+Tab; 1–4 anında değiştirir).",
   "Mute the microphone": "Mikrofonu sustur",
@@ -120,7 +121,6 @@
   "Imported “%1”": "“%1” içe aktarıldı",
   "Imported theme": "Tema içe aktarıldı",
   "The clipboard does not hold an iRiS theme": "Pano bir iRiS teması içermiyor",
-  "Frost": "Buz",
   "Outline colour": "Kontur rengi",
   "Frame width": "Çerçeve genişliği",
   "Screen corners": "Ekran köşeleri",
@@ -1027,7 +1027,6 @@
   "Graphite": "Grafit",
   "Midnight": "Gece yarısı",
   "Blur (beta)": "Bulanıklık (beta)",
-  "Edge light": "Kenar ışığı",
   "Edge line": "Kenar çizgisi",
   "Edge width": "Kenar genişliği",
   "Edge colour": "Kenar rengi",

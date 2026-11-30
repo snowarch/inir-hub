@@ -1,4 +1,5 @@
 {
+  "Edge light": "Edge light",
   "Glass style": "Glass style",
   "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).",
   "Mute the microphone": "Mute the microphone",
@@ -120,7 +121,6 @@
   "Imported “%1”": "Imported “%1”",
   "Imported theme": "Imported theme",
   "The clipboard does not hold an iRiS theme": "The clipboard does not hold an iRiS theme",
-  "Frost": "Frost",
   "Outline colour": "Outline colour",
   "Frame width": "Frame width",
   "Screen corners": "Screen corners",
@@ -1027,7 +1027,6 @@
   "Graphite": "Graphite",
   "Midnight": "Midnight",
   "Blur (beta)": "Blur (beta)",
-  "Edge light": "Edge light",
   "Edge line": "Edge line",
   "Edge width": "Edge width",
   "Edge colour": "Edge colour",
