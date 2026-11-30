@@ -16,22 +16,57 @@ CornerBody {
     onCloseRequested: CornerState.open = false
     section: root.page
     searchHint: Translation.tr("Search anime, films and series")
+    // tint: the identity colour of its glyph where places wear one (Classic).
     places: [
-        { id: "home", title: "Home", icon: "home" },
-        { id: "anime:popular", title: "Popular anime", icon: "local_fire_department", caption: "Anime" },
-        { id: "anime:airing", title: "Airing now", icon: "live_tv" },
-        { id: "anime:trending", title: "Trending", icon: "trending_up" },
-        { id: "anime:top", title: "Top anime", icon: "star" },
-        { id: "anime:season", title: "This season", icon: "eco" },
-        { id: "anime:genres", title: "Anime genres", icon: "category" },
-        { id: "movie:movies", title: "Films", icon: "movie", caption: "Films and series" },
-        { id: "movie:series", title: "Series", icon: "tv" },
-        { id: "movie:top", title: "Top films and series", icon: "star" },
-        { id: "movie:years", title: "By year", icon: "calendar_month" },
-        { id: "movie:genres", title: "Film and series genres", icon: "category" },
-        { id: "sources", title: "Sources", icon: "extension", caption: "Watching" }
+        { id: "home", tint: "gray", title: "Home", icon: "home" },
+        { id: "anime:popular", tint: "red", title: "Popular anime", icon: "local_fire_department", caption: "Anime" },
+        { id: "anime:airing", tint: "purple", title: "Airing now", icon: "live_tv" },
+        { id: "anime:trending", tint: "pink", title: "Trending", icon: "trending_up" },
+        { id: "anime:top", tint: "yellow", title: "Top anime", icon: "star" },
+        { id: "anime:season", tint: "green", title: "This season", icon: "eco" },
+        { id: "anime:genres", tint: "indigo", title: "Anime genres", icon: "category" },
+        { id: "movie:movies", tint: "orange", title: "Films", icon: "movie", caption: "Films and series" },
+        { id: "movie:series", tint: "blue", title: "Series", icon: "tv" },
+        { id: "movie:top", tint: "yellow", title: "Top films and series", icon: "star" },
+        { id: "movie:years", tint: "teal", title: "By year", icon: "calendar_month" },
+        { id: "movie:genres", tint: "indigo", title: "Film and series genres", icon: "category" },
+        { id: "sources", tint: "gray", title: "Sources", icon: "extension", caption: "Library" },
+        { id: "schedule", tint: "indigo", title: "Upcoming episodes", icon: "event" },
+        { id: "history", tint: "green", title: "Watch history", icon: "history" }
     ]
 
+    // Hold a small set of decoded posters while this view is alive. Qt shares the
+    // decoded image for identical URL and size; banners never enter this cache.
+    readonly property int cachedPosterCount: posterModel.count
+    function rememberPoster(url: string): void {
+        if (!url || !CornerState.open) return
+        for (let i = 0; i < posterModel.count; i++) {
+            if (posterModel.get(i).url === url) {
+                if (i < posterModel.count - 1) posterModel.move(i, posterModel.count - 1, 1)
+                return
+            }
+        }
+        if (posterModel.count >= 24) posterModel.remove(0)
+        posterModel.append({ url })
+    }
+    Connections {
+        target: CornerState
+        function onOpenChanged(): void { if (!CornerState.open) posterModel.clear() }
+    }
+    ListModel { id: posterModel }
+    Item {
+        visible: false
+        Repeater {
+            model: posterModel
+            Image {
+                required property string url
+                source: url
+                sourceSize: Qt.size(264, 396) // literal: the size MediaPoster decodes at
+                asynchronous: true
+                cache: true
+            }
+        }
+    }
     AnimeData { id: animeData }
     MovieData { id: movieData }
 
@@ -97,8 +132,6 @@ CornerBody {
         function onAttemptChanged(): void { root.askGenres() }
     }
 
-    readonly property int closeRoom: root.windowed ? 0 : Math.round(40 * root.d)
-
     // A page is built when first shown and then kept, with its scroll and its pickers.
     component Page: Loader {
         property bool shown: false
@@ -108,7 +141,6 @@ CornerBody {
         active: seen
         visible: shown && CornerState.show === null && !CornerState.sheet
         anchors.fill: parent
-        anchors.rightMargin: root.closeRoom
     }
     // One grid per catalogue, so each keeps its own list and pickers. A hidden one holds its last place and asks nothing.
     component GridPage: Page {
@@ -148,6 +180,11 @@ CornerBody {
         }
     }
     Page { shown: root.page === "sources"; sourceComponent: MediaSources {} }
+    Page { shown: root.page === "history"; sourceComponent: MediaHistory {} }
+    Page {
+        shown: root.page === "schedule"
+        sourceComponent: MediaSchedule { active: CornerState.open && root.page === "schedule" && CornerState.show === null && !CornerState.sheet }
+    }
     Loader {
         property bool seen: false
         readonly property bool shown: CornerState.show !== null
@@ -156,7 +193,6 @@ CornerBody {
         active: seen
         visible: shown && !CornerState.sheet
         anchors.fill: parent
-        anchors.rightMargin: root.closeRoom
         sourceComponent: MediaDetail {
             compact: root.column
             anime: animeData
@@ -169,7 +205,6 @@ CornerBody {
         active: CornerState.sheet
         z: 5
         anchors.fill: parent
-        anchors.rightMargin: root.closeRoom
         sourceComponent: MediaWatchSheet {
             onFollowed: if (!root.windowed) CornerState.open = false
         }

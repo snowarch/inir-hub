@@ -1,0 +1,22 @@
+{
+    "$schema": "../../schema/hub.schema.json",
+    "version": "1.0.0",
+    "summary": "Convert selected images to PNG, JPG, WebP or AVIF from a wheel",
+    "authors": [
+        "Neim87"
+    ],
+    "license": "MIT",
+    "tags": [
+        "images",
+        "convert",
+        "files",
+        "webp"
+    ],
+    "permissions": [
+        "process",
+        "files"
+    ],
+    "minInir": "3.1.1",
+    "provides": "modules/image-wheel",
+    "preview": "preview.webp"
+}

@@ -1,0 +1,23 @@
+{
+    "$schema": "../../schema/hub.schema.json",
+    "version": "1.0.0",
+    "summary": "A compact player with a spinning record, synced lyrics and an equalizer",
+    "description": "A player card in the top-left corner for Material: the cover spins as a vinyl record ringed by a live spectrum, the seek bar uncovers a wave of the music, and under the player you switch between synced lyrics (click a line to jump there) and the EasyEffects equalizer with presets. Soft lights drift behind it and glow with the bass. It wears every Material global style, light or dark.",
+    "authors": [
+        "Neim87"
+    ],
+    "license": "MIT",
+    "tags": [
+        "music",
+        "media",
+        "lyrics",
+        "equalizer",
+        "vinyl",
+        "mpris"
+    ],
+    "permissions": [],
+    "hosts": [],
+    "minInir": "3.1.0",
+    "provides": "modules/vinyl-player",
+    "preview": "preview.webp"
+}

@@ -1,0 +1,11 @@
+{
+    "id": "image-wheel",
+    "edit": "https://github.com/snowarch/inir-hub/edit/main/docs/image-wheel/",
+    "order": 20,
+    "groups": [
+        {
+            "label": "Components",
+            "pages": ["IMAGE_WHEEL"]
+        }
+    ]
+}

@@ -1,0 +1,55 @@
+{
+    "$schema": "../../schema/hub.schema.json",
+    "version": "1.5.2",
+    "changes": {
+        "1.5.2": [
+            "The rainbow cava colour is finer: eleven steps from red through yellow, green and blue to purple"
+        ],
+        "1.5.1": [
+            "A switch to turn the iNiR theme off, a pacman progress bar, a rainbow cava colour and README notes for a first run"
+        ],
+        "1.5.0": [
+            "A new preview, and the README says what to expect from yt-dlp: regular YouTube links only, no lyrics"
+        ],
+        "1.4.2": [
+            "The song time moves to the top edge of the progress bar and the song info shows how long the queue is"
+        ],
+        "1.4.1": [
+            "A Song notifications switch on its Hub page saves your choice for a hook script of yours (see the README)"
+        ],
+        "1.4.0": [
+            "Progress bar choices (line, dots, rounded) and a tree-like look for Directories, both optional on its Hub page"
+        ],
+        "1.3.5": [
+            "Progress bar choices (line, dots, rounded) and a tree-like look for Directories, both optional on its Hub page"
+        ],
+        "1.3.0": [
+            "Cava look in three choices: shape (new densemirror), colour (new layers) and bar symbols: blocks, braille or shades"
+        ],
+        "1.2.0": [
+            "A switch on its Hub page picks a compact layout for small terminals (about 80x24)"
+        ],
+        "1.1.0": [
+            "The cava visualiser follows your palette, and a Hub page chip picks its style: spectrum, mirror, top, solid, dense or chunky"
+        ]
+    },
+    "summary": "rmpc theme in your iNiR colours, with a cover, lyrics and cava layout",
+    "description": "A theme for the rmpc music player that follows your wallpaper colours on every theme change. It brings a layout with album art, song info, synced lyrics, progress bar, tabs and a cava visualiser, sized for small screens.",
+    "authors": [
+        "Imperiumjervi"
+    ],
+    "license": "MIT",
+    "tags": [
+        "terminal",
+        "music",
+        "rmpc",
+        "colours"
+    ],
+    "permissions": [
+        "process",
+        "files"
+    ],
+    "minInir": "2.33.0",
+    "provides": "modules/rmpc",
+    "preview": "preview.webp"
+}
