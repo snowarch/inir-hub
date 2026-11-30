@@ -472,7 +472,7 @@ Item {
         // Mask to the rounded panel shape in ZZZ so NO child (backdrop grid,
         // corner ticks, cards) can re-square the corners — surfaces must never break.
         layer.enabled: root.panelVisible
-            && (useWallpaperBackdrop || (zzzEverywhere && !gameModeMinimal))
+            && ((useWallpaperBackdrop && !Appearance.crystalEverywhere) || (zzzEverywhere && !gameModeMinimal))
         layer.smooth: false
         layer.mipmap: false
         layer.effect: GE.OpacityMask {

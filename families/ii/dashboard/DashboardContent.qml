@@ -332,7 +332,7 @@ Item {
         clip: true
 
         // ZZZ: mask to rounded shape so children never re-square the corners.
-        layer.enabled: root.useWallpaperBackdrop || (root.zzzEverywhere && !Appearance.gameModeMinimal)
+        layer.enabled: (root.useWallpaperBackdrop && !Appearance.crystalEverywhere) || (root.zzzEverywhere && !Appearance.gameModeMinimal)
         layer.effect: GE.OpacityMask {
             maskSource: Rectangle {
                 width: background.width

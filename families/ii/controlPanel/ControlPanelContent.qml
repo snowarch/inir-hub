@@ -154,7 +154,7 @@ Item {
         clip: true
 
         // ZZZ: mask to chamfered shape so children never escape the cut-corner.
-        layer.enabled: root.useWallpaperBackdrop || (root.zzzEverywhere && !Appearance.gameModeMinimal)
+        layer.enabled: (root.useWallpaperBackdrop && !Appearance.crystalEverywhere) || (root.zzzEverywhere && !Appearance.gameModeMinimal)
         layer.effect: GE.OpacityMask {
             maskSource: Item {
                 width: background.width
