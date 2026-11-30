@@ -65,6 +65,7 @@ Outside Framed, **Settings › Dock › Notch** offers separate corner and join 
 with compositor blur enabled, Material and Cards select native glass automatically for supported surfaces.
 Choose Compositor blur explicitly to request it, or Off to disable it. The frame and its attached dock share the
 Bars blur policy. Unsupported shapes retain their existing material; the compositor must itself support and enable blur.
+On managed Umbriel configurations, native glass uses generated layer rules with alpha thresholds instead of Wayland blur regions. Effects updates refresh those rules; custom compositor configurations remain untouched.
 The background opacity control changes the tint, not the opacity of text or icons.
 
 ## Its looks
