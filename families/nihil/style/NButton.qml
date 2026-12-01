@@ -16,18 +16,19 @@ MouseArea {
     // Whole pixels: a key a fraction wide set every key after it, and the glyphs in them, off the pixel grid.
     implicitWidth: root.label.length > 0 ? Math.round(row.implicitWidth + NihilStyle.s(24)) : NihilStyle.s(36)
     implicitHeight: NihilStyle.s(36)
-    hoverEnabled: true
+    opacity: root.enabled ? 1 : 0.46
+    hoverEnabled: root.enabled
     cursorShape: Qt.PointingHandCursor
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
     activeFocusOnTab: true
     Keys.onSpacePressed: root.clicked(null)
     Keys.onReturnPressed: root.clicked(null)
     Accessible.role: Accessible.Button
-    Accessible.name: root.label
+    Accessible.name: root.label || root.icon
 
     Rectangle {
         anchors.fill: parent
-        radius: root.radius
+        radius: Math.max(0, Math.min(root.radius, width / 2, height / 2))
         color: root.highlighted ? NihilStyle.accent : root.pressed ? NihilStyle.fillHover
             : root.containsMouse || root.activeFocus ? NihilStyle.fillHover : root.tone
         border.width: 1

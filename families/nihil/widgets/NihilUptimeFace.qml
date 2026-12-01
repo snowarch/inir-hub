@@ -124,6 +124,8 @@ NihilWidgetFace {
                 }
                 NText {
                     anchors.left: factGlyph.right
+                    anchors.right: factValue.left
+                    anchors.rightMargin: root.dp(8)
                     anchors.leftMargin: root.dp(10)
                     anchors.verticalCenter: parent.verticalCenter
                     text: fact.modelData.name
@@ -131,8 +133,11 @@ NihilWidgetFace {
                     color: root.foregroundSecondary
                 }
                 NText {
+                    id: factValue
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(implicitWidth, parent.width * 0.52)
+                    horizontalAlignment: Text.AlignRight
                     text: fact.modelData.value
                     figures: true
                     font.pixelSize: root.dp(13)
@@ -143,7 +148,6 @@ NihilWidgetFace {
         }
     }
 
-    // Today, midnight to midnight: the session lit from when it began, a dot at now.
     Column {
         id: band
         anchors.left: parent.left
@@ -151,36 +155,14 @@ NihilWidgetFace {
         anchors.bottom: parent.bottom
         spacing: root.dp(5)
 
-        Item {
+        FaceBar {
             width: parent.width
-            height: root.dp(root.large ? 10 : 7)
-
-            Rectangle {
-                anchors.fill: parent
-                radius: height / 2
-                color: Qt.alpha(root.foreground, 0.12)
-            }
-            Rectangle {
-                x: Math.round(parent.width * NihilStyle.clamp(root.from, 0, 1))
-                width: Math.min(parent.width - x, Math.max(0, parent.width * (root.to - root.from)))
-                height: parent.height
-                radius: height / 2
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: Qt.alpha(root.accent, 0.45) }
-                    GradientStop { position: 1; color: root.accent }
-                }
-            }
-            Rectangle {
-                x: Math.max(0, Math.min(parent.width - width, Math.round(parent.width * root.to - width / 2)))
-                anchors.verticalCenter: parent.verticalCenter
-                width: parent.height + root.dp(6)
-                height: width
-                radius: width / 2
-                color: root.foreground
-                border.width: root.dp(2)
-                border.color: root.accent
-            }
+            height: root.dp(root.large ? 8 : 6)
+            foreground: root.foreground
+            tint: root.accent
+            start: root.from
+            level: root.to
+            animated: false
         }
         Item {
             width: parent.width
@@ -192,7 +174,7 @@ NihilWidgetFace {
                 delegate: NText {
                     required property string modelData
                     required property int index
-                    x: Math.max(0, Math.min(parent.width - width, parent.width * index / 4 - width / 2))
+                    x: Math.round(Math.max(0, Math.min(parent.width - width, parent.width * index / 4 - width / 2)))
                     text: modelData
                     figures: true
                     font.pixelSize: root.dp(11)

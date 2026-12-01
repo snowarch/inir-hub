@@ -11,7 +11,7 @@ Rectangle {
 
     anchors.fill: parent
     anchors.margins: -root.gap
-    radius: root.round + root.gap
+    radius: Math.max(0, Math.min(root.round + root.gap, width / 2, height / 2))
     color: "transparent"
     border.width: Math.max(1, NihilStyle.s(2))
     border.color: NihilStyle.accent

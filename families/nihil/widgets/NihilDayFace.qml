@@ -104,6 +104,7 @@ NihilWidgetFace {
                 }
                 FaceBar {
                     width: parent.width
+                    implicitHeight: root.dp(5)
                     level: other.level
                     foreground: root.foreground
                     tint: Qt.alpha(root.accent, 0.72)

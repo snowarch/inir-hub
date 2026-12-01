@@ -15,7 +15,8 @@ MouseArea {
 
     implicitWidth: root.label.length > 0 ? row.implicitWidth + root.face.dp(22) : root.face.dp(32)
     implicitHeight: root.face.dp(32)
-    hoverEnabled: true
+    opacity: root.enabled ? 1 : 0.46
+    hoverEnabled: root.enabled
     cursorShape: Qt.PointingHandCursor
     acceptedButtons: Qt.LeftButton | Qt.RightButton
     activeFocusOnTab: true
@@ -26,7 +27,7 @@ MouseArea {
 
     Rectangle {
         anchors.fill: parent
-        radius: height / 2
+        radius: Math.min(width, height) / 2
         color: root.lit ? root.face.accent : Qt.alpha(root.face.foreground, root.pressed ? 0.2 : root.containsMouse ? 0.14 : 0.07)
         border.width: root.activeFocus ? 1 : 0
         border.color: root.face.accent

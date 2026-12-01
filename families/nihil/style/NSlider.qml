@@ -25,11 +25,11 @@ Item {
     readonly property bool pill: root.height >= NihilStyle.s(26)
     readonly property bool engaged: root.enabled && (hand.containsMouse || hand.pressed || root.activeFocus)
     readonly property bool hasKnob: !root.pill && root.knob
-    readonly property real knobSize: NihilStyle.s(hand.pressed ? 18 : 16)
+    readonly property real knobSize: Math.min(root.width, root.height, NihilStyle.s(hand.pressed ? 18 : 16))
     // Where the value runs: a knob stays whole inside the item, a pill's run keeps its round start.
-    readonly property real lead: root.pill ? root.height / 2 : root.hasKnob ? NihilStyle.s(9) : 0
+    readonly property real lead: Math.min(root.width / 2, root.pill ? root.height / 2 : root.hasKnob ? (Math.min(root.height, NihilStyle.s(18)) + NihilStyle.s(2)) / 2 : 0)
     readonly property real lane: Math.max(1, root.width - root.lead * 2)
-    readonly property real at: Math.round(root.lead + root.shown * root.lane)
+    readonly property real at: Math.max(root.lead, Math.min(root.width - root.lead, Math.round(root.lead + root.shown * root.lane)))
     readonly property real thickness: root.pill ? root.height : root.weight > 0 ? root.weight : NihilStyle.s(root.engaged ? 6 : 4)
 
     implicitWidth: NihilStyle.s(220)
@@ -64,7 +64,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
         height: root.thickness
-        radius: height / 2
+        radius: Math.min(width, height) / 2
         color: root.pill ? NihilStyle.fillHover : Qt.alpha(NihilStyle.text, root.engaged ? 0.2 : 0.14)
         Behavior on height { NumberAnimation { duration: NihilStyle.durationShort; easing.type: Easing.OutCubic } }
     }
@@ -81,16 +81,16 @@ Item {
     // The knob: paper on dark, white with a hairline on light, a soft shade under it.
     Rectangle {
         visible: root.hasKnob
-        x: root.at - width / 2
-        y: Math.round((root.height - height) / 2) + NihilStyle.s(1)
-        width: root.knobSize + NihilStyle.s(2)
+        x: Math.max(0, Math.min(root.width - width, root.at - width / 2))
+        y: Math.max(0, Math.min(root.height - height, Math.round((root.height - height) / 2) + NihilStyle.s(1)))
+        width: Math.min(root.width, root.height, root.knobSize + NihilStyle.s(2))
         height: width
         radius: width / 2
         color: Qt.alpha("#000000", NihilStyle.dark ? 0.35 : 0.14)
     }
     Rectangle {
         visible: root.hasKnob
-        x: root.at - width / 2
+        x: Math.max(0, Math.min(root.width - width, root.at - width / 2))
         y: Math.round((root.height - height) / 2)
         width: root.knobSize
         height: width
@@ -106,7 +106,7 @@ Item {
         anchors.fill: parent
         anchors.topMargin: -NihilStyle.s(6)
         anchors.bottomMargin: -NihilStyle.s(6)
-        hoverEnabled: true
+        hoverEnabled: root.enabled
         cursorShape: Qt.PointingHandCursor
         property real last: 0
         onPressed: event => hand.last = root.held(event.x)

@@ -1,45 +1,43 @@
 import QtQuick
 import qs.modules.nihil.style
 
-// How full something is: a rounded track, filled with the accent's light up to the level.
 Item {
     id: root
 
     property real level: 0
+    property real start: 0
     property color tint: NihilStyle.accent
     property color foreground: NihilStyle.text
-    readonly property bool lightFill: Qt.colorEqual(root.tint, NihilStyle.accent)
+    property bool animated: true
     readonly property real shown: Number.isFinite(root.level) ? NihilStyle.clamp(root.level, 0, 1) : 0
+    readonly property real origin: Number.isFinite(root.start) ? Math.min(root.shown, NihilStyle.clamp(root.start, 0, 1)) : 0
+    readonly property real radius: Math.max(0, Math.min(width, height) / 2)
+    readonly property real leading: Math.round(width * origin)
+    property real painted: shown
+    readonly property real trailing: Math.round(width * Math.max(origin, Math.min(1, painted)))
+    Behavior on painted {
+        enabled: root.animated && root.visible
+        NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic }
+    }
 
     implicitHeight: NihilStyle.s(6)
 
     Rectangle {
-        id: track
-        anchors.verticalCenter: parent.verticalCenter
-        width: parent.width
-        height: root.height
-        radius: height / 2
+        anchors.fill: parent
+        radius: root.radius
         color: Qt.alpha(root.foreground, 0.14)
     }
-    Item {
-        anchors.verticalCenter: parent.verticalCenter
-        width: Math.min(root.width, Math.max(0, Math.round(root.width * root.shown)))
-        height: track.height
-        clip: true
-        Behavior on width { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
 
-        Rectangle {
-            width: root.width
-            height: parent.height
-            radius: Math.min(width, height) / 2
-            color: root.tint
-            gradient: root.lightFill ? fill : null
-        }
-        Gradient {
-            id: fill
+    Rectangle {
+        x: root.leading
+        width: Math.max(0, Math.min(root.width - x, root.trailing - x))
+        height: root.height
+        radius: Math.min(width, height) / 2
+        visible: width > 0 && height > 0
+        gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: NihilStyle.highlight }
-            GradientStop { position: 1; color: NihilStyle.highlightTint }
+            GradientStop { position: 0; color: Qt.alpha(root.tint, root.tint.a * 0.65) }
+            GradientStop { position: 1; color: root.tint }
         }
     }
 }

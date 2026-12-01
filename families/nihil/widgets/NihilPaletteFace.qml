@@ -81,11 +81,12 @@ NihilWidgetFace {
                     id: tile
                     width: parent.width
                     height: parent.height - (label.visible ? label.height + root.dp(6) : 0)
-                    radius: root.dp(root.small ? 8 : 12)
+                    radius: Math.max(0, Math.min(width / 2, height / 2, root.dp(root.small ? 8 : 12)))
                     color: chip.hex.length > 0 ? chip.hex : Qt.alpha(root.foreground, 0.08)
                     border.width: 1
-                    border.color: Qt.alpha(root.foreground, 0.12)
-                    scale: chip.pressed ? 0.96 : chip.containsMouse ? 1.03 : 1
+                    border.color: Qt.alpha(root.foreground, chip.containsMouse ? 0.38 : 0.12)
+                    scale: chip.pressed ? 0.96 : 1
+                    Behavior on border.color { ColorAnimation { duration: NihilStyle.durationShort } }
                     Behavior on color { ColorAnimation { duration: NihilStyle.durationMedium } }
                     Behavior on scale { NumberAnimation { duration: NihilStyle.durationShort } }
 

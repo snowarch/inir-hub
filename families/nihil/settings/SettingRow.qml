@@ -129,7 +129,12 @@ Item {
 
     // A control wider than the room beside its name (three long choices) goes under the name, across the row.
     readonly property bool stacked: control.item !== null && (root.kind === "pieces" || (root.kind === "choice" || root.kind === "level" || root.kind === "text")
-        && labelText.implicitWidth + NihilStyle.s(52) + control.item.implicitWidth > root.width)
+        && labelMetrics.advanceWidth + NihilStyle.s(52) + control.item.implicitWidth > root.width)
+    TextMetrics {
+        id: labelMetrics
+        font: labelText.font
+        text: root.label
+    }
     readonly property real pad: NihilStyle.s(13)
 
     implicitHeight: root.stacked

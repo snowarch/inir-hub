@@ -9,7 +9,7 @@ Item {
     property string name: ""
     signal toggled()
 
-    readonly property real inset: NihilStyle.s(4)
+    readonly property real inset: Math.min(NihilStyle.s(4), width / 4, height / 4)
 
     implicitWidth: NihilStyle.s(46)
     implicitHeight: NihilStyle.s(26)
@@ -26,19 +26,20 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: height / 2
+        radius: Math.min(width, height) / 2
         color: root.on ? NihilStyle.accent : tap.containsMouse ? NihilStyle.fillPressed : NihilStyle.fillHover
         Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
     }
     Rectangle {
-        readonly property real side: root.height - root.inset * 2
-        x: root.on ? root.width - width - root.inset : root.inset
+        readonly property real side: Math.max(0, Math.min(root.height, root.width) - root.inset * 2)
+        x: Math.max(root.inset, Math.min(root.width - width - root.inset, position - (root.on ? width - side : 0)))
+        property real position: root.on ? root.width - side - root.inset : root.inset
         y: root.inset
-        width: side * (tap.pressed ? 1.25 : 1)
+        width: Math.min(root.width - root.inset * 2, side * (tap.pressed ? 1.25 : 1))
         height: side
-        radius: height / 2
+        radius: Math.min(width, height) / 2
         color: root.on ? NihilStyle.accentText : NihilStyle.textSecondary
-        Behavior on x { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutQuint } }
+        Behavior on position { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutQuint } }
         Behavior on width { NumberAnimation { duration: NihilStyle.durationShort } }
         Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
     }
@@ -47,7 +48,7 @@ Item {
     MouseArea {
         id: tap
         anchors.fill: parent
-        hoverEnabled: true
+        hoverEnabled: root.enabled
         cursorShape: Qt.PointingHandCursor
         onClicked: root.toggled()
     }

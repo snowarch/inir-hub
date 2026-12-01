@@ -124,6 +124,8 @@ NihilWidgetFace {
             anchors.rightMargin: root.dp(8)
             anchors.verticalCenter: leadKeys.verticalCenter
             visible: root.lead.id !== "stopwatch" && width > root.dp(4)
+            implicitHeight: root.dp(5)
+            animated: root.moving
             level: root.lead.level
             foreground: root.foreground
             tint: root.accent

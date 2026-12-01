@@ -100,6 +100,9 @@ NihilWidgetFace {
         }
         FaceBar {
             foreground: root.foreground
+            tint: root.accent
+            implicitHeight: root.dp(5)
+            animated: root.moving
             width: parent.width
             visible: root.length > 0
             level: root.position / Math.max(1, root.length)
