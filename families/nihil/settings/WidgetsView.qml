@@ -104,8 +104,8 @@ NScroller {
             x: NihilStyle.s(18)
             text: Translation.tr("Look")
             font.weight: Font.DemiBold
-            color: NihilStyle.textSecondary
-            font.pixelSize: NihilStyle.textSmall
+            color: NihilStyle.accent
+            font.pixelSize: NihilStyle.s(19)
         }
         Rectangle {
             width: parent.width
@@ -191,8 +191,8 @@ NScroller {
                 x: NihilStyle.s(18)
                 text: Translation.tr(section.modelData.title)
                 font.weight: Font.DemiBold
-                color: NihilStyle.textSecondary
-                font.pixelSize: NihilStyle.textSmall
+                color: NihilStyle.accent
+                font.pixelSize: NihilStyle.s(19)
             }
             Rectangle {
                 width: parent.width

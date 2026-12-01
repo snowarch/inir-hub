@@ -58,6 +58,9 @@ JsonObject {
         // Where each part stands: "start", "center", "end" or "off".
         property JsonObject parts: JsonObject {
             property string logo: "start"
+            property string focus: "off"
+            property string clipboard: "off"
+            property string wallpapers: "off"
             property string workspaces: "start"
             property string windows: "start"
             property string media: "center"
@@ -77,6 +80,7 @@ JsonObject {
     }
     // The dashboard: the one pane beside the bar that holds every page.
     property JsonObject dashboard: JsonObject {
+        property string presentation: "dashboard"
         // "full" names each page; "icons" keeps only their marks.
         property string sidebar: "full"
         // How much the desktop dims behind it.

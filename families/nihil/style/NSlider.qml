@@ -71,10 +71,10 @@ Item {
     // The run: from the start to the knob's centre, or for a pill to its end, never shorter than its own height.
     Rectangle {
         anchors.verticalCenter: parent.verticalCenter
-        width: root.pill ? Math.max(root.height, root.at + root.height / 2) : root.at
-        visible: width > 0
+        width: Math.max(0, Math.min(root.width, root.pill ? root.at + root.height / 2 : root.at))
+        visible: root.shown > 0 && width > 0
         height: track.height
-        radius: height / 2
+        radius: Math.min(width, height) / 2
         color: root.fillColor
         opacity: root.enabled ? 1 : 0.5
     }

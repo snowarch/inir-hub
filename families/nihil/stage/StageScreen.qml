@@ -46,7 +46,27 @@ Scope {
     // The page stays on the screen it opened on.
     readonly property string asked: NihilState.page
     property string page: ""
-    onAskedChanged: stage.page = stage.asked.length > 0 && (stage.page.length > 0 || stage.asksHere) ? stage.asked : ""
+    property bool individual: false
+    property real barAnchor: -1
+    property string section: ""
+    function followPresentation(): void {
+        if (!stage.page.length || !NihilState.page.length) return
+        stage.individual = NihilState.individual
+        stage.barAnchor = NihilState.barAnchor
+        stage.section = NihilState.controlSection
+    }
+    onPageChanged: stage.followPresentation()
+    function followPage(): void {
+        stage.page = stage.asked.length > 0 && (NihilState.askedOn.length > 0 ? stage.asksHere : stage.page.length > 0 || stage.asksHere) ? stage.asked : ""
+    }
+    onAskedChanged: stage.followPage()
+    Connections {
+        target: NihilState
+        function onAskedOnChanged(): void { stage.followPage() }
+        function onIndividualChanged(): void { stage.followPresentation() }
+        function onBarAnchorChanged(): void { stage.followPresentation() }
+        function onControlSectionChanged(): void { stage.followPresentation() }
+    }
 
     property bool powerHere: false
     readonly property bool powerAsked: NihilState.powerOpen && stage.panelOn("nPower")
@@ -130,7 +150,7 @@ Scope {
         Rectangle {
             anchors.fill: parent
             color: "#000000"
-            opacity: dashboardShown.value * (stage.nihil?.dashboard?.dim ?? 0.22)
+            opacity: stage.individual ? 0 : dashboardShown.value * (stage.nihil?.dashboard?.dim ?? 0.22)
             visible: opacity > 0.002
         }
 
@@ -179,8 +199,11 @@ Scope {
             readonly property real roomHeight: chassis.height - (stage.vertical ? chassis.gap * 2 : dashboardBox.lead + chassis.gap)
             width: Math.min(dashboardLoader.item?.implicitWidth ?? 0, dashboardBox.roomWidth)
             height: Math.min(dashboardLoader.item?.implicitHeight ?? 0, dashboardBox.roomHeight)
-            x: stage.edge === "left" ? dashboardBox.lead : stage.edge === "right" ? chassis.width - dashboardBox.lead - width : (chassis.width - width) / 2
-            y: stage.edge === "top" ? dashboardBox.lead : stage.edge === "bottom" ? chassis.height - dashboardBox.lead - height : (chassis.height - height) / 2
+            readonly property real along: stage.individual && stage.barAnchor >= 0 ? stage.barAnchor : (stage.vertical ? chassis.height : chassis.width) / 2
+            x: stage.edge === "left" ? dashboardBox.lead : stage.edge === "right" ? chassis.width - dashboardBox.lead - width
+                : Math.max(chassis.gap, Math.min(chassis.width - width - chassis.gap, along - width / 2))
+            y: stage.edge === "top" ? dashboardBox.lead : stage.edge === "bottom" ? chassis.height - dashboardBox.lead - height
+                : Math.max(chassis.gap, Math.min(chassis.height - height - chassis.gap, along - height / 2))
             visible: dashboardShown.value > 0.01
             // A rising pane grows out of the bar's side and comes the last few pixels from it.
             opacity: dashboardShown.fade
@@ -200,6 +223,8 @@ Scope {
                 sourceComponent: NihilDashboard {
                     screen: stage.modelData
                     page: stage.page
+                    individual: stage.individual
+                    section: stage.section
                     open: stage.page.length > 0
                     // Under "unfold" it rolls out of the bar and its words come a beat after the glass.
                     unfold: dashboardShown.reach

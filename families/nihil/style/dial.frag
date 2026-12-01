@@ -27,8 +27,8 @@ void main() {
     float t = (theta - gap) / span;
 
     float heart = R * 0.7;
-    vec4 color = trackColor * smoothstep(heart + 0.7, heart - 0.7, r);
-    float catchLine = exp(-pow((r - heart) / 0.8, 2.0)) * smoothstep(R * 0.2, -R * 0.7, p.y);
+    vec4 color = trackColor * (1.0 - smoothstep(heart - 0.7, heart + 0.7, r));
+    float catchLine = exp(-pow((r - heart) / 0.8, 2.0)) * (1.0 - smoothstep(-R * 0.7, R * 0.2, p.y));
     color += tickColor * catchLine * 0.8;
 
     if (t > -0.02 && t < 1.02) {
@@ -39,14 +39,15 @@ void main() {
         float outer = R * 0.98;
         float along = abs(f - n) / ticks * span * r;
         float half_ = major ? 1.15 : 0.8;
-        float cover = smoothstep(half_ + 0.6, half_ - 0.6, along)
-            * smoothstep(inner - 0.6, inner + 0.6, r) * smoothstep(outer + 0.6, outer - 0.6, r);
+        float cover = (1.0 - smoothstep(half_ - 0.6, half_ + 0.6, along))
+            * smoothstep(inner - 0.6, inner + 0.6, r) * (1.0 - smoothstep(outer - 0.6, outer + 0.6, r));
         cover *= step(0.0, n) * step(n, ticks);
-        float on = step(n / ticks, level + 0.0001) * step(0.0001, level);
-        color += mix(tickColor, fillColor, on) * cover * (1.0 - color.a);
-
-        float tip = exp(-pow((t - level) * span * r / (R * 0.2), 2.0)) * exp(-pow((r - R * 0.9) / (R * 0.12), 2.0));
-        color += fillColor * tip * 0.3 * step(0.0001, level) * (1.0 - color.a);
+        float on = step(n / ticks, clamp(level, 0.0, 1.0) + 0.0001) * step(0.0001, level);
+        float tip = exp(-pow((t - level) * span / 0.12, 2.0));
+        float emphasis = tip * on;
+        vec4 tick = mix(tickColor, fillColor, on);
+        tick = mix(tick, vec4(fillColor.rgb, 1.0), emphasis * 0.32);
+        color += tick * cover * (1.0 - color.a);
     }
     fragColor = color * qt_Opacity;
 }

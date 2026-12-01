@@ -21,13 +21,15 @@ FocusScope {
     // The page on show, and whether the dashboard is wanted at all.
     required property string page
     property bool open: false
+    property bool individual: false
+    property string section: ""
     // Room the dashboard may take on its screen.
     property real roomWidth: 1600
     property real roomHeight: 900
 
     readonly property var modules: Config.options?.nihil?.modules
     readonly property bool compact: (Config.options?.nihil?.dashboard?.sidebar ?? "full") === "icons"
-    readonly property real sideWidth: dashboard.compact ? NihilStyle.s(72) : NihilStyle.s(220)
+    readonly property real sideWidth: dashboard.individual ? 0 : dashboard.compact ? NihilStyle.s(72) : NihilStyle.s(220)
     readonly property real pad: NihilStyle.s(10)
 
     function panelOn(id: string): bool { return (Config.options?.enabledPanels ?? []).includes(id) }
@@ -55,8 +57,17 @@ FocusScope {
     property string carried: ""
     onPageChanged: if (dashboard.page.length > 0) dashboard.carried = dashboard.page
 
-    implicitWidth: Math.min(NihilStyle.s(Number(Config.options?.nihil?.dashboard?.width ?? 1180)), dashboard.roomWidth)
-    implicitHeight: Math.min(NihilStyle.s(Number(Config.options?.nihil?.dashboard?.height ?? 680)), dashboard.roomHeight)
+    readonly property var sizes: ({
+        apps: [800, 620],
+        control: dashboard.section === "ethernet" ? [380, 326]
+            : dashboard.section === "battery" ? [380, 360]
+            : dashboard.section.length ? [420, 490] : [660, 560],
+        today: [760, 600], media: [660, 420], focus: [760, 540],
+        clipboard: [720, 520], wallpapers: [920, 620]
+    })
+    readonly property var preferred: dashboard.sizes[dashboard.carried] ?? [660, 520]
+    implicitWidth: Math.min(NihilStyle.s(dashboard.individual ? preferred[0] : Number(Config.options?.nihil?.dashboard?.width ?? 1180)), dashboard.roomWidth)
+    implicitHeight: Math.min(NihilStyle.s(dashboard.individual ? preferred[1] : Number(Config.options?.nihil?.dashboard?.height ?? 680)), dashboard.roomHeight)
 
     readonly property alias glass: pane
     // It unfolds out of the bar on `from`: the pane grows from that side and the compositor's blur grows with it, so no
@@ -72,10 +83,10 @@ FocusScope {
     Keys.onEscapePressed: NihilState.dismiss()
     Keys.onPressed: event => {
         const ctrl = event.modifiers & Qt.ControlModifier
-        if (ctrl && (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)) {
+        if (!dashboard.individual && ctrl && (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)) {
             dashboard.step(event.key === Qt.Key_Backtab || (event.modifiers & Qt.ShiftModifier) ? -1 : 1)
             event.accepted = true
-        } else if (ctrl && (event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp)) {
+        } else if (!dashboard.individual && ctrl && (event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp)) {
             dashboard.step(event.key === Qt.Key_PageDown ? 1 : -1)
             event.accepted = true
         }
@@ -83,7 +94,7 @@ FocusScope {
     // Alt and a number, and Ctrl+F, are shortcuts of the window: they come before a field with the keys, which would
     // type the number. Ctrl+F takes the page's own search, or the search of the apps on a page with none.
     Repeater {
-        model: dashboard.open ? Math.min(9, dashboard.entries.length) : 0
+        model: dashboard.open && !dashboard.individual ? Math.min(9, dashboard.entries.length) : 0
         Item {
             id: chord
             required property int index
@@ -98,7 +109,7 @@ FocusScope {
         enabled: dashboard.open
         onActivated: {
             if (typeof pageLoader.item?.find === "function") pageLoader.item.find()
-            else NihilState.show("apps")
+            else if (!dashboard.individual) NihilState.show("apps")
         }
     }
     function step(by: int): void {
@@ -142,9 +153,10 @@ FocusScope {
             // The side: the pages, then the person and the ways out.
             Item {
                 id: side
+                visible: !dashboard.individual
                 x: dashboard.pad
                 y: dashboard.pad
-                width: dashboard.sideWidth - dashboard.pad
+                width: Math.max(0, dashboard.sideWidth - dashboard.pad)
                 height: parent.height - dashboard.pad * 2
 
                 Rectangle {
@@ -177,7 +189,7 @@ FocusScope {
                     Item { visible: !dashboard.compact; width: 1; height: NihilStyle.s(6) }
 
                     Repeater {
-                        model: dashboard.entries
+                        model: dashboard.individual ? [] : dashboard.entries
                         MouseArea {
                             id: row
                             required property var modelData
@@ -240,13 +252,12 @@ FocusScope {
                         width: parent.width
                         leftPadding: NihilStyle.s(6)
                         spacing: NihilStyle.s(10)
-                        Rectangle {
+                        ClippingRectangle {
                             id: avatar
                             width: NihilStyle.s(34)
                             height: width
                             radius: width / 2
                             color: NihilStyle.fillHover
-                            clip: true
                             NText {
                                 anchors.centerIn: parent
                                 visible: face.status !== Image.Ready
@@ -256,10 +267,11 @@ FocusScope {
                             Image {
                                 id: face
                                 anchors.fill: parent
-                                source: Directories.userAvatarSourcePrimary
+                                source: dashboard.individual ? "" : Directories.userAvatarSourcePrimary
                                 sourceSize: Qt.size(width * 2, height * 2)
                                 fillMode: Image.PreserveAspectCrop
                                 asynchronous: true
+                                retainWhileLoading: true
                                 visible: face.status === Image.Ready
                             }
                         }
@@ -331,6 +343,7 @@ FocusScope {
                     opacity: 0
                     onLoaded: {
                         pageLoader.item.screen = dashboard.screen
+                        if (dashboard.carried === "control") pageLoader.item.section = Qt.binding(() => dashboard.individual ? dashboard.section : "")
                         pageLoader.item.open = Qt.binding(() => dashboard.open && dashboard.page === dashboard.carried)
                         arrive.restart()
                         dashboard.forceActiveFocus()

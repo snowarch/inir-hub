@@ -20,7 +20,8 @@ ClippingRectangle {
         source: Wallpapers.effectiveWallpaperUrl
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
-        sourceSize.width: root.width
+        retainWhileLoading: true
+        sourceSize.width: Math.max(1, Math.ceil(root.width * 1.5))
     }
     // The words stay readable over any picture.
     Rectangle {

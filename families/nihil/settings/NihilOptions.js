@@ -136,6 +136,9 @@ var pages = [
                 screens("panel.screenList", "Screens", "With none marked it shows on all of them")
             ] },
             { title: "On the bar", module: "modules.panel", rows: [
+                choice("dashboard.presentation", "Panel mode", [["dashboard", "Dashboard"], ["individual", "Individual panels"]])
+            ] },
+            { title: "Placement", module: "modules.panel", rows: [
                 choice("panel.parts.logo", "Dashboard key", places),
                 choice("panel.parts.workspaces", "Workspaces", places),
                 choice("panel.parts.windows", "Open windows", places, "Middle click closes one, right click minimizes"),
@@ -143,7 +146,12 @@ var pages = [
                 choice("panel.parts.tray", "Tray", places),
                 choice("panel.parts.status", "Status", places, "Network, Bluetooth, sound and battery"),
                 choice("panel.parts.clock", "Clock", places),
-                choice("panel.parts.power", "Power", places),
+                choice("panel.parts.focus", "Focus", places),
+                choice("panel.parts.clipboard", "Clipboard", places),
+                choice("panel.parts.wallpapers", "Wallpapers", places),
+                choice("panel.parts.power", "Power", places)
+            ] },
+            { title: "Behaviour", module: "modules.panel", rows: [
                 when(choice("panel.workspaceStyle", "Workspaces as", [["dots", "Dots"], ["numbers", "Numbers"]]), "nihil.panel.parts.workspaces!=off"),
                 when(level("panel.windowsMax", "Windows shown", 1, 16, 1, "", "Fewer when the bar has no room"), "nihil.panel.parts.windows!=off"),
                 when(level("panel.trayMax", "Tray icons shown", 1, 16, 1, "", "The rest wait behind one key"), "nihil.panel.parts.tray!=off"),
@@ -308,7 +316,9 @@ var pages = [
                 toggle("modules.search", "Search"),
                 toggle("modules.appGrid", "App grid"),
                 toggle("modules.switcher", "Workspace switcher"),
-                toggle("modules.hotCorner", "Hot corner"),
+                toggle("modules.hotCorner", "Hot corner")
+            ] },
+            { title: "Controls", rows: [
                 toggle("modules.osd", "Volume and brightness popup"),
                 toggle("modules.notifications", "Notification popups")
             ] },

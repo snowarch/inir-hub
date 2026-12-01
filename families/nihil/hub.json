@@ -1,7 +1,14 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "4.4.0",
+  "version": "4.6.0",
   "changes": {
+    "4.6.0": [
+      "Wallpaper drafts apply when desktop editing finishes; controls and profile pictures have clean edges",
+      "Settings has contextual wallpaper headers, section navigation and clearer typography"
+    ],
+    "4.5.0": [
+      "Choose individual glass panels anchored to the bar, or keep the unified dashboard"
+    ],
     "4.4.0": [
       "Widget faces adapt to their actual card size, with clearer readings, controls, calendars and weather forecasts",
       "A desktop editing pane and shared widget settings keep the layout, appearance and options together"

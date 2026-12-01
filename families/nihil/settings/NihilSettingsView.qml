@@ -366,20 +366,30 @@ Item {
                         y: NihilStyle.s(12)
                         text: Translation.tr(entry.modelData.heading ?? "")
                         font.pixelSize: NihilStyle.textCaption
-                        color: NihilStyle.textTertiary
+                        font.weight: Font.DemiBold
+                        color: NihilStyle.textSecondary
                     }
                     Rectangle {
                         anchors.fill: parent
                         anchors.topMargin: entry.lead
-                        radius: height / 2
-                        color: entry.here ? NihilStyle.accent : NihilStyle.fillHover
+                        radius: NihilStyle.radiusSmall
+                        color: entry.here ? Qt.alpha(NihilStyle.accent, 0.15) : NihilStyle.fillHover
                         visible: entry.here || entry.containsMouse
                         Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
+                    }
+                    Rectangle {
+                        visible: entry.here
+                        x: 0
+                        y: entry.lead + NihilStyle.s(10)
+                        width: NihilStyle.s(3)
+                        height: NihilStyle.s(20)
+                        radius: width / 2
+                        color: NihilStyle.accent
                     }
                     Item {
                         anchors.fill: parent
                         anchors.topMargin: entry.lead
-                        NFocusRing { shown: entry.activeFocus; round: height / 2 }
+                        NFocusRing { shown: entry.activeFocus; round: NihilStyle.radiusSmall }
                     }
                     NIcon {
                         id: glyph
@@ -388,7 +398,7 @@ Item {
                         anchors.verticalCenterOffset: entry.lead / 2
                         text: entry.modelData.glyph ?? "tune"
                         size: NihilStyle.s(18)
-                        color: entry.here ? NihilStyle.accentText : NihilStyle.textSecondary
+                        color: entry.here ? NihilStyle.accent : NihilStyle.textSecondary
                     }
                     NText {
                         anchors.left: glyph.right
@@ -400,7 +410,7 @@ Item {
                         text: Translation.tr(entry.modelData.title)
                         elide: Text.ElideRight
                         font.pixelSize: NihilStyle.textBody
-                        color: entry.here ? NihilStyle.accentText : entry.containsMouse ? NihilStyle.text : NihilStyle.textSecondary
+                        color: entry.here ? NihilStyle.accent : entry.containsMouse ? NihilStyle.text : NihilStyle.textSecondary
                         font.weight: entry.here ? Font.DemiBold : Font.Medium
                     }
                 }
@@ -422,14 +432,14 @@ Item {
             id: banner
             y: NihilStyle.s(20)
             width: parent.width
-            height: NihilStyle.s(root.height < NihilStyle.s(650) ? 96 : 120)
+            height: NihilStyle.s(root.height < NihilStyle.s(650) ? 112 : 144)
             visible: root.query.length > 0 || root.page.view !== "home"
             reserve: controls.width
             glyph: root.query.length > 0 ? "search" : root.page.glyph ?? "tune"
             title: root.query.length > 0 ? Translation.tr("Results") : Translation.tr(root.page.title)
             summary: root.query.length === 0 ? Translation.tr(root.page.summary ?? "")
                 : root.found.length === 1 ? Translation.tr("1 option matches") : Translation.tr("%1 options match").arg(root.found.length)
-            seed: root.query.length > 0 ? 0.91 : (root.pageIndex * 0.173 + 0.21) % 1
+            pageId: root.query.length > 0 ? "search" : root.pageId
         }
 
         // How Settings is held: over the desktop or in its own window, and closed from here in either.
@@ -445,7 +455,7 @@ Item {
             id: controls
             anchors.right: parent.right
             anchors.rightMargin: NihilStyle.s(18)
-            y: NihilStyle.s(38)
+            y: NihilStyle.s(28)
             spacing: NihilStyle.s(2)
             z: 1
 

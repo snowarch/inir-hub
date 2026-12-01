@@ -10,7 +10,7 @@ Item {
     property string text: ""
     property real size: NihilStyle.s(20)
     property color color: NihilStyle.text
-    property real weight: 2
+    property real weight: 1.9
 
     readonly property string _ink: "rgb(" + Math.round(root.color.r * 255) + "," + Math.round(root.color.g * 255) + ","
         + Math.round(root.color.b * 255) + ")"
@@ -34,7 +34,8 @@ Item {
         sourceSize: Qt.size(root._px, root._px)
         source: visible ? Glyphs.url(root.text, root._ink, root.weight, root._px) : ""
         fillMode: Image.PreserveAspectFit
-        smooth: false
+        smooth: true
+        mipmap: false
     }
     Loader {
         anchors.centerIn: parent

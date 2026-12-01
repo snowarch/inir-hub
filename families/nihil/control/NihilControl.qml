@@ -20,12 +20,14 @@ Item {
 
     property var screen: null
     property bool open: false
+    property string section: ""
+    onSectionChanged: if (root.open) { root.from = null; root.page = root.section }
 
     // The list on show: "wifi", "bluetooth", "output" or "input". Empty is the controls themselves.
     property string page: ""
     // What held the keys when a list opened: they go back to it when the list closes.
     property Item from: null
-    onOpenChanged: if (!root.open) { root.from = null; root.page = "" }
+    onOpenChanged: { root.from = null; if (root.open) root.page = root.section }
     function show(page: string): void {
         root.from = root.Window.activeFocusItem
         root.page = page
@@ -235,7 +237,7 @@ Item {
         property string name: ""
 
         anchors.horizontalCenter: parent.horizontalCenter
-        width: Math.ceil(Math.min(routeName.implicitWidth + NihilStyle.s(46), NihilStyle.s(208)))
+        width: Math.ceil(Math.min(routeName.implicitWidth + NihilStyle.s(46), Math.min(NihilStyle.s(208), (root.inner - NihilStyle.s(32)) / (root.hasBrightness ? 3 : 2))))
         height: NihilStyle.s(32)
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
@@ -311,246 +313,258 @@ Item {
         anchors.margins: root.side
         visible: root.page.length > 0
         page: root.page
+        direct: root.section.length > 0
+        active: root.open
         onPicked: page => root.page = page
-        onBack: root.page = ""
+        onBack: { if (root.section.length > 0) NihilState.dismiss(); else root.page = "" }
     }
 
-    Column {
-        id: controls
-        x: root.side
-        y: Math.max(root.side, (root.height - controls.implicitHeight) / 2)
-        width: root.inner
+    NScroller {
+        anchors.fill: parent
         visible: root.page.length === 0
-        spacing: NihilStyle.s(20)
-
-        Row {
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: NihilStyle.s(40)
-            Column {
-                spacing: NihilStyle.s(6)
-                NDial {
-                    word: Translation.tr("Sound")
-                    glyph: root.muted ? "volume_off" : "volume_up"
-                    value: root.muted ? 0 : Audio.value
-                    keyed: true
-                    onTapped: if (Audio.sink?.audio) Audio.sink.audio.muted = !root.muted
-                    onMoved: value => Audio.setSinkVolume(value)
-                    TapHandler {
-                        acceptedButtons: Qt.RightButton
-                        onTapped: root.show("output")
-                    }
-                }
-                Route {
-                    readonly property var device: Audio.rawSink ?? Audio.sink
-                    name: device ? Audio.friendlyDeviceName(device) : Translation.tr("No output")
-                    onClicked: root.show("output")
-                }
-            }
-            Column {
-                spacing: NihilStyle.s(6)
-                NDial {
-                    word: Translation.tr("Microphone")
-                    glyph: Audio.source?.audio?.muted ? "mic_off" : "mic"
-                    value: Audio.source?.audio?.muted ? 0 : (Audio.source?.audio?.volume ?? 0)
-                    keyed: true
-                    onTapped: if (Audio.source?.audio) Audio.source.audio.muted = !Audio.source.audio.muted
-                    onMoved: value => { if (Audio.source?.audio) Audio.source.audio.volume = value }
-                    TapHandler {
-                        acceptedButtons: Qt.RightButton
-                        onTapped: root.show("input")
-                    }
-                }
-                Route {
-                    name: Audio.source ? Audio.friendlyDeviceName(Audio.source) : Translation.tr("No input")
-                    onClicked: root.show("input")
-                }
-            }
-            NDial {
-                visible: root.hasBrightness
-                word: Translation.tr("Brightness")
-                glyph: "light_mode"
-                value: root.monitor?.brightness ?? 0
-                onMoved: value => root.monitor?.setBrightness(Math.max(0.01, value))
-            }
-        }
-
-        Row {
+        sidePad: root.side
+        topPad: Math.max(root.side, Math.round((height - controls.implicitHeight) / 2))
+        bottomPad: topPad
+        Column {
+            id: controls
             width: parent.width
-            spacing: NihilStyle.spacing
-            Column {
-                width: (parent.width - NihilStyle.spacing) / 2
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: NihilStyle.spacing
-                Radio {
-                    // A PC on a cable with no Wi-Fi adapter shows its cable; a tap opens the network settings.
-                    readonly property bool cable: Network.ethernet && !Network.wifiDevice
-                    glyph: cable ? "lan" : Network.wifiEnabled ? "wifi" : "wifi_off"
-                    name: cable ? Translation.tr("Ethernet") : Translation.tr("Wi-Fi")
-                    note: cable ? (Network.online ? Translation.tr("Connected") : Network.offlineReason)
-                        : net.toggled ? (Network.networkName || Translation.tr("On")) : Translation.tr("Off")
-                    on: cable || net.toggled
-                    usable: cable || Network.wifiDevice
-                    listed: !cable
-                    onTapped: {
-                        if (!cable) return net.mainAction()
-                        NihilState.controlOpen = false
-                        net.altAction()
-                    }
-                    onOpened: root.show("wifi")
-                }
-                Radio {
-                    glyph: bt.toggled ? "bluetooth" : "bluetooth_disabled"
-                    name: Translation.tr("Bluetooth")
-                    note: !bt.available ? Translation.tr("None")
-                        : BluetoothStatus.connected ? BluetoothStatus.activeDeviceSummary(true)
-                        : bt.toggled ? Translation.tr("On") : Translation.tr("Off")
-                    on: bt.toggled
-                    usable: bt.available
-                    onTapped: bt.mainAction()
-                    onOpened: root.show("bluetooth")
-                }
-            }
-            Grid {
-                width: (parent.width - NihilStyle.spacing) / 2
-                anchors.verticalCenter: parent.verticalCenter
-                columns: 3
-                rowSpacing: NihilStyle.spacing
-                Key {
-                    glyph: "bedtime"
-                    word: Translation.tr("Night")
-                    on: night.toggled
-                    onTapped: night.mainAction()
-                }
-                Key {
-                    glyph: "bolt"
-                    word: Translation.tr("Awake")
-                    on: awake.toggled
-                    onTapped: awake.mainAction()
-                }
-                Key {
-                    glyph: "contrast"
-                    word: Translation.tr("Dark")
-                    on: NihilStyle.dark
-                    onTapped: {
-                        const dark = !NihilStyle.dark
-                        Config.setNestedValue("nihil.look.scheme", dark ? "dark" : "light")
-                        if (darkMode.toggled !== dark) darkMode.mainAction()
-                    }
-                }
-                Key {
-                    glyph: "flight"
-                    word: Translation.tr("Airplane")
-                    on: root.airplane
-                    usable: root.radios
-                    onTapped: {
-                        if (root.airplane) {
-                            Network.enableWifi(true)
-                            return
-                        }
-                        Network.enableWifi(false)
-                        if (Bluetooth.defaultAdapter)
-                            Bluetooth.defaultAdapter.enabled = false
-                    }
-                }
-                Key {
-                    glyph: "leaf"
-                    word: Translation.tr("Saver")
-                    on: profile.toggled
-                    usable: profile.available
-                    onTapped: profile.mainAction()
-                }
-                Key {
-                    glyph: "screenshot"
-                    word: Translation.tr("Snip")
-                    onTapped: {
-                        NihilState.controlOpen = false
-                        snip.mainAction()
-                    }
-                }
-            }
-        }
+            spacing: NihilStyle.s(20)
 
-        // What plays: its cover is the tile, darkened until the words read, with the round white key.
-        ClippingRectangle {
-            visible: !!root.player
-            width: parent.width
-            height: NihilStyle.s(112)
-            radius: NihilStyle.r(26)
-            color: NihilStyle.surface
-
-            Image {
-                id: cover
-                anchors.fill: parent
-                asynchronous: true
-                sourceSize.width: parent.width
-                fillMode: Image.PreserveAspectCrop
-                source: root.player?.trackArtUrl ?? ""
-            }
-            Rectangle {
-                anchors.fill: parent
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: Qt.alpha(NihilStyle.pictureShade, 0.86) }
-                    GradientStop { position: 1; color: Qt.alpha(NihilStyle.pictureShade, cover.status === Image.Ready ? 0.42 : 0.86) }
-                }
-            }
-            Column {
-                x: NihilStyle.s(22)
-                anchors.right: transport.left
-                anchors.rightMargin: NihilStyle.s(12)
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: NihilStyle.s(3)
-                NText {
-                    width: parent.width
-                    text: root.player?.trackTitle ?? ""
-                    font.pixelSize: NihilStyle.textLarge
-                    font.weight: Font.Medium
-                    color: NihilStyle.pictureInk
-                }
-                NText {
-                    width: parent.width
-                    text: root.player?.trackArtist ?? ""
-                    font.pixelSize: NihilStyle.textSmall
-                    color: Qt.alpha(NihilStyle.pictureInk, 0.7)
-                }
-            }
             Row {
-                id: transport
-                anchors.right: parent.right
-                anchors.rightMargin: NihilStyle.s(16)
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: NihilStyle.s(6)
-                Deck {
-                    glyph: "previous"
-                    Accessible.name: Translation.tr("Previous")
-                    onClicked: root.player?.previous()
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: NihilStyle.s(16)
+                Column {
+                    spacing: NihilStyle.s(6)
+                    NDial {
+                        width: Math.min(implicitWidth, (root.inner - NihilStyle.s(32)) / (root.hasBrightness ? 3 : 2))
+                        height: width
+                        word: Translation.tr("Sound")
+                        glyph: root.muted ? "volume_off" : "volume_up"
+                        value: root.muted ? 0 : Audio.value
+                        keyed: true
+                        onTapped: if (Audio.sink?.audio) Audio.sink.audio.muted = !root.muted
+                        onMoved: value => Audio.setSinkVolume(value)
+                        TapHandler {
+                            acceptedButtons: Qt.RightButton
+                            onTapped: root.show("output")
+                        }
+                    }
+                    Route {
+                        readonly property var device: Audio.rawSink ?? Audio.sink
+                        name: device ? Audio.friendlyDeviceName(device) : Translation.tr("No output")
+                        onClicked: root.show("output")
+                    }
                 }
-                Deck {
-                    solid: true
-                    glyph: root.player?.isPlaying ? "pause" : "play"
-                    Accessible.name: root.player?.isPlaying ? Translation.tr("Pause") : Translation.tr("Play")
-                    onClicked: root.player?.togglePlaying()
+                Column {
+                    spacing: NihilStyle.s(6)
+                    NDial {
+                        width: Math.min(implicitWidth, (root.inner - NihilStyle.s(32)) / (root.hasBrightness ? 3 : 2))
+                        height: width
+                        word: Translation.tr("Microphone")
+                        glyph: Audio.source?.audio?.muted ? "mic_off" : "mic"
+                        value: Audio.source?.audio?.muted ? 0 : (Audio.source?.audio?.volume ?? 0)
+                        keyed: true
+                        onTapped: if (Audio.source?.audio) Audio.source.audio.muted = !Audio.source.audio.muted
+                        onMoved: value => { if (Audio.source?.audio) Audio.source.audio.volume = value }
+                        TapHandler {
+                            acceptedButtons: Qt.RightButton
+                            onTapped: root.show("input")
+                        }
+                    }
+                    Route {
+                        name: Audio.source ? Audio.friendlyDeviceName(Audio.source) : Translation.tr("No input")
+                        onClicked: root.show("input")
+                    }
                 }
-                Deck {
-                    glyph: "next"
-                    Accessible.name: Translation.tr("Next")
-                    onClicked: root.player?.next()
+                NDial {
+                    visible: root.hasBrightness
+                    width: Math.min(implicitWidth, (root.inner - NihilStyle.s(32)) / 3)
+                    height: width
+                    word: Translation.tr("Brightness")
+                    glyph: "light_mode"
+                    value: root.monitor?.brightness ?? 0
+                    onMoved: value => root.monitor?.setBrightness(Math.max(0.01, value))
                 }
             }
-        }
 
-        Item {
-            width: parent.width
-            height: NihilStyle.s(36)
-            visible: root.machine.length > 0
-            NText {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.leftMargin: NihilStyle.s(4)
-                anchors.verticalCenter: parent.verticalCenter
-                text: root.machine
-                font.pixelSize: NihilStyle.textSmall
-                color: NihilStyle.textSecondary
+            Row {
+                width: parent.width
+                spacing: NihilStyle.spacing
+                Column {
+                    width: (parent.width - NihilStyle.spacing) / 2
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: NihilStyle.spacing
+                    Radio {
+                        // A PC on a cable with no Wi-Fi adapter shows its cable; a tap opens the network settings.
+                        readonly property bool cable: Network.ethernet && !Network.wifiDevice
+                        glyph: cable ? "lan" : Network.wifiEnabled ? "wifi" : "wifi_off"
+                        name: cable ? Translation.tr("Ethernet") : Translation.tr("Wi-Fi")
+                        note: cable ? (Network.online ? Translation.tr("Connected") : Network.offlineReason)
+                            : net.toggled ? (Network.networkName || Translation.tr("On")) : Translation.tr("Off")
+                        on: cable || net.toggled
+                        usable: cable || Network.wifiDevice
+                        listed: !cable
+                        onTapped: {
+                            if (!cable) return net.mainAction()
+                            NihilState.controlOpen = false
+                            net.altAction()
+                        }
+                        onOpened: root.show("wifi")
+                    }
+                    Radio {
+                        glyph: bt.toggled ? "bluetooth" : "bluetooth_disabled"
+                        name: Translation.tr("Bluetooth")
+                        note: !bt.available ? Translation.tr("None")
+                            : BluetoothStatus.connected ? BluetoothStatus.activeDeviceSummary(true)
+                            : bt.toggled ? Translation.tr("On") : Translation.tr("Off")
+                        on: bt.toggled
+                        usable: bt.available
+                        onTapped: bt.mainAction()
+                        onOpened: root.show("bluetooth")
+                    }
+                }
+                Grid {
+                    width: (parent.width - NihilStyle.spacing) / 2
+                    anchors.verticalCenter: parent.verticalCenter
+                    columns: 3
+                    rowSpacing: NihilStyle.spacing
+                    Key {
+                        glyph: "bedtime"
+                        word: Translation.tr("Night")
+                        on: night.toggled
+                        onTapped: night.mainAction()
+                    }
+                    Key {
+                        glyph: "bolt"
+                        word: Translation.tr("Awake")
+                        on: awake.toggled
+                        onTapped: awake.mainAction()
+                    }
+                    Key {
+                        glyph: "contrast"
+                        word: Translation.tr("Dark")
+                        on: NihilStyle.dark
+                        onTapped: {
+                            const dark = !NihilStyle.dark
+                            Config.setNestedValue("nihil.look.scheme", dark ? "dark" : "light")
+                            if (darkMode.toggled !== dark) darkMode.mainAction()
+                        }
+                    }
+                    Key {
+                        glyph: "flight"
+                        word: Translation.tr("Airplane")
+                        on: root.airplane
+                        usable: root.radios
+                        onTapped: {
+                            if (root.airplane) {
+                                Network.enableWifi(true)
+                                return
+                            }
+                            Network.enableWifi(false)
+                            if (Bluetooth.defaultAdapter)
+                                Bluetooth.defaultAdapter.enabled = false
+                        }
+                    }
+                    Key {
+                        glyph: "leaf"
+                        word: Translation.tr("Saver")
+                        on: profile.toggled
+                        usable: profile.available
+                        onTapped: profile.mainAction()
+                    }
+                    Key {
+                        glyph: "screenshot"
+                        word: Translation.tr("Snip")
+                        onTapped: {
+                            NihilState.controlOpen = false
+                            snip.mainAction()
+                        }
+                    }
+                }
+            }
+
+            // What plays: its cover is the tile, darkened until the words read, with the round white key.
+            ClippingRectangle {
+                visible: !!root.player
+                width: parent.width
+                height: NihilStyle.s(112)
+                radius: NihilStyle.r(26)
+                color: NihilStyle.surface
+
+                Image {
+                    id: cover
+                    anchors.fill: parent
+                    asynchronous: true
+                    sourceSize.width: parent.width
+                    fillMode: Image.PreserveAspectCrop
+                    source: root.open && root.page.length === 0 ? (root.player?.trackArtUrl ?? "") : ""
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: Qt.alpha(NihilStyle.pictureShade, 0.86) }
+                        GradientStop { position: 1; color: Qt.alpha(NihilStyle.pictureShade, cover.status === Image.Ready ? 0.42 : 0.86) }
+                    }
+                }
+                Column {
+                    x: NihilStyle.s(22)
+                    anchors.right: transport.left
+                    anchors.rightMargin: NihilStyle.s(12)
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: NihilStyle.s(3)
+                    NText {
+                        width: parent.width
+                        text: root.player?.trackTitle ?? ""
+                        font.pixelSize: NihilStyle.textLarge
+                        font.weight: Font.Medium
+                        color: NihilStyle.pictureInk
+                    }
+                    NText {
+                        width: parent.width
+                        text: root.player?.trackArtist ?? ""
+                        font.pixelSize: NihilStyle.textSmall
+                        color: Qt.alpha(NihilStyle.pictureInk, 0.7)
+                    }
+                }
+                Row {
+                    id: transport
+                    anchors.right: parent.right
+                    anchors.rightMargin: NihilStyle.s(16)
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: NihilStyle.s(6)
+                    Deck {
+                        glyph: "previous"
+                        Accessible.name: Translation.tr("Previous")
+                        onClicked: root.player?.previous()
+                    }
+                    Deck {
+                        solid: true
+                        glyph: root.player?.isPlaying ? "pause" : "play"
+                        Accessible.name: root.player?.isPlaying ? Translation.tr("Pause") : Translation.tr("Play")
+                        onClicked: root.player?.togglePlaying()
+                    }
+                    Deck {
+                        glyph: "next"
+                        Accessible.name: Translation.tr("Next")
+                        onClicked: root.player?.next()
+                    }
+                }
+            }
+
+            Item {
+                width: parent.width
+                height: NihilStyle.s(36)
+                visible: root.machine.length > 0
+                NText {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.leftMargin: NihilStyle.s(4)
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.machine
+                    font.pixelSize: NihilStyle.textSmall
+                    color: NihilStyle.textSecondary
+                }
             }
         }
     }

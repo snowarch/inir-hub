@@ -18,7 +18,7 @@ NScroller {
     // The screen's scale is the compositor's, though no group lists it.
     readonly property var scaleSpec: ({ comp: "display", key: "scale", kind: "choice", label: Translation.tr("Scale"), fallback: 1 })
 
-    spacing: NihilStyle.s(26)
+    spacing: NihilStyle.s(24)
     bottomPad: NihilStyle.s(32)
 
     Loader {
@@ -30,7 +30,30 @@ NScroller {
         }
     }
 
+    Flow {
+        width: root.innerWidth
+        visible: root.sections.length > 2
+        spacing: NihilStyle.s(6)
+        Repeater {
+            model: root.sections
+            delegate: NButton {
+                required property var modelData
+                required property int index
+                visible: {
+                    void sections.count
+                    return sections.itemAt(index)?.visible ?? true
+                }
+                label: Translation.tr(modelData.title)
+                tone: NihilStyle.fill
+                radius: NihilStyle.radiusSmall
+                height: NihilStyle.s(32)
+                onClicked: root.reveal(sections.itemAt(index))
+            }
+        }
+    }
+
     Repeater {
+        id: sections
         model: root.sections
 
         // A section: its name, then its rows pressed into the sheet together.
@@ -59,12 +82,22 @@ NScroller {
             width: root.innerWidth
             spacing: NihilStyle.s(10)
 
-            NText {
-                x: NihilStyle.s(18)
-                text: Translation.tr(section.modelData.title)
-                font.pixelSize: NihilStyle.textSmall
-                font.weight: Font.DemiBold
-                color: NihilStyle.textSecondary
+            Row {
+                x: NihilStyle.s(4)
+                spacing: NihilStyle.s(10)
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: NihilStyle.s(3)
+                    height: NihilStyle.s(18)
+                    radius: width / 2
+                    color: NihilStyle.accent
+                }
+                NDisplay {
+                    width: Math.max(0, section.width - NihilStyle.s(22))
+                    text: Translation.tr(section.modelData.title)
+                    size: NihilStyle.s(20)
+                    font.weight: Font.DemiBold
+                }
             }
 
             // Which screen the rows below set, with more than one.
@@ -118,25 +151,37 @@ NScroller {
 
             Rectangle {
                 width: section.width
-                height: rows.implicitHeight
-                radius: NihilStyle.r(22)
+                height: rows.implicitHeight + NihilStyle.s(12)
+                radius: NihilStyle.r(18)
                 color: NihilStyle.fill
                 border.width: 1
                 border.color: NihilStyle.border
 
                 Column {
                     id: rows
+                    y: NihilStyle.s(6)
                     x: NihilStyle.s(20)
                     width: parent.width - NihilStyle.s(40)
 
                     Repeater {
                         model: section.rows
 
-                        delegate: SettingRow {
+                        delegate: Column {
+                            id: optionRow
                             required property var modelData
+                            required property int index
                             width: rows.width
-                            option: modelData
-                            host: root.host
+                            SettingRow {
+                                width: parent.width
+                                option: optionRow.modelData
+                                host: root.host
+                            }
+                            Rectangle {
+                                width: parent.width
+                                height: 1
+                                visible: optionRow.index + 1 < section.rows.length
+                                color: NihilStyle.border
+                            }
                         }
                     }
                 }

@@ -130,7 +130,7 @@ Item {
     // A control wider than the room beside its name (three long choices) goes under the name, across the row.
     readonly property bool stacked: control.item !== null && (root.kind === "pieces" || (root.kind === "choice" || root.kind === "level" || root.kind === "text")
         && labelText.implicitWidth + NihilStyle.s(52) + control.item.implicitWidth > root.width)
-    readonly property real pad: NihilStyle.s(12)
+    readonly property real pad: NihilStyle.s(13)
 
     implicitHeight: root.stacked
         ? words.implicitHeight + control.height + root.pad * 2 + NihilStyle.s(10)
@@ -151,25 +151,27 @@ Item {
         id: words
         x: 0
         y: root.stacked ? root.pad : Math.round((root.height - implicitHeight) / 2)
-        width: (root.stacked ? root.width : control.x) - undo.width - NihilStyle.s(18)
+        width: Math.max(0, (root.stacked ? root.width : control.x) - (root.changed ? undo.width : 0) - NihilStyle.s(18))
 
-        spacing: NihilStyle.s(2)
+        spacing: NihilStyle.s(4)
 
         NText {
             id: labelText
             width: parent.width
             text: root.label
+            wrapMode: Text.Wrap
+            maximumLineCount: 2
             elide: Text.ElideRight
-            font.pixelSize: NihilStyle.textBody
+            font.pixelSize: NihilStyle.s(15)
             font.weight: Font.Medium
-            color: NihilStyle.text
+            color: root.changed ? NihilStyle.accent : NihilStyle.text
         }
         NText {
             width: parent.width
             visible: root.note.length > 0
             text: root.note
             wrapMode: Text.Wrap
-            maximumLineCount: 2
+            maximumLineCount: 3
             elide: Text.ElideRight
             font.pixelSize: NihilStyle.textSmall
             color: NihilStyle.textSecondary
@@ -287,8 +289,8 @@ Item {
                 horizontalAlignment: Text.AlignRight
                 text: root.figure(Number(root.value))
                 figures: true
-                font.weight: Font.Medium
-                color: root.changed ? NihilStyle.text : NihilStyle.textSecondary
+                color: NihilStyle.accent
+                font.weight: Font.DemiBold
             }
         }
     }

@@ -12,8 +12,8 @@ NiHiL is a desktop family for iNiR. Its idea is one sheet of glass in front of t
   on a light one it tints the paper with its colour.
 - **One accent.** What is chosen wears the accent, and nothing else does. It comes from the wallpaper or from a swatch
   you pick.
-- **One dashboard.** Apps, Control, Today, Media, Focus, Clipboard and Wallpapers are pages of the same sheet, never
-  separate windows. Alt and a number go to a page from anywhere in it, even from inside a search.
+- **One dashboard, or individual panels.** Apps, Control, Today, Media, Focus, Clipboard and Wallpapers share the same
+  services and controls. Alt and a number switch pages in the dashboard. Individual panels open beside their bar keys.
 - **The compositor moves the windows.** The overview is Niri's or Umbriel's own, so the windows in it are live. NiHiL
   dresses it: the search line, the dash, the workspace list and what stands behind it.
 - **Keys reach everything.** Each control shows a ring when the keys reach it. The arrows walk a page, Space or Enter
@@ -25,6 +25,13 @@ NiHiL is a desktop family for iNiR. Its idea is one sheet of glass in front of t
 Pick NiHiL in the family switcher. Click NiHiL's mark on the bar to open the dashboard, or click the clock, the status or
 the power key to open their own pages. Press Super to open the overview and type to search apps, windows and files;
 Super+Space opens the launcher.
+
+## Individual panels
+
+In **Settings → Bar → On the bar → Panel mode**, select **Individual panels**. Network, Bluetooth (when available),
+sound and battery (when available) open their own compact glass panes. Control, Today and Media open without the
+dashboard sidebar or a desktop dim. Focus, Clipboard and Wallpapers can also be placed on the bar.
+A second click, Escape or clicking outside closes the pane. The NiHiL mark still opens the full dashboard.
 
 ## Settings
 

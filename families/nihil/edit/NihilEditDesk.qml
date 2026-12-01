@@ -412,7 +412,7 @@ Scope {
                         NButton {
                             width: Math.floor((parent.width - parent.spacing) * 0.42)
                             label: Translation.tr("Cancel")
-                            enabled: DesktopEditHistory.changed
+                            enabled: DesktopEditHistory.changed || DesktopEditHistory.wallpaperDraft.length > 0
                             opacity: enabled ? 1 : 0.35
                             onClicked: DesktopEditHistory.cancel()
                         }
@@ -421,7 +421,7 @@ Scope {
                             icon: "check"
                             label: Translation.tr("Done")
                             highlighted: true
-                            onClicked: GlobalStates.setWidgetEditMode(false)
+                            onClicked: DesktopEditHistory.finish()
                         }
                     }
                 }

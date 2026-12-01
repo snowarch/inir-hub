@@ -2,78 +2,80 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell.Widgets
+import qs.services
 import qs.modules.nihil.style
 
-// The head of a page: its glyph on the accent, its name and what it holds, over NiHiL's own pattern. Each page draws its
-// own turn of the pattern, so a page is known by its look; the pattern flows from one turn to the next.
 ClippingRectangle {
     id: root
 
     property string glyph: "tune"
     property string title: ""
     property string summary: ""
-    property real seed: 0.37
-    // Room kept free on the right, where Settings' window buttons sit.
+    property string pageId: ""
     property real reserve: 0
 
     radius: NihilStyle.r(26)
-    color: NihilStyle.inset
+    color: NihilStyle.surface
+    readonly property bool detailed: width >= NihilStyle.s(540)
+    readonly property real artWidth: detailed ? Math.min(width * 0.37, NihilStyle.s(260)) : 0
 
-    NPattern {
+    Image {
         anchors.fill: parent
-        seed: root.seed
-        glow: 0.85
-        Behavior on seed { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+        source: Wallpapers.effectiveWallpaperUrl
+        asynchronous: true
+        retainWhileLoading: true
+        sourceSize.width: Math.max(1, Math.ceil(root.width * 1.5))
+        fillMode: Image.PreserveAspectCrop
     }
-    // The glyph again, large and faint, leaving the banner on the right.
-    NIcon {
-        anchors.right: parent.right
-        anchors.rightMargin: -NihilStyle.s(20)
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: -NihilStyle.s(34)
-        text: root.glyph
-        size: NihilStyle.s(156)
-        color: Qt.alpha(NihilStyle.text, 0.07)
-    }
-
     Rectangle {
-        id: disc
-        x: NihilStyle.s(26)
-        anchors.verticalCenter: parent.verticalCenter
-        width: NihilStyle.s(56)
-        height: width
-        radius: width / 2
-        color: NihilStyle.accent
-
-        NIcon {
-            anchors.centerIn: parent
-            text: root.glyph
-            size: NihilStyle.s(26)
-            color: NihilStyle.accentText
+        anchors.fill: parent
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: Qt.alpha(NihilStyle.pictureShade, 0.96) }
+            GradientStop { position: 0.55; color: Qt.alpha(NihilStyle.pictureShade, 0.84) }
+            GradientStop { position: 1; color: Qt.alpha(NihilStyle.pictureShade, 0.46) }
         }
     }
 
-    Column {
-        anchors.left: disc.right
-        anchors.leftMargin: NihilStyle.s(20)
+    BannerScene {
         anchors.right: parent.right
-        anchors.rightMargin: root.reserve + NihilStyle.s(20)
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: NihilStyle.s(4)
+        anchors.bottom: parent.bottom
+        anchors.rightMargin: NihilStyle.s(16)
+        anchors.bottomMargin: NihilStyle.s(12)
+        width: root.artWidth
+        height: Math.max(0, Math.min(root.height - NihilStyle.s(60), NihilStyle.s(104)))
+        visible: root.detailed
+        pageId: root.pageId
+        glyph: root.glyph
+    }
 
+    Column {
+        anchors.left: parent.left
+        anchors.leftMargin: NihilStyle.s(24)
+        anchors.right: parent.right
+        anchors.rightMargin: Math.max(root.reserve + NihilStyle.s(12), root.artWidth + NihilStyle.s(28))
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: NihilStyle.s(5)
+
+        NIcon {
+            text: root.glyph
+            size: NihilStyle.s(21)
+            color: NihilStyle.highlightTint
+        }
         NDisplay {
             width: parent.width
             text: root.title
-            size: NihilStyle.s(30)
+            size: NihilStyle.s(31)
+            color: NihilStyle.pictureInk
             font.weight: Font.DemiBold
-            font.letterSpacing: -NihilStyle.s(30) * 0.02
         }
         NText {
             width: parent.width
             text: root.summary
-            elide: Text.ElideRight
-            font.pixelSize: NihilStyle.textBody
-            color: NihilStyle.textSecondary
+            wrapMode: Text.Wrap
+            maximumLineCount: 2
+            font.pixelSize: NihilStyle.textSmall
+            color: Qt.alpha(NihilStyle.pictureInk, 0.75)
         }
     }
 }

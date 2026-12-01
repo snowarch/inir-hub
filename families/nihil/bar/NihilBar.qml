@@ -41,9 +41,9 @@ Item {
     readonly property var islandItems: [startIsland, centerIsland, endIsland]
 
     // The parts in their order along the bar, and the zone each one stands in.
-    readonly property var order: ["logo", "workspaces", "windows", "media", "tray", "status", "clock", "power"]
+    readonly property var order: ["logo", "workspaces", "windows", "media", "focus", "clipboard", "wallpapers", "tray", "status", "clock", "power"]
     readonly property var factory: ({ logo: "start", workspaces: "start", windows: "start", media: "center",
-                                      tray: "end", status: "end", clock: "end", power: "end" })
+                                      tray: "end", status: "end", clock: "end", power: "end", focus: "off", clipboard: "off", wallpapers: "off" })
     function placeOf(part: string): string {
         const asked = String(bar.panel?.parts?.[part] ?? bar.factory[part])
         return ["start", "center", "end"].includes(asked) ? asked : "off"
@@ -52,6 +52,15 @@ Item {
     readonly property var startParts: bar.partsIn("start")
     readonly property var centerParts: bar.partsIn("center")
     readonly property var endParts: bar.partsIn("end")
+
+    function openPart(which: string, item: Item, section: string): void {
+        const at = item.mapToItem(null, item.width / 2, item.height / 2)
+        NihilState.fromBar(which, bar.output, bar.vertical ? at.y : at.x, section)
+    }
+    function selected(which: string, section: string): bool {
+        return NihilState.page === which && NihilState.askedOn === bar.output
+            && (which !== "control" || NihilState.controlSection === section || !NihilState.separatePanels)
+    }
 
     function tell(item: var, text: string, on: bool): void {
         if (on) bar.hint = { text, item }
@@ -164,9 +173,12 @@ Item {
                 Layout.minimumHeight: slot.windowsPart && bar.vertical ? 0 : -1
                 Layout.maximumWidth: slot.windowsPart && !bar.vertical ? slot.implicitWidth : Number.POSITIVE_INFINITY
                 Layout.maximumHeight: slot.windowsPart && bar.vertical ? slot.implicitHeight : Number.POSITIVE_INFINITY
-                visible: slot.modelData !== "media" || !!MprisController.activePlayer
+                visible: slot.modelData === "media" ? (!!MprisController.activePlayer || NihilState.separatePanels) && (Config.options?.nihil?.modules?.media ?? true)
+                    : slot.modelData === "focus" ? (Config.options?.nihil?.modules?.focus ?? true)
+                    : slot.modelData === "clipboard" ? (Config.options?.enabledPanels ?? []).includes("nClipboard")
+                    : slot.modelData === "wallpapers" ? (Config.options?.enabledPanels ?? []).includes("nWallpapers") : true
                 sourceComponent: ({ logo: logoPart, workspaces: workspacesPart, windows: windowsPart, media: mediaPart,
-                                    tray: trayPart, status: statusPart, clock: clockPart, power: powerPart })[slot.modelData] ?? null
+                                    tray: trayPart, status: statusPart, clock: clockPart, power: powerPart, focus: focusPart, clipboard: clipboardPart, wallpapers: wallpapersPart })[slot.modelData] ?? null
             }
         }
         Item { visible: !zone.packEnd; Layout.fillWidth: !bar.vertical; Layout.fillHeight: bar.vertical }
@@ -219,11 +231,10 @@ Item {
         BarKey {
             id: logoKey
             name: Translation.tr("Dashboard")
-            highlighted: NihilState.dashboardOpen && NihilState.askedOn === bar.output
+            highlighted: NihilState.dashboardOpen && !NihilState.individual && NihilState.askedOn === bar.output
             onClicked: mouse => {
                 if (mouse.button === Qt.RightButton) NihilState.toggleOverview("windows")
-                else if (NihilState.dashboardOpen) NihilState.dismiss()
-                else { NihilState.askedOn = bar.output; NihilState.show(NihilState.lastPage) }
+                else bar.openPart("dashboard", logoKey, "")
             }
             NLogo {
                 anchors.centerIn: parent
@@ -371,13 +382,13 @@ Item {
             readonly property string title: MprisController.titleOf(media.player) || (media.player?.identity ?? "")
             readonly property string artist: MprisController.artistOf(media.player)
             readonly property string art: MprisController.artUrlOf(media.player) || (media.player?.trackArtUrl ?? "")
-            name: media.artist.length > 0 ? media.title + " · " + media.artist : media.title
-            highlighted: NihilState.mediaOpen
+            name: media.artist.length > 0 ? media.title + " · " + media.artist : media.title || Translation.tr("Media")
+            highlighted: bar.selected("media", "")
             implicitWidth: bar.vertical ? bar.key : Math.min(NihilStyle.s(300), line.implicitWidth + NihilStyle.s(16))
             onClicked: mouse => {
                 if (mouse.button === Qt.MiddleButton) media.player?.togglePlaying()
                 else if (mouse.button === Qt.RightButton) media.player?.next()
-                else NihilState.toggleOn("media", bar.output)
+                else bar.openPart("media", media, "")
             }
             onWheel: wheel => {
                 const sink = Audio.sink?.audio
@@ -415,7 +426,7 @@ Item {
                     visible: !bar.vertical
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(implicitWidth, NihilStyle.s(240))
-                    text: media.title
+                    text: media.title || Translation.tr("Media")
                     font.weight: Font.Medium
                     color: media.foreground
                 }
@@ -498,48 +509,127 @@ Item {
     // The status: network, Bluetooth, sound and battery in one key that opens Control; the wheel sets the volume.
     Component {
         id: statusPart
-        BarKey {
-            id: status
-            name: Translation.tr("Control")
-            highlighted: NihilState.controlOpen
-            implicitWidth: bar.vertical ? bar.key : machine.implicitWidth + NihilStyle.s(20)
-            implicitHeight: bar.vertical ? machine.implicitHeight + NihilStyle.s(20) : bar.key
-            onClicked: NihilState.toggleOn("control", bar.output)
-            onWheel: wheel => {
-                const sink = Audio.sink?.audio
-                if (sink) sink.volume = NihilStyle.clamp(sink.volume + (wheel.angleDelta.y > 0 ? 0.05 : -0.05), 0, 1)
+        Item {
+            id: statusContainer
+            implicitWidth: bar.vertical ? bar.key : NihilState.separatePanels ? individualKeys.implicitWidth : status.implicitWidth
+            implicitHeight: bar.vertical ? NihilState.separatePanels ? individualKeys.implicitHeight : status.implicitHeight : bar.key
+            BarKey {
+                id: status
+                anchors.fill: parent
+                visible: !NihilState.separatePanels
+                name: Translation.tr("Control")
+                highlighted: bar.selected("control", "")
+                implicitWidth: bar.vertical ? bar.key : machine.implicitWidth + NihilStyle.s(20)
+                implicitHeight: bar.vertical ? machine.implicitHeight + NihilStyle.s(20) : bar.key
+                onClicked: bar.openPart("control", status, "")
+                onWheel: wheel => {
+                    const sink = Audio.sink?.audio
+                    if (sink) sink.volume = NihilStyle.clamp(sink.volume + (wheel.angleDelta.y > 0 ? 0.05 : -0.05), 0, 1)
+                }
+                Grid {
+                    id: machine
+                    visible: !NihilState.separatePanels
+                    x: Math.round((parent.width - width) / 2)
+                    y: Math.round((parent.height - height) / 2)
+                    columns: bar.vertical ? 1 : -1
+                    rows: bar.vertical ? -1 : 1
+                    spacing: NihilStyle.s(9)
+                    NIcon {
+                        text: Network.ethernet ? "lan" : Network.wifiEnabled ? "wifi" : "wifi_off"
+                        size: NihilStyle.s(18)
+                        color: status.foreground
+                    }
+                    NIcon {
+                        visible: Bluetooth.defaultAdapter?.enabled ?? false
+                        text: BluetoothStatus.connected ? "bluetooth_connected" : "bluetooth"
+                        size: NihilStyle.s(18)
+                        color: status.foreground
+                    }
+                    NIcon {
+                        text: (Audio.sink?.audio?.muted ?? false) ? "volume_mute" : "volume_up"
+                        size: NihilStyle.s(18)
+                        color: status.foreground
+                    }
+                    NIcon {
+                        visible: Battery.available
+                        readonly property int step: Math.min(6, Math.floor(Battery.percentage * 7))
+                        text: Battery.isCharging ? "battery_charging_full" : Battery.percentage > 0.95 ? "battery_full" : "battery_" + step + "_bar"
+                        size: NihilStyle.s(18)
+                        color: Battery.isLowAndNotCharging && !status.highlighted ? NihilStyle.danger : status.foreground
+                    }
+                }
             }
             Grid {
-                id: machine
-                x: Math.round((parent.width - width) / 2)
-                y: Math.round((parent.height - height) / 2)
-                columns: bar.vertical ? 1 : -1
-                rows: bar.vertical ? -1 : 1
-                spacing: NihilStyle.s(9)
-                NIcon {
-                    text: Network.ethernet ? "lan" : Network.wifiEnabled ? "wifi" : "wifi_off"
-                    size: NihilStyle.s(18)
-                    color: status.foreground
-                }
-                NIcon {
-                    visible: Bluetooth.defaultAdapter?.enabled ?? false
-                    text: BluetoothStatus.connected ? "bluetooth_connected" : "bluetooth"
-                    size: NihilStyle.s(18)
-                    color: status.foreground
-                }
-                NIcon {
-                    text: (Audio.sink?.audio?.muted ?? false) ? "volume_mute" : "volume_up"
-                    size: NihilStyle.s(18)
-                    color: status.foreground
-                }
-                NIcon {
-                    visible: Battery.available
-                    readonly property int step: Math.min(6, Math.floor(Battery.percentage * 7))
-                    text: Battery.isCharging ? "battery_charging_full" : Battery.percentage > 0.95 ? "battery_full" : "battery_" + step + "_bar"
-                    size: NihilStyle.s(18)
-                    color: Battery.isLowAndNotCharging && !status.highlighted ? NihilStyle.danger : status.foreground
+                id: individualKeys
+                anchors.centerIn: parent
+                visible: NihilState.separatePanels
+                columns: bar.vertical ? 1 : 5
+                spacing: NihilStyle.s(2)
+                Repeater {
+                    model: ["network", "bluetooth", "output", "battery", "control"]
+                    BarKey {
+                        id: direct
+                        required property string modelData
+                        readonly property string section: modelData === "network" ? (Network.ethernet && !Network.wifiDevice ? "ethernet" : "wifi")
+                            : modelData === "control" ? "" : modelData
+                        visible: modelData === "bluetooth" ? BluetoothStatus.available : modelData === "battery" ? Battery.available : true
+                        width: bar.vertical ? bar.key : NihilStyle.s(34)
+                        height: bar.vertical ? NihilStyle.s(34) : bar.key
+                        glyph: {
+                            switch (modelData) {
+                            case "network": return Network.ethernet ? "lan" : Network.wifiEnabled ? "wifi" : "wifi_off"
+                            case "bluetooth": return BluetoothStatus.connected ? "bluetooth_connected" : BluetoothStatus.enabled ? "bluetooth" : "bluetooth_disabled"
+                            case "output": return Audio.sink?.audio?.muted ? "volume_mute" : "volume_up"
+                            case "battery": return Battery.isCharging ? "battery_charging_full" : Battery.percentage > 0.95 ? "battery_full" : "battery_" + Math.min(6, Math.floor(Battery.percentage * 7)) + "_bar"
+                            default: return "tune"
+                            }
+                        }
+                        name: modelData === "network" ? Translation.tr("Network")
+                            : modelData === "bluetooth" ? Translation.tr("Bluetooth")
+                            : modelData === "output" ? Translation.tr("Sound")
+                            : modelData === "battery" ? Translation.tr("Battery") : Translation.tr("Control")
+                        highlighted: bar.selected("control", direct.section)
+                        onClicked: bar.openPart("control", direct, direct.section)
+                        onWheel: wheel => {
+                            if (direct.section === "output") {
+                                const sink = Audio.sink?.audio
+                                if (sink) sink.volume = NihilStyle.clamp(sink.volume + (wheel.angleDelta.y > 0 ? 0.05 : -0.05), 0, 1)
+                            } else wheel.accepted = false
+                        }
+                    }
                 }
             }
+        }
+    }
+
+    Component {
+        id: focusPart
+        BarKey {
+            id: focusKey
+            glyph: "timer"
+            name: Translation.tr("Focus")
+            highlighted: bar.selected("focus", "")
+            onClicked: bar.openPart("focus", focusKey, "")
+        }
+    }
+    Component {
+        id: clipboardPart
+        BarKey {
+            id: clipKey
+            glyph: "clipboard"
+            name: Translation.tr("Clipboard")
+            highlighted: bar.selected("clipboard", "")
+            onClicked: bar.openPart("clipboard", clipKey, "")
+        }
+    }
+    Component {
+        id: wallpapersPart
+        BarKey {
+            id: wallKey
+            glyph: "image"
+            name: Translation.tr("Wallpapers")
+            highlighted: bar.selected("wallpapers", "")
+            onClicked: bar.openPart("wallpapers", wallKey, "")
         }
     }
 
@@ -550,11 +640,11 @@ Item {
         BarKey {
             id: clock
             name: DateTime.date
-            highlighted: NihilState.todayOpen
+            highlighted: bar.selected("today", "")
             readonly property var parts: String(DateTime.time).split(":")
             implicitWidth: bar.vertical ? bar.key : wide.implicitWidth + NihilStyle.s(24)
             implicitHeight: bar.vertical ? tall.implicitHeight + NihilStyle.s(18) : bar.key
-            onClicked: NihilState.toggleOn("today", bar.output)
+            onClicked: bar.openPart("today", clock, "")
             Column {
                 id: tall
                 anchors.centerIn: parent

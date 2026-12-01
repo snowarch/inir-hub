@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell.Bluetooth
 import qs.services
 import qs.modules.common
+import qs.modules.common.models.quickToggles
 import qs.modules.nihil.style
 
 // What a control leads to, on the same pane: the Wi-Fi networks, the Bluetooth devices, or the sound outputs and inputs.
@@ -12,11 +13,19 @@ Item {
     id: root
 
     property string page: ""
+    property bool direct: false
+    property bool active: true
+    readonly property bool ethernet: root.page === "ethernet"
+    readonly property bool battery: root.page === "battery"
+    readonly property var audioDevice: root.page === "input" ? Audio.source : Audio.sink
+    readonly property bool muted: root.audioDevice?.audio?.muted ?? false
+
+    PowerProfilesToggle { id: powerProfile }
 
     readonly property bool wifi: root.page === "wifi"
     readonly property bool bluetooth: root.page === "bluetooth"
     readonly property bool sound: root.page === "output" || root.page === "input"
-    readonly property bool live: root.visible && root.page.length > 0
+    readonly property bool live: root.active && root.visible && root.page.length > 0
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property bool searching: (root.wifi && Network.wifiEnabled && Network.wifiScanning)
         || (root.bluetooth && (root.adapter?.discovering ?? false))
@@ -76,18 +85,18 @@ Item {
         NButton {
             id: backKey
             anchors.verticalCenter: parent.verticalCenter
-            icon: "chevron_left"
+            icon: root.direct ? "close" : "chevron_left"
             radius: width / 2
-            Accessible.name: Translation.tr("Back")
+            Accessible.name: Translation.tr(root.direct ? "Close" : "Back")
             onClicked: root.back()
         }
         NText {
             anchors.left: backKey.right
             anchors.leftMargin: NihilStyle.s(8)
-            anchors.right: radio.left
+            anchors.right: radio.visible ? radio.left : parent.right
             anchors.verticalCenter: parent.verticalCenter
             visible: !root.sound
-            text: root.wifi ? Translation.tr("Wi-Fi") : Translation.tr("Bluetooth")
+            text: root.ethernet ? Translation.tr("Ethernet") : root.battery ? Translation.tr("Battery") : root.wifi ? Translation.tr("Wi-Fi") : Translation.tr("Bluetooth")
             font.pixelSize: NihilStyle.textLarge
             font.weight: Font.Medium
         }
@@ -108,7 +117,7 @@ Item {
             id: radio
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            visible: !root.sound
+            visible: root.wifi || root.bluetooth
             on: root.wifi ? Network.wifiEnabled : (root.adapter?.enabled ?? false)
             onToggled: {
                 if (root.wifi)
@@ -119,10 +128,110 @@ Item {
         }
     }
 
+    Row {
+        id: volume
+        anchors.top: head.bottom
+        anchors.topMargin: NihilStyle.s(12)
+        width: parent.width
+        height: visible ? NihilStyle.s(48) : 0
+        spacing: NihilStyle.s(10)
+        visible: root.direct && root.sound
+        NButton {
+            id: muteKey
+            anchors.verticalCenter: parent.verticalCenter
+            icon: root.page === "input" ? (root.muted ? "mic_off" : "mic") : (root.muted ? "volume_off" : "volume_up")
+            highlighted: root.muted
+            enabled: Boolean(root.audioDevice?.audio)
+            Accessible.name: Translation.tr("Mute")
+            onClicked: if (root.audioDevice?.audio) root.audioDevice.audio.muted = !root.muted
+        }
+        NSlider {
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.max(0, parent.width - muteKey.width - percent.width - parent.spacing * 2)
+            name: Translation.tr("Volume")
+            value: root.muted ? 0 : (root.audioDevice?.audio?.volume ?? 0)
+            enabled: Boolean(root.audioDevice?.audio)
+            onMoved: value => {
+                if (root.page === "output") Audio.setSinkVolume(value)
+                else if (root.audioDevice?.audio) root.audioDevice.audio.volume = value
+            }
+        }
+        NText {
+            id: percent
+            anchors.verticalCenter: parent.verticalCenter
+            text: Math.round((root.muted ? 0 : root.audioDevice?.audio?.volume ?? 0) * 100) + "%"
+            figures: true
+            color: NihilStyle.textSecondary
+        }
+    }
+
+    Column {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: head.bottom
+        anchors.topMargin: NihilStyle.s(24)
+        spacing: NihilStyle.s(16)
+        visible: root.ethernet
+        NIcon { text: "lan"; size: NihilStyle.s(42); color: NihilStyle.accent }
+        NDisplay { width: parent.width; size: NihilStyle.s(32); text: Network.online ? Translation.tr("Connected") : Translation.tr("Offline") }
+        NText { width: parent.width; wrapMode: Text.Wrap; text: Network.networkName || Network.offlineReason || Translation.tr("Ethernet"); color: NihilStyle.textSecondary }
+        NButton {
+            width: parent.width
+            icon: "gear"
+            label: Translation.tr("Network Settings")
+            onClicked: { root.back(); AppLauncher.launchNetworkSettings(true) }
+        }
+    }
+
+    Column {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: head.bottom
+        anchors.topMargin: NihilStyle.s(24)
+        spacing: NihilStyle.s(16)
+        visible: root.battery
+        NIcon { text: Battery.isCharging ? "battery_charging_full" : "battery_full"; size: NihilStyle.s(40); color: Battery.isLowAndNotCharging ? NihilStyle.danger : NihilStyle.accent }
+        NDisplay { width: parent.width; size: NihilStyle.s(62); text: Math.round(Battery.percentage * 100) + "%" }
+        NText {
+            width: parent.width
+            text: {
+                if (Battery.isFull) return Translation.tr("Fully charged")
+                const seconds = Battery.isCharging ? Battery.timeToFull : Battery.timeToEmpty
+                if (!(seconds > 0)) return Battery.isCharging ? Translation.tr("Charging") : Translation.tr("On battery")
+                const minutes = Math.round(seconds / 60)
+                const duration = minutes >= 60 ? Translation.tr("%1 h %2 min").arg(Math.floor(minutes / 60)).arg(minutes % 60)
+                    : Translation.tr("%1 min").arg(minutes)
+                return Battery.isCharging ? Translation.tr("%1, full in %2").arg(Translation.tr("Charging")).arg(duration)
+                    : Translation.tr("%1, %2 left").arg(Translation.tr("On battery")).arg(duration)
+            }
+            color: NihilStyle.textSecondary
+        }
+        Rectangle {
+            width: parent.width
+            height: NihilStyle.s(6)
+            radius: height / 2
+            color: NihilStyle.fillHover
+            Rectangle {
+                width: parent.width * Math.max(0, Math.min(1, Battery.percentage))
+                height: parent.height
+                radius: height / 2
+                color: Battery.isLowAndNotCharging ? NihilStyle.danger : NihilStyle.accent
+            }
+        }
+        NButton {
+            width: parent.width
+            visible: powerProfile.available
+            icon: powerProfile.icon
+            label: powerProfile.statusText === "Power Saver" ? Translation.tr("Saver") : powerProfile.statusText === "Performance" ? Translation.tr("Performance") : Translation.tr("Balanced")
+            onClicked: powerProfile.mainAction()
+        }
+    }
+
     ListView {
         id: list
+        visible: !root.ethernet && !root.battery
         x: -root.room
-        y: head.height + NihilStyle.spacing - root.room
+        y: (volume.visible ? volume.y + volume.height : head.height) + NihilStyle.spacing - root.room
         width: parent.width + root.room * 2
         height: parent.height - y
         leftMargin: root.room
@@ -147,7 +256,7 @@ Item {
         anchors.horizontalCenter: list.horizontalCenter
         y: list.y + (list.height - height) / 2
         width: parent.width
-        visible: list.count === 0
+        visible: list.visible && list.count === 0
         spacing: NihilStyle.s(8)
 
         NIcon {

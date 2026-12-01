@@ -80,13 +80,51 @@ Singleton {
     }
     // The screen whose bar asked for what is open; empty is the screen with the keys.
     property string askedOn: ""
+    readonly property bool separatePanels: root.nihil?.dashboard?.presentation === "individual"
+    property bool forceDashboard: false
+    readonly property bool individual: root.separatePanels && !root.forceDashboard
+    property real barAnchor: -1
+    property string controlSection: ""
+
+    function availablePage(which: string): bool {
+        const enabled = Config.options?.enabledPanels ?? []
+        switch (which) {
+        case "apps": return enabled.includes("nOverview")
+        case "control": return enabled.includes("nControl")
+        case "today": return enabled.includes("nToday")
+        case "clipboard": return enabled.includes("nClipboard")
+        case "wallpapers": return enabled.includes("nWallpapers")
+        case "media": return root.nihil?.modules?.media ?? true
+        case "focus": return root.nihil?.modules?.focus ?? true
+        default: return false
+        }
+    }
+
+    function fromBar(which: string, output: string, anchor: real, section: string): void {
+        const unified = which === "dashboard"
+        const target = unified ? (root.availablePage(root.lastPage) ? root.lastPage : root.pages.find(page => root.availablePage(page)) ?? "") : which
+        if (!root.availablePage(target)) return
+        if (root.page === target && root.askedOn === output && (!root.separatePanels || root.forceDashboard === unified)
+                && (target !== "control" || root.controlSection === section)) {
+            root.dismiss()
+            return
+        }
+        root.askedOn = output
+        root.barAnchor = anchor
+        root.forceDashboard = unified
+        root.controlSection = section
+        root.show(target)
+    }
     function toggleOn(which: string, output: string): void {
         root.askedOn = output
+        root.barAnchor = -1
+        root.forceDashboard = false
+        root.controlSection = ""
         root.toggle(which)
     }
     onPageChanged: {
         if (root.page.length > 0) root.lastPage = root.page
-        else if (!root.powerOpen) root.askedOn = ""
+        else if (!root.powerOpen) { root.askedOn = ""; root.barAnchor = -1; root.forceDashboard = false; root.controlSection = "" }
     }
     // A click beside the sheet, or Escape.
     function dismiss(): void {
@@ -204,7 +242,7 @@ Singleton {
         case "focus": root.focusOpen = !root.focusOpen; break
         case "clipboard": GlobalStates.clipboardOpen = !GlobalStates.clipboardOpen; break
         case "wallpapers": GlobalStates.wallpaperSelectorOpen = !root.wallpapersOpen; break
-        case "dashboard": if (root.dashboardOpen) root.dismiss(); else root.show(root.lastPage); break
+        case "dashboard": if (root.dashboardOpen && !root.individual) root.dismiss(); else { root.forceDashboard = true; root.controlSection = ""; root.show(root.lastPage) } break
         case "power": GlobalStates.sessionOpen = !GlobalStates.sessionOpen; break
         }
     }
