@@ -215,7 +215,7 @@ ContentPage {
     function _customMediaFolderUrl(path: string): string {
         const value = String(path ?? "")
         if (!value) return ""
-        return value.startsWith("file:") ? value : "file://" + value
+        return FileUtils.fileUrl(value)
     }
 
     function _refreshCustomMediaFolderInventory(): void {
