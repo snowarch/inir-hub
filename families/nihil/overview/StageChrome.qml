@@ -25,7 +25,11 @@ PanelWindow {
 
     readonly property var nihil: Config.options?.nihil
     readonly property var modules: root.nihil?.modules
-    readonly property bool panelShown: (root.modules?.panel ?? true) && (root.nihil?.panel?.visibility ?? "always") !== "hidden"
+    readonly property var barOutputs: Array.from(root.nihil?.panel?.screenList ?? [])
+    readonly property bool panelShown: (Config.options?.enabledPanels ?? []).includes("nBar") && (root.modules?.panel ?? true)
+        && (GlobalStates.barOpen ?? true) && !GlobalStates.widgetEditMode && !GameMode.hasFullscreenOnOutput(root.output)
+        && (root.barOutputs.length === 0 || root.barOutputs.includes(root.output))
+        && (root.nihil?.panel?.visibility ?? "always") !== "hidden"
     // The bar stays beside the overview, which keeps clear of its edge.
     readonly property real bar: root.panelShown ? NihilStyle.barSpace : 0
     readonly property real top: NihilStyle.barEdge === "top" ? root.bar : 0
@@ -67,6 +71,7 @@ PanelWindow {
     WlrLayershell.namespace: "quickshell:nihil-stage"
     anchors { top: true; bottom: true; left: true; right: true }
     mask: Region {
+        Region { item: menu.visible ? menu : null }
         Region { item: entryGlass }
         Region { item: dash }
         Region { item: index }
@@ -74,7 +79,7 @@ PanelWindow {
     BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur && root.open ? glassZone : null
     Region {
         id: glassZone
-        regions: [entryGlass.region, dash.region]
+        regions: [entryGlass.region, dash.region, menu.region]
     }
 
     // The keys come from the sheet, which holds them through the overview and the launcher a letter opens.
@@ -118,7 +123,7 @@ PanelWindow {
         const list = root.activeWindows
         if (list.length === 0) return
         const at = list.findIndex(win => win.id === root.activeWindowId)
-        NiriService.focusWindow(list[(at + by + list.length) % list.length].id)
+        NiriService.focusWindow(list[at < 0 ? (by < 0 ? list.length - 1 : 0) : (at + by + list.length) % list.length].id)
     }
 
     Item {

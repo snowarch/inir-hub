@@ -92,13 +92,16 @@ var pages = [
         id: "appearance", summary: "Colour, glass, shape and type", title: "Appearance", glyph: "palette",
         sections: [
             { title: "Colour", rows: [
-                choice("look.scheme", "Scheme", [["dark", "Dark"], ["light", "Light"]]),
-                choice("look.accent", "Accent", [["white", "White"], ["blue", "Blue"], ["green", "Green"], ["orange", "Orange"], ["yellow", "Yellow"], ["wallpaper", "From the wallpaper"]], "Colours the active page, workspace and button")
+                choice("look.scheme", "Scheme", [["dark", "Dark"], ["light", "Light"], ["auto", "Automatic"]]),
+                choice("look.accent", "Accent", [["white", "White"], ["blue", "Blue"], ["green", "Green"], ["orange", "Orange"], ["yellow", "Yellow"], ["wallpaper", "From the wallpaper"], ["custom", "Custom"]], "Colours the active page, workspace and button"),
+                { type: "color", key: "look.customAccent", label: "Custom", note: "" }
             ] },
             { title: "Glass", rows: [
                 choice("look.material", "Material", [["smoke", "Smoked"], ["frost", "Frosted"], ["fluted", "Fluted"], ["prism", "Prism"]]),
                 when(level("look.ribWidth", "Rib width", 6, 32, 1, "px"), "nihil.look.material=fluted"),
                 level("look.glass", "Opacity", 0, 1, 0.01, "percent"),
+                level("look.tint", "Tint", 0, 1, 0.01, "percent"),
+                level("look.shadow", "Shadow", 0, 1, 0.01, "percent"),
                 toggle("look.blur", "Blur what is behind"),
                 level("look.grain", "Grain", 0, 1, 0.01, "percent"),
                 level("look.edgeLight", "Edge light", 0, 1, 0.01, "percent"),
@@ -245,6 +248,7 @@ var pages = [
                 level("dock.iconSize", "Icon size", 16, 96, 1, "px"),
                 level("dock.magnify", "Swell under the pointer", 0, 1, 0.05, "percent"),
                 toggle("dock.previews", "Window previews", "Resting on an icon shows its windows"),
+                level("dock.previewDelay", "Hover delay", 0, 1200, 50, "ms"),
                 toggle("dock.clickMinimizes", "Click the app in front to hide it"),
                 toggle("dock.appGrid", "App grid key"),
                 choice("dock.tone", "Tone", [["default", "Glass"], ["light", "Light"], ["dark", "Dark"]]),
@@ -324,6 +328,7 @@ var pages = [
             ] },
             { title: "Dashboard", rows: [
                 choice("dashboard.sidebar", "Sidebar", [["full", "Icons and names"], ["icons", "Icons only"]]),
+                choice("dashboard.alignment", "Alignment", [["start", "Start"], ["center", "Center"], ["end", "End"]]),
                 level("dashboard.width", "Width", 860, 1600, 10, "px"),
                 level("dashboard.height", "Height", 520, 960, 10, "px"),
                 level("dashboard.dim", "Dim the desktop behind", 0, 0.6, 0.01, "percent"),

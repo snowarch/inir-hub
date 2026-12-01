@@ -27,7 +27,7 @@ NGlass {
     readonly property var apps: (TaskbarApps.apps ?? []).filter(app => {
         if (app.appId === "SEPARATOR") return false
         if (!(root.options?.isolateWorkspace ?? false)) return true
-        return NihilState.windowsOn(root.activeWorkspace?.id).some(win => win.app_id === app.appId)
+        return NihilState.windowsOfApp(app.appId).some(win => win.workspace_id === root.activeWorkspace?.id)
     })
     readonly property int keys: root.apps.length + (root.showApps === "hidden" ? 0 : 1)
     readonly property real iconSize: {
@@ -46,11 +46,12 @@ NGlass {
     implicitHeight: root.vertical ? root.along : root.across
     radius: Math.min(NihilStyle.s(root.look?.radius ?? 999), root.across / 2)
     // In the scheme's own tone the glass keeps the floor that holds its marks over the picture.
-    tint: root.tone === "light" ? Qt.alpha("#FFFFFF", root.look?.opacity ?? 0.74) : root.tone === "dark" ? Qt.alpha("#000000", root.look?.opacity ?? 0.74)
-        : Qt.alpha(NihilStyle.background, Math.max(root.look?.opacity ?? 0.74, NihilStyle.legibleGlass))
+    tint: NihilStyle.panelTint(root.tone, root.look?.opacity ?? 0.74)
+    readonly property color stripInk: NihilStyle.panelInk(root.tone)
+    readonly property color stripAccent: NihilStyle.panelAccent(root.tone, root.tint)
     followPointer: true
 
-    function windowsOf(app: var): var { return (NiriService.windows ?? []).filter(win => win.app_id === app.appId) }
+    function windowsOf(app: var): var { return NihilState.windowsOfApp(app.appId) }
     function launch(app: var): void {
         const entry = AppSearch.lookupDesktopEntry(app.appId)
         if (entry) AppSearch.launchEntry(entry)
@@ -81,7 +82,7 @@ NGlass {
         if (windows.length === 0) return
         // Over the overview the sheet holds the keys and no window has the focus: the workspace's front column counts.
         const at = windows.findIndex(win => win.is_focused || win.id === root.activeWorkspace?.active_window_id)
-        NiriService.focusWindow(windows[(at + by + windows.length) % windows.length].id)
+        NiriService.focusWindow(windows[at < 0 ? (by < 0 ? windows.length - 1 : 0) : (at + by + windows.length) % windows.length].id)
     }
 
     Component {
@@ -90,6 +91,9 @@ NGlass {
             width: root.cell
             height: root.cell
             tone: "transparent"
+            ink: root.stripInk
+            hoverFill: Qt.alpha(root.stripInk, 0.11)
+            hoverBorder: Qt.alpha(root.stripInk, 0.1)
             icon: "apps"
             iconSize: root.iconSize * 0.6
             Accessible.name: Translation.tr("Show apps")
@@ -106,10 +110,11 @@ NGlass {
         onWheel: event => NihilState.stepWorkspace(root.output, event.angleDelta.y > 0 ? -1 : 1)
     }
 
-    Grid {
+    Flow {
         anchors.centerIn: parent
-        rows: root.vertical ? root.keys : 1
-        columns: root.vertical ? 1 : root.keys
+        flow: root.vertical ? Flow.TopToBottom : Flow.LeftToRight
+        width: root.vertical ? root.cell : root.keys * root.cell
+        height: root.vertical ? root.keys * root.cell : root.cell
 
         Loader { active: root.showApps === "start"; visible: active; sourceComponent: appsKey }
 
@@ -122,7 +127,9 @@ NGlass {
                 readonly property bool urgent: root.windowsOf(key.modelData).some(win => win.is_urgent)
                 width: root.cell
                 height: root.cell
-                tone: key.urgent ? NihilStyle.fillHover : "transparent"
+                tone: key.urgent ? Qt.alpha(root.stripInk, 0.11) : "transparent"
+                hoverFill: Qt.alpha(root.stripInk, 0.11)
+                hoverBorder: Qt.alpha(root.stripInk, 0.1)
                 Accessible.name: AppSearch.lookupDesktopEntry(key.modelData.appId)?.name ?? key.modelData.appId
                 onClicked: mouse => {
                     if (mouse?.button === Qt.MiddleButton) root.launch(key.modelData)
@@ -153,7 +160,7 @@ NGlass {
                             width: (root.options?.runningStyle ?? "dot") === "line" ? root.iconSize * 0.5 : NihilStyle.s(4)
                             height: NihilStyle.s((root.options?.runningStyle ?? "dot") === "line" ? 3 : 4)
                             radius: height / 2
-                            color: NihilStyle.accent
+                            color: root.stripAccent
                         }
                     }
                 }

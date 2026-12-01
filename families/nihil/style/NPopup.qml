@@ -15,6 +15,7 @@ PanelWindow {
 
     required property bool open
     property string namespace: "nihil"
+    property bool keyboardEnabled: true
     property list<Region> blurPieces
     property point origin: Qt.point(root.width / 2, root.height / 2)
     // The size it grows from.
@@ -30,7 +31,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell:" + root.namespace
-    WlrLayershell.keyboardFocus: PolkitService.active ? WlrKeyboardFocus.None : root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: PolkitService.active ? WlrKeyboardFocus.None : root.open && root.keyboardEnabled ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     anchors { top: true; bottom: true; left: true; right: true }
 
     // A blur cannot fade: it comes once the glass mostly covers it and leaves before the glass is gone. The pieces follow

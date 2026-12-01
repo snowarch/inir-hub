@@ -5,6 +5,7 @@ import Quickshell.Widgets
 import qs.services
 import qs.modules.common
 import qs.modules.nihil.style
+import qs.modules.nihil.state
 import "../state/NihilProfiles.js" as Profiles
 
 // The four whole desktop layouts: wear one, keep the current desktop over it, or take it back to how it came. A profile
@@ -17,41 +18,10 @@ NScroller {
     readonly property var saved: root.nihil?.savedProfiles ?? ({})
     readonly property real cardWidth: (root.innerWidth - NihilStyle.s(14)) / 2
 
-    function valuesOf(id: string): var {
-        return root.saved[id] ?? Profiles.list.find(profile => profile.id === id)?.values ?? null
-    }
-
-    function wear(id: string): void {
-        const values = root.valuesOf(id)
-        if (!values)
-            return
-        const updates = { "nihil.profile": id }
-        for (const key in values)
-            updates["nihil." + key] = values[key]
-        Config.setNestedValues(updates)
-    }
-
-    function keep(id: string): void {
-        const values = {}
-        for (const key of Profiles.keys)
-            values[key] = Config.getNestedValue("nihil." + key, undefined)
-        const next = Object.assign({}, root.saved)
-        next[id] = values
-        Config.setNestedValues({ "nihil.savedProfiles": next, "nihil.profile": id })
-    }
-
-    function restore(id: string): void {
-        const next = Object.assign({}, root.saved)
-        delete next[id]
-        Config.setNestedValue("nihil.savedProfiles", next)
-        if (root.worn === id) {
-            const updates = { "nihil.profile": id }
-            const values = Profiles.list.find(profile => profile.id === id)?.values ?? {}
-            for (const key in values)
-                updates["nihil." + key] = values[key]
-            Config.setNestedValues(updates)
-        }
-    }
+    function valuesOf(id: string): var { return NihilState.profileValues(id, false) }
+    function wear(id: string): void { NihilState.applyProfile(id) }
+    function keep(id: string): void { NihilState.saveProfile(id) }
+    function restore(id: string): void { NihilState.restoreProfile(id) }
 
     bottomPad: NihilStyle.s(32)
 

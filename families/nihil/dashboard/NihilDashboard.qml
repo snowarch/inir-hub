@@ -28,7 +28,7 @@ FocusScope {
     property real roomHeight: 900
 
     readonly property var modules: Config.options?.nihil?.modules
-    readonly property bool compact: (Config.options?.nihil?.dashboard?.sidebar ?? "full") === "icons"
+    readonly property bool compact: (Config.options?.nihil?.dashboard?.sidebar ?? "full") === "icons" || dashboard.implicitWidth < NihilStyle.s(920)
     readonly property real sideWidth: dashboard.individual ? 0 : dashboard.compact ? NihilStyle.s(72) : NihilStyle.s(220)
     readonly property real pad: NihilStyle.s(10)
 

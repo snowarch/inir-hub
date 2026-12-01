@@ -11,7 +11,7 @@ NiHiL is a desktop family for iNiR. Its idea is one sheet of glass in front of t
   banners and what stands behind the overview, and it rises from the lower edge of what is on. On a dark sheet it shines;
   on a light one it tints the paper with its colour.
 - **One accent.** What is chosen wears the accent, and nothing else does. It comes from the wallpaper or from a swatch
-  you pick.
+  you pick, or a custom colour you choose from the colour picker (including a screen sample).
 - **One dashboard, or individual panels.** Apps, Control, Today, Media, Focus, Clipboard and Wallpapers share the same
   services and controls. Alt and a number switch pages in the dashboard. Individual panels open beside their bar keys.
 - **The compositor moves the windows.** The overview is Niri's or Umbriel's own, so the windows in it are live. NiHiL
@@ -40,7 +40,9 @@ Its search reaches every option, and Ctrl+Tab turns the page.
 
 - **Profiles**: four whole desktop layouts, each drawn from its own values. Wear one, keep the current desktop over it,
   or restore it.
-- **Appearance**: the accent, the glass, shape, type and motion.
+- **Appearance**: fixed or automatic light/dark scheme, wallpaper or custom accent, glass tint, shadow, shape, type and motion.
+  The tint colours the glass itself; opacity keeps text readable over the wallpaper.
+- **Dashboard**: choose the alignment along the bar; the sidebar automatically compacts on smaller screens.
 - **Bar**, **Overview**, **Workspaces**, **Dash and dock**, **App grid**: where each part sits and what it holds.
 - **Modules**: each surface on or off, and the volume popup, notifications and lock screen.
 - **Widgets**: arrange the desktop, match the shared design, configure individual widgets and power saving. Settings

@@ -3,6 +3,7 @@
 // Everything a profile holds: the desktop's structure, never its look.
 var keys = [
     "panel.position", "panel.style", "panel.visibility", "panel.overviewStyle",
+    "dashboard.presentation", "dashboard.sidebar", "dashboard.alignment",
     "overview.hotCorner", "overview.hotCornerAction", "overview.superKey", "overview.superKeyDouble",
     "dash.position", "dash.iconSize", "dash.showApps", "dash.isolateWorkspace", "dash.click", "dash.scroll",
     "modules.dock", "modules.thumbnails", "dock.position", "dock.visibility", "dock.style",

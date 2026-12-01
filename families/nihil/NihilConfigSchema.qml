@@ -7,15 +7,18 @@ JsonObject {
     property string profile: "vertical"
 
     property JsonObject look: JsonObject {
-        // NiHiL's own scheme: "dark" or "light".
+        // NiHiL's scheme: "dark", "light" or "auto" (follow the system palette).
         property string scheme: "dark"
-        // "white", "blue", "green", "orange", "yellow" or "wallpaper".
+        // "white", "blue", "green", "orange", "yellow", "wallpaper" or "custom".
         property string accent: "white"
+        property string customAccent: "#9CCBF2" // literal: initial editable accent seed
         // "smoke", "frost", "fluted" or "prism".
         property string material: "smoke"
         // Width of each rib of fluted glass.
         property int ribWidth: 14
         property real glass: 0.62
+        property real tint: 0
+        property real shadow: 1
         property bool blur: true
         property real grain: 0.25
         property real edgeLight: 1
@@ -83,6 +86,8 @@ JsonObject {
         property string presentation: "dashboard"
         // "full" names each page; "icons" keeps only their marks.
         property string sidebar: "full"
+        // Along the bar: "start", "center" or "end". Individual panels still follow their key.
+        property string alignment: "center"
         // How much the desktop dims behind it.
         property real dim: 0.22
         // Its size in pixels at interface size 1, kept within the screen.
@@ -179,6 +184,7 @@ JsonObject {
         property real magnify: 0.18
         // Pictures of an app's windows when the pointer rests on its icon.
         property bool previews: true
+        property int previewDelay: 420
         // A click on the app already in front sends its window away.
         property bool clickMinimizes: true
         // The key to the app grid at its end.

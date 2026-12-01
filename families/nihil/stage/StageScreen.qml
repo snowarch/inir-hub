@@ -199,7 +199,11 @@ Scope {
             readonly property real roomHeight: chassis.height - (stage.vertical ? chassis.gap * 2 : dashboardBox.lead + chassis.gap)
             width: Math.min(dashboardLoader.item?.implicitWidth ?? 0, dashboardBox.roomWidth)
             height: Math.min(dashboardLoader.item?.implicitHeight ?? 0, dashboardBox.roomHeight)
-            readonly property real along: stage.individual && stage.barAnchor >= 0 ? stage.barAnchor : (stage.vertical ? chassis.height : chassis.width) / 2
+            readonly property real span: stage.vertical ? chassis.height : chassis.width
+            readonly property string alignment: stage.nihil?.dashboard?.alignment ?? "center"
+            readonly property real along: stage.individual && stage.barAnchor >= 0 ? stage.barAnchor
+                : stage.individual || dashboardBox.alignment === "center" ? dashboardBox.span / 2
+                : dashboardBox.alignment === "start" ? 0 : dashboardBox.span
             x: stage.edge === "left" ? dashboardBox.lead : stage.edge === "right" ? chassis.width - dashboardBox.lead - width
                 : Math.max(chassis.gap, Math.min(chassis.width - width - chassis.gap, along - width / 2))
             y: stage.edge === "top" ? dashboardBox.lead : stage.edge === "bottom" ? chassis.height - dashboardBox.lead - height

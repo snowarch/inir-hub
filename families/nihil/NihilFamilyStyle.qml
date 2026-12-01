@@ -13,7 +13,8 @@ QtObject {
         const panel = Config.options?.nihil?.panel
         const outputs = Array.from(panel?.screenList ?? [])
         const listed = outputs.length === 0 || outputs.includes(screen?.name ?? "")
-        if ((Config.options?.enabledPanels ?? []).includes("nBar") && (GlobalStates.barOpen ?? true) && listed
+        if ((Config.options?.enabledPanels ?? []).includes("nBar") && (Config.options?.nihil?.modules?.panel ?? true)
+                && (GlobalStates.barOpen ?? true) && !GlobalStates.widgetEditMode && listed
                 && (panel?.visibility ?? "always") === "always")
             insets[NihilStyle.barEdge] = NihilStyle.barSpace
         return insets

@@ -59,8 +59,9 @@ NGlass {
     implicitHeight: root.vertical ? root.stretch : root.across + root.overhang
     radius: root.shape === "panel" ? 0 : Math.min(NihilStyle.s(root.options?.radius ?? 22), root.across / 2)
     // In the scheme's own tone the glass keeps the floor that holds its marks over the picture.
-    tint: root.tone === "light" ? Qt.alpha("#FFFFFF", root.options?.opacity ?? 0.6) : root.tone === "dark" ? Qt.alpha("#000000", root.options?.opacity ?? 0.6)
-        : Qt.alpha(NihilStyle.background, Math.max(root.options?.opacity ?? 0.6, NihilStyle.legibleGlass))
+    tint: NihilStyle.panelTint(root.tone, root.options?.opacity ?? 0.6)
+    readonly property color stripInk: NihilStyle.panelInk(root.tone)
+    readonly property color stripAccent: NihilStyle.panelAccent(root.tone, root.tint)
     followPointer: true
 
     // Where the pointer is along the strip, -1 while it is away; `swellAt` keeps its last place, so the icons settle
@@ -83,19 +84,7 @@ NGlass {
         return d >= 1 ? 1 : 1 + root.magnify * root.presence * (Math.cos(d * Math.PI) + 1) / 2
     }
 
-    // Running apps are keyed by their lowercase resolved identity (TaskbarApps), so a window matches on the same key.
-    function keyOf(win: var): string { return AppSearch.resolveWindowIdentity(win).toLowerCase() }
-    // Windows by key, built once per change of the window list, so no icon or timer resolves identities itself.
-    readonly property var windowsByKey: {
-        const map = {}
-        for (const win of NiriService.windows ?? []) {
-            const key = root.keyOf(win)
-            if (map[key]) map[key].push(win)
-            else map[key] = [win]
-        }
-        return map
-    }
-    function windowsOf(app: var): var { return root.windowsByKey[app.appId] ?? [] }
+    function windowsOf(app: var): var { return NihilState.windowsOfApp(app.appId) }
     function launch(app: var): void {
         const entry = AppSearch.lookupDesktopEntry(app.appId)
         if (!entry) return
@@ -121,10 +110,11 @@ NGlass {
         else NiriService.focusWindow(best.id)
     }
     function cycle(app: var, by: int): void {
-        const windows = root.windowsOf(app)
+        const everywhere = (root.dash?.scroll ?? "workspace") === "cycleWindowsAll"
+        const windows = root.windowsOf(app).filter(win => everywhere || win.workspace_id === root.activeWorkspace?.id)
         if (windows.length === 0) return
         const at = windows.findIndex(win => win.is_focused)
-        NiriService.focusWindow(windows[(at + by + windows.length) % windows.length].id)
+        NiriService.focusWindow(windows[at < 0 ? (by < 0 ? windows.length - 1 : 0) : (at + by + windows.length) % windows.length].id)
     }
 
     // Apps asked to start, by id, with when they were asked; each one leaves once its window shows or after a while.
@@ -138,7 +128,7 @@ NGlass {
             const now = Date.now()
             const next = {}
             for (const id in root.starting)
-                if (now - root.starting[id] < 8000 && !root.windowsByKey[id]) next[id] = root.starting[id]
+                if (now - root.starting[id] < 8000 && NihilState.windowsOfApp(id).length === 0) next[id] = root.starting[id]
             root.starting = next
         }
     }
@@ -189,7 +179,7 @@ NGlass {
                     anchors.centerIn: parent
                     width: root.vertical ? root.iconSize * 0.6 : 1
                     height: root.vertical ? 1 : root.iconSize * 0.6
-                    color: NihilStyle.border
+                    color: Qt.alpha(root.stripInk, 0.16)
                 }
 
                 MouseArea {
@@ -246,15 +236,17 @@ NGlass {
                         else root.press(key.app)
                     }
                     onWheel: wheel => {
-                        if ((root.dash?.scroll ?? "workspace") === "workspace") NihilState.stepWorkspace(root.output, wheel.angleDelta.y > 0 ? -1 : 1)
-                        else root.cycle(key.app, wheel.angleDelta.y > 0 ? -1 : 1)
+                        const mode = root.dash?.scroll ?? "workspace"
+                        if (mode === "workspace") NihilState.stepWorkspace(root.output, wheel.angleDelta.y > 0 ? -1 : 1)
+                        else if (mode === "cycleWindows" || mode === "cycleWindowsAll") root.cycle(key.app, wheel.angleDelta.y > 0 ? -1 : 1)
+                        else wheel.accepted = false
                     }
 
                     Rectangle {
                         anchors.fill: parent
                         anchors.margins: root.inset / 4
                         radius: NihilStyle.r(14)
-                        color: key.urgent ? Qt.alpha(NihilStyle.accent, 0.22) : "transparent"
+                        color: key.urgent ? Qt.alpha(root.stripAccent, 0.22) : "transparent"
                     }
 
                     NAppIcon {
@@ -302,12 +294,12 @@ NGlass {
                         property real offset: 0
                     }
                     SequentialAnimation {
-                        running: key.launching && root.visible
+                        running: key.launching && root.visible && root.opacity > 0 && NihilStyle.motion > 0
                         loops: Animation.Infinite
                         onStopped: hop.offset = 0
-                        NumberAnimation { target: hop; property: "offset"; to: root.iconSize * 0.28; duration: 260; easing.type: Easing.OutQuad }
-                        NumberAnimation { target: hop; property: "offset"; to: 0; duration: 340; easing.type: Easing.OutBounce }
-                        PauseAnimation { duration: 180 }
+                        NumberAnimation { target: hop; property: "offset"; to: root.iconSize * 0.28; duration: NihilStyle.ms(260); easing.type: Easing.OutQuad }
+                        NumberAnimation { target: hop; property: "offset"; to: 0; duration: NihilStyle.ms(340); easing.type: Easing.OutCubic }
+                        PauseAnimation { duration: NihilStyle.ms(180) }
                     }
 
                     // Running marks, on the side towards the edge of the screen.
@@ -325,7 +317,7 @@ NGlass {
                                 width: root.vertical ? NihilStyle.s(4) : long_
                                 height: root.vertical ? long_ : NihilStyle.s(4)
                                 radius: NihilStyle.s(2)
-                                color: key.focused ? NihilStyle.accent : Qt.alpha(NihilStyle.text, 0.62)
+                                color: key.focused ? root.stripAccent : Qt.alpha(root.stripInk, 0.62)
                             }
                         }
                     }
@@ -337,7 +329,7 @@ NGlass {
                     width: root.vertical ? root.iconSize * 0.7 : NihilStyle.s(3)
                     height: root.vertical ? NihilStyle.s(3) : root.iconSize * 0.7
                     radius: NihilStyle.s(2)
-                    color: NihilStyle.accent
+                    color: root.stripAccent
                     readonly property bool after: drag.target > root.pinnedIds.indexOf(drag.key?.app?.appId ?? "")
                     x: root.vertical ? (parent.width - width) / 2 : (after ? parent.width - width : 0)
                     y: root.vertical ? (after ? parent.height - height : 0) : (parent.height - height) / 2
@@ -353,7 +345,7 @@ NGlass {
                 anchors.centerIn: parent
                 width: root.vertical ? root.iconSize * 0.6 : 1
                 height: root.vertical ? 1 : root.iconSize * 0.6
-                color: NihilStyle.border
+                color: Qt.alpha(root.stripInk, 0.16)
             }
         }
         NButton {
@@ -361,6 +353,9 @@ NGlass {
             width: root.cell
             height: root.cell
             tone: "transparent"
+            ink: root.stripInk
+            hoverFill: Qt.alpha(root.stripInk, 0.11)
+            hoverBorder: Qt.alpha(root.stripInk, 0.1)
             icon: "apps"
             iconSize: root.iconSize * 0.56
             Accessible.name: Translation.tr("Show apps")

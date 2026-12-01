@@ -48,6 +48,7 @@ Scope {
 
             open: GlobalStates.settingsOverlayOpen
             namespace: "nihilSettings"
+            keyboardEnabled: !view.pickingAccent
             blurPieces: [card.region]
             onDismissed: GlobalStates.settingsOverlayOpen = false
 
@@ -64,7 +65,7 @@ Scope {
                 view.recall()
                 popup.follow()
             }
-            onOpenChanged: if (!popup.open) view.remember()
+            onOpenChanged: if (!popup.open) { view.closeAccentPicker(); view.remember() }
 
             Connections {
                 target: GlobalStates
@@ -89,7 +90,7 @@ Scope {
                 width: Math.min(NihilStyle.s(1260), parent.width - NihilStyle.s(96))
                 height: Math.min(NihilStyle.s(830), parent.height - NihilStyle.s(96))
                 radius: NihilStyle.radiusWindow
-                tint: Qt.alpha(NihilStyle.background, Math.max(0.86, NihilStyle.glassOpacity))
+                tint: Qt.alpha(NihilStyle.glassBase, Math.max(0.86, NihilStyle.glassOpacity))
 
                 // A click on the card's own glass stays in it.
                 MouseArea { anchors.fill: parent }

@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 import qs.modules.common
+import qs.modules.common.widgets as Shared
 import qs.modules.nihil
 import qs.modules.nihil.style
 import qs.modules.shared.background.widgets
@@ -136,6 +137,19 @@ Item {
         Config.setNestedValues(updates)
     }
 
+    readonly property bool pickingAccent: accentPicker.visible
+    function closeAccentPicker(): void { accentPicker.close() }
+
+    function pickAccent(): void {
+        accentPicker.selectedColor = NihilStyle.customAccent
+        accentPicker.open()
+    }
+    Shared.ColorPickerDialog {
+        id: accentPicker
+        title: Translation.tr("Accent")
+        onAccepted: Config.setNestedValues({ "nihil.look.customAccent": String(accentPicker.selectedColor), "nihil.look.accent": "custom" })
+    }
+
     // Where a level's slider starts once it stops being automatic.
     function levelStart(option: var): real {
         const factoryValue = root.factory(option.key)
@@ -208,7 +222,7 @@ Item {
         if (section.screenPicker && CompositorConfig.has("display", "scale"))
             rows.push({ type: "compositor", spec: { comp: "display", key: "scale", kind: "choice", label: Translation.tr("Scale"), fallback: 1 } })
         if (section.group) rows = rows.concat(CompositorSettingRows.of(section.group).map(spec => ({ type: "compositor", spec: spec })))
-        return rows.concat(section.rows ?? []).filter(row => root.shown(row) && !(appearance && row.key === "look.accent"))
+        return rows.concat(section.rows ?? []).filter(row => root.shown(row) && !(appearance && ["look.accent", "look.customAccent"].includes(row.key)))
     }
 
     readonly property var navigationSections: root.page.view === "widgets" && root.query.length === 0 ? (body.item?.navigationSections ?? []) : (root.page.sections ?? [])

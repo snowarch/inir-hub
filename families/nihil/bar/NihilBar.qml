@@ -531,8 +531,9 @@ Item {
                     visible: !NihilState.separatePanels
                     x: Math.round((parent.width - width) / 2)
                     y: Math.round((parent.height - height) / 2)
-                    columns: bar.vertical ? 1 : -1
-                    rows: bar.vertical ? -1 : 1
+                    flow: bar.vertical ? Grid.TopToBottom : Grid.LeftToRight
+                    columns: bar.vertical ? -1 : 4
+                    rows: bar.vertical ? 4 : -1
                     spacing: NihilStyle.s(9)
                     NIcon {
                         text: Network.ethernet ? "lan" : Network.wifiEnabled ? "wifi" : "wifi_off"

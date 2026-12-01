@@ -46,7 +46,8 @@ Item {
             // this edge. A dash on another edge takes over, and the dock leaves.
             readonly property string dashPlace: (Config.options?.nihil?.modules?.dash ?? true) ? (Config.options?.nihil?.dash?.position ?? "left") : "hidden"
             readonly property bool overStage: NihilState.onStage && (dock.dashPlace === "hidden" || dock.dashPlace === dock.edge)
-            readonly property bool wanted: !GlobalStates.widgetEditMode && (dock.overStage || !NihilState.overviewOpen
+            readonly property bool blocked: GlobalStates.widgetEditMode || GameMode.hasFullscreenOnOutput(dock.output)
+            readonly property bool wanted: !dock.blocked && (dock.overStage || !NihilState.overviewOpen
                 && (dock.menuOpen || dock.previewOpen || hover.hovered || dock.visibility === "always" || (dock.visibility === "desktop" && dock.bare)))
             property bool shown: dock.wanted
             // Room past the glass for swollen icons and the preview; an open menu takes the whole screen, so a click anywhere
@@ -63,7 +64,7 @@ Item {
             // size but drew nowhere, and a new namespace makes a new surface.
             WlrLayershell.namespace: dock.vertical ? "quickshell:nihil-dock-side" : "quickshell:nihil-dock"
             WlrLayershell.layer: WlrLayer.Top
-            exclusiveZone: dock.visibility === "always" && !GlobalStates.widgetEditMode ? dock.depth : 0
+            exclusiveZone: dock.visibility === "always" && !GlobalStates.widgetEditMode && !GameMode.hasFullscreenOnOutput(dock.output) ? dock.depth : 0
             anchors {
                 bottom: dock.edge === "bottom" || dock.vertical
                 top: dock.vertical
@@ -75,10 +76,14 @@ Item {
             implicitHeight: dock.vertical ? dock.modelData.height : dock.depth + dock.room
             implicitWidth: dock.vertical ? dock.depth + dock.room : dock.modelData.width
             mask: Region {
-                item: dock.menuOpen ? frame : dock.shown || dock.reveal > 0.01 ? zone : trigger
-                Region { item: dock.previewOpen ? preview : null }
+                item: dock.blocked ? null : dock.menuOpen ? frame : dock.shown || dock.reveal > 0.01 ? zone : trigger
+                Region { item: !dock.blocked && dock.previewOpen ? preview : null }
             }
-            BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur && dock.reveal > 0.01 ? strip.region : null
+            BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur ? dockGlass : null
+            Region {
+                id: dockGlass
+                regions: [dock.reveal > 0.01 ? strip.region : null, preview.region, menu.region]
+            }
 
             // Where the strip rests on its screen, worked out from its edge and not from where it is now (away while
             // arranging): arranging keeps widgets clear of it, and the card shows it. A bar always shown on the same edge
@@ -105,7 +110,9 @@ Item {
 
             // Hiding waits a moment, so a pointer crossing the edge does not make it flicker.
             onWantedChanged: {
-                if (dock.wanted) { hideDelay.stop(); dock.shown = true }
+                if (GameMode.hasFullscreenOnOutput(dock.output) || GlobalStates.widgetEditMode) {
+                    hideDelay.stop(); warmUp.stop(); coolDown.stop(); preview.app = null; menu.app = null; dock.shown = false
+                } else if (dock.wanted) { hideDelay.stop(); dock.shown = true }
                 else hideDelay.restart()
             }
             Timer {
@@ -126,7 +133,7 @@ Item {
             // way up to the pictures keeps the app it came from.
             Timer {
                 id: warmUp
-                interval: dock.previewOpen ? 150 : 420
+                interval: dock.previewOpen ? Math.min(150, dock.options?.previewDelay ?? 420) : Math.max(0, dock.options?.previewDelay ?? 420)
                 onTriggered: {
                     if (!dock.pointedKey) return
                     // The key first: a preview that opens stands at its icon at once; one already open glides there.

@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import qs
 import qs.modules.common
+import qs.modules.nihil
 import qs.services
 import "NihilProfiles.js" as Profiles
 
@@ -130,6 +131,13 @@ Singleton {
     function dismiss(): void {
         root.closePages("")
         GlobalStates.sessionOpen = false
+    }
+    onDashboardOpenChanged: if (root.dashboardOpen) GlobalStates.settingsOverlayOpen = false
+    Connections {
+        target: GlobalStates
+        function onSettingsOverlayOpenChanged(): void {
+            if (GlobalStates.settingsOverlayOpen) root.closeAll()
+        }
     }
     onLauncherOpenChanged: if (root.launcherOpen) root.closePages("apps")
     onControlOpenChanged: if (root.controlOpen) root.closePages("control")
@@ -326,6 +334,7 @@ Singleton {
 
     // Keeps the shell's shared flags and NiHiL's overview saying the same thing.
     onOverviewOpenChanged: {
+        if (root.overviewOpen) GlobalStates.settingsOverlayOpen = false
         root._stageMovedAt = Date.now()
         root.followStage()
         CompositorService.setSortingConsumer("nihil-overview", root.overviewOpen)
@@ -431,6 +440,18 @@ Singleton {
             return list.slice(0, -1)
         return list
     }
+    // TaskbarApps uses resolved, lowercase identities, not raw Wayland app_id values.
+    readonly property var windowsByApp: {
+        const map = Object.create(null)
+        for (const win of NiriService.windows ?? []) {
+            const key = AppSearch.resolveWindowIdentity(win).toLowerCase()
+            if (!map[key]) map[key] = []
+            map[key].push(win)
+        }
+        return map
+    }
+    function windowsOfApp(appId: string): var { return root.windowsByApp[appId.toLowerCase()] ?? [] }
+
     function windowsOn(workspaceId: var): var {
         const list = (NiriService.windows ?? []).filter(win => win.workspace_id === workspaceId)
         const order = root.nihil?.overview?.sortWindows ?? "position"
@@ -457,12 +478,17 @@ Singleton {
     // Profiles: whole desktop layouts. A preset can be saved over and restored to how it came.
     readonly property var profiles: Profiles.list
     readonly property var savedProfiles: root.nihil?.savedProfiles ?? ({})
-    function profileValues(id: string): var {
+    NihilConfigSchema { id: profileDefaults }
+    function profileValues(id: string, factoryOnly: bool): var {
         const preset = Profiles.list.find(item => item.id === id)
-        return root.savedProfiles[id] ?? preset?.values ?? null
+        if (!preset) return null
+        const values = {}
+        for (const key of Profiles.keys)
+            values[key] = key.split(".").reduce((node, part) => node?.[part], profileDefaults)
+        return Object.assign(values, preset.values, factoryOnly ? {} : (root.savedProfiles[id] ?? {}))
     }
     function applyProfile(id: string): void {
-        const values = root.profileValues(id)
+        const values = root.profileValues(id, false)
         if (!values) return
         const updates = { "nihil.profile": id }
         for (const key in values) updates["nihil." + key] = values[key]
@@ -472,12 +498,16 @@ Singleton {
     function saveProfile(id: string): void {
         const values = {}
         for (const key of Profiles.keys) values[key] = Config.getNestedValue("nihil." + key, undefined)
-        Config.setNestedValue("nihil.savedProfiles", Object.assign({}, root.savedProfiles, { [id]: values }))
+        Config.setNestedValues({ "nihil.savedProfiles": Object.assign({}, root.savedProfiles, { [id]: values }), "nihil.profile": id })
     }
     function restoreProfile(id: string): void {
         const saved = Object.assign({}, root.savedProfiles)
         delete saved[id]
-        Config.setNestedValue("nihil.savedProfiles", saved)
-        root.applyProfile(id)
+        const updates = { "nihil.savedProfiles": saved }
+        if (root.nihil?.profile === id) {
+            const values = root.profileValues(id, true)
+            for (const key in values) updates["nihil." + key] = values[key]
+        }
+        Config.setNestedValues(updates)
     }
 }

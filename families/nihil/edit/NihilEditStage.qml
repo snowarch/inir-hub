@@ -53,7 +53,7 @@ Item {
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     cache: true
-                    layer.enabled: true
+                    layer.enabled: root.p > 0 && stageStill.source.toString().length > 0
                     layer.effect: MultiEffect {
                         blurEnabled: true
                         blur: 1

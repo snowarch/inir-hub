@@ -23,6 +23,7 @@ Variants {
         readonly property var options: Config.options?.nihil?.overview
         // "wallpaper" (blurred), "pattern" or "off" (plain graphite).
         readonly property string subject: root.options?.backdrop ?? "wallpaper"
+        readonly property string wallpaper: Wallpapers.stillUrlFor(Wallpapers.desktopWallpaperPath(root.output))
 
         screen: root.modelData
         // Niri keeps a backdrop surface out of the desktop and shows it only in the overview and between workspaces as
@@ -44,24 +45,25 @@ Variants {
             glow: Config.options?.nihil?.backdrop?.glow ?? 1
         }
 
-        Image {
-            id: picture
+        Loader {
             anchors.fill: parent
-            visible: false
-            source: root.subject === "wallpaper" ? Wallpapers.effectiveWallpaperUrl : ""
-            sourceSize.width: 640
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-        }
-        MultiEffect {
-            anchors.fill: parent
-            visible: root.subject === "wallpaper" && picture.status === Image.Ready
-            source: picture
-            blurEnabled: true
-            blur: 1
-            blurMax: 48
-            saturation: -0.15
-            opacity: NihilStyle.clamp(Number(root.options?.backdropWallpaper ?? 0.6), 0, 1)
+            active: root.subject === "wallpaper" && root.wallpaper.length > 0
+            sourceComponent: Image {
+                source: root.wallpaper
+                sourceSize.width: 640
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                retainWhileLoading: true
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    blurEnabled: true
+                    blur: 1
+                    blurMax: 48
+                    saturation: -0.15
+                    autoPaddingEnabled: false
+                }
+                opacity: NihilStyle.clamp(Number(root.options?.backdropWallpaper ?? 0.6), 0, 1)
+            }
         }
         // A vignette that settles the edges, so the workspaces read as the light in the middle.
         Rectangle {

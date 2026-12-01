@@ -18,8 +18,10 @@ Singleton {
     }
     function clamp(value: real, low: real, high: real): real { return Math.max(low, Math.min(high, value)) }
 
-    // NiHiL keeps its own scheme: nothing here is read from the shell's Material colours.
-    readonly property string scheme: String(root.opt("scheme", "dark")) === "light" ? "light" : "dark"
+    // NiHiL can keep its own scheme or follow the shared system palette.
+    readonly property string scheme: root.opt("scheme", "dark") === "auto"
+        ? ((Appearance.m3colors?.darkmode ?? true) ? "dark" : "light")
+        : root.opt("scheme", "dark") === "light" ? "light" : "dark"
     readonly property bool dark: root.scheme === "dark"
 
     // The accents. "white" follows the text colour (white on dark, near black on light); "wallpaper" takes the most
@@ -27,6 +29,7 @@ Singleton {
     readonly property var accents: ({
         white: "",
         wallpaper: "",
+        custom: root.customAccent,
         blue: "#9CCBF2",
         green: "#A8D5A2",
         orange: "#FF8D72",
@@ -35,6 +38,10 @@ Singleton {
     readonly property string accentName: {
         const name = String(root.opt("accent", "white"))
         return root.accents[name] !== undefined ? name : "white"
+    }
+    readonly property color customAccent: {
+        const value = String(root.opt("customAccent", "#9CCBF2"))
+        return /^#[0-9a-fA-F]{6}$/.test(value) ? value : "#9CCBF2"
     }
     readonly property bool fromWallpaper: root.accentName === "wallpaper"
     readonly property bool monochrome: root.accentName === "white"
@@ -45,26 +52,34 @@ Singleton {
         depth: 4
         rescaleSize: 64
     }
-    readonly property color wallpaperColor: {
-        let best = "#9CCBF2"
-        let score = 0.12
-        for (const colour of pictureColours.colors ?? []) {
-            const vivid = colour.hslSaturation * (1 - Math.abs(colour.hslLightness - 0.55))
-            if (vivid > score) { score = vivid; best = colour }
+    property color wallpaperColor: "#9CCBF2"
+    Connections {
+        target: pictureColours
+        function onColorsChanged(): void {
+            const colours = pictureColours.colors ?? []
+            if (!root.fromWallpaper || colours.length === 0) return
+            let best = colours[0]
+            let score = -1
+            for (const colour of colours) {
+                const vivid = colour.hslSaturation * (1 - Math.abs(colour.hslLightness - 0.55))
+                if (vivid > score) { score = vivid; best = colour }
+            }
+            root.wallpaperColor = best
         }
-        return best
     }
     readonly property color baseColor: root.fromWallpaper ? root.wallpaperColor : root.monochrome ? root.text : root.accents[root.accentName]
     // A colour at the lightness that reads on this glass: pale on dark, deep on light.
     function tone(c: color, lightness: real): color {
         return Qt.hsla(Math.max(0, c.hslHue), Math.min(c.hslSaturation, root.dark ? 0.85 : 0.6), lightness, 1)
     }
-    function luma(c: color): real { return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b }
     readonly property color accentToned: root.monochrome ? root.text
         : root.dark ? root.tone(root.baseColor, Math.max(0.7, root.baseColor.hslLightness)) : root.tone(root.baseColor, 0.36)
     // Deep or pale enough to read as words on the glass over the worst part of the picture.
     readonly property color accent: root.backdrop ? Lume.mark(root.accentToned, root.glassLevel, 0, !root.dark, 4.5) : root.accentToned
-    readonly property color accentText: root.luma(root.accent) > 0.5 ? "#0D0E11" : "#F7F8FA"
+    readonly property color accentText: root.inkFor(root.accent)
+    function inkFor(colour: color): color {
+        return ColorUtils.contrastRatio("#0D0E11", colour) >= ColorUtils.contrastRatio("#F7F8FA", colour) ? "#0D0E11" : "#F7F8FA"
+    }
     // The colour the glass edge and its glow are drawn in: white for the white accent, the accent otherwise.
     readonly property color highlight: root.monochrome ? "#FFFFFF" : root.accent
     // Words and marks over a photo under its own shade: the photo stays as it is in light and dark, so they do too.
@@ -114,18 +129,45 @@ Singleton {
     // The least veil, in dark, or frost, in light, that keeps the text at 7:1 over the worst part, so the secondary text
     // still reads. The chosen opacity can thicken the glass, never thin it below that.
     readonly property real legibleGlass: !root.backdrop ? 0 : root.dark
-        ? Lume.veil(root.backdrop.brightest, 0, 0, root.background, root.text, 7, 0, 0.9)
-        : Lume.frost(root.backdrop.darkest, 0, 0, root.background, root.text, 7, 0, 0.9)
+        ? Lume.veil(root.backdrop.brightest, 0, 0, root.glassBase, root.text, 7, 0, 0.95)
+        : Lume.frost(root.backdrop.darkest, 0, 0, root.glassBase, root.text, 7, 0, 0.95)
     readonly property real glassOpacity: Math.max(root.clamp(Number(root.opt("glass", 0.62)), 0.05, 1), root.legibleGlass)
     // How light the glass reads over that worst part.
     readonly property real glassLevel: {
-        const own = Math.pow(ColorUtils.relativeLuminance(root.background), 1 / 2.2)
+        const own = Math.pow(ColorUtils.relativeLuminance(root.glassBase), 1 / 2.2)
         const under = !root.backdrop ? own : root.dark ? root.backdrop.brightest : root.backdrop.darkest
         return under * (1 - root.glassOpacity) + own * root.glassOpacity
     }
-    readonly property color glassTint: Qt.alpha(root.background, root.glassOpacity)
+    readonly property real glassChroma: root.clamp(Number(root.opt("tint", 0)), 0, 1)
+    readonly property color glassBase: root.monochrome ? root.background
+        : ColorUtils.mix(root.background, root.baseColor, 1 - root.glassChroma * (root.dark ? 0.14 : 0.20))
+    readonly property color glassTint: Qt.alpha(root.glassBase, root.glassOpacity)
+    readonly property real glassShadow: root.clamp(Number(root.opt("shadow", 1)), 0, 1)
+    function panelTint(tone: string, opacity: real): color {
+        if (tone === "default") return Qt.alpha(root.glassBase, Math.max(opacity, root.legibleGlass))
+        const light = tone === "light"
+        const body = light ? Qt.color("#F1F2F5") : Qt.color("#0F1013")
+        const ink = light ? Qt.color("#121317") : Qt.color("#F5F6F8")
+        const worst = light ? (root.backdrop?.darkest ?? 0) : (root.backdrop?.brightest ?? 1)
+        const min = light ? Lume.frost(worst, 0, 0, body, ink, 7, 0, 0.95)
+            : Lume.veil(worst, 0, 0, body, ink, 7, 0, 0.95)
+        return Qt.alpha(body, Math.max(root.clamp(opacity, 0, 1), min))
+    }
+    function panelInk(tone: string): color {
+        return tone === "light" ? "#121317" : tone === "dark" ? "#F5F6F8" : root.text
+    }
+    function panelAccent(tone: string, tint: color): color {
+        if (tone === "default") return root.accent
+        if (root.monochrome) return root.panelInk(tone)
+        const light = tone === "light"
+        const seed = root.baseColor
+        const colour = Qt.hsla(Math.max(0, seed.hslHue), Math.min(seed.hslSaturation, light ? 0.6 : 0.85), light ? 0.36 : Math.max(0.7, seed.hslLightness), 1)
+        const own = Math.pow(ColorUtils.relativeLuminance(tint), 1 / 2.2)
+        const under = light ? (root.backdrop?.darkest ?? 0) : (root.backdrop?.brightest ?? 1)
+        return Lume.mark(colour, under * (1 - tint.a) + own * tint.a, 0, light, 4.5)
+    }
     // Menus and lists that open over other controls: dense enough to read over anything, whatever the glass is set to.
-    readonly property color menuBackground: Qt.alpha(root.background, Math.max(0.95, root.glassOpacity))
+    readonly property color menuBackground: Qt.alpha(root.glassBase, Math.max(0.95, root.glassOpacity))
     readonly property bool blur: Boolean(root.opt("blur", true))
     // The compositor's overview draws no blur behind the shell's glass, and a thin pane read as clear there. In it a pane
     // takes `bareGlass` of body, easing in and out with the overview (`bare`).
@@ -169,7 +211,7 @@ Singleton {
     readonly property string systemFont: String(Config.options?.appearance?.typography?.mainFont ?? "sans-serif")
     readonly property string fontFamily: String(root.opt("font", "geist")) === "system" || root.sans.status !== FontLoader.Ready
         ? root.systemFont : root.sans.name
-    readonly property string titleFontFamily: String(root.opt("titleFont", "geist")) === "system" ? root.systemFont : root.fontFamily
+    readonly property string titleFontFamily: String(root.opt("titleFont", "geist")) === "system" ? root.systemFont : root.sans.status === FontLoader.Ready ? root.sans.name : root.systemFont
     readonly property real textCaption: root.s(12)
     readonly property real textSmall: root.s(13)
     readonly property real textBody: root.s(14)

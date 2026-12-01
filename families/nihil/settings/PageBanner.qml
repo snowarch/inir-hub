@@ -81,7 +81,7 @@ ClippingRectangle {
                     color: NihilStyle.pictureInk
                     font.weight: Font.Medium
                 }
-                AccentSwatches { host: root.host }
+                AccentSwatches { host: root.host; availableWidth: parent.parent.width }
             }
         }
     }

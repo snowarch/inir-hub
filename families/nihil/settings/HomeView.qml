@@ -96,6 +96,7 @@ NScroller {
             Item { width: 1; height: NihilStyle.s(8) }
             AccentSwatches {
                 host: root.host
+                availableWidth: parent.width
             }
         }
         // The profile worn, and the way to the others.

@@ -204,7 +204,30 @@ Item {
         width: root.stacked ? root.width : (item?.implicitWidth ?? 0)
         height: item?.implicitHeight ?? 0
         sourceComponent: ({ switch: switchControl, level: levelControl, screens: screensControl, text: textControl,
-                            action: actionControl, pieces: piecesControl })[root.kind] ?? (root.choices.length <= 3 ? segmentControl : menuControl)
+                            action: actionControl, pieces: piecesControl, color: colorControl })[root.kind] ?? (root.choices.length <= 3 ? segmentControl : menuControl)
+    }
+
+    Component {
+        id: colorControl
+        NButton {
+            implicitWidth: NihilStyle.s(126)
+            Accessible.name: root.label
+            onClicked: root.host.pickAccent()
+            Row {
+                anchors.centerIn: parent
+                spacing: NihilStyle.s(8)
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: NihilStyle.s(18)
+                    height: width
+                    radius: width / 2
+                    color: NihilStyle.customAccent
+                    border.width: 1
+                    border.color: NihilStyle.border
+                }
+                NText { anchors.verticalCenter: parent.verticalCenter; text: String(NihilStyle.customAccent).toUpperCase() }
+            }
+        }
     }
 
     Component {

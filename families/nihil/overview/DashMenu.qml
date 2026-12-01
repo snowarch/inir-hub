@@ -17,11 +17,12 @@ Item {
     // The card grows up from `at` instead of down, for a menu opened above a bottom edge.
     property bool above: false
     required property string output
+    readonly property Region region: card.region
 
     readonly property var options: Config.options?.nihil?.dash
     readonly property var entry: root.app ? AppSearch.lookupDesktopEntry(root.app.appId) : null
     readonly property var workspace: NihilState.workspacesOn(root.output).find(ws => ws.is_active)
-    readonly property var windows: root.app ? (NiriService.windows ?? []).filter(win => win.app_id === root.app.appId) : []
+    readonly property var windows: root.app ? NihilState.windowsOfApp(root.app.appId) : []
     readonly property var here: root.windows.filter(win => win.workspace_id === root.workspace?.id)
     readonly property var rows: {
         if (!root.app) return []
@@ -31,7 +32,7 @@ Item {
         for (const action of (root.entry?.actions ?? []))
             add("arrow_forward", action.name, () => { action.execute(); NihilState.closeOverview() })
         add("push_pin", root.app.pinned ? Translation.tr("Unpin") : Translation.tr("Pin"), () => TaskbarApps.togglePin(root.app.appId))
-        if ((root.options?.menuMoveApp ?? true) && root.windows.length > root.here.length)
+        if ((root.options?.menuMoveApp ?? true) && root.workspace && root.windows.length > root.here.length)
             add("arrow_forward", Translation.tr("Move all here"), () => root.windows.forEach(win =>
                 NiriService.moveWindowToWorkspaceById(win.id, root.workspace.id, false)))
         if ((root.options?.menuThumbnail ?? true) && root.windows.length > 0)

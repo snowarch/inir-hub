@@ -10,7 +10,10 @@ MouseArea {
     property bool highlighted: false
     property color tone: NihilStyle.fill
     property real radius: height / 2
-    readonly property color foreground: root.highlighted ? NihilStyle.accentText : NihilStyle.text
+    property color ink: NihilStyle.text
+    property color hoverFill: NihilStyle.fillHover
+    property color hoverBorder: NihilStyle.border
+    readonly property color foreground: root.highlighted ? NihilStyle.accentText : root.ink
     default property alias content: holder.data
 
     // Whole pixels: a key a fraction wide set every key after it, and the glyphs in them, off the pixel grid.
@@ -29,10 +32,10 @@ MouseArea {
     Rectangle {
         anchors.fill: parent
         radius: Math.max(0, Math.min(root.radius, width / 2, height / 2))
-        color: root.highlighted ? NihilStyle.accent : root.pressed ? NihilStyle.fillHover
-            : root.containsMouse || root.activeFocus ? NihilStyle.fillHover : root.tone
+        color: root.highlighted ? NihilStyle.accent : root.pressed ? root.hoverFill
+            : root.containsMouse || root.activeFocus ? root.hoverFill : root.tone
         border.width: 1
-        border.color: root.highlighted ? "transparent" : root.containsMouse ? NihilStyle.border : "transparent"
+        border.color: root.highlighted ? "transparent" : root.containsMouse ? root.hoverBorder : "transparent"
         scale: root.pressed ? 0.97 : 1
         Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
         Behavior on scale { NumberAnimation { duration: NihilStyle.durationShort } }
