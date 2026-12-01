@@ -10,6 +10,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
+import qs.modules.ii.kit
 
 // The head of Settings' first page (Home): what people change most, each one look away. The wallpaper as it is now, the
 // mode, the colour it makes and the style that wears it, side by side as one segmented card; then the four switches
@@ -23,18 +24,7 @@ ColumnLayout {
     readonly property int inner: SettingsMaterialPreset.tileInnerRadius
     readonly property bool wide: root.width >= 640
     // Same names and lines as the Themes page's style cards (GlobalStylePicker).
-    readonly property var styles: [
-        { value: "material", name: Translation.tr("Material"), line: Translation.tr("Tonal, soft, expressive") },
-        { value: "cards", name: Translation.tr("Cards"), line: Translation.tr("Material in separate cards") },
-        { value: "aurora", name: Translation.tr("Aurora"), line: Translation.tr("Frosted glass panels") },
-        { value: "liquid", name: Translation.tr("Liquid"), line: Translation.tr("A lens over the wallpaper") },
-        { value: "inir", name: Translation.tr("Inir"), line: Translation.tr("Terminal calm, lines and type") },
-        { value: "angel", name: Translation.tr("Angel"), line: Translation.tr("Glass, offset shadows, gold") },
-        { value: "regalia", name: Translation.tr("Regalia"), line: Translation.tr("Dark, ivory and gold") },
-        { value: "zzz", name: Translation.tr("ZZZ"), line: Translation.tr("Poster plates, cut corners") },
-        { value: "cookie", name: Translation.tr("Cookie"), line: Translation.tr("Expressive at its loudest") },
-        { value: "editorial", name: Translation.tr("Editorial"), line: Translation.tr("Paper, ink and strong type") }
-    ]
+    readonly property var styles: StyleChoices.styles
 
     // pictures from the web, for people whose policy asks for them (policies.weeb)
     Process {
@@ -307,20 +297,8 @@ ColumnLayout {
                     Layout.fillWidth: true
                     enableSettingsSearch: false
                     currentValue: Config.options?.appearance?.palette?.type ?? "auto"
-                    onSelected: value => {
-                        Config.setNestedValue("appearance.palette.type", value)
-                        if (!ThemeService.isAutoTheme)
-                            MaterialThemeLoader.applySchemeVariant(MaterialThemeLoader.colorToHex(Appearance.m3colors.m3primary),
-                                value, Appearance.m3colors.darkmode ? "dark" : "light")
-                    }
-                    options: [
-                        { displayName: Translation.tr("Auto"), value: "auto" },
-                        { displayName: Translation.tr("Tonal"), value: "scheme-tonal-spot" },
-                        { displayName: Translation.tr("Vibrant"), value: "scheme-vibrant" },
-                        { displayName: Translation.tr("Expressive"), value: "scheme-expressive" },
-                        { displayName: Translation.tr("Neutral"), value: "scheme-neutral" },
-                        { displayName: Translation.tr("Mono"), value: "scheme-monochrome" }
-                    ]
+                    onSelected: value => StyleChoices.wearScheme(value)
+                    options: StyleChoices.schemes
                 }
             }
 

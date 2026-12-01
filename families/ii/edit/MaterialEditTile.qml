@@ -1,0 +1,66 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.modules.common
+import qs.modules.common.widgets
+
+// One setting of the edit panel that needs its own line: the name and what it reads now, the control under them, on the
+// tile every Settings row wears.
+Item {
+    id: root
+
+    property string icon: ""
+    property string text: ""
+    property string valueText: ""
+    // A name's trailing "(%)" is its unit, read beside the value.
+    readonly property string label: root.text.replace(/\s*[(（][^()（）]+[)）]\s*$/, "")
+    default property alias controls: column.data
+
+    readonly property string settingsTileRole: "tile"
+    property bool tileTop: true
+    property bool tileBottom: true
+
+    Layout.fillWidth: true
+    implicitHeight: column.implicitHeight + SettingsMaterialPreset.tilePaddingY * 2
+
+    Rectangle {
+        anchors.fill: parent
+        color: SettingsMaterialPreset.rowColor
+        topLeftRadius: root.tileTop ? SettingsMaterialPreset.rowOuterRadius : SettingsMaterialPreset.rowInnerRadius
+        topRightRadius: topLeftRadius
+        bottomLeftRadius: root.tileBottom ? SettingsMaterialPreset.rowOuterRadius : SettingsMaterialPreset.rowInnerRadius
+        bottomRightRadius: bottomLeftRadius
+    }
+
+    ColumnLayout {
+        id: column
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: SettingsMaterialPreset.tilePaddingX
+        anchors.rightMargin: SettingsMaterialPreset.tilePaddingX
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 8
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: SettingsMaterialPreset.tilePaddingX
+            OptionalMaterialSymbol {
+                icon: root.icon
+                iconSize: SettingsMaterialPreset.iconSize
+                color: SettingsMaterialPreset.supportingColor
+            }
+            StyledText {
+                Layout.fillWidth: true
+                text: root.label
+                font.pixelSize: SettingsMaterialPreset.labelSize
+                color: SettingsMaterialPreset.labelColor
+                wrapMode: Text.Wrap
+            }
+            StyledText {
+                visible: root.valueText.length > 0
+                text: root.valueText
+                font.pixelSize: SettingsMaterialPreset.supportingSize
+                font.family: Appearance.font.family.numbers
+                color: SettingsMaterialPreset.supportingColor
+            }
+        }
+    }
+}

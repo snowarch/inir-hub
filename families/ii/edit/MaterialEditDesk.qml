@@ -11,10 +11,9 @@ import qs.modules.common.functions
 import qs.modules.shared.background.edit
 import qs.modules.shared.background.widgets
 
-// Arranging the desktop under Material, one window per screen: a floating toolbar slides down from the top (undo,
-// redo, what just happened, the grid, Done) and the shelf of widgets rises from the bottom, while the desktop recedes
-// into a card between them (DesktopEditStage) and the windows of the workspace wait on an empty one. The window only
-// takes input on the toolbar and the shelf; the picture in hand is drawn across all of it.
+// Arranging the desktop under Material, one window per screen: the panel slides in from the side and the wallpapers from
+// the top, while the desktop recedes into a card beside them (DesktopEditStage) and the windows of the workspace wait on
+// an empty one. The window only takes input on the panel and the wallpapers; the picture in hand is drawn across all of it.
 Scope {
     id: scope
 
@@ -33,20 +32,20 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "quickshell:ii-edit-desk"
-            // The keyboard is held for a beat when the mode opens (Escape works at once), then left on demand so the
-            // widgets under the card take the pointer.
-            WlrLayershell.keyboardFocus: PolkitService.active ? WlrKeyboardFocus.None : !desk.present ? WlrKeyboardFocus.None
-                : desk.seeding ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
+            WlrLayershell.keyboardFocus: !PolkitService.active && desk.holdsKeyboard ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             anchors { top: true; bottom: true; left: true; right: true }
             property Region glassBlurRegion: Region {
                 item: sheet.glassy && sheet.shown && Appearance.compositorBlurActive ? sheet.bodyItem : null
                 radius: Appearance.rounding.large
+                Region {
+                    item: panel.glassy && Appearance.compositorBlurActive ? panel : null
+                    radius: panel.radius
+                }
             }
             // ext-background-effect regions only where the compositor takes them (Niri); Umbriel blurs by layer rules.
             BackgroundEffect.blurRegion: CompositorService.blurRegions ? glassBlurRegion : null
             mask: Region {
-                item: headBody
-                Region { item: shelfBody }
+                item: panel
                 Region { item: wallpaperHit }
                 Region { item: sheetHit }
                 Region { item: keysHit }
@@ -62,14 +61,12 @@ Scope {
             }
             Hit {
                 id: wallpaperHit
-                at: Qt.rect(wallpapers.hitRect.x, wallpapers.y + wallpapers.hitRect.y, wallpapers.hitRect.width, wallpapers.hitRect.height)
+                at: wallpapers.hitRect
             }
             Hit { id: keysHit; at: chosen.item?.keysRect ?? Qt.rect(0, 0, 0, 0) }
             Hit { id: rightGripHit; at: chosen.item?.rightGripRect ?? Qt.rect(0, 0, 0, 0) }
             Hit { id: bottomGripHit; at: chosen.item?.bottomGripRect ?? Qt.rect(0, 0, 0, 0) }
 
-            property bool seeding: false
-            Timer { id: seedTimer; interval: 350; onTriggered: desk.seeding = false }
             Behavior on p { NumberAnimation { duration: Appearance.animation.elementMove.duration; easing.type: Easing.BezierSpline; easing.bezierCurve: Appearance.animation.elementMove.bezierCurve } }
             property bool entered: false
             Timer { id: enterTimer; interval: 0; onTriggered: desk.entered = true }
@@ -77,12 +74,11 @@ Scope {
                 enterTimer.start()
                 DesktopEditStage.setHost(desk.outputName, true)
                 // Loaded by the mode itself: it was already on, no change comes.
-                if (desk.present) desk.enter()
+                if (desk.present) desk.prepare()
             }
-            // Held until the desktop has made the card's parts, so the zoom, the toolbar and the shelf start together.
+            // Held until the desktop has made the card's parts, so the zoom, the panel and the wallpapers start together.
             Binding { target: desk; property: "p"; value: desk.entered && desk.present && DesktopEditStage.prepared(desk.outputName) ? 1 : 0 }
-            onPresentChanged: if (desk.present) desk.enter()
-            function enter(): void { desk.seeding = true; seedTimer.restart(); desk.prepare() }
+            onPresentChanged: if (desk.present) desk.prepare()
             function prepare(): void {
                 DesktopEditStage.look = (Appearance.m3colors.darkmode ? "dark" : "light") + "-material"
                 Quickshell.execDetached(["mkdir", "-p", DesktopEditStage.pictureDir])
@@ -96,17 +92,21 @@ Scope {
                     ? [{ id: "bar", name: Translation.tr("Bar"), x: band[0], y: band[1], w: band[2], h: band[3], radius: 0 }] : [])
             }
 
-            // ── The card between the toolbar and the shelf; windows step aside ──
+            // ── The card beside the panel; windows step aside ──
             readonly property real margin: 14
-            readonly property var stageNow: [desk.outputName, Math.max(0, Math.min(1, desk.p)),
-                wallpapers.y + (wallpapers.visible ? wallpapers.reserveTop : 0), desk.margin + shelfBody.height]
-            onStageNowChanged: DesktopEditStage.setStage(desk.stageNow[0], desk.stageNow[1], desk.stageNow[2], desk.stageNow[3])
+            readonly property real panelReserve: panel.width + 2 * desk.margin
+            readonly property var stageNow: [desk.outputName, Math.max(0, Math.min(1, desk.p)), wallpapers.visible ? wallpapers.reserveTop : 0, desk.margin]
+            onStageNowChanged: {
+                DesktopEditStage.setAside(desk.outputName, 0, desk.p > 0.001 ? desk.panelReserve : 0)
+                DesktopEditStage.setStage(desk.stageNow[0], desk.stageNow[1], desk.stageNow[2], desk.stageNow[3])
+            }
             readonly property bool parks: desk.present && (GlobalStates.focusedScreen?.name ?? desk.outputName) === desk.outputName
             onParksChanged: if (desk.parks) DesktopEditStage.park(desk.outputName)
             readonly property bool settledHome: !desk.present && desk.p < 0.04
             onSettledHomeChanged: if (desk.settledHome) DesktopEditStage.unpark()
             Component.onDestruction: {
                 DesktopArrange.setBodies(desk.outputName, "bar", [])
+                DesktopEditStage.setAside(desk.outputName, 0, 0)
                 DesktopEditStage.setStage(desk.outputName, 0, 0, 0)
                 DesktopEditStage.setHost(desk.outputName, false)
                 if (!desk.present) DesktopEditStage.unpark()
@@ -114,20 +114,35 @@ Scope {
 
             // ── Keys ──
             readonly property bool holdsKeyboard: desk.present && (GlobalStates.focusedScreen?.name ?? desk.outputName) === desk.outputName
+            readonly property WidgetShelf shelf: panel.shelf
+            // Typing in a field (a search, a preset's name, a widget's text): the arrows, Delete and Undo are the field's.
+            readonly property Item focusItem: panel.Window.activeFocusItem
+            readonly property bool typing: desk.shelf.searching || (desk.focusItem !== null && desk.focusItem.cursorPosition !== undefined)
             readonly property bool selecting: GlobalStates.selectedDesktopWidget.length > 0
-            Shortcut { sequence: "Ctrl+F"; enabled: desk.holdsKeyboard && !shelf.searching; onActivated: shelf.openSearch() }
+            Shortcut { sequence: "Ctrl+F"; enabled: desk.holdsKeyboard && !desk.shelf.searching; onActivated: desk.shelf.openSearch() }
             Shortcut {
                 sequence: "Escape"
                 enabled: desk.holdsKeyboard
                 onActivated: {
-                    if (shelf.searching) shelf.escapeSearch()
+                    if (panel.confirmingClear) panel.confirmingClear = false
+                    else if (desk.shelf.searching) desk.shelf.escapeSearch()
                     else if (desk.selecting) GlobalStates.clearDesktopWidgetSelection()
                     else GlobalStates.setWidgetEditMode(false)
                 }
             }
-            Shortcut { sequences: [StandardKey.Undo]; enabled: desk.holdsKeyboard && !shelf.searching; onActivated: DesktopEditHistory.undo() }
-            Shortcut { sequences: [StandardKey.Redo, "Ctrl+Y"]; enabled: desk.holdsKeyboard && !shelf.searching; onActivated: DesktopEditHistory.redo() }
-            readonly property bool nudging: desk.holdsKeyboard && desk.selecting && !shelf.searching
+            Shortcut {
+                sequences: [StandardKey.Delete, "Backspace"]
+                enabled: desk.nudging
+                onActivated: {
+                    const widget = DesktopEditStage.chosen?.widget
+                    if (!widget || widget.locked) return
+                    GlobalStates.clearDesktopWidgetSelection()
+                    widget.takeAway()
+                }
+            }
+            Shortcut { sequences: [StandardKey.Undo]; enabled: desk.holdsKeyboard && !desk.typing; onActivated: DesktopEditHistory.undo() }
+            Shortcut { sequences: [StandardKey.Redo, "Ctrl+Y"]; enabled: desk.holdsKeyboard && !desk.typing; onActivated: DesktopEditHistory.redo() }
+            readonly property bool nudging: desk.holdsKeyboard && desk.selecting && !desk.typing
             Shortcut { sequence: "Left"; enabled: desk.nudging; onActivated: GlobalStates.desktopWidgetNudge(-1, 0) }
             Shortcut { sequence: "Right"; enabled: desk.nudging; onActivated: GlobalStates.desktopWidgetNudge(1, 0) }
             Shortcut { sequence: "Up"; enabled: desk.nudging; onActivated: GlobalStates.desktopWidgetNudge(0, -1) }
@@ -137,206 +152,11 @@ Scope {
             Shortcut { sequence: "Shift+Up"; enabled: desk.nudging; onActivated: GlobalStates.desktopWidgetNudge(0, -10) }
             Shortcut { sequence: "Shift+Down"; enabled: desk.nudging; onActivated: GlobalStates.desktopWidgetNudge(0, 10) }
 
-            // ── The toolbar ──
-            component ToolKey: RippleButton {
-                id: key
-                property string glyph
-                property bool selected: false
-                implicitWidth: 32
-                implicitHeight: 32
-                buttonRadius: Appearance.rounding.full
-                colBackground: key.selected ? Appearance.colors.colSecondaryContainer : "transparent"
-                colBackgroundHover: key.selected ? Appearance.colors.colSecondaryContainerHover : Appearance.colors.colLayer2Hover
-                opacity: key.enabled ? 1 : 0.38
-                contentItem: MaterialSymbol {
-                    anchors.centerIn: parent
-                    text: key.glyph
-                    iconSize: 18
-                    fill: key.selected ? 1 : 0
-                    color: key.selected ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer2
-                }
-            }
-            Rectangle {
-                id: headBody
-                readonly property bool gridOn: Config.options?.background?.widgets?.editGrid?.snap ?? true
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: desk.margin - (headBody.height + desk.margin + 12) * (1 - desk.p)
-                width: headRow.implicitWidth + 12
-                height: 44
-                radius: Appearance.rounding.full
-                color: Appearance.colors.colLayer2
-                opacity: Math.min(1, desk.p * 1.4)
-                StyledRectangularShadow { target: headBody; z: -1 }
-                Row {
-                    id: headRow
-                    anchors.centerIn: parent
-                    spacing: 2
-                    ToolKey {
-                        anchors.verticalCenter: parent.verticalCenter
-                        glyph: "undo"
-                        enabled: DesktopEditHistory.undoStack.length > 0
-                        Accessible.name: Translation.tr("Undo")
-                        onClicked: DesktopEditHistory.undo()
-                    }
-                    ToolKey {
-                        anchors.verticalCenter: parent.verticalCenter
-                        glyph: "redo"
-                        enabled: DesktopEditHistory.redoStack.length > 0
-                        Accessible.name: Translation.tr("Redo")
-                        onClicked: DesktopEditHistory.redo()
-                    }
-                    Column {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: Math.max(titleText.implicitWidth, hintText.implicitWidth) + 24
-                        StyledText {
-                            id: titleText
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: DesktopEditHistory.notice.length > 0 ? DesktopEditHistory.notice : Translation.tr("Edit Desktop")
-                            font.pixelSize: Appearance.font.pixelSize.smallie
-                            font.weight: Font.DemiBold
-                            color: Appearance.colors.colOnLayer2
-                        }
-                        StyledText {
-                            id: hintText
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: Translation.tr("Drag to place · click to use")
-                            font.pixelSize: Appearance.font.pixelSize.smaller
-                            color: Appearance.colors.colSubtext
-                        }
-                    }
-                    ToolKey {
-                        anchors.verticalCenter: parent.verticalCenter
-                        glyph: "grid_4x4"
-                        selected: headBody.gridOn
-                        Accessible.name: headBody.gridOn ? Translation.tr("Snap to grid: on") : Translation.tr("Snap to grid: off")
-                        onClicked: Config.setNestedValue("background.widgets.editGrid.snap", !headBody.gridOn)
-                    }
-                    // Every widget at once: lit while any widget still shows it, one click takes it off all of them.
-                    ToolKey {
-                        id: plateKey
-                        readonly property string shared: DesktopWidgetOptions.everyState("showBackground")
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: shared !== ""
-                        glyph: "crop_square"
-                        selected: shared !== "false"
-                        Accessible.name: selected ? Translation.tr("Hide every background") : Translation.tr("Show every background")
-                        onClicked: DesktopWidgetOptions.setEvery("showBackground", !selected)
-                        StyledToolTip { text: plateKey.Accessible.name }
-                    }
-                    ToolKey {
-                        id: outlineKey
-                        readonly property string shared: DesktopWidgetOptions.everyState("showBorder")
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: shared !== ""
-                        glyph: "border_style"
-                        selected: shared !== "false"
-                        Accessible.name: selected ? Translation.tr("Hide every outline") : Translation.tr("Show every outline")
-                        onClicked: DesktopWidgetOptions.setEvery("showBorder", !selected)
-                        StyledToolTip { text: outlineKey.Accessible.name }
-                    }
-                    ToolKey {
-                        id: lockKey
-                        readonly property string shared: DesktopWidgetOptions.everyState("locked")
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: shared !== ""
-                        glyph: shared === "true" ? "lock" : "lock_open"
-                        selected: shared === "true"
-                        Accessible.name: selected ? Translation.tr("Unlock every widget") : Translation.tr("Lock every widget")
-                        onClicked: DesktopWidgetOptions.setEvery("locked", !selected)
-                        StyledToolTip { text: lockKey.Accessible.name }
-                    }
-                    RippleButton {
-                        id: barKey
-                        anchors.verticalCenter: parent.verticalCenter
-                        implicitHeight: 32
-                        implicitWidth: barRow.implicitWidth + 24
-                        buttonRadius: Appearance.rounding.full
-                        colBackground: "transparent"
-                        colBackgroundHover: Appearance.colors.colLayer2Hover
-                        Accessible.name: Translation.tr("Bar and dock")
-                        onClicked: {
-                            const output = desk.screen?.name ?? ""
-                            GlobalStates.setWidgetEditMode(false)
-                            ShellEditSession.enter(output)
-                        }
-                        contentItem: Row {
-                            id: barRow
-                            anchors.centerIn: parent
-                            spacing: 6
-                            MaterialSymbol {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: "dashboard_customize"
-                                iconSize: 16
-                                color: Appearance.colors.colOnLayer2
-                            }
-                            StyledText {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: Translation.tr("Bar and dock")
-                                font.pixelSize: Appearance.font.pixelSize.smaller
-                                font.weight: Font.DemiBold
-                                color: Appearance.colors.colOnLayer2
-                            }
-                        }
-                    }
-                    // Leaves with the desktop as it was when the mode opened; quiet until something changed.
-                    RippleButton {
-                        id: cancelKey
-                        anchors.verticalCenter: parent.verticalCenter
-                        implicitHeight: 32
-                        implicitWidth: cancelText.implicitWidth + 24
-                        buttonRadius: Appearance.rounding.full
-                        enabled: DesktopEditHistory.changed
-                        opacity: enabled ? 1 : 0.38
-                        colBackground: "transparent"
-                        colBackgroundHover: Appearance.colors.colLayer2Hover
-                        Accessible.name: Translation.tr("Cancel")
-                        onClicked: DesktopEditHistory.cancel()
-                        contentItem: StyledText {
-                            id: cancelText
-                            anchors.centerIn: parent
-                            text: Translation.tr("Cancel")
-                            font.pixelSize: Appearance.font.pixelSize.smaller
-                            font.weight: Font.DemiBold
-                            color: Appearance.colors.colOnLayer2
-                        }
-                    }
-                    RippleButton {
-                        id: doneKey
-                        anchors.verticalCenter: parent.verticalCenter
-                        implicitHeight: 32
-                        implicitWidth: doneRow.implicitWidth + 24
-                        buttonRadius: Appearance.rounding.full
-                        colBackground: Appearance.colors.colPrimary
-                        colBackgroundHover: Appearance.colors.colPrimaryHover
-                        Accessible.name: Translation.tr("Done")
-                        onClicked: DesktopEditHistory.finish()
-                        contentItem: Row {
-                            id: doneRow
-                            anchors.centerIn: parent
-                            spacing: 6
-                            MaterialSymbol {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: "check"
-                                iconSize: 16
-                                color: Appearance.colors.colOnPrimary
-                            }
-                            StyledText {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: Translation.tr("Done")
-                                font.pixelSize: Appearance.font.pixelSize.smaller
-                                font.weight: Font.DemiBold
-                                color: Appearance.colors.colOnPrimary
-                            }
-                        }
-                    }
-                }
-            }
-
             EditWallpaperStrip {
                 id: wallpapers
                 anchors.fill: parent
-                anchors.topMargin: desk.margin + headBody.height
                 screenData: desk.screen
+                panelReserve: desk.panelReserve
                 presentation: desk.p
                 palette: ({
                     accent: Appearance.colors.colPrimary,
@@ -349,38 +169,19 @@ Scope {
                 })
             }
 
-            // ── The shelf ──
-            Rectangle {
-                id: shelfBody
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: Math.min(1640, desk.width - 96)
-                height: shelf.fullHeight
-                y: desk.height - desk.margin - shelfBody.height + (shelfBody.height + desk.margin + 12) * (1 - desk.p)
-                radius: Appearance.rounding.large
-                color: Appearance.colors.colLayer1
+            // ── The panel ──
+            MaterialEditPanel {
+                id: panel
+                outputName: desk.outputName
+                ghostLayer: ghostLayer
+                present: desk.present
+                visible: desk.shown
+                width: Math.round(Math.max(372, Math.min(404, desk.width * 0.21)))
+                height: Math.max(panel.shelf.fullHeight, desk.height - 2 * desk.margin)
+                x: desk.width - desk.margin - panel.width + Math.round((panel.width + desk.margin + 12) * (1 - desk.p))
+                y: desk.margin
                 opacity: Math.min(1, desk.p * 1.4)
-                StyledRectangularShadow { target: shelfBody; z: -1 }
-                WidgetShelf {
-                    id: shelf
-                    anchors.fill: parent
-                    outputName: desk.outputName
-                    ghostLayer: ghostLayer
-                    enabled: desk.present
-                    face: materialFace
-                    pages: materialFace.pages
-                    Component.onCompleted: materialFace.shelf = shelf
-                    entries: {
-                        const list = DesktopWidgetRegistry.entriesFor(Plugins.active).map(entry => entry.key).map(key => materialFace.prepare({ key: key, glyph: DesktopWidgetRegistry.glyph(key),
-                            name: materialFace.nameOf(key), english: materialFace.nameOf(key), tint: DesktopWidgetRegistry.tint(key),
-                            words: [key, DesktopWidgetRegistry.keywordsOf(key), shelf.categoryNames[DesktopWidgetRegistry.categoryOf(key)] ?? "",
-                                DesktopWidgetRegistry.categoryOf(key)].join(" "), category: DesktopWidgetRegistry.categoryOf(key) }))
-                        for (const custom of (CustomWidgets.ready ? CustomWidgets.widgets : []))
-                            list.push(materialFace.prepare({ key: "custom." + custom.id, glyph: custom.icon || "widgets", name: custom.name,
-                                english: custom.name, tint: DesktopWidgetRegistry.customTint, words: DesktopWidgetRegistry.customWords(custom),
-                                category: DesktopWidgetRegistry.customCategory(custom) }))
-                        return list
-                    }
-                }
+                StyledRectangularShadow { target: panel; z: -1 }
             }
             // ── The chosen widget's toolbar and the name of the one under the pointer, over the card at true size ──
             readonly property var card: DesktopEditStage.cardFor(desk.outputName, desk.width, desk.height)
@@ -399,7 +200,7 @@ Scope {
                     widget: outfit.widget
                     width: outfit.width
                     height: outfit.height
-                    room: Qt.rect(0, headBody.y + headBody.height, desk.width, shelfBody.y - headBody.y - headBody.height)
+                    room: Qt.rect(0, 0, desk.width - desk.panelReserve, desk.height)
                 }
             }
             Outfit {
@@ -412,11 +213,11 @@ Scope {
 
             MaterialWidgetSheet {
                 id: sheet
-                anchors.fill: parent
+                width: desk.width - desk.panelReserve
+                height: desk.height
                 outputName: desk.outputName
                 card: desk.card
-                avoidTop: Qt.rect(0, 0, desk.width, wallpapers.y + (wallpapers.visible ? wallpapers.reserveTop : 0))
-                avoidBottom: Qt.rect(shelfBody.x, shelfBody.y, shelfBody.width, shelfBody.height)
+                avoidTop: Qt.rect(0, 0, desk.width, wallpapers.visible ? wallpapers.reserveTop : 0)
             }
             Item {
                 id: sheetHit
@@ -427,8 +228,6 @@ Scope {
             }
 
             Item { id: ghostLayer; anchors.fill: parent; z: 50 }
-
-            MaterialShelfFace { id: materialFace }
         }
     }
 }
