@@ -32,7 +32,7 @@ ColumnLayout {
 
     Loader {
         Layout.fillWidth: true
-        sourceComponent: row.spec.kind === "switch" ? switchRow : row.spec.kind === "range" ? rangeRow
+        sourceComponent: row.spec.kind === "switch" ? switchRow : row.spec.kind === "range" ? (row.spec.slider ? sliderRow : rangeRow)
             : row.spec.kind === "text" ? textRow : row.picks.length > 5 ? listRow : choiceRow
     }
 
@@ -60,6 +60,35 @@ ColumnLayout {
             stepSize: Math.max(1, Math.round(Number(row.spec.step ?? 1) * row.factor))
             Binding { target: stepper; property: "value"; value: Math.round(Number(row.now ?? row.spec.fallback ?? 0) * row.factor) }
             onValueModified: CompositorConfig.set(row.spec, row.factor === 1 ? stepper.value : Math.round(stepper.value) / row.factor)
+        }
+    }
+    Component {
+        id: sliderRow
+        ContentSubsection {
+            title: row.spec.label
+            tooltip: row.spec.description ?? ""
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                StyledSlider {
+                    id: slider
+                    Layout.fillWidth: true
+                    from: Number(row.spec.min ?? 0)
+                    to: Number(row.spec.max ?? 1)
+                    stepSize: Number(row.spec.step ?? 0.01)
+                    configuration: StyledSlider.Configuration.S
+                    Binding { target: slider; property: "value"; value: Number(row.now ?? row.spec.fallback ?? 0); when: !slider.pressed && !slider._userInteracting }
+                    onMoved: CompositorConfig.set(row.spec, slider.value)
+                }
+                StyledText {
+                    Layout.preferredWidth: Math.round(44 * Appearance.fontSizeScale)
+                    horizontalAlignment: Text.AlignRight
+                    text: `${Math.round(slider.value * row.factor)}${String(row.spec.unit ?? "")}`
+                    font.pixelSize: SettingsMaterialPreset.supportingSize
+                    font.features: ({ "tnum": 1 })
+                    color: Appearance.colors.colSubtext
+                }
+            }
         }
     }
     Component {

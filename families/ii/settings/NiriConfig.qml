@@ -18,16 +18,14 @@ ContentPage {
     property string activeSection: "displays"
     property bool pageReady: false
 
-    property var outputList: []
-    property int selectedOutputIndex: 0
-
-    readonly property var currentOutput: outputList.length > selectedOutputIndex ? outputList[selectedOutputIndex] : null
+    readonly property var outputList: CompositorConfig.outputs
+    readonly property var currentOutput: CompositorConfig.output
     readonly property string currentOutputName: currentOutput?.name ?? ""
     readonly property string currentResolution: currentOutput?.current_resolution ?? ""
     readonly property real currentRate: currentOutput?.current_rate ?? 0
     readonly property string currentRateString: currentOutput?.current_rate_string ?? (currentRate > 0 ? currentRate.toFixed(3) : "")
     readonly property real currentScale: currentOutput?.scale ?? 1.0
-    readonly property string currentTransform: currentOutput?.transform ?? "Normal"
+    readonly property string currentTransform: CompositorConfig.transformOf(currentOutput)
     readonly property bool vrrSupported: currentOutput?.vrr_supported ?? false
     readonly property bool vrrEnabled: currentOutput?.vrr_enabled ?? false
     readonly property string vrrMode: currentOutput?.vrr_mode ?? (vrrEnabled ? "on" : "off")
@@ -48,7 +46,8 @@ ContentPage {
     ]
     readonly property string niriConfigPath: validationData?.config_path ?? ""
     readonly property string niriConfigDir: customConfigData?.config_dir ?? ""
-    readonly property bool hasAnyProcessError: processErrors.outputs.length > 0 || processErrors.input.length > 0 || processErrors.layout.length > 0 || processErrors.animations.length > 0 || processErrors.windowRules.length > 0 || processErrors.cursorThemes.length > 0 || processErrors.validation.length > 0 || processErrors.customizations.length > 0
+    readonly property string outputsError: outputList.length === 0 ? CompositorConfig.error : ""
+    readonly property bool hasAnyProcessError: outputsError.length > 0 || processErrors.input.length > 0 || processErrors.layout.length > 0 || processErrors.animations.length > 0 || processErrors.windowRules.length > 0 || processErrors.cursorThemes.length > 0 || processErrors.validation.length > 0 || processErrors.customizations.length > 0
 
     readonly property var resolutionOptions: {
         const out = currentOutput
@@ -129,7 +128,6 @@ ContentPage {
         return kind === "expected-generated" || kind === "user-extra"
     })
     property var processErrors: ({
-        outputs: "",
         input: "",
         layout: "",
         animations: "",
@@ -144,7 +142,6 @@ ContentPage {
 
     property bool inputReady: false
     property bool layoutReady: false
-    property bool outputReady: false
     property bool animationsReady: false
     property bool windowRulesReady: false
     property bool validationReady: false
@@ -157,7 +154,7 @@ ContentPage {
     property real previousScale: -1
     property string previousTransform: ""
     property bool confirmationPending: false
-    property int confirmCountdown: 10
+    property int confirmCountdown: CompositorConfig.revertAfter
     property string pendingOutputName: ""
     property string pendingChangeType: ""
     property string pendingChangeValue: ""
@@ -301,7 +298,7 @@ ContentPage {
         { displayName: Translation.tr("Always center"), value: "center-xy-always" }
     ]
 
-    function loadOutputs() { outputsProcess.running = true }
+    function loadOutputs() { CompositorConfig.reload(["outputs"]) }
     function loadInput() { inputProcess.running = true }
     function loadLayout() { layoutProcess.running = true }
     function loadAnimations() { animationsProcess.running = true }
@@ -449,7 +446,7 @@ ContentPage {
         pendingChangeValue = ""
         pendingPreviewKind = ""
         pendingActionLabel = ""
-        confirmCountdown = 10
+        confirmCountdown = CompositorConfig.revertAfter
     }
 
     function clearApplyOutputState() {
@@ -480,7 +477,7 @@ ContentPage {
         if (key === "scale")
             return String(output?.scale ?? 1.0)
         if (key === "transform")
-            return String(output?.transform ?? "Normal").toLowerCase()
+            return CompositorConfig.transformOf(output)
         if (key === "mode") {
             const resolution = output?.current_resolution ?? ""
             const rate = output?.current_rate ?? 0
@@ -565,7 +562,7 @@ ContentPage {
             previousMode = ""
             previousTransform = ""
         } else if (changeType === "transform") {
-            previousTransform = currentTransform.toLowerCase()
+            previousTransform = currentTransform
             previousMode = ""
             previousScale = -1
         }
@@ -575,7 +572,7 @@ ContentPage {
         pendingChangeValue = value
         pendingPreviewKind = changeType
         pendingActionLabel = Translation.tr("Previewing display change")
-        confirmCountdown = 10
+        confirmCountdown = CompositorConfig.revertAfter
 
         startOutputApply(outputName, key, value, "preview", "", "")
     }
@@ -672,8 +669,8 @@ ContentPage {
     }
 
     function processErrorSummary() {
-        const messages = []
-        for (const key of ["outputs", "input", "layout", "animations", "windowRules", "cursorThemes", "validation", "customizations"]) {
+        const messages = outputsError.length > 0 ? [outputsError] : []
+        for (const key of ["input", "layout", "animations", "windowRules", "cursorThemes", "validation", "customizations"]) {
             const message = String(processErrors[key] ?? "").trim()
             if (message.length > 0)
                 messages.push(message)
@@ -692,7 +689,17 @@ ContentPage {
     Component.onCompleted: {
         root.pageReady = true
         root.refreshInitial()
-        CompositorConfig.reload(["input", "layout", "animations", "window-rules"])
+        CompositorConfig.ensure()
+    }
+
+    Connections {
+        target: NiriService
+        function onConfigLoadFinished(ok: bool): void { if (ok && !setProcess.running && root.setRequestQueue.length === 0) outsideEdit.restart() }
+    }
+    Timer {
+        id: outsideEdit
+        interval: 250
+        onTriggered: if (!setProcess.running && root.setRequestQueue.length === 0) root.refreshActiveSection()
     }
 
     onActiveSectionChanged: {
@@ -745,27 +752,6 @@ ContentPage {
     // =====================
     // PROCESSES
     // =====================
-    Process {
-        id: outputsProcess
-        command: [root.accelRun, "niri-config", "outputs"]
-        stdout: StdioCollector {
-            id: outputsCollector
-            onStreamFinished: {
-                root.outputReady = false
-                root.handleJsonResult(outputsCollector.text, "outputs", data => {
-                    if (Array.isArray(data))
-                        root.outputList = data
-                    Qt.callLater(() => root.outputReady = true)
-                })
-            }
-        }
-        stderr: StdioCollector { id: outputsErrorCollector }
-        onExited: (exitCode) => {
-            if (exitCode !== 0)
-                root.setProcessError("outputs", (outputsErrorCollector.text || outputsCollector.text || Translation.tr("Unable to query connected outputs.")).trim())
-        }
-    }
-
     Process {
         id: inputProcess
         command: [root.accelRun, "niri-config", "get-input"]
@@ -1129,7 +1115,7 @@ ContentPage {
                     color: Appearance.colors.colLayer1
 
                     Rectangle {
-                        width: parent.width * (root.confirmCountdown / 10.0)
+                        width: parent.width * (root.confirmCountdown / CompositorConfig.revertAfter)
                         height: parent.height
                         radius: 2
                         color: Appearance.colors.colPrimary
@@ -1400,7 +1386,7 @@ ContentPage {
             resolutionCombo.currentIndex = root.choiceIndex(resolutionCombo.model, root.currentResolution)
             refreshRateCombo.currentIndex = root.choiceIndex(refreshRateCombo.model, root.currentRate)
             scaleCombo.currentIndex = root.choiceIndex(scaleCombo.model, root.currentScale)
-            rotationCombo.currentIndex = root.choiceIndex(rotationCombo.model, root.currentTransform.toLowerCase())
+            rotationCombo.currentIndex = root.choiceIndex(rotationCombo.model, root.currentTransform)
             vrrCombo.currentIndex = root.choiceIndex(vrrCombo.model, root.vrrMode)
         }
 
@@ -1409,7 +1395,7 @@ ContentPage {
         Connections {
             target: root
             function onOutputListChanged(): void { Qt.callLater(displaysSection.resyncDisplayCombos) }
-            function onSelectedOutputIndexChanged(): void { Qt.callLater(displaysSection.resyncDisplayCombos) }
+            function onCurrentOutputChanged(): void { Qt.callLater(displaysSection.resyncDisplayCombos) }
         }
 
         SettingsGroup {
@@ -1442,69 +1428,18 @@ ContentPage {
                     }))
                     textRole: "displayName"
                     currentIndex: root.choiceIndex(model, root.currentOutputName)
-                    onActivated: {
-                        const idx = root.outputList.findIndex(o => o.name === model[currentIndex].value)
-                        if (idx >= 0)
-                            root.selectedOutputIndex = idx
-                    }
+                    onActivated: CompositorConfig.selectedOutput = model[currentIndex].value
                 }
             }
 
-            Item {
-                Layout.fillWidth: true
-                implicitHeight: monitorInfoRow.implicitHeight + 8
-                visible: root.currentOutput !== null
-
-                // a settings row like the others: the block already gets the tile's padding, and the icon keeps
-                // its own size (a free MaterialSymbol here pushed the name 190 px right)
-                RowLayout {
-                    id: monitorInfoRow
-                    anchors {
-                        left: parent.left; right: parent.right
-                        verticalCenter: parent.verticalCenter
-                    }
-                    spacing: SettingsMaterialPreset.tilePaddingX
-
-                    MaterialSymbol {
-                        Layout.preferredWidth: SettingsMaterialPreset.iconSize
-                        text: "monitor"
-                        iconSize: SettingsMaterialPreset.iconSize
-                        color: SettingsMaterialPreset.supportingColor
-                    }
-
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 2
-
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: root.currentOutputName
-                            font.pixelSize: SettingsMaterialPreset.labelSize
-                            color: SettingsMaterialPreset.labelColor
-                        }
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: {
-                                const o = root.currentOutput
-                                if (!o) return ""
-                                const make = o.make ?? ""
-                                const model = o.model ?? ""
-                                const phys = o.physical_size ?? [0, 0]
-                                let info = `${make} ${model}`.trim()
-                                if (phys[0] > 0 && phys[1] > 0) {
-                                    const diag = Math.sqrt(phys[0]*phys[0] + phys[1]*phys[1]) / 25.4
-                                    info += ` — ${diag.toFixed(1)}"`
-                                }
-                                return info
-                            }
-                            font.pixelSize: SettingsMaterialPreset.supportingSize
-                            color: SettingsMaterialPreset.supportingColor
-                        }
-                    }
-                }
-            }
+            DisplayFacts { out: root.currentOutput }
 
             SettingsDivider { visible: root.currentOutput !== null }
+
+            Repeater {
+                model: ScriptModel { values: CompositorSettingRows.of("Screen").filter(spec => spec.key === "brightness"); objectProp: "key" }
+                CompositorRow {}
+            }
 
             ContentSubsection {
                 title: Translation.tr("Resolution")
@@ -1561,7 +1496,7 @@ ContentPage {
                         to: 10000
                         stepSize: 10
                         onValueModified: {
-                            if (!root.outputReady || !root.positionEditorReady) return
+                            if (!root.positionEditorReady) return
                             root.applyAndPersistOutput("position", `${value},${positionYSpin.value}`)
                         }
                     }
@@ -1577,7 +1512,7 @@ ContentPage {
                         to: 10000
                         stepSize: 10
                         onValueModified: {
-                            if (!root.outputReady || !root.positionEditorReady) return
+                            if (!root.positionEditorReady) return
                             root.applyAndPersistOutput("position", `${positionXSpin.value},${value}`)
                         }
                     }
@@ -1621,10 +1556,7 @@ ContentPage {
                     enabled: !root.displayControlsLocked
                     model: root.vrrOptions
                     textRole: "displayName"
-                    onActivated: {
-                        if (!root.outputReady) return
-                        root.applyAndPersistOutput("vrr", model[currentIndex].value)
-                    }
+                    onActivated: root.applyAndPersistOutput("vrr", model[currentIndex].value)
                 }
 
                 SettingsNote {

@@ -14,36 +14,26 @@ Rectangle {
 
     property var screen: root.QsWindow.window?.screen
     property var brightnessMonitor: screen ? Brightness.getMonitorForScreen(screen) : null
-    onVisibleChanged: if (visible) root.brightnessMonitor?.refresh()
-    property bool hasBrightnessMonitor: false
+    Timer {
+        interval: 3000
+        repeat: true
+        triggeredOnStart: true
+        running: root.visible
+        onTriggered: root.brightnessMonitor?.refresh()
+    }
+    readonly property bool hasBrightnessMonitor: !!root.brightnessMonitor
     readonly property bool brightnessEnabled: Config.options?.material?.sidebar?.quickSliders?.showBrightness ?? true
-    property real brightnessValue: 0.0
+    readonly property real brightnessValue: Number.isFinite(root.brightnessMonitor?.brightness) ? root.brightnessMonitor.brightness : 0
     property real volumeValue: 0.0
     property real sliderSpacing: 10
     property bool compactSurface: false
-
-    function syncBrightness(): void {
-        const monitor = root.brightnessMonitor;
-        root.hasBrightnessMonitor = monitor !== null && monitor !== undefined;
-        const value = Number(monitor?.brightness ?? 0.0);
-        root.brightnessValue = Number.isFinite(value) ? value : 0.0;
-    }
 
     function syncVolume(): void {
         const value = Number(Audio.value ?? 0.0);
         root.volumeValue = Number.isFinite(value) ? value : 0.0;
     }
 
-    onBrightnessMonitorChanged: root.syncBrightness()
-    Component.onCompleted: {
-        root.syncBrightness();
-        root.syncVolume();
-    }
-
-    Connections {
-        target: Brightness
-        function onBrightnessChanged(): void { root.syncBrightness(); }
-    }
+    Component.onCompleted: root.syncVolume()
 
     Connections {
         target: Audio
