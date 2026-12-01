@@ -460,7 +460,7 @@ ContentPage {
                                             if (!root.screensTaskActive) return ""
                                             if (!WallpaperListener.isGifPath(bgMonDelegate.backdropWpPath)) return ""
                                             const p = bgMonDelegate.backdropWpPath
-                                            return p.startsWith("file://") ? p : "file://" + p
+                                            return FileUtils.fileUrl(p)
                                         }
                                         asynchronous: true
                                         cache: true
@@ -474,7 +474,7 @@ ContentPage {
                                         source: {
                                             if (!root.screensTaskActive) return ""
                                             const ff = Wallpapers.videoFirstFrames[bgMonDelegate.backdropWpPath]
-                                            return ff ? (ff.startsWith("file://") ? ff : "file://" + ff) : ""
+                                            return ff ? FileUtils.fileUrl(ff) : ""
                                         }
                                         cache: true
                                         Component.onCompleted: {
@@ -612,7 +612,7 @@ ContentPage {
                                             if (!root.screensTaskActive) return ""
                                             if (!WallpaperListener.isGifPath(bgMonDelegate.wpPath)) return ""
                                             const p = bgMonDelegate.wpPath
-                                            return p.startsWith("file://") ? p : "file://" + p
+                                            return FileUtils.fileUrl(p)
                                         }
                                         asynchronous: true
                                         cache: true
@@ -626,7 +626,7 @@ ContentPage {
                                         source: {
                                             if (!root.screensTaskActive) return ""
                                             const ff = Wallpapers.videoFirstFrames[bgMonDelegate.wpPath]
-                                            return ff ? (ff.startsWith("file://") ? ff : "file://" + ff) : ""
+                                            return ff ? FileUtils.fileUrl(ff) : ""
                                         }
                                         cache: true
                                         Component.onCompleted: {
@@ -764,7 +764,7 @@ ContentPage {
                     readonly property string wpUrl: {
                         const path = _activePath
                         if (!path) return ""
-                        return path.startsWith("file://") ? path : "file://" + path
+                        return FileUtils.fileUrl(path)
                     }
                     readonly property bool isVideo: WallpaperListener.isVideoPath(_activePath)
                     readonly property bool isGif: WallpaperListener.isGifPath(_activePath)
@@ -812,7 +812,7 @@ ContentPage {
                                 source: {
                                     if (!root.screensTaskActive) return ""
                                     const ff = Wallpapers.videoFirstFrames[bgMonPreviewCard._activePath]
-                                    return ff ? (ff.startsWith("file://") ? ff : "file://" + ff) : ""
+                                    return ff ? FileUtils.fileUrl(ff) : ""
                                 }
                                 cache: false
                                 Component.onCompleted: {
@@ -1738,7 +1738,7 @@ ContentPage {
                             readonly property string previewPath: isVideo
                                 ? Wallpapers.getVideoFirstFramePath(wpPath) : wpPath
                             source: root.screensTaskActive && previewPath
-                                ? (previewPath.startsWith("file://") ? previewPath : "file://" + previewPath)
+                                ? FileUtils.fileUrl(previewPath)
                                 : ""
                             sourceSize.width: 1200
                             cache: false

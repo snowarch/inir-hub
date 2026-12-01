@@ -66,7 +66,7 @@ ClippingRectangle {
         return out
     }
     function apply(path: string): void {
-        Wallpapers.applySelectionTarget(path, "main", Appearance.m3colors.darkmode, "")
+        Wallpapers.applySelectionTarget(path, Wallpapers.familyTarget(), Appearance.m3colors.darkmode, "")
     }
     function chooseAvatar(): void {
         avatarDialog.open()

@@ -771,11 +771,8 @@ Item {
     function apply(entry: var): void {
         if (!entry) return
         if (entry.path.length === 0) { root.download(entry); return }
-        const target = root.selectionTarget
         root.committing = true
-        Wallpapers.applySelectionTarget(entry.path, target, Appearance.m3colors.darkmode, root.targetMonitor)
-        if (Wallpapers.isBackdropTarget(target)) Wallpapers.cancelWallpaperPreview()
-        else Wallpapers.clearWallpaperPreview()
+        Wallpapers.applySelectionTarget(entry.path, root.selectionTarget, Appearance.m3colors.darkmode, root.targetMonitor)
         Config.setNestedValue("wallpaperSelector.selectionTarget", "main")
         Config.setNestedValue("wallpaperSelector.targetMonitor", "")
         GlobalStates.wallpaperSelectionTarget = "main"
@@ -793,7 +790,7 @@ Item {
     function openPage(entry: var): void {
         const url = entry?.web || entry?.page ? String(entry.page ?? "") : ""
         if (url.length > 0) Qt.openUrlExternally(url)
-        else if (entry?.path) Qt.openUrlExternally("file://" + FileUtils.parentDirectory(entry.path))
+        else if (entry?.path) Qt.openUrlExternally(FileUtils.fileUrl(FileUtils.parentDirectory(entry.path)))
     }
     function openOrigin(entry: var): void { if (entry?.origin) Qt.openUrlExternally(entry.origin) }
 

@@ -8,6 +8,7 @@ import Quickshell
 import qs
 import qs.services
 import qs.modules.common
+import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.background
 
@@ -195,13 +196,11 @@ Item {
             Loader {
                 anchors.fill: parent
                 active: root.playsVideo
-                sourceComponent: Video {
-                    source: "file://" + root.wallpaperPath
+                sourceComponent: VideoCrossfader {
+                    source: root.wallpaperPath
                     fillMode: root.fillMode === Image.PreserveAspectFit
                         ? VideoOutput.PreserveAspectFit : VideoOutput.PreserveAspectCrop
-                    loops: MediaPlayer.Infinite
-                    muted: true
-                    autoPlay: true
+                    enableTransitions: false
                 }
             }
         }

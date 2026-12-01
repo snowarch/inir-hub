@@ -74,7 +74,7 @@ WSettingsPage {
         if (!displayWallpaperPath)
             return ""
 
-        return displayWallpaperPath.startsWith("file://") ? displayWallpaperPath : "file://" + displayWallpaperPath
+        return FileUtils.fileUrl(displayWallpaperPath)
     }
     readonly property bool wpIsVideo: WallpaperListener.isVideoPath(displayWallpaperPath)
     readonly property bool wpIsGif: WallpaperListener.isGifPath(displayWallpaperPath)
@@ -309,7 +309,7 @@ WSettingsPage {
             fillMode: Image.PreserveAspectCrop
             source: {
                 const frame = Wallpapers.videoFirstFrames[root.displayWallpaperPath]
-                return frame ? (frame.startsWith("file://") ? frame : "file://" + frame) : ""
+                return frame ? FileUtils.fileUrl(frame) : ""
             }
             asynchronous: true
             cache: false
@@ -806,7 +806,7 @@ WSettingsPage {
                         anchors.fill: parent
                         anchors.margins: parent.border.width
                         fillMode: Image.PreserveAspectCrop
-                        source: visible ? (wpDelegateItem.filePath.startsWith("file://") ? wpDelegateItem.filePath : "file://" + wpDelegateItem.filePath) : ""
+                        source: visible ? FileUtils.fileUrl(wpDelegateItem.filePath) : ""
                         asynchronous: true
                         cache: true
                         playing: false
@@ -819,7 +819,7 @@ WSettingsPage {
                         fillMode: Image.PreserveAspectCrop
                         source: {
                             const ff = Wallpapers.videoFirstFrames[wpDelegateItem.filePath]
-                            return ff ? (ff.startsWith("file://") ? ff : "file://" + ff) : ""
+                            return ff ? FileUtils.fileUrl(ff) : ""
                         }
                         asynchronous: true
                         cache: true

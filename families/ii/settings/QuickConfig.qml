@@ -714,7 +714,7 @@ ContentPage {
                 readonly property string backdropUrl: {
                     const p = backdropPath
                     if (!p) return ""
-                    return p.startsWith("file://") ? p : "file://" + p
+                    return FileUtils.fileUrl(p)
                 }
 
                 // Delayed color regeneration (waits for config file write before script reads)
@@ -848,7 +848,7 @@ ContentPage {
                                         fillMode: Image.PreserveAspectCrop
                                         source: {
                                             const ff = Wallpapers.videoFirstFrames[monitorStack.backdropPath]
-                                            return ff ? (ff.startsWith("file://") ? ff : "file://" + ff) : ""
+                                            return ff ? FileUtils.fileUrl(ff) : ""
                                         }
                                         cache: true
                                         Component.onCompleted: Wallpapers.ensureVideoFirstFrame(monitorStack.backdropPath)
@@ -983,7 +983,7 @@ ContentPage {
                                         fillMode: Image.PreserveAspectCrop
                                         source: {
                                             const ff = Wallpapers.videoFirstFrames[monitorStack.wpPath]
-                                            return ff ? (ff.startsWith("file://") ? ff : "file://" + ff) : ""
+                                            return ff ? FileUtils.fileUrl(ff) : ""
                                         }
                                         cache: true
                                         Component.onCompleted: Wallpapers.ensureVideoFirstFrame(monitorStack.wpPath)
@@ -997,7 +997,7 @@ ContentPage {
                                         source: {
                                             if (!monitorStack.isGif || !monitorStack.wpPath) return ""
                                             const p = monitorStack.wpPath
-                                            return p.startsWith("file://") ? p : "file://" + p
+                                            return FileUtils.fileUrl(p)
                                         }
                                         asynchronous: true
                                         cache: true
@@ -1226,7 +1226,7 @@ ContentPage {
                                             source: {
                                                 if (!splitMonCard.isGif || !splitMonCard.wpPath) return ""
                                                 const p = splitMonCard.wpPath
-                                                return p.startsWith("file://") ? p : "file://" + p
+                                                return FileUtils.fileUrl(p)
                                             }
                                             asynchronous: true
                                             cache: true
@@ -1249,7 +1249,7 @@ ContentPage {
                                             fillMode: Image.PreserveAspectCrop
                                             source: {
                                                 const ff = Wallpapers.videoFirstFrames[splitMonCard.wpPath]
-                                                return ff ? (ff.startsWith("file://") ? ff : "file://" + ff) : ""
+                                                return ff ? FileUtils.fileUrl(ff) : ""
                                             }
                                             cache: true
                                             layer.enabled: true

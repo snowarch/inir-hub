@@ -6,7 +6,6 @@ import Quickshell.Wayland
 import qs
 import qs.services
 import qs.modules.common
-import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.iris.components
 import qs.modules.iris.style
@@ -24,16 +23,19 @@ Variants {
         readonly property string previewPath: Wallpapers.internalPreviewFor(panel.monitorName, panel.configuredPath)
         readonly property bool video: Wallpapers.isVideoFile(panel.previewPath)
         readonly property bool gif: panel.previewPath.toLowerCase().endsWith(".gif")
-        readonly property string effectivePath: panel.video ? Wallpapers.stillUrlFor(panel.previewPath) : panel.previewPath
         readonly property bool motion: (Config.options?.background?.enableAnimation ?? true)
             && !GlobalStates.screenLocked && !Appearance._gameModeActive && !Wallpapers.batteryPauseActive
             && Wallpapers.videoMotionAllowedOn(panel.monitorName)
         // Scaling is Wallpapers.fillMode, as on every other desktop; awww only draws fill.
         readonly property string fillMode: Wallpapers.fillMode
         readonly property bool spanning: panel.fillMode === "span"
+        readonly property bool transitions: Config.options?.background?.transition?.enable ?? true
+        readonly property int transitionMs: panel.transitions ? Appearance.calcEffectiveDuration(Config.options?.background?.transition?.duration ?? 800) : 0
+        // Shader transitions are drawn by the shell: while one is chosen it owns the picture.
         readonly property bool externalWallpaper: AwwwBackend.supportsVisibleMainWallpaper(
-            panel.configuredPath, panel.fillMode, false, false)
+            panel.configuredPath, panel.fillMode, false, false, panel.monitorName)
             && !Wallpapers.internalPreviewActive && !Wallpapers.glyphs
+            && !(panel.transitions && AwwwBackend.isInternalShaderTransitionType(Config.options?.background?.transition?.type ?? "crossfade"))
         readonly property bool desktopMenuOpen: desktopMenu.active
 
         screen: modelData
@@ -54,7 +56,7 @@ Variants {
             anchors.fill: parent
             color: "black" // iris-literal: letterbox bars, the same black awww pads with
             visible: (panel.fillMode === "fit" || panel.fillMode === "center")
-                && !panel.externalWallpaper && panel.effectivePath.length > 0
+                && !panel.externalWallpaper && panel.previewPath.length > 0
         }
 
         // Span: this output's slice of one picture laid across the box around every screen.
@@ -65,28 +67,24 @@ Variants {
             width: panel.spanning ? Wallpapers.spanArea.width : parent.width
             height: panel.spanning ? Wallpapers.spanArea.height : parent.height
 
-            Image {
+            WallpaperCrossfader {
                 anchors.fill: parent
-                visible: !panel.externalWallpaper && panel.effectivePath.length > 0
+                // The picture a video replaces stays until the video has something to show.
+                readonly property bool needed: !panel.externalWallpaper && !(panel.video && player.opacity === 1)
+                visible: needed
                 // Decoded at the size it is drawn; tile and center draw the picture at its own size.
                 sourceSize: panel.fillMode === "tile" || panel.fillMode === "center" ? Qt.size(0, 0)
                     : Qt.size(canvas.width * (panel.screen?.devicePixelRatio ?? 1), canvas.height * (panel.screen?.devicePixelRatio ?? 1))
-                source: {
-                    const path = panel.effectivePath
-                    if (!path || panel.externalWallpaper) return ""
-                    return path.startsWith("file://") ? path : "file://" + FileUtils.trimFileProtocol(path)
-                }
+                source: needed ? panel.previewPath : ""
+                hold: panel.video
                 fillMode: Wallpapers.imageFillFor(panel.fillMode)
-                asynchronous: true
-                cache: true
-                smooth: true
-                mipmap: false
+                enableTransitions: panel.transitions
             }
 
             AnimatedImage {
                 anchors.fill: parent
                 visible: panel.gif && status === AnimatedImage.Ready
-                source: panel.gif ? "file://" + FileUtils.trimFileProtocol(panel.previewPath) : ""
+                source: panel.gif ? Wallpapers.stillUrlFor(panel.previewPath) : ""
                 fillMode: Wallpapers.imageFillFor(panel.fillMode)
                 asynchronous: true
                 cache: false
@@ -94,11 +92,15 @@ Variants {
             }
 
             VideoCrossfader {
+                id: player
                 anchors.fill: parent
-                visible: panel.video
+                visible: opacity > 0
+                opacity: player.presents ? 1 : 0
+                Behavior on opacity { animation: NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
                 source: panel.video ? panel.previewPath : ""
+                linger: panel.transitionMs + 450
                 fillMode: Wallpapers.videoFillFor(panel.fillMode)
-                enableTransitions: Config.options?.background?.transition?.enable ?? true
+                enableTransitions: panel.transitions
                 transitionBaseDuration: Config.options?.background?.transition?.duration ?? 800
                 shouldPlay: panel.motion
             }
@@ -106,14 +108,14 @@ Variants {
 
         WallpaperGlyphs {
             anchors.fill: canvas
-            picture: panel.effectivePath.length > 0 ? canvas : null
+            picture: panel.previewPath.length > 0 ? canvas : null
             path: panel.previewPath
             output: panel.monitorName
         }
 
         Rectangle {
             anchors.fill: parent
-            visible: !panel.externalWallpaper && panel.effectivePath.length === 0
+            visible: !panel.externalWallpaper && panel.previewPath.length === 0
             color: IrisStyle.surfaceOpaque
         }
 

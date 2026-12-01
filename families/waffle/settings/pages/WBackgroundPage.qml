@@ -274,8 +274,8 @@ WSettingsPage {
                     readonly property string thumbSource: {
                         if (fileIsDir) return ""
                         const thumb = Wallpapers.getExpectedThumbnailPath(filePath, "large")
-                        if (thumb) return thumb.startsWith("file://") ? thumb : "file://" + thumb
-                        return filePath.startsWith("file://") ? filePath : "file://" + filePath
+                        if (thumb) return FileUtils.fileUrl(thumb)
+                        return FileUtils.fileUrl(filePath)
                     }
 
                     width: fileIsDir ? 58 : 74
@@ -320,7 +320,7 @@ WSettingsPage {
                         asynchronous: true
                         onStatusChanged: {
                             if (status === Image.Error && mainWpThumb.filePath)
-                                source = mainWpThumb.filePath.startsWith("file://") ? mainWpThumb.filePath : "file://" + mainWpThumb.filePath
+                                source = FileUtils.fileUrl(mainWpThumb.filePath)
                         }
                         Connections {
                             target: Wallpapers
@@ -340,7 +340,7 @@ WSettingsPage {
                         source: {
                             if (!visible) return ""
                             const ff = Wallpapers.videoFirstFrames[mainWpThumb.filePath]
-                            return ff ? (ff.startsWith("file://") ? ff : "file://" + ff) : ""
+                            return ff ? FileUtils.fileUrl(ff) : ""
                         }
                         cache: true
                         asynchronous: true
@@ -502,7 +502,7 @@ WSettingsPage {
                                 source: {
                                     if (!WallpaperListener.isGifPath(wMonitorCard.wpPath)) return ""
                                     const p = wMonitorCard.wpPath
-                                    return p.startsWith("file://") ? p : "file://" + p
+                                    return FileUtils.fileUrl(p)
                                 }
                                 asynchronous: true
                                 cache: true
@@ -515,7 +515,7 @@ WSettingsPage {
                                 fillMode: Image.PreserveAspectCrop
                                 source: {
                                     const ff = Wallpapers.videoFirstFrames[wMonitorCard.wpPath]
-                                    return ff ? (ff.startsWith("file://") ? ff : "file://" + ff) : ""
+                                    return ff ? FileUtils.fileUrl(ff) : ""
                                 }
                                 cache: true
                                 asynchronous: true
@@ -638,7 +638,7 @@ WSettingsPage {
             readonly property string wpUrl: {
                 const path = displayPath
                 if (!path) return ""
-                return path.startsWith("file://") ? path : "file://" + path
+                return FileUtils.fileUrl(path)
             }
             readonly property bool isVideo: WallpaperListener.isVideoPath(displayPath)
             readonly property bool isGif: WallpaperListener.isGifPath(displayPath)
@@ -693,7 +693,7 @@ WSettingsPage {
                             source: {
                                 if (!root.heavySectionsReady) return ""
                                 const ff = Wallpapers.videoFirstFrames[wMonPreviewCard.displayPath]
-                                return ff ? (ff.startsWith("file://") ? ff : "file://" + ff) : ""
+                                return ff ? FileUtils.fileUrl(ff) : ""
                             }
                             asynchronous: true
                             cache: false
@@ -1005,8 +1005,8 @@ WSettingsPage {
                                     readonly property string thumbSource: {
                                         if (fileIsDir) return ""
                                         const thumb = Wallpapers.getExpectedThumbnailPath(filePath, "large")
-                                        if (thumb) return thumb.startsWith("file://") ? thumb : "file://" + thumb
-                                        return filePath.startsWith("file://") ? filePath : "file://" + filePath
+                                        if (thumb) return FileUtils.fileUrl(thumb)
+                                        return FileUtils.fileUrl(filePath)
                                     }
 
                                     width: fileIsDir ? 56 : 70
@@ -1051,7 +1051,7 @@ WSettingsPage {
                                         asynchronous: true
                                         onStatusChanged: {
                                             if (status === Image.Error && bgWpThumb.filePath)
-                                                source = bgWpThumb.filePath.startsWith("file://") ? bgWpThumb.filePath : "file://" + bgWpThumb.filePath
+                                                source = FileUtils.fileUrl(bgWpThumb.filePath)
                                         }
                                         Connections {
                                             target: Wallpapers
@@ -1071,7 +1071,7 @@ WSettingsPage {
                                         source: {
                                             if (!visible) return ""
                                             const ff = Wallpapers.videoFirstFrames[bgWpThumb.filePath]
-                                            return ff ? (ff.startsWith("file://") ? ff : "file://" + ff) : ""
+                                            return ff ? FileUtils.fileUrl(ff) : ""
                                         }
                                         cache: true
                                         asynchronous: true

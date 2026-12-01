@@ -64,7 +64,7 @@ ClippingRectangle {
         anchors.fill: parent
         retainWhileLoading: false
         source: !root.sharp || !root.entry ? ""
-            : root.local ? (root.video ? Wallpapers.stillUrlFor(root.entry.path) : "file://" + root.entry.path)
+            : root.local ? Wallpapers.stillUrlFor(root.entry.path)
             : String(root.entry.sample ?? "")
         opacity: status === Image.Ready ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(240); easing.type: IrisStyle.feedbackEasing } }
@@ -84,7 +84,7 @@ ClippingRectangle {
             id: motion
             property bool shown: false
             readonly property string path: String(root.entry?.motion ?? "")
-            source: motion.path.startsWith("/") ? "file://" + motion.path : motion.path
+            source: FileUtils.fileUrl(motion.path)
             fillMode: VideoOutput.PreserveAspectCrop
             loops: MediaPlayer.Infinite
             muted: true
