@@ -78,7 +78,7 @@ Scope {
                 exclusionMode: ExclusionMode.Ignore
                 // With nothing reserved it spans its whole edge all the same: a zone of 0 would lay it out inside the dock's.
                 exclusiveZone:
-                    (GlobalStates.coverflowSelectorOpen || GlobalStates.widgetEditMode || (Config?.options.material.bar.autoHide.enable && (!mustShow || !Config?.options.material.bar.autoHide.pushWindows))) ? -1 :
+                    (GlobalStates.coverflowSelectorOpen || (Config?.options.material.bar.autoHide.enable && (!mustShow || !Config?.options.material.bar.autoHide.pushWindows))) ? -1 :
                     Appearance.sizes.baseVerticalBarWidth + ((Config.options?.material?.bar?.cornerStyle ?? 0) === 1 ? Appearance.sizes.hyprlandGapsOut : 0)
                 WlrLayershell.namespace: "quickshell:verticalBar"
                 // Default Top layer ON PURPOSE: fullscreen surfaces render
