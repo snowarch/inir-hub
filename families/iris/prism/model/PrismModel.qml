@@ -578,7 +578,7 @@ Singleton {
         return out
     }
     function wearWallpaper(path: string): void {
-        Wallpapers.applySelectionTarget(path, "main", Appearance.m3colors.darkmode, "")
+        Wallpapers.applySelectionTarget(path, Wallpapers.familyTarget(), Appearance.m3colors.darkmode, "")
     }
     // The gallery is a surface of its own: Settings steps aside for it.
     function openWallpaperGallery(): void {

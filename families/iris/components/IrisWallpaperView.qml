@@ -5,7 +5,6 @@ import Quickshell
 import qs
 import qs.services
 import qs.modules.common
-import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.iris.style
 
@@ -77,7 +76,7 @@ Item {
             id: gif
             anchors.fill: parent
             visible: root.isGif && status === AnimatedImage.Ready
-            source: root.active && root.isGif ? "file://" + FileUtils.trimFileProtocol(root.path) : ""
+            source: root.active && root.isGif ? Wallpapers.stillUrlFor(root.path) : ""
             fillMode: root.fillMode
             asynchronous: true
             cache: false
