@@ -140,7 +140,7 @@ Singleton {
         model: root.fontFiles
         delegate: FontLoader {
             required property string modelData
-            source: "file://" + modelData
+            source: "file://" + modelData.replace(/[%#?]/g, encodeURIComponent)
         }
     }
 
