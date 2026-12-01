@@ -13,15 +13,16 @@ NihilWidgetFace {
     readonly property bool playing: root.player?.isPlaying ?? false
     readonly property real length: root.player?.length ?? 0
     property real position: 0
-    readonly property real keySize: root.dp(root.small ? 30 : 34)
-    readonly property real coverSize: root.small ? 0 : root.large ? Math.min(root.contentWidth, root.contentHeight - root.dp(112))
-        : root.contentHeight
+    readonly property real keySize: root.dp(root.small ? 32 : root.large ? 40 : 34)
+    readonly property real coverSize: root.small ? 0 : root.large ? Math.min(root.contentWidth, Math.max(0, root.contentHeight - root.dp(130)))
+        : Math.min(root.contentHeight, Math.floor(root.contentWidth * 0.4))
 
     function readPosition(): void {
         root.position = root.player?.position ?? 0
     }
 
     onPlayerChanged: root.readPosition()
+    onPlayingChanged: root.readPosition()
 
     Timer {
         interval: 1000
@@ -65,7 +66,8 @@ NihilWidgetFace {
         }
         Image {
             anchors.fill: parent
-            source: root.player?.trackArtUrl ?? ""
+            source: MprisController.effectiveArtUrl(root.player) ?? ""
+            retainWhileLoading: true
             sourceSize.width: 384
             sourceSize.height: 384
             fillMode: Image.PreserveAspectCrop
@@ -106,29 +108,32 @@ NihilWidgetFace {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: root.dp(4)
 
-            NButton {
+            FaceKey {
+                face: root
                 width: root.keySize
                 height: root.keySize
                 visible: !root.small
                 enabled: root.player?.canGoPrevious ?? false
-                icon: "previous"
+                glyph: "previous"
                 Accessible.name: Translation.tr("Previous track")
                 onClicked: root.player.previous()
             }
-            NButton {
+            FaceKey {
+                face: root
                 width: root.keySize
                 height: root.keySize
-                highlighted: true
+                lit: true
                 enabled: root.player?.canTogglePlaying ?? false
-                icon: root.playing ? "pause" : "play"
+                glyph: root.playing ? "pause" : "play"
                 Accessible.name: root.playing ? Translation.tr("Pause") : Translation.tr("Play")
                 onClicked: root.player.togglePlaying()
             }
-            NButton {
+            FaceKey {
+                face: root
                 width: root.keySize
                 height: root.keySize
                 enabled: root.player?.canGoNext ?? false
-                icon: "next"
+                glyph: "next"
                 Accessible.name: Translation.tr("Next track")
                 onClicked: root.player.next()
             }

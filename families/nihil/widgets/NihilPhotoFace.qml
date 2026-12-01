@@ -14,7 +14,7 @@ NihilWidgetFace {
     readonly property bool dropping: Boolean(root.widget.dropHover)
     readonly property bool showsPicture: !root.empty && !root.failed
 
-    padding: root.showsPicture ? 0 : root.dp(16)
+    padding: root.showsPicture ? 0 : root.dp(root.large ? 20 : 14)
 
     ClippingRectangle {
         anchors.fill: parent
@@ -36,7 +36,8 @@ NihilWidgetFace {
         anchors.margins: root.dp(10)
         width: root.dp(32)
         height: root.dp(32)
-        visible: root.showsPicture && root.widget.sourceMode === "folder" && root.widget.mediaCount > 1 && !root.small
+        visible: root.showsPicture && root.widget.sourceMode === "folder" && root.widget.mediaCount > 1
+        tone: NihilStyle.menuBackground
         icon: "skip_next"
         Accessible.name: Translation.tr("Next picture")
         onClicked: root.widget.advance(1, false)

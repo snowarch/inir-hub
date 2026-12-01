@@ -10,7 +10,7 @@ NihilWidgetFace {
     id: root
 
     readonly property var cities: Array.from(root.widget.cities ?? []).slice(0, 4)
-    readonly property bool rows: root.cities.length > (root.large ? 1 : root.small ? 2 : 4)
+    readonly property bool rows: root.cities.length > (root.large ? 1 : root.small ? 2 : 3)
     readonly property bool offsets: root.widget.showOffsets ?? true
 
     function parts(text: string): var {
@@ -29,7 +29,7 @@ NihilWidgetFace {
     Row {
         anchors.fill: parent
         visible: !root.rows
-        spacing: root.dp(14)
+        spacing: root.dp(root.small ? 8 : 14)
 
         Repeater {
             model: root.rows ? [] : root.cities
@@ -45,7 +45,7 @@ NihilWidgetFace {
 
                 Rectangle {
                     visible: city.index > 0
-                    x: -root.dp(7)
+                    x: -Math.round(parent.parent.spacing / 2)
                     width: 1
                     height: parent.height
                     color: Qt.alpha(root.foreground, 0.1)
@@ -54,6 +54,9 @@ NihilWidgetFace {
                     anchors.top: parent.top
                     width: parent.width
                     text: city.modelData.name
+                    visible: root.widget.showNames ?? true
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: Math.max(1, root.dp(9))
                     font.pixelSize: root.dp(13)
                     font.weight: Font.DemiBold
                     color: city.modelData.isDay ? root.accent : root.foregroundSecondary
@@ -66,7 +69,7 @@ NihilWidgetFace {
                         id: figure
                         text: city.time.main
                         color: city.modelData.isDay ? root.foreground : root.foregroundSecondary
-                        size: Math.min(city.height * 0.42, (city.width - (city.time.suffix ? root.dp(22) : 0)) / Math.max(2.6, city.time.main.length * 0.6))
+                        size: root.figureSize(city.time.main, city.width - (city.time.suffix ? root.dp(24) : 0), city.height * 0.44)
                     }
                     NText {
                         anchors.baseline: figure.baseline
@@ -130,6 +133,9 @@ NihilWidgetFace {
                     NText {
                         width: parent.width
                         text: line.modelData.name
+                        visible: root.widget.showNames ?? true
+                        fontSizeMode: Text.HorizontalFit
+                        minimumPixelSize: Math.max(1, root.dp(9))
                         font.pixelSize: root.dp(root.large ? 15 : 13)
                         font.weight: Font.DemiBold
                         color: line.modelData.isDay ? root.foreground : root.foregroundSecondary

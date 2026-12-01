@@ -21,7 +21,7 @@ NihilWidgetFace {
     Item {
         id: head
         width: parent.width
-        height: root.dp(24)
+        height: root.dp(root.large ? 34 : 26)
 
         NText {
             id: month
@@ -29,7 +29,7 @@ NihilWidgetFace {
             anchors.right: arrows.left
             anchors.verticalCenter: parent.verticalCenter
             text: Translation.locale.toString(root.viewing, "MMMM")
-            font.pixelSize: root.dp(root.small ? 14 : 16)
+            font.pixelSize: root.dp(root.small ? 14 : root.large ? 22 : 17)
             font.weight: Font.DemiBold
             color: root.accent
 
@@ -49,13 +49,13 @@ NihilWidgetFace {
             NText {
                 anchors.verticalCenter: parent.verticalCenter
                 rightPadding: root.dp(6)
-                visible: root.browsing
+                visible: root.browsing && !root.medium
                 text: Translation.locale.toString(root.viewing, "yyyy")
                 font.pixelSize: root.dp(12)
                 color: root.foregroundSecondary
             }
             Repeater {
-                model: [{ glyph: "chevron_left", shift: -1 }, { glyph: "chevron_right", shift: 1 }]
+                model: root.medium ? [] : [{ glyph: "chevron_left", shift: -1 }, { glyph: "chevron_right", shift: 1 }]
                 delegate: MouseArea {
                     id: arrow
                     required property var modelData
@@ -79,24 +79,25 @@ NihilWidgetFace {
         id: table
         anchors.top: head.bottom
         anchors.topMargin: root.dp(6)
-        anchors.bottom: parent.bottom
+        anchors.bottom: pickedLine.visible ? pickedLine.top : parent.bottom
+        anchors.bottomMargin: pickedLine.visible ? root.dp(4) : 0
         width: parent.width
         readonly property real cellW: width / 7
-        readonly property real dayRowH: root.dp(18)
+        readonly property real dayRowH: root.dp(root.large ? 23 : 18)
         readonly property real cellH: (height - dayRowH) / Math.max(1, root.rows)
 
         Repeater {
             model: 7
             delegate: NText {
                 required property int index
-                font.pixelSize: root.dp(10)
+                font.pixelSize: root.dp(root.large ? 13 : 10)
                 font.weight: Font.Medium
                 x: Math.round(index * table.cellW)
                 width: table.cellW
                 height: table.dayRowH
                 horizontalAlignment: Text.AlignHCenter
                 text: Translation.locale.dayName((root.widget.weekStart + index) % 7, Locale.NarrowFormat)
-                color: root.foregroundTertiary
+                color: root.foregroundSecondary
             }
         }
 
@@ -114,17 +115,32 @@ NihilWidgetFace {
 
                 Rectangle {
                     anchors.centerIn: parent
-                    width: Math.min(parent.width, parent.height) - root.dp(2)
+                    width: Math.max(0, Math.min(parent.width, parent.height) - root.dp(2))
                     height: width
                     radius: width / 2
-                    color: root.accent
-                    visible: cell.modelData.isToday
+                    color: cell.modelData.isToday ? root.accent : Qt.alpha(root.accent, 0.22)
+                    visible: Boolean(cell.modelData.isToday) || (Boolean(cell.modelData.date) && root.widget.samePicked(cell.modelData.date))
+                }
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    width: root.dp(3)
+                    height: width
+                    radius: width / 2
+                    color: cell.modelData.isToday ? root.accentForeground : root.accent
+                    visible: Boolean(cell.modelData.marked) && parent.height >= root.dp(24)
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    enabled: root.widget.picks && Boolean(cell.modelData.date)
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.widget.pick(cell.modelData.date)
                 }
                 NText {
                     anchors.centerIn: parent
                     figures: true
                     text: cell.modelData.day
-                    font.pixelSize: root.dp(root.small ? 11 : 13)
+                    font.pixelSize: Math.max(1, Math.min(root.dp(root.small ? 12 : root.large ? 19 : 20), Math.floor(parent.height * 0.72), Math.floor(parent.width * 0.74)))
                     font.weight: cell.modelData.isToday ? Font.DemiBold : Font.Normal
                     color: cell.modelData.isToday ? root.accentForeground
                         : cell.modelData.currentMonth ? root.foreground : root.foregroundTertiary
@@ -133,9 +149,20 @@ NihilWidgetFace {
         }
     }
 
+    NText {
+        id: pickedLine
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        visible: !root.small && text.length > 0
+        text: root.widget.pickedLine ?? ""
+        font.pixelSize: root.dp(12)
+        color: root.foregroundSecondary
+    }
+
     WheelHandler {
         acceptedDevices: PointerDevice.Mouse
-        enabled: !root.stacked
+        enabled: !root.stacked && !root.medium
         onWheel: event => root.turn(event.angleDelta.y < 0 ? 1 : -1)
     }
 }

@@ -12,12 +12,12 @@ Column {
 
     anchors.centerIn: parent
     width: parent.width
-    spacing: root.face.dp(4)
+    spacing: root.face.dp(root.face.small ? 5 : 8)
 
     NIcon {
         anchors.horizontalCenter: parent.horizontalCenter
         text: root.glyph
-        size: root.face.dp(28)
+        size: root.face.dp(root.face.small ? 26 : root.face.medium ? 30 : 36)
         color: root.face.foregroundSecondary
     }
     NText {
@@ -28,17 +28,18 @@ Column {
         wrapMode: Text.Wrap
         maximumLineCount: 2
         elide: Text.ElideRight
-        font.pixelSize: root.face.dp(14)
+        font.pixelSize: root.face.dp(root.face.large ? 16 : 14)
+        font.weight: Font.Medium
     }
     NText {
         width: parent.width
-        visible: root.detail.length > 0 && !root.face.small
+        visible: root.detail.length > 0 && (!root.face.small || root.face.contentHeight >= root.face.dp(130))
         horizontalAlignment: Text.AlignHCenter
         text: root.detail
         wrapMode: Text.Wrap
         maximumLineCount: 2
         elide: Text.ElideRight
-        font.pixelSize: root.face.dp(12)
+        font.pixelSize: root.face.dp(11)
         color: root.face.foregroundSecondary
     }
 }

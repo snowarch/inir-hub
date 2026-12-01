@@ -9,9 +9,9 @@ Item {
     property color tint: NihilStyle.accent
     property color foreground: NihilStyle.text
     readonly property bool lightFill: Qt.colorEqual(root.tint, NihilStyle.accent)
-    readonly property real shown: NihilStyle.clamp(root.level, 0, 1)
+    readonly property real shown: Number.isFinite(root.level) ? NihilStyle.clamp(root.level, 0, 1) : 0
 
-    implicitHeight: NihilStyle.s(5)
+    implicitHeight: NihilStyle.s(6)
 
     Rectangle {
         id: track
@@ -23,7 +23,7 @@ Item {
     }
     Item {
         anchors.verticalCenter: parent.verticalCenter
-        width: Math.max(track.height, root.width * root.shown)
+        width: Math.min(root.width, Math.max(0, Math.round(root.width * root.shown)))
         height: track.height
         clip: true
         Behavior on width { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
@@ -31,7 +31,7 @@ Item {
         Rectangle {
             width: root.width
             height: parent.height
-            radius: height / 2
+            radius: Math.min(width, height) / 2
             color: root.tint
             gradient: root.lightFill ? fill : null
         }

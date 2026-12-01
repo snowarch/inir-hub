@@ -26,7 +26,7 @@ NihilWidgetFace {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: head.bottom
-        anchors.topMargin: root.dp(root.small ? 2 : 6)
+        anchors.topMargin: root.dp(root.small ? 6 : 8)
         spacing: root.dp(2)
 
         Row {
@@ -35,7 +35,7 @@ NihilWidgetFace {
                 id: percent
                 text: Math.floor(root.share * 100)
                 color: root.foreground
-                size: root.dp(root.small ? 40 : root.medium ? 50 : 64)
+                size: root.dp(root.small ? 52 : root.medium ? 56 : 76)
             }
             NText {
                 anchors.baseline: percent.baseline
@@ -60,7 +60,7 @@ NihilWidgetFace {
         anchors.top: root.large ? lead.bottom : undefined
         anchors.topMargin: root.dp(12)
         anchors.bottom: root.large ? undefined : parent.bottom
-        implicitHeight: root.dp(6)
+        implicitHeight: root.dp(root.large ? 8 : 6)
         level: root.share
         foreground: root.foreground
         tint: root.accent
@@ -71,7 +71,7 @@ NihilWidgetFace {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         visible: root.large
-        spacing: root.dp(10)
+        spacing: root.dp(14)
 
         Repeater {
             model: root.large ? root.others : []

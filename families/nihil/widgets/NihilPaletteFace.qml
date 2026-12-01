@@ -13,6 +13,7 @@ NihilWidgetFace {
     readonly property var kept: Array.from(root.widget.kept ?? [])
     readonly property string from: String(root.widget.from ?? "wallpaper")
     property int copied: -1
+    readonly property bool ready: root.colours.some(colour => String(colour).length > 0)
 
     Timer {
         id: copiedFade
@@ -41,6 +42,7 @@ NihilWidgetFace {
 
     Row {
         id: swatches
+        visible: root.ready
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: head.bottom
@@ -107,15 +109,46 @@ NihilWidgetFace {
                     text: chip.hex.replace("#", "").toUpperCase()
                     figures: true
                     font.pixelSize: root.dp(11)
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: root.dp(8)
                     color: chip.containsMouse ? root.foreground : root.foregroundTertiary
                 }
             }
         }
     }
 
+    Column {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: head.bottom
+        anchors.topMargin: root.dp(6)
+        anchors.bottom: sources.visible ? sources.top : parent.bottom
+        visible: !root.ready
+        spacing: root.dp(6)
+        Item {
+            width: parent.width
+            height: Math.max(0, parent.height - shuffleKey.height - root.dp(6))
+            FaceBlank {
+                face: root
+                glyph: "palette"
+                title: Translation.tr("Palette")
+                detail: ""
+            }
+        }
+        FaceKey {
+            id: shuffleKey
+            anchors.horizontalCenter: parent.horizontalCenter
+            face: root
+            glyph: "shuffle"
+            label: Translation.tr("Random")
+            onClicked: root.widget.shuffle()
+        }
+    }
+
     Row {
         id: sources
         anchors.left: parent.left
+        anchors.right: parent.right
         anchors.bottom: parent.bottom
         visible: root.large
         spacing: root.dp(6)
@@ -128,9 +161,10 @@ NihilWidgetFace {
             delegate: FaceKey {
                 required property var modelData
                 face: root
+                width: Math.floor((sources.width - sources.spacing * 2) / 3)
                 glyph: modelData.glyph
                 label: modelData.name
-                lit: String(root.widget.colourSource ?? "wallpaper") === modelData.value
+                lit: root.from === modelData.value
                 onClicked: modelData.value === "random" ? root.widget.shuffle() : root.widget.setFamilyOption("source", modelData.value)
             }
         }

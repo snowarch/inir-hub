@@ -36,9 +36,18 @@ Its search reaches every option, and Ctrl+Tab turns the page.
 - **Appearance**: the accent, the glass, shape, type and motion.
 - **Bar**, **Overview**, **Workspaces**, **Dash and dock**, **App grid**: where each part sits and what it holds.
 - **Modules**: each surface on or off, and the volume popup, notifications and lock screen.
+- **Widgets**: arrange the desktop, match the shared design, configure individual widgets and power saving. Settings
+  and the edit inspector share the registry and values; they do not keep separate copies.
 - **This computer**: screens, windows, keyboard and mouse, sound, power, wallpaper and system. Screens, windows and
   input write the compositor's own settings, on Niri and Umbriel alike.
 - **About**: every option you changed, page by page, each with its own key back, and the way back to how NiHiL came.
+
+## Editing the desktop
+
+The desktop stays live at the left, while one glass pane at the right holds the gallery, saved desktops, screen edges
+and a selected widget's inspector. Wallpapers remain above the desktop. Ctrl+F finds a widget; Enter puts it out;
+drag carries it to an exact place. The editor keeps the same controls and names as Settings. Escape leaves the
+current selection or page before closing the editor. Undo, redo, Cancel and Done stay in reach.
 
 ## License
 

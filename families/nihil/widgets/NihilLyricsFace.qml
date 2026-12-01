@@ -93,8 +93,8 @@ NihilWidgetFace {
             text: "<font color='" + root.foreground + "'>" + root.escaped(root.now.slice(0, root.sung)) + "</font>"
                 + "<font color='" + root.foregroundTertiary + "'>" + root.escaped(root.now.slice(root.sung)) + "</font>"
             wrapMode: Text.Wrap
-            maximumLineCount: root.small ? 3 : 2
-            font.pixelSize: root.dp(root.small ? 18 : root.medium ? 22 : 26)
+            maximumLineCount: root.small ? 3 : root.large ? 4 : 2
+            font.pixelSize: root.dp(root.small ? 17 : root.medium ? 22 : 30)
             font.weight: Font.DemiBold
             lineHeight: 1.05
         }

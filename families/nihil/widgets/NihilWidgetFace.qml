@@ -7,6 +7,7 @@ import Quickshell.Widgets
 import qs
 import qs.services
 import qs.modules.common.functions
+import qs.modules.shared.background.widgets
 import qs.modules.nihil.style
 
 // A desktop widget on NiHiL's glass: the plate the widget's material asks for, the content inside it, and the page turn
@@ -15,17 +16,17 @@ Item {
     id: root
 
     required property var widget
-    property real padding: root.dp(16)
+    property real padding: Math.min(root.dp(root.small ? 14 : root.medium ? 16 : 20), Math.floor(Math.min(root.width, root.height) / 6))
     default property alias content: body.data
 
     readonly property string size: root.widget.sizeClass
     readonly property bool small: root.size === "small"
     readonly property bool medium: root.size === "medium"
     readonly property bool large: root.size === "large"
-    readonly property real radius: root.widget.cornerRadiusOverride >= 0
-        ? root.widget.cornerRadiusOverride : Math.round(root.widget.widgetCardRadius * root.widget.scaleFactor)
-    readonly property real contentWidth: root.width - root.padding * 2
-    readonly property real contentHeight: root.height - root.padding * 2
+    readonly property real radius: Math.max(0, Math.min(root.width / 2, root.height / 2, root.widget.cornerRadiusOverride >= 0
+        ? root.widget.cornerRadiusOverride : Math.round(root.widget.widgetCardRadius * root.widget.scaleFactor)))
+    readonly property real contentWidth: Math.max(0, root.width - root.padding * 2)
+    readonly property real contentHeight: Math.max(0, root.height - root.padding * 2)
 
     // Seen: the desktop under the face is showing. Anything that ticks follows this.
     readonly property bool moving: root.widget.powerActive && root.widget.visible && root.widget.motionActive
@@ -39,7 +40,7 @@ Item {
     readonly property bool darkText: root.clear ? root.widget.inkOnLight : !NihilStyle.dark
     readonly property color foreground: root.clear ? (root.darkText ? "#101217" : "#F3F4F6") : NihilStyle.text
     readonly property color foregroundSecondary: root.clear ? Qt.alpha(root.foreground, 0.76) : NihilStyle.textSecondary
-    readonly property color foregroundTertiary: root.clear ? Qt.alpha(root.foreground, 0.52) : NihilStyle.textTertiary
+    readonly property color foregroundTertiary: Qt.alpha(root.foreground, root.clear ? 0.72 : 0.58)
     readonly property color accent: root.clear
         ? Lume.mark(NihilStyle.accent, Math.max(0, root.widget.regionBrightness), root.widget.regionBrightnessSpread, root.darkText, 4.5)
         : NihilStyle.accent
@@ -49,9 +50,22 @@ Item {
     readonly property bool stacked: root.widget.stacked
     readonly property real slide: root.widget.stackPos
     readonly property bool plated: !root.stacked || root.widget.stackShown
+    readonly property bool outlined: root.widget.showBorder && root.widget.borderWidth > 0 && root.widget.borderOpacity > 0
+    opacity: root.widget.widgetOpacity * root.widget.dimOpacity
+
+    function figureSize(text: var, width: real, maximum: real): real {
+        return Math.max(1, Math.floor(Math.min(maximum, width / Math.max(1, String(text).length * 0.59))))
+    }
+
+    readonly property size nominalFootprint: DesktopWidgetRegistry.footprint(root.size)
+    readonly property real contentScale: {
+        const requested = NihilStyle.scale * root.widget.scaleFactor
+        if (root.width <= 0 || root.height <= 0) return requested
+        return Math.max(0.1, Math.min(requested, root.width / nominalFootprint.width, root.height / nominalFootprint.height))
+    }
 
     function dp(value: real): real {
-        return Math.round(NihilStyle.s(value) * root.widget.scaleFactor)
+        return Math.round(value * root.contentScale)
     }
 
     // Glass blurs what lies under it, as the bar's does. A widget sits on the desktop's own surface, where the
@@ -59,7 +73,7 @@ Item {
     // again only when it or the widget moved, or on its own paced beat (`wallpaperLayerFrame`), never every frame.
     Loader {
         anchors.fill: parent
-        active: NihilStyle.blur && root.plated && !root.clear
+        active: NihilStyle.blur && root.plated && !root.clear && root.visible
         sourceComponent: ClippingRectangle {
             id: frost
             readonly property var host: root.QsWindow?.window ?? null
@@ -128,8 +142,19 @@ Item {
         visible: root.plated && !root.clear
         radius: root.radius
         frosted: NihilStyle.blur
+        blurred: false
+        edgeLight: root.outlined ? NihilStyle.glassEdgeLight : 0
+        edgeGlow: root.outlined ? NihilStyle.glassEdgeGlow : 0
         tint: root.material === "glass" ? NihilStyle.glassTint : NihilStyle.background
         activeGlow: root.widget.stackDropHint ? 1 : 0
+        Rectangle {
+            anchors.fill: parent
+            radius: root.radius
+            color: "transparent"
+            visible: root.outlined
+            border.width: Math.min(root.widget.borderWidth, Math.min(width, height) / 2)
+            border.color: Qt.alpha(NihilStyle.text, Math.min(1, root.widget.borderOpacity * 0.65))
+        }
     }
 
     Item {

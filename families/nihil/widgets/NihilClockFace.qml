@@ -19,6 +19,7 @@ NihilWidgetFace {
     NText {
         anchors.left: parent.left
         anchors.top: parent.top
+        width: parent.width
         text: Translation.locale.toString(root.now, "dddd")
         font.pixelSize: root.dp(13)
         font.weight: Font.DemiBold
@@ -34,9 +35,10 @@ NihilWidgetFace {
             color: root.foreground
             id: figure
             text: root.hour
-            size: Math.min(root.contentHeight * (root.small ? 0.5 : 0.56), root.contentWidth / Math.max(2.6, root.hour.length * 0.62))
+            size: root.figureSize(root.hour, root.contentWidth - (root.period.length ? periodText.implicitWidth + root.dp(6) : 0), root.contentHeight * (root.large ? 0.43 : 0.55))
         }
         NText {
+            id: periodText
             anchors.baseline: figure.baseline
             visible: root.period.length > 0
             text: root.period
@@ -49,8 +51,9 @@ NihilWidgetFace {
     NText {
         anchors.left: parent.left
         anchors.bottom: parent.bottom
+        width: parent.width - (root.weatherShown ? root.dp(72) : 0)
         text: Translation.locale.toString(root.now, root.small ? "d MMM" : "d MMMM")
-        font.pixelSize: root.dp(13)
+        font.pixelSize: root.dp(root.large ? 18 : 13)
         color: root.foregroundSecondary
     }
     Row {

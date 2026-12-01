@@ -5,6 +5,7 @@ import Quickshell
 import qs.services
 import qs.modules.common
 import qs.modules.nihil.style
+import qs.modules.shared.background.widgets
 
 // One option: its name on the left and the control its kind asks for on the right. While it differs from how NiHiL came,
 // a key brings the original value back.
@@ -18,19 +19,24 @@ Item {
     // row (a whole group) or is found by the row's `comp` and `key`.
     readonly property var spec: root.option.spec
         ?? (root.option.type === "compositor" ? CompositorSettingRows.rows.find(row => row.comp === root.option.comp && row.key === root.option.key) ?? null : null)
+    readonly property var widgetSpec: root.option.widgetSpec ?? null
     readonly property bool base: root.option.base === true
     // The control this row draws: switch, level, choice, text, screens or action.
-    readonly property string kind: root.spec ? (root.spec.kind === "range" ? "level" : root.spec.kind) : root.option.type
+    readonly property string kind: root.spec ? (root.spec.kind === "range" ? "level" : root.spec.kind) : root.option.type === "range" ? "level" : root.option.type
     // A spec's words come translated from the base; NiHiL's own are translated here.
     readonly property string label: root.spec && !root.option.label ? String(root.spec.label) : Translation.tr(root.option.label)
-    readonly property string note: root.spec && !root.option.label ? String(root.spec.description ?? "") : Translation.tr(root.option.note ?? "")
+    readonly property string note: root.spec && !root.option.label ? String(root.spec.description ?? "") : Translation.tr(root.widgetSpec?.picks ? DesktopWidgetOptions.captionOf(root.widgetSpec) : root.option.note ?? "")
     // A fraction of the compositor's is shown as a percentage.
-    readonly property real factor: root.spec ? Number(root.spec.scale ?? (Number(root.spec.step ?? 1) < 1 ? 100 : 1)) : 1
-    readonly property real from: root.spec?.min ?? root.option.from ?? 0
-    readonly property real to: root.spec?.max ?? root.option.to ?? 1
-    readonly property real step: root.spec ? Number(root.spec.step ?? 1) : root.option.step ?? 1
+    readonly property real factor: root.widgetSpec ? Number(root.widgetSpec.scale ?? 1) : root.spec ? Number(root.spec.scale ?? (Number(root.spec.step ?? 1) < 1 ? 100 : 1)) : 1
+    readonly property real from: root.widgetSpec?.min ?? root.spec?.min ?? root.option.from ?? 0
+    readonly property real to: root.widgetSpec?.max ?? root.spec?.max ?? root.option.to ?? 1
+    readonly property real step: root.widgetSpec ? Number(root.widgetSpec.step ?? 1) : root.spec ? Number(root.spec.step ?? 1) : root.option.step ?? 1
     readonly property var choices: {
-        if (root.kind !== "choice") return []
+        if (!["choice", "pieces"].includes(root.kind)) return []
+        if (root.widgetSpec) {
+            const spec = root.widgetSpec
+            return (spec.choicesFrom ? DesktopWidgetOptions.choicesFor(spec.choicesFrom) : spec.choices ?? []).map(pick => ({ value: pick.value, label: Translation.tr(String(pick.label)) }))
+        }
         const spec = root.spec
         if (spec) {
             CompositorConfig.revision
@@ -57,19 +63,30 @@ Item {
     }
 
     readonly property var value: {
+        if (root.widgetSpec) {
+            Config.revision
+            const spec = root.widgetSpec
+            const value = spec.widget ? DesktopWidgetOptions.read(spec) : Config.getNestedValue(spec.path ?? "", spec.fallback)
+            return spec.invert ? !Boolean(value) : value
+        }
         if (root.spec) { CompositorConfig.revision; return CompositorConfig.value(root.spec) }
         if (root.base) return root.host.plain(Config.getNestedValue(root.option.key, root.option.fallback))
         return root.host.read(root.option.key)
     }
-    readonly property var factoryValue: root.spec ? (CompositorConfig.factory(root.spec) ?? root.spec.fallback)
+    readonly property var factoryValue: root.widgetSpec ? (root.widgetSpec.invert ? !Boolean(root.widgetSpec.fallback) : root.widgetSpec.fallback) : root.spec ? (CompositorConfig.factory(root.spec) ?? root.spec.fallback)
         : root.base ? root.option.fallback : root.host.factory(root.option.key)
     // A screen's own mode has no factory value to go back to.
     readonly property bool changed: root.kind !== "action" && root.kind !== "screens" && root.option.key !== "panelFamily" && root.spec?.comp !== "display"
-        && JSON.stringify(root.value) !== JSON.stringify(root.factoryValue)
+        && root.factoryValue !== undefined && JSON.stringify(root.value) !== JSON.stringify(root.factoryValue)
     readonly property bool isFit: root.option.fit !== undefined && root.value === root.option.fit
 
     function write(value: var): void {
-        if (root.spec) {
+        if (root.widgetSpec) {
+            const spec = root.widgetSpec
+            const next = spec.invert ? !Boolean(value) : value
+            if (spec.widget) DesktopWidgetOptions.write(spec, next)
+            else Config.setNestedValue(spec.path, next)
+        } else if (root.spec) {
             if (String(value) !== String(root.value)) CompositorConfig.set(root.spec, value)
         } else if (root.option.key === "panelFamily") {
             // A family switch goes through the shell's transition, never a bare config write.
@@ -89,6 +106,12 @@ Item {
         // Automatic: the key beside the slider already says so.
         if (root.isFit)
             return ""
+        if (root.widgetSpec) {
+            const spec = root.widgetSpec
+            if (spec.zeroLabel && value === 0) return Translation.tr(spec.zeroLabel)
+            if (spec.lowLabel && value <= root.from) return Translation.tr(spec.lowLabel)
+            return String(Number((value * root.factor).toFixed(2))) + String(spec.unit ?? "")
+        }
         if (root.spec)
             return root.factor === 100 ? Math.round(value * 100) + "%" : String(Math.round(value * root.factor * 100) / 100) + String(root.spec.unit ?? "")
         switch (root.option.unit) {
@@ -105,8 +128,8 @@ Item {
     }
 
     // A control wider than the room beside its name (three long choices) goes under the name, across the row.
-    readonly property bool stacked: control.item !== null && root.kind === "choice" && root.choices.length <= 3
-        && labelText.implicitWidth + NihilStyle.s(52) + control.item.implicitWidth > root.width
+    readonly property bool stacked: control.item !== null && (root.kind === "pieces" || (root.kind === "choice" || root.kind === "level" || root.kind === "text")
+        && labelText.implicitWidth + NihilStyle.s(52) + control.item.implicitWidth > root.width)
     readonly property real pad: NihilStyle.s(12)
 
     implicitHeight: root.stacked
@@ -174,7 +197,7 @@ Item {
         width: root.stacked ? root.width : (item?.implicitWidth ?? 0)
         height: item?.implicitHeight ?? 0
         sourceComponent: ({ switch: switchControl, level: levelControl, screens: screensControl, text: textControl,
-                            action: actionControl })[root.kind] ?? (root.choices.length <= 3 ? segmentControl : menuControl)
+                            action: actionControl, pieces: piecesControl })[root.kind] ?? (root.choices.length <= 3 ? segmentControl : menuControl)
     }
 
     Component {
@@ -245,7 +268,7 @@ Item {
             }
             NSlider {
                 anchors.verticalCenter: parent.verticalCenter
-                width: NihilStyle.s(220)
+                width: Math.max(NihilStyle.s(70), Math.min(NihilStyle.s(220), root.width - NihilStyle.s(90)))
                 height: NihilStyle.s(20)
                 enabled: !root.isFit
                 opacity: root.isFit ? 0.4 : 1
@@ -255,8 +278,8 @@ Item {
                 value: root.isFit ? root.from : Number(root.value)
                 name: root.label
                 // The compositor rewrites its file on each change: it takes the value where the drag ends.
-                onMoved: value => { if (!root.spec) root.write(root.stepped(value)) }
-                onSeekRequested: value => { if (root.spec) root.write(root.stepped(value)) }
+                onMoved: value => { if (!root.spec && !root.widgetSpec) root.write(root.stepped(value)) }
+                onSeekRequested: value => { if (root.spec || root.widgetSpec) root.write(root.stepped(value)) }
             }
             NText {
                 anchors.verticalCenter: parent.verticalCenter
@@ -297,19 +320,59 @@ Item {
         id: textControl
 
         NField {
-            width: NihilStyle.s(230)
+            width: Math.min(NihilStyle.s(230), root.width)
             value: String(root.value ?? "")
-            placeholder: root.option.placeholder ?? ""
+            placeholder: root.widgetSpec?.placeholder ?? root.option.placeholder ?? ""
             onCommitted: text => root.write(text.trim())
         }
     }
 
     Component {
+        id: piecesControl
+        Column {
+            id: pieces
+            width: root.width
+            spacing: NihilStyle.s(6)
+            readonly property var selected: Array.from(root.value ?? [])
+            QtObject {
+                id: cityPicker
+                readonly property var choices: root.choices.filter(choice => !pieces.selected.includes(choice.value))
+                readonly property string value: ""
+                function write(value: var): void {
+                    if (pieces.selected.length < 4 && !pieces.selected.includes(value)) root.write(pieces.selected.concat([value]))
+                }
+            }
+            Repeater {
+                model: pieces.selected
+                delegate: NButton {
+                    required property var modelData
+                    width: pieces.width
+                    label: root.choices.find(choice => choice.value === modelData)?.label ?? String(modelData)
+                    icon: "remove"
+                    onClicked: root.write(pieces.selected.filter(value => value !== modelData))
+                }
+            }
+            NButton {
+                id: addCity
+                width: parent.width
+                icon: "add"
+                label: Translation.tr("Add")
+                enabled: pieces.selected.length < 4
+                opacity: enabled ? 1 : 0.4
+                onClicked: root.host.openMenu(cityPicker, addCity)
+            }
+        }
+    }
+    Component {
         id: actionControl
 
         NButton {
-            label: Translation.tr(root.option.button)
-            onClicked: root.host.act(root.option.act)
+            label: Translation.tr(root.widgetSpec?.button ?? root.option.button ?? "")
+            onClicked: {
+                if (root.widgetSpec?.label === "Edit desktop widgets") root.host.editWidgets()
+                else if (root.widgetSpec) root.widgetSpec.run?.()
+                else root.host.act(root.option.act)
+            }
         }
     }
 }

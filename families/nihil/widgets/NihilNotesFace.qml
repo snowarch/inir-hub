@@ -26,7 +26,7 @@ NihilWidgetFace {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        height: root.dp(20)
+        height: root.dp(root.large ? 26 : 22)
 
         NIcon {
             id: glyph
@@ -44,7 +44,7 @@ NihilWidgetFace {
             anchors.verticalCenter: parent.verticalCenter
             text: Translation.tr("Notes")
             elide: Text.ElideRight
-            font.pixelSize: root.dp(13)
+            font.pixelSize: root.dp(root.large ? 15 : 13)
             font.weight: Font.DemiBold
             color: root.foreground
         }
@@ -98,7 +98,7 @@ NihilWidgetFace {
         // Large, it sits where the first lines would be; smaller, in the room under the head.
         y: root.large ? head.height + root.dp(28)
             : head.height + Math.max(0, (parent.height - head.height - height) / 2)
-        glyph: "edit"
+        glyph: "note"
         title: Translation.tr("Write something")
         detail: Translation.tr("Click anywhere on the page to start")
     }

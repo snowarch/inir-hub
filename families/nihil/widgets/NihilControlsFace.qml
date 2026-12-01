@@ -12,15 +12,14 @@ NihilWidgetFace {
     id: root
 
     readonly property var keys: root.widget.toggleIds ?? ["wifi", "bt", "dnd", "night"]
-    readonly property int columns: root.contentWidth >= root.contentHeight * 1.6 ? root.keys.length : 2
-    readonly property int rows: Math.ceil(root.keys.length / root.columns)
+    readonly property int columns: Math.max(1, root.contentWidth >= root.contentHeight * 1.6 ? root.keys.length : Math.ceil(Math.sqrt(root.keys.length)))
+    readonly property int rows: Math.max(1, Math.ceil(root.keys.length / root.columns))
     readonly property real gap: root.dp(10)
     readonly property real wordRoom: root.dp(20)
     readonly property real cellWidth: (root.contentWidth - root.gap * (root.columns - 1)) / root.columns
     readonly property real cellHeight: (root.contentHeight - root.gap * (root.rows - 1)) / root.rows
     readonly property bool worded: Math.min(root.cellWidth, root.cellHeight - root.wordRoom) >= root.dp(40)
-    readonly property real disc: Math.max(root.dp(28),
-        Math.min(root.cellWidth, root.cellHeight - (root.worded ? root.wordRoom : 0), root.dp(64)))
+    readonly property real disc: Math.max(1, Math.floor(Math.min(root.cellWidth, root.cellHeight - (root.worded ? root.wordRoom : 0), root.dp(root.large ? 96 : 68))))
 
     // A PC on a cable with no Wi-Fi adapter shows its cable; a tap opens the network settings.
     readonly property bool cable: Network.ethernet && !Network.wifiDevice
@@ -81,8 +80,8 @@ NihilWidgetFace {
                 required property string modelData
                 readonly property var info: root.describe(key.modelData)
 
-                width: Math.max(root.disc, Math.min(root.cellWidth, root.disc * 1.5))
-                height: root.disc + (root.worded ? root.wordRoom : 0)
+                width: Math.floor(root.cellWidth)
+                height: Math.floor(root.cellHeight)
                 enabled: key.info.usable
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
@@ -94,6 +93,7 @@ NihilWidgetFace {
 
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
+                    y: Math.round((parent.height - height - (root.worded ? root.wordRoom : 0)) / 2)
                     width: root.disc
                     height: width
                     radius: width / 2
@@ -115,6 +115,7 @@ NihilWidgetFace {
                     visible: root.worded
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
+                    anchors.bottomMargin: root.dp(2)
                     width: Math.min(implicitWidth, parent.width)
                     elide: Text.ElideRight
                     text: key.info.word

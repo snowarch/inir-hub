@@ -25,19 +25,19 @@ NihilWidgetFace {
         anchors.fill: parent
         visible: Battery.available
 
-        NIcon {
-            anchors.right: parent.right
-            anchors.top: parent.top
-            text: Battery.isCharging ? "bolt" : "battery"
-            size: root.dp(22)
-            color: Battery.isCharging ? root.accent : root.foregroundSecondary
+        FaceHead {
+            id: head
+            face: root
+            glyph: Battery.isCharging ? "bolt" : "battery"
+            title: Translation.tr("Battery")
+            trailing: !root.small && root.widget.showEnergyRate && Battery.energyRate > 0 ? Battery.energyRate.toFixed(1) + " W" : ""
         }
 
         Column {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            spacing: root.dp(4)
+            spacing: root.dp(root.large ? 12 : 6)
 
             Row {
                 spacing: root.dp(2)
@@ -47,7 +47,7 @@ NihilWidgetFace {
                     figures: true
                     text: root.charge
                     font.weight: Font.Light
-                    font.pixelSize: Math.min(root.contentHeight * 0.56, root.contentWidth * 0.42)
+                    font.pixelSize: Math.min(root.contentHeight * (root.large ? 0.48 : 0.43), root.contentWidth * 0.37)
                     color: root.warned ? root.tint : root.foreground
                 }
                 NText {
@@ -67,6 +67,7 @@ NihilWidgetFace {
             FaceBar {
                 foreground: root.foreground
                 width: parent.width
+                implicitHeight: root.dp(root.large ? 10 : 7)
                 level: Battery.percentage
                 tint: root.tint
             }

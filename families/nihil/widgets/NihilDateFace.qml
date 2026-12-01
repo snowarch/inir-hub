@@ -12,6 +12,7 @@ NihilWidgetFace {
     NText {
         anchors.left: parent.left
         anchors.top: parent.top
+        width: parent.width
         text: Translation.locale.toString(root.today, root.widget.showYear ? "MMMM yyyy" : "MMMM")
         font.pixelSize: root.dp(13)
         font.weight: Font.DemiBold
@@ -23,18 +24,18 @@ NihilWidgetFace {
         id: day
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: root.small ? root.dp(6) : -root.dp(2)
+        anchors.verticalCenterOffset: root.small ? -root.dp(7) : -root.dp(12)
         text: root.today.getDate()
-        size: Math.min(root.contentHeight * (root.small ? 0.5 : 0.48), root.contentWidth * 0.42)
+        size: Math.min(root.contentHeight * (root.small ? 0.52 : 0.43), root.contentWidth * 0.44)
     }
     NText {
-        anchors.left: day.right
-        anchors.leftMargin: root.dp(10)
+        anchors.left: root.small ? parent.left : day.right
+        anchors.leftMargin: root.small ? 0 : root.dp(12)
         anchors.right: parent.right
-        anchors.baseline: day.baseline
+        y: root.small ? parent.height - height : Math.round(day.y + day.baselineOffset - baselineOffset)
         visible: root.widget.showWeekday
         text: Translation.locale.toString(root.today, "dddd")
-        font.pixelSize: root.dp(root.small ? 14 : 17)
+        font.pixelSize: root.dp(root.small ? 14 : root.large ? 24 : 18)
         font.weight: Font.DemiBold
         color: root.foregroundSecondary
     }
@@ -51,11 +52,13 @@ NihilWidgetFace {
             height: gone.implicitHeight
             NText {
                 id: gone
+                width: parent.width - progressValue.implicitWidth - root.dp(8)
                 text: Translation.tr("Day %1 of %2").arg(root.widget.dayOfYear).arg(root.widget.daysInYear)
                 font.pixelSize: root.dp(12)
                 color: root.foregroundSecondary
             }
             NText {
+                id: progressValue
                 color: root.foreground
                 anchors.right: parent.right
                 text: Math.round(root.yearGone * 100) + "%"

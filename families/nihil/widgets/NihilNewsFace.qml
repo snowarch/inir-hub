@@ -80,7 +80,7 @@ NihilWidgetFace {
         anchors.right: parent.right
         anchors.top: head.bottom
         anchors.topMargin: root.dp(8)
-        height: root.large ? (parent.height - head.height) * 0.46 : parent.height - head.height - root.dp(8)
+        height: root.large ? (parent.height - head.height) * 0.36 : parent.height - head.height - root.dp(8)
         visible: root.story !== null
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
@@ -93,10 +93,11 @@ NihilWidgetFace {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.bottom: source.top
+            anchors.bottom: source.visible ? source.top : parent.bottom
             anchors.bottomMargin: root.dp(4)
             text: String(root.story?.title ?? "")
             wrapMode: Text.Wrap
+            maximumLineCount: Math.max(1, Math.floor(height / Math.max(1, font.pixelSize * 1.25)))
             verticalAlignment: Text.AlignTop
             font.pixelSize: root.dp(root.small ? 15 : root.medium ? 18 : 20)
             font.weight: Font.DemiBold
@@ -130,7 +131,7 @@ NihilWidgetFace {
                 required property var modelData
 
                 width: parent.width
-                height: root.dp(56)
+                height: Math.min(root.dp(56), Math.max(0, (root.contentHeight - lead.y - lead.height - root.dp(6)) / Math.max(1, root.next.length)))
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 Accessible.role: Accessible.Link
@@ -150,7 +151,9 @@ NihilWidgetFace {
                     NText {
                         width: parent.width
                         text: String(item.modelData.title ?? "")
-                        font.pixelSize: root.dp(14)
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 2
+                        font.pixelSize: root.dp(13)
                         font.weight: Font.Medium
                         color: item.containsMouse ? root.accent : root.foreground
                     }

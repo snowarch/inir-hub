@@ -64,14 +64,14 @@ NihilWidgetFace {
         spacing: root.dp(6)
         FaceKey {
             face: root
-            visible: keys.timer.id === "countdown" && !keys.timer.running && !root.small
+            visible: keys.timer.id === "countdown" && !keys.timer.running && !root.small && !keys.timer.held
             glyph: "remove"
             Accessible.name: Translation.tr("1 minute less")
             onClicked: TimerService.adjustCountdownDuration(-60)
         }
         FaceKey {
             face: root
-            visible: keys.timer.id === "countdown" && !keys.timer.running && !root.small
+            visible: keys.timer.id === "countdown" && !keys.timer.running && !root.small && !keys.timer.held
             glyph: "add"
             Accessible.name: Translation.tr("1 minute more")
             onClicked: TimerService.adjustCountdownDuration(60)
@@ -110,18 +110,20 @@ NihilWidgetFace {
         NDisplay {
             anchors.left: parent.left
             anchors.top: head.bottom
+            anchors.topMargin: root.dp(5)
             anchors.bottom: leadKeys.top
+            anchors.bottomMargin: root.dp(5)
             width: parent.width
             text: root.lead.time
             color: root.lead.running ? root.foreground : root.foregroundSecondary
-            size: Math.min(height * 0.9, parent.width / Math.max(3, root.lead.time.length * 0.58))
+            size: Math.max(root.dp(12), Math.min(height * 0.7, parent.width / Math.max(3, root.lead.time.length * 0.58)))
         }
         FaceBar {
             anchors.left: parent.left
             anchors.right: leadKeys.left
-            anchors.rightMargin: root.dp(12)
+            anchors.rightMargin: root.dp(8)
             anchors.verticalCenter: leadKeys.verticalCenter
-            visible: root.lead.id !== "stopwatch"
+            visible: root.lead.id !== "stopwatch" && width > root.dp(4)
             level: root.lead.level
             foreground: root.foreground
             tint: root.accent
@@ -174,8 +176,10 @@ NihilWidgetFace {
                     NText {
                         width: parent.width
                         text: other.modelData.time
+                        fontSizeMode: Text.HorizontalFit
+                        minimumPixelSize: Math.max(1, root.dp(12))
                         figures: true
-                        font.pixelSize: root.dp(root.large ? 20 : 17)
+                        font.pixelSize: root.dp(root.large ? 23 : 18)
                         font.weight: Font.Medium
                         color: other.modelData.running ? root.foreground : root.foregroundSecondary
                     }

@@ -13,7 +13,7 @@ Item {
     default property alias keys: holder.data
 
     width: parent ? parent.width : 0
-    height: root.face.dp(22)
+    height: Math.max(root.face.dp(22), holder.implicitHeight)
 
     NIcon {
         id: icon
@@ -28,10 +28,10 @@ Item {
         anchors.left: icon.visible ? icon.right : parent.left
         anchors.leftMargin: icon.visible ? root.face.dp(6) : 0
         anchors.right: fact.left
-        anchors.rightMargin: root.face.dp(8)
+        anchors.rightMargin: fact.width > 0 ? root.face.dp(8) : 0
         anchors.verticalCenter: parent.verticalCenter
         text: root.title
-        font.pixelSize: root.face.dp(13)
+        font.pixelSize: root.face.dp(root.face.large ? 14 : 13)
         font.weight: Font.DemiBold
         color: root.face.foreground
     }
@@ -40,6 +40,8 @@ Item {
         anchors.right: holder.left
         anchors.rightMargin: holder.width > 0 ? root.face.dp(6) : 0
         anchors.verticalCenter: parent.verticalCenter
+        width: Math.max(0, Math.min(implicitWidth, parent.width * 0.42, holder.x - root.face.dp(48)))
+        horizontalAlignment: Text.AlignRight
         text: root.trailing
         figures: true
         font.pixelSize: root.face.dp(12)

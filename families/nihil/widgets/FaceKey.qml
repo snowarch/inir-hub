@@ -10,28 +10,34 @@ MouseArea {
     property string glyph: ""
     property string label: ""
     property bool lit: false
-    property real glyphSize: root.face.dp(15)
+    property real glyphSize: root.face.dp(17)
     readonly property color ink: root.lit ? root.face.accentForeground : root.face.foreground
 
-    implicitWidth: root.label.length > 0 ? row.implicitWidth + root.face.dp(22) : root.face.dp(30)
-    implicitHeight: root.face.dp(30)
+    implicitWidth: root.label.length > 0 ? row.implicitWidth + root.face.dp(22) : root.face.dp(32)
+    implicitHeight: root.face.dp(32)
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     acceptedButtons: Qt.LeftButton | Qt.RightButton
+    activeFocusOnTab: true
+    Keys.onSpacePressed: root.clicked(null)
+    Keys.onReturnPressed: root.clicked(null)
     Accessible.role: Accessible.Button
-    Accessible.name: root.label
+    Accessible.name: root.label || root.glyph
 
     Rectangle {
         anchors.fill: parent
         radius: height / 2
         color: root.lit ? root.face.accent : Qt.alpha(root.face.foreground, root.pressed ? 0.2 : root.containsMouse ? 0.14 : 0.07)
+        border.width: root.activeFocus ? 1 : 0
+        border.color: root.face.accent
         scale: root.pressed ? 0.95 : 1
         Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
         Behavior on scale { NumberAnimation { duration: NihilStyle.durationShort } }
     }
     Row {
         id: row
-        anchors.centerIn: parent
+        x: Math.round((parent.width - width) / 2)
+        y: Math.round((parent.height - height) / 2)
         spacing: root.face.dp(6)
         NIcon {
             anchors.verticalCenter: parent.verticalCenter

@@ -8,6 +8,8 @@ import qs.services
 import qs.modules.common
 import qs.modules.nihil
 import qs.modules.nihil.style
+import qs.modules.shared.background.widgets
+import qs
 import "NihilOptions.js" as Options
 import "../state/NihilProfiles.js" as Profiles
 
@@ -27,12 +29,19 @@ Item {
 
     property string pageId: "home"
     // The side keeps the page on show in sight, however it was opened.
-    onPageIdChanged: Qt.callLater(() => pages.keep(entries.itemAt(root.pageIndex)))
+    onPageIdChanged: {
+        menu.close()
+        pageChangedLater.restart()
+        body.item?.toTop?.()
+    }
+    Timer { id: pageChangedLater; interval: 0; onTriggered: pages.keep(entries.itemAt(root.pageIndex)) }
     property string query: ""
+    onQueryChanged: menu.close()
 
     readonly property var page: Options.pages.find(item => item.id === root.pageId) ?? Options.pages[0]
     // Every row search can find: NiHiL's own, and each compositor group as the running compositor offers it.
     readonly property var everyRow: {
+        if (!root.query.trim().length) return []
         CompositorConfig.revision
         const rows = Options.allRows()
         for (const page of Options.pages)
@@ -40,14 +49,26 @@ Item {
                 if (section.group)
                     for (const spec of CompositorSettingRows.of(section.group))
                         rows.push({ type: "compositor", spec: spec, label: spec.label, note: spec.description ?? "", page: page.title, section: section.title })
-        return rows.filter(row => root.shown(row))
+        return rows.concat(root.widgetOptions).filter(row => root.shown(row))
+    }
+    readonly property var widgetOptions: {
+        const offered = DesktopWidgetRegistry.entriesFor(Plugins.active).map(entry => entry.key)
+        const customEnable = CustomWidgets.widgets.map(entry => ({
+            widget: "custom." + entry.id, widgetEnable: true, label: "On the desktop", kind: "switch", group: entry.name, fallback: false
+        }))
+        return DesktopWidgetOptions.rows.concat(customEnable, DesktopWidgetOptions.customRows)
+            .filter(spec => !spec.widget || offered.includes(spec.widget) || spec.widget.startsWith("custom."))
+            .filter(spec => ["switch", "choice", "range", "text", "action", "pieces"].includes(spec.kind))
+            .map(spec => ({ widgetSpec: spec, type: spec.kind, label: spec.label, note: spec.description ?? "",
+                page: "Widgets", section: spec.group ?? DesktopWidgetRegistry.customEntry(spec.widget ?? "")?.name ?? spec.widget ?? "",
+                key: spec.path ?? "", options: spec.choices ?? [] }))
     }
     readonly property var found: {
         const words = root.query.trim().toLowerCase().split(/\s+/).filter(word => word.length > 0)
         if (words.length === 0)
             return []
         return root.everyRow.filter(row => {
-            const text = [Translation.tr(row.label), Translation.tr(row.note), Translation.tr(row.section), row.label, row.key ?? ""].join(" ").toLowerCase()
+            const text = [Translation.tr(row.label), Translation.tr(row.note), Translation.tr(row.section), Translation.tr(row.page), row.label, row.page ?? "", row.key ?? "", ...(row.widgetSpec?.keywords ?? []), ...(row.options ?? []).map(option => Translation.tr(option.label))].join(" ").toLowerCase()
             return words.every(word => text.includes(word))
         })
     }
@@ -95,7 +116,7 @@ Item {
         return Number((Math.round(middle / option.step) * option.step).toFixed(3))
     }
 
-    function openMenu(row: Item, anchor: Item): void {
+    function openMenu(row: var, anchor: Item): void {
         menu.show(row, anchor)
     }
 
@@ -103,6 +124,10 @@ Item {
     // on ("path"), off ("!path"), at a value ("path=value") or away from one ("path!=value"), or more than one screen
     // ("#screens").
     function shown(row: var): bool {
+        if (row.widgetSpec) {
+            const spec = row.widgetSpec
+            return (!spec.visibleWhen || root.holds(spec.visibleWhen)) && (!spec.showIf || spec.showIf())
+        }
         if (row.module && root.read(row.module) === false) return false
         return String(row.when ?? "").split(" & ").every(condition => root.holds(condition))
     }
@@ -127,6 +152,12 @@ Item {
         const inir = Quickshell.shellPath("scripts/inir")
         if (name === "wallpapers") Quickshell.execDetached([inir, "wallpaperSelector", "open"])
         else if (name === "nextWallpaper") Quickshell.execDetached([inir, "wallpaperSelector", "next"])
+        else if (name === "editWidgets") root.editWidgets()
+    }
+
+    function editWidgets(): void {
+        Quickshell.execDetached([Quickshell.shellPath("scripts/inir"), "background", "setEditMode", "true"])
+        root.closeRequested()
     }
 
     // Restores NiHiL's own options; the shell's and the compositor's settings are left as they are.
@@ -237,7 +268,7 @@ Item {
     // The side: the family's name, the search, and every page, on a plate of its own. The page on show wears the accent.
     Item {
         id: side
-        width: NihilStyle.s(268)
+        width: Math.min(NihilStyle.s(268), Math.round(root.width * 0.33))
         height: parent.height
 
         Rectangle {
@@ -380,9 +411,9 @@ Item {
     Item {
         id: stage
         anchors.left: side.right
-        anchors.leftMargin: NihilStyle.s(28)
+        anchors.leftMargin: NihilStyle.s(root.width < NihilStyle.s(850) ? 16 : 28)
         anchors.right: parent.right
-        anchors.rightMargin: NihilStyle.s(28)
+        anchors.rightMargin: NihilStyle.s(root.width < NihilStyle.s(850) ? 16 : 28)
         anchors.top: parent.top
         anchors.bottom: parent.bottom
 
@@ -391,7 +422,7 @@ Item {
             id: banner
             y: NihilStyle.s(20)
             width: parent.width
-            height: NihilStyle.s(120)
+            height: NihilStyle.s(root.height < NihilStyle.s(650) ? 96 : 120)
             visible: root.query.length > 0 || root.page.view !== "home"
             reserve: controls.width
             glyph: root.query.length > 0 ? "search" : root.page.glyph ?? "tune"
@@ -447,7 +478,8 @@ Item {
             sourceComponent: root.query.length > 0 ? foundPage
                 : root.page.view === "home" ? homePage
                 : root.page.view === "profiles" ? profilesPage
-                : root.page.view === "about" ? aboutPage : optionsPage
+                : root.page.view === "about" ? aboutPage
+                : root.page.view === "widgets" ? widgetsPage : optionsPage
         }
 
         Column {
@@ -474,6 +506,10 @@ Item {
         }
     }
 
+    Component {
+        id: widgetsPage
+        WidgetsView { host: root }
+    }
     Component {
         id: optionsPage
         OptionsPage {

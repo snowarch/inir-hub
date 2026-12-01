@@ -511,31 +511,32 @@ Item {
             }
             Grid {
                 id: machine
-                anchors.centerIn: parent
+                x: Math.round((parent.width - width) / 2)
+                y: Math.round((parent.height - height) / 2)
                 columns: bar.vertical ? 1 : -1
                 rows: bar.vertical ? -1 : 1
                 spacing: NihilStyle.s(9)
                 NIcon {
                     text: Network.ethernet ? "lan" : Network.wifiEnabled ? "wifi" : "wifi_off"
-                    size: NihilStyle.s(17)
+                    size: NihilStyle.s(18)
                     color: status.foreground
                 }
                 NIcon {
                     visible: Bluetooth.defaultAdapter?.enabled ?? false
                     text: BluetoothStatus.connected ? "bluetooth_connected" : "bluetooth"
-                    size: NihilStyle.s(17)
+                    size: NihilStyle.s(18)
                     color: status.foreground
                 }
                 NIcon {
                     text: (Audio.sink?.audio?.muted ?? false) ? "volume_mute" : "volume_up"
-                    size: NihilStyle.s(17)
+                    size: NihilStyle.s(18)
                     color: status.foreground
                 }
                 NIcon {
                     visible: Battery.available
                     readonly property int step: Math.min(6, Math.floor(Battery.percentage * 7))
                     text: Battery.isCharging ? "battery_charging_full" : Battery.percentage > 0.95 ? "battery_full" : "battery_" + step + "_bar"
-                    size: NihilStyle.s(17)
+                    size: NihilStyle.s(18)
                     color: Battery.isLowAndNotCharging && !status.highlighted ? NihilStyle.danger : status.foreground
                 }
             }

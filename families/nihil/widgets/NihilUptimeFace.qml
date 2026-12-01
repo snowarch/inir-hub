@@ -45,13 +45,13 @@ NihilWidgetFace {
                 visible: root.days > 0
                 text: root.days
                 color: root.foreground
-                size: root.dp(root.small ? 38 : root.medium ? 46 : 56)
+                size: root.figureSize(root.days > 0 ? String(root.days) + String(root.hours) + (root.small ? "" : String(root.minutes)) : String(root.hours) + String(root.minutes), Math.max(1, root.contentWidth - root.dp(root.days > 0 && !root.small ? 90 : 62)), root.dp(root.small ? 46 : root.medium ? 52 : 62))
             }
             NText {
                 anchors.baseline: lead.baseline
                 visible: root.days > 0
                 leftPadding: root.dp(2)
-                rightPadding: root.dp(10)
+                rightPadding: root.dp(root.small ? 3 : 8)
                 text: Translation.tr("d")
                 font.pixelSize: root.dp(15)
                 font.weight: Font.DemiBold
@@ -66,7 +66,7 @@ NihilWidgetFace {
             NText {
                 anchors.baseline: hourFigure.baseline
                 leftPadding: root.dp(2)
-                rightPadding: root.dp(10)
+                rightPadding: root.dp(root.small ? 3 : 8)
                 text: Translation.tr("h")
                 font.pixelSize: root.dp(15)
                 font.weight: Font.DemiBold
@@ -93,6 +93,8 @@ NihilWidgetFace {
             width: parent.width
             visible: !root.large && (root.widget.showSince ?? true)
             text: Translation.tr("Since %1").arg(root.widget.startedText ?? "")
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: Math.max(1, root.dp(10))
             font.pixelSize: root.dp(13)
             color: root.foregroundSecondary
         }
@@ -159,8 +161,8 @@ NihilWidgetFace {
                 color: Qt.alpha(root.foreground, 0.12)
             }
             Rectangle {
-                x: parent.width * root.from
-                width: Math.max(height, parent.width * (root.to - root.from))
+                x: Math.round(parent.width * NihilStyle.clamp(root.from, 0, 1))
+                width: Math.min(parent.width - x, Math.max(0, parent.width * (root.to - root.from)))
                 height: parent.height
                 radius: height / 2
                 gradient: Gradient {
@@ -170,7 +172,7 @@ NihilWidgetFace {
                 }
             }
             Rectangle {
-                x: parent.width * root.to - width / 2
+                x: Math.max(0, Math.min(parent.width - width, Math.round(parent.width * root.to - width / 2)))
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.height + root.dp(6)
                 height: width

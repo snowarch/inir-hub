@@ -1,11 +1,9 @@
 import QtQuick
 import QtQuick.Window
 import Quickshell
+import qs.modules.common.widgets
 import "Glyphs.js" as Glyphs
 
-// One of NiHiL's own glyphs (Glyphs.js), drawn at its window's real pixels in one foreground. It takes a whole number
-// of device pixels and shows its picture one to one, unfiltered: a glyph 20.16 px wide, or one at a fractional spot,
-// was resampled and drew its thin lines soft.
 Item {
     id: root
 
@@ -24,13 +22,28 @@ Item {
     implicitHeight: root._side
     width: root._side
     height: root._side
-    opacity: root.color.a
+    opacity: root.text.length > 0 ? root.color.a : 0
+    readonly property bool supported: !Glyphs.resolve(root.text).missing
 
     Image {
-        anchors.fill: parent
+        visible: root.supported && root.text.length > 0
+        width: root._side
+        height: root._side
+        x: Math.round((root.width - width) * root._ratio / 2) / root._ratio
+        y: Math.round((root.height - height) * root._ratio / 2) / root._ratio
         sourceSize: Qt.size(root._px, root._px)
-        source: Glyphs.url(root.text, root._ink, root.weight, root._px)
+        source: visible ? Glyphs.url(root.text, root._ink, root.weight, root._px) : ""
         fillMode: Image.PreserveAspectFit
         smooth: false
+    }
+    Loader {
+        anchors.centerIn: parent
+        active: !root.supported && root.text.length > 0
+        sourceComponent: MaterialSymbol {
+            nativeFamilyGlyph: false
+            iconSize: root._side
+            text: root.text
+            color: Qt.rgba(root.color.r, root.color.g, root.color.b, 1)
+        }
     }
 }

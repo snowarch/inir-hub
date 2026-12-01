@@ -73,7 +73,7 @@ NihilWidgetFace {
             visible: root.totalHours > 0
             text: root.totalHours
             color: root.foreground
-            size: root.dp(root.small ? 38 : root.medium ? 44 : 52)
+            size: root.figureSize(String(root.totalHours) + String(root.totalMinutes), Math.max(1, root.contentWidth * (root.medium ? 0.53 : 1) - root.dp(40)), root.dp(root.small ? 42 : root.medium ? 48 : 62))
         }
         NText {
             anchors.baseline: hoursFigure.baseline
@@ -108,7 +108,7 @@ NihilWidgetFace {
         anchors.topMargin: root.dp(10)
         anchors.bottom: root.large ? undefined : parent.bottom
         anchors.bottomMargin: root.small ? root.dp(22) : 0
-        height: root.dp(root.large ? 64 : root.medium ? 48 : 28)
+        height: root.dp(root.large ? 64 : root.medium ? 42 : 30)
         visible: root.on
         spacing: root.dp(2)
 
@@ -118,7 +118,7 @@ NihilWidgetFace {
                 id: hourBar
                 required property int index
                 readonly property real level: root.hourly[hourBar.index] / root.peak
-                width: (chart.width - chart.spacing * 23) / 24
+                width: Math.max(1, (chart.width - chart.spacing * 23) / 24)
                 height: chart.height
                 Rectangle {
                     anchors.bottom: parent.bottom
@@ -127,7 +127,7 @@ NihilWidgetFace {
                     radius: Math.min(width / 2, root.dp(2))
                     color: hourBar.index === root.hourNow ? root.accent
                         : hourBar.index > root.hourNow ? Qt.alpha(root.foreground, 0.08) : Qt.alpha(root.foreground, 0.32)
-                    Behavior on height { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+                    Behavior on height { enabled: root.moving; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
                 }
             }
         }
@@ -159,7 +159,7 @@ NihilWidgetFace {
             anchors.verticalCenter: parent.verticalCenter
             spacing: root.dp(1)
             NText {
-                width: Math.min(implicitWidth, root.contentWidth * 0.36)
+                width: Math.max(0, Math.min(implicitWidth, root.contentWidth * 0.33))
                 text: root.leaders.length > 0 ? root.leaders[0].name : ""
                 font.pixelSize: root.dp(13)
                 font.weight: Font.DemiBold

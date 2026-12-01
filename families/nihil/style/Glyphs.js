@@ -38,12 +38,12 @@ var set = {
     moon: "*M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z",
     sun: "O 12 12 4|M12 2.5v2|M12 19.5v2|M2.5 12h2|M19.5 12h2|M5.3 5.3l1.4 1.4|M17.3 17.3l1.4 1.4|M5.3 18.7l1.4-1.4|M17.3 6.7l1.4-1.4",
     wifi: "M3 9.5a13 13 0 0 1 18 0|M6.5 13.2a8 8 0 0 1 11 0|M10 16.8a3 3 0 0 1 4 0|O 12 19.8 1.3",
-    lan: "M9 3.5h6v5H9z|M12 8.5v4|M5.5 12.5h13|M5.5 12.5v3|M18.5 12.5v3|M3 15.5h5v5H3z|M16 15.5h5v5h-5z",
+    lan: "M9 3h6v6H9z|M12 9v4|M5 13h14|M5 13v3|M19 13v3|M2 16h6v5H2z|M16 16h6v5h-6z",
     bluetooth: "M7 7.5l10 9-5 4.5V3l5 4.5-10 9",
     flight: "M12 3v7l8 5v2l-8-2.5V19l2.5 2h-5L12 19v-4.5L4 17v-2l8-5z",
-    volume_up: "*M4 9.5h3.5L12 5.5v13l-4.5-4H4z|M15.5 9a4 4 0 0 1 0 6|M18 6.5a8 8 0 0 1 0 11",
-    volume_down: "*M4 9.5h3.5L12 5.5v13l-4.5-4H4z|M15.5 9a4 4 0 0 1 0 6",
-    volume_mute: "*M4 9.5h3.5L12 5.5v13l-4.5-4H4z|M16 9.5l5 5|M21 9.5l-5 5",
+    volume_up: "*M3 9h4l5-4v14l-5-4H3z|M15.5 8.5a5 5 0 0 1 0 7|M18.5 5.5a9 9 0 0 1 0 13",
+    volume_down: "*M3 9h4l5-4v14l-5-4H3z|M15.5 8.5a5 5 0 0 1 0 7",
+    volume_mute: "*M3 9h4l5-4v14l-5-4H3z|M16 9.5l5 5|M21 9.5l-5 5",
     mic: "M9 5.5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z|M5.5 11.5a6.5 6.5 0 0 0 13 0|M12 18v3",
     bell: "M6 17v-6a6 6 0 0 1 12 0v6l1.5 1.5h-15z|M10 21h4",
     music: "M9 17.5v-12l10-2v12|o 6.5 17.5 2.5|o 16.5 15.5 2.5",
@@ -99,11 +99,39 @@ var set = {
     battery: "M3.5 8h15v8h-15z|M21 10.5v3",
     windows: "M3.5 5h7.5v14H3.5z|M14 5h6.5v6H14z|M14 14h6.5v5H14z",
     dot: "O 12 12 3.5",
+    clock: "o 12 12 8.5|M12 6.5v5.5l3.5 2",
+    cloud: "M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.5-1 4.5 4.5 0 0 1 0 9z",
+    rain: "M7 15a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.5-1 4.5 4.5 0 0 1 0 9z|M8 18l-1 2|M12 18l-1 2|M16 18l-1 2",
+    snow: "M12 3v18|M4.2 7.5l15.6 9|M4.2 16.5l15.6-9|M9 5l3 3 3-3|M9 19l3-3 3 3",
+    partly_cloudy: "M5 10a4 4 0 1 1 7.5-2|M5 3v1|M2 6l1 1|M9 2v1|M7 20a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.5-1 4.5 4.5 0 0 1 0 9z",
+    album: "o 12 12 8.5|o 12 12 2.5|M12 6a6 6 0 0 1 6 6",
+    checklist: "M4 6.5l1.5 1.5 3-3|M11 7h9|M4 12l1.5 1.5 3-3|M11 12.5h9|M4 18l1.5 1.5 3-3|M11 18.5h9",
+    news: "M4 4h13v16H6a2 2 0 0 1-2-2z|M17 8h3v10a2 2 0 0 1-2 2h-1|M7 7h7v4H7z|M7 14h7|M7 17h7",
+    note: "M5 4h14v10l-6 6H5z|M13 20v-6h6|M8 8h8|M8 11h5",
+    hourglass: "M6 4h12|M6 20h12|M7 4v3l5 5-5 5v3|M17 4v3l-5 5 5 5v3",
+    category: "o 7 7 3|M13 4h7v6h-7z|M7 14l4 6H3z|o 17 17 3",
+    transform: "M6 3v15h15|M3 6h15v15|M10 14l4-4|M11 10h3v3",
+    translate: "M3 5h10|M8 3v2|M5 5c0 5 3 8 8 10|M11 5c0 5-3 8-8 10|M13 20l4-10 4 10|M15 16h4",
+    type: "M4 5h16|M12 5v15|M8 20h8|M4 5v3|M20 5v3",
+    lyrics: "M4 5h16v12H9l-5 4z|M8 9h8|M8 13h5",
+    pets: "O 6 8 2|O 10 5 2|O 14 5 2|O 18 8 2|*M6 17c0-3 4-7 6-7s6 4 6 7c0 4-4 2-6 2s-6 2-6-2z",
+    pulse: "M3 12h4l2-5 3 10 3-7 2 2h4",
+    select: "M4 9V4h5|M15 4h5v5|M20 15v5h-5|M9 20H4v-5",
+    photo_library: "M7 4h13v13H7z|M4 7v13h13|O 10 8 1.3|M7 14l4-3 3 3 2-2 4 3",
+    arrow_upward: "M12 20V4|M6 10l6-6 6 6",
+    arrow_downward: "M12 4v16|M6 14l6 6 6-6",
+    text_cursor: "M8 4h8|M12 4v16|M8 20h8",
     gamepad: "M7 7.5h10a4.5 4.5 0 0 1 4.5 4.5v1a3.5 3.5 0 0 1-6.2 2.2l-.8-1h-5l-.8 1A3.5 3.5 0 0 1 2.5 13v-1A4.5 4.5 0 0 1 7 7.5z|M7.5 10.5v3|M6 12h3|O 15.5 11 0.9|O 17.5 13 0.9"
 }
 
 // The shell's service glyph names, said in NiHiL's words.
 var alias = {
+    schedule: "clock", access_time: "clock", timelapse: "clock", routine: "clock", avg_pace: "pulse",
+    text_fields: "type", monitor_heart: "pulse", sticky_note_2: "note", newspaper: "news", hourglass_bottom: "hourglass",
+    event_available: "calendar", event_note: "calendar", calendar_today: "calendar", alarm: "timer", cloud_queue: "cloud",
+    cloudy: "cloud", rainy: "rain", weather_snowy: "snow", partly_cloudy_day: "partly_cloudy", partly_cloudy_night: "partly_cloudy",
+    photo_library: "photo_library", collections: "photo_library", select_all: "select", crop_free: "select",
+    volume_off: "volume_mute", volume_mute: "volume_mute", headphones: "headphones", mic_none: "mic",
     settings: "gear", settings_applications: "gear", page_info: "tune",
     power_settings_new: "power", restart_alt: "restart", refresh: "restart", autorenew: "restart", sync: "restart",
     sports_esports: "gamepad", videogame_asset: "gamepad",
@@ -119,7 +147,7 @@ var alias = {
     delete_sweep: "trash", delete: "trash", push_pin: "pin", keep: "pin", desktop_windows: "desktop", monitor: "desktop",
     dock_to_bottom: "bar", toolbar: "bar", blur_circular: "ring", energy_savings_leaf: "leaf", eco: "leaf",
     battery_saver: "leaf", speed: "bolt", coffee: "eye", local_cafe: "eye", visibility: "eye", videocam: "video",
-    schedule: "timer", calendar_month: "calendar", event: "calendar", today: "calendar", content_paste: "clipboard",
+    calendar_month: "calendar", event: "calendar", today: "calendar", content_paste: "clipboard",
     account_circle: "person", edit_note: "edit", error: "warning", content_copy: "copy", open_in_new: "open",
     settings_ethernet: "lan", cable: "lan", volume_mute: "volume_mute", volume_off: "volume_mute",
     speaker_group: "speaker", graphic_eq: "music", airplanemode_active: "flight", airplanemode_inactive: "flight_off",
@@ -130,7 +158,7 @@ function resolve(name) {
     var key = String(name)
     if (key.indexOf("signal_wifi_off") === 0 || key === "signal_wifi_0_bar" || key === "wifi_off") return { glyph: "wifi", struck: true }
     if (key.indexOf("wifi") === 0 || key.indexOf("signal_wifi") === 0 || key.indexOf("network_wifi") === 0) return { glyph: "wifi", struck: false }
-    if (key.indexOf("battery") === 0 && key !== "battery_saver") return { glyph: "battery", struck: false }
+    if (key.indexOf("battery") === 0 && key !== "battery_saver" && !set[key]) return { glyph: "battery", struck: false }
     key = alias[key] || key
     if (set[key]) return { glyph: key, struck: false }
     var struck = key.replace(/_(off|disabled)$/, "")
@@ -138,77 +166,26 @@ function resolve(name) {
         struck = alias[struck] || struck
         if (set[struck]) return { glyph: struck, struck: true }
     }
-    return { glyph: "dot", struck: false }
+    return { glyph: "dot", struck: false, missing: true }
 }
 
-// Hinting: the 24 grid laid on the glyph's real pixels. A stroke takes a whole number of pixels, and every point moves
-// to where that stroke covers whole pixels (a filled shape: where its edges do), so straight lines stay sharp at any
-// size; control points move with their ends, so curves keep their shape.
-function _fix(n) { return String(Math.round(n * 1000) / 1000) }
-
-function _hinted(d, k, off) {
-    var tokens = d.match(/[A-Za-z]|-?(?:\d*\.\d+|\d+)(?:e-?\d+)?/g) || []
-    var snap = function (v) { return Math.round(v * k - off) + off }
-    var at = 0, cmd = "", x = 0, y = 0, sx = 0, sy = 0, out = []
-    var num = function () { return parseFloat(tokens[at++]) }
-    while (at < tokens.length) {
-        if (/[A-Za-z]/.test(tokens[at])) cmd = tokens[at++]
-        var rel = cmd === cmd.toLowerCase(), up = cmd.toUpperCase()
-        var bx = rel ? x : 0, by = rel ? y : 0
-        if (up === "Z") { x = sx; y = sy; out.push("Z"); continue }
-        if (up === "H") { x = bx + num(); out.push("H" + _fix(snap(x))); continue }
-        if (up === "V") { y = by + num(); out.push("V" + _fix(snap(y))); continue }
-        if (up === "A") {
-            var rx = num(), ry = num(), turn = num(), large = num(), sweep = num()
-            x = bx + num(); y = by + num()
-            out.push("A" + [_fix(rx * k), _fix(ry * k), turn, large, sweep, _fix(snap(x)), _fix(snap(y))].join(" "))
-            continue
-        }
-        // From the point before: its shift, for the control point beside it.
-        var fx = snap(x) - x * k, fy = snap(y) - y * k
-        var pts = []
-        var count = up === "C" ? 3 : up === "S" || up === "Q" ? 2 : 1
-        for (var i = 0; i < count; i++) pts.push([bx + num(), by + num()])
-        var end = pts[pts.length - 1]
-        var ex = snap(end[0]) - end[0] * k, ey = snap(end[1]) - end[1] * k
-        var coords = pts.map(function (p, i) {
-            var last = i === pts.length - 1
-            var dx = last ? ex : up === "C" && i === 0 ? fx : ex, dy = last ? ey : up === "C" && i === 0 ? fy : ey
-            return _fix(p[0] * k + dx) + " " + _fix(p[1] * k + dy)
-        })
-        out.push((up === "M" ? "M" : up) + coords.join(" "))
-        x = end[0]; y = end[1]
-        if (up === "M") { sx = x; sy = y; cmd = rel ? "l" : "L" }
-    }
-    return out.join("")
-}
-
-function _segment(part, color, k, line) {
+function _segment(part, color) {
     var head = part.charAt(0)
     if (head === "o" || head === "O") {
         var c = part.slice(2).split(" ").map(Number)
-        // A ring sits where its stroke covers whole pixels; a disc where its edge does.
-        var r = head === "o" ? Math.max(1, Math.round(c[2] * k)) : Math.max(0.5, Math.round(c[2] * k * 2) / 2)
-        var off = head === "o" ? line / 2 % 1 : (r * 2) % 2 / 2
-        var cx = Math.round(c[0] * k - off) + off, cy = Math.round(c[1] * k - off) + off
-        return '<circle cx="' + _fix(cx) + '" cy="' + _fix(cy) + '" r="' + _fix(r) + '"' + (head === "O" ? ' fill="' + color + '" stroke="none"' : "") + "/>"
+        return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '"' + (head === "O" ? ' fill="' + color + '" stroke="none"' : "") + "/>"
     }
-    if (head === "*") return '<path d="' + _hinted(part.slice(1), k, 0) + '" fill="' + color + '" stroke="none"/>'
-    return '<path d="' + _hinted(part, k, line / 2 % 1) + '"/>'
+    if (head === "*") return '<path d="' + part.slice(1) + '" fill="' + color + '" stroke="none"/>'
+    return '<path d="' + part + '"/>'
 }
 
-// The glyph as an SVG address an Image can load, in one color, hinted for a side of px device pixels.
 function url(name, color, weight, px) {
     var found = resolve(name)
-    var side = px > 0 ? px : 24, k = side / 24
-    // The line keeps the weight it is drawn with, to the nearest half pixel and at least one. Whole pixels left a glyph of
-    // 13 to 19 px one pixel thin, a third lighter than drawn and grey beside the text; two crowded it. A half pixel lies
-    // against one edge of a pixel (_segment), so that edge stays sharp.
-    var line = Math.max(1, Math.round(weight * k * 2) / 2)
+    var side = px > 0 ? px : 24
+    var line = Math.max(1.25 * 24 / side, weight)
     var parts = set[found.glyph].split("|")
     if (found.struck) parts.push("M4 4l16 16")
-    var body = parts.map(function (part) { return _segment(part, color, k, line) }).join("")
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + side + '" height="' + side + '" viewBox="0 0 ' + side + " " + side
-        + '" fill="none" stroke="' + color + '" stroke-width="' + line + '" stroke-linecap="round" stroke-linejoin="round">' + body + "</svg>"
+    var body = parts.map(function (part) { return _segment(part, color) }).join("")
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + side + '" height="' + side + '" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="' + line + '" stroke-linecap="round" stroke-linejoin="round">' + body + "</svg>"
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg)
 }

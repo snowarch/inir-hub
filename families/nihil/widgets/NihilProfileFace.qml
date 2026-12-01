@@ -18,8 +18,7 @@ NihilWidgetFace {
     readonly property string greeting: root.hour < 5 ? Translation.tr("Good night")
         : root.hour < 12 ? Translation.tr("Good morning")
         : root.hour < 19 ? Translation.tr("Good afternoon") : Translation.tr("Good evening")
-    readonly property string machine: root.small ? SystemInfo.distroName
-        : [(root.widget.showHostname ?? true) ? SystemInfo.hostname : "", SystemInfo.distroName].filter(value => value && value.length > 0).join(" · ")
+    readonly property string machine: [(root.widget.showHostname ?? true) ? SystemInfo.hostname : "", SystemInfo.distroName].filter(value => value && value.length > 0).join(" · ")
     readonly property bool weather: root.large && (root.widget.showWeather ?? true) && Weather.enabled
         && !String(Weather.data?.temp ?? "--").startsWith("--")
     property int pictureIndex: 0
@@ -34,7 +33,7 @@ NihilWidgetFace {
         ClippingRectangle {
             id: picture
             visible: root.widget.showAvatar ?? true
-            width: root.dp(root.small ? 44 : root.medium ? 52 : 76)
+            width: root.dp(root.small ? 46 : root.medium ? 58 : 88)
             height: width
             radius: width / 2
             color: Qt.alpha(root.accent, 0.22)
@@ -75,7 +74,7 @@ NihilWidgetFace {
             NText {
                 width: parent.width
                 text: root.name
-                font.pixelSize: root.dp(root.small ? 16 : root.medium ? 18 : 22)
+                font.pixelSize: root.dp(root.small ? 16 : root.medium ? 22 : 26)
                 font.weight: Font.DemiBold
                 color: root.foreground
             }
@@ -109,7 +108,7 @@ NihilWidgetFace {
                 id: fact
                 required property var modelData
                 width: parent.width
-                height: root.dp(22)
+                height: root.dp(26)
                 NIcon {
                     id: factGlyph
                     anchors.verticalCenter: parent.verticalCenter
@@ -119,18 +118,23 @@ NihilWidgetFace {
                 }
                 NText {
                     anchors.left: factGlyph.right
+                    anchors.right: factValue.left
+                    anchors.rightMargin: root.dp(8)
                     anchors.leftMargin: root.dp(8)
                     anchors.verticalCenter: parent.verticalCenter
                     text: fact.modelData.name
-                    font.pixelSize: root.dp(13)
+                    font.pixelSize: root.dp(14)
                     color: root.foregroundSecondary
                 }
                 NText {
+                    id: factValue
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(implicitWidth, parent.width * 0.48)
+                    horizontalAlignment: Text.AlignRight
                     text: fact.modelData.value
                     figures: true
-                    font.pixelSize: root.dp(13)
+                    font.pixelSize: root.dp(14)
                     font.weight: Font.Medium
                     color: root.foreground
                 }
@@ -145,6 +149,7 @@ NihilWidgetFace {
         readonly property bool worded: !root.small
             && Math.max(lockWord.implicitWidth, setWord.implicitWidth, sessionWord.implicitWidth) + root.dp(46) <= keys.third
         anchors.left: parent.left
+        anchors.right: parent.right
         anchors.bottom: parent.bottom
         spacing: root.dp(6)
 
@@ -154,7 +159,7 @@ NihilWidgetFace {
 
         FaceKey {
             face: root
-            width: keys.worded ? keys.third : implicitWidth
+            width: Math.floor(keys.third)
             glyph: "lock"
             label: keys.worded ? lockWord.text : ""
             Accessible.name: lockWord.text
@@ -162,7 +167,7 @@ NihilWidgetFace {
         }
         FaceKey {
             face: root
-            width: keys.worded ? keys.third : implicitWidth
+            width: Math.floor(keys.third)
             glyph: "settings"
             label: keys.worded ? setWord.text : ""
             Accessible.name: setWord.text
@@ -170,7 +175,7 @@ NihilWidgetFace {
         }
         FaceKey {
             face: root
-            width: keys.worded ? keys.third : implicitWidth
+            width: Math.floor(keys.third)
             glyph: "power"
             label: keys.worded ? sessionWord.text : ""
             Accessible.name: sessionWord.text

@@ -15,8 +15,9 @@ NihilWidgetFace {
 
     function open(): void {
         root.adding = true
-        Qt.callLater(() => field.forceActiveFocus())
+        focusEntry.restart()
     }
+    Timer { id: focusEntry; interval: 0; onTriggered: if (root.adding) field.forceActiveFocus() }
     function close(): void {
         root.adding = false
         field.text = ""
@@ -117,16 +118,22 @@ NihilWidgetFace {
             readonly property bool done: task.modelData.done
 
             width: ListView.view.width
-            height: root.dp(root.small ? 32 : 38)
+            height: root.dp(root.small ? 34 : root.large ? 42 : 38)
 
             HoverHandler { id: hover }
+            Rectangle {
+                anchors.fill: parent
+                radius: root.dp(8)
+                color: Qt.alpha(root.foreground, hover.hovered ? 0.06 : 0)
+            }
 
             MouseArea {
                 id: tick
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                width: root.dp(22)
+                width: root.dp(24)
                 height: width
+                hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 Accessible.role: Accessible.CheckBox
                 Accessible.checked: task.done
@@ -168,8 +175,8 @@ NihilWidgetFace {
                 anchors.verticalCenter: parent.verticalCenter
                 width: root.dp(22)
                 height: width
-                opacity: hover.hovered ? 1 : 0
-                enabled: hover.hovered
+                opacity: hover.hovered || drop.activeFocus ? 1 : 0
+                enabled: hover.hovered || drop.activeFocus
                 cursorShape: Qt.PointingHandCursor
                 Accessible.role: Accessible.Button
                 Accessible.name: Translation.tr("Delete")

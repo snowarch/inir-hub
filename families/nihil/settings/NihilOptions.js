@@ -339,6 +339,9 @@ var pages = [
         ]
     },
     {
+        id: "widgets", summary: "Arrange your desktop and customise every widget", title: "Widgets", glyph: "widgets", view: "widgets"
+    },
+    {
         id: "screens", heading: "This computer", summary: "Resolution, refresh, rotation, colour and Night Light", title: "Screens", glyph: "desktop",
         sections: [
             { title: "Screen", screenPicker: true, group: "Screen", rows: [] },

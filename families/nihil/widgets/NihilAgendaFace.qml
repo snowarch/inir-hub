@@ -89,6 +89,8 @@ NihilWidgetFace {
             anchors.leftMargin: root.dp(10)
             anchors.right: parent.right
             anchors.top: parent.top
+            anchors.bottom: nextWhen.top
+            anchors.bottomMargin: root.dp(5)
             text: root.events.length > 0 ? root.titleOf(root.events[0]) : ""
             wrapMode: Text.Wrap
             maximumLineCount: 3
@@ -101,6 +103,7 @@ NihilWidgetFace {
             anchors.left: mark.right
             anchors.leftMargin: root.dp(10)
             anchors.right: parent.right
+            id: nextWhen
             anchors.bottom: parent.bottom
             text: root.events.length > 0 ? root.whenText(root.events[0]) : ""
             font.pixelSize: root.dp(13)
@@ -135,6 +138,15 @@ NihilWidgetFace {
                     height: parent.height - root.dp(10)
                     radius: width / 2
                     color: root.tint(entry.modelData)
+                }
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    anchors.left: stripe.right
+                    anchors.right: parent.right
+                    anchors.leftMargin: root.dp(10)
+                    height: 1
+                    visible: entry.index + 1 < root.shown.length
+                    color: Qt.alpha(root.foreground, 0.09)
                 }
                 Column {
                     anchors.left: stripe.right
