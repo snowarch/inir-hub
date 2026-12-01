@@ -59,3 +59,5 @@ current selection or page before closing the editor. Undo, redo, Cancel and Done
 ## License
 
 GPL-3.0-only.
+
+Settings categories expand into their subsections in the navigation rail. Select a category for all its options, or a subsection for only that group. Appearance places accent swatches directly in its wallpaper header.

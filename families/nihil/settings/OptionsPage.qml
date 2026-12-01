@@ -15,69 +15,23 @@ NScroller {
     // Appearance opens with the wallpaper and its lights, which stand in for the accent's row. Search still finds that row.
     property bool leadsWithLight: false
 
-    // The screen's scale is the compositor's, though no group lists it.
-    readonly property var scaleSpec: ({ comp: "display", key: "scale", kind: "choice", label: Translation.tr("Scale"), fallback: 1 })
 
     spacing: NihilStyle.s(24)
     bottomPad: NihilStyle.s(32)
 
-    Loader {
-        active: root.leadsWithLight
-        visible: active
-        width: root.innerWidth
-        sourceComponent: AppearanceHero {
-            host: root.host
-        }
-    }
-
-    Flow {
-        width: root.innerWidth
-        visible: root.sections.length > 2
-        spacing: NihilStyle.s(6)
-        Repeater {
-            model: root.sections
-            delegate: NButton {
-                required property var modelData
-                required property int index
-                visible: {
-                    void sections.count
-                    return sections.itemAt(index)?.visible ?? true
-                }
-                label: Translation.tr(modelData.title)
-                tone: NihilStyle.fill
-                radius: NihilStyle.radiusSmall
-                height: NihilStyle.s(32)
-                onClicked: root.reveal(sections.itemAt(index))
-            }
-        }
-    }
+    property int selectedSection: -1
 
     Repeater {
         id: sections
-        model: root.sections
+        model: root.selectedSection >= 0 ? [root.selectedSection] : root.sections.map((section, index) => index)
 
         // A section: its name, then its rows pressed into the sheet together.
         delegate: Column {
             id: section
-            required property var modelData
-            required property int index
-            readonly property bool screens: section.modelData.screenPicker === true
-            // A section of one part (the dock, the bar…): the part's own switch leads the first of them, and the rest of
-            // the rows wait while it is off.
-            readonly property string module: section.modelData.module ?? ""
-            readonly property bool leads: section.module.length > 0
-                && !root.sections.slice(0, section.index).some(item => item.module === section.module)
-            readonly property var rows: {
-                CompositorConfig.revision
-                const lead = section.leads ? [root.host.moduleRow(section.module)].filter(row => row !== null) : []
-                if (section.module.length > 0 && root.host.read(section.module) === false)
-                    return lead
-                let rows = lead
-                if (section.screens && CompositorConfig.has("display", "scale")) rows.push({ type: "compositor", spec: root.scaleSpec })
-                if (section.modelData.group) rows = rows.concat(CompositorSettingRows.of(section.modelData.group).map(spec => ({ type: "compositor", spec: spec })))
-                return rows.concat(section.modelData.rows)
-                    .filter(row => root.host.shown(row) && !(root.leadsWithLight && row.key === "look.accent"))
-            }
+            required property int modelData
+            readonly property var definition: root.sections[section.modelData] ?? ({ rows: [] })
+            readonly property bool screens: section.definition.screenPicker === true
+            readonly property var rows: root.host.sectionRows(section.definition, section.modelData, root.sections, root.leadsWithLight)
             visible: section.rows.length > 0
             width: root.innerWidth
             spacing: NihilStyle.s(10)
@@ -85,18 +39,12 @@ NScroller {
             Row {
                 x: NihilStyle.s(4)
                 spacing: NihilStyle.s(10)
-                Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: NihilStyle.s(3)
-                    height: NihilStyle.s(18)
-                    radius: width / 2
-                    color: NihilStyle.accent
-                }
                 NDisplay {
-                    width: Math.max(0, section.width - NihilStyle.s(22))
-                    text: Translation.tr(section.modelData.title)
+                    width: Math.max(0, section.width - NihilStyle.s(8))
+                    text: Translation.tr(section.definition.title ?? "")
                     size: NihilStyle.s(20)
                     font.weight: Font.DemiBold
+                    color: NihilStyle.text
                 }
             }
 
@@ -164,16 +112,15 @@ NScroller {
                     width: parent.width - NihilStyle.s(40)
 
                     Repeater {
-                        model: section.rows
+                        model: section.rows.length
 
                         delegate: Column {
                             id: optionRow
-                            required property var modelData
                             required property int index
                             width: rows.width
                             SettingRow {
                                 width: parent.width
-                                option: optionRow.modelData
+                                option: section.rows[optionRow.index]
                                 host: root.host
                             }
                             Rectangle {

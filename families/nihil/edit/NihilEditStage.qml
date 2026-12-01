@@ -32,31 +32,36 @@ Item {
         active: root.side === "under"
         asynchronous: true
         sourceComponent: Item {
+            id: backdrop
             readonly property bool done: root.still === "" || stageStill.status === Image.Ready || stageStill.status === Image.Error
+            property string lastStill: ""
+            Component.onCompleted: if (root.still.length > 0) lastStill = root.still
+            Connections {
+                target: root
+                function onStillChanged(): void { if (root.still.length > 0) backdrop.lastStill = root.still }
+            }
             Item {
                 anchors.fill: parent
-                opacity: root.waiting ? 0 : Math.min(1, root.p * 1.6)
+                opacity: Math.min(1, root.p * 1.6)
                 Rectangle { anchors.fill: parent; color: NihilStyle.background }
                 Image {
                     id: stageStill
                     anchors.fill: parent
-                    visible: false
-                    source: root.still
+                    source: backdrop.lastStill
+                    retainWhileLoading: true
                     sourceSize: Qt.size(Math.round(root.width / 3), Math.round(root.height / 3))
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     cache: true
-                }
-                MultiEffect {
-                    anchors.fill: parent
-                    source: stageStill
-                    visible: stageStill.status === Image.Ready
-                    blurEnabled: true
-                    blur: 1
-                    blurMax: 48
-                    saturation: -0.3
-                    brightness: -0.12
-                    autoPaddingEnabled: false
+                    layer.enabled: true
+                    layer.effect: MultiEffect {
+                        blurEnabled: true
+                        blur: 1
+                        blurMax: 48
+                        saturation: -0.3
+                        brightness: -0.12
+                        autoPaddingEnabled: false
+                    }
                 }
                 Rectangle { anchors.fill: parent; color: Qt.alpha(NihilStyle.background, 0.55) }
             }

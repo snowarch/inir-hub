@@ -28,15 +28,44 @@ Item {
     signal windowRequested(string key)
 
     property string pageId: "home"
+    property int subsection: -1
+    readonly property var bannerValues: {
+        Config.revision
+        const page = root.pageId
+        const keys = ({
+            bar: ["panel.position", "panel.style", "dashboard.presentation"],
+            overview: ["overview.backdrop", "overview.startup"],
+            workspaces: ["switcher.popup", "switcher.mode"],
+            dock: ["dash.position", "dock.visibility"],
+            apps: ["apps.orientation", "apps.order"],
+            modules: ["dashboard.presentation", "dashboard.sidebar"],
+            windows: [],
+            input: [],
+            sound: [],
+            power: [],
+            wallpaper: ["background.transition.type", "background.videoPause"],
+            system: ["time.format", "panelFamily"]
+        })[page] ?? []
+        const rows = Options.allRows()
+        return keys.map(key => {
+            const row = rows.find(entry => entry.key === key && !entry.module)
+                ?? rows.find(entry => entry.key === key)
+            if (!row || row.type !== "choice" || !root.shown(row)) return null
+            const value = row.base ? Config.getNestedValue(row.key, row.fallback) : root.read(row.key)
+            const label = row.options.find(option => option.value === value)?.label
+            return label ? { label: Translation.tr(row.label), value: Translation.tr(label) } : null
+        }).filter(entry => entry !== null)
+    }
     // The side keeps the page on show in sight, however it was opened.
     onPageIdChanged: {
+        root.subsection = -1
         menu.close()
         pageChangedLater.restart()
         body.item?.toTop?.()
     }
-    Timer { id: pageChangedLater; interval: 0; onTriggered: pages.keep(entries.itemAt(root.pageIndex)) }
+    Timer { id: pageChangedLater; interval: 0; onTriggered: pages.keep(entries.itemAt(root.pageIndex)?.key) }
     property string query: ""
-    onQueryChanged: menu.close()
+    onQueryChanged: { menu.close(); if (root.query.length > 0) root.subsection = -1 }
 
     readonly property var page: Options.pages.find(item => item.id === root.pageId) ?? Options.pages[0]
     // Every row search can find: NiHiL's own, and each compositor group as the running compositor offers it.
@@ -169,6 +198,27 @@ Item {
     }
 
     // The next or the previous page, round the ends.
+    function sectionRows(section: var, index: int, all: var, appearance: bool): var {
+        Config.revision
+        CompositorConfig.revision
+        const module = section.module ?? ""
+        const leads = module.length > 0 && !all.slice(0, index).some(item => item.module === module)
+        let rows = leads ? [root.moduleRow(module)].filter(row => row !== null) : []
+        if (module.length > 0 && root.read(module) === false) return rows
+        if (section.screenPicker && CompositorConfig.has("display", "scale"))
+            rows.push({ type: "compositor", spec: { comp: "display", key: "scale", kind: "choice", label: Translation.tr("Scale"), fallback: 1 } })
+        if (section.group) rows = rows.concat(CompositorSettingRows.of(section.group).map(spec => ({ type: "compositor", spec: spec })))
+        return rows.concat(section.rows ?? []).filter(row => root.shown(row) && !(appearance && row.key === "look.accent"))
+    }
+
+    readonly property var navigationSections: root.page.view === "widgets" && root.query.length === 0 ? (body.item?.navigationSections ?? []) : (root.page.sections ?? [])
+    readonly property var subsectionRows: {
+        const list = root.navigationSections
+        if (root.page.view === "widgets") return list.map(section => section.rows)
+        return list.map((section, index) => root.sectionRows(section, index, list, root.pageId === "appearance"))
+    }
+    onSubsectionRowsChanged: if (root.subsection >= 0 && !(root.subsectionRows[root.subsection]?.length > 0)) root.subsection = -1
+
     function stepPage(by: int): void {
         const at = Math.max(0, Options.pages.findIndex(item => item.id === root.pageId))
         root.goTo(Options.pages[(at + by + Options.pages.length) % Options.pages.length].id)
@@ -177,9 +227,9 @@ Item {
     function enterPage(at: int): void {
         const entry = entries.itemAt(NihilStyle.clamp(at, 0, Options.pages.length - 1))
         if (!entry) return
-        entry.forceActiveFocus()
+        entry.key.forceActiveFocus()
         if (root.pageId !== entry.modelData.id || root.query.length > 0) root.goTo(entry.modelData.id)
-        pages.keep(entry)
+        pages.keep(entry.key)
     }
 
     // A page by its id or its number; anything else leaves the page as it is.
@@ -190,7 +240,9 @@ Item {
             return
         search.clear()
         root.query = ""
+        root.subsection = -1
         root.pageId = found.id
+        body.item?.toTop?.()
     }
 
     // Where Settings was left, for the overlay and the window alike: opened again within five minutes it comes back to
@@ -203,7 +255,7 @@ Item {
         printErrors: false
     }
     function remember(): void {
-        memory.setText(JSON.stringify({ page: root.pageId, scroll: body.item?.contentY ?? 0, at: Date.now() }))
+        memory.setText(JSON.stringify({ page: root.pageId, subsection: root.subsection, scroll: body.item?.contentY ?? 0, at: Date.now() }))
     }
     function recall(): void {
         let kept = null
@@ -214,6 +266,7 @@ Item {
         }
         if (!kept || Date.now() - Number(kept.at ?? 0) > 5 * 60 * 1000) return
         root.goTo(String(kept.page ?? ""))
+        if (root.pageId === kept.page && Number.isInteger(kept.subsection) && kept.subsection >= 0 && (root.subsectionRows[kept.subsection]?.length ?? 0) > 0) root.subsection = kept.subsection
         if (root.pageId === kept.page && Number(kept.scroll) > 0) body.item?.scrollTo?.(Number(kept.scroll))
     }
 
@@ -331,87 +384,125 @@ Item {
                 id: entries
                 model: Options.pages
 
-                delegate: MouseArea {
+                delegate: Column {
                     id: entry
-
                     required property var modelData
                     required property int index
                     readonly property bool here: root.query.length === 0 && root.pageId === entry.modelData.id
-                    readonly property real lead: entry.modelData.heading ? NihilStyle.s(36) : 0
-
+                    readonly property alias key: pageKey
                     width: pages.innerWidth
-                    height: NihilStyle.s(40) + entry.lead
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    // The side is one stop for Tab, the page on show; the arrows walk the rest, so Tab goes on into the page.
-                    activeFocusOnTab: root.pageId === entry.modelData.id
-                    Accessible.role: Accessible.PageTab
-                    Accessible.name: Translation.tr(entry.modelData.title)
-                    Accessible.selected: entry.here
-                    onClicked: {
-                        search.clear()
-                        root.query = ""
-                        root.pageId = entry.modelData.id
-                    }
-                    // Up and Down open the page above or below; Up from the first goes back to the search.
-                    Keys.onUpPressed: entry.index > 0 ? root.enterPage(entry.index - 1) : search.resume()
-                    Keys.onDownPressed: root.enterPage(entry.index + 1)
-                    Keys.onReturnPressed: root.goTo(entry.modelData.id)
-                    Keys.onSpacePressed: root.goTo(entry.modelData.id)
+                    spacing: NihilStyle.s(2)
 
-                    // The pages of the computer itself start under their own quiet heading.
                     NText {
-                        visible: entry.lead > 0
-                        x: NihilStyle.s(14)
-                        y: NihilStyle.s(12)
+                        visible: Boolean(entry.modelData.heading)
+                        width: parent.width
+                        leftPadding: NihilStyle.s(14)
+                        topPadding: NihilStyle.s(13)
+                        bottomPadding: NihilStyle.s(7)
                         text: Translation.tr(entry.modelData.heading ?? "")
                         font.pixelSize: NihilStyle.textCaption
                         font.weight: Font.DemiBold
                         color: NihilStyle.textSecondary
                     }
-                    Rectangle {
-                        anchors.fill: parent
-                        anchors.topMargin: entry.lead
-                        radius: NihilStyle.radiusSmall
-                        color: entry.here ? Qt.alpha(NihilStyle.accent, 0.15) : NihilStyle.fillHover
-                        visible: entry.here || entry.containsMouse
-                        Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
+
+                    MouseArea {
+                        id: pageKey
+                        width: parent.width
+                        height: NihilStyle.s(40)
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        activeFocusOnTab: entry.here
+                        Accessible.role: Accessible.PageTab
+                        Accessible.name: Translation.tr(entry.modelData.title)
+                        Accessible.selected: entry.here
+                        onClicked: root.goTo(entry.modelData.id)
+                        Keys.onUpPressed: entry.index > 0 ? root.enterPage(entry.index - 1) : search.resume()
+                        Keys.onDownPressed: root.enterPage(entry.index + 1)
+                        Keys.onReturnPressed: root.goTo(entry.modelData.id)
+                        Keys.onSpacePressed: root.goTo(entry.modelData.id)
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: height / 2
+                            color: entry.here ? NihilStyle.fillHover : Qt.alpha(NihilStyle.text, 0.055)
+                            visible: entry.here || pageKey.containsMouse
+                        }
+                        NFocusRing { shown: pageKey.activeFocus; round: pageKey.height / 2 }
+                        NIcon {
+                            id: glyph
+                            x: NihilStyle.s(14)
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: entry.modelData.glyph ?? "tune"
+                            size: NihilStyle.s(20)
+                            color: entry.here ? NihilStyle.accent : NihilStyle.textSecondary
+                        }
+                        NText {
+                            anchors.left: glyph.right
+                            anchors.leftMargin: NihilStyle.s(12)
+                            anchors.right: arrow.left
+                            anchors.rightMargin: NihilStyle.s(5)
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: Translation.tr(entry.modelData.title)
+                            font.pixelSize: NihilStyle.textBody
+                            font.weight: entry.here ? Font.DemiBold : Font.Medium
+                            color: entry.here || pageKey.containsMouse ? NihilStyle.text : NihilStyle.textSecondary
+                        }
+                        NIcon {
+                            id: arrow
+                            anchors.right: parent.right
+                            anchors.rightMargin: NihilStyle.s(10)
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: (entry.modelData.view === "widgets" || (entry.modelData.sections?.length ?? 0) > 1) ? (entry.here ? "expand_more" : "chevron_right") : ""
+                            size: NihilStyle.s(15)
+                            color: NihilStyle.textTertiary
+                        }
                     }
-                    Rectangle {
-                        visible: entry.here
-                        x: 0
-                        y: entry.lead + NihilStyle.s(10)
-                        width: NihilStyle.s(3)
-                        height: NihilStyle.s(20)
-                        radius: width / 2
-                        color: NihilStyle.accent
-                    }
-                    Item {
-                        anchors.fill: parent
-                        anchors.topMargin: entry.lead
-                        NFocusRing { shown: entry.activeFocus; round: NihilStyle.radiusSmall }
-                    }
-                    NIcon {
-                        id: glyph
-                        x: NihilStyle.s(14)
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.verticalCenterOffset: entry.lead / 2
-                        text: entry.modelData.glyph ?? "tune"
-                        size: NihilStyle.s(18)
-                        color: entry.here ? NihilStyle.accent : NihilStyle.textSecondary
-                    }
-                    NText {
-                        anchors.left: glyph.right
-                        anchors.leftMargin: NihilStyle.s(16)
-                        anchors.right: parent.right
-                        anchors.rightMargin: NihilStyle.s(10)
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.verticalCenterOffset: entry.lead / 2
-                        text: Translation.tr(entry.modelData.title)
-                        elide: Text.ElideRight
-                        font.pixelSize: NihilStyle.textBody
-                        color: entry.here ? NihilStyle.accent : entry.containsMouse ? NihilStyle.text : NihilStyle.textSecondary
-                        font.weight: entry.here ? Font.DemiBold : Font.Medium
+                    Repeater {
+                        model: entry.here && root.navigationSections.length > 1 ? root.navigationSections : []
+                        delegate: MouseArea {
+                            id: child
+                            required property var modelData
+                            required property int index
+                            readonly property bool selected: root.subsection === child.index
+                            readonly property bool available: (root.subsectionRows[child.index]?.length ?? 0) > 0
+                            width: entry.width
+                            height: NihilStyle.s(32)
+                            visible: available
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            activeFocusOnTab: visible
+                            Accessible.role: Accessible.PageTab
+                            Accessible.name: Translation.tr(child.modelData.title)
+                            Accessible.selected: selected
+                            function choose(): void {
+                                root.subsection = child.index
+                                body.item?.toTop?.()
+                                pages.keep(child)
+                            }
+                            onClicked: choose()
+                            Keys.onReturnPressed: choose()
+                            Keys.onSpacePressed: choose()
+                            Rectangle {
+                                x: NihilStyle.s(28)
+                                width: parent.width - x
+                                height: parent.height
+                                radius: height / 2
+                                color: NihilStyle.fillHover
+                                visible: child.selected || child.containsMouse
+                            }
+                            NFocusRing { shown: child.activeFocus; round: child.height / 2 }
+                            NText {
+                                anchors.left: parent.left
+                                anchors.leftMargin: NihilStyle.s(46)
+                                anchors.right: parent.right
+                                anchors.rightMargin: NihilStyle.s(12)
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: Translation.tr(child.modelData.title)
+                                font.pixelSize: NihilStyle.textSmall
+                                font.weight: child.selected ? Font.DemiBold : Font.Normal
+                                color: child.selected ? NihilStyle.accent : child.containsMouse ? NihilStyle.text : NihilStyle.textSecondary
+                            }
+                        }
                     }
                 }
             }
@@ -432,7 +523,8 @@ Item {
             id: banner
             y: NihilStyle.s(20)
             width: parent.width
-            height: NihilStyle.s(root.height < NihilStyle.s(650) ? 112 : 144)
+            height: NihilStyle.s(root.query.length === 0 && root.pageId === "appearance" ? (root.height < NihilStyle.s(650) ? 198 : 220) : 132)
+            host: root
             visible: root.query.length > 0 || root.page.view !== "home"
             reserve: controls.width
             glyph: root.query.length > 0 ? "search" : root.page.glyph ?? "tune"
@@ -440,6 +532,8 @@ Item {
             summary: root.query.length === 0 ? Translation.tr(root.page.summary ?? "")
                 : root.found.length === 1 ? Translation.tr("1 option matches") : Translation.tr("%1 options match").arg(root.found.length)
             pageId: root.query.length > 0 ? "search" : root.pageId
+            facts: root.query.length > 0 ? [] : root.bannerValues
+            version: root.page.view === "about" ? (body.item?.version ?? "") : ""
         }
 
         // How Settings is held: over the desktop or in its own window, and closed from here in either.
@@ -518,7 +612,7 @@ Item {
 
     Component {
         id: widgetsPage
-        WidgetsView { host: root }
+        WidgetsView { host: root; selectedSection: root.subsection }
     }
     Component {
         id: optionsPage
@@ -526,6 +620,7 @@ Item {
             sections: root.page.sections
             host: root
             leadsWithLight: root.page.id === "appearance"
+            selectedSection: root.subsection
         }
     }
     Component {

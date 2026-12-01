@@ -12,7 +12,10 @@ NScroller {
     id: root
     required property var host
     property string selected: ""
-    onSelectedChanged: root.toTop()
+    property int selectedSection: -1
+    onSelectedChanged: { root.host.subsection = -1; root.toTop() }
+    readonly property var navigationSections: (root.selected.length ? [] : [{ title: "Look", rows: [true] }]).concat(root.sections)
+    readonly property int lookOffset: root.selected.length ? 0 : 1
     readonly property var widgets: DesktopWidgetRegistry.entriesFor(Plugins.active).map(entry => ({
         key: entry.key, label: Translation.tr(entry.name), glyph: DesktopWidgetRegistry.glyph(entry.key)
     })).concat(CustomWidgets.widgets.map(entry => ({
@@ -49,44 +52,6 @@ NScroller {
     spacing: NihilStyle.s(20)
     bottomPad: NihilStyle.s(24)
 
-    NGlass {
-        width: root.innerWidth
-        height: NihilStyle.s(88)
-        radius: NihilStyle.radiusCard
-        blurred: false
-        NIcon {
-            id: mark
-            x: NihilStyle.s(20)
-            anchors.verticalCenter: parent.verticalCenter
-            text: "widgets"
-            size: NihilStyle.s(32)
-            color: NihilStyle.accent
-        }
-        Column {
-            anchors.left: mark.right
-            anchors.leftMargin: NihilStyle.s(14)
-            anchors.right: edit.left
-            anchors.rightMargin: NihilStyle.s(10)
-            anchors.verticalCenter: parent.verticalCenter
-            NDisplay {
-                width: parent.width
-                text: Translation.tr("Edit desktop")
-                size: NihilStyle.s(20)
-                elide: Text.ElideRight
-            }
-            NLabel { width: parent.width; text: Translation.tr("Drag to place · click to use"); elide: Text.ElideRight }
-        }
-        NButton {
-            id: edit
-            anchors.right: parent.right
-            anchors.rightMargin: NihilStyle.s(18)
-            anchors.verticalCenter: parent.verticalCenter
-            icon: "edit"
-            label: Translation.tr("Edit")
-            highlighted: true
-            onClicked: root.host.editWidgets()
-        }
-    }
     NButton {
         id: widgetPicker
         width: root.innerWidth
@@ -98,14 +63,14 @@ NScroller {
     }
     Column {
         width: root.innerWidth
-        visible: !root.selected.length
+        visible: !root.selected.length && (root.selectedSection < 0 || root.selectedSection === 0)
         spacing: NihilStyle.s(10)
         NText {
             x: NihilStyle.s(18)
             text: Translation.tr("Look")
             font.weight: Font.DemiBold
-            color: NihilStyle.accent
-            font.pixelSize: NihilStyle.s(19)
+            color: NihilStyle.text
+            font.pixelSize: NihilStyle.s(20)
         }
         Rectangle {
             width: parent.width
@@ -181,7 +146,7 @@ NScroller {
         }
     }
     Repeater {
-        model: root.sections
+        model: root.selectedSection < 0 ? root.sections : root.sections.filter((section, index) => index + root.lookOffset === root.selectedSection)
         delegate: Column {
             id: section
             required property var modelData
@@ -191,8 +156,8 @@ NScroller {
                 x: NihilStyle.s(18)
                 text: Translation.tr(section.modelData.title)
                 font.weight: Font.DemiBold
-                color: NihilStyle.accent
-                font.pixelSize: NihilStyle.s(19)
+                color: NihilStyle.text
+                font.pixelSize: NihilStyle.s(20)
             }
             Rectangle {
                 width: parent.width

@@ -60,43 +60,11 @@ NScroller {
         onTriggered: root.armed = false
     }
 
-    // The mark large beside the name, the version and what NiHiL is.
-    NInset {
+    NText {
         width: root.innerWidth
-        height: Math.max(mark.height, words.implicitHeight) + NihilStyle.s(56)
-        radius: NihilStyle.r(26)
-
-        NLogo {
-            id: mark
-            x: NihilStyle.s(30)
-            y: Math.round((parent.height - height) / 2)
-            size: NihilStyle.s(84)
-        }
-        Column {
-            id: words
-            x: mark.x + mark.width + NihilStyle.s(26)
-            y: Math.round((parent.height - height) / 2)
-            width: parent.width - x - NihilStyle.s(30)
-            spacing: NihilStyle.s(4)
-
-            NDisplay {
-                width: parent.width
-                text: "NiHiL"
-                size: NihilStyle.s(44)
-            }
-            NLabel {
-                width: parent.width
-                text: (root.version.length > 0 ? Translation.tr("Version %1").arg(root.version) + "  ·  " : "") + "GPL-3.0"
-            }
-            NText {
-                width: parent.width
-                height: Math.ceil(implicitHeight)
-                topPadding: NihilStyle.s(8)
-                text: Translation.tr("Panes of glass in front of your wallpaper: a bar on any edge, one dashboard for every page and the compositor's own overview.")
-                color: NihilStyle.textSecondary
-                wrapMode: Text.Wrap
-            }
-        }
+        text: Translation.tr("Panes of glass in front of your wallpaper: a bar on any edge, one dashboard for every page and the compositor's own overview.")
+        color: NihilStyle.textSecondary
+        wrapMode: Text.Wrap
     }
 
     // What differs from how NiHiL came, under the page it lives on; the page's name opens it.

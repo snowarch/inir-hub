@@ -38,8 +38,9 @@ var set = {
     moon: "*M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z",
     sun: "O 12 12 4|M12 2.5v2|M12 19.5v2|M2.5 12h2|M19.5 12h2|M5.3 5.3l1.4 1.4|M17.3 17.3l1.4 1.4|M5.3 18.7l1.4-1.4|M17.3 6.7l1.4-1.4",
     wifi: "M3 8.5Q12 1.5 21 8.5|M6 12.5Q12 7.5 18 12.5|M9 16Q12 13.5 15 16|O 12 20 1.5",
-    lan: "M9 3h6v5H9z|M12 8v5|M5 13h14|M5 13v3|M19 13v3|M2.5 16h5v5h-5z|M16.5 16h5v5h-5z",
+    lan: "M9 3h6v5H9z|M12 8v5|M5 13h14|M5 13v3|M19 13v3|M2 16h6v5H2z|M16 16h6v5h-6z",
     bluetooth: "M6.5 6.5l11 11-5.5 4V2.5l5.5 4-11 11",
+    bluetooth_connected: "M8 6l9 10-5 4V4l5 4-9 10|O 3.5 12 1.25|O 20.5 12 1.25",
     flight: "M12 3v7l8 5v2l-8-2.5V19l2.5 2h-5L12 19v-4.5L4 17v-2l8-5z",
     volume_up: "*M3 9h4l5-4v14l-5-4H3z|M15 8.5q4 3.5 0 7|M18 5.5q7 6.5 0 13",
     volume_down: "*M3 9h4l5-4v14l-5-4H3z|M16 8.5q4 3.5 0 7",
@@ -154,7 +155,7 @@ var alias = {
     account_circle: "person", edit_note: "edit", error: "warning", content_copy: "copy", open_in_new: "open",
     settings_ethernet: "lan", cable: "lan", volume_mute: "volume_mute", volume_off: "volume_mute",
     speaker_group: "speaker", graphic_eq: "music", airplanemode_active: "flight", airplanemode_inactive: "flight_off",
-    bluetooth_connected: "bluetooth", bluetooth_searching: "bluetooth", search_off: "search_off"
+    bluetooth_searching: "bluetooth", search_off: "search_off"
 }
 
 function resolve(name) {
@@ -172,23 +173,22 @@ function resolve(name) {
     return { glyph: "dot", struck: false, missing: true }
 }
 
-function _segment(part, color) {
-    var head = part.charAt(0)
-    if (head === "o" || head === "O") {
-        var c = part.slice(2).split(" ").map(Number)
-        return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '"' + (head === "O" ? ' fill="' + color + '" stroke="none"' : "") + "/>"
-    }
-    if (head === "*") return '<path d="' + part.slice(1) + '" fill="' + color + '" stroke="none"/>'
-    return '<path d="' + part + '"/>'
-}
-
-function url(name, color, weight, px) {
+function paths(name) {
     var found = resolve(name)
-    var side = px > 0 ? px : 24
-    var line = Math.min(2.25, Math.max(1.1 * 24 / side, weight))
     var parts = set[found.glyph].split("|")
     if (found.struck) parts.push("M4 4l16 16")
-    var body = parts.map(function (part) { return _segment(part, color) }).join("")
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + side + '" height="' + side + '" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="' + line + '" stroke-linecap="round" stroke-linejoin="round">' + body + "</svg>"
-    return "data:image/svg+xml;utf8," + encodeURIComponent(svg)
+    var outline = [], filled = []
+    for (var i = 0; i < parts.length; ++i) {
+        var part = parts[i], head = part.charAt(0)
+        if (head === "o" || head === "O") {
+            var c = part.slice(2).split(" ").map(Number)
+            var a = c[0] - c[2], b = c[0] + c[2], y = c[1], r = c[2]
+            var ring = "M" + a + " " + y + "A" + r + " " + r + " 0 1 0 " + b + " " + y
+                + "A" + r + " " + r + " 0 1 0 " + a + " " + y + "Z"
+            if (head === "O") filled.push(ring)
+            else outline.push(ring)
+        } else if (head === "*") filled.push(part.slice(1))
+        else outline.push(part)
+    }
+    return { outline: outline.join(" "), filled: filled.join(" ") }
 }

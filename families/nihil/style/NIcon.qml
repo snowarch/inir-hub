@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import QtQuick.Shapes
 import Quickshell
 import qs.modules.common.widgets
 import "Glyphs.js" as Glyphs
@@ -12,8 +13,6 @@ Item {
     property color color: NihilStyle.text
     property real weight: 1.9
 
-    readonly property string _ink: "rgb(" + Math.round(root.color.r * 255) + "," + Math.round(root.color.g * 255) + ","
-        + Math.round(root.color.b * 255) + ")"
     readonly property real _ratio: root.QsWindow.window?.devicePixelRatio ?? (Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1)
     readonly property int _px: Math.max(1, Math.round(root.size * root._ratio))
     readonly property real _side: root._px / root._ratio
@@ -25,17 +24,36 @@ Item {
     opacity: root.text.length > 0 ? root.color.a : 0
     readonly property bool supported: !Glyphs.resolve(root.text).missing
 
-    Image {
-        visible: root.supported && root.text.length > 0
+    Loader {
+        anchors.centerIn: parent
         width: root._side
         height: root._side
-        x: Math.round((root.width - width) * root._ratio / 2) / root._ratio
-        y: Math.round((root.height - height) * root._ratio / 2) / root._ratio
-        sourceSize: Qt.size(root._px, root._px)
-        source: visible ? Glyphs.url(root.text, root._ink, root.weight, root._px) : ""
-        fillMode: Image.PreserveAspectFit
-        smooth: true
-        mipmap: false
+        active: root.supported && root.text.length > 0
+        sourceComponent: Item {
+            id: vectors
+            readonly property var geometry: Glyphs.paths(root.text)
+            Shape {
+                width: 24
+                height: 24
+                transformOrigin: Item.TopLeft
+                scale: root._side / 24
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeColor: Qt.rgba(root.color.r, root.color.g, root.color.b, 1)
+                    strokeWidth: Math.min(2.25, Math.max(1.15 * 24 / root._px, root.weight))
+                    capStyle: ShapePath.RoundCap
+                    joinStyle: ShapePath.RoundJoin
+                    fillColor: "transparent"
+                    PathSvg { path: vectors.geometry.outline }
+                }
+                ShapePath {
+                    strokeWidth: -1
+                    fillColor: Qt.rgba(root.color.r, root.color.g, root.color.b, 1)
+                    fillRule: ShapePath.WindingFill
+                    PathSvg { path: vectors.geometry.filled }
+                }
+            }
+        }
     }
     Loader {
         anchors.centerIn: parent

@@ -1,7 +1,11 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "4.6.0",
+  "version": "4.7.0",
   "changes": {
+    "4.7.0": [
+      "Settings uses a single wallpaper header with contextual state and subsections in the navigation rail",
+      "Native glyphs use curve rendering; edit mode keeps the previous wallpaper until the next is ready"
+    ],
     "4.6.0": [
       "Wallpaper drafts apply when desktop editing finishes; controls and profile pictures have clean edges",
       "Settings has contextual wallpaper headers, section navigation and clearer typography"
