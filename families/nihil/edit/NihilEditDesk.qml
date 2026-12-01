@@ -10,10 +10,6 @@ import qs.modules.shared.background.edit
 import qs.modules.shared.background.widgets
 import qs.modules.nihil.style
 
-// Arranging the desktop under NiHiL, one window per screen: a pill of glass comes down from the top (undo, redo, what
-// just happened, the grid, every plate, every lock, Done) and the shelf of widgets rises from the bottom, while the
-// desktop recedes into a card between them (DesktopEditStage) over NiHiL's own field. The window takes input only on
-// the pill, the shelf, the chosen widget's keys and its sheet; the picture in hand is drawn across all of it.
 Scope {
     id: scope
 
@@ -50,16 +46,14 @@ Scope {
             BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur && desk.shown ? glassZone : null
             Region {
                 id: glassZone
-                regions: [head.region, shelfGlass.region]
+                regions: [editor.region]
             }
             mask: Region {
-                item: head
-                Region { item: shelfGlass }
-                Region { item: sheetHit }
+                item: editor
+                Region { item: wallpaperHit }
                 Region { item: keysHit }
                 Region { item: rightGripHit }
                 Region { item: bottomGripHit }
-                Region { item: edgesHit }
                 Region { item: barKey }
                 Region { item: dockKey }
                 Region { item: notesGhost }
@@ -114,15 +108,14 @@ Scope {
             }
             onBarBodiesChanged: if (desk.present) DesktopArrange.setBodies(desk.outputName, "bar", desk.barBodies)
 
-            // ── The card between the pill and the shelf; windows step aside ──
             readonly property real margin: NihilStyle.screenMargin
+            readonly property real panelReserve: editor.width + 2 * desk.margin
             readonly property var stageNow: [desk.outputName, Math.max(0, Math.min(1, desk.p)),
-                desk.margin + head.height, desk.margin + shelfGlass.height]
-            onStageNowChanged: DesktopEditStage.setStage(desk.stageNow[0], desk.stageNow[1], desk.stageNow[2], desk.stageNow[3])
-            // The edges sheet takes the right side; the card steps over for it.
-            property real aside: desk.edgesOpen ? edges.fullWidth + edges.gap : 0
-            Behavior on aside { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
-            onAsideChanged: DesktopEditStage.setAside(desk.outputName, 0, desk.aside)
+                wallpapers.visible ? wallpapers.reserveTop : desk.margin, desk.margin, desk.panelReserve]
+            onStageNowChanged: {
+                DesktopEditStage.setAside(desk.outputName, 0, desk.p > 0.001 ? desk.panelReserve : 0)
+                DesktopEditStage.setStage(desk.stageNow[0], desk.stageNow[1], desk.stageNow[2], desk.stageNow[3])
+            }
             readonly property bool parks: desk.present && (GlobalStates.focusedScreen?.name ?? desk.outputName) === desk.outputName
             onParksChanged: if (desk.parks) DesktopEditStage.park(desk.outputName)
             readonly property bool settledHome: !desk.present && desk.p < 0.04
@@ -139,20 +132,46 @@ Scope {
             // ── Keys: Escape steps back (search, choice, the mode), Ctrl+Z/Y, Ctrl+F, the arrows nudge ──
             readonly property bool holdsKeyboard: desk.present && (GlobalStates.focusedScreen?.name ?? desk.outputName) === desk.outputName
             readonly property bool selecting: GlobalStates.selectedDesktopWidget.length > 0
-            Shortcut { sequence: "Ctrl+F"; enabled: desk.holdsKeyboard && !shelf.searching; onActivated: shelf.openSearch() }
+            readonly property Item focusItem: editor.Window.activeFocusItem
+            readonly property bool typing: shelf.searching || (desk.focusItem !== null && desk.focusItem.cursorPosition !== undefined)
+            function showLibrary(): void {
+                desk.edgesOpen = false
+                if (sheet.open) sheet.widget.closeQuickControls()
+            }
+            Shortcut {
+                sequence: "Ctrl+F"
+                enabled: desk.holdsKeyboard
+                onActivated: {
+                    desk.showLibrary()
+                    shelf.goTo("widgets")
+                    searchLater.restart()
+                }
+            }
+            Timer { id: searchLater; interval: 0; onTriggered: shelf.openSearch() }
             Shortcut {
                 sequence: "Escape"
                 enabled: desk.holdsKeyboard
                 onActivated: {
                     if (shelf.searching) shelf.escapeSearch()
                     else if (desk.edgesOpen) desk.edgesOpen = false
+                    else if (sheet.open) sheet.widget.closeQuickControls()
                     else if (desk.selecting) GlobalStates.clearDesktopWidgetSelection()
                     else GlobalStates.setWidgetEditMode(false)
                 }
             }
-            Shortcut { sequences: [StandardKey.Undo]; enabled: desk.holdsKeyboard && !shelf.searching; onActivated: DesktopEditHistory.undo() }
-            Shortcut { sequences: [StandardKey.Redo, "Ctrl+Y"]; enabled: desk.holdsKeyboard && !shelf.searching; onActivated: DesktopEditHistory.redo() }
-            readonly property bool nudging: desk.holdsKeyboard && desk.selecting && !shelf.searching
+            Shortcut { sequences: [StandardKey.Undo]; enabled: desk.holdsKeyboard && !desk.typing; onActivated: DesktopEditHistory.undo() }
+            Shortcut { sequences: [StandardKey.Redo, "Ctrl+Y"]; enabled: desk.holdsKeyboard && !desk.typing; onActivated: DesktopEditHistory.redo() }
+            readonly property bool nudging: desk.holdsKeyboard && desk.selecting && !desk.typing
+            Shortcut {
+                sequences: [StandardKey.Delete, "Backspace"]
+                enabled: desk.nudging
+                onActivated: {
+                    const widget = chosen.widget
+                    if (!widget || widget.locked) return
+                    GlobalStates.clearDesktopWidgetSelection()
+                    widget.takeAway()
+                }
+            }
             Shortcut { sequence: "Left"; enabled: desk.nudging; onActivated: GlobalStates.desktopWidgetNudge(-1, 0) }
             Shortcut { sequence: "Right"; enabled: desk.nudging; onActivated: GlobalStates.desktopWidgetNudge(1, 0) }
             Shortcut { sequence: "Up"; enabled: desk.nudging; onActivated: GlobalStates.desktopWidgetNudge(0, -1) }
@@ -180,144 +199,230 @@ Scope {
                 onClicked: DesktopWidgetOptions.setEvery(every.option, !every.on)
             }
 
-            // ── The pill ──
-            NGlass {
-                id: head
-                readonly property bool gridOn: Config.options?.background?.widgets?.editGrid?.snap ?? true
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: desk.margin - (head.height + desk.margin + NihilStyle.s(12)) * (1 - desk.p)
-                width: headRow.implicitWidth + NihilStyle.s(14)
-                height: NihilStyle.s(50)
-                radius: height / 2
-                opacity: Math.min(1, desk.p * 1.4)
-                activeGlow: desk.present ? 0.35 : 0
-
-                MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
-
-                Row {
-                    id: headRow
-                    anchors.centerIn: parent
-                    spacing: NihilStyle.s(2)
-
-                    NButton {
-                        anchors.verticalCenter: parent.verticalCenter
-                        icon: "undo"
-                        tone: "transparent"
-                        enabled: DesktopEditHistory.undoStack.length > 0
-                        opacity: enabled ? 1 : 0.35
-                        Accessible.name: Translation.tr("Undo")
-                        onClicked: DesktopEditHistory.undo()
-                    }
-                    NButton {
-                        anchors.verticalCenter: parent.verticalCenter
-                        icon: "redo"
-                        tone: "transparent"
-                        enabled: DesktopEditHistory.redoStack.length > 0
-                        opacity: enabled ? 1 : 0.35
-                        Accessible.name: Translation.tr("Redo")
-                        onClicked: DesktopEditHistory.redo()
-                    }
-                    Column {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: Math.max(title.implicitWidth, hint.implicitWidth) + NihilStyle.s(28)
-                        NText {
-                            id: title
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: DesktopEditHistory.notice.length > 0 ? DesktopEditHistory.notice : Translation.tr("Edit desktop")
-                            font.pixelSize: NihilStyle.textBody
-                            font.weight: Font.DemiBold
-                        }
-                        NText {
-                            id: hint
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: Translation.tr("Drag to place · click to use")
-                            color: NihilStyle.textSecondary
-                            font.pixelSize: NihilStyle.textCaption
-                        }
-                    }
-                    NButton {
-                        anchors.verticalCenter: parent.verticalCenter
-                        icon: "grid"
-                        tone: "transparent"
-                        highlighted: head.gridOn
-                        Accessible.name: head.gridOn ? Translation.tr("Snap to grid: on") : Translation.tr("Snap to grid: off")
-                        onClicked: Config.setNestedValue("background.widgets.editGrid.snap", !head.gridOn)
-                    }
-                    EveryKey {
-                        anchors.verticalCenter: parent.verticalCenter
-                        option: "showBackground"
-                        onGlyph: "layers"
-                        offGlyph: "layers"
-                        onName: Translation.tr("Hide every background")
-                        offName: Translation.tr("Show every background")
-                    }
-                    EveryKey {
-                        anchors.verticalCenter: parent.verticalCenter
-                        option: "locked"
-                        onGlyph: "lock"
-                        offGlyph: "lock_open"
-                        onName: Translation.tr("Unlock every widget")
-                        offName: Translation.tr("Lock every widget")
-                    }
-                    NButton {
-                        anchors.verticalCenter: parent.verticalCenter
-                        icon: "desktop"
-                        tone: "transparent"
-                        highlighted: desk.edgesOpen
-                        Accessible.name: Translation.tr("Screen edges")
-                        onClicked: desk.showEdges(desk.edgesOpen ? "" : "bar", !desk.edgesOpen)
-                    }
-                    Item { width: NihilStyle.s(4); height: 1 }
-                    // Leaves with the desktop as it was when the mode opened; quiet until something changed.
-                    NButton {
-                        anchors.verticalCenter: parent.verticalCenter
-                        label: Translation.tr("Cancel")
-                        enabled: DesktopEditHistory.changed
-                        opacity: enabled ? 1 : 0.35
-                        radius: height / 2
-                        onClicked: DesktopEditHistory.cancel()
-                    }
-                    NButton {
-                        anchors.verticalCenter: parent.verticalCenter
-                        icon: "check"
-                        label: Translation.tr("Done")
-                        highlighted: true
-                        radius: height / 2
-                        onClicked: GlobalStates.setWidgetEditMode(false)
-                    }
-                }
+            EditWallpaperStrip {
+                id: wallpapers
+                anchors.fill: parent
+                screenData: desk.screen
+                panelReserve: desk.panelReserve
+                presentation: desk.p
+                density: NihilStyle.scale
+                thumbCorner: NihilStyle.radiusSmall
+                durationFor: value => NihilStyle.ms(value)
+                palette: ({
+                    accent: NihilStyle.accent,
+                    inkOnAccent: NihilStyle.accentText,
+                    onMedia: NihilStyle.text,
+                    onMediaFill: NihilStyle.fillHover,
+                    onMediaTertiary: NihilStyle.textSecondary,
+                    veil: NihilStyle.menuBackground,
+                    veilStrong: NihilStyle.surface
+                })
             }
+            Hit { id: wallpaperHit; at: wallpapers.hitRect }
 
-            // ── The shelf ──
             NGlass {
-                id: shelfGlass
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: Math.min(NihilStyle.s(1640), desk.width - NihilStyle.s(96))
-                height: shelf.fullHeight
-                y: desk.height - desk.margin - shelfGlass.height + (shelfGlass.height + desk.margin + NihilStyle.s(12)) * (1 - desk.p)
+                id: editor
+                readonly property bool gridOn: Config.options?.background?.widgets?.editGrid?.snap ?? true
+                readonly property real inset: NihilStyle.s(16)
+                width: Math.min(NihilStyle.s(420), Math.max(NihilStyle.s(300), Math.round(desk.width * 0.25)), Math.round(desk.width * 0.58))
+                height: Math.max(0, desk.height - 2 * desk.margin)
+                x: Math.round(desk.width - desk.margin - width + (width + desk.margin) * (1 - desk.p))
+                y: desk.margin
                 radius: NihilStyle.radiusPanel
                 opacity: Math.min(1, desk.p * 1.4)
+                visible: desk.shown
+                tint: NihilStyle.menuBackground
+                blurred: desk.p >= 0.98
 
-                WidgetShelf {
-                    id: shelf
-                    anchors.fill: parent
-                    outputName: desk.outputName
-                    ghostLayer: ghostLayer
-                    enabled: desk.present
-                    face: shelfFace
-                    pages: shelfFace.pages
-                    Component.onCompleted: shelfFace.shelf = shelf
-                    entries: {
-                        const list = DesktopWidgetRegistry.entriesFor(Plugins.active).map(entry => entry.key).map(key => shelfFace.prepare({
-                            key: key, glyph: DesktopWidgetRegistry.glyph(key), name: shelfFace.nameOf(key), english: shelfFace.nameOf(key),
-                            tint: DesktopWidgetRegistry.tint(key), category: DesktopWidgetRegistry.categoryOf(key),
-                            words: [key, DesktopWidgetRegistry.keywordsOf(key), shelf.categoryNames[DesktopWidgetRegistry.categoryOf(key)] ?? "",
-                                DesktopWidgetRegistry.categoryOf(key)].join(" ") }))
-                        for (const custom of (CustomWidgets.ready ? CustomWidgets.widgets : []))
-                            list.push(shelfFace.prepare({ key: "custom." + custom.id, glyph: custom.icon || "widgets", name: custom.name,
-                                english: custom.name, tint: DesktopWidgetRegistry.customTint, words: DesktopWidgetRegistry.customWords(custom),
-                                category: DesktopWidgetRegistry.customCategory(custom) }))
-                        return list
+                MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
+                Column {
+                    id: header
+                    x: editor.inset
+                    y: editor.inset
+                    width: editor.width - 2 * editor.inset
+                    spacing: NihilStyle.s(10)
+
+                    Item {
+                        width: parent.width
+                        height: NihilStyle.s(46)
+                        NLogo { id: logo; anchors.verticalCenter: parent.verticalCenter; size: NihilStyle.s(26) }
+                        Column {
+                            anchors.left: logo.right
+                            anchors.leftMargin: NihilStyle.s(12)
+                            anchors.right: historyKeys.left
+                            anchors.rightMargin: NihilStyle.s(6)
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: NihilStyle.s(3)
+                            NDisplay {
+                                width: parent.width
+                                text: Translation.tr("Edit desktop")
+                                size: NihilStyle.s(21)
+                                font.weight: Font.DemiBold
+                                elide: Text.ElideRight
+                            }
+                            NText {
+                                width: parent.width
+                                text: desk.outputName
+                                color: NihilStyle.textSecondary
+                                font.pixelSize: NihilStyle.textCaption
+                                elide: Text.ElideRight
+                            }
+                        }
+                        Row {
+                            id: historyKeys
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            NButton {
+                                icon: "undo"
+                                tone: "transparent"
+                                enabled: DesktopEditHistory.undoStack.length > 0
+                                opacity: enabled ? 1 : 0.35
+                                Accessible.name: Translation.tr("Undo")
+                                onClicked: DesktopEditHistory.undo()
+                            }
+                            NButton {
+                                icon: "redo"
+                                tone: "transparent"
+                                enabled: DesktopEditHistory.redoStack.length > 0
+                                opacity: enabled ? 1 : 0.35
+                                Accessible.name: Translation.tr("Redo")
+                                onClicked: DesktopEditHistory.redo()
+                            }
+                        }
+                    }
+                    NSegmented {
+                        width: parent.width
+                        options: [
+                            { value: "widgets", label: Translation.tr("Widgets") },
+                            { value: "presets", label: Translation.tr("Presets") },
+                            { value: "edges", label: Translation.tr("Screen edges") }
+                        ]
+                        current: desk.edgesOpen ? "edges" : sheet.open ? "" : shelf.page
+                        onPicked: value => {
+                            if (value === "edges") desk.showEdges("bar", true)
+                            else { desk.showLibrary(); shelf.goTo(value) }
+                        }
+                    }
+                }
+                Item {
+                    id: panelContent
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: header.bottom
+                    anchors.bottom: footer.top
+                    anchors.topMargin: NihilStyle.s(8)
+                    anchors.bottomMargin: NihilStyle.s(8)
+                    clip: true
+
+                    WidgetShelf {
+                        id: shelf
+                        anchors.fill: parent
+                        visible: !desk.edgesOpen && !sheet.open
+                        outputName: desk.outputName
+                        ghostLayer: ghostLayer
+                        enabled: desk.present && visible
+                        face: shelfFace
+                        pages: shelfFace.pages
+                        Component.onCompleted: shelfFace.shelf = shelf
+                        entries: {
+                            const list = DesktopWidgetRegistry.entriesFor(Plugins.active).map(entry => entry.key).map(key => shelfFace.prepare({
+                                key: key, glyph: DesktopWidgetRegistry.glyph(key), name: shelfFace.nameOf(key), english: shelfFace.nameOf(key),
+                                tint: DesktopWidgetRegistry.tint(key), category: DesktopWidgetRegistry.categoryOf(key),
+                                words: [key, DesktopWidgetRegistry.keywordsOf(key), shelf.categoryNames[DesktopWidgetRegistry.categoryOf(key)] ?? "",
+                                    DesktopWidgetRegistry.categoryOf(key)].join(" ") }))
+                            for (const custom of (CustomWidgets.ready ? CustomWidgets.widgets : []))
+                                list.push(shelfFace.prepare({ key: "custom." + custom.id, glyph: custom.icon || "widgets", name: custom.name,
+                                    english: custom.name, tint: DesktopWidgetRegistry.customTint, words: DesktopWidgetRegistry.customWords(custom),
+                                    category: DesktopWidgetRegistry.customCategory(custom) }))
+                            return list
+                        }
+                    }
+                    NihilWidgetSheet {
+                        id: sheet
+                        anchors.fill: parent
+                        outputName: desk.outputName
+                        visible: open && !desk.edgesOpen
+                    }
+                    Loader {
+                        anchors.fill: parent
+                        active: desk.edgesOpen
+                        sourceComponent: NihilEdgeSheet {
+                            open: desk.edgesOpen
+                            focusPart: desk.edgeFocus
+                            aspect: desk.height / Math.max(1, desk.width)
+                            onCloseAsked: desk.showLibrary()
+                        }
+                    }
+                }
+                Column {
+                    id: footer
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.margins: editor.inset
+                    spacing: NihilStyle.s(9)
+                    Rectangle { width: parent.width; height: 1; color: NihilStyle.border }
+                    NText {
+                        width: parent.width
+                        text: DesktopEditHistory.notice.length > 0 ? DesktopEditHistory.notice : Translation.tr("Drag to place · click to use")
+                        color: DesktopEditHistory.notice.length > 0 ? NihilStyle.accent : NihilStyle.textSecondary
+                        font.pixelSize: NihilStyle.textCaption
+                        elide: Text.ElideRight
+                    }
+                    Row {
+                        width: parent.width
+                        spacing: NihilStyle.s(4)
+                        NButton {
+                            icon: "grid"
+                            tone: "transparent"
+                            highlighted: editor.gridOn
+                            Accessible.name: editor.gridOn ? Translation.tr("Snap to grid: on") : Translation.tr("Snap to grid: off")
+                            onClicked: Config.setNestedValue("background.widgets.editGrid.snap", !editor.gridOn)
+                        }
+                        EveryKey {
+                            option: "showBackground"
+                            onGlyph: "layers"
+                            offGlyph: "layers"
+                            onName: Translation.tr("Hide every background")
+                            offName: Translation.tr("Show every background")
+                        }
+                        EveryKey {
+                            option: "locked"
+                            onGlyph: "lock"
+                            offGlyph: "lock_open"
+                            onName: Translation.tr("Unlock every widget")
+                            offName: Translation.tr("Lock every widget")
+                        }
+                        NButton {
+                            icon: "tune"
+                            tone: "transparent"
+                            highlighted: sheet.open
+                            enabled: chosen.widget !== null
+                            opacity: enabled ? 1 : 0.35
+                            Accessible.name: Translation.tr("Widget settings")
+                            onClicked: {
+                                desk.edgesOpen = false
+                                chosen.widget?.openQuickControls("widget")
+                            }
+                        }
+                    }
+                    Row {
+                        width: parent.width
+                        spacing: NihilStyle.s(8)
+                        NButton {
+                            width: Math.floor((parent.width - parent.spacing) * 0.42)
+                            label: Translation.tr("Cancel")
+                            enabled: DesktopEditHistory.changed
+                            opacity: enabled ? 1 : 0.35
+                            onClicked: DesktopEditHistory.cancel()
+                        }
+                        NButton {
+                            width: parent.width - parent.spacing - parent.children[0].width
+                            icon: "check"
+                            label: Translation.tr("Done")
+                            highlighted: true
+                            onClicked: GlobalStates.setWidgetEditMode(false)
+                        }
                     }
                 }
             }
@@ -339,7 +444,7 @@ Scope {
                     widget: outfit.widget
                     width: outfit.width
                     height: outfit.height
-                    room: Qt.rect(0, head.y + head.height, desk.width, shelfGlass.y - head.y - head.height)
+                    room: Qt.rect(0, wallpapers.visible ? wallpapers.reserveTop : desk.margin, Math.max(0, desk.width - desk.panelReserve), Math.max(0, desk.height - (wallpapers.visible ? wallpapers.reserveTop : desk.margin) - desk.margin))
                 }
             }
             Outfit {
@@ -350,46 +455,20 @@ Scope {
                 entry: DesktopEditStage.chosen
             }
 
-            NihilWidgetSheet {
-                id: sheet
-                anchors.fill: parent
-                outputName: desk.outputName
-                card: desk.card
-                avoidTop: Qt.rect(head.x, head.y, head.width, head.height)
-                avoidBottom: Qt.rect(shelfGlass.x, shelfGlass.y, shelfGlass.width, shelfGlass.height)
-            }
-            Item {
-                id: sheetHit
-                x: sheet.hitRect.x
-                y: sheet.hitRect.y
-                width: sheet.hitRect.width
-                height: sheet.hitRect.height
-            }
-
-            // ── Where the bar, the dock and the popups sit: the sheet at the side, and keys for them on the card ──
             property bool edgesOpen: false
             property string edgeFocus: ""
             function showEdges(part: string, open: bool): void {
                 desk.edgeFocus = part
                 desk.edgesOpen = open
-                if (open) GlobalStates.clearDesktopWidgetSelection()
+                if (open) {
+                    if (shelf.searching) shelf.escapeSearch()
+                    GlobalStates.clearDesktopWidgetSelection()
+                }
             }
-            // One sheet at a time: a widget chosen on the card takes the side.
             Connections {
                 target: sheet
                 function onOpenChanged(): void { if (sheet.open) desk.edgesOpen = false }
             }
-            NihilEdgeSheet {
-                id: edges
-                anchors.fill: parent
-                open: desk.edgesOpen
-                focusPart: desk.edgeFocus
-                aspect: desk.height / Math.max(1, desk.width)
-                avoidTop: Qt.rect(head.x, head.y, head.width, head.height)
-                avoidBottom: Qt.rect(shelfGlass.x, shelfGlass.y, shelfGlass.width, shelfGlass.height)
-                onCloseAsked: desk.edgesOpen = false
-            }
-            Hit { id: edgesHit; at: edges.hitRect }
 
             // A rect in desktop px, where it shows on the card.
             function onCard(x: real, y: real, w: real, h: real): rect {

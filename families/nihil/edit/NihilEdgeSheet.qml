@@ -6,9 +6,6 @@ import qs.services
 import qs.modules.common
 import qs.modules.nihil.style
 
-// Where NiHiL's bar, dock and popups sit, while arranging the desktop: a sheet of dense glass at the side of the screen,
-// with the card stepped aside for it. Each part has a small screen to pick its place on, lit where it is now. A change
-// shows on the card at once, and Undo or Cancel take it back with the widgets.
 Item {
     id: root
 
@@ -17,24 +14,12 @@ Item {
     property string focusPart: ""
     // The screen's height over its width, for the small screens.
     property real aspect: 0.5625
-    property rect avoidTop: Qt.rect(0, 0, 0, 0)
-    property rect avoidBottom: Qt.rect(0, 0, 0, 0)
     signal closeAsked()
 
     readonly property var nihil: Config.options?.nihil ?? ({})
     function set(path: string, value: var): void { Config.setNestedValue("nihil." + path, value) }
 
     readonly property real pad: NihilStyle.s(16)
-    readonly property real gap: NihilStyle.s(16)
-    readonly property real fullWidth: NihilStyle.s(344)
-    readonly property real roomTop: root.avoidTop.height > 0 ? root.avoidTop.y + root.avoidTop.height + root.gap : root.gap
-    readonly property real roomBottom: root.avoidBottom.height > 0 ? root.avoidBottom.y - root.gap : root.height - root.gap
-    readonly property real fullHeight: Math.max(0, Math.min(Math.round(parts.implicitHeight + 2 * root.pad), root.roomBottom - root.roomTop))
-    property real presentation: root.open ? 1 : 0
-    Behavior on presentation { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
-    readonly property bool shown: root.presentation > 0.002
-    readonly property real g: Math.max(0, Math.min(1, root.presentation))
-    readonly property rect hitRect: root.shown ? Qt.rect(body.x, body.y, body.width, body.height) : Qt.rect(0, 0, 0, 0)
     onFocusPartChanged: bringTimer.restart()
     onOpenChanged: if (root.open) bringTimer.restart()
     Timer { id: bringTimer; interval: 0; onTriggered: root.bring() }
@@ -299,168 +284,153 @@ Item {
         font.weight: Font.Medium
     }
 
-    NGlass {
-        id: body
-        x: Math.round(root.width - root.gap - root.fullWidth + (1 - root.g) * NihilStyle.s(18))
-        y: Math.round(root.roomTop)
-        width: root.fullWidth
-        height: root.fullHeight
-        visible: root.shown
-        opacity: root.g
-        radius: NihilStyle.radiusCard
-        tint: NihilStyle.menuBackground
-        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
+    Flickable {
+        id: scroller
+        anchors.fill: parent
+        anchors.margins: root.pad
+        contentWidth: width
+        contentHeight: parts.implicitHeight
+        interactive: contentHeight > height
+        boundsBehavior: Flickable.StopAtBounds
+        clip: true
 
-        Flickable {
-            id: scroller
-            x: root.pad
-            y: root.pad
-            width: root.fullWidth - 2 * root.pad
-            height: root.fullHeight - 2 * root.pad
-            contentHeight: parts.implicitHeight
-            interactive: contentHeight > height
-            boundsBehavior: Flickable.StopAtBounds
-            clip: true
-            Behavior on contentY { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
+        Column {
+            id: parts
+            width: scroller.width
+            spacing: NihilStyle.s(14)
 
-            Column {
-                id: parts
-                width: scroller.width
-                spacing: NihilStyle.s(14)
+            Item {
+                width: parent.width
+                height: NihilStyle.s(32)
+                NText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - closeKey.width - NihilStyle.s(8)
+                    text: Translation.tr("Screen edges")
+                    elide: Text.ElideRight
+                    font.pixelSize: NihilStyle.textLarge
+                    font.weight: Font.DemiBold
+                }
+                NButton {
+                    id: closeKey
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    icon: "close"
+                    tone: "transparent"
+                    Accessible.name: Translation.tr("Close")
+                    onClicked: root.closeAsked()
+                }
+            }
 
-                Item {
+            Part {
+                id: barPart
+                key: "bar"
+                title: Translation.tr("Bar")
+                glyph: "bar"
+                Placing {
+                    places: root.barPlaces
+                    current: root.barEdge
+                    showsBar: false
+                    accessibleName: Translation.tr("Edge")
+                    onPicked: value => root.set("panel.position", value)
+                }
+                Caption { text: Translation.tr("Style") }
+                NSegmented {
                     width: parent.width
-                    height: NihilStyle.s(32)
-                    NText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - closeKey.width - NihilStyle.s(8)
-                        text: Translation.tr("Screen edges")
-                        elide: Text.ElideRight
-                        font.pixelSize: NihilStyle.textLarge
-                        font.weight: Font.DemiBold
-                    }
-                    NButton {
-                        id: closeKey
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        icon: "close"
-                        tone: "transparent"
-                        Accessible.name: Translation.tr("Close")
-                        onClicked: root.closeAsked()
+                    options: [{ value: "float", label: "Floating" }, { value: "islands", label: "Islands" }, { value: "edge", label: "Attached" }]
+                    current: ["edge", "islands"].includes(root.nihil.panel?.style) ? root.nihil.panel.style : "float"
+                    accessibleName: Translation.tr("Style")
+                    onPicked: value => root.set("panel.style", value)
+                }
+                Caption { text: Translation.tr("Shown") }
+                Chips {
+                    width: parent.width
+                    options: [["always", "Always"], ["desktop", "On an empty desktop"], ["overview", "In the overview"], ["hidden", "Never"]]
+                    current: root.nihil.panel?.visibility ?? "always"
+                    onPicked: value => root.set("panel.visibility", value)
+                }
+            }
+
+            Part {
+                id: dockPart
+                key: "dock"
+                title: Translation.tr("Dock")
+                glyph: "dock_to_bottom"
+                switchable: true
+                on: root.nihil.modules?.dock ?? true
+                onSwitched: root.set("modules.dock", !dockPart.on)
+                Placing {
+                    places: root.dockPlaces
+                    current: ["left", "right"].includes(root.nihil.dock?.position) ? root.nihil.dock.position : "bottom"
+                    lit: dockPart.on
+                    accessibleName: Translation.tr("Position")
+                    onPicked: value => {
+                        root.set("dock.position", value)
+                        if (!dockPart.on) root.set("modules.dock", true)
                     }
                 }
+                Caption { visible: dockPart.on; text: Translation.tr("Shown") }
+                Chips {
+                    width: parent.width
+                    visible: dockPart.on
+                    options: [["always", "Always"], ["desktop", "On an empty desktop"], ["hover", "Only at the pointer"]]
+                    current: root.nihil.dock?.visibility ?? "desktop"
+                    onPicked: value => root.set("dock.visibility", value)
+                }
+                Caption { visible: dockPart.on; text: Translation.tr("Shape") }
+                NSegmented {
+                    width: parent.width
+                    visible: dockPart.on
+                    options: [{ value: "float", label: "Floating" }, { value: "attached", label: "On the edge" }, { value: "panel", label: "Whole side" }]
+                    current: ["attached", "panel"].includes(root.nihil.dock?.style) ? root.nihil.dock.style : "float"
+                    accessibleName: Translation.tr("Shape")
+                    onPicked: value => root.set("dock.style", value)
+                }
+            }
 
-                Part {
-                    id: barPart
-                    key: "bar"
-                    title: Translation.tr("Bar")
-                    glyph: "bar"
-                    Placing {
-                        places: root.barPlaces
-                        current: root.barEdge
-                        showsBar: false
-                        accessibleName: Translation.tr("Edge")
-                        onPicked: value => root.set("panel.position", value)
-                    }
-                    Caption { text: Translation.tr("Style") }
-                    NSegmented {
-                        width: parent.width
-                        options: [{ value: "float", label: "Floating" }, { value: "islands", label: "Islands" }, { value: "edge", label: "Attached" }]
-                        current: ["edge", "islands"].includes(root.nihil.panel?.style) ? root.nihil.panel.style : "float"
-                        accessibleName: Translation.tr("Style")
-                        onPicked: value => root.set("panel.style", value)
-                    }
-                    Caption { text: Translation.tr("Shown") }
-                    Chips {
-                        width: parent.width
-                        options: [["always", "Always"], ["desktop", "On an empty desktop"], ["overview", "In the overview"], ["hidden", "Never"]]
-                        current: root.nihil.panel?.visibility ?? "always"
-                        onPicked: value => root.set("panel.visibility", value)
+            Part {
+                id: notesPart
+                key: "notifications"
+                title: Translation.tr("Notifications")
+                glyph: "bell"
+                switchable: true
+                on: root.nihil.modules?.notifications ?? true
+                onSwitched: root.set("modules.notifications", !notesPart.on)
+                Placing {
+                    places: root.spots(false)
+                    current: root.nihil.notifications?.position ?? "top"
+                    lit: notesPart.on
+                    accessibleName: Translation.tr("Position")
+                    onPicked: value => {
+                        root.set("notifications.position", value)
+                        if (!notesPart.on) root.set("modules.notifications", true)
                     }
                 }
+            }
 
-                Part {
-                    id: dockPart
-                    key: "dock"
-                    title: Translation.tr("Dock")
-                    glyph: "dock_to_bottom"
-                    switchable: true
-                    on: root.nihil.modules?.dock ?? true
-                    onSwitched: root.set("modules.dock", !dockPart.on)
-                    Placing {
-                        places: root.dockPlaces
-                        current: ["left", "right"].includes(root.nihil.dock?.position) ? root.nihil.dock.position : "bottom"
-                        lit: dockPart.on
-                        accessibleName: Translation.tr("Position")
-                        onPicked: value => {
-                            root.set("dock.position", value)
-                            if (!dockPart.on) root.set("modules.dock", true)
-                        }
+            Part {
+                id: osdPart
+                key: "osd"
+                readonly property string position: root.nihil.osd?.position ?? "bottom"
+                title: Translation.tr("Volume and brightness popup")
+                glyph: "volume_up"
+                switchable: true
+                on: (root.nihil.modules?.osd ?? true) && osdPart.position !== "off"
+                onSwitched: {
+                    if (osdPart.on) {
+                        root.set("modules.osd", false)
+                        return
                     }
-                    Caption { visible: dockPart.on; text: Translation.tr("Shown") }
-                    Chips {
-                        width: parent.width
-                        visible: dockPart.on
-                        options: [["always", "Always"], ["desktop", "On an empty desktop"], ["hover", "Only at the pointer"]]
-                        current: root.nihil.dock?.visibility ?? "desktop"
-                        onPicked: value => root.set("dock.visibility", value)
-                    }
-                    Caption { visible: dockPart.on; text: Translation.tr("Shape") }
-                    NSegmented {
-                        width: parent.width
-                        visible: dockPart.on
-                        options: [{ value: "float", label: "Floating" }, { value: "attached", label: "On the edge" }, { value: "panel", label: "Whole side" }]
-                        current: ["attached", "panel"].includes(root.nihil.dock?.style) ? root.nihil.dock.style : "float"
-                        accessibleName: Translation.tr("Shape")
-                        onPicked: value => root.set("dock.style", value)
-                    }
+                    root.set("modules.osd", true)
+                    if (osdPart.position === "off") root.set("osd.position", "bottom")
                 }
-
-                Part {
-                    id: notesPart
-                    key: "notifications"
-                    title: Translation.tr("Notifications")
-                    glyph: "bell"
-                    switchable: true
-                    on: root.nihil.modules?.notifications ?? true
-                    onSwitched: root.set("modules.notifications", !notesPart.on)
-                    Placing {
-                        places: root.spots(false)
-                        current: root.nihil.notifications?.position ?? "top"
-                        lit: notesPart.on
-                        accessibleName: Translation.tr("Position")
-                        onPicked: value => {
-                            root.set("notifications.position", value)
-                            if (!notesPart.on) root.set("modules.notifications", true)
-                        }
-                    }
-                }
-
-                Part {
-                    id: osdPart
-                    key: "osd"
-                    readonly property string position: root.nihil.osd?.position ?? "bottom"
-                    title: Translation.tr("Volume and brightness popup")
-                    glyph: "volume_up"
-                    switchable: true
-                    on: (root.nihil.modules?.osd ?? true) && osdPart.position !== "off"
-                    onSwitched: {
-                        if (osdPart.on) {
-                            root.set("modules.osd", false)
-                            return
-                        }
-                        root.set("modules.osd", true)
-                        if (osdPart.position === "off") root.set("osd.position", "bottom")
-                    }
-                    Placing {
-                        places: root.spots(true)
-                        current: osdPart.position
-                        lit: osdPart.on
-                        accessibleName: Translation.tr("Position")
-                        onPicked: value => {
-                            root.set("osd.position", value)
-                            if (!(root.nihil.modules?.osd ?? true)) root.set("modules.osd", true)
-                        }
+                Placing {
+                    places: root.spots(true)
+                    current: osdPart.position
+                    lit: osdPart.on
+                    accessibleName: Translation.tr("Position")
+                    onPicked: value => {
+                        root.set("osd.position", value)
+                        if (!(root.nihil.modules?.osd ?? true)) root.set("modules.osd", true)
                     }
                 }
             }

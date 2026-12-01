@@ -7,12 +7,10 @@ import qs.modules.common
 import qs.modules.shared.background.widgets
 import qs.modules.nihil.style
 
-// NiHiL's face on the shared widget shelf: its glass, ink and type, pills for the pages and kinds, a search field and
-// the widget settings key. Widgets are found by the start of a word in their name, keywords or kind.
 QtObject {
     id: face
 
-    readonly property real d: NihilStyle.s(1)
+    readonly property real d: NihilStyle.scale
     readonly property color ink: NihilStyle.text
     readonly property color subtext: NihilStyle.textSecondary
     readonly property color muted: NihilStyle.textTertiary
@@ -30,7 +28,7 @@ QtObject {
     readonly property real plateRadius: NihilStyle.radiusCard
     readonly property var morphCurve: [0.2, 0, 0, 1, 1, 1]
     readonly property int feedbackEasing: Easing.OutCubic
-    function duration(ms: int): int { return ms }
+    function duration(ms: int): int { return NihilStyle.ms(ms) }
     function pressScale(s: real): real { return s }
     function weight(w: int): int { return w }
 
@@ -68,84 +66,49 @@ QtObject {
         Item {
             id: head
             property var shelf: null
-            function focusSearch(): void { search.take() }
-            function dropSearch(): void { search.focus = false; head.forceActiveFocus() }
-
-            component Pill: NButton {
-                property bool chosen: false
-                implicitHeight: NihilStyle.s(30)
-                radius: height / 2
-                tone: "transparent"
-                highlighted: chosen
+            implicitHeight: stack.implicitHeight
+            function focusSearch(): void {
+                head.shelf?.goTo("widgets")
+                search.take()
             }
-            Row {
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: NihilStyle.s(4)
-                Repeater {
-                    model: head.shelf?.pages ?? []
-                    delegate: Pill {
-                        required property var modelData
-                        label: modelData.label
-                        chosen: head.shelf?.page === modelData.value
-                        onClicked: head.shelf.goTo(modelData.value)
+            function dropSearch(): void { head.forceActiveFocus() }
+
+            Column {
+                id: stack
+                width: parent.width
+                spacing: NihilStyle.s(10)
+                NField {
+                    id: search
+                    width: parent.width
+                    visible: head.shelf?.onWidgets ?? true
+                    glyph: "search"
+                    clearable: true
+                    placeholder: Translation.tr("Search widgets")
+                    value: GlobalStates.widgetSearchText
+                    onEdited: text => GlobalStates.widgetSearchText = text
+                    onTypingChanged: if (head.shelf) head.shelf.searchFocused = search.typing
+                    onStepped: by => head.shelf?.move(by)
+                    onEntered: head.shelf?.takeHighlighted()
+                    Keys.onEscapePressed: head.shelf?.escapeSearch()
+                    Accessible.name: Translation.tr("Search widgets")
+                }
+                Flow {
+                    width: parent.width
+                    spacing: NihilStyle.s(4)
+                    visible: (head.shelf?.onWidgets ?? false) && !(head.shelf?.query.length > 0)
+                    Repeater {
+                        model: head.shelf?.categories ?? []
+                        delegate: NButton {
+                            required property var modelData
+                            label: modelData.label
+                            implicitHeight: NihilStyle.s(30)
+                            radius: height / 2
+                            tone: "transparent"
+                            highlighted: head.shelf?.category === modelData.value
+                            onClicked: head.shelf?.pick(modelData.value)
+                        }
                     }
                 }
-                Rectangle {
-                    visible: (head.shelf?.onWidgets ?? false) && (head.shelf?.categories?.length ?? 0) > 2
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 1
-                    height: NihilStyle.s(18)
-                    color: NihilStyle.border
-                }
-                Repeater {
-                    model: (head.shelf?.onWidgets ?? false) && (head.shelf?.categories?.length ?? 0) > 2 ? head.shelf.categories : []
-                    delegate: Pill {
-                        required property var modelData
-                        label: modelData.label
-                        chosen: head.shelf?.category === modelData.value
-                        onClicked: head.shelf.pick(modelData.value)
-                    }
-                }
-            }
-
-            NText {
-                anchors.right: settingsKey.left
-                anchors.rightMargin: NihilStyle.s(12)
-                anchors.verticalCenter: parent.verticalCenter
-                visible: !(head.shelf?.onWidgets ?? true)
-                text: DesktopEditHistory.notice
-                font.pixelSize: NihilStyle.textCaption
-                color: NihilStyle.textSecondary
-            }
-
-            NField {
-                id: search
-                visible: head.shelf?.onWidgets ?? true
-                anchors.right: settingsKey.left
-                anchors.rightMargin: NihilStyle.s(8)
-                anchors.verticalCenter: parent.verticalCenter
-                width: NihilStyle.s(260)
-                glyph: "search"
-                clearable: true
-                placeholder: Translation.tr("Search widgets")
-                value: GlobalStates.widgetSearchText
-                onEdited: text => GlobalStates.widgetSearchText = text
-                onTypingChanged: if (head.shelf) head.shelf.searchFocused = search.typing
-                onStepped: by => head.shelf.move(by)
-                onEntered: head.shelf.takeHighlighted()
-                Keys.onEscapePressed: head.shelf.escapeSearch()
-                Accessible.name: Translation.tr("Search widgets")
-            }
-
-            NButton {
-                id: settingsKey
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                icon: "tune"
-                tone: "transparent"
-                radius: height / 2
-                Accessible.name: Translation.tr("Widget settings")
-                onClicked: { GlobalStates.setWidgetEditMode(false); GlobalStates.openSettingsAt("widgets") }
             }
         }
     }
