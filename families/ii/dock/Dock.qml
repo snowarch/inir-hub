@@ -92,7 +92,7 @@ Scope {
             sourceComponent: PanelWindow {
                 id: dockRoot
                 screen: panelLoader.modelData
-                // Arranging: it slides away over its edge (reveal) and is kept, never rebuilt.
+                // Arranging: it slides away over its edge (recede) and is kept, never rebuilt.
                 visible: !GlobalStates.screenLocked
 
                 // Shows on a rest at the edge, not on a pass; stays a moment after the pointer slips off.
@@ -100,7 +100,7 @@ Scope {
                     id: dockEdge
                     hovered: (Config.options?.material?.dock?.hoverToReveal ?? false) && dockMouseArea.containsMouse
                 }
-                property bool reveal: !GlobalStates.coverflowSelectorOpen && !DesktopEditStage.receding
+                property bool reveal: !GlobalStates.coverflowSelectorOpen
                     && !(GlobalStates.wallpaperLauncherOpen && root.position === "bottom")
                     && GlobalStates.shellEntryReady
                     && (ShellEditSession.active || root.pinned
@@ -265,9 +265,7 @@ Scope {
                 onBodyWidthChanged: bodyTimer.restart()
                 readonly property string frameOutput: dockRoot.screen?.name ?? ""
                 readonly property real framedSpan: root.isVertical ? dockBackground.height : dockBackground.width
-                readonly property real framedDepth: Math.max(0, (root.isVertical ? dockRoot.width : dockRoot.height)
-                    - (root.isTop ? dockMouseArea.anchors.bottomMargin : root.isLeft ? dockMouseArea.anchors.rightMargin
-                        : root.isVertical ? dockMouseArea.anchors.leftMargin : dockMouseArea.anchors.topMargin))
+                readonly property real framedDepth: Math.max(0, (root.isVertical ? dockRoot.width : dockRoot.height) - dockMouseArea.hideOffset)
                 readonly property real framedReserve: root.pinned ? dockHeight + MaterialFrame.band : 0
                 Component.onCompleted: {
                     bodyTimer.restart()
@@ -305,19 +303,25 @@ Scope {
                         verticalCenter: root.isVertical ? parent.verticalCenter : undefined
                     }
 
-                    property real hideOffset: dockRoot.reveal ? 0 : Config.options?.material?.dock?.hoverToReveal && !GlobalStates.widgetEditMode ? (dockRoot.implicitHeight - (Config.options?.material?.dock?.hoverRegionHeight ?? 5)) : (dockRoot.implicitHeight + 1)
-                    property real hideOffsetV: dockRoot.reveal ? 0 : Config.options?.material?.dock?.hoverToReveal && !GlobalStates.widgetEditMode ? (dockRoot.implicitWidth - (Config.options?.material?.dock?.hoverRegionHeight ?? 5)) : (dockRoot.implicitWidth + 1)
-                    
-                    // Positive margins push content off-screen
-                    anchors.topMargin: root.position === "bottom" ? hideOffset : 0
-                    anchors.bottomMargin: root.isTop ? hideOffset : 0
-                    anchors.leftMargin: root.position === "right" ? hideOffsetV : 0
-                    anchors.rightMargin: root.isLeft ? hideOffsetV : 0
+                    readonly property real reach: root.isVertical ? dockRoot.implicitWidth : dockRoot.implicitHeight
+                    // Out of sight by itself, and over the edge while arranging: two motions, so the frame's outline,
+                    // which follows `hideOffset`, is not remade by the second.
+                    property real hideOffset: dockRoot.reveal ? 0
+                        : (Config.options?.material?.dock?.hoverToReveal ?? false) ? reach - (Config.options?.material?.dock?.hoverRegionHeight ?? 5) : reach + 1
+                    property real recede: DesktopEditStage.receding ? reach + 1 : 0
+                    readonly property real offset: hideOffset + recede
+                    Behavior on hideOffset {
+                        animation: Appearance.animation.elementMoveEnter.numberAnimation.createObject(this)
+                    }
+                    Behavior on recede {
+                        animation: Appearance.animation.elementMoveEnter.numberAnimation.createObject(this)
+                    }
 
-                    Behavior on anchors.topMargin { enabled: Appearance.animationsEnabled; animation: NumberAnimation { duration: Appearance.animation.elementMoveEnter.duration; easing.type: Appearance.animation.elementMoveEnter.type; easing.bezierCurve: Appearance.animation.elementMoveEnter.bezierCurve } }
-                    Behavior on anchors.bottomMargin { enabled: Appearance.animationsEnabled; animation: NumberAnimation { duration: Appearance.animation.elementMoveEnter.duration; easing.type: Appearance.animation.elementMoveEnter.type; easing.bezierCurve: Appearance.animation.elementMoveEnter.bezierCurve } }
-                    Behavior on anchors.leftMargin { enabled: Appearance.animationsEnabled; animation: NumberAnimation { duration: Appearance.animation.elementMoveEnter.duration; easing.type: Appearance.animation.elementMoveEnter.type; easing.bezierCurve: Appearance.animation.elementMoveEnter.bezierCurve } }
-                    Behavior on anchors.rightMargin { enabled: Appearance.animationsEnabled; animation: NumberAnimation { duration: Appearance.animation.elementMoveEnter.duration; easing.type: Appearance.animation.elementMoveEnter.type; easing.bezierCurve: Appearance.animation.elementMoveEnter.bezierCurve } }
+                    // Positive margins push content off-screen
+                    anchors.topMargin: root.position === "bottom" ? offset : 0
+                    anchors.bottomMargin: root.isTop ? offset : 0
+                    anchors.leftMargin: root.position === "right" ? offset : 0
+                    anchors.rightMargin: root.isLeft ? offset : 0
 
                     Item {
                         id: dockHoverRegion

@@ -144,7 +144,7 @@ Scope {
                     ? Math.ceil(barRoot.panelSurfaceHeight * 1.75) : 0
                 exclusionMode: ExclusionMode.Ignore
                 // With nothing reserved it spans its whole edge all the same: a zone of 0 would lay it out inside the dock's.
-                exclusiveZone: GlobalStates.coverflowSelectorOpen || GlobalStates.widgetEditMode ? -1
+                exclusiveZone: GlobalStates.coverflowSelectorOpen ? -1
                     : !autoHideEnabled ? barRoot.panelSurfaceHeight
                     : (pushWindowsWhenShown && reservationActive ? barRoot.panelSurfaceHeight : -1)
                 WlrLayershell.namespace: "quickshell:bar"

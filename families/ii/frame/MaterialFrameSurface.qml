@@ -20,7 +20,6 @@ Variants {
         readonly property bool painting: !GlobalStates.screenLocked && !GlobalStates.widgetEditMode
 
         function reserve(edge: string): real {
-            if (!output.painting) return 0
             return Math.ceil(Math.max(MaterialFrame.reserveSpace ? MaterialFrame.band : 0,
                 MaterialFrame.barEdge === edge ? (output.bar?.framedReserve ?? 0) : 0,
                 MaterialFrame.dockEdge === edge ? (output.dock?.framedReserve ?? 0) : 0))
@@ -49,10 +48,10 @@ Variants {
 
             readonly property string backend: Appearance.blurBackendFor("bar", Appearance.blurTopology.islandsUnion)
             // Liquid bends the wallpaper inside a plate, and the frame has none: there it takes the compositor's blur.
-            readonly property bool nativeBlurActive: output.painting && (frame.backend === "compositor"
+            readonly property bool nativeBlurActive: (frame.backend === "compositor"
                 || (Appearance.liquidEverywhere && frame.backend === "wallpaper"
                     && Appearance.useCompositorBlur("islands", Appearance.blurTopology.islandsUnion)))
-            BackgroundEffect.blurRegion: CompositorService.blurRegions && nativeBlurActive ? nativeRegion : null
+            BackgroundEffect.blurRegion: output.painting && CompositorService.blurRegions && nativeBlurActive ? nativeRegion : null
             MaterialContourRegion {
                 id: nativeRegion
                 contour: outline
@@ -63,7 +62,11 @@ Variants {
             MaterialFrameContour {
                 id: outline
                 anchors.fill: parent
-                visible: output.painting
+                visible: outline.opacity > 0
+                opacity: output.painting ? 1 : 0
+                Behavior on opacity {
+                    animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
+                }
                 fill: Appearance.glassTint(MaterialFrame.fill, frame.nativeBlurActive)
                 glassEdge: frame.nativeBlurActive
                 joinRadius: MaterialFrame.join

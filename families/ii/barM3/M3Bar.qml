@@ -107,7 +107,7 @@ Scope {
                 property bool reservationActive: false
                 exclusionMode: ExclusionMode.Ignore
                 // With nothing reserved it spans its whole edge all the same: a zone of 0 would lay it out inside the dock's.
-                exclusiveZone: framed || GlobalStates.widgetEditMode ? -1 : !autoHideEnabled ? shownExclusiveZone
+                exclusiveZone: framed ? -1 : !autoHideEnabled ? shownExclusiveZone
                     : (pushWindowsWhenShown && reservationActive ? shownExclusiveZone : -1)
                 WlrLayershell.namespace: barRoot.vertical ? "quickshell:verticalBar" : "quickshell:bar"
                 WlrLayershell.keyboardFocus: barContent.editDragging ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
@@ -354,18 +354,23 @@ Scope {
                         nativeBlurActive: barRoot.nativeBlurActive
 
                         // How far off its edge the bar stands: 0 at rest, the gap while auto-hide shows it, negative out of
-                        // sight. Arranging takes the whole surface, corners included, over the edge (kept, never rebuilt).
+                        // sight. Arranging takes the whole surface, corners included, over the edge (kept, never rebuilt)
+                        // as a motion of its own: the frame's outline follows `slide` and is not remade by it.
                         readonly property real hidden: BarEdge.thickness + (hoverRegion.hugs ? Appearance.rounding.screenRounding : 0)
-                        property real slide: DesktopEditStage.receding ? -barRoot.surfaceThickness
-                            : barRoot.autoHideEnabled ? (!barRoot.mustShow ? -hidden : barRoot.layerGap) : 0
+                        property real slide: barRoot.autoHideEnabled ? (!barRoot.mustShow ? -hidden : barRoot.layerGap) : 0
+                        property real recede: DesktopEditStage.receding ? -barRoot.surfaceThickness : 0
+                        readonly property real offset: slide + recede
                         Behavior on slide {
+                            animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
+                        }
+                        Behavior on recede {
                             animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
                         }
                         readonly property real endInset: barRoot.framed ? MaterialFrame.band : 0
                         readonly property real overshoot: barRoot.deadPixel && !barRoot.framed ? 1 : 0
 
-                        x: !barRoot.vertical ? endInset : barRoot.far ? parent.width - width - slide : slide
-                        y: barRoot.vertical ? endInset : barRoot.far ? parent.height - height - slide : slide
+                        x: !barRoot.vertical ? endInset : barRoot.far ? parent.width - width - offset : offset
+                        y: barRoot.vertical ? endInset : barRoot.far ? parent.height - height - offset : offset
                         width: barRoot.vertical ? BarEdge.thickness : parent.width - 2 * endInset + overshoot
                         height: barRoot.vertical ? parent.height - 2 * endInset + overshoot : BarEdge.thickness
                     }

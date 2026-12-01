@@ -205,11 +205,9 @@ Scope {
                 : root.floatOverWindows ? 0 : reservedH
 
             screen: modelData
-            visible: !GlobalStates.widgetEditMode
             color: "transparent"
             exclusionMode: ExclusionMode.Normal
-            exclusiveZone: GlobalStates.widgetEditMode ? 0
-                : normalExclusiveZone
+            exclusiveZone: normalExclusiveZone
             aboveWindows: true
 
             anchors { top: true; left: true; right: true }
