@@ -1,6 +1,6 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.34.43",
+    "version": "2.34.44",
     "changes": {
     "2.34.43": [
       "Words this family shares with the rest of the shell read the same everywhere, in every language"
