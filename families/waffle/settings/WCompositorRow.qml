@@ -40,7 +40,7 @@ Item {
     Loader {
         id: face
         width: row.width
-        sourceComponent: row.spec.kind === "switch" ? switchRow : row.spec.kind === "range" ? rangeRow
+        sourceComponent: row.spec.kind === "switch" ? switchRow : row.spec.kind === "range" ? (row.spec.slider ? sliderRow : rangeRow)
             : row.spec.kind === "text" ? textRow : choiceRow
     }
 
@@ -74,6 +74,24 @@ Item {
             readonly property int held: Math.round(Number(row.now ?? row.spec.fallback ?? 0) * row.factor)
             Binding { target: stepper; property: "value"; value: stepper.held }
             onValueChanged: if (stepper.value !== stepper.held) CompositorConfig.set(row.spec, row.factor === 1 ? stepper.value : stepper.value / row.factor)
+        }
+    }
+    Component {
+        id: sliderRow
+        WSettingsSlider {
+            id: slide
+            label: row.spec.label
+            description: row.spec.description ?? ""
+            cardStyle: row.cardStyle
+            itemIndent: row.itemIndent
+            endInset: row.endInset
+            hairline: row.hairline
+            suffix: String(row.spec.unit ?? "")
+            from: Number(row.spec.min ?? 0) * row.factor
+            to: Number(row.spec.max ?? 1) * row.factor
+            stepSize: Number(row.spec.step ?? 0.01) * row.factor
+            Binding { target: slide; property: "value"; value: Math.round(Number(row.now ?? row.spec.fallback ?? 0) * row.factor) }
+            onMoved: CompositorConfig.set(row.spec, Math.round(slide.value) / row.factor)
         }
     }
     Component {
