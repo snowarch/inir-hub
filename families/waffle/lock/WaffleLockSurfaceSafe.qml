@@ -111,7 +111,7 @@ MouseArea {
          source: {
              if (!root.wallpaperIsVideo || !root._wallpaperPath) return "";
              const path = root._wallpaperPath;
-             return path.startsWith("file://") ? path : ("file://" + path);
+             return FileUtils.fileUrl(path);
          }
          fillMode: VideoOutput.PreserveAspectCrop
          loops: MediaPlayer.Infinite

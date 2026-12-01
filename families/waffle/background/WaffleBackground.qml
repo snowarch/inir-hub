@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import qs
 import qs.services
 import qs.modules.common
-import qs.modules.common.functions as CF
 import qs.modules.common.widgets
 import qs.modules.common.widgets.widgetCanvas
 import qs.modules.shared.livePins
@@ -39,22 +38,15 @@ Variants {
             ? (WallpaperListener.effectivePerMonitor[_monitorName] ?? { path: "" })
             : ({ path: "" })
 
-        // Wallpaper source — per-monitor when multi-monitor enabled, otherwise waffle/main per setting
-        readonly property string wallpaperSourceRaw: {
-            let configuredPath = "";
-            if (_multiMonEnabled && _perMonitorData.path)
-                configuredPath = _perMonitorData.path;
-            else if (wBg.useMainWallpaper ?? true)
-                configuredPath = Config.options?.background?.wallpaperPath ?? "";
-            else
-                configuredPath = wBg.wallpaperPath ?? (Config.options?.background?.wallpaperPath ?? "");
-            // Supplies the preview path only. awww eligibility is untouched, so
-            // whichever engine already owns this wallpaper keeps owning it.
-            return Wallpapers.internalPreviewFor(_monitorName, configuredPath);
-        }
+        // What the desktop shows here: this output's own picture, else the family's, else the main one. A preview supplies
+        // the path only: whichever engine already owns this wallpaper keeps owning it.
+        readonly property string wallpaperSourceRaw: Wallpapers.internalPreviewFor(_monitorName,
+            WallpaperListener.multiMonitorEnabled && _perMonitorData.path ? _perMonitorData.path
+                : wBg.useMainWallpaper ?? true ? Wallpapers.currentMainWallpaperPath(_monitorName)
+                : wBg.wallpaperPath || Wallpapers.currentMainWallpaperPath(_monitorName))
 
         // A still of this wallpaper as a plain path: a video's frame, else the file itself
-        readonly property string wallpaperThumbnail: CF.FileUtils.trimFileProtocol(Wallpapers.stillUrlFor(wallpaperSourceRaw))
+        readonly property string wallpaperThumbnail: Wallpapers.stillPathFor(wallpaperSourceRaw)
         readonly property bool enableAnimation: wBg.enableAnimation ?? true
         readonly property bool enableAnimatedBlur: wEffects.enableAnimatedBlur ?? false
         readonly property bool webWallpaperActive: WebWallpaper.active
@@ -69,7 +61,8 @@ Variants {
                 wallpaperSourceRaw,
                 panelRoot.fillMode,
                 false,
-                enableAnimatedBlur
+                enableAnimatedBlur,
+                _monitorName
             )
         readonly property bool internalShaderTransitionRequested:
             (Config.options?.background?.transition?.enable ?? true)
@@ -94,29 +87,8 @@ Variants {
         // Mirror of Background.qml: the family LazyLoader can retain this tree
         // after a switch, and without this both families kept a video decoding.
         readonly property bool _familyOwnsScreen: (Config.options?.panelFamily ?? "ii") === "waffle"
-        readonly property bool wallpaperIsVideo: {
-            const lowerPath = wallpaperSourceRaw.toLowerCase();
-            return lowerPath.endsWith(".mp4") || lowerPath.endsWith(".webm") || lowerPath.endsWith(".mkv") || lowerPath.endsWith(".avi") || lowerPath.endsWith(".mov");
-        }
-
-        readonly property bool wallpaperIsGif: {
-            return wallpaperSourceRaw.toLowerCase().endsWith(".gif");
-        }
-
-        // Effective source: use thumbnail if animation disabled for videos/GIFs
-        readonly property string wallpaperSource: {
-            if (!panelRoot.enableAnimation && (panelRoot.wallpaperIsVideo || panelRoot.wallpaperIsGif)) {
-                return panelRoot.wallpaperThumbnail || panelRoot.wallpaperSourceRaw;
-            }
-            return panelRoot.wallpaperSourceRaw;
-        }
-
-        readonly property string wallpaperUrl: {
-            const path = wallpaperSource;
-            if (!path) return "";
-            if (path.startsWith("file://")) return path;
-            return "file://" + path;
-        }
+        readonly property bool wallpaperIsVideo: Wallpapers.isVideoFile(wallpaperSourceRaw)
+        readonly property bool wallpaperIsGif: wallpaperSourceRaw.toLowerCase().endsWith(".gif")
 
         screen: modelData
         exclusionMode: ExclusionMode.Ignore
@@ -172,7 +144,7 @@ Variants {
             _blurTransitionSafetyTimer.restart()
         }
 
-        onWallpaperSourceChanged: {
+        onWallpaperSourceRawChanged: {
             if (!Wallpapers._applyInProgress && panelRoot.blurProgress > 0)
                 panelRoot.beginBlurSuppression(panelRoot._wallpaperTransitionDurationMs)
         }
@@ -297,9 +269,10 @@ Variants {
                     && panelRoot.blurProgress > 0
                     && !panelRoot.wallpaperIsGif
                     && !panelRoot.wallpaperIsVideo
+                // The picture a video replaces stays until the video has something to show.
+                readonly property bool liveCovers: panelRoot.wallpaperIsVideo && videoWallpaper.opacity === 1
                 readonly property bool needsStaticTexture:
-                    !panelRoot.wallpaperIsGif
-                    && !panelRoot.wallpaperIsVideo
+                    !wallpaperContainer.liveCovers
                     && (panelRoot.showInternalStaticWallpaper
                         || wallpaperContainer.localBlurNeedsStaticTexture
                         || panelRoot.internalShaderTransitionRequested)
@@ -333,8 +306,9 @@ Variants {
                     transitionDirection: Config.options?.background?.transition?.direction ?? "right"
                     transitionBaseDuration: Config.options?.background?.transition?.duration ?? 800
                     source: wallpaperContainer.needsStaticTexture
-                        && !panelRoot.webWallpaperActive ? panelRoot.wallpaperUrl : ""
-                    visible: !panelRoot.webWallpaperActive && !panelRoot.wallpaperIsGif && !panelRoot.wallpaperIsVideo && ready
+                        && !panelRoot.webWallpaperActive ? panelRoot.wallpaperSourceRaw : ""
+                    hold: panelRoot.wallpaperIsVideo
+                    visible: !panelRoot.webWallpaperActive && !wallpaperContainer.liveCovers && ready
                     opacity: panelRoot.showInternalStaticWallpaper
                         || wallpaper.shaderOverlayHeld ? 1 : 0
                     layer.enabled: wallpaperContainer.needsStaticTexture
@@ -347,9 +321,7 @@ Variants {
                     anchors.fill: parent
                     fillMode: Wallpapers.imageFillFor(panelRoot.fillMode)
                     source: panelRoot.wallpaperIsGif && !panelRoot.webWallpaperActive
-                        ? (panelRoot.wallpaperSourceRaw.startsWith("file://")
-                            ? panelRoot.wallpaperSourceRaw
-                            : "file://" + panelRoot.wallpaperSourceRaw)
+                        ? Wallpapers.stillUrlFor(panelRoot.wallpaperSourceRaw)
                         : ""
                     asynchronous: true
                     cache: false
@@ -375,7 +347,13 @@ Variants {
                 VideoCrossfader {
                     id: videoWallpaper
                     anchors.fill: parent
-                    visible: panelRoot.wallpaperIsVideo && !blurEffect.visible
+                    visible: opacity > 0 && !blurEffect.visible
+                    opacity: videoWallpaper.presents ? 1 : 0
+                    Behavior on opacity {
+                        enabled: Looks.transition.enabled
+                        NumberAnimation { duration: Looks.transition.duration.fast; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
+                    }
+                    linger: panelRoot._familyOwnsScreen ? panelRoot._wallpaperTransitionDurationMs + 450 : 0
                     source: (panelRoot.wallpaperIsVideo && panelRoot._familyOwnsScreen && !panelRoot.webWallpaperActive)
                         ? panelRoot.wallpaperSourceRaw : ""
                     fillMode: Wallpapers.videoFillFor(panelRoot.fillMode)

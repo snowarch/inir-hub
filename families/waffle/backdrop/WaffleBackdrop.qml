@@ -8,7 +8,6 @@ import qs.modules.waffle.looks
 import QtQuick
 import QtQuick.Effects
 import QtMultimedia
-import Qt5Compat.GraphicalEffects as GE
 import Quickshell
 import Quickshell.Wayland
 
@@ -96,36 +95,12 @@ Variants {
             return wBg.wallpaperPath || _perMonitorMainPath;
         }
         
-        readonly property bool wallpaperIsVideo: {
-            const lowerPath = wallpaperPathRaw.toLowerCase();
-            return lowerPath.endsWith(".mp4") || lowerPath.endsWith(".webm") || lowerPath.endsWith(".mkv") || lowerPath.endsWith(".avi") || lowerPath.endsWith(".mov");
-        }
-        
-        readonly property bool wallpaperIsGif: {
-            return wallpaperPathRaw.toLowerCase().endsWith(".gif");
-        }
-
-        readonly property string effectiveWallpaperPath: wallpaperPathRaw
-        readonly property string frozenVideoFramePath: {
-            const _dep = Wallpapers.videoFirstFrames
-            if (!wallpaperIsVideo || enableAnimation)
-                return ""
-            const frame = Wallpapers.getVideoFirstFramePath(wallpaperPathRaw)
-            if (!frame) {
-                Wallpapers.ensureVideoFirstFrame(wallpaperPathRaw)
-                return ""
-            }
-            return frame.startsWith("file://") ? frame : ("file://" + frame)
-        }
-        readonly property bool useFrozenVideoFrame: frozenVideoFramePath.length > 0
-
-        // Build proper file:// URL
-        readonly property string wallpaperUrl: {
-            const path = effectiveWallpaperPath;
-            if (!path) return "";
-            if (path.startsWith("file://")) return path;
-            return "file://" + path;
-        }
+        readonly property bool wallpaperIsVideo: Wallpapers.isVideoFile(wallpaperPathRaw)
+        readonly property bool wallpaperIsGif: wallpaperPathRaw.toLowerCase().endsWith(".gif")
+        // A still backdrop of a live wallpaper is its frame: no decoder stays open for it.
+        readonly property bool liveVideo: wallpaperIsVideo && enableAnimation
+        readonly property bool mediaPlays: backdropWindow.enableAnimation && !Wallpapers.batteryPauseActive
+            && !GlobalStates.screenLocked && !Looks.gameModeActive
 
         Item {
             anchors.fill: parent
@@ -145,9 +120,7 @@ Variants {
                 anchors.fill: parent
                 anchors.margins: -parent.blurOverflow
                 fillMode: Image.PreserveAspectCrop
-                source: backdropWindow.wallpaperUrl && !backdropWindow.wallpaperIsGif && !backdropWindow.wallpaperIsVideo
-                    ? backdropWindow.wallpaperUrl
-                    : ""
+                source: !backdropWindow.wallpaperIsGif && !backdropWindow.wallpaperIsVideo ? backdropWindow.wallpaperPathRaw : ""
                 sourceSize: backdropWindow.backdropSourceSize
                 visible: !backdropWindow.wallpaperIsGif && !backdropWindow.wallpaperIsVideo
                 enableTransitions: false
@@ -160,17 +133,12 @@ Variants {
                 anchors.fill: parent
                 anchors.margins: -parent.blurOverflow
                 fillMode: Image.PreserveAspectCrop
-                source: backdropWindow.wallpaperIsGif
-                    ? (backdropWindow.wallpaperPathRaw.startsWith("file://")
-                        ? backdropWindow.wallpaperPathRaw
-                        : "file://" + backdropWindow.wallpaperPathRaw)
-                    : ""
+                source: backdropWindow.wallpaperIsGif ? Wallpapers.stillUrlFor(backdropWindow.wallpaperPathRaw) : ""
                 asynchronous: true
                 cache: false
                 // No sourceSize for GIFs - let Qt handle native size for performance
                 visible: backdropWindow.wallpaperIsGif
-                playing: visible && backdropWindow.enableAnimation && !Wallpapers.batteryPauseActive
-                    && !GlobalStates.screenLocked && !Looks.gameModeActive
+                playing: visible && backdropWindow.mediaPlays
 
                 layer.enabled: visible && Appearance.effectsEnabled
                     && backdropWindow.enableAnimatedBlur
@@ -190,8 +158,8 @@ Variants {
                 id: frozenVideoWallpaper
                 anchors.fill: parent
                 anchors.margins: -parent.blurOverflow
-                visible: backdropWindow.useFrozenVideoFrame
-                source: visible ? backdropWindow.frozenVideoFramePath : ""
+                visible: backdropWindow.wallpaperIsVideo && !backdropWindow.liveVideo
+                source: visible ? Wallpapers.stillUrlFor(backdropWindow.wallpaperPathRaw) : ""
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 cache: false
@@ -210,58 +178,14 @@ Variants {
                 }
             }
 
-            // Keep a live decoder only while animation is enabled, or briefly
-            // until the first-frame cache becomes available.
-            Video {
-                id: videoWallpaper
+            VideoCrossfader {
                 anchors.fill: parent
                 anchors.margins: -parent.blurOverflow
-                visible: backdropWindow.wallpaperIsVideo && !backdropWindow.useFrozenVideoFrame
-                // Empty once the frozen frame stands in, so the decoder is released; until then the paused
-                // first frame is the fallback.
-                source: {
-                    if (!backdropWindow.wallpaperIsVideo || backdropWindow.useFrozenVideoFrame) return "";
-                    const path = backdropWindow.wallpaperPathRaw;
-                    if (!path) return "";
-                    return path.startsWith("file://") ? path : ("file://" + path);
-                }
+                visible: backdropWindow.liveVideo
+                source: backdropWindow.liveVideo ? backdropWindow.wallpaperPathRaw : ""
                 fillMode: VideoOutput.PreserveAspectCrop
-                loops: MediaPlayer.Infinite
-                muted: true
-                autoPlay: true
-
-                readonly property bool shouldPlay: backdropWindow.enableAnimation && !Wallpapers.batteryPauseActive
-                    && !GlobalStates.screenLocked && !Looks.gameModeActive
-
-                function pauseAndShowFirstFrame() {
-                    pause()
-                    seek(0)
-                }
-
-                onPlaybackStateChanged: {
-                    if (playbackState === MediaPlayer.PlayingState && !shouldPlay) {
-                        pauseAndShowFirstFrame()
-                    }
-                    if (playbackState === MediaPlayer.StoppedState && visible && shouldPlay) {
-                        play()
-                    }
-                }
-
-                onShouldPlayChanged: {
-                    if (visible && backdropWindow.wallpaperIsVideo) {
-                        if (shouldPlay) play()
-                        else pauseAndShowFirstFrame()
-                    }
-                }
-
-                onVisibleChanged: {
-                    if (visible && backdropWindow.wallpaperIsVideo) {
-                        if (shouldPlay) play()
-                        else pauseAndShowFirstFrame()
-                    } else {
-                        pause()
-                    }
-                }
+                enableTransitions: false
+                shouldPlay: backdropWindow.mediaPlays
 
                 layer.enabled: visible && Appearance.effectsEnabled
                     && backdropWindow.enableAnimatedBlur
