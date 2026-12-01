@@ -8,9 +8,8 @@ import qs.modules.common.widgets
 import qs.modules.common.functions
 import qs.modules.shared.background.widgets
 
-// Material's face on the shared widget shelf: its surfaces and type, filter chips for the pages (the widgets, saved
-// desktops), a search field and the widget settings key; widgets are found by the start of a word in
-// their name, keywords or kind.
+// Material's face on the shared widget gallery: its surfaces and type, a search field, filter chips for the kinds of
+// widget, the pages beside the gallery; widgets are found by the start of a word in their name, keywords or kind.
 QtObject {
     id: face
 
@@ -20,9 +19,9 @@ QtObject {
     readonly property color muted: ColorUtils.applyAlpha(Appearance.colors.colSubtext, 0.7)
     readonly property color accent: Appearance.colors.colPrimary
     readonly property color inkOnAccent: Appearance.colors.colOnPrimary
-    readonly property color fillQuiet: Appearance.colors.colLayer2
-    readonly property color fillActive: Appearance.colors.colLayer2Hover
-    readonly property color raised: Appearance.colors.colLayer3
+    readonly property color fillQuiet: SettingsMaterialPreset.tileColor
+    readonly property color fillActive: SettingsMaterialPreset.tileHoverColor
+    readonly property color raised: SettingsMaterialPreset.controlColor
     readonly property color hairline: Appearance.colors.colOutlineVariant
     readonly property color hairlineStrong: Appearance.colors.colOutline
     readonly property color danger: Appearance.colors.colError
@@ -59,18 +58,24 @@ QtObject {
         return sum / words.length
     }
 
-    // Widgets and saved desktops only: the bar and the Dock are set in Settings, not on the desktop.
+    property string outputName: ""
     readonly property var pages: [
-        { value: "widgets", label: Translation.tr("Widgets") },
-        { value: "presets", label: Translation.tr("Presets") }
+        { value: "widgets", label: Translation.tr("Widgets"), glyph: "widgets" },
+        { value: "look", label: Translation.tr("Look"), glyph: "format_paint" },
+        { value: "style", label: Translation.tr("Style"), glyph: "palette" },
+        { value: "presets", label: Translation.tr("Presets"), glyph: "bookmarks" }
     ]
-    property var shelf: null
-    function pageOf(page: string): Component { return null }
+    function pageOf(page: string): Component { return page === "look" ? face.lookPage : page === "style" ? face.stylePage : null }
+    readonly property Component lookPage: Component { MaterialEditLook {} }
+    readonly property Component stylePage: Component { MaterialEditStyle {} }
 
     readonly property Component head: Component {
         Item {
             id: head
             property var shelf: null
+            readonly property bool onWidgets: head.shelf?.onWidgets ?? true
+            implicitHeight: head.onWidgets ? (chips.visible ? chips.y + chips.height : tools.height) : 0
+            visible: head.onWidgets
             function focusSearch(): void { searchInput.forceActiveFocus() }
             function dropSearch(): void { searchInput.focus = false }
 
@@ -80,7 +85,7 @@ QtObject {
                 property string label
                 property bool chosen: false
                 implicitHeight: 28
-                implicitWidth: chipLabel.implicitWidth + (chip.chosen ? 38 : 24)
+                implicitWidth: chipLabel.implicitWidth + (chip.chosen ? 32 : 18)
                 buttonRadius: Appearance.rounding.small
                 colBackground: chip.chosen ? Appearance.colors.colSecondaryContainer : "transparent"
                 colBackgroundHover: chip.chosen ? Appearance.colors.colSecondaryContainerHover : Appearance.colors.colLayer2Hover
@@ -116,28 +121,15 @@ QtObject {
                     }
                 }
             }
-            Row {
+            // They wrap, so every kind shows whole; a search looks through all of them.
+            Flow {
                 id: chips
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 8
+                y: tools.height + 10
+                width: head.width
+                spacing: 4
+                visible: (head.shelf?.query.length ?? 0) === 0 && (head.shelf?.categories?.length ?? 0) > 2
                 Repeater {
-                    model: head.shelf?.pages ?? []
-                    delegate: Chip {
-                        required property var modelData
-                        label: modelData.label
-                        chosen: head.shelf?.page === modelData.value
-                        onClicked: head.shelf.goTo(modelData.value)
-                    }
-                }
-                Rectangle {
-                    visible: (head.shelf?.onWidgets ?? false) && (head.shelf?.categories?.length ?? 0) > 2
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 1
-                    height: 20
-                    color: Appearance.colors.colOutlineVariant
-                }
-                Repeater {
-                    model: (head.shelf?.onWidgets ?? false) && (head.shelf?.categories?.length ?? 0) > 2 ? head.shelf.categories : []
+                    model: head.shelf?.categories ?? []
                     delegate: Chip {
                         required property var modelData
                         label: modelData.label
@@ -147,31 +139,25 @@ QtObject {
                 }
             }
 
-            StyledText {
-                anchors.right: settingsKey.left
-                anchors.rightMargin: 12
-                anchors.verticalCenter: parent.verticalCenter
-                visible: !(head.shelf?.onWidgets ?? true)
-                text: DesktopEditHistory.notice
-                font.pixelSize: Appearance.font.pixelSize.smaller
-                color: Appearance.colors.colSubtext
+            Item {
+                id: tools
+                width: head.width
+                height: 40
             }
-
             Rectangle {
                 id: searchBox
-                visible: head.shelf?.onWidgets ?? true
-                anchors.right: settingsKey.left
-                anchors.rightMargin: 8
-                width: 260
-                height: head.height
+                anchors.left: parent.left
+                anchors.right: barKey.left
+                anchors.rightMargin: 6
+                height: tools.height
                 radius: Appearance.rounding.full
-                color: Appearance.colors.colLayer2
+                color: SettingsMaterialPreset.tileColor
                 border.width: searchInput.activeFocus ? 2 : 0
                 border.color: Appearance.colors.colPrimary
                 MaterialSymbol {
                     id: searchGlyph
                     anchors.left: parent.left
-                    anchors.leftMargin: 10
+                    anchors.leftMargin: 14
                     anchors.verticalCenter: parent.verticalCenter
                     text: "search"
                     iconSize: 18
@@ -215,23 +201,43 @@ QtObject {
                 HoverHandler { cursorShape: Qt.IBeamCursor }
             }
 
-            RippleButton {
-                id: settingsKey
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                implicitWidth: 34
-                implicitHeight: 34
+            component ToolKey: RippleButton {
+                id: toolKey
+                property string glyph
+                property string name
+                implicitWidth: 36
+                implicitHeight: 36
                 buttonRadius: Appearance.rounding.full
                 colBackground: "transparent"
                 colBackgroundHover: Appearance.colors.colLayer2Hover
-                Accessible.name: Translation.tr("Widget settings")
-                onClicked: { GlobalStates.setWidgetEditMode(false); GlobalStates.openSettingsAt("widgets") } // a Settings window would sit over the card
+                Accessible.name: toolKey.name
                 contentItem: MaterialSymbol {
                     anchors.centerIn: parent
-                    text: "tune"
-                    iconSize: 18
+                    text: toolKey.glyph
+                    iconSize: 19
                     color: Appearance.colors.colOnLayer1
                 }
+                StyledToolTip { text: toolKey.name }
+            }
+            ToolKey {
+                id: barKey
+                anchors.right: settingsKey.left
+                anchors.verticalCenter: tools.verticalCenter
+                glyph: "dashboard_customize"
+                name: Translation.tr("Bar and dock")
+                onClicked: {
+                    GlobalStates.setWidgetEditMode(false)
+                    ShellEditSession.enter(face.outputName)
+                }
+            }
+            // A Settings window would sit over the card: the mode ends with it.
+            ToolKey {
+                id: settingsKey
+                anchors.right: parent.right
+                anchors.verticalCenter: tools.verticalCenter
+                glyph: "tune"
+                name: Translation.tr("Widget settings")
+                onClicked: { GlobalStates.setWidgetEditMode(false); GlobalStates.openSettingsAt("widgets") }
             }
         }
     }

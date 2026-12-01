@@ -15,9 +15,8 @@ Item {
 
     required property string outputName
     property var card: ({ x: 0, y: 0, s: 1, p: 0 })
-    // The toolbar and the shelf: the sheet never sits over them.
+    // The wallpapers: the sheet never sits over them.
     property rect avoidTop: Qt.rect(0, 0, 0, 0)
-    property rect avoidBottom: Qt.rect(0, 0, 0, 0)
 
     Component.onCompleted: DesktopEditStage.setSheetHost(root.outputName, true)
     Component.onDestruction: DesktopEditStage.setSheetHost(root.outputName, false)
@@ -60,7 +59,7 @@ Item {
     }
     readonly property real fullWidth: Math.round((content.item?.resolvedWidth ?? content.item?.implicitWidth ?? 344) + 2 * root.pad)
     readonly property real roomTop: root.avoidTop.height > 0 ? root.avoidTop.y + root.avoidTop.height + root.gap : root.gap
-    readonly property real roomBottom: root.avoidBottom.height > 0 ? root.avoidBottom.y - root.gap : root.height - root.gap
+    readonly property real roomBottom: root.height - root.gap
     readonly property real fullHeight: Math.min(Math.round(Math.max(root.contentHeight, root.pageHeights[root.page] ?? 0) + 2 * root.pad),
         root.roomBottom - root.roomTop)
     // Beside the widget on the side with room (right first), level with its top; centred over it if neither fits.

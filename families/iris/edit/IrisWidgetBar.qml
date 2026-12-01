@@ -530,7 +530,8 @@ Item {
                                     Layout.fillWidth: true
                                     Layout.fillHeight: true
                                     radius: Math.max(2, IrisStyle.radiusTile - Math.round(6 * root.d))
-                                    color: card.active ? IrisStyle.tintFill(IrisStyle.accent) : IrisStyle.fillQuiet
+                                    color: shotImg.painted && (portraits.bare?.[card.modelData.key] ?? false) ? Appearance.wallpaperDominantColor
+                                        : card.active ? IrisStyle.tintFill(IrisStyle.accent) : IrisStyle.fillQuiet
 
                                     // Its picture stays on screen when a newer one is taken (each entry retakes them): the latch
                                     // keeps it through the reload, where a fade gated on status === Ready blinked every card.

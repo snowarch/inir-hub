@@ -271,7 +271,7 @@ AppButton {
     // and outliving each other. Classic keeps the tooltip.
     BarToolTip {
         barExtraVisibleCondition: root.shouldShowTooltip && !root.hasWindows
-        text: desktopEntry ? desktopEntry.name : appEntry.appId
+        text: desktopEntry?.name ?? appEntry.appId
     }
 
     BarMenu {
@@ -281,7 +281,7 @@ AppButton {
         closeOnHoverLostDelay: 500  // Slower close to give time to click
 
         model: [
-            ...((root.desktopEntry?.actions.length > 0) ? root.desktopEntry.actions.map(action =>({
+            ...((root.desktopEntry?.actions?.length > 0) ? root.desktopEntry.actions.map(action =>({
                 iconName: root.fluentIconForDesktopAction(action.icon, action.name),
                 text: action.name,
                 action: () => {

@@ -33,12 +33,7 @@ ContentPage {
         return ConfigFactory.kept(CompositorConfig.value(spec), CompositorConfig.factory(spec), value => CompositorConfig.set(spec, value))
     }
 
-    readonly property var backendOptions: [
-        { displayName: Translation.tr("Style default"), value: "auto" },
-        { displayName: Translation.tr("Wallpaper glass"), value: "wallpaper" },
-        { displayName: Translation.tr("Compositor blur"), value: "compositor" },
-        { displayName: Translation.tr("Off"), value: "off" }
-    ]
+    readonly property var backendOptions: StyleChoices.blurBackends
     readonly property var areaDescriptors: [
         { key: "bar", icon: "toast", label: Translation.tr("Bars") },
         { key: "dock", icon: "dock_to_bottom", label: Translation.tr("Dock") },
