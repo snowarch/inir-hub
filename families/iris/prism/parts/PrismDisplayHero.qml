@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
+import Quickshell
 import qs.services
 import qs.modules.common
 import qs.modules.iris.prism.core
@@ -40,7 +41,17 @@ Rectangle {
     readonly property bool wide: root.width >= PrismTheme.dp(560)
     readonly property real pad: PrismTheme.dp(20)
 
-    implicitHeight: root.wide ? stage.height + 2 * root.pad : stage.height + plate.implicitHeight + 3 * root.pad
+    readonly property var facts: CompositorConfig.displayFacts(root.screen)
+
+    Timer {
+        interval: CompositorConfig.watchEvery
+        repeat: true
+        triggeredOnStart: true
+        running: root.visible
+        onTriggered: CompositorConfig.watchDisplays()
+    }
+
+    implicitHeight: root.wide ? Math.max(stage.height, plate.implicitHeight) + 2 * root.pad : stage.height + plate.implicitHeight + 3 * root.pad
     radius: PrismTheme.cardRadius
     color: PrismTheme.card
 
@@ -51,8 +62,8 @@ Rectangle {
     Item {
         id: stage
         x: root.pad
-        y: root.pad
-        width: root.wide ? Math.round((root.width - 3 * root.pad) * 0.6) : root.width - 2 * root.pad
+        y: root.wide ? Math.round((root.height - stage.height) / 2) : root.pad
+        width: root.wide ? Math.round((root.width - 3 * root.pad) * 0.54) : root.width - 2 * root.pad
         height: Math.round(Math.max(PrismTheme.dp(170), Math.min(PrismTheme.dp(270), stage.width * 0.56)))
 
         // What stands under the screen: a laptop's deck, or a monitor's neck and foot.
@@ -240,29 +251,69 @@ Rectangle {
             font.pixelSize: PrismTheme.body
         }
         Item { width: 1; height: PrismTheme.dp(12) }
-        Flow {
+        Grid {
+            id: said
+            readonly property real cell: Math.floor((said.width - said.columnSpacing) / 2)
             width: parent.width
-            spacing: PrismTheme.dp(22)
+            columns: 2
+            columnSpacing: PrismTheme.dp(18)
+            rowSpacing: PrismTheme.dp(14)
             Fact { label: Translation.tr("Looks like"); value: `${root.room.width} × ${root.room.height}` }
             Fact { visible: root.ppi > 0; label: Translation.tr("Pixel density"); value: `${root.ppi} ppi` }
+            Repeater {
+                model: ScriptModel { values: root.facts; objectProp: "key" }
+                Fact {
+                    required property var modelData
+                    label: modelData.label
+                    value: modelData.value
+                    status: modelData.status
+                    on: modelData.state === "active"
+                }
+            }
+        }
+        Repeater {
+            model: ScriptModel { values: root.facts.filter(fact => fact.note.length > 0); objectProp: "key" }
+            PrismText {
+                required property var modelData
+                width: plate.width
+                topPadding: PrismTheme.dp(12)
+                text: modelData.note
+                color: PrismTheme.ink2
+                font.pixelSize: PrismTheme.caption
+                wrapMode: Text.WordWrap
+                maximumLineCount: 4
+            }
         }
     }
 
     component Fact: Column {
+        id: fact
         property string label
         property string value
+        property string status
+        property bool on: false
+        width: said.cell
         spacing: PrismTheme.dp(2)
         PrismText {
-            text: parent.label
+            width: parent.width
+            text: fact.label
             color: PrismTheme.ink3
             font.pixelSize: PrismTheme.caption
         }
         PrismText {
-            text: parent.value
+            width: parent.width
+            text: fact.value
             figures: true
             color: PrismTheme.ink
             font.pixelSize: PrismTheme.row
             font.weight: Font.DemiBold
+        }
+        PrismText {
+            width: parent.width
+            visible: text.length > 0
+            text: fact.status
+            color: fact.on ? PrismTheme.accent : PrismTheme.ink2
+            font.pixelSize: PrismTheme.caption
         }
     }
 }

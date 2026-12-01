@@ -20,10 +20,6 @@ PanelSurface {
     readonly property bool inirEverywhere: Appearance.inirEverywhere
     readonly property bool auroraEverywhere: Appearance.auroraEverywhere
 
-    property var screen: root.QsWindow.window?.screen ?? null
-    property var brightnessMonitor: screen ? Brightness.getMonitorForScreen(screen) : null
-    onVisibleChanged: if (visible) root.brightnessMonitor?.refresh()
-
     elevation: 1
     radiusOverride: islandSkin ? -1
         : inirEverywhere ? Appearance.inir.roundingNormal

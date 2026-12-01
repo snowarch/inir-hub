@@ -17,7 +17,13 @@ ColumnLayout {
     id: root
     property var screen: root.QsWindow.window?.screen
     property var brightnessMonitor: Brightness.getMonitorForScreen(screen)
-    onVisibleChanged: if (visible) root.brightnessMonitor?.refresh()
+    Timer {
+        interval: 3000
+        repeat: true
+        triggeredOnStart: true
+        running: root.visible
+        onTriggered: root.brightnessMonitor?.refresh()
+    }
     spacing: Looks.dp(10)
 
     RowLayout {

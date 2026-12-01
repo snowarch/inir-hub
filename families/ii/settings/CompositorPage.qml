@@ -86,6 +86,7 @@ ContentPage {
                     onSelected: newValue => CompositorConfig.selectedOutput = newValue
                 }
             }
+            DisplayFacts { out: root.out }
             ContentSubsection {
                 title: Translation.tr("Position")
                 visible: root.several

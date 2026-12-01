@@ -26,6 +26,7 @@ WSettingsPage {
         return CompositorConfig.displayChoices(key).map(pick => ({ displayName: Translation.tr(String(pick.label)), value: pick.value }))
     }
     function same(list: var, value: var): var { return list.find(pick => String(pick.value) === String(value))?.value ?? value }
+    readonly property var facts: CompositorConfig.displayFacts(root.out)
     readonly property var kept: root.display("workspaces")
     readonly property bool fixedSet: root.kept !== "dynamic"
     readonly property var widths: [
@@ -36,6 +37,14 @@ WSettingsPage {
     readonly property bool sideways: root.display("workspace-axis") === "horizontal"
 
     Component.onCompleted: CompositorConfig.ensure()
+
+    Timer {
+        interval: CompositorConfig.watchEvery
+        repeat: true
+        triggeredOnStart: true
+        running: root.visible
+        onTriggered: CompositorConfig.watchDisplays()
+    }
 
     WSettingsRow {
         visible: CompositorConfig.pending !== null
@@ -90,6 +99,37 @@ WSettingsPage {
         Repeater {
             model: ScriptModel { values: CompositorSettingRows.of("Screen"); objectProp: "key" }
             WCompositorRow {}
+        }
+    }
+
+    WSettingsCard {
+        title: Translation.tr("Display information")
+        visible: root.facts.length > 0
+        Repeater {
+            model: ScriptModel { values: root.facts; objectProp: "key" }
+            WSettingsRow {
+                id: fact
+                required property var modelData
+                label: fact.modelData.label
+                description: fact.modelData.note
+                control: Component {
+                    Column {
+                        WText {
+                            anchors.right: parent.right
+                            text: fact.modelData.value
+                            font.pixelSize: Looks.settings.body
+                            font.features: ({ "tnum": 1 })
+                        }
+                        WText {
+                            anchors.right: parent.right
+                            visible: text.length > 0
+                            text: fact.modelData.status
+                            font.pixelSize: Looks.settings.caption
+                            color: fact.modelData.state === "active" ? Looks.colors.accent : Looks.colors.subfg
+                        }
+                    }
+                }
+            }
         }
     }
 
