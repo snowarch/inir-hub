@@ -15,8 +15,14 @@ import qs.modules.iris.state
 ColumnLayout {
     id: root
 
-    onVisibleChanged: if (visible) Brightness.getMonitorForScreen(root.targetScreen)?.refresh()
     property var targetScreen
+    Timer {
+        interval: 3000
+        repeat: true
+        triggeredOnStart: true
+        running: root.visible
+        onTriggered: Brightness.getMonitorForScreen(root.targetScreen)?.refresh()
+    }
     readonly property real d: IrisStyle.density
     // The body it lies in (the Control Center, the Island's controls page): every plate on its edge rounds by what the
     // inset leaves of that body's corner, so the band between them is as wide round the curve as along the sides.

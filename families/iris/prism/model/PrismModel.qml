@@ -227,7 +227,7 @@ Singleton {
                 keywords: Array.from(spec.keywords ?? []),
                 // Drawn by the page's stage (the keyboard, the login's styles), not again among the rows; search still
                 // finds it.
-                onStage: String(spec.view ?? "").endsWith("IrisKeyboardMap.qml") || path === "lock.loginStyle"
+                onStage: String(spec.view ?? "").endsWith("IrisKeyboardMap.qml") || String(spec.view ?? "").endsWith("IrisDisplayFacts.qml") || path === "lock.loginStyle"
             })
         }
         // One home per option (his 11-10: "cosas que están repetidas por cualquier lado"): where IrisOptions lists
@@ -254,14 +254,7 @@ Singleton {
         if (id === "battery" && Battery.available)
             return [{ fact: true, say: Math.round(Battery.percentage * 100) + "%",
                       label: Battery.isCharging ? Translation.tr("Charging") : Translation.tr("On battery") }]
-        // Sound's device and level, the screen's name, size and rate are said by the page's own rows: never twice.
-        if (id !== "display") return []
-        const _ = CompositorConfig.revision
-        const screen = CompositorConfig.output
-        if (!screen) return []
-        // What this very screen can do beyond the plain picture: its rows are on the page only because it can.
-        const can = [screen.hdr_supported === true ? "HDR" : "", screen.vrr_supported === true ? "VRR" : ""].filter(part => part.length > 0)
-        return can.length > 0 ? [{ fact: true, say: can.join(" · "), label: Translation.tr("This screen can") }] : []
+        return []
     }
     function index(id: string): int { return Math.max(0, root.ids.indexOf(id)) }
     function inGroup(group: string): var { return root.pages.filter(page => page.group === group) }
