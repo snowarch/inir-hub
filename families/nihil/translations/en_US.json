@@ -304,5 +304,12 @@
   "Go to window": "Go to window",
   "No options available": "No options available",
   "Power mode": "Power mode",
-  "Searching": "Searching"
+  "Searching": "Searching",
+  "What the bar holds": "What the bar holds",
+  "Drag a part where it goes on the bar, or hide it": "Drag a part where it goes on the bar, or hide it",
+  "Drop a part here": "Drop a part here",
+  "Drop a part here to hide it": "Drop a part here to hide it",
+  "%1 is off in Modules: the bar shows it once it is on": "%1 is off in Modules: the bar shows it once it is on",
+  "Arrows move it, Enter sets it down, Esc puts it back": "Arrows move it, Enter sets it down, Esc puts it back",
+  "Keys: arrows choose, Enter lifts, Delete hides": "Keys: arrows choose, Enter lifts, Delete hides"
 }

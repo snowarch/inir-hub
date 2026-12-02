@@ -304,5 +304,12 @@
   "Go to window": "Buka jendela",
   "No options available": "Tidak ada opsi",
   "Power mode": "Mode daya",
-  "Searching": "Mencari"
+  "Searching": "Mencari",
+  "What the bar holds": "Isi bilah",
+  "Drag a part where it goes on the bar, or hide it": "Seret setiap bagian ke tempatnya di bilah, atau sembunyikan",
+  "Drop a part here": "Lepaskan bagian di sini",
+  "Drop a part here to hide it": "Lepaskan bagian di sini untuk menyembunyikannya",
+  "%1 is off in Modules: the bar shows it once it is on": "%1 mati di Modul: bilah menampilkannya setelah dinyalakan",
+  "Arrows move it, Enter sets it down, Esc puts it back": "Panah memindahkan, Enter meletakkan, Esc mengembalikan",
+  "Keys: arrows choose, Enter lifts, Delete hides": "Tombol: panah memilih, Enter mengangkat, Delete menyembunyikan"
 }

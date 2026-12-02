@@ -304,5 +304,12 @@
   "Go to window": "Pencereye git",
   "No options available": "Kullanılabilir seçenek yok",
   "Power mode": "Güç modu",
-  "Searching": "Aranıyor"
+  "Searching": "Aranıyor",
+  "What the bar holds": "Çubukta neler var",
+  "Drag a part where it goes on the bar, or hide it": "Her parçayı çubukta gideceği yere sürükleyin ya da gizleyin",
+  "Drop a part here": "Bir parçayı buraya bırakın",
+  "Drop a part here to hide it": "Gizlemek için bir parçayı buraya bırakın",
+  "%1 is off in Modules: the bar shows it once it is on": "%1 Modüller'de kapalı: açıldığında çubuk onu gösterir",
+  "Arrows move it, Enter sets it down, Esc puts it back": "Oklar taşır, Enter yerleştirir, Esc geri koyar",
+  "Keys: arrows choose, Enter lifts, Delete hides": "Tuşlar: oklar seçer, Enter kaldırır, Delete gizler"
 }

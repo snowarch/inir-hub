@@ -304,5 +304,12 @@
   "Go to window": "विंडो पर जाएँ",
   "No options available": "कोई विकल्प उपलब्ध नहीं",
   "Power mode": "पावर मोड",
-  "Searching": "खोज रहे हैं"
+  "Searching": "खोज रहे हैं",
+  "What the bar holds": "बार में क्या है",
+  "Drag a part where it goes on the bar, or hide it": "हर हिस्से को बार में उसकी जगह पर खींचें, या उसे छिपाएँ",
+  "Drop a part here": "कोई हिस्सा यहाँ छोड़ें",
+  "Drop a part here to hide it": "छिपाने के लिए कोई हिस्सा यहाँ छोड़ें",
+  "%1 is off in Modules: the bar shows it once it is on": "%1 मॉड्यूल में बंद है: चालू होने पर बार उसे दिखाएगा",
+  "Arrows move it, Enter sets it down, Esc puts it back": "तीर इसे हिलाते हैं, Enter रखता है, Esc वापस रखता है",
+  "Keys: arrows choose, Enter lifts, Delete hides": "कुंजियाँ: तीर चुनते हैं, Enter उठाता है, Delete छिपाता है"
 }

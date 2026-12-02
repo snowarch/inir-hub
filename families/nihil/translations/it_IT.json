@@ -304,5 +304,12 @@
   "Go to window": "Vai alla finestra",
   "No options available": "Nessuna opzione disponibile",
   "Power mode": "Modalità energetica",
-  "Searching": "Ricerca in corso"
+  "Searching": "Ricerca in corso",
+  "What the bar holds": "Cosa porta la barra",
+  "Drag a part where it goes on the bar, or hide it": "Trascina ogni parte al suo posto nella barra, o nascondila",
+  "Drop a part here": "Rilascia una parte qui",
+  "Drop a part here to hide it": "Rilascia una parte qui per nasconderla",
+  "%1 is off in Modules: the bar shows it once it is on": "%1 è spento in Moduli: la barra lo mostra quando è acceso",
+  "Arrows move it, Enter sets it down, Esc puts it back": "Le frecce la spostano, Invio la posa, Esc la rimette a posto",
+  "Keys: arrows choose, Enter lifts, Delete hides": "Tasti: frecce per scegliere, Invio per sollevare, Canc per nascondere"
 }

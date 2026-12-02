@@ -2,6 +2,7 @@ module qs.modules.nihil.settings
 NihilSettingsApp 1.0 NihilSettingsApp.qml
 OptionsPage 1.0 OptionsPage.qml
 SettingRow 1.0 SettingRow.qml
+BarArrangement 1.0 BarArrangement.qml
 ChoiceMenu 1.0 ChoiceMenu.qml
 ProfilesView 1.0 ProfilesView.qml
 AboutView 1.0 AboutView.qml

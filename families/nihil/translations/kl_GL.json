@@ -304,5 +304,12 @@
   "Go to window": "Matumut ikkussigit",
   "No options available": "Toqqagassaqanngilaq",
   "Power mode": "Nukissiutip aaqqissuunnera",
-  "Searching": "Ujarlerpoq"
+  "Searching": "Ujarlerpoq",
+  "What the bar holds": "Quleriaap imai",
+  "Drag a part where it goes on the bar, or hide it": "Ilaa tamaasa quleriami inissaanut nusukkiuk, imaluunniit toqqorlugu",
+  "Drop a part here": "Ilaa maani iliuk",
+  "Drop a part here to hide it": "Toqqorniarlugu ilaa maani iliuk",
+  "%1 is off in Modules: the bar shows it once it is on": "%1 Module-ini qamitaavoq: ikinneqarpat quleriaq takutissavaa",
+  "Arrows move it, Enter sets it down, Esc puts it back": "Tiillit nuussipput, Enter inissippoq, Esc utertippoq",
+  "Keys: arrows choose, Enter lifts, Delete hides": "Tasterit: tiillit toqqaapput, Enter kivitsivoq, Delete toqqorivoq"
 }

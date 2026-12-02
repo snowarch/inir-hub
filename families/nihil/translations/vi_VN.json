@@ -304,5 +304,12 @@
   "Go to window": "Đến cửa sổ",
   "No options available": "Không có tùy chọn",
   "Power mode": "Chế độ nguồn",
-  "Searching": "Đang tìm"
+  "Searching": "Đang tìm",
+  "What the bar holds": "Những gì thanh chứa",
+  "Drag a part where it goes on the bar, or hide it": "Kéo từng phần đến vị trí của nó trên thanh, hoặc ẩn nó",
+  "Drop a part here": "Thả một phần vào đây",
+  "Drop a part here to hide it": "Thả một phần vào đây để ẩn nó",
+  "%1 is off in Modules: the bar shows it once it is on": "%1 đang tắt trong Mô-đun: thanh sẽ hiện nó khi được bật",
+  "Arrows move it, Enter sets it down, Esc puts it back": "Phím mũi tên di chuyển, Enter đặt xuống, Esc trả lại",
+  "Keys: arrows choose, Enter lifts, Delete hides": "Phím: mũi tên để chọn, Enter để nhấc, Delete để ẩn"
 }

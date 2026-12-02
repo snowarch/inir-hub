@@ -304,5 +304,12 @@
   "Go to window": "ウィンドウへ移動",
   "No options available": "利用できるオプションはありません",
   "Power mode": "電源モード",
-  "Searching": "検索中"
+  "Searching": "検索中",
+  "What the bar holds": "バーに置くもの",
+  "Drag a part where it goes on the bar, or hide it": "各パーツをバーの置きたい場所へドラッグするか、非表示にします",
+  "Drop a part here": "ここにパーツをドロップ",
+  "Drop a part here to hide it": "ここにドロップすると非表示になります",
+  "%1 is off in Modules: the bar shows it once it is on": "%1 はモジュールでオフです。オンにするとバーに表示されます",
+  "Arrows move it, Enter sets it down, Esc puts it back": "矢印で移動、Enterで置く、Escで元に戻す",
+  "Keys: arrows choose, Enter lifts, Delete hides": "キー: 矢印で選択、Enterで持ち上げ、Deleteで非表示"
 }

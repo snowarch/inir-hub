@@ -72,6 +72,7 @@ JsonObject {
             property string clock: "end"
             property string power: "end"
         }
+        property list<string> order: ["logo", "workspaces", "windows", "media", "focus", "clipboard", "wallpapers", "tray", "status", "clock", "power"]
         // "dots" or "numbers".
         property string workspaceStyle: "dots"
         // The open windows of the workspace, at most this many; fewer when the bar has no room.

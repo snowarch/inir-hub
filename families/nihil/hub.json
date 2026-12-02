@@ -1,7 +1,10 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "4.9.2",
+  "version": "4.9.3",
   "changes": {
+    "4.9.3": [
+      "The bar's parts drag into place in Settings, on the bar or hidden, by pointer or keys"
+    ],
     "4.9.0": [
       "Custom and wallpaper accents, tinted glass, automatic scheme and adjustable shadows",
       "Dashboard alignment, responsive sidebar, consistent profile restoration and dock preview timing",

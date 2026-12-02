@@ -27,7 +27,7 @@ NScroller {
                 || row.key === "panelFamily" || seen.has(row.key))
                 continue
             seen.add(row.key)
-            if (JSON.stringify(root.host.read(row.key)) === JSON.stringify(root.host.factory(row.key)))
+            if ((row.keys ?? [row.key]).every(key => JSON.stringify(root.host.read(key)) === JSON.stringify(root.host.factory(key))))
                 continue
             let group = groups.find(item => item.title === row.page)
             if (!group) {

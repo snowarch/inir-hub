@@ -98,7 +98,7 @@ Item {
         if (words.length === 0)
             return []
         return root.everyRow.filter(row => {
-            const text = [Translation.tr(row.label), Translation.tr(row.note), Translation.tr(row.section), Translation.tr(row.page), row.label, row.page ?? "", row.key ?? "", ...(row.widgetSpec?.keywords ?? []), ...(row.options ?? []).map(option => Translation.tr(option.label))].join(" ").toLowerCase()
+            const text = [Translation.tr(row.label), Translation.tr(row.note), Translation.tr(row.section), Translation.tr(row.page), row.label, row.page ?? "", row.key ?? "", ...(row.widgetSpec?.keywords ?? []), ...(row.keywords ?? []).map(word => Translation.tr(word)), ...(row.options ?? []).map(option => Translation.tr(option.label))].join(" ").toLowerCase()
             return words.every(word => text.includes(word))
         })
     }
@@ -130,10 +130,16 @@ Item {
     }
 
     function write(key: string, value: var): void {
+        root.writeAll({ [key]: value })
+    }
+
+    function writeAll(values: var): void {
         const updates = {}
-        updates["nihil." + key] = value
-        if (Profiles.keys.includes(key))
-            updates["nihil.profile"] = "custom"
+        for (const key of Object.keys(values)) {
+            updates["nihil." + key] = values[key]
+            if (Profiles.keys.includes(key))
+                updates["nihil.profile"] = "custom"
+        }
         Config.setNestedValues(updates)
     }
 
@@ -207,7 +213,8 @@ Item {
     function restoreAll(): void {
         const updates = { "nihil.profile": root.factory("profile") }
         for (const row of Options.allRows().filter(item => !item.base && item.type !== "compositor" && item.type !== "action"))
-            updates["nihil." + row.key] = root.factory(row.key)
+            for (const key of row.keys ?? [row.key])
+                updates["nihil." + key] = root.factory(key)
         Config.setNestedValues(updates)
     }
 

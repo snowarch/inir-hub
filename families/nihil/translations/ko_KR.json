@@ -304,5 +304,12 @@
   "Go to window": "창으로 이동",
   "No options available": "사용할 수 있는 옵션 없음",
   "Power mode": "전원 모드",
-  "Searching": "검색 중"
+  "Searching": "검색 중",
+  "What the bar holds": "바에 담긴 것",
+  "Drag a part where it goes on the bar, or hide it": "각 부분을 바의 원하는 위치로 끌어 놓거나 숨기세요",
+  "Drop a part here": "여기에 부분을 놓으세요",
+  "Drop a part here to hide it": "숨기려면 여기에 부분을 놓으세요",
+  "%1 is off in Modules: the bar shows it once it is on": "%1이(가) 모듈에서 꺼져 있습니다: 켜면 바에 표시됩니다",
+  "Arrows move it, Enter sets it down, Esc puts it back": "화살표로 이동, Enter로 놓기, Esc로 되돌리기",
+  "Keys: arrows choose, Enter lifts, Delete hides": "키: 화살표로 선택, Enter로 들기, Delete로 숨기기"
 }

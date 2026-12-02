@@ -62,7 +62,9 @@ Item {
         return root.option.options.map(option => ({ value: option.value, label: Translation.tr(option.label) }))
     }
 
+    readonly property var keys: root.option.keys ?? null
     readonly property var value: {
+        if (root.keys) return root.keys.map(key => root.host.read(key))
         if (root.widgetSpec) {
             Config.revision
             const spec = root.widgetSpec
@@ -73,7 +75,7 @@ Item {
         if (root.base) return root.host.plain(Config.getNestedValue(root.option.key, root.option.fallback))
         return root.host.read(root.option.key)
     }
-    readonly property var factoryValue: root.widgetSpec ? (root.widgetSpec.invert ? !Boolean(root.widgetSpec.fallback) : root.widgetSpec.fallback) : root.spec ? (CompositorConfig.factory(root.spec) ?? root.spec.fallback)
+    readonly property var factoryValue: root.keys ? root.keys.map(key => root.host.factory(key)) : root.widgetSpec ? (root.widgetSpec.invert ? !Boolean(root.widgetSpec.fallback) : root.widgetSpec.fallback) : root.spec ? (CompositorConfig.factory(root.spec) ?? root.spec.fallback)
         : root.base ? root.option.fallback : root.host.factory(root.option.key)
     // A screen's own mode has no factory value to go back to.
     readonly property bool changed: root.kind !== "action" && root.kind !== "screens" && root.option.key !== "panelFamily" && root.spec?.comp !== "display"
@@ -81,7 +83,11 @@ Item {
     readonly property bool isFit: root.option.fit !== undefined && root.value === root.option.fit
 
     function write(value: var): void {
-        if (root.widgetSpec) {
+        if (root.keys) {
+            const updates = {}
+            root.keys.forEach((key, at) => updates[key] = value[at])
+            root.host.writeAll(updates)
+        } else if (root.widgetSpec) {
             const spec = root.widgetSpec
             const next = spec.invert ? !Boolean(value) : value
             if (spec.widget) DesktopWidgetOptions.write(spec, next)
@@ -128,7 +134,7 @@ Item {
     }
 
     // A control wider than the room beside its name (three long choices) goes under the name, across the row.
-    readonly property bool stacked: control.item !== null && (root.kind === "pieces" || (root.kind === "choice" || root.kind === "level" || root.kind === "text")
+    readonly property bool stacked: control.item !== null && (root.kind === "pieces" || root.kind === "arrange" || (root.kind === "choice" || root.kind === "level" || root.kind === "text")
         && labelMetrics.advanceWidth + NihilStyle.s(52) + control.item.implicitWidth > root.width)
     TextMetrics {
         id: labelMetrics
@@ -204,7 +210,14 @@ Item {
         width: root.stacked ? root.width : (item?.implicitWidth ?? 0)
         height: item?.implicitHeight ?? 0
         sourceComponent: ({ switch: switchControl, level: levelControl, screens: screensControl, text: textControl,
-                            action: actionControl, pieces: piecesControl, color: colorControl })[root.kind] ?? (root.choices.length <= 3 ? segmentControl : menuControl)
+                            action: actionControl, pieces: piecesControl, color: colorControl, arrange: arrangeControl })[root.kind] ?? (root.choices.length <= 3 ? segmentControl : menuControl)
+    }
+
+    Component {
+        id: arrangeControl
+        BarArrangement {
+            host: root.host
+        }
     }
 
     Component {

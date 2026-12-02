@@ -11,6 +11,7 @@ import qs.modules.common
 import qs.services
 import qs.modules.nihil.style
 import qs.modules.nihil.state
+import "BarParts.js" as Parts
 
 // The bar: a strip of glass along one edge in three zones (start, centre, end). Each part (NiHiL's key, the
 // workspaces, the windows, what plays, the tray, the status, the clock and the power key) stands in the zone Settings
@@ -40,13 +41,9 @@ Item {
     readonly property var islandRegions: [startIsland.region, centerIsland.region, endIsland.region]
     readonly property var islandItems: [startIsland, centerIsland, endIsland]
 
-    // The parts in their order along the bar, and the zone each one stands in.
-    readonly property var order: ["logo", "workspaces", "windows", "media", "focus", "clipboard", "wallpapers", "tray", "status", "clock", "power"]
-    readonly property var factory: ({ logo: "start", workspaces: "start", windows: "start", media: "center",
-                                      tray: "end", status: "end", clock: "end", power: "end", focus: "off", clipboard: "off", wallpapers: "off" })
+    readonly property var order: Parts.arranged(bar.panel?.order)
     function placeOf(part: string): string {
-        const asked = String(bar.panel?.parts?.[part] ?? bar.factory[part])
-        return ["start", "center", "end"].includes(asked) ? asked : "off"
+        return Parts.placeOf(bar.panel?.parts?.[part], part)
     }
     function partsIn(zone: string): var { return bar.order.filter(part => bar.placeOf(part) === zone) }
     readonly property var startParts: bar.partsIn("start")

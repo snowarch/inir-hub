@@ -304,5 +304,12 @@
   "Go to window": "الانتقال إلى النافذة",
   "No options available": "لا توجد خيارات متاحة",
   "Power mode": "وضع الطاقة",
-  "Searching": "جارٍ البحث"
+  "Searching": "جارٍ البحث",
+  "What the bar holds": "ما يحمله الشريط",
+  "Drag a part where it goes on the bar, or hide it": "اسحب كل جزء إلى مكانه في الشريط، أو أخفه",
+  "Drop a part here": "أفلت جزءًا هنا",
+  "Drop a part here to hide it": "أفلت جزءًا هنا لإخفائه",
+  "%1 is off in Modules: the bar shows it once it is on": "%1 متوقف في الوحدات: يعرضه الشريط عند تشغيله",
+  "Arrows move it, Enter sets it down, Esc puts it back": "الأسهم تحركه، Enter يضعه، Esc يعيده",
+  "Keys: arrows choose, Enter lifts, Delete hides": "المفاتيح: الأسهم تختار، Enter يرفع، Delete يخفي"
 }

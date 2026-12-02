@@ -1,4 +1,5 @@
 .pragma library
+.import "../bar/BarParts.js" as Parts
 
 // Every option NiHiL offers, page by page. Settings draws its rows from this list and nothing else, so an option exists
 // for people the moment it is written here. Keys are relative to `nihil.`.
@@ -78,9 +79,6 @@ var corners = [["topLeft", "Top left"], ["top", "Top"], ["topRight", "Top right"
 var superActions = [["none", "Nothing"], ["follow", "Open or close the overview"], ["windows", "Windows"], ["apps", "App grid"],
                     ["searchWindows", "Search windows"], ["recentFiles", "Recent files"]]
 
-// Where a part of the bar stands.
-var places = [["start", "Start"], ["center", "Centre"], ["end", "End"], ["off", "Hidden"]]
-
 var pages = [
     {
         id: "home", summary: "Your desktop at a glance", title: "Home", glyph: "home", view: "home"
@@ -142,17 +140,9 @@ var pages = [
                 choice("dashboard.presentation", "Panel mode", [["dashboard", "Dashboard"], ["individual", "Individual panels"]])
             ] },
             { title: "Placement", module: "modules.panel", rows: [
-                choice("panel.parts.logo", "Dashboard key", places),
-                choice("panel.parts.workspaces", "Workspaces", places),
-                choice("panel.parts.windows", "Open windows", places, "Middle click closes one, right click minimizes"),
-                choice("panel.parts.media", "What plays", places, "Middle click plays or pauses, right click skips"),
-                choice("panel.parts.tray", "Tray", places),
-                choice("panel.parts.status", "Status", places, "Network, Bluetooth, sound and battery"),
-                choice("panel.parts.clock", "Clock", places),
-                choice("panel.parts.focus", "Focus", places),
-                choice("panel.parts.clipboard", "Clipboard", places),
-                choice("panel.parts.wallpapers", "Wallpapers", places),
-                choice("panel.parts.power", "Power", places)
+                { type: "arrange", key: "panel.order", label: "What the bar holds", note: "Drag a part where it goes on the bar, or hide it",
+                  keys: Parts.ids.map(function (id) { return "panel.parts." + id }).concat(["panel.order"]),
+                  keywords: Parts.list.map(function (part) { return part.label }) }
             ] },
             { title: "Behaviour", module: "modules.panel", rows: [
                 when(choice("panel.workspaceStyle", "Workspaces as", [["dots", "Dots"], ["numbers", "Numbers"]]), "nihil.panel.parts.workspaces!=off"),

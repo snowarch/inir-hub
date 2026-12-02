@@ -304,5 +304,12 @@
   "Go to window": "转到窗口",
   "No options available": "没有可用选项",
   "Power mode": "电源模式",
-  "Searching": "正在搜索"
+  "Searching": "正在搜索",
+  "What the bar holds": "栏中的内容",
+  "Drag a part where it goes on the bar, or hide it": "将每个部分拖到栏中的位置，或将其隐藏",
+  "Drop a part here": "将部分拖放到此处",
+  "Drop a part here to hide it": "将部分拖放到此处以隐藏",
+  "%1 is off in Modules: the bar shows it once it is on": "%1 已在模块中关闭：开启后栏会显示它",
+  "Arrows move it, Enter sets it down, Esc puts it back": "方向键移动，Enter 放下，Esc 放回",
+  "Keys: arrows choose, Enter lifts, Delete hides": "按键：方向键选择，Enter 拿起，Delete 隐藏"
 }

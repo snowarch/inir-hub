@@ -304,5 +304,12 @@
   "Go to window": "Перейти к окну",
   "No options available": "Нет доступных параметров",
   "Power mode": "Режим питания",
-  "Searching": "Поиск"
+  "Searching": "Поиск",
+  "What the bar holds": "Что есть на панели",
+  "Drag a part where it goes on the bar, or hide it": "Перетащите каждую часть на её место на панели или скройте её",
+  "Drop a part here": "Перетащите часть сюда",
+  "Drop a part here to hide it": "Перетащите часть сюда, чтобы скрыть её",
+  "%1 is off in Modules: the bar shows it once it is on": "%1 выключен в разделе «Модули»: панель покажет его, когда он включится",
+  "Arrows move it, Enter sets it down, Esc puts it back": "Стрелки двигают, Enter ставит, Esc возвращает",
+  "Keys: arrows choose, Enter lifts, Delete hides": "Клавиши: стрелки выбирают, Enter поднимает, Delete скрывает"
 }

@@ -304,5 +304,12 @@
   "Go to window": "Zum Fenster",
   "No options available": "Keine Optionen verfügbar",
   "Power mode": "Energiemodus",
-  "Searching": "Suche läuft"
+  "Searching": "Suche läuft",
+  "What the bar holds": "Was die Leiste trägt",
+  "Drag a part where it goes on the bar, or hide it": "Zieh jedes Teil an seinen Platz in der Leiste oder blende es aus",
+  "Drop a part here": "Teil hier ablegen",
+  "Drop a part here to hide it": "Teil hier ablegen, um es auszublenden",
+  "%1 is off in Modules: the bar shows it once it is on": "%1 ist unter Module aus: die Leiste zeigt es, sobald es an ist",
+  "Arrows move it, Enter sets it down, Esc puts it back": "Pfeile bewegen es, Enter legt es ab, Esc legt es zurück",
+  "Keys: arrows choose, Enter lifts, Delete hides": "Tasten: Pfeile wählen, Enter hebt an, Entf blendet aus"
 }
