@@ -1,0 +1,167 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import qs.services
+import qs.modules.common
+import qs.modules.nihil.style
+import qs.modules.nihil.state
+
+// The launcher, a page of the sheet: the search on top, the kinds of app under it and the grid. Typing turns the grid into
+// what was found. The field keeps the keys the whole time and steers whatever is on show. A panel of its own is as large
+// as five columns and four rows of apps, or the columns and rows set for them.
+FocusScope {
+    id: root
+
+    property var screen: null
+    property bool open: false
+    property bool slim: false
+
+    readonly property var options: Config.options?.nihil?.apps ?? ({})
+    readonly property bool searching: NihilState.view === "search"
+        && (NihilState.query.length > 0 || NihilState.searchScope !== "all")
+    readonly property real pad: NihilStyle.s(16)
+    // In a panel of its own the icons keep one size, so the panel can be as large as its grid.
+    readonly property real icon: (root.options.iconSize ?? -1) > 0 ? root.options.iconSize : NihilStyle.s(48)
+    readonly property int idealColumns: (root.options.columns ?? 0) > 0 ? root.options.columns : 5
+    readonly property int idealRows: (root.options.rows ?? 0) > 0 ? root.options.rows : 4
+    readonly property real gap: NihilStyle.s(root.options.spacing ?? 20)
+    readonly property real idealWidth: Math.round(root.idealColumns * NihilStyle.appCellWidth(root.icon) + (root.idealColumns - 1) * root.gap + root.pad * 2)
+    readonly property real idealHeight: Math.round(area.y + root.idealRows * NihilStyle.appCellHeight(root.icon, root.options.names ?? "ellipsized")
+        + (root.idealRows - 1) * Math.round(root.gap * 0.53) + NihilStyle.s(36) + NihilStyle.s(12))
+    property string kind: "all"
+
+    readonly property var kinds: [
+        { id: "all", word: Translation.tr("All") },
+        { id: "internet", word: Translation.tr("Internet") },
+        { id: "creation", word: Translation.tr("Creation") },
+        { id: "games", word: Translation.tr("Games") },
+        { id: "work", word: Translation.tr("Work") },
+        { id: "system", word: Translation.tr("System") }
+    ].filter(item => item.id === "all" || (grid.item?.kindsHeld ?? []).includes(item.id))
+    readonly property var scopes: [
+        { id: "all", word: Translation.tr("All") },
+        { id: "windows", word: Translation.tr("Windows") },
+        { id: "recent", word: Translation.tr("Recent files") }
+    ]
+
+
+    onOpenChanged: if (root.open) field.resume()
+    Component.onCompleted: if (root.open) field.resume()
+
+    // Ctrl+F: the search, with what is written chosen.
+    function find(): void { field.take() }
+    function setScope(scope: string): void {
+        NihilState.searchScope = scope
+        NihilState.setQuery(NihilState.query)
+    }
+
+    Keys.onEscapePressed: {
+        if ((Config.options?.nihil?.overview?.escapeKey ?? "default") === "close") {
+            NihilState.closeOverview()
+        } else if (NihilState.query.length > 0 || NihilState.searchScope !== "all") {
+            NihilState.searchScope = "all"
+            field.clear()
+        } else {
+            NihilState.leaveLauncher()
+        }
+    }
+    Keys.onPressed: event => {
+        if (root.searching || (event.key !== Qt.Key_PageDown && event.key !== Qt.Key_PageUp))
+            return
+        grid.item?.turn(event.key === Qt.Key_PageDown ? 1 : -1)
+        event.accepted = true
+    }
+
+    NField {
+        id: field
+        x: root.pad
+        y: root.pad
+        width: root.width - root.pad * 2
+        height: NihilStyle.s(44)
+        radius: height / 2
+        glyph: "search"
+        glyphSize: NihilStyle.s(19)
+        textSize: NihilStyle.s(16)
+        clearable: true
+        placeholder: Translation.tr("Search apps, windows and files")
+        value: NihilState.query
+        onEdited: text => NihilState.setQuery(text)
+        onEntered: root.searching ? results.item?.activateFirst() : grid.item?.activateFirst()
+        onStepped: by => root.searching ? results.item?.step(by) : grid.item?.step(by * (grid.item?.columns ?? 1))
+        onWalked: by => root.searching ? results.item?.step(by) : grid.item?.step(by)
+    }
+
+    // The kinds of app, or what a search looks through.
+    Flow {
+        id: chips
+        x: root.pad
+        y: field.y + field.height + NihilStyle.s(10)
+        width: root.width - root.pad * 2
+        spacing: NihilStyle.s(4)
+
+        Repeater {
+            model: root.searching ? root.scopes : root.kinds
+
+            MouseArea {
+                id: chip
+                required property var modelData
+                readonly property bool chosen: root.searching ? NihilState.searchScope === chip.modelData.id
+                    : root.kind === chip.modelData.id
+
+                width: Math.ceil(word.implicitWidth + NihilStyle.s(26))
+                height: NihilStyle.s(30)
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                Accessible.role: Accessible.RadioButton
+                Accessible.name: chip.modelData.word
+                Accessible.checked: chip.chosen
+                onClicked: {
+                    if (root.searching) root.setScope(chip.modelData.id)
+                    else root.kind = chip.modelData.id
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: height / 2
+                    color: chip.chosen ? NihilStyle.accent : chip.containsMouse ? NihilStyle.fill : "transparent"
+                    Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
+                }
+                NText {
+                    id: word
+                    anchors.centerIn: parent
+                    text: chip.modelData.word
+                    font.pixelSize: NihilStyle.textSmall
+                    font.weight: chip.chosen ? Font.DemiBold : Font.Normal
+                    color: chip.chosen ? NihilStyle.accentText : chip.containsMouse ? NihilStyle.text : NihilStyle.textSecondary
+                }
+            }
+        }
+    }
+
+    Item {
+        id: area
+        x: root.pad
+        y: chips.y + chips.height + NihilStyle.s(16)
+        width: root.width - x - root.pad
+        height: root.height - y - NihilStyle.s(12)
+
+        Loader {
+            id: grid
+            anchors.fill: parent
+            active: root.options !== undefined
+            visible: !root.searching
+            sourceComponent: NihilApps {
+                takesKeys: false
+                preferredIcon: root.slim ? root.icon : -1
+                kind: root.kind
+                onFolderClosed: field.resume()
+            }
+        }
+        Loader {
+            id: results
+            anchors.fill: parent
+            active: root.searching
+            source: "NihilSearchResults.qml"
+        }
+    }
+}

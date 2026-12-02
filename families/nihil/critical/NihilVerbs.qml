@@ -1,0 +1,29 @@
+import QtQuick
+import qs
+import qs.services
+import qs.modules.nihil.state
+
+// How NiHiL answers the shell's shared verbs. The overview's is the shell's launcher key (Super+Space), so it opens
+// NiHiL's launcher; the task view is the overview of the windows.
+QtObject {
+    id: root
+
+    readonly property var verbs: ({
+        owner: "nihil",
+        overview: {
+            toggle: () => NihilState.toggleLauncher(),
+            open: () => NihilState.openLauncher(),
+            close: () => NihilState.closeOverview(),
+            clipboardToggle: () => { GlobalStates.clipboardOpen = !GlobalStates.clipboardOpen },
+            actionOpen: () => NihilState.openOverview("search")
+        },
+        taskview: {
+            toggle: () => NihilState.toggleOverview("windows"),
+            open: () => NihilState.openOverview("windows"),
+            close: () => NihilState.closeOverview()
+        }
+    })
+
+    Component.onCompleted: GlobalStates.familyVerbs = root.verbs
+    Component.onDestruction: if (GlobalStates.familyVerbs === root.verbs) GlobalStates.familyVerbs = ({})
+}
