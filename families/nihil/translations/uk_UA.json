@@ -311,5 +311,8 @@
   "Drop a part here to hide it": "Перетягніть частину сюди, щоб сховати її",
   "%1 is off in Modules: the bar shows it once it is on": "%1 вимкнено в розділі «Модулі»: панель покаже його, щойно він увімкнеться",
   "Arrows move it, Enter sets it down, Esc puts it back": "Стрілки рухають, Enter ставить, Esc повертає",
-  "Keys: arrows choose, Enter lifts, Delete hides": "Клавіші: стрілки вибирають, Enter піднімає, Delete ховає"
+  "Keys: arrows choose, Enter lifts, Delete hides": "Клавіші: стрілки вибирають, Enter піднімає, Delete ховає",
+  "Lengths": "Тривалості",
+  "One cycle less": "На цикл менше",
+  "One cycle more": "На цикл більше"
 }

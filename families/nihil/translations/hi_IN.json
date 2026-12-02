@@ -311,5 +311,8 @@
   "Drop a part here to hide it": "छिपाने के लिए कोई हिस्सा यहाँ छोड़ें",
   "%1 is off in Modules: the bar shows it once it is on": "%1 मॉड्यूल में बंद है: चालू होने पर बार उसे दिखाएगा",
   "Arrows move it, Enter sets it down, Esc puts it back": "तीर इसे हिलाते हैं, Enter रखता है, Esc वापस रखता है",
-  "Keys: arrows choose, Enter lifts, Delete hides": "कुंजियाँ: तीर चुनते हैं, Enter उठाता है, Delete छिपाता है"
+  "Keys: arrows choose, Enter lifts, Delete hides": "कुंजियाँ: तीर चुनते हैं, Enter उठाता है, Delete छिपाता है",
+  "Lengths": "अवधियाँ",
+  "One cycle less": "एक चक्र कम",
+  "One cycle more": "एक चक्र ज़्यादा"
 }

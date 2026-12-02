@@ -394,7 +394,6 @@
   "Niri config loaded": "Configuración de Niri cargada",
   "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "Todavía no hay VPN. Agrega un perfil OpenVPN o WireGuard en NetworkManager, o instala Tailscale.",
   "No alert": "Sin alerta",
-  "No app is playing sound.": "Ninguna app está reproduciendo sonido.",
   "No background apps": "No hay apps en segundo plano",
   "No blocks: the page is empty": "Sin bloques: la página está vacía",
   "No forecast yet": "Todavía no hay pronóstico",

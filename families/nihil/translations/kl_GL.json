@@ -311,5 +311,8 @@
   "Drop a part here to hide it": "Toqqorniarlugu ilaa maani iliuk",
   "%1 is off in Modules: the bar shows it once it is on": "%1 Module-ini qamitaavoq: ikinneqarpat quleriaq takutissavaa",
   "Arrows move it, Enter sets it down, Esc puts it back": "Tiillit nuussipput, Enter inissippoq, Esc utertippoq",
-  "Keys: arrows choose, Enter lifts, Delete hides": "Tasterit: tiillit toqqaapput, Enter kivitsivoq, Delete toqqorivoq"
+  "Keys: arrows choose, Enter lifts, Delete hides": "Tasterit: tiillit toqqaapput, Enter kivitsivoq, Delete toqqorivoq",
+  "Lengths": "Takissusii",
+  "One cycle less": "Cycle ataaseq ikinnerusoq",
+  "One cycle more": "Cycle ataaseq amerlanerusoq"
 }

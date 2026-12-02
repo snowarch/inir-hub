@@ -394,7 +394,6 @@
   "Niri config loaded": "Niri yapılandırması yüklendi",
   "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "Henüz VPN yok. NetworkManager'da bir OpenVPN ya da WireGuard profili ekleyin veya Tailscale'i kurun.",
   "No alert": "Uyarı yok",
-  "No app is playing sound.": "Hiçbir uygulama ses çalmıyor.",
   "No background apps": "Arka plan uygulaması yok",
   "No blocks: the page is empty": "Blok yok: sayfa boş",
   "No forecast yet": "Henüz tahmin yok",

@@ -311,5 +311,8 @@
   "Drop a part here to hide it": "숨기려면 여기에 부분을 놓으세요",
   "%1 is off in Modules: the bar shows it once it is on": "%1이(가) 모듈에서 꺼져 있습니다: 켜면 바에 표시됩니다",
   "Arrows move it, Enter sets it down, Esc puts it back": "화살표로 이동, Enter로 놓기, Esc로 되돌리기",
-  "Keys: arrows choose, Enter lifts, Delete hides": "키: 화살표로 선택, Enter로 들기, Delete로 숨기기"
+  "Keys: arrows choose, Enter lifts, Delete hides": "키: 화살표로 선택, Enter로 들기, Delete로 숨기기",
+  "Lengths": "길이",
+  "One cycle less": "1 사이클 줄이기",
+  "One cycle more": "1 사이클 늘리기"
 }

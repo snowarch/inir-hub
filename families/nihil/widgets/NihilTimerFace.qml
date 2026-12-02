@@ -52,6 +52,10 @@ NihilWidgetFace {
         else if (id === "stopwatch") TimerService.toggleStopwatch()
         else TimerService.toggleCountdown()
     }
+    function nudge(id: string, steps: int): void {
+        if (id === "focus") TimerService.adjustPomodoroLap(steps * 60)
+        else if (id === "countdown") TimerService.adjustCountdownDuration(steps * 60)
+    }
     function reset(id: string): void {
         if (id === "focus") TimerService.resetPomodoro()
         else if (id === "stopwatch") TimerService.stopwatchReset()
@@ -100,6 +104,18 @@ NihilWidgetFace {
         width: root.medium ? parent.width * 0.56 : parent.width
         height: root.large ? parent.height * 0.5 : parent.height
 
+        MouseArea {
+            property real rest: 0
+            anchors.fill: parent
+            acceptedButtons: Qt.NoButton
+            enabled: root.lead.id !== "stopwatch" && !root.lead.running && !root.lead.held
+            onWheel: wheel => {
+                rest += wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : -wheel.angleDelta.x
+                if (Math.abs(rest) < 120) return
+                root.nudge(root.lead.id, rest > 0 ? 1 : -1)
+                rest = 0
+            }
+        }
         FaceHead {
             id: head
             face: root

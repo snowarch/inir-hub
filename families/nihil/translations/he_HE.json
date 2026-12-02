@@ -311,5 +311,8 @@
   "Drop a part here to hide it": "שחררו חלק כאן כדי להסתיר אותו",
   "%1 is off in Modules: the bar shows it once it is on": "%1 כבוי במודולים: הסרגל יציג אותו כשיופעל",
   "Arrows move it, Enter sets it down, Esc puts it back": "החצים מזיזים, Enter מניח, Esc מחזיר",
-  "Keys: arrows choose, Enter lifts, Delete hides": "מקשים: חצים בוחרים, Enter מרים, Delete מסתיר"
+  "Keys: arrows choose, Enter lifts, Delete hides": "מקשים: חצים בוחרים, Enter מרים, Delete מסתיר",
+  "Lengths": "אורכים",
+  "One cycle less": "מחזור אחד פחות",
+  "One cycle more": "מחזור אחד יותר"
 }

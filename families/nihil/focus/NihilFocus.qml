@@ -36,6 +36,31 @@ FocusScope {
         .sort((a, b) => Number(a.done) - Number(b.done))
     readonly property int pending: Todo.list.filter(item => !item.done).length
 
+    readonly property var lengths: [
+        { key: "focus", label: Translation.tr("Focus"), value: TimerService.focusTime, least: 60, most: 7200, step: 60, factory: 1500 },
+        { key: "breakTime", label: Translation.tr("Break"), value: TimerService.breakTime, least: 60, most: 1800, step: 60, factory: 300 },
+        { key: "longBreak", label: Translation.tr("Long break"), value: TimerService.longBreakTime, least: 60, most: 3600, step: 60, factory: 900 },
+        { key: "cyclesBeforeLongBreak", label: Translation.tr("Cycles"), value: TimerService.cyclesBeforeLongBreak, least: 1, most: 10, step: 1, factory: 4 }
+    ]
+    readonly property bool factoryLengths: root.lengths.every(item => item.value === item.factory)
+    property bool tuning: false
+    readonly property bool tuned: root.tuning && root.pomodoro && !root.started
+
+    function setLength(item: var, steps: int): void {
+        const next = NihilStyle.clamp(item.value + steps * item.step, item.least, item.most)
+        if (next !== item.value) Config.setNestedValue("time.pomodoro." + item.key, next)
+    }
+    function resetLengths(): void {
+        const factory = {}
+        for (const item of root.lengths) factory["time.pomodoro." + item.key] = item.factory
+        Config.setNestedValues(factory)
+    }
+    function nudge(steps: int): void {
+        if (root.started || steps === 0) return
+        if (root.pomodoro) TimerService.adjustPomodoroLap(steps * 60)
+        else TimerService.adjustCountdownDuration(steps * 60)
+    }
+
     function clock(seconds: int): string {
         const s = Math.max(0, seconds)
         return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0")
@@ -52,9 +77,114 @@ FocusScope {
         onPicked: value => root.mode = value
     }
 
+    component Nudge: MouseArea {
+        property real rest: 0
+        acceptedButtons: Qt.NoButton
+        enabled: !root.started
+        onWheel: wheel => {
+            rest += wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : -wheel.angleDelta.x
+            if (Math.abs(rest) < 120) return
+            root.nudge(rest > 0 ? 1 : -1)
+            rest = 0
+        }
+    }
+
+    component Lengths: Column {
+        id: lengths
+        property real row: NihilStyle.s(36)
+        spacing: 0
+        NHead {
+            width: parent.width
+            height: NihilStyle.s(28)
+            title: Translation.tr("Lengths")
+            NButton {
+                visible: !root.factoryLengths
+                height: NihilStyle.s(28)
+                tone: "transparent"
+                label: Translation.tr("Reset")
+                onClicked: root.resetLengths()
+            }
+        }
+        Repeater {
+            model: root.lengths
+            delegate: MouseArea {
+                id: length
+                required property var modelData
+                readonly property bool minutes: length.modelData.step === 60
+                property real rest: 0
+                width: lengths.width
+                height: lengths.row
+                acceptedButtons: Qt.NoButton
+                onWheel: wheel => {
+                    length.rest += wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : -wheel.angleDelta.x
+                    if (Math.abs(length.rest) < 120) return
+                    root.setLength(length.modelData, length.rest > 0 ? 1 : -1)
+                    length.rest = 0
+                }
+                NText {
+                    anchors.left: parent.left
+                    anchors.right: stepper.left
+                    anchors.rightMargin: NihilStyle.s(8)
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: length.modelData.label
+                    font.pixelSize: NihilStyle.textSmall
+                    color: NihilStyle.textSecondary
+                }
+                Row {
+                    id: stepper
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: NihilStyle.s(2)
+                    NButton {
+                        width: NihilStyle.s(28)
+                        height: width
+                        tone: "transparent"
+                        icon: "remove"
+                        iconSize: NihilStyle.s(14)
+                        enabled: length.modelData.value > length.modelData.least
+                        Accessible.name: (length.minutes ? Translation.tr("A minute less") : Translation.tr("One cycle less")) + ": " + length.modelData.label
+                        onClicked: root.setLength(length.modelData, -1)
+                    }
+                    NText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: NihilStyle.s(56)
+                        horizontalAlignment: Text.AlignHCenter
+                        figures: true
+                        text: length.minutes ? Translation.tr("%1 min").arg(Math.round(length.modelData.value / 60)) : String(length.modelData.value)
+                        font.pixelSize: NihilStyle.textSmall
+                        font.weight: Font.Medium
+                        color: length.modelData.value === length.modelData.factory ? NihilStyle.text : NihilStyle.accent
+                    }
+                    NButton {
+                        width: NihilStyle.s(28)
+                        height: width
+                        tone: "transparent"
+                        icon: "add"
+                        iconSize: NihilStyle.s(14)
+                        enabled: length.modelData.value < length.modelData.most
+                        Accessible.name: (length.minutes ? Translation.tr("A minute more") : Translation.tr("One cycle more")) + ": " + length.modelData.label
+                        onClicked: root.setLength(length.modelData, 1)
+                    }
+                }
+            }
+        }
+    }
+
     // What the timer does: a minute less or more before a countdown starts, start or pause, and start again.
     component TimerKeys: Row {
         spacing: NihilStyle.s(4)
+        NButton {
+            visible: root.pomodoro && !root.started
+            width: NihilStyle.s(32)
+            height: width
+            tone: root.tuning ? NihilStyle.fillHover : "transparent"
+            icon: "tune"
+            iconSize: NihilStyle.s(16)
+            Accessible.name: Translation.tr("Lengths")
+            Accessible.checkable: true
+            Accessible.checked: root.tuning
+            onClicked: root.tuning = !root.tuning
+        }
         NButton {
             visible: !root.pomodoro && !TimerService.countdownRunning
             width: NihilStyle.s(32)
@@ -351,10 +481,28 @@ FocusScope {
                         anchors.rightMargin: NihilStyle.s(12)
                         anchors.verticalCenter: smallRing.verticalCenter
                     }
+                    Nudge {
+                        width: smallKeys.x
+                        height: smallRing.y * 2 + smallRing.height
+                    }
                     Modes {
                         x: NihilStyle.s(10)
                         y: parent.height - height - NihilStyle.s(10)
                         width: parent.width - NihilStyle.s(20)
+                    }
+                }
+
+                Rectangle {
+                    visible: root.tuned
+                    width: parent.width
+                    height: stackedLengths.implicitHeight + NihilStyle.s(20)
+                    radius: NihilStyle.radiusCard
+                    color: NihilStyle.fill
+                    Lengths {
+                        id: stackedLengths
+                        x: NihilStyle.s(14)
+                        y: NihilStyle.s(10)
+                        width: parent.width - NihilStyle.s(22)
                     }
                 }
 
@@ -391,11 +539,12 @@ FocusScope {
                 x: left.width
                 y: root.side
                 width: parent.width - x - root.side
-                height: Math.round((parent.height - root.side * 3) * 0.58)
+                height: Math.max(Math.round((parent.height - root.side * 3) * 0.58), root.tuned ? NihilStyle.s(250) : 0)
                 radius: NihilStyle.radiusCard
                 color: NihilStyle.fill
 
                 Modes {
+                    id: cardModes
                     x: NihilStyle.s(12)
                     y: NihilStyle.s(12)
                     width: parent.width - NihilStyle.s(24)
@@ -403,6 +552,7 @@ FocusScope {
                 // The time left, inside a ring of what has gone.
                 NRing {
                     id: bigRing
+                    visible: !root.tuned
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: NihilStyle.s(-2)
                     width: Math.round(Math.min(parent.width * 0.62, parent.height - NihilStyle.s(124)))
@@ -414,6 +564,7 @@ FocusScope {
                 }
                 Column {
                     anchors.centerIn: bigRing
+                    visible: !root.tuned
                     NDisplay {
                         anchors.horizontalCenter: parent.horizontalCenter
                         size: Math.round(Math.max(NihilStyle.s(22), bigRing.width * 0.2))
@@ -426,7 +577,19 @@ FocusScope {
                         color: NihilStyle.textSecondary
                     }
                 }
+                Nudge {
+                    anchors.fill: bigRing
+                    visible: !root.tuned
+                }
+                Lengths {
+                    visible: root.tuned
+                    x: NihilStyle.s(16)
+                    y: cardModes.y + cardModes.height + NihilStyle.s(8)
+                    width: parent.width - NihilStyle.s(24)
+                    row: NihilStyle.clamp(Math.floor((cardKeys.y - y - NihilStyle.s(36)) / 4), NihilStyle.s(28), NihilStyle.s(36))
+                }
                 TimerKeys {
+                    id: cardKeys
                     x: Math.round((parent.width - width) / 2)
                     y: parent.height - height - NihilStyle.s(12)
                 }

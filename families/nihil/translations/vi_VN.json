@@ -311,5 +311,8 @@
   "Drop a part here to hide it": "Thả một phần vào đây để ẩn nó",
   "%1 is off in Modules: the bar shows it once it is on": "%1 đang tắt trong Mô-đun: thanh sẽ hiện nó khi được bật",
   "Arrows move it, Enter sets it down, Esc puts it back": "Phím mũi tên di chuyển, Enter đặt xuống, Esc trả lại",
-  "Keys: arrows choose, Enter lifts, Delete hides": "Phím: mũi tên để chọn, Enter để nhấc, Delete để ẩn"
+  "Keys: arrows choose, Enter lifts, Delete hides": "Phím: mũi tên để chọn, Enter để nhấc, Delete để ẩn",
+  "Lengths": "Độ dài",
+  "One cycle less": "Bớt một chu kỳ",
+  "One cycle more": "Thêm một chu kỳ"
 }

@@ -311,5 +311,8 @@
   "Drop a part here to hide it": "أفلت جزءًا هنا لإخفائه",
   "%1 is off in Modules: the bar shows it once it is on": "%1 متوقف في الوحدات: يعرضه الشريط عند تشغيله",
   "Arrows move it, Enter sets it down, Esc puts it back": "الأسهم تحركه، Enter يضعه، Esc يعيده",
-  "Keys: arrows choose, Enter lifts, Delete hides": "المفاتيح: الأسهم تختار، Enter يرفع، Delete يخفي"
+  "Keys: arrows choose, Enter lifts, Delete hides": "المفاتيح: الأسهم تختار، Enter يرفع، Delete يخفي",
+  "Lengths": "المدد",
+  "One cycle less": "دورة أقل",
+  "One cycle more": "دورة أكثر"
 }

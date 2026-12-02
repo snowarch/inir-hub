@@ -394,7 +394,6 @@
   "Niri config loaded": "Niri 설정을 불러왔습니다",
   "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "아직 VPN이 없습니다. NetworkManager에서 OpenVPN 또는 WireGuard 프로필을 추가하거나 Tailscale을 설치하세요.",
   "No alert": "알림 없음",
-  "No app is playing sound.": "소리를 내는 앱이 없습니다.",
   "No background apps": "백그라운드 앱 없음",
   "No blocks: the page is empty": "블록 없음: 페이지가 비어 있음",
   "No forecast yet": "아직 예보 없음",

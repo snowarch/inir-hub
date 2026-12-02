@@ -311,5 +311,8 @@
   "Drop a part here to hide it": "Solte uma parte aqui para ocultá-la",
   "%1 is off in Modules: the bar shows it once it is on": "%1 está desligado em Módulos: a barra o mostra quando for ligado",
   "Arrows move it, Enter sets it down, Esc puts it back": "As setas a movem, Enter a coloca, Esc a devolve",
-  "Keys: arrows choose, Enter lifts, Delete hides": "Teclado: setas escolhem, Enter levanta, Delete oculta"
+  "Keys: arrows choose, Enter lifts, Delete hides": "Teclado: setas escolhem, Enter levanta, Delete oculta",
+  "Lengths": "Durações",
+  "One cycle less": "Um ciclo a menos",
+  "One cycle more": "Um ciclo a mais"
 }

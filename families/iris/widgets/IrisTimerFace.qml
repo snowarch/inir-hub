@@ -93,9 +93,10 @@ IrisWidgetFace {
             onTapped: (point, button) => button === Qt.RightButton ? root.reset(key.timer.key) : root.toggle(key.timer.key)
         }
         WheelHandler {
-            enabled: key.timer.key === "countdown" && !key.timer.running
+            enabled: key.timer.key !== "stopwatch" && !key.timer.running
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-            onWheel: event => TimerService.adjustCountdownDuration(event.angleDelta.y > 0 ? 60 : -60)
+            onWheel: event => key.timer.key === "focus" ? TimerService.adjustPomodoroLap(event.angleDelta.y > 0 ? 60 : -60)
+                : TimerService.adjustCountdownDuration(event.angleDelta.y > 0 ? 60 : -60)
         }
     }
 

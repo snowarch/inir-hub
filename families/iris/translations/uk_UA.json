@@ -394,7 +394,6 @@
   "Niri config loaded": "Конфігурацію Niri завантажено",
   "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "VPN поки немає. Додайте профіль OpenVPN або WireGuard у NetworkManager або встановіть Tailscale.",
   "No alert": "Без сповіщення",
-  "No app is playing sound.": "Жоден застосунок не відтворює звук.",
   "No background apps": "Немає фонових застосунків",
   "No blocks: the page is empty": "Немає блоків: сторінка порожня",
   "No forecast yet": "Прогнозу поки немає",

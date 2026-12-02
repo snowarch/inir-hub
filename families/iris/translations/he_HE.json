@@ -394,7 +394,6 @@
   "Niri config loaded": "תצורת Niri נטענה",
   "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "עדיין אין VPN. הוסף פרופיל OpenVPN או WireGuard ב־NetworkManager, או התקן Tailscale.",
   "No alert": "ללא התראה",
-  "No app is playing sound.": "אף אפליקציה לא משמיעה צליל.",
   "No background apps": "אין אפליקציות ברקע",
   "No blocks: the page is empty": "אין בלוקים: העמוד ריק",
   "No forecast yet": "אין עדיין תחזית",

@@ -311,5 +311,8 @@
   "Drop a part here to hide it": "ここにドロップすると非表示になります",
   "%1 is off in Modules: the bar shows it once it is on": "%1 はモジュールでオフです。オンにするとバーに表示されます",
   "Arrows move it, Enter sets it down, Esc puts it back": "矢印で移動、Enterで置く、Escで元に戻す",
-  "Keys: arrows choose, Enter lifts, Delete hides": "キー: 矢印で選択、Enterで持ち上げ、Deleteで非表示"
+  "Keys: arrows choose, Enter lifts, Delete hides": "キー: 矢印で選択、Enterで持ち上げ、Deleteで非表示",
+  "Lengths": "長さ",
+  "One cycle less": "1 サイクル減らす",
+  "One cycle more": "1 サイクル増やす"
 }

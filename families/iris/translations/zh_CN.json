@@ -394,7 +394,6 @@
   "Niri config loaded": "Niri 配置已加载",
   "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "还没有 VPN。在 NetworkManager 中添加 OpenVPN 或 WireGuard 配置文件，或安装 Tailscale。",
   "No alert": "无提醒",
-  "No app is playing sound.": "没有应用在播放声音。",
   "No background apps": "没有后台应用",
   "No blocks: the page is empty": "没有区块：页面为空",
   "No forecast yet": "暂无预报",
