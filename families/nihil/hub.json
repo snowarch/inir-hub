@@ -1,8 +1,8 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "4.8.0",
+  "version": "4.9.0",
   "changes": {
-    "4.8.0": [
+    "4.9.0": [
       "Custom and wallpaper accents, tinted glass, automatic scheme and adjustable shadows",
       "Dashboard alignment, responsive sidebar, consistent profile restoration and dock preview timing",
       "Shared window identities, blur boundaries, reduced motion and panel focus improvements"
