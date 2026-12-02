@@ -57,10 +57,12 @@ QtObject {
 
     readonly property var pages: [
         { value: "widgets", label: Translation.tr("Widgets") },
+        { value: "look", label: Translation.tr("Style") },
         { value: "presets", label: Translation.tr("Presets") }
     ]
     property var shelf: null
-    function pageOf(page: string): Component { return null }
+    function pageOf(page: string): Component { return page === "look" ? lookPage : null }
+    readonly property Component lookPage: Component { NihilEditLook {} }
 
     readonly property Component head: Component {
         Item {

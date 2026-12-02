@@ -141,46 +141,6 @@ Item {
         }
     }
 
-    // A choice of a few, in pills that wrap: the words stay whole in every language.
-    component Chips: Flow {
-        id: chips
-        property var options: []
-        property var current
-        signal picked(var value)
-        spacing: NihilStyle.s(6)
-        Repeater {
-            model: chips.options
-            delegate: Rectangle {
-                id: chip
-                required property var modelData
-                readonly property bool chosen: chips.current === chip.modelData[0]
-                width: word.implicitWidth + NihilStyle.s(24)
-                height: NihilStyle.s(30)
-                radius: height / 2
-                color: chip.chosen ? NihilStyle.accent : chipArea.containsMouse ? NihilStyle.fillHover : NihilStyle.fill
-                Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
-                NText {
-                    id: word
-                    anchors.centerIn: parent
-                    text: Translation.tr(chip.modelData[1])
-                    font.pixelSize: NihilStyle.textSmall
-                    font.weight: Font.Medium
-                    color: chip.chosen ? NihilStyle.accentText : NihilStyle.text
-                }
-                MouseArea {
-                    id: chipArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    Accessible.role: Accessible.RadioButton
-                    Accessible.name: word.text
-                    Accessible.checked: chip.chosen
-                    onClicked: chips.picked(chip.modelData[0])
-                }
-            }
-        }
-    }
-
     // One part: its name, a switch when it can be off, and what it holds; on a plate while it is the one asked for.
     component Part: Item {
         id: part
@@ -342,7 +302,7 @@ Item {
                     onPicked: value => root.set("panel.style", value)
                 }
                 Caption { text: Translation.tr("Shown") }
-                Chips {
+                NihilChips {
                     width: parent.width
                     options: [["always", "Always"], ["desktop", "On an empty desktop"], ["overview", "In the overview"], ["hidden", "Never"]]
                     current: root.nihil.panel?.visibility ?? "always"
@@ -369,7 +329,7 @@ Item {
                     }
                 }
                 Caption { visible: dockPart.on; text: Translation.tr("Shown") }
-                Chips {
+                NihilChips {
                     width: parent.width
                     visible: dockPart.on
                     options: [["always", "Always"], ["desktop", "On an empty desktop"], ["hover", "Only at the pointer"]]

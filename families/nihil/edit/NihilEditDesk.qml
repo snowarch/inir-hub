@@ -292,11 +292,7 @@ Scope {
                     }
                     NSegmented {
                         width: parent.width
-                        options: [
-                            { value: "widgets", label: Translation.tr("Widgets") },
-                            { value: "presets", label: Translation.tr("Presets") },
-                            { value: "edges", label: Translation.tr("Screen edges") }
-                        ]
+                        options: shelfFace.pages.concat([{ value: "edges", label: Translation.tr("Screen edges") }])
                         current: desk.edgesOpen ? "edges" : sheet.open ? "" : shelf.page
                         onPicked: value => {
                             if (value === "edges") desk.showEdges("bar", true)
