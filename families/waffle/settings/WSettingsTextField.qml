@@ -5,7 +5,6 @@ import QtQuick.Layouts
 import qs.modules.common
 import qs.modules.waffle.looks
 
-// Text field setting row - Windows 11 style
 WSettingsRow {
     id: root
 
@@ -43,7 +42,7 @@ WSettingsRow {
                 WTextInput {
                     id: fieldInput
                     anchors.fill: parent
-                    font.pixelSize: Looks.font.pixelSize.normal
+                    font.pixelSize: Looks.settings.body
                     color: Looks.colors.fg
                     selectByMouse: true
                     clip: true

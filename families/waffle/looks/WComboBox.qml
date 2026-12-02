@@ -5,11 +5,9 @@ import QtQuick.Layouts
 import qs.modules.common
 import qs.modules.common.functions
 
-// The Windows 11 dropdown: a model of {displayName, value}, as wide as its widest option.
 ComboBox {
     id: combo
     WFocusVisual { shown: combo.visualFocus; radius: Looks.settings.radiusLarge }
-    // As wide as its widest option (WinUI: the box never jumps as the choice changes), 160 to 300.
     FontMetrics { id: optionMetrics; font: comboLabel.font }
     implicitWidth: {
         let widest = 0
@@ -17,11 +15,10 @@ ComboBox {
             widest = Math.max(widest, optionMetrics.advanceWidth(String(option?.displayName ?? "")))
         return Math.min(Looks.dp(300), Math.max(160, Math.ceil(widest) + 12 + 8 + 12 + 8 + 2))
     }
-    implicitHeight: 32
+    implicitHeight: Looks.dp(32)
     
     textRole: "displayName"
     valueRole: "value"
-    // contentItem owns the only chevron.
     indicator: null
     background: Rectangle {
         radius: Looks.settings.radiusLarge
@@ -43,7 +40,7 @@ ComboBox {
             Layout.fillWidth: true
             Layout.leftMargin: 12
             text: combo.displayText
-            font.pixelSize: Looks.font.pixelSize.normal
+            font.pixelSize: Looks.settings.body
             elide: Text.ElideRight
         }
         
@@ -58,7 +55,6 @@ ComboBox {
     popup: Popup {
         y: combo.height + 4
         width: combo.width
-        // a long list scrolls inside about ten rows instead of running off the window
         implicitHeight: Math.min(contentItem.implicitHeight + 8, Looks.dp(368))
         padding: 4
         
@@ -80,7 +76,6 @@ ComboBox {
                 id: popupBg
                 anchors.fill: parent
                 radius: Looks.settings.radiusLarge
-                // Solid: Settings is an opaque window, and a see-through list let the rows under it read through.
                 color: ColorUtils.applyAlpha(Looks.colors.bgPanelFooter, 1)
                 border.width: 1
                 border.color: Looks.settings.strokeStrong
@@ -95,8 +90,6 @@ ComboBox {
         contentItem: ListView {
             id: comboList
             clip: true
-            // Qt opens a long list with the choice at the top, hiding the entries above it: show it from the top
-            // instead, scrolled only as far as the choice needs
             function showChoice(): void {
                 comboList.positionViewAtBeginning()
                 comboList.positionViewAtIndex(Math.max(0, combo.currentIndex), ListView.Contain)
@@ -157,7 +150,7 @@ ComboBox {
             WText {
                 Layout.fillWidth: true
                 text: delegateItem.modelData.displayName
-                font.pixelSize: Looks.font.pixelSize.normal
+                font.pixelSize: Looks.settings.body
                 font.weight: delegateItem.index === combo.currentIndex ? Looks.font.weight.strong : Looks.font.weight.regular
                 color: Looks.colors.fg
                 verticalAlignment: Text.AlignVCenter

@@ -14,8 +14,6 @@ Item {
 
     signal selected(var newValue)
 
-    // One Tab stop for the choice, as WinUI's RadioButtons: the arrows move the pick, the chosen chip wears the focus
-    // visual (the chips were mouse-only).
     activeFocusOnTab: true
     Accessible.role: Accessible.Grouping
     function step(delta: int): void {
@@ -27,7 +25,6 @@ Item {
     Keys.onRightPressed: root.step(1)
     Keys.onDownPressed: root.step(1)
 
-    // Row controls need the grid's intrinsic width.
     Layout.fillWidth: true
     implicitWidth: grid.implicitWidth
     implicitHeight: grid.implicitHeight
@@ -102,7 +99,7 @@ Item {
                     WText {
                         Layout.fillWidth: true
                         text: chip.modelData.label ?? ""
-                        font.pixelSize: Looks.font.pixelSize.normal
+                        font.pixelSize: Looks.settings.body
                         font.weight: chip.checked ? Looks.font.weight.strong : Looks.font.weight.regular
                         color: chip.checked ? Looks.colors.accentFg : Looks.colors.fg
                         elide: Text.ElideRight

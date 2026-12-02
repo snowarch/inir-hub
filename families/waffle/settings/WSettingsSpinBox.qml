@@ -5,7 +5,6 @@ import QtQuick.Layouts
 import qs.modules.common
 import qs.modules.waffle.looks
 
-// SpinBox setting row - Windows 11 style
 WSettingsRow {
     id: root
     
@@ -51,7 +50,6 @@ WSettingsRow {
                 implicitWidth: Math.max(Looks.dp(58), valueText.implicitWidth + Looks.dp(20))
                 implicitHeight: Looks.dp(32)
                 radius: Looks.settings.radiusLarge
-                // One Tab stop, as WinUI's NumberBox: ↑ → step up, ↓ ← step down; the − + keys stay for the pointer.
                 activeFocusOnTab: true
                 Accessible.role: Accessible.SpinBox
                 Accessible.name: root.label
@@ -68,7 +66,7 @@ WSettingsRow {
                     id: valueText
                     anchors.centerIn: parent
                     text: root.value + root.suffix
-                    font.pixelSize: Looks.font.pixelSize.normal
+                    font.pixelSize: Looks.settings.body
                     font.family: Looks.font.family.ui
                     font.weight: Looks.font.weight.strong
                 }

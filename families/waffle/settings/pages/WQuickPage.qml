@@ -16,7 +16,6 @@ import qs.modules.waffle.settings
 WSettingsPage {
     id: root
 
-    // one side of the hero's light / dark pill
     component ModeSide: Item {
         id: side
         property string icon
@@ -141,7 +140,6 @@ WSettingsPage {
         return WallpaperListener.getMonitorName(screens[0]) ?? ""
     }
 
-    // Folder navigation state
     property string rootWallpaperDir: ""
 
     readonly property bool isInSubfolder: {
@@ -167,7 +165,6 @@ WSettingsPage {
         return (auto === "normal" || auto === "large") ? "x-large" : auto
     }
 
-    // Decode at 2x the cell for headroom, capped at what the tier stores.
     readonly property int gridThumbnailDecodeWidth: {
         const tier = Images.thumbnailSizes[root.gridThumbnailSizeName] ?? 512
         const wanted = Math.round(Math.max(1, wallpaperGrid.cellWidth) * root._dpr * 2)
@@ -259,13 +256,12 @@ WSettingsPage {
             Wallpapers.setDirectory(clean.substring(0, lastSlash))
     }
 
-    // ── Hero wallpaper card ────────────────────────────────────────────
     Rectangle {
         id: heroCard
         Layout.fillWidth: true
         Layout.preferredHeight: Math.round(Math.max(Looks.dp(220), Math.min(Looks.dp(300), width * 0.36)))
         radius: Looks.settings.radiusXLarge
-        color: Looks.colors.bg1Base
+        color: root.currentWpUrl === "" ? Looks.settings.wallpaperStandIn : Looks.colors.bg1Base
         clip: true
 
         layer.enabled: true
@@ -278,7 +274,6 @@ WSettingsPage {
             }
         }
 
-        // Wallpaper image
         Image {
             id: heroImage
             visible: !root.wpIsGif && !root.wpIsVideo
@@ -316,7 +311,6 @@ WSettingsPage {
             Component.onCompleted: Wallpapers.ensureVideoFirstFrame(root.displayWallpaperPath)
         }
 
-        // Top gradient — fades from dark to transparent for upper controls
         Rectangle {
             anchors.top: parent.top
             anchors.left: parent.left
@@ -328,7 +322,6 @@ WSettingsPage {
             }
         }
 
-        // Bottom gradient — heavier, for the greeting and the lower controls
         Rectangle {
             anchors.bottom: parent.bottom
             anchors.left: parent.left
@@ -341,7 +334,6 @@ WSettingsPage {
             }
         }
 
-        // Right-side lateral gradient — contrast for dark mode toggle
         Rectangle {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
@@ -355,7 +347,6 @@ WSettingsPage {
             }
         }
 
-        // ── Top-right: light / dark, one glass pill with a thumb that slides ───
         Rectangle {
             id: modePill
             anchors.top: parent.top
@@ -397,7 +388,6 @@ WSettingsPage {
             }
         }
 
-        // ── The person, greeted over their own picture ───
         ColumnLayout {
             anchors.left: parent.left
             anchors.right: parent.right
@@ -427,7 +417,6 @@ WSettingsPage {
             }
         }
 
-        // ── Bottom-left: mode pill badge ───
         Rectangle {
             id: modeBadge
             anchors.bottom: parent.bottom
@@ -489,7 +478,6 @@ WSettingsPage {
             }
         }
 
-        // ── Bottom-right: shuffle + browse buttons ───
         Row {
             anchors.bottom: parent.bottom
             anchors.right: parent.right
@@ -497,7 +485,6 @@ WSettingsPage {
             anchors.bottomMargin: Looks.dp(14)
             spacing: 6
 
-            // Shuffle button
             Rectangle {
                 id: shuffleBtn
                 width: shuffleBtnRow.implicitWidth + 14
@@ -540,7 +527,6 @@ WSettingsPage {
                 }
             }
 
-            // Browse button
             Rectangle {
                 id: browseBtn
                 width: browseBtnRow.implicitWidth + 14
@@ -584,7 +570,6 @@ WSettingsPage {
             }
         }
 
-        // Video/GIF badge — top-left
         Rectangle {
             visible: root.wpIsVideo || root.wpIsGif
             anchors.top: parent.top
@@ -618,11 +603,8 @@ WSettingsPage {
         }
     }
 
-    // ── Wallpaper grid ─────────────────────────────────────────────────
     Rectangle {
         id: gridCard
-        // Cells come from the column's width, not the card's: a short folder (the three pictures a new install has)
-        // hugs its pictures, where a full-width plate left two thirds of it empty (10-29).
         readonly property int itemCount: Wallpapers.folderModel?.count ?? 0
         readonly property int cols: Math.max(1, Math.floor(((parent?.width ?? 0) - 12) / 140))
         readonly property real cell: ((parent?.width ?? 0) - 12) / cols
@@ -634,7 +616,6 @@ WSettingsPage {
             if (itemCount === 0)
                 return Math.max(160, navH + 80)
 
-            // ends at its last row: a short folder left a plate of air under its pictures (10-29)
             return Math.min(380, Math.ceil(itemCount / cols) * cell * 0.625 + 12 + navH)
         }
         radius: Looks.settings.radiusLarge
@@ -653,7 +634,6 @@ WSettingsPage {
             }
         }
 
-        // Folder navigation header — visible only inside subfolders
         Item {
             id: folderNavHeader
             anchors.top: parent.top
@@ -707,7 +687,6 @@ WSettingsPage {
                 }
             }
 
-            // Subtle bottom separator
             Rectangle {
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
@@ -761,7 +740,6 @@ WSettingsPage {
                     anchors.fill: parent
                     anchors.margins: Looks.dp(4)
                     radius: Looks.settings.radiusSmall
-                    // a picture under the pointer comes forward a little
                     scale: wpDelegateItem.index === wallpaperGrid.currentHoverIndex ? 1.04 : 1
                     z: scale > 1 ? 1 : 0
                     Behavior on scale {
@@ -826,7 +804,6 @@ WSettingsPage {
                         Component.onCompleted: Wallpapers.ensureVideoFirstFrame(wpDelegateItem.filePath)
                     }
 
-                    // Folder overlay
                     Rectangle {
                         visible: wpDelegateItem.fileIsDir
                         anchors.fill: parent
@@ -856,7 +833,6 @@ WSettingsPage {
                         }
                     }
 
-                    // Selected checkmark
                     Rectangle {
                         visible: wpThumb.wpThumbSelected
                         anchors.top: parent.top
@@ -894,7 +870,6 @@ WSettingsPage {
             }
         }
 
-        // Empty state
         ColumnLayout {
             anchors.centerIn: parent
             visible: (Wallpapers.folderModel?.count ?? 0) === 0
@@ -918,9 +893,6 @@ WSettingsPage {
         }
     }
 
-    // Home is the picture, its folder and the ways out (his 10-29: no card of options on arrival); palette,
-    // strength and transparency are Themes', per-monitor and colours-only Background's, reload toasts General's.
-    // ── Related settings ───────────────────────────────────────────────
     WSettingsSection {
         title: Translation.tr("Related settings")
         icon: "open"
@@ -963,8 +935,6 @@ WSettingsPage {
             onClicked: root.navigateRequested(8)
         }
     }
-
-
 
     WSettingsSection {
         title: Translation.tr("Capture locations")

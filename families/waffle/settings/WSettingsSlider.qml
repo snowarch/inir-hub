@@ -5,7 +5,6 @@ import qs.modules.common
 import qs.modules.waffle.looks
 import qs.modules.waffle.settings
 
-// Slider setting row — WSettingsRow with inline WSlider and value display
 WSettingsRow {
     id: root
 
@@ -65,7 +64,7 @@ WSettingsRow {
                 text: root.displayDecimals > 0
                     ? `${root.value.toFixed(root.displayDecimals)}${root.suffix}`
                     : `${Math.round(root.value)}${root.suffix}`
-                font.pixelSize: Looks.font.pixelSize.normal
+                font.pixelSize: Looks.settings.body
                 font.family: Looks.font.family.ui
                 font.weight: Looks.font.weight.strong
                 font.features: { "tnum": 1 }

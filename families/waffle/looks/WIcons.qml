@@ -7,18 +7,17 @@ import qs.services
 Singleton {
     id: root
 
-    // Filled variants are an explicit asset capability.
     readonly property var filledIcons: [
         "add", "alert", "alert-off", "alert-snooze", "app-generic", "apps",
         "arrow-clockwise", "arrow-counterclockwise", "arrow-enter-left",
-        "arrow-left", "arrow-right", "arrow-up-left", "auto", "bluetooth",
+        "arrow-left", "arrow-right", "arrow-up-left", "auto", "bluetooth", "board",
         "bluetooth-connected", "bluetooth-disabled", "calculator", "caret-down",
         "caret-up", "checkmark", "chevron-down", "chevron-left",
         "chevron-right", "chevron-up", "cloudflare", "copy", "cut",
         "dark-theme", "delete", "desktop", "desktop-speaker", "device-eq",
         "drink-coffee", "ethernet", "eye", "eye-off", "eyedropper",
         "fingerprint", "fire", "flash-off", "flash-on", "folder", "games",
-        "globe-search", "globe-shield", "headphones", "image", "image-copy",
+        "globe-search", "globe-shield", "headphones", "home", "image", "image-copy",
         "info", "keyboard", "keyboard-dock", "leaf-two", "library",
         "lock-closed", "lock-open", "mic", "mic-off", "more-horizontal",
         "music-note-2", "news", "next", "open", "options", "pause", "people",
@@ -31,8 +30,6 @@ Singleton {
         "wifi-4", "wifi-lock", "wifi-off", "wifi-tethering", "wifi-warning"
     ]
 
-    // Icons drawn in colour, whose shapes are their colours: painted as a mask they turn into a blank plate
-    // (Settings' Home and Interface showed a solid square), so they keep their own colours
     readonly property var colorIcons: ["corporation", "widgets"]
 
     function hasFilledVariant(iconName) {
@@ -178,7 +175,6 @@ Singleton {
             return "pin";
         case "keep_off":
             return "pin-off";
-        // Common desktop entry icon names → fluent equivalents
         case "steam":
         case "lutris":
         case "heroic":
@@ -217,25 +213,18 @@ Singleton {
 
     function guessIconForName(name) {
         const lowerName = name.toLowerCase();
-        // Gaming
         if (lowerName.includes("steam") || lowerName.includes("lutris") || lowerName.includes("heroic") || lowerName.includes("proton"))
             return "games";
-        // Browsers
         if (lowerName.includes("firefox") || lowerName.includes("chrome") || lowerName.includes("chromium") || lowerName.includes("zen browser") || lowerName.includes("brave") || lowerName.includes("vivaldi") || lowerName.includes("librewolf"))
             return "globe-search";
-        // Music & media players
         if (lowerName.includes("spotify") || lowerName.includes("music") || lowerName.includes("rhythmbox") || lowerName.includes("lollypop") || lowerName.includes("amberol"))
             return "music-note-2";
-        // Terminals
         if (lowerName.includes("terminal") || lowerName.includes("console") || lowerName.includes("kitty") || lowerName.includes("alacritty") || lowerName.includes("foot"))
             return "terminal";
-        // Communication
         if (lowerName.includes("discord") || lowerName.includes("telegram") || lowerName.includes("signal") || lowerName.includes("slack") || lowerName.includes("element"))
             return "people";
-        // Code editors
         if (lowerName.includes("code") || lowerName.includes("codium") || lowerName.includes("neovim") || lowerName.includes("zed"))
             return "terminal";
-        // General categories (original logic)
         if (lowerName.includes("app") || lowerName.includes("desktop"))
             return "apps";
         if (lowerName.includes("news"))
@@ -264,13 +253,10 @@ Singleton {
             return "record";
         if (lowerName.includes("screen") || lowerName.includes("display") || lowerName.includes("monitor") || lowerName.includes("desktop"))
             return "desktop";
-        // Video/media players
         if (lowerName.includes("video") || lowerName.includes("player") || lowerName.includes("vlc") || lowerName.includes("mpv"))
             return "play";
-        // Games (broad — after specific matches)
         if (lowerName.includes("game"))
             return "games";
-        // Browsing (broad — after specific matches)
         if (lowerName.includes("browser") || lowerName.includes("web"))
             return "globe-search";
 

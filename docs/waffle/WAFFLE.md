@@ -32,9 +32,11 @@ Center. Everything here is set in **Waffle Settings**, which opens with **Super+
 
 ## Where things are in Waffle Settings
 
-Pages are listed on the left: Quick, General, Taskbar, Background, Themes, Gowall, Interface, Modules, Waffle Style,
-Shortcuts, About, Monitors, Autostart, Workspace Strip, Mascot, AI, Effects, Shell Layout and Hub.
-**Ctrl+PageDown** and **Ctrl+PageUp** move between them, and **Ctrl+F** searches every option.
+Groups are listed on the left: Home, System, Personalization, Windows & layout, Devices, Keyboard & shortcuts, AI and
+Hub; a group opens on a card for each of its pages, and your name at the bottom opens About. The bar at the top says
+where you are: click a step of the path to go up, and click the bar, start typing or press **Ctrl+F** to search every
+option. **Backspace**, **Alt+Left** or the mouse's back button go back; **Ctrl+PageDown** and **Ctrl+PageUp** move
+between groups.
 
 - **General**: audio, battery, time and language, idle and sleep, Game Mode and the calendar.
 - **Background**: the wallpaper, one per monitor, transitions, effects and the overview backdrop.

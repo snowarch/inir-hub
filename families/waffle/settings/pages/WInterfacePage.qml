@@ -456,7 +456,7 @@ WSettingsPage {
     
     WSettingsCard {
         title: Translation.tr("Floating tools (Super+G)")
-        icon: "widgets"
+        icon: "board"
 
         WSettingsInfoBar {
             severity: WSettingsInfoBar.Severity.Info
@@ -472,7 +472,7 @@ WSettingsPage {
 
         WSettingsButton {
             label: Translation.tr("Floating tools (Super+G)")
-            icon: "widgets"
+            icon: "board"
             description: "Super+G"
             buttonText: Translation.tr("Open")
             buttonIcon: "open"

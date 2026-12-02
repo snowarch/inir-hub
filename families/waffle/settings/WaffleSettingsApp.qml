@@ -55,7 +55,7 @@ ApplicationWindow {
         {
             name: Translation.tr("Interface"),
             desc: Translation.tr("Start, Action Center, notifications"),
-            icon: "widgets",
+            icon: "board",
             component: Qt.resolvedUrl("pages/WInterfacePage.qml")
         },
         {
@@ -66,7 +66,7 @@ ApplicationWindow {
         },
         {
             name: Translation.tr("Waffle Style"),
-            desc: Translation.tr("The Windows 11 look and its details"),
+            desc: Translation.tr("Waffle's look and its details"),
             icon: "start-here",
             component: Qt.resolvedUrl("pages/WWaffleStylePage.qml")
         },
@@ -154,17 +154,16 @@ ApplicationWindow {
         }
     ]
     
-    // the pane shows these; a category with one page opens it, more show their link cards (Windows' Settings IA)
     readonly property var categories: [
-        { name: Translation.tr("Home"), icon: "widgets", tint: "#0A6CD6", tintDark: "#60CDFF", pages: [0] },
-        { name: Translation.tr("System"), desc: Translation.tr("Sound, power, displays and what starts with you"), icon: "desktop", tint: "#2A62E8", tintDark: "#7FA8FF", pages: [1, 19, 11, 12], hero: "system" },
-        { name: Translation.tr("Personalization"), desc: Translation.tr("Wallpaper, colours, the taskbar and its style"), icon: "paint-bucket", tint: "#C2338F", tintDark: "#F58AD0", pages: [3, 4, 2, 8, 5, 14], hero: "desktop" },
-        { name: Translation.tr("Windows & layout"), desc: Translation.tr("How windows open, move and look"), icon: "apps", tint: "#7A4FD6", tintDark: "#C2A6FF", pages: [20, 6, 7, 17, 13, 16] },
-        { name: Translation.tr("Devices"), icon: "phone-desktop", tint: "#0F8A9E", tintDark: "#5ED3E6", pages: [21] },
-        { name: Translation.tr("Keyboard & shortcuts"), icon: "keyboard", tint: "#1F8A5B", tintDark: "#6BDDA6", pages: [9] },
-        { name: Translation.tr("AI"), icon: "wand", tint: "#D9622B", tintDark: "#FFAA78", pages: [15] },
-        { name: Translation.tr("Hub"), icon: "store-microsoft", tint: "#C7871A", tintDark: "#F5C55E", pages: [18] },
-        { name: Translation.tr("About"), icon: "info", tint: "#5F6470", tintDark: "#BFC4CF", pages: [10], apart: true }
+        { name: Translation.tr("Home"), icon: "home", pages: [0] },
+        { name: Translation.tr("System"), desc: Translation.tr("Sound, power, displays and what starts with you"), icon: "desktop", pages: [1, 19, 11, 12], hero: "system" },
+        { name: Translation.tr("Personalization"), desc: Translation.tr("Wallpaper, colours, the taskbar and its style"), icon: "paint-bucket", pages: [3, 4, 2, 8, 5, 14], hero: "desktop" },
+        { name: Translation.tr("Windows & layout"), desc: Translation.tr("How windows open, move and look"), icon: "apps", pages: [20, 6, 7, 17, 13, 16] },
+        { name: Translation.tr("Devices"), icon: "phone-desktop", pages: [21] },
+        { name: Translation.tr("Keyboard & shortcuts"), icon: "keyboard", pages: [9] },
+        { name: Translation.tr("AI"), icon: "wand", pages: [15] },
+        { name: Translation.tr("Hub"), icon: "store-microsoft", pages: [18] },
+        { name: Translation.tr("About"), icon: "info", pages: [10], apart: true }
     ]
 
     property int currentPage: 0
@@ -210,7 +209,6 @@ ApplicationWindow {
     Component.onCompleted: {
         Quickshell.watchFiles = false
         Config.readWriteDelay = 0
-        // A number, or a page's key (`inir settingsNav open hub`).
         const startEnv = Quickshell.env("QS_SETTINGS_PAGE") ?? "";
         const startPage = parseInt(startEnv);
         if (!isNaN(startPage)) root._requestedStartPage = startPage;
@@ -242,7 +240,6 @@ ApplicationWindow {
     height: 820
     color: root.uiReady ? Looks.settings.canvas : "transparent"
     
-    // Loading state
     Item {
         anchors.fill: parent
         visible: !root.uiReady
@@ -277,13 +274,12 @@ ApplicationWindow {
             WText {
                 Layout.alignment: Qt.AlignHCenter
                 text: Translation.tr("Loading...")
-                font.pixelSize: Looks.font.pixelSize.normal
+                font.pixelSize: Looks.settings.body
                 color: Looks.colors.subfg
             }
         }
     }
     
-    // Main content
     WSettingsContent {
         id: settingsContent
         anchors.fill: parent
@@ -306,24 +302,23 @@ ApplicationWindow {
         }
     }
     
-    // Keyboard shortcuts
     Shortcut {
-        sequence: "Ctrl+PageDown"
-        onActivated: root.currentPage = Math.min(root.currentPage + 1, root.pages.length - 1)
+        sequence: "Ctrl+PgDown"
+        onActivated: settingsContent.stepCategory(1, false)
     }
-    
+
     Shortcut {
-        sequence: "Ctrl+PageUp"
-        onActivated: root.currentPage = Math.max(root.currentPage - 1, 0)
+        sequence: "Ctrl+PgUp"
+        onActivated: settingsContent.stepCategory(-1, false)
     }
-    
+
     Shortcut {
         sequence: "Ctrl+Tab"
-        onActivated: root.currentPage = (root.currentPage + 1) % root.pages.length
+        onActivated: settingsContent.stepCategory(1, true)
     }
-    
+
     Shortcut {
         sequence: "Ctrl+Shift+Tab"
-        onActivated: root.currentPage = (root.currentPage - 1 + root.pages.length) % root.pages.length
+        onActivated: settingsContent.stepCategory(-1, true)
     }
 }

@@ -17,9 +17,6 @@ Singleton {
     property QtObject transition
     property string iconsPath: Quickshell.shellPath("modules/waffle/assets/icons/fluent")
     property bool dark: Appearance.m3colors.darkmode
-    // Waffle wears Material's global style only while the person keeps "Take style from Material" on
-    // (waffles.theming.styleFromMaterial, on by default). Appearance resolves it for the active family (plugin.json
-    // settings.globalStyle `when`); Waffle surfaces ask these, never Appearance's flags.
     readonly property bool styleFromMaterial: Config.options?.waffles?.theming?.styleFromMaterial ?? true
     readonly property string materialStyle: Appearance.globalStyle
     readonly property bool auroraEverywhere: root.materialStyle === "aurora" || root.materialStyle === "angel"
@@ -28,11 +25,9 @@ Singleton {
     readonly property bool cookieEverywhere: root.materialStyle === "cookie"
     readonly property bool editorialEverywhere: root.materialStyle === "editorial"
     property bool useMaterial: root.editorialEverywhere || (Config.options?.waffles?.theming?.useMaterialColors ?? false)
-    // Glass mode: aurora/angel active (not iNiR which has its own aesthetic)
     readonly property bool glassActive: root.auroraEverywhere && !root.inirEverywhere
 
     readonly property bool effectsEnabled: Appearance.effectsEnabled
-    // Waffle Next floats the taskbar off its edge; barReach is the room it takes there, its gap included
     readonly property bool barFloating: Config.options?.waffles?.bar?.floating ?? true
     readonly property int barGap: root.barFloating ? root.dp(8) : 0
     function barReach(screen) {
@@ -41,21 +36,14 @@ Singleton {
     readonly property bool gameModeActive: Appearance._gameModeActive
     readonly property bool gameModeMinimal: Appearance.gameModeMinimal
 
-    // Font family - reactive property at root level for proper binding updates
     readonly property string fontFamily: {
         if (root.editorialEverywhere) return Appearance.font.family.main
         const f = Config.options?.waffles?.theming?.font?.family;
         return (f && f.length > 0) ? f : "Noto Sans";
     }
-    // Font scale - reactive property.
-    // Combines the waffle-specific font fine-tuner (waffles.theming.font.scale)
-    // with the global UI scale (appearance.typography.sizeScale) so the
-    // "Display scaling" slider in Interface settings also affects waffle fonts.
     readonly property real fontScale: (Config.options?.waffles?.theming?.font?.scale ?? 1.0) * Appearance.fontSizeScale
 
     readonly property bool transparencyEnabled: Appearance.styleConfig?.transparency?.enable ?? false
-    // When glass mode is active, ensure surfaces have enough transparency
-    // so the glass/blur effect is visible beneath the dark base colors
     property real backgroundTransparency: root.auroraEverywhere
         ? Math.max(Appearance.backgroundTransparency ?? 0, root.glassActive ? 0.12 : 0)
         : (transparencyEnabled ? 0.13 : 0)
@@ -112,7 +100,6 @@ Singleton {
             return col
         return Qt.rgba(c.r, c.g, c.b, Math.max(c.a, minAlpha))
     }
-    // Mica: Waffle's own greys take a breath of the accent, so every plate belongs to the wallpaper it sits on
     function mica(col: color): color {
         return ColorUtils.mix(Appearance.colors.colPrimary, col, root.dark ? 0.07 : 0.05)
     }
@@ -179,21 +166,12 @@ Singleton {
         property color shadow: ColorUtils.transparentize('#08090C', root.dark ? 0.45 : 0.72)
         property color ambientShadow: ColorUtils.transparentize("#000000", 0.75)
         
-        // Material-aware colors - 3 paths:
-        // 1. useMaterial=true → Material-derived from Appearance.colors.*
-        //    (when glassActive, glass-aware surfaces from angel/aurora palette)
-        // 2. !useMaterial + glassActive + dark → Win11 *Base colors (dark greys: #2C2C2C, #313131)
-        //    with backgroundTransparency. The overlay colors (#a8a8a8, #8a8a8a) are Win11 Mica
-        //    tints designed for 13% opacity — at glass opacity levels they look blindingly bright.
-        // 3. !useMaterial + (!glass || !dark) → original Win11 colors at intended transparency
         property color bgPanelFooterBase: root.useMaterial
             ? Appearance.colors.colLayer0
             : ColorUtils.transparentize(root.mica(root.dark ? root.darkColors.bgPanelFooter : root.lightColors.bgPanelFooter), root.panelBackgroundTransparency)
         property color bgPanelFooter: root.useMaterial
             ? Appearance.colors.colLayer1
             : ColorUtils.transparentize(root.mica(root.dark ? root.darkColors.bgPanelFooter : root.lightColors.bgPanelFooter), root.panelLayerTransparency)
-        // bgPanelBody is only used inside WPane-backed panels (BodyRectangle),
-        // so making it transparent when glass+material lets GlassBackground show through
         property color bgPanelBody: root.glassActive && root.useMaterial
             ? "transparent"
             : root.useMaterial
@@ -272,8 +250,6 @@ Singleton {
         property color interactiveSurface: root.glassActive && root.useMaterial
             ? root.ensureMinOpacity(root.angelEverywhere ? Appearance.angel.colGlassCard : Appearance.aurora.colSubSurface, 0.72)
             : bg1
-        // Aurora's hover and press are black tints (8-32 %) laid over the resting plate; raised to a minimum
-        // opacity on their own they painted a near-black square (a light theme's close button turned black)
         property color interactiveSurfaceHover: root.glassActive && root.useMaterial
             ? (root.angelEverywhere ? root.ensureMinOpacity(Appearance.angel.colGlassCardHover, 0.78) : Qt.tint(interactiveSurface, Appearance.aurora.colSubSurfaceHover))
             : bg2Hover
@@ -337,15 +313,12 @@ Singleton {
         property color accentFg: ColorUtils.isDark(accent) ? "#FFFFFF" : "#000000"
         property color selection: Appearance.colors.colPrimaryContainer
         property color selectionFg: Appearance.colors.colOnPrimaryContainer
-        // the lit top edge of a glass plate, and the ring that lifts it off any wallpaper
         property color rim: ColorUtils.applyAlpha("#FFFFFF", root.dark ? 0.09 : 0.75) // literal: light caught by the glass edge
         property color ring: ColorUtils.applyAlpha("#000000", root.dark ? 0.42 : 0.10) // literal: the hairline that separates glass from the wallpaper
-        // a wash of the accent for selected rows and active tiles
         property color accentWash: ColorUtils.applyAlpha(accent, root.dark ? 0.16 : 0.12)
         property color accentWashHover: ColorUtils.applyAlpha(accent, root.dark ? 0.22 : 0.17)
     }
 
-    // Waffle Next: soft corners that nest. A plate's corner is its content's corner plus the padding between them.
     radius: QtObject {
         id: radius
         property int none: 0
@@ -370,21 +343,20 @@ Singleton {
         readonly property color tile: ColorUtils.applyAlpha(ink, root.dark ? 0.065 : 0.045)
         readonly property color tileHover: ColorUtils.applyAlpha(ink, root.dark ? 0.125 : 0.075)
         readonly property color tilePressed: ColorUtils.applyAlpha(ink, root.dark ? 0.19 : 0.115)
-        // Windows 11 SettingsCard (CommunityToolkit SettingsCard.xaml, read 10-29): CardBackgroundFillColorDefault,
-        // CardStrokeColorDefault (a shade, not a light rim), ControlFillColorSecondary / Tertiary under the pointer
         readonly property color card: root.dark ? ColorUtils.applyAlpha("#FFFFFF", 0.045) : ColorUtils.applyAlpha("#FFFFFF", 0.78)
         readonly property color cardHover: root.dark ? ColorUtils.applyAlpha("#FFFFFF", 0.075) : ColorUtils.applyAlpha("#FFFFFF", 0.95)
         readonly property color cardPressed: root.dark ? ColorUtils.applyAlpha("#FFFFFF", 0.03) : ColorUtils.applyAlpha("#F6F6F8", 0.7)
+        readonly property color wallpaperStandIn: Qt.hsla(Math.max(0, colors.accent.hslHue), colors.accent.hslSaturation, Math.min(colors.accent.hslLightness, 0.36), 1)
         readonly property color cardStroke: root.dark ? ColorUtils.applyAlpha("#FFFFFF", 0.06) : ColorUtils.applyAlpha("#000000", 0.06)
-        // the window behind the cards: deeper than the cards in dark, a shade under them in light
         readonly property color canvas: root.dark ? ColorUtils.mix(Appearance.colors.colPrimary, "#121317", 0.06) : ColorUtils.mix(Appearance.colors.colPrimary, "#EEF0F4", 0.05)
         readonly property color pane: root.dark ? ColorUtils.mix(Appearance.colors.colPrimary, "#0E0F12", 0.05) : ColorUtils.mix(Appearance.colors.colPrimary, "#E6E8EE", 0.06)
+        readonly property int addressBar: root.dp(40)
+        readonly property int navItemHeight: root.dp(40)
         readonly property int cardMinHeight: root.dp(64)
         readonly property int cardItemMinHeight: root.dp(52)
         readonly property int cardPadding: root.dp(18)
         readonly property int cardSpacing: root.dp(3)
         readonly property int cardIconSize: root.dp(20)
-        // Windows type ramp: Caption 12, Body 14, BodyStrong 14 semibold, Subtitle 20, Title 28
         readonly property int caption: root.dp(12)
         readonly property int body: root.dp(14)
         readonly property int subtitle: root.dp(20)
@@ -395,7 +367,6 @@ Singleton {
     font: QtObject {
         id: font
         property QtObject family: QtObject {
-            // Delegates to root.fontFamily for reactive updates
             readonly property string ui: root.fontFamily
             readonly property string monospace: "JetBrainsMono Nerd Font"
         }
@@ -424,39 +395,32 @@ Singleton {
     transition: QtObject {
         id: transition
 
-        // Respect GameMode - disable animations when Appearance says so
         readonly property bool enabled: Appearance.animationsEnabled
         
         property int velocity: 850
 
-        // Windows 11 / Fluent Design inspired easing curves
         property QtObject easing: QtObject {
             property QtObject bezierCurve: QtObject {
-                // Standard curves
                 readonly property list<real> easeInOut: [0.42, 0.00, 0.58, 1.00, 1, 1]
                 readonly property list<real> easeIn: [0.42, 0.0, 1.0, 1.0, 1, 1]
                 readonly property list<real> easeOut: [0.0, 0.0, 0.58, 1.0, 1, 1]
                 
-                // Fluent Design curves - Windows 11 style
                 readonly property list<real> decelerate: [0.0, 0.0, 0.0, 1.0, 1, 1]      // Fast start, smooth stop (entries)
                 readonly property list<real> accelerate: [0.7, 0.0, 1.0, 0.5, 1, 1]      // Smooth start, fast end (exits)
                 readonly property list<real> standard: [0.4, 0.0, 0.2, 1.0, 1, 1]        // Balanced movement (Win11)
                 readonly property list<real> emphasize: [0.0, 0.0, 0.2, 1.0, 1, 1]       // Dramatic deceleration
                 readonly property list<real> spring: [0.175, 0.885, 0.32, 1.075, 1, 1]   // Subtle overshoot
                 
-                // New Windows 11 specific curves
                 readonly property list<real> popIn: [0.0, 0.0, 0.0, 1.0, 1, 1]           // Pop-in effect for menus/tooltips
                 readonly property list<real> popOut: [0.5, 0.0, 1.0, 0.5, 1, 1]          // Quick pop-out
                 readonly property list<real> bounce: [0.34, 1.56, 0.64, 1.0, 1, 1]       // Playful bounce
                 readonly property list<real> smooth: [0.25, 0.1, 0.25, 1.0, 1, 1]        // Very smooth, natural
-                // Waffle Next: a long, soft landing for what arrives; a short lift for what leaves
                 readonly property list<real> arrive: [0.05, 0.7, 0.1, 1.0, 1, 1]
                 readonly property list<real> leave: [0.3, 0.0, 0.8, 0.15, 1, 1]
                 readonly property list<real> glide: [0.2, 0.0, 0.0, 1.0, 1, 1]
             }
         }
         
-        // Duration presets (in ms) - tuned for Windows 11 feel
         property QtObject duration: QtObject {
             readonly property int instant: 0
             readonly property int ultraFast: 67      // ~4 frames at 60fps
@@ -475,8 +439,6 @@ Singleton {
             readonly property int chromePanel: 220
         }
 
-        // === Basic transitions (improved) ===
-        
         property Component color: Component {
             ColorAnimation {
                 duration: transition.enabled ? 70 : 0
@@ -556,10 +518,7 @@ Singleton {
                 easing.bezierCurve: transition.easing.bezierCurve.decelerate
             }
         }
-        
-        // === Panel/Overlay transitions (new) ===
-        
-        // For panels sliding in from edges
+
         property Component panelSlide: Component {
             NumberAnimation {
                 duration: transition.enabled ? transition.duration.panel : 0
@@ -568,7 +527,6 @@ Singleton {
             }
         }
         
-        // For panel scale animations
         property Component panelScale: Component {
             NumberAnimation {
                 duration: transition.enabled ? transition.duration.panel : 0
@@ -577,7 +535,6 @@ Singleton {
             }
         }
         
-        // For panel opacity
         property Component panelFade: Component {
             NumberAnimation {
                 duration: transition.enabled ? transition.duration.medium : 0
@@ -586,7 +543,6 @@ Singleton {
             }
         }
         
-        // For overlay backgrounds
         property Component overlayFade: Component {
             NumberAnimation {
                 duration: transition.enabled ? transition.duration.overlay : 0
@@ -594,10 +550,7 @@ Singleton {
                 easing.bezierCurve: transition.easing.bezierCurve.decelerate
             }
         }
-        
-        // === Item/List transitions (new) ===
-        
-        // For list items appearing
+
         property Component itemEnter: Component {
             NumberAnimation {
                 duration: transition.enabled ? transition.duration.medium : 0
@@ -606,7 +559,6 @@ Singleton {
             }
         }
         
-        // For hover state changes
         property Component hover: Component {
             NumberAnimation {
                 duration: transition.enabled ? transition.duration.normal : 0
@@ -615,17 +567,13 @@ Singleton {
             }
         }
         
-        // For press/active state changes
         property Component press: Component {
             NumberAnimation {
                 duration: transition.enabled ? transition.duration.fast : 0
                 easing.type: Easing.OutQuad
             }
         }
-        
-        // === Windows 11 specific transitions ===
-        
-        // For menu/popup reveal (scale + fade)
+
         property Component menuReveal: Component {
             ParallelAnimation {
                 NumberAnimation {
@@ -642,7 +590,6 @@ Singleton {
             }
         }
         
-        // For button press feedback
         property Component buttonPress: Component {
             NumberAnimation {
                 duration: transition.enabled ? transition.duration.ultraFast : 0
@@ -650,7 +597,6 @@ Singleton {
             }
         }
         
-        // For smooth value changes (sliders, progress)
         property Component smoothValue: Component {
             NumberAnimation {
                 duration: transition.enabled ? transition.duration.medium : 0
@@ -659,7 +605,6 @@ Singleton {
             }
         }
         
-        // For list item stagger animations
         property Component listItem: Component {
             SequentialAnimation {
                 PauseAnimation { duration: 0 }  // Will be set by staggerDelay
@@ -680,16 +625,12 @@ Singleton {
                 }
             }
         }
-        
-        // === Helper functions ===
-        
-        // Calculate stagger delay for list items
+
         function staggerDelay(index: int, baseDelay: int): int {
             if (!enabled) return 0
             return Math.min(index * baseDelay, 400)  // Cap at 400ms
         }
         
-        // Get duration based on distance (for natural feel)
         function durationForDistance(distance: real, minDuration: int, maxDuration: int): int {
             if (!enabled) return 0
             const normalized = Math.min(Math.abs(distance) / 200, 1)

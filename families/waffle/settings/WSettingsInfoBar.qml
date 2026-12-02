@@ -3,7 +3,6 @@ import QtQuick
 import QtQuick.Layouts
 import qs.modules.waffle.looks
 
-// InfoBar for inline informational/warning/error notices — Windows 11 InfoBar pattern
 Rectangle {
     id: root
 
@@ -39,7 +38,6 @@ Rectangle {
         }
     }
 
-    // Left accent stripe
     Rectangle {
         anchors {
             left: parent.left
@@ -94,7 +92,7 @@ Rectangle {
         WText {
             Layout.fillWidth: true
             text: root.message
-            font.pixelSize: Looks.font.pixelSize.normal
+            font.pixelSize: Looks.settings.body
             color: Looks.colors.fg
             wrapMode: Text.WordWrap
             lineHeight: 1.3

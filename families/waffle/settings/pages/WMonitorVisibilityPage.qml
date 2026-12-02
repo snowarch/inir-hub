@@ -25,7 +25,7 @@ WSettingsPage {
     readonly property var desktopWidgetSurface: ({
         title: Translation.tr("Desktop widgets"),
         description: Translation.tr("Desktop Clock"),
-        icon: "widgets",
+        icon: "board",
         path: "background.widgets.screenList"
     })
     readonly property var desktopWidgetDescriptors: {
@@ -647,7 +647,7 @@ WSettingsPage {
 
     WSettingsCard {
         title: Translation.tr("Desktop widgets")
-        icon: "widgets"
+        icon: "board"
         collapsible: true
         expanded: false
 
