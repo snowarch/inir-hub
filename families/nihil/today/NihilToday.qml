@@ -6,113 +6,113 @@ import qs.modules.common
 import qs.modules.nihil.style
 import qs.modules.nihil.state
 
-// The day, on the slab pulled from under the clock: the date and the month on one side with what comes next, what arrived
-// on the other, newest first.
+// The day, on the slab pulled from under the clock: the month and what comes next, then what arrived, newest first. A
+// panel of its own stacks them; the dashboard sets them side by side.
 Item {
     id: root
 
     property var screen: null
     property bool open: false
+    property bool slim: false
 
+    readonly property bool narrow: root.slim || root.width < NihilStyle.s(600)
+    readonly property real side: NihilStyle.s(16)
     readonly property var notices: [...Notifications.list].sort((a, b) => b.time - a.time)
-    readonly property real side: NihilStyle.s(28)
-
+    readonly property real idealWidth: NihilStyle.s(348)
+    readonly property real idealHeight: Math.min(NihilStyle.s(640), stream.topPad + stack.implicitHeight + root.side)
 
     Component.onCompleted: Notifications.ensureInitialized()
+
+    function go(at: int): void {
+        if (at < 0) return calendar.forceActiveFocus()
+        notes.itemAt(Math.min(at, notes.count - 1))?.forceActiveFocus()
+    }
 
     TodayCalendar {
         id: calendar
         x: root.side
-        y: root.side
-        width: Math.min(NihilStyle.s(360), root.width * 0.42)
-        height: root.height - root.side * 2
+        y: root.narrow ? root.side - stream.contentY : root.side
+        width: root.narrow ? root.width - root.side * 2 : Math.round(NihilStyle.clamp(root.width * 0.42, NihilStyle.s(280), NihilStyle.s(340)))
+        height: implicitHeight
+        cell: root.narrow ? NihilStyle.s(34) : NihilStyle.s(40)
         live: root.open
     }
 
-    Item {
-        id: arrived
-        x: calendar.x + calendar.width + NihilStyle.s(40)
-        y: calendar.y
-        width: root.width - x - root.side
-        height: calendar.height
+    NScroller {
+        id: stream
+        x: root.narrow ? 0 : calendar.x + calendar.width + NihilStyle.s(10)
+        width: root.width - x
+        height: root.height
+        sidePad: root.side
+        topPad: root.narrow ? root.side + calendar.height + NihilStyle.s(18) : root.side
+        bottomPad: root.side
 
-        NDisplay {
-            id: heading
-            width: parent.width - keys.width - NihilStyle.spacing
-            height: NihilStyle.s(52)
-            text: Translation.tr("Notifications")
-            size: NihilStyle.s(34)
-            font.weight: Font.ExtraLight
-        }
-        Row {
-            id: keys
-            anchors.right: parent.right
-            anchors.verticalCenter: heading.verticalCenter
-            spacing: NihilStyle.s(2)
-            NButton {
-                radius: width / 2
-                tone: "transparent"
-                icon: Notifications.silent ? "notifications_paused" : "bell"
-                highlighted: Notifications.silent
-                Accessible.name: Translation.tr("Do not disturb")
-                onClicked: Notifications.toggleSilent()
-            }
-            NButton {
-                visible: root.notices.length > 0
-                radius: width / 2
-                tone: "transparent"
-                icon: "delete_sweep"
-                Accessible.name: Translation.tr("Clear all")
-                onClicked: Notifications.discardAllNotifications()
-            }
-        }
+        Column {
+            id: stack
+            width: parent.width
+            spacing: NihilStyle.s(6)
 
-        ListView {
-            id: list
-            // Room round the notices for the ring that marks the one holding the keys.
-            readonly property real room: NihilStyle.s(5)
-            function go(at: int): void {
-                if (at < 0 || at >= list.count) return
-                list.positionViewAtIndex(at, ListView.Contain)
-                list.itemAtIndex(at)?.forceActiveFocus()
+            NHead {
+                id: head
+                width: parent.width
+                title: Translation.tr("Notifications")
+                note: root.notices.length > 0 ? String(root.notices.length) : ""
+                NButton {
+                    width: NihilStyle.s(30)
+                    height: width
+                    tone: "transparent"
+                    icon: Notifications.silent ? "notifications_paused" : "bell"
+                    iconSize: NihilStyle.s(16)
+                    highlighted: Notifications.silent
+                    Accessible.name: Translation.tr("Do not disturb")
+                    onClicked: Notifications.toggleSilent()
+                }
+                NButton {
+                    visible: root.notices.length > 0
+                    width: NihilStyle.s(30)
+                    height: width
+                    tone: "transparent"
+                    icon: "delete_sweep"
+                    iconSize: NihilStyle.s(16)
+                    Accessible.name: Translation.tr("Clear all")
+                    onClicked: Notifications.discardAllNotifications()
+                }
             }
-            // Delete draws the list anew: the keys stay at the same place in it.
-            property int held: -1
-            onModelChanged: if (list.held >= 0) Qt.callLater(() => {
-                list.go(Math.min(list.held, list.count - 1))
-                list.held = -1
-            })
-            x: -list.room
-            y: heading.height + NihilStyle.s(16) - list.room
-            width: parent.width + list.room * 2
-            height: parent.height - y
-            leftMargin: list.room
-            rightMargin: list.room
-            topMargin: list.room
-            bottomMargin: list.room
-            clip: true
-            spacing: NihilStyle.s(9)
-            boundsBehavior: Flickable.StopAtBounds
-            model: root.notices
-            delegate: TodayNotice {
-                id: notice
-                required property var modelData
-                required property int index
-                width: list.width - list.room * 2
-                entry: notice.modelData
-                Keys.onDeletePressed: { list.held = notice.index; notice.drop() }
-                Keys.onUpPressed: list.go(notice.index - 1)
-                Keys.onDownPressed: list.go(notice.index + 1)
-                onActiveFocusChanged: if (notice.activeFocus) list.positionViewAtIndex(notice.index, ListView.Contain)
-            }
-        }
 
-        NEmpty {
-            anchors.centerIn: list
-            visible: root.notices.length === 0
-            icon: Notifications.silent ? "notifications_paused" : "notifications"
-            title: Translation.tr("All caught up")
-            note: Notifications.silent ? Translation.tr("Do not disturb is on") : Translation.tr("New notifications land here")
+            Item {
+                width: parent.width
+                height: root.narrow ? NihilStyle.s(96)
+                    : Math.max(NihilStyle.s(96), stream.height - stream.topPad - stream.bottomPad - head.height - stack.spacing)
+                visible: root.notices.length === 0
+                NEmpty {
+                    anchors.centerIn: parent
+                    width: parent.width
+                    icon: Notifications.silent ? "notifications_paused" : "notifications"
+                    title: Translation.tr("All caught up")
+                    note: Notifications.silent ? Translation.tr("Do not disturb is on") : Translation.tr("New notifications land here")
+                }
+            }
+
+            Repeater {
+                id: notes
+                // Delete draws the list anew: the keys stay at the same place in it.
+                property int held: -1
+                model: root.notices.slice(0, 60)
+                onModelChanged: if (notes.held >= 0) Qt.callLater(() => {
+                    root.go(Math.min(notes.held, notes.count - 1))
+                    notes.held = -1
+                })
+                delegate: TodayNotice {
+                    id: notice
+                    required property var modelData
+                    required property int index
+                    width: stack.width
+                    entry: notice.modelData
+                    Keys.onDeletePressed: { notes.held = notice.index; notice.drop() }
+                    Keys.onUpPressed: root.go(notice.index - 1)
+                    Keys.onDownPressed: root.go(notice.index + 1)
+                }
+            }
         }
     }
 }

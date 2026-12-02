@@ -451,5 +451,16 @@
   "Unfold": "Desdobrar",
   "Fade": "Esmaecer",
   "At once": "Na hora",
-  "The dashboard, menus and popups": "O painel, os menus e os pop-ups"
+  "The dashboard, menus and popups": "O painel, os menus e os pop-ups",
+  "Go to window": "Ir para a janela",
+  "Hide every background": "Ocultar todos os fundos",
+  "Keys": "Teclas",
+  "No options available": "Nenhuma opção disponível",
+  "Power mode": "Modo de energia",
+  "Search widgets": "Pesquisar widgets",
+  "Searching": "Procurando",
+  "Show every background": "Mostrar todos os fundos",
+  "Snap to grid: off": "Alinhar à grade: não",
+  "Snap to grid: on": "Alinhar à grade: sim",
+  "System monitor": "Monitor do sistema"
 }

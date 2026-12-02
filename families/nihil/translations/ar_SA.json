@@ -451,5 +451,16 @@
   "Unfold": "انبساط",
   "Fade": "تلاشٍ",
   "At once": "فوراً",
-  "The dashboard, menus and popups": "اللوحة الرئيسية والقوائم والنوافذ المنبثقة"
+  "The dashboard, menus and popups": "اللوحة الرئيسية والقوائم والنوافذ المنبثقة",
+  "Go to window": "الانتقال إلى النافذة",
+  "Hide every background": "إخفاء كل الخلفيات",
+  "Keys": "المفاتيح",
+  "No options available": "لا توجد خيارات متاحة",
+  "Power mode": "وضع الطاقة",
+  "Search widgets": "البحث عن الأدوات",
+  "Searching": "جارٍ البحث",
+  "Show every background": "إظهار كل الخلفيات",
+  "Snap to grid: off": "الالتقاط إلى الشبكة: إيقاف",
+  "Snap to grid: on": "الالتقاط إلى الشبكة: تشغيل",
+  "System monitor": "مراقب النظام"
 }

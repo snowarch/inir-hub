@@ -91,8 +91,8 @@ JsonObject {
         // How much the desktop dims behind it.
         property real dim: 0.22
         // Its size in pixels at interface size 1, kept within the screen.
-        property int width: 1180
-        property int height: 680
+        property int width: 960
+        property int height: 600
     }
     property JsonObject modules: JsonObject {
         // Turn a whole surface off.

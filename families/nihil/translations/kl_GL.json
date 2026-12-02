@@ -451,5 +451,16 @@
   "Unfold": "Unfold",
   "Fade": "Fade",
   "At once": "At once",
-  "The dashboard, menus and popups": "The dashboard, menus and popups"
+  "The dashboard, menus and popups": "The dashboard, menus and popups",
+  "Go to window": "Matumut ikkussigit",
+  "Hide every background": "Tunuliaqutat tamaasa toqqoruk",
+  "Keys": "Tasterit",
+  "No options available": "Toqqagassaqanngilaq",
+  "Power mode": "Nukissiutip aaqqissuunnera",
+  "Search widgets": "Widgetinik ujarlerit",
+  "Searching": "Ujarlerpoq",
+  "Show every background": "Tunuliaqutat tamaasa takutiguk",
+  "Snap to grid: off": "Nalunaarsuiffimmut naleqqussaagit: ikitsoq",
+  "Snap to grid: on": "Nalunaarsuiffimmut naleqqussaagit: ikumasoq",
+  "System monitor": "Qarasaasiap nakkutiginera"
 }

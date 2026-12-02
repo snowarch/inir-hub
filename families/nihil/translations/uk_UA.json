@@ -451,5 +451,16 @@
   "Unfold": "Розгортання",
   "Fade": "Проявлення",
   "At once": "Одразу",
-  "The dashboard, menus and popups": "Панель керування, меню та спливні вікна"
+  "The dashboard, menus and popups": "Панель керування, меню та спливні вікна",
+  "Go to window": "Перейти до вікна",
+  "Hide every background": "Сховати всі тла",
+  "Keys": "Клавіші",
+  "No options available": "Немає доступних параметрів",
+  "Power mode": "Режим живлення",
+  "Search widgets": "Пошук віджетів",
+  "Searching": "Пошук",
+  "Show every background": "Показати всі тла",
+  "Snap to grid: off": "Прив’язка до сітки: вимк.",
+  "Snap to grid: on": "Прив’язка до сітки: увімк.",
+  "System monitor": "Системний монітор"
 }

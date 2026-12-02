@@ -451,5 +451,16 @@
   "Unfold": "Ausrollen",
   "Fade": "Einblenden",
   "At once": "Sofort",
-  "The dashboard, menus and popups": "Das Dashboard, Menüs und Pop-ups"
+  "The dashboard, menus and popups": "Das Dashboard, Menüs und Pop-ups",
+  "Go to window": "Zum Fenster",
+  "Hide every background": "Alle Hintergründe ausblenden",
+  "Keys": "Tasten",
+  "No options available": "Keine Optionen verfügbar",
+  "Power mode": "Energiemodus",
+  "Search widgets": "Widgets suchen",
+  "Searching": "Suche läuft",
+  "Show every background": "Alle Hintergründe einblenden",
+  "Snap to grid: off": "Am Raster ausrichten: aus",
+  "Snap to grid: on": "Am Raster ausrichten: an",
+  "System monitor": "Systemmonitor"
 }

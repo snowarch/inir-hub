@@ -329,8 +329,8 @@ var pages = [
             { title: "Dashboard", rows: [
                 choice("dashboard.sidebar", "Sidebar", [["full", "Icons and names"], ["icons", "Icons only"]]),
                 choice("dashboard.alignment", "Alignment", [["start", "Start"], ["center", "Center"], ["end", "End"]]),
-                level("dashboard.width", "Width", 860, 1600, 10, "px"),
-                level("dashboard.height", "Height", 520, 960, 10, "px"),
+                level("dashboard.width", "Width", 720, 1600, 10, "px"),
+                level("dashboard.height", "Height", 440, 960, 10, "px"),
                 level("dashboard.dim", "Dim the desktop behind", 0, 0.6, 0.01, "percent"),
                 toggle("modules.media", "Media page"),
                 toggle("modules.focus", "Focus page", "Tasks, a timer and a note")

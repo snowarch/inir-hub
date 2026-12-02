@@ -7,13 +7,15 @@ import qs.modules.common
 import qs.modules.common.models.quickToggles
 import qs.modules.nihil.style
 
-// What a control leads to, on the same pane: the Wi-Fi networks, the Bluetooth devices, or the sound outputs and inputs.
-// A locked network asks for its password in place.
+// What a control leads to: the Wi-Fi networks, the Bluetooth devices, the sound outputs and inputs, the cable or the
+// battery. A locked network asks for its password in place. `direct` is a panel of its own, `plain` a list with no head,
+// for a page that has one.
 Item {
     id: root
 
     property string page: ""
     property bool direct: false
+    property bool plain: false
     property bool active: true
     readonly property bool ethernet: root.page === "ethernet"
     readonly property bool battery: root.page === "battery"
@@ -51,10 +53,20 @@ Item {
     // Room round the rows for the ring that marks the one holding the keys.
     readonly property real room: NihilStyle.s(5)
     readonly property real lane: list.width - root.room * 2
+    readonly property real rowGap: NihilStyle.s(5)
+    readonly property real headRoom: root.plain ? 0 : head.height + NihilStyle.s(12)
+    readonly property bool leveled: root.direct && root.sound
+
+    // As tall as what it lists, up to seven rows; the rest scrolls.
+    readonly property real idealHeight: Math.ceil(root.headRoom + (root.ethernet ? cable.implicitHeight : root.battery ? power.implicitHeight
+        : (root.leveled ? volume.height + NihilStyle.s(10) : 0)
+            + (root.rows.length === 0 ? NihilStyle.s(112)
+                : Math.min(7, root.rows.length) * (NihilStyle.s(42) + root.rowGap) - root.rowGap
+                    + (root.wifi && root.rows.some(ap => ap.askingPassword) ? NihilStyle.s(44) : 0))))
 
     // The keys go down the rows one by one; the list follows them. Above the first row is the head.
     function go(at: int): void {
-        if (at < 0) return backKey.forceActiveFocus()
+        if (at < 0) { if (backKey.visible && head.visible) backKey.forceActiveFocus(); return }
         if (at >= list.count) return
         list.positionViewAtIndex(at, ListView.Contain)
         const slot = list.itemAtIndex(at)
@@ -79,33 +91,46 @@ Item {
 
     Item {
         id: head
+        visible: !root.plain
         width: parent.width
-        height: NihilStyle.s(40)
+        height: NihilStyle.s(34)
 
         NButton {
             id: backKey
+            visible: !root.direct
             anchors.verticalCenter: parent.verticalCenter
-            icon: root.direct ? "close" : "chevron_left"
-            radius: width / 2
-            Accessible.name: Translation.tr(root.direct ? "Close" : "Back")
+            width: NihilStyle.s(32)
+            height: width
+            tone: "transparent"
+            icon: "chevron_left"
+            Accessible.name: Translation.tr("Back")
             onClicked: root.back()
         }
-        NText {
-            anchors.left: backKey.right
-            anchors.leftMargin: NihilStyle.s(8)
-            anchors.right: radio.visible ? radio.left : parent.right
-            anchors.verticalCenter: parent.verticalCenter
+        NHead {
             visible: !root.sound
-            text: root.ethernet ? Translation.tr("Ethernet") : root.battery ? Translation.tr("Battery") : root.wifi ? Translation.tr("Wi-Fi") : Translation.tr("Bluetooth")
-            font.pixelSize: NihilStyle.textLarge
-            font.weight: Font.Medium
+            x: root.direct ? NihilStyle.s(2) : backKey.width + NihilStyle.s(4)
+            width: parent.width - x
+            height: parent.height
+            title: root.ethernet ? Translation.tr("Ethernet") : root.battery ? Translation.tr("Battery")
+                : root.wifi ? Translation.tr("Wi-Fi") : Translation.tr("Bluetooth")
+            note: root.searching ? Translation.tr("Searching") : ""
+            NSwitch {
+                visible: root.wifi || root.bluetooth
+                anchors.verticalCenter: parent.verticalCenter
+                on: root.wifi ? Network.wifiEnabled : (root.adapter?.enabled ?? false)
+                onToggled: {
+                    if (root.wifi)
+                        Network.enableWifi(!Network.wifiEnabled)
+                    else if (root.adapter)
+                        root.adapter.enabled = !root.adapter.enabled
+                }
+            }
         }
         NSegmented {
-            anchors.left: backKey.right
-            anchors.leftMargin: NihilStyle.s(8)
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
             visible: root.sound
+            x: root.direct ? 0 : backKey.width + NihilStyle.s(6)
+            width: parent.width - x
+            height: parent.height
             options: [
                 { value: "output", label: Translation.tr("Output") },
                 { value: "input", label: Translation.tr("Input") }
@@ -113,68 +138,69 @@ Item {
             current: root.page
             onPicked: value => root.picked(value)
         }
-        NSwitch {
-            id: radio
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            visible: root.wifi || root.bluetooth
-            on: root.wifi ? Network.wifiEnabled : (root.adapter?.enabled ?? false)
-            onToggled: {
-                if (root.wifi)
-                    Network.enableWifi(!Network.wifiEnabled)
-                else if (root.adapter)
-                    root.adapter.enabled = !root.adapter.enabled
-            }
-        }
     }
 
-    Row {
+    NLevel {
         id: volume
-        anchors.top: head.bottom
-        anchors.topMargin: NihilStyle.s(12)
+        visible: root.leveled
+        y: root.headRoom
         width: parent.width
-        height: visible ? NihilStyle.s(48) : 0
-        spacing: NihilStyle.s(10)
-        visible: root.direct && root.sound
-        NButton {
-            id: muteKey
-            anchors.verticalCenter: parent.verticalCenter
-            icon: root.page === "input" ? (root.muted ? "mic_off" : "mic") : (root.muted ? "volume_off" : "volume_up")
-            highlighted: root.muted
-            enabled: Boolean(root.audioDevice?.audio)
-            Accessible.name: Translation.tr("Mute")
-            onClicked: if (root.audioDevice?.audio) root.audioDevice.audio.muted = !root.muted
-        }
-        NSlider {
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(0, parent.width - muteKey.width - percent.width - parent.spacing * 2)
-            name: Translation.tr("Volume")
-            value: root.muted ? 0 : (root.audioDevice?.audio?.volume ?? 0)
-            enabled: Boolean(root.audioDevice?.audio)
-            onMoved: value => {
-                if (root.page === "output") Audio.setSinkVolume(value)
-                else if (root.audioDevice?.audio) root.audioDevice.audio.volume = value
-            }
-        }
-        NText {
-            id: percent
-            anchors.verticalCenter: parent.verticalCenter
-            text: Math.round((root.muted ? 0 : root.audioDevice?.audio?.volume ?? 0) * 100) + "%"
-            figures: true
-            color: NihilStyle.textSecondary
+        keyed: true
+        glyph: root.page === "input" ? (root.muted ? "mic_off" : "mic") : (root.muted ? "volume_off" : "volume_up")
+        name: root.page === "input" ? Translation.tr("Microphone") : Translation.tr("Volume")
+        value: root.audioDevice?.audio?.volume ?? 0
+        off: root.muted
+        enabled: Boolean(root.audioDevice?.audio)
+        onTapped: if (root.audioDevice?.audio) root.audioDevice.audio.muted = !root.muted
+        onMoved: value => {
+            if (root.page === "output") Audio.setSinkVolume(value)
+            else if (root.audioDevice?.audio) root.audioDevice.audio.volume = value
         }
     }
 
+    // The cable: whether it carries anything, and what.
     Column {
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: head.bottom
-        anchors.topMargin: NihilStyle.s(24)
-        spacing: NihilStyle.s(16)
+        id: cable
+        y: root.headRoom
+        width: parent.width
+        spacing: NihilStyle.s(12)
         visible: root.ethernet
-        NIcon { text: "lan"; size: NihilStyle.s(42); color: NihilStyle.accent }
-        NDisplay { width: parent.width; size: NihilStyle.s(32); text: Network.online ? Translation.tr("Connected") : Translation.tr("Offline") }
-        NText { width: parent.width; wrapMode: Text.Wrap; text: Network.networkName || Network.offlineReason || Translation.tr("Ethernet"); color: NihilStyle.textSecondary }
+        Item {
+            width: parent.width
+            height: NihilStyle.s(60)
+            Rectangle {
+                anchors.fill: parent
+                radius: NihilStyle.radiusCard
+                color: NihilStyle.fill
+            }
+            NIcon {
+                id: plug
+                x: NihilStyle.s(16)
+                anchors.verticalCenter: parent.verticalCenter
+                text: "lan"
+                size: NihilStyle.s(22)
+                color: Network.online ? NihilStyle.accent : NihilStyle.textTertiary
+            }
+            Column {
+                anchors.left: plug.right
+                anchors.leftMargin: NihilStyle.s(12)
+                anchors.right: parent.right
+                anchors.rightMargin: NihilStyle.s(14)
+                anchors.verticalCenter: parent.verticalCenter
+                NText {
+                    width: parent.width
+                    text: Network.online ? Translation.tr("Connected") : Translation.tr("Offline")
+                    font.weight: Font.Medium
+                }
+                NText {
+                    width: parent.width
+                    visible: text.length > 0
+                    text: Network.networkName || Network.offlineReason
+                    font.pixelSize: NihilStyle.textSmall
+                    color: NihilStyle.textSecondary
+                }
+            }
+        }
         NButton {
             width: parent.width
             icon: "gear"
@@ -183,39 +209,54 @@ Item {
         }
     }
 
+    // The battery: its dial, how long it lasts and the power mode.
     Column {
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: head.bottom
-        anchors.topMargin: NihilStyle.s(24)
-        spacing: NihilStyle.s(16)
+        id: power
+        y: root.headRoom
+        width: parent.width
+        spacing: NihilStyle.s(12)
         visible: root.battery
-        NIcon { text: Battery.isCharging ? "battery_charging_full" : "battery_full"; size: NihilStyle.s(40); color: Battery.isLowAndNotCharging ? NihilStyle.danger : NihilStyle.accent }
-        NDisplay { width: parent.width; size: NihilStyle.s(62); text: Math.round(Battery.percentage * 100) + "%" }
-        NText {
+        Item {
             width: parent.width
-            text: {
-                if (Battery.isFull) return Translation.tr("Fully charged")
-                const seconds = Battery.isCharging ? Battery.timeToFull : Battery.timeToEmpty
-                if (!(seconds > 0)) return Battery.isCharging ? Translation.tr("Charging") : Translation.tr("On battery")
-                const minutes = Math.round(seconds / 60)
-                const duration = minutes >= 60 ? Translation.tr("%1 h %2 min").arg(Math.floor(minutes / 60)).arg(minutes % 60)
-                    : Translation.tr("%1 min").arg(minutes)
-                return Battery.isCharging ? Translation.tr("%1, full in %2").arg(Translation.tr("Charging")).arg(duration)
-                    : Translation.tr("%1, %2 left").arg(Translation.tr("On battery")).arg(duration)
+            height: charge.height
+            NDial {
+                id: charge
+                width: NihilStyle.s(104)
+                height: width
+                handled: false
+                word: Translation.tr("Battery")
+                glyph: Battery.isCharging ? "battery_charging_full" : "battery_full"
+                fillColor: Battery.isLowAndNotCharging ? NihilStyle.danger : NihilStyle.accent
+                value: Battery.percentage
             }
-            color: NihilStyle.textSecondary
-        }
-        Rectangle {
-            width: parent.width
-            height: NihilStyle.s(6)
-            radius: height / 2
-            color: NihilStyle.fillHover
-            Rectangle {
-                width: parent.width * Math.max(0, Math.min(1, Battery.percentage))
-                height: parent.height
-                radius: height / 2
-                color: Battery.isLowAndNotCharging ? NihilStyle.danger : NihilStyle.accent
+            Column {
+                anchors.left: charge.right
+                anchors.leftMargin: NihilStyle.s(16)
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: NihilStyle.s(2)
+                NText {
+                    width: parent.width
+                    text: Battery.isFull ? Translation.tr("Fully charged") : Battery.isCharging ? Translation.tr("Charging") : Translation.tr("On battery")
+                    font.pixelSize: NihilStyle.textLarge
+                    font.weight: Font.Medium
+                }
+                NText {
+                    width: parent.width
+                    visible: text.length > 0
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
+                    text: {
+                        const seconds = Battery.isCharging ? Battery.timeToFull : Battery.timeToEmpty
+                        if (Battery.isFull || !(seconds > 0)) return ""
+                        const minutes = Math.round(seconds / 60)
+                        const left = minutes >= 60 ? Translation.tr("%1 h %2 min").arg(Math.floor(minutes / 60)).arg(minutes % 60)
+                            : Translation.tr("%1 min").arg(minutes)
+                        return Battery.isCharging ? Translation.tr("Full in %1").arg(left) : Translation.tr("%1 left").arg(left)
+                    }
+                    font.pixelSize: NihilStyle.textSmall
+                    color: NihilStyle.textSecondary
+                }
             }
         }
         NButton {
@@ -223,6 +264,7 @@ Item {
             visible: powerProfile.available
             icon: powerProfile.icon
             label: powerProfile.statusText === "Power Saver" ? Translation.tr("Saver") : powerProfile.statusText === "Performance" ? Translation.tr("Performance") : Translation.tr("Balanced")
+            Accessible.description: Translation.tr("Power mode")
             onClicked: powerProfile.mainAction()
         }
     }
@@ -231,15 +273,15 @@ Item {
         id: list
         visible: !root.ethernet && !root.battery
         x: -root.room
-        y: (volume.visible ? volume.y + volume.height : head.height) + NihilStyle.spacing - root.room
+        y: Math.round(root.headRoom + (root.leveled ? volume.height + NihilStyle.s(10) : 0)) - root.room
         width: parent.width + root.room * 2
-        height: parent.height - y
+        height: parent.height - y + root.room
         leftMargin: root.room
         rightMargin: root.room
         topMargin: root.room
         bottomMargin: root.room
         clip: true
-        spacing: NihilStyle.spacing
+        spacing: root.rowGap
         boundsBehavior: Flickable.StopAtBounds
         model: root.rows
 
@@ -263,8 +305,8 @@ Item {
             id: waiting
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.searching ? "restart" : root.wifi ? "wifi_off" : root.bluetooth ? "bluetooth_disabled" : "speaker"
-            size: NihilStyle.s(30)
-            color: NihilStyle.textSecondary
+            size: NihilStyle.s(26)
+            color: NihilStyle.textTertiary
 
             RotationAnimator on rotation {
                 running: root.searching && waiting.visible
@@ -286,81 +328,6 @@ Item {
         }
     }
 
-    // The row every list shares: a glyph, a name over one line, marked while in use.
-    component Line: Item {
-        id: line
-
-        property string glyph: ""
-        property string name: ""
-        property string note: ""
-        property bool current: false
-
-        signal tapped()
-        // Up or Down by one, or nought when the line takes the keys and the list should bring it into sight.
-        signal walked(int by)
-
-        width: parent?.width ?? 0
-        height: NihilStyle.s(60)
-        activeFocusOnTab: true
-        Keys.onSpacePressed: line.tapped()
-        Keys.onReturnPressed: line.tapped()
-        Keys.onUpPressed: line.walked(-1)
-        Keys.onDownPressed: line.walked(1)
-        onActiveFocusChanged: if (line.activeFocus) line.walked(0)
-        Accessible.role: Accessible.Button
-        Accessible.name: line.name
-        Accessible.description: line.note
-        Accessible.checkable: true
-        Accessible.checked: line.current
-
-        Rectangle {
-            anchors.fill: parent
-            radius: height / 2
-            color: line.current ? NihilStyle.accent : press.containsMouse ? NihilStyle.fillHover : NihilStyle.fill
-            Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
-        }
-
-        MouseArea {
-            id: press
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: line.tapped()
-        }
-        NIcon {
-            id: lineGlyph
-            x: NihilStyle.s(20)
-            anchors.verticalCenter: parent.verticalCenter
-            text: line.glyph
-            size: NihilStyle.s(20)
-            color: line.current ? NihilStyle.accentText : NihilStyle.text
-        }
-        Column {
-            anchors.left: lineGlyph.right
-            anchors.leftMargin: NihilStyle.s(14)
-            anchors.right: parent.right
-            anchors.rightMargin: NihilStyle.s(22)
-            anchors.verticalCenter: parent.verticalCenter
-
-            NText {
-                width: parent.width
-                text: line.name
-                elide: Text.ElideRight
-                font.weight: Font.Medium
-                color: line.current ? NihilStyle.accentText : NihilStyle.text
-            }
-            NText {
-                width: parent.width
-                visible: line.note.length > 0
-                text: line.note
-                elide: Text.ElideRight
-                font.pixelSize: NihilStyle.textSmall
-                color: line.current ? Qt.alpha(NihilStyle.accentText, 0.72) : NihilStyle.textSecondary
-            }
-        }
-        NFocusRing { round: height / 2 }
-    }
-
     Component {
         id: wifiRow
 
@@ -373,7 +340,7 @@ Item {
             width: root.lane
             spacing: NihilStyle.s(2)
 
-            Line {
+            NLine {
                 id: netLine
                 width: net.width
                 onWalked: by => root.walk(net, by)
@@ -395,6 +362,7 @@ Item {
                 id: pass
                 visible: net.entry?.askingPassword ?? false
                 width: net.width
+                height: NihilStyle.s(40)
                 glyph: "password"
                 placeholder: Translation.tr("Password for %1").arg(net.entry?.ssid ?? "")
                 echoMode: TextInput.Password
@@ -408,7 +376,7 @@ Item {
     Component {
         id: deviceRow
 
-        Line {
+        NLine {
             id: device
 
             property var entry: null
@@ -439,7 +407,7 @@ Item {
     Component {
         id: soundRow
 
-        Line {
+        NLine {
             id: node
 
             property var entry: null

@@ -18,8 +18,6 @@ Item {
 
     readonly property string position: Config.options?.nihil?.osd?.position ?? "bottom"
     readonly property bool enabled_: root.position !== "off"
-    readonly property bool atStart: root.position.endsWith("Left")
-    readonly property bool atEnd: root.position.endsWith("Right")
     readonly property int holdMs: Config.options?.nihil?.osd?.holdMs ?? 1400
 
     property string kind: "volume"
@@ -35,11 +33,9 @@ Item {
     readonly property string glyph: root.kind === "brightness" ? "light_mode"
         : (root.muted || root.level <= 0) ? "volume_off"
         : root.level < 0.5 ? "volume_down" : "volume_up"
-    // Where the needle stands on the tag: the sheet's light gathers under it.
-    readonly property real needle: ruler.x + ruler.width * NihilStyle.clamp(root.level, 0, 1)
 
-    implicitWidth: NihilStyle.s(420)
-    implicitHeight: NihilStyle.s(72)
+    implicitWidth: NihilStyle.s(300)
+    implicitHeight: NihilStyle.s(52)
     width: implicitWidth
     height: implicitHeight
 
@@ -86,36 +82,20 @@ Item {
         }
     }
 
-    NIcon {
-        id: mark
-        x: NihilStyle.s(22)
+    NLevel {
+        x: NihilStyle.s(10)
+        width: parent.width - x - NihilStyle.s(18)
         anchors.verticalCenter: parent.verticalCenter
-        text: root.glyph
-        size: NihilStyle.s(20)
-        color: root.muted ? NihilStyle.danger : NihilStyle.text
-    }
-    NSlider {
-        id: ruler
-        x: mark.x + mark.width + NihilStyle.s(12)
-        anchors.verticalCenter: parent.verticalCenter
-        width: parent.width - x - NihilStyle.s(76)
-        height: NihilStyle.s(24)
-        weight: NihilStyle.s(8)
-        knob: false
+        keyed: root.kind === "volume"
+        glyph: root.glyph
+        off: root.muted
+        figureSize: NihilStyle.s(18)
         name: root.kind === "volume" ? Translation.tr("Sound") : Translation.tr("Brightness")
         value: root.level
+        onTapped: if (Audio.sink?.audio) Audio.sink.audio.muted = !root.muted
         onMoved: value => {
             if (root.kind === "volume") Audio.setSinkVolume(value)
             else root.monitor?.setBrightness(Math.max(0.01, value))
         }
-    }
-    NText {
-        anchors.right: parent.right
-        anchors.rightMargin: NihilStyle.s(22)
-        anchors.verticalCenter: parent.verticalCenter
-        text: Math.round(root.level * 100)
-        figures: true
-        font.pixelSize: NihilStyle.s(26)
-        font.weight: Font.ExtraLight
     }
 }

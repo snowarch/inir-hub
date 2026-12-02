@@ -451,5 +451,16 @@
   "Unfold": "展开",
   "Fade": "淡入",
   "At once": "立即",
-  "The dashboard, menus and popups": "仪表板、菜单和弹出窗口"
+  "The dashboard, menus and popups": "仪表板、菜单和弹出窗口",
+  "Go to window": "转到窗口",
+  "Hide every background": "隐藏所有背景",
+  "Keys": "按键",
+  "No options available": "没有可用选项",
+  "Power mode": "电源模式",
+  "Search widgets": "搜索小组件",
+  "Searching": "正在搜索",
+  "Show every background": "显示所有背景",
+  "Snap to grid: off": "吸附到网格：关",
+  "Snap to grid: on": "吸附到网格：开",
+  "System monitor": "系统监视器"
 }

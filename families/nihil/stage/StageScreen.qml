@@ -201,13 +201,14 @@ Scope {
             height: Math.min(dashboardLoader.item?.implicitHeight ?? 0, dashboardBox.roomHeight)
             readonly property real span: stage.vertical ? chassis.height : chassis.width
             readonly property string alignment: stage.nihil?.dashboard?.alignment ?? "center"
-            readonly property real along: stage.individual && stage.barAnchor >= 0 ? stage.barAnchor
+            readonly property real target: stage.individual && stage.barAnchor >= 0 ? stage.barAnchor
                 : stage.individual || dashboardBox.alignment === "center" ? dashboardBox.span / 2
                 : dashboardBox.alignment === "start" ? 0 : dashboardBox.span
+            property real along: dashboardBox.target
             x: stage.edge === "left" ? dashboardBox.lead : stage.edge === "right" ? chassis.width - dashboardBox.lead - width
-                : Math.max(chassis.gap, Math.min(chassis.width - width - chassis.gap, along - width / 2))
+                : Math.round(Math.max(chassis.gap, Math.min(chassis.width - width - chassis.gap, along - width / 2)))
             y: stage.edge === "top" ? dashboardBox.lead : stage.edge === "bottom" ? chassis.height - dashboardBox.lead - height
-                : Math.max(chassis.gap, Math.min(chassis.height - height - chassis.gap, along - height / 2))
+                : Math.round(Math.max(chassis.gap, Math.min(chassis.height - height - chassis.gap, along - height / 2)))
             visible: dashboardShown.value > 0.01
             // A rising pane grows out of the bar's side and comes the last few pixels from it.
             opacity: dashboardShown.fade
@@ -217,6 +218,7 @@ Scope {
                 x: stage.edge === "left" ? -dashboardShown.lift : stage.edge === "right" ? dashboardShown.lift : 0
                 y: stage.edge === "top" ? -dashboardShown.lift : stage.edge === "bottom" ? dashboardShown.lift : 0
             }
+            Behavior on along { enabled: dashboardShown.value > 0.98; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
             Behavior on width { enabled: dashboardShown.value > 0.98; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
             Behavior on height { enabled: dashboardShown.value > 0.98; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
 

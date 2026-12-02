@@ -441,5 +441,16 @@
   "Unfold": "Unfold",
   "Fade": "Fade",
   "At once": "At once",
-  "The dashboard, menus and popups": "The dashboard, menus and popups"
+  "The dashboard, menus and popups": "The dashboard, menus and popups",
+  "Go to window": "Go to window",
+  "Hide every background": "Hide every background",
+  "Keys": "Keys",
+  "No options available": "No options available",
+  "Power mode": "Power mode",
+  "Search widgets": "Search widgets",
+  "Searching": "Searching",
+  "Show every background": "Show every background",
+  "Snap to grid: off": "Snap to grid: off",
+  "Snap to grid: on": "Snap to grid: on",
+  "System monitor": "System monitor"
 }

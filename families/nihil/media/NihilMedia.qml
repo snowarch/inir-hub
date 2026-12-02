@@ -8,20 +8,27 @@ import qs.modules.common
 import qs.services
 import qs.modules.nihil.style
 
-// Media: what plays, as large as the dashboard allows. The cover stands on a glow of its own colours; beside it the title,
-// the timeline, the keys and the players there are to switch between.
+// Media: what plays. The cover stands on a glow of its own colours, with the title, the timeline, the keys, the sound and
+// the players there are to switch between. A panel of its own puts the cover beside the title; the dashboard sets it large
+// beside the rest.
 FocusScope {
     id: root
 
     property var screen: null
     property bool open: false
+    property bool slim: false
+
+    readonly property bool narrow: root.slim || root.width < NihilStyle.s(600)
+    readonly property real idealWidth: NihilStyle.s(348)
+    readonly property real idealHeight: root.player ? about.implicitHeight + root.pad * 2 + (root.narrow ? cover.height + NihilStyle.s(16) : 0)
+        : NihilStyle.s(176)
 
     readonly property var player: MprisController.activePlayer
     readonly property var players: MprisController.displayPlayers.length > 0 ? MprisController.displayPlayers : MprisController.players
     readonly property real length: MprisController.lengthOf(root.player)
     property real position: 0
     readonly property string art: MprisController.artUrlOf(root.player) || (root.player?.trackArtUrl ?? "")
-    readonly property real pad: NihilStyle.s(28)
+    readonly property real pad: NihilStyle.s(root.narrow ? 16 : 24)
 
 
     function clock(seconds: real): string {
@@ -74,6 +81,7 @@ FocusScope {
     // Nothing plays.
     NEmpty {
         anchors.centerIn: parent
+        width: Math.min(parent.width - root.pad * 2, NihilStyle.s(300))
         visible: !root.player
         icon: "music"
         title: Translation.tr("Nothing playing")
@@ -88,17 +96,16 @@ FocusScope {
         // The cover.
         Rectangle {
             id: cover
-            width: Math.min(parent.height, parent.width * 0.44)
+            width: root.narrow ? NihilStyle.s(84) : Math.round(Math.min(parent.height, parent.width * 0.44, NihilStyle.s(300)))
             height: width
-            anchors.verticalCenter: parent.verticalCenter
-            radius: NihilStyle.radiusCard
+            y: root.narrow ? 0 : Math.round((parent.height - height) / 2)
+            radius: root.narrow ? NihilStyle.radiusSmall : NihilStyle.radiusCard
             color: NihilStyle.fillHover
-            clip: true
             NIcon {
                 anchors.centerIn: parent
                 visible: artImage.status !== Image.Ready
                 text: "music"
-                size: NihilStyle.s(56)
+                size: Math.round(cover.width * 0.32)
                 color: NihilStyle.textTertiary
             }
             Image {
@@ -108,11 +115,16 @@ FocusScope {
                 sourceSize: Qt.size(width * 2, height * 2)
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
-                layer.enabled: true
-                layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: coverMask
-                }
+                visible: false
+            }
+            MultiEffect {
+                anchors.fill: parent
+                source: artImage
+                visible: artImage.status === Image.Ready
+                maskEnabled: true
+                maskSource: coverMask
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1
             }
             Rectangle {
                 id: coverMask
@@ -120,6 +132,7 @@ FocusScope {
                 radius: parent.radius
                 visible: false
                 layer.enabled: true
+                layer.smooth: true
             }
             // The edge of the glass the cover sits under.
             Rectangle {
@@ -131,16 +144,48 @@ FocusScope {
             }
         }
 
+        // Beside the cover in a panel of its own: what plays and where.
+        Column {
+            id: title
+            visible: root.narrow
+            anchors.left: cover.right
+            anchors.leftMargin: NihilStyle.s(14)
+            anchors.right: parent.right
+            anchors.verticalCenter: cover.verticalCenter
+            spacing: NihilStyle.s(2)
+            NText {
+                width: parent.width
+                text: root.player?.identity ?? ""
+                font.pixelSize: NihilStyle.textCaption
+                color: NihilStyle.textTertiary
+            }
+            NText {
+                width: parent.width
+                text: MprisController.titleOf(root.player) || Translation.tr("Unknown title")
+                font.pixelSize: NihilStyle.textLarge
+                font.weight: Font.DemiBold
+                wrapMode: Text.Wrap
+                maximumLineCount: 2
+            }
+            NText {
+                width: parent.width
+                text: MprisController.artistOf(root.player)
+                visible: text.length > 0
+                font.pixelSize: NihilStyle.textSmall
+                color: NihilStyle.textSecondary
+            }
+        }
+
         Column {
             id: about
-            anchors.left: cover.right
-            anchors.leftMargin: root.pad
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: NihilStyle.s(18)
+            x: root.narrow ? 0 : cover.width + root.pad
+            y: root.narrow ? cover.height + NihilStyle.s(16) : Math.round((parent.height - height) / 2)
+            width: parent.width - x
+            spacing: NihilStyle.s(root.narrow ? 14 : 18)
 
             Column {
                 width: parent.width
+                visible: !root.narrow
                 spacing: NihilStyle.s(4)
                 NText {
                     width: parent.width
@@ -151,6 +196,7 @@ FocusScope {
                 }
                 NDisplay {
                     width: parent.width
+                    size: NihilStyle.s(30)
                     text: MprisController.titleOf(root.player) || Translation.tr("Unknown title")
                     maximumLineCount: 2
                     wrapMode: Text.Wrap
@@ -158,7 +204,6 @@ FocusScope {
                 NText {
                     width: parent.width
                     text: [MprisController.artistOf(root.player), root.player?.trackAlbum ?? ""].filter(part => String(part).length > 0).join(" · ")
-                    font.pixelSize: NihilStyle.textLarge
                     color: NihilStyle.textSecondary
                 }
             }
@@ -167,16 +212,16 @@ FocusScope {
             Column {
                 width: parent.width
                 visible: root.length > 0
-                spacing: NihilStyle.s(6)
-                NSlider {
+                spacing: NihilStyle.s(4)
+                NRuler {
                     width: parent.width
-                    height: NihilStyle.s(10)
+                    height: NihilStyle.s(20)
                     from: 0
                     to: Math.max(1, root.length)
                     stepSize: 0
                     value: root.position
                     name: Translation.tr("Position")
-                    enabled: root.player?.canSeek ?? false
+                    handled: root.player?.canSeek ?? false
                     onSeekRequested: value => {
                         MprisController.seek(root.player, value)
                         root.position = value
@@ -199,10 +244,14 @@ FocusScope {
             // The keys.
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: NihilStyle.s(14)
+                spacing: NihilStyle.s(root.narrow ? 8 : 12)
                 NButton {
                     anchors.verticalCenter: parent.verticalCenter
+                    width: NihilStyle.s(34)
+                    height: width
+                    tone: "transparent"
                     icon: "shuffle"
+                    iconSize: NihilStyle.s(16)
                     visible: root.player?.shuffleSupported ?? false
                     highlighted: root.player?.shuffle ?? false
                     Accessible.name: Translation.tr("Shuffle")
@@ -210,37 +259,41 @@ FocusScope {
                 }
                 NButton {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: NihilStyle.s(48)
+                    width: NihilStyle.s(42)
                     height: width
                     icon: "previous"
-                    iconSize: NihilStyle.s(22)
+                    iconSize: NihilStyle.s(20)
                     enabled: root.player?.canGoPrevious ?? false
                     Accessible.name: Translation.tr("Previous")
                     onClicked: root.player?.previous()
                 }
                 NButton {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: NihilStyle.s(68)
+                    width: NihilStyle.s(root.narrow ? 54 : 62)
                     height: width
                     highlighted: true
                     icon: root.player?.isPlaying ? "pause" : "play"
-                    iconSize: NihilStyle.s(28)
+                    iconSize: NihilStyle.s(24)
                     Accessible.name: root.player?.isPlaying ? Translation.tr("Pause") : Translation.tr("Play")
                     onClicked: root.player?.togglePlaying()
                 }
                 NButton {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: NihilStyle.s(48)
+                    width: NihilStyle.s(42)
                     height: width
                     icon: "next"
-                    iconSize: NihilStyle.s(22)
+                    iconSize: NihilStyle.s(20)
                     enabled: root.player?.canGoNext ?? false
                     Accessible.name: Translation.tr("Next")
                     onClicked: root.player?.next()
                 }
                 NButton {
                     anchors.verticalCenter: parent.verticalCenter
+                    width: NihilStyle.s(34)
+                    height: width
+                    tone: "transparent"
                     icon: "restart"
+                    iconSize: NihilStyle.s(16)
                     visible: root.player?.loopSupported ?? false
                     highlighted: (root.player?.loopState ?? MprisLoopState.None) !== MprisLoopState.None
                     Accessible.name: Translation.tr("Repeat")
@@ -250,29 +303,17 @@ FocusScope {
             }
 
             // The sound, for the whole machine.
-            Row {
+            NLevel {
                 width: parent.width
-                spacing: NihilStyle.s(12)
-                NIcon {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: (Audio.sink?.audio?.muted ?? false) ? "volume_mute" : "volume_down"
-                    size: NihilStyle.s(18)
-                    color: NihilStyle.textSecondary
-                }
-                NSlider {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - NihilStyle.s(60)
-                    height: NihilStyle.s(10)
-                    value: Audio.sink?.audio?.volume ?? 0
-                    name: Translation.tr("Volume")
-                    onMoved: value => { if (Audio.sink?.audio) Audio.sink.audio.volume = value }
-                }
-                NIcon {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "volume_up"
-                    size: NihilStyle.s(18)
-                    color: NihilStyle.textSecondary
-                }
+                keyed: true
+                figureSize: NihilStyle.s(16)
+                glyph: (Audio.sink?.audio?.muted ?? false) ? "volume_off" : "volume_up"
+                name: Translation.tr("Volume")
+                value: Audio.sink?.audio?.volume ?? 0
+                off: Audio.sink?.audio?.muted ?? false
+                enabled: Boolean(Audio.sink?.audio)
+                onTapped: if (Audio.sink?.audio) Audio.sink.audio.muted = !Audio.sink.audio.muted
+                onMoved: value => Audio.setSinkVolume(value)
             }
 
             // Every player there is; the one on show is solid.
@@ -284,9 +325,10 @@ FocusScope {
                     model: root.players
                     NButton {
                         required property var modelData
+                        height: NihilStyle.s(30)
                         label: modelData?.identity ?? ""
                         icon: modelData?.isPlaying ? "play" : "pause"
-                        iconSize: NihilStyle.s(14)
+                        iconSize: NihilStyle.s(13)
                         highlighted: modelData === root.player
                         onClicked: MprisController.setActivePlayer(modelData)
                     }

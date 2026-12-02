@@ -9,14 +9,21 @@ import qs.modules.common
 import qs.modules.nihil.style
 import qs.modules.nihil.state
 
-// What was copied: the list on one side, the marked entry read in full on the other. The search keeps the keys: the arrows
-// walk the rows, Enter copies the marked one and closes.
+// What was copied: the list, and the marked entry read in full under it in a panel of its own, beside it in the
+// dashboard. The search keeps the keys: the arrows walk the rows, Enter copies the marked one and closes.
 Item {
     id: root
 
     property var screen: null
     property bool open: false
+    property bool slim: false
 
+    readonly property bool narrow: root.slim || root.width < NihilStyle.s(600)
+    readonly property bool filled: Cliphist.entries.length > 0 || (Cliphist.pinned ?? []).length > 0
+    readonly property real idealWidth: NihilStyle.s(400)
+    // The list keeps six rows whatever the search finds, so the panel does not jump while words are typed.
+    readonly property real idealHeight: sheet.inset * 2 + search.height + kinds.height + NihilStyle.s(16)
+        + (root.filled ? (NihilStyle.s(42) * 6 + NihilStyle.s(10) + NihilStyle.s(150)) : NihilStyle.s(132))
 
     property string query: ""
     property string kind: "all"
@@ -74,7 +81,7 @@ Item {
     Item {
         id: sheet
 
-        readonly property real inset: NihilStyle.s(20)
+        readonly property real inset: NihilStyle.s(16)
 
         x: sheet.inset
         y: sheet.inset
@@ -84,13 +91,13 @@ Item {
         // With nothing to show, the list takes the whole page.
         Item {
             id: side
-            width: plate.visible ? NihilStyle.s(400) : sheet.width
-            height: sheet.height
+            width: plate.visible && !root.narrow ? Math.round(sheet.width * 0.46) : sheet.width
+            height: plate.visible && root.narrow ? plate.y - NihilStyle.s(10) : sheet.height
 
             NField {
                 id: search
                 width: side.width
-                height: NihilStyle.s(50)
+                height: NihilStyle.s(40)
                 glyph: "search"
                 placeholder: Translation.tr("Search what you copied")
                 clearable: true
@@ -104,8 +111,9 @@ Item {
 
             NSegmented {
                 id: kinds
-                y: search.height + NihilStyle.s(10)
+                y: search.height + NihilStyle.s(8)
                 width: side.width
+                height: NihilStyle.s(30)
                 options: [
                     { value: "all", label: Translation.tr("All") },
                     { value: "text", label: Translation.tr("Text") },
@@ -121,7 +129,7 @@ Item {
 
             ListView {
                 id: list
-                y: kinds.y + kinds.height + NihilStyle.s(10)
+                y: kinds.y + kinds.height + NihilStyle.s(8)
                 width: side.width
                 height: side.height - y
                 clip: true
@@ -157,13 +165,14 @@ Item {
             id: plate
 
             readonly property var row: root.rows[list.currentIndex] ?? null
-            readonly property real pad: NihilStyle.s(22)
+            readonly property real pad: NihilStyle.s(14)
 
             visible: !!plate.row
-            x: NihilStyle.s(416)
+            x: root.narrow ? 0 : side.width + NihilStyle.s(14)
+            y: root.narrow ? sheet.height - height : 0
             width: sheet.width - x
-            height: sheet.height
-            radius: NihilStyle.r(26)
+            height: root.narrow ? NihilStyle.s(150) : sheet.height
+            radius: NihilStyle.radiusCard
             color: NihilStyle.fill
 
             ClipPreview {
@@ -171,7 +180,7 @@ Item {
                 x: plate.pad
                 y: plate.pad
                 width: plate.width - plate.pad * 2
-                height: plate.height - plate.pad * 2 - actions.height - NihilStyle.s(14)
+                height: plate.height - plate.pad * 2 - actions.height - NihilStyle.s(10)
                 row: plate.row
                 live: root.open
             }
@@ -181,7 +190,7 @@ Item {
                 x: plate.pad
                 y: plate.height - plate.pad - height
                 width: plate.width - plate.pad * 2
-                height: NihilStyle.s(42)
+                height: NihilStyle.s(32)
                 visible: plate.row !== null
 
                 Row {

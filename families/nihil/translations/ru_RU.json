@@ -451,5 +451,16 @@
   "Unfold": "Развёртывание",
   "Fade": "Проявление",
   "At once": "Сразу",
-  "The dashboard, menus and popups": "Панель управления, меню и всплывающие окна"
+  "The dashboard, menus and popups": "Панель управления, меню и всплывающие окна",
+  "Go to window": "Перейти к окну",
+  "Hide every background": "Скрыть все фоны",
+  "Keys": "Клавиши",
+  "No options available": "Нет доступных параметров",
+  "Power mode": "Режим питания",
+  "Search widgets": "Поиск виджетов",
+  "Searching": "Поиск",
+  "Show every background": "Показать все фоны",
+  "Snap to grid: off": "Привязка к сетке: выкл.",
+  "Snap to grid: on": "Привязка к сетке: вкл.",
+  "System monitor": "Системный монитор"
 }

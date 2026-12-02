@@ -10,6 +10,12 @@ NSwitch 1.0 NSwitch.qml
 NSlider 1.0 NSlider.qml
 NDial 1.0 NDial.qml
 NRing 1.0 NRing.qml
+NRuler 1.0 NRuler.qml
+NLevel 1.0 NLevel.qml
+NHead 1.0 NHead.qml
+NTile 1.0 NTile.qml
+NKey 1.0 NKey.qml
+NLine 1.0 NLine.qml
 NSegmented 1.0 NSegmented.qml
 NField 1.0 NField.qml
 NFocusRing 1.0 NFocusRing.qml

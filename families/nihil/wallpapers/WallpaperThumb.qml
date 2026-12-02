@@ -55,8 +55,8 @@ Item {
     ClippingRectangle {
         id: frame
         anchors.fill: parent
-        anchors.margins: NihilStyle.s(5)
-        radius: NihilStyle.r(16)
+        anchors.margins: NihilStyle.s(4)
+        radius: NihilStyle.radiusSmall
         color: NihilStyle.fill
 
         Image {
@@ -80,8 +80,8 @@ Item {
             visible: root.current || root.video
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: NihilStyle.s(7)
-            width: NihilStyle.s(26)
+            anchors.margins: NihilStyle.s(6)
+            width: NihilStyle.s(22)
             height: width
             radius: width / 2
             color: root.current ? NihilStyle.accent : NihilStyle.scrim
@@ -89,7 +89,7 @@ Item {
             NIcon {
                 anchors.centerIn: parent
                 text: root.current ? "check" : "play"
-                size: NihilStyle.s(15)
+                size: NihilStyle.s(13)
                 color: root.current ? NihilStyle.accentText : "#FFFFFF"
             }
         }
@@ -97,8 +97,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        anchors.margins: NihilStyle.s(2)
-        radius: NihilStyle.r(19)
+        anchors.margins: NihilStyle.s(1)
+        radius: NihilStyle.radiusSmall + NihilStyle.s(3)
         color: "transparent"
         border.width: NihilStyle.s(2)
         border.color: NihilStyle.accent

@@ -13,7 +13,8 @@ import qs.modules.nihil.state
 // The dashboard: one pane of glass beside the bar that holds every page of NiHiL. The sidebar lists the pages, the
 // person and the ways out; the rest is the page. The pane keeps one size for every page (`nihil.dashboard.width` and
 // `height`, within the screen), so moving between pages never moves the frame. Alt and a number, or Ctrl and Tab, move
-// between pages from the keyboard, and Ctrl+F searches.
+// between pages from the keyboard, and Ctrl+F searches. An individual panel is the page alone, as large as what it holds
+// (the page's `idealWidth` and `idealHeight`).
 FocusScope {
     id: dashboard
 
@@ -28,9 +29,10 @@ FocusScope {
     property real roomHeight: 900
 
     readonly property var modules: Config.options?.nihil?.modules
-    readonly property bool compact: (Config.options?.nihil?.dashboard?.sidebar ?? "full") === "icons" || dashboard.implicitWidth < NihilStyle.s(920)
-    readonly property real sideWidth: dashboard.individual ? 0 : dashboard.compact ? NihilStyle.s(72) : NihilStyle.s(220)
-    readonly property real pad: NihilStyle.s(10)
+    readonly property bool compact: (Config.options?.nihil?.dashboard?.sidebar ?? "full") === "icons" || dashboard.implicitWidth < NihilStyle.s(800)
+    readonly property real sideWidth: dashboard.individual ? 0 : dashboard.compact ? NihilStyle.s(66) : NihilStyle.s(188)
+    readonly property real pad: dashboard.individual ? 1 : NihilStyle.s(8)
+    readonly property real radius: dashboard.individual ? NihilStyle.radiusPanel : NihilStyle.radiusWindow
 
     function panelOn(id: string): bool { return (Config.options?.enabledPanels ?? []).includes(id) }
     // Every page the dashboard offers, in order; each one can be turned off.
@@ -57,17 +59,12 @@ FocusScope {
     property string carried: ""
     onPageChanged: if (dashboard.page.length > 0) dashboard.carried = dashboard.page
 
-    readonly property var sizes: ({
-        apps: [800, 620],
-        control: dashboard.section === "ethernet" ? [380, 326]
-            : dashboard.section === "battery" ? [380, 360]
-            : dashboard.section.length ? [420, 490] : [660, 560],
-        today: [760, 600], media: [660, 420], focus: [760, 540],
-        clipboard: [720, 520], wallpapers: [920, 620]
-    })
-    readonly property var preferred: dashboard.sizes[dashboard.carried] ?? [660, 520]
-    implicitWidth: Math.min(NihilStyle.s(dashboard.individual ? preferred[0] : Number(Config.options?.nihil?.dashboard?.width ?? 1180)), dashboard.roomWidth)
-    implicitHeight: Math.min(NihilStyle.s(dashboard.individual ? preferred[1] : Number(Config.options?.nihil?.dashboard?.height ?? 680)), dashboard.roomHeight)
+    // Whole pixels, and never against the far edges of a small screen.
+    readonly property var held: pageLoader.item
+    implicitWidth: dashboard.individual ? Math.round(Math.min((dashboard.held?.idealWidth ?? NihilStyle.s(348)) + dashboard.pad * 2, dashboard.roomWidth))
+        : Math.round(Math.min(NihilStyle.s(Number(Config.options?.nihil?.dashboard?.width ?? 960)), dashboard.roomWidth * 0.92))
+    implicitHeight: dashboard.individual ? Math.round(Math.min((dashboard.held?.idealHeight ?? NihilStyle.s(380)) + dashboard.pad * 2, dashboard.roomHeight))
+        : Math.round(Math.min(NihilStyle.s(Number(Config.options?.nihil?.dashboard?.height ?? 600)), dashboard.roomHeight * 0.92))
 
     readonly property alias glass: pane
     // It unfolds out of the bar on `from`: the pane grows from that side and the compositor's blur grows with it, so no
@@ -126,7 +123,7 @@ FocusScope {
         x: dashboard.from === "right" ? dashboard.width - width : 0
         y: dashboard.from === "bottom" ? dashboard.height - height : 0
         visible: dashboard.reach > 0.005
-        radius: NihilStyle.radiusWindow
+        radius: dashboard.radius
         followPointer: true
     }
     // Takes the press, so a click on the pane's glass does not close it.
@@ -139,15 +136,18 @@ FocusScope {
         y: pane.y
         width: pane.width
         height: pane.height
-        clip: dashboard.reach < 1
+        clip: dashboard.reach < 1 || body.width > dashboard.width || body.height > dashboard.height
         Item {
             id: body
             readonly property real arrive: Math.max(0, Math.min(1, dashboard.arrive))
             readonly property real lag: (1 - body.arrive) * NihilStyle.s(8)
-            x: -reveal.x + (dashboard.from === "left" ? -body.lag : dashboard.from === "right" ? body.lag : 0)
-            y: -reveal.y + (dashboard.from === "top" ? -body.lag : dashboard.from === "bottom" ? body.lag : 0)
-            width: dashboard.width
-            height: dashboard.height
+            // The page is laid out once, at the size the pane is on its way to.
+            x: -reveal.x + (dashboard.from === "left" ? -body.lag : dashboard.from === "right" ? dashboard.width - width + body.lag
+                : Math.round((dashboard.width - width) / 2))
+            y: -reveal.y + (dashboard.from === "top" ? -body.lag : dashboard.from === "bottom" ? dashboard.height - height + body.lag
+                : Math.round((dashboard.height - height) / 2))
+            width: dashboard.implicitWidth
+            height: dashboard.implicitHeight
             opacity: body.arrive
 
             // The side: the pages, then the person and the ways out.
@@ -161,24 +161,24 @@ FocusScope {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: NihilStyle.radiusWindow - dashboard.pad
+                    radius: dashboard.radius - dashboard.pad
                     color: NihilStyle.fill
                 }
 
                 Column {
                     id: nav
                     x: NihilStyle.s(8)
-                    y: NihilStyle.s(12)
+                    y: NihilStyle.s(dashboard.compact ? 8 : 10)
                     width: parent.width - NihilStyle.s(16)
                     spacing: NihilStyle.s(2)
 
                     // NiHiL's name over its pages.
                     Row {
                         visible: !dashboard.compact
-                        height: NihilStyle.s(40)
-                        leftPadding: NihilStyle.s(8)
+                        height: NihilStyle.s(38)
+                        leftPadding: NihilStyle.s(10)
                         spacing: NihilStyle.s(10)
-                        NLogo { anchors.verticalCenter: parent.verticalCenter; size: NihilStyle.s(22) }
+                        NLogo { anchors.verticalCenter: parent.verticalCenter; size: NihilStyle.s(20) }
                         NText {
                             anchors.verticalCenter: parent.verticalCenter
                             text: "NiHiL"
@@ -186,7 +186,7 @@ FocusScope {
                             font.weight: Font.DemiBold
                         }
                     }
-                    Item { visible: !dashboard.compact; width: 1; height: NihilStyle.s(6) }
+                    Item { visible: !dashboard.compact; width: 1; height: NihilStyle.s(4) }
 
                     Repeater {
                         model: dashboard.individual ? [] : dashboard.entries
@@ -197,7 +197,7 @@ FocusScope {
                             readonly property bool chosen: dashboard.page === row.modelData.id
                             readonly property color foreground: row.chosen ? NihilStyle.accentText : NihilStyle.text
                             width: nav.width
-                            height: NihilStyle.s(42)
+                            height: NihilStyle.s(dashboard.compact ? 42 : 38)
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             Accessible.role: Accessible.PageTab
@@ -210,26 +210,27 @@ FocusScope {
                                 Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
                             }
                             NIcon {
-                                x: dashboard.compact ? (parent.width - width) / 2 : NihilStyle.s(14)
+                                x: dashboard.compact ? Math.round((parent.width - width) / 2) : NihilStyle.s(12)
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: row.modelData.glyph
-                                size: NihilStyle.s(19)
+                                size: NihilStyle.s(18)
                                 color: row.foreground
                             }
                             NText {
                                 visible: !dashboard.compact
-                                x: NihilStyle.s(46)
+                                x: NihilStyle.s(42)
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: parent.width - x - NihilStyle.s(40)
+                                width: parent.width - x - (stroke.visible ? stroke.implicitWidth + NihilStyle.s(20) : NihilStyle.s(12))
                                 text: row.modelData.name
                                 font.weight: row.chosen ? Font.DemiBold : Font.Medium
                                 color: row.foreground
                             }
                             // Its key, once the pointer is on it.
                             NText {
-                                visible: !dashboard.compact && row.index < 9 && (row.containsMouse || row.chosen)
+                                id: stroke
+                                visible: !dashboard.compact && row.index < 9 && row.containsMouse
                                 anchors.right: parent.right
-                                anchors.rightMargin: NihilStyle.s(14)
+                                anchors.rightMargin: NihilStyle.s(12)
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: "Alt " + (row.index + 1)
                                 font.pixelSize: NihilStyle.textCaption
@@ -254,7 +255,7 @@ FocusScope {
                         spacing: NihilStyle.s(10)
                         ClippingRectangle {
                             id: avatar
-                            width: NihilStyle.s(34)
+                            width: NihilStyle.s(30)
                             height: width
                             radius: width / 2
                             color: NihilStyle.fillHover
@@ -277,10 +278,11 @@ FocusScope {
                         }
                         Column {
                             anchors.verticalCenter: parent.verticalCenter
-                            width: parent.width - avatar.width - NihilStyle.s(20)
+                            width: parent.width - avatar.width - NihilStyle.s(18)
                             NText {
                                 width: parent.width
                                 text: SystemInfo.displayName || SystemInfo.username
+                                font.pixelSize: NihilStyle.textSmall
                                 font.weight: Font.Medium
                             }
                             NText {
@@ -292,21 +294,26 @@ FocusScope {
                         }
                     }
 
-                    Flow {
+                    Grid {
+                        id: exits
+                        readonly property real slot: dashboard.compact ? width : Math.floor((width - spacing * 2) / 3)
                         width: parent.width
-                        spacing: NihilStyle.s(6)
+                        columns: dashboard.compact ? 1 : 3
+                        spacing: NihilStyle.s(4)
                         NButton {
+                            width: exits.slot
                             icon: "gear"
-                            label: dashboard.compact ? "" : Translation.tr("Settings")
-                            width: dashboard.compact ? parent.width : implicitWidth
+                            tone: dashboard.compact ? "transparent" : NihilStyle.fill
+                            Accessible.name: Translation.tr("Settings")
                             onClicked: {
                                 NihilState.dismiss()
                                 Quickshell.execDetached([Quickshell.shellPath("scripts/inir"), "settings"])
                             }
                         }
                         NButton {
+                            width: exits.slot
                             icon: "lock"
-                            width: dashboard.compact ? parent.width : implicitWidth
+                            tone: dashboard.compact ? "transparent" : NihilStyle.fill
                             Accessible.name: Translation.tr("Lock")
                             onClicked: {
                                 NihilState.dismiss()
@@ -314,8 +321,9 @@ FocusScope {
                             }
                         }
                         NButton {
+                            width: exits.slot
                             icon: "power"
-                            width: dashboard.compact ? parent.width : implicitWidth
+                            tone: dashboard.compact ? "transparent" : NihilStyle.fill
                             Accessible.name: Translation.tr("Power")
                             onClicked: NihilState.toggle("power")
                         }
@@ -331,7 +339,7 @@ FocusScope {
                 y: dashboard.pad
                 width: parent.width - x - dashboard.pad
                 height: parent.height - dashboard.pad * 2
-                radius: NihilStyle.radiusWindow - dashboard.pad
+                radius: dashboard.radius - dashboard.pad
                 color: "transparent"
 
                 Loader {
@@ -343,6 +351,7 @@ FocusScope {
                     opacity: 0
                     onLoaded: {
                         pageLoader.item.screen = dashboard.screen
+                        pageLoader.item.slim = Qt.binding(() => dashboard.individual)
                         if (dashboard.carried === "control") pageLoader.item.section = Qt.binding(() => dashboard.individual ? dashboard.section : "")
                         pageLoader.item.open = Qt.binding(() => dashboard.open && dashboard.page === dashboard.carried)
                         arrive.restart()

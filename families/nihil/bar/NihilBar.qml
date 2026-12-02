@@ -408,7 +408,7 @@ Item {
                     NIcon {
                         anchors.centerIn: parent
                         visible: coverArt.status !== Image.Ready
-                        text: media.player?.isPlaying ? "music" : "pause"
+                        text: !media.player || media.player.isPlaying ? "music" : "pause"
                         size: NihilStyle.s(14)
                         color: media.foreground
                     }

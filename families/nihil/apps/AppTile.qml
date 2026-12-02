@@ -177,7 +177,7 @@ MouseArea {
                     elide: Text.ElideRight
                     wrapMode: Text.Wrap
                     maximumLineCount: root.wholeName ? 3 : Math.max(1, root.keptLines)
-                    font.pixelSize: NihilStyle.textBody
+                    font.pixelSize: root.iconSize < NihilStyle.s(56) ? NihilStyle.textSmall : NihilStyle.textBody
                     font.weight: Font.Normal
                     color: root.highlighted ? NihilStyle.text : Qt.alpha(NihilStyle.text, 0.78)
                 }

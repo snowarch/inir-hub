@@ -451,5 +451,16 @@
   "Unfold": "펼치기",
   "Fade": "페이드",
   "At once": "즉시",
-  "The dashboard, menus and popups": "대시보드, 메뉴, 팝업"
+  "The dashboard, menus and popups": "대시보드, 메뉴, 팝업",
+  "Go to window": "창으로 이동",
+  "Hide every background": "모든 배경 숨기기",
+  "Keys": "키",
+  "No options available": "사용할 수 있는 옵션 없음",
+  "Power mode": "전원 모드",
+  "Search widgets": "위젯 검색",
+  "Searching": "검색 중",
+  "Show every background": "모든 배경 표시",
+  "Snap to grid: off": "격자에 맞춤: 끔",
+  "Snap to grid: on": "격자에 맞춤: 켬",
+  "System monitor": "시스템 모니터"
 }

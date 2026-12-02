@@ -15,6 +15,8 @@ FocusScope {
     property bool takesKeys: true
     // The kind of app on show.
     property string kind: "all"
+    // An icon size the page asks for, or -1 to fit the room.
+    property real preferredIcon: -1
     readonly property int columns: catalog.columns
     readonly property var kindsHeld: catalog.kindsHeld
     signal folderClosed()
@@ -31,12 +33,15 @@ FocusScope {
     readonly property real gap: NihilStyle.s(root.options.spacing ?? 20)
     readonly property real rowGap: Math.round(root.gap * 0.53)
     readonly property real iconSize: (root.options.iconSize ?? -1) > 0 ? root.options.iconSize
+        : root.preferredIcon > 0 ? root.preferredIcon
         : NihilStyle.clamp(root.pageWidth / 19, NihilStyle.s(48), NihilStyle.s(96))
     readonly property real cellWidth: NihilStyle.appCellWidth(root.iconSize)
     readonly property real cellHeight: NihilStyle.appCellHeight(root.iconSize, root.options.names ?? "ellipsized")
     // The columns spread over the whole width, so the grid ends where the search field does.
     readonly property real columnGap: catalog.columns > 1
         ? Math.max(root.gap, (root.pageWidth - catalog.columns * root.cellWidth) / (catalog.columns - 1)) : 0
+    readonly property real rowSpread: catalog.rows > 1
+        ? Math.round(NihilStyle.clamp((root.pageHeight - catalog.rows * root.cellHeight) / (catalog.rows - 1), root.rowGap, root.gap * 2)) : 0
 
     property int selected: 0
     // The tile under the pointer; while one is, the keys' choice steps back.
@@ -173,7 +178,7 @@ FocusScope {
             x: (root.options.center ?? false) ? Math.round((pages.width - implicitWidth) / 2) : 0
             columns: catalog.columns
             columnSpacing: root.columnGap
-            rowSpacing: root.rowGap
+            rowSpacing: root.rowSpread
             opacity: 1 - Math.abs(tiles.slide) / NihilStyle.s(96)
             transform: Translate {
                 x: root.vertical ? 0 : tiles.slide

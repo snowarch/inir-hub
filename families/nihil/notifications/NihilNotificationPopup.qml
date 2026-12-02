@@ -21,10 +21,10 @@ Item {
     readonly property var arrived: root.here && !root.quiet ? Notifications.popupList.slice(0, root.most).map(item => ({
         id: item.notificationId,
         app: item.appName ?? "",
-        icon: item.appIcon || item.appName || "",
+        icon: item.appIcon || String(item.image ?? "").replace(/^image:\/\/icon\//, "") || item.appName || "",
         summary: item.summary ?? "",
         body: String(item.body ?? "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim(),
-        image: String(item.image ?? ""),
+        image: String(item.image ?? "").startsWith("image://icon/") ? "" : String(item.image ?? ""),
         critical: item.urgency === "critical",
         actions: Array.from(item.actions ?? []).slice(0, 3).map(action => ({ id: action.identifier, text: action.text }))
     })) : []
@@ -33,7 +33,7 @@ Item {
     property var carried: []
     onArrivedChanged: if (root.arrived.length > 0) root.carried = root.arrived
 
-    implicitWidth: NihilStyle.s(432)
+    implicitWidth: NihilStyle.s(392)
     implicitHeight: stack.implicitHeight + NihilStyle.s(20)
     width: implicitWidth
     height: implicitHeight
@@ -42,7 +42,7 @@ Item {
 
     Column {
         id: stack
-        x: NihilStyle.s(16)
+        x: NihilStyle.s(10)
         y: NihilStyle.s(10)
         width: parent.width - x * 2
         spacing: NihilStyle.spacing

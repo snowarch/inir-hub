@@ -71,8 +71,8 @@ Item {
             wrapMode: Text.Wrap
             elide: Text.ElideNone
             verticalAlignment: Text.AlignTop
-            font.pixelSize: NihilStyle.s(15)
-            lineHeight: 1.25
+            font.pixelSize: NihilStyle.textSmall
+            lineHeight: 1.2
         }
     }
     Image {

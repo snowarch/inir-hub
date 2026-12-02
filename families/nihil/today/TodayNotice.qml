@@ -25,7 +25,7 @@ MouseArea {
         return then.toLocaleDateString(Translation.locale, "d MMM")
     }
 
-    height: Math.max(NihilStyle.s(76), words.implicitHeight + NihilStyle.s(30))
+    height: Math.max(NihilStyle.s(60), words.implicitHeight + NihilStyle.s(24))
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     // Enter opens it; Delete, which the list it sits in handles, lets it go.
@@ -42,23 +42,23 @@ MouseArea {
 
     Rectangle {
         anchors.fill: parent
-        radius: NihilStyle.r(22)
+        radius: NihilStyle.radiusCard
         color: root.containsMouse || drop.containsMouse || root.activeFocus ? NihilStyle.fillHover : NihilStyle.fill
         Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
     }
     NAppIcon {
         id: mark
-        x: NihilStyle.s(16)
+        x: NihilStyle.s(12)
         anchors.verticalCenter: parent.verticalCenter
         appId: root.entry?.appIcon || root.entry?.appName || ""
-        size: NihilStyle.s(42)
+        size: NihilStyle.s(32)
     }
     Column {
         id: words
-        x: mark.x + mark.width + NihilStyle.s(12)
+        x: mark.x + mark.width + NihilStyle.s(10)
         anchors.verticalCenter: parent.verticalCenter
-        width: parent.width - x - NihilStyle.s(14)
-        spacing: NihilStyle.s(3)
+        width: parent.width - x - NihilStyle.s(12)
+        spacing: NihilStyle.s(1)
         Item {
             width: parent.width
             height: title.implicitHeight
@@ -66,35 +66,36 @@ MouseArea {
                 id: title
                 width: parent.width - time.implicitWidth - NihilStyle.spacing
                 text: root.entry?.summary || root.entry?.appName || ""
-                font.weight: Font.Medium
+                font.pixelSize: NihilStyle.textSmall
+                font.weight: Font.DemiBold
                 color: root.critical ? NihilStyle.danger : NihilStyle.text
             }
             NText {
                 id: time
                 anchors.right: parent.right
                 text: root.when(root.entry?.time ?? Date.now())
-                font.pixelSize: NihilStyle.textSmall
+                font.pixelSize: NihilStyle.textCaption
                 color: NihilStyle.textTertiary
             }
         }
         NText {
-            width: parent.width - NihilStyle.s(30)
+            width: parent.width - NihilStyle.s(26)
             visible: text.length > 0
             text: root.body
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
             maximumLineCount: 2
-            font.pixelSize: NihilStyle.textSmall
+            font.pixelSize: NihilStyle.textCaption
             color: NihilStyle.textSecondary
         }
     }
     NButton {
         id: drop
         anchors.right: parent.right
-        anchors.rightMargin: NihilStyle.s(8)
+        anchors.rightMargin: NihilStyle.s(6)
         anchors.bottom: parent.bottom
         anchors.bottomMargin: NihilStyle.s(6)
-        width: NihilStyle.s(28)
+        width: NihilStyle.s(26)
         height: width
         radius: width / 2
         opacity: root.containsMouse || drop.containsMouse || root.activeFocus ? 1 : 0
@@ -104,5 +105,5 @@ MouseArea {
         Accessible.name: Translation.tr("Dismiss")
         onClicked: root.drop()
     }
-    NFocusRing { round: NihilStyle.r(22) }
+    NFocusRing { round: NihilStyle.radiusCard }
 }

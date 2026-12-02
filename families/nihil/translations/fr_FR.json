@@ -451,5 +451,16 @@
   "Unfold": "Dérouler",
   "Fade": "Fondu",
   "At once": "Immédiate",
-  "The dashboard, menus and popups": "Le tableau de bord, les menus et les fenêtres surgissantes"
+  "The dashboard, menus and popups": "Le tableau de bord, les menus et les fenêtres surgissantes",
+  "Go to window": "Aller à la fenêtre",
+  "Hide every background": "Masquer tous les fonds",
+  "Keys": "Touches",
+  "No options available": "Aucune option disponible",
+  "Power mode": "Mode d’énergie",
+  "Search widgets": "Rechercher des widgets",
+  "Searching": "Recherche…",
+  "Show every background": "Afficher tous les fonds",
+  "Snap to grid: off": "Aligner sur la grille : non",
+  "Snap to grid: on": "Aligner sur la grille : oui",
+  "System monitor": "Moniteur système"
 }

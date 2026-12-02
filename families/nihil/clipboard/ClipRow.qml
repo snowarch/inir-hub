@@ -25,7 +25,7 @@ MouseArea {
 
     signal used()
 
-    height: NihilStyle.s(48)
+    height: NihilStyle.s(40)
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     onClicked: root.used()
@@ -33,25 +33,26 @@ MouseArea {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: root.marked ? NihilStyle.accent : "transparent"
+        color: root.marked ? NihilStyle.accent : root.containsMouse ? NihilStyle.fillHover : "transparent"
         Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
     }
     NIcon {
         id: mark
-        x: NihilStyle.s(18)
+        x: NihilStyle.s(14)
         anchors.verticalCenter: parent.verticalCenter
         text: root.image ? "image" : root.row.pinned ? "pin" : "page"
-        size: NihilStyle.s(18)
+        size: NihilStyle.s(16)
         color: root.marked ? NihilStyle.accentText : root.row.pinned ? NihilStyle.accent : NihilStyle.textSecondary
     }
     NText {
         anchors.left: mark.right
-        anchors.leftMargin: NihilStyle.s(12)
+        anchors.leftMargin: NihilStyle.s(10)
         anchors.right: parent.right
-        anchors.rightMargin: NihilStyle.s(18)
+        anchors.rightMargin: NihilStyle.s(14)
         anchors.verticalCenter: parent.verticalCenter
         text: root.image ? root.picture : root.raw.replace(/\s+/g, " ").trim()
         textFormat: Text.PlainText
+        font.pixelSize: NihilStyle.textSmall
         color: root.marked ? NihilStyle.accentText : NihilStyle.text
     }
 }

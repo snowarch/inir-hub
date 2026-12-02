@@ -48,11 +48,16 @@ Singleton {
 
     ColorQuantizer {
         id: pictureColours
-        source: root.fromWallpaper ? Wallpapers.effectiveWallpaperUrl : ""
+        source: root.fromWallpaper ? Wallpapers.shownWallpaperUrl : ""
         depth: 4
         rescaleSize: 64
     }
     property color wallpaperColor: "#9CCBF2"
+    property bool tinted: false
+    Behavior on wallpaperColor {
+        enabled: root.tinted
+        ColorAnimation { duration: root.durationMedium; easing.type: Easing.OutCubic }
+    }
     Connections {
         target: pictureColours
         function onColorsChanged(): void {
@@ -65,6 +70,7 @@ Singleton {
                 if (vivid > score) { score = vivid; best = colour }
             }
             root.wallpaperColor = best
+            root.tinted = true
         }
     }
     readonly property color baseColor: root.fromWallpaper ? root.wallpaperColor : root.monochrome ? root.text : root.accents[root.accentName]
@@ -224,7 +230,7 @@ Singleton {
     readonly property real bodyLine: Math.ceil(root.bodyMetrics.height)
     // An app's place in a grid: its icon, and under it the lines its name keeps ("hidden" keeps none, "expanded" three).
     // However small the icon, the place stays wide enough for a long word of a name on one line.
-    function appCellWidth(iconSize: real): real { return Math.max(iconSize + root.s(48), root.s(112)) }
+    function appCellWidth(iconSize: real): real { return Math.max(iconSize + root.s(40), root.s(100)) }
     function appCellHeight(iconSize: real, names: string): real {
         return iconSize + root.s(20) + (names === "hidden" ? 0 : names === "expanded" ? 3 : 2) * root.bodyLine
     }

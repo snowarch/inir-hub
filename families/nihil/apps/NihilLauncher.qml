@@ -6,18 +6,28 @@ import qs.modules.common
 import qs.modules.nihil.style
 import qs.modules.nihil.state
 
-// The launcher, a page of the sheet: the search on top, the kinds of app down a bar and the grid beside them. Typing turns the grid into
-// what was found. The field keeps the keys the whole time and steers whatever is on show.
+// The launcher, a page of the sheet: the search on top, the kinds of app under it and the grid. Typing turns the grid into
+// what was found. The field keeps the keys the whole time and steers whatever is on show. A panel of its own is as large
+// as five columns and four rows of apps, or the columns and rows set for them.
 FocusScope {
     id: root
 
     property var screen: null
     property bool open: false
+    property bool slim: false
 
     readonly property var options: Config.options?.nihil?.apps ?? ({})
     readonly property bool searching: NihilState.view === "search"
         && (NihilState.query.length > 0 || NihilState.searchScope !== "all")
-    readonly property real pad: NihilStyle.s(32)
+    readonly property real pad: NihilStyle.s(16)
+    // In a panel of its own the icons keep one size, so the panel can be as large as its grid.
+    readonly property real icon: (root.options.iconSize ?? -1) > 0 ? root.options.iconSize : NihilStyle.s(48)
+    readonly property int idealColumns: (root.options.columns ?? 0) > 0 ? root.options.columns : 5
+    readonly property int idealRows: (root.options.rows ?? 0) > 0 ? root.options.rows : 4
+    readonly property real gap: NihilStyle.s(root.options.spacing ?? 20)
+    readonly property real idealWidth: Math.round(root.idealColumns * NihilStyle.appCellWidth(root.icon) + (root.idealColumns - 1) * root.gap + root.pad * 2)
+    readonly property real idealHeight: Math.round(area.y + root.idealRows * NihilStyle.appCellHeight(root.icon, root.options.names ?? "ellipsized")
+        + (root.idealRows - 1) * Math.round(root.gap * 0.53) + NihilStyle.s(36) + NihilStyle.s(12))
     property string kind: "all"
 
     readonly property var kinds: [
@@ -65,14 +75,13 @@ FocusScope {
     NField {
         id: field
         x: root.pad
-        y: NihilStyle.s(24)
+        y: root.pad
         width: root.width - root.pad * 2
-        height: NihilStyle.s(64)
+        height: NihilStyle.s(44)
         radius: height / 2
         glyph: "search"
-        glyphSize: NihilStyle.s(24)
-        textSize: NihilStyle.s(21)
-        textWeight: Font.Light
+        glyphSize: NihilStyle.s(19)
+        textSize: NihilStyle.s(16)
         clearable: true
         placeholder: Translation.tr("Search apps, windows and files")
         value: NihilState.query
@@ -83,11 +92,11 @@ FocusScope {
     }
 
     // The kinds of app, or what a search looks through.
-    Column {
+    Flow {
         id: chips
         x: root.pad
-        y: field.y + field.height + NihilStyle.s(22)
-        width: NihilStyle.s(176)
+        y: field.y + field.height + NihilStyle.s(10)
+        width: root.width - root.pad * 2
         spacing: NihilStyle.s(4)
 
         Repeater {
@@ -99,8 +108,8 @@ FocusScope {
                 readonly property bool chosen: root.searching ? NihilState.searchScope === chip.modelData.id
                     : root.kind === chip.modelData.id
 
-                width: chips.width
-                height: NihilStyle.s(44)
+                width: Math.ceil(word.implicitWidth + NihilStyle.s(26))
+                height: NihilStyle.s(30)
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 Accessible.role: Accessible.RadioButton
@@ -119,11 +128,9 @@ FocusScope {
                 }
                 NText {
                     id: word
-                    x: NihilStyle.s(20)
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - x * 2
+                    anchors.centerIn: parent
                     text: chip.modelData.word
-                    font.pixelSize: NihilStyle.textBody
+                    font.pixelSize: NihilStyle.textSmall
                     font.weight: chip.chosen ? Font.DemiBold : Font.Normal
                     color: chip.chosen ? NihilStyle.accentText : chip.containsMouse ? NihilStyle.text : NihilStyle.textSecondary
                 }
@@ -133,10 +140,10 @@ FocusScope {
 
     Item {
         id: area
-        x: chips.x + chips.width + NihilStyle.s(24)
-        y: chips.y
+        x: root.pad
+        y: chips.y + chips.height + NihilStyle.s(16)
         width: root.width - x - root.pad
-        height: root.height - y - NihilStyle.s(24)
+        height: root.height - y - NihilStyle.s(12)
 
         Loader {
             id: grid
@@ -145,6 +152,7 @@ FocusScope {
             visible: !root.searching
             sourceComponent: NihilApps {
                 takesKeys: false
+                preferredIcon: root.slim ? root.icon : -1
                 kind: root.kind
                 onFolderClosed: field.resume()
             }

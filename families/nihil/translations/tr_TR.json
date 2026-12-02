@@ -451,5 +451,16 @@
   "Unfold": "Açılma",
   "Fade": "Solma",
   "At once": "Anında",
-  "The dashboard, menus and popups": "Pano, menüler ve açılır pencereler"
+  "The dashboard, menus and popups": "Pano, menüler ve açılır pencereler",
+  "Go to window": "Pencereye git",
+  "Hide every background": "Tüm arka planları gizle",
+  "Keys": "Tuşlar",
+  "No options available": "Kullanılabilir seçenek yok",
+  "Power mode": "Güç modu",
+  "Search widgets": "Widget ara",
+  "Searching": "Aranıyor",
+  "Show every background": "Tüm arka planları göster",
+  "Snap to grid: off": "Izgaraya hizala: kapalı",
+  "Snap to grid: on": "Izgaraya hizala: açık",
+  "System monitor": "Sistem izleyici"
 }

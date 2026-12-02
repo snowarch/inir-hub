@@ -451,5 +451,16 @@
   "Unfold": "展開",
   "Fade": "フェード",
   "At once": "即時",
-  "The dashboard, menus and popups": "ダッシュボード、メニュー、ポップアップ"
+  "The dashboard, menus and popups": "ダッシュボード、メニュー、ポップアップ",
+  "Go to window": "ウィンドウへ移動",
+  "Hide every background": "すべての背景を隠す",
+  "Keys": "キー",
+  "No options available": "利用できるオプションはありません",
+  "Power mode": "電源モード",
+  "Search widgets": "ウィジェットを検索",
+  "Searching": "検索中",
+  "Show every background": "すべての背景を表示",
+  "Snap to grid: off": "グリッドに吸着: オフ",
+  "Snap to grid: on": "グリッドに吸着: オン",
+  "System monitor": "システムモニター"
 }

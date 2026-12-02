@@ -29,8 +29,9 @@ Super+Space opens the launcher.
 ## Individual panels
 
 In **Settings → Bar → On the bar → Panel mode**, select **Individual panels**. Network, Bluetooth (when available),
-sound and battery (when available) open their own compact glass panes. Control, Today and Media open without the
-dashboard sidebar or a desktop dim. Focus, Clipboard and Wallpapers can also be placed on the bar.
+sound and battery (when available) open their own compact glass panes. Every page opens as large as what it holds,
+without the dashboard sidebar or a desktop dim, and stacks its parts in one column. Focus, Clipboard and Wallpapers can
+also be placed on the bar.
 A second click, Escape or clicking outside closes the pane. The NiHiL mark still opens the full dashboard.
 
 ## Settings
@@ -42,7 +43,8 @@ Its search reaches every option, and Ctrl+Tab turns the page.
   or restore it.
 - **Appearance**: fixed or automatic light/dark scheme, wallpaper or custom accent, glass tint, shadow, shape, type and motion.
   The tint colours the glass itself; opacity keeps text readable over the wallpaper.
-- **Dashboard**: choose the alignment along the bar; the sidebar automatically compacts on smaller screens.
+- **Dashboard**: alignment along the bar, width and height (960 × 600 by default, kept within the screen); the sidebar
+  compacts on smaller screens.
 - **Bar**, **Overview**, **Workspaces**, **Dash and dock**, **App grid**: where each part sits and what it holds.
 - **Modules**: each surface on or off, and the volume popup, notifications and lock screen.
 - **Widgets**: arrange the desktop, match the shared design, configure individual widgets and power saving. Settings

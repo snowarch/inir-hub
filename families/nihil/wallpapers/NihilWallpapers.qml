@@ -9,14 +9,20 @@ import qs.modules.common.functions
 import qs.modules.nihil.style
 import qs.modules.nihil.state
 
-// The wallpapers: the marked one large, with light or dark for the colours taken from it, beside the folder as pictures.
-// The arrows or a click mark one; Enter, a double click or the key wears it.
+// The wallpapers: the marked one large, with light or dark for the colours taken from it, over the folder as pictures in
+// a panel of its own and beside it in the dashboard. The arrows or a click mark one; Enter, a double click or the key
+// wears it.
 Item {
     id: root
 
     property var screen: null
     property bool open: false
+    property bool slim: false
 
+    readonly property bool narrow: root.slim || root.width < NihilStyle.s(640)
+    readonly property real idealWidth: NihilStyle.s(520)
+    readonly property real idealHeight: sheet.inset * 2 + NihilStyle.s(140) + NihilStyle.s(10) + NihilStyle.s(34) + NihilStyle.s(14)
+        + NihilStyle.s(40) + NihilStyle.s(6) + Math.round(Math.floor((NihilStyle.s(520) - sheet.inset * 2) / 3) * 10 / 16) * 3
 
     property string query: ""
     property bool dark: NihilStyle.dark
@@ -57,7 +63,7 @@ Item {
     Item {
         id: sheet
 
-        readonly property real inset: NihilStyle.s(20)
+        readonly property real inset: NihilStyle.s(16)
 
         x: sheet.inset
         y: sheet.inset
@@ -71,14 +77,14 @@ Item {
             readonly property string path: root.shown[grid.currentIndex] ?? ""
             readonly property bool video: Wallpapers.isVideoFile(hero.path)
 
-            width: Math.round(sheet.width * 0.56)
-            height: sheet.height
+            width: root.narrow ? sheet.width : Math.round(sheet.width * 0.56)
+            height: root.narrow ? NihilStyle.s(140) + NihilStyle.s(10) + foot.height : sheet.height
 
             ClippingRectangle {
                 id: picture
                 width: hero.width
-                height: Math.round(hero.height - foot.height - NihilStyle.s(16))
-                radius: NihilStyle.r(26)
+                height: Math.round(hero.height - foot.height - NihilStyle.s(root.narrow ? 10 : 14))
+                radius: NihilStyle.radiusCard
                 color: NihilStyle.fill
 
                 Image {
@@ -91,27 +97,41 @@ Item {
                     opacity: status === Image.Ready ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: NihilStyle.durationMedium } }
                 }
+                // Its name over the foot of the picture, in the picture's own ink.
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    width: parent.width
+                    height: NihilStyle.s(56)
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: Qt.alpha(NihilStyle.pictureShade, 0) }
+                        GradientStop { position: 1; color: Qt.alpha(NihilStyle.pictureShade, 0.62) }
+                    }
+                }
+                NText {
+                    x: NihilStyle.s(14)
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: NihilStyle.s(10)
+                    width: parent.width - NihilStyle.s(28)
+                    text: FileUtils.fileNameForPath(hero.path).replace(/\.[^.]+$/, "")
+                    font.pixelSize: root.narrow ? NihilStyle.textBody : NihilStyle.textLarge
+                    font.weight: Font.Medium
+                    color: NihilStyle.pictureInk
+                }
             }
 
             Column {
                 id: foot
                 anchors.bottom: parent.bottom
                 width: hero.width
-                spacing: NihilStyle.s(14)
 
-                NDisplay {
-                    width: parent.width
-                    size: NihilStyle.s(30)
-                    text: FileUtils.fileNameForPath(hero.path).replace(/\.[^.]+$/, "")
-                }
                 Item {
                     width: parent.width
-                    height: NihilStyle.s(44)
+                    height: NihilStyle.s(34)
 
                     NSegmented {
                         anchors.verticalCenter: parent.verticalCenter
-                        width: NihilStyle.s(220)
-                        height: NihilStyle.s(40)
+                        width: Math.min(NihilStyle.s(180), parent.width - keys.width - NihilStyle.s(8))
+                        height: NihilStyle.s(34)
                         options: [
                             { value: true, label: Translation.tr("Dark") },
                             { value: false, label: Translation.tr("Light") }
@@ -120,13 +140,14 @@ Item {
                         onPicked: value => root.dark = value
                     }
                     Row {
+                        id: keys
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: NihilStyle.s(6)
 
                         NButton {
-                            width: NihilStyle.s(44)
-                            height: NihilStyle.s(44)
+                            width: NihilStyle.s(34)
+                            height: NihilStyle.s(34)
                             icon: "shuffle"
                             Accessible.name: Translation.tr("Random")
                             onClicked: {
@@ -135,7 +156,7 @@ Item {
                             }
                         }
                         NButton {
-                            height: NihilStyle.s(44)
+                            height: NihilStyle.s(34)
                             icon: "check"
                             label: Translation.tr("Use this wallpaper")
                             highlighted: true
@@ -149,14 +170,15 @@ Item {
 
         Item {
             id: shelf
-            x: hero.width + NihilStyle.s(16)
+            x: root.narrow ? 0 : hero.width + NihilStyle.s(14)
+            y: root.narrow ? hero.height + NihilStyle.s(14) : 0
             width: sheet.width - x
-            height: sheet.height
+            height: sheet.height - y
 
             NField {
                 id: search
                 width: shelf.width
-                height: NihilStyle.s(50)
+                height: NihilStyle.s(40)
                 glyph: "search"
                 placeholder: Translation.tr("Search wallpapers")
                 clearable: true
@@ -172,12 +194,12 @@ Item {
             GridView {
                 id: grid
 
-                y: search.height + NihilStyle.s(10)
+                y: search.height + NihilStyle.s(6)
                 width: shelf.width
                 height: shelf.height - y
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
-                cellWidth: Math.floor(width / 2)
+                cellWidth: Math.floor(width / (root.narrow ? 3 : 2))
                 cellHeight: Math.round(cellWidth * 10 / 16)
                 model: root.shown
                 keyNavigationEnabled: true

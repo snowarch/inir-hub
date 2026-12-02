@@ -451,5 +451,16 @@
   "Unfold": "खुलना",
   "Fade": "फीका होना",
   "At once": "तुरंत",
-  "The dashboard, menus and popups": "डैशबोर्ड, मेनू और पॉपअप"
+  "The dashboard, menus and popups": "डैशबोर्ड, मेनू और पॉपअप",
+  "Go to window": "विंडो पर जाएँ",
+  "Hide every background": "सभी पृष्ठभूमि छिपाएँ",
+  "Keys": "कुंजियाँ",
+  "No options available": "कोई विकल्प उपलब्ध नहीं",
+  "Power mode": "पावर मोड",
+  "Search widgets": "विजेट खोजें",
+  "Searching": "खोज रहे हैं",
+  "Show every background": "सभी पृष्ठभूमि दिखाएँ",
+  "Snap to grid: off": "ग्रिड पर स्नैप: बंद",
+  "Snap to grid: on": "ग्रिड पर स्नैप: चालू",
+  "System monitor": "सिस्टम मॉनिटर"
 }

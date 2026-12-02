@@ -9,7 +9,10 @@ Item {
     property string word: ""
     property string glyph: ""
     property bool keyed: false
+    // A dial that only shows its level (a battery): no hand on it, and no key.
+    property bool handled: true
     property real stepSize: 0.02
+    property color fillColor: NihilStyle.accent
     signal moved(real value)
     signal tapped()
 
@@ -17,11 +20,13 @@ Item {
 
     implicitWidth: NihilStyle.s(208)
     implicitHeight: implicitWidth
-    activeFocusOnTab: true
-    Accessible.role: Accessible.Dial
+    readonly property bool small: root.width < NihilStyle.s(140)
+    activeFocusOnTab: root.handled
+    Accessible.role: root.handled ? Accessible.Dial : Accessible.ProgressBar
     Accessible.name: root.word
 
     function nudge(by: real): void {
+        if (!root.handled) return
         root.moved(NihilStyle.clamp(Math.round((root.level + by) / root.stepSize) * root.stepSize, 0, 1))
     }
     Keys.onLeftPressed: root.nudge(-root.stepSize)
@@ -35,15 +40,16 @@ Item {
         anchors.fill: parent
         readonly property size box: Qt.size(width, height)
         readonly property real level: root.level
-        readonly property real ticks: 50
+        readonly property real ticks: root.small ? 40 : 50
         readonly property color tickColor: Qt.alpha(NihilStyle.text, 0.2)
-        readonly property color fillColor: NihilStyle.accent
+        readonly property color fillColor: root.fillColor
         readonly property color trackColor: NihilStyle.fill
         fragmentShader: Qt.resolvedUrl("dial.frag.qsb")
     }
 
     MouseArea {
         anchors.fill: parent
+        enabled: root.handled
         cursorShape: Qt.PointingHandCursor
         function follow(x: real, y: real): void {
             const dx = x - width / 2
@@ -61,16 +67,18 @@ Item {
 
     Column {
         anchors.centerIn: parent
-        anchors.verticalCenterOffset: -NihilStyle.s(6)
+        anchors.verticalCenterOffset: root.small ? -NihilStyle.s(1) : -NihilStyle.s(6)
         NText {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Math.round(root.level * 100)
             figures: true
-            font.pixelSize: root.width * 0.25
-            font.weight: Font.ExtraLight
+            font.family: NihilStyle.titleFontFamily
+            font.pixelSize: Math.round(root.width * (root.small ? 0.27 : 0.25))
+            font.weight: root.small ? Font.Light : Font.ExtraLight
         }
         NText {
             anchors.horizontalCenter: parent.horizontalCenter
+            visible: !root.small && root.word.length > 0
             width: Math.min(implicitWidth, root.width * 0.5)
             text: root.word
             font.pixelSize: NihilStyle.textSmall
@@ -81,12 +89,13 @@ Item {
     NButton {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        width: NihilStyle.s(40)
+        anchors.bottomMargin: root.small ? -NihilStyle.s(2) : 0
+        width: NihilStyle.s(root.small ? 28 : 40)
         height: width
         radius: width / 2
         tone: "transparent"
         icon: root.glyph
-        iconSize: NihilStyle.s(20)
+        iconSize: NihilStyle.s(root.small ? 16 : 20)
         enabled: root.keyed
         // The dial holds the keys: Space or Enter is this key.
         activeFocusOnTab: false

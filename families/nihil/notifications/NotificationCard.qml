@@ -16,7 +16,7 @@ MouseArea {
     readonly property bool pictured: String(root.notice.image ?? "").length > 0
     readonly property bool hot: root.containsMouse || drop.containsMouse
 
-    implicitHeight: Math.max(NihilStyle.s(84), words.implicitHeight + NihilStyle.s(32))
+    implicitHeight: Math.max(NihilStyle.s(68), words.implicitHeight + NihilStyle.s(28))
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     Accessible.role: Accessible.Button
@@ -26,7 +26,7 @@ MouseArea {
 
     Rectangle {
         anchors.fill: parent
-        radius: NihilStyle.r(24)
+        radius: NihilStyle.radiusCard
         color: root.hot ? NihilStyle.fillHover : NihilStyle.fill
         border.width: root.notice.critical ? NihilStyle.s(2) : 0
         border.color: NihilStyle.danger
@@ -34,23 +34,23 @@ MouseArea {
     }
     NAppIcon {
         id: mark
-        x: NihilStyle.s(16)
-        y: NihilStyle.s(16)
+        x: NihilStyle.s(14)
+        y: NihilStyle.s(14)
         appId: root.notice.icon
-        size: NihilStyle.s(48)
+        size: NihilStyle.s(40)
     }
     Column {
         id: words
-        x: mark.x + mark.width + NihilStyle.s(14)
-        y: NihilStyle.s(16)
-        width: parent.width - x - NihilStyle.s(16) - (root.pictured ? picture.width + NihilStyle.s(12) : 0)
-        spacing: NihilStyle.s(3)
+        x: mark.x + mark.width + NihilStyle.s(12)
+        y: NihilStyle.s(14)
+        width: parent.width - x - NihilStyle.s(14) - (root.pictured ? picture.width + NihilStyle.s(12) : 0)
+        spacing: NihilStyle.s(2)
 
         NText {
             width: parent.width - NihilStyle.s(30)
             text: root.notice.summary || root.notice.app
-            font.pixelSize: NihilStyle.s(15)
-            font.weight: Font.Medium
+            font.pixelSize: NihilStyle.textBody
+            font.weight: Font.DemiBold
             color: root.notice.critical ? NihilStyle.danger : NihilStyle.text
         }
         NText {
@@ -72,7 +72,7 @@ MouseArea {
                 NButton {
                     required property var modelData
                     required property int index
-                    height: NihilStyle.s(34)
+                    height: NihilStyle.s(32)
                     label: modelData.text
                     highlighted: index === 0
                     tone: NihilStyle.fillHover
@@ -85,11 +85,11 @@ MouseArea {
         id: picture
         visible: root.pictured
         anchors.right: parent.right
-        anchors.rightMargin: NihilStyle.s(16)
-        y: NihilStyle.s(16)
-        width: NihilStyle.s(64)
+        anchors.rightMargin: NihilStyle.s(14)
+        y: NihilStyle.s(14)
+        width: NihilStyle.s(52)
         height: width
-        radius: NihilStyle.r(14)
+        radius: NihilStyle.radiusSmall
         color: NihilStyle.fill
         Image {
             anchors.fill: parent
@@ -103,8 +103,8 @@ MouseArea {
         id: drop
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.margins: NihilStyle.s(8)
-        width: NihilStyle.s(30)
+        anchors.margins: NihilStyle.s(7)
+        width: NihilStyle.s(28)
         height: width
         tone: NihilStyle.fillHover
         opacity: root.hot ? 1 : 0
