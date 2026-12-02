@@ -46,9 +46,10 @@ Singleton {
     readonly property bool fromWallpaper: root.accentName === "wallpaper"
     readonly property bool monochrome: root.accentName === "white"
 
+    readonly property bool worn: Plugins.active === "nihil"
     ColorQuantizer {
         id: pictureColours
-        source: root.fromWallpaper ? Wallpapers.shownWallpaperUrl : ""
+        source: root.worn && root.fromWallpaper ? Wallpapers.shownWallpaperUrl : ""
         depth: 4
         rescaleSize: 64
     }

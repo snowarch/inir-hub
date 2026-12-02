@@ -17,6 +17,8 @@ import qs.modules.common
 Singleton {
     id: root
 
+    readonly property bool worn: Plugins.active === "ii"
+
     /** Bumped by the age timer so `ageLabel` re-evaluates on a schedule. */
     property int tick: 0
 
@@ -215,7 +217,7 @@ Singleton {
 
     Timer {
         interval: 30000
-        running: root.count > 0
+        running: root.worn && root.count > 0
         repeat: true
         onTriggered: root.tick++
     }

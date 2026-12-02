@@ -69,6 +69,7 @@ Singleton {
     }
     Connections {
         target: GlobalStates
+        enabled: root.worn
         function onSearchOpenChanged(): void {
             if (GlobalStates.searchOpen && !root._allowMultiple) {
                 root.actionCenterOpen = false
@@ -81,24 +82,24 @@ Singleton {
 
     // What the base reads while Waffle is the family: which of its panels are up (bits in this order), whether its
     // quick settings and its notification list are on screen.
-    readonly property bool _active: Plugins.active === "waffle"
+    readonly property bool worn: Plugins.active === "waffle"
     Binding {
         target: GlobalStates
         property: "familyPanelsOpen"
-        when: root._active
+        when: root.worn
         value: (root.actionCenterOpen ? 1 : 0) | (root.notificationCenterOpen ? 2 : 0) | (root.widgetsOpen ? 4 : 0)
             | (root.clipboardOpen ? 8 : 0) | (root.taskViewOpen ? 16 : 0) | (root.altSwitcherOpen ? 32 : 0)
     }
     Binding {
         target: GlobalStates
         property: "familyQuickSettingsOpen"
-        when: root._active
+        when: root.worn
         value: root.actionCenterOpen
     }
     Binding {
         target: GlobalStates
         property: "familyNotificationsOpen"
-        when: root._active
+        when: root.worn
         value: root.notificationCenterOpen
     }
 }

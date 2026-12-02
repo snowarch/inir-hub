@@ -20,12 +20,14 @@ Singleton {
     readonly property var appearance: Config.options?.iris?.appearance ?? ({})
     readonly property bool followsTheme: String(ThemeService.currentTheme ?? "auto") !== "auto" && Boolean(root.appearance?.followTheme ?? true)
     readonly property string wallpaperPath: String(Wallpapers.effectiveWallpaperPath ?? "")
+    readonly property bool worn: Plugins.active === "iris"
+    onWornChanged: if (root.worn) root.settle.restart()
 
     // The wallpaper's colours, each an equal share of its pixels: the solve reads its colour families from them
     // (washi.rs colour_families), so a small vivid area outweighs a wide dull one and a grey wallpaper gives a grey.
     ColorQuantizer {
         id: quantizer
-        source: root.wallpaperPath.length > 0 ? Wallpapers.stillUrlFor(root.wallpaperPath) : ""
+        source: root.worn && root.wallpaperPath.length > 0 ? Wallpapers.stillUrlFor(root.wallpaperPath) : ""
         depth: 6
         rescaleSize: 64
     }
@@ -114,6 +116,7 @@ Singleton {
     onWallpaperPathChanged: root.coloursLate = false
     readonly property Timer coloursWait: Timer { interval: 1500; onTriggered: { root.coloursLate = true; root.run() } }
     function run(): void {
+        if (!root.worn) return
         if (root.colours.length === 0 && root.wallpaperPath.length > 0 && !root.coloursLate) { root.coloursWait.restart(); return }
         // An answer without families came from an older solver: a newer one answers again.
         if (root.data?.request === root.requestJson && root.data?.version === root.version

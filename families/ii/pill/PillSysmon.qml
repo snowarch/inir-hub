@@ -13,6 +13,8 @@ import qs.services
 Singleton {
     id: root
 
+    readonly property bool worn: Plugins.active === "ii"
+
     property bool open: false
 
     readonly property int cpu: Math.round(ResourceUsage.cpuUsage * 100)
@@ -139,21 +141,21 @@ Singleton {
 
     Timer {
         interval: 500
-        running: root.open
+        running: root.worn && root.open
         repeat: true
         onTriggered: if (!netProc.running) netProc.running = true
     }
 
     Timer {
         interval: 1000
-        running: root.open && root.hasGpu
+        running: root.worn && root.open && root.hasGpu
         repeat: true
         onTriggered: if (!vramProc.running) vramProc.running = true
     }
 
     Timer {
         interval: 5000
-        running: root.open
+        running: root.worn && root.open
         repeat: true
         onTriggered: if (!slowProc.running) slowProc.running = true
     }

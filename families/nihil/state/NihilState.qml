@@ -13,6 +13,7 @@ Singleton {
     id: root
 
     readonly property var nihil: Config.options?.nihil
+    readonly property bool worn: Plugins.active === "nihil"
     // The overview is the compositor's own (Niri's and Umbriel's), with NiHiL's parts over and behind it: it moves the
     // live windows, so nothing NiHiL draws stands in for them.
     readonly property bool nativeStage: CompositorService.niriNative || CompositorService.isUmbriel
@@ -135,6 +136,7 @@ Singleton {
     onDashboardOpenChanged: if (root.dashboardOpen) GlobalStates.settingsOverlayOpen = false
     Connections {
         target: GlobalStates
+        enabled: root.worn
         function onSettingsOverlayOpenChanged(): void {
             if (GlobalStates.settingsOverlayOpen) root.closeAll()
         }
@@ -151,7 +153,7 @@ Singleton {
     // What arrives while Today is open lands in its list, with no banner over it.
     Connections {
         target: Notifications
-        enabled: root.todayOpen
+        enabled: root.worn && root.todayOpen
         function onPopupListChanged(): void {
             if (Notifications.popupList.length > 0) Notifications.timeoutAll()
         }
@@ -344,6 +346,7 @@ Singleton {
     }
     Connections {
         target: GlobalStates
+        enabled: root.worn
         function onOverviewOpenChanged(): void {
             if (GlobalStates.overviewOpen !== root.overviewOpen) {
                 if (GlobalStates.overviewOpen) root.openOverview("windows")
@@ -359,7 +362,7 @@ Singleton {
     // The compositor's overview opened or closed on its own (its key, a hot corner, a click on a window): NiHiL follows.
     Connections {
         target: NiriService
-        enabled: root.nativeStage
+        enabled: root.worn && root.nativeStage
         function onConfigLoadFinished(ok: bool): void {
             if (ok) root.readStage()
         }
@@ -388,8 +391,9 @@ Singleton {
         function onReadyChanged(): void { root.start() }
     }
     property bool _started: false
+    onWornChanged: root.start()
     function start(): void {
-        if (root._started || !Config.ready) return
+        if (root._started || !Config.ready || !root.worn) return
         root._started = true
         root.readStage()
         if (root.nativeStage && NiriService.inOverview && !root.overviewOpen) {
@@ -405,6 +409,7 @@ Singleton {
     property var _urgent: ({})
     Connections {
         target: NiriService
+        enabled: root.worn
         function onWindowsChanged(): void {
             const mode = root.nihil?.attention?.mode ?? "show"
             const seen = {}

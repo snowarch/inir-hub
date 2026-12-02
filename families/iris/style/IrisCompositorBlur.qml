@@ -60,9 +60,11 @@ Singleton {
     }
 
     // Rin says which settings domains changed, whoever wrote them: read the appearance again then.
+    readonly property bool worn: Plugins.active === "iris"
+    onWornChanged: if (root.worn) root.reload()
     Connections {
         target: NiriService
-        enabled: CompositorService.isRin
+        enabled: root.worn && CompositorService.isRin
         function onRinSettingsChanged(domains: var): void {
             if (domains.includes("rin.appearance")) root.reload()
         }

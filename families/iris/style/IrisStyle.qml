@@ -1719,8 +1719,10 @@ QtObject {
         root.arrival = 0
         root.arrive.start()
     }
+    readonly property bool worn: Plugins.active === "iris"
     readonly property Connections arrivalGate: Connections {
         target: GlobalStates
+        enabled: root.worn
         function onShellEntryReadyChanged(): void {
             if (GlobalStates.shellEntryReady) root.startArrival()
             else { root.arrive.stop(); root.arrival = 0 }

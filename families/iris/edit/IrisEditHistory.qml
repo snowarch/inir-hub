@@ -88,7 +88,7 @@ Singleton {
     Timer { id: recordTimer; interval: 320; onTriggered: root.record() }
     Connections {
         target: Config
-        enabled: IrisState.edit || IrisState.studioOpen
+        enabled: IrisState.worn && (IrisState.edit || IrisState.studioOpen)
         function onRevisionChanged(): void { recordTimer.restart() }
     }
     Connections {

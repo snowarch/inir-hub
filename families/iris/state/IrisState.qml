@@ -5,11 +5,14 @@ import QtQuick
 import Quickshell
 import qs
 import qs.modules.common
+import qs.services
 
 // iRiS's own shell state: what its surfaces publish to each other and what its IPC asks of them. It travels with
 // iRiS; the base never reads it.
 Singleton {
     id: root
+
+    readonly property bool worn: Plugins.active === "iris"
 
     property real levelQuietUntil: 0
     function quietLevels(): void { root.levelQuietUntil = Date.now() + 700 }
@@ -153,6 +156,7 @@ Singleton {
     // Center's arranging ends with the panel, Customize with the desktop widget editor.
     Connections {
         target: GlobalStates
+        enabled: root.worn
         function onSearchOpenChanged(): void { if (GlobalStates.searchOpen) root.orbitOpen = false }
         function onWallpaperSelectorOpenChanged(): void { if (GlobalStates.wallpaperSelectorOpen) root.orbitOpen = false }
         function onWallpaperLauncherOpenChanged(): void { if (GlobalStates.wallpaperLauncherOpen) root.orbitOpen = false }
@@ -164,6 +168,7 @@ Singleton {
     Binding {
         target: GlobalStates
         property: "clockShowsSeconds"
+        when: root.worn
         value: root.lockEdit && (Config.options?.iris?.lock?.type?.seconds ?? false)
     }
 }
