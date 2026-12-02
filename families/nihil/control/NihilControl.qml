@@ -72,7 +72,6 @@ Item {
     NightLightToggle { id: night }
     IdleInhibitorToggle { id: awake }
     PowerProfilesToggle { id: profile }
-    DarkModeToggle { id: darkMode }
     ScreenSnipToggle { id: snip }
 
     function span(seconds: real): string {
@@ -373,11 +372,7 @@ Item {
                     glyph: "contrast"
                     word: Translation.tr("Dark")
                     on: NihilStyle.dark
-                    onTapped: {
-                        const dark = !NihilStyle.dark
-                        Config.setNestedValue("nihil.look.scheme", dark ? "dark" : "light")
-                        if (darkMode.toggled !== dark) darkMode.mainAction()
-                    }
+                    onTapped: MaterialThemeLoader.setDarkMode(!NihilStyle.dark)
                 }
                 Key {
                     glyph: "flight"

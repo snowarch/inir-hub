@@ -54,6 +54,10 @@
     "settingsOverlay": {
       "key": "nihil.settings.overlay",
       "fallback": false
+    },
+    "scheme": {
+      "key": "nihil.look.scheme",
+      "fallback": "dark"
     }
   },
   "enabledPanels": [

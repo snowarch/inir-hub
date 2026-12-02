@@ -137,7 +137,10 @@ Item {
                             { value: false, label: Translation.tr("Light") }
                         ]
                         current: root.dark
-                        onPicked: value => root.dark = value
+                        onPicked: value => {
+                            root.dark = value
+                            MaterialThemeLoader.setDarkMode(value)
+                        }
                     }
                     Row {
                         id: keys

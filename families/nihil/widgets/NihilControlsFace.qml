@@ -51,13 +51,7 @@ NihilWidgetFace {
         case "bt": if (Bluetooth.defaultAdapter) Bluetooth.defaultAdapter.enabled = !Bluetooth.defaultAdapter.enabled; break
         case "dnd": Notifications.toggleSilent(); break
         case "night": Hyprsunset.toggle(); break
-        case "dark": {
-            // As the Control page's Dark key: NiHiL's scheme and the system's together.
-            const dark = !NihilStyle.dark
-            Config.setNestedValue("nihil.look.scheme", dark ? "dark" : "light")
-            if (Appearance.m3colors.darkmode !== dark) MaterialThemeLoader.setDarkMode(dark)
-            break
-        }
+        case "dark": MaterialThemeLoader.setDarkMode(!NihilStyle.dark); break
         case "awake": Idle.toggleInhibit(); break
         case "mute": Audio.toggleMute(); break
         case "mic": Audio.toggleMicMute(); break
