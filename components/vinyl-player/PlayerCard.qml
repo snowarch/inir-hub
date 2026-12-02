@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 // The card: the record and the track on top; below them the equalizer or the lyrics, picked by tabs.
 // The background is the blurred wallpaper, the way the bar and Material's glass panels draw it. Every colour, corner and font comes from Appearance,
 // so each Material global style (material, cards, aurora, inir, angel, zzz, cookie, regalia,
-// editorial) dresses it the way it dresses the family's own surfaces.
+// editorial) dresses it the way it dresses the family's own surfaces. Under iRiS, IrisStyle does (see Skin).
 
 import QtQuick
 import QtQuick.Effects
@@ -11,7 +11,6 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Mpris
 import qs.modules.common
-import qs.modules.ii.kit
 import qs.modules.common.widgets
 import qs.modules.common.functions
 import qs.services
@@ -83,40 +82,45 @@ FocusScope {
 
     // The card's surface, dressed by the global style (Skin): angel's offset shadow, glass over the blurred
     // wallpaper for aurora and angel, regalia's plate, editorial's paper stack, a plain layer for the rest.
-    StyledRectangularShadow {
-        target: surface
-        visible: Appearance.angelEverywhere && !Appearance.gameModeMinimal
-    }
-    GlassBackground {
+    // Under iRiS the card lies on iRiS's own body (Panel draws it), so none of Material's dress is drawn.
+    Item {
         anchors.fill: parent
-        visible: Skin.glass
-        radius: root.cardRadius
-        forceBackdrop: true
-        followWindow: true
-        fallbackColor: Appearance.colors.colLayer0
-    }
-    RegaliaPlate {
-        anchors.fill: parent
-        visible: Appearance.regaliaEverywhere
-        fillColor: Appearance.regalia.bg0
-        radius: root.cardRadius
-        inset: Appearance.regalia.panelInset
-        deepFrame: true
-        glassEnabled: true
-    }
-    EditorialPaperStack {
-        anchors.fill: parent
-        visible: Appearance.editorialEverywhere && Appearance.editorial.paperStack
-        faceColor: Appearance.editorial.paper
-        radius: root.cardRadius
-    }
-    Rectangle {
-        id: surface
-        anchors.fill: parent
-        radius: root.cardRadius
-        color: Skin.glass ? "transparent" : Skin.cardColor
-        border.width: Skin.borderWidth
-        border.color: Skin.borderColor
+        visible: !Skin.iris
+        StyledRectangularShadow {
+            target: surface
+            visible: (Appearance.angelEverywhere || Appearance.shadowEverywhere) && !Appearance.gameModeMinimal
+        }
+        GlassBackground {
+            anchors.fill: parent
+            visible: Skin.glass
+            radius: root.cardRadius
+            forceBackdrop: true
+            followWindow: true
+            fallbackColor: Appearance.colors.colLayer0
+        }
+        RegaliaPlate {
+            anchors.fill: parent
+            visible: Appearance.regaliaEverywhere
+            fillColor: Appearance.regalia.bg0
+            radius: root.cardRadius
+            inset: Appearance.regalia.panelInset
+            deepFrame: true
+            glassEnabled: true
+        }
+        EditorialPaperStack {
+            anchors.fill: parent
+            visible: Appearance.editorialEverywhere && Appearance.editorial.paperStack
+            faceColor: Appearance.editorial.paper
+            radius: root.cardRadius
+        }
+        Rectangle {
+            id: surface
+            anchors.fill: parent
+            radius: root.cardRadius
+            color: Skin.glass ? "transparent" : Skin.cardColor
+            border.width: Skin.borderWidth
+            border.color: Skin.borderColor
+        }
     }
     // Soft lights drifting under the content, brighter on the bass.
     Glow {
@@ -167,7 +171,7 @@ FocusScope {
                     text: root.player ? (root.title || Translation.tr("Unknown title")) : Translation.tr("Nothing is playing")
                     font.pixelSize: Appearance.font.pixelSize.larger
                     font.weight: Font.DemiBold
-                    color: SidebarStyle.text
+                    color: Skin.text
                     elide: Text.ElideRight
                 }
                 StyledText {
@@ -175,21 +179,21 @@ FocusScope {
                     visible: text.length > 0
                     text: root.artist.length > 0 ? Translation.tr("By %1").arg(root.artist) : ""
                     font.pixelSize: Appearance.font.pixelSize.normal
-                    color: SidebarStyle.subtext
+                    color: Skin.subtext
                     elide: Text.ElideRight
                 }
                 Rectangle {
                     visible: root.playerName.length > 0
                     implicitWidth: chipText.implicitWidth + 20
                     implicitHeight: chipText.implicitHeight + 8
-                    radius: SidebarStyle.radiusSmall
-                    color: SidebarStyle.plate
+                    radius: Skin.radiusSmall
+                    color: Skin.plate
                     StyledText {
                         id: chipText
                         anchors.centerIn: parent
                         text: Translation.tr("Via %1").arg(root.playerName)
                         font.pixelSize: Appearance.font.pixelSize.smaller
-                        color: SidebarStyle.text
+                        color: Skin.text
                     }
                 }
 
@@ -211,7 +215,7 @@ FocusScope {
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: 1
-            color: Appearance.colors.colOutlineVariant
+            color: Skin.outline
             opacity: 0.6 // literal: a hairline, quieter than the outline token
         }
 

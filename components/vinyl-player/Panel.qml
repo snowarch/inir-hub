@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
-// Vinyl Player: a compact player card in the top-left corner of the focused screen.
+// Vinyl Player: a compact player card in the top-left corner of the focused screen under Material, in the bottom-left
+// one under iRiS (IrisWindow).
 // It sits beside Material and never edits it: playback comes from the shell's MprisController,
 // lyrics from its LyricsService, the equalizer is the family's own (opened through its IPC).
 
@@ -11,6 +12,7 @@ import Quickshell.Wayland
 import qs
 import qs.modules.common
 import qs.services
+import qs.modules.iris.style
 
 Scope {
     id: root
@@ -21,12 +23,24 @@ Scope {
 
     function toggle(): void { root.open = !root.open }
 
-    // Keeps the card loaded while it plays its way out.
-    Timer { id: closing; interval: 260 }
+    readonly property bool iris: Skin.iris
+
+    // Keeps the card loaded while it plays its way out (under iRiS, while its body settles back).
+    Timer { id: closing; interval: root.iris ? IrisStyle.settleDuration + 120 : 260 }
     onOpenChanged: if (!root.open) closing.restart()
 
     LazyLoader {
-        active: root.open || closing.running
+        active: root.iris && (root.open || closing.running)
+        IrisWindow {
+            open: root.open
+            tab: root.tab
+            onTabRequested: name => root.tab = name
+            onCloseRequested: root.open = false
+        }
+    }
+
+    LazyLoader {
+        active: !root.iris && (root.open || closing.running)
 
         Scope {
             // A click anywhere off the card closes it: a clear full-screen layer under the card catches it.
@@ -57,18 +71,24 @@ Scope {
                 WlrLayershell.layer: WlrLayer.Overlay
                 WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
                 anchors { top: true; left: true }
+                // The card always sits `inset` from the screen corner. glowRoom (shadow style only, else 0) widens the
+                // window for the accent glow: the window's own margin shrinks first, so the card never moves.
+                readonly property real inset: Appearance.sizes.elevationMargin * 2
+                readonly property real room: Appearance.sizes.elevationMargin + (Appearance.sizes.glowRoom ?? 0)
+                readonly property real edge: Math.max(0, inset - room)
+                readonly property real cardOffset: inset - edge
                 margins {
-                    top: Appearance.sizes.elevationMargin
-                    left: Appearance.sizes.elevationMargin
+                    top: window.edge
+                    left: window.edge
                 }
-                implicitWidth: card.implicitWidth + Appearance.sizes.elevationMargin * 2
-                implicitHeight: card.implicitHeight + Appearance.sizes.elevationMargin * 2
+                implicitWidth: cardOffset + card.implicitWidth + room
+                implicitHeight: cardOffset + card.implicitHeight + room
                 mask: Region { item: card }
 
                 PlayerCard {
                     id: card
-                    x: Appearance.sizes.elevationMargin
-                    y: Appearance.sizes.elevationMargin
+                    x: window.cardOffset
+                    y: window.cardOffset
                     tab: root.tab
                     Component.onCompleted: card.revealed = Qt.binding(() => root.open)
                     onTabRequested: name => root.tab = name

@@ -5,7 +5,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.modules.common
-import qs.modules.ii.kit
 import qs.modules.common.widgets
 import qs.services
 
@@ -34,7 +33,7 @@ Item {
         visible: !root.hasLyrics
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
-        color: SidebarStyle.subtext
+        color: Skin.subtext
         font.pixelSize: Appearance.font.pixelSize.normal
         text: !root.hasPlayer ? Translation.tr("Play something to see its lyrics")
             : root.status === "loading" || root.status === "idle" ? Translation.tr("Looking for lyrics…")
@@ -66,7 +65,7 @@ Item {
             text: line.modelData.text || "♪"
             font.pixelSize: line.index === root.current ? Appearance.font.pixelSize.larger : Appearance.font.pixelSize.normal
             font.weight: line.index === root.current ? Font.Bold : Font.Medium
-            color: line.index === root.current ? SidebarStyle.accent : SidebarStyle.text
+            color: line.index === root.current ? Skin.accent : Skin.text
             readonly property bool seekable: root.canSeek && typeof line.modelData.time === "number"
             opacity: line.index === root.current || lineMouse.containsMouse ? 1 : Math.max(0.25, 0.75 - line.distance * 0.15)
             Behavior on opacity { NumberAnimation { duration: Appearance.animation.elementMove.duration } }

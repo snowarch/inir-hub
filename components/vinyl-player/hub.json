@@ -1,8 +1,8 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "summary": "A compact player with a spinning record, synced lyrics and an equalizer",
-    "description": "A player card in the top-left corner for Material: the cover spins as a vinyl record ringed by a live spectrum, the seek bar uncovers a wave of the music, and under the player you switch between synced lyrics (click a line to jump there) and the EasyEffects equalizer with presets. Soft lights drift behind it and glow with the bass. It wears every Material global style, light or dark.",
+    "description": "A player card for Material (top-left) and iRiS (bottom-left, on iRiS's own glass or plate): the cover spins as a vinyl record ringed by a live spectrum, the seek bar uncovers a wave of the music, and under the player you switch between synced lyrics (click a line to jump there) and the EasyEffects equalizer with presets. Soft lights drift behind it and glow with the bass. It wears every Material global style, light or dark.",
     "authors": [
         "Neim87"
     ],
@@ -19,5 +19,11 @@
     "hosts": [],
     "minInir": "3.1.0",
     "provides": "modules/vinyl-player",
-    "preview": "preview.webp"
+    "preview": "preview.webp",
+    "changes": {
+        "1.1.0": [
+            "Works in iRiS too: the card sits bottom-left on iRiS's own glass or plate",
+            "The card keeps its place when a style draws a glow around it"
+        ]
+    }
 }
