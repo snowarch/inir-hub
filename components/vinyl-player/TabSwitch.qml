@@ -5,7 +5,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.modules.common
-import qs.modules.ii.kit
 import qs.modules.common.widgets
 import qs.services
 
@@ -25,10 +24,10 @@ Rectangle {
 
     implicitWidth: 92 * root.tabs.length + root.pad * 2 // literal: room for the longer label in each segment
     implicitHeight: 30
-    radius: SidebarStyle.radiusSmall
-    color: SidebarStyle.plate
+    radius: Skin.radiusSmall
+    color: Skin.plate
     border.width: 1
-    border.color: Qt.alpha(SidebarStyle.text, 0.08) // a hairline, so the plate reads on glass too
+    border.color: Qt.alpha(Skin.text, 0.08) // a hairline, so the plate reads on glass too
 
     Rectangle {
         x: root.pad + root.currentIndex * root.segmentWidth
@@ -36,7 +35,7 @@ Rectangle {
         width: root.segmentWidth
         height: root.height - root.pad * 2
         radius: Math.max(0, root.radius - root.pad / 2)
-        color: SidebarStyle.accent
+        color: Skin.accent
         Behavior on x { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
     }
 
@@ -62,8 +61,8 @@ Rectangle {
                     text: segment.modelData.label
                     font.pixelSize: Appearance.font.pixelSize.small
                     font.weight: segment.selected ? Font.DemiBold : Font.Normal
-                    color: segment.selected ? SidebarStyle.accentInk
-                        : segment.containsMouse ? SidebarStyle.text : SidebarStyle.subtext
+                    color: segment.selected ? Skin.accentInk
+                        : segment.containsMouse ? Skin.text : Skin.subtext
                     Behavior on color { ColorAnimation { duration: 200 } }
                 }
             }

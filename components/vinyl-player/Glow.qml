@@ -8,7 +8,6 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
 import qs.modules.common
-import qs.modules.ii.kit
 
 Item {
     id: root
@@ -29,7 +28,7 @@ Item {
     component Blob: Shape {
         id: blob
         property real size: 100
-        property color tint: SidebarStyle.accent
+        property color tint: Skin.accent
         property real strength: 0.25
         property real cx: 0
         property real cy: 0
@@ -64,21 +63,21 @@ Item {
         // Each light circles on its own periods (seconds-scale, prime-ish ratios), so the mix keeps changing.
         Blob {
             size: root.width * (0.95 + 0.08 * root.bass)
-            tint: SidebarStyle.accent
+            tint: Skin.accent
             strength: 0.4 + 0.25 * root.bass
             cx: root.width * (0.28 + 0.18 * Math.sin(root.t * 0.21))
             cy: root.height * (0.22 + 0.14 * Math.cos(root.t * 0.17))
         }
         Blob {
             size: root.width * 0.8
-            tint: Appearance.colors.colTertiary
+            tint: Skin.secondLight
             strength: 0.32 + 0.15 * root.bass
             cx: root.width * (0.75 + 0.15 * Math.cos(root.t * 0.13 + 1.3))
             cy: root.height * (0.55 + 0.25 * Math.sin(root.t * 0.11 + 0.4))
         }
         Blob {
             size: root.width * 0.7
-            tint: Appearance.colors.colSecondary
+            tint: Skin.thirdLight
             strength: 0.3 + 0.15 * root.bass
             cx: root.width * (0.35 + 0.25 * Math.sin(root.t * 0.09 + 2.1))
             cy: root.height * (0.85 + 0.12 * Math.cos(root.t * 0.19 + 0.8))

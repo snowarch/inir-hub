@@ -7,7 +7,6 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import qs.modules.common
-import qs.modules.ii.kit
 import qs.modules.common.widgets
 import qs.services
 import qs.services.deferred
@@ -38,14 +37,14 @@ ColumnLayout {
         implicitWidth: 32
         implicitHeight: 32
         buttonRadius: Skin.pill
-        colBackground: iconButton.on ? SidebarStyle.accent : "transparent"
-        colBackgroundHover: iconButton.on ? Qt.lighter(SidebarStyle.accent, 1.08) : SidebarStyle.plateHover
-        colRipple: Appearance.colors.colLayer2Active
+        colBackground: iconButton.on ? Skin.accent : "transparent"
+        colBackgroundHover: iconButton.on ? Qt.lighter(Skin.accent, 1.08) : Skin.plateHover
+        colRipple: Skin.ripple
         contentItem: MaterialSymbol {
             horizontalAlignment: Text.AlignHCenter
             text: iconButton.iconName
             iconSize: Appearance.font.pixelSize.larger
-            color: iconButton.on ? SidebarStyle.accentInk : SidebarStyle.text
+            color: iconButton.on ? Skin.accentInk : Skin.text
         }
     }
 
@@ -57,7 +56,7 @@ ColumnLayout {
         MaterialSymbol {
             text: "graphic_eq"
             iconSize: Appearance.font.pixelSize.larger
-            color: SidebarStyle.accent
+            color: Skin.accent
         }
         ColumnLayout {
             Layout.fillWidth: true
@@ -66,7 +65,7 @@ ColumnLayout {
                 text: Translation.tr("Equalizer")
                 font.pixelSize: Appearance.font.pixelSize.normal
                 font.weight: Font.DemiBold
-                color: SidebarStyle.text
+                color: Skin.text
             }
             StyledText {
                 Layout.fillWidth: true
@@ -74,7 +73,7 @@ ColumnLayout {
                 text: root.ready ? Translation.tr("EasyEffects output · %1").arg(EasyEffects.equalizerPreset)
                     : Translation.tr("EasyEffects output")
                 font.pixelSize: Appearance.font.pixelSize.smaller
-                color: SidebarStyle.subtext
+                color: Skin.subtext
             }
         }
         IconButton {
@@ -99,7 +98,7 @@ ColumnLayout {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
-            color: SidebarStyle.subtext
+            color: Skin.subtext
             font.pixelSize: Appearance.font.pixelSize.small
             text: EasyEffects.equalizerLoading ? Translation.tr("Reading the equalizer…")
                 : !EasyEffects.equalizerServerAvailable ? Translation.tr("EasyEffects is not running")
@@ -113,16 +112,16 @@ ColumnLayout {
             implicitHeight: 34
             implicitWidth: fixText.implicitWidth + 28
             buttonRadius: Skin.pill
-            colBackground: SidebarStyle.accent
-            colBackgroundHover: Qt.lighter(SidebarStyle.accent, 1.08)
-            colRipple: Qt.lighter(SidebarStyle.accent, 1.16)
+            colBackground: Skin.accent
+            colBackgroundHover: Qt.lighter(Skin.accent, 1.08)
+            colRipple: Qt.lighter(Skin.accent, 1.16)
             onClicked: EasyEffects.configureTenBandEqualizer()
             contentItem: StyledText {
                 id: fixText
                 horizontalAlignment: Text.AlignHCenter
                 text: Translation.tr("Make it 10 bands")
                 font.pixelSize: Appearance.font.pixelSize.small
-                color: SidebarStyle.accentInk
+                color: Skin.accentInk
             }
         }
         Item { Layout.fillHeight: true }
@@ -152,7 +151,7 @@ ColumnLayout {
                     text: (track.shownGain > 0 ? "+" : "") + track.shownGain.toFixed(1)
                     font.pixelSize: Appearance.font.pixelSize.smallest
                     font.family: Appearance.font.family.numbers
-                    color: SidebarStyle.subtext
+                    color: Skin.subtext
                 }
 
                 Item {
@@ -183,7 +182,7 @@ ColumnLayout {
                         width: track.knob + 6
                         height: parent.height
                         radius: width / 2
-                        color: SidebarStyle.accent
+                        color: Skin.accent
                         opacity: 0
                         SequentialAnimation {
                             id: flashAnim
@@ -205,12 +204,12 @@ ColumnLayout {
                         width: 12 // literal: the bar width, as in Serpantinum's bands
                         height: track.travel
                         radius: width / 2
-                        color: Qt.alpha(SidebarStyle.text, 0.12) // the bar's groove, readable on glass and on solid plates
+                        color: Qt.alpha(Skin.text, 0.12) // the bar's groove, readable on glass and on solid plates
                         Rectangle {
                             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                             height: parent.height - track.shownY
                             radius: parent.radius
-                            color: SidebarStyle.accent
+                            color: Skin.accent
                         }
                     }
                     Rectangle {
@@ -219,15 +218,15 @@ ColumnLayout {
                         width: track.knob
                         height: track.knob
                         radius: width / 2
-                        color: SidebarStyle.accent
+                        color: Skin.accent
                         border.width: 4
-                        border.color: SidebarStyle.accentInk
+                        border.color: Skin.accentInk
                         // Glows and swells a little with the bass.
                         scale: 1 + 0.18 * root.bass
                         layer.enabled: root.shown
                         layer.effect: MultiEffect {
                             shadowEnabled: true
-                            shadowColor: SidebarStyle.accent
+                            shadowColor: Skin.accent
                             shadowBlur: 1
                             shadowScale: 1.2 + 0.6 * root.bass
                             shadowOpacity: 0.2 + 0.8 * root.bass
@@ -260,7 +259,7 @@ ColumnLayout {
                     text: root.labels[band.index]
                     font.pixelSize: Appearance.font.pixelSize.smaller
                     font.family: Appearance.font.family.numbers
-                    color: SidebarStyle.text
+                    color: Skin.text
                 }
             }
         }
@@ -285,11 +284,11 @@ ColumnLayout {
                 implicitHeight: 30
                 buttonRadius: Skin.pill
                 toggled: preset.selected
-                colBackground: SidebarStyle.plate
-                colBackgroundHover: SidebarStyle.plateHover
-                colBackgroundToggled: SidebarStyle.accent
-                colBackgroundToggledHover: Qt.lighter(SidebarStyle.accent, 1.08)
-                colRipple: Appearance.colors.colLayer2Active
+                colBackground: Skin.plate
+                colBackgroundHover: Skin.plateHover
+                colBackgroundToggled: Skin.accent
+                colBackgroundToggledHover: Qt.lighter(Skin.accent, 1.08)
+                colRipple: Skin.ripple
                 onClicked: {
                     sweepTimer.restart()
                     root.sweep++
@@ -299,7 +298,7 @@ ColumnLayout {
                     horizontalAlignment: Text.AlignHCenter
                     text: Translation.tr(preset.modelData)
                     font.pixelSize: Appearance.font.pixelSize.small
-                    color: preset.selected ? SidebarStyle.accentInk : SidebarStyle.text
+                    color: preset.selected ? Skin.accentInk : Skin.text
                 }
             }
         }

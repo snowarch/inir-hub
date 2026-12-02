@@ -1,6 +1,7 @@
 # Vinyl Player
 
-A player card for Material (`ii`) in the top-left corner of the focused screen. It plays nothing itself: it follows
+A player card for Material (`ii`) and iRiS: in the top-left corner of the focused screen under Material, in the
+bottom-left one under iRiS. It plays nothing itself: it follows
 whatever player the shell sees (Spotify, a browser, mpv, YT Music).
 
 - the cover fills a spinning record with a vinyl centre, ringed by spectrum bars and a halo that move with the bass (cava);
@@ -13,9 +14,10 @@ whatever player the shell sees (Spotify, a browser, mpv, YT Music).
 - soft lights drifting behind the content, knobs and record glowing on the bass, a cascading reveal when it opens;
 - a click anywhere off the card, or Esc, closes it; Space plays or pauses.
 
-Every colour, corner and font comes from the Material theme and its global style (material, cards, aurora, inir,
-angel, regalia, zzz, cookie, editorial), light or dark, the way the sidebars wear it. It is not offered in iRiS or
-Waffle. Nothing runs while the card is closed.
+Under Material every colour, corner and font comes from the theme and its global style (material, cards, aurora, inir,
+angel, regalia, zzz, cookie, editorial), light or dark, the way the sidebars wear it. Under iRiS the card lies on
+iRiS's own body and opens the way its panels do: glass over the wallpaper or the plain plate, as iRiS's glass is set,
+with iRiS's corners and ink. It is not offered in Waffle. Nothing runs while the card is closed.
 
 Open it from the app launcher (**Vinyl Player**), or bind a key:
 

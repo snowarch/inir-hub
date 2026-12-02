@@ -6,7 +6,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import qs.modules.common
-import qs.modules.ii.kit
 import qs.modules.common.widgets
 import "Spectrum.js" as Spectrum
 
@@ -30,11 +29,11 @@ Item {
         width: root.disc
         height: root.disc
         radius: width / 2
-        color: SidebarStyle.accent
+        color: Skin.accent
         layer.enabled: root.visible
         layer.effect: MultiEffect {
             shadowEnabled: true
-            shadowColor: SidebarStyle.accent
+            shadowColor: Skin.accent
             shadowBlur: 1
             blurMax: 48 // literal: a wide, soft halo
             shadowScale: 1.04 + 0.16 * root.bass
@@ -58,7 +57,7 @@ Item {
                 height: 3 + (root.ring - 3) * spoke.level
                 y: root.height / 2 - root.disc / 2 - height - 1
                 radius: width / 2
-                color: SidebarStyle.accent
+                color: Skin.accent
                 opacity: 0.35 + 0.65 * spoke.level
                 Behavior on height { NumberAnimation { duration: 90 } } // literal: smooths cava's frames
             }
@@ -108,12 +107,12 @@ Item {
             anchors.fill: parent
             visible: cover.status !== Image.Ready
             radius: width / 2
-            color: Appearance.colors.colLayer4
+            color: Skin.record
             MaterialSymbol {
                 anchors.centerIn: parent
                 text: "music_note"
                 iconSize: parent.width * 0.26
-                color: SidebarStyle.subtext
+                color: Skin.subtext
             }
         }
 
@@ -128,7 +127,7 @@ Item {
                 radius: width / 2
                 color: "transparent"
                 border.width: 1
-                border.color: index % 2 === 0 ? SidebarStyle.text : Appearance.colors.colLayer0
+                border.color: index % 2 === 0 ? Skin.text : Skin.recordGroove
                 opacity: 0.08 + 0.04 * root.bass // literal: grooves are a texture, not a line to read
             }
         }
@@ -139,9 +138,9 @@ Item {
             width: record.width * 0.28
             height: width
             radius: width / 2
-            color: Appearance.colors.colLayer0
+            color: Skin.recordGroove
             border.width: 1.5
-            border.color: Qt.alpha(SidebarStyle.accent, 0.5 + 0.5 * root.bass)
+            border.color: Qt.alpha(Skin.accent, 0.5 + 0.5 * root.bass)
             scale: 1 + 0.04 * root.bass
             Rectangle {
                 anchors.centerIn: parent
@@ -150,14 +149,14 @@ Item {
                 radius: width / 2
                 color: "transparent"
                 border.width: 1
-                border.color: Qt.alpha(SidebarStyle.text, 0.12)
+                border.color: Qt.alpha(Skin.text, 0.12)
             }
             Rectangle {
                 anchors.centerIn: parent
                 width: parent.width * 0.18
                 height: width
                 radius: width / 2
-                color: SidebarStyle.text
+                color: Skin.text
                 opacity: 0.6 // literal: the spindle, a soft dot rather than a hard one
             }
         }
