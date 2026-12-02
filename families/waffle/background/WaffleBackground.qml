@@ -149,19 +149,13 @@ Variants {
                 panelRoot.beginBlurSuppression(panelRoot._wallpaperTransitionDurationMs)
         }
 
-        // Settled there (GameMode): the window grows to fullscreen over the wallpaper, never over an empty backdrop.
-        property bool hasFullscreenWindow: {
-            if (CompositorService.isNiri) {
-                return GameMode.fullscreenSettledOn(modelData?.name ?? "")
-            }
-            return false
-        }
-
         // Hide wallpaper (show only backdrop for overview)
         readonly property bool backdropOnly: (wBg.backdrop?.enable ?? false) && (wBg.backdrop?.hideWallpaper ?? false)
 
-        visible: !backdropOnly && (GlobalStates.screenLocked
-            || !hasFullscreenWindow || !(wBg.hideWhenFullscreen ?? true))
+        visible: !backdropOnly
+        // Under a fullscreen window the desktop keeps its last frame and draws nothing (GameMode).
+        updatesEnabled: GlobalStates.screenLocked || !(wBg.hideWhenFullscreen ?? true)
+            || !GameMode.desktopRestsOn(modelData?.name ?? "")
 
         // Dynamic focus based on windows
         property bool hasWindowsOnCurrentWorkspace: {
