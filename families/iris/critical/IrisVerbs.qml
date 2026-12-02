@@ -72,7 +72,8 @@ QtObject {
                 case "iris-session": GlobalStates.sessionOpen = true; return true
                 }
                 return false
-            }
+            },
+            close: () => { IrisState.orbitOpen = false }
         },
         sidebar: {
             opens: side => Config.options?.iris?.sidebars?.[side]?.enable ?? true

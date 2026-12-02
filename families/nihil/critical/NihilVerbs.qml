@@ -10,6 +10,9 @@ QtObject {
 
     readonly property var verbs: ({
         owner: "nihil",
+        dev: {
+            close: () => NihilState.closeAll()
+        },
         overview: {
             toggle: () => NihilState.toggleLauncher(),
             open: () => NihilState.openLauncher(),
