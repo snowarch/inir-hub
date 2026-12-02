@@ -5,7 +5,6 @@ import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.shared.background.widgets
 
-// Material's plates: what each global style stands a desktop widget on.
 WidgetPlate {
     id: plate
 
@@ -27,9 +26,9 @@ WidgetPlate {
         && Appearance.blurBackendFor("widgets", Appearance.blurTopology.unsupported) === "wallpaper"
         && (!plate.editorial || Appearance.editorial.glassActive)
     liquid: plate.dialect === "aurora" && Appearance.liquidEverywhere
+    masked: plate.frosted || (plate.angel && plate.backed && plate.visible)
     liquidTint: Appearance.colors.colLayer0Base
     liquidOpacity: plate.glassTint
-    // The tint over the frosted wallpaper: the style's own at the usual 16 %, lighter below it and nearly solid at 100 %.
     readonly property real styleTint: plate.plain ? Math.max(0.15, Math.min(1, Number(Config.family?.glassOpacity ?? 72) / 100))
         : 1 - Math.min(1, plate.angel ? Appearance.angel.overlayOpacity : Appearance.aurora.popupTransparentize * 1.2)
     readonly property real glassTint: plate.strength <= 0.16 ? plate.styleTint * (0.6 + plate.strength / 0.16 * 0.4)
@@ -41,7 +40,6 @@ WidgetPlate {
     moveType: Appearance.animation.elementMoveFast.type
     moveCurve: Appearance.animation.elementMoveFast.bezierCurve
 
-    // An Island owns its material opacity: the widget's own would multiply it down to nothing.
     plateAlpha: !plate.backed ? 0 : plate.island ? 1
         : plate.editorial ? (plate.glass ? Appearance.editorial.glassOpacity : Math.min(1, 0.86 + plate.strength * 0.14))
         : plate.strength <= 0.16 ? 0.86 + plate.strength * 0.6 : 0.956 + (plate.strength - 0.16) / 0.84 * 0.044
@@ -61,7 +59,6 @@ WidgetPlate {
         anchors.fill: parent
         active: plate.zzz && plate.visible
         sourceComponent: ZzzPlate {
-            // Plates here separate by fill, so the hairline stays subtle whatever the strength slider says.
             fillColor: plate.backed
                 ? ColorUtils.applyAlpha(plate.surface.colorMode === "auto" ? Appearance.zzz.paper : plate.polarPlate, plate.plateAlpha)
                 : "transparent"
@@ -97,11 +94,11 @@ WidgetPlate {
     Rectangle {
         anchors.fill: parent
         visible: plate.glass && !plate.liquid && !plate.island && !plate.editorialStack
+        radius: plate.radius
         color: plate.editorial ? plate.flatFill
             : ColorUtils.applyAlpha(plate.plain ? plate.baseFill : Appearance.colors.colLayer0Base, plate.glassTint)
     }
 
-    // Liquid with the widget's Blur off: the rim over the solid plate.
     Loader {
         anchors.fill: parent
         active: plate.liquid && plate.backed && !plate.glass && plate.visible
@@ -133,7 +130,6 @@ WidgetPlate {
         active: plate.island && plate.backed && plate.visible
         sourceComponent: RicelinSurface {
             radius: plate.radius
-            glassEnabled: plate.surface.powerActive
             screen: plate.QsWindow?.window?.screen ?? null
             glassScreenX: plate.surface.screenX
             glassScreenY: plate.surface.screenY
@@ -143,7 +139,6 @@ WidgetPlate {
         }
     }
 
-    // Angel's stepped platform. Beside the plate, under it: inside, the clip and the glass mask would cut it away.
     StyledRectangularShadow {
         parent: plate.surface.parent
         z: plate.surface.z - 1
@@ -169,7 +164,6 @@ WidgetPlate {
         }
     }
 
-    // The chassis shell panels stand on, so a widget stops reading as a generic card in another fill.
     Loader {
         anchors.fill: parent
         active: plate.regalia && plate.backed && plate.visible

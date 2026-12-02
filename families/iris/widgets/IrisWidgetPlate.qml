@@ -3,7 +3,6 @@ import qs.modules.common.functions
 import qs.modules.iris.style
 import qs.modules.shared.background.widgets
 
-// A widget with no iRiS face of its own still stands on the Island's material, and its own Look wins over the shared row.
 WidgetPlate {
     id: plate
 
@@ -49,6 +48,7 @@ WidgetPlate {
     Rectangle {
         anchors.fill: parent
         visible: plate.glass && !(plate.liquid && !plate.compositorGlass)
+        radius: plate.radius
         color: plate.fill
     }
 }
