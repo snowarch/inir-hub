@@ -133,6 +133,7 @@ QtObject {
     property var focusTime: ({})
     readonly property Connections focusSeen: Connections {
         target: ScreenTime
+        enabled: IrisState.worn
         function onRangeLoaded(days: int, data: var): void {
             if (days !== 30) return
             const seconds = {}
@@ -145,7 +146,7 @@ QtObject {
     }
     readonly property Timer focusRead: Timer {
         interval: 3000
-        running: ScreenTime.enabled
+        running: IrisState.worn && ScreenTime.enabled
         onTriggered: ScreenTime.requestDays(30)
     }
     readonly property var musicApp: {

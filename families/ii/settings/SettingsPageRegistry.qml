@@ -348,6 +348,8 @@ Singleton {
     }
 
     property var _staticSearchIndex: null
+    readonly property bool worn: Plugins.active === "ii" || Plugins.settingsFamily === "ii"
+    onWornChanged: if (root.worn) root._staticSearchIndex = null
 
     FileView {
         id: generatedSearchIndexFile
@@ -397,6 +399,7 @@ Singleton {
 
     Connections {
         target: Translation
+        enabled: root.worn
         function onLanguageCodeChanged(): void { root._staticSearchIndex = null }
         function onTranslationsChanged(): void { root._staticSearchIndex = null }
         function onGeneratedTranslationsChanged(): void { root._staticSearchIndex = null }

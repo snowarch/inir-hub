@@ -14,6 +14,7 @@ import qs.modules.iris.prism.core
 // their own (the Hub, Keyboard shortcuts, About). Views never touch Config themselves.
 Singleton {
     id: root
+    readonly property bool worn: Plugins.active === "iris"
 
     readonly property int revision: Config.revision
 
@@ -366,7 +367,8 @@ Singleton {
     onRowsChanged: if (root.watching) changesLater.restart()
     Connections {
         target: Config
-        function onRevisionChanged() { if (root.watching) changesLater.restart() }
+        enabled: root.worn && root.watching
+        function onRevisionChanged() { changesLater.restart() }
     }
     Timer { id: changesLater; interval: 150; onTriggered: root.refreshChanges() }
     function restore(id: string): void { IrisOptions.restore(root.rows.filter(row => row.page === id && !root.virtual(row)).map(row => row.spec)) }

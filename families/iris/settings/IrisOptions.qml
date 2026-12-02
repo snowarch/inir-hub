@@ -354,6 +354,7 @@ QtObject {
     // The base wrote the family's glass section: its mirror reads it back.
     readonly property Connections compositorWrites: Connections {
         target: CompositorConfig
+        enabled: IrisState.worn
         function onWritten(section: string): void {
             if (section === "blur" || section === "rin.appearance") IrisCompositorBlur.reload()
         }

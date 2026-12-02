@@ -13,6 +13,8 @@ import qs.modules.shared.background.widgets
 
 Singleton {
     id: root
+    readonly property bool worn: IrisStyle.worn
+    onWornChanged: if (root.worn) root.reload()
 
     readonly property string folder: FileUtils.trimFileProtocol(`${Directories.shellConfig}/iris/themes`)
     readonly property var excludedPaths: ["iris.bar.position", "iris.dock.launcher", "iris.appearance.surfaces.cards.header",
@@ -187,6 +189,7 @@ Singleton {
     // A theme installed or removed from the community hub is one more user theme.
     Connections {
         target: Hub
+        enabled: root.worn
         function onChanged(kind: string, id: string): void {
             if (kind === "iris-theme")
                 root.reload()

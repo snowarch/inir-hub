@@ -698,9 +698,8 @@ Singleton {
 
     Connections {
         target: Config
-        function onRevisionChanged(): void {
-            if (root.enabled && !root.detected) root.refresh()
-        }
+        enabled: IrisState.worn && root.enabled && !root.detected
+        function onRevisionChanged(): void { root.refresh() }
     }
 
     Component.onCompleted: {

@@ -387,7 +387,7 @@ Singleton {
     // The session starts where the person asked.
     Connections {
         target: Config
-        enabled: !root._started
+        enabled: root.worn && !root._started
         function onReadyChanged(): void { root.start() }
     }
     property bool _started: false
