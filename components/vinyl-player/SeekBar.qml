@@ -6,7 +6,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
 import qs.modules.common
-import qs.modules.ii.kit
 import "Spectrum.js" as Spectrum
 
 Item {
@@ -87,7 +86,7 @@ Item {
 
         // The rest of the track, dim.
         ShapePath {
-            strokeColor: Qt.alpha(SidebarStyle.text, 0.15)
+            strokeColor: Qt.alpha(Skin.text, 0.15)
             strokeWidth: root.stroke
             capStyle: ShapePath.RoundCap
             fillColor: "transparent"
@@ -97,12 +96,12 @@ Item {
         // The wave over the played part, the same colour as the track so they read as one shape.
         ShapePath {
             strokeColor: "transparent"
-            fillColor: SidebarStyle.accent
+            fillColor: Skin.accent
             PathPolyline { path: root.wave() }
         }
         // The played part of the track.
         ShapePath {
-            strokeColor: SidebarStyle.accent
+            strokeColor: Skin.accent
             strokeWidth: root.stroke
             capStyle: ShapePath.RoundCap
             fillColor: "transparent"
@@ -117,9 +116,9 @@ Item {
         width: root.knob
         height: root.knob
         radius: width / 2
-        color: SidebarStyle.accent
+        color: Skin.accent
         border.width: 3
-        border.color: SidebarStyle.accentInk
+        border.color: Skin.accentInk
     }
 
     MouseArea {

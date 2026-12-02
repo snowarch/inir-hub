@@ -1,4 +1,5 @@
 Panel 1.0 Panel.qml
+IrisWindow 1.0 IrisWindow.qml
 PlayerCard 1.0 PlayerCard.qml
 VinylCover 1.0 VinylCover.qml
 Transport 1.0 Transport.qml

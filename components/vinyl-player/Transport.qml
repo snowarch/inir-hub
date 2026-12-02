@@ -6,7 +6,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
 import qs.modules.common
-import qs.modules.ii.kit
 import qs.modules.common.widgets
 import qs.modules.common.functions
 import qs.services
@@ -43,18 +42,18 @@ ColumnLayout {
         property bool primary: false
         implicitWidth: button.primary ? 44 : 32
         implicitHeight: button.implicitWidth
-        buttonRadius: SidebarStyle.radiusSmall
-        colBackground: SidebarStyle.plate
-        colBackgroundHover: SidebarStyle.plateHover
-        colRipple: Appearance.colors.colLayer2Active
+        buttonRadius: Skin.radiusSmall
+        colBackground: Skin.plate
+        colBackgroundHover: Skin.plateHover
+        colRipple: Skin.ripple
         opacity: button.enabled ? 1 : 0.4
         contentItem: MaterialSymbol {
             horizontalAlignment: Text.AlignHCenter
             text: button.iconName
             fill: 1
             iconSize: button.primary ? Appearance.font.pixelSize.huge : Appearance.font.pixelSize.normal
-            color: button.primary ? (button.hovered ? SidebarStyle.accent : SidebarStyle.text)
-                : (button.hovered ? SidebarStyle.text : SidebarStyle.subtext)
+            color: button.primary ? (button.hovered ? Skin.accent : Skin.text)
+                : (button.hovered ? Skin.text : Skin.subtext)
             Behavior on color { ColorAnimation { duration: 200 } }
         }
     }
@@ -78,14 +77,14 @@ ColumnLayout {
             text: StringUtils.friendlyTimeForSeconds(root.position)
             font.pixelSize: Appearance.font.pixelSize.smaller
             font.family: Appearance.font.family.numbers
-            color: SidebarStyle.subtext
+            color: Skin.subtext
         }
         Item { Layout.fillWidth: true }
         StyledText {
             text: root.live ? Translation.tr("Live") : StringUtils.friendlyTimeForSeconds(root.length)
             font.pixelSize: Appearance.font.pixelSize.smaller
             font.family: Appearance.font.family.numbers
-            color: SidebarStyle.subtext
+            color: Skin.subtext
         }
     }
 

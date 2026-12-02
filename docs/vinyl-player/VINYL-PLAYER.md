@@ -1,9 +1,9 @@
 # Vinyl Player
 
-A player card for Material (`ii`) in the top-left corner of the focused screen. The cover spins as a record, the
+A player card for Material (`ii`) and iRiS, in the top-left corner of the focused screen (bottom-left under iRiS). The cover spins as a record, the
 music moves the spectrum around it and the wave on the seek bar, and under the player you have synced lyrics or the
 EasyEffects equalizer. It plays nothing itself: it follows whatever player the shell sees (Spotify, a browser, mpv,
-YT Music). Not offered in iRiS or Waffle.
+YT Music). Under iRiS it lies on iRiS's own glass or plate. Not offered in Waffle.
 
 ## Open it
 
