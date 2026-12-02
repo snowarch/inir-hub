@@ -64,6 +64,7 @@ FocusScope {
     Keys.onBacktabPressed: root.step(-1)
     Keys.onReturnPressed: root.take(root.ways[root.current].id)
     Keys.onEnterPressed: root.take(root.ways[root.current].id)
+    Keys.onEscapePressed: GlobalStates.sessionOpen = false
 
     MouseArea {
         anchors.fill: parent
