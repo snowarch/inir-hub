@@ -314,5 +314,8 @@
   "Keys: arrows choose, Enter lifts, Delete hides": "कुंजियाँ: तीर चुनते हैं, Enter उठाता है, Delete छिपाता है",
   "Lengths": "अवधियाँ",
   "One cycle less": "एक चक्र कम",
-  "One cycle more": "एक चक्र ज़्यादा"
+  "One cycle more": "एक चक्र ज़्यादा",
+  "No app is listening": "कोई ऐप नहीं सुन रहा",
+  "Mute %1": "%1 म्यूट करें",
+  "Unmute %1": "%1 की आवाज़ चालू करें"
 }

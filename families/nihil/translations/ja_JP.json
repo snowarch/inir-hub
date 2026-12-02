@@ -314,5 +314,8 @@
   "Keys: arrows choose, Enter lifts, Delete hides": "キー: 矢印で選択、Enterで持ち上げ、Deleteで非表示",
   "Lengths": "長さ",
   "One cycle less": "1 サイクル減らす",
-  "One cycle more": "1 サイクル増やす"
+  "One cycle more": "1 サイクル増やす",
+  "No app is listening": "聞いているアプリはありません",
+  "Mute %1": "%1 をミュート",
+  "Unmute %1": "%1 のミュートを解除"
 }

@@ -1,7 +1,8 @@
 import QtQuick
 import qs.modules.nihil.style
 
-// One row of a list: its glyph, its name and, at the end, how it stands. Solid in the light while in use.
+// One row of a list: its glyph, its name and, at the end, how it stands. The one in use wears the accent on its glyph
+// and a check at the end.
 Item {
     id: root
 
@@ -28,12 +29,10 @@ Item {
     Accessible.checkable: true
     Accessible.checked: root.current
 
-    readonly property color foreground: root.current ? NihilStyle.accentText : NihilStyle.text
-
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: root.current ? NihilStyle.accent : press.containsMouse ? NihilStyle.fillHover : NihilStyle.fill
+        color: press.containsMouse ? NihilStyle.fillHover : NihilStyle.fill
         Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
     }
     MouseArea {
@@ -49,17 +48,16 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: root.glyph
         size: NihilStyle.s(18)
-        color: root.foreground
+        color: root.current ? NihilStyle.accent : NihilStyle.text
     }
     NText {
         anchors.left: mark.right
         anchors.leftMargin: NihilStyle.s(11)
-        anchors.right: note.left
-        anchors.rightMargin: note.visible ? NihilStyle.s(10) : 0
+        anchors.right: note.visible ? note.left : tick.visible ? tick.left : parent.right
+        anchors.rightMargin: note.visible || tick.visible ? NihilStyle.s(10) : NihilStyle.s(16)
         anchors.verticalCenter: parent.verticalCenter
         text: root.name
         font.weight: root.current ? Font.DemiBold : Font.Medium
-        color: root.foreground
     }
     NText {
         id: note
@@ -70,7 +68,17 @@ Item {
         width: visible ? Math.min(implicitWidth, root.width * 0.45) : 0
         text: root.note
         font.pixelSize: NihilStyle.textCaption
-        color: Qt.alpha(root.foreground, root.current ? 0.74 : 0.6)
+        color: root.current ? NihilStyle.accent : NihilStyle.textSecondary
+    }
+    NIcon {
+        id: tick
+        visible: root.current && !note.visible
+        anchors.right: parent.right
+        anchors.rightMargin: NihilStyle.s(14)
+        anchors.verticalCenter: parent.verticalCenter
+        text: "check"
+        size: NihilStyle.s(16)
+        color: NihilStyle.accent
     }
     NFocusRing { round: height / 2 }
 }

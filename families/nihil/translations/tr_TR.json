@@ -314,5 +314,8 @@
   "Keys: arrows choose, Enter lifts, Delete hides": "Tuşlar: oklar seçer, Enter kaldırır, Delete gizler",
   "Lengths": "Süreler",
   "One cycle less": "Bir döngü az",
-  "One cycle more": "Bir döngü fazla"
+  "One cycle more": "Bir döngü fazla",
+  "No app is listening": "Dinleyen uygulama yok",
+  "Mute %1": "%1 sessize al",
+  "Unmute %1": "%1 sesini aç"
 }

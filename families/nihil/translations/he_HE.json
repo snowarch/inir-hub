@@ -314,5 +314,8 @@
   "Keys: arrows choose, Enter lifts, Delete hides": "מקשים: חצים בוחרים, Enter מרים, Delete מסתיר",
   "Lengths": "אורכים",
   "One cycle less": "מחזור אחד פחות",
-  "One cycle more": "מחזור אחד יותר"
+  "One cycle more": "מחזור אחד יותר",
+  "No app is listening": "אף אפליקציה לא מאזינה",
+  "Mute %1": "השתקת %1",
+  "Unmute %1": "הפעלת שמע של %1"
 }

@@ -314,5 +314,8 @@
   "Keys: arrows choose, Enter lifts, Delete hides": "Tasten: Pfeile wählen, Enter hebt an, Entf blendet aus",
   "Lengths": "Längen",
   "One cycle less": "Ein Zyklus weniger",
-  "One cycle more": "Ein Zyklus mehr"
+  "One cycle more": "Ein Zyklus mehr",
+  "No app is listening": "Keine App hört zu",
+  "Mute %1": "%1 stummschalten",
+  "Unmute %1": "Ton für %1 an"
 }

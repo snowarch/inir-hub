@@ -314,5 +314,8 @@
   "Keys: arrows choose, Enter lifts, Delete hides": "Tasterit: tiillit toqqaapput, Enter kivitsivoq, Delete toqqorivoq",
   "Lengths": "Takissusii",
   "One cycle less": "Cycle ataaseq ikinnerusoq",
-  "One cycle more": "Cycle ataaseq amerlanerusoq"
+  "One cycle more": "Cycle ataaseq amerlanerusoq",
+  "No app is listening": "App-qanngilaq tusarnaartumik",
+  "Mute %1": "%1 nipaatsuguk",
+  "Unmute %1": "%1 nipi ikiguk"
 }

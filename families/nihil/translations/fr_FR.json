@@ -314,5 +314,8 @@
   "Keys: arrows choose, Enter lifts, Delete hides": "Clavier : flèches pour choisir, Entrée pour soulever, Suppr pour masquer",
   "Lengths": "Durées",
   "One cycle less": "Un cycle de moins",
-  "One cycle more": "Un cycle de plus"
+  "One cycle more": "Un cycle de plus",
+  "No app is listening": "Aucune app n'écoute",
+  "Mute %1": "Couper le son de %1",
+  "Unmute %1": "Activer le son de %1"
 }

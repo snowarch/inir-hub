@@ -314,5 +314,8 @@
   "Keys: arrows choose, Enter lifts, Delete hides": "Tombol: panah memilih, Enter mengangkat, Delete menyembunyikan",
   "Lengths": "Durasi",
   "One cycle less": "Kurangi satu siklus",
-  "One cycle more": "Tambah satu siklus"
+  "One cycle more": "Tambah satu siklus",
+  "No app is listening": "Tidak ada aplikasi yang mendengarkan",
+  "Mute %1": "Bisukan %1",
+  "Unmute %1": "Nyalakan suara %1"
 }

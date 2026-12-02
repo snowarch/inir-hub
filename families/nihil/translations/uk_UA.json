@@ -314,5 +314,8 @@
   "Keys: arrows choose, Enter lifts, Delete hides": "Клавіші: стрілки вибирають, Enter піднімає, Delete ховає",
   "Lengths": "Тривалості",
   "One cycle less": "На цикл менше",
-  "One cycle more": "На цикл більше"
+  "One cycle more": "На цикл більше",
+  "No app is listening": "Жоден застосунок не слухає",
+  "Mute %1": "Вимкнути звук %1",
+  "Unmute %1": "Увімкнути звук %1"
 }

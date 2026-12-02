@@ -314,5 +314,8 @@
   "Keys: arrows choose, Enter lifts, Delete hides": "المفاتيح: الأسهم تختار، Enter يرفع، Delete يخفي",
   "Lengths": "المدد",
   "One cycle less": "دورة أقل",
-  "One cycle more": "دورة أكثر"
+  "One cycle more": "دورة أكثر",
+  "No app is listening": "لا يوجد تطبيق يستمع",
+  "Mute %1": "كتم %1",
+  "Unmute %1": "تشغيل صوت %1"
 }

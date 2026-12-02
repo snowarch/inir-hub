@@ -314,5 +314,8 @@
   "Keys: arrows choose, Enter lifts, Delete hides": "키: 화살표로 선택, Enter로 들기, Delete로 숨기기",
   "Lengths": "길이",
   "One cycle less": "1 사이클 줄이기",
-  "One cycle more": "1 사이클 늘리기"
+  "One cycle more": "1 사이클 늘리기",
+  "No app is listening": "듣고 있는 앱이 없습니다",
+  "Mute %1": "%1 음소거",
+  "Unmute %1": "%1 음소거 해제"
 }

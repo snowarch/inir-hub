@@ -314,5 +314,8 @@
   "Keys: arrows choose, Enter lifts, Delete hides": "Phím: mũi tên để chọn, Enter để nhấc, Delete để ẩn",
   "Lengths": "Độ dài",
   "One cycle less": "Bớt một chu kỳ",
-  "One cycle more": "Thêm một chu kỳ"
+  "One cycle more": "Thêm một chu kỳ",
+  "No app is listening": "Không có ứng dụng nào đang nghe",
+  "Mute %1": "Tắt tiếng %1",
+  "Unmute %1": "Bật tiếng %1"
 }

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import Quickshell.Bluetooth
 import qs.services
 import qs.modules.common
@@ -53,16 +54,22 @@ Item {
     // Room round the rows for the ring that marks the one holding the keys.
     readonly property real room: NihilStyle.s(5)
     readonly property real lane: list.width - root.room * 2
-    readonly property real rowGap: NihilStyle.s(5)
+    readonly property real rowGap: NihilStyle.s(4)
+    readonly property real rowHeight: NihilStyle.s(root.plain ? 36 : 40)
+    readonly property var streams: !root.sound ? []
+        : (root.page === "output" ? Audio.outputAppNodes : Audio.inputAppNodes).filter(node => node?.audio)
+    readonly property real mixerHeight: root.sound ? NihilStyle.s(root.rows.length > 0 ? 12 : 38) + NihilStyle.s(28)
+        + Math.max(1, root.streams.length) * NihilStyle.s(38) : 0
     readonly property real headRoom: root.plain ? 0 : head.height + NihilStyle.s(12)
     readonly property bool leveled: root.direct && root.sound
 
     // As tall as what it lists, up to seven rows; the rest scrolls.
     readonly property real idealHeight: Math.ceil(root.headRoom + (root.ethernet ? cable.implicitHeight : root.battery ? power.implicitHeight
         : (root.leveled ? volume.height + NihilStyle.s(10) : 0)
-            + (root.rows.length === 0 ? NihilStyle.s(112)
-                : Math.min(7, root.rows.length) * (NihilStyle.s(42) + root.rowGap) - root.rowGap
-                    + (root.wifi && root.rows.some(ap => ap.askingPassword) ? NihilStyle.s(44) : 0))))
+            + (root.rows.length === 0 ? (root.sound ? 0 : NihilStyle.s(112))
+                : Math.min(7, root.rows.length) * (root.rowHeight + root.rowGap) - root.rowGap
+                    + (root.wifi && root.rows.some(ap => ap.askingPassword) ? NihilStyle.s(44) : 0))
+            + root.mixerHeight))
 
     // The keys go down the rows one by one; the list follows them. Above the first row is the head.
     function go(at: int): void {
@@ -292,13 +299,128 @@ Item {
             sourceComponent: root.wifi ? wifiRow : root.bluetooth ? deviceRow : soundRow
             onLoaded: slot.item.entry = Qt.binding(() => slot.modelData)
         }
+        footer: root.sound ? mixer : null
+    }
+
+    Component {
+        id: mixer
+
+        Column {
+            width: root.lane
+            topPadding: root.rows.length > 0 ? NihilStyle.s(12) : 0
+
+            NText {
+                visible: root.rows.length === 0
+                width: parent.width
+                height: NihilStyle.s(38)
+                leftPadding: NihilStyle.s(4)
+                text: Translation.tr("No devices")
+                font.pixelSize: NihilStyle.textSmall
+                color: NihilStyle.textTertiary
+            }
+            NText {
+                width: parent.width
+                height: NihilStyle.s(28)
+                leftPadding: NihilStyle.s(4)
+                text: Translation.tr("Apps")
+                font.pixelSize: NihilStyle.textCaption
+                font.weight: Font.Medium
+                color: NihilStyle.textSecondary
+            }
+            NText {
+                visible: root.streams.length === 0
+                width: parent.width
+                height: NihilStyle.s(38)
+                leftPadding: NihilStyle.s(4)
+                text: root.page === "input" ? Translation.tr("No app is listening") : Translation.tr("No app is playing sound.")
+                font.pixelSize: NihilStyle.textSmall
+                color: NihilStyle.textTertiary
+            }
+            Repeater {
+                model: ScriptModel { values: root.streams }
+
+                Item {
+                    id: stream
+
+                    required property var modelData
+                    readonly property bool muted: stream.modelData?.audio?.muted ?? false
+                    readonly property string word: stream.modelData ? Audio.appNodeDisplayName(stream.modelData) : ""
+
+                    width: parent.width
+                    height: NihilStyle.s(38)
+
+                    MouseArea {
+                        id: mute
+                        width: NihilStyle.s(32)
+                        height: width
+                        anchors.verticalCenter: parent.verticalCenter
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        activeFocusOnTab: true
+                        Keys.onSpacePressed: mute.clicked(null)
+                        Keys.onReturnPressed: mute.clicked(null)
+                        Accessible.role: Accessible.Button
+                        Accessible.name: stream.muted ? Translation.tr("Unmute %1").arg(stream.word) : Translation.tr("Mute %1").arg(stream.word)
+                        onClicked: if (stream.modelData?.audio) stream.modelData.audio.muted = !stream.muted
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: width / 2
+                            color: mute.containsMouse || mute.activeFocus ? NihilStyle.fillHover : "transparent"
+                            Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
+                        }
+                        Image {
+                            anchors.centerIn: parent
+                            width: NihilStyle.s(20)
+                            height: width
+                            sourceSize.width: width * 2
+                            sourceSize.height: height * 2
+                            asynchronous: true
+                            fillMode: Image.PreserveAspectFit
+                            source: stream.modelData ? MprisController.streamIconSource(stream.modelData, "audio-x-generic") : ""
+                            opacity: stream.muted ? 0.4 : 1
+                        }
+                        NIcon {
+                            visible: stream.muted
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            text: root.page === "input" ? "mic_off" : "volume_off"
+                            size: NihilStyle.s(12)
+                            color: NihilStyle.danger
+                        }
+                        NFocusRing { round: width / 2 }
+                    }
+                    NText {
+                        id: appName
+                        anchors.left: mute.right
+                        anchors.leftMargin: NihilStyle.s(8)
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.round(parent.width * 0.4)
+                        text: stream.word
+                        font.pixelSize: NihilStyle.textSmall
+                        color: stream.muted ? NihilStyle.textTertiary : NihilStyle.text
+                    }
+                    NRuler {
+                        anchors.left: appName.right
+                        anchors.leftMargin: NihilStyle.s(10)
+                        anchors.right: parent.right
+                        anchors.rightMargin: NihilStyle.s(4)
+                        anchors.verticalCenter: parent.verticalCenter
+                        height: NihilStyle.s(20)
+                        name: stream.word
+                        value: stream.muted ? 0 : Number(stream.modelData?.audio?.volume ?? 0) || 0
+                        onMoved: value => { if (stream.modelData?.audio) stream.modelData.audio.volume = value }
+                    }
+                }
+            }
+        }
     }
 
     Column {
         anchors.horizontalCenter: list.horizontalCenter
         y: list.y + (list.height - height) / 2
         width: parent.width
-        visible: list.visible && list.count === 0
+        visible: list.visible && list.count === 0 && !root.sound
         spacing: NihilStyle.s(8)
 
         NIcon {
@@ -343,6 +465,7 @@ Item {
             NLine {
                 id: netLine
                 width: net.width
+                height: root.rowHeight
                 onWalked: by => root.walk(net, by)
                 current: net.entry?.active ?? false
                 glyph: "wifi"
@@ -382,6 +505,7 @@ Item {
             property var entry: null
 
             width: root.lane
+            height: root.rowHeight
             onWalked: by => root.walk(device, by)
             current: device.entry?.connected ?? false
             glyph: "bluetooth"
@@ -414,6 +538,7 @@ Item {
             readonly property var inUse: root.page === "output" ? (Audio.rawSink ?? Audio.sink) : Audio.source
 
             width: root.lane
+            height: root.rowHeight
             onWalked: by => root.walk(node, by)
             current: !!node.entry && !!node.inUse && node.entry.id === node.inUse.id
             glyph: root.page === "input" ? "mic"

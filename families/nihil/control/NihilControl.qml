@@ -50,7 +50,7 @@ Item {
     property bool slim: false
     readonly property bool narrow: root.slim || root.width < NihilStyle.s(600)
     readonly property real side: NihilStyle.s(16)
-    readonly property real column: root.narrow ? root.width - root.side * 2 : Math.round(NihilStyle.clamp((root.width - root.side * 3) * 0.5, NihilStyle.s(316), NihilStyle.s(380)))
+    readonly property real column: root.narrow ? root.width - root.side * 2 : Math.round(NihilStyle.clamp((root.width - root.side * 3) * 0.56, NihilStyle.s(316), NihilStyle.s(430)))
     readonly property real idealWidth: root.page === "ethernet" || root.page === "battery" ? NihilStyle.s(300) : NihilStyle.s(348)
     readonly property real idealHeight: (root.page.length > 0 ? lists.idealHeight : controls.implicitHeight) + root.side * 2
 
@@ -108,7 +108,7 @@ Item {
 
         NDial {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.round(Math.min(level.width, NihilStyle.s(112)))
+            width: Math.round(Math.min(level.width, NihilStyle.s(96)))
             height: width
             word: level.word
             glyph: level.glyph
@@ -203,7 +203,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: width / 2
-            color: deck.solid ? NihilStyle.pictureInk : Qt.alpha(NihilStyle.pictureInk, deck.containsMouse ? 0.16 : 0)
+            color: deck.solid ? media.ink : Qt.alpha(media.ink, deck.containsMouse ? 0.16 : 0)
             scale: deck.pressed ? 0.94 : 1
             Behavior on scale { NumberAnimation { duration: NihilStyle.durationShort } }
             Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
@@ -212,7 +212,7 @@ Item {
             anchors.centerIn: parent
             text: deck.glyph
             size: NihilStyle.s(deck.solid ? 19 : 18)
-            color: deck.solid ? NihilStyle.pictureShade : NihilStyle.pictureInk
+            color: deck.solid ? media.shade : media.ink
         }
         NFocusRing { round: width / 2 }
     }
@@ -411,14 +411,17 @@ Item {
                 }
             }
 
-            // What plays: its cover is the tile, darkened until the words read, with the round white key.
+            // What plays: its cover is the tile, darkened until the words read, with the round key; with no cover, a plate.
             ClippingRectangle {
                 id: media
+                readonly property bool art: cover.status === Image.Ready
+                readonly property color ink: media.art ? NihilStyle.pictureInk : NihilStyle.text
+                readonly property color shade: media.art ? NihilStyle.pictureShade : NihilStyle.background
                 visible: !!root.player
                 width: parent.width
                 height: NihilStyle.s(root.narrow ? 68 : 92)
                 radius: NihilStyle.radiusCard
-                color: NihilStyle.surface
+                color: media.art ? NihilStyle.surface : NihilStyle.fill
 
                 Image {
                     id: cover
@@ -430,29 +433,32 @@ Item {
                 }
                 Rectangle {
                     anchors.fill: parent
+                    visible: media.art
                     gradient: Gradient {
                         orientation: Gradient.Horizontal
                         GradientStop { position: 0; color: Qt.alpha(NihilStyle.pictureShade, 0.86) }
-                        GradientStop { position: 1; color: Qt.alpha(NihilStyle.pictureShade, cover.status === Image.Ready ? 0.42 : 0.86) }
+                        GradientStop { position: 1; color: Qt.alpha(NihilStyle.pictureShade, 0.42) }
                     }
                 }
                 Column {
-                    x: NihilStyle.s(16)
+                    anchors.left: parent.left
+                    anchors.leftMargin: NihilStyle.s(16)
                     anchors.right: transport.left
                     anchors.rightMargin: NihilStyle.s(10)
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: NihilStyle.s(1)
                     NText {
                         width: parent.width
-                        text: root.player?.trackTitle ?? ""
+                        text: root.player?.trackTitle || root.player?.identity || Translation.tr("Unknown track")
                         font.weight: Font.DemiBold
-                        color: NihilStyle.pictureInk
+                        color: media.ink
                     }
                     NText {
                         width: parent.width
+                        visible: text.length > 0
                         text: root.player?.trackArtist ?? ""
                         font.pixelSize: NihilStyle.textSmall
-                        color: Qt.alpha(NihilStyle.pictureInk, 0.7)
+                        color: Qt.alpha(media.ink, 0.7)
                     }
                 }
                 Row {

@@ -314,5 +314,8 @@
   "Keys: arrows choose, Enter lifts, Delete hides": "Keys: arrows choose, Enter lifts, Delete hides",
   "Lengths": "Lengths",
   "One cycle less": "One cycle less",
-  "One cycle more": "One cycle more"
+  "One cycle more": "One cycle more",
+  "No app is listening": "No app is listening",
+  "Mute %1": "Mute %1",
+  "Unmute %1": "Unmute %1"
 }

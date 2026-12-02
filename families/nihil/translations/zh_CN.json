@@ -314,5 +314,8 @@
   "Keys: arrows choose, Enter lifts, Delete hides": "按键：方向键选择，Enter 拿起，Delete 隐藏",
   "Lengths": "时长",
   "One cycle less": "减少一个周期",
-  "One cycle more": "增加一个周期"
+  "One cycle more": "增加一个周期",
+  "No app is listening": "没有应用在收听",
+  "Mute %1": "静音 %1",
+  "Unmute %1": "取消静音 %1"
 }
