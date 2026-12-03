@@ -36,13 +36,14 @@ Item {
     readonly property var searchIndex: {
         if (!searchIndexFile.loaded)
             return []
+        CompositorConfig.revision
         let raw = []
         try {
             raw = JSON.parse(searchIndexFile.text())
         } catch (e) {
             return []
         }
-        return raw.filter(e => e.pageIndex >= 0 && e.pageIndex < root.pages.length).map(e => {
+        return raw.filter(e => e.pageIndex >= 0 && e.pageIndex < root.pages.length && (!e.comp || CompositorConfig.has(e.comp, e.key))).map(e => {
             const target = e.targetLabel !== undefined ? e.targetLabel : e.label
             return {
                 pageIndex: e.pageIndex,
