@@ -162,21 +162,6 @@ IrisWidgetFace {
         }
     }
 
-    // What plays is kept (state dir), so at rest the face shows the song that played last, as Apple's shows what you
-    // played, instead of a record on an empty platter (7517f1c6): a picture of a record told nothing a glyph didn't.
-    readonly property string playedKey: root.playing && media.effectiveTitle.length > 0
-        ? [media.effectiveTitle, media.effectiveArtist, root.art, root.source].join("\u0001") : ""
-    onPlayedKeyChanged: if (root.playedKey.length > 0) root.remember()
-    onPlayingChanged: if (!root.playing && Persistent.states.lastPlayed.title === media.effectiveTitle) Persistent.states.lastPlayed.at = Date.now()
-    function remember(): void {
-        const last = Persistent.states.lastPlayed
-        last.title = media.effectiveTitle
-        last.artist = media.effectiveArtist
-        last.source = root.source
-        last.art = root.art
-        last.entry = String(root.player?.desktopEntry ?? "")
-        last.at = Date.now()
-    }
     function ago(at: real): string {
         const minutes = Math.round((DateTime.clock.date.getTime() - at) / 60000)
         return minutes < 1 ? Translation.tr("Now") : minutes < 60 ? Translation.tr("%1 min ago").arg(minutes)

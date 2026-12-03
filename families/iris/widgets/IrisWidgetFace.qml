@@ -19,6 +19,7 @@ Item {
     readonly property string irisPlace: "widgets"
 
     required property var widget
+    opacity: root.widget.widgetOpacity * root.widget.dimOpacity
     property color light: "transparent"
     // A Design that prints this widget (`IrisDesign.skin`): its part draws the whole face, stock included, from this
     // face's state (`face: root`), and the plate, shadow, glass and leak below step aside for it.
