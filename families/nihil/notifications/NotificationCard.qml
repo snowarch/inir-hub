@@ -22,7 +22,7 @@ MouseArea {
     Accessible.role: Accessible.Button
     Accessible.name: root.notice.summary
     onEntered: Notifications.cancelTimeout(root.notice.id)
-    onClicked: Notifications.attemptInvokeAction(root.notice.id, "default")
+    onClicked: Notifications.open(root.notice.id)
 
     Rectangle {
         anchors.fill: parent

@@ -5,8 +5,8 @@ import qs.services
 import qs.modules.common
 import qs.modules.nihil.style
 
-// One notification kept: the app's mark, the summary and when, the body under them. A tap or Enter does its first
-// action; the cross on the body's line, or Delete, lets it go.
+// One notification kept: the app's mark, the summary and when, the body under them. A tap or Enter opens it as its
+// sender asks; the cross on the body's line, or Delete, lets it go.
 MouseArea {
     id: root
 
@@ -35,7 +35,7 @@ MouseArea {
     Accessible.role: Accessible.Button
     Accessible.name: root.entry?.summary ?? ""
     Accessible.description: root.body
-    onClicked: Notifications.attemptInvokeAction(root.entry.notificationId, root.entry?.actions?.[0]?.identifier ?? "default")
+    onClicked: Notifications.open(root.entry.notificationId)
     function drop(): void {
         Notifications.discardNotification(root.entry.notificationId)
     }

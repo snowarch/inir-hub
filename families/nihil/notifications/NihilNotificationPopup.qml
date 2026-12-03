@@ -26,7 +26,7 @@ Item {
         body: String(item.body ?? "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim(),
         image: String(item.image ?? "").startsWith("image://icon/") ? "" : String(item.image ?? ""),
         critical: item.urgency === "critical",
-        actions: Array.from(item.actions ?? []).slice(0, 3).map(action => ({ id: action.identifier, text: action.text }))
+        actions: Array.from(item.actions ?? []).filter(action => action.identifier !== "default").slice(0, 3).map(action => ({ id: action.identifier, text: action.text }))
     })) : []
     readonly property bool wanted: root.arrived.length > 0
     // What the tag still carries while it folds away.
