@@ -9,6 +9,7 @@ Item {
     id: root
 
     property string appId: ""
+    property string label: root.appId
     property real size: NihilStyle.s(32)
     property alias mipmap: picture.mipmap
 
@@ -18,7 +19,7 @@ Item {
     readonly property string _source: root._given ? Quickshell.iconPath(root._name, "application-x-executable")
         : (root._name.length > 0 ? Quickshell.iconPath(root._name, true) : "") || Quickshell.iconPath("application-x-executable", true)
     readonly property string _initial: {
-        const word = root.appId.replace(/\.desktop$/, "").split(/[./]/).filter(part => part.length > 0).pop() ?? ""
+        const word = root.label.replace(/\.desktop$/, "").split(/[./]/).filter(part => part.length > 0).pop() ?? ""
         return word.charAt(0).toUpperCase()
     }
 

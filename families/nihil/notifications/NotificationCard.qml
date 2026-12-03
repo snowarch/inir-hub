@@ -37,6 +37,7 @@ MouseArea {
         x: NihilStyle.s(14)
         y: NihilStyle.s(14)
         appId: root.notice.icon
+        label: root.notice.app || root.notice.icon
         size: NihilStyle.s(40)
     }
     Column {

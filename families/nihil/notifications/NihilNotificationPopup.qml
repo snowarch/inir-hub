@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Services.Notifications
 import qs
 import qs.services
 import qs.modules.common
@@ -25,7 +26,7 @@ Item {
         summary: item.summary ?? "",
         body: String(item.body ?? "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim(),
         image: String(item.image ?? "").startsWith("image://icon/") ? "" : String(item.image ?? ""),
-        critical: item.urgency === "critical",
+        critical: item.urgency === NotificationUrgency.Critical,
         actions: Array.from(item.actions ?? []).filter(action => action.identifier !== "default").slice(0, 3).map(action => ({ id: action.identifier, text: action.text }))
     })) : []
     readonly property bool wanted: root.arrived.length > 0

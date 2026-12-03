@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Services.Notifications
 import qs.services
 import qs.modules.common
 
@@ -42,7 +43,7 @@ Singleton {
     }
 
     function _isCritical(n) {
-        return String(n?.urgency ?? "").toLowerCase() === "critical";
+        return n?.urgency === NotificationUrgency.Critical;
     }
 
     /**

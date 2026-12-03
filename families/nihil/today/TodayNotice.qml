@@ -51,6 +51,7 @@ MouseArea {
         x: NihilStyle.s(12)
         anchors.verticalCenter: parent.verticalCenter
         appId: root.entry?.appIcon || root.entry?.appName || ""
+        label: root.entry?.appName || root.entry?.appIcon || ""
         size: NihilStyle.s(32)
     }
     Column {

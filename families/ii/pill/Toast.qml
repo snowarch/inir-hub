@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
+import Quickshell.Services.Notifications
 import qs.services
 import qs.modules.common
 import qs.modules.common.functions
@@ -23,8 +24,7 @@ Item {
     property bool live: true
     required property var notif
 
-    /** iNiR exposes urgency as a string, not the Quickshell enum. */
-    readonly property bool critical: String(notif.urgency) === "Critical"
+    readonly property bool critical: notif.urgency === NotificationUrgency.Critical
     readonly property var acts: (notif.actions ?? [])
         .filter(action => action.identifier !== "default" && String(action?.text ?? "").trim().length > 0)
     readonly property string iconSource: PillNotifs.iconFor(notif)
