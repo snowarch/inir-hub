@@ -9,7 +9,8 @@ import qs.modules.nihil.state
 
 // The dock's strip of glass: the pinned apps, a hairline, the running ones, the key to the app grid. Icons swell under
 // the pointer, a pinned icon dragged along the strip takes a new place, an app clicked without a window bounces until
-// its window comes. Running apps carry dots on the side towards the screen's edge; the focused one a line in the accent.
+// its window comes. Running apps carry a mark for each window on the side towards the screen's edge, the focused one
+// in the accent.
 NGlass {
     id: root
 
@@ -109,8 +110,24 @@ NGlass {
         if (best.is_focused && pool.length === 1 && (root.options?.clickMinimizes ?? true)) MinimizedWindows.minimize(best.id)
         else NiriService.focusWindow(best.id)
     }
+    // One notch steps once; a touchpad's small steps add up to a notch first.
+    property real wheelRest: 0
+    function wheeled(app: var, wheel: var): void {
+        const mode = root.dash?.scroll ?? "cycleWindowsAll"
+        if (mode !== "workspace" && mode !== "cycleWindows" && mode !== "cycleWindowsAll") {
+            wheel.accepted = false
+            return
+        }
+        root.wheelRest += wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x
+        if (Math.abs(root.wheelRest) < 120)
+            return
+        const by = root.wheelRest > 0 ? -1 : 1
+        root.wheelRest = 0
+        if (mode === "workspace") NihilState.stepWorkspace(root.output, by)
+        else root.cycle(app, by)
+    }
     function cycle(app: var, by: int): void {
-        const everywhere = (root.dash?.scroll ?? "workspace") === "cycleWindowsAll"
+        const everywhere = (root.dash?.scroll ?? "cycleWindowsAll") === "cycleWindowsAll"
         const windows = root.windowsOf(app).filter(win => everywhere || win.workspace_id === root.activeWorkspace?.id)
         if (windows.length === 0) return
         const at = windows.findIndex(win => win.is_focused)
@@ -186,7 +203,6 @@ NGlass {
                     id: key
                     readonly property var app: slot.modelData
                     readonly property var windows: root.windowsOf(key.app)
-                    readonly property bool focused: key.windows.some(win => win.is_focused)
                     readonly property bool urgent: key.windows.some(win => win.is_urgent)
                     readonly property bool launching: !!root.starting[key.app.appId]
                     readonly property real center: (root.vertical ? row.y + slot.y : row.x + slot.x) + (root.vertical ? slot.height : slot.width) / 2
@@ -235,12 +251,7 @@ NGlass {
                         else if (mouse.button === Qt.RightButton) root.menuAsked(key.app, key.mapToItem(null, mouse.x, mouse.y))
                         else root.press(key.app)
                     }
-                    onWheel: wheel => {
-                        const mode = root.dash?.scroll ?? "workspace"
-                        if (mode === "workspace") NihilState.stepWorkspace(root.output, wheel.angleDelta.y > 0 ? -1 : 1)
-                        else if (mode === "cycleWindows" || mode === "cycleWindowsAll") root.cycle(key.app, wheel.angleDelta.y > 0 ? -1 : 1)
-                        else wheel.accepted = false
-                    }
+                    onWheel: wheel => root.wheeled(key.app, wheel)
 
                     Rectangle {
                         anchors.fill: parent
@@ -302,22 +313,31 @@ NGlass {
                         PauseAnimation { duration: NihilStyle.ms(180) }
                     }
 
-                    // Running marks, on the side towards the edge of the screen.
+                    // Running marks, on the side towards the edge of the screen, one for each window up to four, the
+                    // focused one in the accent: dots, the focused one drawn long, or a line, cut in dashes for more than one.
                     Grid {
-                        visible: key.windows.length > 0 && !key.dragged
+                        id: marks
+                        readonly property bool line: (root.dash?.runningStyle ?? "dot") === "line"
+                        readonly property int count: Math.min(key.windows.length, 4)
+                        visible: (root.dash?.runningDots ?? true) && key.windows.length > 0 && !key.dragged
                         columns: root.vertical ? 1 : -1
                         rows: root.vertical ? -1 : 1
                         spacing: NihilStyle.s(3)
                         x: root.vertical ? (root.edge === "left" ? NihilStyle.s(1) : parent.width - width - NihilStyle.s(1)) : (parent.width - width) / 2
                         y: root.vertical ? (parent.height - height) / 2 : parent.height - height - NihilStyle.s(1)
                         Repeater {
-                            model: key.focused ? 1 : Math.min(key.windows.length, 3)
+                            model: marks.count
                             Rectangle {
-                                readonly property real long_: key.focused ? root.iconSize * 0.42 : NihilStyle.s(4)
+                                required property int index
+                                readonly property bool lit: key.windows[index]?.is_focused ?? false
+                                readonly property real long_: marks.line ? (marks.count > 1 ? NihilStyle.s(8) : root.iconSize * 0.42)
+                                    : lit ? NihilStyle.s(12) : NihilStyle.s(4)
                                 width: root.vertical ? NihilStyle.s(4) : long_
                                 height: root.vertical ? long_ : NihilStyle.s(4)
                                 radius: NihilStyle.s(2)
-                                color: key.focused ? root.stripAccent : Qt.alpha(root.stripInk, 0.62)
+                                color: lit ? root.stripAccent : Qt.alpha(root.stripInk, 0.62)
+                                Behavior on width { NumberAnimation { duration: NihilStyle.durationShort; easing.type: Easing.OutCubic } }
+                                Behavior on height { NumberAnimation { duration: NihilStyle.durationShort; easing.type: Easing.OutCubic } }
                             }
                         }
                     }

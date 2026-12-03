@@ -76,8 +76,23 @@ NGlass {
         NihilState.closeOverview()
     }
     // The wheel over an icon walks through that app's windows.
+    // One notch steps once; a touchpad's small steps add up to a notch first.
+    property real wheelRest: 0
+    function wheeled(app: var, wheel: var): void {
+        const mode = root.options?.scroll ?? "cycleWindowsAll"
+        if (mode !== "cycleWindows" && mode !== "cycleWindowsAll") {
+            wheel.accepted = false
+            return
+        }
+        root.wheelRest += wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x
+        if (Math.abs(root.wheelRest) < 120)
+            return
+        const by = root.wheelRest > 0 ? -1 : 1
+        root.wheelRest = 0
+        root.cycle(app, by)
+    }
     function cycle(app: var, by: int): void {
-        const everywhere = (root.options?.scroll ?? "workspace") === "cycleWindowsAll"
+        const everywhere = (root.options?.scroll ?? "cycleWindowsAll") === "cycleWindowsAll"
         const windows = root.windowsOf(app).filter(win => everywhere || win.workspace_id === root.activeWorkspace?.id)
         if (windows.length === 0) return
         // Over the overview the sheet holds the keys and no window has the focus: the workspace's front column counts.
@@ -105,9 +120,15 @@ NGlass {
     }
 
     WheelHandler {
-        enabled: (root.options?.scroll ?? "workspace") === "workspace"
+        enabled: (root.options?.scroll ?? "cycleWindowsAll") === "workspace"
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-        onWheel: event => NihilState.stepWorkspace(root.output, event.angleDelta.y > 0 ? -1 : 1)
+        onWheel: event => {
+            root.wheelRest += event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x
+            if (Math.abs(root.wheelRest) < 120)
+                return
+            NihilState.stepWorkspace(root.output, root.wheelRest > 0 ? -1 : 1)
+            root.wheelRest = 0
+        }
     }
 
     Flow {
@@ -136,11 +157,7 @@ NGlass {
                     else if (mouse?.button === Qt.RightButton) root.menuAsked(key.modelData, key.mapToItem(null, mouse.x, mouse.y))
                     else root.press(key.modelData)
                 }
-                onWheel: wheel => {
-                    const mode = root.options?.scroll ?? "workspace"
-                    if (mode === "cycleWindows" || mode === "cycleWindowsAll") root.cycle(key.modelData, wheel.angleDelta.y > 0 ? -1 : 1)
-                    else wheel.accepted = false
-                }
+                onWheel: wheel => root.wheeled(key.modelData, wheel)
                 NAppIcon {
                     anchors.centerIn: parent
                     appId: key.modelData.appId

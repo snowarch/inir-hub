@@ -5,6 +5,8 @@ import Quickshell.Io
 JsonObject {
     // "custom" once anything is changed by hand; otherwise the profile last applied.
     property string profile: "vertical"
+    // The factory look a file was moved to (ConfigMigrations.js).
+    property int factoryLook: 1
 
     property JsonObject look: JsonObject {
         // NiHiL's scheme: "dark", "light" or "auto" (follow the system palette).
@@ -169,7 +171,7 @@ JsonObject {
         // "activate", "workspaceFirst" (go to its workspace), "newWindow" or "preferCurrent" (a window here, if any).
         property string click: "activate"
         // "none", "workspace", "cycleWindows" (the app's windows here) or "cycleWindowsAll" (on every workspace).
-        property string scroll: "workspace"
+        property string scroll: "cycleWindowsAll"
         // What the right-click menu offers.
         property bool menuForceQuit: true
         property bool menuCloseOnWorkspace: true
