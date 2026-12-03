@@ -5,51 +5,44 @@ import Quickshell.Widgets
 import qs.services
 import qs.modules.common
 import qs.modules.common.functions
+import qs.modules.common.widgets
 import qs.modules.nihil.style
 
-// One wallpaper: the cached thumbnail filling its place, the picture itself while there is none, a video's first frame.
-// The marked one wears the light, the one in use carries a check. A click marks it, a double click wears it.
+// One place on the shelf. A wallpaper is its cached thumbnail, and one that moves plays once the pointer rests on it; a
+// folder is the first picture it holds, its name and how many it holds. The marked one wears the light, the one in use
+// a check. A click marks a wallpaper and opens a folder; a double click wears the wallpaper.
 Item {
     id: root
 
     property string path: ""
+    property bool folder: false
+    property var info: null
     property bool current: false
     property bool focused: false
     property bool live: true
+    property bool motion: false
 
-    readonly property bool video: Wallpapers.isVideoFile(root.path)
+    readonly property bool video: !root.folder && Wallpapers.isVideoFile(root.path)
+    readonly property bool gif: !root.folder && /\.gif$/i.test(root.path)
+    readonly property string picture: root.folder ? String(root.info?.cover ?? "") : root.path
+    readonly property int count: Number(root.info?.count ?? 0)
+    readonly property string name: FileUtils.fileNameForPath(root.path)
+    readonly property bool plays: root.live && root.motion && root.rested && (root.video || root.gif)
+
+    property bool rested: false
 
     signal marked()
     signal picked()
+    signal opened()
 
-    // The cached thumbnail, and whether it is on disk: the base keeps what it knows and answers for many tiles at once.
-    readonly property string thumb: root.video || root.path.length === 0 ? "" : String(Wallpapers.getExpectedThumbnailPath(root.path, "large") ?? "")
-    property bool thumbReady: false
-    property bool thumbMissing: false
-    function look(): void {
-        root.thumbMissing = false
-        root.thumbReady = root.thumb.length > 0 && Wallpapers.hasKnownThumbnail(root.thumb)
-        if (!root.thumbReady && root.live && root.thumb.length > 0)
-            Wallpapers.requestThumbnailCheck(root.thumb)
-    }
-    onThumbChanged: root.look()
-    onLiveChanged: if (root.live) root.look()
-    Component.onCompleted: root.look()
-    Connections {
-        target: Wallpapers
-        function onThumbnailsChecked(found: var): void {
-            if (root.thumbReady || root.thumb.length === 0) return
-            if (!(root.thumb in found)) return
-            root.thumbReady = found[root.thumb]
-            root.thumbMissing = !found[root.thumb]
-            if (root.thumbMissing) Wallpapers.ensureThumbnailForPath(root.path, "large")
-        }
-        function onThumbnailGeneratedFile(filePath: string): void {
-            if (root.thumbReady || root.thumb.length === 0) return
-            if (FileUtils.trimFileProtocol(filePath) !== FileUtils.trimFileProtocol(root.path)) return
-            Wallpapers.rememberThumbnail(root.thumb)
-            root.thumbReady = true
-        }
+    Accessible.role: Accessible.Button
+    Accessible.name: root.name
+
+    onPathChanged: root.rested = false
+    Timer {
+        interval: 320
+        running: hand.containsMouse && !root.rested && (root.video || root.gif)
+        onTriggered: root.rested = true
     }
 
     ClippingRectangle {
@@ -59,38 +52,117 @@ Item {
         radius: NihilStyle.radiusSmall
         color: NihilStyle.fill
 
-        Image {
+        Loader {
             anchors.fill: parent
-            asynchronous: true
-            cache: false
-            fillMode: Image.PreserveAspectCrop
-            sourceSize.width: Math.round(frame.width * 1.5)
-            opacity: status === Image.Ready ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: NihilStyle.durationShort } }
-            // A video whose first frame is not made yet has no file to show: nothing, not the root folder. A picture
-            // without its thumbnail yet shows itself, scaled down, until the thumbnail is made.
-            readonly property string file: !root.live || root.path.length === 0 ? ""
-                : root.video ? String(Wallpapers.getVideoFirstFramePath(root.path) ?? "")
-                : root.thumbReady ? root.thumb
-                : root.thumbMissing ? root.path : ""
-            source: file.length > 0 ? "file://" + file : ""
+            active: root.live && root.picture.length > 0
+            sourceComponent: ThumbnailImage {
+                generateThumbnail: true
+                cleanVideoStill: true
+                sourcePath: root.picture
+                thumbnailSizeName: "large"
+                fillMode: Image.PreserveAspectCrop
+                sourceSize.width: 256
+                sourceSize.height: 256
+                mipmap: true
+                retainWhileLoading: false
+            }
+        }
+
+        Loader {
+            anchors.fill: parent
+            active: root.plays && root.gif
+            sourceComponent: AnimatedImage {
+                source: FileUtils.fileUrl(root.path)
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                cache: false
+                playing: true
+                opacity: status === AnimatedImage.Ready ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: NihilStyle.durationShort } }
+            }
+        }
+        Loader {
+            id: film
+            anchors.fill: parent
+            active: root.plays && root.video
+            visible: film.item?.hasFrame ?? false
+            sourceComponent: VideoCrossfader {
+                source: root.path
+                enableTransitions: false
+            }
+        }
+
+        NIcon {
+            visible: root.folder && root.picture.length === 0
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: -NihilStyle.s(8)
+            text: "folder"
+            size: NihilStyle.s(28)
+            color: NihilStyle.textSecondary
+        }
+        Rectangle {
+            visible: root.folder && root.picture.length > 0
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: Math.round(parent.height * 0.62)
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.alpha(NihilStyle.pictureShade, 0) }
+                GradientStop { position: 1; color: Qt.alpha(NihilStyle.pictureShade, 0.66) }
+            }
+        }
+        Row {
+            visible: root.folder
+            x: NihilStyle.s(10)
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: NihilStyle.s(8)
+            width: parent.width - NihilStyle.s(20)
+            spacing: NihilStyle.s(6)
+
+            NIcon {
+                id: folderMark
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.picture.length > 0
+                text: "folder"
+                size: NihilStyle.s(15)
+                color: NihilStyle.pictureInk
+            }
+            NText {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - (folderMark.visible ? folderMark.width + parent.spacing : 0)
+                horizontalAlignment: root.picture.length > 0 ? Text.AlignLeft : Text.AlignHCenter
+                text: root.name
+                font.pixelSize: NihilStyle.textSmall
+                font.weight: Font.Medium
+                color: root.picture.length > 0 ? NihilStyle.pictureInk : NihilStyle.text
+            }
         }
 
         Rectangle {
-            visible: root.current || root.video
+            visible: root.folder ? root.count > 0 : root.current || root.video || root.gif
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: NihilStyle.s(6)
-            width: NihilStyle.s(22)
-            height: width
-            radius: width / 2
-            color: root.current ? NihilStyle.accent : NihilStyle.scrim
+            height: NihilStyle.s(22)
+            width: root.folder ? Math.max(height, tally.implicitWidth + NihilStyle.s(14)) : height
+            radius: height / 2
+            color: root.current ? NihilStyle.accent : Qt.alpha(NihilStyle.pictureShade, 0.58)
 
             NIcon {
+                visible: !root.folder
                 anchors.centerIn: parent
                 text: root.current ? "check" : "play"
                 size: NihilStyle.s(13)
-                color: root.current ? NihilStyle.accentText : "#FFFFFF"
+                color: root.current ? NihilStyle.accentText : NihilStyle.pictureInk
+            }
+            NText {
+                id: tally
+                visible: root.folder
+                anchors.centerIn: parent
+                text: String(root.count)
+                figures: true
+                font.pixelSize: NihilStyle.textCaption
+                font.weight: Font.Medium
+                color: NihilStyle.pictureInk
             }
         }
     }
@@ -111,7 +183,8 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.marked()
-        onDoubleClicked: root.picked()
+        onClicked: root.folder ? root.opened() : root.marked()
+        onDoubleClicked: if (!root.folder) root.picked()
+        onContainsMouseChanged: if (!hand.containsMouse) root.rested = false
     }
 }

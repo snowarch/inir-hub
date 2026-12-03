@@ -150,7 +150,7 @@ var alias = {
     screenshot: "region", toggle_on: "toggle", description: "page", menu_book: "page", article: "page",
     delete_sweep: "trash", delete: "trash", push_pin: "pin", keep: "pin", desktop_windows: "desktop", monitor: "desktop",
     dock_to_bottom: "bar", toolbar: "bar", blur_circular: "ring", energy_savings_leaf: "leaf", eco: "leaf",
-    battery_saver: "leaf", speed: "bolt", coffee: "eye", local_cafe: "eye", visibility: "eye", videocam: "video",
+    battery_saver: "leaf", speed: "bolt", coffee: "eye", local_cafe: "eye", visibility: "eye", videocam: "video", movie: "video",
     calendar_month: "calendar", event: "calendar", today: "calendar", content_paste: "clipboard",
     account_circle: "person", edit_note: "edit", error: "warning", content_copy: "copy", open_in_new: "open",
     settings_ethernet: "lan", cable: "lan", volume_mute: "volume_mute", volume_off: "volume_mute",
