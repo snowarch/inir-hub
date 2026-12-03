@@ -46,7 +46,7 @@ Item {
             // this edge. A dash on another edge takes over, and the dock leaves.
             readonly property string dashPlace: (Config.options?.nihil?.modules?.dash ?? true) ? (Config.options?.nihil?.dash?.position ?? "left") : "hidden"
             readonly property bool overStage: NihilState.onStage && (dock.dashPlace === "hidden" || dock.dashPlace === dock.edge)
-            readonly property bool blocked: GlobalStates.widgetEditMode || GameMode.hasFullscreenOnOutput(dock.output)
+            readonly property bool blocked: GlobalStates.widgetEditMode || (!dock.overStage && GameMode.hasFullscreenOnOutput(dock.output))
             readonly property bool wanted: !dock.blocked && (dock.overStage || !NihilState.overviewOpen
                 && (dock.menuOpen || dock.previewOpen || hover.hovered || dock.visibility === "always" || (dock.visibility === "desktop" && dock.bare)))
             property bool shown: dock.wanted
@@ -109,11 +109,13 @@ Item {
             Component.onDestruction: DesktopArrange.setBodies(dock.output, "dock", [])
 
             // Hiding waits a moment, so a pointer crossing the edge does not make it flicker.
+            onBlockedChanged: {
+                if (!dock.blocked) return
+                hideDelay.stop(); warmUp.stop(); coolDown.stop(); preview.app = null; menu.app = null; dock.shown = false
+            }
             onWantedChanged: {
-                if (GameMode.hasFullscreenOnOutput(dock.output) || GlobalStates.widgetEditMode) {
-                    hideDelay.stop(); warmUp.stop(); coolDown.stop(); preview.app = null; menu.app = null; dock.shown = false
-                } else if (dock.wanted) { hideDelay.stop(); dock.shown = true }
-                else hideDelay.restart()
+                if (dock.wanted) { hideDelay.stop(); dock.shown = true }
+                else if (!dock.blocked) hideDelay.restart()
             }
             Timer {
                 id: hideDelay

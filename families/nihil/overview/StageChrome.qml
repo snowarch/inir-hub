@@ -27,7 +27,7 @@ PanelWindow {
     readonly property var modules: root.nihil?.modules
     readonly property var barOutputs: Array.from(root.nihil?.panel?.screenList ?? [])
     readonly property bool panelShown: (Config.options?.enabledPanels ?? []).includes("nBar") && (root.modules?.panel ?? true)
-        && (GlobalStates.barOpen ?? true) && !GlobalStates.widgetEditMode && !GameMode.hasFullscreenOnOutput(root.output)
+        && (GlobalStates.barOpen ?? true) && !GlobalStates.widgetEditMode
         && (root.barOutputs.length === 0 || root.barOutputs.includes(root.output))
         && (root.nihil?.panel?.visibility ?? "always") !== "hidden"
     // The bar stays beside the overview, which keeps clear of its edge.

@@ -41,7 +41,7 @@ Scope {
             readonly property string at: hot.options?.hotCorner ?? "topLeft"
             readonly property string action: hot.options?.hotCornerAction ?? "windows"
             readonly property bool edge: hot.at === "topEdge" || hot.at === "bottomEdge"
-            readonly property bool fullscreenNow: NiriService.activeWindow?.is_fullscreen ?? false
+            readonly property bool fullscreenNow: GameMode.hasFullscreenOnOutput(hot.modelData.name)
             screen: hot.modelData
             visible: hot.at !== "none" && hot.action !== "none" && (!hot.fullscreenNow || (hot.options?.hotCornerFullscreen ?? false))
             color: "transparent"

@@ -38,7 +38,8 @@ Scope {
     readonly property bool fullscreen: GameMode.hasFullscreenOnOutput(stage.output)
     readonly property bool barOn: stage.panelOn("nBar") && (stage.nihil?.modules?.panel ?? true) && (GlobalStates.barOpen ?? true)
         && (stage.outputs.length === 0 || stage.outputs.includes(stage.output))
-    readonly property bool barWanted: stage.barOn && !stage.fullscreen && stage.visibility !== "hidden" && !GlobalStates.widgetEditMode
+    readonly property bool barWanted: stage.barOn && (!stage.fullscreen || NihilState.onStage)
+        && stage.visibility !== "hidden" && !GlobalStates.widgetEditMode
         && (stage.visibility === "always" || NihilState.overviewOpen || NihilState.dashboardOpen
             || (stage.visibility === "desktop" && stage.bare))
     readonly property bool clear: NihilState.overviewOpen && (stage.panel?.overviewStyle ?? "same") === "transparent"
@@ -80,7 +81,8 @@ Scope {
     // closing over a sheet on the overlay, takes the keys away for a moment, and what is typed meanwhile reaches the
     // window under it. Only a fullscreen window lifts it to the overlay.
     readonly property bool overlaid: stage.powerHere
-        || ((stage.interactive || stage.overviewHere || osd.wanted || banners.wanted) && stage.fullscreen)
+        || ((stage.interactive || stage.overviewHere || osd.wanted || banners.wanted) && stage.fullscreen
+            && !(NiriService.inOverview && CompositorConfig.overviewTopTakesKeys))
 
     // Holds the bar's room while the surface itself stays clear of the desktop's layout.
     PanelWindow {
