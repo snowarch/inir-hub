@@ -22,7 +22,7 @@ Item {
     readonly property var arrived: root.here && !root.quiet ? Notifications.popupList.slice(0, root.most).map(item => ({
         id: item.notificationId,
         app: item.appName ?? "",
-        icon: item.appIcon || String(item.image ?? "").replace(/^image:\/\/icon\//, "") || item.appName || "",
+        icon: item.appIcon || (String(item.image ?? "").startsWith("image://icon/") ? String(item.image).slice(13) : "") || item.appName || "",
         summary: item.summary ?? "",
         body: String(item.body ?? "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim(),
         image: String(item.image ?? "").startsWith("image://icon/") ? "" : String(item.image ?? ""),
