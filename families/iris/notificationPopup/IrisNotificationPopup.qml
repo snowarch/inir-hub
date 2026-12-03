@@ -96,21 +96,6 @@ PanelWindow {
     property real now: Date.now()
     Timer { interval: 30000; repeat: true; running: root.visible; onTriggered: root.now = Date.now() }
 
-    function activate(notification): void {
-        const actions = notification?.actions ?? []
-        const preferred = actions.find(action => action.identifier === "default")
-        if (preferred) {
-            Notifications.attemptInvokeAction(notification.notificationId, preferred.identifier)
-            return
-        }
-        const key = String(notification?.appName ?? "").toLowerCase()
-        if (key.length > 0 && CompositorService.isNiri) {
-            const window = (NiriService.windows ?? []).find(w => String(w.app_id ?? "").toLowerCase().includes(key))
-            if (window) NiriService.focusWindow(window.id)
-        }
-        Notifications.timeoutNotification(notification.notificationId)
-    }
-
     ListView {
         IrisScrollFeel {}
         id: popupColumn
@@ -283,7 +268,7 @@ PanelWindow {
                     onTriggered: Notifications.timeoutNotification(banner.notification.notificationId)
                 }
                 TapHandler {
-                    onTapped: root.activate(banner.notification)
+                    onTapped: Notifications.open(banner.notification.notificationId)
                 }
 
                 ColumnLayout {
