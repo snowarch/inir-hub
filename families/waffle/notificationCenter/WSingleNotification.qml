@@ -29,9 +29,7 @@ MouseArea {
         WaffleState.notificationCenterOpen = false
     }
 
-    readonly property bool isCritical: root.notification
-        ? ["2", "critical"].includes(String(root.notification.urgency ?? "").toLowerCase())
-        : false
+    readonly property bool isCritical: root.notification?.urgency === NotificationUrgency.Critical
     readonly property bool hasImage: root.notification
         ? (root.notification.image ?? "") !== ""
         : false

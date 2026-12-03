@@ -23,7 +23,7 @@ Item {
     readonly property var notifications: (notificationGroup?.notifications ?? []).slice().reverse()
     readonly property int notificationCount: notifications.length
     readonly property bool multipleNotifications: notificationCount > 1
-    readonly property bool hasCritical: notifications.some(n => ["2", "critical"].includes(String(n.urgency ?? "").toLowerCase())) // the enum's number, as a string
+    readonly property bool hasCritical: notifications.some(n => n.urgency === NotificationUrgency.Critical)
     property bool expanded: false
     
     implicitHeight: background.height
