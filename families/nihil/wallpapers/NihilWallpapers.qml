@@ -21,15 +21,20 @@ FocusScope {
     property bool open: false
     property bool slim: false
 
-    readonly property bool narrow: root.slim || root.width < NihilStyle.s(640)
+    readonly property bool narrow: root.slim || root.width - root.webSpace < NihilStyle.s(640)
     readonly property int columns: root.narrow ? 3 : 2
-    readonly property real idealWidth: NihilStyle.s(520)
+    readonly property real idealWidth: NihilStyle.s(520) + (root.webShown ? NihilStyle.s(440) + NihilStyle.s(14) : 0)
     readonly property real idealHeight: sheet.inset * 2 + NihilStyle.s(140) + NihilStyle.s(10) + NihilStyle.s(34) + NihilStyle.s(14)
         + shelf.head + Math.round(Math.floor((NihilStyle.s(520) - sheet.inset * 2) / 3) * 10 / 16) * 3
 
     property string query: ""
     property bool dark: NihilStyle.dark
     property bool placesShown: false
+    // The web opens beside the folder (WallpaperWeb), and the panel grows to hold it.
+    readonly property bool webOffered: Config.options?.wallhaven?.enable ?? true
+    property bool webShown: false
+    readonly property real webWidth: root.webShown ? Math.round(Math.min(NihilStyle.s(440), (root.width - sheet.inset * 2) * 0.5)) : 0
+    readonly property real webSpace: root.webShown ? root.webWidth + NihilStyle.s(14) : 0
 
     readonly property string folderPath: String(Wallpapers.effectiveDirectory ?? "").replace(/\/+$/, "") || "/"
     readonly property var folderPlace: Wallpapers.places.find(place => place.path === root.folderPath) ?? null
@@ -96,6 +101,7 @@ FocusScope {
         root.query = ""
         root.dark = NihilStyle.dark
         root.placesShown = false
+        root.webShown = false
         root.aim = ""
         root.landing = true
         search.clear()
@@ -167,6 +173,19 @@ FocusScope {
         else
             root.pick(root.marked)
     }
+    function showWeb(shown: bool): void {
+        if (shown && !root.webOffered)
+            return
+        root.placesShown = false
+        if (shown && root.webShown) {
+            web.item?.focusField()
+            return
+        }
+        web.seed = root.pathMode ? "" : root.query.trim()
+        root.webShown = shown
+        if (!shown)
+            search.take()
+    }
     function showPlaces(shown: bool): void {
         root.placesShown = shown
         if (shown)
@@ -198,7 +217,7 @@ FocusScope {
 
         x: sheet.inset
         y: sheet.inset
-        width: root.width - sheet.inset * 2
+        width: root.width - sheet.inset * 2 - root.webSpace
         height: root.height - sheet.inset * 2
 
         // The marked wallpaper or folder, large, with what the key will do.
@@ -306,6 +325,7 @@ FocusScope {
                 }
                 onWalked: by => root.move(by)
                 onEntered: root.enter()
+                Keys.onTabPressed: root.showWeb(true)
             }
 
             // The folder's bar: up, the folder itself (its places open from it), and its pin.
@@ -326,7 +346,7 @@ FocusScope {
                 }
                 NButton {
                     id: crumb
-                    width: bar.width - (NihilStyle.s(34) + bar.spacing) * 2
+                    width: bar.width - (NihilStyle.s(34) + bar.spacing) * (root.webOffered ? 3 : 2)
                     height: NihilStyle.s(34)
                     tone: root.placesShown ? NihilStyle.fillHover : NihilStyle.fill
                     Accessible.name: Translation.tr("Places")
@@ -369,6 +389,17 @@ FocusScope {
                     Accessible.checkable: true
                     Accessible.checked: root.pinned
                     onClicked: Wallpapers.togglePinnedFolder(root.folderPath)
+                }
+                NButton {
+                    visible: root.webOffered
+                    width: NihilStyle.s(34)
+                    height: NihilStyle.s(34)
+                    icon: "travel_explore"
+                    highlighted: root.webShown
+                    Accessible.name: Translation.tr("Search the web")
+                    Accessible.checkable: true
+                    Accessible.checked: root.webShown
+                    onClicked: root.showWeb(!root.webShown)
                 }
             }
 
@@ -489,6 +520,27 @@ FocusScope {
                     }
                 }
             }
+        }
+    }
+
+    Loader {
+        id: web
+
+        property string seed: ""
+
+        x: sheet.x + sheet.width + NihilStyle.s(14)
+        y: sheet.y
+        width: root.webWidth
+        height: sheet.height
+        active: root.open && root.webShown
+        focus: active
+        sourceComponent: WallpaperWeb {
+            open: true
+            screen: root.screen
+            dark: root.dark
+            seed: web.seed
+            onClosed: root.showWeb(false)
+            onWorn: root.close()
         }
     }
 }

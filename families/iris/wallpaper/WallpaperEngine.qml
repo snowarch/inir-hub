@@ -234,20 +234,12 @@ Item {
 
     // ── The web ──────────────────────────────────────────────────────────
     // Off, online results keep to what anyone can have on screen: explicit art never shows (every source asks for safe
-    // ratings), and fan service rated safe is filtered by its tags or title here.
+    // ratings), and fan service rated safe is filtered by its tags or title (Wallhaven.safeImages).
     readonly property bool suggestive: root.options?.suggestive ?? false
-    readonly property var wallhavenExclusions: ["-bikini", "-swimwear", "-lingerie", "-underwear", "-cleavage", "-ecchi",
-        "-panties", "-ass", "-boobs", "-nude"]
-    readonly property var suggestivePattern: /(^|[\s_,.-])(bikinis?|swimsuits?|swimwear|lingerie|panties|pantsu|underwear|bra|cleavage|breasts?|boobs?|nipples?|nude|naked|topless|bottomless|ecchi|thong|sideboob|underboob|see[_-]through|bunny[_ ]girl|undressing|towel|onsen|bathing|ass|butt|sexy|seductive|lewd|erotic|sensual)([\s_,.-]|$)/i
-    function suggestiveImage(image): bool {
-        return root.suggestivePattern.test(String(image?.tags ?? "") + " " + String(image?.title ?? "") + " " + String(image?.slug ?? ""))
-    }
     onSuggestiveChanged: if (root.open && root.online) root.searchOnline(1, true)
 
     readonly property var onlineResponses: (Wallhaven.responses ?? []).filter(response => response && response.provider === root.provider)
-    readonly property var onlineImages: root.onlineResponses
-        .reduce((all, response) => all.concat((response.images ?? []).filter(image => image && !image.is_nsfw && image.file_url
-            && (root.suggestive || !root.suggestiveImage(image)))), [])
+    readonly property var onlineImages: Wallhaven.safeImages(root.provider, root.suggestive)
     readonly property string onlineMessage: {
         const messages = root.onlineResponses.filter(response => response.message)
         return messages.length > 0 ? String(messages[messages.length - 1].message) : ""
@@ -557,7 +549,7 @@ Item {
             : root.pivotLabel.length > 0 ? root.pivotTags
             : root.query.length > 0 ? (live ? [root.query] : booru ? root.query.toLowerCase().split(/\s+/).filter(Boolean) : root.query.split(/\s+/))
             : root.colour.length > 0 ? [] : option.tags
-        const asked = root.provider === "wallhaven" && !root.suggestive ? tags.concat(root.wallhavenExclusions) : tags
+        const asked = root.provider === "wallhaven" && !root.suggestive ? tags.concat(Wallhaven.wallhavenExclusions) : tags
         if (replace) { Wallhaven.beginSearch(); root.restart() }
         const screen = root.screen
         const fit = live ? { mode: "any" }
@@ -745,58 +737,25 @@ Item {
     }
     function openOrigin(entry: var): void { if (entry?.origin) Qt.openUrlExternally(entry.origin) }
 
-    // Web pictures land in the wallpapers folder, then apply.
-    property string downloadingKey: ""
-    readonly property real downloadProgress: download.total > 0 ? Math.min(1, download.received / download.total) : 0
+    // Web pictures land in the wallpapers folder (Wallhaven.fetch), then apply.
+    readonly property string downloadingKey: Wallhaven.fetchingKey
+    readonly property real downloadProgress: Wallhaven.fetchProgress
+    property var waiting: null
     function download(entry: var): void {
-        if (!entry?.web || !entry.file || download.running) return
-        const folder = Directories.booruDownloads
-        const live = entry.video === true
-        const sharp = live && String(entry.file4k ?? "").length > 0 && String(root.options?.liveQuality ?? "best") !== "light"
-        // Every part of the name comes from the web: only [A-Za-z0-9._-] reaches the disk, never a leading dot.
-        const safeName = (text) => String(text ?? "").replace(/[^A-Za-z0-9._-]/g, "").replace(/^\.+/, "")
-        const ext = safeName(String(entry.ext || entry.file.split("?")[0].split(".").pop() || "jpg").toLowerCase()) || "jpg"
-        const name = live ? "motionbgs-" + safeName(entry.slug || entry.id) + (sharp ? "-4k" : "") + ".mp4"
-            : safeName(entry.provider + "-" + entry.id) + "." + ext
-        download.entry = entry
-        download.localPath = folder + "/" + name
-        root.downloadingKey = entry.key
-        download.total = 0
-        download.received = 0
-        download.command = ["bash", "-c", 'mkdir -p "$1" && [ -s "$2" ] && exit 0; '
-            + 'echo "total $(curl -sIL -A "$4" "$3" | tr -d "\\r" | awk \'tolower($1)=="content-length:" { n = $2 } END { print n + 0 }\')"; '
-            + 'curl -fsSL -A "$4" "$3" -o "$2.part" && mv "$2.part" "$2"',
-            "_", folder, download.localPath, sharp ? entry.file4k : entry.file, Wallhaven.defaultUserAgent]
-        download.running = true
+        if (!entry?.web || !entry.file || Wallhaven.fetchingKey.length > 0) return
+        root.waiting = entry
+        Wallhaven.fetch(entry, String(root.options?.liveQuality ?? "best") !== "light")
     }
-    Process {
-        id: download
-        property var entry: null
-        property string localPath: ""
-        property real total: 0
-        property real received: 0
-        stdout: SplitParser {
-            onRead: line => { if (line.startsWith("total ")) download.total = Number(line.slice(6)) || 0 }
+    Connections {
+        target: Wallhaven
+        enabled: root.waiting !== null
+        function onFetched(key: string, path: string): void {
+            const entry = root.waiting
+            if (key !== entry?.key) return
+            root.waiting = null
+            if (root.open) root.apply(Object.assign({}, entry, { path: path }))
         }
-        onExited: exitCode => {
-            root.downloadingKey = ""
-            const entry = download.entry
-            download.entry = null
-            if (exitCode !== 0 || !entry) return
-            Wallpapers.favoriteLanded(entry.key, download.localPath)
-            if (root.open) root.apply(Object.assign({}, entry, { path: download.localPath }))
-        }
-    }
-    Timer {
-        interval: 350
-        repeat: true
-        running: download.running && download.total > 0
-        onTriggered: if (!downloadSize.running) downloadSize.running = true
-    }
-    Process {
-        id: downloadSize
-        command: ["stat", "-c", "%s", download.localPath + ".part"]
-        stdout: StdioCollector { onStreamFinished: download.received = Number(text.trim()) || download.received }
+        function onFetchFailed(key: string): void { if (key === root.waiting?.key) root.waiting = null }
     }
 
     // ── Words the layouts share ──────────────────────────────────────────
