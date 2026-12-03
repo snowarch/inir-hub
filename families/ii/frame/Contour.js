@@ -6,7 +6,7 @@ function opening(w, h, bands, radius, joinRadius, capRadius, bodies, smoothing) 
     const cross = [h, w, h, w]
     const edges = ["top", "right", "bottom", "left"]
     const ease = reach(smoothing, 0.84), lean = 1.3
-    const profiles = edges.map((edge, i) => {
+    const lanes = edges.map((edge, i) => {
         const base = Math.max(0, bands[i])
         const spans = bodies.filter(b => b.edge === edge && b.depth > base + 0.01 && b.span > 0)
             .map(b => ({
@@ -24,12 +24,22 @@ function opening(w, h, bands, radius, joinRadius, capRadius, bodies, smoothing) 
                 last.corner = last.corner || s.corner
             } else merged.push(s)
         }
-        for (const s of merged) s.bend = shoulder(s.depth - base, joinRadius, capRadius, smoothing, Infinity, Infinity)
-        const first = merged[0], last = merged[merged.length-1]
-        const start = first?.corner && first.lo <= bands[(i+3)%4] + radius + joinRadius
-        const end = last?.corner && last.hi >= lengths[i] - bands[(i+1)%4] - radius - joinRadius
-        return { base, spans: merged, start: start ? first.depth : base, end: end ? last.depth : base,
-            startJoined: !!start, endJoined: !!end }
+        return merged
+    })
+    function joined(i, spans) {
+        const first = spans[0], last = spans[spans.length-1]
+        return { start: first?.corner && first.lo <= bands[(i+3)%4] + radius + joinRadius ? first : null,
+            end: last?.corner && last.hi >= lengths[i] - bands[(i+1)%4] - radius - joinRadius ? last : null }
+    }
+    const ends = lanes.map((spans, i) => joined(i, spans))
+    const profiles = lanes.map((spans, i) => {
+        const base = Math.max(0, bands[i]), n = ends[(i+1)%4].start, p = ends[(i+3)%4].end, k = (i+3)%4
+        const shown = spans.filter(s => !(n && s.lo >= lengths[i] - n.depth && s.depth < n.hi)
+            && !(p && s.hi <= p.depth && s.depth <= lengths[k] - p.lo))
+        for (const s of shown) s.bend = shoulder(s.depth - base, joinRadius, capRadius, smoothing, Infinity, Infinity)
+        const own = joined(i, shown)
+        return { base, spans: shown, start: own.start ? own.start.depth : base, end: own.end ? own.end.depth : base,
+            startJoined: !!own.start, endJoined: !!own.end }
     })
     const points = []
     // A segment lying on the surface's own border (a zero-depth band) is no drawn edge: the rim skips it.
@@ -219,48 +229,82 @@ function runs(w,h,points,ox,oy,clipW,clipH) {
     const ymin=Math.max(0,Math.ceil(oy+inset-0.5)), ymax=Math.min(clipH,Math.ceil(oy+h-inset-0.5))
     const xmin=Math.max(0,Math.ceil(ox+inset-0.5)), xmax=Math.min(clipW,Math.ceil(ox+w-inset-0.5))
     if (xmax<=xmin || ymax<=ymin) return []
-    // The hole is expanded by half a pixel in both directions. Sample the
-    // top, centre and bottom of a pixel row; all three must be outside it.
-    // This is linear in height and path edges, not a per-pixel screen walk.
-    const rows=Array.from({length:ymax-ymin},()=>[])
-    for (const dy of [-inset,0,inset]) {
-        const crossings=Array.from({length:ymax-ymin},()=>[])
-        for(let j=0;j<points.length;j++) {
-            const a=points[j], b=points[(j+1)%points.length]
-            if(a[1]===b[1]) continue
-            const lo=Math.max(ymin,Math.ceil(Math.min(a[1],b[1])+oy-0.5-dy))
-            const hi=Math.min(ymax,Math.ceil(Math.max(a[1],b[1])+oy-0.5-dy))
-            for(let y=lo;y<hi;y++) crossings[y-ymin].push(ox+a[0]+(b[0]-a[0])*(y+0.5+dy-oy-a[1])/(b[1]-a[1]))
+    const count=ymax-ymin, n=points.length
+    const changed=new Uint8Array(count+1)
+    changed[0]=1
+    function mark(from, to) {
+        for (let y=Math.max(0,from-ymin);y<=Math.min(count-1,to-ymin);y++) changed[y]=1
+    }
+    for (let j=0;j<n;j++) {
+        const a=points[j], b=points[j+1<n ? j+1 : 0]
+        if (a[1]===b[1]) continue
+        const top=Math.min(a[1],b[1])+oy, bottom=Math.max(a[1],b[1])+oy
+        if (a[0]!==b[0]) mark(Math.ceil(top-1),Math.ceil(bottom))
+        else { mark(Math.ceil(top-1),Math.ceil(top)); mark(Math.ceil(bottom-1),Math.ceil(bottom)) }
+    }
+    const rows=[], at=new Int32Array(count+1)
+    for (let y=count-1;y>=0;y--) at[y]=changed[y] ? y : at[y+1]
+    at[count]=count
+    const slot=new Int32Array(count).fill(-1)
+    for (let y=0;y<count;y++) if (changed[y]) { slot[y]=rows.length; rows.push(y) }
+    const holes=rows.map(() => []), xs=rows.map(() => [])
+    for (let pass=0;pass<3;pass++) {
+        const dy=(pass-1)*inset
+        if (pass>0) for (const row of xs) row.length=0
+        for (let j=0;j<n;j++) {
+            const a=points[j], b=points[j+1<n ? j+1 : 0], ay=a[1], by=b[1]
+            if (ay===by) continue
+            const ax=a[0], run=b[0]-ax, rise=by-ay
+            const lo=Math.max(ymin,Math.ceil(Math.min(ay,by)+oy-0.5-dy))
+            const hi=Math.min(ymax,Math.ceil(Math.max(ay,by)+oy-0.5-dy))
+            for (let y=lo<hi ? at[lo-ymin] : count;y<hi-ymin;y=at[y+1])
+                xs[slot[y]].push(ox+ax+run*(y+ymin+0.5+dy-oy-ay)/rise)
         }
-        for(let y=ymin;y<ymax;y++) {
-            const xs=crossings[y-ymin].sort((a,b)=>a-b)
-            for(let j=0;j+1<xs.length;j+=2) {
-                const a=Math.max(xmin,Math.min(xmax,Math.floor(xs[j]-inset-0.5)+1))
-                const b=Math.max(xmin,Math.min(xmax,Math.ceil(xs[j+1]+inset-0.5)))
-                if(b>a) rows[y-ymin].push([a,b])
+        for (let i=0;i<rows.length;i++) {
+            const row=xs[i], hole=holes[i]
+            for (let k=1;k<row.length;k++) {
+                const v=row[k]
+                let m=k-1
+                while (m>=0 && row[m]>v) { row[m+1]=row[m]; m-- }
+                row[m+1]=v
+            }
+            for (let k=0;k+1<row.length;k+=2) {
+                const a=Math.max(xmin,Math.min(xmax,Math.floor(row[k]-inset-0.5)+1))
+                const b=Math.max(xmin,Math.min(xmax,Math.ceil(row[k+1]+inset-0.5)))
+                if (b>a) hole.push(a,b)
             }
         }
     }
-    const out=[], open={}
-    for(let y=ymin;y<ymax;y++) {
-        const holes=rows[y-ymin].sort((a,b)=>a[0]-b[0])
-        const spans=[]
+    const out=[]
+    let spans=[], rects=[]
+    for (let y=0;y<count;y++) {
+        if (!changed[y]) {
+            for (const r of rects) r.height++
+            continue
+        }
+        const hole=holes[slot[y]]
+        for (let i=2;i<hole.length;i+=2) {
+            const a=hole[i], b=hole[i+1]
+            let k=i-2
+            while (k>=0 && hole[k]>a) { hole[k+2]=hole[k]; hole[k+3]=hole[k+1]; k-=2 }
+            hole[k+2]=a; hole[k+3]=b
+        }
+        const now=[], kept=[]
         let cursor=xmin
-        for(const hole of holes) {
-            if(hole[0]>cursor) spans.push([cursor,hole[0]])
-            cursor=Math.max(cursor,hole[1])
+        for (let i=0;i<hole.length;i+=2) {
+            if (hole[i]>cursor) now.push(cursor,hole[i])
+            cursor=Math.max(cursor,hole[i+1])
         }
-        if(cursor<xmax) spans.push([cursor,xmax])
-        const next={}
-        for(const s of spans) {
-            const k=s[0]+":"+s[1]
-            const r=open[k] ?? {x:s[0],y:y,width:s[1]-s[0],height:0}
-            if(!open[k]) out.push(r)
+        if (cursor<xmax) now.push(cursor,xmax)
+        let p=0
+        for (let i=0;i<now.length;i+=2) {
+            while (p<spans.length && (spans[p]<now[i] || (spans[p]===now[i] && spans[p+1]<now[i+1]))) p+=2
+            let r=p<spans.length && spans[p]===now[i] && spans[p+1]===now[i+1] ? rects[p/2] : null
+            if (!r) { r={x:now[i],y:y+ymin,width:now[i+1]-now[i],height:0}; out.push(r) }
             r.height++
-            next[k]=r
+            kept.push(r)
         }
-        for(const k in open) delete open[k]
-        for(const k in next) open[k]=next[k]
+        spans=now; rects=kept
     }
     return out
 }

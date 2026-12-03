@@ -5,6 +5,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.ii.kit
+import qs.modules.ii.frame
 import qs.modules.ii.sidebarLeft
 import qs.modules.ii.sidebarRight
 import QtQuick
@@ -62,8 +63,15 @@ Scope {
     readonly property string sizeMode: root.roleLayoutState?.sizeMode ?? "full"
     readonly property int customHeight: Math.round(
         root.roleLayoutState?.customHeight ?? 720)
+    readonly property var frame: MaterialFrame.active ? (MaterialFrame.frames[root._screenName] ?? null) : null
+    readonly property bool framed: !!root.frame && root.frame.painting && !root.fullscreenCovered
+    readonly property var frameHeld: root.framed ? root.frame.held : ({})
+    readonly property real framedTop: root.framed ? Math.max(MaterialFrame.band, root.frameHeld.top ?? 0) : 0
+    readonly property real framedBottom: root.framed ? Math.max(MaterialFrame.band, root.frameHeld.bottom ?? 0) : 0
+    readonly property real framedHeld: root.frameHeld[root.edge] ?? 0
+    readonly property real framedInset: root.framed ? Math.max(0, MaterialFrame.band - root.framedHeld) : 0
     readonly property real availableContentHeight: Math.max(0,
-        sidebarRoot.height - Appearance.sizes.hyprlandGapsOut * 2)
+        sidebarRoot.height - (root.framed ? 0 : Appearance.sizes.hyprlandGapsOut * 2))
     readonly property real reportedPreferredHeight:
         sidebarContentLoader.item?.preferredContentHeight ?? -1
     readonly property real reportedMinimumHeight:
@@ -86,7 +94,7 @@ Scope {
             Math.min(root.availableContentHeight, requested))
     }
     readonly property bool instantOpen: Config.options?.material?.sidebar?.instantOpen ?? false
-    readonly property string animationType: Config.options?.material?.sidebar?.animationType ?? "slide"
+    readonly property string animationType: MaterialFrame.sidebarMotion
 
     property bool pluginViewActive: false
     property real widthPreview: -1
@@ -401,6 +409,7 @@ Scope {
 
         SidebarLeftContent {
             outerSizeMode: root.sizeMode
+            framed: root.framed
             screenWidth: sidebarRoot.screen?.width ?? 1920
             screenHeight: sidebarRoot.screen?.height ?? 1080
             panelScreen: sidebarRoot.screen ?? null
@@ -414,6 +423,7 @@ Scope {
         id: defaultSystemContentComponent
 
         SidebarRightContent {
+            framed: root.framed
             screenWidth: sidebarRoot.screen?.width ?? 1920
             screenHeight: sidebarRoot.screen?.height ?? 1080
             panelScreen: sidebarRoot.screen ?? null
@@ -426,6 +436,7 @@ Scope {
         id: compactSystemContentComponent
 
         CompactSidebarRightContent {
+            framed: root.framed
             screenWidth: sidebarRoot.screen?.width ?? 1920
             screenHeight: sidebarRoot.screen?.height ?? 1080
             panelScreen: sidebarRoot.screen ?? null
@@ -496,8 +507,19 @@ Scope {
         id: sidebarRoot
         screen: root.screen ?? Quickshell.screens[0]
 
+        property string frameKey: ""
+        function syncFrameKey(): void {
+            const key = root._screenName.length > 0 ? root._screenName + "/" + root.edge : ""
+            if (key === sidebarRoot.frameKey)
+                return
+            MaterialFrame.unregister("sidebars", sidebarRoot.frameKey, sidebarRoot)
+            sidebarRoot.frameKey = key
+            MaterialFrame.register("sidebars", key, sidebarRoot)
+        }
+
         Component.onCompleted: {
             root._screenName = sidebarRoot.screen?.name ?? ""
+            sidebarRoot.syncFrameKey()
             root._sidebarShown = false
             if (root.presentationOpen)
                 root.syncPresentation()
@@ -507,7 +529,11 @@ Scope {
         }
 
         onVisibleChanged: Qt.callLater(root.reportRuntime)
-        onScreenChanged: root._screenName = sidebarRoot.screen?.name ?? ""
+        onScreenChanged: {
+            root._screenName = sidebarRoot.screen?.name ?? ""
+            sidebarRoot.syncFrameKey()
+        }
+        Component.onDestruction: MaterialFrame.unregister("sidebars", sidebarRoot.frameKey, sidebarRoot)
 
         Connections {
             target: GlobalStates
@@ -563,7 +589,13 @@ Scope {
             root.setRoleOpen(false)
         }
 
-        exclusiveZone: 0
+        exclusiveZone: root.framed ? -1 : 0
+        margins {
+            top: root.framedTop
+            bottom: root.framedBottom
+            left: root.isLeftEdge ? root.framedHeld : 0
+            right: root.isLeftEdge ? 0 : root.framedHeld
+        }
         implicitWidth: Math.ceil(root.effectiveSidebarWidth)
         WlrLayershell.namespace: root.isLeftEdge
             ? "quickshell:sidebarLeft" : "quickshell:sidebarRight"
@@ -594,17 +626,19 @@ Scope {
             item: sidebarContentLoader
         }
 
+        readonly property Item contentSurface: {
+            const content = sidebarContentLoader.item?.roleContentItem ?? null
+            return (root.featureRole ? content : content?.activeContentItem) ?? null
+        }
         // Compositor blur under the panel's own shape (its content names it as blurSurface). Read in window space
         // with the open/close motion as dependencies: a Region follows only its item's own geometry, not a
         // transform above it, so the blur would stay behind while the panel slides.
-        readonly property Item nativeBlurItem: {
-            const content = sidebarContentLoader.item?.roleContentItem ?? null
-            const surface = root.featureRole ? content : content?.activeContentItem
-            return sidebarContentLoader.visible && sidebarContentLoader.animOpacity > 0.5
-                ? (surface?.blurSurface ?? null) : null
-        }
-        readonly property rect nativeBlurRect: {
-            const item = sidebarRoot.nativeBlurItem
+        readonly property Item nativeBlurItem: sidebarContentLoader.visible && sidebarContentLoader.animOpacity > 0.5
+            ? (sidebarRoot.contentSurface?.blurSurface ?? null) : null
+        readonly property Item shapeItem: !root.framed ? sidebarRoot.nativeBlurItem
+            : sidebarContentLoader.visible ? (sidebarRoot.contentSurface?.face ?? null) : null
+        readonly property rect shapeRect: {
+            const item = sidebarRoot.shapeItem
             void sidebarContentLoader.animTranslateX
             void sidebarContentLoader.animTranslateY
             void sidebarContentLoader.animScale
@@ -634,13 +668,26 @@ Scope {
             }
             return Qt.rect(Math.round(x0), Math.round(y0), Math.max(0, Math.round(x1 - x0)), Math.max(0, Math.round(y1 - y0)))
         }
+        readonly property var framedBody: {
+            const r = sidebarRoot.shapeRect
+            if (!root.framed || r.width <= 0 || r.height <= 0)
+                return null
+            const middle = r.y + r.height / 2
+            return {
+                edge: root.edge,
+                center: root.isLeftEdge ? sidebarRoot.height - middle + root.framedBottom : root.framedTop + middle,
+                span: r.height,
+                depth: root.framedHeld + (root.isLeftEdge ? r.x + r.width : sidebarRoot.width - r.x),
+                corner: true
+            }
+        }
         // The rim stands outside the region: blurred colour under a translucent line reads as a bright edge.
         readonly property int nativeBlurInset: (sidebarRoot.nativeBlurItem?.border?.width ?? 0) > 0 ? 1 : 0
         property Region nativeBlurRegion: Region {
-            x: sidebarRoot.nativeBlurRect.x + sidebarRoot.nativeBlurInset
-            y: sidebarRoot.nativeBlurRect.y + sidebarRoot.nativeBlurInset
-            width: Math.max(0, sidebarRoot.nativeBlurRect.width - 2 * sidebarRoot.nativeBlurInset)
-            height: Math.max(0, sidebarRoot.nativeBlurRect.height - 2 * sidebarRoot.nativeBlurInset)
+            x: sidebarRoot.shapeRect.x + sidebarRoot.nativeBlurInset
+            y: sidebarRoot.shapeRect.y + sidebarRoot.nativeBlurInset
+            width: Math.max(0, sidebarRoot.shapeRect.width - 2 * sidebarRoot.nativeBlurInset)
+            height: Math.max(0, sidebarRoot.shapeRect.height - 2 * sidebarRoot.nativeBlurInset)
             radius: Math.max(0, Math.round((sidebarRoot.nativeBlurItem?.radius ?? 0) * sidebarContentLoader.animScale)
                 - sidebarRoot.nativeBlurInset)
         }
@@ -778,9 +825,8 @@ Scope {
             // Closed, the content hides instead of the window pausing its updates: on qs-rs a window whose updates
             // came back on could stay on its last (empty) frame, the sidebar open and never drawn (note 134).
             visible: root._renderUpdatesNeeded
-            width: Math.max(0, root.effectiveSidebarWidth
-                - Appearance.sizes.hyprlandGapsOut
-                - Appearance.sizes.elevationMargin)
+            width: Math.max(0, root.effectiveSidebarWidth - (root.framed ? root.framedInset
+                : Appearance.sizes.hyprlandGapsOut + Appearance.sizes.elevationMargin))
             height: root.effectiveContentHeight
             onStatusChanged: {
                 if (height > 0 && status === Loader.Ready)
@@ -809,13 +855,11 @@ Scope {
                 bottom: parent.bottom
                 left: root.isLeftEdge ? parent.left : undefined
                 right: root.isLeftEdge ? undefined : parent.right
-                bottomMargin: Appearance.sizes.hyprlandGapsOut
-                rightMargin: root.isLeftEdge
-                    ? Appearance.sizes.elevationMargin
-                    : Appearance.sizes.hyprlandGapsOut
-                leftMargin: root.isLeftEdge
-                    ? Appearance.sizes.hyprlandGapsOut
-                    : Appearance.sizes.elevationMargin
+                bottomMargin: root.framed ? 0 : Appearance.sizes.hyprlandGapsOut
+                rightMargin: root.framed ? (root.isLeftEdge ? 0 : root.framedInset)
+                    : root.isLeftEdge ? Appearance.sizes.elevationMargin : Appearance.sizes.hyprlandGapsOut
+                leftMargin: root.framed ? (root.isLeftEdge ? root.framedInset : 0)
+                    : root.isLeftEdge ? Appearance.sizes.hyprlandGapsOut : Appearance.sizes.elevationMargin
             }
 
             Behavior on height {

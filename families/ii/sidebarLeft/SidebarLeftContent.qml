@@ -25,6 +25,8 @@ Item {
     id: root
     // The shape SidebarHost asks Niri to blur under; only a fill that lets it through takes it.
     readonly property Item blurSurface: sidebarLeftBackground.nativeBlurActive && sidebarLeftBackground.color.a < 0.999 ? sidebarLeftBackground : null
+    readonly property Item face: sidebarLeftBackground
+    property bool framed: false
     property int sidebarWidth: Appearance.sizes.sidebarWidth
     property int sidebarPadding: 10
     property int screenWidth: 1920
@@ -322,12 +324,12 @@ Item {
     StyledRectangularShadow {
         target: sidebarLeftBackground
         visible: sidebarLeftBackground.angelEverywhere
-            && !Appearance.gameModeMinimal
+            && !Appearance.gameModeMinimal && !root.framed
     }
 
     IslandPanel {
         anchors.fill: sidebarLeftBackground
-        visible: sidebarLeftBackground.islandStyle
+        visible: sidebarLeftBackground.islandStyle && !root.framed
         radius: sidebarLeftBackground.radius
         glassEnabled: true
         screen: root.panelScreen ?? root.QsWindow?.window?.screen ?? null
@@ -380,10 +382,10 @@ Item {
         }
         // Compositor blur (Settings › Effects › Panels): Niri blurs what is under this shape through the region
         // SidebarHost publishes; dialects that draw their own material (islands, Regalia, ZZZ) keep it.
-        readonly property bool nativeBlurActive: root.panelVisible && !gameModeMinimal && !islandStyle
+        readonly property bool nativeBlurActive: !root.framed && root.panelVisible && !gameModeMinimal && !islandStyle
             && !regaliaEverywhere && !zzzEverywhere
             && Appearance.useCompositorBlur("panels", Appearance.blurTopology.roundedRectangle)
-        readonly property bool useWallpaperBackdrop: root.panelVisible && !nativeBlurActive
+        readonly property bool useWallpaperBackdrop: !root.framed && root.panelVisible && !nativeBlurActive
             && (auroraEverywhere || editorialGlassActive)
             && !gameModeMinimal
             && wallpaperUrl.length > 0
@@ -402,7 +404,7 @@ Item {
             color: ColorUtils.mix(sidebarLeftBackground.wallpaperDominantColor, Appearance.colors.colPrimaryContainer, 0.8) || Appearance.colors.colSecondaryContainer
         }
 
-        color: (gameModeMinimal || islandStyle) ? "transparent"
+        color: (root.framed || gameModeMinimal || islandStyle) ? "transparent"
              : zzzEverywhere ? Appearance.zzz.chrome
              : regaliaEverywhere ? "transparent"
              : editorialGlassActive ? (!editorialBackdropReady ? Appearance.editorial.paper
@@ -414,7 +416,7 @@ Item {
                         : Appearance.aurora.compositorOverlayTransparentize)
                 : ColorUtils.applyAlpha((blendedColors?.colLayer0 ?? Appearance.colors.colLayer0), 1))
              : Appearance.glassTint(cardStyle ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0, nativeBlurActive)
-        border.width: (gameModeMinimal || islandStyle || regaliaEverywhere) ? 0 : zzzEverywhere ? 1 : (angelEverywhere ? Appearance.angel.panelBorderWidth : 1)
+        border.width: (root.framed || gameModeMinimal || islandStyle || regaliaEverywhere) ? 0 : zzzEverywhere ? 1 : (angelEverywhere ? Appearance.angel.panelBorderWidth : 1)
         border.color: regaliaEverywhere ? "transparent"
             : zzzEverywhere ? Appearance.zzz.hairline
             : angelEverywhere ? Appearance.angel.colPanelBorder
@@ -448,7 +450,7 @@ Item {
         EditorialPaperStack {
             anchors.fill: parent
             z: 1
-            visible: Appearance.editorialEverywhere && Appearance.editorial.paperStack
+            visible: Appearance.editorialEverywhere && Appearance.editorial.paperStack && !root.framed
                 && !sidebarLeftBackground.islandStyle && !sidebarLeftBackground.gameModeMinimal
             faceColor: Appearance.editorial.paper
             radius: sidebarLeftBackground.radius
@@ -458,7 +460,7 @@ Item {
 
         RegaliaPlate {
             anchors.fill: parent
-            visible: sidebarLeftBackground.regaliaEverywhere
+            visible: sidebarLeftBackground.regaliaEverywhere && !root.framed
             fillColor: sidebarLeftBackground.cardStyle ? Appearance.regalia.chassis1 : Appearance.regalia.bg0
             radius: sidebarLeftBackground.radius
             inset: Appearance.regalia.panelInset
@@ -472,7 +474,7 @@ Item {
         // Mask to the rounded panel shape in ZZZ so NO child (backdrop grid,
         // corner ticks, cards) can re-square the corners — surfaces must never break.
         layer.enabled: root.panelVisible
-            && ((useWallpaperBackdrop && !Appearance.liquidEverywhere) || (zzzEverywhere && !gameModeMinimal))
+            && ((useWallpaperBackdrop && !Appearance.liquidEverywhere) || (zzzEverywhere && !gameModeMinimal && !root.framed))
         layer.smooth: false
         layer.mipmap: false
         layer.effect: GE.OpacityMask {
@@ -549,21 +551,21 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             height: Appearance.angel.insetGlowHeight
-            visible: sidebarLeftBackground.angelEverywhere
+            visible: sidebarLeftBackground.angelEverywhere && !root.framed
             color: Appearance.angel.colInsetGlow
             z: 10
         }
 
         // Angel partial border — elegant half-borders
         AngelPartialBorder {
-            visible: sidebarLeftBackground.angelEverywhere
+            visible: sidebarLeftBackground.angelEverywhere && !root.framed
             targetRadius: sidebarLeftBackground.radius
             z: 10
         }
 
         ZzzPanelBackdrop {
             anchors.fill: parent
-            visible: sidebarLeftBackground.zzzEverywhere && opacity > 0
+            visible: sidebarLeftBackground.zzzEverywhere && !root.framed && opacity > 0
             label: "INTELLIGENCE"
             index: "L"
             ghostText: "LEFT"
@@ -583,7 +585,7 @@ Item {
         // hairlines stay. Kept low-alpha so chrome + ghost marks still breathe.
         Rectangle {
             anchors.fill: parent
-            visible: sidebarLeftBackground.zzzEverywhere
+            visible: sidebarLeftBackground.zzzEverywhere && !root.framed
             color: ColorUtils.applyAlpha(Appearance.zzz.tile, 0.55)
             z: 0
             Behavior on color {

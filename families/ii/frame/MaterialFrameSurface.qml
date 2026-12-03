@@ -18,11 +18,17 @@ Variants {
         readonly property var bar: MaterialFrame.bars[outputName] ?? null
         readonly property var dock: MaterialFrame.docks[outputName] ?? null
         readonly property bool painting: !GlobalStates.screenLocked && !GlobalStates.widgetEditMode
+        readonly property var sidebarBodies: ["left", "right"]
+            .map(edge => MaterialFrame.sidebars[output.outputName + "/" + edge]?.framedBody)
+            .filter(body => !!body)
+
+        function held(edge: string): real {
+            return Math.ceil(Math.max(MaterialFrame.barEdge === edge ? (output.bar?.framedReserve ?? 0) : 0,
+                MaterialFrame.dockEdge === edge ? (output.dock?.framedReserve ?? 0) : 0))
+        }
 
         function reserve(edge: string): real {
-            return Math.ceil(Math.max(MaterialFrame.reserveSpace ? MaterialFrame.band : 0,
-                MaterialFrame.barEdge === edge ? (output.bar?.framedReserve ?? 0) : 0,
-                MaterialFrame.dockEdge === edge ? (output.dock?.framedReserve ?? 0) : 0))
+            return Math.max(MaterialFrame.reserveSpace ? Math.ceil(MaterialFrame.band) : 0, output.held(edge))
         }
 
         function depth(edge: string): real {
@@ -42,6 +48,10 @@ Variants {
             WlrLayershell.layer: WlrLayer.Top
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             mask: Region {}
+
+            readonly property bool painting: output.painting
+            readonly property var held: ({ top: output.held("top"), right: output.held("right"),
+                bottom: output.held("bottom"), left: output.held("left") })
 
             Component.onCompleted: MaterialFrame.register("frames", output.outputName, frame)
             Component.onDestruction: MaterialFrame.unregister("frames", output.outputName, frame)
@@ -72,6 +82,7 @@ Variants {
                 joinRadius: MaterialFrame.join
                 capRadius: MaterialFrame.body
                 barBodies: output.bar?.framedBodies ?? []
+                sidebarBodies: output.sidebarBodies
                 corner: MaterialFrame.curve
                 topDepth: output.depth("top")
                 rightDepth: output.depth("right")

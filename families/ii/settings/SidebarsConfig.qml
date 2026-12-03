@@ -8,6 +8,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.ii.kit
+import qs.modules.ii.frame
 import qs.modules.common.functions
 
 ContentPage {
@@ -176,10 +177,11 @@ ContentPage {
                 title: Translation.tr("Sidebar animation")
 
                 ConfigSelectionArray {
+                    id: sidebarMotionChoice
                     setting: "material.sidebar.animationType"
-                    currentValue: Config.options?.material?.sidebar?.animationType ?? "slide"
+                    currentValue: MaterialFrame.sidebarMotion
                     onSelected: newValue => Config.setNestedValue("material.sidebar.animationType", newValue)
-                    options: [
+                    readonly property var motions: [
                         { displayName: Translation.tr("Slide"), icon: "swipe_right", value: "slide" },
                         { displayName: Translation.tr("Fade"), icon: "gradient", value: "fade" },
                         { displayName: Translation.tr("Pop"), icon: "zoom_in", value: "pop" },
@@ -188,6 +190,9 @@ ContentPage {
                         { displayName: Translation.tr("Drop"), icon: "south", value: "drop" },
                         { displayName: Translation.tr("Elastic"), icon: "waves", value: "elastic" }
                     ]
+                    options: MaterialFrame.active
+                        ? sidebarMotionChoice.motions.filter(motion => MaterialFrame.edgeMotions.includes(motion.value))
+                        : sidebarMotionChoice.motions
                 }
             }
 

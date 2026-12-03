@@ -40,6 +40,11 @@ QtObject {
             ? ({ top: "bottom", bottom: "top", left: "right", right: "left" })[requested] : requested
     }
     readonly property string dockStyle: root.active ? "m3" : (Config.options?.material?.dock?.style ?? "panel")
+    readonly property var edgeMotions: ["slide", "reveal", "swing"]
+    readonly property string sidebarMotion: {
+        const requested = Config.options?.material?.sidebar?.animationType ?? "slide"
+        return root.active && !root.edgeMotions.includes(requested) ? "slide" : requested
+    }
 
     // How far from a framed or notched dock's end its first plate stands, clear of the body's curve.
     function endInset(bump: real, plateInset: real, plateRadius: real): real {
@@ -50,6 +55,7 @@ QtObject {
     property var frames: ({})
     property var bars: ({})
     property var docks: ({})
+    property var sidebars: ({})
 
     function register(kind: string, output: string, panel: var): void {
         if (!output.length) return

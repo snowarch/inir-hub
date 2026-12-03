@@ -52,6 +52,8 @@ Item {
     id: root
     // The shape SidebarHost asks Niri to blur under; only a fill that lets it through takes it.
     readonly property Item blurSurface: bg.nativeBlurActive && bg.color.a < 0.999 ? bg : null
+    readonly property Item face: bg
+    property bool framed: false
 
     // ── Public API (same as SidebarRightContent) ──────────────────
     property int sidebarWidth: Appearance.sizes.sidebarWidth
@@ -773,12 +775,12 @@ Item {
     // ─────────────────────────────────────────────────────────────
     StyledRectangularShadow {
         target: bg
-        visible: bg.angelEverywhere && !Appearance.gameModeMinimal
+        visible: bg.angelEverywhere && !Appearance.gameModeMinimal && !root.framed
     }
 
     IslandPanel {
         anchors.fill: bg
-        visible: bg.islandStyle
+        visible: bg.islandStyle && !root.framed
         radius: bg.radius
         glassEnabled: true
         screen: root.panelScreen ?? root.QsWindow?.window?.screen ?? null
@@ -790,7 +792,7 @@ Item {
 
     ZzzPlate {
         anchors.fill: bg
-        visible: bg.zzzEverywhere && !Appearance.gameModeMinimal
+        visible: bg.zzzEverywhere && !Appearance.gameModeMinimal && !root.framed
         fillColor: Appearance.zzz.chrome
         strokeColor: Appearance.zzz.hairline
         strokeWidth: Appearance.zzz.hairlineThick
@@ -821,9 +823,9 @@ Item {
         }
         // Compositor blur (Settings › Effects › Panels): Niri blurs what is under this shape through the region
         // SidebarHost publishes; dialects that draw their own material (islands, ZZZ) keep it.
-        readonly property bool nativeBlurActive: root.panelVisible && !gameModeMinimal && !islandStyle && !zzzEverywhere
+        readonly property bool nativeBlurActive: !root.framed && root.panelVisible && !gameModeMinimal && !islandStyle && !zzzEverywhere
             && Appearance.useCompositorBlur("panels", Appearance.blurTopology.roundedRectangle)
-        readonly property bool useWallpaperBackdrop: root.panelVisible && !nativeBlurActive
+        readonly property bool useWallpaperBackdrop: !root.framed && root.panelVisible && !nativeBlurActive
             && auroraEverywhere
             && !inirEverywhere
             && !gameModeMinimal
@@ -868,7 +870,7 @@ Item {
             )
             : ColorUtils.transparentize(Appearance.colLayer1Active, 0.18)
 
-        color: (gameModeMinimal || islandStyle) ? "transparent"
+        color: (root.framed || gameModeMinimal || islandStyle) ? "transparent"
              : zzzEverywhere ? "transparent"
              : inirEverywhere   ? (cardStyle ? Appearance.inir.colLayer1 : Appearance.inir.colLayer0)
              : auroraEverywhere ? (nativeBlurActive
@@ -878,7 +880,7 @@ Item {
                 : ColorUtils.applyAlpha((blendedColors?.colLayer0 ?? Appearance.colors.colLayer0), 1))
              : Appearance.glassTint(cardStyle ? Appearance.colors.colLayer1 : Appearance.colors.colLayer0, nativeBlurActive)
 
-        border.width: (gameModeMinimal || islandStyle) ? 0 : (zzzEverywhere ? 0 : (angelEverywhere ? Appearance.angel.panelBorderWidth : 1))
+        border.width: (root.framed || gameModeMinimal || islandStyle) ? 0 : (zzzEverywhere ? 0 : (angelEverywhere ? Appearance.angel.panelBorderWidth : 1))
         Behavior on border.width {
             enabled: Appearance.animationsEnabled
             NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
@@ -904,7 +906,7 @@ Item {
         }
         clip: true
 
-        layer.enabled: root.panelVisible && !gameModeMinimal
+        layer.enabled: root.panelVisible && !gameModeMinimal && !root.framed
         layer.effect: GE.OpacityMask {
             maskSource: Rectangle {
                 width: bg.width; height: bg.height; radius: bg.radius
@@ -969,16 +971,16 @@ Item {
         Rectangle {
             anchors { top: parent.top; left: parent.left; right: parent.right }
             height:  Appearance.angel.insetGlowHeight
-            visible: bg.angelEverywhere
+            visible: bg.angelEverywhere && !root.framed
             color:   Appearance.angel.colInsetGlow
             z: 10
         }
 
-        AngelPartialBorder { visible: bg.angelEverywhere; targetRadius: bg.radius; z: 10 }
+        AngelPartialBorder { visible: bg.angelEverywhere && !root.framed; targetRadius: bg.radius; z: 10 }
 
         ZzzPanelBackdrop {
             anchors.fill: parent
-            visible: bg.zzzEverywhere && opacity > 0
+            visible: bg.zzzEverywhere && !root.framed && opacity > 0
             label: "SYSTEM"
             index: "RC"
             ghostText: "RIGHT"

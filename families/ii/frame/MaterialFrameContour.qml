@@ -22,8 +22,9 @@ Shape {
     property real capRadius: corner
     property real smoothing: MaterialFrame.smoothing
     property var barBodies: []
+    property var sidebarBodies: []
     readonly property var bodies: {
-        const list=Array.from(root.barBodies ?? [])
+        const list=Array.from(root.barBodies ?? []).concat(root.sidebarBodies ?? [])
         if (root.dockSpan>0 && root.dockDepth>0)
             list.push({edge: root.dockEdge, center: (root.dockEdge==="left" || root.dockEdge==="right" ? height : width)/2,
                 span: root.dockSpan, depth: root.dockDepth})

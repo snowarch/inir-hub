@@ -60,6 +60,8 @@ dock's own bodies (it follows the frame's corners until changed) and curve smoot
 to continuous ones (100). A body too low for its radii leans its side out, so the join and the cap stay one line. Reserve workspace space controls the
 frame band; auto-hidden surfaces retract into it, and a pinned dock reserves its full depth. Bar module layouts, dock icons, drag reordering and previews remain available.
 Framed temporarily uses the M3 dock face and replaces its independent background and lift.
+The left and right sidebars open as bodies of the frame: they grow from its band with the same joins and take the
+frame's surface instead of their own background. They slide, reveal or swing from their edge; the other animations return when Framed is off.
 Disabling Framed restores the saved dock style, lift and background options. If both bar and dock were
 placed on the same edge, the dock uses the opposite edge in Framed. Other bar layouts leave the
 Framed preference intact but inactive.
