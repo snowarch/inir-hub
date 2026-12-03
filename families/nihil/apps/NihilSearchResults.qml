@@ -92,6 +92,7 @@ Item {
     }
 
     function step(by: int): void {
+        NihilState.keysChose()
         if (root.asGrid) {
             grid.item?.step(by)
             return
@@ -172,8 +173,8 @@ Item {
             width: ListView.view.width
             height: root.rowHeight
             hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onEntered: root.current = row.index
+            cursorShape: NihilState.pointerArmed ? Qt.PointingHandCursor : Qt.BlankCursor
+            onPositionChanged: mouse => { if (NihilState.pointerMoved(row, mouse.x, mouse.y)) root.current = row.index }
             onClicked: root.take(row.modelData)
 
             NInset {

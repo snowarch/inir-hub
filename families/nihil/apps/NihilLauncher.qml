@@ -45,8 +45,22 @@ FocusScope {
     ]
 
 
-    onOpenChanged: if (root.open) field.resume()
-    Component.onCompleted: if (root.open) field.resume()
+    onOpenChanged: if (root.open) root.arrive()
+    Component.onCompleted: if (root.open) root.arrive()
+
+    function arrive(): void {
+        NihilState.forgetPointer()
+        field.resume()
+    }
+    // Tab and Shift+Tab turn the chips on show, the kinds of app or what a search looks through; the field keeps the keys.
+    function rotate(by: int): void {
+        NihilState.keysChose()
+        const list = root.searching ? root.scopes : root.kinds
+        const now = Math.max(0, list.findIndex(item => item.id === (root.searching ? NihilState.searchScope : root.kind)))
+        const next = list[(now + by + list.length) % list.length]
+        if (root.searching) root.setScope(next.id)
+        else root.kind = next.id
+    }
 
     // Ctrl+F: the search, with what is written chosen.
     function find(): void { field.take() }
@@ -68,8 +82,19 @@ FocusScope {
     Keys.onPressed: event => {
         if (root.searching || (event.key !== Qt.Key_PageDown && event.key !== Qt.Key_PageUp))
             return
+        NihilState.keysChose()
         grid.item?.turn(event.key === Qt.Key_PageDown ? 1 : -1)
         event.accepted = true
+    }
+
+    // Where nothing else is under it, the pointer still wakes here, and hides while the keys choose.
+    MouseArea {
+        id: wake
+        anchors.fill: parent
+        acceptedButtons: Qt.NoButton
+        hoverEnabled: true
+        cursorShape: NihilState.pointerArmed ? Qt.ArrowCursor : Qt.BlankCursor
+        onPositionChanged: mouse => NihilState.pointerMoved(wake, mouse.x, mouse.y)
     }
 
     NField {
@@ -85,7 +110,12 @@ FocusScope {
         clearable: true
         placeholder: Translation.tr("Search apps, windows and files")
         value: NihilState.query
-        onEdited: text => NihilState.setQuery(text)
+        rotates: true
+        onEdited: text => {
+            NihilState.keysChose()
+            NihilState.setQuery(text)
+        }
+        onRotated: by => root.rotate(by)
         onEntered: root.searching ? results.item?.activateFirst() : grid.item?.activateFirst()
         onStepped: by => root.searching ? results.item?.step(by) : grid.item?.step(by * (grid.item?.columns ?? 1))
         onWalked: by => root.searching ? results.item?.step(by) : grid.item?.step(by)
@@ -111,7 +141,8 @@ FocusScope {
                 width: Math.ceil(word.implicitWidth + NihilStyle.s(26))
                 height: NihilStyle.s(30)
                 hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
+                cursorShape: NihilState.pointerArmed ? Qt.PointingHandCursor : Qt.BlankCursor
+                onPositionChanged: mouse => NihilState.pointerMoved(chip, mouse.x, mouse.y)
                 Accessible.role: Accessible.RadioButton
                 Accessible.name: chip.modelData.word
                 Accessible.checked: chip.chosen
@@ -123,7 +154,7 @@ FocusScope {
                 Rectangle {
                     anchors.fill: parent
                     radius: height / 2
-                    color: chip.chosen ? NihilStyle.accent : chip.containsMouse ? NihilStyle.fill : "transparent"
+                    color: chip.chosen ? NihilStyle.accent : chip.containsMouse && NihilState.pointerArmed ? NihilStyle.fill : "transparent"
                     Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
                 }
                 NText {
@@ -132,7 +163,7 @@ FocusScope {
                     text: chip.modelData.word
                     font.pixelSize: NihilStyle.textSmall
                     font.weight: chip.chosen ? Font.DemiBold : Font.Normal
-                    color: chip.chosen ? NihilStyle.accentText : chip.containsMouse ? NihilStyle.text : NihilStyle.textSecondary
+                    color: chip.chosen ? NihilStyle.accentText : chip.containsMouse && NihilState.pointerArmed ? NihilStyle.text : NihilStyle.textSecondary
                 }
             }
         }

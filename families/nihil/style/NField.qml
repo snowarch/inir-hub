@@ -28,6 +28,9 @@ Rectangle {
     signal stepped(int by)
     // Left and right, while nothing is written: the grid under the field walks sideways.
     signal walked(int by)
+    // Tab and Shift+Tab, for a field that turns the choices beside it (`rotates`) and keeps the keys meanwhile.
+    property bool rotates: false
+    signal rotated(int by)
 
     function take(): void { input.forceActiveFocus(); input.selectAll() }
     // Takes the keys with what is written kept, the cursor after it: typing goes on from there.
@@ -82,6 +85,8 @@ Rectangle {
         Keys.onDownPressed: root.stepped(1)
         Keys.onLeftPressed: event => { event.accepted = input.length === 0; if (event.accepted) root.walked(-1) }
         Keys.onRightPressed: event => { event.accepted = input.length === 0; if (event.accepted) root.walked(1) }
+        Keys.onTabPressed: event => { event.accepted = root.rotates; if (root.rotates) root.rotated(1) }
+        Keys.onBacktabPressed: event => { event.accepted = root.rotates; if (root.rotates) root.rotated(-1) }
         function keep(): void {
             if (input.text === root.value) return
             if (root.accepts && !root.accepts(input.text)) { input.text = root.value; return }

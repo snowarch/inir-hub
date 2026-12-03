@@ -4,6 +4,7 @@ import QtQuick
 import qs.services
 import qs.modules.common
 import qs.modules.nihil.style
+import qs.modules.nihil.state
 
 // An open folder: a pane of glass over the grid with its name to edit, its apps, and the key that dissolves it. An app
 // dragged off the pane leaves the folder. A click outside or Escape closes it.
@@ -27,11 +28,33 @@ Item {
     readonly property string removeMode: root.options.removeButton ?? "click"
     property bool armed: false
     property bool carrying: false
+    // The arrows walk the apps held, Enter opens the one chosen.
+    property int selected: 0
+    function walk(by: int): void {
+        NihilState.keysChose()
+        root.selected = NihilStyle.clamp(root.selected + by, 0, Math.max(0, root.held - 1))
+        const top = Math.floor(root.selected / Math.max(1, root.columns)) * (root.cellHeight + root.spacing)
+        const kept = NihilStyle.clamp(scroller.contentY, top + root.cellHeight - scroller.height, top)
+        scroller.contentY = NihilStyle.clamp(kept, 0, Math.max(0, scroller.contentHeight - scroller.height))
+    }
+    function launchSelected(): void {
+        const app = root.folder.apps[root.selected]
+        if (!app)
+            return
+        root.catalog.launch(app)
+        root.closed()
+    }
 
     signal closed()
 
     focus: true
     Keys.onEscapePressed: root.closed()
+    Keys.onLeftPressed: root.walk(-1)
+    Keys.onRightPressed: root.walk(1)
+    Keys.onUpPressed: root.walk(-root.columns)
+    Keys.onDownPressed: root.walk(root.columns)
+    Keys.onReturnPressed: root.launchSelected()
+    Keys.onEnterPressed: root.launchSelected()
     Component.onCompleted: root.forceActiveFocus()
 
     MouseArea {
@@ -132,7 +155,10 @@ Item {
                     delegate: AppTile {
                         id: tile
                         required property var modelData
+                        required property int index
                         item: tile.modelData
+                        selected: root.selected === tile.index
+                        onPointed: root.selected = tile.index
                         width: root.cell
                         height: root.cellHeight
                         iconSize: root.iconSize

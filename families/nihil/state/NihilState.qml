@@ -58,6 +58,24 @@ Singleton {
     // Where the search falls back to once its words are gone, and whether the windows wait under the launcher.
     property string launcherHome: "windows"
     property bool overWindows: false
+    // The pointer marks a place only after it moves: one resting where a page opens, or where a grid turns or a list
+    // fills under it, leaves the keys' choice alone, and the cursor hides while the keys choose.
+    property bool pointerArmed: false
+    property point pointerAt: Qt.point(0, 0)
+    property bool pointerKnown: false
+    function keysChose(): void { root.pointerArmed = false }
+    function forgetPointer(): void {
+        root.pointerArmed = false
+        root.pointerKnown = false
+    }
+    function pointerMoved(area: Item, x: real, y: real): bool {
+        const at = area.mapToItem(null, x, y)
+        const moved = root.pointerKnown && (Math.abs(at.x - root.pointerAt.x) > 0.5 || Math.abs(at.y - root.pointerAt.y) > 0.5)
+        root.pointerAt = at
+        root.pointerKnown = true
+        if (moved) root.pointerArmed = true
+        return root.pointerArmed
+    }
     // The compositor's overview stays on screen: it shows the windows, or waits under a launcher opened from it.
     readonly property bool onStage: root.nativeStage && root.overviewOpen && (root.view === "windows" || root.overWindows)
 

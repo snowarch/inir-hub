@@ -4,6 +4,7 @@ import QtQuick
 import qs.services
 import qs.modules.common
 import qs.modules.nihil.style
+import qs.modules.nihil.state
 
 // One place in the grid: an app, or a folder showing what it holds. The place lights from below under the pointer or the keys.
 // A press and a drag carries the tile; `dropped` says where it landed.
@@ -18,7 +19,7 @@ MouseArea {
     readonly property var folderOptions: Config.options?.nihil?.folders ?? ({})
     readonly property bool isFolder: root.item.kind === "folder"
     readonly property string names: root.options.names ?? "ellipsized"
-    readonly property bool highlighted: root.selected || root.containsMouse
+    readonly property bool highlighted: root.selected || (root.containsMouse && NihilState.pointerArmed)
     readonly property bool showName: root.names !== "hidden" || root.highlighted
     readonly property bool wholeName: root.names === "expanded" || (root.names === "ellipsized" && root.highlighted)
     // The lines the grid keeps for the name (NihilStyle.appCellHeight); a whole name that needs more grows the plate.
@@ -37,17 +38,20 @@ MouseArea {
     signal dragStarted()
     signal dropped(real sceneX, real sceneY)
     signal previewUsed(var app)
+    // The pointer moved onto the tile: it takes the keys' choice.
+    signal pointed()
 
     enabled: root.item.kind !== "gap"
     opacity: root.item.kind === "gap" ? 0 : 1
     z: root.drag.active ? 10 : plate.grown ? 5 : 0
     hoverEnabled: true
-    cursorShape: Qt.PointingHandCursor
+    cursorShape: NihilState.pointerArmed ? Qt.PointingHandCursor : Qt.BlankCursor
     acceptedButtons: Qt.LeftButton | Qt.RightButton
     preventStealing: root.drag.active
     drag.target: root.isFolder ? null : carried
     drag.threshold: NihilStyle.s(12)
 
+    onPositionChanged: mouse => { if (NihilState.pointerMoved(root, mouse.x, mouse.y)) root.pointed() }
     onClicked: mouse => {
         if (mouse.button === Qt.RightButton)
             root.menuAsked(mouse.x, mouse.y)
@@ -132,7 +136,7 @@ MouseArea {
                                 MouseArea {
                                     anchors.fill: parent
                                     enabled: root.folderOptions.activePreview ?? false
-                                    cursorShape: Qt.PointingHandCursor
+                                    cursorShape: NihilState.pointerArmed ? Qt.PointingHandCursor : Qt.BlankCursor
                                     onClicked: root.previewUsed(preview.modelData)
                                 }
                             }

@@ -44,8 +44,6 @@ FocusScope {
         ? Math.round(NihilStyle.clamp((root.pageHeight - catalog.rows * root.cellHeight) / (catalog.rows - 1), root.rowGap, root.gap * 2)) : 0
 
     property int selected: 0
-    // The tile under the pointer; while one is, the keys' choice steps back.
-    property var hovered: null
     property string openFolderId: ""
     readonly property var openFolder: catalog.folders.find(folder => folder.id === root.openFolderId) ?? null
 
@@ -54,6 +52,7 @@ FocusScope {
 
     // The search field's arrows and Enter land here too.
     function step(by: int): void {
+        NihilState.keysChose()
         const next = root.selected + by
         if (next < 0 && catalog.shownPage > 0) {
             catalog.goToPage(catalog.shownPage - 1)
@@ -195,15 +194,12 @@ FocusScope {
                     width: root.cellWidth
                     height: root.cellHeight
                     iconSize: root.iconSize
-                    selected: root.selected === tile.index && root.hovered === null
+                    selected: root.selected === tile.index
                     onActivated: root.activate(tile.modelData)
                     onOpenFolder: root.openFolderId = tile.modelData.id
                     onPreviewUsed: app => root.activate(app)
                     onDropped: (sceneX, sceneY) => root.landed(tile.modelData, sceneX, sceneY)
-                    onContainsMouseChanged: {
-                        if (tile.containsMouse) root.hovered = tile.modelData
-                        else if (root.hovered === tile.modelData) root.hovered = null
-                    }
+                    onPointed: root.selected = tile.index
                 }
             }
         }
@@ -273,8 +269,9 @@ FocusScope {
 
                     width: mark.width + NihilStyle.s(10)
                     height: NihilStyle.s(20)
-                    cursorShape: Qt.PointingHandCursor
+                    cursorShape: NihilState.pointerArmed ? Qt.PointingHandCursor : Qt.BlankCursor
                     hoverEnabled: true
+                    onPositionChanged: mouse => NihilState.pointerMoved(dot, mouse.x, mouse.y)
                     Accessible.role: Accessible.Button
                     Accessible.name: Translation.tr("Page %1").arg(dot.index + 1)
                     onClicked: catalog.goToPage(dot.index)
@@ -285,7 +282,7 @@ FocusScope {
                         width: dot.here ? NihilStyle.s(22) : NihilStyle.s(6)
                         height: NihilStyle.s(6)
                         radius: height / 2
-                        color: dot.here ? NihilStyle.text : Qt.alpha(NihilStyle.text, dot.containsMouse ? 0.5 : 0.22)
+                        color: dot.here ? NihilStyle.text : Qt.alpha(NihilStyle.text, dot.containsMouse && NihilState.pointerArmed ? 0.5 : 0.22)
                         Behavior on width { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
                     }
                 }
