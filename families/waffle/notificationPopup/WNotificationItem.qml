@@ -25,7 +25,7 @@ Item {
     readonly property string notifSummary: notification?.summary ?? ""
     readonly property string notifBody: notification?.body ?? ""
     readonly property string notifAppName: notification?.appName ?? ""
-    readonly property var notifActions: notification?.actions ?? []
+    readonly property var notifActions: (notification?.actions ?? []).filter(action => action.identifier !== "default")
     readonly property int notifId: notification?.notificationId ?? -1
     readonly property bool hasImage: notifImage !== ""
     readonly property bool hasActions: notifActions.length > 0
@@ -47,6 +47,7 @@ Item {
 
         onClicked: mouse => {
             if (mouse.button === Qt.MiddleButton) root.dismiss()
+            else if (!moved) Notifications.open(root.notifId)
         }
 
         onDragReleased: (diffX, diffY) => {
@@ -201,7 +202,6 @@ Item {
                     }
                 }
 
-                // Custom actions from notification
                 Repeater {
                     model: root.notifActions
 
@@ -210,7 +210,6 @@ Item {
                         required property int index
                         Layout.fillWidth: true
                         implicitHeight: 32
-                        // First action is primary - use accent color
                         colBackground: index === 0 ? Looks.colors.accent : Looks.colors.bg2
                         colBackgroundHover: index === 0 ? Looks.colors.accentHover : Looks.colors.bg2Hover
                         colBackgroundActive: index === 0 ? Looks.colors.accentActive : Looks.colors.bg2Active

@@ -20,7 +20,7 @@ Item {
     property int index: 0
     property var qmlParent: root?.parent?.parent
     
-    readonly property var notifications: notificationGroup?.notifications ?? []
+    readonly property var notifications: (notificationGroup?.notifications ?? []).slice().reverse()
     readonly property int notificationCount: notifications.length
     readonly property bool multipleNotifications: notificationCount > 1
     readonly property bool hasCritical: notifications.some(n => ["2", "critical"].includes(String(n.urgency ?? "").toLowerCase())) // the enum's number, as a string
@@ -55,8 +55,11 @@ Item {
         onClicked: mouse => {
             if (mouse.button === Qt.MiddleButton) {
                 root.dismissAll()
-            } else if (mouse.button === Qt.LeftButton && !dragging) {
-                root.expanded = !root.expanded
+            } else if (mouse.button === Qt.LeftButton && !moved) {
+                const point = mapToItem(collapsedSummaries, mouse.x, mouse.y)
+                const row = collapsedSummaries.visible ? collapsedSummaries.childAt(point.x, point.y) : null
+                const notification = root.notifications[row?.index ?? 0]
+                if (notification) Notifications.open(notification.notificationId)
             }
         }
 
@@ -231,19 +234,34 @@ Item {
                     }
                 }
 
-                // Expand/collapse indicator
                 Rectangle {
-                    visible: root.multipleNotifications || root.notifications[0]?.actions?.length > 0
+                    visible: root.multipleNotifications || (root.notifications[0]?.actions ?? []).some(action => action.identifier !== "default")
                     implicitWidth: 24
                     implicitHeight: 24
                     radius: height / 2
-                    color: "transparent"
+                    color: expandMA.containsMouse ? Qt.alpha(Looks.colors.fg, 0.09) : "transparent"
+
+                    Behavior on color {
+                        animation: ColorAnimation { duration: Looks.transition.enabled ? 70 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
+                    }
+
+                    MouseArea {
+                        id: expandMA
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: root.expanded = !root.expanded
+                    }
+
+                    WToolTip {
+                        text: root.expanded ? Translation.tr("Collapse") : Translation.tr("Expand")
+                        visible: expandMA.containsMouse
+                    }
 
                     FluentIcon {
                         anchors.centerIn: parent
                         icon: "chevron-down"
                         implicitSize: 12
-                        color: Looks.colors.subfg
+                        color: expandMA.containsMouse ? Looks.colors.fg : Looks.colors.subfg
                         rotation: root.expanded ? 180 : 0
 
                         Behavior on rotation {
@@ -305,8 +323,8 @@ Item {
                 }
             }
 
-            // Collapsed multi: show summaries
             Column {
+                id: collapsedSummaries
                 visible: !root.expanded && root.multipleNotifications
                 opacity: visible ? 1 : 0
                 Layout.fillWidth: true

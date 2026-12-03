@@ -23,6 +23,11 @@ MouseArea {
         : false
     signal groupExpandToggle
     hoverEnabled: true
+    onClicked: {
+        if (!root.notification) return
+        Notifications.open(root.notification.notificationId)
+        WaffleState.notificationCenterOpen = false
+    }
 
     readonly property bool isCritical: root.notification
         ? ["2", "critical"].includes(String(root.notification.urgency ?? "").toLowerCase())
@@ -241,7 +246,7 @@ MouseArea {
     component ActionsRow: RowLayout {
         id: actionRow
         readonly property var visibleActions: (root.notification?.actions ?? [])
-            .filter(action => String(action?.text ?? "").trim().length > 0)
+            .filter(action => action.identifier !== "default" && String(action?.text ?? "").trim().length > 0)
         visible: root.expanded && visibleActions.length > 0
         opacity: visible ? 1 : 0
         spacing: Looks.dp(6)
@@ -263,7 +268,6 @@ MouseArea {
                 horizontalPadding: Looks.dp(12)
                 text: modelData.text
                 implicitHeight: actionButtonText.implicitHeight + verticalPadding * 2
-                // First action is primary
                 colBackground: index === 0
                     ? Looks.colors.accent : Looks.colors.interactiveSurface
                 colBackgroundHover: index === 0

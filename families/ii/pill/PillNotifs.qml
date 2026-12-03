@@ -176,16 +176,9 @@ Singleton {
         }
     }
 
-    /** Fire a notification's default action, then drop it. */
     function activateNotif(n) {
-        if (!n)
-            return;
-        const actions = n.actions ?? [];
-        const def = actions.find(a => a.identifier === "default") ?? actions[0];
-        if (def)
-            Notifications.attemptInvokeAction(n.notificationId, def.identifier);
-        else
-            Notifications.discardNotification(n.notificationId);
+        if (n)
+            Notifications.open(n.notificationId);
     }
 
     function activateEntry(e) {
@@ -197,22 +190,6 @@ Singleton {
         const e = Object.assign({}, root.expandedApps);
         e[app] = !e[app];
         root.expandedApps = e;
-    }
-
-    /**
-     * Raise the window that posted the notification. Niri has no "focus by app"
-     * action, so match the notification's app name against the live window list
-     * and focus the first hit by id.
-     */
-    function raiseWindow(n) {
-        const app = String(n?.appName ?? "").toLowerCase();
-        if (app.length === 0 || !CompositorService.isNiri)
-            return;
-        const win = (NiriService.windows ?? []).find(w =>
-            String(w.app_id ?? "").toLowerCase().includes(app)
-            || app.includes(String(w.app_id ?? "").toLowerCase()));
-        if (win)
-            NiriService.focusWindow(win.id);
     }
 
     Timer {
