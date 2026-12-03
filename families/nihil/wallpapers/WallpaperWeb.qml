@@ -5,6 +5,7 @@ import Quickshell.Widgets
 import qs.services
 import qs.modules.common
 import qs.modules.nihil.style
+import qs.modules.nihil.state
 
 // The web beside the folder: Wallhaven's pictures or live wallpapers, found by words or, with none, the month's best.
 // Only what anyone can have on screen shows (Wallhaven.safeImages). The field keeps the keys: the arrows mark, Enter or a
@@ -36,10 +37,11 @@ FocusScope {
     readonly property bool exhausted: (root.lastPage > 0 && root.page >= root.lastPage)
         || root.responses.some(response => Number(response.page) > 1 && (response.images ?? []).length === 0)
     readonly property bool searching: Wallhaven.runningRequests > 0
-    readonly property string failure: {
-        const said = root.responses.filter(response => response.message)
-        return said.length > 0 ? String(said[said.length - 1].message) : ""
+    readonly property var said: {
+        const told = root.responses.filter(response => response.message)
+        return told.length > 0 ? told[told.length - 1] : null
     }
+    readonly property bool failed: root.said?.failed === true
 
     property int marked: 0
     readonly property var markedImage: root.images[root.marked] ?? null
@@ -58,19 +60,20 @@ FocusScope {
     function search(page: int, replace: bool): void {
         if (!root.open || !Network.online)
             return
+        const live = root.provider === "motionbgs"
         const words = root.query.trim()
-        const tags = words.length === 0 ? [] : root.live ? [words] : words.split(/\s+/)
-        const asked = root.live ? tags : tags.concat(Wallhaven.wallhavenExclusions)
+        const tags = words.length === 0 ? [] : live ? [words] : words.split(/\s+/)
+        const asked = live ? tags : tags.concat(Wallhaven.wallhavenExclusions)
         if (replace) {
             Wallhaven.beginSearch()
             root.marked = 0
             grid.positionViewAtBeginning()
         }
         const screen = root.screen
-        const fit = root.live ? { mode: "any" } : { mode: "auto", width: screen?.width ?? 1920, height: screen?.height ?? 1080,
+        const fit = live ? { mode: "any" } : { mode: "auto", width: screen?.width ?? 1920, height: screen?.height ?? 1080,
             ratioCode: "", aspect: (screen?.width ?? 16) / Math.max(1, screen?.height ?? 9) }
-        Wallhaven.makeRequest(asked, false, root.live ? 36 : (Config.options?.wallhaven?.limit ?? 24), page, "111", undefined,
-            root.provider, fit, root.live ? undefined : "toplist:1M")
+        Wallhaven.makeRequest(asked, false, live ? 36 : (Config.options?.wallhaven?.limit ?? 24), page, "111", undefined,
+            root.provider, fit, live ? undefined : "toplist:1M")
     }
     function more(): void {
         if (!root.searching && root.page > 0 && !root.exhausted)
@@ -79,12 +82,14 @@ FocusScope {
     function move(by: int): void {
         if (root.images.length === 0)
             return
+        NihilState.keysChose()
         root.marked = Math.max(0, Math.min(root.images.length - 1, root.marked + by))
         grid.positionViewAtIndex(root.marked, GridView.Contain)
         if (root.marked >= root.images.length - root.columns * 2)
             root.more()
     }
     function turn(by: int): void {
+        NihilState.keysChose()
         const at = root.sources.findIndex(source => source.value === root.provider)
         root.provider = root.sources[(at + by + root.sources.length) % root.sources.length].value
     }
@@ -187,6 +192,7 @@ FocusScope {
         clearable: true
         placeholder: root.live ? Translation.tr("Search live wallpapers") : Translation.tr("Search %1").arg("Wallhaven")
         onEdited: text => {
+            NihilState.keysChose()
             root.query = text
             delay.restart()
         }
@@ -275,14 +281,15 @@ FocusScope {
                     color: "transparent"
                     border.width: NihilStyle.s(2)
                     border.color: NihilStyle.accent
-                    opacity: root.marked === tile.index ? 1 : hand.containsMouse ? 0.4 : 0
+                    opacity: root.marked === tile.index ? 1 : hand.containsMouse && NihilState.pointerArmed ? 0.4 : 0
                     Behavior on opacity { NumberAnimation { duration: NihilStyle.durationShort } }
                 }
                 MouseArea {
                     id: hand
                     anchors.fill: parent
                     hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
+                    cursorShape: NihilState.pointerArmed ? Qt.PointingHandCursor : Qt.BlankCursor
+                    onPositionChanged: mouse => NihilState.pointerMoved(hand, mouse.x, mouse.y)
                     onClicked: {
                         root.marked = tile.index
                         field.resume()
@@ -296,12 +303,12 @@ FocusScope {
             anchors.centerIn: parent
             width: Math.min(parent.width, NihilStyle.s(320))
             visible: grid.count === 0
-            icon: !Network.online ? "wifi_off" : root.searching ? "travel_explore" : root.failure.length > 0 ? "error" : "search_off"
+            icon: !Network.online ? "wifi_off" : root.searching ? "travel_explore" : root.failed ? "error" : "search_off"
             title: !Network.online ? Translation.tr("Offline")
                 : root.searching ? Translation.tr("Looking for wallpapers…")
-                : root.failure.length > 0 ? Translation.tr("Couldn't reach it")
+                : root.failed ? Translation.tr("Couldn't reach it")
                 : Translation.tr("Nothing by that name")
-            note: !Network.online ? "" : root.searching ? "" : root.failure.length > 0 ? root.failure : Translation.tr("Try another word")
+            note: !Network.online ? "" : root.searching ? "" : root.failed ? String(root.said.message) : Translation.tr("Try another word")
         }
     }
 
@@ -316,6 +323,8 @@ FocusScope {
             anchors.right: apply.left
             anchors.rightMargin: NihilStyle.s(8)
             anchors.verticalCenter: parent.verticalCenter
+            wrapMode: Text.Wrap
+            maximumLineCount: 2
             elide: Text.ElideRight
             font.pixelSize: NihilStyle.textSmall
             color: NihilStyle.textSecondary

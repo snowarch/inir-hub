@@ -89,6 +89,7 @@ FocusScope {
     function move(by: int): void {
         if (root.items.length === 0)
             return
+        NihilState.keysChose()
         const at = root.items.indexOf(root.marked)
         root.mark(root.items[Math.max(0, Math.min(root.items.length - 1, at < 0 ? 0 : at + by))])
     }
@@ -98,6 +99,7 @@ FocusScope {
             chooser.close()
             return
         }
+        NihilState.forgetPointer()
         root.query = ""
         root.dark = NihilStyle.dark
         root.placesShown = false
@@ -312,6 +314,7 @@ FocusScope {
                 onEdited: text => {
                     if (text === root.query)
                         return
+                    NihilState.keysChose()
                     root.query = text
                     root.aim = root.marked
                     root.landing = true

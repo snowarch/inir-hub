@@ -7,6 +7,7 @@ import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.nihil.style
+import qs.modules.nihil.state
 
 // One place on the shelf. A wallpaper is its cached thumbnail, and one that moves plays once the pointer rests on it; a
 // folder is the first picture it holds, its name and how many it holds. The marked one wears the light, the one in use
@@ -41,7 +42,7 @@ Item {
     onPathChanged: root.rested = false
     Timer {
         interval: 320
-        running: hand.containsMouse && !root.rested && (root.video || root.gif)
+        running: hand.containsMouse && NihilState.pointerArmed && !root.rested && (root.video || root.gif)
         onTriggered: root.rested = true
     }
 
@@ -174,7 +175,7 @@ Item {
         color: "transparent"
         border.width: NihilStyle.s(2)
         border.color: NihilStyle.accent
-        opacity: root.focused ? 1 : hand.containsMouse ? 0.4 : 0
+        opacity: root.focused ? 1 : hand.containsMouse && NihilState.pointerArmed ? 0.4 : 0
         Behavior on opacity { NumberAnimation { duration: NihilStyle.durationShort } }
     }
 
@@ -182,7 +183,8 @@ Item {
         id: hand
         anchors.fill: parent
         hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
+        cursorShape: NihilState.pointerArmed ? Qt.PointingHandCursor : Qt.BlankCursor
+        onPositionChanged: mouse => NihilState.pointerMoved(hand, mouse.x, mouse.y)
         onClicked: root.folder ? root.opened() : root.marked()
         onDoubleClicked: if (!root.folder) root.picked()
         onContainsMouseChanged: if (!hand.containsMouse) root.rested = false
