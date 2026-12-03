@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 
-import QtCore
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -117,9 +116,8 @@ Item {
         function onDirectoryChanged(): void {
             Wallpapers.generateThumbnail("large")
             folderRead.restart()
-            root.folderInfo = ({})
             if (root.source === "library") root.restart()
-            if (root.open) folderScanDelay.restart()
+            if (root.open) Wallpapers.scanFolders()
         }
     }
     Timer { id: folderRead; interval: 40; onTriggered: root.readFolder() }
@@ -152,7 +150,7 @@ Item {
     readonly property string folderName: root.folderPath === root.wallpapersHome ? Translation.tr("Wallpapers")
         : root.folderPath === root.homePath ? Translation.tr("Home") : (root.folderPath.split("/").pop() || "/")
     readonly property string homePath: String(Quickshell.env("HOME") ?? "").replace(/\/+$/, "")
-    readonly property string wallpapersHome: FileUtils.trimFileProtocol(String(Wallpapers.defaultFolder ?? "")).replace(/\/+$/, "")
+    readonly property string wallpapersHome: Wallpapers.wallpapersHome
     readonly property var crumbs: {
         const path = root.folderPath
         const underHome = root.homePath.length > 0 && (path === root.homePath || path.startsWith(root.homePath + "/"))
@@ -166,8 +164,8 @@ Item {
         }
         return list.length > 4 ? [list[0], { label: "…", path: list[list.length - 3].path, home: false }].concat(list.slice(-2)) : list
     }
-    readonly property bool canGoBack: (Wallpapers.folderModel?.currentFolderHistoryIndex ?? 0) > 0
-    readonly property bool canGoForward: (Wallpapers.folderModel?.currentFolderHistoryIndex ?? 0) < (Wallpapers.folderModel?.folderHistory?.length ?? 0) - 1
+    readonly property bool canGoBack: Wallpapers.canGoBack
+    readonly property bool canGoForward: Wallpapers.canGoForward
     readonly property bool atWallpapersHome: root.folderPath === root.wallpapersHome
     function openFolder(path: string): void {
         if (root.source !== "library") root.setSource("library", "")
@@ -180,57 +178,10 @@ Item {
     function goForward(): void { if (root.canGoForward) Wallpapers.navigateForward() }
     function goUp(): void { if (root.source === "library") Wallpapers.navigateUp() }
 
-    readonly property var pinnedFolders: Array.from(root.options?.pinned ?? []).map(path => String(path))
-    readonly property bool pinned: root.pinnedFolders.includes(root.folderPath)
-    function togglePin(): void {
-        Config.setNestedValue("iris.wallpaper.pinned", root.pinned
-            ? root.pinnedFolders.filter(path => path !== root.folderPath)
-            : root.pinnedFolders.concat([root.folderPath]))
-    }
-    function standardPath(location: int): string {
-        return FileUtils.trimFileProtocol(String(StandardPaths.standardLocations(location)[0] ?? "")).replace(/\/+$/, "")
-    }
-    readonly property var placeCandidates: [
-        { path: root.wallpapersHome, label: Translation.tr("Wallpapers"), glyph: "wallpaper" },
-        { path: root.standardPath(StandardPaths.PicturesLocation), label: Translation.tr("Pictures"), glyph: "image" },
-        { path: root.standardPath(StandardPaths.MoviesLocation), label: Translation.tr("Videos"), glyph: "movie" },
-        { path: root.standardPath(StandardPaths.DownloadLocation), label: Translation.tr("Downloads"), glyph: "download" },
-        { path: root.homePath, label: Translation.tr("Home"), glyph: "home" }
-    ].concat(root.pinnedFolders.map(path => ({ path: path, label: path.split("/").pop() || path, glyph: "push_pin", pinned: true })))
-    property var existingPlaces: []
-    readonly property var places: root.placeCandidates.filter((place, i) => place.path.length > 0
-        && root.existingPlaces.includes(place.path)
-        && root.placeCandidates.findIndex(other => other.path === place.path) === i)
-    function checkPlaces(): void {
-        placeCheck.running = false
-        placeCheck.command = ["bash", "-c", 'for p; do [ -d "$p" ] && printf "%s\\n" "$p"; done', "_"].concat(root.placeCandidates.map(place => place.path))
-        placeCheck.running = true
-    }
-    onPlaceCandidatesChanged: if (root.open) root.checkPlaces()
-    Process {
-        id: placeCheck
-        stdout: StdioCollector { onStreamFinished: root.existingPlaces = text.split("\n").filter(line => line.length > 0) }
-    }
-
-    // Each subfolder's count and first picture, for its cover.
-    property var folderInfo: ({})
-    Timer { id: folderScanDelay; interval: 120; onTriggered: { folderScan.running = false; folderScan.running = true } }
-    Process {
-        id: folderScan
-        command: ["bash", "-c", 'find "$1" -mindepth 1 -maxdepth 1 -type d ! -name ".*" -print0 2>/dev/null | while IFS= read -r -d "" d; do '
-            + 'files=$(find "$d" -maxdepth 1 -type f \\( ' + Wallpapers.extensions.map(ext => "-iname '*." + ext + "'").join(" -o ") + ' \\) ! -name ".*" 2>/dev/null | sort); '
-            + 'n=$(printf "%s" "$files" | grep -c .); printf "%s\\t%s\\t%s\\n" "$d" "$n" "$(printf "%s" "$files" | head -n1)"; done', "_", root.folderPath]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const info = {}
-                for (const line of text.split("\n")) {
-                    const [path, count, cover] = line.split("\t")
-                    if (path) info[path] = { count: Number(count) || 0, cover: cover ?? "" }
-                }
-                root.folderInfo = info
-            }
-        }
-    }
+    readonly property bool pinned: Wallpapers.folderPinned(root.folderPath)
+    function togglePin(): void { Wallpapers.togglePinnedFolder(root.folderPath) }
+    readonly property var places: Wallpapers.places
+    readonly property var folderInfo: Wallpapers.folderInfo
     readonly property bool pathMode: root.local && /^[~\/]/.test(root.query)
     function jumpTo(text: string): void {
         const path = text.replace(/^~(?=\/|$)/, root.homePath).replace(/\/+$/, "") || "/"
@@ -723,8 +674,8 @@ Item {
         root.previewArmed = false
         root.restart()
         folderRead.restart()
-        root.checkPlaces()
-        folderScanDelay.restart()
+        Wallpapers.checkPlaces()
+        Wallpapers.scanFolders()
         root.takeRequest()
         root.selectCurrent()
     }

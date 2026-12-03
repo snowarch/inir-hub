@@ -564,7 +564,6 @@ Singleton {
     function wallpaperChoices(most: int): var {
         const worn = String(Wallpapers.effectiveWallpaperPath ?? "")
         const folder = Array.from(Wallpapers.wallpapers ?? []).map(String)
-            .filter(path => Wallpapers.extensions.includes(path.split(".").pop().toLowerCase()))
         const out = []
         for (const path of Array.from(Wallpapers.recentWallpapers ?? []).map(String).concat(folder)) {
             if (out.length >= most) break

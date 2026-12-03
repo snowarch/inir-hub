@@ -58,7 +58,7 @@ ClippingRectangle {
     readonly property string weather: Weather.enabled && Weather.hasData
         ? String(Weather.data?.temp ?? "") + (String(Weather.data?.description ?? "").length > 0 ? "  " + Weather.data.description : "") : ""
     readonly property var nearby: {
-        const all = (Wallpapers.wallpapers ?? []).filter(path => Wallpapers.extensions.includes(String(path).split(".").pop().toLowerCase()))
+        const all = Array.from(Wallpapers.wallpapers ?? [])
         if (all.length === 0) return []
         const at = Math.max(0, all.indexOf(card.current))
         const out = []

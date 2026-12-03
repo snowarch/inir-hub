@@ -510,7 +510,6 @@ JsonObject {
         property string ratio: "screen" // shape asked of the web: screen | wide | portrait | any
         property list<string> sources: ["wallhaven", "live"] // online sources shown, in order
         property bool suggestive: false // swimsuits, lingerie, fan service in online results
-        property list<string> pinned: []
     }
     property JsonObject player: JsonObject {
         property bool roundCover: false
