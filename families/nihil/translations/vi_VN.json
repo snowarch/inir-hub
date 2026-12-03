@@ -317,5 +317,9 @@
   "One cycle more": "Thêm một chu kỳ",
   "No app is listening": "Không có ứng dụng nào đang nghe",
   "Mute %1": "Tắt tiếng %1",
-  "Unmute %1": "Bật tiếng %1"
+  "Unmute %1": "Bật tiếng %1",
+  "Widgets with their own surface": "Widget có bề mặt riêng",
+  "Other designs": "Thiết kế khác",
+  "Convert to %1": "Chuyển sang %1",
+  "Play something and it moves here": "Phát gì đó và nó sẽ chuyển động ở đây"
 }

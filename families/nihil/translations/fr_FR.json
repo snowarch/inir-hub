@@ -317,5 +317,9 @@
   "One cycle more": "Un cycle de plus",
   "No app is listening": "Aucune app n'écoute",
   "Mute %1": "Couper le son de %1",
-  "Unmute %1": "Activer le son de %1"
+  "Unmute %1": "Activer le son de %1",
+  "Widgets with their own surface": "Widgets avec une surface à eux",
+  "Other designs": "Autres designs",
+  "Convert to %1": "Convertir en %1",
+  "Play something and it moves here": "Lancez quelque chose et ça bouge ici"
 }

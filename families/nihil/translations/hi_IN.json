@@ -317,5 +317,9 @@
   "One cycle more": "एक चक्र ज़्यादा",
   "No app is listening": "कोई ऐप नहीं सुन रहा",
   "Mute %1": "%1 म्यूट करें",
-  "Unmute %1": "%1 की आवाज़ चालू करें"
+  "Unmute %1": "%1 की आवाज़ चालू करें",
+  "Widgets with their own surface": "अपनी सतह वाले विजेट",
+  "Other designs": "अन्य डिज़ाइन",
+  "Convert to %1": "%1 में बदलें",
+  "Play something and it moves here": "कुछ चलाएँ, वह यहाँ थिरकेगा"
 }

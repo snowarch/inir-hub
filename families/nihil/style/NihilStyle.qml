@@ -111,7 +111,8 @@ Singleton {
     readonly property color outline: root.dark ? Qt.alpha("#FFFFFF", 0.18) : Qt.alpha("#000000", 0.12)
     // A veil under a surface that takes the whole screen: the glass colour, so its words read in either mode.
     readonly property color scrim: Qt.alpha(root.background, root.dark ? 0.6 : 0.66)
-    readonly property color danger: root.dark ? "#FF7B72" : "#C62F2F"
+    readonly property color danger: root.dangerOn(!root.dark)
+    function dangerOn(light: bool): color { return light ? "#C62F2F" : "#FF7B72" }
 
     // Glass.
     // "smoke", "frost", "fluted" or "prism".
@@ -150,11 +151,16 @@ Singleton {
         : ColorUtils.mix(root.background, root.baseColor, 1 - root.glassChroma * (root.dark ? 0.14 : 0.20))
     readonly property color glassTint: Qt.alpha(root.glassBase, root.glassOpacity)
     readonly property real glassShadow: root.clamp(Number(root.opt("shadow", 1)), 0, 1)
-    function panelTint(tone: string, opacity: real): color {
-        if (tone === "default") return Qt.alpha(root.glassBase, Math.max(opacity, root.legibleGlass))
-        const light = tone === "light"
-        const body = light ? Qt.color("#F1F2F5") : Qt.color("#0F1013")
-        const ink = light ? Qt.color("#121317") : Qt.color("#F5F6F8")
+    function panelTint(tone: string, opacity: real): color { return root.paneTint(tone, opacity, 0) }
+    // A pane in a tone that carries `hue` of the accent's colour in its body (a tinted pane), never thinner than reads.
+    function paneTint(tone: string, opacity: real, hue: real): color {
+        const tinted = hue > 0 && !root.monochrome
+        if (tone === "default" && !tinted) return Qt.alpha(root.glassBase, Math.max(opacity, root.legibleGlass))
+        const light = tone === "default" ? !root.dark : tone === "light"
+        const plain = tone === "default" ? root.glassBase : Qt.color(light ? "#F1F2F5" : "#0F1013")
+        const body = tinted ? ColorUtils.mix(plain, root.tone(root.baseColor, light ? 0.62 : 0.4), 1 - root.clamp(hue, 0, 1)) : plain
+        const ink = root.panelInk(tone)
+        if (tone === "default" && !root.backdrop) return Qt.alpha(body, root.clamp(opacity, 0, 1))
         const worst = light ? (root.backdrop?.darkest ?? 0) : (root.backdrop?.brightest ?? 1)
         const min = light ? Lume.frost(worst, 0, 0, body, ink, 7, 0, 0.95)
             : Lume.veil(worst, 0, 0, body, ink, 7, 0, 0.95)

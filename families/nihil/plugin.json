@@ -34,6 +34,8 @@
     "widgetFace.controls": "widgets/NihilControlsFace.qml",
     "widgetFace.date": "widgets/NihilDateFace.qml",
     "widgetFace.day": "widgets/NihilDayFace.qml",
+    "widgetFace.editorial": "widgets/NihilEditorialFace.qml",
+    "widgetFace.imageConverter": "widgets/NihilImageConverterFace.qml",
     "widgetFace.lyrics": "widgets/NihilLyricsFace.qml",
     "widgetFace.news": "widgets/NihilNewsFace.qml",
     "widgetFace.notes": "widgets/NihilNotesFace.qml",
@@ -42,9 +44,11 @@
     "widgetFace.photo": "widgets/NihilPhotoFace.qml",
     "widgetFace.profile": "widgets/NihilProfileFace.qml",
     "widgetFace.screenTime": "widgets/NihilScreenTimeFace.qml",
+    "widgetFace.shape": "widgets/NihilShapeFace.qml",
     "widgetFace.timer": "widgets/NihilTimerFace.qml",
     "widgetFace.todo": "widgets/NihilTodoFace.qml",
     "widgetFace.uptime": "widgets/NihilUptimeFace.qml",
+    "widgetFace.visualizer": "widgets/NihilVisualizerFace.qml",
     "widgetFace.vitals": "widgets/NihilVitalsFace.qml",
     "widgetFace.weather": "widgets/NihilWeatherFace.qml",
     "widgetFace.worldClock": "widgets/NihilWorldClockFace.qml"
@@ -100,6 +104,14 @@
       { "value": "iris", "label": "iRiS", "glyph": "blur_on", "family": "iris", "part": "widgetFace" },
       { "value": "prism", "label": "Prism", "glyph": "flare", "family": "iris", "part": "widgetPrism",
         "ignores": ["showBorder", "borderOpacity", "borderWidth", "showWeather"] }
+    ]
+  },
+  "widgetOptions": {
+    "*": [
+      { "key": "nihil.material", "label": "Surface", "type": "choice", "default": "auto", "page": "look", "tune": true,
+        "when": [{ "wears": "nihil" }, { "showBackground": true }],
+        "choices": [["auto", "Same as every widget"], ["glass", "Glass", "blur_circular"], ["tinted", "Tinted", "format_color_fill"], ["solid", "Solid", "square"]],
+        "keywords": ["glass", "tinted", "solid", "material", "background", "plate", "fondo", "vidrio"] }
     ]
   },
   "flags": {

@@ -69,6 +69,7 @@ NihilWidgetFace {
         }
         FaceBar {
             foreground: root.foreground
+            tint: root.accent
             width: parent.width
             level: root.yearGone
         }

@@ -37,6 +37,16 @@ JsonObject {
     // widget's own style ("material"), "instrument" or "readout".
     property JsonObject widgets: JsonObject {
         property string design: "nihil"
+        // What NiHiL's faces stand on: "glass", "tinted" (glass with the accent's colour), "solid" or "clear" (none).
+        property string material: "glass"
+        // "default" (the palette's glass), "light" or "dark", as the dock's.
+        property string tone: "default"
+        // The glass's texture: "shell" (the shell's own), "smoke", "frost", "fluted" or "prism".
+        property string texture: "shell"
+        property real opacity: 0.62
+        // How much the glass frosts the wallpaper under it, 0 for none.
+        property real blur: 1
+        property int radius: 18
     }
     // The pattern the overview can stand on: 0 beam, 1 streaks, 2 haze, 3 plain.
     property JsonObject backdrop: JsonObject {

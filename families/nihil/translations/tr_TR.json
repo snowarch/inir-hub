@@ -317,5 +317,9 @@
   "One cycle more": "Bir döngü fazla",
   "No app is listening": "Dinleyen uygulama yok",
   "Mute %1": "%1 sessize al",
-  "Unmute %1": "%1 sesini aç"
+  "Unmute %1": "%1 sesini aç",
+  "Widgets with their own surface": "Kendi yüzeyi olan widget'lar",
+  "Other designs": "Diğer tasarımlar",
+  "Convert to %1": "%1 biçimine dönüştür",
+  "Play something and it moves here": "Bir şey çal, burada hareket etsin"
 }

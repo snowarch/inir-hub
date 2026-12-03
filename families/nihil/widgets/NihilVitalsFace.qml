@@ -45,7 +45,7 @@ NihilWidgetFace {
             anchors.topMargin: root.dp(2)
             text: Math.round(ResourceUsage.cpuUsage * 100) + "%"
             size: root.figureSize(text, parent.width, root.dp(root.large ? 68 : 46))
-            color: ResourceUsage.cpuUsage > 0.9 ? NihilStyle.danger : root.foreground
+            color: ResourceUsage.cpuUsage > 0.9 ? root.danger : root.foreground
         }
         Item {
             id: chart
@@ -90,7 +90,7 @@ NihilWidgetFace {
             delegate: Item {
                 id: reading
                 required property var modelData
-                readonly property color ink: modelData.level >= 0.9 ? NihilStyle.danger : root.foreground
+                readonly property color ink: modelData.level >= 0.9 ? root.danger : root.foreground
                 width: Math.floor((ledger.width - ledger.columnSpacing * (ledger.columns - 1)) / ledger.columns)
                 height: ledger.rowH
 
@@ -124,7 +124,7 @@ NihilWidgetFace {
                     anchors.topMargin: root.dp(3)
                     implicitHeight: root.dp(4)
                     foreground: root.foreground
-                    tint: reading.modelData.level >= 0.9 ? NihilStyle.danger : root.accent
+                    tint: reading.modelData.level >= 0.9 ? root.danger : root.accent
                     level: reading.modelData.level
                 }
             }

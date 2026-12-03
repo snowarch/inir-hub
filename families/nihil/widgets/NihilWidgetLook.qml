@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.modules.common
 import qs.modules.common.functions
+import qs.services
 import qs.modules.shared.background.widgets
 import qs.modules.nihil.style
 
@@ -32,7 +33,7 @@ WidgetLook {
     tagFill: NihilStyle.fillPressed
     tagInk: NihilStyle.text
     tagSize: NihilStyle.textCaption
-    guideRadius: NihilStyle.radiusCard
+    guideRadius: look.cornerRadius
     guideFill: Qt.alpha(NihilStyle.accent, 0.12)
     softDepth: false
     tileDepth: false
@@ -55,16 +56,71 @@ WidgetLook {
     function chipFill(selected: bool, hovered: bool): color {
         return selected ? NihilStyle.accent : hovered ? NihilStyle.fillHover : NihilStyle.fill
     }
-    function plateByDefault(widget: var): bool { return !widget.bare || Boolean(widget.familyFaced) }
-    function material(widget: var): string { return widget?.showBackground === false ? "clear" : "glass" }
+
+    // What NiHiL's faces stand on (`nihil.widgets`): the material, its tone and texture, how dense and how frosted the
+    // glass is, and the corners. A widget may keep a material of its own (`nihil.material`).
+    readonly property var options: Config.options?.nihil?.widgets ?? ({})
+    readonly property var materials: ["glass", "tinted", "solid"]
+    readonly property string sharedMaterial: {
+        const value = String(look.options.material ?? "glass")
+        return look.materials.includes(value) || value === "clear" ? value : "glass"
+    }
+    readonly property string tone: ["default", "light", "dark"].includes(String(look.options.tone)) ? String(look.options.tone) : "default"
+    readonly property int texture: ({ smoke: 0, frost: 1, fluted: 2, prism: 3 })[String(look.options.texture ?? "shell")] ?? NihilStyle.materialIndex
+    readonly property real glassOpacity: NihilStyle.clamp(Number(look.options.opacity ?? 0.62) || 0, 0, 1)
+    readonly property real blur: NihilStyle.clamp(Number(look.options.blur ?? 1), 0, 1)
+    readonly property real cornerRadius: NihilStyle.r(NihilStyle.clamp(Number(look.options.radius ?? 18), 0, 40))
+
+    function plateByDefault(widget: var): bool { return (!widget.bare || Boolean(widget.familyFaced)) && look.sharedMaterial !== "clear" }
+    function material(widget: var): string {
+        if (widget?.showBackground === false) return "clear"
+        const own = String(typeof widget?._readConfigKey === "function" ? widget._readConfigKey("nihil.material") ?? "auto" : "auto")
+        return look.materials.includes(own) ? own : look.materials.includes(look.sharedMaterial) ? look.sharedMaterial : "glass"
+    }
     function plated(widget: var): bool {
-        return widget.familyFaced ? widget.showBackground
+        return widget.familyFaced ? look.material(widget) !== "clear"
             : widget.widgetHasSurface && (widget.backgroundOpacity > 0 || widget.effectiveBlur)
     }
+    function resetValues(widget: var): var {
+        return widget.hasFamilyFace ? { "nihil.material": "auto", "nihil.design": "auto" } : ({})
+    }
+    // Widgets that keep a material of their own, and the verbs over the shared one.
+    readonly property var ownSurfaces: DesktopWidgetDesign.scan(["nihil.material"], (key, value) => look.materials.includes(String(value)))
+    readonly property int ownSurfaceCount: new Set(look.ownSurfaces.map(entry => entry.output + "::" + entry.widget)).size
+    function matchSurfaces(): string {
+        const count = look.ownSurfaceCount
+        if (count === 0) return "Every widget already follows the shared material"
+        Config.setNestedValues(DesktopWidgetDesign.cleared(look.ownSurfaces, () => "auto"))
+        return "matched " + count
+    }
+    // The material picked for every widget is what each wears from then on: Clear takes every plate away, any other
+    // brings them back and drops each widget's own material.
+    function wearMaterial(next: string): void {
+        Config.setNestedValue("nihil.widgets.material", next)
+        DesktopWidgetOptions.setEvery("showBackground", next !== "clear")
+        if (next !== "clear" && look.ownSurfaces.length > 0)
+            Config.setNestedValues(DesktopWidgetDesign.cleared(look.ownSurfaces, () => "auto"))
+    }
+    function materialAction(action: string): string {
+        if (action === "match") return look.matchSurfaces()
+        if (action === "status") return look.sharedMaterial + " · " + look.ownSurfaceCount + " widgets with their own material"
+        if (action === "toggle") {
+            const show = DesktopWidgetOptions.everyState("showBackground") === "false"
+            const worn = look.sharedMaterial === "clear" ? "glass" : look.sharedMaterial
+            if (show && look.sharedMaterial === "clear") Config.setNestedValue("nihil.widgets.material", worn)
+            DesktopWidgetOptions.setEvery("showBackground", show)
+            return show ? worn : "clear"
+        }
+        if (action === "clear" || look.materials.includes(action)) {
+            look.wearMaterial(action)
+            return action
+        }
+        return "Use status, match, toggle, clear, glass, tinted or solid"
+    }
     function controlRadius(widget: var): real { return NihilStyle.radiusSmall }
-    function cardRadius(widget: var): real { return NihilStyle.radiusCard }
+    function cardRadius(widget: var): real { return look.cornerRadius }
     function plateColor(widget: var): color { return NihilStyle.surface }
-    function readsRegion(widget: var): bool { return !widget.showBackground }
+    function readsRegion(widget: var): bool { return look.material(widget) === "clear" }
     function blurAvailable(widget: var): bool { return !widget.familyFaced && Appearance.blurBackendFor("widgets", Appearance.blurTopology.unsupported) === "wallpaper" }
     function semanticSet(widget: var, role: string): var {
         if (role === "surface") return { color: NihilStyle.text, onColor: NihilStyle.background, container: NihilStyle.surface, onContainer: NihilStyle.text }

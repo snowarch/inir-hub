@@ -317,5 +317,9 @@
   "One cycle more": "На цикл больше",
   "No app is listening": "Ни одно приложение не слушает",
   "Mute %1": "Выключить звук %1",
-  "Unmute %1": "Включить звук %1"
+  "Unmute %1": "Включить звук %1",
+  "Widgets with their own surface": "Виджеты со своей поверхностью",
+  "Other designs": "Другие дизайны",
+  "Convert to %1": "Преобразовать в %1",
+  "Play something and it moves here": "Включите что-нибудь, и здесь всё оживёт"
 }

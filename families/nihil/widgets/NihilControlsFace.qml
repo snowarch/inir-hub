@@ -94,7 +94,7 @@ NihilWidgetFace {
                     // Bare on the wallpaper a key is a veil of the words' colour; on the glass, the glass's own fill.
                     color: key.info.on ? root.accent
                         : root.clear ? Qt.alpha(root.foreground, key.containsMouse ? 0.24 : 0.16)
-                        : key.containsMouse ? NihilStyle.fillHover : NihilStyle.fill
+                        : key.containsMouse ? root.fillHover : root.fill
                     scale: key.pressed ? 0.94 : 1
                     Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
                     Behavior on scale { NumberAnimation { duration: NihilStyle.durationShort } }

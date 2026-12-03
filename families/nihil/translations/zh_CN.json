@@ -317,5 +317,9 @@
   "One cycle more": "增加一个周期",
   "No app is listening": "没有应用在收听",
   "Mute %1": "静音 %1",
-  "Unmute %1": "取消静音 %1"
+  "Unmute %1": "取消静音 %1",
+  "Widgets with their own surface": "有独立表面的小组件",
+  "Other designs": "其他设计",
+  "Convert to %1": "转换为 %1",
+  "Play something and it moves here": "播放点什么，它就会在这里律动"
 }

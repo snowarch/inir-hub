@@ -317,5 +317,9 @@
   "One cycle more": "1 사이클 늘리기",
   "No app is listening": "듣고 있는 앱이 없습니다",
   "Mute %1": "%1 음소거",
-  "Unmute %1": "%1 음소거 해제"
+  "Unmute %1": "%1 음소거 해제",
+  "Widgets with their own surface": "자체 표면을 쓰는 위젯",
+  "Other designs": "다른 디자인",
+  "Convert to %1": "%1(으)로 변환",
+  "Play something and it moves here": "무언가 재생하면 여기서 움직여요"
 }

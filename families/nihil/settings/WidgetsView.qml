@@ -6,6 +6,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.shared.background.widgets
 import qs.modules.nihil.style
+import qs.modules.nihil.edit
 
 // The registry is the source of truth for both the editor and Settings.
 NScroller {
@@ -27,14 +28,6 @@ NScroller {
         readonly property var choices: [{ value: "", label: Translation.tr("Every widget") }].concat(root.widgets.map(entry => ({ value: entry.key, label: entry.label })))
         readonly property string value: root.selected
         function write(value: var): void { root.selected = value }
-    }
-    QtObject {
-        id: designs
-        readonly property var choices: DesktopWidgetDesign.spec.choices.map(value => ({
-            value: value, label: ({ nihil: "NiHiL", iris: "iRiS", prism: "Prism", material: "Material", instrument: "iNstrument", readout: "Readout" })[value] ?? value
-        }))
-        readonly property string value: DesktopWidgetDesign.current
-        function write(value: var): void { DesktopWidgetDesign.apply(String(value)) }
     }
     readonly property var sections: {
         Config.revision
@@ -79,69 +72,12 @@ NScroller {
             color: NihilStyle.fill
             border.width: 1
             border.color: NihilStyle.border
-            Column {
+            NihilWidgetStyle {
                 id: lookRows
                 width: parent.width - NihilStyle.s(40)
                 x: NihilStyle.s(20)
                 y: NihilStyle.s(10)
-                spacing: NihilStyle.s(8)
-                Item {
-                    width: parent.width
-                    height: NihilStyle.s(44)
-                    NText {
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: Translation.tr("Design")
-                    }
-                    NButton {
-                        id: designPicker
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        label: designs.choices.find(choice => choice.value === designs.value)?.label ?? designs.value
-                        icon: "expand_more"
-                        onClicked: root.host.openMenu(designs, designPicker)
-                    }
-                }
-                NButton {
-                    visible: DesktopWidgetDesign.canUndo
-                    width: parent.width
-                    icon: "undo"
-                    label: Translation.tr("Undo")
-                    onClicked: DesktopWidgetDesign.undo()
-                }
-                Repeater {
-                    model: [
-                        { key: "showBackground", label: "Background" },
-                        { key: "showBorder", label: "Outline" },
-                        { key: "locked", label: "Lock every widget" }
-                    ]
-                    delegate: Item {
-                        id: option
-                        required property var modelData
-                        readonly property string stateValue: DesktopWidgetOptions.everyState(modelData.key)
-                        visible: stateValue !== ""
-                        width: lookRows.width
-                        height: NihilStyle.s(44)
-                        NText {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: Translation.tr(option.modelData.label)
-                        }
-                        NSwitch {
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            on: option.stateValue === "true"
-                            name: Translation.tr(option.modelData.label)
-                            onToggled: DesktopWidgetOptions.setEvery(option.modelData.key, option.stateValue !== "true")
-                        }
-                        NLabel {
-                            anchors.right: parent.right
-                            anchors.rightMargin: NihilStyle.s(60)
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: option.stateValue === "mixed"
-                            text: Translation.tr("Mixed")
-                        }
-                    }
-                }
+                arrange: false
             }
         }
     }

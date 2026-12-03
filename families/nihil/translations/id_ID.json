@@ -317,5 +317,9 @@
   "One cycle more": "Tambah satu siklus",
   "No app is listening": "Tidak ada aplikasi yang mendengarkan",
   "Mute %1": "Bisukan %1",
-  "Unmute %1": "Nyalakan suara %1"
+  "Unmute %1": "Nyalakan suara %1",
+  "Widgets with their own surface": "Widget dengan permukaan sendiri",
+  "Other designs": "Desain lain",
+  "Convert to %1": "Ubah ke %1",
+  "Play something and it moves here": "Putar sesuatu dan ia bergerak di sini"
 }

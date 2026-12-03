@@ -317,5 +317,9 @@
   "One cycle more": "1 サイクル増やす",
   "No app is listening": "聞いているアプリはありません",
   "Mute %1": "%1 をミュート",
-  "Unmute %1": "%1 のミュートを解除"
+  "Unmute %1": "%1 のミュートを解除",
+  "Widgets with their own surface": "独自のサーフェスのウィジェット",
+  "Other designs": "その他のデザイン",
+  "Convert to %1": "%1 に変換",
+  "Play something and it moves here": "何か再生するとここで動きます"
 }

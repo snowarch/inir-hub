@@ -317,5 +317,9 @@
   "One cycle more": "دورة أكثر",
   "No app is listening": "لا يوجد تطبيق يستمع",
   "Mute %1": "كتم %1",
-  "Unmute %1": "تشغيل صوت %1"
+  "Unmute %1": "تشغيل صوت %1",
+  "Widgets with their own surface": "أدوات بسطح خاص",
+  "Other designs": "تصاميم أخرى",
+  "Convert to %1": "تحويل إلى %1",
+  "Play something and it moves here": "شغّل شيئًا وسيتحرك هنا"
 }
