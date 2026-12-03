@@ -15,7 +15,10 @@ Canvas {
     implicitHeight: root.size
     width: root.size
     height: root.size
-    readonly property var colors: [NihilStyle.highlight, NihilStyle.highlightTint, NihilStyle.outline, root.ink]
+    readonly property color ring: NihilStyle.dark ? NihilStyle.outline : Qt.alpha(NihilStyle.text, 0.24)
+    readonly property color limb: NihilStyle.dark ? NihilStyle.highlight : NihilStyle.accent
+    readonly property color limbTint: NihilStyle.dark ? NihilStyle.highlightTint : Qt.alpha(NihilStyle.accent, 0.62)
+    readonly property var colors: [root.ring, root.limb, root.limbTint, root.ink]
     onColorsChanged: root.requestPaint()
     onPaint: {
         const ctx = root.getContext("2d")
@@ -25,19 +28,19 @@ Canvas {
         ctx.lineCap = "round"
         ctx.lineWidth = Math.max(1, root.width * 0.075)
         ctx.globalAlpha = inked ? 0.42 : 1
-        ctx.strokeStyle = inked ? root.ink : NihilStyle.outline
+        ctx.strokeStyle = inked ? root.ink : root.ring
         ctx.beginPath()
         ctx.arc(c, c, r, 0, Math.PI * 2)
         ctx.stroke()
         ctx.globalAlpha = 1
-        let limb = root.ink
+        let light = root.ink
         if (!inked) {
-            limb = ctx.createLinearGradient(c - r, 0, c + r, 0)
-            limb.addColorStop(0, String(NihilStyle.highlight))
-            limb.addColorStop(1, String(NihilStyle.highlightTint))
+            light = ctx.createLinearGradient(c - r, 0, c + r, 0)
+            light.addColorStop(0, String(root.limb))
+            light.addColorStop(1, String(root.limbTint))
         }
         ctx.lineWidth = Math.max(1.4, root.width * 0.11)
-        ctx.strokeStyle = limb
+        ctx.strokeStyle = light
         ctx.beginPath()
         ctx.arc(c, c, r, Math.PI * 0.14, Math.PI * 0.86)
         ctx.stroke()
