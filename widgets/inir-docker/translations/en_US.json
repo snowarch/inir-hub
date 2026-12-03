@@ -5,7 +5,7 @@
     "CPU": "CPU",
     "Cancel": "Cancel",
     "Confirm": "Confirm",
-    "Could not read Docker: ": "Could not read Docker: ",
+    "Could not read Docker: %1": "Could not read Docker: %1",
     "Docker did not answer": "Docker did not answer",
     "Docker exited with code %1": "Docker exited with code %1",
     "Docker is not reachable": "Docker is not reachable",

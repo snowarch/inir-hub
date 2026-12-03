@@ -2586,5 +2586,13 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin, iNiR'in tuşları eklenene kadar kendi tuşlarını kullanır: burada bir değişiklik onları ekler",
   "Back to widgets": "Araç takımlarına dön",
   "Customize Desktop": "Masaüstünü özelleştir",
-  "Search widgets...": "Araç takımlarında ara..."
+  "Search widgets...": "Araç takımlarında ara...",
+  "Arrange it here": "Burada düzenle",
+  "Drag the clock, the player and the field.": "Saati, oynatıcıyı ve giriş alanını sürükleyin.",
+  "Edit on the lock screen": "Kilit ekranında düzenle",
+  "Hyprlock locks the screen now, not this one.": "Ekranı artık bu değil, Hyprlock kilitliyor.",
+  "Lock now": "Şimdi kilitle",
+  "Morning light on the desk, the coffee going cold, a song you had forgotten.": "Masada sabah ışığı, soğuyan kahve, unuttuğunuz bir şarkı.",
+  "Pages and settings that match": "Eşleşen sayfalar ve ayarlar",
+  "Use the whole screen": "Tüm ekranı kullan"
 }

@@ -3188,5 +3188,6 @@
   "Wallpaper, refracted": "壁纸，折射",
   "Windows, blurred": "窗口，模糊",
   "How much of the theme's colour covers what is behind": "主题颜色遮盖背后内容的程度",
-  "How far the edge bends what is behind": "边缘弯折背后内容的程度"
+  "How far the edge bends what is behind": "边缘弯折背后内容的程度",
+  "Background fill opacity. Widgets stay fully opaque.": "背景填充的不透明度。小组件保持完全不透明。"
 }

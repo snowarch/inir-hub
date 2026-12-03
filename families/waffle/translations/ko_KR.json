@@ -593,5 +593,6 @@
   "Apps you open show up here": "연 앱이 여기에 표시됩니다",
   "Firmware settings": "펌웨어 설정",
   "Jump to a letter": "문자로 이동",
-  "Copy text or an image and it shows up here": "텍스트나 이미지를 복사하면 여기에 표시됩니다"
+  "Copy text or an image and it shows up here": "텍스트나 이미지를 복사하면 여기에 표시됩니다",
+  "%1 in the switch shortcut": "전환 단축키에 %1 포함"
 }

@@ -3188,5 +3188,6 @@
   "Wallpaper, refracted": "Duvar kâğıdı, kırılmış",
   "Windows, blurred": "Pencereler, bulanık",
   "How much of the theme's colour covers what is behind": "Tema renginin arkadakini ne kadar kapladığı",
-  "How far the edge bends what is behind": "Kenarın arkadakini ne kadar büktüğü"
+  "How far the edge bends what is behind": "Kenarın arkadakini ne kadar büktüğü",
+  "Background fill opacity. Widgets stay fully opaque.": "Arka plan dolgusunun opaklığı. Widget'lar tamamen opak kalır."
 }

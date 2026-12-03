@@ -3188,5 +3188,6 @@
   "Wallpaper, refracted": "Wallpaper, terbias",
   "Windows, blurred": "Jendela, diburamkan",
   "How much of the theme's colour covers what is behind": "Seberapa banyak warna tema menutupi apa di baliknya",
-  "How far the edge bends what is behind": "Seberapa jauh tepi membelokkan apa di baliknya"
+  "How far the edge bends what is behind": "Seberapa jauh tepi membelokkan apa di baliknya",
+  "Background fill opacity. Widgets stay fully opaque.": "Opasitas isian latar. Widget tetap sepenuhnya buram."
 }

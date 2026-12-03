@@ -3188,5 +3188,6 @@
   "Wallpaper, refracted": "Fond d’écran réfracté",
   "Windows, blurred": "Fenêtres, floutées",
   "How much of the theme's colour covers what is behind": "Quelle part de la couleur du thème couvre l’arrière-plan",
-  "How far the edge bends what is behind": "De combien le bord courbe l’arrière-plan"
+  "How far the edge bends what is behind": "De combien le bord courbe l’arrière-plan",
+  "Background fill opacity. Widgets stay fully opaque.": "Opacité du remplissage de l'arrière-plan. Les widgets restent entièrement opaques."
 }

@@ -3188,5 +3188,6 @@
   "Wallpaper, refracted": "Шпалери із заломленням",
   "Windows, blurred": "Вікна, розмиті",
   "How much of the theme's colour covers what is behind": "Наскільки колір теми закриває те, що позаду",
-  "How far the edge bends what is behind": "Наскільки край заломлює те, що позаду"
+  "How far the edge bends what is behind": "Наскільки край заломлює те, що позаду",
+  "Background fill opacity. Widgets stay fully opaque.": "Непрозорість заливки тла. Віджети залишаються повністю непрозорими."
 }

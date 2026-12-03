@@ -593,5 +593,6 @@
   "Apps you open show up here": "你打开的应用会显示在这里",
   "Firmware settings": "固件设置",
   "Jump to a letter": "跳转到字母",
-  "Copy text or an image and it shows up here": "复制文字或图片后会显示在这里"
+  "Copy text or an image and it shows up here": "复制文字或图片后会显示在这里",
+  "%1 in the switch shortcut": "切换快捷键中包含 %1"
 }

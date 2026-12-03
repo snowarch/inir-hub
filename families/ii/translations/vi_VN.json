@@ -3188,5 +3188,6 @@
   "Wallpaper, refracted": "Hình nền, khúc xạ",
   "Windows, blurred": "Cửa sổ, làm mờ",
   "How much of the theme's colour covers what is behind": "Màu chủ đề phủ lên phần phía sau bao nhiêu",
-  "How far the edge bends what is behind": "Viền bẻ cong phần phía sau bao nhiêu"
+  "How far the edge bends what is behind": "Viền bẻ cong phần phía sau bao nhiêu",
+  "Background fill opacity. Widgets stay fully opaque.": "Độ mờ đục của nền tô. Tiện ích vẫn mờ đục hoàn toàn."
 }

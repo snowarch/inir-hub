@@ -3188,5 +3188,6 @@
   "Wallpaper, refracted": "الخلفية، منكسرة",
   "Windows, blurred": "النوافذ، مموّهة",
   "How much of the theme's colour covers what is behind": "مقدار لون السمة الذي يغطي ما في الخلف",
-  "How far the edge bends what is behind": "مدى ثني الحافة لما خلفها"
+  "How far the edge bends what is behind": "مدى ثني الحافة لما خلفها",
+  "Background fill opacity. Widgets stay fully opaque.": "عتامة تعبئة الخلفية. تبقى الأدوات معتمة تمامًا."
 }

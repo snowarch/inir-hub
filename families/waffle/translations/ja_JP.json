@@ -593,5 +593,6 @@
   "Apps you open show up here": "開いたアプリがここに表示されます",
   "Firmware settings": "ファームウェア設定",
   "Jump to a letter": "文字へ移動",
-  "Copy text or an image and it shows up here": "テキストや画像をコピーするとここに表示されます"
+  "Copy text or an image and it shows up here": "テキストや画像をコピーするとここに表示されます",
+  "%1 in the switch shortcut": "切り替えショートカットに %1 を含める"
 }

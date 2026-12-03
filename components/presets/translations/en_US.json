@@ -29,6 +29,7 @@
     "Could not rename the preset.": "Could not rename the preset.",
     "Could not save the preset.": "Could not save the preset.",
     "Could not undo.": "Could not undo.",
+    "Could not write the temporary file.": "Could not write the temporary file.",
     "Create": "Create",
     "Delete": "Delete",
     "Delete preset": "Delete preset",

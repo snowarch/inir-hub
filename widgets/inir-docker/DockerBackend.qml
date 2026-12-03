@@ -116,7 +116,7 @@ Item {
                         root.error = Translation.tr("Docker is not reachable")
                     }
                 } catch (e) {
-                    root.error = Translation.tr("Could not read Docker: ") + String(e)
+                    root.error = Translation.tr("Could not read Docker: %1").arg(String(e))
                 }
             } else {
                 const line = String(snapshotErr.text ?? "").trim().split("\n")[0]

@@ -3188,5 +3188,6 @@
   "Wallpaper, refracted": "Wallpaper, refracted",
   "Windows, blurred": "Windows, blurred",
   "How much of the theme's colour covers what is behind": "How much of the theme's colour covers what is behind",
-  "How far the edge bends what is behind": "How far the edge bends what is behind"
+  "How far the edge bends what is behind": "How far the edge bends what is behind",
+  "Background fill opacity. Widgets stay fully opaque.": "Background fill opacity. Widgets stay fully opaque."
 }

@@ -3188,5 +3188,6 @@
   "Wallpaper, refracted": "वॉलपेपर, अपवर्तित",
   "Windows, blurred": "विंडो, धुंधली",
   "How much of the theme's colour covers what is behind": "थीम का रंग पीछे की चीज़ों को कितना ढके",
-  "How far the edge bends what is behind": "किनारा पीछे की चीज़ों को कितना मोड़े"
+  "How far the edge bends what is behind": "किनारा पीछे की चीज़ों को कितना मोड़े",
+  "Background fill opacity. Widgets stay fully opaque.": "पृष्ठभूमि भराव की अपारदर्शिता। विजेट पूरी तरह अपारदर्शी रहते हैं।"
 }

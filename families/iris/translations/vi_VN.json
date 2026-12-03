@@ -2586,5 +2586,13 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin dùng phím riêng cho đến khi phím của iNiR được đưa vào: một thay đổi ở đây sẽ đưa chúng vào",
   "Back to widgets": "Quay lại tiện ích",
   "Customize Desktop": "Tùy chỉnh màn hình nền",
-  "Search widgets...": "Tìm tiện ích..."
+  "Search widgets...": "Tìm tiện ích...",
+  "Arrange it here": "Sắp xếp tại đây",
+  "Drag the clock, the player and the field.": "Kéo đồng hồ, trình phát và ô nhập.",
+  "Edit on the lock screen": "Chỉnh sửa trên màn hình khóa",
+  "Hyprlock locks the screen now, not this one.": "Giờ Hyprlock khóa màn hình, không phải màn hình này.",
+  "Lock now": "Khóa ngay",
+  "Morning light on the desk, the coffee going cold, a song you had forgotten.": "Nắng sớm trên bàn, tách cà phê nguội dần, một bài hát bạn đã quên.",
+  "Pages and settings that match": "Trang và cài đặt phù hợp",
+  "Use the whole screen": "Dùng toàn màn hình"
 }

@@ -2586,5 +2586,13 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin использует свои клавиши, пока не подключены клавиши iNiR: изменение здесь подключит их",
   "Back to widgets": "Назад к виджетам",
   "Customize Desktop": "Настроить рабочий стол",
-  "Search widgets...": "Поиск виджетов..."
+  "Search widgets...": "Поиск виджетов...",
+  "Arrange it here": "Расставить здесь",
+  "Drag the clock, the player and the field.": "Перетащите часы, плеер и поле ввода.",
+  "Edit on the lock screen": "Изменить на экране блокировки",
+  "Hyprlock locks the screen now, not this one.": "Теперь экран блокирует Hyprlock, а не этот экран.",
+  "Lock now": "Заблокировать сейчас",
+  "Morning light on the desk, the coffee going cold, a song you had forgotten.": "Утренний свет на столе, остывающий кофе, песня, которую вы забыли.",
+  "Pages and settings that match": "Подходящие страницы и настройки",
+  "Use the whole screen": "Использовать весь экран"
 }

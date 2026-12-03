@@ -2586,5 +2586,13 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin משתמש במקשים שלו עד שהמקשים של iNiR נכנסים: שינוי כאן מכניס אותם",
   "Back to widgets": "חזרה לווידג'טים",
   "Customize Desktop": "התאמה אישית של שולחן העבודה",
-  "Search widgets...": "חפש ווידג'טים..."
+  "Search widgets...": "חפש ווידג'טים...",
+  "Arrange it here": "לסדר כאן",
+  "Drag the clock, the player and the field.": "גררו את השעון, הנגן ושדה הקלט.",
+  "Edit on the lock screen": "עריכה במסך הנעילה",
+  "Hyprlock locks the screen now, not this one.": "כעת Hyprlock נועל את המסך, לא זה.",
+  "Lock now": "נעילה עכשיו",
+  "Morning light on the desk, the coffee going cold, a song you had forgotten.": "אור בוקר על השולחן, הקפה מתקרר, שיר ששכחת.",
+  "Pages and settings that match": "דפים והגדרות תואמים",
+  "Use the whole screen": "שימוש במסך כולו"
 }

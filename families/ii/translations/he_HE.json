@@ -3188,5 +3188,6 @@
   "Wallpaper, refracted": "רקע, עם שבירה",
   "Windows, blurred": "חלונות, מטושטשים",
   "How much of the theme's colour covers what is behind": "כמה מצבע ערכת הנושא מכסה את מה שמאחור",
-  "How far the edge bends what is behind": "כמה השוליים מכופפים את מה שמאחור"
+  "How far the edge bends what is behind": "כמה השוליים מכופפים את מה שמאחור",
+  "Background fill opacity. Widgets stay fully opaque.": "אטימות מילוי הרקע. הווידג'טים נשארים אטומים לגמרי."
 }

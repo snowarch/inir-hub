@@ -2586,5 +2586,13 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin-ip tasti-ni namminerisamik atorpai iNiR-ip tasti-ii ilanngutinnginneranni: maani allannguineq ilanngussavai",
   "Back to widgets": "Widgetinut uterit",
   "Customize Desktop": "Desktopimik naleqqussaaneq",
-  "Search widgets...": "Widgetinik ujarlerit..."
+  "Search widgets...": "Widgetinik ujarlerit...",
+  "Arrange it here": "Maani aaqqissuuguk",
+  "Drag the clock, the player and the field.": "Nalunaaqutaq, player aamma password-imut field nuukkit.",
+  "Edit on the lock screen": "Lock-guk screen-imi aaqqissuuguk",
+  "Hyprlock locks the screen now, not this one.": "Maanna Hyprlock-ip screen lock-gaa, una pinnani.",
+  "Lock now": "Maanna lock-guk",
+  "Morning light on the desk, the coffee going cold, a song you had forgotten.": "Ullaakkut qaamaneq nerrivimmi, kaffi nillertoq, erinarsoq puigorsimasat.",
+  "Pages and settings that match": "Quppernerit inissititernerillu naapertuuttut",
+  "Use the whole screen": "Screen tamaat atoruk"
 }

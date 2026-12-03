@@ -3188,5 +3188,6 @@
   "Wallpaper, refracted": "壁紙（屈折）",
   "Windows, blurred": "ウィンドウ（ぼかし）",
   "How much of the theme's colour covers what is behind": "テーマの色が背後を覆う度合い",
-  "How far the edge bends what is behind": "縁が背後を曲げる度合い"
+  "How far the edge bends what is behind": "縁が背後を曲げる度合い",
+  "Background fill opacity. Widgets stay fully opaque.": "背景の塗りの不透明度。ウィジェットは完全に不透明のままです。"
 }

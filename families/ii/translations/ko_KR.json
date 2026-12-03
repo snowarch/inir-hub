@@ -3188,5 +3188,6 @@
   "Wallpaper, refracted": "배경화면, 굴절",
   "Windows, blurred": "창, 흐림",
   "How much of the theme's colour covers what is behind": "테마 색이 뒤쪽을 덮는 정도",
-  "How far the edge bends what is behind": "가장자리가 뒤쪽을 굴절시키는 정도"
+  "How far the edge bends what is behind": "가장자리가 뒤쪽을 굴절시키는 정도",
+  "Background fill opacity. Widgets stay fully opaque.": "배경 채우기 불투명도. 위젯은 완전히 불투명하게 유지됩니다."
 }

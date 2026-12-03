@@ -2586,5 +2586,13 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "在 iNiR 的按键生效之前，Rin 使用自己的按键：在此处做出更改即可应用它们",
   "Back to widgets": "返回小组件",
   "Customize Desktop": "自定义桌面",
-  "Search widgets...": "搜索小组件..."
+  "Search widgets...": "搜索小组件...",
+  "Arrange it here": "在此排列",
+  "Drag the clock, the player and the field.": "拖动时钟、播放器和输入框。",
+  "Edit on the lock screen": "在锁屏上编辑",
+  "Hyprlock locks the screen now, not this one.": "现在由 Hyprlock 锁屏，而不是这个。",
+  "Lock now": "立即锁定",
+  "Morning light on the desk, the coffee going cold, a song you had forgotten.": "晨光洒在书桌上，咖啡渐渐变凉，一首你早已忘记的歌。",
+  "Pages and settings that match": "匹配的页面和设置",
+  "Use the whole screen": "使用整个屏幕"
 }

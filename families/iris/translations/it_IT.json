@@ -2586,5 +2586,13 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin usa i propri tasti finché non ci sono quelli di iNiR: una modifica qui li inserisce",
   "Back to widgets": "Torna ai widget",
   "Customize Desktop": "Personalizza desktop",
-  "Search widgets...": "Cerca widget..."
+  "Search widgets...": "Cerca widget...",
+  "Arrange it here": "Disponi qui",
+  "Drag the clock, the player and the field.": "Trascina l'orologio, il lettore e il campo di inserimento.",
+  "Edit on the lock screen": "Modifica nella schermata di blocco",
+  "Hyprlock locks the screen now, not this one.": "Ora è Hyprlock a bloccare lo schermo, non questo.",
+  "Lock now": "Blocca ora",
+  "Morning light on the desk, the coffee going cold, a song you had forgotten.": "Luce del mattino sulla scrivania, il caffè che si raffredda, una canzone che avevi dimenticato.",
+  "Pages and settings that match": "Pagine e impostazioni corrispondenti",
+  "Use the whole screen": "Usa tutto lo schermo"
 }

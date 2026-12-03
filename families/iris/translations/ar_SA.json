@@ -2586,5 +2586,13 @@
   "Rin runs its own keys until iNiR's are in: a change here puts them in": "يستخدم Rin مفاتيحه الخاصة حتى تُضاف مفاتيح iNiR: أي تغيير هنا يضيفها",
   "Back to widgets": "العودة إلى الأدوات",
   "Customize Desktop": "تخصيص سطح المكتب",
-  "Search widgets...": "البحث عن الأدوات..."
+  "Search widgets...": "البحث عن الأدوات...",
+  "Arrange it here": "رتّبها هنا",
+  "Drag the clock, the player and the field.": "اسحب الساعة والمشغّل وحقل الإدخال.",
+  "Edit on the lock screen": "حرّر على شاشة القفل",
+  "Hyprlock locks the screen now, not this one.": "يقفل Hyprlock الشاشة الآن، وليس هذا القفل.",
+  "Lock now": "اقفل الآن",
+  "Morning light on the desk, the coffee going cold, a song you had forgotten.": "ضوء الصباح على المكتب، والقهوة تبرد، وأغنية كنت قد نسيتها.",
+  "Pages and settings that match": "الصفحات والإعدادات المطابقة",
+  "Use the whole screen": "استخدام الشاشة كاملة"
 }

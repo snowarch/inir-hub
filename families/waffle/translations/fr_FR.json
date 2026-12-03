@@ -593,5 +593,6 @@
   "Apps you open show up here": "Les applications ouvertes apparaissent ici",
   "Firmware settings": "Paramètres du micrologiciel",
   "Jump to a letter": "Aller à une lettre",
-  "Copy text or an image and it shows up here": "Copiez du texte ou une image et il apparaîtra ici"
+  "Copy text or an image and it shows up here": "Copiez du texte ou une image et il apparaîtra ici",
+  "%1 in the switch shortcut": "%1 dans le raccourci de bascule"
 }

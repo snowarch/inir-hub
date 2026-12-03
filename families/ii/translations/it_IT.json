@@ -3188,5 +3188,6 @@
   "Wallpaper, refracted": "Sfondo, rifratto",
   "Windows, blurred": "Finestre, sfocate",
   "How much of the theme's colour covers what is behind": "Quanto il colore del tema copre ciò che sta dietro",
-  "How far the edge bends what is behind": "Quanto il bordo piega ciò che sta dietro"
+  "How far the edge bends what is behind": "Quanto il bordo piega ciò che sta dietro",
+  "Background fill opacity. Widgets stay fully opaque.": "Opacità del riempimento di sfondo. I widget restano completamente opachi."
 }
