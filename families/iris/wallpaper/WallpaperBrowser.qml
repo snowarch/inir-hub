@@ -199,8 +199,10 @@ Item {
             }
             ColumnLayout {
                 Layout.fillWidth: true
+                Layout.maximumWidth: Math.ceil(Math.max(title.implicitWidth, where.implicitWidth))
                 spacing: 0
                 IrisText {
+                    id: title
                     Layout.fillWidth: true
                     text: root.engine.source === "library" ? root.engine.folderName : root.engine.sourceInfo.label
                     elide: Text.ElideRight
@@ -209,9 +211,10 @@ Item {
                     font.weight: IrisStyle.weight(Font.DemiBold)
                 }
                 IrisText {
+                    id: where
                     Layout.fillWidth: true
                     visible: text.length > 0
-                    text: root.engine.source === "library" ? root.engine.folderPath.replace(root.engine.homePath, "~")
+                    text: root.engine.source === "library" ? Directories.shortHomePath(root.engine.folderPath)
                         : root.engine.online && root.engine.onlineTotal > 0 ? Translation.tr("%1 wallpapers").arg(root.engine.compact(root.engine.onlineTotal)) : ""
                     elide: Text.ElideMiddle
                     color: IrisStyle.subtext
@@ -225,9 +228,14 @@ Item {
                 Accessible.name: root.engine.pinned ? Translation.tr("Unpin this folder") : Translation.tr("Pin this folder")
                 onClicked: root.engine.togglePin()
             }
+            Item { Layout.fillWidth: true }
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Math.round(8 * root.d)
             WallpaperSearch {
                 id: search
-                Layout.preferredWidth: Math.round(260 * root.d)
+                Layout.fillWidth: true
                 engine: root.engine
                 navigate: event => root.navigate(event)
             }
