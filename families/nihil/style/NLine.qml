@@ -65,10 +65,15 @@ Item {
         anchors.rightMargin: NihilStyle.s(16)
         anchors.verticalCenter: parent.verticalCenter
         visible: text.length > 0
-        width: visible ? Math.min(implicitWidth, root.width * 0.45) : 0
+        width: Math.min(Math.ceil(noteMetrics.advanceWidth), root.width * 0.45)
         text: root.note
         font.pixelSize: NihilStyle.textCaption
         color: root.current ? NihilStyle.accent : NihilStyle.textSecondary
+    }
+    TextMetrics {
+        id: noteMetrics
+        font: note.font
+        text: root.note
     }
     NIcon {
         id: tick
