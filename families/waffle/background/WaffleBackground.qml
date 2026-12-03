@@ -66,7 +66,6 @@ Variants {
             )
         readonly property bool internalShaderTransitionRequested:
             (Config.options?.background?.transition?.enable ?? true)
-            && Looks.transition.enabled
             && !panelRoot.webWallpaperActive
             && AwwwBackend.isInternalShaderTransitionType(
                 Config.options?.background?.transition?.type ?? "crossfade")
