@@ -6,6 +6,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Shapes
 import Quickshell
+import Quickshell.Services.Notifications
 import qs
 import qs.services
 import qs.modules.common
@@ -191,19 +192,17 @@ Loader {
         readonly property bool skinned: noticeSkin.active
         function dismiss(): void { Notifications.discardNotification(notice.notification.notificationId) }
         function invoke(identifier: string): void { Notifications.attemptInvokeAction(notice.notification.notificationId, identifier); root.navigate() }
+        function open(): void { Notifications.open(notice.notification.notificationId); root.navigate() }
         implicitHeight: notice.skinned ? (noticeSkin.item?.implicitHeight ?? 0) : noticeBody.implicitHeight + 20 * root.d
         radius: root.noticeRadius
         color: notice.skinned ? "transparent" : IrisStyle.surfaceHighest
         IrisSkin { id: noticeSkin; part: "noticeCard"; host: notice; z: 1 }
 
         TapHandler {
-            enabled: notice.hidden > 0
-            onTapped: notice.unfold()
+            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+            onTapped: (eventPoint, button) => button === Qt.MiddleButton ? notice.dismiss() : notice.open()
         }
-        HoverHandler {
-            enabled: notice.hidden > 0
-            cursorShape: Qt.PointingHandCursor
-        }
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
 
         ColumnLayout {
             id: noticeBody
@@ -222,7 +221,7 @@ Loader {
                     appName: String(notice.notification?.appName ?? "")
                     appIcon: String(notice.notification?.appIcon ?? "")
                     summary: String(notice.notification?.summary ?? "")
-                    critical: String(notice.notification?.urgency ?? "") === "critical"
+                    critical: notice.notification?.urgency === NotificationUrgency.Critical
                 }
                 IrisText { Layout.fillWidth: true; text: String(notice.notification?.appName ?? ""); role: IrisText.Meta; elide: Text.ElideRight }
                 Rectangle {
@@ -230,7 +229,12 @@ Loader {
                     implicitHeight: Math.round(20 * root.d)
                     implicitWidth: Math.max(implicitHeight, moreLabel.implicitWidth + Math.round(12 * root.d))
                     radius: IrisStyle.capsule(height)
-                    color: IrisStyle.fillHover
+                    color: moreHover.hovered || moreTap.pressed ? IrisStyle.fillActive : IrisStyle.fillHover
+                    Accessible.role: Accessible.Button
+                    Accessible.name: Translation.tr("Show all")
+                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                    HoverHandler { id: moreHover; cursorShape: Qt.PointingHandCursor }
+                    TapHandler { id: moreTap; gesturePolicy: TapHandler.WithinBounds; onTapped: notice.unfold() }
                     IrisText {
                         id: moreLabel
                         anchors.centerIn: parent
@@ -251,13 +255,14 @@ Loader {
             IrisText { Layout.fillWidth: true; visible: text.length > 0; text: String(notice.notification?.body ?? ""); textFormat: Text.PlainText; wrapMode: Text.Wrap; maximumLineCount: 4; elide: Text.ElideRight; role: IrisText.Meta }
             Flow {
                 Layout.fillWidth: true
-                visible: (notice.notification?.actions ?? []).length > 0
+                readonly property var actions: (notice.notification?.actions ?? []).filter(action => action.identifier !== "default")
+                visible: actions.length > 0
                 spacing: 4 * root.d
                 Repeater {
-                    model: notice.notification?.actions ?? []
+                    model: parent.actions
                     IrisButton {
                         required property var modelData
-                        text: modelData.identifier === "default" ? Translation.tr("Open") : modelData.text
+                        text: modelData.text
                         implicitHeight: 30 * root.d
                         onClicked: notice.invoke(modelData.identifier)
                     }

@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Services.Notifications
 import Quickshell.Widgets
 import qs
 import qs.services
@@ -159,7 +160,7 @@ Item {
             required property var modelData
             readonly property var notification: banner.modelData
             readonly property var actions: (banner.notification?.actions ?? []).filter(action => action.identifier !== "default")
-            readonly property bool critical: ["2", "critical"].includes(String(banner.notification?.urgency ?? "").toLowerCase()) // the enum's number, as a string
+            readonly property bool critical: banner.notification?.urgency === NotificationUrgency.Critical
             readonly property bool hovered: bannerHover.hovered
             width: popupColumn.width
             height: plate.height

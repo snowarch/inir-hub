@@ -5,6 +5,7 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Services.Notifications
 import Quickshell.Widgets
 import qs
 import qs.services
@@ -136,7 +137,7 @@ PanelWindow {
             required property var modelData
             readonly property var notification: banner.modelData
             readonly property var actions: (banner.notification?.actions ?? []).filter(action => action.identifier !== "default")
-            readonly property bool critical: ["2", "critical"].includes(String(banner.notification?.urgency ?? "").toLowerCase()) // the enum's number, as a string
+            readonly property bool critical: banner.notification?.urgency === NotificationUrgency.Critical
             readonly property bool hovered: bannerHover.hovered
             // Two answers, one to refuse and one to take (a call, an invite): Apple's red and green discs.
             readonly property var declineAction: banner.actions.length === 2

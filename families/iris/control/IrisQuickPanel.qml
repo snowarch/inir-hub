@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Services.Notifications
 import qs
 import qs.services
 import qs.modules.common
@@ -389,10 +390,9 @@ ColumnLayout {
                             readonly property bool editing: root.editing
                             readonly property int lines: notificationColumn.shown.length > 2 ? 1 : 2
                             function open(): void {
-                                const actions = groupRow.newest?.actions ?? []
-                                const preferred = actions.find(action => action.identifier === "default")
-                                if (preferred) Notifications.attemptInvokeAction(groupRow.newest.notificationId, preferred.identifier)
-                                else GlobalStates.openSidebarRight(root.targetScreen?.name ?? "")
+                                if (!groupRow.newest) return
+                                GlobalStates.controlPanelOpen = false
+                                Notifications.open(groupRow.newest.notificationId)
                             }
                             function dismissAll(): void {
                                 (groupRow.group?.notifications ?? []).slice().forEach(n => Notifications.discardNotification(n.notificationId))
@@ -430,7 +430,7 @@ ColumnLayout {
                                     appName: String(groupRow.modelData ?? "")
                                     appIcon: String(groupRow.group?.appIcon ?? "")
                                     summary: String(groupRow.newest?.summary ?? "")
-                                    critical: String(groupRow.newest?.urgency ?? "") === "critical"
+                                    critical: groupRow.newest?.urgency === NotificationUrgency.Critical
                                 }
                                 ColumnLayout {
                                     Layout.fillWidth: true
