@@ -55,7 +55,9 @@ PanelWindow {
         ? root.dashPlace : "hidden"
     readonly property bool indexShown: (root.modules?.thumbnails ?? true)
     readonly property string indexAt: root.dashAt === "right" ? "left" : "right"
+    readonly property real entryHeight: Math.min(NihilStyle.s(42), Math.floor(root.above - root.top - NihilStyle.s(12)))
     readonly property bool entryShown: (root.modules?.search ?? true) && (root.nihil?.search?.showEntry ?? true)
+        && root.entryHeight >= NihilStyle.s(34)
 
     readonly property var workspaces: NihilState.workspacesOn(root.output)
     readonly property int activeIndex: NihilState.activeIndexOn(root.output)
@@ -137,7 +139,7 @@ PanelWindow {
             x: root.lead + (root.width - root.lead - root.trail - width) / 2
             y: root.top + root.inBand(root.above - root.top, height) + (1 - root.shown) * -NihilStyle.s(16)
             width: NihilStyle.s(440) * (root.nihil?.search?.width ?? 1)
-            height: NihilStyle.s(42)
+            height: root.entryHeight
             radius: height / 2
             followPointer: true
             NField {
