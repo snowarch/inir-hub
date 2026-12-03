@@ -323,6 +323,7 @@ Rectangle {
             color: PrismTheme.ink2
             font.pixelSize: PrismTheme.body
             wrapMode: Text.WordWrap
+            maximumLineCount: 3
         }
         Item { width: 1; height: PrismTheme.dp(12) }
         Column {
