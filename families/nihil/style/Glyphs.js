@@ -125,7 +125,10 @@ var set = {
     arrow_upward: "M12 20V4|M6 10l6-6 6 6",
     arrow_downward: "M12 4v16|M6 14l6 6 6-6",
     text_cursor: "M8 4h8|M12 4v16|M8 20h8",
-    gamepad: "M7 7.5h10a4.5 4.5 0 0 1 4.5 4.5v1a3.5 3.5 0 0 1-6.2 2.2l-.8-1h-5l-.8 1A3.5 3.5 0 0 1 2.5 13v-1A4.5 4.5 0 0 1 7 7.5z|M7.5 10.5v3|M6 12h3|O 15.5 11 0.9|O 17.5 13 0.9"
+    gamepad: "M7 7.5h10a4.5 4.5 0 0 1 4.5 4.5v1a3.5 3.5 0 0 1-6.2 2.2l-.8-1h-5l-.8 1A3.5 3.5 0 0 1 2.5 13v-1A4.5 4.5 0 0 1 7 7.5z|M7.5 10.5v3|M6 12h3|O 15.5 11 0.9|O 17.5 13 0.9",
+    layout: "M3.5 4.5h17v15h-17z|M3.5 9h17|M9.5 9v10.5",
+    overview: "M7 4.5h10v15H7z|M3.5 7.5v9|M20.5 7.5v9",
+    extension: "M4 8h4.5a2.25 2.25 0 1 1 3 0H16v4.5a2.25 2.25 0 1 1 0 3V20H4z"
 }
 
 // The shell's service glyph names, said in NiHiL's words.

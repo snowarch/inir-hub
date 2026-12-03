@@ -84,7 +84,7 @@ var pages = [
         id: "home", summary: "Your desktop at a glance", title: "Home", glyph: "home", view: "home"
     },
     {
-        id: "profiles", summary: "Start from a whole desktop layout", title: "Profiles", glyph: "dashboard_customize", view: "profiles"
+        id: "profiles", summary: "Start from a whole desktop layout", title: "Profiles", glyph: "layout", view: "profiles"
     },
     {
         id: "appearance", summary: "Colour, glass, shape and type", title: "Appearance", glyph: "palette",
@@ -153,7 +153,7 @@ var pages = [
         ]
     },
     {
-        id: "overview", summary: "How you see and reach every window", title: "Overview", glyph: "grid",
+        id: "overview", summary: "How you see and reach every window", title: "Overview", glyph: "overview",
         sections: [
             { title: "Behind the overview", rows: [
                 choice("overview.backdrop", "Background", [["wallpaper", "Blurred wallpaper"], ["pattern", "Pattern"], ["off", "Plain"]]),
@@ -300,7 +300,7 @@ var pages = [
         ]
     },
     {
-        id: "modules", summary: "Turn each part on or off and shape its panels", title: "Modules", glyph: "widgets",
+        id: "modules", summary: "Turn each part on or off and shape its panels", title: "Modules", glyph: "extension",
         sections: [
             { title: "Surfaces", rows: [
                 toggle("modules.panel", "Panel"),

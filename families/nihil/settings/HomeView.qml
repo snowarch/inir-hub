@@ -130,7 +130,7 @@ NScroller {
                 spacing: NihilStyle.s(8)
                 NIcon {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "dashboard_customize"
+                    text: "layout"
                     size: NihilStyle.s(15)
                     color: NihilStyle.pictureInk
                 }
