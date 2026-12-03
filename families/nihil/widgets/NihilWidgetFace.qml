@@ -53,7 +53,8 @@ Item {
     readonly property color foregroundSecondary: Qt.alpha(root.foreground, root.clear ? 0.76 : root.darkText ? 0.68 : 0.66)
     readonly property color foregroundTertiary: Qt.alpha(root.foreground, root.clear ? 0.72 : 0.58)
     readonly property color accent: root.clear
-        ? Lume.mark(NihilStyle.accent, Math.max(0, root.widget.regionBrightness), root.widget.regionBrightnessSpread, root.darkText, 4.5)
+        ? (NihilStyle.monochrome ? root.foreground
+            : Lume.mark(NihilStyle.accent, Math.max(0, root.widget.regionBrightness), root.widget.regionBrightnessSpread, root.darkText, 4.5))
         : root.tone === "default" && !root.tinted ? NihilStyle.accent
         : NihilStyle.panelAccent(root.lightGlass ? "light" : "dark", root.tint)
     readonly property color accentForeground: NihilStyle.inkFor(root.accent)
