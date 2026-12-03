@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Services.Notifications
 import qs.services
 import qs.modules.common
 import qs.modules.nihil.style
@@ -13,7 +14,7 @@ MouseArea {
     required property var entry
 
     readonly property string body: String(root.entry?.body ?? "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim()
-    readonly property bool critical: root.entry?.urgency === "critical"
+    readonly property bool critical: root.entry?.urgency === NotificationUrgency.Critical
 
     function when(time: real): string {
         const minutes = Math.floor((DateTime.clock.date.getTime() - time) / 60000)
