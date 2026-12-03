@@ -43,7 +43,8 @@ Item {
         } catch (e) {
             return []
         }
-        return raw.filter(e => e.pageIndex >= 0 && e.pageIndex < root.pages.length && (!e.comp || CompositorConfig.has(e.comp, e.key))).map(e => {
+        return raw.filter(e => e.pageIndex >= 0 && e.pageIndex < root.pages.length && (!e.comp || CompositorConfig.has(e.comp, e.key))
+                && (e.when ?? []).every(flag => Boolean(CompositorService[flag.replace("!", "")]) !== flag.startsWith("!"))).map(e => {
             const target = e.targetLabel !== undefined ? e.targetLabel : e.label
             return {
                 pageIndex: e.pageIndex,
