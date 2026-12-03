@@ -30,7 +30,9 @@ FocusScope {
 
     readonly property var modules: Config.options?.nihil?.modules
     readonly property bool compact: (Config.options?.nihil?.dashboard?.sidebar ?? "full") === "icons" || dashboard.implicitWidth < NihilStyle.s(800)
-    readonly property real sideWidth: dashboard.individual ? 0 : dashboard.compact ? NihilStyle.s(66) : NihilStyle.s(188)
+    readonly property real sideWidth: dashboard.individual ? 0 : dashboard.compact ? NihilStyle.s(66)
+        : Math.min(NihilStyle.s(240), Math.max(NihilStyle.s(188), dashboard.longestName + NihilStyle.s(42) + NihilStyle.s(12) + NihilStyle.s(16) + dashboard.pad))
+    readonly property real longestName: Math.ceil(Math.max(0, ...dashboard.entries.map(entry => nameMetrics.advanceWidth(entry.name))))
     readonly property real pad: dashboard.individual ? 1 : NihilStyle.s(8)
     readonly property real radius: dashboard.individual ? NihilStyle.radiusPanel : NihilStyle.radiusWindow
 
@@ -45,6 +47,12 @@ FocusScope {
         { id: "clipboard", glyph: "clipboard", name: Translation.tr("Clipboard"), on: dashboard.panelOn("nClipboard") },
         { id: "wallpapers", glyph: "image", name: Translation.tr("Wallpapers"), on: dashboard.panelOn("nWallpapers") }
     ].filter(entry => entry.on)
+    FontMetrics {
+        id: nameMetrics
+        font.family: NihilStyle.fontFamily
+        font.pixelSize: NihilStyle.textBody
+        font.weight: Font.DemiBold
+    }
     readonly property var sources: ({
         apps: "../apps/NihilLauncher.qml",
         control: "../control/NihilControl.qml",
@@ -217,6 +225,7 @@ FocusScope {
                                 color: row.foreground
                             }
                             NText {
+                                id: name
                                 visible: !dashboard.compact
                                 x: NihilStyle.s(42)
                                 anchors.verticalCenter: parent.verticalCenter
@@ -229,6 +238,7 @@ FocusScope {
                             NText {
                                 id: stroke
                                 visible: !dashboard.compact && row.index < 9 && row.containsMouse
+                                    && name.implicitWidth + stroke.implicitWidth + NihilStyle.s(20) <= row.width - name.x
                                 anchors.right: parent.right
                                 anchors.rightMargin: NihilStyle.s(12)
                                 anchors.verticalCenter: parent.verticalCenter
