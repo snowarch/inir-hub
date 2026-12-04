@@ -2,8 +2,6 @@ import QtQuick
 import Quickshell
 import qs.modules.nihil.style
 
-// A level as a ruler: the dial's ticks laid along a line, lit up to the level, the needle where it stands. Ticks rise
-// under the pointer. `moved` follows the hand, `seekRequested` is where it let go. With no `handled` it only shows.
 Item {
     id: root
 
@@ -14,8 +12,7 @@ Item {
     property bool handled: true
     property string name: ""
     property color fillColor: NihilStyle.accent
-    // Room from one tick to the next: whole pixels, so every tick is drawn alike.
-    property real pitch: NihilStyle.s(5)
+    property real pitch: NihilStyle.s(12)
     signal moved(real value)
     signal seekRequested(real value)
 
@@ -23,12 +20,9 @@ Item {
     property real _held: 0
     readonly property real share: NihilStyle.clamp((root.value - root.from) / root.span, 0, 1)
     readonly property real shown: hand.pressed ? root._held : root.share
-    readonly property real lead: NihilStyle.s(2)
-    // Ticks come in fives, so the ruler starts and ends on a tall one.
-    readonly property int ticks: Math.max(5, Math.floor((root.width - root.lead * 2) / root.pitch / 5) * 5)
-    readonly property real gap: root.ticks * root.pitch > root.width - root.lead * 2 ? (root.width - root.lead * 2) / root.ticks
-        : Math.max(root.pitch, Math.floor((root.width - root.lead * 2) / root.ticks * 2) / 2)
-    readonly property real lane: root.ticks * root.gap
+    readonly property real lead: Math.min(root.width / 2, NihilStyle.s(7))
+    readonly property real lane: root.width - root.lead * 2
+    readonly property int ticks: Math.max(1, Math.round(root.lane / (Math.max(1, root.pitch) * 4))) * 4
 
     implicitWidth: NihilStyle.s(220)
     implicitHeight: NihilStyle.s(20)
@@ -41,7 +35,7 @@ Item {
         return NihilStyle.clamp(Number(stepped.toFixed(4)), root.from, root.to)
     }
     function held(px: real): real {
-        const next = root.snap(root.from + NihilStyle.clamp((px - root.lead) / root.lane, 0, 1) * root.span)
+        const next = root.snap(root.from + NihilStyle.clamp((px - root.lead) / Math.max(1, root.lane), 0, 1) * root.span)
         root._held = (next - root.from) / root.span
         root.moved(next)
         return next
@@ -58,18 +52,19 @@ Item {
 
     ShaderEffect {
         anchors.fill: parent
+        visible: root.lane > 0
         readonly property size box: Qt.size(width, height)
         readonly property real level: root.shown
         readonly property real ticks: root.ticks
-        readonly property real gap: root.gap
         readonly property real lead: root.lead
-        property real pointer: hand.pressed ? root.lead + root.shown * root.lane : hand.mouseX
-        property real lift: hand.containsMouse || hand.pressed || root.activeFocus ? 1 : 0
+        property real lift: root.enabled && root.handled && (hand.containsMouse || hand.pressed || root.activeFocus) ? 1 : 0
         readonly property real needle: root.handled ? 1 : 0
-        readonly property real unit: Math.max(0.5, NihilStyle.scale * 0.55)
+        readonly property real unit: Math.min(NihilStyle.scale, height / 12, root.lead / 6)
         readonly property real px: 1 / Math.max(1, root.QsWindow.window?.devicePixelRatio ?? 1)
-        readonly property color tickColor: Qt.alpha(NihilStyle.text, 0.24)
+        readonly property color trackColor: NihilStyle.fillPressed
+        readonly property color tickColor: root.enabled ? NihilStyle.textTertiary : NihilStyle.fillHover
         readonly property color fillColor: Qt.alpha(root.fillColor, root.enabled ? 1 : 0.5)
+        readonly property color thumbColor: root.enabled ? NihilStyle.text : NihilStyle.textTertiary
         fragmentShader: Qt.resolvedUrl("ruler.frag.qsb")
         Behavior on lift { NumberAnimation { duration: NihilStyle.durationShort; easing.type: Easing.OutCubic } }
     }
