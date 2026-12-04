@@ -12,6 +12,7 @@ import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.waffle.looks
 import qs.modules.waffle.state
+import qs.modules.shared.mediaControls.components
 
 WBarAttachedPanelContent {
     id: root
@@ -667,6 +668,12 @@ WBarAttachedPanelContent {
                                     }
                                     // Only show if loaded successfully
                                     visible: status === Image.Ready
+                                }
+                                PlayerPager {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    color: Looks.colors.fg
+                                    dot: Looks.dp(6)
+                                    tipPosition: "bottom"
                                 }
                             }
 

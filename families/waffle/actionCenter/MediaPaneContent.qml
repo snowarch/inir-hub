@@ -9,6 +9,7 @@ import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.waffle.looks
+import qs.modules.shared.mediaControls.components
 
 Rectangle {
     id: root
@@ -193,6 +194,12 @@ Rectangle {
                         }
                         // Only show if loaded successfully
                         visible: status === Image.Ready
+                    }
+                    PlayerPager {
+                        Layout.alignment: Qt.AlignVCenter
+                        color: Looks.colors.fg
+                        dot: Looks.dp(6)
+                        tipPosition: "bottom"
                     }
                 }
 
