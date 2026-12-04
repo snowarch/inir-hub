@@ -507,6 +507,7 @@ Item {
                         width: content.width
                         asked: PrismState.asked
                         onOpen: place => root.openPlace(place)
+                        onReach: row => root.reach(row)
                     }
                 }
             }
@@ -579,8 +580,8 @@ Item {
         // The window's own keys, where every window keeps them: as a window or over the desktop, the whole room, close.
         // With the side column open they head it, plain on its ground, so a scrolled card never runs under them; without
         // it they stand inside the page art's top corner, smoked, so they never hang half off its edge. As the page
-        // scrolls they ride the art up to the window's corner and stay there; once the art has gone from under them they
-        // turn plain, and the rows fade out before they reach them (centreEdge's head).
+        // scrolls they ride the art up and, once it has gone from under them, turn plain in the window's corner, as with the
+        // side column, and the rows fade out before they reach them (centreEdge's head).
         Row {
             id: chrome
             readonly property bool plain: PrismState.searching || root.asideOpen
@@ -588,8 +589,9 @@ Item {
             readonly property bool overRows: !chrome.plain && chrome.artBottom < chrome.y + chrome.height + PrismTheme.dp(8)
             readonly property bool bare: chrome.plain || chrome.overRows
             anchors.right: parent.right
-            anchors.rightMargin: chrome.plain ? PrismTheme.dp(14)
+            anchors.rightMargin: chrome.bare ? PrismTheme.dp(14)
                 : Math.round((centre.width - root.measure) / 2) + PrismTheme.dp(14)
+            Behavior on anchors.rightMargin { enabled: !chrome.plain; NumberAnimation { duration: PrismTheme.ms(200); easing.type: Easing.OutCubic } }
             y: chrome.plain ? PrismTheme.dp(14) : Math.max(PrismTheme.dp(14), content.y + PrismTheme.dp(14) - centre.contentY)
             z: 5
             spacing: PrismTheme.dp(2)

@@ -12,6 +12,7 @@ Column {
     id: root
     property string asked: ""
     signal open(var place)
+    signal reach(var row)
     spacing: PrismTheme.dp(14)
 
     readonly property var hits: PrismModel.search(root.asked)
@@ -172,6 +173,7 @@ Column {
                             title: hitSection.modelData.title
                             rows: hitSection.modelData.rows
                             compact: width < PrismTheme.dp(520)
+                            onReach: row => root.reach(row)
                         }
                     }
                 }
