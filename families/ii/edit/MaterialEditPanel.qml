@@ -19,6 +19,8 @@ Rectangle {
     required property Item ghostLayer
     property bool present: false
     readonly property alias shelf: shelf
+    readonly property bool inspecting: sheet.open
+    function closeInspector(): void { sheet.close() }
     readonly property bool glassy: Appearance.colors.colLayer1.a < 0.9
     property bool confirmingClear: false
     onPresentChanged: root.confirmingClear = false
@@ -95,6 +97,12 @@ Rectangle {
             Layout.leftMargin: 20
             Layout.rightMargin: 12
             spacing: 4
+            GlyphKey {
+                visible: root.inspecting
+                glyph: "arrow_back"
+                name: Translation.tr("Back")
+                onClicked: root.closeInspector()
+            }
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 0
@@ -108,7 +116,9 @@ Rectangle {
                 }
                 StyledText {
                     Layout.fillWidth: true
-                    text: DesktopEditHistory.notice.length > 0 ? DesktopEditHistory.notice : Translation.tr("Drag to place · click to use")
+                    visible: !root.inspecting || DesktopEditHistory.exitPending || DesktopEditHistory.notice.length > 0
+                    text: DesktopEditHistory.exitPending ? Translation.tr("Unsaved · Done saves")
+                        : DesktopEditHistory.notice.length > 0 ? DesktopEditHistory.notice : Translation.tr("Drag to place · click to use")
                     font.pixelSize: Appearance.font.pixelSize.smaller
                     color: DesktopEditHistory.notice.length > 0 ? Appearance.colors.colPrimary : Appearance.colors.colSubtext
                     elide: Text.ElideRight
@@ -131,6 +141,7 @@ Rectangle {
         // The pages as a navigation bar: the chosen one's glyph on its pill.
         Row {
             id: tabs
+            visible: !root.inspecting
             Layout.fillWidth: true
             Layout.leftMargin: 12
             Layout.rightMargin: 12
@@ -188,11 +199,12 @@ Rectangle {
 
         WidgetShelf {
             id: shelf
+            visible: !root.inspecting
             Layout.fillWidth: true
             Layout.fillHeight: true
             outputName: root.outputName
             ghostLayer: root.ghostLayer
-            enabled: root.present
+            enabled: root.present && visible
             face: materialFace
             pages: materialFace.pages
             entries: {
@@ -208,6 +220,16 @@ Rectangle {
             }
         }
 
+        MaterialWidgetSheet {
+            id: sheet
+            visible: open
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.leftMargin: 14
+            Layout.rightMargin: 14
+            outputName: root.outputName
+        }
+
         RowLayout {
             id: foot
             Layout.fillWidth: true
@@ -221,35 +243,35 @@ Rectangle {
 
             // Every widget at once: lit while any widget still shows it, one click takes it off all of them.
             GlyphKey {
-                visible: !root.confirmingClear && foot.plates !== ""
+                visible: !root.inspecting && !root.confirmingClear && foot.plates !== ""
                 glyph: "crop_square"
                 lit: foot.plates !== "false"
                 name: lit ? Translation.tr("Hide every background") : Translation.tr("Show every background")
                 onClicked: DesktopWidgetOptions.setEvery("showBackground", !lit)
             }
             GlyphKey {
-                visible: !root.confirmingClear && foot.outlines !== ""
+                visible: !root.inspecting && !root.confirmingClear && foot.outlines !== ""
                 glyph: "border_style"
                 lit: foot.outlines !== "false"
                 name: lit ? Translation.tr("Hide every outline") : Translation.tr("Show every outline")
                 onClicked: DesktopWidgetOptions.setEvery("showBorder", !lit)
             }
             GlyphKey {
-                visible: !root.confirmingClear
+                visible: !root.inspecting && !root.confirmingClear
                 glyph: "grid_4x4"
                 lit: foot.gridOn
                 name: lit ? Translation.tr("Snap to grid: on") : Translation.tr("Snap to grid: off")
                 onClicked: Config.setNestedValue("background.widgets.editGrid.snap", !foot.gridOn)
             }
             GlyphKey {
-                visible: !root.confirmingClear && foot.locks !== ""
+                visible: !root.inspecting && !root.confirmingClear && foot.locks !== ""
                 glyph: lit ? "lock" : "lock_open"
                 lit: foot.locks === "true"
                 name: lit ? Translation.tr("Unlock every widget") : Translation.tr("Lock every widget")
                 onClicked: DesktopWidgetOptions.setEvery("locked", !lit)
             }
             GlyphKey {
-                visible: !root.confirmingClear && foot.locks !== ""
+                visible: !root.inspecting && !root.confirmingClear && foot.locks !== ""
                 glyph: "delete_sweep"
                 name: Translation.tr("Clear")
                 onClicked: root.confirmingClear = true

@@ -23,7 +23,7 @@ QtObject {
 
     readonly property var forms: ["quiet", "beam", "folder", "pocket", "archive", "smoked", "board"]
     readonly property string chosen: {
-        const own = String(cut.face.widget?.familyOption("prism", "auto") ?? "auto")
+        const own = String(cut.face.widget?._readConfigKey("iris.prism") ?? "auto")
         const picked = own === "auto" ? String(Config.options?.iris?.widgets?.prism ?? "quiet") : own
         const name = picked === "taskello" ? "board" : picked
         return cut.forms.includes(name) ? name : "quiet"

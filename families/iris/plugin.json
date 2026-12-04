@@ -247,6 +247,7 @@
     "*": [
       {"key":"iris.prism","label":"Prism","type":"choice","default":"auto","page":"look","when":[{"wears":"prism"},{"not":{"widget":"mediaControls"}}],"choices":[["auto","Same as every widget"],["quiet","Quiet","crop_square"],["beam","Beam","flare"],["folder","Folder","folder"],["pocket","Pocket","folder_open"],["archive","Archive","inventory_2"],["smoked","Smoked","folder_special"],["board","Board","dashboard"]],"keywords":["prism","light","beam","folder","glass","spectrum","luz","pocket","archive","smoked","board","sheet","carpeta","bolsillo","archivo","tablero"]},
       {"key":"iris.shadow","label":"Shadow","type":"range","default":0,"min":0,"max":100,"step":5,"unit":" %","page":"look","when":["face",{"showBackground":true},{"any":[{"wears":"prism"},{"iris.face":"prism"}]}],"keywords":["shadow","depth","lift","sombra"]},
+      {"key":"iris.grain","label":"Grain","type":"range","default":-1,"min":-1,"max":200,"step":1,"unit":" %","page":"look","lowLabel":"Same as every widget","zeroLabel":"Off","when":[{"wears":"prism"},{"showBackground":true}],"keywords":["grain","glass","noise","texture","grano","ruido"]},
       {"key":"iris.material","label":"Material","type":"choice","default":"auto","page":"look","tune":true,"when":["face",{"showBackground":true}],"choices":[["auto","Same as every widget"],["glass","Glass"],["solid","Solid"],["tinted","Tinted"]],"keywords":["glass","transparent","background","plate","fondo","vidrio"]}
     ]
   }

@@ -332,7 +332,6 @@ Item {
                     }
                     Key {
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: !root.locked
                         icon: "tune"
                         chosen: (root.widget?.quickControlsOpen ?? false) && root.widget?.quickTab !== root.widget?._arrangeTab
                         Accessible.name: Translation.tr("Edit")

@@ -216,6 +216,17 @@ Column {
             current: DesktopWidgetDesign.shared
             onPicked: value => DesktopWidgetDesign.apply(String(value))
         }
+        Range {
+            visible: Plugins.has("iris") && DesktopWidgetDesign.current === "prism"
+            label: Translation.tr("Prism") + " · " + Translation.tr("Grain")
+            value: {
+                void Config.revision
+                return Number(Config.getNestedValue("iris.widgets.prismGrain", 100))
+            }
+            to: 200
+            lowLabel: Translation.tr("Off")
+            onPicked: next => Config.setNestedValue("iris.widgets.prismGrain", Math.round(next))
+        }
         Strays {
             label: Translation.tr("Widgets with a look of their own")
             count: DesktopWidgetDesign.exceptionCount

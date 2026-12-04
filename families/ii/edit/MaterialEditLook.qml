@@ -55,8 +55,13 @@ StyledFlickable {
     component PathRange: MaterialEditRange {
         id: pathRange
         property string path
-        value: Number(root.option(pathRange.path, 0))
-        onPicked: next => Config.setNestedValue(pathRange.path, Math.round(next))
+        property real fallback: 0
+        value: Number(root.option(pathRange.path, pathRange.fallback))
+        revertPath: pathRange.path
+        onPicked: next => {
+            DesktopEditHistory.rememberOption(pathRange.path, "", "", [pathRange.path], pathRange.path)
+            Config.setNestedValue(pathRange.path, Math.round(next))
+        }
     }
 
     readonly property string palette: {
@@ -133,6 +138,14 @@ StyledFlickable {
                         ]
                         onSelected: next => DesktopWidgetOptions.setEvery("colorMode", next)
                     }
+                }
+            }
+            SettingsGroup {
+                visible: Plugins.has("iris") && DesktopWidgetDesign.spec.choices.includes("prism")
+                PathRange {
+                    path: "iris.widgets.prismGrain"; fallback: 100; to: 200; stepSize: 5
+                    icon: "grain"; text: Translation.tr("Prism") + " · " + Translation.tr("Grain")
+                    lowLabel: Translation.tr("Off")
                 }
             }
             SettingsGroup {

@@ -1,7 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
+import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.shared.background.widgets
 
 // One setting of the edit panel that needs its own line: the name and what it reads now, the control under them, on the
 // tile every Settings row wears.
@@ -11,6 +13,7 @@ Item {
     property string icon: ""
     property string text: ""
     property string valueText: ""
+    property string revertPath: ""
     // A name's trailing "(%)" is its unit, read beside the value.
     readonly property string label: root.text.replace(/\s*[(（][^()（）]+[)）]\s*$/, "")
     default property alias controls: column.data
@@ -60,6 +63,13 @@ Item {
                 font.pixelSize: SettingsMaterialPreset.supportingSize
                 font.family: Appearance.font.family.numbers
                 color: SettingsMaterialPreset.supportingColor
+            }
+            WidgetEditAction {
+                visible: root.revertPath.length > 0 && DesktopEditHistory.optionChanged(root.revertPath)
+                compact: true
+                iconName: "undo"
+                label: Translation.tr("Revert") + " · " + root.label
+                onClicked: DesktopEditHistory.revertOption(root.revertPath)
             }
         }
     }

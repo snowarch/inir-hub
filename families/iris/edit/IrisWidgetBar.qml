@@ -115,7 +115,7 @@ Item {
                 if (DesktopEditStage.inspected?.widget) DesktopEditStage.inspected.widget.closeQuickControls()
                 GlobalStates.clearDesktopWidgetSelection()
             } else {
-                GlobalStates.setWidgetEditMode(false)
+                DesktopEditHistory.requestClose()
             }
         }
     }
@@ -636,8 +636,8 @@ Item {
             // What the panel just did (saved, worn, undone), above the actions.
             IrisText {
                 Layout.fillWidth: true
-                visible: DesktopEditHistory.notice.length > 0 && !root.inspecting
-                text: DesktopEditHistory.notice
+                visible: (DesktopEditHistory.exitPending || DesktopEditHistory.notice.length > 0) && !root.inspecting
+                text: DesktopEditHistory.exitPending ? Translation.tr("Unsaved · Done saves") : DesktopEditHistory.notice
                 color: IrisStyle.textSecondary
                 font.pixelSize: IrisStyle.typeMeta
                 elide: Text.ElideRight

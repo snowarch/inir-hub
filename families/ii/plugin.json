@@ -30,7 +30,12 @@
     "key": "design",
     "shared": "background.widgets.design",
     "plain": "individual",
-    "choices": ["individual", "instrument", "readout"]
+    "choices": ["individual", "instrument", "readout", "iris", "prism"],
+    "faces": [
+      { "value": "iris", "label": "iRiS", "glyph": "blur_on", "family": "iris", "part": "widgetFace" },
+      { "value": "prism", "label": "Prism", "glyph": "flare", "family": "iris", "part": "widgetPrism",
+        "ignores": ["showBorder", "borderOpacity", "borderWidth", "showWeather"] }
+    ]
   },
   "flags": { "widgetFreeSize": true, "sharedDesktop": true },
   "name": "Material",

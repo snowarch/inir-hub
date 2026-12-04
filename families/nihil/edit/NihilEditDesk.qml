@@ -37,10 +37,9 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "quickshell:nihil-edit"
-            // The keyboard is held a beat when the mode opens (Escape works at once), then taken on demand so the
-            // widgets on the card keep the pointer.
-            WlrLayershell.keyboardFocus: PolkitService.active || !desk.present ? WlrKeyboardFocus.None
-                : desk.seeding ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
+            // The focused edit output owns the shortcuts until the editor closes, not just during its entrance.
+            WlrLayershell.keyboardFocus: !PolkitService.active && desk.holdsKeyboard
+                ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             anchors { top: true; bottom: true; left: true; right: true }
 
             BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur && desk.shown ? glassZone : null
@@ -71,8 +70,6 @@ Scope {
             Hit { id: rightGripHit; at: chosen.item?.rightGripRect ?? Qt.rect(0, 0, 0, 0) }
             Hit { id: bottomGripHit; at: chosen.item?.bottomGripRect ?? Qt.rect(0, 0, 0, 0) }
 
-            property bool seeding: false
-            Timer { id: seedTimer; interval: 350; onTriggered: desk.seeding = false }
             Behavior on p { NumberAnimation { duration: NihilStyle.durationLong; easing.type: Easing.OutCubic } }
             property bool entered: false
             Timer { id: enterTimer; interval: 0; onTriggered: desk.entered = true }
@@ -89,8 +86,6 @@ Scope {
                 else desk.edgesOpen = false
             }
             function enter(): void {
-                desk.seeding = true
-                seedTimer.restart()
                 DesktopEditStage.look = (NihilStyle.dark ? "dark" : "light") + "-nihil"
                 Quickshell.execDetached(["mkdir", "-p", DesktopEditStage.pictureDir])
                 DesktopArrange.setBodies(desk.outputName, "bar", desk.barBodies)
@@ -156,7 +151,7 @@ Scope {
                     else if (desk.edgesOpen) desk.edgesOpen = false
                     else if (sheet.open) sheet.widget.closeQuickControls()
                     else if (desk.selecting) GlobalStates.clearDesktopWidgetSelection()
-                    else GlobalStates.setWidgetEditMode(false)
+                    else DesktopEditHistory.requestClose()
                 }
             }
             Shortcut { sequences: [StandardKey.Undo]; enabled: desk.holdsKeyboard && !desk.typing; onActivated: DesktopEditHistory.undo() }
@@ -360,7 +355,8 @@ Scope {
                     Rectangle { width: parent.width; height: 1; color: NihilStyle.border }
                     NText {
                         width: parent.width
-                        text: DesktopEditHistory.notice.length > 0 ? DesktopEditHistory.notice : Translation.tr("Drag to place · click to use")
+                        text: DesktopEditHistory.exitPending ? Translation.tr("Unsaved · Done saves")
+                            : DesktopEditHistory.notice.length > 0 ? DesktopEditHistory.notice : Translation.tr("Drag to place · click to use")
                         color: DesktopEditHistory.notice.length > 0 ? NihilStyle.accent : NihilStyle.textSecondary
                         font.pixelSize: NihilStyle.textCaption
                         elide: Text.ElideRight

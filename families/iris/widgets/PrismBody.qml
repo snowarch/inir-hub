@@ -55,7 +55,13 @@ Item {
     readonly property real room: body.face.dp(40)
     // The shadow on the desktop: the widget's own, none with the background off.
     readonly property real shadow: body.face.clear ? 0
-        : Math.max(0, Math.min(1, Number(body.face.widget?.familyOption("shadow", 0) ?? 0) / 100))
+        : Math.max(0, Math.min(1, Number(body.face.widget?._readConfigKey("iris.shadow") ?? 0) / 100))
+    readonly property real grainScale: {
+        const own = Number(body.face.widget?._readConfigKey("iris.grain") ?? -1)
+        const shared = Number(Config.options?.iris?.widgets?.prismGrain ?? 100)
+        const percent = Number.isFinite(own) && own >= 0 ? own : Number.isFinite(shared) ? shared : 100
+        return Math.max(0, Math.min(200, percent)) / 100
+    }
 
     Item {
         id: noFrost
@@ -87,7 +93,7 @@ Item {
         readonly property vector4d tone: Qt.vector4d(glass.tint.r, glass.tint.g, glass.tint.b, glass.tint.a)
         readonly property vector4d shelf: Qt.vector4d(body.shelf.r, body.shelf.g, body.shelf.b, 0)
         readonly property vector4d look: Qt.vector4d(glass.light ? 1 : 0, body.face.frost !== null ? 1 : 0,
-            glass.light ? 0.022 : 0.04, body.shadow)
+            (glass.light ? 0.022 : 0.04) * body.grainScale, body.shadow)
         readonly property vector4d form: Qt.vector4d(body.sheets ? 2 : body.slab ? 1 : 0, body.slabRadius, body.beamPass, body.baseShade)
         readonly property vector4d baseRect: body.v4(body.baseRect)
         readonly property vector4d baseStep: body.v4(body.baseStep)

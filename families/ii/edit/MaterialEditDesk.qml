@@ -35,19 +35,15 @@ Scope {
             WlrLayershell.keyboardFocus: !PolkitService.active && desk.holdsKeyboard ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             anchors { top: true; bottom: true; left: true; right: true }
             property Region glassBlurRegion: Region {
-                item: sheet.glassy && sheet.shown && Appearance.compositorBlurActive ? sheet.bodyItem : null
-                radius: Appearance.rounding.large
-                Region {
-                    item: panel.glassy && Appearance.compositorBlurActive ? panel : null
-                    radius: panel.radius
-                }
+                // Keep the compositor blur region off the moving shelf until it has almost settled.
+                item: panel.glassy && Appearance.compositorBlurActive && desk.p >= 0.98 ? panel : null
+                radius: panel.radius
             }
             // ext-background-effect regions only where the compositor takes them (Niri); Umbriel blurs by layer rules.
             BackgroundEffect.blurRegion: CompositorService.blurRegions ? glassBlurRegion : null
             mask: Region {
                 item: panel
                 Region { item: wallpaperHit }
-                Region { item: sheetHit }
                 Region { item: keysHit }
                 Region { item: rightGripHit }
                 Region { item: bottomGripHit }
@@ -119,15 +115,16 @@ Scope {
             readonly property Item focusItem: panel.Window.activeFocusItem
             readonly property bool typing: desk.shelf.searching || (desk.focusItem !== null && desk.focusItem.cursorPosition !== undefined)
             readonly property bool selecting: GlobalStates.selectedDesktopWidget.length > 0
-            Shortcut { sequence: "Ctrl+F"; enabled: desk.holdsKeyboard && !desk.shelf.searching; onActivated: desk.shelf.openSearch() }
+            Shortcut { sequence: "Ctrl+F"; enabled: desk.holdsKeyboard && !panel.inspecting && !desk.shelf.searching; onActivated: desk.shelf.openSearch() }
             Shortcut {
                 sequence: "Escape"
                 enabled: desk.holdsKeyboard
                 onActivated: {
                     if (panel.confirmingClear) panel.confirmingClear = false
+                    else if (panel.inspecting) panel.closeInspector()
                     else if (desk.shelf.searching) desk.shelf.escapeSearch()
                     else if (desk.selecting) GlobalStates.clearDesktopWidgetSelection()
-                    else GlobalStates.setWidgetEditMode(false)
+                    else DesktopEditHistory.requestClose()
                 }
             }
             Shortcut {
@@ -209,22 +206,6 @@ Scope {
             Outfit {
                 id: chosen
                 entry: DesktopEditStage.chosen
-            }
-
-            MaterialWidgetSheet {
-                id: sheet
-                width: desk.width - desk.panelReserve
-                height: desk.height
-                outputName: desk.outputName
-                card: desk.card
-                avoidTop: Qt.rect(0, 0, desk.width, wallpapers.visible ? wallpapers.reserveTop : 0)
-            }
-            Item {
-                id: sheetHit
-                x: sheet.hitRect.x
-                y: sheet.hitRect.y
-                width: sheet.hitRect.width
-                height: sheet.hitRect.height
             }
 
             Item { id: ghostLayer; anchors.fill: parent; z: 50 }
