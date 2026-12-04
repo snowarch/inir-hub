@@ -15,6 +15,10 @@ Scope {
     id: root
 
     readonly property var nihil: Config.options?.nihil
+    readonly property bool stageOpen: NihilState.overviewOpen && NihilState.nativeStage && NiriService.inOverview
+        && NihilState.view === "windows"
+    property real stageShown: root.stageOpen ? 1 : 0
+    Behavior on stageShown { NumberAnimation { duration: NihilStyle.durationLong; easing.type: Easing.OutQuint } }
 
     // On the compositor's own overview: the backdrop behind its workspaces and NiHiL's parts over them.
     Loader {
@@ -22,8 +26,8 @@ Scope {
         sourceComponent: OverviewBackdrop {}
     }
     Variants {
-        model: NihilState.nativeStage ? Quickshell.screens : []
-        StageChrome {}
+        model: root.stageOpen || root.stageShown > 0.01 ? Quickshell.screens : []
+        StageChrome { open: root.stageOpen; shown: root.stageShown }
     }
 
     Variants {

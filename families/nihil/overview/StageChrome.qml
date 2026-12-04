@@ -18,10 +18,8 @@ PanelWindow {
 
     required property var modelData
     readonly property string output: root.modelData.name
-    readonly property bool open: NihilState.overviewOpen && NihilState.nativeStage && NiriService.inOverview
-        && NihilState.view === "windows"
-    property real shown: root.open ? 1 : 0
-    Behavior on shown { NumberAnimation { duration: NihilStyle.durationLong; easing.type: Easing.OutQuint } }
+    required property bool open
+    required property real shown
 
     readonly property var nihil: Config.options?.nihil
     readonly property var modules: root.nihil?.modules

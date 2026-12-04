@@ -150,7 +150,7 @@ Singleton {
     readonly property color glassBase: root.monochrome ? root.background
         : ColorUtils.mix(root.background, root.baseColor, 1 - root.glassChroma * (root.dark ? 0.14 : 0.20))
     readonly property color glassTint: Qt.alpha(root.glassBase, root.glassOpacity)
-    readonly property real glassShadow: root.clamp(Number(root.opt("shadow", 1)), 0, 1)
+    readonly property real glassShadow: Appearance._gameModeDisablesEffects ? 0 : root.clamp(Number(root.opt("shadow", 1)), 0, 1)
     function panelTint(tone: string, opacity: real): color { return root.paneTint(tone, opacity, 0) }
     // A pane in a tone that carries `hue` of the accent's colour in its body (a tinted pane), never thinner than reads.
     function paneTint(tone: string, opacity: real, hue: real): color {
@@ -181,7 +181,7 @@ Singleton {
     }
     // Menus and lists that open over other controls: dense enough to read over anything, whatever the glass is set to.
     readonly property color menuBackground: Qt.alpha(root.glassBase, Math.max(0.95, root.glassOpacity))
-    readonly property bool blur: Boolean(root.opt("blur", true))
+    readonly property bool blur: !Appearance._gameModeDisablesEffects && Boolean(root.opt("blur", true))
     // The compositor's overview draws no blur behind the shell's glass, and a thin pane read as clear there. In it a pane
     // takes `bareGlass` of body, easing in and out with the overview (`bare`).
     property real bare: NiriService.inOverview && root.blur ? 1 : 0
@@ -245,7 +245,8 @@ Singleton {
     // Motion: `travel` (the amount of movement) is how far things move as they come and go, and 0 turns movement off;
     // `motion` (the animation length) multiplies every duration.
     readonly property real travel: root.clamp(Number(root.opt("motion", 1)), 0, 2)
-    readonly property real motion: root.travel > 0 ? root.clamp(Number(Config.options?.nihil?.motion?.speed ?? 1), 0, 4) : 0
+    readonly property real motion: Appearance.animationsEnabled && root.travel > 0
+        ? root.clamp(Number(Config.options?.nihil?.motion?.speed ?? 1), 0, 4) : 0
     function ms(value: real): int { return Math.round(value * root.motion) }
     readonly property int durationShort: root.ms(120)
     readonly property int durationMedium: root.ms(260)
