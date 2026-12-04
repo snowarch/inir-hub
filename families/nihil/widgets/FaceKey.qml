@@ -13,7 +13,8 @@ MouseArea {
     property real glyphSize: root.face.dp(17)
     readonly property color ink: root.lit ? root.face.accentForeground : root.face.foreground
 
-    implicitWidth: root.label.length > 0 ? row.implicitWidth + root.face.dp(22) : root.face.dp(32)
+    readonly property real lead: icon.visible ? icon.width + row.spacing : 0
+    implicitWidth: root.label.length > 0 ? root.lead + word.implicitWidth + root.face.dp(22) : root.face.dp(32)
     implicitHeight: root.face.dp(32)
     opacity: root.enabled ? 1 : 0.46
     hoverEnabled: root.enabled
@@ -41,6 +42,7 @@ MouseArea {
         y: Math.round((parent.height - height) / 2)
         spacing: root.face.dp(6)
         NIcon {
+            id: icon
             anchors.verticalCenter: parent.verticalCenter
             visible: root.glyph.length > 0
             text: root.glyph
@@ -48,7 +50,9 @@ MouseArea {
             color: root.ink
         }
         NText {
+            id: word
             anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, root.width - root.face.dp(22) - root.lead)
             visible: root.label.length > 0
             text: root.label
             font.pixelSize: root.face.dp(12)

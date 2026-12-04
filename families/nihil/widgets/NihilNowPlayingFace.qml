@@ -7,6 +7,7 @@ import Quickshell.Widgets
 import qs.services
 import qs.modules.common
 import qs.modules.nihil.style
+import qs.modules.shared.mediaControls.components
 
 // What plays, as NiHiL's Media page shows it: the cover on a glow of its own colours, the title, a timeline the hand
 // sets, the keys, and on Large shuffle, repeat and every player there is. With nothing playing it shows the song that
@@ -15,7 +16,7 @@ NihilWidgetFace {
     id: root
 
     readonly property var player: MprisController.activePlayer
-    readonly property var players: MprisController.displayPlayers.length > 0 ? MprisController.displayPlayers : MprisController.players
+    readonly property var players: MprisController.selectablePlayers
     readonly property bool playing: root.player?.isPlaying ?? false
     readonly property real length: MprisController.lengthOf(root.player)
     property real position: 0
@@ -258,12 +259,22 @@ NihilWidgetFace {
             anchors.bottom: parent.bottom
             width: parent.width
             spacing: root.dp(3)
-            NText {
+            Row {
                 width: parent.width
-                text: root.title
-                font.pixelSize: root.dp(14)
-                font.weight: Font.DemiBold
-                color: root.foreground
+                spacing: root.dp(6)
+                NText {
+                    width: parent.width - (smallPager.shown ? smallPager.width + parent.spacing : 0)
+                    text: root.title
+                    font.pixelSize: root.dp(14)
+                    font.weight: Font.DemiBold
+                    color: root.foreground
+                }
+                PlayerPager {
+                    id: smallPager
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: root.foreground
+                    dot: root.dp(5)
+                }
             }
             NText {
                 width: parent.width
@@ -293,13 +304,25 @@ NihilWidgetFace {
             anchors.right: parent.right
             anchors.top: parent.top
             spacing: root.dp(2)
-            NText {
+            Row {
                 width: parent.width
-                visible: text.length > 0
-                text: root.player ? root.source : Translation.tr("Last played")
-                font.pixelSize: root.dp(11)
-                font.weight: Font.Medium
-                color: root.foregroundTertiary
+                visible: mediumSource.visible || mediumPager.shown
+                spacing: root.dp(6)
+                NText {
+                    id: mediumSource
+                    width: parent.width - (mediumPager.shown ? mediumPager.width + parent.spacing : 0)
+                    visible: text.length > 0
+                    text: root.player ? root.source : Translation.tr("Last played")
+                    font.pixelSize: root.dp(11)
+                    font.weight: Font.Medium
+                    color: root.foregroundTertiary
+                }
+                PlayerPager {
+                    id: mediumPager
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: root.foregroundSecondary
+                    dot: root.dp(5)
+                }
             }
             NText {
                 width: parent.width
@@ -388,19 +411,24 @@ NihilWidgetFace {
                 Times { width: parent.width }
             }
             Keys { full: true; anchors.horizontalCenter: parent.horizontalCenter }
-            Flow {
+            Row {
+                id: playerKeys
+                readonly property var shown: root.players.slice(0, 4)
                 width: parent.width
                 visible: root.players.length > 1
                 spacing: root.dp(6)
                 Repeater {
-                    model: root.players.slice(0, 4)
+                    model: playerKeys.shown
                     FaceKey {
                         required property var modelData
+                        readonly property string name: MprisController.playerDisplayName(modelData)
                         face: root
+                        width: Math.min(implicitWidth, Math.floor((playerKeys.width - playerKeys.spacing * (playerKeys.shown.length - 1)) / playerKeys.shown.length))
                         height: root.dp(28)
                         glyph: modelData?.isPlaying ? "play" : "pause"
                         glyphSize: root.dp(12)
-                        label: String(modelData?.identity ?? "")
+                        label: playerKeys.shown.some(other => other !== modelData && MprisController.playerDisplayName(other) === name)
+                            ? (MprisController.titleOf(modelData) || name) : name
                         lit: modelData === root.player
                         onClicked: MprisController.setActivePlayer(modelData)
                     }
