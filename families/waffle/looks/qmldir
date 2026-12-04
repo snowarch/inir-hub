@@ -1,4 +1,35 @@
 module qs.modules.waffle.looks
+LAppIcon 1.0 LAppIcon.qml
+LAvatar 1.0 LAvatar.qml
+LBadge 1.0 LBadge.qml
+LButton 1.0 LButton.qml
+LCalendar 1.0 LCalendar.qml
+LCheck 1.0 LCheck.qml
+LCombo 1.0 LCombo.qml
+LContextMenu 1.0 LContextMenu.qml
+LDivider 1.0 LDivider.qml
+LEmblem 1.0 LEmblem.qml
+LField 1.0 LField.qml
+LFlyoutWindow 1.0 LFlyoutWindow.qml
+LFocusRing 1.0 LFocusRing.qml
+LGlyph 1.0 LGlyph.qml
+LIcon 1.0 LIcon.qml
+singleton LIcons 1.0 LIcons.qml
+LInfoBar 1.0 LInfoBar.qml
+LMenu 1.0 LMenu.qml
+LMenuList 1.0 LMenuList.qml
+LPieces 1.0 LPieces.qml
+LPointer 1.0 LPointer.qml
+LProgress 1.0 LProgress.qml
+LScrollBar 1.0 LScrollBar.qml
+LSegmented 1.0 LSegmented.qml
+LSlider 1.0 LSlider.qml
+LSurface 1.0 LSurface.qml
+LSwitch 1.0 LSwitch.qml
+LText 1.0 LText.qml
+LToolTip 1.0 LToolTip.qml
+singleton Lattice 1.0 Lattice.qml
+WaffleShared 1.0 WaffleShared.qml
 AcrylicButton 1.0 AcrylicButton.qml
 AcrylicRectangle 1.0 AcrylicRectangle.qml
 BodyRectangle 1.0 BodyRectangle.qml

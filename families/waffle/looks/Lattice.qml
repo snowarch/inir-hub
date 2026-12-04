@@ -1,0 +1,148 @@
+pragma Singleton
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import qs.modules.common
+import qs.modules.common.functions
+import qs.services
+import "FluentSet.js" as FluentSet
+
+Singleton {
+    id: root
+
+    readonly property bool worn: Plugins.active === "waffle"
+    readonly property var theming: Config.options?.waffles?.theming ?? ({})
+    readonly property var bar: Config.options?.waffles?.bar ?? ({})
+
+    readonly property bool dark: Appearance.m3colors.darkmode
+    readonly property string material: ["acrylic", "mica", "solid"].includes(root.theming.material) ? root.theming.material : "acrylic"
+    readonly property bool blurs: root.material === "acrylic" && Appearance.effectsEnabled && CompositorService.blurRegions
+    readonly property bool motion: Appearance.animationsEnabled
+
+    readonly property string accentSource: ["wallpaper", "syrup", "custom"].includes(root.theming.accent) ? root.theming.accent : "wallpaper"
+    readonly property color customAccent: /^#[0-9a-fA-F]{6}$/.test(String(root.theming.customAccent ?? "")) ? root.theming.customAccent : "#D08A2E"
+    readonly property color seed: root.accentSource === "custom" ? root.customAccent
+        : root.accentSource === "syrup" ? "#D08A2E" : Appearance.m3colors.m3primary
+    readonly property real hue: Math.max(0, root.seed.hslHue)
+    readonly property real tint: root.material === "solid" ? 0 : Math.min(root.seed.hslSaturation, root.dark ? 0.14 : 0.22)
+
+    function clamp(value: real, low: real, high: real): real { return Math.max(low, Math.min(high, value)) }
+    function neutral(lightness: real, alpha: real): color { return Qt.hsla(root.hue, root.tint, lightness, alpha ?? 1) }
+    function tone(c: color, lightness: real): color {
+        return Qt.hsla(Math.max(0, c.hslHue), Math.min(Math.max(c.hslSaturation, 0.35), root.dark ? 0.78 : 0.72), lightness, 1)
+    }
+    function ink(alpha: real): color { return root.dark ? Qt.rgba(1, 1, 1, alpha) : Qt.rgba(0, 0, 0, alpha) }
+    function on(fill: color): color {
+        return ColorUtils.contrastRatio("#FFFFFF", fill) >= ColorUtils.contrastRatio("#141414", fill) ? "#FFFFFF" : "#141414"
+    }
+    function veil(c: color, alpha: real): color { return Qt.rgba(c.r, c.g, c.b, alpha) }
+
+    readonly property color accent: root.tone(root.seed, root.dark ? 0.72 : 0.42)
+    readonly property color accentHover: root.tone(root.seed, root.dark ? 0.66 : 0.47)
+    readonly property color accentPressed: root.tone(root.seed, root.dark ? 0.6 : 0.52)
+    readonly property color accentQuiet: root.veil(root.accent, root.dark ? 0.16 : 0.12)
+    readonly property color accentQuietHover: root.veil(root.accent, root.dark ? 0.22 : 0.17)
+    readonly property color onAccent: root.on(root.accent)
+    readonly property color accentText: root.tone(root.seed, root.dark ? 0.78 : 0.36)
+
+    readonly property real paneAlpha: root.blurs ? (root.dark ? 0.8 : 0.78) : 1
+    readonly property color canvas: root.neutral(root.dark ? 0.118 : 0.952, root.paneAlpha)
+    readonly property color flyout: root.neutral(root.dark ? 0.16 : 0.975, root.blurs ? (root.dark ? 0.86 : 0.84) : 1)
+    readonly property color sheet: root.neutral(root.dark ? 0.135 : 0.962, 1)
+    readonly property color smoke: Qt.rgba(0, 0, 0, root.dark ? 0.42 : 0.28)
+
+    readonly property color layer: root.dark ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.72)
+    readonly property color layerHover: root.dark ? Qt.rgba(1, 1, 1, 0.075) : Qt.rgba(1, 1, 1, 0.9)
+    readonly property color layerQuiet: root.dark ? Qt.rgba(1, 1, 1, 0.025) : Qt.rgba(0, 0, 0, 0.022)
+    readonly property color fill: root.dark ? Qt.rgba(1, 1, 1, 0.065) : Qt.rgba(1, 1, 1, 0.74)
+    readonly property color fillHover: root.dark ? Qt.rgba(1, 1, 1, 0.095) : Qt.rgba(0.975, 0.975, 0.975, 0.55)
+    readonly property color fillPressed: root.dark ? Qt.rgba(1, 1, 1, 0.04) : Qt.rgba(0.975, 0.975, 0.975, 0.32)
+    readonly property color fillDisabled: root.dark ? Qt.rgba(1, 1, 1, 0.04) : Qt.rgba(0.975, 0.975, 0.975, 0.3)
+    readonly property color subtleHover: root.ink(root.dark ? 0.065 : 0.042)
+    readonly property color subtlePressed: root.ink(root.dark ? 0.04 : 0.026)
+    readonly property color selected: root.ink(root.dark ? 0.085 : 0.055)
+    readonly property color strong: root.ink(root.dark ? 0.56 : 0.46)
+    readonly property color track: root.ink(root.dark ? 0.2 : 0.16)
+    readonly property color input: root.dark ? Qt.rgba(0, 0, 0, 0.22) : Qt.rgba(1, 1, 1, 0.86)
+
+    readonly property color stroke: root.ink(root.dark ? 0.08 : 0.075)
+    readonly property color strokeControl: root.dark ? Qt.rgba(1, 1, 1, 0.075) : Qt.rgba(0, 0, 0, 0.07)
+    readonly property color strokeEdge: root.dark ? Qt.rgba(0, 0, 0, 0.26) : Qt.rgba(0, 0, 0, 0.16)
+    readonly property color strokeCard: root.dark ? Qt.rgba(0, 0, 0, 0.22) : Qt.rgba(0, 0, 0, 0.06)
+    readonly property color strokeSurface: root.dark ? Qt.rgba(1, 1, 1, 0.1) : Qt.rgba(0, 0, 0, 0.09)
+    readonly property color divider: root.ink(root.dark ? 0.085 : 0.08)
+    readonly property color focus: root.dark ? "#FFFFFF" : "#141414"
+    readonly property color focusInner: root.dark ? "#141414" : "#FFFFFF"
+    readonly property color shadow: Qt.rgba(0, 0, 0, root.dark ? 0.46 : 0.18)
+
+    readonly property color text: root.dark ? "#FFFFFF" : Qt.rgba(0, 0, 0, 0.9)
+    readonly property color textSecondary: root.dark ? Qt.rgba(1, 1, 1, 0.78) : Qt.rgba(0, 0, 0, 0.62)
+    readonly property color textTertiary: root.dark ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(0, 0, 0, 0.46)
+    readonly property color textDisabled: root.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.36)
+
+    readonly property color success: root.dark ? "#7FD18B" : "#1E7D32"
+    readonly property color caution: root.dark ? "#F5C84C" : "#946200"
+    readonly property color critical: root.dark ? "#FF8F8F" : "#C3313B"
+    readonly property color successQuiet: root.veil(root.success, root.dark ? 0.16 : 0.12)
+    readonly property color cautionQuiet: root.veil(root.caution, root.dark ? 0.16 : 0.14)
+    readonly property color criticalQuiet: root.veil(root.critical, root.dark ? 0.16 : 0.1)
+
+    readonly property real scale: root.clamp((root.theming.font?.scale ?? 1) * (Appearance.fontSizeScale ?? 1), 0.6, 2)
+    function s(value: real): int { return Math.round(value * root.scale) }
+
+    readonly property string font: String(root.theming.font?.family ?? "").length > 0 ? root.theming.font.family : "Noto Sans"
+    readonly property string mono: "JetBrainsMono Nerd Font"
+    readonly property int caption: root.s(12)
+    readonly property int body: root.s(14)
+    readonly property int bodyLarge: root.s(18)
+    readonly property int subtitle: root.s(20)
+    readonly property int title: root.s(28)
+    readonly property int titleLarge: root.s(40)
+    readonly property int display: root.s(68)
+
+    readonly property int space1: root.s(2)
+    readonly property int space2: root.s(4)
+    readonly property int space3: root.s(8)
+    readonly property int space4: root.s(12)
+    readonly property int space5: root.s(16)
+    readonly property int space6: root.s(20)
+    readonly property int space7: root.s(24)
+    readonly property int space8: root.s(32)
+    readonly property int space9: root.s(40)
+
+    readonly property int radiusIndicator: root.s(2)
+    readonly property int radiusSmall: root.s(4)
+    readonly property int radiusControl: root.s(6)
+    readonly property int radiusCard: root.s(8)
+    readonly property int radiusPanel: root.s(12)
+
+    readonly property int controlHeight: root.s(32)
+    readonly property int rowHeight: root.s(40)
+    readonly property int iconSize: root.s(16)
+
+    readonly property bool barFloating: root.bar.floating ?? true
+    readonly property bool barBottom: root.bar.bottom ?? true
+    readonly property int barHeight: root.s(48)
+    readonly property int barGap: root.barFloating ? root.s(6) : 0
+    readonly property int barReach: root.barHeight + root.barGap
+    readonly property int barIcon: root.clamp(root.s(root.bar.iconSize ?? 26), 16, 48)
+    readonly property bool monochromeApps: root.bar.monochromeIcons ?? false
+
+    function ms(value: real): int { return root.motion ? Appearance.calcEffectiveDuration(value) : 0 }
+    readonly property int quick: root.ms(83)
+    readonly property int brisk: root.ms(167)
+    readonly property int calm: root.ms(250)
+    readonly property int slow: root.ms(333)
+    readonly property int lingering: root.ms(500)
+    readonly property var decelerate: [0, 0, 0, 1, 1, 1]
+    readonly property var accelerate: [1, 0, 1, 1, 1, 1]
+    readonly property var glide: [0.1, 0.9, 0.2, 1, 1, 1]
+    readonly property var pointToPoint: [0.55, 0.55, 0, 1, 1, 1]
+
+    readonly property string icons: Quickshell.shellPath("modules/waffle/assets/icons/fluent")
+    function hasFilled(name: string): bool { return FluentSet.filled[name] === true }
+    function iconUrl(name: string, filled: bool): string {
+        return name.length === 0 ? "" : `${root.icons}/${name}${filled && root.hasFilled(name) ? "-filled" : ""}.svg`
+    }
+}

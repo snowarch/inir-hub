@@ -1,0 +1,115 @@
+import QtQuick
+import qs.services
+
+Item {
+    id: root
+
+    property string value: ""
+    property string placeholder: ""
+    property string glyph: ""
+    property bool clearable: false
+    property bool secret: false
+    property bool monospace: false
+    property alias input: input
+    signal edited(string value)
+    signal entered()
+    signal escaped()
+
+    readonly property bool hovered: pointer.hovered
+
+    function take(): void { input.forceActiveFocus() }
+    function clear(): void { input.text = ""; root.edited("") }
+
+    implicitWidth: Lattice.s(240)
+    implicitHeight: Lattice.controlHeight
+    activeFocusOnTab: false
+    Accessible.role: Accessible.EditableText
+    Accessible.name: root.placeholder
+
+    onValueChanged: if (input.text !== root.value) input.text = root.value
+
+    Rectangle {
+        anchors.fill: parent
+        radius: Lattice.radiusControl
+        color: !root.enabled ? Lattice.fillDisabled : input.activeFocus ? Lattice.input : root.hovered ? Lattice.fillHover : Lattice.fill
+        border.width: 1
+        border.color: Lattice.strokeControl
+        clip: true
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: input.activeFocus ? 2 : 1
+            color: input.activeFocus ? Lattice.accent : Lattice.strong
+            opacity: input.activeFocus ? 1 : 0.6
+        }
+    }
+
+    LGlyph {
+        id: lead
+        visible: root.glyph.length > 0
+        x: Lattice.space4
+        anchors.verticalCenter: parent.verticalCenter
+        text: root.glyph
+        color: Lattice.textSecondary
+    }
+
+    TextInput {
+        id: input
+        anchors.left: lead.visible ? lead.right : parent.left
+        anchors.leftMargin: lead.visible ? Lattice.space3 : Lattice.space4
+        anchors.right: wipe.visible ? wipe.left : parent.right
+        anchors.rightMargin: wipe.visible ? Lattice.space2 : Lattice.space4
+        anchors.verticalCenter: parent.verticalCenter
+        text: root.value
+        color: Lattice.text
+        selectionColor: Lattice.accent
+        selectedTextColor: Lattice.onAccent
+        font.family: root.monospace ? Lattice.mono : Lattice.font
+        font.pixelSize: Lattice.body
+        renderType: Text.NativeRendering
+        clip: true
+        selectByMouse: true
+        activeFocusOnTab: root.enabled
+        echoMode: root.secret ? TextInput.Password : TextInput.Normal
+        onTextEdited: root.edited(input.text)
+        onAccepted: root.entered()
+        Keys.onEscapePressed: event => {
+            if (input.text.length > 0 && root.clearable) { root.clear(); event.accepted = true }
+            else { root.escaped(); event.accepted = false }
+        }
+
+        LText {
+            anchors.fill: parent
+            visible: input.text.length === 0 && !input.preeditText
+            text: root.placeholder
+            color: Lattice.textTertiary
+            font.family: input.font.family
+        }
+    }
+
+    LButton {
+        id: wipe
+        kind: "subtle"
+        visible: root.clearable && input.text.length > 0
+        anchors.right: parent.right
+        anchors.rightMargin: Lattice.space1 + 1
+        anchors.verticalCenter: parent.verticalCenter
+        width: Lattice.s(28)
+        height: Lattice.s(24)
+        radius: Lattice.radiusSmall
+        icon: "dismiss"
+        iconSize: Lattice.s(12)
+        activeFocusOnTab: false
+        tip: Translation.tr("Clear")
+        onClicked: { root.clear(); input.forceActiveFocus() }
+    }
+
+    LPointer {
+        id: pointer
+        anchors.fill: parent
+        acceptedButtons: Qt.NoButton
+        cursorShape: Qt.IBeamCursor
+    }
+}
