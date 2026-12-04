@@ -1712,9 +1712,9 @@ QtObject {
 
     readonly property bool motionEnabled: (root.appearance?.motion ?? true) && Appearance.animationsEnabled
 
-    // --- Arrival: the family grows inward once the shell has its first frame ------------------
-    // Boot, a reload and a family switch all end in shellEntryReady; the chassis rides this one
-    // value in from slightly past the screen edges. Reduced motion arrives at once.
+    // --- Arrival: the family grows inward once it is worn and the shell has its first frame ----
+    // The chassis rides this one value in from slightly past the screen edges each time iRiS comes on: after the
+    // first frame of a boot or a reload, and when a switch makes it the family worn. Reduced motion arrives at once.
     property real arrival: 0
     readonly property bool arriving: root.arrival < 1
     readonly property NumberAnimation arrive: NumberAnimation {
@@ -1729,15 +1729,12 @@ QtObject {
         root.arrive.start()
     }
     readonly property bool worn: Plugins.active === "iris"
-    readonly property Connections arrivalGate: Connections {
-        target: GlobalStates
-        enabled: root.worn
-        function onShellEntryReadyChanged(): void {
-            if (GlobalStates.shellEntryReady) root.startArrival()
-            else { root.arrive.stop(); root.arrival = 0 }
-        }
+    readonly property bool due: root.worn && GlobalStates.shellEntryReady
+    onDueChanged: {
+        if (root.due) root.startArrival()
+        else { root.arrive.stop(); root.arrival = 0 }
     }
-    Component.onCompleted: if (GlobalStates.shellEntryReady) root.startArrival()
+    Component.onCompleted: if (root.due) root.startArrival()
     function duration(ms: int): int {
         return root.motionEnabled ? Appearance.calcEffectiveDuration(ms) : 0
     }
