@@ -1307,9 +1307,8 @@ Item {
     readonly property Item extensionItem: extension
     readonly property Item heroPreloadItem: heroPreload
     property Item heroClock: null
-    readonly property Item restingCover: IrisStyle.cluster && leftSatellite.shown
-        ? (root.primary === "media" ? leftSatellite.artwork : null)
-        : (root.compactMode === "media" && !root.vertical ? wingCover : null)
+    readonly property Item restingCover: IrisStyle.cluster && leftSatellite.shown ? null
+        : root.compactMode === "media" && !root.vertical ? wingCover : null
     readonly property Item restingClock: root.vertical ? null : root.compactMode === "clock" ? clusterClock
         : root.compactMode === "idle" || root.haloWings ? idleClock : null
     function flyParts(): void {
@@ -1531,7 +1530,6 @@ Item {
         property int slotIndex: 1
         property var task: root.task
         readonly property alias hovered: satelliteHover.hovered
-        readonly property alias artwork: face.artwork
         signal activated()
         property string levelKind: ""
         function showLevel(level: string): void {
@@ -1584,7 +1582,6 @@ Item {
             playing: root.playing
             mediaProgress: root.trackProgress
             trayCount: root.trayItems.length
-            coverHidden: coverFlight.hides(face.artwork)
             pressed: bubblePointer.pressed && !bubblePointer.lifting
             hovered: satelliteHover.hovered
         }

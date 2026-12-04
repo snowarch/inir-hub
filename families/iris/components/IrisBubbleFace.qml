@@ -76,9 +76,6 @@ Item {
     // What this piece opened (its card, its page, the Control Center) is showing: the plate stays lit, as a menu bar item does.
     property bool open: false
     property color tint: root.ink
-    property bool coverHidden: false
-    // The cover a media face draws, for the surfaces that carry it; null on every other kind.
-    readonly property Item artwork: root.kind === "media" ? (faceLoader.item?.cover ?? null) : null
 
     readonly property string timerKind: TimerService.pomodoroRunning ? "pomodoro"
         : TimerService.countdownRunning ? "countdown"
@@ -333,11 +330,9 @@ Item {
         Component {
             id: mediaBody
             Item {
-                property alias cover: cover
                 IrisArtwork {
                     id: cover
                     visible: root.kind === "media"
-                    opacity: root.coverHidden ? 0 : 1
                     anchors.centerIn: parent
                     width: parent.width - 12 * root.d - 2 * root.platedInset
                     height: width
@@ -351,7 +346,7 @@ Item {
                     anchors.fill: cover
                     radius: root.edgeRings ? IrisStyle.pieceRadius(width) : width / 2
                     color: IrisStyle.veilStrong
-                    opacity: !root.playing && !root.coverHidden ? 1 : 0
+                    opacity: !root.playing ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
                     Glyph {
                         anchors.centerIn: parent
@@ -363,8 +358,6 @@ Item {
                 Ring {
                     anchors.fill: parent
                     anchors.margins: 2 * root.d + root.platedInset
-                    opacity: root.coverHidden ? 0 : 1
-                    Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                     tint: root.tint
                     progress: root.mediaProgress
                 }
@@ -377,8 +370,6 @@ Item {
                     visible: !root.dotted && root.timerKind !== "stopwatch"
                     anchors.fill: parent
                     anchors.margins: 2 * root.d + root.platedInset
-                    opacity: root.coverHidden ? 0 : 1
-                    Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                     tint: root.highlight
                     progress: root.timerProgress
                 }
@@ -387,8 +378,6 @@ Item {
                     anchors.fill: parent
                     anchors.margins: 2 * root.d + root.platedInset
                     outlineRadius: root.edgeRings ? IrisStyle.concentric(IrisStyle.pieceRadius(root.width), (root.width - width) / 2, 2) : 0
-                    opacity: root.coverHidden ? 0 : 1
-                    Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                     fillColor: root.dotted ? root.ink : root.highlight
                     emptyColor: IrisStyle.unlit(root.ink)
                     value: root.timerProgress
