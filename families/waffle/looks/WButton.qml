@@ -11,7 +11,11 @@ import qs.modules.waffle.looks
 Button {
     id: root
     // WinUI's keyboard focus visual; Cookie's morphing face draws its own ring.
-    WFocusVisual { shown: root.visualFocus && !Looks.cookieEverywhere; radius: Looks.radius.medium }
+    WFocusVisual {
+        parent: backgroundRect
+        shown: root.visualFocus && !Looks.cookieEverywhere
+        radius: backgroundRect.radius
+    }
 
     property color colBackground: ColorUtils.transparentize(Looks.colors.bg1)
     property color colBackgroundHover: Looks.colors.interactiveSurfaceHover
@@ -124,26 +128,12 @@ Button {
             }
         }
         
-        // Windows 11 style press feedback - subtle but noticeable
-        scale: root.down ? 0.96 : 1.0
-        opacity: root.down ? 0.9 : 1.0
-        
+        // The pressed state changes the fill, not the bounds of the focus or pointer target.
         Behavior on color {
             enabled: root.animateStateChanges
             animation: ColorAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.ultraFast : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
         }
-        Behavior on scale {
-            NumberAnimation {
-                duration: Looks.transition.enabled ? Looks.transition.duration.ultraFast : 0
-                easing.type: Easing.OutQuad
-            }
-        }
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Looks.transition.enabled ? Looks.transition.duration.ultraFast : 0
-                easing.type: Easing.OutQuad
-            }
-        }
+
     }
 
     MouseArea {

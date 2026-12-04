@@ -26,11 +26,20 @@ Item {
     signal clicked()
 
     activeFocusOnTab: root.clickable
+    Accessible.role: root.clickable ? Accessible.Button : Accessible.NoRole
+    Accessible.name: root.clickable ? root.label : ""
+    Accessible.onPressAction: if (root.clickable) root.clicked()
     Keys.onReturnPressed: if (root.clickable) root.clicked()
     Keys.onEnterPressed: if (root.clickable) root.clicked()
     Keys.onSpacePressed: if (root.clickable) root.clicked()
     property bool landed: false
-    WFocusVisual { shown: (root.activeFocus && root.clickable) || root.landed; radius: root._item ? 0 : Looks.settings.radiusSmall }
+
+    WFocusVisual {
+        parent: interactionBounds
+        shown: (root.activeFocus && root.clickable) || root.landed
+        radius: root._item ? Looks.settings.radiusSmall : Looks.settings.radiusLarge
+        margin: 0
+    }
     
     Layout.fillWidth: true
     Layout.leftMargin: 0
@@ -151,7 +160,7 @@ Item {
                 return "transparent"
             if (root.clickable && mouseArea.pressed)
                 return Looks.settings.cardPressed
-            if (root.clickable && mouseArea.containsMouse)
+            if (root.clickable && rowHoverHandler.hovered)
                 return Looks.settings.cardHover
             return Looks.settings.card
         }
@@ -172,10 +181,13 @@ Item {
         Rectangle {
             visible: root._item && root.clickable
             anchors.fill: parent
-            anchors.margins: Looks.dp(4)
+            anchors.leftMargin: Looks.dp(4)
+            anchors.rightMargin: Looks.dp(4)
+            anchors.topMargin: Looks.dp(2)
+            anchors.bottomMargin: Looks.dp(2)
             radius: Looks.settings.radiusSmall
-            color: mouseArea.pressed ? Looks.settings.tilePressed : Looks.settings.tile
-            opacity: mouseArea.containsMouse || mouseArea.pressed ? 1 : 0
+            color: mouseArea.pressed ? Looks.settings.tilePressed : Looks.settings.tileHover
+            opacity: rowHoverHandler.hovered || mouseArea.pressed ? 1 : 0
             Behavior on opacity {
                 animation: NumberAnimation { duration: Looks.transition.enabled ? 110 : 0 }
             }
@@ -199,12 +211,24 @@ Item {
         NumberAnimation { target: highlightOverlay; property: "opacity"; to: 0; duration: 400; easing.type: Easing.InCubic }
     }
 
-    MouseArea {
-        id: mouseArea
+    Item {
+        id: interactionBounds
         anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: root.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onClicked: if (root.clickable) root.clicked()
+        anchors.leftMargin: root._item ? Looks.dp(4) : 0
+        anchors.rightMargin: anchors.leftMargin
+        anchors.topMargin: root._item ? Looks.dp(2) : 0
+        anchors.bottomMargin: anchors.topMargin
+        HoverHandler {
+            id: rowHoverHandler
+            enabled: root.clickable
+            cursorShape: Qt.PointingHandCursor
+        }
+        MouseArea {
+            id: mouseArea
+            anchors.fill: parent
+            enabled: root.clickable
+            onClicked: root.clicked()
+        }
     }
 
     RowLayout {
@@ -268,7 +292,7 @@ Item {
             implicitSize: Looks.dp(13)
             color: Looks.colors.subfg
             transform: Translate {
-                x: mouseArea.containsMouse ? Looks.dp(3) : 0
+                x: rowHoverHandler.hovered ? Looks.dp(3) : 0
                 Behavior on x { animation: NumberAnimation { duration: Looks.transition.enabled ? 160 : 0; easing.type: Easing.OutCubic } }
             }
         }

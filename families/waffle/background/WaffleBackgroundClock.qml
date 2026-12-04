@@ -30,6 +30,8 @@ AbstractWidget {
         root.outputName, "waffle.clock", "placementStrategy",
         clockConfig.placementStrategy ?? "leastBusy"))
     readonly property string clockStyle: String(clockConfig.style ?? "hero")
+    readonly property bool cardStyle: root.clockStyle === "card" && !GlobalStates.screenLocked
+    readonly property real cardPadding: root.cardStyle ? Looks.dp(18) : 0
     readonly property string timeFormatMode: String(clockConfig.timeFormat ?? "system")
     readonly property string dateDisplayStyle: String(clockConfig.dateStyle ?? "long")
     readonly property string colorMode: String(clockConfig.colorMode ?? "adaptive")
@@ -83,6 +85,7 @@ AbstractWidget {
     readonly property color colText: root.darkInk ? Looks.lightColors.fg : Appearance.colors.colOnLayer0
     readonly property color shadowColor: root.darkInk ? Qt.rgba(1, 1, 1, 0.3) : Appearance.colors.colShadow
     readonly property color clockTextColor: {
+        if (root.cardStyle) return Looks.colors.fg
         const dark = Qt.rgba(0, 0, 0, 1)
         const accent = Looks.colors.accent
         if (colorMode === "accent")
@@ -95,8 +98,8 @@ AbstractWidget {
         // Dimming darkens light ink; dark ink is already there.
         return root.darkInk ? adaptiveBase : ColorUtils.mix(adaptiveBase, dark, dimFactor)
     }
-    readonly property int timePixelSize: Math.round(96 * Looks.fontScale * localScale * timeStyleMultiplier * timeScaleFactor)
-    readonly property int datePixelSize: Math.round(26 * Looks.fontScale * localScale * dateStyleMultiplier * dateScaleFactor)
+    readonly property int timePixelSize: Math.round((root.cardStyle ? 58 : 96) * Looks.fontScale * localScale * timeStyleMultiplier * timeScaleFactor)
+    readonly property int datePixelSize: Math.round((root.cardStyle ? 16 : 26) * Looks.fontScale * localScale * dateStyleMultiplier * dateScaleFactor)
     readonly property int statusPixelSize: Math.round((clockStyle === "minimal" ? 14 : 16) * Looks.fontScale * localScale)
     readonly property string timeText: Qt.locale().toString(displayClock.date, root.resolveTimePattern())
     readonly property string dateText: Translation.locale.toString(displayClock.date, root.resolveDatePattern())
@@ -129,8 +132,8 @@ AbstractWidget {
         return Config.options?.time?.dateFormat ?? "dddd, dd/MM"
     }
 
-    implicitWidth: contentColumn.implicitWidth
-    implicitHeight: contentColumn.implicitHeight
+    implicitWidth: contentColumn.implicitWidth + 2 * root.cardPadding
+    implicitHeight: contentColumn.implicitHeight + 2 * root.cardPadding
     width: implicitWidth
     height: implicitHeight
     draggable: (placementStrategy === "free" || GlobalStates.widgetEditMode)
@@ -264,6 +267,23 @@ AbstractWidget {
         }
     }
 
+    Rectangle {
+        anchors.fill: parent
+        visible: root.cardStyle
+        radius: Looks.settings.radiusXLarge
+        color: Looks.settings.canvas
+        border.width: 1
+        border.color: Looks.settings.cardStroke
+        Rectangle {
+            x: Looks.dp(6)
+            anchors.verticalCenter: parent.verticalCenter
+            height: Math.min(parent.height - Looks.dp(20), Looks.dp(36))
+            width: Looks.dp(2)
+            radius: width / 2
+            color: Looks.colors.accent
+        }
+    }
+
     ColumnLayout {
         id: contentColumn
         anchors.centerIn: parent
@@ -275,7 +295,7 @@ AbstractWidget {
             text: root.timeText
             animateChange: root.animateDigits
             color: root.clockTextColor
-            style: root.showShadow ? Text.Raised : Text.Normal
+            style: root.showShadow && !root.cardStyle ? Text.Raised : Text.Normal
             styleColor: root.showShadow ? root.shadowColor : "transparent"
             font {
                 family: root.resolvedFontFamily
@@ -292,7 +312,7 @@ AbstractWidget {
             text: root.dateText
             animateChange: root.animateDigits
             color: root.clockTextColor
-            style: root.showShadow ? Text.Raised : Text.Normal
+            style: root.showShadow && !root.cardStyle ? Text.Raised : Text.Normal
             styleColor: root.showShadow ? root.shadowColor : "transparent"
             font {
                 family: root.resolvedFontFamily

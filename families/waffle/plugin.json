@@ -20,7 +20,36 @@
     "settingsApp": "settings/WaffleSettingsApp.qml",
     "config": "WaffleConfigSchema.qml",
     "layout": "WaffleLayout.qml",
-    "welcome": "welcome/WaffleWelcome.qml"
+    "welcome": "welcome/WaffleWelcome.qml",
+    "widgetFace.agenda": "widgets/fluent/WaffleAgendaFace.qml",
+    "widgetFace.battery": "widgets/fluent/WaffleBatteryFace.qml",
+    "widgetFace.calendar": "widgets/fluent/WaffleCalendarFace.qml",
+    "widgetFace.clock": "widgets/fluent/WaffleClockFace.qml",
+    "widgetFace.controls": "widgets/fluent/WaffleControlsFace.qml",
+    "widgetFace.date": "widgets/fluent/WaffleDateFace.qml",
+    "widgetFace.day": "widgets/fluent/WaffleDayFace.qml",
+    "widgetFace.editorial": "widgets/fluent/WaffleEditorialFace.qml",
+    "widgetFace.imageConverter": "widgets/fluent/WaffleImageConverterFace.qml",
+    "widgetFace.lyrics": "widgets/fluent/WaffleLyricsFace.qml",
+    "widgetFace.news": "widgets/fluent/WaffleNewsFace.qml",
+    "widgetFace.notes": "widgets/fluent/WaffleNotesFace.qml",
+    "widgetFace.nowPlaying": "widgets/fluent/WaffleNowPlayingFace.qml",
+    "widgetFace.palette": "widgets/fluent/WafflePaletteFace.qml",
+    "widgetFace.photo": "widgets/fluent/WafflePhotoFace.qml",
+    "widgetFace.profile": "widgets/fluent/WaffleProfileFace.qml",
+    "widgetFace.screenTime": "widgets/fluent/WaffleScreenTimeFace.qml",
+    "widgetFace.shape": "widgets/fluent/WaffleShapeFace.qml",
+    "widgetFace.timer": "widgets/fluent/WaffleTimerFace.qml",
+    "widgetFace.todo": "widgets/fluent/WaffleTodoFace.qml",
+    "widgetFace.uptime": "widgets/fluent/WaffleUptimeFace.qml",
+    "widgetFace.visualizer": "widgets/fluent/WaffleVisualizerFace.qml",
+    "widgetFace.vitals": "widgets/fluent/WaffleVitalsFace.qml",
+    "widgetFace.weather": "widgets/fluent/WaffleWeatherFace.qml",
+    "widgetFace.worldClock": "widgets/fluent/WaffleWorldClockFace.qml",
+    "widgetFace.japaneseTypography": "widgets/fluent/WaffleTypographyFace.qml",
+    "widgetFace.mascot": "widgets/fluent/WaffleMascotFace.qml",
+    "widgetLook": "widgets/fluent/WaffleWidgetLook.qml",
+    "widgetOutfit": "widgets/fluent/WaffleWidgetOutfit.qml"
   },
   "settingsFrom": {
     "family": "ii",
@@ -28,6 +57,14 @@
   },
   "customWidget": {
     "face": "widgets/templates/WaffleCard.qml"
+  },
+  "widgetDesign": {
+    "key": "waffle.design",
+    "shared": "waffles.widgets.design",
+    "face": "waffle",
+    "faceLabel": "Waffle",
+    "plain": "material",
+    "choices": ["waffle", "material", "instrument", "readout"]
   },
   "configKey": "waffles",
   "loginScreen": {

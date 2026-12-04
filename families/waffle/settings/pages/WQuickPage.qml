@@ -259,7 +259,7 @@ WSettingsPage {
     Rectangle {
         id: heroCard
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.round(Math.max(Looks.dp(220), Math.min(Looks.dp(300), width * 0.36)))
+        Layout.preferredHeight: Math.round(Math.max(Looks.dp(180), Math.min(Looks.dp(244), width * 0.31)))
         radius: Looks.settings.radiusXLarge
         color: root.currentWpUrl === "" ? Looks.settings.wallpaperStandIn : Looks.colors.bg1Base
         clip: true

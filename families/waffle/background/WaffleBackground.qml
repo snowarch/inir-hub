@@ -6,16 +6,25 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.widgets.widgetCanvas
 import qs.modules.shared.livePins
+import qs.modules.shared.background.widgets
 import qs.modules.waffle.looks
+import qs.modules.waffle.state
 import QtQuick
 import QtQuick.Effects
 import QtMultimedia
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 
 Variants {
     id: root
     model: Quickshell.screens
+    property IpcHandler editIpc: IpcHandler {
+        target: "waffleDesktop"
+        enabled: Config.options?.panelFamily === "waffle"
+        function arrange(): void { GlobalStates.setWidgetEditMode(true) }
+        function board(): void { WaffleState.widgetsOpen = !WaffleState.widgetsOpen }
+    }
 
     PanelWindow {
         id: panelRoot
@@ -117,9 +126,38 @@ Variants {
             DesktopEditStage.setStage(panelRoot.outputName, 0, 0, 0)
             DesktopEditStage.unpark()
         }
-        Shortcut { sequence: "Escape"; enabled: panelRoot.ownsEditFocus; onActivated: GlobalStates.setWidgetEditMode(false) }
+        Shortcut { sequence: "Escape"; enabled: panelRoot.ownsEditFocus; onActivated: if (!(editControls.item?.handleEscape() ?? false)) DesktopEditHistory.requestClose() }
         Shortcut { sequences: [StandardKey.Undo]; enabled: panelRoot.ownsEditFocus; onActivated: DesktopEditHistory.undo() }
         Shortcut { sequences: [StandardKey.Redo]; enabled: panelRoot.ownsEditFocus; onActivated: DesktopEditHistory.redo() }
+
+        MouseArea {
+            anchors.fill: parent
+            enabled: panelRoot._familyOwnsScreen && !GlobalStates.screenLocked && !GlobalStates.shellLayoutEditMode
+            acceptedButtons: Qt.RightButton
+            onClicked: mouse => {
+                desktopMenu.showAt(mouse.x, mouse.y)
+            }
+        }
+        WaffleDesktopMenu {
+            id: desktopMenu
+            screen: panelRoot.screen
+            model: panelRoot.editing ? [
+                { iconName: "board", text: Translation.tr("Snap to grid"),
+                    action: () => Config.setNestedValue("background.widgets.editGrid.snap", !(Config.options?.background?.widgets?.editGrid?.snap ?? true)) },
+                { iconName: "checkmark", text: Translation.tr("Done"), action: () => DesktopEditHistory.finish() }
+            ] : [
+                { iconName: "image", text: Translation.tr("Change wallpaper"), action: () => {
+                    Config.setNestedValue("wallpaperSelector.selectionTarget", panelRoot.wBg.useMainWallpaper ?? true ? "main" : "waffle")
+                    GlobalStates.wallpaperSelectorOpen = true
+                } },
+                { iconName: "board", text: Translation.tr("Edit widgets"), action: () => GlobalStates.setWidgetEditMode(true) },
+                { iconName: "schedule", text: Translation.tr("Widgets"), action: () => { WaffleState.widgetsOpen = true } },
+                { iconName: "settings-cog-multiple", text: Translation.tr("Widget settings"), action: () => GlobalStates.openSettingsAt("widgets") },
+                { type: "separator" },
+                { iconName: "settings", text: Translation.tr("Settings"), action: () => GlobalStates.openSettingsPage(0) }
+            ]
+        }
+        on_FamilyOwnsScreenChanged: if (!panelRoot._familyOwnsScreen) desktopMenu.open = false
 
         readonly property int _wallpaperTransitionDurationMs: {
             const transitionBaseDuration = Config.options?.background?.transition?.duration ?? 800
@@ -423,6 +461,14 @@ Variants {
                     panelRoot.modelData?.name ?? "")
                 enabled: visible && !GlobalStates.overviewOpen
 
+                WaffleSharedWidgets {
+                    id: sharedWidgets
+                    anchors.fill: parent
+                    desktop: panelRoot
+                    outputName: panelRoot.outputName
+                    active: panelRoot._familyOwnsScreen && parent.visible
+                }
+
                 WaffleBackgroundClock {
                     id: backgroundClockWidget
                     outputName: panelRoot.modelData?.name ?? ""
@@ -435,6 +481,8 @@ Variants {
                         ? (panelRoot.wallpaperThumbnail || panelRoot.wallpaperSourceRaw)
                         : panelRoot.wallpaperSourceRaw
                 }
+                WaffleDesktopTile { kind: "calendar"; outputName: panelRoot.outputName }
+                WaffleDesktopTile { kind: "weather"; outputName: panelRoot.outputName }
             }
 
             // Shell layout edit mode: a calm veil over the wallpaper so the taskbar reads as what is edited.
@@ -502,6 +550,7 @@ Variants {
                 screenData: panelRoot.screen
                 presentation: panelRoot.editProgress
                 topInset: panelRoot.barAtBottom ? 0 : panelRoot.barInset
+                canvas: sharedWidgets
             }
         }
     }

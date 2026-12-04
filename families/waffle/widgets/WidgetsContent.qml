@@ -23,6 +23,11 @@ WBarAttachedPanelContent {
     property QtObject resourceMonitor: ResourceUsageMonitor { active: WaffleState.widgetsOpen }
 
     readonly property bool barAtBottom: Config.options?.waffles?.bar?.bottom ?? false
+    readonly property bool showDateTile: Config.options?.waffles?.widgetsPanel?.showDateTime ?? true
+    readonly property bool showWeatherTile: Config.options?.waffles?.widgetsPanel?.showWeather ?? true
+    readonly property bool weatherReady: /[0-9]/.test(String(Weather.data.temp ?? ""))
+    readonly property int boardColumns: root._screenW >= Looks.dp(760)
+        && !(Config.options?.waffles?.widgetsPanel?.compact ?? false) ? 2 : 1
     readonly property var quickActionDefinitions: [
         { id: "files", icon: "folder", label: Translation.tr("Files"), show: Config.options?.waffles?.widgetsPanel?.showFiles ?? true },
         { id: "terminal", icon: "terminal", label: Translation.tr("Terminal"), show: Config.options?.waffles?.widgetsPanel?.showTerminal ?? true },
@@ -91,18 +96,19 @@ WBarAttachedPanelContent {
     }
 
     component Card: BodyRectangle {
+        Layout.columnSpan: root.boardColumns
         Layout.fillHeight: false
         radius: Looks.radius.large
-        color: Qt.alpha(Looks.colors.fg, Looks.dark ? 0.05 : 0.04)
+        color: Looks.settings.card
         border.width: 1
-        border.color: Qt.alpha(Looks.colors.fg, Looks.dark ? 0.06 : 0.07)
+        border.color: Looks.settings.cardStroke
     }
 
     component WidgetsPaneContent: Rectangle {
         id: paneContent
-        implicitWidth: Looks.dp(380)
+        implicitWidth: Math.min(root._screenW - Looks.dp(32), Looks.dp(root.boardColumns === 2 ? 620 : 388))
         implicitHeight: Math.min(Math.max(contentColumn.implicitHeight, 80), root._screenH - 80)
-        color: Looks.colors.bgPanelBody
+        color: Looks.settings.canvas
         clip: true
 
         Flickable {
@@ -111,28 +117,40 @@ WBarAttachedPanelContent {
             clip: true
             boundsBehavior: Flickable.StopAtBounds
 
-        // Waffle Next board: every widget is its own card on the sheet
-        ColumnLayout {
+        // Two glanceable tiles lead on a wide board; dense and custom content keeps the full measure.
+        GridLayout {
             id: contentColumn
             x: Looks.dp(10)
             width: parent.width - Looks.dp(20)
-            spacing: Looks.dp(8)
+            columns: root.boardColumns
+            columnSpacing: Looks.dp(10)
+            rowSpacing: Looks.dp(10)
 
             // Header
             BodyRectangle {
+                Layout.columnSpan: root.boardColumns
                 Layout.fillWidth: true
-                implicitHeight: Looks.dp(52)
-                color: "transparent"
+                implicitHeight: Looks.dp(66)
+                radius: Looks.radius.large
+                color: Looks.settings.pane
 
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: Looks.dp(16)
                     anchors.rightMargin: Looks.dp(16)
 
-                    WText {
-                        text: Translation.tr("Widgets")
-                        font.pixelSize: Looks.font.pixelSize.larger
-                        font.weight: Font.DemiBold
+                    ColumnLayout {
+                        spacing: Looks.dp(2)
+                        WText {
+                            text: Translation.tr("Today")
+                            font.pixelSize: Looks.settings.subtitle
+                            font.weight: Font.DemiBold
+                        }
+                        WText {
+                            text: Translation.locale.toString(DateTime.clock.date, "dddd, MMMM d")
+                            color: Looks.colors.subfg
+                            font.pixelSize: Looks.settings.caption
+                        }
                     }
 
                     Item { Layout.fillWidth: true }
@@ -140,13 +158,14 @@ WBarAttachedPanelContent {
                     WBorderlessButton {
                         implicitWidth: Looks.dp(32)
                         implicitHeight: Looks.dp(32)
+                        Accessible.name: Translation.tr("Widgets")
                         contentItem: FluentIcon {
                             anchors.centerIn: parent
                             icon: "settings"
                             implicitSize: Looks.dp(16)
                         }
                         onClicked: {
-                            GlobalStates.toggleSettings()
+                            GlobalStates.openSettingsAt("widgets")
                             WaffleState.widgetsOpen = false
                         }
                     }
@@ -155,9 +174,11 @@ WBarAttachedPanelContent {
 
             // Date & Time widget
             Card {
+                Layout.columnSpan: root.showWeatherTile ? 1 : root.boardColumns
+                Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 implicitHeight: dateTimeContent.implicitHeight + Looks.dp(36)
-                visible: Config.options?.waffles?.widgetsPanel?.showDateTime ?? true
+                visible: root.showDateTile
 
                 RowLayout {
                     id: dateTimeContent
@@ -201,12 +222,28 @@ WBarAttachedPanelContent {
 
             // Weather widget
             Card {
+                Layout.columnSpan: root.showDateTile ? 1 : root.boardColumns
+                Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
-                implicitHeight: weatherContent.implicitHeight + Looks.dp(32)
-                visible: (Config.options?.waffles?.widgetsPanel?.showWeather ?? true) && Weather.data.temp !== undefined && Weather.data.temp !== ""
+                implicitHeight: (root.weatherReady ? weatherContent.implicitHeight : weatherEmpty.implicitHeight) + Looks.dp(32)
+                visible: root.showWeatherTile
 
+                RowLayout {
+                    id: weatherEmpty
+                    anchors.fill: parent
+                    anchors.margins: Looks.dp(16)
+                    visible: !root.weatherReady
+                    spacing: Looks.dp(12)
+                    FluentIcon { icon: "weather-sunny"; implicitSize: Looks.dp(26); color: Looks.colors.subfg }
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        WText { text: Translation.tr("Weather"); font.pixelSize: Looks.settings.body; font.weight: Font.DemiBold }
+                        WText { text: Translation.tr("Unavailable"); color: Looks.colors.subfg; font.pixelSize: Looks.settings.caption }
+                    }
+                }
                 ColumnLayout {
                     id: weatherContent
+                    visible: root.weatherReady
                     anchors.fill: parent
                     anchors.margins: Looks.dp(16)
                     spacing: Looks.dp(12)
@@ -733,6 +770,7 @@ WBarAttachedPanelContent {
                     required property var modelData
                     readonly property bool shown: customFace.status === Loader.Ready
                     Layout.fillWidth: true
+                    Layout.columnSpan: root.boardColumns
                     spacing: 0
                     visible: customCard.shown
 
@@ -757,6 +795,7 @@ WBarAttachedPanelContent {
             // Quick actions — use Loader to fully unload when disabled
             Loader {
                 Layout.fillWidth: true
+                Layout.columnSpan: root.boardColumns
                 active: Config.options?.waffles?.widgetsPanel?.showQuickActions ?? true
                 visible: active
                 sourceComponent: Card {
@@ -798,6 +837,7 @@ WBarAttachedPanelContent {
             // Scheme variant selector
             Loader {
                 Layout.fillWidth: true
+                Layout.columnSpan: root.boardColumns
                 active: Config.options?.waffles?.widgetsPanel?.showColorScheme ?? true
                 visible: active
                 sourceComponent: Card {

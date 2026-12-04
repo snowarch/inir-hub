@@ -1,6 +1,7 @@
 module qs.modules.waffle.settings.pages
 
 WQuickPage 1.0 WQuickPage.qml
+WWidgetsPage 1.0 WWidgetsPage.qml
 WGeneralPage 1.0 WGeneralPage.qml
 WBarPage 1.0 WBarPage.qml
 WBackgroundPage 1.0 WBackgroundPage.qml

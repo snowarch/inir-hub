@@ -308,7 +308,7 @@ Item {
         property int page: -1
         Layout.fillWidth: true
         Layout.preferredWidth: 1
-        implicitHeight: Looks.dp(128)
+        implicitHeight: Looks.dp(108)
         radius: Looks.settings.radiusLarge
         color: tileMouse.pressed ? Looks.settings.cardPressed : tileMouse.containsMouse ? Looks.settings.cardHover : Looks.settings.card
         border.width: 1
@@ -330,7 +330,7 @@ Item {
             anchors.margins: Looks.settings.cardPadding
             spacing: Looks.dp(2)
             FluentIcon {
-                Layout.bottomMargin: Looks.dp(12)
+                Layout.bottomMargin: Looks.dp(7)
                 icon: root.pages[tile.page]?.icon ?? ""
                 filled: tileMouse.containsMouse
                 implicitSize: Looks.dp(22)
@@ -559,12 +559,13 @@ Item {
 
     RowLayout {
         anchors.fill: parent
-        spacing: 0
+        anchors.margins: Looks.dp(12)
+        spacing: Looks.dp(12)
 
         Item {
             id: navPane
             Layout.fillHeight: true
-            Layout.preferredWidth: root.navExpanded ? Looks.dp(280) : Looks.dp(68)
+            Layout.preferredWidth: root.navExpanded ? Looks.dp(224) : Looks.dp(64)
             clip: true
 
             Behavior on Layout.preferredWidth {
@@ -574,13 +575,9 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 color: Looks.settings.pane
-            }
-            Rectangle {
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                width: 1
-                color: Looks.settings.cardStroke
+                radius: Looks.settings.radiusXLarge
+                border.width: 1
+                border.color: Looks.settings.cardStroke
             }
 
             ColumnLayout {
@@ -776,6 +773,13 @@ Item {
             id: contentLayer
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Rectangle {
+                anchors.fill: parent
+                radius: Looks.settings.radiusXLarge
+                color: Looks.settings.card
+                border.width: 1
+                border.color: Looks.settings.cardStroke
+            }
 
             readonly property int sidePadding: width < Looks.dp(640) ? Looks.dp(20) : Looks.dp(40)
             readonly property int columnWidth: Math.min(width - sidePadding * 2, Looks.dp(1000))
@@ -793,7 +797,8 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                height: titleColumn.y + titleColumn.implicitHeight + Looks.dp(14)
+                height: homeCommands.visible ? homeCommands.y + homeCommands.height + Looks.dp(12)
+                    : titleColumn.y + titleColumn.implicitHeight + Looks.dp(14)
 
                 Rectangle {
                     anchors.left: parent.left
@@ -1013,6 +1018,18 @@ Item {
                         color: Looks.colors.subfg
                         elide: Text.ElideRight
                     }
+                }
+                RowLayout {
+                    id: homeCommands
+                    visible: root.landingCategory < 0 && root.currentPage === 0 && contentLayer.width > Looks.dp(510)
+                    x: contentLayer.sidePadding
+                    y: titleColumn.y + titleColumn.implicitHeight + Looks.dp(16)
+                    width: contentLayer.columnWidth
+                    height: Looks.dp(108)
+                    spacing: Looks.dp(8)
+                    PageTile { page: 3; Layout.fillHeight: true }
+                    PageTile { page: 22; Layout.fillHeight: true }
+                    PageTile { page: 8; Layout.fillHeight: true }
                 }
             }
 

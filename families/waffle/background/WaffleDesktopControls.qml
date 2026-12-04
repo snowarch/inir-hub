@@ -13,10 +13,27 @@ Item {
     required property var screenData
     required property real presentation
     property real topInset: 0
+    required property var canvas
+    property bool libraryOpen: false
+    property real shelfProgress: libraryOpen ? 1 : 0
+    Behavior on shelfProgress { NumberAnimation { duration: Looks.effectiveDuration(200); easing.type: Easing.OutCubic } }
+    readonly property real reserveRight: (shelf.width + Looks.dp(14)) * shelfProgress
+    onReserveRightChanged: DesktopEditStage.setAside(outputName, 0, reserveRight)
+    Component.onDestruction: DesktopEditStage.setAside(outputName, 0, 0)
+    function handleEscape(): bool {
+        if (shelf.inspected !== null) { shelf.inspected.closeQuickControls(); return true }
+        if (root.libraryOpen) { root.libraryOpen = false; return true }
+        return false
+    }
+    Connections {
+        target: DesktopEditStage
+        function onInspectedChanged(): void {
+            if (DesktopEditStage.inspected?.output === root.outputName) root.libraryOpen = true
+        }
+    }
     readonly property string outputName: root.screenData?.name ?? ""
     readonly property real reserveTop: root.topInset + Looks.dp(12) + toolbar.height
         + (wallpapers.visible ? wallpapers.reserveTop : Looks.dp(8))
-    readonly property bool clockEnabled: DesktopWidgetLayout.enabled(root.outputName, "waffle.clock")
 
     opacity: root.presentation
 
@@ -37,10 +54,11 @@ Item {
             spacing: Looks.dp(4)
 
             WButton {
-                text: Translation.tr("Clock")
+                text: Translation.tr("Widgets")
+                icon.name: "board"
                 checkable: true
-                checked: root.clockEnabled
-                onClicked: DesktopWidgetLayout.setEnabled(root.outputName, "waffle.clock", !root.clockEnabled)
+                checked: root.libraryOpen
+                onClicked: root.libraryOpen = !root.libraryOpen
             }
             WButton {
                 text: Translation.tr("Undo")
@@ -57,7 +75,7 @@ Item {
                 onClicked: DesktopEditHistory.cancel()
             }
             WButton {
-                text: Translation.tr("Done")
+                text: DesktopEditHistory.exitPending ? Translation.tr("Save") : Translation.tr("Done")
                 colBackground: Looks.colors.accent
                 colBackgroundHover: Looks.colors.accentHover
                 colBackgroundActive: Looks.colors.accentActive
@@ -84,5 +102,22 @@ Item {
             veil: Looks.colors.bg1,
             veilStrong: Looks.colors.bg1Hover
         })
+    }
+
+    WaffleWidgetLibrary {
+        id: shelf
+        anchors.top: toolbar.bottom
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.topMargin: Looks.dp(10)
+        anchors.rightMargin: Looks.dp(14)
+        anchors.bottomMargin: Looks.dp(52)
+        width: Math.min(parent.width - Looks.dp(28), Looks.dp(324))
+        visible: root.shelfProgress > 0
+        opacity: root.shelfProgress
+        enabled: root.libraryOpen
+        canvas: root.canvas
+        outputName: root.outputName
+        onCloseRequested: root.libraryOpen = false
     }
 }

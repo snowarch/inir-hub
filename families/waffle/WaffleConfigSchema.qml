@@ -94,6 +94,16 @@ JsonObject {
             property int transitionSettleMs: 220
         }
         property JsonObject widgets: JsonObject {
+            property JsonObject calendar: JsonObject {
+                property bool enable: false
+                property int x: 36
+                property int y: 220
+            }
+            property JsonObject weather: JsonObject {
+                property bool enable: false
+                property int x: 36
+                property int y: 352
+            }
             property JsonObject clock: JsonObject {
                 property bool enable: false
                 property string placementStrategy: "leastBusy"
@@ -202,6 +212,7 @@ JsonObject {
         property bool allowMultiplePanels: false // Allow multiple panels open at once (for screenshots)
     }
     property JsonObject widgetsPanel: JsonObject {
+        property bool compact: false
         property bool showDateTime: true
         property bool showWeather: true
         property bool showSystem: true

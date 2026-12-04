@@ -1,0 +1,35 @@
+import QtQuick
+import qs.modules.common.widgets
+import qs.modules.waffle.looks
+Item {
+    id: root
+    property string text: ""
+    property real size: Looks.dp(18)
+    property color color: Looks.colors.fg
+    property real weight: 1.9
+    width: size
+    height: size
+    implicitWidth: size
+    implicitHeight: size
+    readonly property string fluent: ({
+        sun: "weather-sunny", moon: "weather-moon",
+        play_arrow: "play", pause: "pause", skip_next: "next", skip_previous: "previous",
+        volume_up: "speaker", volume_off: "speaker-mute"
+    })[text] ?? ""
+    readonly property string symbol: ({ sun: "sunny", moon: "dark_mode",
+        partly_cloudy: "partly_cloudy_day", rain: "rainy", snow: "weather_snowy" })[text] ?? text
+    FluentIcon {
+        anchors.fill: parent
+        visible: root.fluent !== ""
+        icon: root.fluent
+        color: root.color
+        implicitSize: root.size
+    }
+    MaterialSymbol {
+        anchors.centerIn: parent
+        visible: root.fluent === "" && root.text !== ""
+        text: root.symbol
+        iconSize: root.size
+        color: root.color
+    }
+}

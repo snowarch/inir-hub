@@ -1538,7 +1538,8 @@ WSettingsPage {
                         options: [
                             { value: "hero", displayName: Translation.tr("Hero") },
                             { value: "balanced", displayName: Translation.tr("Balanced") },
-                            { value: "minimal", displayName: Translation.tr("Minimal") }
+                            { value: "minimal", displayName: Translation.tr("Minimal") },
+                            { value: "card", displayName: Translation.tr("Card") }
                         ]
                         onSelected: newValue => Config.setNestedValue("waffles.background.widgets.clock.style", newValue)
                     }
