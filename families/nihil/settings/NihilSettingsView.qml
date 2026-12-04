@@ -73,7 +73,7 @@ Item {
     readonly property var everyRow: {
         if (!root.query.trim().length) return []
         CompositorConfig.revision
-        const rows = Options.allRows()
+        const rows = Options.allRows().concat(root.soundEventRows.map(row => Object.assign({}, row, { page: "Sound and alerts", section: "Event sounds" })))
         for (const page of Options.pages)
             for (const section of page.sections ?? [])
                 if (section.group)
@@ -202,6 +202,7 @@ Item {
         if (name === "wallpapers") Quickshell.execDetached([inir, "wallpaperSelector", "open"])
         else if (name === "nextWallpaper") Quickshell.execDetached([inir, "wallpaperSelector", "next"])
         else if (name === "editWidgets") root.editWidgets()
+        else if (name === "previewSoundPack") Audio.previewEvent("notification", Audio.soundPack)
     }
 
     function editWidgets(): void {
@@ -219,6 +220,11 @@ Item {
     }
 
     // The next or the previous page, round the ends.
+    readonly property var soundEventRows: Audio.eventRows.map(event => ({
+        type: "choice", base: true, key: "sounds.events." + event.key, label: event.label,
+        fallback: "", note: "", options: [], source: "soundEvents", soundEvent: event.key
+    }))
+
     function sectionRows(section: var, index: int, all: var, appearance: bool): var {
         Config.revision
         CompositorConfig.revision
@@ -229,7 +235,7 @@ Item {
         if (section.screenPicker && CompositorConfig.has("display", "scale"))
             rows.push({ type: "compositor", spec: { comp: "display", key: "scale", kind: "choice", label: Translation.tr("Scale"), fallback: 1 } })
         if (section.group) rows = rows.concat(CompositorSettingRows.of(section.group).map(spec => ({ type: "compositor", spec: spec })))
-        return rows.concat(section.rows ?? []).filter(row => root.shown(row) && !(appearance && ["look.accent", "look.customAccent"].includes(row.key)))
+        return rows.concat(section.soundEvents ? root.soundEventRows : section.rows ?? []).filter(row => root.shown(row) && !(appearance && ["look.accent", "look.customAccent"].includes(row.key)))
     }
 
     readonly property var navigationSections: root.page.view === "widgets" && root.query.length === 0 ? (body.item?.navigationSections ?? []) : (root.page.sections ?? [])

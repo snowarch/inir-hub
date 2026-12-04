@@ -379,10 +379,8 @@ QtObject {
     }
     // Sound packs as tiles: ours, then the folders people add.
     function soundPackChoices(): var {
-        const ours = { aurora: ["auto_awesome", "Soft keys under a warm glow"], tactile: ["touch_app", "Dry keys and precise dots"],
-            lounge: ["weekend", "Warm mallets and soft pads"], orbit: ["public", "Wide tones and deep air"],
-            crystal: ["diamond", "Glass and bells"], arcade: ["sports_esports", "Bright chip sounds"] }
-        return Audio.packs.map(pack => ({ label: Audio.packLabel(pack), value: pack, glyph: ours[pack]?.[0] ?? "folder_special", detail: ours[pack]?.[1] ?? "Added by you" }))
+        const glyphs = { auto: "auto_mode", aurora: "auto_awesome", tactile: "touch_app", lounge: "weekend", orbit: "public", crystal: "diamond", arcade: "sports_esports" }
+        return Audio.packChoices.map(pack => ({ label: Audio.packLabel(pack), value: pack, glyph: glyphs[pack] ?? "folder_special", detail: Audio.packSource(pack === "auto" ? Audio.familyPack : pack) || "Added by you" }))
     }
     // A scheme's tuning is listed only when that scheme can be the one in use: the one chosen, or dark and light under Auto.
     function schemeShown(name: string): bool {
@@ -1640,7 +1638,8 @@ QtObject {
         { section: "notifications", group: "Sound", label: "Play a sound", path: "sounds.notifications", kind: "switch", fallback: true },
         { section: "notifications", group: "Apps", label: "Apps that notify", description: "Every app that sent you something.", kind: "list", view: Qt.resolvedUrl("IrisNotificationApps.qml"), summary: false, keywords: ["apps", "per app", "mute", "block", "quiet", "silence", "aplicaciones", "silenciar", "bloquear"] },
 
-        { section: "sound", group: "Sound pack", label: "Sound pack", description: "The voice of iRiS: alerts, startup, the lock and the interface.", path: "sounds.pack", kind: "choice", tiles: true, fallback: "aurora", get choices() { return root.soundPackChoices() }, keywords: ["sound", "pack", "theme", "chime", "steam", "console", "sonido", "paquete", "tema"] },
+        { section: "sound", group: "Sound pack", label: "Sound pack", description: "The voice of iRiS: alerts, startup, the lock and the interface.", path: "sounds.pack", kind: "choice", tiles: true, fallback: "auto", get choices() { return root.soundPackChoices() }, set: next => Audio.choosePack(String(next)), keywords: ["sound", "pack", "theme", "chime", "steam", "console", "sonido", "paquete", "tema"] },
+        { section: "sound", group: "Sound pack", label: "Preview", kind: "action", button: "Preview", run: () => Audio.previewEvent("notification", Audio.soundPack) },
         { section: "sound", group: "Sound pack", label: "Startup and lock", description: "A chime when the desktop starts, locks and unlocks.", path: "sounds.session", kind: "switch", fallback: true, keywords: ["boot", "login", "lock", "chime", "inicio", "bloqueo"] },
         { section: "sound", group: "Sound pack", label: "Interface sounds", description: "Soft sounds as panels open, toggles flip and you move through lists.", path: "sounds.ui", kind: "switch", fallback: false, keywords: ["click", "tick", "ui", "feedback", "interfaz"] },
         { section: "sound", group: "Sound pack", label: "Interface volume", path: "sounds.uiVolume", visibleWhen: "sounds.ui", kind: "range", fallback: 0.6, min: 0, max: 1, step: 0.05, scale: 100, unit: " %" },
@@ -1650,6 +1649,10 @@ QtObject {
         { section: "sound", group: "Alert sounds", label: "Focus sessions", description: "A sound when a focus session or break ends.", tune: true, path: "sounds.pomodoro", kind: "switch", fallback: false, keywords: ["pomodoro"] },
 
         { section: "desktop", group: "Behind windows", label: "Blur the wallpaper", description: "While windows are open on the workspace.", path: "background.effects.enableBlur", kind: "switch", fallback: true, keywords: ["blur", "effects", "wallpaper", "desenfoque"] },
+        ...Audio.eventRows.map(event => ({ section: "sound", group: "Event sounds", label: event.label,
+            path: "sounds.events." + event.key, kind: "choice", fallback: "", tune: true,
+            get choices() { return Audio.eventPackChoices(event.key) },
+            set: next => Audio.chooseEventPack(event.key, String(next)) })),
         { section: "desktop", group: "Behind windows", label: "Blur", description: "How blurred the wallpaper gets behind open windows.", path: "background.effects.blurRadius", visibleWhen: "background.effects.enableBlur", kind: "range", fallback: 22, min: 4, max: 80, step: 2, unit: " px" },
         { tune: true, section: "desktop", group: "Behind windows", label: "Blur live wallpapers too", description: "Video and GIF wallpapers cost more to blur.", path: "background.effects.enableAnimatedBlur", visibleWhen: "background.effects.enableBlur", kind: "switch", fallback: false },
         { section: "desktop", group: "Behind windows", label: "Dim with windows open", description: "While windows are open on the workspace.", path: "background.effects.dynamicDim", kind: "range", fallback: 0, min: 0, max: 60, step: 5, unit: " %", zeroLabel: "Off" },

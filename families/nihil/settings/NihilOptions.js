@@ -406,6 +406,13 @@ var pages = [
                 system("notifications.maxPopupLifetime", "Longest a banner stays", "level", 30000,
                        { from: 0, to: 120000, step: 5000, unit: "s", fit: 0, fitLabel: "No limit" })
             ] },
+            { title: "Sound pack", rows: [
+                system("sounds.pack", "Sound pack", "choice", "auto", { source: "soundPacks" }),
+                action("previewSoundPack", "Preview", "", "Preview"),
+                system("sounds.session", "Startup and lock", "switch", true),
+                system("sounds.ui", "Interface sounds", "switch", false),
+                system("sounds.uiVolume", "Interface volume", "level", 0.6, { from: 0, to: 1, step: 0.05, unit: "percent", when: "sounds.ui" })
+            ] },
             { title: "Sounds", rows: [
                 system("sounds.notifications", "Play a sound for notifications", "switch", true),
                 system("sounds.volume", "Alert volume", "level", 0.5, { from: 0, to: 1, step: 0.05, unit: "percent" }),
@@ -413,6 +420,7 @@ var pages = [
                 system("sounds.pomodoro", "Focus sessions", "switch", false),
                 system("sounds.battery", "Battery warnings", "switch", false)
             ] },
+            { title: "Event sounds", soundEvents: true, rows: [] },
             { title: "Ear protection", rows: [
                 system("audio.protection.enable", "Ear protection", "switch", true, { note: "Holds back sudden jumps in volume" }),
                 system("audio.protection.maxAllowedIncrease", "Largest jump", "level", 10, { from: 2, to: 50, step: 2, unit: "share", when: "audio.protection.enable" }),

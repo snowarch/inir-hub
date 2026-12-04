@@ -56,6 +56,10 @@ Item {
                 .concat(IconThemeService.availableThemes.map(name => ({ value: String(name), label: String(name).replace(/[_-]/g, " ") })))
         case "screens":
             return [{ value: "", label: Translation.tr("Automatic") }].concat(Quickshell.screens.map(screen => ({ value: screen.name, label: screen.name })))
+        case "soundEvents":
+            return Audio.eventPackChoices(root.option.soundEvent)
+        case "soundPacks":
+            return Audio.packChoices.map(pack => ({ value: pack, label: Audio.packLabel(pack) }))
         case "families":
             return Plugins.families.map(id => ({ value: id, label: String(Plugins.manifests[id]?.name ?? id) }))
         }
@@ -97,6 +101,10 @@ Item {
         } else if (root.option.key === "panelFamily") {
             // A family switch goes through the shell's transition, never a bare config write.
             Quickshell.execDetached([Quickshell.shellPath("scripts/inir"), "panelFamily", "set", String(value)])
+        } else if (root.option.soundEvent) {
+            Audio.chooseEventPack(root.option.soundEvent, String(value))
+        } else if (root.option.key === "sounds.pack") {
+            Audio.choosePack(String(value))
         } else if (root.base) {
             Config.setNestedValue(root.option.key, value)
         } else {

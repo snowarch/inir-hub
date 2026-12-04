@@ -259,9 +259,17 @@ WSettingsPage {
             label: Translation.tr("Sound pack")
             icon: "music-note-2"
             description: Translation.tr("Add your own as a folder in ~/.local/share/inir/sounds, one file per event.")
-            currentValue: Audio.soundPack
-            options: Audio.packs.map(pack => ({ value: pack, displayName: Audio.packLabel(pack) }))
-            onSelected: newValue => Config.setNestedValue("sounds.pack", newValue)
+            currentValue: Audio.selectedPack
+            options: Audio.packChoices.map(pack => ({ value: pack, displayName: Audio.packLabel(pack) }))
+            onSelected: newValue => Audio.choosePack(newValue)
+        }
+
+        WSettingsButton {
+            label: Audio.packLabel(Audio.soundPack)
+            description: Audio.packSource(Audio.soundPack)
+            icon: "music-note-2"
+            buttonText: Translation.tr("Preview")
+            onButtonClicked: Audio.previewEvent("notification", Audio.soundPack)
         }
 
         WSettingsSwitch {
@@ -324,31 +332,7 @@ WSettingsPage {
         expanded: false
 
         // One row per shell sound event (keys match the files of a sound pack)
-        readonly property var soundEventRows: [
-            { key: "notification", label: Translation.tr("Notification") },
-            { key: "notificationCritical", label: Translation.tr("Critical notification") },
-            { key: "batteryLow", label: Translation.tr("Battery low") },
-            { key: "batteryCritical", label: Translation.tr("Battery critical") },
-            { key: "batteryFull", label: Translation.tr("Battery full") },
-            { key: "powerPlug", label: Translation.tr("Power plugged in") },
-            { key: "powerUnplug", label: Translation.tr("Power unplugged") },
-            { key: "pomodoroDone", label: Translation.tr("Pomodoro ends") },
-            { key: "timerDone", label: Translation.tr("Timer ends") },
-            { key: "boot", label: Translation.tr("Desktop starts") },
-            { key: "login", label: Translation.tr("Screen unlocks") },
-            { key: "lock", label: Translation.tr("Screen locks") },
-            { key: "open", label: Translation.tr("Panel opens") },
-            { key: "close", label: Translation.tr("Panel closes") },
-            { key: "navigate", label: Translation.tr("Selection moves") },
-            { key: "select", label: Translation.tr("Item chosen") },
-            { key: "toggleOn", label: Translation.tr("Toggle turns on") },
-            { key: "toggleOff", label: Translation.tr("Toggle turns off") },
-            { key: "volume", label: Translation.tr("Volume changes") },
-            { key: "screenshot", label: Translation.tr("Screenshot taken") },
-            { key: "error", label: Translation.tr("Error") },
-            { key: "deviceAdded", label: Translation.tr("Device connected") },
-            { key: "deviceRemoved", label: Translation.tr("Device removed") }
-        ]
+        readonly property var soundEventRows: Audio.eventRows.map(event => ({ key: event.key, label: Translation.tr(event.label) }))
 
         Repeater {
             model: eventSoundsCard.soundEventRows

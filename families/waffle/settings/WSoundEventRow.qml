@@ -19,7 +19,7 @@ WSettingsRow {
     // The pack in use, the other packs, and last an entry that opens the file dialog. A file, or a pack that is gone,
     // stays listed after the default so the box always shows what plays.
     readonly property var options: {
-        const others = Audio.packs.filter(pack => pack !== Audio.soundPack)
+        const others = Audio.packs
         const list = [{ value: "", displayName: Audio.packInUseLabel }]
         if (root.value !== "" && !others.includes(root.value))
             list.push({ value: root.value, displayName: root.isFile ? root.value.split("/").pop() : Audio.packLabel(root.value) })
@@ -32,7 +32,7 @@ WSettingsRow {
         return Math.max(0, root.options.findIndex(option => option.value === root.value))
     }
     function setValue(value: string): void {
-        Config.setNestedValue("sounds.events." + root.eventId, value)
+        Audio.chooseEventPack(root.eventId, value)
     }
 
     control: Component {
