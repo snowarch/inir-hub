@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.UPower
 import Quickshell.Services.SystemTray
-import Quickshell.Hyprland
 import qs
 import qs.services
 import qs.modules.ii.barM3
@@ -276,8 +275,6 @@ Item {
             if (CompositorService.isNiri) {
                 if (up) NiriService.focusWorkspaceUp();
                 else NiriService.focusWorkspaceDown();
-            } else if (CompositorService.isHyprland) {
-                Hyprland.dispatch(up ? "workspace r-1" : "workspace r+1");
             }
         }
     }

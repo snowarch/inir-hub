@@ -24,7 +24,6 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth
-import Quickshell.Hyprland
 import QtQuick.Effects
 import Qt5Compat.GraphicalEffects as GE
 
@@ -1863,7 +1862,7 @@ Item {
         root.reloadButtonEnabled = false
         reloadCooldown.restart()
         if (CompositorService.isHyprland)
-            Hyprland.dispatch("reload")
+            Quickshell.execDetached(["hyprctl", "reload"])
         else if (CompositorService.isNiri)
             Quickshell.execDetached(["niri", "msg", "action", "load-config-file"])
         Quickshell.execDetached(["bash", Quickshell.shellPath("scripts/restart-shell.sh")])
