@@ -61,7 +61,8 @@ Variants {
             readonly property bool nativeBlurActive: (frame.backend === "compositor"
                 || (Appearance.liquidEverywhere && frame.backend === "wallpaper"
                     && Appearance.useCompositorBlur("islands", Appearance.blurTopology.islandsUnion)))
-            BackgroundEffect.blurRegion: output.painting && CompositorService.blurRegions && nativeBlurActive ? nativeRegion : null
+            // Keep the blur under the last painted frame of the edit transition. Lock still clears it immediately.
+            BackgroundEffect.blurRegion: !GlobalStates.screenLocked && outline.visible && CompositorService.blurRegions && nativeBlurActive ? nativeRegion : null
             MaterialContourRegion {
                 id: nativeRegion
                 contour: outline

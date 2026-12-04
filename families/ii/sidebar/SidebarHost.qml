@@ -639,10 +639,11 @@ Scope {
             : sidebarContentLoader.visible ? (sidebarRoot.contentSurface?.face ?? null) : null
         readonly property rect shapeRect: {
             const item = sidebarRoot.shapeItem
-            void sidebarContentLoader.animTranslateX
-            void sidebarContentLoader.animTranslateY
-            void sidebarContentLoader.animScale
-            void sidebarContentLoader.animScaleX
+            // mapToItem reads the applied transforms, not the animation inputs.
+            void motionTranslate.x
+            void motionTranslate.y
+            void sidebarContentLoader.scale
+            void motionScale.xScale
             void sidebarContentLoader.clipWidth
             void sidebarContentLoader.x
             void sidebarContentLoader.y
@@ -883,10 +884,12 @@ Scope {
 
             transform: [
                 Translate {
+                    id: motionTranslate
                     x: sidebarContentLoader.animTranslateX
                     y: sidebarContentLoader.animTranslateY
                 },
                 Scale {
+                    id: motionScale
                     xScale: sidebarContentLoader.animScaleX
                     origin.x: root.isLeftEdge ? 0 : sidebarContentLoader.width
                     origin.y: sidebarContentLoader.height / 2

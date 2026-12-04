@@ -243,8 +243,11 @@ function runs(w,h,points,ox,oy,clipW,clipH) {
         else { mark(Math.ceil(top-1),Math.ceil(top)); mark(Math.ceil(bottom-1),Math.ceil(bottom)) }
     }
     const rows=[], at=new Int32Array(count+1)
-    for (let y=count-1;y>=0;y--) at[y]=changed[y] ? y : at[y+1]
+    // The terminal row must be installed before propagating backwards.
+    // A contour clipped at the bottom may have no later marked row; leaving
+    // the default zero there sends the intersection loop back to the top.
     at[count]=count
+    for (let y=count-1;y>=0;y--) at[y]=changed[y] ? y : at[y+1]
     const slot=new Int32Array(count).fill(-1)
     for (let y=0;y<count;y++) if (changed[y]) { slot[y]=rows.length; rows.push(y) }
     const holes=rows.map(() => []), xs=rows.map(() => [])
