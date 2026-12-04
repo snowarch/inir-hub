@@ -41,6 +41,7 @@
   "Columns on an endless strip.": "끝없는 띠 위의 열.",
   "Each window halves the last.": "각 창이 이전 창을 반으로 나눕니다.",
   "One large window, the rest beside it.": "큰 창 하나와 그 옆의 나머지 창.",
+  "One window fills the screen, the others wait behind it.": "창 하나가 화면을 채우고 나머지는 그 뒤에서 기다립니다.",
   "Windows where you leave them.": "창이 놓아둔 자리에 그대로 있습니다.",
   "Blur asks the compositor to blur what is behind iRiS.": "흐림은 컴포지터에게 iRiS 뒤를 흐리게 해 달라고 요청합니다.",
   "Side column": "사이드 열",

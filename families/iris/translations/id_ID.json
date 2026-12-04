@@ -41,6 +41,7 @@
   "Columns on an endless strip.": "Kolom pada strip tanpa akhir.",
   "Each window halves the last.": "Setiap jendela membagi dua jendela sebelumnya.",
   "One large window, the rest beside it.": "Satu jendela besar, sisanya di sampingnya.",
+  "One window fills the screen, the others wait behind it.": "Satu jendela memenuhi layar, yang lain menunggu di belakangnya.",
   "Windows where you leave them.": "Jendela tetap di tempat Anda meninggalkannya.",
   "Blur asks the compositor to blur what is behind iRiS.": "Blur meminta kompositor mengaburkan apa yang ada di belakang iRiS.",
   "Side column": "Kolom samping",

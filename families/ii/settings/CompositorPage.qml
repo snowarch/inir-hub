@@ -196,6 +196,7 @@ ContentPage {
                         { displayName: Translation.tr("Scrolling"), value: "scrolling", icon: "view_column" },
                         { displayName: Translation.tr("Dwindle"), value: "dwindle", icon: "dashboard" },
                         { displayName: Translation.tr("Main and stack"), value: "master", icon: "view_quilt" },
+                        { displayName: Translation.tr("One at a time"), value: "monocle", icon: "crop_square" },
                         { displayName: Translation.tr("Floating"), value: "stacking", icon: "filter_none" }
                     ].filter(option => CompositorConfig.layoutModes.includes(option.value))
                     currentValue: CompositorSettingRows.layoutMode()

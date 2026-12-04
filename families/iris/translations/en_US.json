@@ -41,6 +41,7 @@
   "Columns on an endless strip.": "Columns on an endless strip.",
   "Each window halves the last.": "Each window halves the last.",
   "One large window, the rest beside it.": "One large window, the rest beside it.",
+  "One window fills the screen, the others wait behind it.": "One window fills the screen, the others wait behind it.",
   "Windows where you leave them.": "Windows where you leave them.",
   "Blur asks the compositor to blur what is behind iRiS.": "Blur asks the compositor to blur what is behind iRiS.",
   "Side column": "Side column",

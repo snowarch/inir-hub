@@ -4,7 +4,6 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import qs
 import qs.services
 import qs.services.deferred
@@ -21,16 +20,7 @@ Scope {
     property bool closing: false
     property int currentIndex: 0
 
-    readonly property var focusedScreen: {
-        if (CompositorService.isNiri && typeof NiriService !== "undefined" && NiriService.currentOutput) {
-            const matchNiri = Quickshell.screens.find(s => s && s.name === NiriService.currentOutput)
-            if (matchNiri)
-                return matchNiri
-        }
-        const hypr = Hyprland.focusedMonitor?.name ?? ""
-        const matchHypr = hypr ? Quickshell.screens.find(s => s && s.name === hypr) : null
-        return matchHypr ?? GlobalStates.primaryScreen
-    }
+    readonly property var focusedScreen: GlobalStates.focusedScreen
 
     readonly property var mainActions: [
         { icon: "lock-closed", label: Translation.tr("Lock"), run: () => Session.lock() },

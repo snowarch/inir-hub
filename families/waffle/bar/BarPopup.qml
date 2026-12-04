@@ -20,22 +20,12 @@ Loader {
     property bool closeOnHoverLost: true  // Close when mouse leaves both popup and anchor
     property int closeOnHoverLostDelay: 300  // Delay in ms before closing on hover lost
     property bool anchorHovered: false  // Set by parent to indicate if anchor button is hovered
-    signal focusCleared()
-    
+
     property Item anchorItem: parent
     property real visualMargin: Looks.dp(12)
     readonly property bool barAtBottom: Config.options?.waffles?.bar?.bottom ?? false
     property bool popupBelow: false  // Force popup to appear below anchor
     property real ambientShadowWidth: 1
-
-    onFocusCleared: {
-        if (!root.closeOnFocusLost) return;
-        root.close()
-    }
-
-    function grabFocus() {
-        if (item) item.grabFocus();
-    }
 
     function close() {
         if (item) item.close();
@@ -51,6 +41,9 @@ Loader {
     sourceComponent: PopupWindow {
         id: popupWindow
         visible: true
+        grabFocus: CompositorService.isNiri && root.closeOnFocusLost
+        onClosed: if (root.active) root.active = false
+
         Component.onCompleted: {
             openAnim.start();
         }
@@ -62,13 +55,6 @@ Loader {
             edges: root.popupBelow ? Edges.Bottom : (root.barAtBottom ? Edges.Top : Edges.Bottom)
         }
 
-        CompositorFocusGrab {
-            id: focusGrab
-            active: root.closeOnFocusLost && CompositorService.isHyprland
-            windows: [popupWindow]
-            onCleared: root.focusCleared();
-        }
-        
         // Close on Escape key — handled via Shortcut since PopupWindow is not an Item
         Shortcut {
             sequences: [StandardKey.Cancel]
@@ -89,10 +75,6 @@ Loader {
         function close() {
             if (root.noSmoothClosing) root.active = false;
             else closeAnim.start();
-        }
-
-        function grabFocus() {
-            focusGrab.active = true;
         }
 
         implicitWidth: realContent.implicitWidth + (root.ambientShadowWidth * 2) + (root.visualMargin * 2)

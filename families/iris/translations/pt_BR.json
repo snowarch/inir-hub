@@ -41,6 +41,7 @@
   "Columns on an endless strip.": "Colunas em uma faixa sem fim.",
   "Each window halves the last.": "Cada janela divide a anterior ao meio.",
   "One large window, the rest beside it.": "Uma janela grande e as outras ao lado.",
+  "One window fills the screen, the others wait behind it.": "Uma janela ocupa a tela, as outras esperam atrás dela.",
   "Windows where you leave them.": "As janelas ficam onde você as deixa.",
   "Blur asks the compositor to blur what is behind iRiS.": "O desfoque pede ao compositor que desfoque o que está atrás do iRiS.",
   "Side column": "Coluna lateral",

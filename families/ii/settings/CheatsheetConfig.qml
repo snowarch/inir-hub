@@ -14,10 +14,12 @@ ContentPage {
     settingsPageName: Translation.tr("Shortcuts")
 
     // ── Data sources ────────────────────────────────────────────────────────
-    readonly property var keybinds: CompositorService.isNiri ? NiriKeybinds.keybinds : HyprlandKeybinds.keybinds
+    readonly property var keybinds: NiriKeybinds.keybinds
     readonly property var categories: keybinds?.children ?? []
-    readonly property bool hasEnrichedData: CompositorService.isNiri && NiriKeybinds.enrichedCategories.length > 0
-    readonly property bool canEdit: CompositorService.isNiri
+    readonly property bool hasEnrichedData: root.canEdit && NiriKeybinds.enrichedCategories.length > 0
+    readonly property bool canEdit: CompositorService.niriNative || NiriKeybinds.tomlBinds
+
+    Component.onCompleted: if (CompositorService.isHyprland) NiriKeybinds.reload()
 
     property var keySubstitutions: ({
         "Mod": "󰖳", "Super": "󰖳", "Slash": "/", "Return": "↵", "Escape": "Esc",
@@ -144,7 +146,7 @@ ContentPage {
         title: NiriKeybinds.loaded
             ? Translation.tr("Keybinds loaded from config")
             : Translation.tr("Using default keybinds")
-        visible: CompositorService.isNiri
+        visible: root.canEdit
 
         SettingsGroup {
             StyledText {

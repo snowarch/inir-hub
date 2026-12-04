@@ -46,7 +46,8 @@ WSettingsPage {
             label: Translation.tr("Arrangement")
             options: [
                 { displayName: Translation.tr("Scrolling"), value: "scrolling" }, { displayName: Translation.tr("Dwindle"), value: "dwindle" },
-                { displayName: Translation.tr("Main and stack"), value: "master" }, { displayName: Translation.tr("Floating"), value: "stacking" }
+                { displayName: Translation.tr("Main and stack"), value: "master" }, { displayName: Translation.tr("One at a time"), value: "monocle" },
+                { displayName: Translation.tr("Floating"), value: "stacking" }
             ].filter(option => CompositorConfig.layoutModes.includes(option.value))
             currentValue: CompositorSettingRows.layoutMode()
             onSelected: newValue => { if (newValue !== CompositorSettingRows.layoutMode()) CompositorConfig.set({ comp: "layout", key: "mode", fallback: "scrolling" }, newValue) }

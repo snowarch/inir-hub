@@ -41,6 +41,7 @@
   "Columns on an endless strip.": "无尽长条上的列。",
   "Each window halves the last.": "每个窗口将上一个对半分。",
   "One large window, the rest beside it.": "一个大窗口，其余在旁。",
+  "One window fills the screen, the others wait behind it.": "一个窗口占满屏幕，其他窗口在其后等待。",
   "Windows where you leave them.": "窗口留在你放下的位置。",
   "Blur asks the compositor to blur what is behind iRiS.": "模糊会请求合成器模糊 iRiS 背后的内容。",
   "Side column": "侧栏",

@@ -41,6 +41,7 @@
   "Columns on an endless strip.": "Sonsuz bir şeritte sütunlar.",
   "Each window halves the last.": "Her pencere bir öncekini ikiye böler.",
   "One large window, the rest beside it.": "Bir büyük pencere, diğerleri yanında.",
+  "One window fills the screen, the others wait behind it.": "Bir pencere ekranı doldurur, diğerleri arkasında bekler.",
   "Windows where you leave them.": "Pencereler bıraktığınız yerde kalır.",
   "Blur asks the compositor to blur what is behind iRiS.": "Bulanıklık, bileşimciden iRiS'in arkasındakini bulanıklaştırmasını ister.",
   "Side column": "Yan sütun",

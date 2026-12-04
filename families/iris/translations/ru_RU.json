@@ -41,6 +41,7 @@
   "Columns on an endless strip.": "Колонки на бесконечной ленте.",
   "Each window halves the last.": "Каждое окно делит предыдущее пополам.",
   "One large window, the rest beside it.": "Одно большое окно, остальные рядом.",
+  "One window fills the screen, the others wait behind it.": "Одно окно занимает экран, остальные ждут за ним.",
   "Windows where you leave them.": "Окна остаются там, где вы их оставили.",
   "Blur asks the compositor to blur what is behind iRiS.": "Размытие просит композитор размывать то, что находится за iRiS.",
   "Side column": "Боковая колонка",

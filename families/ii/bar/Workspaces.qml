@@ -8,7 +8,6 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import Quickshell.Widgets
 import Qt5Compat.GraphicalEffects
 
@@ -16,7 +15,6 @@ Item {
     id: root
     property bool vertical: false
     property bool borderless: Config.options?.material?.bar?.borderless ?? false
-    readonly property HyprlandMonitor monitor: CompositorService.isHyprland ? Hyprland.monitorFor(root.QsWindow.window?.screen) : null
     readonly property Toplevel activeWindow: ToplevelManager.activeToplevel
 
     property bool showAppIcons: true
@@ -169,7 +167,7 @@ Item {
             }
             return NiriService.getCurrentWorkspaceNumber()
         }
-        return monitor?.activeWorkspace?.id || 1
+        return 1
     }
     
     // Dynamic workspace count: use actual workspaces from Niri, or fixed count
@@ -253,29 +251,12 @@ Item {
     }
 
     function doUpdateWorkspaceOccupied() {
-        if (CompositorService.isNiri) {
-            const wsList = root.outputWorkspaces || []
-            const windows = NiriService.windows || []
-            const base = workspaceGroup * root.workspacesShown
-
-            // Build set of workspace IDs that currently contain windows (O(n))
-            const occupiedWorkspaceIds = new Set()
-            for (let i = 0; i < windows.length; i++) {
-                const wsId = windows[i]?.workspace_id
-                if (wsId !== undefined && wsId !== null) occupiedWorkspaceIds.add(wsId)
-            }
-
-            workspaceOccupied = Array.from({ length: root.workspacesShown }, (_, i) => {
-                const targetNumber = base + i + 1
-                const ws = root.workspaceForSlot(targetNumber)
-                if (!ws) return false
-                return occupiedWorkspaceIds.has(ws.id)
-            })
-        } else {
-            workspaceOccupied = Array.from({ length: root.workspacesShown }, (_, i) => {
-                return Hyprland.workspaces.values.some(ws => ws.id === workspaceGroup * root.workspacesShown + i + 1);
-            })
-        }
+        const base = workspaceGroup * root.workspacesShown
+        const occupied = new Set((NiriService.windows ?? []).map(window => window.workspace_id))
+        workspaceOccupied = Array.from({ length: root.workspacesShown }, (_, i) => {
+            const workspace = root.workspaceForSlot(base + i + 1)
+            return !!workspace && occupied.has(workspace.id)
+        })
     }
 
     // Occupied workspace updates
@@ -283,20 +264,6 @@ Item {
         root.syncWorkspaceConfig()
         root.doUpdateWorkspaceOccupied()
         root.renderedWorkspaceCount = Math.max(root.workspacesShown, 1)
-    }
-    Connections {
-        target: CompositorService.isHyprland ? Hyprland.workspaces : null
-        function onValuesChanged() {
-            if (CompositorService.isHyprland)
-                updateWorkspaceOccupied();
-        }
-    }
-    Connections {
-        target: CompositorService.isHyprland ? Hyprland : null
-        function onFocusedWorkspaceChanged() {
-            if (CompositorService.isHyprland)
-                updateWorkspaceOccupied();
-        }
     }
     Connections {
         target: NiriService
@@ -329,7 +296,7 @@ Item {
         
         onPressed: (event) => {
             if (event.button === Qt.BackButton && CompositorService.isHyprland) {
-                Hyprland.dispatch(`togglespecialworkspace`);
+                NiriService.toggleScratchpad()
             }
         }
         
@@ -393,8 +360,6 @@ Item {
                             root.switchToSlot(target)
                     }
                 }
-            } else if (CompositorService.isHyprland) {
-                Hyprland.dispatch(direction > 0 ? `workspace r+1` : `workspace r-1`)
             }
         }
     }
@@ -519,13 +484,7 @@ Item {
                 property int workspaceValue: workspaceGroup * root.workspacesShown + index + 1
                 implicitHeight: vertical ? Appearance.sizes.verticalBarWidth : Appearance.sizes.barHeight
                 implicitWidth: vertical ? Appearance.sizes.verticalBarWidth : Appearance.sizes.verticalBarWidth
-                onPressed: {
-                    if (CompositorService.isNiri) {
-                        root.switchToSlot(workspaceValue)
-                    } else if (CompositorService.isHyprland) {
-                        Hyprland.dispatch(`workspace ${workspaceValue}`)
-                    }
-                }
+                onPressed: if (CompositorService.isNiri) root.switchToSlot(workspaceValue)
                 width: vertical ? undefined : workspaceButtonWidth
                 height: vertical ? workspaceButtonWidth : undefined
 
@@ -533,24 +492,13 @@ Item {
                     id: workspaceButtonBackground
                     implicitWidth: workspaceButtonWidth
                     implicitHeight: workspaceButtonWidth
-                    readonly property var niriWorkspace: CompositorService.isNiri 
-                        ? root.workspaceForSlot(button.workspaceValue)
-                        : null
-                    property var biggestWindow: {
-                        if (CompositorService.isNiri) {
-                            if (!niriWorkspace) return null
-                            const wins = NiriService.windows?.filter(w => w.workspace_id === niriWorkspace.id) ?? []
-                            if (wins.length === 0) return null
-                            return wins.find(w => w.is_focused) || wins[0]
-                        }
-                        return CompositorService.isHyprland ? HyprlandData.biggestWindowForWorkspace(button.workspaceValue) : null
+                    readonly property var niriWorkspace: root.workspaceForSlot(button.workspaceValue)
+                    readonly property var biggestWindow: {
+                        if (!niriWorkspace) return null
+                        const windows = (NiriService.windows ?? []).filter(window => window.workspace_id === niriWorkspace.id)
+                        return windows.find(window => window.is_focused) ?? windows[0] ?? null
                     }
-                    property var mainAppIconSource: {
-                        const appClass = CompositorService.isNiri 
-                            ? (biggestWindow?.app_id || biggestWindow?.appId) 
-                            : biggestWindow?.class
-                        return AppSearch.getIconSource(appClass)
-                    }
+                    property var mainAppIconSource: AppSearch.getIconSource(biggestWindow?.app_id || biggestWindow?.appId)
 
                     StyledText { // Workspace number text
                         opacity: root.showNumbers

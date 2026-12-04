@@ -41,6 +41,7 @@
   "Columns on an endless strip.": "果てしない帯の上に並ぶ列。",
   "Each window halves the last.": "各ウィンドウが直前のウィンドウを半分に分けます。",
   "One large window, the rest beside it.": "大きなウィンドウ 1 つと、その横に残り。",
+  "One window fills the screen, the others wait behind it.": "ひとつのウィンドウが画面を占め、ほかはその後ろで待ちます。",
   "Windows where you leave them.": "ウィンドウは置いた場所に留まります。",
   "Blur asks the compositor to blur what is behind iRiS.": "ぼかしは、iRiS の背後をぼかすようコンポジターに求めます。",
   "Side column": "サイド列",

@@ -41,6 +41,7 @@
   "Columns on an endless strip.": "עמודות על רצועה אינסופית.",
   "Each window halves the last.": "כל חלון חוצה את הקודם.",
   "One large window, the rest beside it.": "חלון גדול אחד, השאר לצדו.",
+  "One window fills the screen, the others wait behind it.": "חלון אחד ממלא את המסך, והשאר ממתינים מאחוריו.",
   "Windows where you leave them.": "החלונות נשארים היכן שהשארתם אותם.",
   "Blur asks the compositor to blur what is behind iRiS.": "טשטוש מבקש מהמרכיב לטשטש את מה שמאחורי iRiS.",
   "Side column": "עמודה צדדית",

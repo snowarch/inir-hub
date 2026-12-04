@@ -41,6 +41,7 @@
   "Columns on an endless strip.": "أعمدة على شريط لا ينتهي.",
   "Each window halves the last.": "كل نافذة تقسم السابقة إلى نصفين.",
   "One large window, the rest beside it.": "نافذة كبيرة والبقية بجانبها.",
+  "One window fills the screen, the others wait behind it.": "تملأ نافذة واحدة الشاشة، وتنتظر الأخرى خلفها.",
   "Windows where you leave them.": "تبقى النوافذ حيث تتركها.",
   "Blur asks the compositor to blur what is behind iRiS.": "يطلب التمويه من المركّب تمويه ما خلف iRiS.",
   "Side column": "العمود الجانبي",
