@@ -261,7 +261,7 @@ Item {
                                     y: PrismTheme.dp(4)
                                     width: 1
                                     height: Math.max(0, partList.implicitHeight - PrismTheme.dp(12))
-                                    color: ColorUtils.applyAlpha(root.pageHue, 0.32)
+                                    color: PrismTheme.thread(root.pageHue)
                                 }
                                 Column {
                                     id: partList

@@ -116,6 +116,7 @@ Singleton {
     }
     readonly property color accentPlate: root.wash(root.accent)
     function wash(hue: color): color { return ColorUtils.applyAlpha(hue, root.light ? 0.13 : 0.16) } // iris-literal: a hue's quiet plate, Prism's own wash
+    function thread(hue: color): color { return ColorUtils.applyAlpha(hue, 0.32) } // iris-literal: a hue's guide line, Prism's own
     function inkOf(hue: color): color {
         const c = Qt.color(hue)
         for (let step = 0; step <= 10; step++) {
