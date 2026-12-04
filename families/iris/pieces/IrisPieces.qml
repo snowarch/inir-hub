@@ -260,6 +260,37 @@ QtObject {
         default: return IrisStyle.accent
         }
     }
+    // The bar's groups, in the order its arrangement lists them. A piece's tonal plate takes its group's tone of the
+    // accent, so a bar reads by group and never as one colour per piece.
+    readonly property var barGroups: [
+        { id: "place", label: "Time and place", tone: 0, kinds: ["island", "workspaces", "window", "time", "clock", "calendar", "weather"] },
+        { id: "status", label: "Status", tone: 0.5, kinds: ["notifications", "controls", "sound", "mic", "network", "bluetooth", "vpn",
+            "battery", "keyboard", "vitals", "updates", "shellUpdate"] },
+        { id: "tools", label: "Media and tools", tone: 1, kinds: ["media", "visualizer", "tray", "tools", "focus", "awake", "nightLight",
+            "capture", "wallpaper", "power", "anime", "watching"] }
+    ]
+    function barGroupOf(kind: string): var { return root.barGroups.find(group => group.kinds.includes(kind)) ?? root.barGroups[1] }
+    function barTone(kind: string): color { return IrisStyle.toneContainer(root.barGroupOf(kind).tone) }
+    // What the bar's zones can hold beyond the extras: the Island itself, the focused window and the time as text.
+    readonly property var barOwn: [
+        { id: "island", label: "Island", description: "The clock and whatever is live; always on the bar." },
+        { id: "window", label: "Current window", description: "The focused window's app and title." },
+        { id: "time", label: "Time", description: "The time as text; the Island then rests without its clock." }
+    ]
+    function barLabel(kind: string): string { return root.barOwn.find(piece => piece.id === kind)?.label ?? root.labelOf(kind) }
+    // The glyph that names a piece in a list (Edit Mode's library, the bar's arrangement): the one chosen for it, else
+    // its own. A list keeps it still; the bar's face may turn with the piece's state.
+    readonly property var listGlyphs: ({ island: "pill", window: "select_window", time: "nest_clock_farsight_digital",
+        weather: "wb_sunny", notifications: "notifications", controls: "tune", sound: "volume_up", mic: "mic", tools: "timer",
+        media: "play_circle", visualizer: "graphic_eq", tray: "widgets", calendar: "calendar_month", clock: "schedule",
+        battery: "battery_full", focus: "bedtime", awake: "coffee", nightLight: "nightlight", capture: "screenshot_region",
+        keyboard: "keyboard", wallpaper: "wallpaper", power: "power_settings_new", network: "wifi", bluetooth: "bluetooth",
+        vitals: "monitoring", workspaces: "grid_view", updates: "deployed_code_update", vpn: "vpn_lock",
+        shellUpdate: "rocket_launch", anime: "live_tv", watching: "resume" })
+    function listGlyph(kind: string): string {
+        const chosen = root.chosenGlyph(kind)
+        return chosen.length > 0 ? chosen : String(root.listGlyphs[kind] ?? "circle")
+    }
     function dependencyHint(id: string): string {
         if (id === "watching" && !(AnimeWatch.enabled && AnimeWatch.detected)) return ""
         return root.available(id) ? "" : String(root.dependencyHints[id] ?? "")

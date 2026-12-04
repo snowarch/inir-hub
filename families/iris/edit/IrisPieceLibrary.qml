@@ -29,15 +29,6 @@ ColumnLayout {
     function toggle(id: string): void {
         Config.setNestedValue("iris.bubbles.extras." + id + ".enable", !root.isOn(id))
     }
-    function glyphOf(kind: string): string {
-        const chosen = IrisPieces.chosenGlyph(kind)
-        if (chosen.length > 0) return chosen
-        return ({ weather: "wb_sunny", notifications: "notifications", controls: "tune", sound: "volume_up", mic: "mic",
-            tools: "timer", media: "play_circle", visualizer: "graphic_eq", tray: "widgets", calendar: "calendar_month", clock: "schedule",
-            battery: "battery_full", focus: "bedtime", network: "wifi", bluetooth: "bluetooth", vitals: "monitoring",
-            workspaces: "grid_view", updates: "deployed_code_update", shellUpdate: "rocket_launch", vpn: "vpn_lock",
-            anime: IrisPieces.glyphOf("anime", ""), watching: IrisPieces.glyphOf("watching", "") })[kind] ?? "circle"
-    }
 
     spacing: Math.round(10 * root.d)
 
@@ -84,7 +75,7 @@ ColumnLayout {
                     Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
                     MaterialSymbol {
                         anchors.centerIn: parent
-                        text: root.glyphOf(tile.modelData.id)
+                        text: IrisPieces.listGlyph(tile.modelData.id)
                         fill: tile.on ? 1 : 0
                         iconSize: Math.round(20 * root.d)
                         color: tile.on ? IrisStyle.accent : IrisStyle.text

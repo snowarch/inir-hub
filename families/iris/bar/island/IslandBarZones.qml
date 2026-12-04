@@ -38,7 +38,22 @@ Item {
     property bool shelf: false
     // A menu bar names its app and numbers its workspaces the same way, without plates: its strip is too thin to hold them.
     property bool menuBar: false
-    readonly property bool plates: zones.shelf && !zones.vertical && !zones.clear
+    // What a Shelf's pieces rest on (Settings › Island › Bar): one plate per zone, one per piece, or the shelf itself.
+    property string plating: "zones"
+    // Each piece on a plate in its group's tone of the accent: a Shelf's, or a pod's.
+    property bool tonal: false
+    readonly property bool plates: zones.shelf && !zones.clear && zones.plating === "zones"
+    readonly property bool seats: !zones.clear && (zones.tonal || zones.shelf && zones.plating === "pieces")
+    readonly property real platePad: Math.round(3 * zones.d)
+    readonly property real plateAcross: zones.seats
+        ? Math.min(zones.pieceSize - 2 * Math.round(zones.d), zones.faceBox + 2 * zones.platePad)
+        : Math.max(0, zones.pieceSize - 2 * Math.round(5 * zones.d))
+    readonly property real seatAcross: zones.plates ? Math.min(zones.faceBox, zones.plateAcross - 2 * zones.platePad) : zones.faceBox
+    readonly property real seatInset: Math.round((zones.pieceSize - zones.seatAcross) / 2)
+    function seatRadius(w: real, h: real, inline: bool): real {
+        const short = Math.min(w, h)
+        return inline ? short / 2 : Math.min(short / 2, IrisStyle.pieceRadius(short))
+    }
     readonly property bool named: (zones.shelf || zones.menuBar) && !zones.vertical
     property bool bottomEdge: false
     // How far the lane's centre moves toward the screen edge, so it sits in the middle of the body the eye sees.
@@ -120,7 +135,9 @@ Item {
             delegate: Loader {
                 id: entry
                 required property string modelData
+                readonly property bool seated: entry.modelData !== "|" && entry.modelData !== "island"
                 visible: (item?.implicitWidth ?? 0) > 0.5 && (item?.implicitHeight ?? 0) > 0.5
+                Seat { entry: entry }
                 sourceComponent: entry.modelData === "|" ? breathEntry
                     : entry.modelData === "island" ? heartSlot
                     : entry.modelData === "workspaces" ? workspacesEntry
@@ -159,15 +176,36 @@ Item {
     }
 
     component GroupPlate: Rectangle {
+        id: plate
         required property Item group
-        readonly property real inset: Math.round(5 * zones.d)
-        visible: zones.plates && group.width > 1
-        x: group.x - Math.round(4 * zones.d)
-        y: group.y + inset
-        width: group.width + Math.round(8 * zones.d)
-        height: Math.max(0, group.height - 2 * inset)
-        radius: height / 2
+        readonly property real lead: -(zones.seats ? zones.platePad : Math.round(4 * zones.d))
+        readonly property real across: zones.plateAcross
+        opacity: zones.plates && zones.alongOf(plate.group) > 1 ? 1 : 0
+        visible: plate.opacity > 0
+        x: zones.vertical ? Math.round((zones.width - plate.across) / 2) : plate.group.x + plate.lead
+        y: zones.vertical ? plate.group.y + plate.lead : Math.round(plate.group.y + (plate.group.height - plate.across) / 2)
+        width: zones.vertical ? plate.across : Math.max(0, plate.group.width - 2 * plate.lead)
+        height: zones.vertical ? Math.max(0, plate.group.height - 2 * plate.lead) : plate.across
+        radius: Math.min(width, height) / 2
         color: IrisStyle.fillQuiet
+        Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
+    }
+    // A piece's own plate: in its group's tone of the accent, or the shelf's quiet fill. It runs the whole cell along
+    // the bar, so seats keep one gap between them, and the piece lights the same shape on hover.
+    component Seat: Rectangle {
+        id: seat
+        required property Loader entry
+        z: -1
+        opacity: zones.seats && seat.entry.seated ? 1 : 0
+        visible: seat.opacity > 0
+        x: zones.vertical ? zones.seatInset : 0
+        y: zones.vertical ? 0 : zones.seatInset
+        width: zones.vertical ? zones.seatAcross : seat.entry.width
+        height: zones.vertical ? seat.entry.height : zones.seatAcross
+        radius: zones.seatRadius(width, height, seat.entry.item?.inline ?? false)
+        color: zones.tonal ? IrisPieces.barTone(seat.entry.modelData) : IrisStyle.fillQuiet
+        Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { ColorAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
     }
     GroupPlate { group: startGroup }
     GroupPlate { group: endGroup }
@@ -197,6 +235,10 @@ Item {
     component Platter: Rectangle {
         property bool lit: false
         anchors.fill: parent
+        anchors.topMargin: zones.vertical ? 0 : zones.seatInset
+        anchors.bottomMargin: zones.vertical ? 0 : zones.seatInset
+        anchors.leftMargin: zones.vertical ? zones.seatInset : 0
+        anchors.rightMargin: zones.vertical ? zones.seatInset : 0
         radius: Math.min(width, height) / 2
         property bool light: false
         color: IrisStyle.fillHoverOf(light ? IrisStyle.inkOnLight : IrisStyle.text)
@@ -230,6 +272,7 @@ Item {
             property string kind: ""
             property bool light: false
             property var backdrop: null
+            readonly property bool inline: face.inline
             implicitWidth: zones.vertical ? zones.pieceSize : face.laneWidth
             implicitHeight: zones.pieceSize
             IrisBubbleFace {
@@ -240,6 +283,8 @@ Item {
                 plated: true
                 lane: !zones.vertical
                 contentInset: Math.round((zones.pieceSize - zones.faceBox) / 2)
+                plateInset: zones.seats && zones.vertical ? 0 : zones.seatInset
+                plateSide: zones.seats && !zones.vertical ? 0 : zones.seatInset
                 lightBackdrop: piece.light
                 backdrop: piece.backdrop
                 open: zones.island.pieceOpen(piece.kind, piece)
@@ -353,7 +398,7 @@ Item {
                             width: zones.named ? space.extent - Math.round(2 * zones.d) : zones.vertical ? strip.dot : along
                             height: zones.named ? Math.min(chip, zones.lane - Math.round(6 * zones.d)) : zones.vertical ? along : strip.dot
                             radius: height / 2
-                            color: zones.named ? (space.modelData.active ? IrisStyle.tintFill(IrisStyle.accent) : spaceHover.hovered ? IrisStyle.fillHover : "transparent")
+                            color: zones.named ? (space.modelData.active ? (zones.tonal ? IrisStyle.accent : IrisStyle.tintFill(IrisStyle.accent)) : spaceHover.hovered ? IrisStyle.fillHover : "transparent")
                                 : space.modelData.active ? IrisStyle.markOn(IrisStyle.accent, strip.backdrop, strip.light, 3)
                                 : space.modelData.urgent ? IrisStyle.markOn(IrisStyle.secondaryAccent, strip.backdrop, strip.light, 3)
                                 : spaceHover.hovered ? strip.ink
@@ -368,7 +413,7 @@ Item {
                             font.pixelSize: IrisStyle.typeMeta
                             font.weight: IrisStyle.weight(space.modelData.active ? Font.Bold : Font.DemiBold)
                             font.features: { "tnum": 1 }
-                            color: space.modelData.active ? IrisStyle.markOn(IrisStyle.accent, strip.backdrop, strip.light, 4.5)
+                            color: space.modelData.active ? (zones.tonal ? IrisStyle.inkOnAccent : IrisStyle.markOn(IrisStyle.accent, strip.backdrop, strip.light, 4.5))
                                 : space.modelData.urgent ? IrisStyle.secondaryAccent
                                 : space.modelData.used || spaceHover.hovered ? IrisStyle.text : IrisStyle.textTertiary
                             Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }

@@ -315,6 +315,14 @@ JsonObject {
         property list<string> fullStart: ["workspaces", "window"]
         property list<string> fullCenter: ["island"]
         property list<string> fullEnd: ["tray", "notifications", "sound", "controls"]
+        // The arrangement a preset replaced, so Custom brings it back.
+        property JsonObject custom: JsonObject {
+            property list<string> start: []
+            property list<string> center: []
+            property list<string> end: []
+        }
+        property string plates: "zones" // Shelf: what the pieces rest on: "zones" (one plate per zone), "pieces" or "none"
+        property bool tonal: false // Shelf and Pods: each piece on a plate in its group's tone of the accent
         // Extra pieces the Island carries itself, in the order they are
         // switched on: registry kinds (weather, sound, tray, ...).
         property list<string> pieces: []

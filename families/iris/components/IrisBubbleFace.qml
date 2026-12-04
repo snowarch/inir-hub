@@ -71,6 +71,9 @@ Item {
     property bool lane: false
     // A bar cell is its touch target; what it draws keeps the size of the bar's other marks.
     property real contentInset: 0
+    // The plate it lights keeps the bar's seat (above and below, and at its sides), which may differ from the marks' box.
+    property real plateInset: root.contentInset
+    property real plateSide: root.plateInset
     readonly property bool inline: root.lane && ["notifications", "weather", "calendar", "updates", "vitals"].includes(root.kind)
     readonly property real laneWidth: root.inline ? Math.max(root.height, (faceLoader.item?.implicitWidth ?? 0) + 2 * Math.round(8 * root.d)) : root.height
     // What this piece opened (its card, its page, the Control Center) is showing: the plate stays lit, as a menu bar item does.
@@ -231,11 +234,11 @@ Item {
     Rectangle {
         visible: (root.plated || root.bodyless)
         anchors.fill: parent
-        anchors.topMargin: root.contentInset
-        anchors.bottomMargin: root.contentInset
-        anchors.leftMargin: root.inline ? 0 : root.contentInset
-        anchors.rightMargin: root.inline ? 0 : root.contentInset
-        radius: root.inline ? height / 2 : IrisStyle.pieceRadius(width)
+        anchors.topMargin: root.plateInset
+        anchors.bottomMargin: root.plateInset
+        anchors.leftMargin: root.inline ? 0 : root.plateSide
+        anchors.rightMargin: root.inline ? 0 : root.plateSide
+        radius: root.inline ? height / 2 : Math.min(Math.min(width, height) / 2, IrisStyle.pieceRadius(Math.min(width, height)))
         color: root.plateColor
         Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
     }

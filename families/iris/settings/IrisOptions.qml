@@ -269,6 +269,7 @@ QtObject {
     function say(spec: var, value: var): string {
         if (spec.kind === "switch" || spec.kind === "toggle") return (spec.invert ? !value : Boolean(value)) ? Translation.tr("On") : Translation.tr("Off")
         if (spec.kind === "range" || spec.kind === "level") return Number.isFinite(Number(value)) ? root.rangeText(spec, value) : ""
+        if (spec.summary) return String(spec.summary() ?? "")
         // A config list is a sequence, not an Array: one of a single piece says its name, more say how many.
         if (value && typeof value === "object" && Number.isFinite(value.length)) {
             const one = value.length === 1 ? root.choicesOf(spec).find(entry => String(entry.value) === String(value[0])) : null
@@ -394,6 +395,75 @@ QtObject {
         const layout = String(bar.layout ?? "island")
         const upright = ["left", "right"].includes(String(bar.position ?? "top"))
         return layout === "full" || !upright && (layout === "menubar" || layout === "pods")
+    }
+    // The zones as the bar reads them, the Island in one of them (the bar puts it back in the middle when none has it).
+    readonly property var barZonePaths: ["iris.bar.fullStart", "iris.bar.fullCenter", "iris.bar.fullEnd"]
+    readonly property var barZoneFactory: [["workspaces", "window"], ["island"], ["tray", "notifications", "sound", "controls"]]
+    function barZones(): var {
+        const out = root.barZonePaths.map((path, i) => Array.from(Config.getNestedValue(path, root.barZoneFactory[i]) ?? []).map(String))
+        if (!out.some(list => list.includes("island"))) out[1].unshift("island")
+        return out
+    }
+    function setBarZones(next: var): void {
+        const updates = ({})
+        root.barZonePaths.forEach((path, i) => updates[path] = Array.from(next?.[i] ?? []).map(String))
+        Config.setNestedValues(updates)
+    }
+    // Starting points, as Material's M3 bar offers: a preset keeps your own arrangement, and Custom brings it back.
+    readonly property var barArrangements: [
+        { label: "Compact", value: "compact", glyph: "view_compact", detail: "Workspaces and the window first; tray, sound and controls at the end.", zones: root.barZoneFactory },
+        { label: "Showcase", value: "showcase", glyph: "graphic_eq", detail: "What plays first; weather and the date at the end.",
+            zones: [["workspaces", "media", "visualizer"], ["island"], ["weather", "calendar", "tray", "sound", "controls"]] },
+        { label: "Information", value: "information", glyph: "monitoring", detail: "Load, network, battery and updates at a glance.",
+            zones: [["workspaces", "window"], ["island"], ["tray", "vitals", "network", "battery", "updates", "notifications", "controls"]] },
+        { label: "Minimal", value: "minimal", glyph: "horizontal_rule", detail: "Workspaces, the Island and the controls.",
+            zones: [["workspaces"], ["island"], ["controls"]] },
+        { label: "Custom", value: "custom", glyph: "tune", detail: "Your own arrangement, kept while you try the others." }
+    ]
+    function barArrangement(): string {
+        const now = JSON.stringify(root.barZones())
+        return root.barArrangements.find(choice => choice.zones && JSON.stringify(choice.zones) === now)?.value ?? "custom"
+    }
+    function setBarArrangement(value: string): void {
+        const choice = root.barArrangements.find(candidate => candidate.value === value)
+        if (!choice) return
+        const updates = ({})
+        if (choice.zones) {
+            if (root.barArrangement() === "custom") {
+                const own = root.barZones()
+                ;["start", "center", "end"].forEach((key, i) => updates["iris.bar.custom." + key] = own[i])
+            }
+            root.barZonePaths.forEach((path, i) => updates[path] = Array.from(choice.zones[i]))
+        } else {
+            const saved = ["start", "center", "end"].map(key => Array.from(Config.options?.iris?.bar?.custom?.[key] ?? []).map(String))
+            if (!saved.some(list => list.length > 0)) return
+            root.barZonePaths.forEach((path, i) => updates[path] = saved[i])
+        }
+        Config.setNestedValues(updates)
+    }
+    // Why a piece placed in a zone is not on the bar now, so its row says it instead of leaving a gap. `waits`: it
+    // comes by itself (something plays, an app sits in the tray); otherwise it is missing here and the row dims.
+    readonly property var barPieceWaits: ({ media: "Shows while something plays", visualizer: "Shows while something plays",
+        tray: "Shows while an app sits in the tray", shellUpdate: "Shows when a new iNiR is out" })
+    readonly property var barPieceMissing: ({ battery: "No battery on this computer", bluetooth: "No Bluetooth on this computer",
+        updates: "No update checker found", vpn: "No VPN set up", keyboard: "Shows with a keyboard layout set in Niri" })
+    function barPieceWhy(id: string): var {
+        if (["island", "window", "time", "|"].includes(id)) return { say: "", waits: false }
+        if (!IrisPieces.extraIds.includes(id)) return { say: "Unknown piece", waits: false }
+        if (id === "workspaces" && !CompositorService.isNiri) return { say: "Not on this compositor", waits: false }
+        if (!IrisPieces.available(id)) {
+            const waits = String(root.barPieceWaits[id] ?? "")
+            if (waits.length > 0) return { say: waits, waits: true }
+            return { say: IrisPieces.dependencyHint(id) || String(root.barPieceMissing[id] ?? "Not available here"), waits: false }
+        }
+        const absorbed = Object.values(IrisState.absorbed ?? ({})).some(screen => Array.from(screen?.island ?? []).includes(id))
+        return { say: !absorbed && IrisPieces.floats(Config.options?.iris?.bubbles, id) ? "Shown as its own bubble" : "", waits: false }
+    }
+    function barTonal(): bool {
+        const bar = Config.options?.iris?.bar ?? ({})
+        const upright = ["left", "right"].includes(String(bar.position ?? "top"))
+        const layout = String(bar.layout ?? "island")
+        return Boolean(bar.tonal ?? false) && (layout === "pods" && !upright || layout === "full" && String(bar.plates ?? "zones") !== "none")
     }
     // Whether the engine draws this part of the open Island: Ledger and Tiles, or a Design, draw their own.
     // Whether the engine draws this part of the Island under the worn design (IrisStyle.islandDesignParts): a row
@@ -1313,9 +1383,20 @@ QtObject {
         { section: "bar", group: "Resting Island", label: "Trailing bubble", description: "The bubble beside a Cluster Island.", visibleWhen: "iris.bar.composition=cluster", path: "iris.bar.trailing", kind: "choice", fallback: "controls", choices: [{label:"Controls",value:"controls"},{label:"Notifications",value:"notifications"},{label:"Weather",value:"weather"},{label:"Sound",value:"sound"},{label:"Microphone",value:"mic"},{label:"None",value:"none"}] },
         { section: "bar", group: "Resting Island", label: "Bubbles in the Island", description: "Small faces the Island carries.", path: "iris.bar.pieces", kind: "pieces", fallback: [], choices: IrisPieces.extras.map(piece => ({ label: piece.label, value: piece.id })) },
         { section: "bar", group: "Resting Island", label: "Where they sit", description: "Which end of the Island carries them.", path: "iris.bar.piecesSide", kind: "choice", fallback: "end", choices: [{label:"After the clock",value:"end"},{label:"Before the clock",value:"start"}] },
-        { section: "bar", group: "Bar", showIf: () => ["full", "menubar", "pods"].includes(String(Config.options?.iris?.bar?.layout ?? "island")), label: "Start", description: "What rests at the start of the full-width Island.", path: "iris.bar.fullStart", kind: "pieces", fallback: ["workspaces", "window"], choices: root.barZoneChoices },
-        { section: "bar", group: "Bar", showIf: () => ["full", "menubar", "pods"].includes(String(Config.options?.iris?.bar?.layout ?? "island")), label: "Centre", description: "Kept in the middle of the edge while there is room.", path: "iris.bar.fullCenter", kind: "pieces", fallback: ["island"], choices: root.barZoneChoices },
-        { section: "bar", group: "Bar", showIf: () => ["full", "menubar", "pods"].includes(String(Config.options?.iris?.bar?.layout ?? "island")), label: "End", description: "What rests at the far end.", path: "iris.bar.fullEnd", kind: "pieces", fallback: ["tray", "notifications", "sound", "controls"], choices: root.barZoneChoices },
+        { id: "barArrangement", section: "bar", group: "Bar", showIf: () => root.islandZoned(), label: "Arrangement", description: "A starting point for what the bar carries.", kind: "choice", tiles: true, restorable: true, fallback: "compact",
+            state: () => root.barArrangement(), set: next => root.setBarArrangement(String(next)), choices: root.barArrangements,
+            keywords: ["arrangement", "preset", "layout", "compact", "showcase", "information", "minimal", "custom", "m3", "disposición", "diseño"] },
+        { id: "barZones", section: "bar", group: "Bar", showIf: () => root.islandZoned(), label: "Zones", description: "Drag a piece to move it, within a zone or to another.", kind: "list", view: Qt.resolvedUrl("IrisBarArrangement.qml"),
+            state: () => root.barZones(), set: next => root.setBarZones(next), current: () => root.barZones(),
+            summary: () => { const count = root.barZones().reduce((sum, zone) => sum + zone.filter(id => id !== "|").length, 0); return count === 1 ? Translation.tr("1 piece") : Translation.tr("%1 pieces").arg(count) },
+            choices: root.barZoneChoices, groups: IrisPieces.barGroups, fixed: ["island"], why: id => root.barPieceWhy(id), tonal: () => root.barTonal(),
+            keywords: ["zones", "pieces", "order", "move", "drag", "start", "centre", "center", "end", "left", "right", "middle", "modules", "widgets", "zonas", "piezas", "orden", "mover"] },
+        { section: "bar", group: "Bar", showIf: () => String(Config.options?.iris?.bar?.layout ?? "island") === "full", label: "Plates", description: "What the pieces rest on.", path: "iris.bar.plates", kind: "choice", fallback: "zones",
+            choices: [{label:"Zones",value:"zones",glyph:"view_column_2",detail:"One plate under each zone's pieces."},{label:"Pieces",value:"pieces",glyph:"view_week",detail:"A plate under each piece."},{label:"None",value:"none",glyph:"crop_free",detail:"The pieces stand bare on the bar."}],
+            keywords: ["plates", "background", "groups", "containers", "pills", "m3", "fondo", "grupos"] },
+        { section: "bar", group: "Bar", showIf: () => { const bar = Config.options?.iris?.bar ?? ({}); return String(bar.layout ?? "island") === "full" && String(bar.plates ?? "zones") !== "none" || String(bar.layout ?? "island") === "pods" && !["left", "right"].includes(String(bar.position ?? "top")) },
+            label: "Colour by group", description: "Each piece's plate takes its group's tone of your accent.", path: "iris.bar.tonal", kind: "switch", fallback: false,
+            keywords: ["tonal", "colour", "color", "tone", "accent", "groups", "m3", "color", "tono", "grupos"] },
         { section: "player", group: "Bubble", label: "Media bubble opens", description: "A card out of the bubble, or the Island's player.", path: "iris.player.bubbleOpens", kind: "choice", fallback: "card", choices: [{label:"Card",value:"card",glyph:"web_asset"},{label:"Island",value:"island",glyph:"pill"}] },
         { section: "player", group: "Bubble", label: "Keep the card open", description: "The card stays beside the Island while a player is active.", path: "iris.player.cardPinned", kind: "switch", fallback: false },
     ].concat(root.bubbleRows, [
@@ -1986,10 +2067,8 @@ QtObject {
         { label: "Bottom", value: "bottom", glyph: "vertical_align_bottom" }, { label: "Top", value: "top", glyph: "vertical_align_top" },
         { label: "Left", value: "left", glyph: "align_horizontal_left" }, { label: "Right", value: "right", glyph: "align_horizontal_right" }
     ])
-    readonly property var barZoneChoices: [
-        { label: "Island", value: "island" }, { label: "Workspaces", value: "workspaces" },
-        { label: "Current window", value: "window" }, { label: "Time", value: "time" }
-    ].concat(IrisPieces.extras.filter(piece => piece.id !== "workspaces").map(piece => ({ label: piece.label, value: piece.id })))
+    readonly property var barZoneChoices: IrisPieces.barOwn.concat(IrisPieces.extras).map(piece => ({ label: piece.label, value: piece.id,
+        description: piece.description, glyph: IrisPieces.listGlyph(piece.id), category: IrisPieces.barGroupOf(piece.id).id }))
     // Every area, in the order people reach for them: Look, Desktop, Tools, System, More (the clusters). `tip` is the one line a section opens on.
     readonly property var sections: [
         // Home is General (10-25, he: two pages, the useful one not where Settings opens): what he pinned over the shell's own.

@@ -3021,6 +3021,8 @@ Item {
                 clear: root.clearStrip
                 shelf: root.layout === "full"
                 menuBar: root.menubar || root.pods
+                plating: String(root.options?.plates ?? "zones")
+                tonal: Boolean(root.options?.tonal ?? false) && (root.pods || barZones.shelf && barZones.plating !== "none")
                 bottomEdge: root.bottomEdge
                 lift: root.bandLift
                 heartLength: root.heartLength

@@ -35,6 +35,7 @@ IrisDockPinned 1.0 IrisDockPinned.qml
 IrisHubPage 1.0 IrisHubPage.qml
 IrisNotificationApps 1.0 IrisNotificationApps.qml
 IrisOrderedPieces 1.0 IrisOrderedPieces.qml
+IrisBarArrangement 1.0 IrisBarArrangement.qml
 IrisSoundApps 1.0 IrisSoundApps.qml
 IrisSoundDevices 1.0 IrisSoundDevices.qml
 IrisThemeClock 1.0 IrisThemeClock.qml

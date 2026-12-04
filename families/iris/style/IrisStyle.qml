@@ -1099,6 +1099,16 @@ QtObject {
     function tileTop(c: color): color { return Qt.lighter(c, 1.18) }
     readonly property color accentContainer: root.mono ? root.text : root.role("accentContainer", "#1f3a5f")
     readonly property color inkOnAccentContainer: root.mono ? root.paper : root.role("onAccentContainer", "#d6e3ff")
+    // The container turned as far as accentTone(t) turns the accent: a group's plate, legible under the same ink.
+    function toneContainer(t: real): color {
+        if (root.mono) return root.fill
+        const base = Qt.color(root.accentContainer)
+        const from = Qt.color(root.accent)
+        const to = Qt.color(root.accentTone(t))
+        if (base.hslHue < 0 || from.hslHue < 0 || to.hslHue < 0) return base
+        const turn = ((to.hslHue - from.hslHue + 1.5) % 1) - 0.5
+        return Qt.hsla((base.hslHue + turn + 1) % 1, base.hslSaturation, base.hslLightness, 1)
+    }
     // The highlight: the glanced detail (a clock separator, a day number, a timer). A figure: 3:1 on every ground.
     readonly property color baseSecondaryAccent: root.accentsSwapped ? root.readableHighlight(root.chosenAccent) : root.chosenHighlight
     readonly property color secondaryAccent: {
