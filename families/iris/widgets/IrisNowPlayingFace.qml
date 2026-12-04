@@ -66,6 +66,27 @@ IrisWidgetFace {
         positionUpdatesActive: root.moving && root.playing && !root.small
     }
 
+    // The player's name, and a dot for each player that can take the face when more than one plays.
+    component SourceLine: RowLayout {
+        id: sourceLine
+        property color ink: root.inkTertiary
+        property color pagerInk: root.inkSecondary
+        spacing: root.dp(8)
+        FaceText {
+            face: root
+            Layout.fillWidth: true
+            text: root.source
+            color: sourceLine.ink
+            size: 11
+            weight: Font.DemiBold
+        }
+        PlayerPager {
+            Layout.alignment: Qt.AlignVCenter
+            color: sourceLine.pagerInk
+            dot: root.dp(5)
+        }
+    }
+
     component Transport: RowLayout {
         id: transport
         property real disc: root.dp(34)
@@ -421,6 +442,10 @@ IrisWidgetFace {
                         Layout.fillHeight: false
                         Layout.fillWidth: true
                         spacing: 0
+                        PlayerPager {
+                            color: IrisStyle.onMedia
+                            dot: root.dp(5)
+                        }
                         FaceText {
                             face: root
                             Layout.fillWidth: true
@@ -479,13 +504,8 @@ IrisWidgetFace {
                 Layout.fillHeight: true
                 spacing: root.dp(2)
 
-                FaceText {
-                    face: root
+                SourceLine {
                     Layout.fillWidth: true
-                    text: root.source
-                    color: root.inkTertiary
-                    size: 11
-                    weight: Font.DemiBold
                 }
                 FaceText {
                     face: root
@@ -536,13 +556,8 @@ IrisWidgetFace {
                     Layout.fillHeight: false
                     Layout.fillWidth: true
                     spacing: root.dp(2)
-                    FaceText {
-                        face: root
+                    SourceLine {
                         Layout.fillWidth: true
-                        text: root.source
-                        color: root.inkTertiary
-                        size: 11
-                        weight: Font.DemiBold
                     }
                     FaceText {
                         face: root
@@ -638,13 +653,10 @@ IrisWidgetFace {
                 spacing: root.dp(2)
 
                 Item { Layout.fillHeight: true }
-                FaceText {
-                    face: root
+                SourceLine {
                     Layout.fillWidth: true
-                    text: root.source
-                    color: IrisStyle.onMediaSecondary
-                    size: 11
-                    weight: Font.DemiBold
+                    ink: IrisStyle.onMediaSecondary
+                    pagerInk: IrisStyle.onMedia
                 }
                 FaceText {
                     face: root

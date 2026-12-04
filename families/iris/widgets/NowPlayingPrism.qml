@@ -5,6 +5,7 @@ import Quickshell
 import qs.services
 import qs.modules.common.functions
 import qs.modules.common.widgets
+import qs.modules.shared.mediaControls.components
 import qs.modules.iris.style
 import qs.modules.iris.components
 
@@ -174,12 +175,13 @@ Item {
         }
     }
     FaceText {
+        id: playerName
         face: view.face
         readonly property real end: view.folded ? glass.edgeAt(y) - view.dp(10)
             : cut.stepEnd >= 0 ? cut.stepEnd : hourRow.x - view.pick(8, 10, 12)
         x: mark.x + mark.width + view.pick(6, 8, 9)
         y: Math.round(view.nameY - height / 2)
-        width: Math.max(0, end - x)
+        width: Math.max(0, end - x - (namePager.shown ? namePager.width + view.pick(6, 8, 9) : 0))
         text: view.label ? view.head.toUpperCase() : view.head
         color: view.nameInk
         size: view.label ? (view.compact ? 10.5 : view.wide ? 12 : 14)
@@ -189,6 +191,14 @@ Item {
         font.letterSpacing: view.label ? view.face.px(12) * 0.08 : -view.face.px(view.compact ? 13 : view.wide ? 16 : 21) * 0.02
         fontSizeMode: Text.HorizontalFit
         minimumPixelSize: view.face.px(view.compact ? 10 : 12)
+    }
+
+    PlayerPager {
+        id: namePager
+        x: playerName.x + Math.min(playerName.contentWidth, playerName.width) + view.pick(6, 8, 9)
+        y: Math.round(view.nameY - height / 2)
+        color: view.nameInk
+        dot: view.dp(view.compact ? 4 : 5)
     }
 
     // ── the flap: the hour ──
@@ -325,12 +335,14 @@ Item {
                 required property int index
                 readonly property real offset: (index - 2) * lines.pitch + view.shift
                 readonly property real away: Math.abs(offset) / lines.pitch
+                readonly property real restTop: lines.height / 2 + (index - 2) * lines.pitch - height / 2
+                readonly property bool fits: index === 2 || (restTop >= 0 && restTop + height <= lines.height)
                 face: view.face
                 width: lines.width
                 y: Math.round(lines.height / 2 + offset - height / 2)
                 text: LyricsService.slots[index + 1] ?? ""
                 color: view.songLight
-                opacity: away < 1 ? 1 - 0.64 * away : Math.max(0, 0.36 - 0.3 * (away - 1))
+                opacity: !fits ? 0 : away < 1 ? 1 - 0.64 * away : Math.max(0, 0.36 - 0.3 * (away - 1))
                 size: 15
                 weight: Font.DemiBold
             }

@@ -6,6 +6,7 @@ import QtQuick.Shapes
 import qs.services
 import qs.modules.common.functions
 import qs.modules.common.widgets
+import qs.modules.shared.mediaControls.components
 import qs.modules.iris.style
 import qs.modules.iris.components
 
@@ -260,16 +261,29 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: view.face.dp(2)
-            FaceText {
-                face: view.face
-                Layout.fillWidth: true
-                horizontalAlignment: view.wide ? Text.AlignLeft : Text.AlignHCenter
-                text: view.label ? view.face.source.toUpperCase() : view.face.source
-                color: view.label ? view.face.inkSecondary : view.songLight
-                size: view.label ? 10.5 : 12
-                weight: Font.DemiBold
-                font.family: view.label ? view.face.fontLabel : view.face.fontMain
-                font.letterSpacing: view.label ? view.face.px(10.5) * 0.1 : 0
+            RowLayout {
+                Layout.alignment: view.wide ? Qt.AlignLeft : Qt.AlignHCenter
+                Layout.fillWidth: view.wide
+                Layout.maximumWidth: parent.width
+                spacing: view.face.dp(8)
+                FaceText {
+                    face: view.face
+                    Layout.fillWidth: view.wide
+                    Layout.maximumWidth: parent.parent.width - (sourcePager.visible ? sourcePager.width + view.face.dp(8) : 0)
+                    horizontalAlignment: view.wide ? Text.AlignLeft : Text.AlignHCenter
+                    text: view.label ? view.face.source.toUpperCase() : view.face.source
+                    color: view.label ? view.face.inkSecondary : view.songLight
+                    size: view.label ? 10.5 : 12
+                    weight: Font.DemiBold
+                    font.family: view.label ? view.face.fontLabel : view.face.fontMain
+                    font.letterSpacing: view.label ? view.face.px(10.5) * 0.1 : 0
+                }
+                PlayerPager {
+                    id: sourcePager
+                    Layout.alignment: Qt.AlignVCenter
+                    color: view.label ? view.face.ink : view.songLight
+                    dot: view.face.dp(5)
+                }
             }
             Item { Layout.fillHeight: true; visible: view.wide }
             FaceText {
