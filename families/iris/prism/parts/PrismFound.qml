@@ -1,0 +1,182 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import Quickshell
+import qs.services
+import qs.modules.common
+import qs.modules.iris.components
+import qs.modules.iris.prism.core
+import qs.modules.iris.prism.model
+import qs.modules.iris.prism.controls
+
+Column {
+    id: root
+    property string asked: ""
+    signal open(var place)
+    spacing: PrismTheme.dp(14)
+
+    readonly property var hits: PrismModel.search(root.asked)
+    readonly property var places: PrismModel.places(root.asked)
+    property int built: 12
+    onAskedChanged: { root.built = 12; grow.restart() }
+    Component.onCompleted: if (root.built < root.hits.length) grow.restart()
+    Timer {
+        id: grow
+        interval: 16
+        repeat: true
+        onTriggered: { root.built += 8; if (root.built >= root.hits.length) grow.stop() }
+    }
+    function same(a: string, b: string): bool { return String(a ?? "").trim().toLowerCase() === String(b ?? "").trim().toLowerCase() }
+    readonly property var pages: {
+        const out = []
+        const at = ({})
+        for (const row of root.hits.slice(0, root.built)) {
+            const id = String(row.page)
+            if (at[id] === undefined) { at[id] = out.length; out.push({ key: id, sections: [] }) }
+            const page = out[at[id]]
+            const title = String(row.section ?? "")
+            let section = page.sections.find(entry => entry.title === title)
+            if (!section) { section = { key: id + "|" + title, title: title, rows: [] }; page.sections.push(section) }
+            section.rows.push(row)
+        }
+        return out
+    }
+    readonly property real markSize: PrismTheme.dp(30)
+    readonly property real indent: root.markSize + PrismTheme.dp(14)
+
+    PrismPlaces {
+        visible: root.places.length > 0
+        width: root.width
+        places: root.places
+        onOpen: place => root.open(place)
+    }
+    PrismText {
+        visible: root.hits.length === 0 && root.places.length === 0
+        width: root.width
+        topPadding: PrismTheme.dp(40)
+        horizontalAlignment: Text.AlignHCenter
+        text: Voice.miss(Translation.tr("No setting matches that."), root.asked)
+        color: PrismTheme.ink2
+        font.pixelSize: PrismTheme.row
+    }
+    Column {
+        width: root.width
+        spacing: 0
+        Repeater {
+            model: ScriptModel { objectProp: "key"; values: root.pages }
+            delegate: Column {
+                id: hitPage
+                required property var modelData
+                required property int index
+                readonly property var page: PrismModel.page(hitPage.modelData.key)
+                readonly property color hue: PrismModel.hueOf(hitPage.modelData.key)
+                width: root.width
+                spacing: 0
+                Rectangle {
+                    visible: hitPage.index > 0 || root.places.length > 0
+                    width: parent.width
+                    height: 1
+                    color: PrismTheme.line
+                }
+                Item {
+                    width: parent.width
+                    height: root.markSize + PrismTheme.dp(hitPage.index > 0 || root.places.length > 0 ? 40 : 16)
+                    Rectangle {
+                        x: -PrismTheme.dp(12)
+                        y: parent.height - root.markSize - PrismTheme.dp(8) - PrismTheme.dp(6)
+                        width: parent.width + PrismTheme.dp(24)
+                        height: root.markSize + PrismTheme.dp(12)
+                        radius: PrismTheme.dp(12)
+                        color: pageArea.pressed ? PrismTheme.fillPress : pageArea.containsMouse ? PrismTheme.fill : "transparent"
+                        Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+                    }
+                    IrisSquircle {
+                        id: pageMark
+                        y: parent.height - root.markSize - PrismTheme.dp(8)
+                        width: root.markSize
+                        height: width
+                        tint: hitPage.hue
+                        glyph: String(hitPage.page?.glyph ?? "tune")
+                    }
+                    Row {
+                        x: root.indent
+                        anchors.verticalCenter: pageMark.verticalCenter
+                        spacing: PrismTheme.dp(8)
+                        PrismText {
+                            text: Translation.tr(String(hitPage.page?.name ?? ""))
+                            font.pixelSize: PrismTheme.head
+                            font.weight: Font.DemiBold
+                            font.letterSpacing: -PrismTheme.head * 0.012
+                        }
+                        PrismText {
+                            anchors.baseline: parent.children[0].baseline
+                            visible: text.length > 0
+                            text: Translation.tr(String(hitPage.page?.group ?? ""))
+                            color: PrismTheme.ink2
+                            font.pixelSize: PrismTheme.small
+                        }
+                    }
+                    PrismGlyph {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: pageMark.verticalCenter
+                        text: "arrow_forward"
+                        iconSize: PrismTheme.dp(16)
+                        color: pageArea.containsMouse ? PrismTheme.ink : PrismTheme.ink2
+                        opacity: pageArea.containsMouse ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+                    }
+                    MouseArea {
+                        id: pageArea
+                        x: -PrismTheme.dp(12)
+                        y: pageMark.y - PrismTheme.dp(6)
+                        width: parent.width + PrismTheme.dp(24)
+                        height: root.markSize + PrismTheme.dp(12)
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        Accessible.role: Accessible.Link
+                        Accessible.name: Translation.tr(String(hitPage.page?.name ?? ""))
+                        onClicked: root.open({ page: hitPage.modelData.key, group: "" })
+                    }
+                }
+                Repeater {
+                    model: ScriptModel { objectProp: "key"; values: hitPage.modelData.sections }
+                    delegate: Column {
+                        id: hitSection
+                        required property var modelData
+                        readonly property bool named: !(hitSection.modelData.rows.length === 1 && root.same(hitSection.modelData.rows[0].label, hitSection.modelData.title))
+                        x: root.indent
+                        width: root.width - root.indent
+                        spacing: 0
+                        PrismText {
+                            id: caption
+                            visible: hitSection.named && hitSection.modelData.title.length > 0
+                            topPadding: PrismTheme.dp(10)
+                            bottomPadding: PrismTheme.dp(2)
+                            text: Translation.tr(hitSection.modelData.title)
+                            color: captionArea.containsMouse ? PrismTheme.ink : PrismTheme.voiceOf(hitPage.hue)
+                            font.pixelSize: PrismTheme.small
+                            font.weight: Font.Bold
+                            font.letterSpacing: PrismTheme.small * 0.02
+                            Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+                            MouseArea {
+                                id: captionArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                Accessible.role: Accessible.Link
+                                Accessible.name: caption.text
+                                onClicked: root.open({ page: hitPage.modelData.key, group: hitSection.modelData.title })
+                            }
+                        }
+                        PrismSection {
+                            width: parent.width
+                            title: hitSection.modelData.title
+                            rows: hitSection.modelData.rows
+                            compact: width < PrismTheme.dp(520)
+                        }
+                    }
+                }
+                Item { width: 1; height: PrismTheme.dp(18) }
+            }
+        }
+    }
+}

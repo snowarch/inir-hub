@@ -771,6 +771,15 @@ QtObject {
             stops: [at(-0.07, 0.9, 0.58), at(0, 0.9, 0.7), at(0.04, 0.6, 0.88), at(0.45, 0.8, 0.62), at(0.6, 0.7, 0.5)] }
     }
     readonly property var leakPalette: root.leakColours(root.leakGrade)
+    function accentTone(t: real): color {
+        const a = Qt.color(root.accent)
+        const h = Qt.color(root.secondaryAccent)
+        if (a.hslHue < 0 || a.hslSaturation < 0.1) return a
+        const toward = h.hslHue < 0 || h.hslSaturation < 0.1 ? a.hslHue + 0.12 : h.hslHue
+        const arc = ((toward - a.hslHue + 1.5) % 1) - 0.5
+        const span = (arc < 0 ? -1 : 1) * Math.max(0.08, Math.min(0.18, Math.abs(arc)))
+        return Qt.hsla((a.hslHue + span * Math.max(0, Math.min(1, t)) + 1) % 1, a.hslSaturation, a.hslLightness, 1)
+    }
     // iris-literal: where the light falls, as three soft shapes: centre in the output's uv and radii in output heights
     // (`at`), rotation, intensity, a ring's width (0: filled) and how much brighter its top is (`form`), and where on the
     // grade it sits: offset, by distance, by height, across (`hue`). Each is one of the textures it comes from: Lens the

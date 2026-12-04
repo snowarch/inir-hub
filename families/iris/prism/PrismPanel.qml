@@ -283,7 +283,7 @@ Item {
     // The right column (PrismAside): open where the page keeps a comfortable measure beside it; the person may open or
     // close it (iris.appearance.settingsRail: auto | open | closed). A page iRiS draws itself takes the whole room.
     readonly property string asideMode: String(Config.options?.iris?.appearance?.settingsRail ?? "auto")
-    readonly property real asideBase: PrismTheme.dp(276)
+    readonly property real asideBase: PrismTheme.dp(300)
     readonly property real asideRoom: root.width - root.sideWidth - root.asideBase
     readonly property bool asideFits: !root.hosted && root.asideRoom >= PrismTheme.dp(620)
     readonly property bool asideAuto: root.asideRoom >= PrismTheme.dp(760)
@@ -465,6 +465,7 @@ Item {
                     plain: PrismState.searching
                     person: root.home
                     eyebrow: root.home ? root.machine : Translation.tr(String(root.page.group ?? ""))
+                    voice: PrismTheme.voiceOf(PrismModel.hueOf(root.pageId))
                     tint: String(root.page.tint ?? "grey")
                     turn: PrismModel.index(root.pageId)
                     // Battery's lead says the charge itself: the head does not say it again.
@@ -498,61 +499,14 @@ Item {
                     flashPath: root.flashPath
                 }
 
-                // A search: the places it names (a page, a group) first, then the rows that match, each saying where
-                // it lives; a press on a place or a row's name goes there.
                 Loader {
                     active: PrismState.searching
                     visible: active
                     width: content.width
-                    sourceComponent: Column {
-                        id: found
+                    sourceComponent: PrismFound {
                         width: content.width
-                        spacing: PrismTheme.dp(14)
-                        readonly property var hits: PrismModel.search(PrismState.asked)
-                        readonly property var places: PrismModel.places(PrismState.asked)
-                        // The rows that fill the screen come in the first frame, the rest a few a frame after it: forty
-                        // rows with their controls in one frame cost ~70 ms.
-                        property int built: 12
-                        readonly property string answering: PrismState.asked
-                        onAnsweringChanged: { found.built = 12; grow.restart() }
-                        Component.onCompleted: if (found.built < found.hits.length) grow.restart()
-                        Timer {
-                            id: grow
-                            interval: 16
-                            repeat: true
-                            onTriggered: { found.built += 8; if (found.built >= found.hits.length) grow.stop() }
-                        }
-                        PrismPlaces {
-                            visible: found.places.length > 0
-                            width: found.width
-                            places: found.places
-                            onOpen: place => root.openPlace(place)
-                        }
-                        PrismText {
-                            visible: found.hits.length === 0 && found.places.length === 0
-                            width: found.width
-                            topPadding: PrismTheme.dp(40)
-                            horizontalAlignment: Text.AlignHCenter
-                            text: Voice.miss(Translation.tr("No setting matches that."), PrismState.asked)
-                            color: PrismTheme.ink2
-                            font.pixelSize: PrismTheme.row
-                        }
-                        Rectangle {
-                            visible: found.hits.length > 0
-                            width: found.width
-                            height: hitRows.implicitHeight + PrismTheme.dp(16)
-                            radius: PrismTheme.cardRadius
-                            color: PrismTheme.card
-                            PrismSection {
-                                id: hitRows
-                                x: PrismTheme.dp(20)
-                                y: PrismTheme.dp(8)
-                                width: parent.width - PrismTheme.dp(40)
-                                rows: found.hits.slice(0, found.built)
-                                showPage: true
-                                onReach: row => root.reach(row)
-                            }
-                        }
+                        asked: PrismState.asked
+                        onOpen: place => root.openPlace(place)
                     }
                 }
             }
@@ -573,6 +527,7 @@ Item {
                 y: PrismTheme.dp(24)
                 width: root.measure
                 eyebrow: Translation.tr(String(root.page.group ?? ""))
+                voice: PrismTheme.voiceOf(PrismModel.hueOf(root.pageId))
                 tint: String(root.page.tint ?? "grey")
                 turn: PrismModel.index(root.pageId)
                 title: Translation.tr(root.page.name)

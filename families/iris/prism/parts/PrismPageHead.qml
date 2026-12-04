@@ -16,6 +16,7 @@ Item {
     property string line: ""
     // Where the page lives: its caption in the sidebar.
     property string eyebrow: ""
+    property color voice: PrismTheme.accentInk
     property string tint: "grey"
     property int turn: 0
     // The machine's own fact: { say, label }, or null.
@@ -64,8 +65,7 @@ Item {
         y: PrismTheme.dp(20)
         width: root.width * 0.5
         text: root.eyebrow
-        // Where the page lives, in the accent's ink: the one coloured word on the head.
-        color: PrismTheme.accentInk
+        color: root.voice
         font.pixelSize: PrismTheme.small
         font.weight: Font.DemiBold
         font.letterSpacing: PrismTheme.small * 0.04

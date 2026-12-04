@@ -5,6 +5,7 @@ import qs
 import qs.services
 import qs.services.deferred
 import qs.modules.common
+import qs.modules.iris.components
 import qs.modules.iris.settings
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.model
@@ -17,7 +18,6 @@ Item {
     id: root
     property bool active: true
     property string pageId: ""
-    // Home and a search list every change, each with its page.
     property bool everywhere: false
     signal reach(var row)
     signal pictureAsked()
@@ -25,7 +25,7 @@ Item {
     // What was changed on this page in this visit, newest first: Settings' own history (Ctrl+Z's, forgotten when Settings
     // closes), each row once and only while it holds another value than when the visit began. A page set up long ago
     // opens quiet (his 11-20: "que no aparezcan 300 cambios cada vez que entro"): the rest waits folded (differs), and
-    // its head keeps Restore defaults. Home and a search list nothing (his 11-19: bloat).
+    // its head keeps Restore defaults.
     readonly property var visit: {
         if (root.everywhere) return ({ rows: [], before: ({}) })
         const _ = PrismModel.revision
@@ -47,7 +47,21 @@ Item {
         return ({ rows: rows, before: before })
     }
     readonly property var changes: root.visit.rows
-    readonly property real pad: PrismTheme.dp(14)
+    readonly property real pad: PrismTheme.dp(18)
+    readonly property var tally: {
+        if (!root.everywhere) return ({ pages: [], total: 0 })
+        const count = ({})
+        let total = 0
+        for (const row of PrismModel.changes) {
+            if (!PrismModel.shown(row)) continue
+            count[row.page] = (count[row.page] ?? 0) + 1
+            total++
+        }
+        const pages = PrismModel.pages.filter(page => (count[page.pageId] ?? 0) > 0)
+            .map(page => ({ key: page.pageId, name: page.name, glyph: page.glyph, count: count[page.pageId] }))
+            .sort((a, b) => b.count - a.count).slice(0, 6)
+        return ({ pages: pages, total: total })
+    }
 
     // The keys that reach this page's own things, as the compositor binds them now (one per action, a handful at most).
     readonly property var keyMatch: ({
@@ -363,7 +377,8 @@ Item {
         id: pageBlock
         Column {
             id: pageBox
-            readonly property bool shown: root.changes.length > 0 || root.differs.length > 0 || root.keys.length > 0 || root.tip.length > 0
+            readonly property bool said: root.everywhere ? root.tally.total > 0
+                : root.changes.length > 0 || root.differs.length > 0 || root.keys.length > 0 || root.tip.length > 0
             spacing: 0
             // Another page's notes arrive instead of swapping in place: they rise a step and fade in, so the column says
             // the page changed.
@@ -376,6 +391,100 @@ Item {
                 id: turn
                 NumberAnimation { target: pageBox; property: "opacity"; from: 0; to: 1; duration: PrismTheme.ms(240); easing.type: Easing.OutCubic }
                 NumberAnimation { target: arrive; property: "y"; from: PrismTheme.dp(12); to: 0; duration: PrismTheme.ms(340); easing.type: Easing.OutQuint }
+            }
+
+            PrismQuiet {
+                visible: !pageBox.said
+                width: parent.width
+                glyph: "check_circle"
+                text: Translation.tr("Nothing changed yet")
+            }
+
+            Column {
+                visible: root.everywhere && root.tally.total > 0
+                width: parent.width
+                spacing: 0
+                Item {
+                    width: parent.width
+                    height: PrismTheme.dp(30)
+                    PrismText {
+                        anchors.left: parent.left
+                        anchors.right: total.left
+                        anchors.rightMargin: PrismTheme.dp(8)
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Translation.tr("Differs from iNiR")
+                        font.pixelSize: PrismTheme.row
+                        font.weight: Font.DemiBold
+                        font.letterSpacing: -PrismTheme.row * 0.01
+                        elide: Text.ElideRight
+                    }
+                    PrismText {
+                        id: total
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: String(root.tally.total)
+                        color: PrismTheme.ink2
+                        font.pixelSize: PrismTheme.small
+                        figures: true
+                    }
+                }
+                Repeater {
+                    model: ScriptModel { objectProp: "key"; values: root.tally.pages }
+                    delegate: Item {
+                        id: changedPage
+                        required property var modelData
+                        readonly property color hue: PrismModel.hueOf(changedPage.modelData.key)
+                        width: pageBox.width
+                        height: PrismTheme.dp(36)
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.leftMargin: -PrismTheme.dp(8)
+                            anchors.rightMargin: -PrismTheme.dp(8)
+                            radius: PrismTheme.dp(10)
+                            color: pageArea.pressed ? PrismTheme.fillPress : pageArea.containsMouse ? PrismTheme.fill : "transparent"
+                            Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+                        }
+                        IrisSquircle {
+                            id: pageMark
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: PrismTheme.dp(22)
+                            height: width
+                            tint: changedPage.hue
+                            glyph: changedPage.modelData.glyph
+                        }
+                        PrismText {
+                            anchors.left: pageMark.right
+                            anchors.leftMargin: PrismTheme.dp(12)
+                            anchors.right: pageCount.left
+                            anchors.rightMargin: PrismTheme.dp(8)
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: Translation.tr(changedPage.modelData.name)
+                            color: pageArea.containsMouse ? PrismTheme.ink : PrismTheme.inkNav
+                            font.pixelSize: PrismTheme.body
+                            font.weight: Font.Medium
+                            elide: Text.ElideRight
+                        }
+                        PrismText {
+                            id: pageCount
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: String(changedPage.modelData.count)
+                            color: PrismTheme.voiceOf(changedPage.hue)
+                            font.pixelSize: PrismTheme.small
+                            font.weight: Font.DemiBold
+                            figures: true
+                        }
+                        MouseArea {
+                            id: pageArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            Accessible.role: Accessible.Link
+                            Accessible.name: Translation.tr(changedPage.modelData.name)
+                            onClicked: PrismState.go(changedPage.modelData.key)
+                        }
+                    }
+                }
             }
 
             // What this visit changed on the page, while it holds: each line's way back is the value it had before.
@@ -578,7 +687,6 @@ Item {
     Component {
         id: playerBlock
         PrismNowPlaying {
-            readonly property bool shown: playing
             form: root.playerForm
             active: root.active && root.visible
         }
@@ -599,7 +707,7 @@ Item {
             id: stack
             x: root.pad
             width: root.width - 2 * root.pad
-            spacing: PrismTheme.dp(26)
+            spacing: PrismTheme.dp(18)
             // A block that grows or shrinks (another page's notes, a player that stops) moves the ones under it, never
             // jumps them. Off while the column first lays itself out, so it opens still.
             move: settle.running ? null : shift
@@ -610,12 +718,29 @@ Item {
             Timer { id: settle; interval: 600; running: true }
             Repeater {
                 model: root.blocks
-                delegate: Loader {
-                    id: block
+                delegate: Column {
+                    id: slot
                     required property string modelData
+                    required property int index
+                    readonly property bool held: slot.modelData === "player" && root.pinned
+                    visible: !slot.held
                     width: stack.width
-                    visible: block.item?.shown ?? false
-                    sourceComponent: block.modelData === "player" && root.pinned ? null : root.parts[block.modelData] ?? null
+                    spacing: 0
+                    Rectangle {
+                        visible: slot.index > 0
+                        width: slot.width
+                        height: 1
+                        color: PrismTheme.line
+                    }
+                    Item {
+                        visible: slot.index > 0
+                        width: 1
+                        height: PrismTheme.dp(18)
+                    }
+                    Loader {
+                        width: slot.width
+                        sourceComponent: slot.held ? null : root.parts[slot.modelData] ?? null
+                    }
                 }
             }
             // The column's own way to be arranged, quiet at its end.
@@ -630,13 +755,13 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "tune"
                         iconSize: PrismTheme.dp(15)
-                        color: arrange.containsMouse ? PrismTheme.accentInk : PrismTheme.ink2
+                        color: arrange.containsMouse ? PrismTheme.ink : PrismTheme.accentInk
                         Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
                     }
                     PrismText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: Translation.tr("Customize")
-                        color: arrange.containsMouse ? PrismTheme.accentInk : PrismTheme.ink2
+                        color: arrange.containsMouse ? PrismTheme.ink : PrismTheme.accentInk
                         Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
                         font.pixelSize: PrismTheme.small
                         font.weight: Font.DemiBold
@@ -661,13 +786,11 @@ Item {
 
     PrismNowPlaying {
         id: player
-        visible: root.pinned && player.playing
+        visible: root.pinned
         form: root.playerForm
         x: root.pad
         width: root.width - 2 * root.pad
-        // The cover as itself while the column has room: square at most, never past a third of the column, so the
-        // blocks above keep theirs (at 46 % they were pressed against the top).
-        height: player.bar ? player.implicitHeight : Math.max(PrismTheme.dp(200), Math.min(width, root.height * 0.36))
+        height: player.bar || !player.playing ? player.implicitHeight : Math.max(PrismTheme.dp(240), Math.min(width * 1.12, root.height * 0.44))
         y: root.height - PrismTheme.dp(22) - height
         active: root.active && root.visible && root.pinned
     }

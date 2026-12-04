@@ -7,6 +7,7 @@ import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.iris.settings
 import qs.modules.iris.prism.core
+import qs.modules.iris.style
 
 // Prism's one model, drawn from iRiS Settings' one registry (IrisOptions): every area is a page, every row of it a
 // line of the chart, read, written, undone and said exactly as Classic and Folio do. What Prism adds is its dress:
@@ -24,7 +25,14 @@ Singleton {
     // The sidebar's captions are IrisOptions' categories, the same map Classic and Folio draw (his 11-14: "organizado de
     // forma perfecta en todos sus diseños"): Home alone at the top, the foot under iNiR.
     function captionOf(category: var): string { return category.foot ? "iNiR" : String(category.title) }
-    readonly property var groups: [""].concat(IrisOptions.categories.map(category => root.captionOf(category)))
+    readonly property var hubChapter: ({ id: "hub", title: "Community Hub" })
+    readonly property var chapterIds: IrisOptions.navChoices.map(choice => String(choice.value))
+    function chapterById(id: string): var { return id === "hub" ? root.hubChapter : IrisOptions.categories.find(category => category.id === id) ?? null }
+    readonly property var navOrder: {
+        const saved = Array.from(Config.options?.iris?.appearance?.settingsNav ?? root.chapterIds, String)
+        return saved.filter((id, at) => root.chapterIds.includes(id) && saved.indexOf(id) === at)
+    }
+    readonly property var groups: [""].concat(root.navOrder.map(id => root.captionOf(root.chapterById(id))))
 
     // Prism's dress per area: a shorter name where the sidebar wants one, its mark and tint.
     readonly property var dress: ({
@@ -125,12 +133,14 @@ Singleton {
             const dress = root.dress[id] ?? {}
             if (dress.needs === "battery" && !Battery.available) return
             const cluster = Number(dress.cluster ?? base?.cluster ?? 4)
+            const category = id === "system" ? root.hubChapter : IrisOptions.categoryOf(area)
             out.push({
                 pageId: id,
                 // The IrisOptions area it draws from: its stage's scenes are named by it.
                 area: area,
                 name: String(dress.name ?? base?.title ?? id),
-                group: area === "general" ? "" : root.captionOf(IrisOptions.categoryOf(area)),
+                group: area === "general" ? "" : root.captionOf(category),
+                chapter: area === "general" ? "" : String(category.id),
                 glyph: String(dress.glyph ?? base?.icon ?? "circle"),
                 tint: String(dress.tint ?? "grey"),
                 // A view of Prism's own sits beside its parts; the rest are iRiS Settings' pages, shared with Classic.
@@ -152,7 +162,10 @@ Singleton {
         const own = out.filter(page => page.cluster === 5 && !bare.includes(page.pageId)).sort((a, b) => a.order - b.order)
         const rest = out.filter(page => page.cluster !== 5)
         const at = rest.reduce((last, page, i) => page.cluster <= 1 ? i : last, -1) + 1
-        return rest.slice(0, at).concat(own, rest.slice(at))
+        const placed = rest.slice(0, at).concat(own, rest.slice(at))
+        const rank = page => page.chapter.length === 0 ? -1 : root.navOrder.includes(page.chapter) ? root.navOrder.indexOf(page.chapter)
+            : root.navOrder.length + root.chapterIds.indexOf(page.chapter)
+        return placed.map((page, at) => ({ page: page, at: at })).sort((a, b) => rank(a.page) - rank(b.page) || a.at - b.at).map(entry => entry.page)
     }
     readonly property var ids: root.pages.map(page => page.pageId)
     // The pages whose rows the compositor in use shows none of (Glass on one without blur): left out, never drawn
@@ -258,6 +271,13 @@ Singleton {
         return []
     }
     function index(id: string): int { return Math.max(0, root.ids.indexOf(id)) }
+    function chapterTone(chapter: string): color {
+        if (chapter.length === 0) return IrisStyle.accentTone(0)
+        const order = root.navOrder.includes(chapter) ? root.navOrder : root.chapterIds
+        return IrisStyle.accentTone(Math.max(0, order.indexOf(chapter)) / Math.max(1, order.length - 1))
+    }
+    function hueOf(id: string): color { return root.chapterTone(String(root.page(id)?.chapter ?? "")) }
+    function chapterHue(group: string): color { return root.chapterTone(String(root.pages.find(page => page.group === group)?.chapter ?? "")) }
     function inGroup(group: string): var { return root.pages.filter(page => page.group === group) }
     function shown(row: var): bool {
         const _ = root.revision

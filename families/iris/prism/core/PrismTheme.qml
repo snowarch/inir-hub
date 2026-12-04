@@ -47,11 +47,8 @@ Singleton {
     // Settings window › Corners: Auto is Prism's own round.
     readonly property real corner: IrisStyle.surfaceRadius("settings", root.dp(28))
     readonly property bool glass: root.glassBlur || root.glassWallpaper
-    // How much canvas lies over the glass: the person's Tint, held to the floor where the ink still reads. Dark, the
-    // desktop behind is a black haze (his 11-16: "negro difuminado"), never the wallpaper's colour through a thin veil.
-    // Liquid holds the picture's light down itself, so its veil is thin enough for the lens to show.
     readonly property bool liquid: root.glassWallpaper && IrisStyle.liquidGlass
-    readonly property real veil: root.glass ? Math.max(root.light ? (root.liquid ? 0.42 : 0.5) : root.liquid ? 0.52 : 0.74, IrisStyle.glassTint) : 1
+    readonly property real veil: root.glass ? IrisStyle.glassTint : 1
 
     // The three columns, each a step apart as in the reference. Dark, the steps climb from the shell's surface toward
     // its raised one: the side rails a touch lighter than the middle. Light (Ink too), the ground sinks toward the
@@ -117,8 +114,17 @@ Singleton {
         }
         return root.ink
     }
-    // The open page's plate: its hue, quiet, as solid as the row hover (his 11-07: plates, never gradients).
-    readonly property color accentPlate: ColorUtils.applyAlpha(root.accent, root.light ? 0.13 : 0.16) // iris-literal: the open page's plate, Prism's own quiet wash
+    readonly property color accentPlate: root.wash(root.accent)
+    function wash(hue: color): color { return ColorUtils.applyAlpha(hue, root.light ? 0.13 : 0.16) } // iris-literal: a hue's quiet plate, Prism's own wash
+    function inkOf(hue: color): color {
+        const c = Qt.color(hue)
+        for (let step = 0; step <= 10; step++) {
+            const ink = ColorUtils.mix(root.ink, c, step / 10)
+            if (ColorUtils.contrastRatio(ink, root.rail) >= 4.5 && ColorUtils.contrastRatio(ink, root.canvas) >= 4.5) return ink
+        }
+        return root.ink
+    }
+    function voiceOf(hue: color): color { return IrisStyle.iconColour === "mono" ? root.ink : root.inkOf(IrisStyle.iconHue(hue)) }
 
     // Art stays dark in every scheme, like a record sleeve: the hero, the player, the glass card.
     readonly property color night: "#08080a" // iris-literal: the refraction's black, the same in every scheme

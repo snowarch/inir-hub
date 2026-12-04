@@ -14,10 +14,9 @@ Item {
     property var entry: ({ title: "", rows: [] })
     // The page's own head is bigger than a group's.
     property real size: PrismTheme.head
-    // The line under the name may run past the name's own width (a folder's tab holds the name; the line sits on the body).
-    property real lineWidth: root.width
-    // The folder's warm-up (PrismGroup.flash): the name takes the accent's ink with it.
     property real glow: 0
+    property color voice: PrismTheme.accentInk
+    readonly property real titleHeight: name.implicitHeight
 
     readonly property string title: String(root.entry?.title ?? "")
     readonly property var rows: Array.from(root.entry?.rows ?? [])
@@ -51,9 +50,10 @@ Item {
         width: parent.width - (root.masterSwitch ? toggle.width + PrismTheme.dp(16) : 0)
         spacing: PrismTheme.dp(3)
         PrismText {
+            id: name
             width: parent.width
             text: Translation.tr(root.title)
-            color: root.glow > 0 ? Qt.tint(PrismTheme.ink, Qt.alpha(PrismTheme.accentInk, root.glow)) : PrismTheme.ink
+            color: root.glow > 0 ? Qt.tint(PrismTheme.ink, Qt.alpha(root.voice, root.glow)) : PrismTheme.ink
             font.pixelSize: root.size
             font.weight: Font.DemiBold
             font.letterSpacing: -root.size * 0.012
@@ -63,7 +63,7 @@ Item {
         }
         PrismText {
             visible: text.length > 0
-            width: root.lineWidth
+            width: parent.width
             text: root.line
             color: PrismTheme.ink2
             font.pixelSize: PrismTheme.small
@@ -76,7 +76,7 @@ Item {
         id: toggle
         visible: root.masterSwitch
         anchors.right: parent.right
-        y: Math.max(0, Math.round((words.children[0].implicitHeight - height) / 2))
+        y: Math.max(0, Math.round((name.implicitHeight - height) / 2))
         checked: root.on
         enabled: root.masterSwitch && !PrismModel.locked(root.master)
         onToggled: value => PrismModel.write(root.master, value)

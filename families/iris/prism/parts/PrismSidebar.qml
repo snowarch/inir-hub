@@ -6,12 +6,11 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.iris.components
+import qs.modules.iris.style
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.model
 import qs.modules.iris.prism.controls
 
-// The left column, nothing in it but the way to a place: the search, the person (Home is theirs), every page under its
-// category, then the rows they pinned. The open page alone wears the accent.
 Item {
     id: root
     // A pinned row opens its page with the row lit.
@@ -67,6 +66,8 @@ Item {
         }
     }
     readonly property real side: PrismTheme.dp(14)
+    readonly property color pageHue: IrisStyle.iconHue(PrismModel.hueOf(PrismState.page))
+    readonly property color pageVoice: PrismTheme.voiceOf(PrismModel.hueOf(PrismState.page))
 
     // The search and the person stay put; only the pages scroll under them.
     Column {
@@ -102,7 +103,7 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 radius: PrismTheme.dp(12)
-                color: you.current ? PrismTheme.accentPlate : youArea.pressed ? PrismTheme.fillPress : youArea.containsMouse ? PrismTheme.fill : "transparent"
+                color: you.current ? PrismTheme.wash(IrisStyle.iconHue(PrismModel.hueOf("general"))) : youArea.pressed ? PrismTheme.fillPress : youArea.containsMouse ? PrismTheme.fill : "transparent"
                 Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
             }
             PrismAvatar {
@@ -128,7 +129,7 @@ Item {
                     width: parent.width
                     visible: face.name.length > 0
                     text: Translation.tr("Home")
-                    color: you.current ? PrismTheme.accentInk : PrismTheme.ink2
+                    color: you.current ? PrismTheme.voiceOf(PrismModel.hueOf("general")) : PrismTheme.ink2
                     font.pixelSize: PrismTheme.small
                 }
             }
@@ -180,7 +181,8 @@ Item {
             width: column.width
             height: selection.held?.line?.height ?? 0
             radius: PrismTheme.dp(10)
-            color: PrismTheme.accentPlate
+            color: PrismTheme.wash(root.pageHue)
+            Behavior on color { ColorAnimation { duration: PrismTheme.ms(200); easing.type: Easing.OutCubic } }
             opacity: selection.shown ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
             Behavior on y {
@@ -202,26 +204,27 @@ Item {
                     id: group
                     required property string modelData
                     readonly property var pages: PrismModel.inGroup(group.modelData)
-                    // The caption over the open page wears the accent's ink: where you stand, at two levels.
                     readonly property bool here: !PrismState.searching && group.pages.some(page => page.pageId === PrismState.page)
+                    readonly property bool captioned: !(group.pages.length === 1 && group.pages[0].name === group.modelData)
                     width: column.width
-                    // The chapter's name, in the ink and bold, with room above it: a chapter reads as a block by its space, with
-                    // no grey and no rule (his 11-21).
+                    visible: group.pages.length > 0
                     Item {
                         width: group.width
-                        height: caption.implicitHeight + PrismTheme.dp(26)
+                        height: group.captioned ? caption.implicitHeight + PrismTheme.dp(26) : PrismTheme.dp(8)
                         PrismText {
                             id: caption
+                            visible: group.captioned
                             x: PrismTheme.dp(10)
                             y: PrismTheme.dp(18)
                             width: parent.width - x - PrismTheme.dp(8)
                             text: Translation.tr(group.modelData)
-                            color: group.here ? PrismTheme.accentInk : PrismTheme.ink
+                            color: PrismTheme.voiceOf(PrismModel.chapterHue(group.modelData))
+                            opacity: group.here || !root.located ? 1 : 0.78
                             font.pixelSize: PrismTheme.small
                             font.weight: Font.Bold
                             font.letterSpacing: PrismTheme.small * 0.02
                             elide: Text.ElideRight
-                            Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+                            Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
                         }
                     }
                     Repeater {
@@ -238,6 +241,7 @@ Item {
                                 id: navLine
                                 width: place.width
                                 glyph: place.modelData.glyph
+                                tint: PrismModel.hueOf(place.modelData.pageId)
                                 text: Translation.tr(place.modelData.name)
                                 current: place.current
                                 plate: false
@@ -245,7 +249,6 @@ Item {
                                 inGroup: group.here || !root.located
                                 onClicked: PrismState.go(place.modelData.pageId)
                             }
-                            // The page's parts, threaded under its glyph: the ones on screen wear the accent's tick.
                             Item {
                                 id: parts
                                 readonly property bool open: place.current && root.subsections.length > 1
@@ -258,7 +261,7 @@ Item {
                                     y: PrismTheme.dp(4)
                                     width: 1
                                     height: Math.max(0, partList.implicitHeight - PrismTheme.dp(12))
-                                    color: PrismTheme.line
+                                    color: ColorUtils.applyAlpha(root.pageHue, 0.32)
                                 }
                                 Column {
                                     id: partList
@@ -288,7 +291,7 @@ Item {
                                                 width: PrismTheme.dp(3)
                                                 height: PrismTheme.dp(14)
                                                 radius: width / 2
-                                                color: PrismTheme.accent
+                                                color: root.pageHue
                                                 opacity: part.here ? 1 : 0
                                                 Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
                                             }
@@ -298,7 +301,7 @@ Item {
                                                 width: parent.width - x - (part.changed ? PrismTheme.dp(24) : PrismTheme.dp(8))
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 text: Translation.tr(part.modelData)
-                                                color: part.here ? PrismTheme.accentInk : partArea.containsMouse ? PrismTheme.ink : PrismTheme.inkNav
+                                                color: part.here ? root.pageVoice : partArea.containsMouse ? PrismTheme.ink : PrismTheme.inkNav
                                                 font.pixelSize: PrismTheme.body
                                                 font.weight: part.here ? Font.DemiBold : Font.Normal
                                                 Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
@@ -334,7 +337,6 @@ Item {
                 }
             }
 
-            // Rows the person keeps at hand, while there are any.
             Column {
                 id: pinned
                 width: column.width
@@ -355,6 +357,7 @@ Item {
                         required property var modelData
                         width: pinned.width
                         glyph: modelData.glyph
+                        tint: PrismModel.hueOf(modelData.page)
                         text: Translation.tr(modelData.label)
                         trailing: "close"
                         onClicked: root.reach(modelData)

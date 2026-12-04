@@ -1,12 +1,11 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.services
+import qs.modules.iris.style
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.model
 import qs.modules.iris.prism.controls
 
-// What a search names whole: a page or a group, as capsules that go there. A press opens it; Enter in the search
-// takes the first one.
 Column {
     id: root
     property var places: []
@@ -52,12 +51,12 @@ Column {
                     width: PrismTheme.dp(36)
                     height: width
                     radius: width / 2
-                    color: PrismTheme.keyQuiet
+                    color: PrismTheme.wash(IrisStyle.iconHue(PrismModel.hueOf(tile.modelData.page)))
                     PrismGlyph {
                         anchors.centerIn: parent
                         text: tile.modelData.glyph
                         iconSize: PrismTheme.dp(18)
-                        color: PrismTheme.ink
+                        color: PrismTheme.voiceOf(PrismModel.hueOf(tile.modelData.page))
                     }
                 }
                 Column {

@@ -246,6 +246,7 @@ JsonObject {
         property string settingsHost: "overlay"
         // Prism's side column (profile, Changes, Now Playing): "auto" gives the page its room, "open" or "closed" is the person's.
         property string settingsRail: "auto"
+        property list<string> settingsNav: ["hub", "look", "islandDock", "desk", "compositor", "tools", "media", "notifications", "devices", "lockLogin", "foot"]
         property list<string> settingsAside: ["profile", "page", "player"]
         property string settingsPlayer: "cover"
         // How iRiS Settings lays its page: "classic" or "folio" (a Design with its own page keeps it).

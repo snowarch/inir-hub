@@ -6,13 +6,10 @@ import qs.modules.common
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.controls
 
-// A glance the person put in the side column (iris.appearance.settingsAside): the day's weather, what comes next (the
-// calendar's events, then open tasks) or how the machine is doing. With nothing to say it is not there (`shown`).
 Item {
     id: root
     property string kind: "forecast"
     property bool active: true
-    readonly property bool shown: body.item?.shown ?? false
     implicitHeight: body.item?.implicitHeight ?? 0
 
     Loader {
@@ -42,8 +39,15 @@ Item {
             readonly property string high: String(sky.reading.tempMax ?? "")
             readonly property string low: String(sky.reading.tempMin ?? "")
             spacing: 0
-            Head { text: Weather.showVisibleCity ? Weather.visibleCity : Translation.tr("Forecast") }
+            Head { text: Weather.enabled && Weather.showVisibleCity ? Weather.visibleCity : Translation.tr("Forecast") }
+            PrismQuiet {
+                visible: !sky.shown
+                width: parent.width
+                glyph: Weather.enabled ? "hourglass_empty" : "cloud_off"
+                text: Weather.enabled ? Translation.tr("Loading…") : Translation.tr("Weather is off")
+            }
             Item {
+                visible: sky.shown
                 width: parent.width
                 height: PrismTheme.dp(48)
                 PrismGlyph {
@@ -91,7 +95,7 @@ Item {
                 }
             }
             Row {
-                visible: sky.hours.length > 0
+                visible: sky.shown && sky.hours.length > 0
                 width: parent.width
                 topPadding: PrismTheme.dp(8)
                 Repeater {
@@ -141,9 +145,14 @@ Item {
             readonly property var events: Events.getUpcomingEvents(7).slice(0, 3)
             readonly property var tasks: Array.from(Todo.list ?? []).map((task, index) => ({ content: String(task?.content ?? ""), done: task?.done === true, index: index }))
                 .filter(task => !task.done && task.content.length > 0).slice(0, 3)
-            readonly property bool shown: next.events.length + next.tasks.length > 0
             spacing: 0
             Head { text: Translation.tr("Up next") }
+            PrismQuiet {
+                visible: next.events.length + next.tasks.length === 0
+                width: parent.width
+                glyph: "event_available"
+                text: Translation.tr("No upcoming events")
+            }
             Repeater {
                 model: next.events
                 delegate: Item {
@@ -241,7 +250,6 @@ Item {
         id: vitals
         Column {
             id: machine
-            readonly property bool shown: true
             // Read only while the column is on screen.
             readonly property bool live: root.active
             onLiveChanged: machine.live ? ResourceUsage.keepAlive(machine) : ResourceUsage.releaseKeepAlive(machine)

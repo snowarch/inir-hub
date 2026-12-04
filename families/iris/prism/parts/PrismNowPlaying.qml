@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import qs
 import qs.services
 import qs.modules.common.functions
 import qs.modules.shared.mediaControls.components
@@ -7,9 +8,6 @@ import qs.modules.iris.components
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.controls
 
-// What is playing, in the side column. As the cover (iris.appearance.settingsPlayer: cover) it fills the card and a
-// frosted sheet holds the song, the scrubber and the transport; as the bar, one line on the cover's own blur. With
-// nothing playing it is not there at all (no filler).
 Item {
     id: root
     property bool active: true
@@ -18,7 +16,7 @@ Item {
     readonly property var player: MprisController.activePlayer
     readonly property bool playing: root.player !== null && media.effectiveTitle.length > 0
     readonly property real share: media.effectiveIsLive ? 1 : media.effectiveLength > 0 ? Math.min(1, media.effectivePosition / media.effectiveLength) : 0
-    implicitHeight: root.bar ? PrismTheme.dp(64) : width
+    implicitHeight: !root.playing ? PrismTheme.dp(60) : root.bar ? PrismTheme.dp(68) : width
 
     PlayerBase { id: media; player: root.player; positionUpdatesActive: root.active && root.playing }
 
@@ -69,9 +67,9 @@ Item {
             x: PrismTheme.dp(8)
             width: parent.width - PrismTheme.dp(16)
             // As tall as what it holds: no empty foot under the keys, and the cover keeps the rest.
-            height: Math.min(parent.height - PrismTheme.dp(16), song.implicitHeight + PrismTheme.dp(30))
+            height: Math.min(parent.height - PrismTheme.dp(16), song.implicitHeight + PrismTheme.dp(36))
             y: parent.height - height - PrismTheme.dp(8)
-            radius: PrismTheme.dp(18)
+            radius: PrismTheme.dp(20)
             color: Qt.rgba(0.07, 0.07, 0.09, 0.42) // iris-literal: Prism's own ink over its art, the same in every scheme
             // Glass catches light on its top edge only, brightest in the middle: a rim, never an outline.
             Rectangle {
@@ -134,9 +132,9 @@ Item {
             id: thumb
             x: PrismTheme.dp(10)
             anchors.verticalCenter: parent.verticalCenter
-            width: PrismTheme.dp(44)
+            width: PrismTheme.dp(48)
             height: width
-            radius: PrismTheme.dp(10)
+            radius: PrismTheme.dp(12)
             source: strip.visible ? media.displayedArtFilePath : ""
             decodeSize: width * 2
         }
@@ -167,8 +165,8 @@ Item {
             anchors.rightMargin: PrismTheme.dp(10)
             anchors.verticalCenter: parent.verticalCenter
             spacing: PrismTheme.dp(4)
-            PrismRound { overArt: true; solid: true; implicitWidth: PrismTheme.dp(34); glyph: media.effectiveIsPlaying ? "pause" : "play_arrow"; glyphSize: PrismTheme.dp(20); anchors.verticalCenter: parent.verticalCenter; onClicked: media.togglePlaying() }
-            PrismRound { overArt: true; implicitWidth: PrismTheme.dp(30); glyph: "skip_next"; enabled_: media.effectiveCanGoNext; anchors.verticalCenter: parent.verticalCenter; onClicked: media.next() }
+            PrismRound { overArt: true; solid: true; implicitWidth: PrismTheme.dp(38); glyph: media.effectiveIsPlaying ? "pause" : "play_arrow"; glyphSize: PrismTheme.dp(22); anchors.verticalCenter: parent.verticalCenter; onClicked: media.togglePlaying() }
+            PrismRound { overArt: true; implicitWidth: PrismTheme.dp(32); glyph: "skip_next"; enabled_: media.effectiveCanGoNext; anchors.verticalCenter: parent.verticalCenter; onClicked: media.next() }
         }
         Rectangle {
             anchors.bottom: parent.bottom
@@ -178,36 +176,74 @@ Item {
         }
     }
 
-    Rectangle { id: shape; anchors.fill: parent; radius: root.bar ? PrismTheme.dp(18) : PrismTheme.dp(22); visible: false; layer.enabled: true }
+    Rectangle { id: shape; anchors.fill: parent; radius: root.bar ? PrismTheme.dp(18) : PrismTheme.dp(24); visible: false; layer.enabled: true }
+
+    Item {
+        anchors.fill: parent
+        visible: !root.playing
+        Rectangle {
+            anchors.fill: parent
+            radius: PrismTheme.dp(18)
+            color: PrismTheme.fill
+        }
+        Rectangle {
+            id: rest
+            x: PrismTheme.dp(10)
+            anchors.verticalCenter: parent.verticalCenter
+            width: PrismTheme.dp(40)
+            height: width
+            radius: PrismTheme.dp(12)
+            color: PrismTheme.accentPlate
+            PrismGlyph {
+                anchors.centerIn: parent
+                text: "music_note"
+                iconSize: PrismTheme.dp(20)
+                color: PrismTheme.accentInk
+            }
+        }
+        PrismText {
+            anchors.left: rest.right
+            anchors.leftMargin: PrismTheme.dp(12)
+            anchors.right: parent.right
+            anchors.rightMargin: PrismTheme.dp(12)
+            anchors.verticalCenter: parent.verticalCenter
+            text: Translation.tr("Nothing playing")
+            color: PrismTheme.ink2
+            font.pixelSize: PrismTheme.body
+            font.weight: Font.Medium
+            elide: Text.ElideRight
+        }
+    }
     Rectangle { id: sheetShape; width: sheet.width; height: sheet.height; radius: sheet.radius; visible: false; layer.enabled: true }
 
     Column {
         id: song
         visible: art.visible
-        x: sheet.x + PrismTheme.dp(14)
-        y: sheet.y + PrismTheme.dp(15)
-        width: sheet.width - PrismTheme.dp(28)
-        spacing: PrismTheme.dp(2)
+        x: sheet.x + PrismTheme.dp(16)
+        y: sheet.y + PrismTheme.dp(18)
+        width: sheet.width - PrismTheme.dp(32)
+        spacing: PrismTheme.dp(3)
         PrismText {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: media.effectiveTitle
             color: PrismTheme.paper
-            font.pixelSize: PrismTheme.row
+            font.pixelSize: PrismTheme.head
             font.weight: Font.DemiBold
+            font.letterSpacing: -PrismTheme.head * 0.012
         }
         PrismText {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: media.effectiveArtist
-            color: Qt.rgba(1, 1, 1, 0.6) // iris-literal: Prism's own ink over its art, the same in every scheme
-            font.pixelSize: PrismTheme.small
+            color: Qt.rgba(1, 1, 1, 0.66) // iris-literal: Prism's own ink over its art, the same in every scheme
+            font.pixelSize: PrismTheme.body
         }
-        Item { width: 1; height: PrismTheme.dp(8) }
+        Item { width: 1; height: PrismTheme.dp(10) }
         // The scrubber, its times at each end.
         Item {
             width: parent.width
-            height: PrismTheme.dp(14)
+            height: PrismTheme.dp(18)
             PrismText { id: at; anchors.verticalCenter: parent.verticalCenter; text: StringUtils.friendlyTimeForSeconds(media.effectivePosition); figures: true; color: Qt.rgba(1, 1, 1, 0.6); font.pixelSize: PrismTheme.caption * 0.9 } // iris-literal: Prism's own ink over its art, the same in every scheme
             PrismText { id: total; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: media.lengthText; figures: true; color: Qt.rgba(1, 1, 1, 0.6); font.pixelSize: PrismTheme.caption * 0.9 } // iris-literal: Prism's own ink over its art, the same in every scheme
             Rectangle {
@@ -215,26 +251,29 @@ Item {
                 anchors.left: at.right; anchors.leftMargin: PrismTheme.dp(8)
                 anchors.right: total.left; anchors.rightMargin: PrismTheme.dp(8)
                 anchors.verticalCenter: parent.verticalCenter
-                height: PrismTheme.dp(3)
+                height: seek.containsMouse || seek.pressed ? PrismTheme.dp(6) : PrismTheme.dp(4)
                 radius: height / 2
                 color: Qt.rgba(1, 1, 1, 0.22) // iris-literal: Prism's own ink over its art, the same in every scheme
+                Behavior on height { NumberAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
                 Rectangle { width: Math.round(parent.width * root.share * 2) / 2; height: parent.height; radius: parent.radius; color: PrismTheme.paper }
                 MouseArea {
+                    id: seek
                     anchors.fill: parent
                     anchors.margins: -PrismTheme.dp(6)
+                    hoverEnabled: true
                     enabled: media.effectiveCanSeek
                     cursorShape: Qt.PointingHandCursor
                     onClicked: mouse => media.seek(media.effectiveLength * Math.max(0, Math.min(1, (mouse.x - PrismTheme.dp(6)) / bar.width)))
                 }
             }
         }
-        Item { width: 1; height: PrismTheme.dp(6) }
+        Item { width: 1; height: PrismTheme.dp(8) }
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: PrismTheme.dp(14)
-            PrismRound { overArt: true; glyph: "skip_previous"; enabled_: media.effectiveCanGoPrevious; anchors.verticalCenter: parent.verticalCenter; onClicked: media.previous() }
-            PrismRound { overArt: true; solid: true; implicitWidth: PrismTheme.dp(38); glyph: media.effectiveIsPlaying ? "pause" : "play_arrow"; glyphSize: PrismTheme.dp(22); onClicked: media.togglePlaying() }
-            PrismRound { overArt: true; glyph: "skip_next"; enabled_: media.effectiveCanGoNext; anchors.verticalCenter: parent.verticalCenter; onClicked: media.next() }
+            spacing: PrismTheme.dp(20)
+            PrismRound { overArt: true; implicitWidth: PrismTheme.dp(38); glyph: "skip_previous"; glyphSize: PrismTheme.dp(22); enabled_: media.effectiveCanGoPrevious; anchors.verticalCenter: parent.verticalCenter; onClicked: media.previous() }
+            PrismRound { overArt: true; solid: true; implicitWidth: PrismTheme.dp(48); glyph: media.effectiveIsPlaying ? "pause" : "play_arrow"; glyphSize: PrismTheme.dp(28); onClicked: media.togglePlaying() }
+            PrismRound { overArt: true; implicitWidth: PrismTheme.dp(38); glyph: "skip_next"; glyphSize: PrismTheme.dp(22); enabled_: media.effectiveCanGoNext; anchors.verticalCenter: parent.verticalCenter; onClicked: media.next() }
         }
     }
 }

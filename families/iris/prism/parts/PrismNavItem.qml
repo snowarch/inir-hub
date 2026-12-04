@@ -2,18 +2,15 @@ import QtQuick
 import qs.services
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.controls
+import qs.modules.iris.components
+import qs.modules.iris.style
 
-// One sidebar line: its glyph and its name, nothing behind them. Where you stand reads at three levels (his 11-20: "no se
-// sabe dónde se está"): the open page alone wears the person's accent (its glyph filled with it, a quiet plate of it,
-// its name in full ink a step larger, his 11-19 "un pequeño zoom"); the other pages of its chapter keep a name's weight;
-// the rest are lighter, never greyer, and no glyph sits on a key (his 11-21: the keys and the grey read as one muted
-// block). Pointed, a line takes Prism's quiet fill.
 Item {
     id: root
     property string glyph: "circle"
+    property color tint: PrismTheme.accent
     property string text: ""
     property bool current: false
-    // In the open page's chapter (or nothing is open): a name's weight and the glyph in full ink. Elsewhere, lighter.
     property bool inGroup: true
     property string trailing: ""   // a glyph on the right, shown on hover (a pin's remove)
     // Something on the page differs from iNiR's (his 11-21: the dot that said where the changes were): a small dot at the
@@ -32,30 +29,27 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: PrismTheme.dp(10)
-        color: root.current && root.plate ? PrismTheme.accentPlate : area.pressed ? PrismTheme.fillPress
+        color: root.current && root.plate ? PrismTheme.wash(IrisStyle.iconHue(root.tint)) : area.pressed ? PrismTheme.fillPress
             : root.pointed && !root.current ? PrismTheme.fill : "transparent"
         Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
     }
-    // The glyph on the line itself, in a box of one width so every name starts on the same pixel.
     Item {
         id: icon
         x: PrismTheme.dp(8)
         anchors.verticalCenter: parent.verticalCenter
         width: PrismTheme.dp(22)
         height: width
-        // Chosen, the glyph lands: a short pop as it takes the accent.
         SequentialAnimation {
             id: pop
             NumberAnimation { target: icon; property: "scale"; to: 0.8; duration: PrismTheme.ms(70); easing.type: Easing.OutQuad }
             NumberAnimation { target: icon; property: "scale"; to: 1; duration: PrismTheme.ms(300); easing.type: Easing.OutBack; easing.overshoot: 2.4 }
         }
-        PrismGlyph {
-            anchors.centerIn: parent
-            text: root.glyph
-            filled: root.current
-            iconSize: PrismTheme.dp(19)
-            color: root.current ? PrismTheme.accentInk : root.inGroup || root.pointed ? PrismTheme.ink : PrismTheme.inkNav
-            Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+        IrisSquircle {
+            anchors.fill: parent
+            tint: root.tint
+            glyph: root.glyph
+            opacity: root.current || root.inGroup || root.pointed ? 1 : 0.72
+            Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
         }
     }
     PrismText {

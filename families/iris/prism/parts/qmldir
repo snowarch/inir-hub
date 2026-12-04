@@ -9,6 +9,7 @@ PrismGroupHead 1.0 PrismGroupHead.qml
 PrismSection 1.0 PrismSection.qml
 PrismRow 1.0 PrismRow.qml
 PrismPlaces 1.0 PrismPlaces.qml
+PrismFound 1.0 PrismFound.qml
 PrismIslandFaces 1.0 PrismIslandFaces.qml
 PrismHome 1.0 PrismHome.qml
 PrismHomeHero 1.0 PrismHomeHero.qml
@@ -19,9 +20,9 @@ PrismLockHero 1.0 PrismLockHero.qml
 PrismLoginHero 1.0 PrismLoginHero.qml
 PrismDisplayHero 1.0 PrismDisplayHero.qml
 PrismDeskHero 1.0 PrismDeskHero.qml
-PrismSheet 1.0 PrismSheet.qml
 PrismTile 1.0 PrismTile.qml
 PrismLead 1.0 PrismLead.qml
 PrismAside 1.0 PrismAside.qml
 PrismNowPlaying 1.0 PrismNowPlaying.qml
 PrismGlance 1.0 PrismGlance.qml
+PrismQuiet 1.0 PrismQuiet.qml
