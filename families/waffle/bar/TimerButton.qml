@@ -1,6 +1,7 @@
 import qs
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
@@ -14,6 +15,9 @@ BarButton {
     readonly property bool countdownActive: TimerService?.countdownRunning ?? false
     readonly property bool stopwatchActive: TimerService?.stopwatchRunning ?? false
     readonly property bool anyActive: pomodoroActive || countdownActive || stopwatchActive
+    readonly property string output: root.QsWindow.window?.screen?.name ?? ""
+    readonly property bool covered: root.output.length > 0 && !NiriService.inOverview
+        && GameMode.hasFullscreenOnOutput(root.output)
 
     readonly property string timeText: {
         if (pomodoroActive) {
@@ -76,11 +80,14 @@ BarButton {
             spacing: 6
 
             FluentIcon {
+                id: timerIcon
                 anchors.verticalCenter: parent.verticalCenter
                 icon: root.iconName
 
                 SequentialAnimation on opacity {
-                    running: root.pomodoroActive && !(TimerService?.pomodoroBreak ?? false)
+                    running: root.visible && !root.covered && Looks.transition.enabled
+                        && root.pomodoroActive && !(TimerService?.pomodoroBreak ?? false)
+                    onStopped: timerIcon.opacity = 1
                     loops: Animation.Infinite
                     NumberAnimation { to: 0.5; duration: 800; easing.type: Easing.InOutSine }
                     NumberAnimation { to: 1.0; duration: 800; easing.type: Easing.InOutSine }
