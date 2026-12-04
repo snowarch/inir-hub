@@ -1,4 +1,6 @@
 #version 440
+// A ruler: ticks along one line, lit up to the level, and the needle where it stands. Ticks near `pointer` stand
+// taller while `lift` holds it. `gap` is the room from one tick to the next.
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {
@@ -7,43 +9,39 @@ layout(std140, binding = 0) uniform buf {
     vec2 box;
     float level;
     float ticks;
+    float gap;
     float lead;
+    float pointer;
     float lift;
     float needle;
     float unit;
     float px;
-    vec4 trackColor;
     vec4 tickColor;
     vec4 fillColor;
-    vec4 thumbColor;
 };
 
-float roundMask(vec2 p, vec2 center, float radius) {
-    float d = length(p - center) - radius;
+float bar(vec2 p, float x, float halfWidth, float height) {
+    vec2 q = abs(p - vec2(x, box.y * 0.5)) - vec2(halfWidth, height * 0.5) + halfWidth;
+    float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - halfWidth;
     return 1.0 - smoothstep(-px * 0.5, px * 0.5, d);
-}
-
-vec4 over(vec4 back, vec4 front, float mask) {
-    return front * mask + back * (1.0 - front.a * mask);
 }
 
 void main() {
     vec2 p = qt_TexCoord0 * box;
-    float y = box.y * 0.5;
-    float end = box.x - lead;
-    float at = mix(lead, end, level);
-    float gap = (end - lead) / ticks;
+    float at = lead + level * ticks * gap;
+    vec4 color = vec4(0.0);
+
     float n = clamp(floor((p.x - lead) / gap + 0.5), 0.0, ticks);
     float x = lead + n * gap;
-    float stem = (mod(n, ticks * 0.25) < 0.5 ? 3.3 : 1.8) * unit;
-    float mark = roundMask(p, vec2(x, clamp(p.y, y - stem, y + stem)), 0.65 * unit);
-    float hasFill = step(0.0001, level);
-    vec4 color = mix(tickColor, fillColor * 0.68, hasFill * step(x, at)) * mark;
+    bool major = mod(n, 5.0) < 0.5;
+    float reach = exp(-pow((x - pointer) / (gap * 3.2), 2.0)) * lift;
+    float height = box.y * min(0.94, (major ? 0.62 : 0.36) + reach * 0.4);
+    float tick = bar(p, x, unit, height);
+    float on = needle > 0.0 ? step(x, at - unit) : step(n / ticks, level) * step(0.0001, level);
+    float clear = needle > 0.0 ? smoothstep(unit * 2.0, unit * 4.5, abs(x - at)) : 1.0;
+    color = mix(tickColor, fillColor, on) * tick * clear;
 
-    float rail = (1.65 + 0.5 * lift) * unit;
-    color = over(color, trackColor, roundMask(p, vec2(clamp(p.x, lead, end), y), rail));
-    color = over(color, fillColor, roundMask(p, vec2(clamp(p.x, lead, at), y), rail) * hasFill);
-
-    float thumb = roundMask(p, vec2(at, y), (4.2 + 0.9 * lift) * unit) * needle;
-    fragColor = over(color, thumbColor, thumb) * qt_Opacity;
+    float hand = bar(p, at, unit * 1.9, box.y) * needle;
+    color = mix(color, fillColor, hand);
+    fragColor = color * qt_Opacity;
 }
