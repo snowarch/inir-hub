@@ -120,6 +120,7 @@
   "preview": "preview.webp",
   "permissions": [
     "process",
+    "network",
     "files"
   ]
 }
