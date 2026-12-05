@@ -1,142 +1,62 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
 import Quickshell
-import Quickshell.Widgets
 import qs.services
-import qs.modules.common
-import qs.modules.common.widgets
-import qs.modules.common.functions
 import qs.modules.waffle.looks
-import qs.modules.waffle.bar
 
-BarPopup {
+Item {
     id: root
-    required property QsMenuHandle trayItemMenuHandle
-    
-    closeOnFocusLost: true
-    closeOnHoverLost: true
-    padding: 2
-    visualMargin: 8
 
-    content: Item {
-        implicitWidth: Math.min(stackView.implicitWidth, 220)
-        implicitHeight: stackView.implicitHeight
+    property QsMenuHandle handle: null
+    property var trail: []
+    property bool live: false
+    readonly property bool open: menu.open
+    readonly property var shownMenu: root.trail.length > 0 ? root.trail[root.trail.length - 1] : root.handle
 
-        StackView {
-            id: stackView
-            anchors.fill: parent
-            pushEnter: NoAnim {}
-            pushExit: NoAnim {}
-            popEnter: NoAnim {}
-            popExit: NoAnim {}
-
-            implicitWidth: currentItem?.implicitWidth ?? 100
-            implicitHeight: currentItem?.implicitHeight ?? 50
-
-            initialItem: SubMenu {
-                handle: root.trayItemMenuHandle
+    function popupFrom(item: Item): void {
+        root.trail = []
+        release.stop()
+        root.live = true
+        menu.popupFrom(item)
+    }
+    function close(): void {
+        menu.close()
+    }
+    function rowsOf(entries: var): var {
+        const rows = entries.map(entry => entry.isSeparator ? { line: true } : {
+            label: entry.text,
+            image: entry.icon,
+            enabled: entry.enabled,
+            checked: entry.buttonType === QsMenuButtonType.None ? undefined : entry.checkState !== Qt.Unchecked,
+            more: entry.hasChildren,
+            keep: true,
+            run: () => {
+                if (entry.hasChildren) {
+                    root.trail = [...root.trail, entry]
+                } else {
+                    entry.triggered()
+                    menu.close()
+                }
             }
-        }
-
-        // Beside stackView: a submenu it makes finds stackView from here.
-        Component {
-            id: subMenuComponent
-            SubMenu {}
-        }
+        })
+        if (root.trail.length === 0) return rows
+        return [{ label: Translation.tr("Back"), icon: "arrow_back", back: true, keep: true, run: () => root.trail = root.trail.slice(0, -1) }, { line: true }, ...rows]
     }
 
-    component NoAnim: Transition {
-        NumberAnimation { duration: 0 }
+    QsMenuOpener {
+        id: opener
+        menu: root.live ? root.shownMenu : null
     }
-
-    component SubMenu: ColumnLayout {
-        id: submenu
-        required property QsMenuHandle handle
-        property bool isSubMenu: false
-        property bool shown: false
-        opacity: shown ? 1 : 0
-
-        Behavior on opacity {
-            animation: NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
-        }
-
-        Component.onCompleted: shown = true
-        StackView.onActivating: shown = true
-        StackView.onDeactivating: shown = false
-        StackView.onRemoved: destroy()
-
-        QsMenuOpener {
-            id: menuOpener
-            menu: submenu.handle
-        }
-
-        spacing: 0
-
-        // Back button for submenus
-        Loader {
-            Layout.fillWidth: true
-            visible: submenu.isSubMenu
-            active: visible
-            sourceComponent: WButton {
-                inset: 2
-                icon.name: "chevron-left"
-                text: Translation.tr("Back")
-                onClicked: stackView.pop()
-            }
-        }
-
-        Repeater {
-            id: menuEntriesRepeater
-            property bool iconColumnNeeded: {
-                for (let i = 0; i < menuOpener.children.values.length; i++) {
-                    if (menuOpener.children.values[i].icon.length > 0)
-                        return true;
-                }
-                return false;
-            }
-            property bool specialInteractionColumnNeeded: {
-                for (let i = 0; i < menuOpener.children.values.length; i++) {
-                    if (menuOpener.children.values[i].buttonType !== QsMenuButtonType.None)
-                        return true;
-                }
-                return false;
-            }
-            model: menuOpener.children
-            delegate: Loader {
-                required property QsMenuEntry modelData
-                Layout.fillWidth: true
-                
-                sourceComponent: modelData.isSeparator ? separatorComponent : menuEntryComponent
-                
-                Component {
-                    id: separatorComponent
-                    Rectangle {
-                        height: 1
-                        color: Looks.colors.bg0Border
-                        Layout.fillWidth: true
-                        Layout.topMargin: 4
-                        Layout.bottomMargin: 4
-                    }
-                }
-                
-                Component {
-                    id: menuEntryComponent
-                    WaffleTrayMenuEntry {
-                        forceIconColumn: menuEntriesRepeater.iconColumnNeeded
-                        forceSpecialInteractionColumn: menuEntriesRepeater.specialInteractionColumnNeeded
-                        menuEntry: modelData
-
-                        onDismiss: root.close()
-                        onOpenSubmenu: handle => {
-                            stackView.push(subMenuComponent.createObject(null, {
-                                handle: handle,
-                                isSubMenu: true
-                            }));
-                        }
-                    }
-                }
-            }
-        }
+    Timer {
+        id: release
+        interval: Lattice.slow + 100
+        onTriggered: root.live = false
+    }
+    LContextMenu {
+        id: menu
+        namespace: "waffle-tray-menu"
+        rows: root.live ? root.rowsOf(opener.children?.values ?? []) : []
+        onClosed: release.restart()
     }
 }

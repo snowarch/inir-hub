@@ -1,67 +1,47 @@
 import QtQuick
-import QtQuick.Layouts
-import qs
 import qs.services
 import qs.modules.common
-import qs.modules.common.widgets
 import qs.modules.waffle.looks
 import qs.modules.waffle.state
 
 BarButton {
     id: root
 
-    leftInset: 8
-    rightInset: 8
-    implicitWidth: contentRow.implicitWidth + leftInset + rightInset + 8
-    readonly property string locationText: Weather.visibleCity
-    readonly property string secondaryText: locationText || root.weatherDescription
+    readonly property string description: Weather.describeWeather(Weather.data?.wCode ?? "113")
 
+    checked: WaffleState.widgetsOpen
+    contentWidth: row.implicitWidth
+    tip: Weather.showVisibleCity ? Weather.visibleCity : root.description
     onClicked: {
         Weather.getData()
         WaffleState.widgetsOpen = !WaffleState.widgetsOpen
     }
 
-    contentItem: RowLayout {
-        id: contentRow
-        spacing: 8
+    Row {
+        id: row
         anchors.centerIn: parent
+        spacing: Lattice.space3
 
-        MaterialSymbol {
+        LGlyph {
+            anchors.verticalCenter: parent.verticalCenter
             text: Icons.getWeatherIcon(Weather.data?.wCode, Weather.isNightNow()) ?? "cloud"
-            iconSize: 20
-            color: Looks.colors.fg
-            Layout.alignment: Qt.AlignVCenter
+            size: Lattice.s(24)
+            color: Lattice.text
         }
-
         Column {
-            width: 92
-            spacing: 0
-            Layout.alignment: Qt.AlignVCenter
-
-            WText {
-                width: parent.width
+            anchors.verticalCenter: parent.verticalCenter
+            LText {
+                width: Math.min(implicitWidth, Lattice.s(120))
                 text: Weather.data?.temp ?? "--°"
-                font.pixelSize: Looks.font.pixelSize.normal
-                font.weight: Font.Medium
-                color: Looks.colors.fg
-                elide: Text.ElideRight
+                strong: true
+                tabular: true
             }
-
-            WText {
-                width: parent.width
-                text: root.secondaryText
-                font.pixelSize: Looks.font.pixelSize.tiny
-                color: Looks.colors.subfg
-                elide: Text.ElideRight
+            LText {
+                width: Math.min(implicitWidth, Lattice.s(120))
+                text: Weather.visibleCity || root.description
+                kind: "caption"
+                color: Lattice.textSecondary
             }
         }
-    }
-
-    // Weather description based on code
-    readonly property string weatherDescription: Weather.describeWeather(Weather.data?.wCode ?? "113")
-
-    BarToolTip {
-        barExtraVisibleCondition: root.shouldShowTooltip
-        text: Weather.showVisibleCity ? Weather.visibleCity : root.weatherDescription
     }
 }

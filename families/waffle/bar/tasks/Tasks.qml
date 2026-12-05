@@ -1,89 +1,66 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.services
-import qs.modules.common
 import qs.modules.waffle.looks
 
-MouseArea {
+Item {
     id: root
 
+    readonly property var pinned: TaskbarApps.apps.filter(app => app.pinned && app.toplevels.length === 0)
+    readonly property var running: TaskbarApps.apps.filter(app => app.toplevels.length > 0)
+    readonly property bool hovered: hover.hovered
+
     Layout.fillHeight: true
-    implicitHeight: row.implicitHeight
     implicitWidth: row.implicitWidth
-    hoverEnabled: true
-    
-    readonly property var pinnedApps: TaskbarApps.apps.filter(app => app.pinned && app.toplevels.length === 0)
-    readonly property var runningApps: TaskbarApps.apps.filter(app => app.toplevels.length > 0)
-    
-    // Signal to close all context menus before opening a new one
-    signal closeAllContextMenus()
+    implicitHeight: row.implicitHeight
 
-    function showPreviewPopup(appEntry, button) {
-        previewPopup.show(appEntry, button);
-    }
+    HoverHandler { id: hover }
 
-    Behavior on implicitWidth {
-        animation: NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
-    }
-
-    // Apps row
     RowLayout {
         id: row
-        anchors {
-            top: parent.top
-            bottom: parent.bottom
-        }
-        spacing: 0
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        spacing: Lattice.space1
 
         Repeater {
             model: ScriptModel {
                 objectProp: "appId"
-                values: root.pinnedApps
+                values: root.pinned
             }
             delegate: TaskAppButton {
                 required property var modelData
                 appEntry: modelData
-                tasksParent: root
-
-                onHoverPreviewRequested: {
-                    root.showPreviewPopup(appEntry, this)
-                }
-                onHoverPreviewDismissed: {
-                    previewPopup.close()
-                }
+                preview: popup
             }
         }
 
-        WTaskbarSeparator {
-            visible: root.pinnedApps.length > 0 && root.runningApps.length > 0
+        LDivider {
+            vertical: true
+            Layout.alignment: Qt.AlignVCenter
+            Layout.leftMargin: Lattice.space2
+            Layout.rightMargin: Lattice.space2
+            visible: root.pinned.length > 0 && root.running.length > 0
         }
 
         Repeater {
             model: ScriptModel {
                 objectProp: "appId"
-                values: root.runningApps
+                values: root.running
             }
             delegate: TaskAppButton {
                 required property var modelData
                 appEntry: modelData
-                tasksParent: root
-
-                onHoverPreviewRequested: {
-                    root.showPreviewPopup(appEntry, this)
-                }
-                onHoverPreviewDismissed: {
-                    previewPopup.close()
-                }
+                preview: popup
             }
         }
     }
 
-    // Previews popup
     TaskPreview {
-        id: previewPopup
-        tasksHovered: root.containsMouse
+        id: popup
+        tasksHovered: root.hovered
         anchor.window: root.QsWindow.window
     }
-
 }

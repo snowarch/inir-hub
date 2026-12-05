@@ -1,197 +1,130 @@
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
+import Quickshell.Widgets
 import qs.services
-import qs.modules.common
-import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.waffle.looks
-import qs.modules.waffle.bar
-import Quickshell
 
-Button {
+Item {
     id: root
 
     required property var toplevel
-    property real previewWidthConstraint: Looks.dp(200)
-    property real previewHeightConstraint: Looks.dp(110)
-    // Whether the preview is on screen: only then does the window stream.
     property bool live: false
-    padding: Looks.dp(5)
-    Layout.fillHeight: true
+    readonly property int windowId: root.toplevel?.niriWindowId || (NiriService.findNiriWindow(root.toplevel)?.niriWindow?.id ?? -1)
+    readonly property string appId: root.toplevel?.appId ?? ""
+    property string still: ""
 
-    // Get Niri window ID from toplevel for WindowPreviewService
-    readonly property int niriWindowId: {
-        if (!root.toplevel) return -1
-        if (root.toplevel.niriWindowId)
-            return root.toplevel.niriWindowId
-        const match = NiriService.findNiriWindow(root.toplevel)
-        return match?.niriWindow?.id ?? -1
+    function focus(): void {
+        if (CompositorService.isNiri && root.windowId > 0) NiriService.focusWindow(root.windowId)
+        else root.toplevel?.activate()
+    }
+    function shut(): void {
+        if (CompositorService.isNiri && root.windowId > 0) NiriService.closeWindow(root.windowId)
+        else root.toplevel?.close()
+    }
+    function fetch(): void {
+        if (root.windowId <= 0) return
+        const url = WindowPreviewService.getPreviewUrl(root.windowId)
+        if (url) root.still = url
     }
 
-    onClicked: {
-        if (CompositorService.isNiri && root.niriWindowId > 0) {
-            NiriService.focusWindow(root.niriWindowId)
-        } else {
-            root.toplevel?.activate()
+    implicitWidth: Lattice.s(200) + Lattice.space2 * 2
+    implicitHeight: head.height + Lattice.s(110) + Lattice.space2 * 3
+    Accessible.role: Accessible.Button
+    Accessible.name: root.toplevel?.title ?? ""
+    Accessible.onPressAction: root.focus()
+    Component.onCompleted: Qt.callLater(root.fetch)
+
+    Connections {
+        target: WindowPreviewService
+        function onPreviewUpdated(updatedId: int): void {
+            if (updatedId === root.windowId) root.fetch()
+        }
+        function onCaptureComplete(): void {
+            root.fetch()
         }
     }
 
-    background: Rectangle {
-        id: background
-        radius: Looks.radius.medium
-        color: root.down ? Looks.colors.bg2Active : (root.hovered ? Looks.colors.bg2Hover : ColorUtils.transparentize(Looks.colors.bg2))
-        Behavior on color {
-            animation: ColorAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.ultraFast : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
-        }
-    }
-
-    contentItem: ColumnLayout {
-        id: contentItem
+    Rectangle {
         anchors.fill: parent
-        anchors.margins: root.padding
-        spacing: 5
+        radius: Lattice.radiusCard
+        color: pointer.held ? Lattice.subtlePressed : pointer.hovered ? Lattice.subtleHover : "transparent"
+        Behavior on color { ColorAnimation { duration: Lattice.quick } }
+    }
 
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.fillHeight: false
-            spacing: Looks.dp(8)
+    LPointer {
+        id: pointer
+        anchors.fill: parent
+        onClicked: root.focus()
+    }
 
-            WAppIcon {
-                id: appIcon
-                Layout.leftMargin: Looks.radius.large - root.padding + Looks.dp(2)
-                Layout.alignment: Qt.AlignVCenter
-                iconName: root.toplevel ? AppSearch.guessIcon(root.toplevel.appId) : ""
-                implicitSize: Looks.dp(16)
-            }
+    Item {
+        id: head
+        x: Lattice.space2
+        y: Lattice.space2
+        width: parent.width - Lattice.space2 * 2
+        height: Lattice.controlHeight
 
-            Item {
-                id: appTitleContainer
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                implicitHeight: closeButton.implicitHeight
-                WText {
-                    id: appTitleText
-                    anchors.fill: parent
-                    text: root.toplevel?.title ?? ""
-                    elide: Text.ElideRight
-                    font.pixelSize: Looks.font.pixelSize.large
-                    font.weight: Looks.font.weight.thin
-                    color: Looks.colors.fg1
-                }
-            }
-
-            WindowCloseButton {
-                id: closeButton
-            }
+        LAppIcon {
+            id: badge
+            x: Lattice.space2
+            anchors.verticalCenter: parent.verticalCenter
+            appId: root.appId
+            size: Lattice.iconSize
+            monochrome: false
         }
-
-        Loader {
-            id: previewLoader
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.margins: Looks.radius.large - root.padding
-            Layout.topMargin: 0
-
-            sourceComponent: Item {
-                id: previewContainer
-                implicitWidth: root.previewWidthConstraint
-                implicitHeight: root.previewHeightConstraint
-
-                // Fallback icon when preview not available
-                WAppIcon {
-                    anchors.centerIn: parent
-                    visible: !previewImage.hasPreview && !liveShot.streaming
-                    iconName: root.toplevel ? AppSearch.guessIcon(root.toplevel.appId) : ""
-                    implicitSize: Looks.dp(64)
-                    opacity: 0.5
-                }
-
-                // Window preview using WindowPreviewService (works with Niri)
-                Image {
-                    id: previewImage
-                    anchors.fill: parent
-                    property string previewUrl: ""
-                    property bool hasPreview: status === Image.Ready
-
-                    source: previewUrl
-                    asynchronous: true
-                    fillMode: Image.PreserveAspectFit
-                    smooth: true
-                    mipmap: true
-                    visible: hasPreview && !liveShot.streaming
-                    opacity: hasPreview ? 1 : 0
-
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: Looks.transition.enabled
-                                ? Looks.transition.duration.normal : 0
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Looks.transition.easing.bezierCurve.standard
-                        }
-                    }
-
-                    // Listen for preview updates from WindowPreviewService
-                    Connections {
-                        target: WindowPreviewService
-                        function onPreviewUpdated(updatedId: int): void {
-                            if (updatedId === root.niriWindowId) {
-                                previewImage.previewUrl = WindowPreviewService.getPreviewUrl(updatedId)
-                            }
-                        }
-                        function onCaptureComplete(): void {
-                            if (root.niriWindowId > 0) {
-                                const url = WindowPreviewService.getPreviewUrl(root.niriWindowId)
-                                if (url) previewImage.previewUrl = url
-                            }
-                        }
-                    }
-
-                    Component.onCompleted: {
-                        WindowPreviewService.initialize()
-                        if (root.niriWindowId > 0) {
-                            Qt.callLater(() => {
-                                const url = WindowPreviewService.getPreviewUrl(root.niriWindowId)
-                                if (url) previewImage.previewUrl = url
-                            })
-                        }
-                    }
-                }
-
-                // The window itself, streamed over the still while the preview is open.
-                LiveWindowCapture {
-                    id: liveShot
-                    anchors.fill: parent
-                    windowId: root.niriWindowId
-                    active: root.live
-                    fillMode: Image.PreserveAspectFit
-                    radius: Looks.radius.medium
-                }
-
-                // Rounded corners mask
-                layer.enabled: previewImage.hasPreview || liveShot.streaming
-                layer.effect: OpacityMask {
-                    maskSource: Rectangle {
-                        width: previewContainer.width
-                        height: previewContainer.height
-                        radius: Looks.radius.medium
-                    }
-                }
-            }
+        LText {
+            anchors.left: badge.right
+            anchors.leftMargin: Lattice.space3
+            anchors.right: shut.visible ? shut.left : parent.right
+            anchors.rightMargin: Lattice.space2
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.toplevel?.title ?? ""
+            kind: "caption"
+            elide: Text.ElideRight
+        }
+        LButton {
+            id: shut
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            visible: pointer.hovered || shut.hovered
+            kind: "subtle"
+            icon: "dismiss"
+            tip: Translation.tr("Close window")
+            onClicked: root.shut()
         }
     }
 
-    component WindowCloseButton: CloseButton {
-        visible: root.hovered
-        Layout.leftMargin: Looks.dp(4)
-        radius: Looks.radius.large - root.padding
-        onClicked: {
-            if (CompositorService.isNiri && root.niriWindowId > 0) {
-                NiriService.closeWindow(root.niriWindowId)
-            } else {
-                root.toplevel?.close()
-            }
+    ClippingRectangle {
+        x: Lattice.space2
+        y: head.y + head.height + Lattice.space2
+        width: Lattice.s(200)
+        height: Lattice.s(110)
+        radius: Lattice.radiusSmall
+        color: "transparent"
+
+        LAppIcon {
+            anchors.centerIn: parent
+            visible: picture.status !== Image.Ready && !stream.streaming
+            appId: root.appId
+            size: Lattice.s(48)
+            monochrome: false
+            opacity: 0.5
+        }
+        Image {
+            id: picture
+            anchors.fill: parent
+            visible: status === Image.Ready && !stream.streaming
+            source: root.still
+            asynchronous: true
+            fillMode: Image.PreserveAspectFit
+            mipmap: true
+        }
+        LiveWindowCapture {
+            id: stream
+            anchors.fill: parent
+            windowId: root.windowId
+            active: root.live
+            fillMode: Image.PreserveAspectFit
         }
     }
 }

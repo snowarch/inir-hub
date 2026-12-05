@@ -1,6 +1,8 @@
 .pragma library
 
 var fluent = {
+    "clear_day": "weather-sunny", "cloudy_snowing": "weather-snow", "foggy": "weather-fog", "weather_hail": "weather-hail-day",
+    "weather_snowy": "weather-snow",
     "access_time": "clock", "ac_unit": "weather-snowflake", "account_circle": "person-circle", "add": "add",
     "add_a_photo": "image-add", "add_box": "add-circle", "add_circle": "add-circle", "add_reaction": "emoji-add",
     "add_to_photos": "image-add", "ads_click": "cursor-click", "air": "weather-squalls", "album": "album",
@@ -74,7 +76,7 @@ var fluent = {
     "storage": "storage", "storm": "weather-squalls", "stylus": "pen", "sunny": "weather-sunny",
     "swap_horiz": "arrow-swap", "sync": "arrow-sync", "tab": "tab-desktop", "tablet": "tablet", "tag": "tag",
     "task": "clipboard-task", "task_alt": "checkmark-circle", "terminal": "window-console", "text_fields": "text-font",
-    "text_format": "text-font", "thermostat": "temperature", "thunderstorm": "weather-squalls", "timer": "timer",
+    "text_format": "text-font", "thermostat": "temperature", "thunderstorm": "weather-thunderstorm", "timer": "timer",
     "timer_10": "timer-10", "today": "calendar-today", "touch_app": "tap-single", "translate": "translate",
     "travel_explore": "globe-search", "trending_up": "data-line", "tune": "options", "undo": "arrow-undo",
     "update": "arrow-sync", "upload": "arrow-up", "verified_user": "shield", "videocam": "video",
@@ -88,5 +90,5 @@ var fluent = {
 }
 
 function resolve(name) {
-    return fluent[name] ?? ""
+    return fluent[name] ?? (String(name).includes("-") ? name : "")
 }

@@ -1,106 +1,52 @@
 import QtQuick
-import QtQuick.Layouts
-import Quickshell
-import qs
 import qs.services
-import qs.modules.common
 import qs.modules.waffle.looks
 import qs.modules.waffle.state
 
 BarButton {
     id: root
 
-    readonly property var panelScreen: root.QsWindow?.window?.screen ?? null
-    rightInset: Looks.scaledBar(6, panelScreen)
-    leftPadding: Looks.scaledBar(12, panelScreen)
-    rightPadding: Looks.scaledBar(12, panelScreen)
+    readonly property int count: Notifications.list.length
+    readonly property bool counted: root.count > 0 && !Notifications.silent && (Lattice.bar.notifications?.showUnreadCount ?? true)
 
     checked: WaffleState.notificationCenterOpen
-    onClicked: {
-        WaffleState.notificationCenterOpen = !WaffleState.notificationCenterOpen;
-    }
+    contentWidth: row.implicitWidth
+    tip: Translation.locale.toString(DateTime.clock.date, "dddd, MMMM d, yyyy")
+        + (root.count > 0 ? "\n" + Translation.tr("%1 notification(s)").arg(root.count) : "")
+    onClicked: WaffleState.notificationCenterOpen = !WaffleState.notificationCenterOpen
 
-    contentItem: Item {
-        implicitHeight: contentLayout.implicitHeight
-        implicitWidth: contentLayout.implicitWidth
-        Row {
-            id: contentLayout
-            anchors.centerIn: parent
-            spacing: Looks.scaledBar(7, root.panelScreen)
-            
-            Column {
-                anchors.verticalCenter: parent.verticalCenter
-                WText {
-                    anchors.right: parent.right
-                    text: DateTime.timeDisplay
-                }
-                WText {
-                    anchors.right: parent.right
-                    text: DateTime.date
-                }
+    Row {
+        id: row
+        anchors.centerIn: parent
+        spacing: Lattice.space3
+
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+            LText {
+                anchors.right: parent.right
+                text: DateTime.timeDisplay
+                kind: "caption"
+                tabular: true
             }
-
-            // Notification badge - Windows 11 style with pop animation
-            Rectangle {
-                id: notifBadge
-                readonly property int count: Notifications.list.length
-                readonly property bool showCount: Config.options?.waffles?.bar?.notifications?.showUnreadCount ?? true
-                readonly property bool shouldShow: count > 0 && !Notifications.silent && showCount
-                visible: shouldShow || scale > 0
-                anchors.verticalCenter: parent.verticalCenter
-                width: Looks.scaledBar(18, root.panelScreen)
-                height: Looks.scaledBar(16, root.panelScreen)
-                radius: height / 2
-                color: Looks.colors.accent
-                scale: shouldShow ? 1 : 0
-                opacity: shouldShow ? 1 : 0
-
-                Behavior on scale {
-                    NumberAnimation {
-                        duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Looks.transition.easing.bezierCurve.spring
-                    }
-                }
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0
-                        easing.type: Easing.OutQuad
-                    }
-                }
-                WText {
-                    anchors.centerIn: parent
-                    text: notifBadge.count > 9 ? "9+" : String(notifBadge.count)
-                    font.pixelSize: Looks.scaledBar(10, root.panelScreen)
-                    font.weight: Font.DemiBold
-                    color: Looks.colors.accentFg
-                }
-            }
-
-            // Silent mode indicator
-            FluentIcon {
-                opacity: Notifications.silent ? 1 : 0
-                visible: opacity > 0
-                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                anchors.verticalCenter: parent.verticalCenter
-                icon: "alert-snooze"
-                implicitSize: Looks.scaledBar(16, root.panelScreen)
-                monochrome: true
-                color: Looks.colors.subfg
+            LText {
+                anchors.right: parent.right
+                text: DateTime.date
+                kind: "caption"
+                tabular: true
             }
         }
-    }
-
-    BarToolTip {
-        id: tooltip
-        barExtraVisibleCondition: root.shouldShowTooltip
-        text: {
-            const dateStr = Translation.locale.toString(DateTime.clock.date, "dddd, MMMM d, yyyy")
-            const timeStr = Translation.locale.toString(DateTime.clock.date, "ddd hh:mm AP")
-            const notifStr = Notifications.list.length > 0 
-                ? "\n" + Translation.tr("%1 notification(s)").arg(Notifications.list.length)
-                : ""
-            return dateStr + "\n\n" + timeStr + notifStr
+        LBadge {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.counted || scale > 0
+            text: root.count > 9 ? "9+" : String(root.count)
+            scale: root.counted ? 1 : 0
+            Behavior on scale { NumberAnimation { duration: Lattice.brisk; easing.type: Easing.OutBack } }
+        }
+        LIcon {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: Notifications.silent
+            name: "alert-snooze"
+            color: Lattice.textSecondary
         }
     }
 }

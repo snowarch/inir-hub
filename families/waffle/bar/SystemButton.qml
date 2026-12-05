@@ -1,241 +1,161 @@
 import QtQuick
 import QtQuick.Layouts
-import qs
-import qs.services
-import qs.modules.common
-import qs.modules.common.widgets
-import qs.modules.waffle.looks
 import Quickshell.Services.Pipewire
+import qs.services
+import qs.modules.waffle.looks
 import qs.modules.waffle.state
 
-BarButton {
+RowLayout {
     id: root
 
-    // Screen share detection: the compositor's cast node in any link
-    readonly property bool screenShareActive: (Pipewire.links?.values ?? []).some(link => {
-        const src = link?.source?.name ?? "";
-        const tgt = link?.target?.name ?? "";
-        return src === "niri" || tgt === "niri" || src === "umbriel" || tgt === "umbriel";
+    readonly property bool sharing: (Pipewire.links?.values ?? []).some(link => {
+        const ends = [link?.source?.name ?? "", link?.target?.name ?? ""]
+        return ends.includes("niri") || ends.includes("umbriel")
     })
+    readonly property bool micInUse: Privacy.micActive || (Audio?.micBeingAccessed ?? false)
 
-    checked: WaffleState.actionCenterOpen
-    onClicked: {
-        WaffleState.actionCenterOpen = !WaffleState.actionCenterOpen;
+    Layout.fillHeight: true
+    spacing: 0
+
+    BarButton {
+        visible: RecorderStatus.isRecording
+        tip: Translation.tr("Screen recording: Active")
+        onClicked: GlobalActions.runById("screen-record", "")
+        LIcon {
+            anchors.centerIn: parent
+            name: "record"
+            filled: true
+            color: Lattice.critical
+            Pulse { tone: Lattice.critical; running: RecorderStatus.isRecording }
+        }
     }
 
-    contentItem: Item {
-        anchors.fill: parent
-        implicitHeight: column.implicitHeight
-        implicitWidth: column.implicitWidth
+    BarButton {
+        visible: root.micInUse
+        tip: Translation.tr("Microphone: %1").arg(Audio.micMuted ? Translation.tr("Muted") : Translation.tr("In use"))
+        onClicked: Audio.toggleMicMute()
+        LIcon {
+            anchors.centerIn: parent
+            name: Audio.micMuted ? "mic-off" : "mic-on"
+            Pulse { tone: Lattice.accent; running: root.micInUse && !Audio.micMuted }
+        }
+    }
+
+    BarButton {
+        visible: root.sharing
+        tip: Translation.tr("Screen sharing: Active")
+        onClicked: WaffleState.actionCenterOpen = !WaffleState.actionCenterOpen
+        LIcon {
+            anchors.centerIn: parent
+            name: "eye"
+            filled: true
+            color: Lattice.accentText
+        }
+    }
+
+    BarButton {
+        id: cluster
+        checked: WaffleState.actionCenterOpen
+        contentWidth: marks.implicitWidth
+        onClicked: WaffleState.actionCenterOpen = !WaffleState.actionCenterOpen
+
         Row {
-            id: column
-            // Stretching this Row creates a recursive polish loop.
-            anchors {
-                verticalCenter: parent.verticalCenter
-                horizontalCenter: parent.horizontalCenter
-            }
-            spacing: 4
+            id: marks
+            anchors.centerIn: parent
+            spacing: Lattice.space3
 
-            IconHoverArea {
-                id: recordingHoverArea
-                visible: RecorderStatus.isRecording
-                iconItem: Item {
-                    anchors.verticalCenter: parent.verticalCenter
-                    implicitWidth: 20
-                    implicitHeight: 20
-
-                    FluentIcon {
-                        anchors.fill: parent
-                        icon: "record"
-                        color: Looks.colors.danger
-                    }
-
-                    Rectangle {
-                        width: 4
-                        height: 4
-                        radius: 2
-                        color: Looks.colors.danger
-                        anchors { top: parent.top; right: parent.right; topMargin: -1; rightMargin: -1 }
-
-                        SequentialAnimation on opacity {
-                            running: RecorderStatus.isRecording
-                            loops: Animation.Infinite
-                            NumberAnimation { to: 0.5; duration: 1200 }
-                            NumberAnimation { to: 1.0; duration: 1200 }
-                        }
-                    }
-                }
-                onClicked: GlobalActions.runById("screen-record", "")
-            }
-
-            // Mic indicator (only when in use)
-            IconHoverArea {
-                id: micHoverArea
-                readonly property bool micInUse: Privacy.micActive || (Audio?.micBeingAccessed ?? false)
-                visible: micInUse
-                iconItem: Item {
-                    anchors.verticalCenter: parent.verticalCenter
-                    implicitWidth: 20
-                    implicitHeight: 20
-
-                    FluentIcon {
-                        anchors.fill: parent
-                        icon: Audio.micMuted ? "mic-off" : "mic-on"
-                    }
-
-                    Rectangle {
-                        visible: !Audio.micMuted
-                        width: 4
-                        height: 4
-                        radius: 2
-                        color: Looks.colors.accent
-                        anchors { top: parent.top; right: parent.right; topMargin: -1; rightMargin: -1 }
-
-                        SequentialAnimation on opacity {
-                            running: micHoverArea.micInUse && !Audio.micMuted
-                            loops: Animation.Infinite
-                            NumberAnimation { to: 0.5; duration: 1200 }
-                            NumberAnimation { to: 1.0; duration: 1200 }
-                        }
-                    }
-                }
-                onClicked: Audio.toggleMicMute()
-            }
-
-            // Screen sharing indicator (only when active)
-            IconHoverArea {
-                id: screenShareHoverArea
-                visible: root.screenShareActive
-                iconItem: FluentIcon {
-                    anchors.verticalCenter: parent.verticalCenter
-                    icon: "eye-filled"
-                }
-            }
-
-            IconHoverArea {
-                id: capsHoverArea
+            Mark {
                 visible: KeyboardIndicators.capsLockVisible
-                iconItem: FluentIcon {
-                    anchors.verticalCenter: parent.verticalCenter
-                    icon: KeyboardIndicators.capsFluentIcon
-                    implicitSize: 18
-                }
+                tipText: Translation.tr("Caps Lock: On")
+                LIcon { name: KeyboardIndicators.capsFluentIcon }
             }
-
-            IconHoverArea {
-                id: numHoverArea
+            Mark {
                 visible: KeyboardIndicators.numLockVisible
-                iconItem: FluentIcon {
-                    anchors.verticalCenter: parent.verticalCenter
-                    icon: KeyboardIndicators.numFluentIcon
-                    implicitSize: 18
-                }
+                tipText: Translation.tr("Num Lock: On")
+                LIcon { name: KeyboardIndicators.numFluentIcon }
             }
-
-            IconHoverArea {
-                id: layoutHoverArea
+            Mark {
                 visible: KeyboardIndicators.layoutVisible
-                iconItem: WText {
-                    anchors.verticalCenter: parent.verticalCenter
+                tipText: Translation.tr("Keyboard layout: %1").arg(KeyboardIndicators.currentLayoutName || KeyboardIndicators.currentLayoutCodeInline)
+                LText {
+                    height: Lattice.iconSize
                     text: KeyboardIndicators.currentLayoutCodeInline
-                    font.pixelSize: Looks.font.pixelSize.small
-                    font.weight: Font.DemiBold
-                    color: Looks.colors.fg
+                    kind: "caption"
+                    strong: true
                 }
             }
-
-            IconHoverArea {
-                id: internetHoverArea
-                iconItem: FluentIcon {
-                    anchors.verticalCenter: parent.verticalCenter
-                    icon: WIcons.internetIcon
-                    filled: true
+            Mark {
+                tipText: Translation.tr("%1\nInternet access").arg(Network.ethernet ? Translation.tr("Network") : Network.networkName)
+                LIcon { name: LIcons.network; filled: true }
+            }
+            Mark {
+                tipText: Translation.tr("Speakers (%1): %2")
+                    .arg(Audio.sink?.nickname || Audio.sink?.description || Translation.tr("Unknown"))
+                    .arg(Audio.sink?.audio.muted ? Translation.tr("Muted") : `${Math.round(Audio.sink?.audio.volume * 100) || 0}%`)
+                LIcon { name: LIcons.volume }
+                WheelHandler {
+                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                    onWheel: event => event.angleDelta.y > 0 ? Audio.incrementVolume() : Audio.decrementVolume()
                 }
             }
-
-            IconHoverArea {
-                id: volumeHoverArea
-                iconItem: FluentIcon {
-                    anchors.verticalCenter: parent.verticalCenter
-                    icon: WIcons.volumeIcon
-                }
-                onScrollDown: Audio.decrementVolume();
-                onScrollUp: Audio.incrementVolume();
-            }
-
-            IconHoverArea {
-                id: batteryHoverArea
+            Mark {
                 visible: Battery?.available ?? false
-                iconItem: Row {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 2
-                    FluentIcon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        icon: WIcons.batteryIcon
-                    }
-                    WText {
-                        anchors.verticalCenter: parent.verticalCenter
+                tipText: Translation.tr("Battery: %1%2")
+                    .arg(`${Math.round(Battery.percentage * 100) || 0}%`)
+                    .arg(Battery.isPluggedIn ? (" " + Translation.tr("(Plugged in)")) : "")
+                Row {
+                    spacing: Lattice.space1
+                    LIcon { name: LIcons.battery }
+                    LText {
+                        height: Lattice.iconSize
                         text: `${Math.round((Battery?.percentage ?? 0) * 100)}%`
-                        font.pixelSize: Looks.font.pixelSize.small
-                        color: Looks.colors.fg
+                        kind: "caption"
+                        tabular: true
                     }
                 }
             }
         }
     }
 
-    component IconHoverArea: FocusedScrollMouseArea {
-        id: hoverArea
-        required property var iconItem
-        // Row owns horizontal positioning.
-        anchors.verticalCenter: parent.verticalCenter
-        hoverEnabled: true
-        implicitHeight: hoverArea.iconItem.implicitHeight
-        implicitWidth: hoverArea.iconItem.implicitWidth
+    component Mark: Item {
+        id: mark
 
-        onPressed: (event) => event.accepted = false; // Don't consume clicks
+        property string tipText: ""
+        readonly property bool hovered: hover.hovered
 
-        children: [iconItem]
+        anchors.verticalCenter: parent?.verticalCenter
+        implicitWidth: childrenRect.width
+        implicitHeight: Lattice.iconSize
+
+        HoverHandler { id: hover }
+        BarToolTip {
+            text: mark.tipText
+            when: !cluster.held
+        }
     }
 
-    BarToolTip {
-        barExtraVisibleCondition: root.shouldShowTooltip && recordingHoverArea.containsMouse
-        text: Translation.tr("Screen recording: Active")
-    }
-    BarToolTip {
-        barExtraVisibleCondition: root.shouldShowTooltip && micHoverArea.containsMouse
-        text: Translation.tr("Microphone: %1").arg(Audio.micMuted ? Translation.tr("Muted") : Translation.tr("In use"))
-    }
-    BarToolTip {
-        barExtraVisibleCondition: root.shouldShowTooltip && screenShareHoverArea.containsMouse
-        text: Translation.tr("Screen sharing: Active")
-    }
-    BarToolTip {
-        barExtraVisibleCondition: root.shouldShowTooltip && layoutHoverArea.containsMouse
-        text: Translation.tr("Keyboard layout: %1").arg(KeyboardIndicators.currentLayoutName || KeyboardIndicators.currentLayoutCodeInline)
-    }
-    BarToolTip {
-        barExtraVisibleCondition: root.shouldShowTooltip && capsHoverArea.containsMouse
-        text: Translation.tr("Caps Lock: On")
-    }
-    BarToolTip {
-        barExtraVisibleCondition: root.shouldShowTooltip && numHoverArea.containsMouse
-        text: Translation.tr("Num Lock: On")
-    }
-    BarToolTip {
-        barExtraVisibleCondition: root.shouldShowTooltip && internetHoverArea.containsMouse
-        text: Translation.tr("%1\nInternet access").arg(Network.ethernet ? Translation.tr("Network") : Network.networkName)
-    }
-    BarToolTip {
-        barExtraVisibleCondition: root.shouldShowTooltip && volumeHoverArea.containsMouse
-        text: Translation.tr("Speakers (%1): %2") //
-            .arg(Audio.sink?.nickname || Audio.sink?.description || Translation.tr("Unknown")) //
-            .arg(Audio.sink?.audio.muted ? Translation.tr("Muted") : `${Math.round(Audio.sink?.audio.volume * 100) || 0}%`) //
-    }
-    BarToolTip {
-        barExtraVisibleCondition: root.shouldShowTooltip && batteryHoverArea.containsMouse
-        text: Translation.tr("Battery: %1%2") //
-            .arg(`${Math.round(Battery.percentage * 100) || 0}%`) //
-            .arg(Battery.isPluggedIn ? (" " + Translation.tr("(Plugged in)")) : "")
+    component Pulse: Rectangle {
+        id: pulse
+
+        property color tone
+        property bool running: false
+
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.margins: -Lattice.space1
+        width: Lattice.s(5)
+        height: width
+        radius: width / 2
+        color: pulse.tone
+        border.width: 1
+        border.color: Lattice.canvas
+
+        SequentialAnimation on opacity {
+            running: pulse.running && pulse.visible && Lattice.motion
+            loops: Animation.Infinite
+            onStopped: pulse.opacity = 1
+            NumberAnimation { to: 0.45; duration: 1200; easing.type: Easing.InOutSine }
+            NumberAnimation { to: 1; duration: 1200; easing.type: Easing.InOutSine }
+        }
     }
 }

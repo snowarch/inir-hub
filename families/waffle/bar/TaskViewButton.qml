@@ -1,29 +1,21 @@
 import QtQuick
-import QtQuick.Layouts
-import Quickshell
-import org.kde.kirigami as Kirigami
-import qs
 import qs.services
-import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.waffle.looks
 import qs.modules.waffle.state
 
-AppButton {
+BarButton {
     id: root
 
-    iconName: (down && !checked) ? "task-view-pressed" : "task-view"
-    pressedScale: checked ? 5/6 : 1
-    separateLightDark: true
-
     checked: WaffleState.taskViewOpen
-    onClicked: {
-        // Use IPC to toggle TaskView - this triggers preview capture before opening
-        ShellExec.ipc("taskview", "toggle")
-    }
+    squeeze: true
+    tip: Translation.tr("Task View")
+    onClicked: ShellExec.ipc("taskview", "toggle")
 
-    BarToolTip {
-        barExtraVisibleCondition: root.shouldShowTooltip
-        text: Translation.tr("Task View")
+    LIcon {
+        anchors.centerIn: parent
+        name: "window-multiple"
+        filled: root.checked
+        size: Lattice.s(20)
     }
 }

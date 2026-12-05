@@ -1,35 +1,63 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
-import Quickshell
-import qs.modules.common
-import qs.modules.common.functions
 import qs.modules.waffle.looks
 
-AcrylicButton {
+Item {
     id: root
 
-    property var altAction: () => {}
-    property var middleClickAction: () => {}
-    readonly property var panelScreen: root.QsWindow?.window?.screen ?? null
-    readonly property real panelScale: Looks.barScale(panelScreen)
+    property bool checked: false
+    property string tip: ""
+    property bool tipWhen: true
+    property real contentWidth: 0
+    property real padding: Lattice.space3
+    property bool squeeze: false
+    property color fill: root.held ? Lattice.subtlePressed : root.checked ? Lattice.selected : root.hovered ? Lattice.subtleHover : "transparent"
+    readonly property bool hovered: pointer.hovered
+    readonly property bool held: pointer.held
+    readonly property alias pointer: pointer
+    default property alias content: face.data
+    signal clicked()
+    signal contextRequested()
+    signal middleClicked()
 
     Layout.fillHeight: true
-    topInset: Math.max(3, Looks.scaledBar(4, panelScreen))
-    bottomInset: Math.max(3, Looks.scaledBar(4, panelScreen))
-    leftInset: 0
-    rightInset: 0
-    horizontalPadding: Math.max(6, Looks.scaledBar(8, panelScreen))
+    implicitWidth: Math.max(Lattice.barHeight - Lattice.space3, root.contentWidth + root.padding * 2)
+    implicitHeight: Lattice.barHeight
+    Accessible.role: Accessible.Button
+    Accessible.name: root.tip
+    Accessible.onPressAction: root.clicked()
 
-    colBackground: ColorUtils.transparentize(Looks.colors.bg1)
-
-    MouseArea {
+    Rectangle {
         anchors.fill: parent
-        acceptedButtons: Qt.RightButton | Qt.MiddleButton
-        propagateComposedEvents: true
+        anchors.topMargin: Lattice.space2
+        anchors.bottomMargin: Lattice.space2
+        radius: Lattice.radiusControl
+        color: root.fill
+        Behavior on color { ColorAnimation { duration: Lattice.quick } }
+    }
+
+    LPointer {
+        id: pointer
+        anchors.fill: parent
+        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         onClicked: event => {
-            if (event.button === Qt.RightButton) root.altAction();
-            if (event.button === Qt.MiddleButton) root.middleClickAction();
+            if (event.button === Qt.RightButton) root.contextRequested()
+            else if (event.button === Qt.MiddleButton) root.middleClicked()
+            else root.clicked()
         }
+    }
+
+    Item {
+        id: face
+        anchors.fill: parent
+        opacity: root.held ? 0.72 : 1
+        scale: root.squeeze && root.held ? 0.86 : 1
+        Behavior on opacity { NumberAnimation { duration: Lattice.quick } }
+        Behavior on scale { NumberAnimation { duration: Lattice.quick; easing.type: Easing.OutCubic } }
+    }
+
+    BarToolTip {
+        text: root.tip
+        when: root.tipWhen && !root.held
     }
 }

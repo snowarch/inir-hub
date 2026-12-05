@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Widgets
 import qs.services
 
 FocusScope {
@@ -10,7 +11,7 @@ FocusScope {
     property int current: -1
     property real minimumWidth: Lattice.s(200)
     property real maximumWidth: Lattice.s(360)
-    readonly property bool glyphs: root.rows.some(row => String(row?.icon ?? row?.iconName ?? "").length > 0 || row?.checked !== undefined)
+    readonly property bool glyphs: root.rows.some(row => String(row?.icon ?? row?.iconName ?? row?.image ?? "").length > 0 || row?.checked !== undefined)
     readonly property real rowHeight: Lattice.s(36)
     readonly property real widest: Math.max(0, ...Array.from(stack.children).map(child => child.natural ?? 0))
     signal chosen(var row)
@@ -40,6 +41,11 @@ FocusScope {
     Keys.onDownPressed: root.move(1)
     Keys.onTabPressed: root.move(1)
     Keys.onBacktabPressed: root.move(-1)
+    Keys.onRightPressed: if (root.rows[root.current]?.more) root.pick(root.current)
+    Keys.onLeftPressed: {
+        const i = root.rows.findIndex(row => !!row?.back)
+        if (i >= 0) root.pick(i)
+    }
     Keys.onPressed: event => {
         if (event.key === Qt.Key_Home) { root.current = -1; root.move(1) }
         else if (event.key === Qt.Key_End) { root.current = 0; root.move(-1) }
@@ -48,6 +54,10 @@ FocusScope {
         event.accepted = true
     }
     onActiveFocusChanged: if (root.activeFocus && root.current < 0) root.move(1)
+    onRowsChanged: {
+        root.current = -1
+        if (root.activeFocus) root.move(1)
+    }
 
     Column {
         id: stack
@@ -65,12 +75,15 @@ FocusScope {
                 readonly property bool usable: root.usable(entry.index)
                 readonly property bool lit: entry.index === root.current
                 readonly property string icon: String(entry.modelData?.icon ?? entry.modelData?.iconName ?? "")
+                readonly property string image: String(entry.modelData?.image ?? "")
+                readonly property bool more: !!entry.modelData?.more
                 readonly property bool checkable: entry.modelData?.checked !== undefined || entry.modelData?.on !== undefined
                 readonly property bool checked: !!(entry.modelData?.checked ?? entry.modelData?.on)
                 readonly property string detail: String(entry.modelData?.detail ?? entry.modelData?.shortcut ?? "")
                 readonly property color ink: !entry.usable ? Lattice.textDisabled : entry.modelData?.danger ? Lattice.critical : Lattice.text
                 readonly property real natural: entry.line ? 0 : Lattice.space4 * 2 + (root.glyphs ? Lattice.iconSize + Lattice.space4 : 0)
                     + words.implicitWidth + (entry.detail.length > 0 ? Lattice.space7 + aside.implicitWidth : 0)
+                    + (entry.more ? Lattice.space5 + Lattice.s(12) : 0)
                 width: stack.width
                 height: entry.line ? Lattice.space3 + 1 : root.rowHeight
 
@@ -99,8 +112,17 @@ FocusScope {
                     }
                 }
 
+                IconImage {
+                    visible: !entry.line && entry.image.length > 0 && !entry.checkable
+                    x: Lattice.space4
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitSize: Lattice.iconSize
+                    asynchronous: true
+                    mipmap: true
+                    source: entry.image
+                }
                 LGlyph {
-                    visible: !entry.line && (entry.icon.length > 0 || (entry.checkable && entry.checked))
+                    visible: !entry.line && ((entry.icon.length > 0 && entry.image.length === 0) || (entry.checkable && entry.checked))
                     x: Lattice.space4
                     anchors.verticalCenter: parent.verticalCenter
                     text: entry.checkable ? (entry.checked ? "check" : "") : entry.icon
@@ -111,7 +133,7 @@ FocusScope {
                     id: words
                     visible: !entry.line
                     x: Lattice.space4 + (root.glyphs ? Lattice.iconSize + Lattice.space4 : 0)
-                    width: Math.min(implicitWidth, entry.width - x - Lattice.space4 - (aside.visible ? aside.implicitWidth + Lattice.space5 : 0))
+                    width: Math.min(implicitWidth, entry.width - x - Lattice.space4 - (aside.visible ? aside.implicitWidth + Lattice.space5 : 0) - (entry.more ? Lattice.s(12) + Lattice.space3 : 0))
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.label(entry.modelData)
                     color: entry.ink
@@ -125,6 +147,16 @@ FocusScope {
                     text: entry.detail
                     kind: "caption"
                     color: Lattice.textTertiary
+                }
+
+                LIcon {
+                    visible: !entry.line && entry.more
+                    anchors.right: parent.right
+                    anchors.rightMargin: Lattice.space4
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "chevron-right"
+                    size: Lattice.s(12)
+                    color: entry.usable ? Lattice.textSecondary : Lattice.textDisabled
                 }
 
                 LPointer {

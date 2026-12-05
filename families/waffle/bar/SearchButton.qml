@@ -1,26 +1,21 @@
 import QtQuick
-import QtQuick.Layouts
-import org.kde.kirigami as Kirigami
 import qs
 import qs.services
 import qs.services.deferred
-import qs.modules.common
 import qs.modules.waffle.looks
 
-AppButton {
+BarButton {
     id: root
 
-    iconName: checked ? "system-search-checked" : "system-search"
-    separateLightDark: true
-
     checked: GlobalStates.searchOpen && LauncherSearch.query !== ""
-    onClicked: {
-        GlobalStates.searchOpen = !GlobalStates.searchOpen
-    }
+    squeeze: true
+    tip: Translation.tr("Search")
+    onClicked: GlobalStates.searchOpen = !GlobalStates.searchOpen
 
-    BarToolTip {
-        id: tooltip
-        text: Translation.tr("Search")
-        barExtraVisibleCondition: root.shouldShowTooltip
+    LIcon {
+        anchors.centerIn: parent
+        name: "search"
+        filled: root.checked
+        size: Lattice.s(20)
     }
 }

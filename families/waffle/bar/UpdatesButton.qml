@@ -1,110 +1,39 @@
 import QtQuick
-import QtQuick.Layouts
-import Quickshell
 import qs
 import qs.services
 import qs.services.deferred
-import qs.modules.common
-import qs.modules.common.functions
 import qs.modules.waffle.looks
-import qs.modules.waffle.bar
 
-BarIconButton {
+BarButton {
     id: root
 
     visible: Updates.updateAdvised || Updates.updateStronglyAdvised
-    padding: 4
-    iconName: "arrow-sync"
-    iconSize: 20
-    iconMonochrome: true
-    tooltipText: Translation.tr("Updates available: %1 packages").arg(Updates.count)
-
+    squeeze: true
+    tip: Translation.tr("Updates available: %1 packages").arg(Updates.count)
     onClicked: PackageSearch.runConfiguredUpdate()
+    onContextRequested: menu.popupFrom(root)
 
-    altAction: () => {
-        menu.active = true
-    }
+    LIcon {
+        id: glyph
+        anchors.centerIn: parent
+        name: "arrow-sync"
 
-    overlayingItems: Rectangle {
-        anchors {
-            right: parent.right
-            bottom: parent.bottom
-            margins: 1
+        LBadge {
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: -Lattice.space1
+            dot: true
+            tone: Updates.updateStronglyAdvised ? Lattice.caution : Lattice.accent
         }
-        implicitWidth: 8
-        implicitHeight: implicitWidth
-        radius: height / 2
-        color: Updates.updateStronglyAdvised ? Looks.colors.warning : Looks.colors.accent
     }
 
-    BarPopup {
+    LContextMenu {
         id: menu
-        closeOnFocusLost: true
-        closeOnHoverLost: false
-        padding: 4
-
-        content: ColumnLayout {
-            spacing: 2
-            Layout.minimumWidth: 180
-
-            WButton {
-                Layout.fillWidth: true
-                Layout.minimumWidth: 180
-                horizontalPadding: 12
-                verticalPadding: 8
-                inset: 2
-                contentItem: RowLayout {
-                    spacing: 8
-                    FluentIcon { icon: "arrow-sync"; implicitSize: 16 }
-                    WText { text: Translation.tr("Update now") }
-                }
-                onClicked: {
-                    menu.close()
-                    PackageSearch.runConfiguredUpdate()
-                }
-            }
-
-            WButton {
-                Layout.fillWidth: true
-                Layout.minimumWidth: 180
-                horizontalPadding: 12
-                verticalPadding: 8
-                inset: 2
-                contentItem: RowLayout {
-                    spacing: 8
-                    FluentIcon { icon: "arrow-clockwise"; implicitSize: 16 }
-                    WText { text: Translation.tr("Check for updates") }
-                }
-                onClicked: {
-                    menu.close()
-                    Updates.refresh()
-                }
-            }
-
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 1
-                Layout.topMargin: 4
-                Layout.bottomMargin: 4
-                color: Looks.colors.bg0Border
-            }
-
-            WButton {
-                Layout.fillWidth: true
-                Layout.minimumWidth: 180
-                horizontalPadding: 12
-                verticalPadding: 8
-                inset: 2
-                contentItem: RowLayout {
-                    spacing: 8
-                    FluentIcon { icon: "settings"; implicitSize: 16 }
-                    WText { text: Translation.tr("Settings") }
-                }
-                onClicked: {
-                    menu.close()
-                    GlobalStates.toggleSettings()
-                }
-            }
-        }
+        rows: [
+            { label: Translation.tr("Update now"), icon: "sync", run: () => PackageSearch.runConfiguredUpdate() },
+            { label: Translation.tr("Check for updates"), icon: "refresh", run: () => Updates.refresh() },
+            { line: true },
+            { label: Translation.tr("Settings"), icon: "settings", run: () => GlobalStates.toggleSettings() }
+        ]
     }
 }

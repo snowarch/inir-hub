@@ -19,19 +19,8 @@ Item {
         root.at = point
         root.open = true
     }
-    function screenPoint(item: Item, x: real, y: real): point {
-        const window = item?.QsWindow?.window
-        if (!window) return Qt.point(x, y)
-        const p = item.mapToItem(window.contentItem, x, y)
-        const screen = window.screen
-        const a = window.anchors ?? ({})
-        const m = window.margins ?? ({})
-        const left = a.left ? (m.left ?? 0) : a.right ? (screen?.width ?? 0) - window.width - (m.right ?? 0) : ((screen?.width ?? 0) - window.width) / 2
-        const top = a.top ? (m.top ?? 0) : a.bottom ? (screen?.height ?? 0) - window.height - (m.bottom ?? 0) : ((screen?.height ?? 0) - window.height) / 2
-        return Qt.point(left + p.x, top + p.y)
-    }
     function popupFrom(item: Item): void {
-        root.popup(item?.QsWindow?.window?.screen ?? null, root.screenPoint(item, item.width / 2, root.above ? 0 : item.height))
+        root.popup(item?.QsWindow?.window?.screen ?? null, Lattice.screenPoint(item, item.width / 2, root.above ? 0 : item.height))
     }
     function close(): void {
         if (!root.open) return

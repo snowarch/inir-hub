@@ -30,8 +30,8 @@ Singleton {
     readonly property bool effectsEnabled: Appearance.effectsEnabled
     readonly property bool barFloating: Config.options?.waffles?.bar?.floating ?? true
     readonly property int barGap: root.barFloating ? root.dp(8) : 0
-    function barReach(screen) {
-        return root.scaledBar(48, screen) + root.barGap
+    function barReach() {
+        return Lattice.barReach
     }
     readonly property bool gameModeActive: Appearance._gameModeActive
     readonly property bool gameModeMinimal: Appearance.gameModeMinimal

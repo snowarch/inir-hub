@@ -1,120 +1,68 @@
-import qs
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import qs.services
 import qs.modules.common
-import qs.modules.common.widgets
 import qs.modules.waffle.looks
 import qs.modules.waffle.state
 
 BarButton {
     id: root
 
-    readonly property bool pomodoroActive: TimerService?.pomodoroRunning ?? false
-    readonly property bool countdownActive: TimerService?.countdownRunning ?? false
-    readonly property bool stopwatchActive: TimerService?.stopwatchRunning ?? false
-    readonly property bool anyActive: pomodoroActive || countdownActive || stopwatchActive
+    readonly property bool pomodoro: TimerService?.pomodoroRunning ?? false
+    readonly property bool countdown: TimerService?.countdownRunning ?? false
+    readonly property bool stopwatch: TimerService?.stopwatchRunning ?? false
+    readonly property bool resting: TimerService?.pomodoroBreak ?? false
     readonly property string output: root.QsWindow.window?.screen?.name ?? ""
-    readonly property bool covered: root.output.length > 0 && !NiriService.inOverview
-        && GameMode.hasFullscreenOnOutput(root.output)
+    readonly property bool covered: root.output.length > 0 && !NiriService.inOverview && GameMode.hasFullscreenOnOutput(root.output)
 
-    readonly property string timeText: {
-        if (pomodoroActive) {
-            const secs = TimerService?.pomodoroSecondsLeft ?? 0
-            const mins = Math.floor(secs / 60).toString().padStart(2, '0')
-            const s = Math.floor(secs % 60).toString().padStart(2, '0')
-            return `${mins}:${s}`
-        }
-        if (countdownActive) {
-            const secs = TimerService?.countdownSecondsLeft ?? 0
-            const mins = Math.floor(secs / 60).toString().padStart(2, '0')
-            const s = Math.floor(secs % 60).toString().padStart(2, '0')
-            return `${mins}:${s}`
-        }
-        if (stopwatchActive) {
-            const total = TimerService?.stopwatchTime ?? 0
-            const secs = Math.floor(total / 100)
-            const mins = Math.floor(secs / 60)
-            const s = secs % 60
-            return `${mins.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
-        }
-        return ""
+    function clock(seconds: int): string {
+        return `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${Math.floor(seconds % 60).toString().padStart(2, "0")}`
     }
 
-    readonly property string iconName: {
-        // Missing Fluent assets render blank without warning.
-        if (pomodoroActive) return (TimerService?.pomodoroBreak ?? false) ? "drink-coffee" : "flash-on"
-        if (countdownActive) return "timer"
-        if (stopwatchActive) return "timer"
-        return "drink-coffee"
+    visible: root.pomodoro || root.countdown || root.stopwatch
+    contentWidth: row.implicitWidth
+    tip: {
+        if (root.pomodoro) {
+            const mode = (TimerService?.pomodoroLongBreak ?? false) ? Translation.tr("Long break") : root.resting ? Translation.tr("Break") : Translation.tr("Focus")
+            return `Pomodoro: ${mode} (${(TimerService?.pomodoroCycle ?? 0) + 1}/${TimerService?.cyclesBeforeLongBreak ?? 4})`
+        }
+        return root.countdown ? Translation.tr("Countdown timer") : root.stopwatch ? Translation.tr("Stopwatch") : ""
     }
-
-    visible: anyActive
-
     onClicked: {
-        if (root.pomodoroActive) {
-            TimerService.togglePomodoro()
-        } else if (root.countdownActive) {
-            TimerService.toggleCountdown()
-        } else if (root.stopwatchActive) {
-            TimerService.toggleStopwatch()
-        }
+        if (root.pomodoro) TimerService.togglePomodoro()
+        else if (root.countdown) TimerService.toggleCountdown()
+        else if (root.stopwatch) TimerService.toggleStopwatch()
     }
-
-    altAction: () => {
+    onContextRequested: {
         WaffleState.widgetsOpen = true
-        if (Persistent?.states?.sidebar?.bottomGroup) {
-            Persistent.states.sidebar.bottomGroup.tab = 3
-        }
+        if (Persistent?.states?.sidebar?.bottomGroup) Persistent.states.sidebar.bottomGroup.tab = 3
     }
 
-    contentItem: Item {
-        anchors.fill: parent
-        implicitWidth: timerRow.implicitWidth
-        implicitHeight: timerRow.implicitHeight
+    Row {
+        id: row
+        anchors.centerIn: parent
+        spacing: Lattice.space3
 
-        Row {
-            id: timerRow
-            anchors.centerIn: parent
-            spacing: 6
+        LIcon {
+            id: glyph
+            anchors.verticalCenter: parent.verticalCenter
+            name: root.pomodoro ? (root.resting ? "drink-coffee" : "flash-on") : "timer"
+            color: root.pomodoro && !root.resting ? Lattice.accentText : Lattice.text
 
-            FluentIcon {
-                id: timerIcon
-                anchors.verticalCenter: parent.verticalCenter
-                icon: root.iconName
-
-                SequentialAnimation on opacity {
-                    running: root.visible && !root.covered && Looks.transition.enabled
-                        && root.pomodoroActive && !(TimerService?.pomodoroBreak ?? false)
-                    onStopped: timerIcon.opacity = 1
-                    loops: Animation.Infinite
-                    NumberAnimation { to: 0.5; duration: 800; easing.type: Easing.InOutSine }
-                    NumberAnimation { to: 1.0; duration: 800; easing.type: Easing.InOutSine }
-                }
-            }
-
-            WText {
-                anchors.verticalCenter: parent.verticalCenter
-                text: root.timeText
+            SequentialAnimation on opacity {
+                running: root.visible && !root.covered && Lattice.motion && root.pomodoro && !root.resting
+                loops: Animation.Infinite
+                onStopped: glyph.opacity = 1
+                NumberAnimation { to: 0.5; duration: 800; easing.type: Easing.InOutSine }
+                NumberAnimation { to: 1; duration: 800; easing.type: Easing.InOutSine }
             }
         }
-    }
-
-    BarToolTip {
-        barExtraVisibleCondition: root.shouldShowTooltip
-        text: {
-            if (root.pomodoroActive) {
-                const isLongBreak = TimerService?.pomodoroLongBreak ?? false
-                const isBreak = TimerService?.pomodoroBreak ?? false
-                const cycle = (TimerService?.pomodoroCycle ?? 0) + 1
-                const totalCycles = TimerService?.cyclesBeforeLongBreak ?? 4
-                const mode = isLongBreak ? Translation.tr("Long break") : isBreak ? Translation.tr("Break") : Translation.tr("Focus")
-                return `Pomodoro: ${mode} (${cycle}/${totalCycles})`
-            }
-            if (root.countdownActive) return Translation.tr("Countdown timer")
-            if (root.stopwatchActive) return Translation.tr("Stopwatch")
-            return ""
+        LText {
+            anchors.verticalCenter: parent.verticalCenter
+            tabular: true
+            text: root.pomodoro ? root.clock(TimerService?.pomodoroSecondsLeft ?? 0)
+                : root.countdown ? root.clock(TimerService?.countdownSecondsLeft ?? 0)
+                : root.stopwatch ? root.clock(Math.floor((TimerService?.stopwatchTime ?? 0) / 100)) : ""
         }
     }
 }

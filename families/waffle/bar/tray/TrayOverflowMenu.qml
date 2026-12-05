@@ -1,119 +1,100 @@
 pragma ComponentBehavior: Bound
+
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
 import Quickshell
 import qs.services
-import qs.modules.common
-import qs.modules.common.functions
 import qs.modules.waffle.looks
-import qs.modules.waffle.bar
 
-BarPopup {
+Item {
     id: root
-    
-    property var trayParent: null  // Reference to Tray for closing other menus
 
-    // Disable both auto-close mechanisms - this menu is controlled by the toggle button
-    closeOnFocusLost: false
-    closeOnHoverLost: false
+    property bool open: false
+    property point at: Qt.point(0, 0)
+    property var screen: null
+    readonly property int count: TrayService.unpinnedItems.length
 
-    content: Item {
-        implicitWidth: contentGrid.implicitWidth
-        implicitHeight: contentGrid.implicitHeight
-        GridLayout {
-            id: contentGrid
-            anchors.centerIn: parent
-            rows: Math.floor(Math.sqrt(TrayService.unpinnedItems.length))
-            columns: Math.ceil(TrayService.unpinnedItems.length / rows)
-            columnSpacing: 0
-            rowSpacing: 0
+    function popupFrom(item: Item): void {
+        root.screen = item?.QsWindow?.window?.screen ?? null
+        root.at = Lattice.screenPoint(item, item.width / 2, Lattice.barBottom ? 0 : item.height)
+        root.open = true
+    }
+    function close(): void {
+        root.open = false
+    }
 
-            Repeater {
-                model: ScriptModel {
-                    values: TrayService.unpinnedItems
-                    onValuesChanged: {
-                        root.updateAnchor();
-                        if (values.length === 0) {
-                            root.close();
-                        }
-                    }
+    onCountChanged: if (root.count === 0) root.close()
+
+    LazyLoader {
+        active: root.open || (item?.shown ?? false)
+
+        LFlyoutWindow {
+            id: window
+            open: root.open
+            screen: root.screen ?? Quickshell.screens[0]
+            namespace: "waffle-tray-overflow"
+            travel: Lattice.s(12)
+            blurPieces: [card.region]
+            onDismissed: root.close()
+
+            LSurface {
+                id: card
+                level: "flyout"
+                radius: Lattice.radiusCard
+                width: grid.width + Lattice.space2 * 2
+                height: grid.height + Lattice.space2 * 2
+                x: Lattice.clamp(root.at.x - width / 2, Lattice.space3, window.width - width - Lattice.space3)
+                y: Lattice.clamp(Lattice.barBottom ? root.at.y - height - Lattice.space2 : root.at.y + Lattice.space2,
+                    Lattice.space3, window.height - height - Lattice.space3)
+
+                DropArea {
+                    id: inside
+                    anchors.fill: parent
                 }
-                delegate: TrayButton {
-                    id: trayButton
-                    required property var modelData
-                    item: modelData
-                    trayParent: root.trayParent
 
-                    topInset: 0
-                    bottomInset: 0
-                    implicitWidth: 40
-                    implicitHeight: 40
+                Grid {
+                    id: grid
+                    x: Lattice.space2
+                    y: Lattice.space2
+                    rows: Math.max(1, Math.floor(Math.sqrt(root.count)))
+                    columns: Math.max(1, Math.ceil(root.count / rows))
 
-                    colBackground: ColorUtils.transparentize(Looks.colors.bg2)
-                    colBackgroundHover: Looks.colors.bg2Hover
-                    colBackgroundActive: Looks.colors.bg2Active
+                    Repeater {
+                        model: ScriptModel { values: TrayService.unpinnedItems }
+                        TrayButton {
+                            id: button
+                            required property var modelData
+                            property point home
+                            item: modelData
+                            implicitWidth: Lattice.rowHeight
+                            implicitHeight: Lattice.rowHeight
+                            pointer.drag.target: button
+                            pointer.drag.threshold: 2
+                            Drag.active: button.pointer.drag.active
+                            Drag.hotSpot.x: button.width / 2
+                            Drag.hotSpot.y: button.height / 2
+                            onMenuOpenChanged: if (!button.menuOpen && !button.dragged) root.close()
 
-                    onMenuOpenChanged: {
-                        // The overflow menu should only be closed when the user clicks outside
-                        // However the focus grab refuses to reactivate, so we can't have that
-                        // But most of the time the user dismisses the menu by clicking outside anyway,
-                        // so this is acceptable.
-                        if (!menuOpen) {
-                            root.close();
-                        }
-                    }
-
-                    property real initialX
-                    property real initialY
-
-                    Behavior on x {
-                        animation: NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
-                    }
-                    Behavior on y {
-                        animation: NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
-                    }
-
-                    MouseArea {
-                        id: dragArea
-                        anchors.fill: parent
-                        drag.target: parent
-                        drag.threshold: 2
-
-                        onPressed: event => {
-                            trayButton.Drag.hotSpot.x = event.x;
-                            trayButton.Drag.hotSpot.y = event.y;
-                            trayButton.initialX = trayButton.x;
-                            trayButton.initialY = trayButton.y;
-                            trayButton.Drag.active = true;
-                        }
-                        onReleased: {
-                            if (!dragArea.drag.active) {
-                                trayButton.click();
-                            } else {
-                                if (!unpinDropArea.containsDrag && unpinDropArea.willUnpin) {
-                                    // Quickshell would crash if we don't hide this item first. Took me fucking 3 hours to figure out...
-                                    trayButton.visible = false;
-                                    TrayService.togglePin(trayButton.item.id);
-                                    unpinDropArea.willUnpin = false;
-                                } else {
-                                    trayButton.x = trayButton.initialX;
-                                    trayButton.y = trayButton.initialY;
+                            Connections {
+                                target: button.pointer
+                                function onPressed(): void {
+                                    button.home = Qt.point(button.x, button.y)
+                                }
+                                function onReleased(): void {
+                                    if (!button.pointer.drag.active) return
+                                    button.dragged = true
+                                    if (!inside.containsDrag) {
+                                        button.visible = false
+                                        TrayService.togglePin(button.item.id)
+                                    } else {
+                                        button.x = button.home.x
+                                        button.y = button.home.y
+                                    }
                                 }
                             }
-                            trayButton.Drag.active = false;
                         }
                     }
                 }
             }
-        }
-
-        DropArea {
-            id: unpinDropArea
-            anchors.fill: parent
-            property bool willUnpin: false
-            onEntered: willUnpin = false
-            onExited: willUnpin = true
         }
     }
 }

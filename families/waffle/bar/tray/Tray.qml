@@ -1,134 +1,78 @@
 pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.services
-import qs.modules.common
-import qs.modules.common.widgets
 import qs.modules.waffle.looks
 import qs.modules.waffle.bar
 
 RowLayout {
     id: root
 
-    property bool overflowOpen: false
     property bool dragging: false
-    
-    // Signal to close all tray menus before opening a new one
-    signal closeAllTrayMenus()
 
     Layout.fillHeight: true
     spacing: 0
 
-    BarIconButton {
-        id: overflowButton
+    BarButton {
+        id: chevron
+        visible: TrayService.unpinnedItems.length > 0 || root.dragging
+        checked: overflow.open || drop.containsDrag
+        tip: Translation.tr("Show hidden icons")
+        tipWhen: !overflow.open
+        onClicked: overflow.open ? overflow.close() : overflow.popupFrom(chevron)
 
-        visible: (TrayService.unpinnedItems.length > 0 || root.dragging)
-        checked: root.overflowOpen
-
-        iconName: "chevron-down"
-        iconMonochrome: true
-        iconRotation: ((Config.options?.waffles?.bar?.bottom ?? false) ? 180 : 0) + (root.overflowOpen ? 180 : 0)
-        Behavior on iconRotation {
-            animation: NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
+        LIcon {
+            anchors.centerIn: parent
+            name: "chevron-up"
+            rotation: (Lattice.barBottom ? 0 : 180) + (overflow.open ? 180 : 0)
+            Behavior on rotation { NumberAnimation { duration: Lattice.calm; easing.type: Easing.BezierSpline; easing.bezierCurve: Lattice.glide } }
         }
-
-        onClicked: {
-            if (!root.overflowOpen) {
-                trayOverflowLayout.active = true;
-                root.overflowOpen = true;
-            } else {
-                trayOverflowLayout.close();
-                root.overflowOpen = false;
-            }
-        }
-
-        TrayOverflowMenu {
-            id: trayOverflowLayout
-            property var trayRoot: root  // Explicit reference to parent Tray
-            trayParent: trayRoot
-            
-            onActiveChanged: {
-                // Sync state back to parent when popup closes
-                if (!active && trayRoot) {
-                    trayRoot.overflowOpen = false;
-                }
-            }
-        }
-
-        BarToolTip {
-            barExtraVisibleCondition: overflowButton.shouldShowTooltip && !root.overflowOpen
-            text: Translation.tr("Show hidden icons")
-        }
-
         DropArea {
-            id: pinDropArea
+            id: drop
             anchors.fill: parent
-            property bool willPin: false
-            onEntered: willPin = true
-            onExited: willPin = false
         }
-    }
-
-    ScriptModel {
-        id: trayModel
-        values: TrayService.pinnedItems
+        TrayOverflowMenu {
+            id: overflow
+        }
     }
 
     Repeater {
-        model: trayModel
-        delegate: TrayButton {
-            id: trayButton
+        model: ScriptModel { values: TrayService.pinnedItems }
+        TrayButton {
+            id: button
             required property var modelData
+            property real home: 0
             item: modelData
-            trayParent: root
+            pointer.drag.target: button
+            pointer.drag.axis: Drag.XAxis
+            pointer.drag.threshold: 2
+            Drag.active: button.pointer.drag.active
+            Drag.hotSpot.x: button.width / 2
+            Drag.hotSpot.y: button.height / 2
 
-            property real initialX
-            property real initialY
-
-            MouseArea {
-                id: dragArea
-                anchors.fill: parent
-                drag.target: parent
-                drag.axis: Drag.XAxis
-                drag.threshold: 2
-
-                onPressed: event => {
-                    trayButton.Drag.hotSpot.x = event.x;
-                    trayButton.initialX = trayButton.x;
-                    root.dragging = true;
-                    trayButton.Drag.active = true;
+            Connections {
+                target: button.pointer
+                function onPressed(): void {
+                    button.home = button.x
                 }
-                onPositionChanged: {
-                    pinTooltip.updateAnchor();
-                }
-                onReleased: {
-                    if (!dragArea.drag.active) {
-                        trayButton.clicked();
+                function onReleased(): void {
+                    if (!button.pointer.drag.active) return
+                    button.dragged = true
+                    root.dragging = false
+                    if (drop.containsDrag) {
+                        button.visible = false
+                        TrayService.togglePin(button.item.id)
                     } else {
-                        if (pinDropArea.containsDrag && pinDropArea.willPin) {
-                            // Quickshell would crash if we don't hide this item first. Took me fucking 3 hours to figure out...
-                            trayButton.visible = false;
-                            TrayService.togglePin(trayButton.item.id);
-                            pinDropArea.willPin = false;
-                        } else {
-                            trayButton.x = trayButton.initialX;
-                        }
+                        button.x = button.home
                     }
-                    trayButton.Drag.active = false;
-                    root.dragging = false;
                 }
             }
-
-            BarToolTip {
-                id: pinTooltip
-                barExtraVisibleCondition: trayButton.Drag.active && pinDropArea.containsDrag && pinDropArea.willPin
-                horizontalPadding: 6
-                verticalPadding: 6
-                realContentItem: FluentIcon {
-                    anchors.centerIn: parent
-                    icon: "pin-off"
-                    implicitSize: 18
+            Connections {
+                target: button.pointer.drag
+                function onActiveChanged(): void {
+                    if (button.pointer.drag.active) root.dragging = true
                 }
             }
         }

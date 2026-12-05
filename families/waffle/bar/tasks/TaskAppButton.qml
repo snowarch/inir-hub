@@ -1,340 +1,171 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
-import QtQuick.Layouts
+import Quickshell
 import qs.services
-import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.waffle.looks
 import qs.modules.waffle.bar
-import Quickshell
 
-AppButton {
+BarButton {
     id: root
 
     required property var appEntry
-    property var tasksParent: null  // Reference to Tasks for closing other menus
-    readonly property bool isSeparator: appEntry.appId === "SEPARATOR"
-    readonly property var desktopEntry: AppSearch.lookupDesktopEntry(appEntry.appId)
-    property bool active: root.appEntry.toplevels.some(t => t.activated)
-    property bool hasWindows: appEntry.toplevels.length > 0
-    // A window of this app asks for attention (Niri and Rin clear the mark when it gets the focus): Windows tints its button.
+    property var preview: null
+    readonly property var desktopEntry: AppSearch.lookupDesktopEntry(root.appEntry.appId)
+    readonly property string name: root.desktopEntry?.name ?? StringUtils.toTitleCase(root.appEntry.appId)
+    readonly property bool active: root.appEntry.toplevels.some(t => t.activated)
+    readonly property bool hasWindows: root.appEntry.toplevels.length > 0
     readonly property bool urgent: CompositorService.isNiri
         && (NiriService.windows ?? []).some(w => w.is_urgent && root.appEntry.toplevels.some(t => t.niriWindowId === w.id))
+    readonly property int minimizedCount: MinimizedWindows.countMinimizedForApp(root.appEntry.appId)
+    readonly property var shown: root.appEntry.toplevels.filter(t => !MinimizedWindows.isMinimized(t.niriWindowId))
+    readonly property int focusedIndex: {
+        if (!root.active || root.shown.length <= 1) return 0
+        if (CompositorService.isNiri) {
+            const windows = NiriService.windows ?? []
+            const order = root.shown.map(t => ({
+                col: windows.find(w => w.id === t.niriWindowId)?.layout?.pos_in_scrolling_layout?.[0] ?? 999999,
+                activated: t.activated
+            })).sort((a, b) => a.col - b.col)
+            const i = order.findIndex(w => w.activated)
+            if (i >= 0) return i
+        }
+        return Math.max(0, root.shown.findIndex(t => t.activated))
+    }
 
-    // Umbriel's scratchpad, for an app with one window (a base without the verbs leaves it out).
-    function scratchpadEntry(): var {
+    function windowIds(): var {
+        return root.appEntry.toplevels.map(t => Number(t?.niriWindowId ?? -1)).filter(id => id > 0)
+    }
+    function launch(): void {
+        if (root.desktopEntry) AppSearch.launchEntry(root.desktopEntry)
+    }
+    function scratchpadRows(): var {
         const id = root.appEntry.toplevels.length === 1 ? root.appEntry.toplevels[0]?.niriWindowId : undefined
-        const win = NiriService.scratchpadAvailable === true && id !== undefined
-            ? (NiriService.windows ?? []).find(w => w.id === id) : null
+        const win = NiriService.scratchpadAvailable === true && id !== undefined ? (NiriService.windows ?? []).find(w => w.id === id) : null
         if (!win) return []
         return [{
-            iconName: win.scratchpad ? "arrow-enter-left" : "panel-left-contract",
-            text: win.scratchpad ? Translation.tr("Back to its workspace") : Translation.tr("Send to scratchpad"),
-            action: () => win.scratchpad ? NiriService.restoreWindowFromScratchpad(id) : NiriService.moveWindowToScratchpad(id)
+            label: win.scratchpad ? Translation.tr("Back to its workspace") : Translation.tr("Send to scratchpad"),
+            icon: win.scratchpad ? "arrow-enter-left" : "panel-left-contract",
+            run: () => win.scratchpad ? NiriService.restoreWindowFromScratchpad(id) : NiriService.moveWindowToScratchpad(id)
         }]
     }
-
-    // Focused window index for smart indicator (Niri)
-    property int focusedWindowIndex: {
-        const shown = root.shownToplevels;
-        if (!root.active || shown.length <= 1) return 0;
-        const focusedToplevel = shown.find(t => t.activated === true);
-        if (!focusedToplevel) return 0;
-        
-        if (CompositorService.isNiri && focusedToplevel.niriWindowId) {
-            const niriWindows = NiriService.windows;
-            const windowPositions = [];
-            for (let i = 0; i < shown.length; i++) {
-                const tl = shown[i];
-                let col = 999999;
-                if (tl.niriWindowId) {
-                    const niriWin = niriWindows.find(w => w.id === tl.niriWindowId);
-                    if (niriWin?.layout?.pos_in_scrolling_layout) {
-                        col = niriWin.layout.pos_in_scrolling_layout[0];
-                    }
-                }
-                windowPositions.push({ idx: i, col: col, activated: tl.activated });
-            }
-            windowPositions.sort((a, b) => a.col - b.col);
-            for (let i = 0; i < windowPositions.length; i++) {
-                if (windowPositions[i].activated) return i;
-            }
-        }
-        
-        for (let i = 0; i < shown.length; i++) {
-            if (shown[i].activated) return i;
-        }
-        return 0;
+    function actionIcon(action: var): string {
+        const words = `${action?.name ?? ""} ${action?.icon ?? ""}`.toLowerCase()
+        if (/private|incognito/.test(words)) return "shield"
+        if (/new|add/.test(words)) return "add"
+        if (/settings|preferences/.test(words)) return "settings"
+        if (/quit|exit|close/.test(words)) return "close"
+        if (/open|launch/.test(words)) return "open_in_new"
+        return "app-generic"
+    }
+    function menuRows(): var {
+        const actions = (root.desktopEntry?.actions ?? []).map(action => ({
+            label: action.name,
+            icon: root.actionIcon(action),
+            run: () => AppSearch.launchDesktopAction(root.desktopEntry, action)
+        }))
+        const many = root.appEntry.toplevels.length > 1
+        return [
+            ...actions,
+            ...(actions.length > 0 ? [{ line: true }] : []),
+            { label: root.name, image: picture.source, run: () => root.launch() },
+            {
+                label: root.appEntry.pinned ? Translation.tr("Unpin from taskbar") : Translation.tr("Pin to taskbar"),
+                icon: root.appEntry.pinned ? "keep_off" : "keep",
+                run: () => TaskbarApps.togglePin(root.appEntry.appId)
+            },
+            ...root.scratchpadRows(),
+            ...(CompositorService.isNiri && root.hasWindows ? [{
+                label: many ? Translation.tr("Move all down") : Translation.tr("Move down"),
+                icon: "arrow_downward",
+                run: () => root.windowIds().forEach(id => MinimizedWindows.minimize(id))
+            }] : []),
+            ...(root.hasWindows ? [{
+                label: many ? Translation.tr("Close all windows") : Translation.tr("Close window"),
+                icon: "close",
+                run: () => root.appEntry.toplevels.forEach(t => CompositorService.isNiri && t?.niriWindowId ? NiriService.closeWindow(t.niriWindowId) : t?.close())
+            }] : [])
+        ]
     }
 
-    signal hoverPreviewRequested()
-    signal hoverPreviewDismissed()
-
-    multiple: appEntry.toplevels.length > 1
-    checked: active
-    iconName: AppSearch.guessIcon(appEntry.appId)
-    tryCustomIcon: false
-    
-    // The hover still runs under an open menu: a preview then would cover it.
-    onHoverTimedOut: {
-        if (!contextMenu.active)
-            root.hoverPreviewRequested()
-    }
-
-    // Count of minimized windows for this app
-    readonly property int minimizedCount: MinimizedWindows.countMinimizedForApp(appEntry.appId)
-    readonly property bool hasMinimized: minimizedCount > 0
-    // Windows on screen; each minimized one has its dimmed pill instead.
-    readonly property var shownToplevels: appEntry.toplevels.filter(t => !MinimizedWindows.isMinimized(t.niriWindowId))
-    readonly property int shownCount: shownToplevels.length
-
-    function niriWindowIds(): list<var> {
-        const ids = []
-        for (const toplevel of root.appEntry.toplevels ?? []) {
-            const id = Number(toplevel?.niriWindowId ?? -1)
-            if (id > 0)
-                ids.push(id)
-        }
-        return ids
-    }
-
-    function fluentIconForDesktopAction(iconName, actionName): string {
-        const icon = String(iconName ?? "").toLowerCase();
-        const name = String(actionName ?? "").toLowerCase();
-
-        if (name.includes("new") && (name.includes("window") || name.includes("instance") || name.includes("tab"))) {
-            return "add";
-        }
-        if (name.includes("open") || name.includes("launch")) {
-            return "arrow-enter-left";
-        }
-        if (name.includes("private") || name.includes("incognito")) {
-            return "shield";
-        }
-        if (name.includes("settings") || name.includes("preferences") || icon.includes("settings")) {
-            return "settings";
-        }
-        if (name.includes("quit") || name.includes("exit") || name.includes("close")) {
-            return "dismiss";
-        }
-
-        // Never return arbitrary desktop-action icons: that would fall back to non-Fluent
-        // system icons if we don't have a matching Fluent asset.
-        if (icon.includes("settings") || icon.includes("preferences")) return "settings";
-        if (icon.includes("new") || icon.includes("add")) return "add";
-        if (icon.includes("open") || icon.includes("launch")) return "arrow-enter-left";
-        if (icon.includes("close") || icon.includes("quit") || icon.includes("exit")) return "dismiss";
-
-        return "app-generic";
-    }
-
-    // Track if this app was active (focused) - use the toplevel activated state
-    // which is more reliable than checking NiriService during click
-    readonly property bool wasActive: root.active
+    checked: root.active
+    squeeze: true
+    fill: root.held ? Lattice.subtlePressed
+        : root.urgent ? Lattice.criticalQuiet
+        : root.checked ? Lattice.selected
+        : root.hovered ? Lattice.subtleHover : "transparent"
+    tip: root.name
+    tipWhen: !root.hasWindows && !menu.open
 
     onClicked: {
-        root.hoverTimer.stop()
-        
-        const isAppFocused = root.wasActive;
-
+        wait.stop()
         if (CompositorService.isNiri) {
-            const windowIds = root.niriWindowIds()
-
-            // Case 0: a window asks for attention -> go to it.
-            const calling = root.urgent
-                ? (NiriService.windows ?? []).find(w => w.is_urgent && windowIds.includes(w.id)) : null
-            if (calling) {
-                NiriService.focusWindow(calling.id)
-                return
-            }
-
-            // Case 1: App is focused -> minimize the exact active window.
-            if (isAppFocused && windowIds.length > 0) {
-                const focused = root.appEntry.toplevels.find(t => t.activated)
-                MinimizedWindows.minimize(
-                    focused?.niriWindowId ?? windowIds[0])
-                return
-            }
-
-            // Case 2: App has minimized windows -> restore the latest.
-            if (root.hasMinimized) {
-                MinimizedWindows.restoreLatestForApp(root.appEntry.appId)
-                return
-            }
-
-            // Case 3: App has visible windows but is not focused.
-            if (windowIds.length > 0) {
-                NiriService.focusWindow(windowIds[0])
-                return
-            }
-        } else if (root.appEntry.toplevels.length > 0) {
-            root.appEntry.toplevels[0]?.activate()
-            return
+            const ids = root.windowIds()
+            const calling = root.urgent ? (NiriService.windows ?? []).find(w => w.is_urgent && ids.includes(w.id)) : null
+            if (calling) return NiriService.focusWindow(calling.id)
+            if (root.active && ids.length > 0) return MinimizedWindows.minimize(root.appEntry.toplevels.find(t => t.activated)?.niriWindowId ?? ids[0])
+            if (root.minimizedCount > 0) return MinimizedWindows.restoreLatestForApp(root.appEntry.appId)
+            if (ids.length > 0) return NiriService.focusWindow(ids[0])
+        } else if (root.hasWindows) {
+            return root.appEntry.toplevels[0]?.activate()
         }
-        
-        // Case 4: App not running -> launch it
-        if (root.desktopEntry) {
-            AppSearch.launchEntry(root.desktopEntry)
-        }
+        root.launch()
+    }
+    onMiddleClicked: root.launch()
+    onContextRequested: {
+        wait.stop()
+        root.preview?.close()
+        menu.rows = root.menuRows()
+        menu.popupFrom(root)
     }
 
-    middleClickAction: () => {
-        if (root.desktopEntry) {
-            AppSearch.launchEntry(root.desktopEntry)
-        }
+    Timer {
+        id: wait
+        interval: 400
+        running: root.hovered && root.hasWindows && !menu.open
+        onTriggered: root.preview?.show(root.appEntry, root)
     }
 
-    altAction: () => {
-        root.hoverPreviewDismissed()
-        root.hoverTimer.stop()
-        // Close other context menus first
-        if (tasksParent) tasksParent.closeAllContextMenus()
-        contextMenu.active = true;
-    }
-    
-    Connections {
-        target: root.tasksParent
-        enabled: root.tasksParent !== null
-        function onCloseAllContextMenus() {
-            if (contextMenu.active && contextMenu.item) {
-                contextMenu.item.close();
-            }
-        }
+    LAppIcon {
+        id: picture
+        anchors.centerIn: parent
+        appId: root.appEntry.appId
+        label: root.name
     }
 
-    Rectangle {
-        parent: root.background
-        anchors.fill: parent
-        radius: Looks.radius.medium
-        color: ColorUtils.transparentize(Looks.colors.danger, 0.72)
-        opacity: root.urgent ? 1 : 0
-        visible: opacity > 0
-
-        Behavior on opacity {
-            animation: NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
-        }
-    }
-
-    // Smart indicator: W11 style pills showing window count and which is focused
     Row {
-        id: indicatorRow
-        visible: root.hasWindows || root.hasMinimized
-        anchors {
-            horizontalCenter: root.background.horizontalCenter
-            bottom: root.background.bottom
-            bottomMargin: 1
-        }
-        spacing: 2
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Lattice.space2 + 1
+        spacing: Lattice.space1
+        visible: root.hasWindows || root.minimizedCount > 0
 
-        // Active windows
         Repeater {
-            model: Math.min(root.shownCount, 5)
-            delegate: Rectangle {
+            model: Math.min(root.shown.length, 5)
+            Rectangle {
                 required property int index
-                property bool isFocused: root.active && index === root.focusedWindowIndex
-
-                implicitWidth: isFocused ? 16 : 4
-                implicitHeight: 3
+                readonly property bool focused: root.active && index === root.focusedIndex
+                width: focused ? Lattice.s(16) : Lattice.s(6)
+                height: Lattice.s(3)
                 radius: height / 2
-                color: isFocused ? Looks.colors.accent : root.urgent ? Looks.colors.danger : Looks.colors.accentUnfocused
-
-                Behavior on implicitWidth {
-                    animation: NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.panel : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.decelerate }
-                }
-                Behavior on color {
-                    animation: ColorAnimation { duration: Looks.transition.enabled ? 70 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
-                }
+                color: root.urgent ? Lattice.critical : focused ? Lattice.accent : Lattice.strong
+                Behavior on width { NumberAnimation { duration: Lattice.calm; easing.type: Easing.BezierSpline; easing.bezierCurve: Lattice.decelerate } }
+                Behavior on color { ColorAnimation { duration: Lattice.quick } }
             }
         }
-        
-        // Minimized windows (dimmed indicator)
         Repeater {
             model: Math.min(root.minimizedCount, 3)
-            delegate: Rectangle {
-                implicitWidth: 4
-                implicitHeight: 3
+            Rectangle {
+                width: Lattice.s(6)
+                height: Lattice.s(3)
                 radius: height / 2
-                color: Looks.colors.fg1
-                opacity: 0.5
+                color: Lattice.textDisabled
             }
         }
-
-        Behavior on opacity {
-            animation: NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
-        }
     }
 
-    // Refined has exactly one hover surface: the icon-bearing TaskPreview,
-    // whose header row already renders the app icon and name, so a pinned app
-    // with no windows still gets a label. The plain tooltip used to cover that
-    // case via `!hasWindows`, but the two surfaces raced whenever a window
-    // opened or closed under the pointer and could show at once, overlapping
-    // and outliving each other. Classic keeps the tooltip.
-    BarToolTip {
-        barExtraVisibleCondition: root.shouldShowTooltip && !root.hasWindows
-        text: desktopEntry?.name ?? appEntry.appId
-    }
-
-    BarMenu {
-        id: contextMenu
-        anchorHovered: root.hovered
-        noSmoothClosing: false // On the real thing this is always smooth
-        closeOnHoverLostDelay: 500  // Slower close to give time to click
-
-        model: [
-            ...((root.desktopEntry?.actions?.length > 0) ? root.desktopEntry.actions.map(action =>({
-                iconName: root.fluentIconForDesktopAction(action.icon, action.name),
-                text: action.name,
-                action: () => {
-                    AppSearch.launchDesktopAction(root.desktopEntry, action)
-                }
-            })).concat({ type: "separator" }) : []),
-            {
-                iconName: root.iconName,
-                text: root.desktopEntry ? root.desktopEntry.name : StringUtils.toTitleCase(appEntry.appId),
-                monochromeIcon: false,
-                action: () => {
-                    if (root.desktopEntry) {
-                        AppSearch.launchEntry(root.desktopEntry)
-                    }
-                }
-            },
-            {
-                iconName: root.appEntry.pinned ? "pin-off" : "pin",
-                text: root.appEntry.pinned ? Translation.tr("Unpin from taskbar") : Translation.tr("Pin to taskbar"),
-                action: () => {
-                    TaskbarApps.togglePin(root.appEntry.appId);
-                }
-            },
-            ...root.scratchpadEntry(),
-            // MinimizedWindows is the Niri hidden-workspace workaround.
-            // Do not advertise a no-op action on secondary compositors.
-            ...(CompositorService.isNiri
-                    && root.appEntry.toplevels.length > 0 ? [
-                {
-                    iconName: "caret-down",
-                    text: root.multiple ? Translation.tr("Move all down") : Translation.tr("Move down"),
-                    action: () => {
-                        for (const id of root.niriWindowIds())
-                            MinimizedWindows.minimize(id)
-                    }
-                }
-            ] : []),
-            ...(root.appEntry.toplevels.length > 0 ? [
-                {
-                    iconName: "dismiss",
-                    text: root.multiple ? Translation.tr("Close all windows") : Translation.tr("Close window"),
-                    action: () => {
-                        for (let toplevel of root.appEntry.toplevels) {
-                            if (CompositorService.isNiri
-                                    && toplevel?.niriWindowId) {
-                                NiriService.closeWindow(toplevel.niriWindowId)
-                            } else {
-                                toplevel?.close()
-                            }
-                        }
-                    }
-                }
-            ] : []),
-        ]
+    LContextMenu {
+        id: menu
     }
 }

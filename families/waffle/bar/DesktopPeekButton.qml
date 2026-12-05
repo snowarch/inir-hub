@@ -1,77 +1,74 @@
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 import qs
 import qs.services
-import qs.modules.common
 import qs.modules.waffle.looks
 
-Rectangle {
+Item {
     id: root
-    implicitWidth: 6
-    implicitHeight: parent.height
-    color: hoverArea.containsMouse ? Looks.colors.bg1 : "transparent"
 
-    readonly property bool hoverPeekEnabled: Config.options?.waffles?.bar?.desktopPeek?.hoverPeek ?? false
-    readonly property int hoverDelay: Config.options?.waffles?.bar?.desktopPeek?.hoverDelay ?? 500
-    property bool isPeeking: false
+    readonly property bool hoverPeek: Lattice.bar.desktopPeek?.hoverPeek ?? false
+    readonly property string output: root.QsWindow.window?.screen?.name ?? ""
+    readonly property bool hovered: pointer.containsMouse
+    property bool peeking: false
 
-    Behavior on color { animation: ColorAnimation { duration: Looks.transition.enabled ? 70 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard } }
+    function overview(open: bool): void {
+        if (CompositorService.isNiri) NiriService.toggleOverview()
+        else if (open) GlobalStates.openOverview(root.output)
+        else GlobalStates.overviewOpen = false
+    }
+
+    Layout.fillHeight: true
+    implicitWidth: Lattice.space4
+
+    Rectangle {
+        anchors.fill: parent
+        anchors.topMargin: Lattice.space2
+        anchors.bottomMargin: Lattice.space2
+        radius: Lattice.radiusSmall
+        color: pointer.held ? Lattice.subtlePressed : root.hovered ? Lattice.subtleHover : "transparent"
+        Behavior on color { ColorAnimation { duration: Lattice.quick } }
+    }
+    LDivider {
+        vertical: true
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        opacity: root.hovered ? 1 : 0.6
+    }
 
     Timer {
-        id: peekTimer
-        interval: root.hoverDelay
+        id: wait
+        interval: Lattice.bar.desktopPeek?.hoverDelay ?? 500
         onTriggered: {
-            if (hoverArea.containsMouse) {
-                root.isPeeking = true
-                if (CompositorService.isNiri) {
-                    NiriService.toggleOverview()
-                } else {
-                    GlobalStates.openOverview(root.QsWindow.window?.screen?.name ?? "")
-                }
-            }
+            if (!root.hovered) return
+            root.peeking = true
+            root.overview(true)
         }
     }
 
-    MouseArea {
-        id: hoverArea
+    LPointer {
+        id: pointer
         anchors.fill: parent
-        hoverEnabled: true
-
-        onEntered: {
-            if (root.hoverPeekEnabled) {
-                peekTimer.start()
+        onContainsMouseChanged: {
+            if (pointer.containsMouse) {
+                if (root.hoverPeek) wait.restart()
+                return
             }
+            wait.stop()
+            if (!root.peeking) return
+            root.peeking = false
+            root.overview(false)
         }
-
-        onExited: {
-            peekTimer.stop()
-            if (root.isPeeking) {
-                if (CompositorService.isNiri) {
-                    NiriService.toggleOverview()
-                } else {
-                    GlobalStates.overviewOpen = false
-                }
-                root.isPeeking = false
-            }
-        }
-
         onClicked: {
-            peekTimer.stop()
-            if (root.isPeeking) {
-                root.isPeeking = false
-                // Already showing, click toggles off
-            } else {
-                if (CompositorService.isNiri) {
-                    NiriService.toggleOverview()
-                } else {
-                    GlobalStates.toggleOverview(root.QsWindow.window?.screen?.name ?? "")
-                }
-            }
+            wait.stop()
+            if (root.peeking) root.peeking = false
+            else if (CompositorService.isNiri) NiriService.toggleOverview()
+            else GlobalStates.toggleOverview(root.output)
         }
     }
 
     BarToolTip {
-        barExtraVisibleCondition: hoverArea.containsMouse
         text: Translation.tr("Show desktop")
     }
 }
