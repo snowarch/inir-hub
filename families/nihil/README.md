@@ -59,6 +59,8 @@ The desktop stays live at the left, while one glass pane at the right holds the 
 and a selected widget's inspector. Wallpapers remain above the desktop. Ctrl+F finds a widget; Enter puts it out;
 drag carries it to an exact place. The editor keeps the same controls and names as Settings. Escape leaves the
 current selection or page before closing the editor. Undo, redo, Cancel and Done stay in reach.
+The panel and dock do not block widget placement. **Style › Every widget** changes shared options on compatible
+widgets together. The wheel scrolls the editor without changing sliders.
 
 ## License
 

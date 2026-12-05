@@ -32,9 +32,14 @@ Column {
         })
     }
     readonly property string surface: DesktopWidgetOptions.everyState("showBackground") === "false" ? "clear" : root.look?.sharedMaterial ?? "glass"
+    readonly property var borrowed: DesktopWidgetOptions.batchRows(["iris.material", "iris.opacity", ...DesktopWidgetOptions.batchPrism])
     readonly property bool glassy: root.surface === "glass" || root.surface === "tinted"
 
-    function write(key: string, value: var): void { Config.setNestedValue("nihil.widgets." + key, value) }
+    function write(key: string, value: var): void {
+        const path = "nihil.widgets." + key
+        DesktopEditHistory.trackBasePaths([path])
+        Config.setNestedValue(path, value)
+    }
 
     width: parent?.width ?? 0
     spacing: NihilStyle.s(20)
@@ -159,6 +164,7 @@ Column {
                 : range.lowLabel.length > 0 && range.value <= range.from ? range.lowLabel : Math.round(range.value) + range.unit
         }
         NSlider {
+            wheelEnabled: !GlobalStates.widgetEditMode
             width: range.width
             height: NihilStyle.s(20)
             from: range.from
@@ -216,24 +222,13 @@ Column {
             current: DesktopWidgetDesign.shared
             onPicked: value => DesktopWidgetDesign.apply(String(value))
         }
-        Range {
-            visible: Plugins.has("iris") && DesktopWidgetDesign.current === "prism"
-            label: Translation.tr("Prism") + " · " + Translation.tr("Grain")
-            value: {
-                void Config.revision
-                return Number(Config.getNestedValue("iris.widgets.prismGrain", 100))
-            }
-            to: 200
-            lowLabel: Translation.tr("Off")
-            onPicked: next => Config.setNestedValue("iris.widgets.prismGrain", Math.round(next))
-        }
         Strays {
             label: Translation.tr("Widgets with a look of their own")
             count: DesktopWidgetDesign.exceptionCount
             onMatched: DesktopWidgetDesign.apply(DesktopWidgetDesign.current)
         }
         NButton {
-            visible: DesktopWidgetDesign.canUndo
+            visible: !GlobalStates.widgetEditMode && DesktopWidgetDesign.canUndo
             icon: "undo"
             label: Translation.tr("Undo")
             tone: "transparent"
@@ -306,6 +301,7 @@ Column {
         }
         EverySwitch { key: "showBorder"; label: Translation.tr("Outline") }
         EveryRange { key: "borderOpacity"; factor: 100; fallback: 8; step: 2; label: Translation.tr("Outline strength") }
+        EveryRange { key: "borderWidth"; fallback: 1; to: 8; unit: " px"; label: Translation.tr("Outline width") }
         EveryRange { key: "widgetOpacity"; fallback: 100; from: 10; label: Translation.tr("Opacity") }
         EveryRange { key: "dim"; lowLabel: Translation.tr("Off"); label: Translation.tr("Dimming") }
     }
@@ -330,6 +326,13 @@ Column {
     }
 
     Part {
+        visible: root.borrowed.length > 0
+        title: "iRiS / Prism"
+        glyph: "blur_on"
+        WidgetOptionList { width: parent.width; specs: root.borrowed }
+    }
+
+    Part {
         title: Translation.tr("Arrange")
         glyph: "drag_pan"
         Range {
@@ -341,6 +344,7 @@ Column {
             lowLabel: Translation.tr("Off")
             onPicked: next => Config.setNestedValue("background.widgets.dynamicOpacity", Math.round(next))
         }
+        EveryRange { key: "widgetScale"; fallback: 100; from: 50; to: 200; step: 10; label: Translation.tr("Scale") }
         EverySwitch { key: "locked"; label: Translation.tr("Lock every widget") }
     }
 }

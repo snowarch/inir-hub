@@ -176,24 +176,6 @@ Scope {
             Shortcut { sequence: "Shift+Up"; enabled: desk.nudging; onActivated: GlobalStates.desktopWidgetNudge(0, -10) }
             Shortcut { sequence: "Shift+Down"; enabled: desk.nudging; onActivated: GlobalStates.desktopWidgetNudge(0, 10) }
 
-            // A switch for every widget at once: lit while any widget still has it, one press sets it on all.
-            component EveryKey: NButton {
-                id: every
-                required property string option
-                property string onGlyph
-                property string offGlyph
-                property string onName
-                property string offName
-                readonly property string shared: DesktopWidgetOptions.everyState(every.option)
-                readonly property bool on: every.shared === "true" || (every.option !== "locked" && every.shared !== "false")
-                visible: every.shared !== ""
-                icon: every.on ? every.onGlyph : every.offGlyph
-                tone: "transparent"
-                highlighted: every.on
-                Accessible.name: every.on ? every.onName : every.offName
-                onClicked: DesktopWidgetOptions.setEvery(every.option, !every.on)
-            }
-
             EditWallpaperStrip {
                 id: wallpapers
                 anchors.fill: parent
@@ -286,9 +268,10 @@ Scope {
                         }
                     }
                     NSegmented {
+                        visible: !sheet.open
                         width: parent.width
-                        options: shelfFace.pages.concat([{ value: "edges", label: Translation.tr("Screen edges") }])
-                        current: desk.edgesOpen ? "edges" : sheet.open ? "" : shelf.page
+                        options: shelfFace.pages.concat([{ value: "edges", label: Translation.tr("Edges") }])
+                        current: desk.edgesOpen ? "edges" : shelf.page
                         onPicked: value => {
                             if (value === "edges") desk.showEdges("bar", true)
                             else { desk.showLibrary(); shelf.goTo(value) }
@@ -354,6 +337,8 @@ Scope {
                     spacing: NihilStyle.s(9)
                     Rectangle { width: parent.width; height: 1; color: NihilStyle.border }
                     NText {
+                        visible: (!sheet.open && !desk.edgesOpen && shelf.page === "widgets")
+                            || DesktopEditHistory.exitPending || DesktopEditHistory.notice.length > 0
                         width: parent.width
                         text: DesktopEditHistory.exitPending ? Translation.tr("Unsaved · Done saves")
                             : DesktopEditHistory.notice.length > 0 ? DesktopEditHistory.notice : Translation.tr("Drag to place · click to use")
@@ -362,6 +347,7 @@ Scope {
                         elide: Text.ElideRight
                     }
                     Row {
+                        visible: !sheet.open
                         width: parent.width
                         spacing: NihilStyle.s(4)
                         NButton {
@@ -371,26 +357,10 @@ Scope {
                             Accessible.name: editor.gridOn ? Translation.tr("Snap to grid: on") : Translation.tr("Snap to grid: off")
                             onClicked: Config.setNestedValue("background.widgets.editGrid.snap", !editor.gridOn)
                         }
-                        EveryKey {
-                            option: "showBackground"
-                            onGlyph: "layers"
-                            offGlyph: "layers"
-                            onName: Translation.tr("Hide every background")
-                            offName: Translation.tr("Show every background")
-                        }
-                        EveryKey {
-                            option: "locked"
-                            onGlyph: "lock"
-                            offGlyph: "lock_open"
-                            onName: Translation.tr("Unlock every widget")
-                            offName: Translation.tr("Lock every widget")
-                        }
                         NButton {
                             icon: "tune"
                             tone: "transparent"
-                            highlighted: sheet.open
-                            enabled: chosen.widget !== null
-                            opacity: enabled ? 1 : 0.35
+                            visible: chosen.widget !== null
                             Accessible.name: Translation.tr("Widget settings")
                             onClicked: {
                                 desk.edgesOpen = false

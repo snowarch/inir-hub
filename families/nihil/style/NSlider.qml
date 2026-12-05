@@ -7,6 +7,7 @@ Item {
     id: root
 
     property real value: 0
+    property bool wheelEnabled: true
     property real from: 0
     property real to: 1
     property real stepSize: 0.05
@@ -112,7 +113,11 @@ Item {
         onPressed: event => hand.last = root.held(event.x)
         onPositionChanged: event => { if (hand.pressed) hand.last = root.held(event.x) }
         onReleased: root.seekRequested(hand.last)
-        onWheel: event => root.nudge(event.angleDelta.y > 0 ? 1 : -1)
+        onWheel: event => {
+            if (!root.wheelEnabled) { event.accepted = false; return }
+            const delta = event.angleDelta.y || event.pixelDelta.y
+            if (delta !== 0) root.nudge(delta > 0 ? 1 : -1)
+        }
     }
     NFocusRing { round: height / 2 }
 }

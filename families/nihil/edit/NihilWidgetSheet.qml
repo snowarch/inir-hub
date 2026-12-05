@@ -15,34 +15,16 @@ Item {
 
     readonly property var widget: DesktopEditStage.inspected?.output === root.outputName ? DesktopEditStage.inspected.widget : null
     readonly property bool open: root.widget !== null && GlobalStates.widgetEditMode
-    readonly property string page: String(root.widget?.quickTab ?? "")
-    onPageChanged: scroller.toTop()
-    onWidgetChanged: scroller.toTop()
 
-    NScroller {
-        id: scroller
+    Loader {
+        id: content
         anchors.fill: parent
-        sidePad: NihilStyle.s(16)
-        topPad: NihilStyle.s(8)
-        bottomPad: NihilStyle.s(12)
-
-        Loader {
-            id: content
-            width: scroller.innerWidth
-            active: root.open
-            sourceComponent: root.widget?.sheetPages ?? null
-        }
-        Binding {
-            target: content.item
-            property: "availableWidth"
-            value: scroller.innerWidth
-            when: content.item !== null
-        }
-        Binding {
-            target: content.item
-            property: "availableHeight"
-            value: scroller.height
-            when: content.item !== null
-        }
+        anchors.leftMargin: NihilStyle.s(16)
+        anchors.rightMargin: anchors.leftMargin
+        active: root.open
+        sourceComponent: root.widget?.sheetPages ?? null
     }
+    Binding { target: content.item; property: "availableWidth"; value: content.width; when: content.item !== null }
+    Binding { target: content.item; property: "availableHeight"; value: content.height; when: content.item !== null }
+    Binding { target: content.item; property: "embedded"; value: true; when: content.item !== null }
 }

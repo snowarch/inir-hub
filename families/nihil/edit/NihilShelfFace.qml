@@ -18,6 +18,7 @@ QtObject {
     readonly property color inkOnAccent: NihilStyle.accentText
     readonly property color fillQuiet: NihilStyle.fill
     readonly property color fillActive: NihilStyle.fillHover
+    readonly property color fillOn: NihilStyle.fillPressed
     readonly property color raised: NihilStyle.fillPressed
     readonly property color hairline: NihilStyle.border
     readonly property color hairlineStrong: NihilStyle.outline
