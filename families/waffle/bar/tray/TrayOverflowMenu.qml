@@ -23,9 +23,18 @@ Item {
     }
 
     onCountChanged: if (root.count === 0) root.close()
+    onOpenChanged: {
+        if (open) retire.stop()
+        else retire.restart()
+    }
+
+    Timer {
+        id: retire
+        interval: Lattice.brisk + 50
+    }
 
     LazyLoader {
-        active: root.open || (item?.shown ?? false)
+        active: root.open || retire.running
 
         LFlyoutWindow {
             id: window
