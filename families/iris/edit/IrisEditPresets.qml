@@ -22,87 +22,86 @@ ListView {
     // url(key): a widget's picture (WidgetPortraits).
     property var pictureOf: null
     readonly property real d: IrisStyle.density
-    readonly property real cellWidth: root.width
-    readonly property real pictureHeight: Math.round(root.cellWidth * Math.max(0.4, Math.min(1, root.screenHeight / Math.max(1, root.screenWidth))))
+    readonly property real pictureWidth: Math.round(106 * root.d)
+    readonly property real pictureHeight: Math.round(root.pictureWidth * Math.max(0.4, Math.min(0.8, root.screenHeight / Math.max(1, root.screenWidth))))
     readonly property string worn: { Config.revision; return DesktopPresets.wornId() }
     property string naming: ""
 
     clip: true
-    spacing: Math.round(14 * root.d)
+    spacing: Math.round(6 * root.d)
     bottomMargin: Math.round(12 * root.d)
     boundsBehavior: Flickable.StopAtBounds
-    // Factory desktops first (never renamed or removed), then the person's own.
-    model: ScriptModel { values: DesktopPresets.factory.concat(DesktopPresets.presets); objectProp: "id" }
+    model: ScriptModel { values: DesktopPresets.presets.concat(DesktopPresets.factory); objectProp: "id" }
 
-    header: Rectangle {
-        width: root.cellWidth
-        height: Math.round(42 * root.d)
-        radius: IrisStyle.radiusTile
-        color: saveArea.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet
-        border.width: 1
-        border.color: saveArea.containsMouse ? IrisStyle.accent : IrisStyle.hairlineStrong
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: Math.round(12 * root.d)
-            anchors.rightMargin: anchors.leftMargin
-            MaterialSymbol {
-                text: "add"
-                iconSize: Math.round(20 * root.d)
-                color: IrisStyle.accent
-            }
-            IrisText {
-                Layout.fillWidth: true
-                text: Translation.tr("Save this desktop")
-                color: IrisStyle.accent
-                font.pixelSize: IrisStyle.typeMeta
-                font.weight: IrisStyle.weight(Font.DemiBold)
-                elide: Text.ElideRight
+    header: ColumnLayout {
+        width: root.width
+        spacing: Math.round(8 * root.d)
+        IrisChip {
+            Layout.fillWidth: true
+            glyph: "add"
+            label: Translation.tr("Save this desktop")
+            emphasized: true
+            onClicked: {
+                root.naming = DesktopPresets.save("")
+                root.positionViewAtBeginning()
             }
         }
-        MouseArea {
-            id: saveArea
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            Accessible.role: Accessible.Button
-            Accessible.name: Translation.tr("Save this desktop")
-            onClicked: {
-                const id = DesktopPresets.save("")
-                Qt.callLater(() => {
-                    root.positionViewAtIndex(DesktopPresets.factory.length, ListView.Contain)
-                    root.naming = id
-                })
-            }
+        IrisText {
+            Layout.fillWidth: true
+            Layout.bottomMargin: Math.round(8 * root.d)
+            text: Translation.tr("Save how this desktop looks and wear it again whenever you like.")
+            color: IrisStyle.textSecondary
+            font.pixelSize: IrisStyle.typeMeta
+            wrapMode: Text.WordWrap
         }
     }
 
-    delegate: Item {
+    delegate: Rectangle {
         id: preset
         required property var modelData
         readonly property bool worn: root.worn === preset.modelData.id
         readonly property bool own: !DesktopPresets.isFactory(preset.modelData.id)
-        readonly property bool hovered: wearArea.containsMouse || renameKey.hovered || removeKey.hovered
-        width: root.cellWidth
-        height: root.pictureHeight + Math.round(26 * root.d)
+        readonly property var places: DesktopPresets.placesOn(preset.modelData.id, root.outputName)
+        readonly property real inset: Math.round(6 * root.d)
+        width: root.width
+        height: Math.max(root.pictureHeight + 2 * inset, words.implicitHeight + 2 * inset)
+        radius: IrisStyle.radiusTile
+        color: wearArea.containsMouse || wearArea.activeFocus ? IrisStyle.fillHover
+            : preset.worn ? IrisStyle.tintFill(IrisStyle.accent) : IrisStyle.fillQuiet
+        border.width: wearArea.activeFocus ? 1 : 0
+        border.color: IrisStyle.accent
+
+        MouseArea {
+            id: wearArea
+            anchors.fill: parent
+            visible: !nameInput.visible
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: Translation.tr("Wear %1").arg(preset.modelData.name)
+            Accessible.onPressAction: DesktopPresets.wear(preset.modelData.id)
+            Keys.onReturnPressed: DesktopPresets.wear(preset.modelData.id)
+            Keys.onSpacePressed: DesktopPresets.wear(preset.modelData.id)
+            onClicked: DesktopPresets.wear(preset.modelData.id)
+        }
 
         ClippingRectangle {
             id: picture
-            width: parent.width
+            x: preset.inset
+            anchors.verticalCenter: parent.verticalCenter
+            width: root.pictureWidth
             height: root.pictureHeight
-            radius: IrisStyle.radiusTile
-            color: IrisStyle.fillQuiet
-            scale: wearArea.pressed ? 0.97 : 1
-            Behavior on scale { NumberAnimation { duration: IrisStyle.duration(wearArea.pressed ? 80 : 200); easing.type: IrisStyle.feedbackEasing } }
+            radius: IrisStyle.concentric(IrisStyle.radiusTile, preset.inset, IrisStyle.radiusRow)
+            color: IrisStyle.surfaceHighOpaque
 
-            // The desktop it brings back: this wallpaper under its widgets, where they stood.
+            // The current wallpaper is context, not part of a saved preset.
             IrisImage {
                 anchors.fill: parent
-                source: Wallpapers.effectiveWallpaperUrl
-                opacity: preset.hovered || preset.worn ? 1 : 0.78
-                Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
+                source: Wallpapers.stillUrlFor(String(Wallpapers.effectiveWallpaperPath ?? ""))
             }
             Repeater {
-                model: DesktopPresets.placesOn(preset.modelData.id, root.outputName)
+                model: preset.places
                 delegate: Item {
                     id: place
                     required property var modelData
@@ -141,87 +140,65 @@ ListView {
                     }
                 }
             }
-            MouseArea {
-                id: wearArea
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                Accessible.role: Accessible.Button
-                Accessible.name: Translation.tr("Wear %1").arg(preset.modelData.name)
-                onClicked: DesktopPresets.wear(preset.modelData.id)
-            }
-            // Worn: the accent rim and its check.
-            Rectangle {
-                anchors.fill: parent
-                radius: picture.radius
-                color: "transparent"
-                border.width: preset.worn ? Math.max(2, Math.round(2 * root.d)) : 1
-                border.color: preset.worn ? IrisStyle.accent : preset.hovered ? IrisStyle.hairlineStrong : IrisStyle.hairline
-                Behavior on border.color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
-            }
-            Rectangle {
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.margins: Math.round(6 * root.d)
-                width: Math.round(20 * root.d)
-                height: width
-                radius: width / 2
+        }
+
+        RowLayout {
+            id: keys
+            anchors.right: parent.right
+            anchors.rightMargin: preset.inset
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Math.round(2 * root.d)
+            visible: !nameInput.visible
+            MaterialSymbol {
+                visible: preset.worn
+                text: "check_circle"
+                iconSize: Math.round(18 * root.d)
                 color: IrisStyle.accent
-                scale: preset.worn && !keys.shown ? 1 : 0
-                visible: scale > 0
-                Behavior on scale { NumberAnimation { duration: IrisStyle.duration(200); easing.type: IrisStyle.feedbackEasing } }
-                MaterialSymbol {
-                    anchors.centerIn: parent
-                    text: "check"
-                    iconSize: Math.round(14 * root.d)
-                    color: IrisStyle.inkOnAccent
-                }
             }
-            // Rename and remove, at the corner while the pointer is over one of the person's own.
-            Row {
-                id: keys
-                readonly property bool shown: preset.own && preset.hovered
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.margins: Math.round(6 * root.d)
-                spacing: Math.round(4 * root.d)
-                opacity: keys.shown ? 1 : 0
-                visible: opacity > 0
-                Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
-                CornerKey {
-                    id: renameKey
-                    glyph: "edit"
-                    name: Translation.tr("Rename")
-                    onActivated: root.naming = preset.modelData.id
-                }
-                CornerKey {
-                    id: removeKey
-                    glyph: "delete"
-                    danger: true
-                    name: Translation.tr("Remove %1").arg(preset.modelData.name)
-                    onActivated: DesktopPresets.remove(preset.modelData.id)
-                }
+            IrisIconButton {
+                visible: preset.own
+                implicitWidth: Math.round(28 * root.d)
+                implicitHeight: implicitWidth
+                materialIcon: "edit"
+                iconSize: Math.round(16 * root.d)
+                Accessible.name: Translation.tr("Rename")
+                tooltip: Accessible.name
+                onClicked: root.naming = preset.modelData.id
+            }
+            IrisIconButton {
+                visible: preset.own
+                implicitWidth: Math.round(28 * root.d)
+                implicitHeight: implicitWidth
+                materialIcon: "delete"
+                iconSize: Math.round(16 * root.d)
+                Accessible.name: Translation.tr("Remove %1").arg(preset.modelData.name)
+                tooltip: Accessible.name
+                onClicked: DesktopPresets.remove(preset.modelData.id)
             }
         }
 
         IrisText {
-            anchors.left: parent.left
-            anchors.leftMargin: Math.round(2 * root.d)
-            anchors.bottom: parent.bottom
-            width: Math.min(implicitWidth, parent.width - Math.round(4 * root.d))
-            visible: root.naming !== preset.modelData.id
+            id: words
+            anchors.left: picture.right
+            anchors.leftMargin: Math.round(10 * root.d)
+            anchors.right: keys.left
+            anchors.rightMargin: preset.inset
+            anchors.verticalCenter: parent.verticalCenter
+            visible: !nameInput.visible
             text: preset.modelData.name
             color: preset.worn ? IrisStyle.accent : IrisStyle.text
-            font.pixelSize: IrisStyle.typeMeta
-            font.weight: IrisStyle.weight(preset.worn ? Font.DemiBold : Font.Medium)
+            font.pixelSize: IrisStyle.typeLabel
+            font.weight: IrisStyle.weight(Font.DemiBold)
+            wrapMode: Text.WordWrap
+            maximumLineCount: 2
             elide: Text.ElideRight
         }
         TextInput {
             id: nameInput
-            anchors.left: parent.left
+            anchors.left: words.left
             anchors.right: parent.right
-            anchors.leftMargin: Math.round(2 * root.d)
-            anchors.bottom: parent.bottom
+            anchors.rightMargin: Math.round(10 * root.d)
+            anchors.verticalCenter: parent.verticalCenter
             visible: root.naming === preset.modelData.id
             color: IrisStyle.text
             selectionColor: IrisStyle.accent
@@ -264,48 +241,4 @@ ListView {
         }
     }
 
-    footer: Item {
-        width: root.width
-        height: tip.visible ? tip.implicitHeight + Math.round(12 * root.d) : 0
-        IrisText {
-            id: tip
-            width: parent.width
-            visible: DesktopPresets.presets.length === 0
-            wrapMode: Text.WordWrap
-            text: Translation.tr("Save how this desktop looks and wear it again whenever you like.")
-            color: IrisStyle.textSecondary
-            font.pixelSize: IrisStyle.typeMeta
-        }
-    }
-
-    component CornerKey: Rectangle {
-        id: key
-        property string glyph: ""
-        property string name: ""
-        property bool danger: false
-        readonly property bool hovered: keyArea.containsMouse
-        signal activated()
-        width: Math.round(24 * root.d)
-        height: width
-        radius: width / 2
-        color: key.hovered ? (key.danger ? IrisStyle.danger : IrisStyle.accent) : IrisStyle.surface
-        border.width: 1
-        border.color: IrisStyle.hairline
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
-        MaterialSymbol {
-            anchors.centerIn: parent
-            text: key.glyph
-            iconSize: Math.round(14 * root.d)
-            color: key.hovered ? (key.danger ? IrisStyle.inkOnDanger : IrisStyle.inkOnAccent) : IrisStyle.text
-        }
-        MouseArea {
-            id: keyArea
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            Accessible.role: Accessible.Button
-            Accessible.name: key.name
-            onClicked: key.activated()
-        }
-    }
 }

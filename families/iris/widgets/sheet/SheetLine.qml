@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
+import qs.modules.common.widgets
+import qs.services
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.controls
 
@@ -56,14 +58,31 @@ Item {
 
         PrismText {
             id: figure
-            width: PrismTheme.dp(26)
+            width: visible ? PrismTheme.dp(26) : 0
+            visible: root.number > 0 || root.changed
             anchors.verticalCenter: parent.verticalCenter
-            text: String(root.number).padStart(2, "0")
+            text: root.number > 0 ? String(root.number).padStart(2, "0") : ""
+            PrismGlyph {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.number === 0 && root.changed
+                text: "restart_alt"
+                iconSize: PrismTheme.dp(16)
+                color: PrismTheme.accent
+            }
             figures: true
             color: root.changed ? PrismTheme.accent : PrismTheme.ink3
             font.pixelSize: PrismTheme.small
             font.weight: root.changed ? Font.Bold : Font.Normal
-            HoverHandler { enabled: root.changed; cursorShape: Qt.PointingHandCursor }
+            font.underline: root.changed && (restoreHover.hovered || activeFocus)
+            activeFocusOnTab: root.changed
+            Accessible.role: root.changed ? Accessible.Button : Accessible.StaticText
+            Accessible.name: root.changed ? Translation.tr("Revert") + " · " + root.label : text
+            Accessible.onPressAction: if (root.changed) root.restore()
+            Keys.onReturnPressed: if (root.changed) root.restore()
+            Keys.onSpacePressed: if (root.changed) root.restore()
+            HoverHandler { id: restoreHover; enabled: root.changed; cursorShape: Qt.PointingHandCursor }
+            StyledToolTip { text: figure.Accessible.name; extraVisibleCondition: restoreHover.hovered }
             TapHandler { enabled: root.changed; onTapped: root.restore() }
         }
         Column {
@@ -88,6 +107,8 @@ Item {
                 text: root.detail
                 color: PrismTheme.ink2
                 font.pixelSize: PrismTheme.caption
+                wrapMode: root.number > 0 ? Text.NoWrap : Text.WordWrap
+                maximumLineCount: root.number > 0 ? 1 : 3
             }
         }
         Item {

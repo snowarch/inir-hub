@@ -465,7 +465,6 @@ Item {
                     plain: PrismState.searching
                     person: root.home
                     eyebrow: root.home ? root.machine : Translation.tr(String(root.page.group ?? ""))
-                    voice: PrismTheme.voiceOf(PrismModel.hueOf(root.pageId))
                     tint: String(root.page.tint ?? "grey")
                     turn: PrismModel.index(root.pageId)
                     // Battery's lead says the charge itself: the head does not say it again.
@@ -508,6 +507,10 @@ Item {
                         asked: PrismState.asked
                         onOpen: place => root.openPlace(place)
                         onReach: row => root.reach(row)
+                        onCleared: {
+                            PrismState.query = ""
+                            Qt.callLater(root.focusSearch)
+                        }
                     }
                 }
             }
@@ -528,7 +531,6 @@ Item {
                 y: PrismTheme.dp(24)
                 width: root.measure
                 eyebrow: Translation.tr(String(root.page.group ?? ""))
-                voice: PrismTheme.voiceOf(PrismModel.hueOf(root.pageId))
                 tint: String(root.page.tint ?? "grey")
                 turn: PrismModel.index(root.pageId)
                 title: Translation.tr(root.page.name)

@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.services
-import qs.modules.common
 import qs.modules.iris.components
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.model
@@ -13,6 +12,7 @@ Column {
     property string asked: ""
     signal open(var place)
     signal reach(var row)
+    signal cleared()
     spacing: PrismTheme.dp(14)
 
     readonly property var hits: PrismModel.search(root.asked)
@@ -50,14 +50,39 @@ Column {
         places: root.places
         onOpen: place => root.open(place)
     }
-    PrismText {
+    Column {
         visible: root.hits.length === 0 && root.places.length === 0
         width: root.width
-        topPadding: PrismTheme.dp(40)
-        horizontalAlignment: Text.AlignHCenter
-        text: Voice.miss(Translation.tr("No setting matches that."), root.asked)
-        color: PrismTheme.ink2
-        font.pixelSize: PrismTheme.row
+        topPadding: PrismTheme.dp(36)
+        spacing: PrismTheme.dp(8)
+
+        IrisSquircle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: PrismTheme.dp(40)
+            height: width
+            glyph: "search_off"
+            tint: PrismTheme.accent
+        }
+        PrismText {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            text: Translation.tr("No setting matches that.")
+            prose: true
+            color: PrismTheme.ink
+            font.pixelSize: PrismTheme.head
+            font.weight: Font.DemiBold
+        }
+        PrismText {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            text: Translation.tr("Try a different search term")
+            prose: true
+        }
+        IrisButton {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Translation.tr("Clear search")
+            onClicked: root.cleared()
+        }
     }
     Column {
         width: root.width
@@ -172,6 +197,7 @@ Column {
                             width: parent.width
                             title: hitSection.modelData.title
                             rows: hitSection.modelData.rows
+                            searchResults: true
                             compact: width < PrismTheme.dp(520)
                             onReach: row => root.reach(row)
                         }

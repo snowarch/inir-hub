@@ -36,7 +36,12 @@ Item {
         return root.same(said.label, root.title) || about.length === 0 ? Translation.tr(about)
             : Translation.tr(String(said.label)) + " · " + Translation.tr(about)
     }
-    // A master switch the page's lead took (PrismLead) still dims the group it heads.
+    readonly property string note: {
+        const _ = PrismModel.revision
+        const row = root.master ?? root.leadMaster
+        return row ? PrismModel.note(row) || (PrismModel.locked(row) ? Translation.tr("Unavailable") : "") : ""
+    }
+
     readonly property var leadMaster: root.entry?.lead ?? null
     readonly property bool on: {
         const _ = PrismModel.revision
@@ -58,18 +63,21 @@ Item {
             font.weight: Font.DemiBold
             font.letterSpacing: -root.size * 0.012
             wrapMode: Text.WordWrap
-            maximumLineCount: 2
-            elide: Text.ElideRight
+            maximumLineCount: undefined
+            elide: Text.ElideNone
         }
         PrismText {
             visible: text.length > 0
             width: parent.width
             text: root.line
-            color: PrismTheme.ink2
-            font.pixelSize: PrismTheme.small
-            wrapMode: Text.WordWrap
-            maximumLineCount: 2
-            elide: Text.ElideRight
+            prose: true
+        }
+        PrismText {
+            visible: text.length > 0
+            width: parent.width
+            text: root.note
+            prose: true
+            font.weight: Font.Medium
         }
     }
     PrismSwitch {

@@ -42,19 +42,19 @@ Item {
 
     property string page: "widgets"
     property string category: ""
+    property bool activeOnly: false
     readonly property string searchQuery: searchBox.text
+    readonly property real cardHeight: Math.round(58 * root.d)
     property bool confirmingClear: false
 
     readonly property var pages: [
         { value: "widgets", label: Translation.tr("Widgets"), glyph: "widgets" },
         { value: "look", label: Translation.tr("Look"), glyph: "wallpaper", section: "desktop", only: true,
-            order: ["Design", "Accents", "Material", "Legibility", "Widgets"] },
+            order: ["Design", "Accents", "Material", "Legibility"] },
         { value: "bar", label: Translation.tr("Island"), glyph: "toolbar", section: "bar", only: false, order: [] },
-        { value: "dock", label: Translation.tr("Dock"), glyph: "dock_to_bottom", section: "dock", only: false, order: [] },
-        { value: "appearance", label: Translation.tr("Style"), glyph: "palette", section: "appearance", only: false,
-            order: ["Design", "Scheme", "Accent", "Faces", "Text", "Material", "Glass", "Shape", "Highlight", "Intensity", "Signal", "Look",
-                "Presets", "Edges", "Light", "Icons", "Wallpaper tint", "Colour theme", "Day and night", "Dark look", "Ink look",
-                "Light look", "Texture", "Frame", "Menus", "Badges", "Previews", "Customize", "Adaptive"] },
+        { value: "dock", label: Translation.tr("Dock"), glyph: "dock_to_bottom", section: "dock", only: false, order: ["Visibility", "Look", "Icons", "Apps"] },
+        { value: "appearance", label: Translation.tr("Style"), glyph: "palette", section: "appearance", only: true,
+            order: ["Design", "Scheme", "Accent", "Faces", "Text", "Material", "Glass", "Shape", "Texture", "Frame"] },
         { value: "presets", label: Translation.tr("Presets"), glyph: "dashboard_customize" }
     ]
     readonly property var currentPageDef: root.pages.find(entry => entry.value === root.page) ?? root.pages[0]
@@ -232,9 +232,13 @@ Item {
         .filter(id => root.allEntries.some(entry => entry.category === id))
     readonly property var filteredEntries: {
         const q = root.searchQuery.trim()
-        const base = root.category.length > 0 && q.length === 0
-            ? root.allEntries.filter(entry => entry.category === root.category)
-            : root.allEntries
+        let base = root.allEntries
+        if (root.activeOnly) {
+            Config.revision
+            base = base.filter(entry => root.widgetEnabled(entry.key))
+        } else if (root.category.length > 0 && q.length === 0) {
+            base = base.filter(entry => entry.category === root.category)
+        }
         if (q.length === 0) return base
         return base
             .map(entry => ({ entry: entry, score: IrisSearch.score(q, entry) }))
@@ -281,7 +285,6 @@ Item {
             DesktopEditStage.tiles = ({})
             return
         }
-        const cardH = Math.round(116 * root.d)
         const listed = galleryView.visible && galleryView.height > 0
         const view = galleryView.mapToItem(null, 0, 0)
         const cards = {}
@@ -297,7 +300,7 @@ Item {
                 const y = Math.max(view.y, Math.min(view.y + galleryView.height - card.height, at.y))
                 out[entry.key] = Qt.rect(at.x, y, card.width, card.height)
             } else {
-                out[entry.key] = Qt.rect(root.bodyX + root.bodyWidth / 4, root.bodyY + cardH / 2, root.bodyWidth / 2, cardH)
+                out[entry.key] = Qt.rect(root.bodyX + root.bodyWidth / 4, root.bodyY + root.cardHeight / 2, root.bodyWidth / 2, root.cardHeight)
             }
         }
         DesktopEditStage.tiles = out
@@ -306,6 +309,7 @@ Item {
     onShownChanged: tilesLater.restart()
     onPageChanged: tilesLater.restart()
     onFilteredEntriesChanged: tilesLater.restart()
+    onSearchQueryChanged: galleryView.contentY = 0
     onBodyXChanged: tilesLater.restart()
 
     function clearAllWidgets(): void {
@@ -319,7 +323,36 @@ Item {
 
     Component {
         id: rowsComponent
-        IrisSheetRows {}
+        IrisSheetRows { outputName: root.outputName }
+    }
+
+    Component {
+        id: historyActions
+        RowLayout {
+            spacing: Math.round(6 * root.d)
+            IrisIconButton {
+                implicitWidth: Math.round(32 * root.d)
+                implicitHeight: Math.round(32 * root.d)
+                materialIcon: "undo"
+                iconSize: Math.round(17 * root.d)
+                enabled: DesktopEditHistory.undoStack.length > 0
+                opacity: enabled ? 1 : 0.35
+                Accessible.name: Translation.tr("Undo")
+                tooltip: Translation.tr("Undo")
+                onClicked: DesktopEditHistory.undo()
+            }
+            IrisIconButton {
+                implicitWidth: Math.round(32 * root.d)
+                implicitHeight: Math.round(32 * root.d)
+                materialIcon: "redo"
+                iconSize: Math.round(17 * root.d)
+                enabled: DesktopEditHistory.redoStack.length > 0
+                opacity: enabled ? 1 : 0.35
+                Accessible.name: Translation.tr("Redo")
+                tooltip: Translation.tr("Redo")
+                onClicked: DesktopEditHistory.redo()
+            }
+        }
     }
 
     Component {
@@ -328,6 +361,11 @@ Item {
             widget: root.inspectedWidget
             plateRadius: IrisStyle.radiusTile
             optionRows: rowsComponent
+            headerActions: historyActions
+            onCloseRequested: {
+                if (DesktopEditStage.inspected?.widget) DesktopEditStage.inspected.widget.closeQuickControls()
+                GlobalStates.clearDesktopWidgetSelection()
+            }
         }
     }
 
@@ -356,57 +394,20 @@ Item {
             anchors.margins: Math.round(16 * root.d)
             spacing: Math.round(10 * root.d)
 
-            // Header row: title/back + Undo/Redo + Done
             RowLayout {
+                visible: !root.inspecting
                 Layout.fillWidth: true
                 spacing: Math.round(6 * root.d)
 
-                IrisIconButton {
-                    visible: root.inspecting
-                    implicitWidth: Math.round(32 * root.d)
-                    implicitHeight: Math.round(32 * root.d)
-                    materialIcon: "arrow_back"
-                    iconSize: Math.round(18 * root.d)
-                    Accessible.name: Translation.tr("Back to widgets")
-                    tooltip: Translation.tr("Back to widgets")
-                    onClicked: {
-                        if (DesktopEditStage.inspected?.widget) DesktopEditStage.inspected.widget.closeQuickControls()
-                        GlobalStates.clearDesktopWidgetSelection()
-                    }
-                }
-
                 IrisText {
                     Layout.fillWidth: true
-                    text: root.inspecting
-                        ? Translation.tr("Widget")
-                        : Translation.tr("Customize Desktop")
+                    text: Translation.tr("Customize Desktop")
                     font.pixelSize: IrisStyle.typeTitle
                     font.weight: IrisStyle.weight(Font.DemiBold)
                     elide: Text.ElideRight
                 }
 
-                IrisIconButton {
-                    implicitWidth: Math.round(32 * root.d)
-                    implicitHeight: Math.round(32 * root.d)
-                    materialIcon: "undo"
-                    iconSize: Math.round(17 * root.d)
-                    enabled: DesktopEditHistory.undoStack.length > 0
-                    opacity: enabled ? 1 : 0.35
-                    Accessible.name: Translation.tr("Undo")
-                    tooltip: Translation.tr("Undo")
-                    onClicked: DesktopEditHistory.undo()
-                }
-                IrisIconButton {
-                    implicitWidth: Math.round(32 * root.d)
-                    implicitHeight: Math.round(32 * root.d)
-                    materialIcon: "redo"
-                    iconSize: Math.round(17 * root.d)
-                    enabled: DesktopEditHistory.redoStack.length > 0
-                    opacity: enabled ? 1 : 0.35
-                    Accessible.name: Translation.tr("Redo")
-                    tooltip: Translation.tr("Redo")
-                    onClicked: DesktopEditHistory.redo()
-                }
+                Loader { sourceComponent: historyActions }
             }
 
             // The six pages as one segmented control, each its glyph over its name: found by shape before it is read.
@@ -427,50 +428,45 @@ Item {
                 placeholder: Translation.tr("Search widgets...")
             }
 
-            // Category filters on the Widgets gallery: none lit shows every widget, a tap on the lit one shows all again.
-            // They wrap, so every category shows whole without sliding sideways.
             Flow {
                 Layout.fillWidth: true
-                visible: !root.inspecting && root.page === "widgets" && root.searchQuery.trim().length === 0 && root.categories.length > 1
+                visible: !root.inspecting && root.page === "widgets"
                 spacing: Math.round(4 * root.d)
+
+                IrisChip {
+                    label: Translation.tr("Active") + " · " + root.enabledCount
+                    glyph: "check_circle"
+                    selected: root.activeOnly
+                    onClicked: {
+                        root.activeOnly = !root.activeOnly
+                        root.category = ""
+                        galleryView.contentY = 0
+                    }
+                }
                 Repeater {
-                    model: root.categories
+                    model: root.searchQuery.trim().length === 0 && root.categories.length > 1 ? root.categories : []
                     delegate: IrisChip {
                         required property string modelData
-                        implicitHeight: Math.round(24 * root.d)
                         label: root.categoryNames[modelData] ?? modelData
-                        selected: root.category === modelData
+                        selected: !root.activeOnly && root.category === modelData
                         quiet: !selected
-                        onClicked: root.category = selected ? "" : modelData
+                        onClicked: {
+                            root.activeOnly = false
+                            root.category = selected ? "" : modelData
+                            galleryView.contentY = 0
+                        }
                     }
                 }
             }
 
-            // ── Inspector View (when a widget is selected on the card) ──
-            Flickable {
+            Loader {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                visible: root.inspecting
-                clip: true
-                contentWidth: width
-                contentHeight: inspectorWrap.implicitHeight + Math.round(12 * root.d)
-                boundsBehavior: Flickable.StopAtBounds
-
-                ColumnLayout {
-                    id: inspectorWrap
-                    width: parent.width
-                    spacing: Math.round(10 * root.d)
-
-                    Loader {
-                        id: inspectorLoader
-                        Layout.fillWidth: true
-                        active: root.inspecting && root.shown && root.inspectedWidget !== null
-                        sourceComponent: active ? inspectorComponent : null
-                    }
-                }
+                visible: active
+                active: root.inspecting && root.shown
+                sourceComponent: inspectorComponent
             }
 
-            // ── Widget Gallery Grid (2 columns, cached snapshot thumbnails, zero live clones) ──
             Flickable {
                 id: galleryView
                 onContentYChanged: tilesLater.restart()
@@ -484,121 +480,108 @@ Item {
                 contentHeight: galleryGrid.implicitHeight + Math.round(12 * root.d)
                 boundsBehavior: Flickable.StopAtBounds
 
+                IrisText {
+                    width: galleryView.width
+                    y: Math.round(20 * root.d)
+                    visible: root.filteredEntries.length === 0
+                    text: Translation.tr("Nothing matches")
+                    horizontalAlignment: Text.AlignHCenter
+                    color: IrisStyle.textSecondary
+                }
+
                 Grid {
                     id: galleryGrid
-                    width: parent.width
-                    columns: 2
-                    columnSpacing: Math.round(10 * root.d)
-                    rowSpacing: Math.round(10 * root.d)
-                    readonly property real cellW: Math.floor((width - columnSpacing) / 2)
+                    width: galleryView.width
+                    columns: width >= Math.round(320 * root.d) ? 2 : 1
+                    columnSpacing: Math.round(6 * root.d)
+                    rowSpacing: columnSpacing
+                    readonly property real cellW: Math.floor((width - (columns - 1) * columnSpacing) / columns)
 
                     Repeater {
                         id: galleryCards
-                        model: root.filteredEntries
+                        model: ScriptModel { objectProp: "key"; values: root.filteredEntries }
                         delegate: Rectangle {
                             id: card
                             required property var modelData
                             readonly property bool active: root.widgetEnabled(card.modelData.key)
-                            readonly property bool hovered: cardMouse.containsMouse
                             readonly property string shotUrl: portraits.url(card.modelData.key)
-
                             width: galleryGrid.cellW
-                            height: Math.round(116 * root.d)
+                            height: root.cardHeight
                             radius: IrisStyle.radiusTile
-                            color: card.hovered ? IrisStyle.fillHover : IrisStyle.fillQuiet
-                            border.width: card.active ? 1.5 : 1
-                            border.color: card.active ? IrisStyle.accent
-                                : card.hovered ? IrisStyle.hairlineStrong : IrisStyle.hairline
+                            color: cardMouse.containsMouse || cardMouse.activeFocus ? IrisStyle.fillHover
+                                : card.active ? IrisStyle.tintFill(IrisStyle.accent) : IrisStyle.fillQuiet
+                            border.width: cardMouse.activeFocus ? 1 : 0
+                            border.color: IrisStyle.accent
 
                             MouseArea {
                                 id: cardMouse
                                 anchors.fill: parent
+                                anchors.rightMargin: removeKey.visible ? removeKey.width : 0
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
+                                activeFocusOnTab: true
+                                Accessible.role: Accessible.Button
+                                Accessible.name: title.text
+                                Accessible.description: card.active ? Translation.tr("Quick controls") : Translation.tr("Add")
+                                Accessible.onPressAction: root.toggleWidget(card.modelData.key, card)
+                                Keys.onReturnPressed: root.toggleWidget(card.modelData.key, card)
+                                Keys.onSpacePressed: root.toggleWidget(card.modelData.key, card)
                                 onClicked: root.toggleWidget(card.modelData.key, card)
                             }
 
-                            // A window onto the widget: its own picture from the stage when it is on the desktop, else its glyph
-                            // large on a quiet well. Every card has the same shape, so the grid reads as one set.
-                            ColumnLayout {
+                            RowLayout {
                                 anchors.fill: parent
-                                anchors.margins: Math.round(6 * root.d)
+                                anchors.leftMargin: Math.round(8 * root.d)
+                                anchors.rightMargin: Math.round(4 * root.d)
                                 spacing: Math.round(6 * root.d)
 
-                                ClippingRectangle {
-                                    id: well
-                                    Layout.fillWidth: true
-                                    Layout.fillHeight: true
-                                    radius: Math.max(2, IrisStyle.radiusTile - Math.round(6 * root.d))
-                                    color: shotImg.painted && (portraits.bare?.[card.modelData.key] ?? false) ? Appearance.wallpaperDominantColor
-                                        : card.active ? IrisStyle.tintFill(IrisStyle.accent) : IrisStyle.fillQuiet
-
-                                    // Its picture stays on screen when a newer one is taken (each entry retakes them): the latch
-                                    // keeps it through the reload, where a fade gated on status === Ready blinked every card.
+                                Item {
+                                    Layout.preferredWidth: Math.round(34 * root.d)
+                                    Layout.preferredHeight: width
                                     IrisImage {
-                                        id: shotImg
+                                        id: shot
                                         anchors.fill: parent
-                                        anchors.margins: Math.round(4 * root.d)
                                         source: card.shotUrl
                                         fillMode: Image.PreserveAspectFit
-                                        mipmap: false
-                                        opacity: shotImg.painted ? 1 : 0
-                                        Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+                                        visible: painted
                                     }
-                                    // No picture yet (never seen in this look): its glyph stands in.
-                                    MaterialSymbol {
+                                    IrisSquircle {
                                         anchors.centerIn: parent
-                                        visible: card.shotUrl.length === 0 || shotImg.status === Image.Error
-                                        text: card.modelData.glyph || "widgets"
-                                        iconSize: Math.round(26 * root.d)
-                                        color: card.active ? IrisStyle.accent : IrisStyle.textSecondary
+                                        width: Math.round(30 * root.d)
+                                        height: width
+                                        visible: !shot.painted
+                                        glyph: card.modelData.glyph || "widgets"
+                                        tint: IrisStyle.identityOf(card.modelData.tint || "gray")
                                     }
                                 }
-
-                                RowLayout {
+                                IrisText {
+                                    id: title
                                     Layout.fillWidth: true
-                                    Layout.leftMargin: Math.round(4 * root.d)
-                                    Layout.rightMargin: Math.round(2 * root.d)
-                                    spacing: Math.round(6 * root.d)
-                                    IrisText {
-                                        Layout.fillWidth: true
-                                        text: Translation.tr(card.modelData.name)
-                                        font.pixelSize: IrisStyle.typeMeta
-                                        font.weight: IrisStyle.weight(card.active ? Font.DemiBold : Font.Medium)
-                                        color: card.active ? IrisStyle.text : IrisStyle.textSecondary
-                                        elide: Text.ElideRight
-                                    }
-                                    MaterialSymbol {
-                                        visible: card.active
-                                        text: "check_circle"
-                                        fill: 1
-                                        iconSize: Math.round(16 * root.d)
-                                        color: IrisStyle.accent
-                                    }
+                                    text: Translation.tr(card.modelData.name)
+                                    font.pixelSize: IrisStyle.typeLabel
+                                    font.weight: IrisStyle.weight(card.active ? Font.DemiBold : Font.Medium)
+                                    wrapMode: Text.WordWrap
+                                    maximumLineCount: 2
+                                    elide: Text.ElideRight
                                 }
-                            }
-
-                            Rectangle {
-                                visible: card.active && card.hovered
-                                anchors.top: parent.top
-                                anchors.right: parent.right
-                                anchors.margins: Math.round(6 * root.d)
-                                width: Math.round(22 * root.d)
-                                height: Math.round(22 * root.d)
-                                radius: width / 2
-                                color: removeMouse.containsMouse ? IrisStyle.danger : IrisStyle.fillActive
-                                MaterialSymbol {
-                                    anchors.centerIn: parent
-                                    text: "close"
-                                    iconSize: Math.round(13 * root.d)
-                                    color: removeMouse.containsMouse ? IrisStyle.inkOnDanger : IrisStyle.text
-                                }
-                                MouseArea {
-                                    id: removeMouse
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
+                                IrisIconButton {
+                                    id: removeKey
+                                    visible: card.active
+                                    implicitWidth: Math.round(28 * root.d)
+                                    implicitHeight: implicitWidth
+                                    materialIcon: "remove_circle_outline"
+                                    iconSize: Math.round(16 * root.d)
+                                    Accessible.name: Translation.tr("Remove %1").arg(title.text)
+                                    tooltip: Accessible.name
                                     onClicked: root.removeWidget(card.modelData.key, card)
+                                }
+                                MaterialSymbol {
+                                    visible: !card.active
+                                    Layout.preferredWidth: Math.round(24 * root.d)
+                                    horizontalAlignment: Text.AlignHCenter
+                                    text: "add"
+                                    iconSize: Math.round(17 * root.d)
+                                    color: cardMouse.containsMouse ? IrisStyle.accent : IrisStyle.textSecondary
                                 }
                             }
                         }
@@ -647,45 +630,12 @@ Item {
             RowLayout {
                 id: foot
                 Layout.fillWidth: true
-                visible: !root.inspecting
                 spacing: Math.round(4 * root.d)
                 readonly property real key: Math.round(32 * root.d)
-                // Every widget's background or outline away or back in one tap (each widget's own rows say the same):
-                // lit while any widget still shows it.
-                readonly property string plates: DesktopWidgetOptions.everyState("showBackground")
-                readonly property string outlines: DesktopWidgetOptions.everyState("showBorder")
                 readonly property bool gridOn: Config.options?.background?.widgets?.editGrid?.snap ?? true
 
                 IrisIconButton {
-                    visible: !root.confirmingClear && foot.plates !== ""
-                    implicitWidth: foot.key
-                    implicitHeight: foot.key
-                    materialIcon: foot.plates !== "false" ? "layers" : "layers_clear"
-                    iconSize: Math.round(17 * root.d)
-                    selected: foot.plates !== "false"
-                    Accessible.name: Translation.tr("Background")
-                    tooltip: Translation.tr("Background")
-                    tooltipPosition: "top"
-                    Accessible.checkable: true
-                    Accessible.checked: selected
-                    onClicked: DesktopWidgetOptions.setEvery("showBackground", !selected)
-                }
-                IrisIconButton {
-                    visible: !root.confirmingClear && foot.outlines !== ""
-                    implicitWidth: foot.key
-                    implicitHeight: foot.key
-                    materialIcon: "border_style"
-                    iconSize: Math.round(17 * root.d)
-                    selected: foot.outlines !== "false"
-                    Accessible.name: Translation.tr("Outline")
-                    tooltip: Translation.tr("Outline")
-                    tooltipPosition: "top"
-                    Accessible.checkable: true
-                    Accessible.checked: selected
-                    onClicked: DesktopWidgetOptions.setEvery("showBorder", !selected)
-                }
-                IrisIconButton {
-                    visible: !root.confirmingClear
+                    visible: !root.inspecting && !root.confirmingClear
                     implicitWidth: foot.key
                     implicitHeight: foot.key
                     materialIcon: "grid_4x4"
@@ -699,7 +649,7 @@ Item {
                     onClicked: Config.setNestedValue("background.widgets.editGrid.snap", !foot.gridOn)
                 }
                 IrisIconButton {
-                    visible: !root.confirmingClear && root.page === "widgets"
+                    visible: !root.inspecting && !root.confirmingClear && root.page === "widgets"
                     implicitWidth: foot.key
                     implicitHeight: foot.key
                     materialIcon: "delete_sweep"
@@ -712,7 +662,7 @@ Item {
                     onClicked: root.confirmingClear = true
                 }
                 IrisIconButton {
-                    visible: !root.confirmingClear
+                    visible: !root.inspecting && !root.confirmingClear
                     implicitWidth: foot.key
                     implicitHeight: foot.key
                     materialIcon: "settings"

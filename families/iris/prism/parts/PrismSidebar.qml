@@ -4,9 +4,7 @@ import Quickshell
 import qs
 import qs.services
 import qs.modules.common
-import qs.modules.common.functions
 import qs.modules.iris.components
-import qs.modules.iris.style
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.model
 import qs.modules.iris.prism.controls
@@ -23,9 +21,6 @@ Item {
     // The open page's parts (its groups' names) under its line, and those the page shows now; a press goes to one.
     property var subsections: []
     property var reading: []
-    // A page of a chapter is open: the other chapters step back. Home or a search: every line in full ink.
-    readonly property bool located: !PrismState.searching && PrismModel.groups.some(name => name.length > 0
-        && PrismModel.inGroup(name).some(page => page.pageId === PrismState.page))
     signal pickGroup(string title)
     // Where something differs from iNiR's: every page holding a change, and under the open page each group holding one.
     // Read from PrismModel.changes, which settles once a burst of writes ends; a row this machine hides is no place to go.
@@ -38,12 +33,11 @@ Item {
         }
         return out
     }
-    // The open page's line comes into sight once its parts have opened under it.
     property Item opened: null
-    function reveal(): void {
-        if (!root.opened) return
-        const top = root.opened.mapToItem(column, 0, 0).y
-        const end = top + root.opened.height
+    function reveal(item: Item, below: real): void {
+        if (!item) return
+        const top = item.mapToItem(flick.contentItem, 0, 0).y
+        const end = top + item.height + below
         const room = flick.height - PrismTheme.dp(28)
         let to = flick.contentY
         if (top < flick.contentY + PrismTheme.dp(12)) to = top - PrismTheme.dp(12)
@@ -54,7 +48,11 @@ Item {
         slide.restart()
     }
     NumberAnimation { id: slide; target: flick; property: "contentY"; duration: PrismTheme.ms(300); easing.type: Easing.OutCubic }
-    Timer { id: revealLater; interval: 240; onTriggered: root.reveal() }
+    Timer {
+        id: revealLater
+        interval: PrismTheme.ms(240)
+        onTriggered: root.reveal(root.opened?.line ?? null, root.subsections.length > 1 ? PrismTheme.dp(28) : 0)
+    }
     // Home has no line in the list: the list goes back to its top.
     Connections {
         target: PrismState
@@ -66,8 +64,6 @@ Item {
         }
     }
     readonly property real side: PrismTheme.dp(14)
-    readonly property color pageHue: IrisStyle.iconHue(PrismModel.hueOf(PrismState.page))
-    readonly property color pageVoice: PrismTheme.voiceOf(PrismModel.hueOf(PrismState.page))
 
     // The search and the person stay put; only the pages scroll under them.
     Column {
@@ -103,7 +99,9 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 radius: PrismTheme.dp(12)
-                color: you.current ? PrismTheme.wash(IrisStyle.iconHue(PrismModel.hueOf("general"))) : youArea.pressed ? PrismTheme.fillPress : youArea.containsMouse ? PrismTheme.fill : "transparent"
+                color: youArea.pressed ? PrismTheme.fillPress : you.current ? PrismTheme.navPlate : youArea.containsMouse ? PrismTheme.fillHover : "transparent"
+                border.width: youArea.activeFocus ? 1 : 0
+                border.color: PrismTheme.navVoice
                 Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
             }
             PrismAvatar {
@@ -129,7 +127,7 @@ Item {
                     width: parent.width
                     visible: face.name.length > 0
                     text: Translation.tr("Home")
-                    color: you.current ? PrismTheme.voiceOf(PrismModel.hueOf("general")) : PrismTheme.ink2
+                    color: you.current ? PrismTheme.navVoice : PrismTheme.ink2
                     font.pixelSize: PrismTheme.small
                 }
             }
@@ -140,6 +138,11 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 Accessible.role: Accessible.PageTab
                 Accessible.name: Translation.tr("Home")
+                Accessible.selected: you.current
+                Accessible.onPressAction: PrismState.go("general")
+                activeFocusOnTab: true
+                Keys.onReturnPressed: PrismState.go("general")
+                Keys.onSpacePressed: PrismState.go("general")
                 onClicked: PrismState.go("general")
             }
         }
@@ -181,8 +184,7 @@ Item {
             width: column.width
             height: selection.held?.line?.height ?? 0
             radius: PrismTheme.dp(10)
-            color: PrismTheme.wash(root.pageHue)
-            Behavior on color { ColorAnimation { duration: PrismTheme.ms(200); easing.type: Easing.OutCubic } }
+            color: PrismTheme.wash(selection.held?.line?.tone ?? PrismTheme.accent)
             opacity: selection.shown ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
             Behavior on y {
@@ -204,27 +206,29 @@ Item {
                     id: group
                     required property string modelData
                     readonly property var pages: PrismModel.inGroup(group.modelData)
+                    readonly property color tone: PrismModel.chapterTone(String(group.pages[0]?.chapter ?? ""))
+                    readonly property color voice: PrismTheme.inkOf(group.tone)
                     readonly property bool here: !PrismState.searching && group.pages.some(page => page.pageId === PrismState.page)
                     readonly property bool captioned: !(group.pages.length === 1 && group.pages[0].name === group.modelData)
                     width: column.width
                     visible: group.pages.length > 0
                     Item {
                         width: group.width
-                        height: group.captioned ? caption.implicitHeight + PrismTheme.dp(26) : PrismTheme.dp(8)
+                        height: group.captioned ? caption.implicitHeight + PrismTheme.dp(24) : PrismTheme.dp(8)
                         PrismText {
                             id: caption
                             visible: group.captioned
                             x: PrismTheme.dp(10)
-                            y: PrismTheme.dp(18)
+                            y: PrismTheme.dp(16)
                             width: parent.width - x - PrismTheme.dp(8)
                             text: Translation.tr(group.modelData)
-                            color: PrismTheme.voiceOf(PrismModel.chapterHue(group.modelData))
-                            opacity: group.here || !root.located ? 1 : 0.78
+                            color: PrismTheme.ink2
                             font.pixelSize: PrismTheme.small
                             font.weight: Font.Bold
                             font.letterSpacing: PrismTheme.small * 0.02
+                            wrapMode: Text.Wrap
                             elide: Text.ElideRight
-                            Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+                            maximumLineCount: 2
                         }
                     }
                     Repeater {
@@ -241,12 +245,11 @@ Item {
                                 id: navLine
                                 width: place.width
                                 glyph: place.modelData.glyph
-                                tint: PrismModel.hueOf(place.modelData.pageId)
+                                tone: group.tone
                                 text: Translation.tr(place.modelData.name)
                                 current: place.current
-                                plate: false
                                 changed: root.changedAt[place.modelData.pageId] === true
-                                inGroup: group.here || !root.located
+                                onFocused: { revealLater.stop(); root.reveal(navLine, 0) }
                                 onClicked: PrismState.go(place.modelData.pageId)
                             }
                             Item {
@@ -261,7 +264,7 @@ Item {
                                     y: PrismTheme.dp(4)
                                     width: 1
                                     height: Math.max(0, partList.implicitHeight - PrismTheme.dp(12))
-                                    color: PrismTheme.thread(root.pageHue)
+                                    color: PrismTheme.thread(group.tone)
                                 }
                                 Column {
                                     id: partList
@@ -282,7 +285,9 @@ Item {
                                                 width: parent.width - x
                                                 height: parent.height
                                                 radius: PrismTheme.dp(8)
-                                                color: partArea.pressed ? PrismTheme.fillPress : partArea.containsMouse ? PrismTheme.fill : "transparent"
+                                                color: partArea.pressed ? PrismTheme.fillPress : partArea.containsMouse ? PrismTheme.fillHover : "transparent"
+                                                border.width: partArea.activeFocus ? 1 : 0
+                                                border.color: PrismTheme.navVoice
                                                 Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
                                             }
                                             Rectangle {
@@ -291,7 +296,7 @@ Item {
                                                 width: PrismTheme.dp(3)
                                                 height: PrismTheme.dp(14)
                                                 radius: width / 2
-                                                color: root.pageHue
+                                                color: group.voice
                                                 opacity: part.here ? 1 : 0
                                                 Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
                                             }
@@ -301,8 +306,8 @@ Item {
                                                 width: parent.width - x - (part.changed ? PrismTheme.dp(24) : PrismTheme.dp(8))
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 text: Translation.tr(part.modelData)
-                                                color: part.here ? root.pageVoice : partArea.containsMouse ? PrismTheme.ink : PrismTheme.inkNav
-                                                font.pixelSize: PrismTheme.body
+                                                color: part.here ? group.voice : partArea.containsMouse || partArea.activeFocus ? PrismTheme.ink : PrismTheme.ink2
+                                                font.pixelSize: part.here || partArea.containsMouse || partArea.activeFocus ? PrismTheme.row : PrismTheme.body
                                                 font.weight: part.here ? Font.DemiBold : Font.Normal
                                                 Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
                                                 wrapMode: Text.WordWrap
@@ -326,6 +331,11 @@ Item {
                                                 cursorShape: Qt.PointingHandCursor
                                                 Accessible.role: Accessible.Link
                                                 Accessible.name: Translation.tr(part.modelData)
+                                                Accessible.onPressAction: root.pickGroup(part.modelData)
+                                                activeFocusOnTab: parts.open
+                                                onActiveFocusChanged: if (activeFocus) { revealLater.stop(); root.reveal(part, 0) }
+                                                Keys.onReturnPressed: root.pickGroup(part.modelData)
+                                                Keys.onSpacePressed: root.pickGroup(part.modelData)
                                                 onClicked: root.pickGroup(part.modelData)
                                             }
                                         }
@@ -354,12 +364,13 @@ Item {
                 Repeater {
                     model: ScriptModel { objectProp: "key"; values: pinned.rows }
                     delegate: PrismNavItem {
+                        id: pinLine
                         required property var modelData
                         width: pinned.width
                         glyph: modelData.glyph
-                        tint: PrismModel.hueOf(modelData.page)
                         text: Translation.tr(modelData.label)
                         trailing: "close"
+                        onFocused: { revealLater.stop(); root.reveal(pinLine, 0) }
                         onClicked: root.reach(modelData)
                         onTrailingClicked: PrismModel.togglePin(modelData)
                     }

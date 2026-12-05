@@ -79,9 +79,7 @@ Item {
         title: root.title
         rows: root.bodyRows
         headlessKey: root.headed ? head.headlessKey : ""
-        enabled: head.on
-        opacity: head.on ? 1 : 0.38
-        Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(200); easing.type: Easing.OutCubic } }
+        editable: !root.headed || head.on
         flashPath: root.flashPath
     }
 }

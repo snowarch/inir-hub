@@ -39,6 +39,7 @@ Item {
     // (a white card on lacquer), and its name stays in the ink.
     // The Settings layout that hosts this row (Folio): its controls take that voice.
     property string voice: ""
+    property bool desktopEditor: false
     readonly property bool platePick: IrisStyle.plateSelection
     function pickFill(selected: bool, hovered: bool): color {
         if (selected && root.platePick)
@@ -58,7 +59,10 @@ Item {
         const pick = root.choices.find(entry => String(entry.value) === String(root.value))
         return pick?.detail ? Translation.tr(String(pick.detail)) : ""
     }
-    function commit(next: var): void { IrisOptions.commit(root.spec, next) }
+    function commit(next: var): void {
+        if (root.desktopEditor && root.spec.path) DesktopEditHistory.trackBasePaths([root.spec.path])
+        IrisOptions.commit(root.spec, next)
+    }
     // A range shows the drag's own value while it moves. Its consumers see it live (Config.previewNestedValue: no
     // revision, no file write); the drag writes once, on release. A value the palette solver or Niri reads is not
     // previewed at all: each step would solve and recolour the whole shell, or rewrite Niri's config.
@@ -1174,9 +1178,11 @@ Item {
             // Thumbnails, not posters: spread over the row they ate a third of Style (his 10-30).
             // The installed Designs, then one card that opens the Hub on its Designs.
             readonly property int cards: root.choices.length + 1
+            readonly property int columns: root.desktopEditor ? Math.min(designs.cards, Math.max(1, Math.floor((width + gap) / (132 * root.d + gap)))) : designs.cards
             readonly property real cardWidth: Math.min(Math.round(216 * root.d),
-                Math.floor((width - (designs.cards - 1) * designs.gap) / Math.max(1, designs.cards)))
-            implicitHeight: Math.round(designs.cardWidth * 0.56)
+                Math.floor((width - (designs.columns - 1) * designs.gap) / designs.columns))
+            readonly property real cardHeight: Math.round(designs.cardWidth * 0.56)
+            implicitHeight: Math.ceil(designs.cards / designs.columns) * (designs.cardHeight + designs.gap) - designs.gap
 
             Repeater {
                 model: root.choices
@@ -1185,9 +1191,10 @@ Item {
                     required property var modelData
                     required property int index
                     readonly property bool selected: root.value === designCard.modelData.value
-                    x: designCard.index * (designs.cardWidth + designs.gap)
+                    x: designCard.index % designs.columns * (designs.cardWidth + designs.gap)
+                    y: Math.floor(designCard.index / designs.columns) * (designs.cardHeight + designs.gap)
                     width: designs.cardWidth
-                    height: Math.round(designCard.width * 0.56)
+                    height: designs.cardHeight
                     scale: designTap.pressed ? IrisStyle.pressScale(0.98) : 1
                     Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
                     Accessible.role: Accessible.RadioButton
@@ -1242,9 +1249,10 @@ Item {
             }
             Item {
                 id: moreCard
-                x: root.choices.length * (designs.cardWidth + designs.gap)
+                x: root.choices.length % designs.columns * (designs.cardWidth + designs.gap)
+                y: Math.floor(root.choices.length / designs.columns) * (designs.cardHeight + designs.gap)
                 width: designs.cardWidth
-                height: Math.round(moreCard.width * 0.56)
+                height: designs.cardHeight
                 scale: moreTap.pressed ? IrisStyle.pressScale(0.98) : 1
                 Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
                 Accessible.role: Accessible.Button

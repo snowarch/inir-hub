@@ -46,7 +46,11 @@ Item {
     // inspector opens its own Look on this scope, so the lock keeps shapes and materials of its own.
     readonly property string selectedKey: IrisState.lockEdit && IrisState.lockSelection.startsWith("widget:")
         ? IrisState.lockSelection.slice(7) : ""
-    readonly property var selectedItem: root.selectedKey.length > 0 ? root.item(root.selectedKey) : null
+    property int slotsRevision: 0
+    readonly property var selectedItem: {
+        root.slotsRevision
+        return root.selectedKey.length > 0 ? root.item(root.selectedKey) : null
+    }
     function showTab(): void {
         if (root.selectedItem && IrisState.lockWidgetTab.length > 0) root.selectedItem._quickTab = IrisState.lockWidgetTab
     }
@@ -85,6 +89,8 @@ Item {
     Repeater {
         id: slots
         model: IrisFaceData.galleryEntries.map(entry => entry.key)
+        onItemAdded: (_, item) => { if (item.modelData === root.selectedKey) root.slotsRevision++ }
+        onItemRemoved: (_, item) => { if (item.modelData === root.selectedKey) root.slotsRevision++ }
         delegate: Loader {
             id: slot
             required property string modelData

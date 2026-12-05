@@ -708,14 +708,6 @@ Item {
             x: root.pad
             width: root.width - 2 * root.pad
             spacing: PrismTheme.dp(18)
-            // A block that grows or shrinks (another page's notes, a player that stops) moves the ones under it, never
-            // jumps them. Off while the column first lays itself out, so it opens still.
-            move: settle.running ? null : shift
-            Transition {
-                id: shift
-                NumberAnimation { properties: "y"; duration: PrismTheme.ms(280); easing.type: Easing.OutCubic }
-            }
-            Timer { id: settle; interval: 600; running: true }
             Repeater {
                 model: root.blocks
                 delegate: Column {

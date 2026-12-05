@@ -7,6 +7,7 @@ import qs.modules.iris.prism.core
 Item {
     id: root
     property real value: 0
+    property bool wheelEnabled: true
     property real from: 0
     property real to: 100
     property real stepSize: 1
@@ -137,6 +138,7 @@ Item {
         property real wheelAcc: 0
         property bool wheelMoved: false
         onWheel: wheel => {
+            if (!root.wheelEnabled) { wheel.accepted = false; return }
             if (!root.wheeling && !intent.take(wheel)) return
             const delta = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x !== 0 ? wheel.angleDelta.x : wheel.pixelDelta.y * 4
             area.wheelAcc += delta

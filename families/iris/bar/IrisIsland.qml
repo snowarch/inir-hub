@@ -445,6 +445,7 @@ Item {
     readonly property int dotFigure: Math.round(28 * IrisStyle.typeScale * Math.max(1, root.clockScale))
     // Nothing is worn here only when the person puts it on the Island; Apple keeps its own faces.
     readonly property string irisPlace: "island"
+    readonly property bool appleActivities: !root.zoned && IrisDesign.current === "iris" && IrisStyle.wornAt("island") === "apple"
     readonly property bool nothingLook: IrisStyle.nothingAt("island")
     readonly property real figureSize: root.nothingLook ? root.dotFigure : IrisStyle.typeHeadline * root.clockScale
     function stripWidth(count: int): real {
@@ -1602,8 +1603,12 @@ Item {
             kind: satellite.kind
             screenName: root.targetScreen?.name ?? ""
             screenOffsetY: root.screenOffsetY
-            holdLifts: !IrisState.edit
+            holdLifts: !IrisState.edit && !holdActivates
+            holdActivates: !IrisState.edit && root.appleActivities && !root.vertical && !root.expanded && satellite.resting
+                && satellite.slot === (IrisStyle.cluster ? "left" : "right") && root.activities.includes(satellite.kind)
+                && IrisState.bubbleCard?.source !== "island-" + satellite.slot
             pullDistance: IrisState.edit ? 6 * root.d : 0
+            onHeld: satellite.activated()
             onTapped: {
                 if (IrisState.edit) {
                     IrisState.editTarget = ""
@@ -2270,6 +2275,7 @@ Item {
             CompactRow {
                 id: timerRow
                 mode: "timer"
+                readonly property bool compactCountdown: root.timerKind === "countdown" && root.appleActivities
                 // A running timer is live: its dot is the signal. Paused, the dot gives way to the pause bars.
                 // Apple's timer: a ring that empties as the time runs, the pause bars inside it once paused.
                 Item {
@@ -2325,7 +2331,7 @@ Item {
                     color: IrisStyle.text
                 }
                 IrisText {
-                    visible: !root.nothingLook
+                    visible: !root.nothingLook && !timerRow.compactCountdown
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
                     text: root.timerPaused ? Translation.tr("Paused") : root.timerLabel
@@ -3050,10 +3056,21 @@ Item {
                 Accessible.name: IrisState.edit ? Translation.tr("Edit Dynamic Island")
                     : root.eventShown && root.event.undo === true ? Translation.tr("Undo")
                     : root.expanded ? Translation.tr("Collapse island") : Translation.tr("Expand island")
+                Accessible.description: compactPress.timerFace
+                    ? (root.timerPaused ? Translation.tr("Paused") + " · " + root.timerLabel : root.timerLabel) : ""
                 pressAndHoldInterval: 380
+                readonly property string holdPage: root.appleActivities && !root.vertical && !root.expanded && !IrisState.edit
+                    && root.activities.includes(root.compactMode) ? root.pageFor(root.compactMode) : ""
+                function openAt(nextPage: string, mouse): void {
+                    const at = compactPress.mapToItem(root, mouse.x, mouse.y)
+                    root.pageOriginX = at.x
+                    root.pageOriginY = at.y
+                    root.openPage(nextPage, true, null)
+                }
                 QtObject {
                     id: islandGrip
                     property bool carrying: false
+                    property bool holdConsumed: false
                     property point pressAt: Qt.point(0, 0)
                     function publish(mouse, released: bool): void {
                         const p = compactPress.mapToItem(root.QsWindow.window?.contentItem, mouse.x, mouse.y)
@@ -3064,14 +3081,24 @@ Item {
                         }
                     }
                 }
-                onPressed: mouse => { islandGrip.pressAt = Qt.point(mouse.x, mouse.y) }
+                onPressed: mouse => {
+                    islandGrip.holdConsumed = false
+                    islandGrip.pressAt = Qt.point(mouse.x, mouse.y)
+                }
                 onPressAndHold: mouse => {
-                    if (mouse.button !== Qt.LeftButton) return
+                    if (mouse.button !== Qt.LeftButton || islandGrip.carrying) return
+                    const page = compactPress.holdPage
+                    if (page.length > 0) {
+                        islandGrip.holdConsumed = true
+                        compactPress.openAt(page, mouse)
+                        return
+                    }
                     islandGrip.carrying = true
                     islandGrip.publish(mouse, false)
                 }
                 onPositionChanged: mouse => {
-                    if (!islandGrip.carrying && IrisState.edit && (mouse.buttons & Qt.LeftButton)
+                    if (!islandGrip.holdConsumed && !islandGrip.carrying && (IrisState.edit || compactPress.holdPage.length > 0)
+                            && (mouse.buttons & Qt.LeftButton)
                             && Math.hypot(mouse.x - islandGrip.pressAt.x, mouse.y - islandGrip.pressAt.y) > 6 * root.d) {
                         islandGrip.carrying = true
                     }
@@ -3089,7 +3116,7 @@ Item {
                     islandGrip.carrying = false
                 }
                 onClicked: mouse => {
-                    if (islandGrip.carrying) return
+                    if (islandGrip.carrying || islandGrip.holdConsumed) return
                     if (mouse.button === Qt.MiddleButton) {
                         if (compactPress.timerFace) TimerService.toggleTimer(root.timerKind)
                         else if (root.hasMedia) MprisController.togglePlaying()
@@ -3119,12 +3146,7 @@ Item {
                         return
                     }
                     if (root.pinned) root.expanded = false
-                    else {
-                        const at = compactPress.mapToItem(root, mouse.x, mouse.y)
-                        root.pageOriginX = at.x
-                        root.pageOriginY = at.y
-                        root.openPage(root.tapPage, true, null)
-                    }
+                    else compactPress.openAt(root.tapPage, mouse)
                 }
             }
         }

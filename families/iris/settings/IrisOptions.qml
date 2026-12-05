@@ -455,6 +455,7 @@ QtObject {
     }
     // A range reads in its display unit, with as many decimals as its step needs there.
     function rangeText(spec: var, value: var): string {
+        if (spec.lowLabel && Number(value) <= Number(spec.min)) return Translation.tr(String(spec.lowLabel))
         if (spec.zeroLabel && Number(value) === 0) return Translation.tr(String(spec.zeroLabel))
         const scale = Number(spec.scale ?? 1)
         const shownStep = Math.abs(Number(spec.step ?? 1) * scale)
@@ -494,7 +495,8 @@ QtObject {
 
     readonly property bool widgetGlass: DesktopWidgetDesign.current === "iris"
     // iRiS's faces draw the widgets (iRiS or Prism): the material, corners, weight and opacity rows reach them.
-    readonly property bool widgetFaces: ["iris", "prism"].includes(DesktopWidgetDesign.current)
+    readonly property bool widgetFaces: [DesktopWidgetDesign.current, ...DesktopWidgetDesign.exceptions.map(entry => entry.value)]
+        .some(value => value === "iris" || value === "prism")
     // On Rin the compositor draws widget glass (IrisWidgetFace.compositorGlass): Blur radius tunes it, the Qt frost rows
     // do not, so they leave.
     readonly property bool widgetGlassByCompositor: CompositorService.isRin
@@ -1062,7 +1064,7 @@ QtObject {
         { target: "colour", section: "desktop", group: "Design", label: "Look", description: "Wears iRiS's look, or a look of its own.", path: "iris.appearance.places.widgets", kind: "choice", tune: true, fallback: "", choices: [{label:"As iRiS",value:""},{label:"Apple",value:"apple"},{label:"Nothing OS",value:"nothing"},{label:"Synth",value:"synth"},{label:"Gel",value:"gel"},{label:"Prism",value:"prism"}], keywords: ["look", "place", "apple", "nothing", "synth", "gel", "prism", "lugar"] },
         { target: "desktop", group: "Design", label: "Widgets with a form of their own", description: "They keep the form picked in their sheet.", kind: "action", button: "Match", run: () => DesktopWidgetLook.look.matchPrismForms(), showIf: () => DesktopWidgetDesign.current === "prism" && (DesktopWidgetLook.look?.ownPrismForms?.length ?? 0) > 0, keywords: ["match", "same", "prism", "form", "cut", "own", "every widget", "forma"] },
         { target: "desktop", group: "Design", label: "Widgets with a look of their own", description: "Some widgets wear a design of their own.", kind: "action", button: "Match", run: () => DesktopWidgetDesign.apply(DesktopWidgetDesign.current), showIf: () => DesktopWidgetDesign.exceptionCount > 0 && !IrisDesign.owns("iris.widgets.design"), keywords: ["match", "same", "coherent", "exceptions", "design"] },
-        { target: "desktop", group: "Design", label: "Undo the last design change", description: "Brings back the design from before your changes.", kind: "action", button: "Undo", run: () => DesktopWidgetDesign.undo(), showIf: () => DesktopWidgetDesign.canUndo && !IrisDesign.owns("iris.widgets.design"), keywords: ["undo", "revert", "restore", "back", "design"] },
+        { target: "desktop", group: "Design", label: "Undo the last design change", shelf: false, description: "Brings back the design from before your changes.", kind: "action", button: "Undo", run: () => DesktopWidgetDesign.undo(), showIf: () => DesktopWidgetDesign.canUndo && !IrisDesign.owns("iris.widgets.design"), keywords: ["undo", "revert", "restore", "back", "design"] },
         { target: "desktop", group: "Accents", label: "Accents", tune: true, quickName: "Widget accents", description: "The three colours widgets draw with.", path: "iris.widgets.tint", kind: "choice", fallback: "wallpaper", choices: [{label:"Wallpaper",value:"wallpaper",glyph:"wallpaper"},{label:"iRiS",value:"system",glyph:"auto_awesome"},{label:"Spectrum",value:"spectrum",glyph:"palette"},{label:"Mono",value:"mono",glyph:"contrast"}], keywords: ["colour", "color", "accent", "palette", "tint", "hue", "widgets"] },
         { target: "desktop", group: "Material", label: "Material", description: "What sits behind every widget.", path: "iris.widgets.material", set: next => DesktopWidgetLook.look.wearMaterial(String(next)), state: () => DesktopWidgetOptions.everyState("showBackground") === "false" ? "clear" : String(Config.options?.iris?.widgets?.material ?? "glass"), showIf: () => root.widgetFaces, kind: "choice", fallback: "glass", choices: [{label:"Glass",value:"glass",glyph:"blur_on",detail:"Frosts the wallpaper behind each widget."},{label:"Transparent",value:"clear",glyph:"select",detail:"Leaves it bare: nothing drawn behind the widget."},{label:"Solid",value:"solid",glyph:"square",detail:"The Island's material, opaque."},{label:"Tinted",value:"tinted",glyph:"format_color_fill",detail:"The Island's material with a touch of your accent."}] },
         { target: "desktop", group: "Material", label: "Glass blur", description: "How much widget glass frosts the wallpaper.", path: "iris.widgets.blur", showIf: () => root.widgetFaces && !root.widgetGlassByCompositor && String(Config.options?.iris?.widgets?.material ?? "glass") === "glass", kind: "range", fallback: 100, min: 0, max: 100, step: 5, unit: " %", keywords: ["blur", "frost", "glass", "frosted", "desenfoque", "vidrio"] },
@@ -1647,12 +1649,12 @@ QtObject {
         { section: "sound", group: "Alert sounds", label: "Alert volume", description: "Notifications, timers and battery warnings.", path: "sounds.volume", kind: "range", fallback: 0.5, min: 0, max: 1, step: 0.05, scale: 100, unit: " %" },
         { section: "sound", group: "Alert sounds", label: "Timers", description: "A sound when a timer ends.", tune: true, path: "sounds.timer", kind: "switch", fallback: false },
         { section: "sound", group: "Alert sounds", label: "Focus sessions", description: "A sound when a focus session or break ends.", tune: true, path: "sounds.pomodoro", kind: "switch", fallback: false, keywords: ["pomodoro"] },
-
-        { section: "desktop", group: "Behind windows", label: "Blur the wallpaper", description: "While windows are open on the workspace.", path: "background.effects.enableBlur", kind: "switch", fallback: true, keywords: ["blur", "effects", "wallpaper", "desenfoque"] },
         ...Audio.eventRows.map(event => ({ section: "sound", group: "Event sounds", label: event.label,
             path: "sounds.events." + event.key, kind: "choice", fallback: "", tune: true,
             get choices() { return Audio.eventPackChoices(event.key) },
             set: next => Audio.chooseEventPack(event.key, String(next)) })),
+
+        { section: "desktop", group: "Behind windows", label: "Blur the wallpaper", description: "While windows are open on the workspace.", path: "background.effects.enableBlur", kind: "switch", fallback: true, keywords: ["blur", "effects", "wallpaper", "desenfoque"] },
         { section: "desktop", group: "Behind windows", label: "Blur", description: "How blurred the wallpaper gets behind open windows.", path: "background.effects.blurRadius", visibleWhen: "background.effects.enableBlur", kind: "range", fallback: 22, min: 4, max: 80, step: 2, unit: " px" },
         { tune: true, section: "desktop", group: "Behind windows", label: "Blur live wallpapers too", description: "Video and GIF wallpapers cost more to blur.", path: "background.effects.enableAnimatedBlur", visibleWhen: "background.effects.enableBlur", kind: "switch", fallback: false },
         { section: "desktop", group: "Behind windows", label: "Dim with windows open", description: "While windows are open on the workspace.", path: "background.effects.dynamicDim", kind: "range", fallback: 0, min: 0, max: 60, step: 5, unit: " %", zeroLabel: "Off" },

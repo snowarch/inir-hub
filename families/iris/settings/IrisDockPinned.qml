@@ -40,12 +40,14 @@ Item {
         const next = root.pinned.slice()
         const moved = next.splice(from, 1)[0]
         next.splice(to, 0, moved)
+        DesktopEditHistory.trackBasePaths(["apps.pinned"])
         Config.setNestedValue("apps.pinned", next)
         root.refocus(moved)
     }
     function unpin(id: string): void {
         const at = root.pinned.indexOf(id)
         const rest = root.pinned.filter(value => value !== id)
+        DesktopEditHistory.trackBasePaths(["apps.pinned"])
         Config.setNestedValue("apps.pinned", rest)
         if (root.keyed === id) root.refocus(rest[Math.min(at, rest.length - 1)] ?? "")
     }

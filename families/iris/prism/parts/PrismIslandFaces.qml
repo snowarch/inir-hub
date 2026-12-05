@@ -17,14 +17,17 @@ Item {
     id: root
     property var choices: []
     property var current
+    property bool compact: false
     signal picked(var value)
 
     readonly property real gap: PrismTheme.dp(10)
     readonly property int columns: root.width >= PrismTheme.dp(600) ? 3 : 2
     readonly property real cardWidth: Math.floor((root.width - (root.columns - 1) * root.gap) / root.columns)
-    readonly property real cardHeight: PrismTheme.dp(150)
+    readonly property real cardHeight: Math.max(PrismTheme.dp(root.compact ? 120 : 150),
+        PrismTheme.dp((root.compact ? 49 : 78) + 50) + Math.ceil(detailMetrics.height * 2))
+    FontMetrics { id: detailMetrics; font.family: PrismTheme.fontMain; font.pixelSize: PrismTheme.caption }
     readonly property url wallpaper: Wallpapers.stillUrlFor(String(Wallpapers.effectiveWallpaperPath ?? ""))
-    implicitHeight: Math.ceil(root.choices.length / root.columns) * (root.cardHeight + root.gap) - root.gap
+    implicitHeight: Math.max(0, Math.ceil(root.choices.length / root.columns) * (root.cardHeight + root.gap) - root.gap)
 
     // What a face reads of the Island, at a card's size.
     QtObject {
@@ -82,10 +85,11 @@ Item {
                 x: PrismTheme.dp(6)
                 y: PrismTheme.dp(6)
                 width: parent.width - 2 * x
-                height: PrismTheme.dp(78)
+                height: PrismTheme.dp(root.compact ? 49 : 78)
                 radius: PrismTheme.dp(15)
-                color: PrismTheme.night
+                color: root.compact ? IrisStyle.surfaceHighOpaque : PrismTheme.night
                 Image {
+                    id: backdrop
                     anchors.fill: parent
                     source: root.wallpaper
                     sourceSize.width: PrismTheme.dp(360)
@@ -96,6 +100,7 @@ Item {
                 // The wallpaper settles under the Island so its face reads as it does on a bright desktop.
                 Rectangle {
                     anchors.fill: parent
+                    visible: backdrop.status === Image.Ready
                     gradient: Gradient {
                         GradientStop { position: 0; color: Qt.alpha(PrismTheme.night, 0.5) }
                         GradientStop { position: 1; color: Qt.alpha(PrismTheme.night, 0.15) }
@@ -106,6 +111,7 @@ Item {
                     readonly property real want: (face.item?.contentWidth ?? PrismTheme.dp(110)) + PrismTheme.dp(24)
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: PrismTheme.dp(9)
+                    readonly property real fit: root.compact ? Math.max(0, Math.min(1, (body.width - PrismTheme.dp(6)) / Math.max(1, body.want))) : 1
                     width: Math.min(screen.width - PrismTheme.dp(16), body.want)
                     height: sample.compactHeight
                     radius: height / 2
@@ -114,7 +120,10 @@ Item {
                     Behavior on width { NumberAnimation { duration: PrismTheme.ms(260); easing.type: Easing.OutCubic } }
                     Loader {
                         id: face
-                        anchors.fill: parent
+                        anchors.centerIn: parent
+                        width: root.compact ? Math.max(body.width, body.want) : body.width
+                        height: body.height
+                        scale: body.fit
                         asynchronous: true
                         sourceComponent: card.modelData.value === "halo" ? haloFace : null
                         source: card.modelData.value === "halo" ? "" : Qt.resolvedUrl("../../bar/island/designs/" + card.modelData.value + "/Face.qml")
@@ -134,7 +143,7 @@ Item {
                 width: parent.width - 2 * x
                 height: PrismTheme.dp(24)
                 Rectangle {
-                    width: label.implicitWidth + PrismTheme.dp(card.chosen ? 34 : 0)
+                    width: Math.min(nameRow.width, label.implicitWidth + PrismTheme.dp(card.chosen ? 34 : 0))
                     height: parent.height
                     radius: height / 2
                     color: card.chosen ? PrismTheme.solid : "transparent"
@@ -153,6 +162,7 @@ Item {
                     id: label
                     x: card.chosen ? tick.x + tick.width + PrismTheme.dp(4) : PrismTheme.dp(2)
                     anchors.verticalCenter: parent.verticalCenter
+                    width: Math.max(0, parent.width - x - PrismTheme.dp(6))
                     text: Translation.tr(card.modelData.label)
                     font.pixelSize: PrismTheme.body
                     font.weight: Font.DemiBold

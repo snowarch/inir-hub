@@ -277,7 +277,6 @@ Singleton {
         return IrisStyle.accentTone(Math.max(0, order.indexOf(chapter)) / Math.max(1, order.length - 1))
     }
     function hueOf(id: string): color { return root.chapterTone(String(root.page(id)?.chapter ?? "")) }
-    function chapterHue(group: string): color { return root.chapterTone(String(root.pages.find(page => page.group === group)?.chapter ?? "")) }
     function inGroup(group: string): var { return root.pages.filter(page => page.group === group) }
     function shown(row: var): bool {
         const _ = root.revision

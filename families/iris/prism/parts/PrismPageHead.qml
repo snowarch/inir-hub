@@ -16,7 +16,6 @@ Item {
     property string line: ""
     // Where the page lives: its caption in the sidebar.
     property string eyebrow: ""
-    property color voice: PrismTheme.accentInk
     property string tint: "grey"
     property int turn: 0
     // The machine's own fact: { say, label }, or null.
@@ -63,9 +62,10 @@ Item {
         visible: !root.plain && root.eyebrow.length > 0
         x: root.pad
         y: PrismTheme.dp(20)
-        width: root.width * 0.5
+        width: root.width * 0.38 - root.pad
         text: root.eyebrow
-        color: root.voice
+        elide: Text.ElideRight
+        color: PrismTheme.ink
         font.pixelSize: PrismTheme.small
         font.weight: Font.DemiBold
         font.letterSpacing: PrismTheme.small * 0.04
@@ -129,11 +129,7 @@ Item {
             visible: root.line.length > 0
             width: parent.width
             text: root.line
-            color: PrismTheme.ink2
-            font.pixelSize: PrismTheme.body
-            wrapMode: Text.WordWrap
-            maximumLineCount: 2
-            lineHeight: 1.1
+            prose: true
         }
         Item { visible: root.keysUnder; width: 1; height: PrismTheme.dp(8) }
         Loader {
@@ -243,10 +239,7 @@ Item {
             width: parent.width
             visible: root.line.length > 0
             text: root.line
-            color: PrismTheme.ink2
-            font.pixelSize: PrismTheme.body
-            wrapMode: Text.WordWrap
-            maximumLineCount: 2
+            prose: true
         }
     }
 }

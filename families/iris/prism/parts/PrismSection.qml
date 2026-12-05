@@ -13,7 +13,8 @@ Item {
     id: root
     property string title: ""
     property var rows: []
-    property bool showPage: false
+    property bool editable: true
+    property bool searchResults: false
     property string flashPath: ""
     // Search and Changes: a press on a row's name opens it where it lives.
     signal reach(var row)
@@ -22,7 +23,7 @@ Item {
 
     readonly property real inner: root.width
     readonly property real gap: PrismTheme.dp(28)
-    readonly property bool twoUp: !root.showPage && root.inner >= PrismTheme.dp(640)
+    readonly property bool twoUp: !root.searchResults && root.inner >= PrismTheme.dp(640)
     readonly property real half: Math.floor((root.inner - root.gap) / 2)
     readonly property real controlWidth: root.compact ? root.inner : Math.min(PrismTheme.dp(300), root.inner * 0.4)
     // A folder on the shelf: too narrow for a control beside its name.
@@ -75,15 +76,16 @@ Item {
                 readonly property string part: String(entry.modelData.rows[0].spec?.part ?? "")
                 // A search's hits come from many groups: a part's caption there would name one group's inside.
                 // A part named as its folder already is says nothing twice.
-                readonly property bool partStarts: !root.showPage && entry.part.length > 0 && entry.part !== root.title
+                readonly property bool partStarts: !root.searchResults && entry.part.length > 0 && entry.part !== root.title
                     && (entry.modelData.first === 0 || String(root.rows[entry.modelData.first - 1]?.spec?.part ?? "") !== entry.part)
                 PrismText {
                     visible: entry.partStarts
                     topPadding: PrismTheme.dp(18)
-                    bottomPadding: PrismTheme.dp(2)
+                    bottomPadding: PrismTheme.dp(3)
+                    width: parent.width
                     text: Translation.tr(entry.part)
-                    color: PrismTheme.ink2
-                    font.pixelSize: PrismTheme.small
+                    prose: true
+                    color: PrismTheme.inkNav
                     font.weight: Font.DemiBold
                 }
                 // Two rows of a line are two fixed places, never a Repeater over the line's list: the list is new on
@@ -95,12 +97,13 @@ Item {
                     PrismRow {
                         width: parent.paired ? root.half : body.width
                         row: entry.modelData.rows[0]
+                        editable: root.editable
                         headless: String(row.key ?? "") === root.headlessKey && root.headlessKey.length > 0
                         stacked: parent.stackedPair
                         paired: parent.paired && !parent.stackedPair
                         compact: root.compact
                         dense: true
-                        showPage: root.showPage
+                        searchResults: root.searchResults
                         controlWidth: parent.stackedPair ? root.half : parent.paired ? PrismTheme.dp(64) : root.controlWidth
                         flash: root.flashPath === row.path
                         onOpenRequested: root.reach(row)
@@ -113,6 +116,7 @@ Item {
                         sourceComponent: PrismRow {
                             width: root.half
                             row: entry.modelData.rows[1]
+                            editable: root.editable
                             stacked: second.stackedPair
                             // The pair's two halves are one line: the same density, names and controls on one level.
                             paired: !second.stackedPair

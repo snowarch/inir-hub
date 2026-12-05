@@ -28,6 +28,7 @@ ColumnLayout {
             changed: page.controls.scaleValue !== 100
             rule: false
             PrismSlider {
+                wheelEnabled: false
                 id: scale
                 implicitWidth: PrismTheme.dp(150)
                 from: page.controls.scaleMin

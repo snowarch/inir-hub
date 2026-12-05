@@ -13,6 +13,7 @@ import qs.modules.iris.settings
 import qs.modules.iris.widgets.sheet
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.controls
+import qs.modules.iris.prism.parts
 
 // A widget's rows from its manifest as lines of Prism's chart in the edit sheet (the host numbers them after its own):
 // a switch is the ON/OFF pill, a level the white-fill pill with its figure, a choice the segmented pill (past four, or
@@ -24,11 +25,28 @@ ColumnLayout {
 
     property var specs: []
     property int firstNumber: 1
+    property bool optionPage: false
+    property string heading: ""
+    property string outputName: ""
+    function localRow(spec: var): bool { return !!spec.batchKey || (!!spec.widget && root.outputName.length > 0) }
+    function read(spec: var): var {
+        return root.localRow(spec) ? DesktopWidgetOptions.read(spec, root.outputName) : IrisOptions.currentValue(spec)
+    }
+    function track(spec: var): void {
+        if (root.optionPage) DesktopEditHistory.trackBasePaths(spec.bundle ?? (spec.path ? [spec.path] : []))
+    }
+    function commit(spec: var, value: var): void {
+        if (root.localRow(spec)) DesktopWidgetOptions.write(spec, value, root.outputName)
+        else {
+            root.track(spec)
+            IrisOptions.commit(spec, value)
+        }
+    }
     // Set by a host with no room under a line (the edit shelf): a folded choice's chips open there instead.
     property var fold: null
     readonly property var lines: {
         Config.revision
-        const shown = root.specs.filter(spec => IrisOptions.shown(spec))
+        const shown = root.specs.filter(spec => spec.batchKey || (root.localRow(spec) ? spec.showIf(root.outputName) : IrisOptions.shown(spec)))
         return shown.map((spec, i) => Object.assign({ modelKey: String(spec.path ?? spec.label), number: root.firstNumber + i,
             last: i === shown.length - 1 }, spec))
     }
@@ -61,13 +79,15 @@ ColumnLayout {
             id: slot
             required property var modelData
             Layout.fillWidth: true
-            sourceComponent: root.drawn.includes(slot.modelData.kind) ? lineKind : settingKind
+            sourceComponent: !root.drawn.includes(slot.modelData.kind) || (root.optionPage && ["design", "material"].includes(slot.modelData.cards)) ? settingKind : lineKind
 
             Component {
                 id: settingKind
                 IrisSetting {
                     spec: slot.modelData
                     last: slot.modelData.last
+                    desktopEditor: root.optionPage
+                    heading: root.heading
                 }
             }
             Component {
@@ -75,45 +95,74 @@ ColumnLayout {
                 SheetLine {
                     id: line
                     readonly property var spec: slot.modelData
+                    readonly property bool widgetRow: root.localRow(line.spec)
+                    readonly property string optionId: line.widgetRow ? DesktopWidgetOptions.optionId(line.spec, root.outputName) : ""
                     readonly property var value: {
                         Config.revision
-                        return IrisOptions.currentValue(line.spec)
+                        return root.read(line.spec)
                     }
+                    readonly property bool mixed: !!line.spec.batchKey && line.value === undefined
                     readonly property bool livePath: String(line.spec.path ?? "").length > 0 && !line.spec.bundle
                     readonly property bool wideText: line.spec.kind === "text" && line.spec.wide === true
                     readonly property bool colorPicker: line.spec.kind === "text" && line.spec.colorPicker === true
+                    readonly property bool available: !line.spec.locked || !line.spec.locked()
+                    readonly property bool islandFaces: root.optionPage && line.spec.cards === "island"
                     property bool open: false
-                    number: line.spec.number
+                    number: root.optionPage ? 0 : line.spec.number
                     label: Translation.tr(String(line.spec.label ?? ""))
                     readonly property bool coloured: line.spec.kind === "choice" && (line.spec.choices?.[0]?.colour ?? "").length > 0
                     detail: {
                         Config.revision
-                        return line.spec.picks ? DesktopWidgetOptions.captionOf(line.spec) : line.spec.caption ? Translation.tr(String(line.spec.caption)) : ""
+                        if (line.mixed && line.spec.kind !== "range") return Translation.tr("Mixed")
+                        if (line.spec.picks) return DesktopWidgetOptions.captionOf(line.spec, root.outputName)
+                        if (!line.available && line.spec.note) return String(line.spec.note() ?? "")
+                        if (line.spec.caption) return Translation.tr(String(line.spec.caption))
+                        if (root.optionPage && line.spec.description) return Translation.tr(String(line.spec.description))
+                        return line.widgetRow && Quickshell.screens.length > 1 && !DesktopWidgetOptions.instanceOption(line.spec)
+                            ? Translation.tr("All monitors") : ""
                     }
-                    onRestore: IrisOptions.restore([line.spec])
-                    tappable: line.spec.kind === "action"
+                    onRestore: {
+                        if (line.widgetRow) DesktopEditHistory.revertOption(line.optionId)
+                        else if (line.available) {
+                            root.track(line.spec)
+                            IrisOptions.restore([line.spec])
+                        }
+                    }
+                    tappable: line.available && line.spec.kind === "action"
                     glyph: line.spec.kind === "action" ? "arrow_forward" : ""
-                    onTapped: line.spec.run?.()
-                    changed: IrisOptions.modified(line.spec)
+                    onTapped: line.spec.picks ? DesktopWidgetOptions.pick(line.spec, root.outputName) : line.spec.run?.()
+                    changed: line.available && (line.widgetRow ? DesktopEditHistory.optionChanged(line.optionId) : IrisOptions.modified(line.spec))
                     rule: !line.wideText && (!line.spec.last || line.open)
                     Loader {
                         id: kind
-                        active: line.spec.kind !== "action" && !line.wideText
+                        active: line.spec.kind !== "action" && !line.wideText && !line.islandFaces
+                        enabled: line.available
+                        opacity: enabled ? 1 : 0.42
                         sourceComponent: line.spec.kind === "switch" ? switchKind : line.spec.kind === "range" ? rangeKind
                             : line.colorPicker ? pickerKind : line.spec.kind === "text" ? textKind : line.coloured ? colourKind : choiceKind
                     }
                     under: Loader {
-                        active: line.wideText || (line.open && (kind.item?.folded ?? false))
+                        active: line.islandFaces || line.wideText || (line.open && (kind.item?.folded ?? false))
                         visible: active
+                        enabled: line.available
                         width: parent?.width ?? 0
-                        sourceComponent: line.wideText ? textKind : line.coloured ? swatchesUnder : chipsUnder
+                        sourceComponent: line.islandFaces ? islandKind : line.wideText ? textKind : line.coloured ? swatchesUnder : chipsUnder
+                    }
+                    Component {
+                        id: islandKind
+                        PrismIslandFaces {
+                            choices: IrisOptions.choicesOf(line.spec)
+                            current: line.value
+                            compact: true
+                            onPicked: value => root.commit(line.spec, value)
+                        }
                     }
                     Component {
                         id: chipsUnder
                         PrismChips {
                             choices: IrisOptions.choicesOf(line.spec)
                             current: line.value
-                            onPicked: value => IrisOptions.commit(line.spec, value)
+                            onPicked: value => root.commit(line.spec, value)
                         }
                     }
                     Component {
@@ -122,7 +171,7 @@ ColumnLayout {
                             chart: true
                             choices: line.spec.choices
                             current: line.value
-                            onPicked: value => IrisOptions.commit(line.spec, value)
+                            onPicked: value => root.commit(line.spec, value)
                         }
                     }
                     // A colour: the one in use as a disc with its name; its swatches open under the line.
@@ -162,7 +211,7 @@ ColumnLayout {
                         id: switchKind
                         PrismSwitch {
                             checked: line.spec.invert ? !line.value : Boolean(line.value)
-                            onToggled: value => IrisOptions.commit(line.spec, line.spec.invert ? !value : value)
+                            onToggled: value => root.commit(line.spec, line.spec.invert ? !value : value)
                         }
                     }
                     Component {
@@ -172,7 +221,7 @@ ColumnLayout {
                             current: line.value
                             room: PrismTheme.dp(196)
                             open: line.open
-                            onPicked: value => IrisOptions.commit(line.spec, value)
+                            onPicked: value => root.commit(line.spec, value)
                             onToggleOpen: {
                                 if (root.fold) root.fold(line.spec)
                                 else line.open = !line.open
@@ -182,14 +231,15 @@ ColumnLayout {
                     Component {
                         id: rangeKind
                         PrismSlider {
+                            wheelEnabled: false
                             id: level
                             implicitWidth: PrismTheme.dp(150)
                             from: Number(line.spec.min ?? 0)
                             to: Number(line.spec.max ?? 100)
                             stepSize: Number(line.spec.step ?? 1)
-                            value: Number(line.value)
+                            value: Number(line.value ?? line.spec.fallback ?? 0)
                             glyph: String(line.spec.glyph ?? "")
-                            label: IrisOptions.rangeText(line.spec, level.live)
+                            label: line.mixed && !level.held ? Translation.tr("Mixed") : IrisOptions.rangeText(line.spec, level.live)
                             // A widget's own option is also previewed on the widget itself: its keys may live in the
                             // screen's record, where a Config preview does not reach it.
                             readonly property var drawer: {
@@ -197,14 +247,19 @@ ColumnLayout {
                                 return line.spec.widget && widget?.configEntryName === line.spec.widget ? widget : null
                             }
                             onMoved: value => {
-                                if (!line.livePath) return
-                                IrisOptions.hold(line.spec)
-                                Config.previewNestedValue(line.spec.path, value)
-                                if (line.spec.widget) level.drawer?.previewValue(String(line.spec.key), value)
+                                if (!line.livePath || line.spec.batchKey) return
+                                if (line.widgetRow) {
+                                    if (DesktopWidgetOptions.instanceOption(line.spec))
+                                        level.drawer?.previewValue(String(line.spec.key), value)
+                                } else {
+                                    root.track(line.spec)
+                                    IrisOptions.hold(line.spec)
+                                    Config.previewNestedValue(line.spec.path, value)
+                                }
                             }
                             onCommitted: value => {
                                 const drawer = level.drawer
-                                IrisOptions.commit(line.spec, value)
+                                root.commit(line.spec, value)
                                 drawer?.settlePreview()
                             }
                         }
@@ -265,12 +320,12 @@ ColumnLayout {
                                 visible: pickerRow.custom
                                 text: Translation.tr("Automatic")
                                 Accessible.name: line.label + ": " + text
-                                onClicked: IrisOptions.commit(line.spec, "")
+                                onClicked: root.commit(line.spec, "")
                             }
                             ColorPickerDialog {
                                 id: dialog
                                 title: line.label
-                                onAccepted: IrisOptions.commit(line.spec, dialog.selectedColor.toString())
+                                onAccepted: root.commit(line.spec, dialog.selectedColor.toString())
                             }
                         }
                     }
@@ -283,7 +338,7 @@ ColumnLayout {
                             Accessible.name: line.label
                             text: String(line.value ?? "")
                             placeholder: String(line.spec.placeholder ?? "")
-                            onCommitted: text => IrisOptions.commit(line.spec, text.trim())
+                            onCommitted: text => root.commit(line.spec, text.trim())
                         }
                     }
                 }

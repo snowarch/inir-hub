@@ -7,6 +7,7 @@ import qs
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.shared.background.widgets
 import qs.modules.iris.style
 import qs.modules.iris.settings
 import qs.modules.iris.components
@@ -33,16 +34,23 @@ Item {
             .filter(spec => spec.section === root.section
                 && (!root.only || order.includes(String(spec.group ?? "")))
                 && !spec.mirror && spec.shelf !== false
-                && root.drawn.includes(spec.kind) && IrisOptions.shown(spec))
+                && (root.drawn.includes(spec.kind) || (root.section === "dock" && spec.kind === "list")) && IrisOptions.shown(spec))
             .map((spec, at) => ({ spec: spec, at: at }))
             .sort((a, b) => rank(a.spec) - rank(b.spec) || a.at - b.at)
             .map(item => item.spec)
-        const out = []
+        const batch = root.section === "desktop"
+            ? DesktopWidgetOptions.batchRows(DesktopWidgetOptions.batchAppearance.concat(["iris.shadow", "locked", "widgetScale"])) : []
+        const out = batch.length ? [{ name: "Every widget", specs: batch }] : []
         for (const spec of specs) {
             const name = String(spec.group ?? "")
             let group = out.find(entry => entry.name === name)
             if (!group) { group = { name: name, specs: [] }; out.push(group) }
             group.specs.push(spec)
+        }
+        if (root.section === "bar") {
+            const modes = out.find(group => group.name === "Design and modes")
+            const faces = modes?.specs.findIndex(spec => spec.cards === "island") ?? -1
+            if (faces >= 0) modes.specs.push(modes.specs.splice(faces, 1)[0])
         }
         return out
     }
@@ -59,7 +67,7 @@ Item {
         for (const group of root.groups) {
             const inName = root.fold(Translation.tr(group.name)).includes(root.query)
             const specs = inName ? group.specs : group.specs.filter(spec => root.fold([Translation.tr(String(spec.label ?? "")),
-                Translation.tr(String(spec.caption ?? "")), String(spec.path ?? "")].join(" ")).includes(root.query))
+                Translation.tr(String(spec.caption ?? spec.description ?? "")), String(spec.path ?? "")].join(" ")).includes(root.query))
             if (specs.length > 0) out.push({ name: group.name, specs: specs })
         }
         return out
@@ -68,19 +76,16 @@ Item {
     // Which sections stand open, by page and name, for as long as the panel lives; a page seen for the first time opens
     // its first section.
     property var opened: ({})
+    readonly property var initial: root.section === "dock" ? { Visibility: true, Look: true }
+        : { [root.groups[0]?.name ?? ""]: true }
     function isOpen(name: string): bool {
-        if (root.searching) return true
-        const mark = root.opened[root.section]
-        if (mark === undefined) return root.groups.length > 0 && root.groups[0].name === name
-        return Boolean(mark[name])
+        return root.searching || Boolean((root.opened[root.section] ?? root.initial)[name])
     }
     function toggle(name: string): void {
-        const next = Object.assign({}, root.opened)
-        const mark = Object.assign({}, next[root.section] ?? (root.groups.length > 0 ? { [root.groups[0].name]: true } : {}))
-        mark[name] = !root.isOpen(name)
-        next[root.section] = mark
-        root.opened = next
+        const mark = Object.assign({}, root.opened[root.section] ?? root.initial, { [name]: !root.isOpen(name) })
+        root.opened = Object.assign({}, root.opened, { [root.section]: mark })
     }
+    onQueryChanged: flick.contentY = 0
     onSectionChanged: { search.clear(); flick.contentY = 0 }
     function focusSearch(): void { search.focusInput() }
     // True when it had something to clear (Escape steps out of the search first).
@@ -126,8 +131,8 @@ Item {
                         implicitHeight: blockColumn.implicitHeight
                         radius: IrisStyle.radiusTile
                         color: block.open ? IrisStyle.fillQuiet : block.hovered ? IrisStyle.fillHover : "transparent"
-                        border.width: block.open ? 1 : 0
-                        border.color: IrisStyle.hairline
+                        border.width: headArea.activeFocus ? 1 : 0
+                        border.color: IrisStyle.accent
                         Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
 
                         ColumnLayout {
@@ -145,6 +150,10 @@ Item {
                                     cursorShape: Qt.PointingHandCursor
                                     enabled: !root.searching
                                     onClicked: root.toggle(block.modelData.name)
+                                    activeFocusOnTab: enabled
+                                    Keys.onReturnPressed: root.toggle(block.modelData.name)
+                                    Keys.onSpacePressed: root.toggle(block.modelData.name)
+                                    Accessible.onPressAction: if (enabled) root.toggle(block.modelData.name)
                                     Accessible.role: Accessible.Button
                                     Accessible.name: Translation.tr(block.modelData.name)
                                 }
@@ -153,6 +162,15 @@ Item {
                                     anchors.leftMargin: Math.round(12 * root.d)
                                     anchors.rightMargin: Math.round(10 * root.d)
                                     spacing: Math.round(8 * root.d)
+                                    IrisSquircle {
+                                        Layout.preferredWidth: Math.round(22 * root.d)
+                                        Layout.preferredHeight: Layout.preferredWidth
+                                        glyph: block.modelData.name === "Every widget" ? "widgets"
+                                            : IrisOptions.groupGlyphs[block.modelData.name] ?? "tune"
+                                        tint: IrisStyle.accent
+                                        plain: true
+                                        ink: block.open ? IrisStyle.accent : IrisStyle.textSecondary
+                                    }
                                     IrisText {
                                         Layout.fillWidth: true
                                         text: block.modelData.name.length > 0 ? Translation.tr(block.modelData.name) : Translation.tr("General")
@@ -160,12 +178,6 @@ Item {
                                         font.pixelSize: IrisStyle.typeBody
                                         font.weight: IrisStyle.weight(Font.DemiBold)
                                         elide: Text.ElideRight
-                                    }
-                                    IrisText {
-                                        text: String(block.modelData.specs.length)
-                                        color: IrisStyle.textTertiary
-                                        font.pixelSize: IrisStyle.typeMeta
-                                        font.features: ({ "tnum": 1 })
                                     }
                                     MaterialSymbol {
                                         visible: !root.searching
@@ -182,14 +194,15 @@ Item {
                             Loader {
                                 id: body
                                 Layout.fillWidth: true
-                                Layout.leftMargin: Math.round(6 * root.d)
-                                Layout.rightMargin: Math.round(6 * root.d)
+                                Layout.leftMargin: Math.round(12 * root.d)
+                                Layout.rightMargin: Math.round(12 * root.d)
                                 Layout.bottomMargin: body.active ? Math.round(6 * root.d) : 0
                                 active: block.open
                                 visible: body.active
                                 sourceComponent: IrisSheetRows {
                                     specs: block.modelData.specs
-                                    firstNumber: 1
+                                    optionPage: true
+                                    heading: Translation.tr(block.modelData.name)
                                 }
                                 onLoaded: if (!root.searching) reveal.restart()
                                 NumberAnimation {

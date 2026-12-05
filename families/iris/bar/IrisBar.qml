@@ -656,19 +656,22 @@ Scope {
                 return action === "peek" ? "without handles" : "with handles"
             }
             if (action.startsWith("select:") && IrisLockOptions.blockIds.includes(action.slice(7))) {
+                const block = action.slice(7)
+                IrisState.lockPage = IrisLockOptions.groupOf(block)
+                IrisState.lockSelection = block
                 IrisState.lockEdit = true
-                IrisState.lockSelection = action.slice(7)
-                return action.slice(7) + " selected"
+                return block + " selected"
             }
             if (action.startsWith("select:")) {
                 const [key, tab] = action.slice(7).split("/")
                 const screen = GlobalStates.focusedScreen?.name ?? ""
                 if (!IrisLockOptions.widgetShown(screen, key)) return key + " is not on the lock; add it with widget:" + key
                 if (tab && !["widget", "look", "arrange"].includes(tab)) return "Unknown tab. One of: widget, look, arrange"
-                IrisState.lockEdit = true
+                IrisState.lockPage = IrisLockOptions.groupOf("widget:" + key)
                 IrisState.lockSelection = "widget:" + key
                 IrisState.lockWidgetTab = ""
                 IrisState.lockWidgetTab = tab ?? ""
+                IrisState.lockEdit = true
                 return key + " selected" + (tab ? " on " + tab : "")
             }
             if (action.startsWith("page:")) {

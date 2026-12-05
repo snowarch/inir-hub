@@ -10,6 +10,7 @@ Item {
     id: root
 
     property real value: 0
+    property bool wheelEnabled: true
     property bool seekable: true
     // Apple: a capsule track that thickens under the pointer and a white thumb. Nothing (S4): a row of dots. Synth: a
     // fader, a thin blue run over ticks with a cap. Gel: a glossy accent run and a pearl knob.
@@ -254,6 +255,7 @@ Item {
         property real wheelAccumulator: 0
         Kit.WheelIntent { id: wheelIntent; hovered: pointer.containsMouse }
         onWheel: wheel => {
+            if (!root.wheelEnabled) { wheel.accepted = false; return }
             if (!wheelIntent.take(wheel)) return
             const delta = (wheel.angleDelta.y || wheel.angleDelta.x) || (wheel.pixelDelta.y || wheel.pixelDelta.x) * 4
             pointer.wheelAccumulator += delta

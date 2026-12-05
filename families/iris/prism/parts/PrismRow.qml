@@ -18,7 +18,8 @@ import qs.modules.iris.prism.controls
 Item {
     id: root
     required property var row
-    property bool showPage: false   // search and Changes say where a row lives
+    property bool editable: true
+    property bool searchResults: false
     property bool stacked: false
     // A narrow card (a folder on the shelf): a field's control goes under its name, a switch stays at the line's end,
     // and the line's end only holds what it shows.
@@ -46,7 +47,8 @@ Item {
     readonly property bool changed: PrismModel.changed(root.row)
     readonly property bool restorable: PrismModel.restorable(root.row)
     readonly property bool locked: PrismModel.locked(root.row)
-    readonly property string note: PrismModel.note(root.row)
+    readonly property string note: PrismModel.note(root.row) || (root.locked ? Translation.tr("Unavailable") : "")
+    readonly property bool writable: root.editable && !root.locked
     // Read from the row's spec each time: a description that follows live state (a compositor's refusal) stays current.
     readonly property string about: String(root.spec.description ?? root.row.detail ?? "")
     readonly property bool hovered: hover.hovered
@@ -128,11 +130,13 @@ Item {
         width: root.width + PrismTheme.dp(20)
         height: line.height - PrismTheme.dp(6)
         radius: PrismTheme.dp(14)
+        border.width: placeArea.activeFocus ? 1 : 0
+        border.color: PrismTheme.navVoice
         color: root.flash ? Qt.alpha(PrismTheme.accent, 0.16) : PrismTheme.fill // iris-literal: the found row's flash
         // A view drawn under its name (the keyboard) is the thing itself: a plate over the name alone read as a stray bar.
         // A group's own control under its head is the thing itself too: no plate over it.
         // Only the line lights it: a pointer resting on the gallery under the name is on the gallery, not the row.
-        opacity: root.flash || (lineHover.hovered && root.below !== "view" && !root.headless) ? 1 : 0
+        opacity: root.flash || placeArea.activeFocus || (lineHover.hovered && root.below !== "view" && !root.headless) ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(root.flash ? 120 : root.hovered ? 140 : 420); easing.type: Easing.OutCubic } }
         Behavior on color { ColorAnimation { duration: PrismTheme.ms(420); easing.type: Easing.OutCubic } }
@@ -153,12 +157,11 @@ Item {
             : root.tall
             ? PrismTheme.dp(12) + name.implicitHeight + PrismTheme.dp(10) + control.height + PrismTheme.dp(14)
             : line.flat
-        opacity: root.locked ? 0.45 : 1
         HoverHandler { id: lineHover }
 
         MouseArea {
             id: placeArea
-            visible: root.showPage
+            visible: root.searchResults
             anchors.left: parent.left
             anchors.right: name.right
             anchors.top: parent.top
@@ -167,6 +170,10 @@ Item {
             cursorShape: Qt.PointingHandCursor
             Accessible.role: Accessible.Link
             Accessible.name: Translation.tr("Open %1").arg(Translation.tr(root.row.label))
+            Accessible.onPressAction: root.openRequested()
+            activeFocusOnTab: root.searchResults
+            Keys.onReturnPressed: root.openRequested()
+            Keys.onSpacePressed: root.openRequested()
             onClicked: root.openRequested()
         }
         Column {
@@ -185,56 +192,33 @@ Item {
                 font.pixelSize: PrismTheme.row
                 font.weight: Font.Medium
                 // A long language takes a second line, never a cut name ("Apps em tela cheia desenham direto…", 11-14).
-                wrapMode: Text.WordWrap
-                maximumLineCount: 2
-                elide: Text.ElideRight
+                wrapMode: Text.Wrap
+                maximumLineCount: undefined
+                elide: Text.ElideNone
             }
             PrismText {
                 width: parent.width
-                visible: text.length > 0 && !root.showPage
+                visible: text.length > 0
                 text: Translation.tr(root.about)
-                color: PrismTheme.ink2
-                font.pixelSize: PrismTheme.small
-                lineHeight: 1.1
-                wrapMode: Text.WordWrap
-                maximumLineCount: 3
-                elide: Text.ElideRight
+                prose: true
             }
-            // Where a found row lives, said as a path that goes there: the page, its group, an arrow on hover.
             Row {
-                visible: root.showPage
-                width: parent.width
-                spacing: PrismTheme.dp(4)
-                PrismText {
-                    id: place
-                    width: Math.min(implicitWidth, parent.width - go.width - parent.spacing)
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: Translation.tr(PrismModel.page(root.row.page).name) + (String(root.row.section ?? "").length > 0 ? "  ›  " + Translation.tr(root.row.section) : "")
-                    color: placeArea.containsMouse ? PrismTheme.ink : PrismTheme.ink2
-                    font.pixelSize: PrismTheme.small
-                    font.weight: placeArea.containsMouse ? Font.DemiBold : Font.Normal
-                    elide: Text.ElideRight
-                }
-                PrismGlyph {
-                    id: go
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "arrow_forward"
-                    iconSize: PrismTheme.dp(14)
-                    color: PrismTheme.ink
-                    opacity: placeArea.containsMouse ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
-                }
-            }
-            // Why the row says what it says now (a theme decides it, a key it follows).
-            PrismText {
-                width: parent.width
                 visible: root.note.length > 0
-                text: root.note
-                color: PrismTheme.ink3
-                font.pixelSize: PrismTheme.caption
-                wrapMode: Text.WordWrap
-                maximumLineCount: 2
-                elide: Text.ElideRight
+                width: parent.width
+                spacing: PrismTheme.dp(6)
+                PrismGlyph {
+                    id: noteMark
+                    text: root.locked ? "lock" : "info"
+                    color: PrismTheme.ink2
+                    iconSize: PrismTheme.dp(14)
+                    y: PrismTheme.dp(2)
+                }
+                PrismText {
+                    width: Math.max(0, parent.width - noteMark.width - parent.spacing)
+                    text: root.note
+                    prose: true
+                    font.weight: Font.Medium
+                }
             }
         }
         Item {
@@ -245,7 +229,8 @@ Item {
             y: root.headless ? PrismTheme.dp(6) : root.tall ? name.y + name.height + PrismTheme.dp(10) : 0
             width: root.headless || root.tall ? parent.width : root.compact ? Math.max(PrismTheme.dp(40), kind.item ? kind.item.implicitWidth : 0) : root.controlWidth
             height: root.tall ? (kind.item ? kind.item.height : 0) : root.paired ? line.base : line.flat
-            enabled: !root.locked
+            enabled: root.writable
+            opacity: enabled ? 1 : 0.55
             Loader {
                 id: kind
                 // Placed by x, never by anchors that flip with `tall`: a card first laid out narrow (tall) and then wide
@@ -272,7 +257,7 @@ Item {
                 id: back
                 readonly property bool open: root.hovered || resetArea.containsMouse
                 width: PrismTheme.dp(24); height: PrismTheme.dp(24)
-                visible: root.restorable && !root.locked
+                visible: root.restorable && root.writable
                 Rectangle {
                     anchors.centerIn: parent
                     width: back.open ? parent.width : PrismTheme.dp(6)
@@ -326,8 +311,8 @@ Item {
         Loader {
             id: slot
             active: root.below.length > 0
-            enabled: !root.locked
-            opacity: root.locked ? 0.45 : 1
+            enabled: root.writable
+            opacity: root.writable ? 1 : 0.55
             anchors.top: parent.top
             anchors.left: parent.left
             // A gallery of faces or whole looks takes the row's whole width (twice the columns, half the scroll);

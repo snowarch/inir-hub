@@ -96,7 +96,10 @@ Singleton {
     readonly property color ink2: root.legible(0.68)
     readonly property color ink3: root.legible(0.52)
     // A page's name in the sidebar, near the text (omusic-app).
-    readonly property color inkNav: root.step(root.rail, root.ink, 0.86)
+    readonly property color inkNav: root.legible(0.86)
+    readonly property color navHue: IrisStyle.iconHue(root.accent)
+    readonly property color navVoice: root.voiceOf(root.accent)
+    readonly property color navPlate: root.wash(root.navHue)
 
     // The reference's white controls: a white pill on dark, its ink black; in light the same idea inverted.
     readonly property color solid: root.ink

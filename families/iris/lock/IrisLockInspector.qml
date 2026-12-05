@@ -21,10 +21,16 @@ Item {
     property var widget: null
     property rect avoid: Qt.rect(0, 0, 0, 0)
     readonly property bool peeking: peekButton.pressed || IrisState.lockPeek
-    // The inspector steps aside rather than sitting on the block you are editing.
-    readonly property bool onRight: root.avoid.width > 0
-        && root.avoid.x < panel.width + Math.round(56 * root.d)
-        && root.avoid.y + root.avoid.height > root.height - panel.height - Math.round(56 * root.d)
+    readonly property bool onRight: {
+        const pad = Math.round(8 * root.d)
+        if (root.avoid.width <= 0 || root.avoid.y - pad >= panel.y + panel.height
+            || root.avoid.y + root.avoid.height + pad <= panel.y) return false
+        const start = root.avoid.x - pad
+        const end = root.avoid.x + root.avoid.width + pad
+        const left = Math.min(end, panel.width - panel.radius) - Math.max(start, 0)
+        const right = Math.min(end, root.width - panel.radius) - Math.max(start, root.width - panel.width - panel.radius)
+        return left > Math.max(0, right)
+    }
     // Drawn by the field like every other iRiS body, melting into the edge it rests
     // on, instead of a rectangle floating over the wallpaper.
     readonly property var fieldShapes: [{
@@ -108,7 +114,8 @@ Item {
                             : Translation.tr("Drag a block, or pick one below")
                         color: IrisStyle.muted
                         font.pixelSize: IrisStyle.typeFootnote
-                        elide: Text.ElideRight
+                        wrapMode: Text.Wrap
+                        elide: Text.ElideNone
                     }
                 }
                 IrisIconButton {

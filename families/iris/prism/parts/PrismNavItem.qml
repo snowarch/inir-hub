@@ -8,64 +8,55 @@ import qs.modules.iris.style
 Item {
     id: root
     property string glyph: "circle"
-    property color tint: PrismTheme.accent
     property string text: ""
+    property color tone: PrismTheme.accent
+    readonly property color voice: PrismTheme.inkOf(root.tone)
     property bool current: false
-    property bool inGroup: true
-    property string trailing: ""   // a glyph on the right, shown on hover (a pin's remove)
-    // Something on the page differs from iNiR's (his 11-21: the dot that said where the changes were): a small dot at the
-    // line's end, in the ink, as the page's parts mark theirs, so the accent still names only where you stand.
+    property string trailing: ""
     property bool changed: false
-    // The open page's plate is drawn here, or by the list, which slides one plate from page to page (PrismSidebar).
-    property bool plate: true
     signal clicked()
     signal trailingClicked()
+    signal focused()
 
-    implicitHeight: root.current ? PrismTheme.dp(38) : PrismTheme.dp(34)
-    onCurrentChanged: if (root.current && PrismTheme.motion) pop.restart()
-    Behavior on implicitHeight { NumberAnimation { duration: PrismTheme.ms(200); easing.type: Easing.OutCubic } }
+    implicitHeight: PrismTheme.dp(36)
     readonly property bool pointed: area.containsMouse || tailArea.containsMouse
+    readonly property bool engaged: root.pointed || area.activeFocus || tailArea.activeFocus
 
     Rectangle {
         anchors.fill: parent
         radius: PrismTheme.dp(10)
-        color: root.current && root.plate ? PrismTheme.wash(IrisStyle.iconHue(root.tint)) : area.pressed ? PrismTheme.fillPress
-            : root.pointed && !root.current ? PrismTheme.fill : "transparent"
+        color: area.pressed ? PrismTheme.fillPress : root.engaged && !root.current ? PrismTheme.fillHover : "transparent"
+        border.width: area.activeFocus ? 1 : 0
+        border.color: root.voice
         Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
     }
-    Item {
+    onCurrentChanged: if (root.current && PrismTheme.motion) pop.restart()
+    IrisSquircle {
         id: icon
         x: PrismTheme.dp(8)
         anchors.verticalCenter: parent.verticalCenter
         width: PrismTheme.dp(22)
         height: width
+        tint: root.tone
+        glyph: root.glyph
         SequentialAnimation {
             id: pop
-            NumberAnimation { target: icon; property: "scale"; to: 0.8; duration: PrismTheme.ms(70); easing.type: Easing.OutQuad }
-            NumberAnimation { target: icon; property: "scale"; to: 1; duration: PrismTheme.ms(300); easing.type: Easing.OutBack; easing.overshoot: 2.4 }
-        }
-        IrisSquircle {
-            anchors.fill: parent
-            tint: root.tint
-            glyph: root.glyph
-            opacity: root.current || root.inGroup || root.pointed ? 1 : 0.72
-            Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+            NumberAnimation { target: icon; property: "scale"; to: 0.84; duration: PrismTheme.ms(70); easing.type: Easing.OutQuad }
+            NumberAnimation { target: icon; property: "scale"; to: 1; duration: PrismTheme.ms(280); easing.type: Easing.OutBack; easing.overshoot: 2.2 }
         }
     }
     PrismText {
         anchors.left: icon.right
         anchors.leftMargin: PrismTheme.dp(10)
-        anchors.right: tail.visible ? tail.left : parent.right
-        anchors.rightMargin: root.changed && !tail.visible ? PrismTheme.dp(24) : PrismTheme.dp(8)
+        anchors.right: parent.right
+        anchors.rightMargin: PrismTheme.dp(root.trailing.length > 0 ? 36 : root.changed ? 24 : 8)
         anchors.verticalCenter: parent.verticalCenter
         text: root.text
-        font.pixelSize: root.current ? PrismTheme.row : PrismTheme.body
-        // A long name (any language) never cuts: it gives up the open page's step, then a pixel or two, to fit.
+        font.pixelSize: root.current || root.engaged ? PrismTheme.row : PrismTheme.body
         fontSizeMode: Text.HorizontalFit
         minimumPixelSize: PrismTheme.small
-        font.weight: root.current ? Font.DemiBold : root.inGroup ? Font.Medium : Font.Normal
-        font.letterSpacing: root.current ? -PrismTheme.row * 0.01 : 0
-        color: root.current || root.pointed ? PrismTheme.ink : PrismTheme.inkNav
+        font.weight: root.current ? Font.DemiBold : Font.Medium
+        color: root.current ? root.voice : root.engaged ? PrismTheme.ink : PrismTheme.inkNav
         Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
     }
     Rectangle {
@@ -84,13 +75,13 @@ Item {
     }
     PrismGlyph {
         id: tail
-        visible: root.trailing.length > 0 && root.pointed
+        visible: root.trailing.length > 0 && root.engaged
         anchors.right: parent.right
         anchors.rightMargin: PrismTheme.dp(10)
         anchors.verticalCenter: parent.verticalCenter
         text: root.trailing
         iconSize: PrismTheme.dp(15)
-        color: tailArea.containsMouse ? PrismTheme.ink : PrismTheme.ink2
+        color: tailArea.activeFocus ? PrismTheme.navVoice : tailArea.containsMouse ? PrismTheme.ink : PrismTheme.ink2
     }
     MouseArea {
         id: area
@@ -100,6 +91,12 @@ Item {
         Accessible.role: Accessible.PageTab
         Accessible.name: root.text
         Accessible.description: root.changed ? Translation.tr("Changed here") : ""
+        Accessible.selected: root.current
+        Accessible.onPressAction: root.clicked()
+        activeFocusOnTab: true
+        onActiveFocusChanged: if (activeFocus) root.focused()
+        Keys.onReturnPressed: root.clicked()
+        Keys.onSpacePressed: root.clicked()
         onClicked: root.clicked()
     }
     MouseArea {
@@ -112,6 +109,10 @@ Item {
         cursorShape: Qt.PointingHandCursor
         Accessible.role: Accessible.Button
         Accessible.name: Translation.tr("Unpin")
+        Accessible.onPressAction: root.trailingClicked()
+        activeFocusOnTab: visible
+        Keys.onReturnPressed: root.trailingClicked()
+        Keys.onSpacePressed: root.trailingClicked()
         onClicked: root.trailingClicked()
     }
 }
