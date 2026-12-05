@@ -51,8 +51,8 @@ Item {
     readonly property real seatAcross: zones.plates ? Math.min(zones.faceBox, zones.plateAcross - 2 * zones.platePad) : zones.faceBox
     readonly property real seatInset: Math.round((zones.pieceSize - zones.seatAcross) / 2)
     function seatRadius(w: real, h: real, inline: bool): real {
-        const short = Math.min(w, h)
-        return inline ? short / 2 : Math.min(short / 2, IrisStyle.pieceRadius(short))
+        const side = Math.min(w, h)
+        return inline ? side / 2 : Math.min(side / 2, IrisStyle.pieceRadius(side))
     }
     readonly property bool named: (zones.shelf || zones.menuBar) && !zones.vertical
     property bool bottomEdge: false
