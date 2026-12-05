@@ -107,6 +107,7 @@ ColumnLayout {
                     readonly property bool colorPicker: line.spec.kind === "text" && line.spec.colorPicker === true
                     readonly property bool available: !line.spec.locked || !line.spec.locked()
                     readonly property bool islandFaces: root.optionPage && line.spec.cards === "island"
+                    readonly property bool moded: line.spec.kind === "choice" && IrisOptions.moded(line.spec, IrisOptions.choicesOf(line.spec))
                     property bool open: false
                     number: root.optionPage ? 0 : line.spec.number
                     label: Translation.tr(String(line.spec.label ?? ""))
@@ -135,18 +136,27 @@ ColumnLayout {
                     rule: !line.wideText && (!line.spec.last || line.open)
                     Loader {
                         id: kind
-                        active: line.spec.kind !== "action" && !line.wideText && !line.islandFaces
+                        active: line.spec.kind !== "action" && !line.wideText && !line.islandFaces && !line.moded
                         enabled: line.available
                         opacity: enabled ? 1 : 0.42
                         sourceComponent: line.spec.kind === "switch" ? switchKind : line.spec.kind === "range" ? rangeKind
                             : line.colorPicker ? pickerKind : line.spec.kind === "text" ? textKind : line.coloured ? colourKind : choiceKind
                     }
                     under: Loader {
-                        active: line.islandFaces || line.wideText || (line.open && (kind.item?.folded ?? false))
+                        active: line.islandFaces || line.moded || line.wideText || (line.open && (kind.item?.folded ?? false))
                         visible: active
                         enabled: line.available
                         width: parent?.width ?? 0
-                        sourceComponent: line.islandFaces ? islandKind : line.wideText ? textKind : line.coloured ? swatchesUnder : chipsUnder
+                        sourceComponent: line.islandFaces ? islandKind : line.moded ? modesKind : line.wideText ? textKind : line.coloured ? swatchesUnder : chipsUnder
+                    }
+                    Component {
+                        id: modesKind
+                        PrismModes {
+                            choices: IrisOptions.choicesOf(line.spec)
+                            current: line.value
+                            wide: line.spec.wide === true
+                            onPicked: value => root.commit(line.spec, value)
+                        }
                     }
                     Component {
                         id: islandKind

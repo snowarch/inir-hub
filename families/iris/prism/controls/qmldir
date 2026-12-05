@@ -10,7 +10,6 @@ PrismChips 1.0 PrismChips.qml
 PrismSwatches 1.0 PrismSwatches.qml
 PrismField 1.0 PrismField.qml
 PrismSketch 1.0 PrismSketch.qml
-PrismDesigns 1.0 PrismDesigns.qml
 PrismHue 1.0 PrismHue.qml
 PrismCurve 1.0 PrismCurve.qml
 PrismPieces 1.0 PrismPieces.qml
@@ -23,3 +22,4 @@ PrismZone 1.0 PrismZone.qml
 PrismAvatar 1.0 PrismAvatar.qml
 PrismPresets 1.0 PrismPresets.qml
 PrismFonts 1.0 PrismFonts.qml
+PrismModes 1.0 PrismModes.qml

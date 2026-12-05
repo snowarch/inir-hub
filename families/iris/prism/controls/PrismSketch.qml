@@ -19,7 +19,7 @@ Item {
             y: Math.round(block.modelData.y * root.height)
             width: Math.max(1, Math.round(block.modelData.w * root.width))
             height: Math.max(1, Math.round(block.modelData.h * root.height))
-            radius: Math.min(height / 2, (block.modelData.r ?? 0) * root.width)
+            radius: Math.min(Math.min(width, height) / 2, (block.modelData.r ?? 0) * root.width)
             color: block.modelData.tone === "accent" ? PrismTheme.accent
                 : block.modelData.tone === "spectrum" ? "transparent"
                 : Qt.alpha(root.ink, block.modelData.a ?? 0.2)

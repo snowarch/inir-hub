@@ -186,7 +186,12 @@ Singleton {
     readonly property var designRow: ({
         key: "general|Settings window|settingsDesign", path: "settingsDesign", label: "Layout", kind: "designs", glyph: "settings_applications", page: "general",
         section: "Settings window", detail: "How Settings lays out its areas.", virtual: true, spec: null, keywords: ["settings", "layout", "design", "prism", "classic", "folio", "original"],
-        choices: [{ label: "Prism", value: "prism" }, { label: "Classic", value: "classic" }, { label: "Folio", value: "folio" }, { label: "v2.33", value: "original" }]
+        choices: [
+            { label: "Prism", value: "prism", sketch: [{ x: 0, y: 0, w: 0.22, h: 1, a: 0.16, r: 0.04 }, { x: 0.26, y: 0.06, w: 0.46, h: 0.3, tone: "spectrum", r: 0.04 }, { x: 0.26, y: 0.44, w: 0.46, h: 0.08, a: 0.22, r: 0.02 }, { x: 0.26, y: 0.58, w: 0.46, h: 0.08, a: 0.22, r: 0.02 }, { x: 0.26, y: 0.72, w: 0.46, h: 0.08, a: 0.22, r: 0.02 }, { x: 0.76, y: 0, w: 0.24, h: 1, a: 0.1, r: 0.04 }, { x: 0.8, y: 0.08, w: 0.08, h: 0.12, tone: "accent", r: 0.04 }] },
+            { label: "Classic", value: "classic", sketch: [{ x: 0, y: 0, w: 0.28, h: 1, a: 0.14, r: 0.04 }, { x: 0.05, y: 0.1, w: 0.18, h: 0.06, a: 0.3, r: 0.02 }, { x: 0.05, y: 0.22, w: 0.14, h: 0.06, tone: "accent", r: 0.02 }, { x: 0.05, y: 0.34, w: 0.16, h: 0.06, a: 0.3, r: 0.02 }, { x: 0.34, y: 0.08, w: 0.3, h: 0.1, a: 0.4, r: 0.02 }, { x: 0.34, y: 0.28, w: 0.62, h: 0.14, a: 0.12, r: 0.03 }, { x: 0.34, y: 0.48, w: 0.62, h: 0.14, a: 0.12, r: 0.03 }, { x: 0.34, y: 0.68, w: 0.62, h: 0.14, a: 0.12, r: 0.03 }] },
+            { label: "Folio", value: "folio", sketch: [{ x: 0.22, y: 0.08, w: 0.56, h: 0.12, a: 0.4, r: 0.02 }, { x: 0.22, y: 0.3, w: 0.56, h: 0.05, a: 0.22, r: 0.02 }, { x: 0.22, y: 0.4, w: 0.5, h: 0.05, a: 0.22, r: 0.02 }, { x: 0.22, y: 0.5, w: 0.56, h: 0.05, a: 0.22, r: 0.02 }, { x: 0.22, y: 0.66, w: 0.56, h: 0.05, a: 0.22, r: 0.02 }, { x: 0.22, y: 0.76, w: 0.38, h: 0.05, tone: "accent", r: 0.02 }] },
+            { label: "v2.33", value: "original", sketch: [{ x: 0, y: 0, w: 0.2, h: 1, a: 0.14, r: 0.04 }, { x: 0.05, y: 0.1, w: 0.1, h: 0.14, tone: "accent", r: 0.03 }, { x: 0.05, y: 0.32, w: 0.1, h: 0.14, a: 0.35, r: 0.03 }, { x: 0.05, y: 0.54, w: 0.1, h: 0.14, a: 0.35, r: 0.03 }, { x: 0.26, y: 0.08, w: 0.7, h: 0.84, a: 0.1, r: 0.04 }, { x: 0.3, y: 0.18, w: 0.5, h: 0.05, a: 0.3, r: 0.02 }, { x: 0.3, y: 0.34, w: 0.6, h: 0.05, a: 0.22, r: 0.02 }, { x: 0.3, y: 0.5, w: 0.6, h: 0.05, a: 0.22, r: 0.02 }, { x: 0.3, y: 0.66, w: 0.6, h: 0.05, a: 0.22, r: 0.02 }] }
+        ]
     })
     function designRowOf(spec: var): bool {
         return spec.section === "general" && spec.group === "Settings window"

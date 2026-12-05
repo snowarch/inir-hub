@@ -65,8 +65,8 @@ Singleton {
     readonly property color sunk: root.glass ? (root.light ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(0, 0, 0, 0.32)) // iris-literal: a track cut into frosted glass
         : root.light ? root.step(root.shellHighest, root.ink, 0.05) : root.step(root.shellSurface, "black", 0.55)
     // A control's track (a switch off, the segments' ground, a level's groove): a step under the card.
-    readonly property color track: root.glass ? (root.light ? Qt.rgba(0, 0, 0, 0.09) : Qt.rgba(0, 0, 0, 0.42)) // iris-literal: a track under smoked glass
-        : root.light ? root.step(root.shellHighest, root.ink, 0.04) : root.shellSurface
+    readonly property color track: !root.light ? Qt.rgba(0.47, 0.47, 0.5, root.glass ? 0.36 : 0.32) // iris-literal: a grey fill that reads on black, a card and smoked glass alike
+        : root.glass ? Qt.rgba(0, 0, 0, 0.09) : root.step(root.shellHighest, root.ink, 0.04) // iris-literal: a track under frosted glass
     readonly property color knobOff: root.light ? "white" : root.step(root.shellHighest, root.ink, 0.2)
     // A group's card (Raell Tech's page, his 11-14): a step above the middle column, under the fields' own fill.
     readonly property color card: root.glass ? (root.light ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0.15, 0.15, 0.165, 0.6)) // iris-literal: the page's sheet, smoke a step over the panel's glass

@@ -75,6 +75,7 @@ Item {
     // Past what the line's end holds they are laid out under it, each with its name.
     readonly property bool manySwatches: root.swatched && (root.choices.length - 1) * PrismTheme.dp(26) + PrismTheme.dp(96) > root.controlWidth
     readonly property bool listed: root.kind === "pieces" || Boolean(root.spec.flags)
+    readonly property bool moded: root.kind === "designs" || root.kind === "choice" && !root.swatched && IrisOptions.moded(root.spec, root.choices)
     // A face's cards: only the faces this computer has (its own default always).
     readonly property var faces: {
         if (!root.spec.previewFont) return []
@@ -84,12 +85,12 @@ Item {
     // What goes under the line, if anything.
     readonly property string below: {
         if (root.listed) return "pieces"
-        if (root.kind === "designs") return "designs"
         if (root.kind === "choice" && root.spec.cards === "island" && root.choices.length > 0) return "faces"
         if (root.kind === "choice" && root.choices.length > 1 && root.choices.every(choice => choice.palette)) return "palettes"
         if (root.kind === "choice" && root.spec.previewFont && root.faces.length > 1) return "typefaces"
         if (root.paletted) return "palette"
         if (root.kind === "choice" && root.manySwatches) return "swatches"
+        if (root.moded) return "modes"
         // A group's own choice under a head that says its name: its choices laid out, one press each, not a lone pill.
         if (root.kind === "choice" && !root.swatched && (root.open || root.headless)) return "chips"
         if (root.kind === "list" && root.spec.view) return "view"
@@ -104,13 +105,13 @@ Item {
         if (root.kind === "text") return "text"
         if (root.kind === "action") return "action"
         if (root.kind === "zone") return "zone"
-        if (root.kind === "designs") return "now"
         if (root.kind === "choice" && root.spec.cards === "island" && root.choices.length > 0) return "now"
         if (root.below === "palettes") return "now"
         // A face's whole installed list stays one press away at the end; a pairing is only its cards.
         if (root.below === "typefaces") return root.spec.installedFonts === true ? "fonts" : "now"
         if (root.paletted) return ""
         if (root.kind === "choice" && root.swatched) return root.manySwatches ? "" : "swatches"
+        if (root.moded) return ""
         if (root.kind === "choice" && root.headless && root.below === "chips") return ""
         if (root.kind === "choice" && root.choices.length > 1) return "choice"
         if (root.kind === "choice" || root.kind === "list" || root.listed) return "now"
@@ -319,9 +320,9 @@ Item {
             // everything else sits under the row's name.
             readonly property bool full: ["faces", "themes", "palettes", "typefaces"].includes(root.below)
             anchors.leftMargin: slot.full ? 0 : name.x
-            width: slot.full ? parent.width : parent.width - name.x - (root.compact ? 0 : PrismTheme.dp(56))
+            width: slot.full ? parent.width : parent.width - name.x
             height: item ? item.implicitHeight : 0
-            sourceComponent: ({ pieces: piecesBelow, designs: designsBelow, faces: facesBelow, swatches: swatchesBelow, chips: chipsBelow, palette: paletteBelow,
+            sourceComponent: ({ pieces: piecesBelow, modes: modesBelow, faces: facesBelow, swatches: swatchesBelow, chips: chipsBelow, palette: paletteBelow,
                 palettes: palettesBelow, typefaces: typefacesBelow,
                 view: viewBelow, icon: iconBelow, curve: curveBelow, niriMotion: niriBelow, widgets: widgetsBelow, themes: themesBelow })[root.below] ?? null
         }
@@ -499,11 +500,12 @@ Item {
         }
     }
     Component {
-        id: designsBelow
-        PrismDesigns {
+        id: modesBelow
+        PrismModes {
             width: slot.width
             choices: root.choices
             current: root.value
+            wide: root.spec.wide === true
             onPicked: value => PrismModel.write(root.row, value)
         }
     }
