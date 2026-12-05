@@ -2,158 +2,124 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import qs.modules.common
-import qs.modules.common.functions
+import QtQuick.Window
+import qs.modules.waffle.looks
 
 ComboBox {
     id: combo
-    WFocusVisual { shown: combo.visualFocus; radius: Looks.settings.radiusLarge }
-    FontMetrics { id: optionMetrics; font: comboLabel.font }
-    implicitWidth: {
-        let widest = 0
-        for (const option of Array.from(combo.model ?? []))
-            widest = Math.max(widest, optionMetrics.advanceWidth(String(option?.displayName ?? "")))
-        return Math.min(Looks.dp(300), Math.max(160, Math.ceil(widest) + 12 + 8 + 12 + 8 + 2))
-    }
-    implicitHeight: Looks.dp(32)
-    
     textRole: "displayName"
     valueRole: "value"
     indicator: null
-    background: Rectangle {
-        radius: Looks.settings.radiusLarge
-        color: combo.down
-            ? Looks.settings.tilePressed
-            : combo.hovered
-                ? Looks.settings.tileHover
-                : Looks.colors.inputBg
-        border.width: 1
-        border.color: combo.activeFocus
-            ? Looks.colors.accent : Looks.settings.strokeStrong
+    padding: 0
+    readonly property real measureWidth: {
+        let widest = 0
+        for (const option of Array.from(combo.model ?? []))
+            widest = Math.max(widest, optionMetrics.advanceWidth(String(option?.displayName ?? "")))
+        return Math.ceil(widest) + Lattice.s(88)
     }
-    
+    readonly property real roomWidth: Math.max(Lattice.s(140), (combo.Window.window?.width ?? 720) - Lattice.space5 * 2)
+    FontMetrics { id: optionMetrics; font: comboLabel.font }
+
+    implicitWidth: Math.min(Lattice.s(320), Math.max(Lattice.s(144), measureWidth))
+    implicitHeight: Math.max(Lattice.s(36), comboLabel.implicitHeight + Lattice.space4)
+    WFocusVisual { shown: combo.visualFocus; radius: Lattice.radiusControl }
+
+    background: Rectangle {
+        radius: Lattice.radiusControl
+        color: combo.down ? Lattice.fillPressed : combo.hovered ? Lattice.fillHover : Lattice.input
+        border.width: 1
+        border.color: Lattice.strokeControl
+    }
+
     contentItem: RowLayout {
-        spacing: 8
-        
-        WText {
+        spacing: Lattice.space3
+        LText {
             id: comboLabel
             Layout.fillWidth: true
-            Layout.leftMargin: 12
+            Layout.minimumWidth: 0
+            Layout.leftMargin: Lattice.space4
             text: combo.displayText
-            font.pixelSize: Looks.settings.body
-            elide: Text.ElideRight
+            wrapMode: Text.Wrap
+            elide: Text.ElideNone
         }
-        
-        FluentIcon {
-            Layout.rightMargin: 8
-            icon: "chevron-down"
-            implicitSize: 12
-            color: Looks.colors.subfg
+        LIcon {
+            Layout.rightMargin: Lattice.space3
+            name: "chevron-down"
+            size: Lattice.s(12)
+            color: Lattice.textSecondary
         }
     }
-    
+
     popup: Popup {
-        y: combo.height + 4
-        width: combo.width
-        implicitHeight: Math.min(contentItem.implicitHeight + 8, Looks.dp(368))
-        padding: 4
-        
-        enter: Transition {
-            ParallelAnimation {
-                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Looks.transition.enabled ? Looks.transition.duration.fast : 0; easing.type: Easing.OutCubic }
-                NumberAnimation { property: "scale"; from: 0.95; to: 1.0; duration: Looks.transition.enabled ? Looks.transition.duration.fast : 0; easing.type: Easing.OutCubic }
-            }
+        id: choices
+        x: Math.min(0, combo.width - width)
+        y: combo.height + Lattice.space2
+        width: Math.min(combo.roomWidth, Math.max(combo.width, combo.measureWidth))
+        margins: Lattice.space3
+        padding: Lattice.space2
+        implicitHeight: Math.min(comboList.contentHeight + topPadding + bottomPadding,
+            Lattice.s(384), Math.max(Lattice.s(80), (combo.Window.window?.height ?? 600) - Lattice.space5 * 2))
+        background: LSurface {
+            radius: Lattice.radiusCard
+            blurred: false
+            color: Lattice.neutral(Lattice.dark ? 0.19 : 0.985, 1)
         }
-        exit: Transition {
-            ParallelAnimation {
-                NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Looks.transition.enabled ? Looks.transition.duration.ultraFast : 0; easing.type: Easing.InQuad }
-                NumberAnimation { property: "scale"; from: 1.0; to: 0.97; duration: Looks.transition.enabled ? Looks.transition.duration.ultraFast : 0; easing.type: Easing.InQuad }
-            }
-        }
-        
-        background: Item {
-            Rectangle {
-                id: popupBg
-                anchors.fill: parent
-                radius: Looks.settings.radiusLarge
-                color: ColorUtils.applyAlpha(Looks.colors.bgPanelFooter, 1)
-                border.width: 1
-                border.color: Looks.settings.strokeStrong
-            }
-            
-            WRectangularShadow {
-                target: popupBg
-                visible: Looks.effectsEnabled
-            }
-        }
-        
         contentItem: ListView {
             id: comboList
             clip: true
-            function showChoice(): void {
-                comboList.positionViewAtBeginning()
-                comboList.positionViewAtIndex(Math.max(0, combo.currentIndex), ListView.Contain)
-            }
-            onModelChanged: if (comboList.model) Qt.callLater(comboList.showChoice)
             implicitHeight: contentHeight
-            model: combo.popup.visible ? combo.delegateModel : null
+            model: choices.visible ? combo.delegateModel : null
             currentIndex: combo.highlightedIndex
-            
-            ScrollBar.vertical: WScrollBar {}
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: WScrollBar { id: scroll }
+            function showChoice(): void {
+                positionViewAtIndex(Math.max(0, combo.currentIndex), ListView.Contain)
+            }
+            onModelChanged: if (model) Qt.callLater(showChoice)
+        }
+        enter: Transition {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Lattice.brisk; easing.type: Easing.OutCubic }
+        }
+        exit: Transition {
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Lattice.quick }
         }
     }
-    
+
     delegate: ItemDelegate {
-        id: delegateItem
+        id: choice
         required property int index
         required property var modelData
-        
-        width: combo.width - 8
-        height: 36
+        width: ListView.view ? Math.max(0, ListView.view.width - (scroll.visible ? scroll.width + Lattice.space2 : 0)) : 0
+        implicitHeight: Math.max(Lattice.s(36), choiceText.implicitHeight + Lattice.space4)
+        padding: Lattice.space3
         highlighted: combo.highlightedIndex === index
-        
         background: Rectangle {
-            radius: Looks.settings.radiusLarge
-            color: {
-                if (delegateItem.index === combo.currentIndex)
-                    return Looks.colors.selection
-                if (delegateItem.highlighted)
-                    return Looks.settings.tileHover
-                return "transparent"
-            }
-            border.width: delegateItem.index === combo.currentIndex ? 1 : 0
-            border.color: Looks.colors.accent
-            
-            Behavior on color {
-                animation: ColorAnimation { duration: Looks.transition.enabled ? 70 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
-            }
+            radius: Math.min(Lattice.radiusControl, height / 2)
+            color: choice.down ? Lattice.subtlePressed
+                : choice.index === combo.currentIndex ? Lattice.accentQuiet
+                : choice.highlighted ? Lattice.subtleHover : "transparent"
         }
-        
         contentItem: RowLayout {
-            spacing: 6
-            
-            FluentIcon {
-                Layout.leftMargin: 8
-                icon: "checkmark"
-                implicitSize: 12
-                color: delegateItem.index === combo.currentIndex
-                    ? Looks.colors.accent : Looks.colors.fg
-                visible: delegateItem.index === combo.currentIndex
-            }
-            
+            spacing: Lattice.space3
             Item {
-                Layout.leftMargin: 8
-                implicitWidth: 12
-                visible: delegateItem.index !== combo.currentIndex
+                Layout.preferredWidth: Lattice.s(18)
+                Layout.preferredHeight: Lattice.s(18)
+                LIcon {
+                    anchors.centerIn: parent
+                    visible: choice.index === combo.currentIndex
+                    name: "checkmark"
+                    color: Lattice.accent
+                    size: Lattice.s(14)
+                }
             }
-            
-            WText {
+            LText {
+                id: choiceText
                 Layout.fillWidth: true
-                text: delegateItem.modelData.displayName
-                font.pixelSize: Looks.settings.body
-                font.weight: delegateItem.index === combo.currentIndex ? Looks.font.weight.strong : Looks.font.weight.regular
-                color: Looks.colors.fg
-                verticalAlignment: Text.AlignVCenter
+                Layout.minimumWidth: 0
+                text: String(choice.modelData.displayName ?? "")
+                strong: choice.index === combo.currentIndex
+                wrapMode: Text.Wrap
+                elide: Text.ElideNone
             }
         }
     }

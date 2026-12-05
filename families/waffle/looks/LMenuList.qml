@@ -99,8 +99,8 @@ FocusScope {
                     anchors.fill: parent
                     anchors.topMargin: 1
                     anchors.bottomMargin: 1
-                    radius: Lattice.radiusSmall
-                    color: !entry.usable ? "transparent" : hand.held ? Lattice.subtlePressed : entry.lit ? Lattice.subtleHover : "transparent"
+                    radius: Math.min(height / 2, Lattice.radiusControl)
+                    color: !entry.usable ? "transparent" : hand.held ? Lattice.subtlePressed : entry.lit ? Lattice.accentQuiet : "transparent"
 
                     Rectangle {
                         visible: entry.checkable && entry.checked && !root.glyphs
@@ -133,7 +133,7 @@ FocusScope {
                     id: words
                     visible: !entry.line
                     x: Lattice.space4 + (root.glyphs ? Lattice.iconSize + Lattice.space4 : 0)
-                    width: Math.min(implicitWidth, entry.width - x - Lattice.space4 - (aside.visible ? aside.implicitWidth + Lattice.space5 : 0) - (entry.more ? Lattice.s(12) + Lattice.space3 : 0))
+                    width: Math.max(0, entry.width - x - Lattice.space4 - (aside.visible ? aside.implicitWidth + Lattice.space5 : 0) - (entry.more ? Lattice.s(12) + Lattice.space3 : 0))
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.label(entry.modelData)
                     color: entry.ink

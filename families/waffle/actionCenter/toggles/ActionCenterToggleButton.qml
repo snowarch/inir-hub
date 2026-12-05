@@ -29,8 +29,8 @@ Item {
     property bool hasMenu: toggleModel?.hasMenu ?? false
     property Component menu
 
-    readonly property color colForeground: toggled ? Looks.colors.accentFg : Looks.colors.fg
-    readonly property real radius: Looks.radius.large
+    readonly property color colForeground: Lattice.text
+    readonly property real radius: Lattice.radiusCard
 
     function openMenu(): void {
         if (root.menu)
@@ -45,9 +45,9 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: root.toggled ? Looks.colors.accent : Qt.alpha(Looks.colors.fg, Looks.dark ? 0.07 : 0.05)
+        color: root.toggled ? Lattice.accentQuietHover : Lattice.layer
         border.width: 1
-        border.color: root.toggled ? Qt.alpha(Looks.colors.accentFg, 0.14) : Qt.alpha(Looks.colors.fg, Looks.dark ? 0.06 : 0.08)
+        border.color: Lattice.strokeControl
         Behavior on color {
             animation: ColorAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0; easing.type: Easing.OutQuad }
         }
@@ -85,11 +85,7 @@ Item {
                     Layout.preferredWidth: Looks.dp(32)
                     Layout.preferredHeight: Looks.dp(32)
                     radius: width / 2
-                    color: Qt.alpha(root.colForeground, root.toggled ? 0.16 : 0.08)
-                    scale: mainPart.down ? 0.88 : 1
-                    Behavior on scale {
-                        animation: NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.fast : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.arrive }
-                    }
+                    color: root.toggled ? Lattice.accent : Lattice.layerHover
 
                     FluentIcon {
                         anchors.centerIn: parent
@@ -97,7 +93,7 @@ Item {
                         implicitSize: Looks.dp(17)
                         monochrome: true
                         filled: root.toggled
-                        color: root.colForeground
+                        color: root.toggled ? Lattice.onAccent : Lattice.textSecondary
                     }
                 }
 

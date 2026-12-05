@@ -24,3 +24,4 @@ WGlyphArtSettings 1.0 WGlyphArtSettings.qml
 WDisplayPage 1.0 WDisplayPage.qml
 WWindowsPage 1.0 WWindowsPage.qml
 WDevicesPage 1.0 WDevicesPage.qml
+WTodayPage 1.0 WTodayPage.qml

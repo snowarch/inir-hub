@@ -30,13 +30,13 @@ Button {
 
     background: Rectangle {
         id: background
-        radius: Looks.radius.medium
+        radius: Lattice.radiusControl
         color: root.color
-        border.width: Looks.glassActive && ((root.hovered && !root.down) || root.checked) ? 1 : 0
+        border.width: 0
         border.color: Looks.colors.tooltipBorder
         
         // Subtle scale on press for tactile feedback
-        scale: root.down ? 0.97 : 1.0
+        scale: 1
         
         Behavior on color {
             ColorAnimation {

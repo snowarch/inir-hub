@@ -15,7 +15,7 @@ FooterRectangle {
     Layout.fillWidth: true
     implicitWidth: 0
     implicitHeight: Looks.dp(56)
-    color: Looks.colors.bgPanelBody
+    color: "transparent"
 
     RowLayout {
         anchors {

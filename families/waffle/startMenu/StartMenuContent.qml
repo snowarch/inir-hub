@@ -12,6 +12,8 @@ import qs.modules.waffle.looks
 
 WBarAttachedPanelContent {
     id: root
+    nativeBackdrop: true
+    blurPieces: [startPane.blurRegion]
 
     property bool searching: false
     property string searchText: LauncherSearch.query
@@ -81,6 +83,8 @@ WBarAttachedPanelContent {
     }
 
     contentItem: WPane {
+            id: startPane
+            nativeBackdrop: root.nativeBackdrop
         screenX: root.panelScreenX + root.visualMargin
         screenY: root.panelScreenY + root.visualMargin
         screenWidth: root._screenW

@@ -92,7 +92,7 @@ Menu {
                 bottomMargin: root.downDirection ? root.margins : root.sourceEdgeMargin
             }
             contentItem: Rectangle {
-                color: root.color
+                color: Lattice.glass ? "transparent" : root.color
                 implicitWidth: menuListView.implicitWidth + root.padding * 2
                 implicitHeight: root.contentItem.implicitHeight + root.padding * 2
             }

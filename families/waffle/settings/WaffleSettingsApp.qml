@@ -154,10 +154,17 @@ ApplicationWindow {
         },
         {
             key: "widgets",
-            name: Translation.tr("Widgets"),
-            desc: Translation.tr("Desktop widgets"),
+            name: Translation.tr("Desktop widgets"),
+            desc: Translation.tr("Edit widgets"),
             icon: "board",
             component: Qt.resolvedUrl("pages/WWidgetsPage.qml")
+        },
+        {
+            key: "today",
+            name: Translation.tr("Today"),
+            desc: Translation.tr("Weather, media and quick actions"),
+            icon: "schedule",
+            component: Qt.resolvedUrl("pages/WTodayPage.qml")
         }
     ]
     
@@ -165,7 +172,8 @@ ApplicationWindow {
         { name: Translation.tr("Home"), icon: "home", pages: [0] },
         { name: Translation.tr("System"), desc: Translation.tr("Sound, power, displays and what starts with you"), icon: "desktop", pages: [1, 19, 11, 12], hero: "system" },
         { name: Translation.tr("Personalization"), desc: Translation.tr("Wallpaper, colours, the taskbar and its style"), icon: "paint-bucket", pages: [3, 4, 2, 8, 5, 14], hero: "desktop" },
-        { name: Translation.tr("Widgets"), icon: "board", pages: [22] },
+        { name: Translation.tr("Desktop widgets"), icon: "board", pages: [22] },
+        { name: Translation.tr("Today"), icon: "schedule", pages: [23] },
         { name: Translation.tr("Windows & layout"), desc: Translation.tr("How windows open, move and look"), icon: "apps", pages: [20, 6, 7, 17, 13, 16] },
         { name: Translation.tr("Devices"), icon: "phone-desktop", pages: [21] },
         { name: Translation.tr("Keyboard & shortcuts"), icon: "keyboard", pages: [9] },

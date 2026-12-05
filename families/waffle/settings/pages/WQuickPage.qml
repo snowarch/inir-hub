@@ -5,6 +5,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
+import Quickshell.Widgets
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
@@ -221,68 +222,51 @@ WSettingsPage {
             Wallpapers.setDirectory(clean.substring(0, lastSlash))
     }
 
-    RowLayout {
+    Rectangle {
         Layout.fillWidth: true
-        spacing: Lattice.space5
+        implicitHeight: deviceRow.implicitHeight + Lattice.space5 * 2
+        radius: Lattice.radiusCard
+        color: Looks.settings.card
+        border.width: 1
+        border.color: Lattice.strokeCard
 
-        Item {
-            Layout.preferredWidth: Math.min(Lattice.s(192), Math.max(Lattice.s(104), root.width * 0.25))
-            Layout.preferredHeight: width * 0.625
+        RowLayout {
+            id: deviceRow
+            anchors.fill: parent
+            anchors.margins: Lattice.space5
+            spacing: Lattice.space5
             Rectangle {
-                anchors.fill: parent
-                radius: Lattice.radiusCard
-                color: Lattice.layerHover
-                clip: true
+                Layout.preferredWidth: Lattice.s(52)
+                Layout.preferredHeight: Lattice.s(52)
+                radius: Lattice.radiusControl
+                color: Lattice.accentQuiet
                 LIcon {
                     anchors.centerIn: parent
-                    name: "image"
-                    size: Lattice.s(32)
-                    color: Lattice.textTertiary
-                }
-                Image {
-                    anchors.fill: parent
-                    anchors.margins: 1
-                    source: root.wpIsVideo
-                        ? FileUtils.fileUrl(Wallpapers.videoFirstFrames[root.displayWallpaperPath] ?? "")
-                        : root.currentWpUrl
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    sourceSize.width: Math.round(parent.width * root._dpr)
-                    sourceSize.height: Math.round(parent.height * root._dpr)
+                    name: "desktop"
+                    size: Lattice.s(28)
+                    color: Lattice.accent
                 }
             }
-            LPointer {
-                anchors.fill: parent
-                onClicked: root.openWallpaperBrowser()
-            }
-        }
-
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: Lattice.space1
-            LText {
+            ColumnLayout {
                 Layout.fillWidth: true
-                text: SystemInfo.hostname
-                kind: "subtitle"
-                strong: true
-            }
-            LText {
-                Layout.fillWidth: true
-                text: root.activeThemeName + " · Waffle"
-                color: Lattice.textSecondary
-            }
-            LText {
-                Layout.fillWidth: true
-                text: root.wallpaperModeSummary
-                color: Lattice.textTertiary
-                kind: "caption"
-                wrapMode: Text.WordWrap
+                spacing: Lattice.space1
+                LText {
+                    Layout.fillWidth: true
+                    text: SystemInfo.hostname
+                    kind: "subtitle"
+                }
+                LText {
+                    Layout.fillWidth: true
+                    text: root.activeThemeName + " · Waffle"
+                    color: Lattice.textSecondary
+                    wrapMode: Text.Wrap
+                }
             }
             LButton {
                 kind: "subtle"
-                text: Translation.tr("Personalization")
+                text: Translation.tr("Display")
                 icon: "chevron-right"
-                onClicked: root.navigateRequested(3)
+                onClicked: root.navigateRequested(19)
             }
         }
     }
@@ -332,13 +316,20 @@ WSettingsPage {
                 }
 
                 WSettingsRow {
-                    label: Translation.tr("Widgets")
+                    label: Translation.tr("Desktop widgets")
                     icon: "widgets"
                     clickable: true
                     showChevron: true
                     onClicked: root.navigateRequested(22)
                 }
 
+                WSettingsRow {
+                    label: Translation.tr("Today")
+                    icon: "schedule"
+                    clickable: true
+                    showChevron: true
+                    onClicked: root.navigateRequested(23)
+                }
                 WSettingsRow {
                     label: Translation.tr("Waffle Style")
                     icon: "wand"
@@ -382,6 +373,52 @@ WSettingsPage {
             spacing: Lattice.space2
             WSettingsSection {
                 title: Translation.tr("Personalization")
+            }
+            ClippingRectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.round(width * 0.58)
+                radius: Lattice.radiusCard
+                color: Lattice.layerHover
+                Image {
+                    anchors.fill: parent
+                    source: root.wpIsVideo
+                        ? FileUtils.fileUrl(Wallpapers.videoFirstFrames[root.displayWallpaperPath] ?? "")
+                        : root.currentWpUrl
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    sourceSize.width: Math.round(parent.width * root._dpr)
+                    sourceSize.height: Math.round(parent.height * root._dpr)
+                }
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    width: parent.width
+                    height: Lattice.s(64)
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: "transparent" }
+                        GradientStop { position: 1; color: "#B8000000" }
+                    }
+                }
+                RowLayout {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.margins: Lattice.space4
+                    LText {
+                        Layout.fillWidth: true
+                        text: Translation.tr("Background")
+                        color: "#FFFFFF"
+                        strong: true
+                    }
+                    LIcon { name: "chevron-right"; color: "#FFFFFF"; size: Lattice.s(14) }
+                }
+                LPointer { anchors.fill: parent; onClicked: root.openWallpaperBrowser() }
+            }
+            LText {
+                Layout.fillWidth: true
+                text: root.wallpaperModeSummary
+                kind: "caption"
+                color: Lattice.textSecondary
+                wrapMode: Text.Wrap
             }
             ColumnLayout {
                 Layout.fillWidth: true

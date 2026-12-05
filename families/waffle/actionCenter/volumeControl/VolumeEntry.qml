@@ -70,6 +70,7 @@ RowLayout {
         }
 
         Binding {
+            restoreMode: Binding.RestoreNone
             target: volumeSlider
             property: "value"
             value: volumeSlider.modelValue

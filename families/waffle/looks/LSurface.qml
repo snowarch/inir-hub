@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Effects
 import Quickshell
+import qs.modules.common
+import qs.modules.common.widgets
 
 Item {
     id: root
@@ -18,11 +20,12 @@ Item {
     property int elevation: root.level === "flyout" ? 28 : root.level === "canvas" ? 18 : root.level === "sheet" ? 40 : 0
     property bool outlined: true
     property color outline: root.level === "layer" ? Lattice.strokeCard : Lattice.strokeSurface
-    property bool blurred: Lattice.blurs && (root.level === "canvas" || root.level === "flyout")
+    property bool blurred: root.level === "canvas" || root.level === "flyout"
+    readonly property bool glass: root.blurred && Lattice.glass
     readonly property real fit: Math.max(0, Math.min(root.radius, root.width / 2, root.height / 2))
 
     readonly property Region region: Region {
-        item: root.blurred && root.visible && root.width > 2 && root.height > 2 ? zone : null
+        item: root.blurred && Lattice.blurs && root.visible && root.width > 2 && root.height > 2 ? zone : null
         radius: Math.max(0, Math.floor(root.fit - 1))
         topLeftRadius: Math.max(0, Math.floor(Math.min(root.topLeftRadius, root.fit) - 1))
         topRightRadius: Math.max(0, Math.floor(Math.min(root.topRightRadius, root.fit) - 1))
@@ -50,12 +53,23 @@ Item {
     Rectangle {
         id: plate
         anchors.fill: parent
-        color: root.color
+        color: root.glass ? "transparent" : root.color
         radius: root.fit
         topLeftRadius: Math.min(root.topLeftRadius, root.fit)
         topRightRadius: Math.min(root.topRightRadius, root.fit)
         bottomLeftRadius: Math.min(root.bottomLeftRadius, root.fit)
         bottomRightRadius: Math.min(root.bottomRightRadius, root.fit)
+        GlassBackground {
+            anchors.fill: parent
+            visible: root.glass && root.visible
+            radius: root.fit
+            followWindow: true
+            compositorBacked: Lattice.blurs
+            forceBackdrop: !Lattice.blurs && Lattice.backdrop !== "off"
+            wallpaperBackdropEnabled: Lattice.backdrop !== "off"
+            fallbackColor: Lattice.neutral(Lattice.dark ? 0.17 : 0.975, 1)
+            overlayColor: fallbackColor
+        }
         border.width: root.outlined ? 1 : 0
         border.color: root.outline
     }

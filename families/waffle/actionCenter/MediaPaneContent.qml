@@ -15,7 +15,7 @@ Rectangle {
     id: root
     implicitHeight: Looks.dp(136)
     implicitWidth: Looks.dp(358)
-    color: Looks.colors.bgPanelBody
+    color: "transparent"
 
     readonly property var activePlayer: MprisController.activePlayer
     readonly property string effectiveTitle: MprisController.isYtMusicActive ? YtMusic.currentTitle : (MprisController.titleOf(activePlayer) ?? "")
@@ -231,6 +231,7 @@ Rectangle {
                     to: Math.max(1, root.effectiveLength)
                     property real modelValue: root.effectivePosition
                     Binding {
+                        restoreMode: Binding.RestoreNone
                         target: seekSlider
                         property: "value"
                         value: seekSlider.modelValue

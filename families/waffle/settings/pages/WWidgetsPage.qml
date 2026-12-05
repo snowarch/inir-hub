@@ -12,18 +12,8 @@ import qs.modules.shared.background.widgets
 WSettingsPage {
     id: root
     settingsPageIndex: 22
-    pageTitle: Translation.tr("Widgets")
+    pageTitle: Translation.tr("Desktop widgets")
     pageIcon: "board"
-
-    component BoardSwitch: WSettingsSwitch {
-        id: row
-        required property string option
-        checked: {
-            void Config.revision
-            return Boolean(Config.getNestedValue("waffles.widgetsPanel." + row.option, true))
-        }
-        onToggled: value => Config.setNestedValue("waffles.widgetsPanel." + row.option, value)
-    }
 
     Rectangle {
         Layout.fillWidth: true
@@ -114,24 +104,5 @@ WSettingsPage {
             checked: Config.options?.waffles?.background?.widgets?.weather?.enable ?? false
             onToggled: value => Config.setNestedValue("waffles.background.widgets.weather.enable", value)
         }
-    }
-    WSettingsSection { title: Translation.tr("Today"); icon: "schedule" }
-    WSettingsCard {
-        WSettingsSwitch {
-            label: Translation.tr("Compact")
-            icon: "panel-left-contract"
-            checked: Config.options?.waffles?.widgetsPanel?.compact ?? false
-            onToggled: value => Config.setNestedValue("waffles.widgetsPanel.compact", value)
-        }
-        BoardSwitch { option: "showDateTime"; label: Translation.tr("Time"); icon: "timer" }
-        BoardSwitch { option: "showWeather"; label: Translation.tr("Weather"); icon: "weather-sunny" }
-        BoardSwitch { option: "showSystem"; label: Translation.tr("System"); icon: "desktop" }
-        BoardSwitch { option: "showMedia"; label: Translation.tr("Media"); icon: "music-note-2" }
-        BoardSwitch { option: "showCustom"; label: Translation.tr("Hub"); icon: "store-microsoft" }
-    }
-    WSettingsSection { title: Translation.tr("Shortcuts"); icon: "flash-on" }
-    WSettingsCard {
-        BoardSwitch { option: "showQuickActions"; label: Translation.tr("Quick actions"); icon: "flash-on" }
-        BoardSwitch { option: "showColorScheme"; label: Translation.tr("Color Scheme"); icon: "paint-bucket" }
     }
 }

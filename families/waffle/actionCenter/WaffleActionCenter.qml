@@ -5,6 +5,7 @@ import qs.services
 import qs
 import qs.modules.common
 import qs.modules.waffle.state
+import qs.modules.waffle.looks
 
 Scope {
     id: root
@@ -17,6 +18,7 @@ Scope {
         if (!root.allowMultiplePanels && WaffleState.actionCenterOpen) {
             GlobalStates.searchOpen = false
             WaffleState.notificationCenterOpen = false
+            WaffleState.widgetsOpen = false
         }
     }
 
@@ -56,6 +58,7 @@ Scope {
         WlrLayershell.keyboardFocus: PolkitService.active ? WlrKeyboardFocus.None : visible
             ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         color: "transparent"
+        BackgroundEffect.blurRegion: CompositorService.blurRegions && Lattice.blurs ? content.blurRegion : null
 
         anchors {
             bottom: Config.options?.waffles?.bar?.bottom ?? false

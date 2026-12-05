@@ -454,15 +454,15 @@ Item {
         Keys.onSpacePressed: root.openCategory(entry.category)
         Rectangle {
             anchors.fill: parent
-            radius: Looks.settings.radiusMedium
-            color: entry.ownPlate && entry.selected ? Lattice.selected
-                : entryMouse.pressed ? Looks.settings.tilePressed
-                : entryMouse.hovered && !entry.selected ? Looks.settings.tile : "transparent"
+            radius: height / 2
+            color: entry.ownPlate && entry.selected ? Lattice.accentQuiet
+                : entryMouse.pressed ? Lattice.subtlePressed : "transparent"
             Rectangle {
                 visible: entry.ownPlate && entry.selected
                 anchors.left: parent.left
+                anchors.leftMargin: Lattice.space1
                 anchors.verticalCenter: parent.verticalCenter
-                width: Looks.dp(3)
+                width: Lattice.s(3)
                 height: Looks.dp(16)
                 radius: width / 2
                 color: Looks.colors.accent
@@ -472,7 +472,7 @@ Item {
             }
         }
         WFocusVisual {
-            shown: entry.activeFocus || (navFlick.activeFocus && entry.selected)
+            shown: entry.activeFocus && !entryMouse.hovered && !entryMouse.pressed
             margin: 0
             radius: Looks.settings.radiusMedium
         }
@@ -572,7 +572,14 @@ Item {
         Item {
             id: navPane
             Layout.fillHeight: true
-            Layout.preferredWidth: root.navExpanded ? Lattice.s(240) : Lattice.s(56)
+            Layout.preferredWidth: root.navExpanded ? Lattice.s(248) : Lattice.s(56)
+            Rectangle {
+                anchors.fill: parent
+                radius: Lattice.radiusPanel
+                color: Lattice.neutral(Lattice.dark ? 0.15 : 0.975, Lattice.liquid ? 0.75 : 1)
+                border.width: 1
+                border.color: Lattice.strokeCard
+            }
             clip: true
 
             Behavior on Layout.preferredWidth {
@@ -597,9 +604,7 @@ Item {
                     Layout.leftMargin: Lattice.space2
                     Layout.rightMargin: Lattice.space2
                     spacing: Lattice.space3
-                    WUserAvatar {
-                        sourceSize: Qt.size(Lattice.s(40), Lattice.s(40))
-                    }
+                    LAvatar { size: Lattice.s(40) }
                     ColumnLayout {
                         visible: root.navExpanded
                         Layout.fillWidth: true
@@ -660,13 +665,14 @@ Item {
                                             icon: group.modelData.icon
                                             filled: navEntry.selected
                                             implicitSize: Lattice.s(18)
-                                            color: navEntry.selected ? Lattice.accent : Lattice.textSecondary
+                                            color: navEntry.selected || navEntry.hovered ? Lattice.accent : Lattice.textSecondary
                                         }
                                         LText {
                                             visible: root.navExpanded
                                             Layout.fillWidth: true
                                             text: group.modelData.name
                                             strong: navEntry.selected
+                                            color: navEntry.hovered ? Lattice.accentText : Lattice.text
                                         }
                                         LIcon {
                                             visible: root.navExpanded && group.modelData.pages.length > 1
@@ -692,8 +698,8 @@ Item {
                                             Rectangle {
                                                 anchors.fill: parent
                                                 anchors.leftMargin: Lattice.s(24)
-                                                radius: Lattice.radiusControl
-                                                color: child.selected ? Lattice.selected : childPointer.pressed ? Lattice.subtlePressed : childPointer.hovered ? Lattice.subtleHover : "transparent"
+                                                radius: height / 2
+                                                color: child.selected ? Lattice.accentQuiet : childPointer.pressed ? Lattice.subtlePressed : "transparent"
                                             }
                                             LText {
                                                 anchors.left: parent.left
@@ -702,7 +708,7 @@ Item {
                                                 anchors.rightMargin: Lattice.space2
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 text: root.pages[child.modelData]?.name ?? ""
-                                                color: child.selected ? Lattice.text : Lattice.textSecondary
+                                                color: child.selected || childPointer.hovered ? Lattice.accentText : Lattice.textSecondary
                                                 strong: child.selected
                                                 kind: "caption"
                                             }
@@ -785,8 +791,7 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                height: homeCommands.visible ? homeCommands.y + homeCommands.height + Looks.dp(12)
-                    : titleColumn.y + titleColumn.implicitHeight + Looks.dp(14)
+                height: titleColumn.y + titleColumn.implicitHeight + Lattice.space5
 
                 Rectangle {
                     anchors.left: parent.left
@@ -1031,7 +1036,7 @@ Item {
                         text: root.landingCategory >= 0 ? (addressBar.cat?.name ?? "") : (root.pages[root.currentPage]?.name ?? "")
                         font.pixelSize: Looks.settings.title
                         font.weight: Looks.font.weight.strong
-                        elide: Text.ElideRight
+                        wrapMode: Text.Wrap
                         Accessible.role: Accessible.Heading
                     }
                     WText {
@@ -1039,22 +1044,11 @@ Item {
                         text: root.landingCategory >= 0 ? (addressBar.cat?.desc ?? "") : (root.pages[root.currentPage]?.desc ?? "")
                         visible: text.length > 0
                         font.pixelSize: Looks.settings.body
-                        color: Looks.colors.subfg
-                        elide: Text.ElideRight
+                        color: Lattice.textSecondary
+                        wrapMode: Text.Wrap
                     }
                 }
-                RowLayout {
-                    id: homeCommands
-                    visible: false
-                    x: contentLayer.sidePadding
-                    y: titleColumn.y + titleColumn.implicitHeight + Looks.dp(16)
-                    width: contentLayer.columnWidth
-                    height: Looks.dp(108)
-                    spacing: Looks.dp(8)
-                    PageTile { page: 3; Layout.fillHeight: true }
-                    PageTile { page: 22; Layout.fillHeight: true }
-                    PageTile { page: 8; Layout.fillHeight: true }
-                }
+
             }
 
             Rectangle {
@@ -1102,7 +1096,7 @@ Item {
                         readonly property var cat: root.categories[root.categoryOf(resultDelegate.modelData.pageIndex)] ?? null
                         width: searchResultsList.width
                         height: Looks.dp(50)
-                        radius: Looks.settings.radiusMedium
+                        radius: Lattice.radiusControl
                         color: resultMouse.pressed ? Looks.settings.tilePressed
                             : resultDelegate.current ? Looks.colors.accentWash
                             : resultMouse.containsMouse ? Looks.settings.tile : "transparent"

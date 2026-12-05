@@ -130,7 +130,7 @@ Loader {
                 NumberAnimation {
                     target: realContent
                     property: "scale"
-                    to: 0.98
+                    to: 1
                     duration: Looks.transition.enabled ? Looks.transition.duration.fast : 0
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: Looks.transition.easing.bezierCurve.popOut
@@ -178,7 +178,7 @@ Loader {
             id: realContent
             z: 1
             opacity: 0
-            scale: 0.98
+            scale: 1
             anchors {
                 left: parent.left
                 right: parent.right
@@ -190,10 +190,10 @@ Loader {
                 topMargin: root.barAtBottom ? (root.ambientShadowWidth + root.visualMargin) : popupWindow.sourceEdgeMargin
             }
             color: Looks.glassActive ? "transparent" : Looks.colors.bg0
-            radius: Looks.radius.large
+            radius: Lattice.radiusPanel
 
             border.width: 1
-            border.color: Looks.colors.bg2Border
+            border.color: Lattice.strokeSurface
 
             implicitWidth: contentLoader.implicitWidth + (root.padding * 2)
             implicitHeight: contentLoader.implicitHeight + (root.padding * 2)

@@ -7,6 +7,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.waffle.state
+import qs.modules.waffle.looks
 
 Scope {
     id: root
@@ -14,7 +15,14 @@ Scope {
     Connections {
         target: WaffleState
         function onWidgetsOpenChanged() {
-            if (WaffleState.widgetsOpen) panelLoader.active = true
+            if (WaffleState.widgetsOpen) {
+                panelLoader.active = true
+                if (!(Config.options?.waffles?.behavior?.allowMultiplePanels ?? false)) {
+                    GlobalStates.searchOpen = false
+                    WaffleState.actionCenterOpen = false
+                    WaffleState.notificationCenterOpen = false
+                }
+            }
         }
     }
 
@@ -40,14 +48,16 @@ Scope {
             id: panelWindow
             exclusiveZone: 0
             WlrLayershell.namespace: "quickshell:wWidgets"
-            WlrLayershell.layer: WlrLayer.Top
+            WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: PolkitService.active ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
             color: "transparent"
+        BackgroundEffect.blurRegion: CompositorService.blurRegions && Lattice.blurs ? content.blurRegion : null
 
             anchors {
                 bottom: Config.options?.waffles?.bar?.bottom ?? false
                 top: !(Config.options?.waffles?.bar?.bottom ?? false)
-                left: true
+                left: !(Config.options?.waffles?.bar?.leftAlignApps ?? false)
+                right: Config.options?.waffles?.bar?.leftAlignApps ?? false
             }
 
             implicitWidth: content.implicitWidth

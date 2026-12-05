@@ -13,6 +13,8 @@ import qs.modules.waffle.actionCenter.mainPage
 
 WBarAttachedPanelContent {
     id: root
+    nativeBackdrop: true
+    blurPieces: [mediaPane.blurRegion, mainPane.blurRegion]
 
     revealFromSides: true
     revealFromLeft: false
@@ -21,18 +23,11 @@ WBarAttachedPanelContent {
     
     contentItem: ColumnLayout {
         // This somewhat sophisticated anchoring is needed to make opening anim not jump abruptly when stuff appear
-        anchors {
-            left: parent.left
-            right: parent.right
-            top: root.barAtBottom ? undefined : parent.top
-            bottom: root.barAtBottom ? parent.bottom : undefined
-            margins: root.visualMargin
-            bottomMargin: 0
-        }
         spacing: Looks.dp(12)
 
         WPane {
             id: mediaPane
+            nativeBackdrop: root.nativeBackdrop
             readonly property bool hasActivePlayer: MprisController.activePlayer != null
             visible: hasActivePlayer
             Layout.fillWidth: true
@@ -43,6 +38,8 @@ WBarAttachedPanelContent {
             contentItem: MediaPaneContent {}
         }
         WPane {
+            id: mainPane
+            nativeBackdrop: root.nativeBackdrop
             Layout.fillWidth: true
             screenX: root.panelScreenX + root.visualMargin * 2
             screenY: root.panelScreenY + root.visualMargin * 2 + (mediaPane.visible ? mediaPane.height + Looks.dp(12) : 0)

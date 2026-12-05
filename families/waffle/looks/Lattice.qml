@@ -17,7 +17,11 @@ Singleton {
 
     readonly property bool dark: Appearance.m3colors.darkmode
     readonly property string material: ["acrylic", "mica", "solid"].includes(root.theming.material) ? root.theming.material : "acrylic"
-    readonly property bool blurs: root.material === "acrylic" && Appearance.effectsEnabled && CompositorService.blurRegions
+    readonly property bool followsGlobal: root.theming.styleFromMaterial ?? true
+    readonly property bool liquid: root.followsGlobal && Appearance.liquidEverywhere
+    readonly property bool glass: root.followsGlobal && (Appearance.auroraEverywhere || Appearance.angelEverywhere)
+    readonly property string backdrop: Appearance.blurBackendFor("waffle", Appearance.blurTopology.roundedRectangle)
+    readonly property bool blurs: (root.glass || root.material === "acrylic") && root.backdrop === "compositor"
     readonly property bool motion: Appearance.animationsEnabled
 
     readonly property string accentSource: ["wallpaper", "syrup", "custom"].includes(root.theming.accent) ? root.theming.accent : "wallpaper"
@@ -113,9 +117,9 @@ Singleton {
 
     readonly property int radiusIndicator: root.s(2)
     readonly property int radiusSmall: root.s(4)
-    readonly property int radiusControl: root.s(6)
-    readonly property int radiusCard: root.s(8)
-    readonly property int radiusPanel: root.s(12)
+    readonly property int radiusControl: root.s(root.liquid ? 12 : 6)
+    readonly property int radiusCard: root.s(root.liquid ? 16 : 8)
+    readonly property int radiusPanel: root.s(root.liquid ? 22 : 12)
 
     readonly property int controlHeight: root.s(32)
     readonly property int rowHeight: root.s(40)

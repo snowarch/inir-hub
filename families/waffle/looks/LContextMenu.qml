@@ -28,8 +28,18 @@ Item {
         root.closed()
     }
 
+    Timer {
+        id: retire
+        interval: Lattice.brisk + 50
+    }
+
+    onOpenChanged: {
+        if (open) retire.stop()
+        else retire.restart()
+    }
+
     LazyLoader {
-        active: root.open || (item?.shown ?? false)
+        active: root.open || retire.running
 
         LFlyoutWindow {
             id: window

@@ -17,6 +17,7 @@ Item {
     property bool showChevron: false
     
     property bool enableSettingsSearch: true
+    property var searchKeywords: []
     property int settingsSearchOptionId: -1
 
     readonly property color rowHover: Looks.settings.tileHover
@@ -37,7 +38,7 @@ Item {
 
     WFocusVisual {
         parent: interactionBounds
-        shown: root.activeFocus && root.clickable
+        shown: root.activeFocus && root.clickable && !mouseArea.pressed && !rowHoverHandler.hovered
         radius: root._item ? Looks.settings.radiusSmall : Looks.settings.radiusLarge
         margin: 0
     }
@@ -124,7 +125,7 @@ Item {
             section: sectionTitle,
             label: root.label,
             description: root.description,
-            keywords: []
+            keywords: root.searchKeywords
         });
     }
     
@@ -177,16 +178,11 @@ Item {
         Rectangle {
             visible: root._item && root.clickable
             anchors.fill: parent
-            anchors.leftMargin: Looks.dp(4)
-            anchors.rightMargin: Looks.dp(4)
-            anchors.topMargin: Looks.dp(2)
-            anchors.bottomMargin: Looks.dp(2)
-            radius: Looks.settings.radiusSmall
-            color: mouseArea.pressed ? Looks.settings.tilePressed : Looks.settings.tileHover
+            anchors.margins: Lattice.space2
+            radius: Math.min(height / 2, Lattice.radiusControl)
+            color: mouseArea.pressed ? Lattice.subtlePressed : Lattice.accentQuiet
             opacity: rowHoverHandler.hovered && root.pointerMoved || mouseArea.pressed ? 1 : 0
-            Behavior on opacity {
-                animation: NumberAnimation { duration: Looks.transition.enabled ? 110 : 0 }
-            }
+            Behavior on opacity { NumberAnimation { duration: Lattice.quick } }
         }
     }
 
@@ -229,9 +225,12 @@ Item {
         }
     }
 
-    RowLayout {
+    GridLayout {
         id: contentRow
-        opacity: root.enabled ? 1 : 0.4
+        readonly property bool stacked: controlLoader.item !== null
+            && controlLoader.implicitWidth + Lattice.s(230) > width
+        columns: stacked ? 1 : 2
+        opacity: root.enabled ? 1 : 0.58
         anchors {
             left: parent.left
             right: parent.right
@@ -239,59 +238,78 @@ Item {
             leftMargin: root._item ? (root.icon !== "" ? Looks.settings.cardPadding : root.itemIndent) : Looks.settings.cardPadding
             rightMargin: root.endInset
         }
-        spacing: Looks.dp(16)
+        columnSpacing: Lattice.space5
+        rowSpacing: Lattice.space3
 
-        Item {
-            visible: root.icon !== ""
-            Layout.alignment: Qt.AlignVCenter
-            implicitWidth: Looks.dp(24)
-            implicitHeight: Looks.dp(24)
-            FluentIcon {
-                anchors.centerIn: parent
-                icon: root.icon
-                implicitSize: Looks.dp(22)
-                color: Looks.colors.fg
-            }
-        }
-
-        ColumnLayout {
+        RowLayout {
             Layout.fillWidth: true
-            Layout.alignment: Qt.AlignVCenter
-            spacing: 0
+            Layout.minimumWidth: 0
+            spacing: Lattice.space4
 
-            WText {
-                Layout.fillWidth: true
-                text: root.label
-                font.pixelSize: Looks.settings.body
-                font.weight: Font.Normal
-                elide: Text.ElideRight
+            Item {
+                visible: root.icon !== ""
+                Layout.alignment: Qt.AlignVCenter
+                implicitWidth: Lattice.s(28)
+                implicitHeight: Lattice.s(28)
+                FluentIcon {
+                    anchors.centerIn: parent
+                    icon: root.icon
+                    implicitSize: Lattice.s(20)
+                    color: root.clickable && rowHoverHandler.hovered && root.pointerMoved ? Lattice.accent : Lattice.textSecondary
+                }
             }
 
-            WText {
-                visible: root.description !== ""
+            ColumnLayout {
                 Layout.fillWidth: true
-                text: root.description
-                font.pixelSize: Looks.settings.caption
-                font.weight: Font.Normal
-                color: Looks.colors.subfg
-                wrapMode: Text.WordWrap
-                lineHeight: 1.15
+                Layout.minimumWidth: 0
+                Layout.alignment: Qt.AlignVCenter
+                spacing: Lattice.space1
+
+                LText {
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    text: root.label
+                    strong: root.clickable
+                    wrapMode: Text.Wrap
+                    elide: Text.ElideNone
+                }
+
+                LText {
+                    visible: root.description !== ""
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    text: root.description
+                    kind: "caption"
+                    color: Lattice.textSecondary
+                    wrapMode: Text.Wrap
+                    elide: Text.ElideNone
+                    lineHeight: 1.15
+                }
             }
         }
 
-        Loader {
-            id: controlLoader
-            Layout.alignment: Qt.AlignVCenter
-        }
+        RowLayout {
+            visible: controlLoader.item !== null || root.showChevron
+            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+            Layout.fillWidth: false
+            Layout.maximumWidth: Math.max(0, contentRow.width)
+            spacing: Lattice.space3
 
-        FluentIcon {
-            visible: root.showChevron
-            icon: "chevron-right"
-            implicitSize: Looks.dp(13)
-            color: Looks.colors.subfg
-            transform: Translate {
-                x: rowHoverHandler.hovered && root.pointerMoved ? Looks.dp(3) : 0
-                Behavior on x { animation: NumberAnimation { duration: Looks.transition.enabled ? 160 : 0; easing.type: Easing.OutCubic } }
+            Loader {
+                id: controlLoader
+                Layout.alignment: Qt.AlignVCenter
+                Layout.maximumWidth: Math.max(0, contentRow.width - (root.showChevron ? Lattice.s(24) : 0))
+            }
+
+            LIcon {
+                visible: root.showChevron
+                name: "chevron-right"
+                size: Lattice.s(14)
+                color: rowHoverHandler.hovered && root.pointerMoved ? Lattice.accent : Lattice.textSecondary
+                transform: Translate {
+                    x: rowHoverHandler.hovered && root.pointerMoved ? Lattice.space1 : 0
+                    Behavior on x { NumberAnimation { duration: Lattice.brisk } }
+                }
             }
         }
     }

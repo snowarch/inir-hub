@@ -15,7 +15,7 @@ BarPopup {
         { type : "separator" },
     ]
     readonly property bool hasIcons: model.some(item => item.iconName !== undefined && item.iconName !== "")
-    padding: 2
+    padding: Lattice.space2
     
     // Context menus close on focus lost (click outside) and hover lost (mouse leaves)
     closeOnFocusLost: true
@@ -44,16 +44,18 @@ BarPopup {
                     WButton {
                         id: btn
                         Layout.fillWidth: true
-                        inset: 2
-                        horizontalPadding: 10
-                        verticalPadding: 6
+                        inset: Lattice.space1
+                        radius: Lattice.radiusControl
+                        border.width: 0
+                        horizontalPadding: Lattice.space4
+                        verticalPadding: Lattice.space3
                         font.pixelSize: Looks.font.pixelSize.small
                         readonly property var menuPopup: root
                         
                         // Hover más visible con accent color
                         colBackground: "transparent"
-                        colBackgroundHover: ColorUtils.transparentize(Looks.colors.accent, 0.85)
-                        colBackgroundActive: ColorUtils.transparentize(Looks.colors.accent, 0.7)
+                        colBackgroundHover: Lattice.accentQuiet
+                        colBackgroundActive: Lattice.subtlePressed
 
                         required property var modelData
                         forceShowIcon: root.hasIcons

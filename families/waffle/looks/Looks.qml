@@ -25,7 +25,7 @@ Singleton {
     readonly property bool cookieEverywhere: root.materialStyle === "cookie"
     readonly property bool editorialEverywhere: root.materialStyle === "editorial"
     property bool useMaterial: root.editorialEverywhere || (Config.options?.waffles?.theming?.useMaterialColors ?? false)
-    readonly property bool glassActive: root.auroraEverywhere && !root.inirEverywhere
+    readonly property bool glassActive: Lattice.glass
 
     readonly property bool effectsEnabled: Appearance.effectsEnabled
     readonly property bool barFloating: Config.options?.waffles?.bar?.floating ?? true
@@ -341,8 +341,8 @@ Singleton {
         readonly property color tile: Lattice.subtleHover
         readonly property color tileHover: Lattice.selected
         readonly property color tilePressed: Lattice.subtlePressed
-        readonly property color card: Lattice.neutral(Lattice.dark ? 0.17 : 0.994, 1)
-        readonly property color cardHover: Lattice.neutral(Lattice.dark ? 0.205 : 0.977, 1)
+        readonly property color card: Lattice.neutral(Lattice.dark ? 0.178 : 0.99, Lattice.liquid ? 0.78 : 1)
+        readonly property color cardHover: Lattice.neutral(Lattice.dark ? 0.205 : 0.977, Lattice.liquid ? 0.88 : 1)
         readonly property color cardPressed: Lattice.neutral(Lattice.dark ? 0.15 : 0.958, 1)
         readonly property color wallpaperStandIn: Lattice.tone(Lattice.seed, 0.36)
         readonly property color cardStroke: Lattice.strokeCard

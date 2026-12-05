@@ -163,7 +163,7 @@ Variants {
                     GlobalStates.wallpaperSelectorOpen = true
                 } },
                 { iconName: "board", text: Translation.tr("Edit widgets"), action: () => GlobalStates.setWidgetEditMode(true) },
-                { iconName: "schedule", text: Translation.tr("Widgets"), action: () => { WaffleState.widgetsOpen = true } },
+                { iconName: "schedule", text: Translation.tr("Today"), action: () => { WaffleState.widgetsOpen = true } },
                 { iconName: "settings-cog-multiple", text: Translation.tr("Widget settings"), action: () => GlobalStates.openSettingsAt("widgets") },
                 { type: "separator" },
                 { iconName: "settings", text: Translation.tr("Settings"), action: () => GlobalStates.openSettingsPage(0) }

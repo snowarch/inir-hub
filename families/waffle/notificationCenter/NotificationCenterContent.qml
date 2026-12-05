@@ -11,6 +11,8 @@ import qs.modules.waffle.looks
 
 WBarAttachedPanelContent {
     id: root
+    nativeBackdrop: true
+    blurPieces: [notificationPane.blurRegion, calendarPane.blurRegion]
 
     readonly property bool barAtBottom: Config.options?.waffles?.bar?.bottom ?? false
     revealFromSides: true
@@ -36,6 +38,7 @@ WBarAttachedPanelContent {
 
             WPane {
                 id: notificationPane
+                nativeBackdrop: root.nativeBackdrop
                 anchors.fill: parent
                 screenX: root.panelScreenX + root.visualMargin
                 screenY: root.panelScreenY + root.visualMargin
@@ -52,6 +55,7 @@ WBarAttachedPanelContent {
         // Calendar pane
         WPane {
             id: calendarPane
+                nativeBackdrop: root.nativeBackdrop
             Layout.fillWidth: true
             screenX: root.panelScreenX + root.visualMargin
             screenY: root.panelScreenY + root.visualMargin + notificationArea.height + Looks.dp(12)

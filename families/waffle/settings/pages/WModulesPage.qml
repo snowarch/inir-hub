@@ -205,7 +205,8 @@ WSettingsPage {
         }
 
         WSettingsSwitch {
-            label: Translation.tr("Widgets Panel")
+            label: Translation.tr("Today")
+            searchKeywords: [Translation.tr("Widgets Panel")]
             icon: "board"
             checked: root.isPanelEnabled("wWidgets")
             onToggled: checked => root.setPanelEnabled("wWidgets", checked)

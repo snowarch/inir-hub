@@ -10,5 +10,5 @@ import qs.modules.waffle.looks
 Rectangle {
     Layout.fillHeight: true
     Layout.fillWidth: true
-    color: Looks.colors.bgPanelBody
+    color: Lattice.glass ? "transparent" : Looks.colors.bgPanelBody
 }

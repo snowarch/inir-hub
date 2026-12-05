@@ -16,9 +16,12 @@ import qs.modules.shared.mediaControls.components
 
 WBarAttachedPanelContent {
     id: root
+    nativeBackdrop: true
+    blurPieces: [boardPane.blurRegion]
 
     revealFromSides: true
-    revealFromLeft: true
+    revealFromLeft: !(Config.options?.waffles?.bar?.leftAlignApps ?? false)
+    panelRightAligned: !revealFromLeft
 
     property QtObject resourceMonitor: ResourceUsageMonitor { active: WaffleState.widgetsOpen }
 
@@ -26,7 +29,7 @@ WBarAttachedPanelContent {
     readonly property bool showDateTile: Config.options?.waffles?.widgetsPanel?.showDateTime ?? true
     readonly property bool showWeatherTile: Config.options?.waffles?.widgetsPanel?.showWeather ?? true
     readonly property bool weatherReady: /[0-9]/.test(String(Weather.data.temp ?? ""))
-    readonly property int boardColumns: root._screenW >= Looks.dp(760)
+    readonly property int boardColumns: root._screenW >= Lattice.s(1000)
         && !(Config.options?.waffles?.widgetsPanel?.compact ?? false) ? 2 : 1
     readonly property var quickActionDefinitions: [
         { id: "files", icon: "folder", label: Translation.tr("Files"), show: Config.options?.waffles?.widgetsPanel?.showFiles ?? true },
@@ -75,17 +78,11 @@ WBarAttachedPanelContent {
     }
 
     contentItem: ColumnLayout {
-        anchors {
-            left: parent.left
-            right: parent.right
-            top: root.barAtBottom ? undefined : parent.top
-            bottom: root.barAtBottom ? parent.bottom : undefined
-            margins: root.visualMargin
-            bottomMargin: 0
-        }
         spacing: Looks.dp(12)
 
         WPane {
+            id: boardPane
+            nativeBackdrop: root.nativeBackdrop
             Layout.fillWidth: true
             screenX: root.panelScreenX + root.visualMargin * 2
             screenY: root.panelScreenY + root.visualMargin * 2
@@ -99,82 +96,63 @@ WBarAttachedPanelContent {
         Layout.columnSpan: root.boardColumns
         Layout.fillHeight: false
         radius: Looks.radius.large
-        color: Looks.settings.card
+        color: Lattice.glass ? Lattice.neutral(Lattice.dark ? 0.20 : 0.98, Lattice.dark ? 0.66 : 0.76) : Looks.settings.card
         border.width: 1
-        border.color: Looks.settings.cardStroke
+        border.color: Lattice.strokeSurface
     }
 
     component WidgetsPaneContent: Rectangle {
         id: paneContent
-        implicitWidth: Math.min(root._screenW - Looks.dp(32), Looks.dp(root.boardColumns === 2 ? 620 : 388))
-        implicitHeight: Math.min(Math.max(contentColumn.implicitHeight, 80), root._screenH - 80)
-        color: Looks.settings.canvas
+        implicitWidth: Math.min(root._screenW - Looks.dp(32), Lattice.s(root.boardColumns === 2 ? 480 : 380))
+        implicitHeight: Math.min(Math.max(contentColumn.implicitHeight + boardHeader.implicitHeight + Lattice.space8 + Lattice.space4, Lattice.s(140)), root._screenH - Looks.barReach(root._screen) - root.visualMargin * 2)
+        color: "transparent"
         clip: true
 
+        RowLayout {
+            id: boardHeader
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: Lattice.space5
+            spacing: Lattice.space3
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: Lattice.space1
+                LText { text: Translation.tr("Today"); kind: "title"; Layout.fillWidth: true }
+                LText { text: Translation.locale.toString(DateTime.clock.date, "dddd, MMMM d"); kind: "caption"; color: Lattice.textSecondary; Layout.fillWidth: true }
+            }
+            LButton {
+                kind: "subtle"
+                icon: "settings"
+                tip: Translation.tr("Settings")
+                onClicked: {
+                    WaffleState.widgetsOpen = false
+                    GlobalStates.openSettingsAt("today")
+                }
+            }
+        }
         Flickable {
-            anchors.fill: parent
-            contentHeight: contentColumn.implicitHeight + Looks.dp(10)
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: boardHeader.bottom
+            anchors.bottom: parent.bottom
+            anchors.topMargin: Lattice.space4
+            contentHeight: contentColumn.implicitHeight + Lattice.space5
             clip: true
             boundsBehavior: Flickable.StopAtBounds
 
         // Two glanceable tiles lead on a wide board; dense and custom content keeps the full measure.
         GridLayout {
             id: contentColumn
-            x: Looks.dp(10)
-            width: parent.width - Looks.dp(20)
+            x: Lattice.space5
+            width: parent.width - Lattice.space5 * 2
             columns: root.boardColumns
-            columnSpacing: Looks.dp(10)
-            rowSpacing: Looks.dp(10)
-
-            // Header
-            BodyRectangle {
-                Layout.columnSpan: root.boardColumns
-                Layout.fillWidth: true
-                implicitHeight: Looks.dp(66)
-                radius: Looks.radius.large
-                color: Looks.settings.pane
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: Looks.dp(16)
-                    anchors.rightMargin: Looks.dp(16)
-
-                    ColumnLayout {
-                        spacing: Looks.dp(2)
-                        WText {
-                            text: Translation.tr("Today")
-                            font.pixelSize: Looks.settings.subtitle
-                            font.weight: Font.DemiBold
-                        }
-                        WText {
-                            text: Translation.locale.toString(DateTime.clock.date, "dddd, MMMM d")
-                            color: Looks.colors.subfg
-                            font.pixelSize: Looks.settings.caption
-                        }
-                    }
-
-                    Item { Layout.fillWidth: true }
-
-                    WBorderlessButton {
-                        implicitWidth: Looks.dp(32)
-                        implicitHeight: Looks.dp(32)
-                        Accessible.name: Translation.tr("Widgets")
-                        contentItem: FluentIcon {
-                            anchors.centerIn: parent
-                            icon: "settings"
-                            implicitSize: Looks.dp(16)
-                        }
-                        onClicked: {
-                            GlobalStates.openSettingsAt("widgets")
-                            WaffleState.widgetsOpen = false
-                        }
-                    }
-                }
-            }
+            columnSpacing: Lattice.space3
+            rowSpacing: Lattice.space3
 
             // Date & Time widget
             Card {
-                Layout.columnSpan: root.showWeatherTile ? 1 : root.boardColumns
+                Layout.columnSpan: root.boardColumns
                 Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 implicitHeight: dateTimeContent.implicitHeight + Looks.dp(36)
@@ -190,14 +168,10 @@ WBarAttachedPanelContent {
                         spacing: Looks.dp(4)
                         WText {
                             text: DateTime.time
-                            font.pixelSize: Looks.dp(46)
+                            font.pixelSize: Lattice.s(42)
                             font.weight: Font.DemiBold
                         }
-                        WText {
-                            text: Translation.locale.toString(DateTime.clock.date, "dddd, MMMM d")
-                            font.pixelSize: Looks.font.pixelSize.normal
-                            color: Looks.colors.fg1
-                        }
+
                     }
 
                     Item { Layout.fillWidth: true }
@@ -222,7 +196,7 @@ WBarAttachedPanelContent {
 
             // Weather widget
             Card {
-                Layout.columnSpan: root.showDateTile ? 1 : root.boardColumns
+                Layout.columnSpan: root.boardColumns
                 Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 implicitHeight: (root.weatherReady ? weatherContent.implicitHeight : weatherEmpty.implicitHeight) + Looks.dp(32)
@@ -259,14 +233,19 @@ WBarAttachedPanelContent {
                         }
 
                         ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
                             spacing: Looks.dp(2)
                             WText {
+                                Layout.fillWidth: true
                                 text: Weather.data.temp || "--°"
                                 font.pixelSize: Looks.dp(32)
                                 font.weight: Font.DemiBold
                             }
                             WText {
+                                Layout.fillWidth: true
                                 text: Weather.showVisibleCity ? Weather.visibleCity : Translation.tr("Weather")
+                                wrapMode: Text.Wrap
                                 color: Looks.colors.fg1
                             }
                         }
@@ -291,8 +270,8 @@ WBarAttachedPanelContent {
                     // Detail stat grid
                     GridLayout {
                         Layout.fillWidth: true
-                        columns: 4
-                        rowSpacing: Looks.dp(12)
+                        columns: width > Lattice.s(340) ? 4 : 3
+                        rowSpacing: Lattice.space4
                         columnSpacing: Looks.dp(12)
 
                         WeatherStat { statLabel: Translation.tr("Wind"); statValue: (Weather.data.wind + " " + Weather.data.windDir).trim() }
@@ -614,7 +593,7 @@ WBarAttachedPanelContent {
                     id: mediaContent
                     anchors.fill: parent
                     implicitHeight: Looks.dp(140)
-                    color: Looks.colors.bgPanelBody
+                    color: Lattice.layer
                     clip: true
 
                     readonly property MprisPlayer activePlayer: MprisController.activePlayer
@@ -624,7 +603,7 @@ WBarAttachedPanelContent {
 
                     Rectangle {
                         anchors.fill: parent
-                        color: Looks.colors.bgPanelFooterBase
+                        color: Lattice.layerQuiet
                         opacity: 0.75
                     }
 
@@ -919,12 +898,10 @@ WBarAttachedPanelContent {
 
         implicitHeight: Looks.dp(72)
         radius: Looks.radius.large
-        color: actionMa.containsMouse ? Looks.colors.bg2Hover : Looks.colors.bg1Base
+        color: actionMa.containsMouse ? Lattice.accentQuiet : Lattice.layer
         border.width: 1
-        border.color: actionMa.containsMouse ? Looks.colors.bg2Border : "transparent"
+        border.color: Lattice.strokeControl
 
-        scale: actionMa.pressed ? 0.96 : 1.0
-        Behavior on scale { animation: NumberAnimation { duration: Looks.transition.enabled ? 70 : 0; easing.type: Easing.OutQuad } }
         Behavior on color { animation: ColorAnimation { duration: Looks.transition.enabled ? 70 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard } }
 
         MouseArea {

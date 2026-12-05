@@ -8,6 +8,7 @@ import qs
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.waffle.state
+import qs.modules.waffle.looks
 
 Scope {
     id: root
@@ -21,6 +22,7 @@ Scope {
                 if (!root.allowMultiplePanels) {
                     WaffleState.actionCenterOpen = false
                     WaffleState.notificationCenterOpen = false
+            WaffleState.widgetsOpen = false
                 }
                 panelLoader.active = true
             }
@@ -53,6 +55,7 @@ Scope {
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: PolkitService.active ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
             color: "transparent"
+        BackgroundEffect.blurRegion: CompositorService.blurRegions && Lattice.blurs ? content.blurRegion : null
 
             // Adaptive minimum size based on preset
             property string preset: Config.options.waffles?.startMenu?.sizePreset ?? "normal"

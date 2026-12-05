@@ -21,11 +21,14 @@ Item {
     // The bar exclusive zone already offsets attached windows.
     property int closeAnimDuration: Looks.transition.duration.leave
     property bool revealFromSides: false
+    property list<Region> blurPieces
+    property bool nativeBackdrop: false
+    readonly property Region blurRegion: Region { regions: root.blurPieces }
     property bool revealFromLeft: true
 
     // Animation configuration
-    property real openScale: 0.96
-    property real closeScale: 0.98
+    property real openScale: 1
+    property real closeScale: 1
     property int openDuration: Looks.transition.duration.panel
     property int slideOffset: Looks.dp(28)
 
