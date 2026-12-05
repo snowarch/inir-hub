@@ -78,11 +78,8 @@
 						"wallpaper": "wallhaven-7j1d73.jpg",
 						"label": "Action Center",
 						"steps": [
-							[
-								"ipc",
-								"wactionCenter",
-								"open"
-							]
+							["ipc", "network", "simulateLink", "ethernet"],
+							["ipc", "wactionCenter", "open"]
 						],
 						"after": [
 							[
@@ -97,20 +94,9 @@
 						"wallpaper": "wallhaven-6ledzx.jpg",
 						"label": "Notifications",
 						"steps": [
-							[
-								"ipc",
-								"notifications",
-								"test"
-							],
-							[
-								"wait",
-								1500
-							],
-							[
-								"ipc",
-								"wnotificationCenter",
-								"open"
-							]
+							["ipc", "wnotificationCenter", "open"],
+							["wait", 1200],
+							["run", "notify-send", "-a", "Firefox", "-i", "firefox", "Download complete", "Your wallpaper is ready."]
 						],
 						"after": [
 							[
