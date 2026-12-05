@@ -32,8 +32,8 @@ BodyRectangle {
         return cleaned ? Qt.locale(cleaned) : Qt.locale();
     }
 
-    // Animating this height resizes the layer surface every frame.
     implicitHeight: collapsed ? 0 : calendarContent.implicitHeight
+    Layout.preferredHeight: implicitHeight
     implicitWidth: calendarContent.implicitWidth
 
     clip: true
