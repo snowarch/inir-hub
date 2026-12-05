@@ -41,6 +41,27 @@ Singleton {
         return pinned.length > 0 && open.length > 0 ? pinned.concat([{ appId: "SEPARATOR" }], open) : pinned.concat(open)
     }
 
+    function activate(app): bool {
+        const windows = app.toplevels ?? []
+        if (MinimizedWindows.countMinimizedForApp(app.appId) > 0) {
+            MinimizedWindows.restoreLatestForApp(app.appId)
+        } else if (windows.length > 0) {
+            const current = CompositorService.isNiri
+                ? windows.findIndex(window => window.niriWindowId !== undefined
+                    && window.niriWindowId === (NiriService.activeWindow?.id ?? -1))
+                : windows.findIndex(window => window.activated)
+            const next = windows[(current + 1) % windows.length]
+            if (CompositorService.isNiri && next.niriWindowId !== undefined)
+                NiriService.focusWindow(next.niriWindowId)
+            else next.activate()
+        } else {
+            const entry = AppSearch.lookupDesktopEntry(app.appId)
+            if (entry) AppSearch.launchEntry(entry)
+            return true
+        }
+        return false
+    }
+
     function isPinned(appId: string): bool {
         const lower = appId.toLowerCase()
         return (Config.options?.apps?.pinned ?? []).some(p => String(p).toLowerCase() === lower)

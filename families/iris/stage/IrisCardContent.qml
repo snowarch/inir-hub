@@ -468,7 +468,7 @@ Item {
             ResourceUsageMonitor { target: vitalsBody; active: root.contentActive }
             CardHeader {
                 glyph: "monitoring"
-                tint: IrisStyle.identity.teal
+                tint: IrisStyle.muted
                 title: Translation.tr("Vitals")
                 detail: ResourceUsage.cpuFrequencyMhz > 0
                     ? Translation.tr("%1 cores · %2 GHz").arg(ResourceUsage.cpuCoreUsage.length).arg((ResourceUsage.cpuFrequencyMhz / 1000).toFixed(1))
@@ -483,17 +483,16 @@ Item {
                 readonly property real average: chart.history.length > 0 ? chart.history.reduce((a, b) => a + b, 0) / chart.history.length : 0
                 readonly property color ink: ResourceUsage.cpuUsage >= 0.85 ? IrisStyle.danger : IrisStyle.identity.teal
                 Layout.fillWidth: true
-                implicitHeight: Math.round(104 * root.d)
+                implicitHeight: chartHead.implicitHeight + (chart.history.length > 2 ? Math.round(68 * root.d) : 0)
                 RowLayout {
                     id: chartHead
                     width: parent.width
                     spacing: 10 * root.d
-                    Tabular {
+                    IrisNumber {
                         Layout.alignment: Qt.AlignBaseline
                         text: chart.now + "%"
-                        color: IrisStyle.text
-                        font.pixelSize: IrisStyle.typeTitleLarge
-                        font.weight: IrisStyle.weight(Font.DemiBold)
+                        pixelSize: IrisStyle.typeTitleLarge * 1.35
+                        weight: IrisStyle.figureWeight
                     }
                     IrisText {
                         Layout.alignment: Qt.AlignBaseline
@@ -518,7 +517,7 @@ Item {
                     anchors.top: chartHead.bottom
                     anchors.topMargin: 6 * root.d
                     width: parent.width
-                    height: parent.height - chartHead.height - 6 * root.d
+                    height: Math.max(0, parent.height - chartHead.height - 6 * root.d)
                     preferredRendererType: Shape.CurveRenderer
                     function px(i: int): real { return i / Math.max(1, chart.history.length - 1) * line.width }
                     // Scaled to the minute's own peak (never under a quarter), so a quiet machine still draws its shape.
@@ -558,9 +557,7 @@ Item {
                     }
                 }
             }
-            // The rest as four quiet tiles (Apple's Control Center grammar): the name small, the reading large, what it
-            // is out of under it, one thin bar in the vital's colour; past its warning the tile turns red.
-            GridLayout {
+            ColumnLayout {
                 id: meters
                 readonly property bool gpu: ResourceUsage.gpuPollingAllowed && ResourceUsage.gpuDevicePath.length > 0
                 readonly property var vitals: [
@@ -577,78 +574,55 @@ Item {
                             detail: ResourceUsage.kbToGbString(ResourceUsage.swapUsed) + " / " + ResourceUsage.maxAvailableSwapString, warn: 0.85, tint: IrisStyle.identity.purple }
                 ]
                 Layout.fillWidth: true
-                columns: 2
-                rowSpacing: 8 * root.d
-                columnSpacing: 8 * root.d
+                spacing: 0
                 Repeater {
                     model: meters.vitals
-                    Rectangle {
+                    ColumnLayout {
                         id: meter
                         required property var modelData
-                        readonly property real level: Math.max(0, Math.min(1, Number(meter.modelData.level) || 0))
-                        readonly property bool warned: meter.level >= meter.modelData.warn
-                        readonly property color tint: meter.warned ? IrisStyle.danger : meter.modelData.tint
+                        required property int index
+                        readonly property color ink: meter.modelData.level >= meter.modelData.warn ? IrisStyle.danger : meter.modelData.tint
                         Layout.fillWidth: true
-                        Layout.preferredWidth: 1
-                        implicitHeight: meterBody.implicitHeight + Math.round(24 * root.d)
-                        radius: root.plateRadius
-                        color: meter.warned ? IrisStyle.tintFill(IrisStyle.danger) : IrisStyle.fillQuiet
-                        Accessible.name: meter.modelData.label + ", " + meter.modelData.value + meter.modelData.unit
-                        ColumnLayout {
-                            id: meterBody
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            anchors.margins: Math.round(12 * root.d)
-                            spacing: Math.round(4 * root.d)
-                            RowLayout {
-                                spacing: Math.round(6 * root.d)
-                                MaterialSymbol {
-                                    text: meter.modelData.glyph
-                                    fill: 1
-                                    iconSize: Math.round(15 * root.d)
-                                    color: meter.tint
-                                }
+                        spacing: 0
+                        Rectangle {
+                            visible: meter.index > 0
+                            Layout.fillWidth: true
+                            implicitHeight: 1
+                            color: IrisStyle.hairline
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.topMargin: IrisStyle.spaceSmall
+                            Layout.bottomMargin: IrisStyle.spaceSmall
+                            spacing: IrisStyle.spaceSmall
+                            MaterialSymbol {
+                                text: meter.modelData.glyph
+                                color: meter.ink
+                                iconSize: IrisStyle.typeTitle
+                            }
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 0
                                 IrisText {
                                     Layout.fillWidth: true
                                     text: meter.modelData.label
-                                    color: IrisStyle.textSecondary
-                                    font.pixelSize: IrisStyle.typeFootnote
-                                    font.weight: IrisStyle.weight(Font.Medium)
+                                    font.pixelSize: IrisStyle.typeLabel
                                     elide: Text.ElideRight
-                                }
-                            }
-                            RowLayout {
-                                spacing: Math.round(6 * root.d)
-                                Tabular {
-                                    Layout.alignment: Qt.AlignBaseline
-                                    text: meter.modelData.value + meter.modelData.unit
-                                    color: IrisStyle.text
-                                    font.pixelSize: IrisStyle.typeHeadline
-                                    font.weight: IrisStyle.weight(Font.DemiBold)
                                 }
                                 IrisText {
-                                    Layout.alignment: Qt.AlignBaseline
                                     Layout.fillWidth: true
+                                    visible: text.length > 0
                                     text: meter.modelData.detail
-                                    color: IrisStyle.textTertiary
-                                    font.pixelSize: IrisStyle.typeCaption
+                                    color: IrisStyle.textSecondary
+                                    font.pixelSize: IrisStyle.typeFootnote
                                     elide: Text.ElideRight
                                 }
                             }
-                            Rectangle {
-                                Layout.fillWidth: true
-                                Layout.topMargin: Math.round(2 * root.d)
-                                implicitHeight: Math.max(3, Math.round(4 * root.d))
-                                radius: height / 2
-                                color: IrisStyle.fill
-                                Rectangle {
-                                    height: parent.height
-                                    radius: parent.radius
-                                    width: Math.max(parent.height, parent.width * meter.level)
-                                    color: meter.tint
-                                    Behavior on width { NumberAnimation { duration: IrisStyle.morphDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.moveCurve } }
-                                }
+                            IrisNumber {
+                                text: meter.modelData.value + meter.modelData.unit
+                                pixelSize: IrisStyle.typeTitle
+                                weight: IrisStyle.figureWeight
+                                color: meter.modelData.level >= meter.modelData.warn ? IrisStyle.danger : IrisStyle.text
                             }
                         }
                     }

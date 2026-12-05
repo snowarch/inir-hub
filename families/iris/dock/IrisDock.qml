@@ -225,27 +225,6 @@ Item {
         return (app?.toplevels ?? []).some(t => t.niriWindowId !== undefined && root.urgentWindowIds.includes(t.niriWindowId))
     }
 
-    function activate(app): bool {
-        const windows = app.toplevels ?? []
-        if (MinimizedWindows.countMinimizedForApp(app.appId) > 0) {
-            MinimizedWindows.restoreLatestForApp(app.appId)
-        } else if (windows.length > 0) {
-            const current = CompositorService.isNiri
-                ? windows.findIndex(window => window.niriWindowId !== undefined
-                    && window.niriWindowId === (NiriService.activeWindow?.id ?? -1))
-                : windows.findIndex(window => window.activated)
-            const next = windows[(current + 1) % windows.length]
-            if (CompositorService.isNiri && next.niriWindowId !== undefined)
-                NiriService.focusWindow(next.niriWindowId)
-            else next.activate()
-        } else {
-            const entry = AppSearch.lookupDesktopEntry(app.appId)
-            if (entry) AppSearch.launchEntry(entry)
-            return true
-        }
-        return false
-    }
-
     readonly property var pieces: IrisState.absorbed?.[root.screen?.name ?? ""]?.dock ?? []
     signal pieceActivated(string slot, string kind, var rect)
     signal pieceMenuRequested(string slot, string kind, var rect, Item menu)
@@ -832,7 +811,7 @@ Item {
                                     }
                                     if (window.menuOpen) window.menuApp = null
                                     IrisState.dockShown = false
-                                    if (root.activate(entry.app)) appSlot.launched()
+                                    if (IrisDockOrder.activate(entry.app)) appSlot.launched()
                                 }
                                 // A launch: iRiS hops; a Design that draws the slot answers it its own way (AIRISU prints it twice).
                                 property int launches: 0
