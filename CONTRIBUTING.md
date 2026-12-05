@@ -274,7 +274,7 @@ that family on their next `inir update`. A change to one keeps everything `inir 
 - **Its state has one home.** State the family keeps goes in its state singleton (`state/IrisState.qml` in iRiS);
   settings go in its config schema with a default, and in its Settings page if people should change them.
 - **Every string is translated.** Wrap what people read in `Translation.tr("English text")`. Add each new key to
-  `translations/en_US.json` and translate it in every other file in that folder: the three families ship all 18
+  `translations/en_US.json` and translate it in every other file in that folder: the four families ship all 18
   languages (`ar_SA de_DE en_US es_419 fr_FR he_HE hi_IN id_ID it_IT ja_JP kl_GL ko_KR pt_BR ru_RU tr_TR uk_UA vi_VN
   zh_CN`). Keep `%1` placeholders and the meaning; a proper name (AniList, ani-cli) stays as it is.
 - **A new IPC target is documented** with `///` above it and above each function, and a ```` ```kdl ```` fence in the
