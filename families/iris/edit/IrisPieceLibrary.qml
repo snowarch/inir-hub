@@ -35,7 +35,8 @@ ColumnLayout {
         if (root.barred) {
             if (IrisPieces.repeatable(id)) {
                 const zones = IrisOptions.barZones()
-                zones[2].unshift(IrisPieces.nextBarId(id, zones.flat()))
+                const placed = zones.reduce((all, zone) => all.concat(zone), [])
+                zones[2].unshift(IrisPieces.nextBarId(id, placed))
                 IrisOptions.setBarZones(zones)
                 return
             }
