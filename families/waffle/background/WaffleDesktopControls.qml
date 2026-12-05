@@ -7,6 +7,7 @@ import qs
 import qs.modules.common
 import qs.modules.shared.background.edit
 import qs.modules.waffle.looks
+import qs.modules.waffle.widgets.fluent
 import qs.services
 
 Item {
@@ -20,17 +21,21 @@ Item {
     readonly property bool compact: width < Lattice.s(760)
     readonly property bool searching: shelf.searching
         || (root.Window.window?.activeFocusItem?.cursorPosition !== undefined)
-    Component.onCompleted: DesktopEditStage.setHost(root.outputName, true)
+    Component.onCompleted: {
+        DesktopEditStage.setHost(root.outputName, true)
+        DesktopEditStage.setSheetHost(root.outputName, true)
+    }
     function toggleGrid(): void {
         Config.setNestedValue("background.widgets.editGrid.snap", !(Config.options?.background?.widgets?.editGrid?.snap ?? true))
     }
     function focusSearch(): void { root.libraryOpen = true; shelf.focusSearch() }
     property real shelfProgress: libraryOpen ? 1 : 0
     Behavior on shelfProgress { NumberAnimation { duration: Lattice.calm; easing.type: Easing.OutCubic } }
-    readonly property real reserveRight: (shelf.width + Looks.dp(14)) * shelfProgress
+    readonly property real reserveRight: (shelf.width + Lattice.space4) * shelfProgress
     onReserveRightChanged: DesktopEditStage.setAside(outputName, 0, reserveRight)
     Component.onDestruction: {
         DesktopEditStage.setAside(outputName, 0, 0)
+        DesktopEditStage.setSheetHost(outputName, false)
         DesktopEditStage.setHost(outputName, false)
     }
     function handleEscape(): bool {
@@ -47,26 +52,54 @@ Item {
         }
     }
     readonly property string outputName: root.screenData?.name ?? ""
-    readonly property real reserveTop: root.topInset + Looks.dp(12) + toolbar.height
-        + (wallpapers.visible ? wallpapers.reserveTop : Looks.dp(8))
+    readonly property real reserveTop: root.topInset + Lattice.space4 + toolbar.height
+        + (wallpapers.visible ? wallpapers.reserveTop : Lattice.space3)
+
+    readonly property real reserveBottom: Lattice.barBottom ? Lattice.barReach + Lattice.space3 : Lattice.space5
 
     opacity: root.presentation
 
-    Rectangle {
+    readonly property var card: DesktopEditStage.cardFor(root.outputName, root.width, root.height)
+    component Outfit: Loader {
+        id: outfit
+        property var entry: null
+        readonly property Item widget: outfit.entry?.output === root.outputName ? outfit.entry.widget : null
+        active: outfit.widget !== null && GlobalStates.widgetEditMode
+        x: root.card.x + (outfit.widget?.x ?? 0) * root.card.s
+        y: root.card.y + (outfit.widget?.y ?? 0) * root.card.s
+        width: (outfit.widget?.width ?? 0) * root.card.s
+        height: (outfit.widget?.height ?? 0) * root.card.s
+        sourceComponent: WaffleWidgetOutfit {
+            overlay: true
+            widget: outfit.widget
+            width: outfit.width
+            height: outfit.height
+            room: Qt.rect(0, root.reserveTop, Math.max(0, root.width - root.reserveRight),
+                Math.max(0, root.height - root.reserveTop - root.reserveBottom))
+        }
+    }
+    Outfit {
+        entry: DesktopEditStage.pointed?.widget !== DesktopEditStage.chosen?.widget ? DesktopEditStage.pointed : null
+    }
+    Outfit {
+        entry: DesktopEditStage.chosen
+    }
+
+    LSurface {
         id: toolbar
         anchors.horizontalCenter: parent.horizontalCenter
-        y: root.topInset + Looks.dp(12) - (1 - root.presentation) * height
+        y: root.topInset + Lattice.space4 - (1 - root.presentation) * height
         width: Math.min(root.width - Lattice.space5 * 2, actions.implicitWidth + Lattice.space5)
-        height: actions.implicitHeight + Looks.dp(12)
+        height: actions.implicitHeight + Lattice.space4
+        level: "sheet"
+        elevation: 16
+        blurred: false
         radius: Lattice.radiusPanel
-        color: Lattice.sheet
-        border.width: 1
-        border.color: Lattice.strokeSurface
 
         RowLayout {
             id: actions
             anchors.centerIn: parent
-            spacing: Looks.dp(4)
+            spacing: Lattice.space2
 
             LButton {
                 text: root.compact ? "" : Translation.tr("Widgets")
@@ -118,19 +151,20 @@ Item {
     EditWallpaperStrip {
         id: wallpapers
         anchors.fill: parent
-        anchors.topMargin: root.topInset + Looks.dp(12) + toolbar.height
+        anchors.topMargin: root.topInset + Lattice.space4 + toolbar.height
         screenData: root.screenData
         presentation: root.presentation
-        thumbCorner: Looks.radius.medium
-        durationFor: value => Looks.effectiveDuration(value)
+        density: Lattice.scale
+        thumbCorner: Lattice.radiusCard
+        durationFor: value => Lattice.ms(value)
         palette: ({
-            accent: Looks.colors.accent,
-            inkOnAccent: Looks.colors.accentFg,
-            onMedia: Looks.colors.fg,
-            onMediaFill: Looks.settings.stroke,
-            onMediaTertiary: Looks.settings.strokeStrong,
-            veil: Looks.colors.bg1,
-            veilStrong: Looks.colors.bg1Hover
+            accent: Lattice.accent,
+            inkOnAccent: Lattice.onAccent,
+            onMedia: Lattice.text,
+            onMediaFill: Lattice.strokeSurface,
+            onMediaTertiary: Lattice.strong,
+            veil: Lattice.sheet,
+            veilStrong: Lattice.flyout
         })
     }
 
@@ -141,9 +175,9 @@ Item {
         anchors.top: toolbar.bottom
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.topMargin: Looks.dp(10)
-        anchors.rightMargin: Looks.dp(14)
-        anchors.bottomMargin: Lattice.barBottom ? Lattice.barReach + Lattice.space3 : Lattice.space5
+        anchors.topMargin: Lattice.space3
+        anchors.rightMargin: Lattice.space4
+        anchors.bottomMargin: root.reserveBottom
         width: Math.min(parent.width * 0.44, Lattice.s(366))
         visible: root.shelfProgress > 0
         opacity: root.shelfProgress

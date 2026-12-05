@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import qs
 import qs.services
@@ -8,16 +7,15 @@ import qs.modules.waffle.looks
 import qs.modules.shared.background.widgets
 import qs.modules.shared.background.edit
 
-Rectangle {
+LSurface {
     id: root
     required property var canvas
     required property string outputName
     signal closeRequested
+    level: "sheet"
+    elevation: 16
+    blurred: false
     radius: Lattice.radiusPanel
-    color: Lattice.sheet
-    border.width: 1
-    border.color: Lattice.strokeSurface
-    clip: true
     required property Item ghostLayer
     readonly property bool searching: shelf.searching
     function focusSearch(): void { shelf.openSearch() }
@@ -46,41 +44,32 @@ Rectangle {
         })) : [])
     readonly property var inspected: DesktopEditStage.inspected?.output === root.outputName ? DesktopEditStage.inspected.widget : null
     onVisibleChanged: {
-        DesktopEditStage.setSheetHost(root.outputName, visible)
         if (!visible) {
             GlobalStates.widgetSearchText = ""
             root.inspected?.closeQuickControls()
         }
     }
-    Component.onCompleted: DesktopEditStage.setSheetHost(root.outputName, root.visible)
-    Component.onDestruction: DesktopEditStage.setSheetHost(root.outputName, false)
 
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Looks.dp(12)
-        spacing: Looks.dp(10)
+        anchors.margins: Lattice.space4
+        spacing: Lattice.space3
         RowLayout {
             Layout.fillWidth: true
-            spacing: Looks.dp(6)
-            LButton {
-                visible: root.inspected !== null
-                kind: "subtle"
-                icon: "arrow-left"
-                Accessible.name: Translation.tr("Back")
-                onClicked: root.inspected?.closeQuickControls()
-            }
+            visible: root.inspected === null
+            spacing: Lattice.space3
             LText {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
-                text: root.inspected?.displayName ?? Translation.tr("Widgets")
+                text: Translation.tr("Widgets")
                 kind: "subtitle"
                 strong: true
             }
             LButton {
                 kind: "subtle"
                 icon: "dismiss"
-                Accessible.name: Translation.tr("Close")
+                tip: Translation.tr("Close")
                 onClicked: root.closeRequested()
             }
         }
@@ -117,32 +106,19 @@ Rectangle {
             face: face
             entries: root.visible ? root.catalog : []
         }
-        ScrollView {
-            id: inspector
+        Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: root.inspected !== null
-            clip: true
-            contentWidth: availableWidth
-            contentHeight: editor.implicitHeight
             Loader {
-                id: editor
-                width: inspector.availableWidth
-                active: inspector.visible
+                id: inspector
+                anchors.fill: parent
+                active: parent.visible
                 sourceComponent: root.inspected?.sheetPages ?? null
             }
-            Binding {
-                target: editor.item
-                property: "availableWidth"
-                value: inspector.availableWidth
-                when: editor.item !== null
-            }
-            Binding {
-                target: editor.item
-                property: "availableHeight"
-                value: inspector.availableHeight
-                when: editor.item !== null
-            }
+            Binding { target: inspector.item; property: "availableWidth"; value: inspector.width; when: inspector.item !== null }
+            Binding { target: inspector.item; property: "availableHeight"; value: inspector.height; when: inspector.item !== null }
+            Binding { target: inspector.item; property: "embedded"; value: true; when: inspector.item !== null }
         }
     }
 }

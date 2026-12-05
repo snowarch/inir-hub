@@ -268,11 +268,24 @@ Variants {
             return focusPresenceProgress * _blurTransitionFactor;
         }
 
+        readonly property real cardCorner: Lattice.radiusPanel * panelRoot.editCard.p
         Rectangle {
             anchors.fill: parent
             visible: panelRoot.editProgress > 0
-            opacity: panelRoot.editProgress * 0.92
-            color: Looks.colors.bg0
+            opacity: panelRoot.editProgress * 0.94
+            color: Lattice.neutral(Lattice.dark ? 0.075 : 0.89, 1)
+        }
+        RectangularShadow {
+            visible: panelRoot.editCard.p > 0
+            x: panelRoot.editCard.x
+            y: panelRoot.editCard.y + Lattice.s(8) * panelRoot.editCard.p
+            width: panelRoot.width * panelRoot.editCard.s
+            height: panelRoot.height * panelRoot.editCard.s
+            radius: panelRoot.cardCorner
+            blur: 36
+            spread: -6
+            color: Lattice.shadow
+            opacity: panelRoot.editCard.p
         }
 
         Item {
@@ -281,13 +294,18 @@ Variants {
                 Scale { xScale: panelRoot.editCard.s; yScale: panelRoot.editCard.s },
                 Translate { x: panelRoot.editCard.x; y: panelRoot.editCard.y }
             ]
-            Rectangle {
-                anchors.fill: parent
-                visible: panelRoot.editProgress > 0
-                border.width: 1 / Math.max(0.2, panelRoot.editCard.s)
-                border.color: Looks.colors.bg0Border
-                color: "transparent"
-                z: 18
+            layer.enabled: panelRoot.editing || panelRoot.editCard.p > 0
+            layer.smooth: true
+            layer.effect: ShaderEffect {
+                property variant source
+                readonly property vector2d size: Qt.vector2d(panelRoot.width, panelRoot.height)
+                readonly property real corner: panelRoot.cardCorner / Math.max(0.2, panelRoot.editCard.s)
+                readonly property real edge: 1 / Math.max(0.05, panelRoot.editCard.s * panelRoot.devicePixelRatio)
+                readonly property real tap: panelRoot.editCard.p > 0 ? 0.2 / Math.max(0.2, panelRoot.editCard.s) : 0
+                readonly property vector2d reach: Qt.vector2d(
+                    tap / Math.max(1, panelRoot.width * panelRoot.devicePixelRatio),
+                    tap / Math.max(1, panelRoot.height * panelRoot.devicePixelRatio))
+                fragmentShader: Quickshell.shellPath("modules/shared/background/edit/CardPicture.frag.qsb")
             }
             Image {
                 anchors.fill: parent
@@ -551,6 +569,19 @@ Variants {
                     anchors.right: parent.right
                 }
             }
+        }
+
+        Rectangle {
+            visible: panelRoot.editCard.p > 0
+            x: panelRoot.editCard.x
+            y: panelRoot.editCard.y
+            width: panelRoot.width * panelRoot.editCard.s
+            height: panelRoot.height * panelRoot.editCard.s
+            radius: panelRoot.cardCorner
+            color: "transparent"
+            border.width: 1
+            border.color: Lattice.strokeSurface
+            opacity: panelRoot.editCard.p
         }
 
         Loader {
