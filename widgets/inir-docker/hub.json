@@ -1,6 +1,6 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "summary": "Docker containers with live CPU and memory",
   "authors": [
     "yukazakiri"
