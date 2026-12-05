@@ -19,6 +19,7 @@
 				"options": [
 					{
 						"key": "top",
+						"wallpaper": "wallhaven-k93dpm.jpg",
 						"label": "Top",
 						"steps": [
 							[
@@ -46,6 +47,7 @@
 					},
 					{
 						"key": "bottom",
+						"wallpaper": "wallhaven-5yzpe5.jpg",
 						"label": "Bottom",
 						"steps": [
 							[
@@ -73,6 +75,7 @@
 					},
 					{
 						"key": "left",
+						"wallpaper": "wallhaven-w8px6x.png",
 						"label": "Left",
 						"steps": [
 							[
@@ -100,6 +103,7 @@
 					},
 					{
 						"key": "right",
+						"wallpaper": "wallhaven-gwv563.png",
 						"label": "Right",
 						"steps": [
 							[
@@ -143,10 +147,12 @@
 				"options": [
 					{
 						"key": "island",
+						"wallpaper": "WitchBroom_Meyers_6043.jpg",
 						"label": "Island"
 					},
 					{
 						"key": "left",
+						"wallpaper": "wallhaven-gw178q.png",
 						"label": "Left",
 						"steps": [
 							[
@@ -159,6 +165,7 @@
 					},
 					{
 						"key": "full",
+						"wallpaper": "wallhaven-jel9xy.jpg",
 						"label": "Full width",
 						"steps": [
 							[
@@ -171,6 +178,7 @@
 					},
 					{
 						"key": "menubar",
+						"wallpaper": "wallhaven-qrzz57.jpg",
 						"label": "Menu bar",
 						"steps": [
 							[
@@ -192,6 +200,7 @@
 				"options": [
 					{
 						"key": "bottom",
+						"wallpaper": "1004017-colorized.png",
 						"label": "Bottom",
 						"steps": [
 							[
@@ -204,6 +213,7 @@
 					},
 					{
 						"key": "left",
+						"wallpaper": "wallhaven-lyjvl2.jpg",
 						"label": "Left",
 						"steps": [
 							[
@@ -216,6 +226,7 @@
 					},
 					{
 						"key": "right",
+						"wallpaper": "wallhaven-lyg25p.png",
 						"label": "Right",
 						"steps": [
 							[

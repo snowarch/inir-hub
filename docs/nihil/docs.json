@@ -19,12 +19,14 @@
 				"options": [
 					{
 						"key": "today",
+						"wallpaper": "wallhaven-k8r7o6.png",
 						"label": "Today",
 						"steps": [["ipc", "notifications", "test"], ["wait", 1500], ["ipc", "nihil", "toggle", "today"], ["wait", 1500]],
 						"after": [["ipc", "nihil", "close"], ["ipc", "notifications", "clearAll"]]
 					},
 					{
 						"key": "media",
+						"wallpaper": "wallhaven-vp2g55.png",
 						"label": "Media",
 						"steps": [["ipc", "nihil", "toggle", "media"], ["wait", 1500]],
 						"after": [["ipc", "nihil", "close"]]

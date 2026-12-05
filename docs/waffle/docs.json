@@ -19,6 +19,7 @@
 				"options": [
 					{
 						"key": "center",
+						"wallpaper": "wallhaven-2126ex.jpg",
 						"label": "Centered",
 						"steps": [
 							[
@@ -37,6 +38,7 @@
 					},
 					{
 						"key": "left",
+						"wallpaper": "wallhaven-k8jy21.png",
 						"label": "Left",
 						"steps": [
 							[
@@ -73,6 +75,7 @@
 				"options": [
 					{
 						"key": "action",
+						"wallpaper": "wallhaven-7j1d73.jpg",
 						"label": "Action Center",
 						"steps": [
 							[
@@ -91,6 +94,7 @@
 					},
 					{
 						"key": "notifications",
+						"wallpaper": "wallhaven-6ledzx.jpg",
 						"label": "Notifications",
 						"steps": [
 							[

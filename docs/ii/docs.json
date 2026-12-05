@@ -21,10 +21,12 @@
 				"options": [
 					{
 						"key": "top",
+						"wallpaper": "wallpaper2106.png",
 						"label": "Top"
 					},
 					{
 						"key": "bottom",
+						"wallpaper": "wallhaven-xe7vkl.jpg",
 						"label": "Bottom",
 						"steps": [
 							[
@@ -36,6 +38,7 @@
 					},
 					{
 						"key": "vertical",
+						"wallpaper": "wallhaven-k8j36d.png",
 						"label": "Vertical",
 						"steps": [
 							[
@@ -61,6 +64,7 @@
 				"options": [
 					{
 						"key": "left",
+						"wallpaper": "wallhaven-e8z2eo.jpg",
 						"label": "Left",
 						"steps": [
 							[
@@ -79,6 +83,7 @@
 					},
 					{
 						"key": "right",
+						"wallpaper": "wallhaven-zxyvgg.png",
 						"label": "Right",
 						"steps": [
 							[
