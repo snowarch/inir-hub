@@ -35,15 +35,16 @@ Scope {
             WlrLayershell.keyboardFocus: !PolkitService.active && desk.holdsKeyboard ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             anchors { top: true; bottom: true; left: true; right: true }
             property Region glassBlurRegion: Region {
-                // Keep the compositor blur region off the moving shelf until it has almost settled.
-                item: panel.glassy && Appearance.compositorBlurActive && desk.p >= 0.98 ? panel : null
+                item: panel.glassy && Appearance.compositorBlurActive && desk.shown ? panel : null
                 radius: panel.radius
+                Region { item: Appearance.compositorBlurActive && sheet.glassy && sheet.bodyItem.visible ? sheet.bodyItem : null; radius: sheet.bodyItem.radius }
             }
             // ext-background-effect regions only where the compositor takes them (Niri); Umbriel blurs by layer rules.
             BackgroundEffect.blurRegion: CompositorService.blurRegions ? glassBlurRegion : null
             mask: Region {
                 item: panel
                 Region { item: wallpaperHit }
+                Region { item: sheet.open ? sheet.bodyItem : null; radius: sheet.bodyItem.radius }
                 Region { item: keysHit }
                 Region { item: rightGripHit }
                 Region { item: bottomGripHit }
@@ -115,13 +116,13 @@ Scope {
             readonly property Item focusItem: panel.Window.activeFocusItem
             readonly property bool typing: desk.shelf.searching || (desk.focusItem !== null && desk.focusItem.cursorPosition !== undefined)
             readonly property bool selecting: GlobalStates.selectedDesktopWidget.length > 0
-            Shortcut { sequence: "Ctrl+F"; enabled: desk.holdsKeyboard && !panel.inspecting && !desk.shelf.searching; onActivated: desk.shelf.openSearch() }
+            Shortcut { sequence: "Ctrl+F"; enabled: desk.holdsKeyboard && !sheet.docked && !desk.shelf.searching; onActivated: desk.shelf.openSearch() }
             Shortcut {
                 sequence: "Escape"
                 enabled: desk.holdsKeyboard
                 onActivated: {
                     if (panel.confirmingClear) panel.confirmingClear = false
-                    else if (panel.inspecting) panel.closeInspector()
+                    else if (sheet.open) sheet.close()
                     else if (desk.shelf.searching) desk.shelf.escapeSearch()
                     else if (desk.selecting) GlobalStates.clearDesktopWidgetSelection()
                     else DesktopEditHistory.requestClose()
@@ -172,6 +173,7 @@ Scope {
                 outputName: desk.outputName
                 ghostLayer: ghostLayer
                 present: desk.present
+                inspectorDocked: sheet.docked
                 visible: desk.shown
                 width: Math.round(Math.max(372, Math.min(404, desk.width * 0.21)))
                 height: Math.max(panel.shelf.fullHeight, desk.height - 2 * desk.margin)
@@ -206,6 +208,18 @@ Scope {
             Outfit {
                 id: chosen
                 entry: DesktopEditStage.chosen
+            }
+
+            MaterialWidgetSheet {
+                id: sheet
+                anchors.fill: parent
+                outputName: desk.outputName
+                card: desk.card
+                toolbar: chosen.item?.keysRect ?? Qt.rect(0, 0, 0, 0)
+                fallbackRoom: Qt.rect(panel.x + 1, panel.y + 1, panel.width - 2, Math.max(0, panel.height - 60))
+                room: Qt.rect(desk.margin, Math.max(desk.margin, wallpapers.visible ? wallpapers.reserveTop : 0),
+                    Math.max(0, panel.x - 2 * desk.margin),
+                    Math.max(0, desk.height - desk.margin - Math.max(desk.margin, wallpapers.visible ? wallpapers.reserveTop : 0)))
             }
 
             Item { id: ghostLayer; anchors.fill: parent; z: 50 }

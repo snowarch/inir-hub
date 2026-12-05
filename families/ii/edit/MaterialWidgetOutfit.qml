@@ -131,11 +131,8 @@ Item {
     }
 
     // ── Room round the widget, in this item's pixels ──
-    // The desktop's free area (inside the bar and dock bands, inside the card when drawn over it): the toolbar never
-    // covers a shell body's band nor leaves the picture of the desktop it edits.
     readonly property real topNow: root.overlay ? (root.parent?.y ?? 0) + root.y : (root.widget?.y ?? 0)
     readonly property real leftNow: root.overlay ? (root.parent?.x ?? 0) + root.x : (root.widget?.x ?? 0)
-    // The zone area: the work area less the bar and dock (free placement may still put a widget under them).
     readonly property real safeTop: root.widget?.placement.zoneTop ?? 0
     readonly property real safeBottom: root.widget?.placement.zoneBottom ?? (root.widget?.scaledScreenHeight ?? 1080)
     readonly property real safeLeft: root.widget?.placement.zoneLeft ?? 0

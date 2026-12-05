@@ -17,7 +17,7 @@ Variants {
         readonly property string outputName: modelData?.name ?? ""
         readonly property var bar: MaterialFrame.bars[outputName] ?? null
         readonly property var dock: MaterialFrame.docks[outputName] ?? null
-        readonly property bool painting: !GlobalStates.screenLocked && !GlobalStates.widgetEditMode
+        readonly property real editProgress: DesktopEditStage.progressFor(output.outputName)
         readonly property var sidebarBodies: ["left", "right"]
             .map(edge => MaterialFrame.sidebars[output.outputName + "/" + edge]?.framedBody)
             .filter(body => !!body)
@@ -49,7 +49,6 @@ Variants {
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             mask: Region {}
 
-            readonly property bool painting: output.painting
             readonly property var held: ({ top: output.held("top"), right: output.held("right"),
                 bottom: output.held("bottom"), left: output.held("left") })
 
@@ -74,10 +73,7 @@ Variants {
                 id: outline
                 anchors.fill: parent
                 visible: outline.opacity > 0
-                opacity: output.painting ? 1 : 0
-                Behavior on opacity {
-                    animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
-                }
+                opacity: GlobalStates.screenLocked ? 0 : 1 - output.editProgress
                 fill: Appearance.glassTint(MaterialFrame.fill, frame.nativeBlurActive)
                 glassEdge: frame.nativeBlurActive
                 joinRadius: MaterialFrame.join

@@ -230,8 +230,9 @@ Scope {
                 BackgroundEffect.blurRegion: CompositorService.blurRegions && nativeBlurActive
                     ? (root.isNotchStyle ? notchRegion : nativeBlurRegion) : null
 
+                readonly property bool desktopEditInput: GlobalStates.widgetEditMode || DesktopEditStage.progressFor(dockRoot.frameOutput) > 0
                 mask: Region {
-                    item: dockMouseArea
+                    item: dockRoot.desktopEditInput ? null : dockMouseArea
                 }
 
                 // Where the dock rests when the desktop shows, for arranging widgets beside it (DesktopArrange.bodies):
@@ -265,7 +266,7 @@ Scope {
                 onBodyWidthChanged: bodyTimer.restart()
                 readonly property string frameOutput: dockRoot.screen?.name ?? ""
                 readonly property real framedSpan: root.isVertical ? dockBackground.height : dockBackground.width
-                readonly property real framedDepth: Math.max(0, (root.isVertical ? dockRoot.width : dockRoot.height) - dockMouseArea.hideOffset)
+                readonly property real framedDepth: Math.max(0, dockMouseArea.reach - dockMouseArea.offset)
                 readonly property real framedReserve: root.pinned ? dockHeight + MaterialFrame.band : 0
                 Component.onCompleted: {
                     bodyTimer.restart()
@@ -304,16 +305,12 @@ Scope {
                     }
 
                     readonly property real reach: root.isVertical ? dockRoot.implicitWidth : dockRoot.implicitHeight
-                    // Out of sight by itself, and over the edge while arranging: two motions, so the frame's outline,
-                    // which follows `hideOffset`, is not remade by the second.
                     property real hideOffset: dockRoot.reveal ? 0
                         : (Config.options?.material?.dock?.hoverToReveal ?? false) ? reach - (Config.options?.material?.dock?.hoverRegionHeight ?? 5) : reach + 1
-                    property real recede: DesktopEditStage.receding ? reach + 1 : 0
-                    readonly property real offset: hideOffset + recede
+                    readonly property real editProgress: DesktopEditStage.progressFor(dockRoot.frameOutput)
+                    readonly property real offset: hideOffset + (root.framed ? 0 : (reach + 1) * editProgress)
+                    opacity: root.framed ? 1 - editProgress : 1
                     Behavior on hideOffset {
-                        animation: Appearance.animation.elementMoveEnter.numberAnimation.createObject(this)
-                    }
-                    Behavior on recede {
                         animation: Appearance.animation.elementMoveEnter.numberAnimation.createObject(this)
                     }
 

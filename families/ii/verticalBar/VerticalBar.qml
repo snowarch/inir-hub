@@ -88,10 +88,11 @@ Scope {
                 implicitWidth: Appearance.sizes.verticalBarWidth + Appearance.rounding.screenRounding
                     + barRoot.organicAuraAllowance
                 Item { id: emptyMask; width: 0; height: 0 }
+                readonly property bool desktopEditInput: GlobalStates.widgetEditMode || DesktopEditStage.progressFor(barRoot.screen?.name ?? "") > 0
                 mask: Region {
-                    item: hoverMaskRegion
+                    item: barRoot.desktopEditInput ? null : hoverMaskRegion
                     // The strip that calls a hidden bar back, wherever the bar itself has gone.
-                    Region { item: edgeStrip }
+                    Region { item: barRoot.desktopEditInput ? null : edgeStrip }
                 }
                 color: "transparent"
 
@@ -148,22 +149,22 @@ Scope {
                     VerticalBarContent {
                         id: barContent
 
+                        property real slide: ((Config.options?.material?.bar?.autoHide?.enable && !barRoot.mustShow)
+                            || GlobalStates.coverflowSelectorOpen || !GlobalStates.shellEntryReady) ? -(Appearance.sizes.verticalBarWidth + (roundDecorators.active ? Appearance.rounding.screenRounding : 0)) : 0
+                        readonly property real offset: slide - barRoot.implicitWidth * DesktopEditStage.progressFor(barRoot.screen?.name ?? "")
+                        Behavior on slide {
+                            animation: Appearance.animation.elementMoveEnter.numberAnimation.createObject(this)
+                        }
+
                         implicitWidth: Appearance.sizes.verticalBarWidth
                         anchors {
                             top: parent.top
                             bottom: parent.bottom
                             left: parent.left
                             right: undefined
-                            leftMargin: DesktopEditStage.receding ? -barRoot.implicitWidth : ((Config?.options.material.bar.autoHide.enable && !mustShow) || GlobalStates.coverflowSelectorOpen || !GlobalStates.shellEntryReady) ? -(Appearance.sizes.verticalBarWidth + (roundDecorators.active ? Appearance.rounding.screenRounding : 0)) : 0
+                            leftMargin: barContent.offset
                             rightMargin: 0
                         }
-                        Behavior on anchors.leftMargin {
-                            animation: NumberAnimation { duration: Appearance.animation.elementMoveEnter.duration; easing.type: Appearance.animation.elementMoveEnter.type; easing.bezierCurve: Appearance.animation.elementMoveEnter.bezierCurve }
-                        }
-                        Behavior on anchors.rightMargin {
-                            animation: NumberAnimation { duration: Appearance.animation.elementMoveEnter.duration; easing.type: Appearance.animation.elementMoveEnter.type; easing.bezierCurve: Appearance.animation.elementMoveEnter.bezierCurve }
-                        }
-
                         states: State {
                             name: "right"
                             when: (Config.options?.material?.bar?.bottom ?? false)
@@ -179,7 +180,7 @@ Scope {
                             PropertyChanges {
                                 target: barContent
                                 anchors.topMargin: 0
-                                anchors.rightMargin: DesktopEditStage.receding ? -barRoot.implicitWidth : ((Config?.options.material.bar.autoHide.enable && !mustShow) || GlobalStates.coverflowSelectorOpen || !GlobalStates.shellEntryReady) ? -(Appearance.sizes.verticalBarWidth + (roundDecorators.active ? Appearance.rounding.screenRounding : 0)) : 0
+                                anchors.rightMargin: barContent.offset
                             }
                         }
                     }

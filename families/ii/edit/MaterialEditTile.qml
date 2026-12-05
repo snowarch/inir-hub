@@ -14,6 +14,8 @@ Item {
     property string text: ""
     property string valueText: ""
     property string revertPath: ""
+    property bool compact: false
+    readonly property int paddingY: root.compact ? Math.round(SettingsMaterialPreset.tilePaddingY * 0.7) : SettingsMaterialPreset.tilePaddingY
     // A name's trailing "(%)" is its unit, read beside the value.
     readonly property string label: root.text.replace(/\s*[(（][^()（）]+[)）]\s*$/, "")
     default property alias controls: column.data
@@ -23,7 +25,7 @@ Item {
     property bool tileBottom: true
 
     Layout.fillWidth: true
-    implicitHeight: column.implicitHeight + SettingsMaterialPreset.tilePaddingY * 2
+    implicitHeight: column.implicitHeight + root.paddingY * 2
 
     Rectangle {
         anchors.fill: parent
@@ -41,7 +43,7 @@ Item {
         anchors.leftMargin: SettingsMaterialPreset.tilePaddingX
         anchors.rightMargin: SettingsMaterialPreset.tilePaddingX
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 8
+        spacing: root.compact ? 4 : 8
         RowLayout {
             Layout.fillWidth: true
             spacing: SettingsMaterialPreset.tilePaddingX

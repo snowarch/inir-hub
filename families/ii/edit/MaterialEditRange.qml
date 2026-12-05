@@ -4,18 +4,20 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 
-// A range of the edit panel: the desktop follows the hand, a few writes a second, and the last one lands on release.
 MaterialEditTile {
     id: root
 
     property real value: 0
     property bool mixed: false
+    property bool applyOnRelease: false
     property real from: 0
     property real to: 100
     property real stepSize: 1
     property string unit: "%"
     property string lowLabel: ""
     signal picked(real value)
+
+    compact: true
 
     readonly property real shown: slider.pressed ? slider.value : root.value
     valueText: root.mixed && !slider.pressed ? Translation.tr("Mixed")
@@ -25,15 +27,18 @@ MaterialEditTile {
     StyledSlider {
         id: slider
         Layout.fillWidth: true
+        Layout.preferredHeight: Math.round(30 * Appearance.fontSizeScale)
         enableSettingsSearch: false
-        configuration: StyledSlider.Configuration.S
+        scrollable: false
+        configuration: StyledSlider.Configuration.XS
+        handleHeight: Math.round(24 * Appearance.fontSizeScale)
         stopIndicatorValues: []
         from: root.from
         to: root.to
         stepSize: root.stepSize
         value: root.value
         Accessible.name: root.label
-        onMoved: if (!write.running) write.start()
+        onMoved: if (!root.applyOnRelease && !write.running) write.start()
         onPressedChanged: if (!pressed) { write.stop(); root.picked(slider.value) }
     }
     Timer { id: write; interval: 120; onTriggered: root.picked(slider.value) }

@@ -383,10 +383,11 @@ Scope {
             readonly property bool overlayPresentation: modal
                 || pill.mode === "osd" || pill.mode === "toast"
             WlrLayershell.layer: overlayPresentation ? WlrLayer.Overlay : WlrLayer.Top
-            WlrLayershell.keyboardFocus: PolkitService.active ? WlrKeyboardFocus.None : surfaceOpen || pill.held
+            WlrLayershell.keyboardFocus: PolkitService.active || desktopEditInput ? WlrKeyboardFocus.None : surfaceOpen || pill.held
                 ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             WlrLayershell.namespace: "inir-pill"
 
+            readonly property bool desktopEditInput: GlobalStates.widgetEditMode || DesktopEditStage.progressFor(screen?.name ?? "") > 0
             anchors { top: true; left: true; right: true; bottom: true }
 
             // This is a screen-sized surface so the pill can morph and drop its
@@ -407,7 +408,7 @@ Scope {
 
             // While a fullscreen window owns this monitor the pill is hidden and
             // must not eat pointer input either.
-            mask: modal ? fullRegion : (pill.fsHide ? emptyOverlay : interactiveRegion)
+            mask: desktopEditInput ? emptyOverlay : modal ? fullRegion : pill.fsHide ? emptyOverlay : interactiveRegion
             readonly property bool nativeBlurActive: !Appearance.gameModeMinimal
                 && Appearance.useCompositorBlur("bar", Appearance.blurTopology.islandsUnion)
                 && pill.mode !== "game"

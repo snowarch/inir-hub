@@ -98,6 +98,9 @@ it lies over the windows, which the compositor blurs (Niri). Colours follow the 
   visualizer, a picture, a shape and the editorial cards take any width and height there and lay themselves out in it,
   as in v2.33; letting go picks the size (S, M or L) whose layout fits the box. Every other widget grows or shrinks
   whole. S, M or L in its bar puts the plain size back. iRiS's own widget faces keep their three sizes.
+  The slider icon opens Quick controls beside the selected widget. The bar and dock guides do not intercept clicks
+  or block placement. Use **Look › Every widget** to change shared options on compatible widgets together.
+  The wheel scrolls the editor; drag a slider to change its value.
 - Blur, glass and animations: **Settings › Effects**. See [Optimization](OPTIMIZATION.md).
 - Notifications, Alt+Tab and the floating tools (**Super+G**): **Settings › Panels**.
   In Alt+Tab, Tab and the arrows move the pick and the window switches when you let go of Alt or press Enter; Esc

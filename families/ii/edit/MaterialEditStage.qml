@@ -96,57 +96,28 @@ Item {
             antialiasing: true
         }
     }
-    Rectangle {
-        visible: root.side === "over"
-        x: root.cardX
-        y: root.cardY
-        width: root.cardW
-        height: root.cardH
-        radius: root.cornerSize
-        color: "transparent"
-        border.width: 1
-        border.color: ColorUtils.applyAlpha(Appearance.colors.colOutlineVariant, root.p)
-        antialiasing: true
-    }
 
     // ── inside: the bar and the dock where they rest, in desktop px ──
     readonly property real hair: 1 / Math.max(0.2, root.card.s)
-    readonly property var lit: {
-        const out = {}
-        if (root.side !== "inside" || DesktopArrange.dragOutput !== root.output || DesktopArrange.phase === "idle")
-            return out
-        for (const line of DesktopArrange.slots)
-            for (const id of (line?.ids ?? [])) out[id] = true
-        for (const id in DesktopArrange.matched) out[id] = true
-        return out
-    }
     Repeater {
         model: root.side === "inside" ? DesktopArrange.bodiesOf(root.output) : []
         delegate: Rectangle {
             id: body
             required property var modelData
-            readonly property bool hot: Boolean(root.lit[body.modelData.id])
             // Grows in with the card: at full size it would stand over the bar while that slides away.
             opacity: root.p
             x: body.modelData.x
             y: body.modelData.y
             width: body.modelData.w
             height: body.modelData.h
-            // Where the bar or the Dock rests: a quiet glass zone and its name, never a slab over the wallpaper.
-            radius: Math.max(body.modelData.radius ?? 0, Math.min(body.width, body.height) / 2)
-            color: ColorUtils.applyAlpha(Appearance.colors.colLayer0, body.hot ? 0.62 : 0.38)
-            border.width: (body.hot ? 2 : 1) * root.hair
-            border.color: body.hot ? Appearance.colors.colPrimary : ColorUtils.applyAlpha(Appearance.colors.colOutline, 0.55)
-            Behavior on border.color { ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
-            Behavior on color { ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
-            // The name sits on its own solid chip: over the see-through zone it read grey on grey, a light scheme over
-            // a dark wallpaper most of all.
+            radius: Math.min(Math.max(body.modelData.radius ?? 0, Appearance.rounding.normal), Math.min(width, height) / 2)
+            color: ColorUtils.applyAlpha(Appearance.colors.colPrimaryContainer, 0.29)
             Rectangle {
                 anchors.centerIn: parent
                 width: nameRow.implicitWidth + 16 * root.hair
                 height: nameRow.implicitHeight + 6 * root.hair
                 radius: height / 2
-                color: Appearance.colors.colLayer0
+                color: Appearance.colors.colSecondaryContainer
                 visible: width <= body.width && height <= body.height
                 Row {
                     id: nameRow
@@ -156,12 +127,12 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: body.modelData.id === "@dock" ? "dock_to_bottom" : "toolbar"
                         iconSize: 16 * root.hair
-                        color: body.hot ? Appearance.colors.colPrimary : Appearance.colors.colSubtext
+                        color: Appearance.colors.colOnSecondaryContainer
                     }
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: body.modelData.name ?? ""
-                        color: Appearance.colors.colOnLayer0
+                        color: Appearance.colors.colOnSecondaryContainer
                         font.pixelSize: Appearance.font.pixelSize.smaller * root.hair
                         font.weight: Font.Medium
                     }

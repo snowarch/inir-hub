@@ -16,6 +16,8 @@ StyledFlickable {
     contentHeight: column.implicitHeight + 12
     clip: true
 
+    readonly property var borrowed: DesktopWidgetOptions.batchRows(["iris.material", "iris.opacity", ...DesktopWidgetOptions.batchPrism])
+
     function option(path: string, fallback: var): var {
         void Config.revision
         return Config.getNestedValue(path, fallback)
@@ -28,7 +30,7 @@ StyledFlickable {
         enableSettingsSearch: false
         autoToggle: false
         visible: everySwitch.shared !== ""
-        checked: everySwitch.shared !== "false"
+        checked: everySwitch.shared === "true"
         description: everySwitch.shared === "mixed" ? Translation.tr("Mixed") : ""
         onToggledByUser: next => DesktopWidgetOptions.setEvery(everySwitch.key, next)
     }
@@ -39,6 +41,8 @@ StyledFlickable {
         property real fallback: 0
         readonly property string shared: DesktopWidgetOptions.everyState(everyRange.key)
         visible: everyRange.shared !== ""
+        revertPath: DesktopWidgetOptions.batchId(everyRange.key)
+        applyOnRelease: true
         mixed: everyRange.shared === "mixed"
         value: everyRange.mixed || everyRange.shared === "" ? everyRange.fallback : Math.round(Number(everyRange.shared) * everyRange.factor)
         onPicked: next => DesktopWidgetOptions.setEvery(everyRange.key, next / everyRange.factor)
@@ -50,7 +54,10 @@ StyledFlickable {
         enableSettingsSearch: false
         autoToggle: false
         checked: Boolean(root.option(pathSwitch.path, false))
-        onToggledByUser: next => Config.setNestedValue(pathSwitch.path, next)
+        onToggledByUser: next => {
+            DesktopEditHistory.trackBasePaths([pathSwitch.path])
+            Config.setNestedValue(pathSwitch.path, next)
+        }
     }
     component PathRange: MaterialEditRange {
         id: pathRange
@@ -82,6 +89,7 @@ StyledFlickable {
             values["background.widgets." + key + ".palette.signal"] = "signal"
             values["background.widgets." + key + ".palette.surface"] = "surface"
         }
+        DesktopEditHistory.trackBasePaths(Object.keys(values))
         Config.setNestedValues(values)
     }
 
@@ -97,7 +105,7 @@ StyledFlickable {
             SettingsGroup {
                 MaterialEditTile {
                     icon: "palette"
-                    text: Translation.tr("Global widget design")
+                    text: Translation.tr("Design")
                     ConfigSelectionArray {
                         enableSettingsSearch: false
                         currentValue: DesktopWidgetDesign.shared
@@ -141,15 +149,7 @@ StyledFlickable {
                 }
             }
             SettingsGroup {
-                visible: Plugins.has("iris") && DesktopWidgetDesign.spec.choices.includes("prism")
-                PathRange {
-                    path: "iris.widgets.prismGrain"; fallback: 100; to: 200; stepSize: 5
-                    icon: "grain"; text: Translation.tr("Prism") + " · " + Translation.tr("Grain")
-                    lowLabel: Translation.tr("Off")
-                }
-            }
-            SettingsGroup {
-                visible: DesktopWidgetOptions.everyState("showBackground") !== ""
+                visible: ["showBackground", "cornerRadius", "showBorder"].some(key => DesktopWidgetOptions.everyState(key) !== "")
                 EverySwitch { key: "showBackground"; buttonIcon: "crop_square"; text: Translation.tr("Background") }
                 EveryRange { key: "backgroundOpacity"; factor: 100; fallback: 16; stepSize: 2; icon: "opacity"; text: Translation.tr("Background strength") }
                 EverySwitch { key: "useBlur"; buttonIcon: "blur_on"; text: Translation.tr("Blur background") }
@@ -157,13 +157,23 @@ StyledFlickable {
                 EveryRange { key: "cornerRadius"; fallback: -1; from: -1; to: 48; unit: "px"; lowLabel: Translation.tr("Theme"); icon: "rounded_corner"; text: Translation.tr("Corners") }
                 EverySwitch { key: "showBorder"; buttonIcon: "border_style"; text: Translation.tr("Outline") }
                 EveryRange { key: "borderOpacity"; factor: 100; fallback: 8; stepSize: 2; icon: "border_color"; text: Translation.tr("Outline strength") }
+                EveryRange { key: "borderWidth"; fallback: 1; to: 8; unit: "px"; icon: "line_weight"; text: Translation.tr("Outline width") }
             }
             SettingsGroup {
                 EveryRange { key: "widgetOpacity"; fallback: 100; from: 10; stepSize: 5; icon: "visibility"; text: Translation.tr("Opacity") }
                 EveryRange { key: "dim"; stepSize: 5; icon: "brightness_6"; text: Translation.tr("Dimming") }
                 PathRange { path: "background.widgets.dynamicOpacity"; stepSize: 10; icon: "visibility_off"; text: Translation.tr("Fade with windows"); lowLabel: Translation.tr("Off") }
-                EverySwitch { key: "locked"; buttonIcon: "lock"; text: Translation.tr("Lock position"); checked: shared === "true" }
+                EveryRange { key: "widgetScale"; fallback: 100; from: 50; to: 200; stepSize: 10; icon: "aspect_ratio"; text: Translation.tr("Scale") }
+                EverySwitch { key: "locked"; buttonIcon: "lock"; text: Translation.tr("Lock position") }
             }
+        }
+
+        SettingsCardSection {
+            visible: root.borrowed.length > 0
+            enableSettingsSearch: false
+            icon: "blur_on"
+            title: "iRiS / Prism"
+            WidgetOptionList { specs: root.borrowed }
         }
 
         SettingsCardSection {

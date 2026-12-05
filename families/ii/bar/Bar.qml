@@ -148,7 +148,7 @@ Scope {
                     : !autoHideEnabled ? barRoot.panelSurfaceHeight
                     : (pushWindowsWhenShown && reservationActive ? barRoot.panelSurfaceHeight : -1)
                 WlrLayershell.namespace: "quickshell:bar"
-                WlrLayershell.keyboardFocus: barContent.editDragging ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+                WlrLayershell.keyboardFocus: !barRoot.desktopEditInput && barContent.editDragging ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
                 implicitHeight: barRoot.panelSurfaceHeight + barRoot.roundDecoratorAllowance
                     + barRoot.islandShadowAllowance + barRoot.organicAuraAllowance
                 // Explicit zero-size item prevents ambiguous null input region during
@@ -156,12 +156,13 @@ Scope {
                 // as "full surface accepts input" by the compositor, causing an invisible
                 // input-blocking area at the top of the screen.
                 Item { id: emptyMask; width: 0; height: 0 }
+                readonly property bool desktopEditInput: GlobalStates.widgetEditMode || DesktopEditStage.progressFor(barRoot.screen?.name ?? "") > 0
                 mask: Region {
                     Region {
-                        item: hoverMaskRegion
+                        item: barRoot.desktopEditInput ? null : hoverMaskRegion
                     }
                     Region {
-                        item: barRoot.autoHideEnabled ? autoHideEdgeHover : emptyMask
+                        item: !barRoot.desktopEditInput && barRoot.autoHideEnabled ? autoHideEdgeHover : emptyMask
                     }
                     Region {
                         intersection: Intersection.Subtract
@@ -365,25 +366,23 @@ Scope {
                     BarContent {
                         id: barContent
 
+                        property real slide: ((Config.options?.material?.bar?.autoHide?.enable && !barRoot.mustShow)
+                            || GlobalStates.coverflowSelectorOpen || !GlobalStates.shellEntryReady) ? -(barRoot.panelSurfaceHeight + barRoot.islandShadowAllowance + barRoot.roundDecoratorAllowance) : 0
+                        readonly property real offset: slide - barRoot.implicitHeight * DesktopEditStage.progressFor(barRoot.outputName)
+                        Behavior on slide {
+                            animation: Appearance.animation.elementMoveEnter.numberAnimation.createObject(this)
+                        }
+
                         implicitHeight: barRoot.panelSurfaceHeight
                         anchors {
                             right: parent.right
                             left: parent.left
                             top: parent.top
                             bottom: undefined
-                            topMargin: DesktopEditStage.receding ? -barRoot.implicitHeight : ((Config?.options.material.bar.autoHide.enable && !mustShow) || GlobalStates.coverflowSelectorOpen || !GlobalStates.shellEntryReady) ? -(barRoot.panelSurfaceHeight + barRoot.islandShadowAllowance + barRoot.roundDecoratorAllowance) : 0
+                            topMargin: barContent.offset
                             bottomMargin: barRoot.bottomDeadPixelWorkaround ? -1 : 0
                             rightMargin: barRoot.rightDeadPixelWorkaround ? -1 : 0
                         }
-                        Behavior on anchors.topMargin {
-                            enabled: Appearance.animationsEnabled
-                            animation: NumberAnimation { duration: Appearance.animation.elementMoveEnter.duration; easing.type: Appearance.animation.elementMoveEnter.type; easing.bezierCurve: Appearance.animation.elementMoveEnter.bezierCurve }
-                        }
-                        Behavior on anchors.bottomMargin {
-                            enabled: Appearance.animationsEnabled
-                            animation: NumberAnimation { duration: Appearance.animation.elementMoveEnter.duration; easing.type: Appearance.animation.elementMoveEnter.type; easing.bezierCurve: Appearance.animation.elementMoveEnter.bezierCurve }
-                        }
-
                         states: State {
                             name: "bottom"
                             when: (Config.options?.material?.bar?.bottom ?? false)
@@ -399,7 +398,7 @@ Scope {
                             PropertyChanges {
                                 target: barContent
                                 anchors.topMargin: 0
-                                anchors.bottomMargin: DesktopEditStage.receding ? -barRoot.implicitHeight : ((Config?.options.material.bar.autoHide.enable && !mustShow) || GlobalStates.coverflowSelectorOpen || !GlobalStates.shellEntryReady) ? -(barRoot.panelSurfaceHeight + barRoot.islandShadowAllowance + barRoot.roundDecoratorAllowance) : 0
+                                anchors.bottomMargin: barContent.offset
                             }
                         }
                     }

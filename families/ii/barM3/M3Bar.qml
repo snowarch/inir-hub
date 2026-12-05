@@ -70,7 +70,7 @@ Scope {
                 readonly property bool framed: MaterialFrame.active
                 readonly property bool vertical: BarEdge.vertical
                 readonly property bool far: BarEdge.far
-                readonly property real framedDepth: Math.max(0, BarEdge.thickness + barContent.slide)
+                readonly property real framedDepth: Math.max(0, BarEdge.thickness + barContent.offset)
                 readonly property var framedBodies: barRoot.framed && MaterialFrame.groupedBar
                     ? barContent.framedSections.map(section => ({
                         edge: MaterialFrame.barEdge,
@@ -110,7 +110,7 @@ Scope {
                 exclusiveZone: framed ? -1 : !autoHideEnabled ? shownExclusiveZone
                     : (pushWindowsWhenShown && reservationActive ? shownExclusiveZone : -1)
                 WlrLayershell.namespace: barRoot.vertical ? "quickshell:verticalBar" : "quickshell:bar"
-                WlrLayershell.keyboardFocus: barContent.editDragging ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+                WlrLayershell.keyboardFocus: !barRoot.desktopEditInput && barContent.editDragging ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
                 // Upstream raised the bar to Overlay only while a Hyprland
                 // special workspace sat over a fullscreen window. Niri has no
                 // special workspace, so the bar stays on Top and fullscreen
@@ -132,14 +132,15 @@ Scope {
                 // zones. On Top layer the corners are already above it.
                 property int cornerOpenCutHeight: autoHideEnabled
                     ? Math.max(1, Config.options?.material?.bar?.autoHide?.hoverRegionWidth ?? 2) + layerGap : 0
+                readonly property bool desktopEditInput: GlobalStates.widgetEditMode || DesktopEditStage.progressFor(barRoot.outputName) > 0
                 mask: Region {
-                    item: hoverMaskRegion
+                    item: barRoot.desktopEditInput ? null : hoverMaskRegion
                     // Keep a fixed screen-edge hit strip while barContent is
                     // translated off-screen. Anchoring the only hit region to
                     // the moving bar made M3 hide correctly but unable to reveal
                     // reliably on some layer-shell/compositor combinations.
                     Region {
-                        item: autoHideEdgeRegion
+                        item: barRoot.desktopEditInput ? null : autoHideEdgeRegion
                     }
                     Region {
                         intersection: Intersection.Subtract
@@ -353,17 +354,12 @@ Scope {
                         framed: barRoot.framed
                         nativeBlurActive: barRoot.nativeBlurActive
 
-                        // How far off its edge the bar stands: 0 at rest, the gap while auto-hide shows it, negative out of
-                        // sight. Arranging takes the whole surface, corners included, over the edge (kept, never rebuilt)
-                        // as a motion of its own: the frame's outline follows `slide` and is not remade by it.
                         readonly property real hidden: BarEdge.thickness + (hoverRegion.hugs ? Appearance.rounding.screenRounding : 0)
                         property real slide: barRoot.autoHideEnabled ? (!barRoot.mustShow ? -hidden : barRoot.layerGap) : 0
-                        property real recede: DesktopEditStage.receding ? -barRoot.surfaceThickness : 0
-                        readonly property real offset: slide + recede
+                        readonly property real editProgress: DesktopEditStage.progressFor(barRoot.outputName)
+                        readonly property real offset: slide - (barRoot.framed ? 0 : barRoot.surfaceThickness * editProgress)
+                        opacity: barRoot.framed ? 1 - editProgress : 1
                         Behavior on slide {
-                            animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
-                        }
-                        Behavior on recede {
                             animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
                         }
                         readonly property real endInset: barRoot.framed ? MaterialFrame.band : 0

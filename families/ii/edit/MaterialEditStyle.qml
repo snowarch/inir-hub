@@ -66,28 +66,9 @@ StyledFlickable {
         SettingsCardSection {
             enableSettingsSearch: false
             icon: "blur_on"
+            visible: Appearance.nativeBlurSupported
             title: Translation.tr("Blur and glass")
             SettingsGroup {
-                MaterialEditTile {
-                    icon: "blur_medium"
-                    text: Translation.tr("Default blur backend")
-                    ConfigSelectionArray {
-                        enableSettingsSearch: false
-                        currentValue: Config.options?.performance?.blurBackend ?? "auto"
-                        options: StyleChoices.blurBackends
-                        onSelected: next => Config.setNestedValue("performance.blurBackend", next)
-                    }
-                }
-                MaterialEditTile {
-                    icon: "widgets"
-                    text: Translation.tr("Desktop widgets")
-                    ConfigSelectionArray {
-                        enableSettingsSearch: false
-                        currentValue: Config.options?.performance?.blurAreas?.widgets ?? "inherit"
-                        options: [{ displayName: Translation.tr("Inherit"), value: "inherit" }].concat(StyleChoices.blurBackends)
-                        onSelected: next => Config.setNestedValue("performance.blurAreas.widgets", next)
-                    }
-                }
                 SettingsSwitch {
                     setting: "performance.compositorBlur"
                     enableSettingsSearch: false

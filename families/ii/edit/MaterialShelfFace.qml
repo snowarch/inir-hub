@@ -21,6 +21,7 @@ QtObject {
     readonly property color inkOnAccent: Appearance.colors.colOnPrimary
     readonly property color fillQuiet: SettingsMaterialPreset.tileColor
     readonly property color fillActive: SettingsMaterialPreset.tileHoverColor
+    readonly property color fillOn: Appearance.colors.colSecondaryContainer
     readonly property color raised: SettingsMaterialPreset.controlColor
     readonly property color hairline: Appearance.colors.colOutlineVariant
     readonly property color hairlineStrong: Appearance.colors.colOutline

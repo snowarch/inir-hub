@@ -32,7 +32,7 @@
     "plain": "individual",
     "choices": ["individual", "instrument", "readout", "iris", "prism"],
     "faces": [
-      { "value": "iris", "label": "iRiS", "glyph": "blur_on", "family": "iris", "part": "widgetFace" },
+      { "value": "iris", "label": "iRiS", "glyph": "blur_on", "family": "iris", "part": "widgetFace", "ignores": ["borderOpacity", "borderWidth"] },
       { "value": "prism", "label": "Prism", "glyph": "flare", "family": "iris", "part": "widgetPrism",
         "ignores": ["showBorder", "borderOpacity", "borderWidth", "showWeather"] }
     ]

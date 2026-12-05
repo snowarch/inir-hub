@@ -64,7 +64,7 @@ Scope {
     readonly property int customHeight: Math.round(
         root.roleLayoutState?.customHeight ?? 720)
     readonly property var frame: MaterialFrame.active ? (MaterialFrame.frames[root._screenName] ?? null) : null
-    readonly property bool framed: !!root.frame && root.frame.painting && !root.fullscreenCovered
+    readonly property bool framed: root.frame?.painting === true && !root.fullscreenCovered
     readonly property var frameHeld: root.framed ? root.frame.held : ({})
     readonly property real framedTop: root.framed ? Math.max(MaterialFrame.band, root.frameHeld.top ?? 0) : 0
     readonly property real framedBottom: root.framed ? Math.max(MaterialFrame.band, root.frameHeld.bottom ?? 0) : 0
