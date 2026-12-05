@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Io
 import qs.modules.ii.barM3
 import qs.modules.common
 import qs.modules.common.widgets
@@ -9,13 +8,7 @@ MouseArea {
     id: root
 
     property bool vertical: false
-    property real downloadBytesPerSecond: 0
-    property real uploadBytesPerSecond: 0
-    property real downloadedBytes: 0
-    property real uploadedBytes: 0
-    property real previousReceivedBytes: -1
-    property real previousTransmittedBytes: -1
-    property double previousSampleTime: 0
+    NetworkTraffic { id: traffic; active: root.visible }
 
     implicitWidth: vertical ? 36 : speedColumn.implicitWidth + 8
     implicitHeight: vertical ? speedColumn.implicitHeight + 6 : 32
@@ -26,80 +19,6 @@ MouseArea {
     onClicked: mouse => {
         if (mouse.button === Qt.LeftButton && root.clickForDetails)
             networkPopup.active = !networkPopup.active
-    }
-
-    function formatRate(rate, compact) {
-        const units = compact
-            ? ["B", "K", "M", "G"]
-            : ["B/s", "KB/s", "MB/s", "GB/s"]
-        let value = Math.max(0, Number(rate) || 0)
-        let unitIndex = 0
-
-        while (value >= 1024 && unitIndex < units.length - 1) {
-            value /= 1024
-            unitIndex++
-        }
-
-        const precision = unitIndex > 0 && value < 100 ? 1 : 0
-        return `${value.toFixed(precision)}${compact ? "" : " "}${units[unitIndex]}`
-    }
-
-    function updateRate(contents) {
-        let receivedBytes = 0
-        let transmittedBytes = 0
-        const lines = contents.split("\n")
-
-        for (const line of lines) {
-            const separator = line.indexOf(":")
-            if (separator < 0) continue
-
-            const interfaceName = line.slice(0, separator).trim()
-            if (!interfaceName || interfaceName === "lo") continue
-
-            const fields = line.slice(separator + 1).trim().split(/\s+/)
-            if (fields.length < 9) continue
-
-            const received = Number(fields[0])
-            const transmitted = Number(fields[8])
-            if (!Number.isFinite(received) || !Number.isFinite(transmitted)) continue
-
-            receivedBytes += received
-            transmittedBytes += transmitted
-        }
-
-        const sampleTime = Date.now()
-        if (previousSampleTime > 0 && sampleTime > previousSampleTime) {
-            const elapsedMilliseconds = sampleTime - previousSampleTime
-            const receivedDelta = receivedBytes >= previousReceivedBytes
-                ? receivedBytes - previousReceivedBytes
-                : 0
-            const transmittedDelta = transmittedBytes >= previousTransmittedBytes
-                ? transmittedBytes - previousTransmittedBytes
-                : 0
-
-            downloadBytesPerSecond = receivedDelta * 1000 / elapsedMilliseconds
-            uploadBytesPerSecond = transmittedDelta * 1000 / elapsedMilliseconds
-            downloadedBytes += receivedDelta
-            uploadedBytes += transmittedDelta
-        }
-
-        previousReceivedBytes = receivedBytes
-        previousTransmittedBytes = transmittedBytes
-        previousSampleTime = sampleTime
-    }
-
-    FileView {
-        id: networkStats
-        path: "/proc/net/dev"
-        printErrors: false
-        onLoaded: root.updateRate(text())
-    }
-
-    Timer {
-        interval: 1000
-        repeat: true
-        running: root.visible
-        onTriggered: networkStats.reload()
     }
 
     TextMetrics {
@@ -116,7 +35,7 @@ MouseArea {
         required property real rate
         required property color accentColor
 
-        readonly property string rateText: root.formatRate(rate, root.vertical)
+        readonly property string rateText: traffic.formatRate(rate, root.vertical)
 
         spacing: root.vertical ? 1 : 3
 
@@ -151,13 +70,13 @@ MouseArea {
 
         SpeedLine {
             iconName: "arrow_upward"
-            rate: root.uploadBytesPerSecond
+            rate: traffic.uploadBytesPerSecond
             accentColor: Appearance.colors.colTertiary
         }
 
         SpeedLine {
             iconName: "arrow_downward"
-            rate: root.downloadBytesPerSecond
+            rate: traffic.downloadBytesPerSecond
             accentColor: Appearance.colors.colPrimary
         }
     }
@@ -168,9 +87,9 @@ MouseArea {
         hoverActivates: !root.clickForDetails
         closeOnOutsideClick: root.clickForDetails
         onRequestClose: active = false
-        downloadSpeed: root.downloadBytesPerSecond
-        uploadSpeed: root.uploadBytesPerSecond
-        downloadedBytes: root.downloadedBytes
-        uploadedBytes: root.uploadedBytes
+        downloadSpeed: traffic.downloadBytesPerSecond
+        uploadSpeed: traffic.uploadBytesPerSecond
+        downloadedBytes: traffic.downloadedBytes
+        uploadedBytes: traffic.uploadedBytes
     }
 }
