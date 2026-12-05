@@ -18,16 +18,16 @@
 				"label": "Page",
 				"options": [
 					{
-						"key": "control",
-						"label": "Control",
-						"steps": [["ipc", "nihil", "toggle", "control"], ["wait", 1500]],
-						"after": [["ipc", "nihil", "close"]]
-					},
-					{
 						"key": "today",
 						"label": "Today",
 						"steps": [["ipc", "notifications", "test"], ["wait", 1500], ["ipc", "nihil", "toggle", "today"], ["wait", 1500]],
 						"after": [["ipc", "nihil", "close"], ["ipc", "notifications", "clearAll"]]
+					},
+					{
+						"key": "media",
+						"label": "Media",
+						"steps": [["ipc", "nihil", "toggle", "media"], ["wait", 1500]],
+						"after": [["ipc", "nihil", "close"]]
 					}
 				]
 			}
