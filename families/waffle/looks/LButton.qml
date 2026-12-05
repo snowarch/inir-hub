@@ -26,7 +26,7 @@ Item {
     signal contextRequested(real x, real y)
 
     implicitHeight: Lattice.controlHeight
-    implicitWidth: root.square ? implicitHeight : Math.max(Lattice.s(80), row.implicitWidth + Lattice.space4 * 2)
+    implicitWidth: root.square ? implicitHeight : Math.max(Lattice.s(80), labelMeasure.advanceWidth + (root.icon.length > 0 ? root.iconSize + Lattice.space3 : 0) + Lattice.space4 * 2)
     activeFocusOnTab: root.enabled
     Accessible.role: root.checkable ? Accessible.CheckBox : Accessible.Button
     Accessible.name: root.text.length > 0 ? root.text : root.tip
@@ -42,6 +42,8 @@ Item {
     Keys.onReturnPressed: event => { root.activate(); event.accepted = true }
     Keys.onEnterPressed: event => { root.activate(); event.accepted = true }
     Keys.onMenuPressed: root.contextRequested(root.width / 2, root.height)
+
+    TextMetrics { id: labelMeasure; text: root.text; font.family: Lattice.font; font.pixelSize: Lattice.body }
 
     Rectangle {
         id: plate

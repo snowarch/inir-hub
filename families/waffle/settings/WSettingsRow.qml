@@ -33,10 +33,11 @@ Item {
     Keys.onEnterPressed: if (root.clickable) root.clicked()
     Keys.onSpacePressed: if (root.clickable) root.clicked()
     property bool landed: false
+    property bool pointerMoved: false
 
     WFocusVisual {
         parent: interactionBounds
-        shown: (root.activeFocus && root.clickable) || root.landed
+        shown: root.activeFocus && root.clickable
         radius: root._item ? Looks.settings.radiusSmall : Looks.settings.radiusLarge
         margin: 0
     }
@@ -49,11 +50,7 @@ Item {
         enabled: Looks.transition?.opacity !== undefined
         animation: NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
     }
-    Behavior on scale {
-        enabled: Looks.transition?.resize !== undefined
-        animation: NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
-    }
-    
+
     function _findSettingsContext(): var {
         var page = null;
         var sectionTitle = "";
@@ -105,7 +102,6 @@ Item {
         }
         
         highlightAnim.stop();
-        root.scale = 1.0;
         highlightOverlay.opacity = 0;
         highlightAnim.start();
     }
@@ -147,7 +143,7 @@ Item {
     readonly property bool _item: root.cardStyle === "item"
 
     implicitHeight: Math.max(root._item ? Looks.settings.cardItemMinHeight : Looks.settings.cardMinHeight,
-        contentRow.implicitHeight + (root._item ? Looks.dp(20) : Looks.dp(26)))
+        contentRow.implicitHeight + (root._item ? Lattice.space4 : Lattice.space5))
 
     Rectangle {
         id: background
@@ -160,7 +156,7 @@ Item {
                 return "transparent"
             if (root.clickable && mouseArea.pressed)
                 return Looks.settings.cardPressed
-            if (root.clickable && rowHoverHandler.hovered)
+            if (root.clickable && rowHoverHandler.hovered && root.pointerMoved)
                 return Looks.settings.cardHover
             return Looks.settings.card
         }
@@ -187,7 +183,7 @@ Item {
             anchors.bottomMargin: Looks.dp(2)
             radius: Looks.settings.radiusSmall
             color: mouseArea.pressed ? Looks.settings.tilePressed : Looks.settings.tileHover
-            opacity: rowHoverHandler.hovered || mouseArea.pressed ? 1 : 0
+            opacity: rowHoverHandler.hovered && root.pointerMoved || mouseArea.pressed ? 1 : 0
             Behavior on opacity {
                 animation: NumberAnimation { duration: Looks.transition.enabled ? 110 : 0 }
             }
@@ -221,6 +217,8 @@ Item {
         HoverHandler {
             id: rowHoverHandler
             enabled: root.clickable
+            onPointChanged: if (hovered) root.pointerMoved = true
+            onHoveredChanged: if (!hovered) root.pointerMoved = false
             cursorShape: Qt.PointingHandCursor
         }
         MouseArea {
@@ -265,7 +263,7 @@ Item {
                 Layout.fillWidth: true
                 text: root.label
                 font.pixelSize: Looks.settings.body
-                font.weight: Looks.font.weight.thin
+                font.weight: Font.Normal
                 elide: Text.ElideRight
             }
 
@@ -274,7 +272,7 @@ Item {
                 Layout.fillWidth: true
                 text: root.description
                 font.pixelSize: Looks.settings.caption
-                font.weight: Looks.font.weight.thin
+                font.weight: Font.Normal
                 color: Looks.colors.subfg
                 wrapMode: Text.WordWrap
                 lineHeight: 1.15
@@ -292,7 +290,7 @@ Item {
             implicitSize: Looks.dp(13)
             color: Looks.colors.subfg
             transform: Translate {
-                x: rowHoverHandler.hovered ? Looks.dp(3) : 0
+                x: rowHoverHandler.hovered && root.pointerMoved ? Looks.dp(3) : 0
                 Behavior on x { animation: NumberAnimation { duration: Looks.transition.enabled ? 160 : 0; easing.type: Easing.OutCubic } }
             }
         }

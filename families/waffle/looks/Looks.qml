@@ -330,38 +330,36 @@ Singleton {
     }
 
     settings: QtObject {
-        property int radiusSmall: root.dp(8)
-        property int radiusMedium: root.dp(10)
-        property int radiusLarge: root.dp(14)
-        property int radiusXLarge: root.dp(18)
-        property int panelPadding: root.dp(16)
-        readonly property color ink: root.dark
-            ? ColorUtils.mix("#FFFFFF", colors.fg, 0.55)
-            : ColorUtils.mix("#000000", colors.fg, 0.35)
-        readonly property color stroke: ColorUtils.applyAlpha(ink, root.dark ? 0.15 : 0.11)
-        readonly property color strokeStrong: ColorUtils.applyAlpha(ink, root.dark ? 0.25 : 0.19)
-        readonly property color tile: ColorUtils.applyAlpha(ink, root.dark ? 0.065 : 0.045)
-        readonly property color tileHover: ColorUtils.applyAlpha(ink, root.dark ? 0.125 : 0.075)
-        readonly property color tilePressed: ColorUtils.applyAlpha(ink, root.dark ? 0.19 : 0.115)
-        readonly property color card: root.dark ? ColorUtils.applyAlpha("#FFFFFF", 0.045) : ColorUtils.applyAlpha("#FFFFFF", 0.78)
-        readonly property color cardHover: root.dark ? ColorUtils.applyAlpha("#FFFFFF", 0.075) : ColorUtils.applyAlpha("#FFFFFF", 0.95)
-        readonly property color cardPressed: root.dark ? ColorUtils.applyAlpha("#FFFFFF", 0.03) : ColorUtils.applyAlpha("#F6F6F8", 0.7)
-        readonly property color wallpaperStandIn: Qt.hsla(Math.max(0, colors.accent.hslHue), colors.accent.hslSaturation, Math.min(colors.accent.hslLightness, 0.36), 1)
-        readonly property color cardStroke: root.dark ? ColorUtils.applyAlpha("#FFFFFF", 0.06) : ColorUtils.applyAlpha("#000000", 0.06)
-        readonly property color canvas: root.dark ? ColorUtils.mix(Appearance.colors.colPrimary, "#121317", 0.06) : ColorUtils.mix(Appearance.colors.colPrimary, "#EEF0F4", 0.05)
-        readonly property color pane: root.dark ? ColorUtils.mix(Appearance.colors.colPrimary, "#0E0F12", 0.05) : ColorUtils.mix(Appearance.colors.colPrimary, "#E6E8EE", 0.06)
-        readonly property int addressBar: root.dp(40)
-        readonly property int navItemHeight: root.dp(40)
-        readonly property int cardMinHeight: root.dp(64)
-        readonly property int cardItemMinHeight: root.dp(52)
-        readonly property int cardPadding: root.dp(18)
-        readonly property int cardSpacing: root.dp(3)
-        readonly property int cardIconSize: root.dp(20)
-        readonly property int caption: root.dp(12)
-        readonly property int body: root.dp(14)
-        readonly property int subtitle: root.dp(20)
-        readonly property int title: root.dp(28)
-        readonly property int display: root.dp(40)
+        readonly property int radiusSmall: Lattice.radiusSmall
+        readonly property int radiusMedium: Lattice.radiusControl
+        readonly property int radiusLarge: Lattice.radiusCard
+        readonly property int radiusXLarge: Lattice.radiusPanel
+        readonly property int panelPadding: Lattice.space5
+        readonly property color ink: Lattice.text
+        readonly property color stroke: Lattice.divider
+        readonly property color strokeStrong: Lattice.strong
+        readonly property color tile: Lattice.subtleHover
+        readonly property color tileHover: Lattice.selected
+        readonly property color tilePressed: Lattice.subtlePressed
+        readonly property color card: Lattice.neutral(Lattice.dark ? 0.17 : 0.994, 1)
+        readonly property color cardHover: Lattice.neutral(Lattice.dark ? 0.205 : 0.977, 1)
+        readonly property color cardPressed: Lattice.neutral(Lattice.dark ? 0.15 : 0.958, 1)
+        readonly property color wallpaperStandIn: Lattice.tone(Lattice.seed, 0.36)
+        readonly property color cardStroke: Lattice.strokeCard
+        readonly property color canvas: Lattice.neutral(Lattice.dark ? 0.118 : 0.952, 1)
+        readonly property color pane: canvas
+        readonly property int addressBar: Lattice.s(36)
+        readonly property int navItemHeight: Lattice.s(36)
+        readonly property int cardMinHeight: Lattice.s(64)
+        readonly property int cardItemMinHeight: Lattice.s(52)
+        readonly property int cardPadding: Lattice.space5
+        readonly property int cardSpacing: Lattice.space2
+        readonly property int cardIconSize: Lattice.s(20)
+        readonly property int caption: Lattice.caption
+        readonly property int body: Lattice.body
+        readonly property int subtitle: Lattice.subtitle
+        readonly property int title: Lattice.title
+        readonly property int display: Lattice.titleLarge
     }
 
     font: QtObject {

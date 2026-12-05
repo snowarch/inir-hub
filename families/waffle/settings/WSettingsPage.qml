@@ -23,7 +23,7 @@ Flickable {
     property string settingsPageName: pageTitle
     
     clip: true
-    contentHeight: contentColumn.implicitHeight + 64
+    contentHeight: contentColumn.implicitHeight + Lattice.space9
     boundsBehavior: Flickable.StopAtBounds
     pressDelay: 50
     
@@ -34,8 +34,8 @@ Flickable {
         // Windows' Settings keeps a page to 1000 px, left-aligned under its title
         x: root.sidePadding
         y: root.showHeader ? 24 : 4
-        width: Math.min(root.width - root.sidePadding * 2, Looks.dp(1000))
-        spacing: Looks.settings.cardSpacing
+        width: Math.max(0, Math.min(root.width - root.sidePadding * 2, Lattice.s(1000)))
+        spacing: Lattice.space2
 
         opacity: 0
         transform: Translate { id: contentTranslate; y: Looks.transition.enabled ? 22 : 0 }

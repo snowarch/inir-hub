@@ -3,7 +3,6 @@ import qs
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Io
 import qs.modules.common
@@ -16,44 +15,6 @@ import qs.modules.waffle.settings
 WSettingsPage {
     id: root
 
-    component ModeSide: Item {
-        id: side
-        property string icon
-        property string label
-        property bool dark
-        readonly property bool toggled: Appearance.m3colors.darkmode === side.dark
-        implicitWidth: sideRow.implicitWidth + Looks.dp(22)
-        implicitHeight: Looks.dp(26)
-        Row {
-            id: sideRow
-            anchors.centerIn: parent
-            spacing: Looks.dp(6)
-            FluentIcon {
-                anchors.verticalCenter: parent.verticalCenter
-                icon: side.icon
-                implicitSize: Looks.dp(14)
-                color: "#FFFFFF" // literal: white over the darkened picture
-            }
-            WText {
-                anchors.verticalCenter: parent.verticalCenter
-                text: side.label
-                font.pixelSize: Looks.font.pixelSize.small
-                font.weight: side.toggled ? Looks.font.weight.strong : Looks.font.weight.regular
-                color: "#FFFFFF" // literal: white over the darkened picture
-                opacity: side.toggled || sideMa.containsMouse ? 1 : 0.78
-            }
-        }
-        MouseArea {
-            id: sideMa
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: MaterialThemeLoader.setDarkMode(side.dark)
-        }
-        Accessible.role: Accessible.RadioButton
-        Accessible.name: side.label
-        Accessible.checked: side.toggled
-    }
     settingsPageIndex: 0
     pageTitle: Translation.tr("Quick Settings")
     pageIcon: "flash-on"
@@ -162,18 +123,18 @@ WSettingsPage {
     readonly property string gridThumbnailSizeName: {
         const cell = Math.round(Math.max(1, wallpaperGrid.cellWidth) * root._dpr)
         const auto = Images.thumbnailSizeNameForDimensions(cell, cell)
-        return (auto === "normal" || auto === "large") ? "x-large" : auto
+        return auto
     }
 
     readonly property int gridThumbnailDecodeWidth: {
         const tier = Images.thumbnailSizes[root.gridThumbnailSizeName] ?? 512
-        const wanted = Math.round(Math.max(1, wallpaperGrid.cellWidth) * root._dpr * 2)
+        const wanted = Math.round(Math.max(1, wallpaperGrid.cellWidth) * root._dpr)
         return Math.max(1, Math.min(wanted, tier))
     }
 
     readonly property int gridThumbnailDecodeHeight: {
         const tier = Images.thumbnailSizes[root.gridThumbnailSizeName] ?? 512
-        const wanted = Math.round(Math.max(1, wallpaperGrid.cellHeight) * root._dpr * 2)
+        const wanted = Math.round(Math.max(1, wallpaperGrid.cellHeight) * root._dpr)
         return Math.max(1, Math.min(wanted, tier))
     }
 
@@ -181,7 +142,11 @@ WSettingsPage {
         Wallpapers.generateThumbnail(root.gridThumbnailSizeName)
     }
 
-    Component.onCompleted: Wallpapers.load()
+    Component.onCompleted: {
+        Wallpapers.load()
+        if (root.wpIsVideo) Wallpapers.ensureVideoFirstFrame(root.displayWallpaperPath)
+    }
+    onDisplayWallpaperPathChanged: if (root.wpIsVideo) Wallpapers.ensureVideoFirstFrame(root.displayWallpaperPath)
     onGridThumbnailSizeNameChanged: root.refreshGridThumbnails()
 
     Connections {
@@ -256,708 +221,486 @@ WSettingsPage {
             Wallpapers.setDirectory(clean.substring(0, lastSlash))
     }
 
-    Rectangle {
-        id: heroCard
+    RowLayout {
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.round(Math.max(Looks.dp(180), Math.min(Looks.dp(244), width * 0.31)))
-        radius: Looks.settings.radiusXLarge
-        color: root.currentWpUrl === "" ? Looks.settings.wallpaperStandIn : Looks.colors.bg1Base
-        clip: true
-
-        layer.enabled: true
-        layer.smooth: true
-        layer.effect: OpacityMask {
-            maskSource: Rectangle {
-                width: heroCard.width
-                height: heroCard.height
-                radius: heroCard.radius
-            }
-        }
-
-        Image {
-            id: heroImage
-            visible: !root.wpIsGif && !root.wpIsVideo
-            anchors.fill: parent
-            fillMode: Image.PreserveAspectCrop
-            source: visible ? root.currentWpUrl : ""
-            asynchronous: true
-            cache: false
-            smooth: true
-            mipmap: true
-            sourceSize.width: Math.round(heroCard.width * root._dpr * 2)
-            sourceSize.height: Math.round(heroCard.height * root._dpr * 2)
-        }
-
-        AnimatedImage {
-            visible: root.wpIsGif
-            anchors.fill: parent
-            fillMode: Image.PreserveAspectCrop
-            source: visible ? root.currentWpUrl : ""
-            asynchronous: true
-            cache: false
-            playing: visible
-        }
-
-        Image {
-            visible: root.wpIsVideo
-            anchors.fill: parent
-            fillMode: Image.PreserveAspectCrop
-            source: {
-                const frame = Wallpapers.videoFirstFrames[root.displayWallpaperPath]
-                return frame ? FileUtils.fileUrl(frame) : ""
-            }
-            asynchronous: true
-            cache: false
-            Component.onCompleted: Wallpapers.ensureVideoFirstFrame(root.displayWallpaperPath)
-        }
-
-        Rectangle {
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            height: 60
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.50) }
-                GradientStop { position: 1.0; color: "transparent" }
-            }
-        }
-
-        Rectangle {
-            anchors.bottom: parent.bottom
-            anchors.left: parent.left
-            anchors.right: parent.right
-            height: parent.height * 0.62
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: "transparent" }
-                GradientStop { position: 0.35; color: Qt.rgba(0, 0, 0, 0.25) }
-                GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.70) }
-            }
-        }
-
-        Rectangle {
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.right: parent.right
-            width: parent.width * 0.40
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: "transparent" }
-                GradientStop { position: 0.55; color: Qt.rgba(0, 0, 0, 0.20) }
-                GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.50) }
-            }
-        }
-
-        Rectangle {
-            id: modePill
-            anchors.top: parent.top
-            anchors.right: parent.right
-            anchors.margins: Looks.dp(16)
-            readonly property int pad: Looks.dp(3)
-            implicitWidth: modeRow.implicitWidth + pad * 2
-            implicitHeight: Looks.dp(32)
-            radius: height / 2
-            color: Qt.rgba(0, 0, 0, 0.38)
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.14)
-
-            Rectangle {
-                id: modeThumb
-                readonly property Item on: Appearance.m3colors.darkmode ? modeDark : modeLight
-                x: modePill.pad + on.x
-                y: modePill.pad
-                width: on.width
-                height: modePill.height - modePill.pad * 2
-                radius: height / 2
-                color: Qt.rgba(1, 1, 1, 0.24)
-                border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.30)
-                Behavior on x {
-                    animation: NumberAnimation { duration: Looks.transition.enabled ? 260 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.arrive }
-                }
-                Behavior on width {
-                    animation: NumberAnimation { duration: Looks.transition.enabled ? 260 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.arrive }
-                }
-            }
-
-            Row {
-                id: modeRow
-                x: modePill.pad
-                y: modePill.pad
-                ModeSide { id: modeLight; icon: "weather-sunny"; label: Translation.tr("Light mode"); dark: false }
-                ModeSide { id: modeDark; icon: "weather-moon"; label: Translation.tr("Dark mode"); dark: true }
-            }
-        }
-
-        ColumnLayout {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: modeBadge.top
-            anchors.leftMargin: Looks.dp(22)
-            anchors.rightMargin: Looks.dp(22)
-            anchors.bottomMargin: Looks.dp(10)
-            spacing: 0
-            WText {
-                Layout.fillWidth: true
-                text: {
-                    const h = new Date().getHours()
-                    return h < 5 || h >= 19 ? Translation.tr("Good evening") : h < 12 ? Translation.tr("Good morning") : Translation.tr("Good afternoon")
-                }
-                font.pixelSize: Looks.settings.body
-                color: "#FFFFFF" // literal: white over the darkened picture, in light and dark
-                opacity: 0.86
-                elide: Text.ElideRight
-            }
-            WText {
-                Layout.fillWidth: true
-                text: SystemInfo.displayName || SystemInfo.username
-                font.pixelSize: Looks.settings.title + Looks.dp(6)
-                font.weight: Looks.font.weight.stronger
-                color: "#FFFFFF" // literal: white over the darkened picture, in light and dark
-                elide: Text.ElideRight
-            }
-        }
-
-        Rectangle {
-            id: modeBadge
-            anchors.bottom: parent.bottom
-            anchors.left: parent.left
-            anchors.leftMargin: Looks.dp(20)
-            anchors.bottomMargin: Looks.dp(16)
-            width: modeBadgeRow.implicitWidth + 16
-            height: 26
-            radius: height / 2
-            color: root.colorsOnlyMode
-                ? (modeBadgeMa.containsMouse ? Qt.rgba(1, 1, 1, 0.32) : Qt.rgba(1, 1, 1, 0.22))
-                : (modeBadgeMa.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.55))
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, root.colorsOnlyMode ? 0.38 : 0.12)
-
-            Behavior on color {
-                animation: ColorAnimation { duration: Looks.transition.enabled ? 70 : 0 }
-            }
-
-            Row {
-                id: modeBadgeRow
-                anchors.centerIn: parent
-                spacing: 5
-
-                FluentIcon {
-                    icon: root.colorsOnlyMode ? "eyedropper" : (root.multiMonitorEnabled ? "desktop" : "image")
-                    implicitSize: 11
-                    color: "white"
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-
-                WText {
-                    text: root.wallpaperModeSummary
-                    font.pixelSize: Looks.font.pixelSize.tiny
-                    font.weight: Looks.font.weight.strong
-                    color: "white"
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-            }
-
-            MouseArea {
-                id: modeBadgeMa
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    const next = !root.colorsOnlyMode
-                    Config.setNestedValue("appearance.wallpaperTheming.colorsOnlyMode", next)
-                    if (!next)
-                        Config.setNestedValue("appearance.wallpaperTheming.previewSourcePath", "")
-                }
-            }
-
-            WToolTip {
-                extraVisibleCondition: modeBadgeMa.containsMouse
-                text: root.colorsOnlyMode
-                    ? Translation.tr("Picking a thumbnail only recolours the theme. Click to also set the wallpaper.")
-                    : Translation.tr("Picking a thumbnail sets the wallpaper. Click to only take colours from it.")
-            }
-        }
-
-        Row {
-            anchors.bottom: parent.bottom
-            anchors.right: parent.right
-            anchors.rightMargin: Looks.dp(16)
-            anchors.bottomMargin: Looks.dp(14)
-            spacing: 6
-
-            Rectangle {
-                id: shuffleBtn
-                width: shuffleBtnRow.implicitWidth + 14
-                height: 30
-                radius: height / 2
-                color: shuffleBtnMa.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.45)
-                border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.15)
-
-                Behavior on color {
-                    animation: ColorAnimation { duration: Looks.transition.enabled ? 70 : 0 }
-                }
-
-                Row {
-                    id: shuffleBtnRow
-                    anchors.centerIn: parent
-                    spacing: 5
-
-                    FluentIcon {
-                        icon: "arrow-sync"
-                        implicitSize: 13
-                        color: "white"
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    WText {
-                        text: Translation.tr("Shuffle")
-                        font.pixelSize: Looks.font.pixelSize.small
-                        color: "white"
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-                }
-
-                MouseArea {
-                    id: shuffleBtnMa
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.applyRandomQuickWallpaper()
-                }
-            }
-
-            Rectangle {
-                id: browseBtn
-                width: browseBtnRow.implicitWidth + 14
-                height: 30
-                radius: height / 2
-                color: browseBtnMa.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.45)
-                border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.15)
-
-                Behavior on color {
-                    animation: ColorAnimation { duration: Looks.transition.enabled ? 70 : 0 }
-                }
-
-                Row {
-                    id: browseBtnRow
-                    anchors.centerIn: parent
-                    spacing: 5
-
-                    FluentIcon {
-                        icon: "folder"
-                        implicitSize: 13
-                        color: "white"
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    WText {
-                        text: Translation.tr("Browse")
-                        font.pixelSize: Looks.font.pixelSize.small
-                        color: "white"
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-                }
-
-                MouseArea {
-                    id: browseBtnMa
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.openWallpaperBrowser()
-                }
-            }
-        }
-
-        Rectangle {
-            visible: root.wpIsVideo || root.wpIsGif
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.margins: 10
-            width: mediaBadgeRow.implicitWidth + 12
-            height: 22
-            radius: height / 2
-            color: Qt.rgba(0, 0, 0, 0.60)
-
-            Row {
-                id: mediaBadgeRow
-                anchors.centerIn: parent
-                spacing: 4
-
-                FluentIcon {
-                    icon: root.wpIsVideo ? "video" : "image"
-                    implicitSize: 11
-                    color: "white"
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-
-                WText {
-                    text: root.wpIsVideo ? "VIDEO" : "GIF"
-                    font.pixelSize: Looks.font.pixelSize.tiny
-                    font.weight: Looks.font.weight.strong
-                    color: "white"
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-            }
-        }
-    }
-
-    Rectangle {
-        id: gridCard
-        readonly property int itemCount: Wallpapers.folderModel?.count ?? 0
-        readonly property int cols: Math.max(1, Math.floor(((parent?.width ?? 0) - 12) / 140))
-        readonly property real cell: ((parent?.width ?? 0) - 12) / cols
-        readonly property bool hugs: itemCount > 0 && itemCount < cols && !root.isInSubfolder
-        Layout.fillWidth: !hugs
-        Layout.preferredWidth: hugs ? Math.ceil(itemCount * cell + 12) : -1
-        Layout.preferredHeight: {
-            const navH = root.isInSubfolder ? 36 : 0
-            if (itemCount === 0)
-                return Math.max(160, navH + 80)
-
-            return Math.min(380, Math.ceil(itemCount / cols) * cell * 0.625 + 12 + navH)
-        }
-        radius: Looks.settings.radiusLarge
-        color: Looks.settings.card
-        border.width: 1
-        border.color: Looks.settings.cardStroke
-        clip: true
-
-        layer.enabled: true
-        layer.smooth: true
-        layer.effect: OpacityMask {
-            maskSource: Rectangle {
-                width: gridCard.width
-                height: gridCard.height
-                radius: gridCard.radius
-            }
-        }
+        spacing: Lattice.space5
 
         Item {
-            id: folderNavHeader
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            height: root.isInSubfolder ? 36 : 0
-            visible: root.isInSubfolder
-
-            Row {
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.left: parent.left
-                anchors.leftMargin: 8
-                spacing: 4
-
-                Rectangle {
-                    width: 28; height: 28
-                    radius: Looks.radius.medium
-                    color: folderBackMa.containsMouse ? Looks.colors.bg1Hover : "transparent"
-                    anchors.verticalCenter: parent.verticalCenter
-
-                    Behavior on color {
-                        animation: ColorAnimation { duration: Looks.transition.enabled ? 70 : 0 }
-                    }
-
-                    FluentIcon {
-                        anchors.centerIn: parent
-                        icon: "chevron-left"
-                        implicitSize: 14
-                        color: folderBackMa.containsMouse ? Looks.colors.accent : Looks.colors.subfg
-
-                        Behavior on color {
-                            animation: ColorAnimation { duration: Looks.transition.enabled ? 70 : 0 }
-                        }
-                    }
-
-                    MouseArea {
-                        id: folderBackMa
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.navigateToParentFolder()
-                    }
+            Layout.preferredWidth: Math.min(Lattice.s(192), Math.max(Lattice.s(104), root.width * 0.25))
+            Layout.preferredHeight: width * 0.625
+            Rectangle {
+                anchors.fill: parent
+                radius: Lattice.radiusCard
+                color: Lattice.layerHover
+                clip: true
+                LIcon {
+                    anchors.centerIn: parent
+                    name: "image"
+                    size: Lattice.s(32)
+                    color: Lattice.textTertiary
                 }
-
-                WText {
-                    text: root.currentFolderName
-                    font.pixelSize: Looks.font.pixelSize.normal
-                    font.weight: Looks.font.weight.strong
-                    color: Looks.colors.fg
-                    anchors.verticalCenter: parent.verticalCenter
+                Image {
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    source: root.wpIsVideo
+                        ? FileUtils.fileUrl(Wallpapers.videoFirstFrames[root.displayWallpaperPath] ?? "")
+                        : root.currentWpUrl
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    sourceSize.width: Math.round(parent.width * root._dpr)
+                    sourceSize.height: Math.round(parent.height * root._dpr)
                 }
             }
-
-            Rectangle {
-                anchors.bottom: parent.bottom
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.leftMargin: 8
-                anchors.rightMargin: 8
-                height: 1
-                color: Looks.colors.bg1Border
+            LPointer {
+                anchors.fill: parent
+                onClicked: root.openWallpaperBrowser()
             }
         }
 
-        GridView {
-            id: wallpaperGrid
-            clip: true
-            anchors.top: folderNavHeader.bottom
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.leftMargin: 6
-            anchors.rightMargin: 6
-            anchors.bottomMargin: 6
-            anchors.topMargin: root.isInSubfolder ? 2 : 6
-            model: Wallpapers.folderModelReady ? Wallpapers.folderModel : null
-            Component.onCompleted: root.refreshGridThumbnails()
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: Lattice.space1
+            LText {
+                Layout.fillWidth: true
+                text: SystemInfo.hostname
+                kind: "subtitle"
+                strong: true
+            }
+            LText {
+                Layout.fillWidth: true
+                text: root.activeThemeName + " · Waffle"
+                color: Lattice.textSecondary
+            }
+            LText {
+                Layout.fillWidth: true
+                text: root.wallpaperModeSummary
+                color: Lattice.textTertiary
+                kind: "caption"
+                wrapMode: Text.WordWrap
+            }
+            LButton {
+                kind: "subtle"
+                text: Translation.tr("Personalization")
+                icon: "chevron-right"
+                onClicked: root.navigateRequested(3)
+            }
+        }
+    }
 
-            cellWidth: gridCard.cell
-            cellHeight: cellWidth * 0.625
+    GridLayout {
+        Layout.fillWidth: true
+        columns: width >= Lattice.s(660) ? 2 : 1
+        columnSpacing: Lattice.space3
+        rowSpacing: Lattice.space3
 
-            interactive: contentHeight > height
-            boundsBehavior: Flickable.StopAtBounds
-            cacheBuffer: cellHeight * 2
-            property int currentHoverIndex: -1
-
-            ScrollBar.vertical: ScrollBar {
-                policy: wallpaperGrid.interactive ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignTop
+            Layout.preferredWidth: 1
+            spacing: Lattice.space2
+            WSettingsSection {
+                title: Translation.tr("Related settings")
+                icon: "open"
             }
 
-            delegate: Item {
-                id: wpDelegateItem
-                required property int index
-                required property bool fileIsDir
-                required property string filePath
-                required property string fileName
-                required property url fileUrl
+            WSettingsCard {
+                WSettingsRow {
+                    label: Translation.tr("Themes")
+                    icon: "dark-theme"
+                    description: root.activeThemeName + " · " + root.activeThemeDescription
+                    clickable: true
+                    showChevron: true
+                    onClicked: root.navigateRequested(4)
+                }
 
-                width: wallpaperGrid.cellWidth
-                height: wallpaperGrid.cellHeight
+                WSettingsRow {
+                    label: Translation.tr("Background")
+                    icon: "image"
+                    description: root.backgroundShortcutSummary
+                    clickable: true
+                    showChevron: true
+                    onClicked: root.navigateRequested(3)
+                }
 
-                Rectangle {
-                    id: wpThumb
-                    anchors.fill: parent
-                    anchors.margins: Looks.dp(4)
-                    radius: Looks.settings.radiusSmall
-                    scale: wpDelegateItem.index === wallpaperGrid.currentHoverIndex ? 1.04 : 1
-                    z: scale > 1 ? 1 : 0
-                    Behavior on scale {
-                        animation: NumberAnimation { duration: Looks.transition.enabled ? 200 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.arrive }
-                    }
-                    color: Looks.colors.bg2Base
-                    clip: true
-                    border.width: wpThumbSelected ? 2 : (wpDelegateItem.index === wallpaperGrid.currentHoverIndex ? 1 : 0)
-                    border.color: wpThumbSelected ? Looks.colors.accent : Looks.colors.bg2Border
+                WSettingsRow {
+                    label: Translation.tr("Taskbar")
+                    icon: "panel-left-expand"
+                    description: Translation.tr("Layout, tray, clock, and peek options")
+                    clickable: true
+                    showChevron: true
+                    onClicked: root.navigateRequested(2)
+                }
 
-                    Behavior on border.width {
-                        animation: NumberAnimation { duration: Looks.transition.enabled ? 70 : 0 }
-                    }
-                    Behavior on border.color {
-                        animation: ColorAnimation { duration: Looks.transition.enabled ? 70 : 0 }
-                    }
+                WSettingsRow {
+                    label: Translation.tr("Widgets")
+                    icon: "widgets"
+                    clickable: true
+                    showChevron: true
+                    onClicked: root.navigateRequested(22)
+                }
 
-                    readonly property bool wpThumbSelected: {
-                        if (wpDelegateItem.fileIsDir) return false
-                        if (root.colorsOnlyMode) {
-                            return wpDelegateItem.filePath === root.previewWallpaperPath
-                        }
-                        return wpDelegateItem.filePath === root.displayWallpaperPath
-                    }
+                WSettingsRow {
+                    label: Translation.tr("Waffle Style")
+                    icon: "wand"
+                    description: root.waffleStyleSummary
+                    clickable: true
+                    showChevron: true
+                    onClicked: root.navigateRequested(8)
+                }
+            }
 
-                    ThumbnailImage {
-                        visible: !WallpaperListener.isVideoPath(wpDelegateItem.filePath) && !WallpaperListener.isGifPath(wpDelegateItem.filePath) && !wpDelegateItem.fileIsDir
-                        anchors.fill: parent
-                        anchors.margins: parent.border.width
-                        fillMode: Image.PreserveAspectCrop
-                        sourcePath: visible ? wpDelegateItem.filePath : ""
-                        cache: true
-                        thumbnailSizeName: root.gridThumbnailSizeName
-                        smooth: true
-                        mipmap: true
-                        sourceSize.width: root.gridThumbnailDecodeWidth
-                        sourceSize.height: root.gridThumbnailDecodeHeight
-                    }
+            WSettingsSection {
+                title: Translation.tr("Capture locations")
+                icon: "folder"
+            }
 
-                    AnimatedImage {
-                        visible: WallpaperListener.isGifPath(wpDelegateItem.filePath)
-                        anchors.fill: parent
-                        anchors.margins: parent.border.width
-                        fillMode: Image.PreserveAspectCrop
-                        source: visible ? FileUtils.fileUrl(wpDelegateItem.filePath) : ""
-                        asynchronous: true
-                        cache: true
-                        playing: false
-                    }
+            WSettingsCard {
+                WSettingsRow {
+                    label: Translation.tr("Recordings folder")
+                    icon: "record"
+                    description: Directories.shortHomePath(root.effectiveRecordingPath)
+                    clickable: true
+                    showChevron: true
+                    onClicked: root.navigateRequested(6)
+                }
 
-                    Image {
-                        visible: WallpaperListener.isVideoPath(wpDelegateItem.filePath)
-                        anchors.fill: parent
-                        anchors.margins: parent.border.width
-                        fillMode: Image.PreserveAspectCrop
-                        source: {
-                            const ff = Wallpapers.videoFirstFrames[wpDelegateItem.filePath]
-                            return ff ? FileUtils.fileUrl(ff) : ""
-                        }
-                        asynchronous: true
-                        cache: true
-                        Component.onCompleted: Wallpapers.ensureVideoFirstFrame(wpDelegateItem.filePath)
-                    }
-
-                    Rectangle {
-                        visible: wpDelegateItem.fileIsDir
-                        anchors.fill: parent
-                        color: Looks.colors.bg2Base
-                        radius: parent.radius
-
-                        ColumnLayout {
-                            anchors.centerIn: parent
-                            spacing: 3
-
-                            FluentIcon {
-                                Layout.alignment: Qt.AlignHCenter
-                                icon: "folder"
-                                implicitSize: 28
-                                color: Looks.colors.accent
-                            }
-
-                            WText {
-                                Layout.alignment: Qt.AlignHCenter
-                                Layout.maximumWidth: wpThumb.width - 12
-                                text: wpDelegateItem.fileName
-                                font.pixelSize: Looks.font.pixelSize.small
-                                color: Looks.colors.subfg
-                                elide: Text.ElideMiddle
-                                horizontalAlignment: Text.AlignHCenter
-                            }
-                        }
-                    }
-
-                    Rectangle {
-                        visible: wpThumb.wpThumbSelected
-                        anchors.top: parent.top
-                        anchors.right: parent.right
-                        anchors.margins: 5
-                        width: 20; height: 20
-                        radius: 10
-                        color: Looks.colors.accent
-
-                        FluentIcon {
-                            anchors.centerIn: parent
-                            icon: "checkmark"
-                            implicitSize: 12
-                            color: Looks.colors.accentFg
-                        }
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onEntered: wallpaperGrid.currentHoverIndex = wpDelegateItem.index
-                        onExited: if (wallpaperGrid.currentHoverIndex === wpDelegateItem.index) wallpaperGrid.currentHoverIndex = -1
-                        onClicked: {
-                            if (wpDelegateItem.fileIsDir) {
-                                Wallpapers.setDirectory(wpDelegateItem.filePath)
-                            } else if (root.colorsOnlyMode) {
-                                Wallpapers.applyColorsOnly(wpDelegateItem.filePath, Appearance.m3colors.darkmode)
-                            } else {
-                                root.applyQuickWallpaper(wpDelegateItem.filePath)
-                            }
-                        }
-                    }
+                WSettingsRow {
+                    label: Translation.tr("Screenshots folder")
+                    icon: "image"
+                    description: Directories.shortHomePath(root.effectiveScreenshotPath)
+                    clickable: true
+                    showChevron: true
+                    onClicked: root.navigateRequested(6)
                 }
             }
         }
 
         ColumnLayout {
-            anchors.centerIn: parent
-            visible: (Wallpapers.folderModel?.count ?? 0) === 0
-            spacing: 6
-
-            FluentIcon {
-                Layout.alignment: Qt.AlignHCenter
-                icon: "image"
-                implicitSize: 32
-                color: Looks.colors.accent
-                opacity: 0.4
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignTop
+            Layout.preferredWidth: 1
+            spacing: Lattice.space2
+            WSettingsSection {
+                title: Translation.tr("Personalization")
+            }
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: Lattice.space3
+                LSegmented {
+                    Layout.fillWidth: true
+                    options: [
+                        { value: "light", label: "Light mode" },
+                        { value: "dark", label: "Dark mode" }
+                    ]
+                    current: Lattice.dark ? "dark" : "light"
+                    onPicked: value => MaterialThemeLoader.setDarkMode(value === "dark")
+                }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: Lattice.space2
+                    LButton {
+                        text: Translation.tr("Colors only")
+                        tip: root.colorsOnlyMode
+                            ? Translation.tr("Picking a thumbnail only recolours the theme. Click to also set the wallpaper.")
+                            : Translation.tr("Picking a thumbnail sets the wallpaper. Click to only take colours from it.")
+                        checkable: true
+                        checked: root.colorsOnlyMode
+                        onClicked: {
+                            const next = !root.colorsOnlyMode
+                            Config.setNestedValue("appearance.wallpaperTheming.colorsOnlyMode", next)
+                            if (!next)
+                                Config.setNestedValue("appearance.wallpaperTheming.previewSourcePath", "")
+                        }
+                    }
+                    LButton {
+                        text: Translation.tr("Shuffle")
+                        icon: "arrow-sync"
+                        onClicked: root.applyRandomQuickWallpaper()
+                    }
+                    LButton {
+                        text: Translation.tr("Browse")
+                        icon: "folder"
+                        onClicked: root.openWallpaperBrowser()
+                    }
+                }
             }
 
-            WText {
-                Layout.alignment: Qt.AlignHCenter
-                text: Translation.tr("No images found")
-                font.pixelSize: Looks.font.pixelSize.normal
-                color: Looks.colors.subfg
-                opacity: 0.7
+            Rectangle {
+                id: gridCard
+                readonly property int itemCount: Wallpapers.folderModel?.count ?? 0
+                readonly property int cols: Math.max(1, Math.floor(((parent?.width ?? 0) - 12) / Lattice.s(112)))
+                readonly property real cell: ((parent?.width ?? 0) - 12) / cols
+                readonly property bool hugs: itemCount > 0 && itemCount < cols && !root.isInSubfolder
+                Layout.fillWidth: !hugs
+                Layout.preferredWidth: hugs ? Math.ceil(itemCount * cell + 12) : -1
+                Layout.preferredHeight: {
+                    const navH = root.isInSubfolder ? 36 : 0
+                    if (itemCount === 0)
+                        return Math.max(160, navH + 80)
+
+                    return Math.min(380, Math.ceil(itemCount / cols) * cell * 0.625 + 12 + navH)
+                }
+                radius: Looks.settings.radiusLarge
+                color: Looks.settings.card
+                border.width: 1
+                border.color: Looks.settings.cardStroke
+                clip: true
+
+
+                Item {
+                    id: folderNavHeader
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    height: root.isInSubfolder ? 36 : 0
+                    visible: root.isInSubfolder
+
+                    Row {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.leftMargin: 8
+                        spacing: 4
+
+                        Rectangle {
+                            width: 28; height: 28
+                            radius: Looks.radius.medium
+                            color: folderBackMa.containsMouse ? Looks.colors.bg1Hover : "transparent"
+                            anchors.verticalCenter: parent.verticalCenter
+
+                            Behavior on color {
+                                animation: ColorAnimation { duration: Looks.transition.enabled ? 70 : 0 }
+                            }
+
+                            FluentIcon {
+                                anchors.centerIn: parent
+                                icon: "chevron-left"
+                                implicitSize: 14
+                                color: folderBackMa.containsMouse ? Looks.colors.accent : Looks.colors.subfg
+
+                                Behavior on color {
+                                    animation: ColorAnimation { duration: Looks.transition.enabled ? 70 : 0 }
+                                }
+                            }
+
+                            MouseArea {
+                                id: folderBackMa
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.navigateToParentFolder()
+                            }
+                        }
+
+                        WText {
+                            text: root.currentFolderName
+                            font.pixelSize: Looks.font.pixelSize.normal
+                            font.weight: Looks.font.weight.strong
+                            color: Looks.colors.fg
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+                    }
+
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        height: 1
+                        color: Looks.colors.bg1Border
+                    }
+                }
+
+                GridView {
+                    id: wallpaperGrid
+                    clip: true
+                    anchors.top: folderNavHeader.bottom
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.leftMargin: 6
+                    anchors.rightMargin: 6
+                    anchors.bottomMargin: 6
+                    anchors.topMargin: root.isInSubfolder ? 2 : 6
+                    model: Wallpapers.folderModelReady ? Wallpapers.folderModel : null
+                    Component.onCompleted: root.refreshGridThumbnails()
+
+                    cellWidth: gridCard.cell
+                    cellHeight: cellWidth * 0.625
+
+                    interactive: contentHeight > height
+                    boundsBehavior: Flickable.StopAtBounds
+                    cacheBuffer: cellHeight * 2
+                    property int currentHoverIndex: -1
+
+                    ScrollBar.vertical: ScrollBar {
+                        policy: wallpaperGrid.interactive ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
+                    }
+
+                    delegate: Item {
+                        id: wpDelegateItem
+                        required property int index
+                        required property bool fileIsDir
+                        required property string filePath
+                        required property string fileName
+                        required property url fileUrl
+
+                        width: wallpaperGrid.cellWidth
+                        height: wallpaperGrid.cellHeight
+
+                        Rectangle {
+                            id: wpThumb
+                            anchors.fill: parent
+                            anchors.margins: Looks.dp(4)
+                            radius: Looks.settings.radiusSmall
+                            color: Looks.colors.bg2Base
+                            clip: true
+                            border.width: 0
+                            border.color: wpThumbSelected ? Looks.colors.accent : Looks.colors.bg2Border
+
+                            Behavior on border.width {
+                                animation: NumberAnimation { duration: Looks.transition.enabled ? 70 : 0 }
+                            }
+                            Behavior on border.color {
+                                animation: ColorAnimation { duration: Looks.transition.enabled ? 70 : 0 }
+                            }
+
+                            readonly property bool wpThumbSelected: {
+                                if (wpDelegateItem.fileIsDir) return false
+                                if (root.colorsOnlyMode) {
+                                    return wpDelegateItem.filePath === root.previewWallpaperPath
+                                }
+                                return wpDelegateItem.filePath === root.displayWallpaperPath
+                            }
+
+                            ThumbnailImage {
+                                visible: !WallpaperListener.isVideoPath(wpDelegateItem.filePath) && !WallpaperListener.isGifPath(wpDelegateItem.filePath) && !wpDelegateItem.fileIsDir
+                                anchors.fill: parent
+                                anchors.margins: parent.border.width
+                                fillMode: Image.PreserveAspectCrop
+                                sourcePath: visible ? wpDelegateItem.filePath : ""
+                                cache: true
+                                thumbnailSizeName: root.gridThumbnailSizeName
+                                smooth: true
+                                mipmap: true
+                                sourceSize.width: root.gridThumbnailDecodeWidth
+                                sourceSize.height: root.gridThumbnailDecodeHeight
+                            }
+
+                            AnimatedImage {
+                                visible: WallpaperListener.isGifPath(wpDelegateItem.filePath)
+                                anchors.fill: parent
+                                anchors.margins: parent.border.width
+                                fillMode: Image.PreserveAspectCrop
+                                source: visible ? FileUtils.fileUrl(wpDelegateItem.filePath) : ""
+                                asynchronous: true
+                                cache: true
+                                playing: false
+                            }
+
+                            Image {
+                                visible: WallpaperListener.isVideoPath(wpDelegateItem.filePath)
+                                anchors.fill: parent
+                                anchors.margins: parent.border.width
+                                fillMode: Image.PreserveAspectCrop
+                                source: {
+                                    const ff = Wallpapers.videoFirstFrames[wpDelegateItem.filePath]
+                                    return ff ? FileUtils.fileUrl(ff) : ""
+                                }
+                                asynchronous: true
+                                cache: true
+                                Component.onCompleted: Wallpapers.ensureVideoFirstFrame(wpDelegateItem.filePath)
+                            }
+
+                            Rectangle {
+                                visible: wpDelegateItem.fileIsDir
+                                anchors.fill: parent
+                                color: Looks.colors.bg2Base
+                                radius: parent.radius
+
+                                ColumnLayout {
+                                    anchors.centerIn: parent
+                                    spacing: 3
+
+                                    FluentIcon {
+                                        Layout.alignment: Qt.AlignHCenter
+                                        icon: "folder"
+                                        implicitSize: 28
+                                        color: Looks.colors.accent
+                                    }
+
+                                    WText {
+                                        Layout.alignment: Qt.AlignHCenter
+                                        Layout.maximumWidth: wpThumb.width - 12
+                                        text: wpDelegateItem.fileName
+                                        font.pixelSize: Looks.font.pixelSize.small
+                                        color: Looks.colors.subfg
+                                        elide: Text.ElideMiddle
+                                        horizontalAlignment: Text.AlignHCenter
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                visible: wpThumb.wpThumbSelected
+                                anchors.top: parent.top
+                                anchors.right: parent.right
+                                anchors.margins: 5
+                                width: 20; height: 20
+                                radius: 10
+                                color: Looks.colors.accent
+
+                                FluentIcon {
+                                    anchors.centerIn: parent
+                                    icon: "checkmark"
+                                    implicitSize: 12
+                                    color: Looks.colors.accentFg
+                                }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onEntered: wallpaperGrid.currentHoverIndex = wpDelegateItem.index
+                                onExited: if (wallpaperGrid.currentHoverIndex === wpDelegateItem.index) wallpaperGrid.currentHoverIndex = -1
+                                onClicked: {
+                                    if (wpDelegateItem.fileIsDir) {
+                                        Wallpapers.setDirectory(wpDelegateItem.filePath)
+                                    } else if (root.colorsOnlyMode) {
+                                        Wallpapers.applyColorsOnly(wpDelegateItem.filePath, Appearance.m3colors.darkmode)
+                                    } else {
+                                        root.applyQuickWallpaper(wpDelegateItem.filePath)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                ColumnLayout {
+                    anchors.centerIn: parent
+                    visible: (Wallpapers.folderModel?.count ?? 0) === 0
+                    spacing: 6
+
+                    FluentIcon {
+                        Layout.alignment: Qt.AlignHCenter
+                        icon: "image"
+                        implicitSize: 32
+                        color: Looks.colors.accent
+                        opacity: 0.4
+                    }
+
+                    WText {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: Translation.tr("No images found")
+                        font.pixelSize: Looks.font.pixelSize.normal
+                        color: Looks.colors.subfg
+                        opacity: 0.7
+                    }
+                }
             }
-        }
-    }
 
-    WSettingsSection {
-        title: Translation.tr("Related settings")
-        icon: "open"
-    }
-
-    WSettingsCard {
-        WSettingsRow {
-            label: Translation.tr("Themes")
-            icon: "dark-theme"
-            description: root.activeThemeName + " · " + root.activeThemeDescription
-            clickable: true
-            showChevron: true
-            onClicked: root.navigateRequested(4)
-        }
-
-        WSettingsRow {
-            label: Translation.tr("Background")
-            icon: "image"
-            description: root.backgroundShortcutSummary
-            clickable: true
-            showChevron: true
-            onClicked: root.navigateRequested(3)
-        }
-
-        WSettingsRow {
-            label: Translation.tr("Taskbar")
-            icon: "panel-left-expand"
-            description: Translation.tr("Layout, tray, clock, and peek options")
-            clickable: true
-            showChevron: true
-            onClicked: root.navigateRequested(2)
-        }
-
-        WSettingsRow {
-            label: Translation.tr("Waffle Style")
-            icon: "wand"
-            description: root.waffleStyleSummary
-            clickable: true
-            showChevron: true
-            onClicked: root.navigateRequested(8)
-        }
-    }
-
-    WSettingsSection {
-        title: Translation.tr("Capture locations")
-        icon: "folder"
-    }
-
-    WSettingsCard {
-        WSettingsRow {
-            label: Translation.tr("Recordings folder")
-            icon: "record"
-            description: Directories.shortHomePath(root.effectiveRecordingPath)
-            clickable: true
-            showChevron: true
-            onClicked: root.navigateRequested(6)
-        }
-
-        WSettingsRow {
-            label: Translation.tr("Screenshots folder")
-            icon: "image"
-            description: Directories.shortHomePath(root.effectiveScreenshotPath)
-            clickable: true
-            showChevron: true
-            onClicked: root.navigateRequested(6)
         }
     }
 }

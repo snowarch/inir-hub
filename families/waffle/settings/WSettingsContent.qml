@@ -22,7 +22,7 @@ Item {
     property bool navigationReady: false
     property string searchText: ""
     property var searchResults: []
-    property bool navExpanded: width > Looks.dp(760)
+    property bool navExpanded: width > Lattice.s(760)
 
     Component.onCompleted: Qt.callLater(() => { root.navigationReady = true; keys.forceActiveFocus() })
     
@@ -187,6 +187,7 @@ Item {
                 } else if (entry.targetLabel) {
                     const targetLabel = entry.targetLabel;
                     spotlightTimer.targetLabel = targetLabel;
+                    spotlightTimer.retries = 0;
                     spotlightTimer.restart();
                 }
             }
@@ -308,11 +309,11 @@ Item {
         property int page: -1
         Layout.fillWidth: true
         Layout.preferredWidth: 1
-        implicitHeight: Looks.dp(108)
-        radius: Looks.settings.radiusLarge
-        color: tileMouse.pressed ? Looks.settings.cardPressed : tileMouse.containsMouse ? Looks.settings.cardHover : Looks.settings.card
+        implicitHeight: Lattice.s(68)
+        radius: Lattice.radiusCard
+        color: tileMouse.pressed ? Looks.settings.cardPressed : tileMouse.hovered ? Looks.settings.cardHover : Looks.settings.card
         border.width: 1
-        border.color: tileMouse.containsMouse ? Looks.settings.strokeStrong : Looks.settings.cardStroke
+        border.color: Looks.settings.cardStroke
         activeFocusOnTab: true
         Keys.onReturnPressed: root.openPage(tile.page)
         Keys.onEnterPressed: root.openPage(tile.page)
@@ -323,40 +324,41 @@ Item {
             animation: ColorAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.chromeHover : 0 }
         }
         WFocusVisual { shown: tile.activeFocus; radius: tile.radius }
-        ColumnLayout {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: Looks.settings.cardPadding
-            spacing: Looks.dp(2)
+        RowLayout {
+            anchors.fill: parent
+            anchors.margins: Lattice.space5
+            spacing: Lattice.space5
             FluentIcon {
-                Layout.bottomMargin: Looks.dp(7)
                 icon: root.pages[tile.page]?.icon ?? ""
-                filled: tileMouse.containsMouse
-                implicitSize: Looks.dp(22)
-                color: tileMouse.containsMouse ? Looks.colors.accent : Looks.colors.fg
+                implicitSize: Lattice.s(22)
+                color: Lattice.accent
             }
-            WText {
+            ColumnLayout {
                 Layout.fillWidth: true
-                text: root.pages[tile.page]?.name ?? ""
-                font.pixelSize: Looks.settings.body
-                font.weight: Looks.font.weight.strong
-                elide: Text.ElideRight
+                spacing: Lattice.space1
+                LText {
+                    Layout.fillWidth: true
+                    text: root.pages[tile.page]?.name ?? ""
+                    strong: true
+                }
+                LText {
+                    Layout.fillWidth: true
+                    text: root.pages[tile.page]?.desc ?? ""
+                    kind: "caption"
+                    color: Lattice.textSecondary
+                    wrapMode: Text.WordWrap
+                    maximumLineCount: 2
+                }
             }
-            WText {
-                Layout.fillWidth: true
-                text: root.pages[tile.page]?.desc ?? ""
-                font.pixelSize: Looks.settings.caption
-                color: Looks.colors.subfg
-                wrapMode: Text.WordWrap
-                maximumLineCount: 2
-                elide: Text.ElideRight
+            LIcon {
+                name: "chevron-right"
+                color: Lattice.textSecondary
+                size: Lattice.s(16)
             }
         }
-        MouseArea {
+        LPointer {
             id: tileMouse
             anchors.fill: parent
-            hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: root.openPage(tile.page)
         }
@@ -439,17 +441,23 @@ Item {
         id: entry
         property int category: -1
         property bool selected: false
-        property alias hovered: entryMouse.containsMouse
+        property alias hovered: entryMouse.hovered
         property bool ownPlate: false
         default property alias content: entryRow.data
         Layout.fillWidth: true
         implicitHeight: Looks.settings.navItemHeight
+        activeFocusOnTab: visible
+        Accessible.role: Accessible.Link
+        Accessible.name: root.categories[entry.category]?.name ?? ""
+        Keys.onReturnPressed: root.openCategory(entry.category)
+        Keys.onEnterPressed: root.openCategory(entry.category)
+        Keys.onSpacePressed: root.openCategory(entry.category)
         Rectangle {
             anchors.fill: parent
             radius: Looks.settings.radiusMedium
-            color: entry.ownPlate && entry.selected ? Looks.colors.accentWash
+            color: entry.ownPlate && entry.selected ? Lattice.selected
                 : entryMouse.pressed ? Looks.settings.tilePressed
-                : entryMouse.containsMouse && !entry.selected ? Looks.settings.tile : "transparent"
+                : entryMouse.hovered && !entry.selected ? Looks.settings.tile : "transparent"
             Rectangle {
                 visible: entry.ownPlate && entry.selected
                 anchors.left: parent.left
@@ -464,14 +472,13 @@ Item {
             }
         }
         WFocusVisual {
-            shown: navFlick.activeFocus && entry.selected
+            shown: entry.activeFocus || (navFlick.activeFocus && entry.selected)
             margin: 0
             radius: Looks.settings.radiusMedium
         }
-        MouseArea {
+        LPointer {
             id: entryMouse
             anchors.fill: parent
-            hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: root.openCategory(entry.category)
         }
@@ -483,7 +490,7 @@ Item {
             spacing: Looks.dp(14)
         }
         WToolTip {
-            visible: !root.navExpanded && entryMouse.containsMouse
+            visible: !root.navExpanded && entryMouse.hovered
             text: root.categories[entry.category]?.name ?? ""
         }
     }
@@ -559,84 +566,62 @@ Item {
 
     RowLayout {
         anchors.fill: parent
-        anchors.margins: Looks.dp(12)
-        spacing: Looks.dp(12)
+        anchors.margins: Lattice.space3
+        spacing: Lattice.space3
 
         Item {
             id: navPane
             Layout.fillHeight: true
-            Layout.preferredWidth: root.navExpanded ? Looks.dp(224) : Looks.dp(64)
+            Layout.preferredWidth: root.navExpanded ? Lattice.s(240) : Lattice.s(56)
             clip: true
 
             Behavior on Layout.preferredWidth {
                 animation: NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.slow : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.arrive }
             }
 
-            Rectangle {
-                anchors.fill: parent
-                color: Looks.settings.pane
-                radius: Looks.settings.radiusXLarge
-                border.width: 1
-                border.color: Looks.settings.cardStroke
-            }
 
             ColumnLayout {
                 id: paneColumn
                 anchors {
                     fill: parent
-                    topMargin: Looks.dp(16)
-                    bottomMargin: Looks.dp(10)
-                    leftMargin: Looks.dp(10)
-                    rightMargin: Looks.dp(10)
+                    topMargin: Lattice.space3
+                    bottomMargin: Lattice.space3
+                    leftMargin: Lattice.space2
+                    rightMargin: Lattice.space2
                 }
                 spacing: Looks.dp(4)
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: Looks.settings.addressBar
-                    Layout.leftMargin: Looks.dp(8)
-                    spacing: Looks.dp(12)
-                    Rectangle {
-                        implicitWidth: Looks.dp(32)
-                        implicitHeight: Looks.dp(32)
-                        radius: Looks.settings.radiusSmall
-                        color: Looks.colors.accent
-                        FluentIcon {
-                            anchors.centerIn: parent
-                            icon: "settings"
-                            filled: true
-                            implicitSize: Looks.dp(16)
-                            color: Looks.colors.accentFg
-                        }
+                    Layout.preferredHeight: Lattice.s(60)
+                    Layout.leftMargin: Lattice.space2
+                    Layout.rightMargin: Lattice.space2
+                    spacing: Lattice.space3
+                    WUserAvatar {
+                        sourceSize: Qt.size(Lattice.s(40), Lattice.s(40))
                     }
-                    WText {
+                    ColumnLayout {
                         visible: root.navExpanded
                         Layout.fillWidth: true
-                        text: Translation.tr("Settings")
-                        font.pixelSize: Looks.settings.body
-                        font.weight: Looks.font.weight.strong
-                        elide: Text.ElideRight
-                    }
-                    WBorderlessButton {
-                        visible: root.navExpanded
-                        implicitWidth: Looks.dp(32)
-                        implicitHeight: Looks.dp(32)
-                        Accessible.name: Translation.tr("Close")
-                        onClicked: root.closeRequested()
-                        contentItem: FluentIcon {
-                            anchors.centerIn: parent
-                            icon: "dismiss"
-                            implicitSize: Looks.dp(16)
-                            color: Looks.colors.subfg
+                        spacing: Lattice.space1
+                        LText {
+                            Layout.fillWidth: true
+                            kind: "bodyStrong"
+                            text: SystemInfo.displayName || SystemInfo.username
+                        }
+                        LText {
+                            Layout.fillWidth: true
+                            kind: "caption"
+                            color: Lattice.textSecondary
+                            text: Translation.tr("Settings")
                         }
                     }
                 }
-
                 Flickable {
                     id: navFlick
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    Layout.topMargin: Looks.dp(14)
+                    Layout.topMargin: Lattice.space3
                     contentHeight: navColumn.implicitHeight
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
@@ -650,61 +635,84 @@ Item {
                         width: navFlick.width
                         implicitHeight: navList.implicitHeight
 
-                        Rectangle {
-                            id: navIndicator
-                            readonly property Item target: {
-                                navRepeater.count
-                                return navRepeater.itemAt(root.activeCategory)
-                            }
-                            visible: target !== null && target.visible
-                            width: parent.width
-                            y: target ? target.y : 0
-                            height: target ? target.height : 0
-                            radius: Looks.settings.radiusMedium
-                            color: Looks.colors.accentWash
-                            Behavior on y {
-                                enabled: root.navigationReady
-                                animation: NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.slow : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.arrive }
-                            }
-                            Rectangle {
-                                anchors.left: parent.left
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: Looks.dp(3)
-                                height: Looks.dp(16)
-                                radius: width / 2
-                                color: Looks.colors.accent
-                            }
-                        }
-
                         ColumnLayout {
                             id: navList
                             width: parent.width
-                            spacing: Looks.dp(2)
+                            spacing: Lattice.space1
 
                             Repeater {
-                                id: navRepeater
                                 model: root.categories
 
-                                NavEntry {
-                                    id: navEntry
+                                ColumnLayout {
+                                    id: group
                                     required property int index
                                     required property var modelData
-                                    visible: navEntry.modelData.apart !== true
-                                    category: navEntry.index
-                                    selected: root.activeCategory === navEntry.index
-                                    FluentIcon {
-                                        icon: navEntry.modelData.icon
-                                        filled: navEntry.selected
-                                        implicitSize: Looks.dp(16)
-                                        color: navEntry.selected ? Looks.colors.accent : Looks.colors.fg
+                                    Layout.fillWidth: true
+                                    spacing: 0
+                                    visible: group.modelData.apart !== true
+
+                                    NavEntry {
+                                        id: navEntry
+                                        category: group.index
+                                        selected: root.activeCategory === group.index
+                                        ownPlate: true
+                                        FluentIcon {
+                                            icon: group.modelData.icon
+                                            filled: navEntry.selected
+                                            implicitSize: Lattice.s(18)
+                                            color: navEntry.selected ? Lattice.accent : Lattice.textSecondary
+                                        }
+                                        LText {
+                                            visible: root.navExpanded
+                                            Layout.fillWidth: true
+                                            text: group.modelData.name
+                                            strong: navEntry.selected
+                                        }
+                                        LIcon {
+                                            visible: root.navExpanded && group.modelData.pages.length > 1
+                                            name: navEntry.selected ? "chevron-down" : "chevron-right"
+                                            size: Lattice.s(12)
+                                            color: Lattice.textTertiary
+                                        }
                                     }
-                                    WText {
-                                        visible: root.navExpanded
-                                        Layout.fillWidth: true
-                                        text: navEntry.modelData.name
-                                        font.pixelSize: Looks.settings.body
-                                        font.weight: navEntry.selected ? Looks.font.weight.strong : Looks.font.weight.regular
-                                        elide: Text.ElideRight
+                                    Repeater {
+                                        model: root.navExpanded && navEntry.selected && group.modelData.pages.length > 1 ? group.modelData.pages : []
+                                        delegate: Item {
+                                            id: child
+                                            required property int modelData
+                                            Layout.fillWidth: true
+                                            implicitHeight: Lattice.s(32)
+                                            readonly property bool selected: root.landingCategory < 0 && root.currentPage === child.modelData
+                                            activeFocusOnTab: visible
+                                            Accessible.role: Accessible.Link
+                                            Accessible.name: root.pages[child.modelData]?.name ?? ""
+                                            Keys.onReturnPressed: root.openPage(child.modelData)
+                                            Keys.onEnterPressed: root.openPage(child.modelData)
+                                            Keys.onSpacePressed: root.openPage(child.modelData)
+                                            Rectangle {
+                                                anchors.fill: parent
+                                                anchors.leftMargin: Lattice.s(24)
+                                                radius: Lattice.radiusControl
+                                                color: child.selected ? Lattice.selected : childPointer.pressed ? Lattice.subtlePressed : childPointer.hovered ? Lattice.subtleHover : "transparent"
+                                            }
+                                            LText {
+                                                anchors.left: parent.left
+                                                anchors.leftMargin: Lattice.s(44)
+                                                anchors.right: parent.right
+                                                anchors.rightMargin: Lattice.space2
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                text: root.pages[child.modelData]?.name ?? ""
+                                                color: child.selected ? Lattice.text : Lattice.textSecondary
+                                                strong: child.selected
+                                                kind: "caption"
+                                            }
+                                            LPointer {
+                                                id: childPointer
+                                                anchors.fill: parent
+                                                onClicked: root.openPage(child.modelData)
+                                                cursorShape: Qt.PointingHandCursor
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -718,29 +726,17 @@ Item {
                     category: root.aboutCategory
                     selected: root.activeCategory === root.aboutCategory
                     ownPlate: true
-                    implicitHeight: Looks.dp(56)
-                    WUserAvatar {
-                        Layout.leftMargin: Looks.dp(-6)
-                        sourceSize: Qt.size(Looks.dp(32), Looks.dp(32))
+                    implicitHeight: Lattice.s(36)
+                    LIcon {
+                        name: "info"
+                        size: Lattice.s(18)
+                        color: person.selected ? Lattice.accent : Lattice.textSecondary
                     }
-                    ColumnLayout {
+                    LText {
                         visible: root.navExpanded
                         Layout.fillWidth: true
-                        spacing: 0
-                        WText {
-                            Layout.fillWidth: true
-                            text: SystemInfo.displayName || SystemInfo.username
-                            font.pixelSize: Looks.settings.body
-                            font.weight: Looks.font.weight.strong
-                            elide: Text.ElideRight
-                        }
-                        WText {
-                            Layout.fillWidth: true
-                            text: [SystemInfo.distroName, SystemInfo.hostname].filter(t => t && t !== "Unknown").join(" · ")
-                            font.pixelSize: Looks.settings.caption
-                            color: Looks.colors.subfg
-                            elide: Text.ElideRight
-                        }
+                        text: Translation.tr("About")
+                        strong: person.selected
                     }
                 }
 
@@ -773,16 +769,8 @@ Item {
             id: contentLayer
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Rectangle {
-                anchors.fill: parent
-                radius: Looks.settings.radiusXLarge
-                color: Looks.settings.card
-                border.width: 1
-                border.color: Looks.settings.cardStroke
-            }
-
-            readonly property int sidePadding: width < Looks.dp(640) ? Looks.dp(20) : Looks.dp(40)
-            readonly property int columnWidth: Math.min(width - sidePadding * 2, Looks.dp(1000))
+            readonly property int sidePadding: width < Lattice.s(640) ? Lattice.space5 : Lattice.space8
+            readonly property int columnWidth: Math.max(0, Math.min(width - sidePadding * 2, Lattice.s(1000)))
             readonly property real pageScroll: {
                 if (root.landingCategory >= 0)
                     return landing.contentY
@@ -821,10 +809,8 @@ Item {
                     width: contentLayer.columnWidth
                     height: Looks.settings.addressBar
                     radius: Looks.settings.radiusMedium
-                    color: root.searching ? (Looks.dark ? Looks.settings.cardPressed : Looks.colors.bg0Opaque)
-                        : barHover.hovered ? Looks.settings.cardHover : Looks.settings.card
-                    border.width: 1
-                    border.color: root.searching ? Looks.colors.accent : Looks.settings.cardStroke
+                    color: "transparent"
+                    border.width: 0
                     Behavior on color {
                         animation: ColorAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.chromeHover : 0 }
                     }
@@ -832,7 +818,7 @@ Item {
                         animation: ColorAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.chromePress : 0 }
                     }
                     HoverHandler { id: barHover; cursorShape: root.searching ? Qt.IBeamCursor : Qt.ArrowCursor }
-                    TapHandler { onTapped: root.enterSearch(searchInput.text) }
+
 
                     RowLayout {
                         anchors.fill: parent
@@ -868,7 +854,7 @@ Item {
                         }
 
                         FluentIcon {
-                            visible: !root.searching
+                            visible: !root.searching && contentLayer.width > Lattice.s(480)
                             icon: addressBar.cat?.icon ?? "settings"
                             implicitSize: Looks.dp(16)
                             color: Looks.colors.subfg
@@ -879,8 +865,8 @@ Item {
                             visible: !root.searching
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            Layout.leftMargin: Looks.dp(4)
-                            spacing: Looks.dp(2)
+                            Layout.leftMargin: Lattice.space2
+                            spacing: Lattice.space2
                             Crumb {
                                 visible: addressBar.nested
                                 text: addressBar.cat?.name ?? ""
@@ -909,9 +895,24 @@ Item {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             Layout.leftMargin: Looks.dp(4)
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: Lattice.radiusControl
+                                color: Lattice.input
+                                border.width: 1
+                                border.color: Lattice.strokeControl
+                                Rectangle {
+                                    anchors.bottom: parent.bottom
+                                    width: parent.width
+                                    height: searchInput.activeFocus ? 2 : 1
+                                    color: searchInput.activeFocus ? Lattice.accent : Lattice.strong
+                                }
+                            }
                             TextInput {
                                 id: searchInput
                                 anchors.fill: parent
+                                anchors.leftMargin: Lattice.space3
+                                anchors.rightMargin: Lattice.space3
                                 verticalAlignment: Text.AlignVCenter
                                 cursorDelegate: TextCursor { accent: Looks.colors.accent }
                                 color: Looks.colors.fg
@@ -947,6 +948,8 @@ Item {
                                 }
                             }
                             WText {
+                                anchors.left: parent.left
+                                anchors.leftMargin: Lattice.space3
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: searchInput.text.length === 0
                                 text: Translation.tr("Find a setting")
@@ -957,22 +960,37 @@ Item {
 
                         Rectangle {
                             visible: !root.searching
-                            implicitWidth: keyHint.implicitWidth + Looks.dp(12)
-                            implicitHeight: Looks.dp(22)
-                            radius: Looks.dp(6)
-                            color: Looks.settings.tile
+                            Layout.preferredWidth: Math.min(Lattice.s(240), addressBar.width * 0.45)
+                            Layout.preferredHeight: Lattice.controlHeight
+                            radius: Lattice.radiusControl
+                            color: searchPlate.hovered ? Lattice.fillHover : Lattice.input
                             border.width: 1
-                            border.color: Looks.settings.cardStroke
-                            WText {
-                                id: keyHint
-                                anchors.centerIn: parent
-                                text: "Ctrl F" // literal: the key names on the keyboard
-                                font.pixelSize: Looks.settings.caption
-                                color: Looks.colors.subfg
+                            border.color: Lattice.strokeControl
+                            LIcon {
+                                x: Lattice.space3
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: "search"
+                                size: Lattice.iconSize
+                                color: Lattice.textSecondary
+                            }
+                            LText {
+                                anchors.left: parent.left
+                                anchors.leftMargin: Lattice.s(32)
+                                anchors.right: parent.right
+                                anchors.rightMargin: Lattice.space3
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: Translation.tr("Find a setting")
+                                color: Lattice.textSecondary
+                            }
+                            LPointer {
+                                id: searchPlate
+                                anchors.fill: parent
+                                onClicked: root.enterSearch("")
                             }
                         }
 
                         WBorderlessButton {
+                            visible: root.searching
                             implicitWidth: Looks.dp(32)
                             implicitHeight: Looks.dp(32)
                             radius: Looks.settings.radiusSmall
@@ -985,13 +1003,19 @@ Item {
                                 color: root.searching ? Looks.colors.subfg : Looks.colors.fg
                             }
                         }
+                        LButton {
+                            kind: "subtle"
+                            icon: "dismiss"
+                            tip: Translation.tr("Close")
+                            onClicked: root.closeRequested()
+                        }
                     }
                 }
 
                 ColumnLayout {
                     id: titleColumn
                     x: contentLayer.sidePadding
-                    y: addressBar.y + addressBar.height + Looks.dp(22)
+                    y: addressBar.y + addressBar.height + Lattice.space5
                     width: contentLayer.columnWidth
                     spacing: Looks.dp(2)
                     transform: Translate { id: titleShift }
@@ -1021,7 +1045,7 @@ Item {
                 }
                 RowLayout {
                     id: homeCommands
-                    visible: root.landingCategory < 0 && root.currentPage === 0 && contentLayer.width > Looks.dp(510)
+                    visible: false
                     x: contentLayer.sidePadding
                     y: titleColumn.y + titleColumn.implicitHeight + Looks.dp(16)
                     width: contentLayer.columnWidth
@@ -1043,9 +1067,9 @@ Item {
                 height: Math.min(root.searchResults.length > 0 ? searchResultsList.contentHeight + Looks.dp(12) : noResultsCol.implicitHeight + Looks.dp(32),
                     contentLayer.height - y - Looks.dp(24))
                 radius: Looks.settings.radiusLarge
-                color: Looks.colors.bg0Opaque
+                color: Lattice.sheet
                 border.width: 1
-                border.color: Looks.settings.strokeStrong
+                border.color: Lattice.strokeSurface
                 visible: opacity > 0
                 opacity: shown ? 1 : 0
                 transform: Translate {
@@ -1173,7 +1197,7 @@ Item {
                         id: pageLoader
                         required property int index
                         anchors.fill: parent
-                        active: root.loadEnabled && Math.abs(index - root.currentPage) <= pageStack.keepRadius
+                        active: root.loadEnabled && root.landingCategory < 0 && Math.abs(index - root.currentPage) <= pageStack.keepRadius
                         asynchronous: index !== root.currentPage
                         source: root.pages[index].component
                         visible: index === root.currentPage && status === Loader.Ready
@@ -1367,7 +1391,7 @@ Item {
 
                     GridLayout {
                         Layout.fillWidth: true
-                        columns: landingColumn.width > Looks.dp(760) ? 3 : landingColumn.width > Looks.dp(480) ? 2 : 1
+                        columns: 1
                         columnSpacing: Looks.dp(8)
                         rowSpacing: Looks.dp(8)
                         Repeater {

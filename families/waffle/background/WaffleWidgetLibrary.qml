@@ -6,28 +6,46 @@ import qs
 import qs.services
 import qs.modules.waffle.looks
 import qs.modules.shared.background.widgets
+import qs.modules.shared.background.edit
 
 Rectangle {
     id: root
     required property var canvas
     required property string outputName
     signal closeRequested
-    radius: Looks.radius.large
-    color: Looks.colors.bg0Opaque
+    radius: Lattice.radiusPanel
+    color: Lattice.sheet
     border.width: 1
-    border.color: Looks.settings.stroke
+    border.color: Lattice.strokeSurface
     clip: true
-    readonly property var catalog: DesktopWidgetRegistry.entriesFor("waffle").map(entry => ({
-        key: entry.key, label: Translation.tr(entry.name), words: entry.key + " " + DesktopWidgetRegistry.keywordsOf(entry.key)
-    })).concat(CustomWidgets.ready ? CustomWidgets.widgets.map(entry => ({
-        key: "custom." + entry.id, label: entry.name, words: DesktopWidgetRegistry.customWords(entry)
-    })) : [])
-    readonly property var filtered: {
-        const needle = search.text.toLocaleLowerCase().trim()
-        return root.catalog.filter(entry => (entry.label + " " + entry.words).toLocaleLowerCase().includes(needle))
-    }
+    required property Item ghostLayer
+    readonly property bool searching: shelf.searching
+    function focusSearch(): void { shelf.openSearch() }
+    function escapeSearch(): void { shelf.escapeSearch() }
+    WaffleShelfFace { id: face }
+
+    readonly property var legacy: DesktopWidgetRegistry.entriesFor("waffle").filter(entry => {
+        const key = root.canvas.legacyKey(entry.key)
+        return key && DesktopWidgetLayout.enabled(root.outputName, key)
+    })
+    readonly property var catalog: DesktopWidgetRegistry.entriesFor("waffle")
+        .filter(entry => !root.legacy.some(old => old.key === entry.key))
+        .map(entry => face.prepare({
+            key: entry.key,
+            name: Translation.tr(entry.name),
+            english: entry.name,
+            glyph: DesktopWidgetRegistry.glyph(entry.key),
+            tint: DesktopWidgetRegistry.tint(entry.key),
+            category: DesktopWidgetRegistry.categoryOf(entry.key),
+            words: entry.key + " " + DesktopWidgetRegistry.keywordsOf(entry.key)
+        })).concat(CustomWidgets.ready ? CustomWidgets.widgets.map(entry => face.prepare({
+            key: "custom." + entry.id, name: entry.name, english: entry.name,
+            glyph: entry.glyph ?? "widgets", tint: Lattice.accent,
+            category: DesktopWidgetRegistry.customCategory(entry),
+            words: DesktopWidgetRegistry.customWords(entry)
+        })) : [])
     readonly property var inspected: DesktopEditStage.inspected?.output === root.outputName ? DesktopEditStage.inspected.widget : null
-    onVisibleChanged: if (!visible) { search.text = ""; root.inspected?.closeQuickControls() }
+    onVisibleChanged: if (!visible) { GlobalStates.widgetSearchText = ""; root.inspected?.closeQuickControls() }
     Component.onCompleted: DesktopEditStage.setSheetHost(root.outputName, true)
     Component.onDestruction: DesktopEditStage.setSheetHost(root.outputName, false)
 
@@ -39,67 +57,59 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
             spacing: Looks.dp(6)
-            WButton {
+            LButton {
                 visible: root.inspected !== null
-                icon.name: "arrow-left"
-                forceShowIcon: true
+                kind: "subtle"
+                icon: "arrow-left"
                 Accessible.name: Translation.tr("Back")
                 onClicked: root.inspected?.closeQuickControls()
             }
-            WText {
+            LText {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
                 text: root.inspected?.displayName ?? Translation.tr("Widgets")
-                font.weight: Font.DemiBold
-                font.pixelSize: Looks.dp(18)
+                kind: "subtitle"
+                strong: true
             }
-            WButton {
-                icon.name: "dismiss"
-                forceShowIcon: true
+            LButton {
+                kind: "subtle"
+                icon: "dismiss"
                 Accessible.name: Translation.tr("Close")
                 onClicked: root.closeRequested()
             }
         }
-        WTextField {
-            id: search
+        LSegmented {
             Layout.fillWidth: true
             visible: root.inspected === null
-            placeholderText: Translation.tr("Search widgets")
+            options: [
+                { value: "widgets", label: "Widgets" },
+                { value: "presets", label: "Presets" }
+            ]
+            current: shelf.page
+            onPicked: page => shelf.goTo(page)
         }
-        ListView {
-            id: list
+
+        Repeater {
+            model: root.inspected === null && shelf.onWidgets ? root.legacy : []
+            delegate: LButton {
+                required property var modelData
+                Layout.fillWidth: true
+                text: Translation.tr(modelData.name)
+                icon: "dismiss"
+                tip: Translation.tr("Remove")
+                onClicked: root.canvas.setShown(modelData.key, false)
+            }
+        }
+
+        WidgetShelf {
+            id: shelf
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: root.inspected === null
-            clip: true
-            spacing: Looks.dp(3)
-            model: root.visible ? root.filtered : []
-            ScrollBar.vertical: WScrollBar {}
-            delegate: WButton {
-                id: tile
-                required property var modelData
-                readonly property string key: modelData.key
-                readonly property bool placed: root.canvas.shown(key, DesktopWidgetRegistry.defaultOn(key))
-                readonly property string legacy: root.canvas.legacyKey(key)
-                readonly property bool legacyPlaced: legacy !== "" && DesktopWidgetLayout.enabled(root.outputName, legacy)
-                width: list.width - Looks.dp(10)
-                implicitHeight: Looks.dp(36)
-                text: modelData.label
-                icon.name: placed || legacyPlaced ? "checkmark" : "add"
-                forceShowIcon: true
-                colBackground: placed || legacyPlaced ? Looks.settings.tile : "transparent"
-                colBackgroundHover: Looks.settings.tileHover
-                colBackgroundActive: Looks.settings.tilePressed
-                Accessible.checkable: true
-                Accessible.checked: placed || legacyPlaced
-                onClicked: root.canvas.setShown(key, !placed && !legacyPlaced)
-            }
-            WText {
-                anchors.centerIn: parent
-                visible: list.count === 0
-                text: Translation.tr("No results")
-                color: Qt.alpha(Looks.colors.fg, 0.7)
-            }
+            outputName: root.outputName
+            ghostLayer: root.ghostLayer
+            face: face
+            entries: root.visible ? root.catalog : []
         }
         ScrollView {
             id: inspector

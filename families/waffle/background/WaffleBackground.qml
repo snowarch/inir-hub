@@ -122,7 +122,10 @@ Variants {
             && (GlobalStates.focusedScreen?.name ?? panelRoot.outputName) === panelRoot.outputName
         WlrLayershell.keyboardFocus: PolkitService.active ? WlrKeyboardFocus.None : panelRoot.ownsEditFocus ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         onEditingChanged: {
-            if (panelRoot.ownsEditFocus) DesktopEditStage.park(panelRoot.outputName)
+            if (panelRoot.ownsEditFocus) {
+                DesktopEditStage.look = (Lattice.dark ? "dark-" : "light-") + "waffle"
+                DesktopEditStage.park(panelRoot.outputName)
+            }
             else if (!panelRoot.editing) DesktopEditStage.unpark()
         }
         Component.onDestruction: if (panelRoot.editProgress > 0) {
@@ -130,8 +133,14 @@ Variants {
             DesktopEditStage.unpark()
         }
         Shortcut { sequence: "Escape"; enabled: panelRoot.ownsEditFocus; onActivated: if (!(editControls.item?.handleEscape() ?? false)) DesktopEditHistory.requestClose() }
-        Shortcut { sequences: [StandardKey.Undo]; enabled: panelRoot.ownsEditFocus; onActivated: DesktopEditHistory.undo() }
-        Shortcut { sequences: [StandardKey.Redo]; enabled: panelRoot.ownsEditFocus; onActivated: DesktopEditHistory.redo() }
+        readonly property bool editTyping: editControls.item?.searching ?? false
+        Shortcut { sequence: "Ctrl+F"; enabled: panelRoot.ownsEditFocus; onActivated: editControls.item?.focusSearch() }
+        Shortcut { sequences: [StandardKey.Undo]; enabled: panelRoot.ownsEditFocus && !panelRoot.editTyping; onActivated: DesktopEditHistory.undo() }
+        Shortcut { sequences: [StandardKey.Redo]; enabled: panelRoot.ownsEditFocus && !panelRoot.editTyping; onActivated: DesktopEditHistory.redo() }
+        Shortcut { sequence: "Left"; enabled: panelRoot.ownsEditFocus && !panelRoot.editTyping && GlobalStates.selectedDesktopWidget.length > 0; onActivated: GlobalStates.desktopWidgetNudge(-1, 0) }
+        Shortcut { sequence: "Right"; enabled: panelRoot.ownsEditFocus && !panelRoot.editTyping && GlobalStates.selectedDesktopWidget.length > 0; onActivated: GlobalStates.desktopWidgetNudge(1, 0) }
+        Shortcut { sequence: "Up"; enabled: panelRoot.ownsEditFocus && !panelRoot.editTyping && GlobalStates.selectedDesktopWidget.length > 0; onActivated: GlobalStates.desktopWidgetNudge(0, -1) }
+        Shortcut { sequence: "Down"; enabled: panelRoot.ownsEditFocus && !panelRoot.editTyping && GlobalStates.selectedDesktopWidget.length > 0; onActivated: GlobalStates.desktopWidgetNudge(0, 1) }
 
         MouseArea {
             anchors.fill: parent

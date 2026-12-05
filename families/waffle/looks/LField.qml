@@ -10,6 +10,9 @@ Item {
     property bool clearable: false
     property bool secret: false
     property bool monospace: false
+    property bool navigates: false
+    readonly property bool typing: input.activeFocus
+    signal stepped(int by)
     property alias input: input
     signal edited(string value)
     signal entered()
@@ -75,9 +78,17 @@ Item {
         echoMode: root.secret ? TextInput.Password : TextInput.Normal
         onTextEdited: root.edited(input.text)
         onAccepted: root.entered()
+        Keys.onUpPressed: event => {
+            if (root.navigates) root.stepped(-1)
+            event.accepted = root.navigates
+        }
+        Keys.onDownPressed: event => {
+            if (root.navigates) root.stepped(1)
+            event.accepted = root.navigates
+        }
         Keys.onEscapePressed: event => {
             if (input.text.length > 0 && root.clearable) { root.clear(); event.accepted = true }
-            else { root.escaped(); event.accepted = false }
+            else { root.escaped(); event.accepted = root.navigates }
         }
 
         LText {

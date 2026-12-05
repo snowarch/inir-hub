@@ -4,9 +4,8 @@ import qs
 import qs.modules.common
 import qs.modules.waffle.looks
 
-// What Waffle hands the base as its part `style` (modules/common/FamilyStyle.qml): no tokens (shared surfaces keep
-// Material's), only the room its taskbar takes on a screen.
 QtObject {
+    readonly property QtObject style: WaffleShared {}
     function insets(screen: var): var {
         const insets = ({ left: 0, top: 0, right: 0, bottom: 0 })
         const bar = Config.options?.waffles?.bar
