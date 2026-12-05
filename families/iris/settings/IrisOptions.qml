@@ -17,6 +17,7 @@ import qs.modules.iris.widgets
 import qs
 import qs.modules.shared.background.widgets
 import "root:modules/common/widgets/GlyphArt.js" as Glyphs
+import "IrisSketches.js" as Sketches
 
 QtObject {
     id: root
@@ -362,6 +363,11 @@ QtObject {
     }
     readonly property Timer regenerate: Timer { interval: 500; onTriggered: Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--noswitch"]) }
     // A leading "!" negates either form, so a row can hide on one value of a choice.
+    function moded(spec: var, choices: var): bool {
+        if ((choices?.length ?? 0) < 2) return false
+        if (choices.some(choice => (choice.sketch?.length ?? 0) > 0)) return true
+        return choices.every(choice => Boolean(choice.glyph)) && (spec.tiles === true || choices.length > (spec.most ?? 4))
+    }
     function choicesOf(spec: var): var {
         if (spec.comp === "display") return CompositorConfig.displayChoices(spec.key)
         if (spec.choicesFrom === "compositor") return CompositorConfig.choicesFor(spec)
@@ -388,6 +394,16 @@ QtObject {
         const choice = String(Config.getNestedValue("iris.appearance.scheme", "auto"))
         if (choice !== "auto") return choice === name
         return IrisStyle.colourTheme === "iris-ink" ? name === "ink" : name !== "ink"
+    }
+    readonly property var islandLayouts: [{label:"Island",value:"island",glyph:"pill",detail:"Hugs its content in the middle of the edge."},{label:"Corner left",value:"left",glyph:"north_west",detail:"Docked in the left corner, melted into both walls."},{label:"Corner right",value:"right",glyph:"north_east",detail:"Docked in the right corner, melted into both walls."},{label:"Shelf",value:"full",glyph:"width_full",detail:"A shelf across the whole edge, the Island rising from it."},{label:"Pods",value:"pods",glyph:"more_horiz",detail:"Three bodies on one line that melt where they meet."},{label:"Menu bar",value:"menubar",glyph:"toolbar",detail:"A thin menu bar with the Island hanging from it as a notch."}]
+    function islandLayoutChoices(): var {
+        const edge = String(Config.options?.iris?.bar?.position ?? "top")
+        return root.islandLayouts.map(choice => Object.assign({ sketch: Sketches.islandLayout(choice.value, edge) }, choice))
+    }
+    function barArrangementChoices(): var {
+        const own = ["start", "center", "end"].map(key => Array.from(Config.options?.iris?.bar?.custom?.[key] ?? []).map(String))
+        const custom = own.some(list => list.length > 0) ? own : root.barZones()
+        return root.barArrangements.map(choice => Object.assign({ sketch: Sketches.barArrangement(choice.zones ?? custom) }, choice))
     }
     // The Island across its whole edge (Shelf, and Menu bar and Pods on top or bottom): its zones replace the bubbles.
     function islandZoned(): bool {
@@ -1005,7 +1021,7 @@ QtObject {
         { target: "island", group: "Face", label: "Second city", description: "Another city after the first.", showIf: () => root.islandFace("world"), path: "iris.bar.faces.world.second", kind: "choice", fallback: "none", choices: [{label:"None",value:"none"}].concat(IrisFaceData.cities), keywords: ["world", "clock", "city", "timezone", "second"] },
         { target: "island", group: "Face", label: "Time apart", description: "How many hours ahead or behind each city is.", showIf: () => root.islandFace("world"), path: "iris.bar.faces.world.apart", kind: "switch", fallback: true, keywords: ["world", "clock", "offset", "difference", "hours"] },
         { target: "island", group: "Face", label: "Watch", description: "A small watch for each city, lit by day and dim by night.", showIf: () => root.islandFace("world"), path: "iris.bar.faces.world.watch", kind: "switch", fallback: true, keywords: ["world", "clock", "watch", "dial", "analog"] },
-        { target: "island", group: "Design and modes", label: "Island layout", description: "Where the Island sits on its edge.", path: "iris.bar.layout", kind: "choice", fallback: "island", choices: [{label:"Island",value:"island",glyph:"pill",detail:"Hugs its content in the middle of the edge."},{label:"Corner left",value:"left",glyph:"north_west",detail:"Docked in the left corner, melted into both walls."},{label:"Corner right",value:"right",glyph:"north_east",detail:"Docked in the right corner, melted into both walls."},{label:"Shelf",value:"full",glyph:"width_full",detail:"A shelf across the whole edge, the Island rising from it."},{label:"Pods",value:"pods",glyph:"more_horiz",detail:"Three bodies on one line that melt where they meet."},{label:"Menu bar",value:"menubar",glyph:"toolbar",detail:"A thin menu bar with the Island hanging from it as a notch."}], keywords: ["menu bar", "notch", "macbook", "mac", "strip", "bar"] },
+        { target: "island", group: "Design and modes", label: "Island layout", description: "Where the Island sits on its edge.", path: "iris.bar.layout", kind: "choice", fallback: "island", get choices() { return root.islandLayoutChoices() }, keywords: ["menu bar", "notch", "macbook", "mac", "strip", "bar"] },
         { target: "island", group: "Layout", label: "Island rise", visibleWhen: "iris.bar.layout=full", showIf: () => !["left", "right"].includes(String(Config.options?.iris?.bar?.position ?? "top")), description: "How far the Island rises out of the shelf.", path: "iris.bar.rise", kind: "choice", fallback: "deep", choices: [{label:"None",value:"none",glyph:"horizontal_rule"},{label:"Low",value:"low",glyph:"expand_more"},{label:"Deep",value:"deep",glyph:"keyboard_double_arrow_down"}], keywords: ["rise", "notch", "swell", "shelf", "bar", "heart", "depth"] },
         { target: "island", group: "Layout", label: "Screen edge", description: "Which edge of the screen the Island sits on.", path: "iris.bar.position", kind: "choice", fallback: "top", choices: [{label:"Top",value:"top",glyph:"vertical_align_top"},{label:"Bottom",value:"bottom",glyph:"vertical_align_bottom"},{label:"Left",value:"left",glyph:"align_horizontal_left"},{label:"Right",value:"right",glyph:"align_horizontal_right"}] },
         { target: "island", group: "Layout", label: "Size", description: "Height, clock and room, set together.", kind: "choice",
@@ -1383,9 +1399,12 @@ QtObject {
         { section: "bar", group: "Resting Island", label: "Trailing bubble", description: "The bubble beside a Cluster Island.", visibleWhen: "iris.bar.composition=cluster", path: "iris.bar.trailing", kind: "choice", fallback: "controls", choices: [{label:"Controls",value:"controls"},{label:"Notifications",value:"notifications"},{label:"Weather",value:"weather"},{label:"Sound",value:"sound"},{label:"Microphone",value:"mic"},{label:"None",value:"none"}] },
         { section: "bar", group: "Resting Island", label: "Bubbles in the Island", description: "Small faces the Island carries.", path: "iris.bar.pieces", kind: "pieces", fallback: [], choices: IrisPieces.extras.map(piece => ({ label: piece.label, value: piece.id })) },
         { section: "bar", group: "Resting Island", label: "Where they sit", description: "Which end of the Island carries them.", path: "iris.bar.piecesSide", kind: "choice", fallback: "end", choices: [{label:"After the clock",value:"end"},{label:"Before the clock",value:"start"}] },
-        { id: "barArrangement", section: "bar", group: "Bar", showIf: () => root.islandZoned(), label: "Arrangement", description: "A starting point for what the bar carries.", kind: "choice", tiles: true, restorable: true, fallback: "compact",
-            state: () => root.barArrangement(), set: next => root.setBarArrangement(String(next)), choices: root.barArrangements,
+        { id: "barArrangement", section: "bar", group: "Bar", showIf: () => root.islandZoned(), label: "Arrangement", description: "A starting point for what the bar carries.", kind: "choice", tiles: true, wide: true, restorable: true, fallback: "compact",
+            state: () => root.barArrangement(), set: next => root.setBarArrangement(String(next)), get choices() { return root.barArrangementChoices() },
             keywords: ["arrangement", "preset", "layout", "compact", "showcase", "information", "minimal", "custom", "m3", "disposición", "diseño"] },
+        { section: "bar", group: "Bar", showIf: () => root.islandZoned(), label: "Arrange on the bar", description: "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.", kind: "action", button: "Arrange",
+            run: () => { GlobalStates.settingsOverlayOpen = false; IrisState.editTarget = "pieces"; IrisState.edit = true },
+            keywords: ["arrange", "customize", "customise", "edit", "move", "drag", "pieces", "bar", "organizar", "personalizar", "editar", "mover", "arrastrar", "barra"] },
         { id: "barZones", section: "bar", group: "Bar", showIf: () => root.islandZoned(), label: "Zones", description: "Drag a piece to move it, within a zone or to another.", kind: "list", view: Qt.resolvedUrl("IrisBarArrangement.qml"),
             state: () => root.barZones(), set: next => root.setBarZones(next), current: () => root.barZones(),
             summary: () => { const count = root.barZones().reduce((sum, zone) => sum + zone.filter(id => id !== "|").length, 0); return count === 1 ? Translation.tr("1 piece") : Translation.tr("%1 pieces").arg(count) },

@@ -3013,6 +3013,7 @@ Item {
                 anchors.fill: parent
                 visible: root.zoned
                 vertical: root.vertical
+                arranging: IrisState.edit && root.zoned
                 island: root
                 thickness: root.stripHeight
                 // A clear strip has no body of its own: its items share the notch's line, as a status bar shares the island's.

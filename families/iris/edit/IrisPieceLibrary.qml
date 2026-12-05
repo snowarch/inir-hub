@@ -11,6 +11,7 @@ import qs.modules.iris.style
 import qs.modules.iris.components
 import qs.modules.iris.pieces
 import qs.modules.iris.frame
+import qs.modules.iris.settings
 
 // Every piece iRiS can place, one tile each. A tile carries its own state: lit when the piece is on
 // screen. Tap to add or take it away; carry it on screen to place it.
@@ -18,15 +19,25 @@ ColumnLayout {
     id: root
 
     readonly property real d: IrisStyle.density
-    readonly property var extras: IrisPieces.extras.filter(extra => !IrisFrame.announcements.includes(extra.id))
+    // With a bar across the edge the pieces are the bar's: a tap puts one at the end of the bar, or takes it off.
+    readonly property bool barred: { Config.revision; return IrisOptions.islandZoned() }
+    readonly property var extras: root.barred ? IrisPieces.barOwn.filter(piece => piece.id !== "island").concat(IrisPieces.extras)
+        : IrisPieces.extras.filter(extra => !IrisFrame.announcements.includes(extra.id))
     readonly property int onCount: {
         Config.revision
         return root.extras.filter(extra => root.isOn(extra.id)).length
     }
     function isOn(id: string): bool {
+        if (root.barred) return IrisOptions.barZones().some(zone => zone.includes(id))
         return Config.options?.iris?.bubbles?.extras?.[id]?.enable ?? false
     }
     function toggle(id: string): void {
+        if (root.barred) {
+            const next = IrisOptions.barZones().map(zone => zone.filter(kind => kind !== id))
+            if (!root.isOn(id)) next[2].unshift(id)
+            IrisOptions.setBarZones(next)
+            return
+        }
         Config.setNestedValue("iris.bubbles.extras." + id + ".enable", !root.isOn(id))
     }
 
@@ -34,7 +45,9 @@ ColumnLayout {
 
     IrisText {
         Layout.fillWidth: true
-        text: root.onCount === 1 ? Translation.tr("1 piece on screen. Tap one to add it or take it away; carry it on screen to place it.")
+        text: root.barred ? (root.onCount === 1 ? Translation.tr("1 piece on the bar. Tap one to add it or take it away; carry one along the bar to move it.")
+                : Translation.tr("%1 pieces on the bar. Tap one to add it or take it away; carry one along the bar to move it.").arg(root.onCount))
+            : root.onCount === 1 ? Translation.tr("1 piece on screen. Tap one to add it or take it away; carry it on screen to place it.")
             : Translation.tr("%1 pieces on screen. Tap one to add it or take it away; carry it on screen to place it.").arg(root.onCount)
         color: IrisStyle.textSecondary
         font.pixelSize: IrisStyle.typeMeta
@@ -55,7 +68,7 @@ ColumnLayout {
                 id: tile
                 required property var modelData
                 readonly property bool on: { Config.revision; return root.isOn(tile.modelData.id) }
-                readonly property bool ready: IrisPieces.available(tile.modelData.id)
+                readonly property bool ready: root.barred || IrisPieces.available(tile.modelData.id)
                 Layout.fillWidth: true
                 Layout.preferredHeight: face.height + name.implicitHeight + Math.round(6 * root.d)
                 opacity: tile.ready ? 1 : 0.45
@@ -68,8 +81,6 @@ ColumnLayout {
                     radius: IrisStyle.iconRadius(width)
                     color: tile.on ? IrisStyle.tintFill(IrisStyle.accent)
                         : area.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet
-                    border.width: tile.on ? 1 : 0
-                    border.color: IrisStyle.tintBorder(IrisStyle.accent)
                     scale: area.pressed ? IrisStyle.pressScale(0.9) : area.containsMouse ? 1.04 : 1
                     Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
                     Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }

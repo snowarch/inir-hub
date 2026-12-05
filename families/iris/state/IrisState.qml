@@ -59,7 +59,10 @@ Singleton {
     property int chassisEpoch: 0
     onEditChanged: {
         if (!edit) { editSelection = ""; editTarget = "" }
-        else if (GlobalStates.widgetEditMode) GlobalStates.setWidgetEditMode(false)
+        else {
+            GlobalStates.settingsOverlayOpen = false
+            if (GlobalStates.widgetEditMode) GlobalStates.setWidgetEditMode(false)
+        }
         if (edit && studioOpen) studioOpen = false
     }
     onEditSelectionChanged: if (editSelection.length > 0) editTarget = ""

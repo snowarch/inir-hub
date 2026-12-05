@@ -11,6 +11,7 @@ import qs.modules.iris.style
 import qs.modules.iris.components
 import qs.modules.iris.pieces
 import qs.modules.iris.state
+import qs.modules.iris.settings
 
 Item {
     id: zones
@@ -101,6 +102,54 @@ Item {
         ? (zones.vertical ? zones.heartGroup.y + zones.heartItem.y : zones.heartGroup.x + zones.heartItem.x) : 0
 
     property var registry: ({})
+    // Customize: a piece of the bar's own is carried along it to another place, or off it to take it away.
+    property bool arranging: false
+    readonly property var own: {
+        Config.revision
+        return zones.arranging ? IrisOptions.barZones() : [[], [], []]
+    }
+    function carriable(kind: string): bool { return kind !== "island" && kind !== "|" && zones.own.some(list => list.includes(kind)) }
+    property string lifted: ""
+    property Item liftedItem: null
+    property point pointer
+    property point grab
+    readonly property var landing: zones.lifted === "" ? null : zones.landAt(zones.pointer)
+    function landAt(p: point): var {
+        const along = zones.vertical ? p.y : p.x
+        const across = zones.vertical ? p.x : p.y
+        const span = zones.vertical ? zones.width : zones.height
+        if (across < -zones.pieceSize || across > span + zones.pieceSize) return { zone: -1, before: "", mark: 0 }
+        const ends = [startGroup, centerGroup, endGroup].map(group => zones.vertical ? [group.y, group.y + group.height] : [group.x, group.x + group.width])
+        const zone = along < (ends[0][1] + ends[1][0]) / 2 ? 0 : along < (ends[1][1] + ends[2][0]) / 2 ? 1 : 2
+        let before = ""
+        let mark = zone === 0 ? ends[0][0] : zone === 2 ? ends[2][1] : (ends[1][0] + ends[1][1]) / 2
+        for (const kind of zones.entries[zone]) {
+            const item = kind === "|" || kind === zones.lifted ? null : zones.itemFor(kind)
+            if (!item) continue
+            const at = item.mapToItem(zones, 0, 0)
+            const from = zones.vertical ? at.y : at.x
+            const size = zones.vertical ? item.height : item.width
+            if (along < from + size / 2) { before = kind; mark = from - zones.gap / 2; break }
+            mark = from + size + zones.gap / 2
+        }
+        return { zone: zone, before: before, mark: mark }
+    }
+    function place(kind: string, zone: int, before: string): void {
+        const next = IrisOptions.barZones().map(list => list.filter(id => id !== kind))
+        if (zone >= 0) {
+            const list = next[zone]
+            const at = before.length > 0 ? list.indexOf(before) : -1
+            list.splice(at >= 0 ? at : list.length, 0, kind)
+        }
+        IrisOptions.setBarZones(next)
+    }
+    function drop(): void {
+        const landing = zones.landing
+        const kind = zones.lifted
+        zones.lifted = ""
+        zones.liftedItem = null
+        if (landing) zones.place(kind, landing.zone, landing.before)
+    }
     function itemFor(kind: string): var {
         const item = zones.registry[kind] ?? null
         return item && item.visible ? item : null
@@ -137,7 +186,10 @@ Item {
                 required property string modelData
                 readonly property bool seated: entry.modelData !== "|" && entry.modelData !== "island"
                 visible: (item?.implicitWidth ?? 0) > 0.5 && (item?.implicitHeight ?? 0) > 0.5
+                opacity: zones.lifted === entry.modelData ? 0.3 : 1
+                Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                 Seat { entry: entry }
+                Carry { entry: entry }
                 sourceComponent: entry.modelData === "|" ? breathEntry
                     : entry.modelData === "island" ? heartSlot
                     : entry.modelData === "workspaces" ? workspacesEntry
@@ -196,7 +248,7 @@ Item {
         id: seat
         required property Loader entry
         z: -1
-        opacity: zones.seats && seat.entry.seated ? 1 : 0
+        opacity: (zones.seats || zones.arranging) && seat.entry.seated ? 1 : 0
         visible: seat.opacity > 0
         x: zones.vertical ? zones.seatInset : 0
         y: zones.vertical ? 0 : zones.seatInset
@@ -206,6 +258,63 @@ Item {
         color: zones.tonal ? IrisPieces.barTone(seat.entry.modelData) : IrisStyle.fillQuiet
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
         Behavior on color { ColorAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
+    }
+    // Over a piece while Customize is open: it is carried by the pointer, and its badge takes it off the bar.
+    component Carry: MouseArea {
+        id: carry
+        required property Loader entry
+        readonly property string kind: carry.entry.modelData
+        readonly property bool held: zones.lifted === carry.kind
+        z: 2
+        anchors.fill: parent
+        enabled: zones.arranging && zones.carriable(carry.kind)
+        visible: carry.enabled
+        hoverEnabled: true
+        preventStealing: true
+        cursorShape: carry.held ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+        property point from
+        onPressed: mouse => carry.from = Qt.point(mouse.x, mouse.y)
+        onPositionChanged: mouse => {
+            if (!carry.pressed) return
+            if (!carry.held) {
+                if (Math.hypot(mouse.x - carry.from.x, mouse.y - carry.from.y) < 4 * zones.d) return
+                zones.grab = carry.from
+                zones.liftedItem = carry.entry
+                zones.lifted = carry.kind
+            }
+            zones.pointer = carry.mapToItem(zones, mouse.x, mouse.y)
+        }
+        onReleased: if (carry.held) zones.drop()
+        onCanceled: if (carry.held) { zones.lifted = ""; zones.liftedItem = null }
+        Accessible.role: Accessible.Button
+        Accessible.name: Translation.tr("Move %1").arg(Translation.tr(IrisPieces.barLabel(carry.kind)))
+        Rectangle {
+            id: badge
+            readonly property real side: Math.round(16 * zones.d)
+            visible: zones.lifted === ""
+            x: carry.width - badge.side + Math.round(3 * zones.d)
+            y: zones.vertical ? -Math.round(3 * zones.d) : zones.seatInset - Math.round(5 * zones.d)
+            width: badge.side
+            height: badge.side
+            radius: badge.side / 2
+            color: badgeArea.containsMouse ? IrisStyle.fillHoverOf(IrisStyle.text) : IrisStyle.surfaceHighestOpaque
+            MaterialSymbol {
+                anchors.centerIn: parent
+                text: "remove"
+                iconSize: Math.round(12 * zones.d)
+                color: IrisStyle.text
+            }
+            MouseArea {
+                id: badgeArea
+                anchors.fill: parent
+                anchors.margins: -Math.round(3 * zones.d)
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: zones.place(carry.kind, -1, "")
+                Accessible.role: Accessible.Button
+                Accessible.name: Translation.tr("Take %1 off the bar").arg(Translation.tr(IrisPieces.barLabel(carry.kind)))
+            }
+        }
     }
     GroupPlate { group: startGroup }
     GroupPlate { group: endGroup }
@@ -230,6 +339,35 @@ Item {
             Math.min(zones.endStart - 2 * zones.gap - size, (zones.length - size) / 2)))
         x: zones.vertical ? Math.round((zones.width - width) / 2) : centerGroup.along
         y: zones.vertical ? centerGroup.along : Math.round(zones.laneTop + (zones.lane - height) / 2 + zones.liftY)
+    }
+
+    Rectangle {
+        id: caret
+        readonly property bool shown: zones.landing !== null && zones.landing.zone >= 0
+        visible: caret.shown
+        z: 5
+        readonly property real thin: Math.max(2, Math.round(3 * zones.d))
+        x: zones.vertical ? Math.round((zones.width - zones.faceBox) / 2) : Math.round((caret.shown ? zones.landing.mark : 0) - caret.thin / 2)
+        y: zones.vertical ? Math.round((caret.shown ? zones.landing.mark : 0) - caret.thin / 2)
+            : Math.round(zones.laneTop + (zones.lane - zones.faceBox) / 2 + zones.liftY)
+        width: zones.vertical ? zones.faceBox : caret.thin
+        height: zones.vertical ? caret.thin : zones.faceBox
+        radius: caret.thin / 2
+        color: IrisStyle.accent
+    }
+    ShaderEffectSource {
+        id: ghost
+        visible: zones.liftedItem !== null
+        z: 6
+        sourceItem: zones.liftedItem
+        live: true
+        hideSource: false
+        width: zones.liftedItem?.width ?? 0
+        height: zones.liftedItem?.height ?? 0
+        x: zones.pointer.x - zones.grab.x
+        y: zones.pointer.y - zones.grab.y
+        opacity: zones.landing?.zone === -1 ? 0.35 : 1
+        scale: 1.06
     }
 
     component Platter: Rectangle {
@@ -291,7 +429,7 @@ Item {
                 hovered: pieceHover.hovered
                 pressed: pieceTap.pressed
             }
-            HoverHandler { id: pieceHover; cursorShape: Qt.PointingHandCursor }
+            HoverHandler { id: pieceHover; enabled: !zones.arranging; cursorShape: Qt.PointingHandCursor }
             TapHandler {
                 id: pieceTap
                 onTapped: {
@@ -418,7 +556,7 @@ Item {
                                 : space.modelData.used || spaceHover.hovered ? IrisStyle.text : IrisStyle.textTertiary
                             Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
                         }
-                        HoverHandler { id: spaceHover; cursorShape: Qt.PointingHandCursor }
+                        HoverHandler { id: spaceHover; enabled: !zones.arranging; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: if (!space.modelData.active) NiriService.switchToWorkspaceById(space.modelData.id) }
                     }
                 }
@@ -521,7 +659,7 @@ Item {
                 accent: zones.clockAccent
                 showDay: zones.clockStyle === "dateTime"
             }
-            HoverHandler { id: timeHover; cursorShape: Qt.PointingHandCursor }
+            HoverHandler { id: timeHover; enabled: !zones.arranging; cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: zones.island.openPage("desktop", true, time) }
             Accessible.role: Accessible.Button
             Accessible.name: DateTime.timeDisplay

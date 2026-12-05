@@ -22,11 +22,14 @@ Singleton {
         for (const entry of IrisThemes.paths) set[entry.path] = true
         for (const spec of IrisOptions.studio) if (String(spec.path).startsWith("iris.")) set[spec.path] = true
         for (const spec of IrisOptions.behaviour) if (String(spec.path ?? "").startsWith("iris.")) set[spec.path] = true
+        for (const path of IrisOptions.barZonePaths) set[path] = true
         return Object.keys(set)
     }
     function fallbackOf(path: string): var {
         const owned = IrisThemes.paths.find(entry => entry.path === path)
         if (owned) return owned.fallback
+        const zone = IrisOptions.barZonePaths.indexOf(path)
+        if (zone >= 0) return IrisOptions.barZoneFactory[zone]
         return IrisOptions.studio.find(spec => spec.path === path)?.fallback
     }
     function snapshot(): var {

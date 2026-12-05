@@ -367,8 +367,8 @@ Item {
                         visible: active
                         sourceComponent: ColumnLayout {
                             spacing: Math.round(12 * root.d)
-                            TipLine { Layout.fillWidth: true; area: "pieces" }
-                            IrisPieceLibrary { Layout.fillWidth: true }
+                            TipLine { Layout.fillWidth: true; area: "pieces"; visible: !library.barred && tip.length > 0 }
+                            IrisPieceLibrary { id: library; Layout.fillWidth: true }
                         }
                     }
                 }
@@ -694,8 +694,14 @@ Item {
         Rectangle {
             // The inspector already names what is selected; the capsule is for what the pointer is over.
             visible: !outline.strong
-            readonly property real along: Math.max(IrisFrame.band + outline.gap, Math.min(root.width - width - IrisFrame.band - outline.gap,
+            readonly property real centred: Math.max(IrisFrame.band + outline.gap, Math.min(root.width - width - IrisFrame.band - outline.gap,
                 outline.x + (outline.width - width) / 2))
+            readonly property real level: outline.y + (outline.below ? outline.height + outline.gap : -height - outline.gap)
+            readonly property bool meetsCapsule: root.shown && level < root.capsuleY + root.capsuleH && level + height > root.capsuleY
+                && centred < root.capsuleX + root.capsuleW && centred + width > root.capsuleX
+            readonly property real past: root.capsuleX + root.capsuleW + 2 * outline.gap
+            readonly property real along: !meetsCapsule ? centred
+                : past + width <= root.width - IrisFrame.band ? past : root.capsuleX - width - 2 * outline.gap
             x: !outline.beside ? Math.round(along - outline.x)
                 : outline.toRight ? outline.width + outline.gap : -width - outline.gap
             y: outline.beside ? Math.round((outline.height - height) / 2)
