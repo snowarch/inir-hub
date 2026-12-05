@@ -74,7 +74,12 @@
     ],
     "permissions": [
         "process",
+        "network",
         "files"
+    ],
+    "hosts": [
+        "api.openai.com",
+        "quickshell.outfoxxed.me"
     ],
     "minInir": "3.1.2",
     "provides": "modules/waffle",
