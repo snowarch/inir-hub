@@ -33,6 +33,12 @@ ColumnLayout {
     }
     function toggle(id: string): void {
         if (root.barred) {
+            if (IrisPieces.repeatable(id)) {
+                const zones = IrisOptions.barZones()
+                zones[2].unshift(IrisPieces.nextBarId(id, zones.flat()))
+                IrisOptions.setBarZones(zones)
+                return
+            }
             const next = IrisOptions.barZones().map(zone => zone.filter(kind => kind !== id))
             if (!root.isOn(id)) next[2].unshift(id)
             IrisOptions.setBarZones(next)
@@ -111,8 +117,8 @@ ColumnLayout {
                     hoverEnabled: true
                     enabled: tile.ready
                     cursorShape: Qt.PointingHandCursor
-                    Accessible.role: Accessible.CheckBox
-                    Accessible.name: tile.modelData.label
+                    Accessible.role: root.barred && IrisPieces.repeatable(tile.modelData.id) ? Accessible.Button : Accessible.CheckBox
+                    Accessible.name: root.barred && IrisPieces.repeatable(tile.modelData.id) ? Translation.tr("Add %1").arg(Translation.tr(tile.modelData.label)) : Translation.tr(tile.modelData.label)
                     Accessible.checked: tile.on
                     onClicked: root.toggle(tile.modelData.id)
                 }

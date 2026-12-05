@@ -307,7 +307,6 @@ JsonObject {
         // How the resting Island sits on its edge: "island" hugs its
         // content in the middle, "left"/"right" hug an end, "full"
         // spans the whole edge as a bar.
-        property string rise: "deep" // Shelf: how far the Island rises out of the shelf: "none", "low", "deep"
         property string layout: "island"
         property string strip: "clear" // menu bar: "clear" (items on the wallpaper) or "band"
         // A full-width Island is a bar: what rests at its start, centre and end, in order.
@@ -321,6 +320,7 @@ JsonObject {
             property list<string> center: []
             property list<string> end: []
         }
+        property string spectrum: "off" // Audio behind the shelf: off, bars, wave or organic
         property string plates: "zones" // Shelf: what the pieces rest on: "zones" (one plate per zone), "pieces" or "none"
         property bool tonal: false // Shelf and Pods: each piece on a plate in its group's tone of the accent
         // Extra pieces the Island carries itself, in the order they are

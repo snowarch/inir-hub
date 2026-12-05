@@ -463,8 +463,9 @@ QtObject {
         tray: "Shows while an app sits in the tray", shellUpdate: "Shows when a new iNiR is out" })
     readonly property var barPieceMissing: ({ battery: "No battery on this computer", bluetooth: "No Bluetooth on this computer",
         updates: "No update checker found", vpn: "No VPN set up", keyboard: "Shows with a keyboard layout set in Niri" })
-    function barPieceWhy(id: string): var {
-        if (["island", "window", "time", "|"].includes(id)) return { say: "", waits: false }
+    function barPieceWhy(instance: string): var {
+        const id = IrisPieces.barKind(instance)
+        if (id === "|" || IrisPieces.barOwn.some(piece => piece.id === id)) return { say: "", waits: false }
         if (!IrisPieces.extraIds.includes(id)) return { say: "Unknown piece", waits: false }
         if (id === "workspaces" && !CompositorService.isNiri) return { say: "Not on this compositor", waits: false }
         if (!IrisPieces.available(id)) {
@@ -1022,7 +1023,6 @@ QtObject {
         { target: "island", group: "Face", label: "Time apart", description: "How many hours ahead or behind each city is.", showIf: () => root.islandFace("world"), path: "iris.bar.faces.world.apart", kind: "switch", fallback: true, keywords: ["world", "clock", "offset", "difference", "hours"] },
         { target: "island", group: "Face", label: "Watch", description: "A small watch for each city, lit by day and dim by night.", showIf: () => root.islandFace("world"), path: "iris.bar.faces.world.watch", kind: "switch", fallback: true, keywords: ["world", "clock", "watch", "dial", "analog"] },
         { target: "island", group: "Design and modes", label: "Island layout", description: "Where the Island sits on its edge.", path: "iris.bar.layout", kind: "choice", fallback: "island", get choices() { return root.islandLayoutChoices() }, keywords: ["menu bar", "notch", "macbook", "mac", "strip", "bar"] },
-        { target: "island", group: "Layout", label: "Island rise", visibleWhen: "iris.bar.layout=full", showIf: () => !["left", "right"].includes(String(Config.options?.iris?.bar?.position ?? "top")), description: "How far the Island rises out of the shelf.", path: "iris.bar.rise", kind: "choice", fallback: "deep", choices: [{label:"None",value:"none",glyph:"horizontal_rule"},{label:"Low",value:"low",glyph:"expand_more"},{label:"Deep",value:"deep",glyph:"keyboard_double_arrow_down"}], keywords: ["rise", "notch", "swell", "shelf", "bar", "heart", "depth"] },
         { target: "island", group: "Layout", label: "Screen edge", description: "Which edge of the screen the Island sits on.", path: "iris.bar.position", kind: "choice", fallback: "top", choices: [{label:"Top",value:"top",glyph:"vertical_align_top"},{label:"Bottom",value:"bottom",glyph:"vertical_align_bottom"},{label:"Left",value:"left",glyph:"align_horizontal_left"},{label:"Right",value:"right",glyph:"align_horizontal_right"}] },
         { target: "island", group: "Layout", label: "Size", description: "Height, clock and room, set together.", kind: "choice",
             bundle: ["iris.bar.height", "iris.bar.clockScale", "iris.bar.padding"],
@@ -1410,6 +1410,9 @@ QtObject {
             summary: () => { const count = root.barZones().reduce((sum, zone) => sum + zone.filter(id => id !== "|").length, 0); return count === 1 ? Translation.tr("1 piece") : Translation.tr("%1 pieces").arg(count) },
             choices: root.barZoneChoices, groups: IrisPieces.barGroups, fixed: ["island"], why: id => root.barPieceWhy(id), tonal: () => root.barTonal(),
             keywords: ["zones", "pieces", "order", "move", "drag", "start", "centre", "center", "end", "left", "right", "middle", "modules", "widgets", "zonas", "piezas", "orden", "mover"] },
+        { section: "bar", group: "Bar", showIf: () => String(Config.options?.iris?.bar?.layout ?? "island") === "full",
+            label: "Visualizer", path: "iris.bar.spectrum", kind: "choice", fallback: "off",
+            choices: [{label:"Off",value:"off"},{label:"Bars",value:"bars"},{label:"Wave",value:"wave"},{label:"Organic",value:"organic"}] },
         { section: "bar", group: "Bar", showIf: () => String(Config.options?.iris?.bar?.layout ?? "island") === "full", label: "Plates", description: "What the pieces rest on.", path: "iris.bar.plates", kind: "choice", fallback: "zones",
             choices: [{label:"Zones",value:"zones",glyph:"view_column_2",detail:"One plate under each zone's pieces."},{label:"Pieces",value:"pieces",glyph:"view_week",detail:"A plate under each piece."},{label:"None",value:"none",glyph:"crop_free",detail:"The pieces stand bare on the bar."}],
             keywords: ["plates", "background", "groups", "containers", "pills", "m3", "fondo", "grupos"] },

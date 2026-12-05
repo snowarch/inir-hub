@@ -859,15 +859,11 @@ Item {
     readonly property bool clearStrip: root.menubar && String(root.options?.strip ?? "clear") === "clear"
     readonly property bool fromHeart: root.zoned && root.heartShown && root.extensionRole === "page"
         && !(root.extensionOrigin?.visible ?? false)
-    // Shelf (the full layout): how far the Island rises out of the shelf's middle (Settings › Island › Island rise).
-    readonly property real heartSwell: Math.round(({ none: 0, low: 10, deep: 20 })[String(root.options?.rise ?? "deep")] ?? 20) * root.d
     // A page from a bar's heart is the Island growing: one body from the screen edge over the heart, its own
     // corners past the edge, so one material and one light run from the edge down; the heart row fades under it.
-    readonly property bool grownPage: root.zoned && root.fromHeart
+    readonly property bool grownPage: root.zoned && root.fromHeart && !root.vertical && root.notch
     readonly property real grownInset: root.grownPage ? Math.ceil(extension.targetRadius) : 0
     readonly property real heartUncovered: root.grownPage ? Math.max(0, 1 - 2.5 * extension.presentation) : 1
-    // The heart's lip is the notch gesture: a bar with the notch off keeps one straight edge.
-    readonly property bool swellsHeart: root.layout === "full" && !root.vertical && root.heartShown && root.heartSwell > 0
     // A bar melted into the frame reads as one body from the screen edge down: its lanes centre in that whole
     // body, band included, not in the part below the band.
     readonly property real bandLift: root.zoned && !root.vertical && IrisFrame.framed
@@ -955,6 +951,7 @@ Item {
         && !root.floatingSlots.includes("utility")
         && (root.auxiliary !== "tray" || (root.trayItems.length > 0 && !root.trayAppsFace))
     readonly property bool trayAppsFace: String(Config.options?.iris?.tray?.face ?? "apps") === "apps"
+    property int trayMenus: 0
     readonly property string trayMenuToward: root.edge === "bottom" ? "up" : root.edge === "left" ? "right"
         : root.edge === "right" ? "left" : "down"
     readonly property var absorbed: IrisState.absorbed?.[root.targetScreen?.name ?? ""] ?? ({})
@@ -1750,23 +1747,6 @@ Item {
             radius: across > 0 ? Math.min(strip / 2, chassis.radius) * (1 - melt) : root.menubar ? strip / 2 : chassis.radius, paints: true,
             fuse: across > 0 ? Math.round(16 * root.d) : IrisStyle.fuse + (IrisStyle.fuseEdge - IrisStyle.fuse) * melt, id: "island",
             joins: melt <= 0.01 ? "" : IrisFrame.framed ? "frame" : pastSide > 0 ? ["edge", "edgeSide"] : "edge" })
-        // On its side, the heart of a full bar swells inward out of the bar: the same gesture as a menu bar's notch.
-        if (root.vertical && root.zoned && root.notch && root.heartShown && compactColumn.height > 1) {
-            const at = compactColumn.mapToItem(root.QsWindow.window?.contentItem, 0, 0)
-            const wide = body.width + root.heartSwell
-            out.push({ x: root.rightEdge ? body.x - root.heartSwell : body.x, y: at.y, width: wide, height: compactColumn.height,
-                radius: wide / 2, paints: true, fuse: IrisStyle.fuseEdge, id: "islandheart", joins: "island" })
-        }
-        // Across the top or bottom the heart of a full bar swells out of it the same way.
-        if (root.swellsHeart && root.heartLength > 1) {
-            const at = chassis.mapToItem(root.QsWindow.window?.contentItem, barZones.heartAlong, 0)
-            const tall = body.height + root.heartSwell
-            // Its far corners round like the Island it is; the shoulders where it leaves the shelf are concave, as wide as
-            // the rise is deep, so shelf and Island read as one piece.
-            out.push({ x: at.x, y: root.bottomEdge ? body.y - root.heartSwell : body.y, width: root.heartLength, height: tall,
-                radius: Math.min(root.heartLength / 2, Math.round(tall * 0.4)),
-                paints: true, fuse: Math.round(root.heartSwell * 1.1 + 6 * root.d), id: "islandheart", joins: "island" })
-        }
         if (root.menubar && root.heartShown && root.heartLength > 1) {
             const at = chassis.mapToItem(root.QsWindow.window?.contentItem, barZones.heartAlong, 0)
             out.push({ x: at.x, y: body.y, width: root.heartLength, height: body.height, radius: root.meltedCorner,
@@ -1777,7 +1757,8 @@ Item {
             const page = extension.mapToItem(root.QsWindow.window?.contentItem, 0, 0)
             const floating = root.zoned && !root.vertical && !root.fromHeart
             const grown = root.grownPage
-            const sink = grown ? 0 : root.fullWidth && !floating ? Math.min(extension.radius, root.compactHeight) : 0
+            const shelved = root.zoned && root.fromHeart
+            const sink = grown || shelved ? 0 : root.fullWidth && !floating ? Math.min(extension.radius, root.compactHeight) : 0
             out.push({ x: page.x - (root.vertical && !root.rightEdge ? sink : 0), y: page.y - (!root.vertical && !root.bottomEdge ? sink : 0),
                 width: extension.width + (root.vertical ? sink : 0), height: extension.height + (root.vertical ? 0 : sink),
                 radius: extension.radius, paints: true, id: "islandPage",
@@ -1995,19 +1976,16 @@ Item {
         readonly property real bottomInset: root.bottomEdge ? chassis.edgeInset : 0
         readonly property real leftInset: root.edge === "left" ? chassis.edgeInset : 0
         readonly property real rightInset: root.rightEdge ? chassis.edgeInset : 0
-        // A full bar's heart swells out of the bar as its own field body; the clip reaches it too, so the heart's
-        // row can centre in the heart instead of in the bar. The clip is all but transparent (bodyClip).
-        readonly property real swellInset: root.swellsHeart ? root.heartSwell : 0
         // Upright on a side edge it grows out of its band like it grows down from the top: across, from the
         // capsule's thickness to the page's width, and along, from the capsule's length to the page's height.
         readonly property real across: Math.round(chassis.lerp(root.compactHeight, chassis.openW))
         x: !root.vertical ? Math.round((root.width - width) / 2)
             : root.rightEdge ? root.width - chassis.across : -chassis.leftInset
         y: root.vertical ? Math.round((root.height - chassis.height) / 2)
-            : root.bottomEdge ? root.height - chassis.bodyHeight - chassis.swellInset : -chassis.topInset
+            : root.bottomEdge ? root.height - chassis.bodyHeight : -chassis.topInset
         width: root.vertical ? chassis.across + chassis.leftInset + chassis.rightInset
             : Math.round(chassis.lerp(chassis.restW, chassis.openW))
-        height: root.vertical ? Math.round(chassis.lerp(chassis.restW, chassis.openH)) : chassis.bodyHeight + chassis.topInset + chassis.bottomInset + chassis.swellInset
+        height: root.vertical ? Math.round(chassis.lerp(chassis.restW, chassis.openH)) : chassis.bodyHeight + chassis.topInset + chassis.bottomInset
         // Opaque: a transparent ClippingRectangle past the screen edge stops painting its children.
         color: IrisStyle.bodyClip
         radius: Math.min((root.vertical ? Math.min(chassis.across, chassis.height) : chassis.width) / 2, chassis.restRadius
@@ -2174,10 +2152,9 @@ Item {
                     ? Math.round((root.compactHeight - compactRow.lead) / 2) : 14 * root.d
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
-                // Centred in the heart, which swells out of the bar, not in the bar it swells from.
-                readonly property real swellShift: Math.round(chassis.swellInset / 2 - root.bandLift) * (root.bottomEdge ? -1 : 1)
-                anchors.topMargin: compactRow.swellShift
-                anchors.bottomMargin: -compactRow.swellShift
+                readonly property real bandShift: Math.round(-root.bandLift) * (root.bottomEdge ? -1 : 1)
+                anchors.topMargin: compactRow.bandShift
+                anchors.bottomMargin: -compactRow.bandShift
                 x: (root.zoned ? Math.round(barZones.heartAlong + (root.heartLength - compactRow.laidWidth) / 2)
                     : Math.round((parent.width - compactRow.laidWidth) / 2)) + compactRow.leadMargin + compactRow.wing
                     + (root.piecesAtStart ? root.barPieceReserve : 0)
@@ -2818,7 +2795,7 @@ Item {
                 active: root.faceUrl.length > 0
                 source: root.faceUrl
                 readonly property real laidWidth: root.zoned ? root.heartTarget : root.compactTargetWidth
-                readonly property real swellShift: Math.round(chassis.swellInset / 2 - root.bandLift) * (root.bottomEdge ? -1 : 1)
+                readonly property real bandShift: Math.round(-root.bandLift) * (root.bottomEdge ? -1 : 1)
                 // The face's box in the heart; a face that draws on the body's edge (`edge`, Aura) keeps all of it
                 // under the song's wings, any other is laid between them.
                 readonly property real boxX: (root.zoned ? Math.round(barZones.heartAlong + (root.heartLength - designFace.laidWidth) / 2)
@@ -2826,7 +2803,7 @@ Item {
                 readonly property real boxWidth: Math.max(0, designFace.laidWidth - root.barPieceReserve)
                 readonly property real inset: designFace.item?.edge === true ? 0 : root.sideSlot
                 x: designFace.boxX + designFace.inset
-                y: designFace.swellShift
+                y: designFace.bandShift
                 width: Math.max(0, designFace.boxWidth - 2 * designFace.inset)
                 height: parent.height
                 opacity: root.heartShown && root.faceTakes ? root.heartUncovered : 0
@@ -2837,7 +2814,7 @@ Item {
             IrisArtwork {
                 id: wingCover
                 x: designFace.boxX + root.wingLead
-                y: Math.round((parent.height - height) / 2) + designFace.swellShift
+                y: Math.round((parent.height - height) / 2) + designFace.bandShift
                 width: root.wingCoverSize
                 height: root.wingCoverSize
                 source: root.songWings ? MediaArtwork.displaySource : ""
@@ -2851,7 +2828,7 @@ Item {
                 id: quietMark
                 readonly property real edge: root.songWings ? root.wingSlot : Math.round(9 * root.d * Math.max(0.6, root.breathing))
                 x: designFace.boxX + designFace.boxWidth - quietMark.edge - root.quietBox
-                y: Math.round((parent.height - height) / 2) + designFace.swellShift
+                y: Math.round((parent.height - height) / 2) + designFace.bandShift
                 z: 6
                 width: root.quietBox
                 height: root.quietBox
@@ -2885,7 +2862,7 @@ Item {
             Item {
                 id: wingTrail
                 x: designFace.boxX + designFace.boxWidth - root.wingLead - root.wingBox
-                y: designFace.swellShift
+                y: designFace.bandShift
                 width: root.wingBox
                 height: parent.height
                 opacity: (root.songWings && root.heartShown ? 1 : 0) * root.heartUncovered
@@ -2942,6 +2919,7 @@ Item {
                             menuToward: root.trayMenuToward
                             draggable: true
                             onCellHover: on => root.hoveredPieces += on ? 1 : -1
+                            onMenuShown: on => root.trayMenus += on ? 1 : -1
                         }
                         IrisBubbleFace {
                             visible: !barPiece.strip
@@ -3002,7 +2980,6 @@ Item {
                 clockScale: root.clockScale
                 clockAccent: root.clockAccent
                 clockStyle: root.clockStyle
-                x: root.zoned && root.notch ? (root.rightEdge ? -root.heartSwell / 2 : root.heartSwell / 2) : 0
                 width: parent.width
                 height: root.zoned ? Math.round(root.heartLength) : parent.height - root.barPieceReserve
                 y: root.zoned ? Math.round(barZones.heartAlong) : root.piecesAtStart ? root.barPieceReserve : 0
@@ -3190,7 +3167,6 @@ Item {
             + ((root.vertical ? extension.targetHeight : extension.targetWidth) - root.originWidth) * extension.presentation)
         x: !extension.anchoredShape ? chassis.x
             : root.pagesHang ? Math.round((root.width - extension.width) / 2)
-            : root.grownPage && root.vertical ? (root.rightEdge ? root.width - extension.reach : -root.grownInset)
             : root.vertical ? (root.rightEdge ? chassis.x - extension.reach : chassis.x + chassis.width)
             : root.extensionX(root.originWidth) + (root.extensionX(extension.targetWidth)
                 - root.extensionX(root.originWidth)) * extension.presentation
@@ -3201,7 +3177,7 @@ Item {
                 ? (root.bottomEdge ? root.height - root.stripHeight - root.floatGap - extension.reach : root.stripHeight + root.floatGap)
             : root.grownPage ? (root.bottomEdge ? root.height - extension.reach : -root.grownInset)
             : root.bottomEdge ? root.height - chassis.bodyHeight - root.seam - extension.reach : chassis.bodyHeight + root.seam
-        width: !extension.anchoredShape ? chassis.width : root.vertical ? extension.reach + root.grownInset : extension.liveWidth
+        width: !extension.anchoredShape ? chassis.width : root.vertical ? extension.reach : extension.liveWidth
         height: !extension.anchoredShape ? chassis.height : root.vertical ? extension.liveWidth : extension.reach + root.grownInset
         radius: root.pagesHang ? IrisStyle.corner(extension.targetRadius)
             : extension.anchoredShape
@@ -3256,7 +3232,7 @@ Item {
                 : root.padding + chassis.topInset - (root.bottomEdge ? 0 : Math.round(Math.max(0, chassis.openH - chassis.bodyHeight)))
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.horizontalCenterOffset: root.vertical && !extension.anchoredShape ? (chassis.leftInset - chassis.rightInset) / 2
-                : root.vertical && root.grownPage ? (root.rightEdge ? -root.grownInset / 2 : root.grownInset / 2) : 0
+                : 0
             width: Math.max(0, root.expandedWidth - root.padding * 2)
             // Incubated: the chassis spring still waits for Loader.Ready, so nothing moves before the page exists.
             active: root.expanded || details.opacity > 0.004 || details.warm

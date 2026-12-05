@@ -1014,7 +1014,7 @@ Scope {
                 readonly property bool islandWants: barWindow.expanded || barWindow.pinned || barWindow.editHere || GlobalStates.widgetEditMode
                     || (islandLoader.item?.feedback ?? false) || (islandLoader.item?.eventShown ?? false)
                     || (islandLoader.item?.morphing ?? false) || stage.cardPresent
-                    || (controlCentreLoader.item?.present ?? false)
+                    || (controlCentreLoader.item?.present ?? false) || (islandLoader.item?.trayMenus ?? 0) > 0
                 readonly property bool islandRevealed: !barWindow.islandAutoHide
                     || barWindow.islandWorkspaceEmpty || barWindow.islandEdgeIntent || barWindow.islandWants
                 // Off the edge the chassis is gone, but its fuse still reaches back onto
@@ -1068,17 +1068,14 @@ Scope {
                     anchors.fill: parent
                     enabled: barWindow.pinned
                     acceptedButtons: Qt.AllButtons
-                    // Only a press off the Island closes it: one on its text or air fell through to here (10-25).
                     function inside(item: Item, x: real, y: real): bool {
                         return item.width > 0 && x >= item.x && x < item.x + item.width && y >= item.y && y < item.y + item.height
                     }
-                    // Across the whole edge (menu bar, shelf) the Island's input spans the screen at the page's height: there
-                    // only its strip and the open body count, so a press beside the page closes it as anywhere else.
                     function onIsland(x: real, y: real): bool {
                         if (!inside(islandInput, x, y)) return false
                         const island = islandLoader.item
                         const body = island?.chassisItem ?? null
-                        if (!body || islandLoader.width <= body.width + 1) return true
+                        if (!body || !(island.fullWidth ?? false)) return true
                         if (y < islandLoader.y + Number(island.stripHeight ?? 0)) return true
                         const at = body.mapToItem(islandInput.parent, 0, 0)
                         return x >= at.x && x < at.x + body.width && y >= at.y && y < at.y + body.height

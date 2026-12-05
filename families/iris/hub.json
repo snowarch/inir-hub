@@ -1,7 +1,15 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.161",
+  "version": "2.33.162",
   "changes": {
+    "2.33.162": [
+      "The bar arranges in place: tap a piece to add it or take it away, carry it along the bar to move it",
+      "A network traffic piece shows upload and download rates on the bar",
+      "A visualizer can play behind a full-width bar: bars, wave or organic",
+      "The shelf Island sits flush with the shelf; the Low and Deep rise are gone",
+      "In a floating shelf the page hangs under the Island, and a click beside it closes it",
+      "The Island stays out while its tray menu is open (#343)"
+    ],
     "2.33.160": [
       "Words this family shares with the rest of the shell read the same everywhere, in every language"
     ],

@@ -74,7 +74,7 @@ Item {
     // The plate it lights keeps the bar's seat (above and below, and at its sides), which may differ from the marks' box.
     property real plateInset: root.contentInset
     property real plateSide: root.plateInset
-    readonly property bool inline: root.lane && ["notifications", "weather", "calendar", "updates", "vitals"].includes(root.kind)
+    readonly property bool inline: root.lane && (["notifications", "weather", "calendar", "updates", "vitals"].includes(root.kind) || root.kind === "visualizer" && !root.radialVisualizer)
     readonly property real laneWidth: root.inline ? Math.max(root.height, (faceLoader.item?.implicitWidth ?? 0) + 2 * Math.round(8 * root.d)) : root.height
     // What this piece opened (its card, its page, the Control Center) is showing: the plate stays lit, as a menu bar item does.
     property bool open: false
@@ -272,7 +272,7 @@ Item {
         Loader {
             id: faceLoader
             anchors.fill: parent
-            sourceComponent: root.inline ? inlineBody : ({
+            sourceComponent: root.inline && root.kind !== "visualizer" ? inlineBody : ({
                 media: mediaBody, timer: timerBody, task: taskBody, record: recordBody, trayApp: trayAppBody,
                 app: appBody, controls: controlsBody, tools: toolsBody, tray: trayBody, sound: soundBody, mic: soundBody,
                 weather: weatherBody, calendar: calendarBody, clock: clockBody, battery: batteryBody, focus: focusBody,
@@ -1008,6 +1008,7 @@ Item {
         Component {
             id: visualizerBody
             Item {
+                implicitWidth: spectrum.implicitWidth
                 ColorQuantizer {
                     id: vizArt
                     source: IrisStyle.visualizerColour === "art" ? MediaArtwork.displaySource : ""
@@ -1016,7 +1017,9 @@ Item {
                 }
                 IrisVisualizer {
                     anchors.centerIn: parent
+                    id: spectrum
                     running: root.playing
+                    scale: root.inline ? 1 : Math.min(1, parent.width / Math.max(1, implicitWidth))
                     // A ring fills the round face; a row sits in it at the height of the other marks.
                     barHeight: Math.round((root.radialVisualizer ? root.width - (8 + 4 * root.absorb) * root.d : 16 * root.d))
                     tint: root.legible(IrisStyle.visualizerTint(IrisStyle.artTintOf(vizArt.colors)), 3)

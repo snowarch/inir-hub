@@ -269,18 +269,32 @@ QtObject {
         { id: "tools", label: "Media and tools", tone: 1, kinds: ["media", "visualizer", "tray", "tools", "focus", "awake", "nightLight",
             "capture", "wallpaper", "power", "anime", "watching"] }
     ]
-    function barGroupOf(kind: string): var { return root.barGroups.find(group => group.kinds.includes(kind)) ?? root.barGroups[1] }
+    // Each copy keeps its own ID when the person moves or removes it. Existing unsuffixed IDs stay valid.
+    function barKind(id: string): string { return id.replace(/^(visualizer|divider):[0-9]+$/, "$1") }
+    function repeatable(kind: string): bool { return kind === "divider" || kind === "visualizer" }
+    function nextBarId(kind: string, placed: var): string {
+        if (!root.repeatable(kind) || !placed.includes(kind)) return kind
+        let copy = 2
+        while (placed.includes(kind + ":" + copy)) copy++
+        return kind + ":" + copy
+    }
+    function barGroupOf(kind: string): var { return root.barGroups.find(group => group.kinds.includes(root.barKind(kind))) ?? root.barGroups[1] }
     function barTone(kind: string): color { return IrisStyle.toneContainer(root.barGroupOf(kind).tone) }
     // What the bar's zones can hold beyond the extras: the Island itself, the focused window and the time as text.
     readonly property var barOwn: [
+        { id: "divider", label: "Divider", description: "" },
+        { id: "leftPanel", label: "Focus panel", description: "Focus panel" },
+        { id: "rightPanel", label: "Today panel", description: "Today panel" },
+        { id: "traffic", label: "Traffic", description: "Network" },
+        { id: "dockApps", label: "Applications", description: "Pinned apps keep their place while open." },
         { id: "island", label: "Island", description: "The clock and whatever is live; always on the bar." },
         { id: "window", label: "Current window", description: "The focused window's app and title." },
         { id: "time", label: "Time", description: "The time as text; the Island then rests without its clock." }
     ]
-    function barLabel(kind: string): string { return root.barOwn.find(piece => piece.id === kind)?.label ?? root.labelOf(kind) }
+    function barLabel(kind: string): string { return root.barOwn.find(piece => piece.id === root.barKind(kind))?.label ?? root.labelOf(root.barKind(kind)) }
     // The glyph that names a piece in a list (Edit Mode's library, the bar's arrangement): the one chosen for it, else
     // its own. A list keeps it still; the bar's face may turn with the piece's state.
-    readonly property var listGlyphs: ({ island: "pill", window: "select_window", time: "nest_clock_farsight_digital",
+    readonly property var listGlyphs: ({ divider: "horizontal_distribute", leftPanel: "left_panel_open", rightPanel: "right_panel_open", traffic: "network_check", dockApps: "apps", island: "pill", window: "select_window", time: "nest_clock_farsight_digital",
         weather: "wb_sunny", notifications: "notifications", controls: "tune", sound: "volume_up", mic: "mic", tools: "timer",
         media: "play_circle", visualizer: "graphic_eq", tray: "widgets", calendar: "calendar_month", clock: "schedule",
         battery: "battery_full", focus: "bedtime", awake: "coffee", nightLight: "nightlight", capture: "screenshot_region",
@@ -288,8 +302,9 @@ QtObject {
         vitals: "monitoring", workspaces: "grid_view", updates: "deployed_code_update", vpn: "vpn_lock",
         shellUpdate: "rocket_launch", anime: "live_tv", watching: "resume" })
     function listGlyph(kind: string): string {
-        const chosen = root.chosenGlyph(kind)
-        return chosen.length > 0 ? chosen : String(root.listGlyphs[kind] ?? "circle")
+        const base = root.barKind(kind)
+        const chosen = root.chosenGlyph(base)
+        return chosen.length > 0 ? chosen : String(root.listGlyphs[base] ?? "circle")
     }
     function dependencyHint(id: string): string {
         if (id === "watching" && !(AnimeWatch.enabled && AnimeWatch.detected)) return ""
@@ -323,7 +338,8 @@ QtObject {
         return String(root.icons.find(entry => entry && entry.kind === kind)?.glyph ?? "")
     }
     function glyphOf(kind: string, stateGlyph: string): string {
-        const chosen = root.chosenGlyph(kind)
+        const base = root.barKind(kind)
+        const chosen = root.chosenGlyph(base)
         if (chosen.length > 0) return chosen
         const state = String(stateGlyph ?? "")
         return state.length > 0 ? state : root.defaultGlyph(kind)

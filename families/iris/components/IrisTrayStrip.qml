@@ -20,6 +20,7 @@ Grid {
     readonly property var items: SystemTray.items.values.filter(item => item && item.id
         && (!(Config.options?.iris?.tray?.hidePassive ?? false) || item.status !== Status.Passive))
     signal cellHover(bool on)
+    signal menuShown(bool on)
 
     columns: root.vertical ? 1 : Math.max(1, root.items.length)
     spacing: Math.round(4 * IrisStyle.density)
@@ -53,7 +54,10 @@ Grid {
                 cursorShape: Qt.PointingHandCursor
                 onHoveredChanged: root.cellHover(hover.hovered)
             }
-            Component.onDestruction: if (hover.hovered) root.cellHover(false)
+            Component.onDestruction: {
+                if (hover.hovered) root.cellHover(false)
+                if (menu.opened) root.menuShown(false)
+            }
             IrisBubbleGrip {
                 id: grip
                 anchors.fill: parent
@@ -92,6 +96,7 @@ Grid {
                 opensToward: root.menuToward
                 title: String(cell.modelData?.tooltipTitle || cell.modelData?.title || cell.modelData?.id || "")
                 icon: cell.modelData ? TrayService.getSafeIcon(cell.modelData) : ""
+                onOpenedChanged: root.menuShown(menu.opened)
             }
             Accessible.role: Accessible.Button
             Accessible.name: String(cell.modelData?.tooltipTitle || cell.modelData?.title || cell.modelData?.id || "")

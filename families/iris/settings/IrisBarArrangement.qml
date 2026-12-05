@@ -31,7 +31,7 @@ Item {
     }
     readonly property var choices: Array.from(root.spec.choices ?? [])
     readonly property var placed: root.zones[0].concat(root.zones[1], root.zones[2])
-    readonly property var rest: root.choices.filter(choice => !root.placed.includes(String(choice.value)))
+    readonly property var rest: root.choices.filter(choice => IrisPieces.repeatable(String(choice.value)) || !root.placed.includes(String(choice.value)))
     readonly property var fixed: Array.from(root.spec.fixed ?? [])
     readonly property bool upright: { Config.revision; return ["left", "right"].includes(String(Config.options?.iris?.bar?.position ?? "top")) }
     readonly property var names: root.upright ? ["Top", "Middle", "Bottom"] : ["Left", "Centre", "Right"]
@@ -56,7 +56,7 @@ Item {
 
     function choiceOf(id: string): var {
         if (id === "|") return { value: id, label: "Space", glyph: "space_bar" }
-        return root.choices.find(choice => String(choice.value) === id) ?? ({ value: id, label: id })
+        return root.choices.find(choice => String(choice.value) === IrisPieces.barKind(id)) ?? ({ value: id, label: id })
     }
     function write(next: var): void { IrisOptions.commit(root.spec, next) }
     function moveTo(fz: int, fi: int, tz: int, ti: int): void {
@@ -78,9 +78,9 @@ Item {
         if (next[z].length > 0) root.refocus(z, next[z][Math.min(i, next[z].length - 1)])
     }
     function add(z: int, id: string): void {
-        if (z < 0 || root.placed.includes(id)) return
+        if (z < 0 || !IrisPieces.repeatable(id) && root.placed.includes(id)) return
         const next = root.zones.map(list => list.slice())
-        next[z].push(id)
+        next[z].push(IrisPieces.nextBarId(id, root.placed))
         root.write(next)
         if (root.rest.length === 0) root.addingTo = -1
     }

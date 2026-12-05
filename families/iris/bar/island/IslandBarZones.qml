@@ -11,6 +11,7 @@ import qs.modules.iris.style
 import qs.modules.iris.components
 import qs.modules.iris.pieces
 import qs.modules.iris.state
+import qs.modules.iris.dock
 import qs.modules.iris.settings
 
 Item {
@@ -78,7 +79,7 @@ Item {
         return IrisPieces.floats(Config.options?.iris?.bubbles, kind)
     }
     function usable(kind: string): bool {
-        if (kind === "island" || kind === "window" || kind === "time" || kind === "|") return true
+        if (kind === "|" || IrisPieces.barOwn.some(piece => piece.id === kind)) return true
         if (kind === "workspaces") return CompositorService.isNiri && !zones.taken(kind)
         return IrisPieces.extraIds.includes(kind) && IrisPieces.available(kind) && !zones.taken(kind)
     }
@@ -87,7 +88,7 @@ Item {
         const out = [zones.start, zones.center, zones.end].map(list => Array.from(list ?? []).filter(kind => {
             const id = String(kind)
             if (id === "|") return true
-            if (seen.includes(id) || !zones.usable(id)) return false
+            if (seen.includes(id) || !zones.usable(IrisPieces.barKind(id))) return false
             seen.push(id)
             return true
         }).filter((kind, i, list) => kind !== "|" || (i > 0 && i < list.length - 1 && list[i - 1] !== "|")))
@@ -184,17 +185,21 @@ Item {
             delegate: Loader {
                 id: entry
                 required property string modelData
-                readonly property bool seated: entry.modelData !== "|" && entry.modelData !== "island"
+                readonly property string kind: IrisPieces.barKind(entry.modelData)
+                readonly property bool seated: entry.kind !== "divider" && entry.modelData !== "|" && entry.modelData !== "island"
                 visible: (item?.implicitWidth ?? 0) > 0.5 && (item?.implicitHeight ?? 0) > 0.5
                 opacity: zones.lifted === entry.modelData ? 0.3 : 1
                 Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                 Seat { entry: entry }
                 Carry { entry: entry }
-                sourceComponent: entry.modelData === "|" ? breathEntry
+                sourceComponent: entry.modelData === "|" || entry.kind === "divider" ? breathEntry
                     : entry.modelData === "island" ? heartSlot
                     : entry.modelData === "workspaces" ? workspacesEntry
                     : entry.modelData === "window" ? windowEntry
                     : entry.modelData === "time" ? timeEntry
+                    : entry.modelData === "traffic" ? trafficEntry
+                    : entry.modelData === "dockApps" ? appsEntry
+                    : ["leftPanel", "rightPanel"].includes(entry.modelData) ? panelEntry
                     : entry.modelData === "tray" && zones.trayApps ? trayEntry : pieceEntry
                 Binding {
                     when: entry.item !== null && entry.item.light !== undefined
@@ -209,7 +214,7 @@ Item {
                     value: group.backdrop
                 }
                 onLoaded: {
-                    entry.item.kind = entry.modelData
+                    entry.item.kind = entry.kind
                     if (entry.modelData === "island") zones.heartItem = entry
                     const next = Object.assign({}, zones.registry)
                     next[entry.modelData] = entry
@@ -259,7 +264,6 @@ Item {
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
         Behavior on color { ColorAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
     }
-    // Over a piece while Customize is open: it is carried by the pointer, and its badge takes it off the bar.
     component Carry: MouseArea {
         id: carry
         required property Loader entry
@@ -291,23 +295,29 @@ Item {
         Rectangle {
             id: badge
             readonly property real side: Math.round(16 * zones.d)
-            visible: zones.lifted === ""
-            x: carry.width - badge.side + Math.round(3 * zones.d)
-            y: zones.vertical ? -Math.round(3 * zones.d) : zones.seatInset - Math.round(5 * zones.d)
+            readonly property real lead: zones.vertical ? (carry.entry.parent?.x ?? 0) + carry.entry.x
+                : (carry.entry.parent?.y ?? 0) + carry.entry.y - zones.laneTop
+            visible: zones.lifted === "" && (carry.containsMouse || badgeArea.containsMouse)
+            x: zones.vertical ? Math.min(carry.width - badge.side + Math.round(3 * zones.d), zones.width - badge.lead - badge.side - 1)
+                : carry.width - badge.side + Math.round(3 * zones.d)
+            y: zones.vertical ? -Math.round(3 * zones.d) : Math.max(1 - badge.lead, zones.seatInset - Math.round(5 * zones.d))
             width: badge.side
             height: badge.side
-            radius: badge.side / 2
-            color: badgeArea.containsMouse ? IrisStyle.fillHoverOf(IrisStyle.text) : IrisStyle.surfaceHighestOpaque
+            radius: IrisStyle.capsule(badge.side)
+            color: IrisStyle.danger
+            border.width: Math.max(1, Math.round(zones.d))
+            border.color: IrisStyle.bodySurface
             MaterialSymbol {
                 anchors.centerIn: parent
                 text: "remove"
+                fill: 1
                 iconSize: Math.round(12 * zones.d)
-                color: IrisStyle.text
+                color: IrisStyle.onTint
             }
             MouseArea {
                 id: badgeArea
                 anchors.fill: parent
-                anchors.margins: -Math.round(3 * zones.d)
+                anchors.margins: -Math.round(4 * zones.d)
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: zones.place(carry.kind, -1, "")
@@ -316,6 +326,32 @@ Item {
             }
         }
     }
+    Loader {
+        id: spectrum
+        readonly property string mode: String(Config.options?.iris?.bar?.spectrum ?? "off")
+        active: zones.shelf && zones.visible && zones.island.playing && ["bars", "wave", "organic"].includes(mode)
+            && !GameMode.visualizersSuppressed && IrisStyle.motionEnabled
+        anchors.centerIn: parent
+        width: zones.vertical ? zones.height : zones.width
+        height: zones.lane
+        rotation: zones.vertical ? 90 : 0
+        sourceComponent: AudioVisualizerLayer {
+            active: true
+            CavaProcess { id: samples; active: spectrum.active }
+            points: samples.points
+            normalizationCeiling: samples.normalizationCeiling
+            visualizerType: spectrum.mode
+            spectrumColor: IrisStyle.visualizerTint(zones.island.artTint)
+            spectrumColors: [spectrumColor, IrisStyle.secondaryAccent]
+            spectrumOpacity: 0.28
+            organicOpacity: spectrumOpacity
+            barSpacing: zones.d * 2
+            barRadius: IrisStyle.radiusChip
+            pixelsPerBar: zones.d * 12
+            waveMode: "line"
+        }
+    }
+
     GroupPlate { group: startGroup }
     GroupPlate { group: endGroup }
 
@@ -389,8 +425,15 @@ Item {
         id: breathEntry
         Item {
             property string kind: ""
-            implicitWidth: zones.vertical ? 1 : zones.gap * 2
-            implicitHeight: zones.vertical ? zones.gap * 2 : 1
+            implicitWidth: zones.vertical ? zones.faceBox : zones.gap * 2
+            implicitHeight: zones.vertical ? zones.gap * 2 : zones.faceBox
+            Rectangle {
+                anchors.centerIn: parent
+                visible: parent.kind === "divider"
+                width: zones.vertical ? zones.faceBox * 0.55 : 1
+                height: zones.vertical ? 1 : zones.faceBox * 0.55
+                color: IrisStyle.hairlineStrong
+            }
         }
     }
 
@@ -400,6 +443,100 @@ Item {
             property string kind: ""
             implicitWidth: zones.vertical ? zones.thickness : zones.heartLength
             implicitHeight: zones.vertical ? zones.heartLength : zones.thickness
+        }
+    }
+
+    Component {
+        id: panelEntry
+        IrisIconButton {
+            property string kind: ""
+            property bool light: false
+            foreground: light ? IrisStyle.inkOnLight : IrisStyle.text
+            tooltip: Accessible.name
+            materialIcon: IrisPieces.listGlyph(kind)
+            implicitWidth: zones.pieceSize
+            implicitHeight: zones.pieceSize
+            Accessible.name: Translation.tr(IrisPieces.barLabel(kind))
+            onClicked: {
+                if (kind === "leftPanel") GlobalStates.toggleSidebarLeft(zones.screenName)
+                else GlobalStates.toggleSidebarRight(zones.screenName)
+            }
+        }
+    }
+
+    Component {
+        id: trafficEntry
+        Item {
+            id: rates
+            property string kind: ""
+            property bool light: false
+            implicitWidth: zones.vertical ? zones.pieceSize : column.implicitWidth + 2 * Math.round(10 * zones.d)
+            implicitHeight: zones.vertical ? column.implicitHeight + 2 * Math.round(8 * zones.d) : zones.pieceSize
+            NetworkTraffic { id: traffic; active: rates.visible }
+            TextMetrics { id: widest; font: up.font; text: zones.vertical ? "↑ 999.9M" : "↑ 999.9 MB/s" }
+            component Rate: IrisText {
+                width: widest.width
+                horizontalAlignment: Text.AlignRight
+                color: rates.light ? IrisStyle.inkOnLight : IrisStyle.text
+                font.pixelSize: IrisStyle.typeFootnote
+                font.features: ({ "tnum": 1 })
+            }
+            Column {
+                id: column
+                anchors.centerIn: parent
+                Rate { id: up; text: "↑ " + traffic.formatRate(traffic.uploadBytesPerSecond, zones.vertical) }
+                Rate { text: "↓ " + traffic.formatRate(traffic.downloadBytesPerSecond, zones.vertical) }
+            }
+        }
+    }
+
+    Component {
+        id: appsEntry
+        Flickable {
+            id: apps
+            property string kind: ""
+            readonly property real limit: zones.length / 4
+            implicitWidth: zones.vertical ? zones.pieceSize : Math.min(limit, buttons.implicitWidth)
+            implicitHeight: zones.vertical ? Math.min(limit, buttons.implicitHeight) : zones.pieceSize
+            contentWidth: buttons.implicitWidth
+            contentHeight: buttons.implicitHeight
+            clip: true
+            readonly property string sortingConsumer: "irisBarApps:" + zones.screenName
+            Component.onCompleted: CompositorService.setSortingConsumer(sortingConsumer, true)
+            Component.onDestruction: CompositorService.setSortingConsumer(sortingConsumer, false)
+            Grid {
+                id: buttons
+                rows: zones.vertical ? Math.max(1, appRows.count) : 1
+                flow: Grid.TopToBottom
+                Repeater {
+                    id: appRows
+                    model: IrisDockOrder.entries.filter(app => app.appId !== "SEPARATOR")
+                    MouseArea {
+                        id: button
+                        required property var modelData
+                        width: zones.pieceSize
+                        height: width
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        Accessible.role: Accessible.Button
+                        Accessible.name: modelData.appId
+                        onClicked: IrisDockOrder.activate(modelData)
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: IrisStyle.capsule(height)
+                            color: button.containsMouse ? IrisStyle.fillHover : "transparent"
+                        }
+                        SmartAppIcon {
+                            anchors.centerIn: parent
+                            icon: IrisPieces.appIcon(button.modelData.appId)
+                            fallback: "application-x-executable"
+                            iconSize: Math.round(zones.faceBox * 0.72)
+                            width: iconSize
+                            height: iconSize
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -470,6 +607,7 @@ Item {
                 vertical: zones.vertical
                 screenName: zones.screenName
                 menuToward: zones.island.trayMenuToward
+                onMenuShown: on => zones.island.trayMenus += on ? 1 : -1
             }
         }
     }
