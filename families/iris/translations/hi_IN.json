@@ -1,4 +1,6 @@
 {
+  "Arrange on the bar": "बार पर व्यवस्थित करें",
+  "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "हर घटक को उसकी जगह बदलने के लिए बार पर खींचें। हटाने के लिए उसे बार से बाहर खींचें या उसका बैज दबाएँ।",
   "%1 pieces on the bar. Tap one to add it or take it away; carry one along the bar to move it.": "बार पर %1 टुकड़े हैं। किसी एक पर टैप करके उसे जोड़ें या हटाएँ; उसे बार के साथ खींचकर ले जाएँ।",
   "1 piece on the bar. Tap one to add it or take it away; carry one along the bar to move it.": "बार पर 1 टुकड़ा है। उसे जोड़ने या हटाने के लिए टैप करें; उसे बार के साथ खींचकर ले जाएँ।",
   "Take %1 off the bar": "%1 को बार से हटाएँ",

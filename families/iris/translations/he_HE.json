@@ -1,4 +1,6 @@
 {
+  "Arrange on the bar": "סידור בסרגל",
+  "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "יש לגרור כל פריט לאורך הסרגל כדי להזיז אותו. כדי להסיר פריט, יש לגרור אותו מחוץ לסרגל או ללחוץ על התג שלו.",
   "%1 pieces on the bar. Tap one to add it or take it away; carry one along the bar to move it.": "%1 רכיבים על הסרגל. הקישו על רכיב כדי להוסיף או להסיר אותו; גררו רכיב לאורך הסרגל כדי להזיז אותו.",
   "1 piece on the bar. Tap one to add it or take it away; carry one along the bar to move it.": "רכיב אחד על הסרגל. הקישו עליו כדי להוסיף או להסיר אותו; גררו אותו לאורך הסרגל כדי להזיז.",
   "Take %1 off the bar": "הסר את %1 מהסרגל",

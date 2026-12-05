@@ -1,4 +1,6 @@
 {
+  "Arrange on the bar": "バー上で並べ替え",
+  "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "パーツをバーに沿ってドラッグすると移動できます。取り除くには、バーの外へドラッグするか、パーツのバッジを押します。",
   "%1 pieces on the bar. Tap one to add it or take it away; carry one along the bar to move it.": "バーには%1個のパーツがあります。タップして追加または削除します。バー上でドラッグすると移動できます。",
   "1 piece on the bar. Tap one to add it or take it away; carry one along the bar to move it.": "バーには1個のパーツがあります。タップして追加または削除します。バー上でドラッグすると移動できます。",
   "Take %1 off the bar": "%1 をバーから外す",

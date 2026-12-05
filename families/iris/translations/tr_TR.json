@@ -1,4 +1,6 @@
 {
+  "Arrange on the bar": "Çubukta düzenle",
+  "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "Her parçayı taşımak için çubuk boyunca sürükle. Kaldırmak için çubuğun dışına sürükle veya rozetine bas.",
   "%1 pieces on the bar. Tap one to add it or take it away; carry one along the bar to move it.": "Çubukta %1 parça var. Eklemek ya da çıkarmak için birine dokunun; taşımak için birini çubuk boyunca sürükleyin.",
   "1 piece on the bar. Tap one to add it or take it away; carry one along the bar to move it.": "Çubukta 1 parça var. Eklemek ya da çıkarmak için dokunun; taşımak için çubuk boyunca sürükleyin.",
   "Take %1 off the bar": "%1 çubuktan kaldır",

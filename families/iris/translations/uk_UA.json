@@ -1,4 +1,6 @@
 {
+  "Arrange on the bar": "Упорядкувати на панелі",
+  "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "Перетягніть елемент уздовж панелі, щоб перемістити його. Щоб прибрати елемент, перетягніть його за межі панелі або натисніть на його значок.",
   "%1 pieces on the bar. Tap one to add it or take it away; carry one along the bar to move it.": "На панелі %1 елементів. Натисніть на елемент, щоб додати його або прибрати; перетягніть елемент уздовж панелі, щоб перемістити.",
   "1 piece on the bar. Tap one to add it or take it away; carry one along the bar to move it.": "На панелі 1 елемент. Натисніть на нього, щоб додати або прибрати; перетягніть його вздовж панелі, щоб перемістити.",
   "Take %1 off the bar": "Прибрати %1 з панелі",

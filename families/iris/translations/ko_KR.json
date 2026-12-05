@@ -1,4 +1,6 @@
 {
+  "Arrange on the bar": "바에서 배치하기",
+  "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "항목을 바를 따라 끌어서 위치를 바꾸세요. 제거하려면 바 밖으로 끌거나 항목의 배지를 누르세요.",
   "%1 pieces on the bar. Tap one to add it or take it away; carry one along the bar to move it.": "바에 %1개 항목이 있습니다. 하나를 탭하면 추가하거나 뺄 수 있고, 바를 따라 끌면 옮길 수 있습니다.",
   "1 piece on the bar. Tap one to add it or take it away; carry one along the bar to move it.": "바에 항목 1개가 있습니다. 탭하면 추가하거나 뺄 수 있고, 바를 따라 끌면 옮길 수 있습니다.",
   "Take %1 off the bar": "바에서 %1 빼기",
