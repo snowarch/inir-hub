@@ -7,11 +7,11 @@ Center. Everything here is set in **Waffle Settings**, which opens with **Super+
 
 ## On your screen
 
-- **Taskbar**: along the bottom, or the top. **Waffle Settings › Taskbar** sets its icons, the clock, Desktop Peek and
-  the update badge.
+- **Taskbar**: floats along the bottom by default and can sit along the top. **Waffle Settings › Personalization › Taskbar**
+  sets its icons, the clock, Desktop Peek and the update badge.
 - **Start menu**: one sheet with a round search, your pinned tiles and the apps open now as cards. Click a card to go
   back to that window. Files and Settings sit next to Power. **All apps** lists every app from A to Z: click a letter
-  to jump through the alphabet, right-click an app to pin it to the taskbar. **Waffle Settings › Waffle Style › Start
+  to jump through the alphabet, right-click an app to pin it to the taskbar. **Waffle Settings › Personalization › Waffle Style › Start
   Menu** sets its layout.
 - **Action Center**: wide pills that show the state of each toggle, and thick volume and brightness bars that fill with
   your accent. Night Light sits next to brightness.
@@ -32,8 +32,7 @@ Center. Everything here is set in **Waffle Settings**, which opens with **Super+
 
 ## Where things are in Waffle Settings
 
-Groups are listed on the left: Home, System, Personalization, Windows & layout, Devices, Keyboard & shortcuts, AI and
-Hub; a group opens on a card for each of its pages, and your name at the bottom opens About. The bar at the top says
+Groups are listed on the left. Open a group to see a card for each page, or choose About at the bottom. The bar at the top says
 where you are: click a step of the path to go up, and click the bar, start typing or press **Ctrl+F** to search every
 option. **Backspace**, **Alt+Left** or the mouse's back button go back; **Ctrl+PageDown** and **Ctrl+PageUp** move
 between groups.
@@ -49,6 +48,6 @@ between groups.
 
 ## Its looks
 
-**Waffle Settings › Themes** picks the colour theme. Waffle keeps its own layouts; with **Take style from Material**
+**Waffle Settings › Personalization › Themes** picks the colour theme. Waffle keeps its own layouts. With **Take style from Material**
 on (the default) it also wears Material's global style (Aurora or Liquid glass, Angel, Editorial type...) and its transparency,
 chosen right below. Switch it off and Waffle is plain Fluent whatever Material uses. Colours follow the wallpaper unless you pick a theme: [Colours and themes](THEMING_PRESETS.md).
