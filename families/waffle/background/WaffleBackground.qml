@@ -19,10 +19,13 @@ import Quickshell.Wayland
 Variants {
     id: root
     model: Quickshell.screens
+    /// Waffle's desktop while Waffle is worn.
     property IpcHandler editIpc: IpcHandler {
         target: "waffleDesktop"
         enabled: Config.options?.panelFamily === "waffle"
+        /// Start arranging the desktop's widgets (Edit Mode).
         function arrange(): void { GlobalStates.setWidgetEditMode(true) }
+        /// Open or close the Widgets board.
         function board(): void { WaffleState.widgetsOpen = !WaffleState.widgetsOpen }
     }
 
