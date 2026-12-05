@@ -357,7 +357,7 @@ Item {
                     bottomPadding: PrismTheme.dp(4)
                     leftPadding: PrismTheme.dp(10)
                     text: Translation.tr("Pinned")
-                    color: PrismTheme.ink
+                    color: PrismTheme.ink2
                     font.pixelSize: PrismTheme.small
                     font.weight: Font.Bold
                 }
@@ -368,6 +368,7 @@ Item {
                         required property var modelData
                         width: pinned.width
                         glyph: modelData.glyph
+                        tone: PrismModel.hueOf(String(modelData.page ?? ""))
                         text: Translation.tr(modelData.label)
                         trailing: "close"
                         onFocused: { revealLater.stop(); root.reveal(pinLine, 0) }
