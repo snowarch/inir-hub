@@ -3,7 +3,19 @@ import qs.modules.shared.background.widgets
 import qs.modules.waffle.looks
 
 WidgetLook {
-    density: 1
+    density: Lattice.scale
+    labelSize: Lattice.body
+    metaSize: Lattice.caption
+    valueSize: Lattice.body
+    sheetTitleSize: Lattice.subtitle
+    tagFill: Lattice.sheet
+    tagInk: Lattice.text
+    tagHover: Lattice.fillHover
+    onAccentContainer: Lattice.onAccent
+    function rowFill(hovered: bool): color { return hovered ? Lattice.fillHover : Lattice.fill }
+    function chipRadius(height: real): real { return Math.min(height / 2, Lattice.radiusControl) }
+    function chipInk(selected: bool): color { return selected ? Lattice.onAccent : Lattice.text }
+    function chipFill(selected: bool, hovered: bool): color { return selected ? Lattice.accent : hovered ? Lattice.fillHover : Lattice.fill }
     function cardRadius(widget: var): real { return Lattice.radiusPanel }
     function controlRadius(widget: var): real { return Lattice.radiusControl }
     function plateColor(widget: var): color { return Lattice.sheet }

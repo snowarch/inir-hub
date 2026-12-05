@@ -29,7 +29,7 @@ Rectangle {
     readonly property real endPad: root.floating ? Looks.dp(6) : 0
     readonly property real _screenW: panelScreen?.width ?? Quickshell.screens[0]?.width ?? 1920
     readonly property real _screenH: panelScreen?.height ?? Quickshell.screens[0]?.height ?? 1080
-    color: root.glassActive ? "transparent" : Looks.colors.bg0
+    color: root.glassActive ? "transparent" : Lattice.sheet
     clip: true
     radius: root.floating ? Looks.radius.large : 0
     implicitHeight: Looks.scaledBar(48, panelScreen)
@@ -94,15 +94,21 @@ Rectangle {
 
     // Glass background for aurora/angel styles
     GlassBackground {
+        liquid: Lattice.liquid
+        forceNeutralMaterial: !Lattice.inheritedGlass
         anchors.fill: parent
         visible: root.glassActive && !Looks.gameModeMinimal
         compositorBacked: root.nativeBlurActive
+        forceBackdrop: !root.nativeBlurActive && Lattice.backdrop !== "off"
+        wallpaperBackdropEnabled: Lattice.backdrop !== "off"
         radius: root.radius
+        fallbackColor: Lattice.sheet
+        overlayColor: Lattice.sheet
         screenX: Looks.barGap
         screenY: root.barAtBottom ? (root._screenH - root.height - Looks.barGap) : Looks.barGap
         screenWidth: root._screenW
         screenHeight: root._screenH
-        auroraTransparency: Appearance.aurora.overlayTransparentize
+        auroraTransparency: Lattice.inheritedGlass ? Appearance.aurora.overlayTransparentize : Lattice.veilStrength
     }
 
     Rectangle {

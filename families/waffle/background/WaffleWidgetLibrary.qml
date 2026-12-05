@@ -45,8 +45,14 @@ Rectangle {
             words: DesktopWidgetRegistry.customWords(entry)
         })) : [])
     readonly property var inspected: DesktopEditStage.inspected?.output === root.outputName ? DesktopEditStage.inspected.widget : null
-    onVisibleChanged: if (!visible) { GlobalStates.widgetSearchText = ""; root.inspected?.closeQuickControls() }
-    Component.onCompleted: DesktopEditStage.setSheetHost(root.outputName, true)
+    onVisibleChanged: {
+        DesktopEditStage.setSheetHost(root.outputName, visible)
+        if (!visible) {
+            GlobalStates.widgetSearchText = ""
+            root.inspected?.closeQuickControls()
+        }
+    }
+    Component.onCompleted: DesktopEditStage.setSheetHost(root.outputName, root.visible)
     Component.onDestruction: DesktopEditStage.setSheetHost(root.outputName, false)
 
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }

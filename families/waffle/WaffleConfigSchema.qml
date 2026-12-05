@@ -197,6 +197,9 @@ JsonObject {
         property string locale: ""
     }
     property JsonObject theming: JsonObject {
+        property string material: "mica"
+        property string accent: "wallpaper"
+        property string customAccent: "#0078D4"
         property bool useMaterialColors: true // Use Material ii colors instead of W11 grey
         property bool styleFromMaterial: true // wear Material's global style and transparency (Settings: Take style from Material)
         property JsonObject font: JsonObject {

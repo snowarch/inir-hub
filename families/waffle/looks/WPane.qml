@@ -42,6 +42,8 @@ Item {
         border.color: Lattice.strokeSurface
 
         GlassBackground {
+            liquid: Lattice.liquid
+            forceNeutralMaterial: !Lattice.inheritedGlass
             anchors.fill: parent
             visible: root.visible && root.glassActive
             radius: parent.radius
@@ -50,7 +52,7 @@ Item {
             wallpaperBackdropEnabled: Lattice.backdrop !== "off"
             fallbackColor: Lattice.neutral(Lattice.dark ? 0.16 : 0.975, 1)
             overlayColor: Lattice.neutral(Lattice.dark ? 0.14 : 0.96, 1)
-            auroraTransparency: Appearance.aurora.popupTransparentize
+            auroraTransparency: Lattice.veilStrength
             followWindow: root.followWindow
             screenX: root.screenX
             screenY: root.screenY

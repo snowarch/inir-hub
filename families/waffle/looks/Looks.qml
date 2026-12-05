@@ -18,7 +18,7 @@ Singleton {
     property string iconsPath: Quickshell.shellPath("modules/waffle/assets/icons/fluent")
     property bool dark: Appearance.m3colors.darkmode
     readonly property bool styleFromMaterial: Config.options?.waffles?.theming?.styleFromMaterial ?? true
-    readonly property string materialStyle: Appearance.globalStyle
+    readonly property string materialStyle: root.styleFromMaterial ? Appearance.globalStyle : "waffle"
     readonly property bool auroraEverywhere: root.materialStyle === "aurora" || root.materialStyle === "angel"
     readonly property bool angelEverywhere: root.materialStyle === "angel"
     readonly property bool inirEverywhere: root.materialStyle === "inir"
@@ -43,7 +43,7 @@ Singleton {
     }
     readonly property real fontScale: (Config.options?.waffles?.theming?.font?.scale ?? 1.0) * Appearance.fontSizeScale
 
-    readonly property bool transparencyEnabled: Appearance.styleConfig?.transparency?.enable ?? false
+    readonly property bool transparencyEnabled: root.styleFromMaterial && (Appearance.styleConfig?.transparency?.enable ?? false)
     property real backgroundTransparency: root.auroraEverywhere
         ? Math.max(Appearance.backgroundTransparency ?? 0, root.glassActive ? 0.12 : 0)
         : (transparencyEnabled ? 0.13 : 0)
@@ -304,15 +304,15 @@ Singleton {
         property color danger: Appearance.m3colors.m3error ?? "#C42B1C"
         property color dangerActive: Qt.darker(danger, 1.1)
         property color warning: Appearance.m3colors.m3tertiary ?? "#FF9900"
-        property color accent: Appearance.colors.colPrimary
-        property color accentHover: Appearance.colors.colPrimaryHover
-        property color accentActive: Appearance.colors.colPrimaryActive
+        property color accent: Lattice.accent
+        property color accentHover: Lattice.accentHover
+        property color accentActive: Lattice.accentPressed
         property color accentUnfocused: root.useMaterial 
             ? (root.glassActive ? colors.subfg : Appearance.colors.colOutline)
             : (root.dark ? root.darkColors.accentUnfocused : root.lightColors.accentUnfocused)
-        property color accentFg: ColorUtils.isDark(accent) ? "#FFFFFF" : "#000000"
-        property color selection: Appearance.colors.colPrimaryContainer
-        property color selectionFg: Appearance.colors.colOnPrimaryContainer
+        property color accentFg: Lattice.onAccent
+        property color selection: Lattice.accentQuiet
+        property color selectionFg: Lattice.text
         property color rim: ColorUtils.applyAlpha("#FFFFFF", root.dark ? 0.09 : 0.75) // literal: light caught by the glass edge
         property color ring: ColorUtils.applyAlpha("#000000", root.dark ? 0.42 : 0.10) // literal: the hairline that separates glass from the wallpaper
         property color accentWash: ColorUtils.applyAlpha(accent, root.dark ? 0.16 : 0.12)
@@ -322,10 +322,10 @@ Singleton {
     radius: QtObject {
         id: radius
         property int none: 0
-        property int small: root.dp(4)
-        property int medium: root.dp(7)
-        property int large: root.editorialEverywhere ? root.dp(Appearance.editorial.radius) : root.dp(14)
-        property int xLarge: root.dp(20)
+        property int small: Lattice.radiusSmall
+        property int medium: Lattice.radiusControl
+        property int large: Lattice.radiusPanel
+        property int xLarge: Lattice.radiusPanel + Lattice.space2
         property int pill: 9999
     }
 

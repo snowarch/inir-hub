@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Window
 import qs
 import qs.modules.common
 import qs.modules.shared.background.edit
@@ -16,13 +17,22 @@ Item {
     property real topInset: 0
     required property var canvas
     property bool libraryOpen: width >= Lattice.s(720)
+    readonly property bool compact: width < Lattice.s(760)
     readonly property bool searching: shelf.searching
+        || (root.Window.window?.activeFocusItem?.cursorPosition !== undefined)
+    Component.onCompleted: DesktopEditStage.setHost(root.outputName, true)
+    function toggleGrid(): void {
+        Config.setNestedValue("background.widgets.editGrid.snap", !(Config.options?.background?.widgets?.editGrid?.snap ?? true))
+    }
     function focusSearch(): void { root.libraryOpen = true; shelf.focusSearch() }
     property real shelfProgress: libraryOpen ? 1 : 0
-    Behavior on shelfProgress { NumberAnimation { duration: Looks.effectiveDuration(200); easing.type: Easing.OutCubic } }
+    Behavior on shelfProgress { NumberAnimation { duration: Lattice.calm; easing.type: Easing.OutCubic } }
     readonly property real reserveRight: (shelf.width + Looks.dp(14)) * shelfProgress
     onReserveRightChanged: DesktopEditStage.setAside(outputName, 0, reserveRight)
-    Component.onDestruction: DesktopEditStage.setAside(outputName, 0, 0)
+    Component.onDestruction: {
+        DesktopEditStage.setAside(outputName, 0, 0)
+        DesktopEditStage.setHost(outputName, false)
+    }
     function handleEscape(): bool {
         if (shelf.inspected !== null) { shelf.inspected.closeQuickControls(); return true }
         if (shelf.searching) { shelf.escapeSearch(); return true }
@@ -46,7 +56,7 @@ Item {
         id: toolbar
         anchors.horizontalCenter: parent.horizontalCenter
         y: root.topInset + Looks.dp(12) - (1 - root.presentation) * height
-        width: actions.implicitWidth + Looks.dp(16)
+        width: Math.min(root.width - Lattice.space5 * 2, actions.implicitWidth + Lattice.space5)
         height: actions.implicitHeight + Looks.dp(12)
         radius: Lattice.radiusPanel
         color: Lattice.sheet
@@ -59,28 +69,46 @@ Item {
             spacing: Looks.dp(4)
 
             LButton {
-                text: Translation.tr("Widgets")
+                text: root.compact ? "" : Translation.tr("Widgets")
+                tip: Translation.tr("Widgets")
                 icon: "board"
                 checkable: true
                 checked: root.libraryOpen
                 onClicked: root.libraryOpen = !root.libraryOpen
             }
             LButton {
-                text: Translation.tr("Undo")
+                kind: "subtle"
+                icon: "arrow-undo"
+                tip: Translation.tr("Undo")
                 enabled: DesktopEditHistory.undoStack.length > 0
                 onClicked: DesktopEditHistory.undo()
             }
             LButton {
-                text: Translation.tr("Redo")
+                kind: "subtle"
+                icon: "arrow-redo"
+                tip: Translation.tr("Redo")
                 enabled: DesktopEditHistory.redoStack.length > 0
                 onClicked: DesktopEditHistory.redo()
             }
             LButton {
-                text: Translation.tr("Cancel")
+                kind: "subtle"
+                icon: "grid"
+                checkable: true
+                checked: Config.options?.background?.widgets?.editGrid?.snap ?? true
+                tip: Translation.tr("Snap to grid")
+                onClicked: root.toggleGrid()
+            }
+            LButton {
+                kind: "subtle"
+                text: root.compact ? "" : Translation.tr("Cancel")
+                icon: "dismiss"
+                tip: Translation.tr("Cancel")
                 onClicked: DesktopEditHistory.cancel()
             }
             LButton {
-                text: DesktopEditHistory.exitPending ? Translation.tr("Save") : Translation.tr("Done")
+                text: root.compact ? "" : DesktopEditHistory.exitPending ? Translation.tr("Save") : Translation.tr("Done")
+                tip: Translation.tr("Done")
+                icon: "checkmark"
                 kind: "accent"
                 onClicked: DesktopEditHistory.finish()
             }
@@ -115,7 +143,7 @@ Item {
         anchors.bottom: parent.bottom
         anchors.topMargin: Looks.dp(10)
         anchors.rightMargin: Looks.dp(14)
-        anchors.bottomMargin: Looks.dp(52)
+        anchors.bottomMargin: Lattice.barBottom ? Lattice.barReach + Lattice.space3 : Lattice.space5
         width: Math.min(parent.width * 0.44, Lattice.s(366))
         visible: root.shelfProgress > 0
         opacity: root.shelfProgress

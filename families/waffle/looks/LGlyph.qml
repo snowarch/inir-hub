@@ -9,7 +9,7 @@ Item {
     property real size: Lattice.iconSize
     property color color: Lattice.text
     property bool filled: false
-    readonly property string fluent: Glyphs.resolve(root.text)
+    readonly property string fluent: Glyphs.resolve(root.text) || (Lattice.hasFilled(root.text) ? root.text : "")
 
     implicitWidth: root.size
     implicitHeight: root.size

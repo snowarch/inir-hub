@@ -60,6 +60,8 @@ Item {
         bottomLeftRadius: Math.min(root.bottomLeftRadius, root.fit)
         bottomRightRadius: Math.min(root.bottomRightRadius, root.fit)
         GlassBackground {
+            liquid: Lattice.liquid
+            forceNeutralMaterial: !Lattice.inheritedGlass
             anchors.fill: parent
             visible: root.glass && root.visible
             radius: root.fit
@@ -69,6 +71,7 @@ Item {
             wallpaperBackdropEnabled: Lattice.backdrop !== "off"
             fallbackColor: Lattice.neutral(Lattice.dark ? 0.17 : 0.975, 1)
             overlayColor: fallbackColor
+            auroraTransparency: Lattice.veilStrength
         }
         border.width: root.outlined ? 1 : 0
         border.color: root.outline

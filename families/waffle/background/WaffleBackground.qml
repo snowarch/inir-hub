@@ -122,12 +122,12 @@ Variants {
             && (GlobalStates.focusedScreen?.name ?? panelRoot.outputName) === panelRoot.outputName
         WlrLayershell.keyboardFocus: PolkitService.active ? WlrKeyboardFocus.None : panelRoot.ownsEditFocus ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         onEditingChanged: {
-            if (panelRoot.ownsEditFocus) {
+            if (panelRoot.editing)
                 DesktopEditStage.look = (Lattice.dark ? "dark-" : "light-") + "waffle"
-                DesktopEditStage.park(panelRoot.outputName)
-            }
-            else if (!panelRoot.editing) DesktopEditStage.unpark()
+            else
+                DesktopEditStage.unpark()
         }
+        onOwnsEditFocusChanged: if (panelRoot.ownsEditFocus) DesktopEditStage.park(panelRoot.outputName)
         Component.onDestruction: if (panelRoot.editProgress > 0) {
             DesktopEditStage.setStage(panelRoot.outputName, 0, 0, 0)
             DesktopEditStage.unpark()

@@ -16,20 +16,22 @@ Singleton {
     readonly property var bar: Config.options?.waffles?.bar ?? ({})
 
     readonly property bool dark: Appearance.m3colors.darkmode
-    readonly property string material: ["acrylic", "mica", "solid"].includes(root.theming.material) ? root.theming.material : "acrylic"
+    readonly property string material: ["acrylic", "mica", "solid"].includes(root.theming.material) ? root.theming.material : "mica"
     readonly property bool followsGlobal: root.theming.styleFromMaterial ?? true
     readonly property bool liquid: root.followsGlobal && Appearance.liquidEverywhere
-    readonly property bool glass: root.followsGlobal && (Appearance.auroraEverywhere || Appearance.angelEverywhere)
+    readonly property bool inheritedGlass: root.followsGlobal && (Appearance.auroraEverywhere || Appearance.angelEverywhere)
     readonly property string backdrop: Appearance.blurBackendFor("waffle", Appearance.blurTopology.roundedRectangle)
-    readonly property bool blurs: (root.glass || root.material === "acrylic") && root.backdrop === "compositor"
+    readonly property bool glass: root.inheritedGlass || root.material === "acrylic"
+    readonly property bool blurs: root.glass && root.backdrop === "compositor"
+    readonly property real veilStrength: root.inheritedGlass ? Appearance.aurora.popupTransparentize : 0.30
     readonly property bool motion: Appearance.animationsEnabled
 
     readonly property string accentSource: ["wallpaper", "syrup", "custom"].includes(root.theming.accent) ? root.theming.accent : "wallpaper"
-    readonly property color customAccent: /^#[0-9a-fA-F]{6}$/.test(String(root.theming.customAccent ?? "")) ? root.theming.customAccent : "#D08A2E"
+    readonly property color customAccent: /^#[0-9a-fA-F]{6}$/.test(String(root.theming.customAccent ?? "")) ? root.theming.customAccent : "#0078D4"
     readonly property color seed: root.accentSource === "custom" ? root.customAccent
-        : root.accentSource === "syrup" ? "#D08A2E" : Appearance.m3colors.m3primary
+        : root.accentSource === "syrup" ? "#D08A2E" : Appearance.colors.colPrimary
     readonly property real hue: Math.max(0, root.seed.hslHue)
-    readonly property real tint: root.material === "solid" ? 0 : Math.min(root.seed.hslSaturation, root.dark ? 0.14 : 0.22)
+    readonly property real tint: !root.inheritedGlass && root.material === "solid" ? 0 : Math.min(root.seed.hslSaturation, root.dark ? 0.14 : 0.22)
 
     function clamp(value: real, low: real, high: real): real { return Math.max(low, Math.min(high, value)) }
     function neutral(lightness: real, alpha: real): color { return Qt.hsla(root.hue, root.tint, lightness, alpha ?? 1) }

@@ -160,6 +160,8 @@ Loader {
 
         // Its own children are the menu (children: below), so the glass sits beside it, moving with it.
         GlassBackground {
+            liquid: Lattice.liquid
+            forceNeutralMaterial: !Lattice.inheritedGlass
             z: 1
             x: realContent.x
             y: realContent.y
@@ -169,9 +171,13 @@ Loader {
             scale: realContent.scale
             visible: Looks.glassActive
             compositorBacked: popupWindow.nativeBlurActive
+            forceBackdrop: !popupWindow.nativeBlurActive && Lattice.backdrop !== "off"
+            wallpaperBackdropEnabled: Lattice.backdrop !== "off"
             radius: realContent.radius
+            fallbackColor: Lattice.sheet
+            overlayColor: Lattice.sheet
             followWindow: true
-            auroraTransparency: Appearance.aurora.overlayTransparentize
+            auroraTransparency: Lattice.inheritedGlass ? Appearance.aurora.overlayTransparentize : Lattice.veilStrength
         }
         
         Rectangle {

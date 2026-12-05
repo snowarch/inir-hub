@@ -51,67 +51,142 @@ WSettingsPage {
         cavaConfigDebounce.restart()
     }
 
-    // Active theme preview
     Rectangle {
         Layout.fillWidth: true
-        Layout.preferredHeight: 56
-        radius: Looks.radius.medium
-        color: Looks.colors.bg2
+        implicitHeight: appearanceHero.implicitHeight + Lattice.space5 * 2
+        radius: Lattice.radiusPanel
+        color: Lattice.sheet
+        border.width: 1
+        border.color: Lattice.strokeSurface
 
-        RowLayout {
+        GridLayout {
+            id: appearanceHero
             anchors.fill: parent
-            anchors.leftMargin: 12
-            anchors.rightMargin: 12
-            spacing: 10
-
-            // Active theme color swatches
-            Row {
-                spacing: -4
-
-                Repeater {
-                    model: {
-                        const preset = ThemePresets.getPreset(ThemeService.currentTheme);
-                        const c = preset?.colors;
-                        return [c?.m3primary ?? Appearance.m3colors.m3primary ?? Looks.colors.accent, c?.m3secondary ?? Appearance.m3colors.m3secondary ?? Looks.colors.bg2, c?.m3tertiary ?? Appearance.m3colors.m3tertiary ?? Looks.colors.bg1, c?.m3background ?? Appearance.m3colors.m3background ?? Looks.colors.bg0];
-                    }
-
-                    Rectangle {
-                        required property var modelData
-                        required property int index
-                        width: 20
-                        height: 20
-                        radius: 10
-                        color: modelData
-                        border.width: 1
-                        border.color: Qt.rgba(0, 0, 0, 0.2)
-                        z: 4 - index
-                    }
-                }
-            }
+            anchors.margins: Lattice.space5
+            columns: width >= Lattice.s(470) ? 2 : 1
+            columnSpacing: Lattice.space7
+            rowSpacing: Lattice.space5
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 1
-
-                WText {
-                    text: ThemePresets.getPreset(ThemeService.currentTheme)?.name ?? "Auto"
-                    font.pixelSize: Looks.font.pixelSize.normal
-                    font.weight: Looks.font.weight.regular
-                }
-
-                WText {
-                    text: ThemePresets.getPreset(ThemeService.currentTheme)?.description ?? ""
-                    font.pixelSize: Looks.font.pixelSize.small
-                    color: Looks.colors.subfg
-                    elide: Text.ElideRight
+                Layout.minimumWidth: 0
+                spacing: Lattice.space2
+                LText {
                     Layout.fillWidth: true
+                    kind: "subtitle"
+                    text: ThemePresets.getPreset(ThemeService.currentTheme)?.name ?? Translation.tr("Auto")
+                    wrapMode: Text.Wrap
+                }
+                LText {
+                    Layout.fillWidth: true
+                    kind: "caption"
+                    color: Lattice.textSecondary
+                    text: ThemePresets.getPreset(ThemeService.currentTheme)?.description ?? ""
+                    wrapMode: Text.Wrap
+                }
+                Row {
+                    Layout.topMargin: Lattice.space3
+                    spacing: Lattice.space3
+                    Repeater {
+                        model: [Lattice.accent, Lattice.neutral(Lattice.dark ? 0.24 : 0.83, 1),
+                            Lattice.textSecondary, Lattice.text]
+                        delegate: Rectangle {
+                            required property color modelData
+                            width: Lattice.s(30)
+                            height: width
+                            radius: Lattice.radiusControl
+                            color: modelData
+                            border.width: 1
+                            border.color: Lattice.strokeSurface
+                        }
+                    }
                 }
             }
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredWidth: Lattice.s(220)
+                Layout.preferredHeight: Lattice.s(104)
+                radius: Lattice.radiusCard
+                color: Lattice.neutral(Lattice.dark ? 0.19 : 0.985, 1)
+                border.width: 1
+                border.color: Lattice.strokeSurface
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: Lattice.space4
+                    spacing: Lattice.space3
+                    RowLayout {
+                        Layout.fillWidth: true
+                        LIcon { name: "paint-bucket"; color: Lattice.accent; size: Lattice.s(20) }
+                        LText { Layout.fillWidth: true; kind: "bodyStrong"; text: Translation.tr("Appearance") }
+                        LText { kind: "caption"; color: Lattice.textSecondary; text: Lattice.inheritedGlass ? (Lattice.liquid ? "Liquid" : Looks.materialStyle) : Lattice.material.charAt(0).toUpperCase() + Lattice.material.slice(1) }
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Lattice.space3
+                        LSlider {
+                            Layout.fillWidth: true
+                            value: 0.64
+                            enabled: false
+                        }
+                        Rectangle {
+                            Layout.preferredWidth: Lattice.s(36)
+                            Layout.preferredHeight: Lattice.s(20)
+                            radius: height / 2
+                            color: Lattice.accent
+                            Rectangle {
+                                anchors.right: parent.right
+                                anchors.rightMargin: Lattice.space1
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: Lattice.s(16)
+                                height: width
+                                radius: width / 2
+                                color: Lattice.onAccent
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
-            FluentIcon {
-                icon: "checkmark"
-                implicitSize: 14
-                color: Looks.colors.accent
+    WSettingsCard {
+        title: Translation.tr("Appearance")
+        icon: "paint-bucket"
+        WSettingsRow {
+            label: Translation.tr("Material")
+            description: Lattice.inheritedGlass ? Translation.tr("Take style from Material") : ""
+            control: Component {
+                LSegmented {
+                    options: [
+                        { value: "mica", label: "Mica" },
+                        { value: "acrylic", label: "Acrylic" },
+                        { value: "solid", label: Translation.tr("Solid") }
+                    ]
+                    current: Lattice.material
+                    enabled: !Lattice.inheritedGlass
+                    onPicked: value => Config.setNestedValue("waffles.theming.material", value)
+                }
+            }
+        }
+        WSettingsDropdown {
+            label: Translation.tr("Accent")
+            icon: "color"
+            currentValue: Lattice.accentSource
+            options: [
+                { value: "wallpaper", displayName: Translation.tr("Theme palette") },
+                { value: "syrup", displayName: "Syrup" },
+                { value: "custom", displayName: Translation.tr("Custom") }
+            ]
+            onSelected: value => Config.setNestedValue("waffles.theming.accent", value)
+        }
+        WSettingsTextField {
+            visible: Lattice.accentSource === "custom"
+            label: Translation.tr("Accent color")
+            icon: "eyedropper"
+            text: Config.options?.waffles?.theming?.customAccent ?? "#0078D4"
+            onEditingFinished: value => {
+                if (/^#[0-9a-fA-F]{6}$/.test(value.trim()))
+                    Config.setNestedValue("waffles.theming.customAccent", value.trim())
             }
         }
     }

@@ -12,6 +12,7 @@ Item {
     property var screen: null
     property string namespace: "waffle-menu"
     property bool above: Lattice.barBottom
+    property bool centerAnchor: true
     signal closed()
 
     function popup(screen: var, point: point): void {
@@ -57,8 +58,8 @@ Item {
                 radius: Lattice.radiusCard
                 width: list.implicitWidth
                 height: list.implicitHeight
-                x: Lattice.clamp(root.at.x - (root.above ? width / 2 : 0), Lattice.space3, window.width - width - Lattice.space3)
-                y: Lattice.clamp(root.above && root.at.y > height ? root.at.y - height - Lattice.space2 : root.at.y + Lattice.space2,
+                x: Lattice.clamp(root.at.x - (root.centerAnchor && root.above ? width / 2 : 0), Lattice.space3, window.width - width - Lattice.space3)
+                y: Lattice.clamp((root.above || root.at.y + height + Lattice.space3 > window.height) && root.at.y > height ? root.at.y - height - Lattice.space2 : root.at.y + Lattice.space2,
                     Lattice.space3, window.height - height - Lattice.space3)
 
                 LMenuList {

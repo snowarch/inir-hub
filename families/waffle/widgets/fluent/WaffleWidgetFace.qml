@@ -25,15 +25,19 @@ Item {
     property real padding: dp(small ? 14 : 17)
     readonly property real contentWidth: Math.max(0, width - padding * 2)
     readonly property real contentHeight: Math.max(0, height - padding * 2)
-    readonly property real radius: Math.min(width / 2, height / 2, widget.cornerRadiusOverride >= 0 ? widget.cornerRadiusOverride : dp(12))
+    readonly property real radius: Math.min(width / 2, height / 2, widget.cornerRadiusOverride >= 0 ? widget.cornerRadiusOverride : dp(Lattice.radiusPanel / Lattice.scale))
     readonly property bool moving: widget.powerActive && widget.visible && widget.motionActive
     readonly property bool clear: plateless || widget.showBackground === false
-    readonly property bool darkText: clear ? widget.inkOnLight : !Looks.dark
-    readonly property color foreground: clear ? (darkText ? "#151820" : "#FAFAFF") : Looks.colors.fg
+    readonly property bool darkText: widget.colorMode === "dark" ? true
+        : widget.colorMode === "light" ? false : clear ? widget.inkOnLight : !Lattice.dark
+    readonly property real strength: Lattice.clamp(Number(widget.backgroundOpacity) || 0, 0, 1)
+    readonly property real plateOpacity: strength <= 0 ? 0 : 0.86 + 0.14 * strength
+    readonly property color plateFill: Lattice.neutral(darkText ? 0.94 : 0.15, plateOpacity)
+    readonly property color foreground: darkText ? "#151820" : "#FAFAFF"
     readonly property color foregroundSecondary: Qt.alpha(foreground, 0.76)
     readonly property color foregroundTertiary: Qt.alpha(foreground, 0.62)
-    readonly property color accent: clear ? foreground : Looks.colors.accent
-    readonly property color accentForeground: clear ? (darkText ? "#FAFAFF" : "#151820") : Looks.colors.accentFg
+    readonly property color accent: clear ? foreground : Lattice.tone(Lattice.seed, darkText ? 0.36 : 0.74)
+    readonly property color accentForeground: Lattice.on(accent)
     readonly property color danger: darkText ? "#a4262c" : "#ff99a4"
     readonly property color fill: Qt.alpha(foreground, 0.07)
     readonly property color fillHover: Qt.alpha(foreground, 0.13)
@@ -47,7 +51,7 @@ Item {
         anchors.fill: parent
         visible: root.plated && !root.clear
         radius: root.radius
-        color: Qt.alpha(Looks.colors.bg0Opaque, Math.max(0, Math.min(1, root.widget.backgroundOpacity)))
+        color: root.plateFill
         border.width: root.outlined ? Math.min(root.widget.borderWidth, root.radius) : 0
         border.color: root.widget.stackDropHint ? root.accent : Qt.alpha(root.foreground, root.widget.borderOpacity * 0.28)
         layer.enabled: root.cut !== null
