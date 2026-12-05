@@ -1,0 +1,36 @@
+{
+	"id": "nihil",
+	"edit": "https://github.com/snowarch/inir-hub/edit/main/docs/nihil/",
+	"order": 4,
+	"groups": [
+		{
+			"label": "Families",
+			"pages": [
+				"NIHIL"
+			]
+		}
+	],
+	"shots": {
+		"nihil-dashboard": {
+			"family": "nihil",
+			"alt": "NiHiL's bar and dashboard",
+			"choose": {
+				"label": "Page",
+				"options": [
+					{
+						"key": "control",
+						"label": "Control",
+						"steps": [["ipc", "nihil", "toggle", "control"], ["wait", 1500]],
+						"after": [["ipc", "nihil", "close"]]
+					},
+					{
+						"key": "today",
+						"label": "Today",
+						"steps": [["ipc", "notifications", "test"], ["wait", 1500], ["ipc", "nihil", "toggle", "today"], ["wait", 1500]],
+						"after": [["ipc", "nihil", "close"], ["ipc", "notifications", "clearAll"]]
+					}
+				]
+			}
+		}
+	}
+}
