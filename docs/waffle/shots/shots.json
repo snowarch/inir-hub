@@ -19,10 +19,10 @@
    }
   ],
   "made": {
-   "base": "9ff05b70",
-   "waffle": "5714f9f"
+   "base": "ce9d69fea",
+   "waffle": "955dffc6"
   },
-  "spec": "{\"alt\": \"Waffle's Action Center and Notification Center\", \"choose\": {\"label\": \"Panel\", \"options\": [{\"after\": [[\"ipc\", \"wactionCenter\", \"close\"]], \"key\": \"action\", \"label\": \"Action Center\", \"steps\": [[\"ipc\", \"wactionCenter\", \"open\"]]}, {\"after\": [[\"ipc\", \"wnotificationCenter\", \"close\"], [\"ipc\", \"notifications\", \"clearAll\"]], \"key\": \"notifications\", \"label\": \"Notifications\", \"steps\": [[\"ipc\", \"notifications\", \"test\"], [\"wait\", 1500], [\"ipc\", \"wnotificationCenter\", \"open\"]]}]}, \"family\": \"waffle\"}"
+  "spec": "{\"alt\": \"Waffle's Action Center and Notification Center\", \"choose\": {\"label\": \"Panel\", \"options\": [{\"after\": [[\"ipc\", \"wactionCenter\", \"close\"]], \"key\": \"action\", \"label\": \"Action Center\", \"steps\": [[\"ipc\", \"network\", \"simulateLink\", \"ethernet\"], [\"ipc\", \"wactionCenter\", \"open\"]], \"wallpaper\": \"wallhaven-7j1d73.jpg\"}, {\"after\": [[\"ipc\", \"wnotificationCenter\", \"close\"], [\"ipc\", \"notifications\", \"clearAll\"]], \"key\": \"notifications\", \"label\": \"Notifications\", \"steps\": [[\"ipc\", \"wnotificationCenter\", \"open\"], [\"wait\", 1200], [\"run\", \"notify-send\", \"-a\", \"Firefox\", \"-i\", \"firefox\", \"Download complete\", \"Your wallpaper is ready.\"]], \"wallpaper\": \"wallhaven-6ledzx.jpg\"}]}, \"family\": \"waffle\"}"
  },
  "waffle-start": {
   "alt": "Waffle's Start menu",
@@ -44,9 +44,9 @@
    }
   ],
   "made": {
-   "base": "9ff05b70",
-   "waffle": "5714f9f"
+   "base": "ce9d69fea",
+   "waffle": "955dffc6"
   },
-  "spec": "{\"alt\": \"Waffle's Start menu\", \"choose\": {\"label\": \"Taskbar\", \"options\": [{\"after\": [[\"ipc\", \"search\", \"close\"]], \"key\": \"center\", \"label\": \"Centered\", \"steps\": [[\"ipc\", \"search\", \"open\"]]}, {\"after\": [[\"ipc\", \"search\", \"close\"]], \"key\": \"left\", \"label\": \"Left\", \"steps\": [[\"config\", \"waffles.bar.leftAlignApps\", true], [\"wait\", 800], [\"ipc\", \"search\", \"open\"]]}]}, \"family\": \"waffle\"}"
+  "spec": "{\"alt\": \"Waffle's Start menu\", \"choose\": {\"label\": \"Taskbar\", \"options\": [{\"after\": [[\"ipc\", \"search\", \"close\"]], \"key\": \"center\", \"label\": \"Centered\", \"steps\": [[\"ipc\", \"search\", \"open\"]], \"wallpaper\": \"wallhaven-7jr7gv.jpg\"}, {\"after\": [[\"ipc\", \"search\", \"close\"]], \"key\": \"left\", \"label\": \"Left\", \"steps\": [[\"config\", \"waffles.bar.leftAlignApps\", true], [\"wait\", 800], [\"ipc\", \"search\", \"open\"]], \"wallpaper\": \"wallhaven-k8jy21.png\"}]}, \"family\": \"waffle\"}"
  }
 }

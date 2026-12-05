@@ -1,0 +1,27 @@
+{
+ "nihil-dashboard": {
+  "alt": "NiHiL's bar and dashboard",
+  "label": "Page",
+  "width": 1600,
+  "height": 900,
+  "variants": [
+   {
+    "key": "today",
+    "label": "Today",
+    "file": "nihil-dashboard-today.webp",
+    "family": "nihil"
+   },
+   {
+    "key": "media",
+    "label": "Media",
+    "file": "nihil-dashboard-media.webp",
+    "family": "nihil"
+   }
+  ],
+  "made": {
+   "base": "ce9d69fea",
+   "nihil": "d6fbaaad"
+  },
+  "spec": "{\"alt\": \"NiHiL's bar and dashboard\", \"choose\": {\"label\": \"Page\", \"options\": [{\"after\": [[\"ipc\", \"nihil\", \"close\"], [\"ipc\", \"notifications\", \"clearAll\"]], \"key\": \"today\", \"label\": \"Today\", \"steps\": [[\"ipc\", \"notifications\", \"test\"], [\"wait\", 1500], [\"ipc\", \"nihil\", \"toggle\", \"today\"], [\"wait\", 1500]], \"wallpaper\": \"wallhaven-k8r7o6.png\"}, {\"after\": [[\"ipc\", \"nihil\", \"close\"]], \"key\": \"media\", \"label\": \"Media\", \"steps\": [[\"ipc\", \"nihil\", \"toggle\", \"media\"], [\"wait\", 1500]], \"wallpaper\": \"wallhaven-vp2g55.png\"}]}, \"family\": \"nihil\"}"
+ }
+}

@@ -25,10 +25,10 @@
    }
   ],
   "made": {
-   "base": "9ff05b70",
-   "ii": "5714f9f"
+   "base": "ce9d69fea",
+   "ii": "dbf00e2a"
   },
-  "spec": "{\"alt\": \"Material's bar on each edge\", \"choose\": {\"label\": \"Bar\", \"options\": [{\"key\": \"top\", \"label\": \"Top\"}, {\"key\": \"bottom\", \"label\": \"Bottom\", \"steps\": [[\"config\", \"bar.bottom\", true]]}, {\"key\": \"vertical\", \"label\": \"Vertical\", \"steps\": [[\"config\", \"bar.bottom\", false], [\"config\", \"bar.vertical\", true]]}]}, \"family\": \"ii\"}"
+  "spec": "{\"alt\": \"Material's bar on each edge\", \"choose\": {\"label\": \"Bar\", \"options\": [{\"key\": \"top\", \"label\": \"Top\", \"wallpaper\": \"136268202_p0.png\"}, {\"key\": \"bottom\", \"label\": \"Bottom\", \"steps\": [[\"config\", \"material.bar.bottom\", true]], \"wallpaper\": \"wallhaven-xe7vkl.jpg\"}, {\"key\": \"vertical\", \"label\": \"Vertical\", \"steps\": [[\"config\", \"material.bar.bottom\", false], [\"config\", \"material.bar.vertical\", true]], \"wallpaper\": \"wallhaven-k8j36d.png\"}]}, \"family\": \"ii\"}"
  },
  "material-sidebars": {
   "alt": "Material's two sidebars",
@@ -50,9 +50,9 @@
    }
   ],
   "made": {
-   "base": "9ff05b70",
-   "ii": "5714f9f"
+   "base": "ce9d69fea",
+   "ii": "dbf00e2a"
   },
-  "spec": "{\"alt\": \"Material's two sidebars\", \"choose\": {\"label\": \"Sidebar\", \"options\": [{\"after\": [[\"ipc\", \"sidebarLeft\", \"close\"]], \"key\": \"left\", \"label\": \"Left\", \"steps\": [[\"ipc\", \"sidebarLeft\", \"open\"]]}, {\"after\": [[\"ipc\", \"sidebarRight\", \"close\"]], \"key\": \"right\", \"label\": \"Right\", \"steps\": [[\"ipc\", \"sidebarRight\", \"open\"]]}]}, \"family\": \"ii\"}"
+  "spec": "{\"alt\": \"Material's two sidebars\", \"choose\": {\"label\": \"Sidebar\", \"options\": [{\"after\": [[\"ipc\", \"sidebarLeft\", \"close\"]], \"key\": \"left\", \"label\": \"Left\", \"steps\": [[\"ipc\", \"sidebarLeft\", \"open\"]], \"wallpaper\": \"wallhaven-3kwogy.png\"}, {\"after\": [[\"ipc\", \"sidebarRight\", \"close\"]], \"key\": \"right\", \"label\": \"Right\", \"steps\": [[\"ipc\", \"sidebarRight\", \"open\"]], \"wallpaper\": \"wallhaven-7jlvgv.png\"}]}, \"family\": \"ii\"}"
  }
 }

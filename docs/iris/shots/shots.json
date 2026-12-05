@@ -25,10 +25,10 @@
    }
   ],
   "made": {
-   "base": "9ff05b70",
-   "iris": "5714f9f"
+   "base": "ce9d69fea",
+   "iris": "77ecb408"
   },
-  "spec": "{\"alt\": \"The Dock on each edge\", \"choose\": {\"label\": \"Dock\", \"options\": [{\"key\": \"bottom\", \"label\": \"Bottom\", \"steps\": [[\"ipc\", \"iris\", \"dockEdge\", \"bottom\"]]}, {\"key\": \"left\", \"label\": \"Left\", \"steps\": [[\"ipc\", \"iris\", \"dockEdge\", \"left\"]]}, {\"key\": \"right\", \"label\": \"Right\", \"steps\": [[\"ipc\", \"iris\", \"dockEdge\", \"right\"]]}]}, \"family\": \"iris\"}"
+  "spec": "{\"alt\": \"The Dock on each edge\", \"choose\": {\"label\": \"Dock\", \"options\": [{\"key\": \"bottom\", \"label\": \"Bottom\", \"steps\": [[\"ipc\", \"iris\", \"dockEdge\", \"bottom\"]], \"wallpaper\": \"1004017-colorized.png\"}, {\"key\": \"left\", \"label\": \"Left\", \"steps\": [[\"ipc\", \"iris\", \"dockEdge\", \"left\"]], \"wallpaper\": \"wallhaven-lyjvl2.jpg\"}, {\"key\": \"right\", \"label\": \"Right\", \"steps\": [[\"ipc\", \"iris\", \"dockEdge\", \"right\"]], \"wallpaper\": \"wallhaven-lyg25p.png\"}]}, \"family\": \"iris\"}"
  },
  "iris-edge": {
   "alt": "The Island open on each edge",
@@ -62,10 +62,10 @@
    }
   ],
   "made": {
-   "base": "9ff05b70",
-   "iris": "5714f9f"
+   "base": "ce9d69fea",
+   "iris": "77ecb408"
   },
-  "spec": "{\"after\": [[\"ipc\", \"iris\", \"close\"]], \"alt\": \"The Island open on each edge\", \"choose\": {\"label\": \"Edge\", \"options\": [{\"key\": \"top\", \"label\": \"Top\", \"steps\": [[\"ipc\", \"iris\", \"close\"], [\"ipc\", \"iris\", \"edge\", \"top\"], [\"wait\", 900], [\"ipc\", \"iris\", \"page\", \"media\"]]}, {\"key\": \"bottom\", \"label\": \"Bottom\", \"steps\": [[\"ipc\", \"iris\", \"close\"], [\"ipc\", \"iris\", \"edge\", \"bottom\"], [\"wait\", 900], [\"ipc\", \"iris\", \"page\", \"media\"]]}, {\"key\": \"left\", \"label\": \"Left\", \"steps\": [[\"ipc\", \"iris\", \"close\"], [\"ipc\", \"iris\", \"edge\", \"left\"], [\"wait\", 900], [\"ipc\", \"iris\", \"page\", \"media\"]]}, {\"key\": \"right\", \"label\": \"Right\", \"steps\": [[\"ipc\", \"iris\", \"close\"], [\"ipc\", \"iris\", \"edge\", \"right\"], [\"wait\", 900], [\"ipc\", \"iris\", \"page\", \"media\"]]}]}, \"family\": \"iris\"}"
+  "spec": "{\"after\": [[\"ipc\", \"iris\", \"close\"]], \"alt\": \"The Island open on each edge\", \"choose\": {\"label\": \"Edge\", \"options\": [{\"key\": \"top\", \"label\": \"Top\", \"steps\": [[\"ipc\", \"iris\", \"close\"], [\"ipc\", \"iris\", \"edge\", \"top\"], [\"wait\", 900], [\"ipc\", \"iris\", \"page\", \"media\"]], \"wallpaper\": \"wallhaven-k93dpm.jpg\"}, {\"key\": \"bottom\", \"label\": \"Bottom\", \"steps\": [[\"ipc\", \"iris\", \"close\"], [\"ipc\", \"iris\", \"edge\", \"bottom\"], [\"wait\", 900], [\"ipc\", \"iris\", \"page\", \"media\"]], \"wallpaper\": \"wallhaven-5yzpe5.jpg\"}, {\"key\": \"left\", \"label\": \"Left\", \"steps\": [[\"ipc\", \"iris\", \"close\"], [\"ipc\", \"iris\", \"edge\", \"left\"], [\"wait\", 2200], [\"ipc\", \"iris\", \"page\", \"media\"]], \"wallpaper\": \"wallhaven-w8px6x.png\"}, {\"key\": \"right\", \"label\": \"Right\", \"steps\": [[\"ipc\", \"iris\", \"close\"], [\"ipc\", \"iris\", \"edge\", \"right\"], [\"wait\", 900], [\"ipc\", \"iris\", \"page\", \"media\"]], \"wallpaper\": \"wallhaven-gwv563.png\"}]}, \"family\": \"iris\"}"
  },
  "iris-layout": {
   "alt": "iRiS's Island layouts",
@@ -99,9 +99,9 @@
    }
   ],
   "made": {
-   "base": "9ff05b70",
-   "iris": "5714f9f"
+   "base": "ce9d69fea",
+   "iris": "77ecb408"
   },
-  "spec": "{\"alt\": \"iRiS's Island layouts\", \"choose\": {\"label\": \"Layout\", \"options\": [{\"key\": \"island\", \"label\": \"Island\"}, {\"key\": \"left\", \"label\": \"Left\", \"steps\": [[\"ipc\", \"iris\", \"layout\", \"left\"]]}, {\"key\": \"full\", \"label\": \"Full width\", \"steps\": [[\"ipc\", \"iris\", \"layout\", \"full\"]]}, {\"key\": \"menubar\", \"label\": \"Menu bar\", \"steps\": [[\"ipc\", \"iris\", \"layout\", \"menubar\"]]}]}, \"family\": \"iris\"}"
+  "spec": "{\"alt\": \"iRiS's Island layouts\", \"choose\": {\"label\": \"Layout\", \"options\": [{\"key\": \"island\", \"label\": \"Island\", \"wallpaper\": \"WitchBroom_Meyers_6043.jpg\"}, {\"key\": \"left\", \"label\": \"Left\", \"steps\": [[\"ipc\", \"iris\", \"layout\", \"left\"]], \"wallpaper\": \"wallhaven-gw178q.png\"}, {\"key\": \"full\", \"label\": \"Full width\", \"steps\": [[\"ipc\", \"iris\", \"layout\", \"full\"]], \"wallpaper\": \"wallhaven-jel9xy.jpg\"}, {\"key\": \"menubar\", \"label\": \"Menu bar\", \"steps\": [[\"ipc\", \"iris\", \"layout\", \"menubar\"]], \"wallpaper\": \"wallhaven-qrzz57.jpg\"}]}, \"family\": \"iris\"}"
  }
 }
