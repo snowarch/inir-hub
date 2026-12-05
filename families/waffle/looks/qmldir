@@ -28,6 +28,7 @@ LSurface 1.0 LSurface.qml
 LSwitch 1.0 LSwitch.qml
 LText 1.0 LText.qml
 LToolTip 1.0 LToolTip.qml
+LWheelStep 1.0 LWheelStep.qml
 singleton Lattice 1.0 Lattice.qml
 WaffleShared 1.0 WaffleShared.qml
 AcrylicButton 1.0 AcrylicButton.qml

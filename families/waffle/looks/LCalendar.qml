@@ -164,8 +164,7 @@ FocusScope {
         }
     }
 
-    WheelHandler {
-        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-        onWheel: event => root.turn(event.angleDelta.y > 0 ? -1 : 1)
+    LWheelStep {
+        onStep: by => root.turn(by)
     }
 }

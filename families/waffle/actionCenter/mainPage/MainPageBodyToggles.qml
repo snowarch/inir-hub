@@ -14,9 +14,8 @@ import qs.modules.waffle.actionCenter.toggles
 Item {
     id: root
 
-    // two wide pills across, three down: the same six a page as Windows, with room for each one's state
     property int columns: 2
-    property int rows: 3
+    property int rows: 4
     property int currentPage: 0
     readonly property int itemsPerPage: columns * rows
     readonly property int pages: Math.ceil(toggles.length / itemsPerPage)
@@ -24,7 +23,10 @@ Item {
 
     property real padding: Looks.dp(16)
     property real reducedBottomPadding: Looks.dp(4)
-    implicitHeight: swipeView.implicitHeight + (padding - swipeView.padding) * 2 - reducedBottomPadding
+    readonly property int shownRows: Math.max(1, Math.min(root.rows, Math.ceil(root.toggles.length / root.columns)))
+    readonly property real rowGap: Looks.dp(8)
+    readonly property real pageHeight: root.shownRows * Looks.dp(56) + (root.shownRows - 1) * root.rowGap
+    implicitHeight: root.pageHeight + root.padding * 2 - root.reducedBottomPadding
 
     function togglesInPage(index) {
         var start = index * root.itemsPerPage;
@@ -60,30 +62,29 @@ Item {
         orientation: Qt.Vertical
         clip: true
         currentIndex: root.currentPage
-        // Pages arrive while the view is still 0 px tall, and its list makes each new one current: the panel opened on
-        // the last page. Only a swipe moves the page; once every page exists the view goes back to it.
         onCurrentIndexChanged: if (contentItem.moving && currentIndex !== root.currentPage) root.currentPage = currentIndex
         onCountChanged: if (count === root.pages)
             Qt.callLater(() => swipeView.setCurrentIndex(Math.min(root.currentPage, Math.max(0, root.pages - 1))))
 
         Repeater {
             model: root.pages
-            delegate: GridLayout {
-                id: grid
+            delegate: Item {
+                id: page
                 required property int index
-                // width: SwipeView.view.width - root.padding * 2
-                // height: SwipeView.view.height - root.padding * 2
+                GridLayout {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    columns: root.columns
+                    rowSpacing: root.rowGap
+                    columnSpacing: root.rowGap
 
-                columns: root.columns
-                rows: root.rows
-                rowSpacing: Looks.dp(8)
-                columnSpacing: Looks.dp(8)
-
-                Repeater {
-                    model: ScriptModel {
-                        values: root.togglesInPage(grid.index)
+                    Repeater {
+                        model: ScriptModel {
+                            values: root.togglesInPage(page.index)
+                        }
+                        delegate: ActionCenterTogglesDelegateChooser {}
                     }
-                    delegate: ActionCenterTogglesDelegateChooser {}
                 }
             }
         }
@@ -114,7 +115,7 @@ Item {
                 Circle {
                     anchors.centerIn: parent
                     diameter: (index === root.currentPage || pageIndicator.containsMouse) && !pageIndicator.pressed ? 6 : 4
-                    color: pageIndicator.containsMouse ? Looks.colors.controlBgHover : Looks.colors.controlBg
+                    color: index === root.currentPage ? Lattice.accent : pageIndicator.containsMouse ? Lattice.text : Lattice.strong
                 }
             }
         }
@@ -124,13 +125,12 @@ Item {
         }
     }
 
-    FocusedScrollMouseArea {
+    Item {
         z: 999
         anchors.fill: parent
-        acceptedButtons: Qt.NoButton
-        hoverEnabled: false
-        onScrollUp: decreasePage();
-        onScrollDown: increasePage();
+        LWheelStep {
+            onStep: by => by > 0 ? root.increasePage() : root.decreasePage()
+        }
     }
 
     component NavigationArrow: FluentIcon {
@@ -140,7 +140,7 @@ Item {
         implicitHeight: 12
         implicitWidth: 12 - (2 * upArea.containsPress)
         icon: down ? "caret-down" : "caret-up"
-        color: upArea.containsMouse ? Looks.colors.controlBgHover : Looks.colors.controlBg
+        color: upArea.containsMouse ? Lattice.text : Lattice.strong
         filled: true
         opacity: ((down && root.currentPage < root.pages - 1) || (!down && root.currentPage > 0)) ? 1 : 0
         MouseArea {
