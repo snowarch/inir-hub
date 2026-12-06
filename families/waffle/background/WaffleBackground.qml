@@ -450,6 +450,7 @@ Variants {
             }
 
             WallpaperGlyphs {
+                publishPhase: Plugins.active === "waffle"
                 anchors.fill: wallpaperContainer
                 picture: panelRoot.webWallpaperActive ? null : wallpaperContainer
                 path: panelRoot.wallpaperSourceRaw

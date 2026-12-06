@@ -147,7 +147,7 @@ Loader {
         
         // The taskbar's material: its colour, its wallpaper glass or its compositor blur.
         readonly property bool nativeBlurActive: Looks.glassActive
-            && Appearance.useCompositorBlur("waffle", Appearance.blurTopology.roundedRectangle)
+            && Lattice.backdrop === "compositor"
         property SurfaceBlurRegion nativeBlurRegion: SurfaceBlurRegion {
             plate: realContent
             active: popupWindow.nativeBlurActive && realContent.opacity > 0.01

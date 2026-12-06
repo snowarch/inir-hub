@@ -20,7 +20,11 @@ Singleton {
     readonly property bool followsGlobal: root.theming.styleFromMaterial ?? true
     readonly property bool liquid: root.followsGlobal && Appearance.liquidEverywhere
     readonly property bool inheritedGlass: root.followsGlobal && (Appearance.auroraEverywhere || Appearance.angelEverywhere)
-    readonly property string backdrop: Appearance.blurBackendFor("waffle", Appearance.blurTopology.roundedRectangle)
+    function backendFor(area: string): string {
+        return Appearance.blurBackendFor(area, Appearance.blurTopology.roundedRectangle, "wallpaper")
+    }
+    readonly property string backdrop: root.backendFor("panels")
+    readonly property string barBackdrop: root.backendFor("bar")
     readonly property bool glass: root.inheritedGlass || root.material === "acrylic"
     readonly property bool blurs: root.glass && root.backdrop === "compositor"
     readonly property real veilStrength: root.inheritedGlass ? Appearance.aurora.popupTransparentize : 0.30

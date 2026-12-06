@@ -22,7 +22,7 @@ Rectangle {
     readonly property bool glassActive: Looks.glassActive
     readonly property string nativeBlurTopology: Appearance.blurTopology.rectangle
     readonly property bool nativeBlurActive: nativeBlurAllowed && glassActive
-        && Appearance.useCompositorBlur("waffle", root.nativeBlurTopology)
+        && Lattice.barBackdrop === "compositor"
     readonly property bool barAtBottom: Config.options?.waffles?.bar?.bottom ?? false
     readonly property bool floating: Looks.barFloating
     // floating, the end groups keep off the rounded corners
@@ -99,8 +99,9 @@ Rectangle {
         anchors.fill: parent
         visible: root.glassActive && !Looks.gameModeMinimal
         compositorBacked: root.nativeBlurActive
-        forceBackdrop: !root.nativeBlurActive && Lattice.backdrop !== "off"
-        wallpaperBackdropEnabled: Lattice.backdrop !== "off"
+        blurArea: "bar"
+        forceBackdrop: !root.nativeBlurActive && Lattice.barBackdrop !== "off"
+        wallpaperBackdropEnabled: Lattice.barBackdrop !== "off"
         radius: root.radius
         fallbackColor: Lattice.sheet
         overlayColor: Lattice.sheet
