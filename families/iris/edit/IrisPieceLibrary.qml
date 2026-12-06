@@ -106,7 +106,7 @@ ColumnLayout {
                         readonly property var instances: root.barred ? root.zones[zone.index].filter(id => id !== "|") : root.placed
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignTop
-                        spacing: Math.round(5 * root.d)
+                        spacing: Math.round(6 * root.d)
                         IrisChip {
                             Layout.fillWidth: true
                             visible: root.barred
@@ -170,7 +170,7 @@ ColumnLayout {
     Flow {
         Layout.fillWidth: true
         Layout.preferredHeight: implicitHeight
-        spacing: Math.round(5 * root.d)
+        spacing: Math.round(6 * root.d)
         Repeater {
             model: [{ id: "all", label: "All" }].concat(IrisPieces.barGroups)
             IrisChip {
@@ -210,7 +210,7 @@ ColumnLayout {
                     id: tileContent
                     anchors.fill: parent
                     anchors.margins: Math.round(10 * root.d)
-                    spacing: Math.round(9 * root.d)
+                    spacing: Math.round(10 * root.d)
                     IrisPlate {
                         Layout.preferredWidth: Math.round(46 * root.d)
                         Layout.preferredHeight: width
@@ -228,7 +228,7 @@ ColumnLayout {
                     ColumnLayout {
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
-                        spacing: Math.round(3 * root.d)
+                        spacing: Math.round(4 * root.d)
                         IrisText {
                             Layout.fillWidth: true
                             text: Translation.tr(tile.modelData.label)
@@ -256,7 +256,7 @@ ColumnLayout {
                         }
                     }
                     ColumnLayout {
-                        spacing: Math.round(5 * root.d)
+                        spacing: Math.round(6 * root.d)
                         IrisIconButton {
                             materialIcon: tile.on && !tile.repeatable ? "tune" : "add"
                             selected: tile.on && !tile.repeatable
