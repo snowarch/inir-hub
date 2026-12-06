@@ -75,7 +75,7 @@ Variants {
                 // Decoded at the size it is drawn; tile and center draw the picture at its own size.
                 sourceSize: panel.fillMode === "tile" || panel.fillMode === "center" ? Qt.size(0, 0)
                     : Qt.size(canvas.width * (panel.screen?.devicePixelRatio ?? 1), canvas.height * (panel.screen?.devicePixelRatio ?? 1))
-                source: needed ? panel.previewPath : ""
+                source: needed && !(glyphs.active && glyphs.ownSubject) ? panel.previewPath : ""
                 hold: panel.video
                 fillMode: Wallpapers.imageFillFor(panel.fillMode)
                 enableTransitions: panel.transitions
@@ -84,11 +84,11 @@ Variants {
             AnimatedImage {
                 anchors.fill: parent
                 visible: panel.gif && status === AnimatedImage.Ready
-                source: panel.gif ? Wallpapers.stillUrlFor(panel.previewPath) : ""
+                source: panel.gif && !(glyphs.active && glyphs.ownSubject) ? Wallpapers.stillUrlFor(panel.previewPath) : ""
                 fillMode: Wallpapers.imageFillFor(panel.fillMode)
                 asynchronous: true
                 cache: false
-                playing: visible && panel.motion
+                playing: visible && panel.motion && !(glyphs.active && glyphs.ownSubject)
             }
 
             VideoCrossfader {
@@ -97,17 +97,24 @@ Variants {
                 visible: opacity > 0
                 opacity: player.presents ? 1 : 0
                 Behavior on opacity { animation: NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
-                source: panel.video ? panel.previewPath : ""
+                source: panel.video && !(glyphs.active && glyphs.ownSubject) ? panel.previewPath : ""
                 linger: panel.transitionMs + 450
                 fillMode: Wallpapers.videoFillFor(panel.fillMode)
                 enableTransitions: panel.transitions
                 transitionBaseDuration: Config.options?.background?.transition?.duration ?? 800
-                shouldPlay: panel.motion
+                shouldPlay: panel.motion && !(glyphs.active && glyphs.ownSubject)
+                decodeHeight: glyphs.item?.readHeight ?? -1
+                decodeFps: glyphs.item?.readFps ?? 0
+                reportFrames: glyphs.active
+                onFrameShown: glyphs.item?.pictureFrame()
             }
         }
 
         WallpaperGlyphs {
+            id: glyphs
             publishPhase: true
+            live: panel.motion
+            framed: panel.video && player.shouldPlay
             anchors.fill: canvas
             picture: panel.previewPath.length > 0 ? canvas : null
             path: panel.previewPath
