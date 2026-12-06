@@ -72,6 +72,8 @@ Or start from `inir hub new widget <id>`, which writes all four faces.
 
 Supported configKey types: `bool`, `int`, `real`, `string`.
 
+Desktop widgets that receive text input may declare `"keyboardFocus": true` in the manifest. The desktop layer accepts keyboard focus on demand only on outputs where that widget is enabled. It defaults to false; do not enable it for pointer-only widgets.
+
 ### `service`: what lives while the widget is installed (iNiR 3.1.0)
 
 `"service": "MyService.qml"` names a file the shell loads for as long as the widget is installed, whether or not a
