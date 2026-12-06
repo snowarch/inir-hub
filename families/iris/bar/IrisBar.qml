@@ -1309,7 +1309,7 @@ Scope {
                         const front = [orbitLoader.item, spotlightLoader.item, galleryLoader.item,
                             controlCentreLoader.externalOpen ? controlCentreLoader.item : null, stage, dockLoader.item]
                         if (front.some(surface => surface?.escapeKey?.() ?? false)) return
-                        if (barWindow.editHere) { if (!(editLoader.item?.fold() ?? false)) IrisState.edit = false }
+                        if (barWindow.editHere) { if (!(islandLoader.item?.cancelBarDrag() ?? false) && !(editLoader.item?.fold() ?? false)) IrisState.edit = false }
                         else if (barWindow.expanded) islandLoader.item.expanded = false
                     }
                 }
@@ -1422,6 +1422,7 @@ Scope {
                     sourceComponent: IrisIsland {
                         id: island
                         targetScreen: barWindow.screen
+                        editingBar: barWindow.editHere
                         onPieceActivated: (slot, kind, rect) => stage.activate(slot, kind, rect)
                         pointerHeld: islandInput.holding
                         availableWidth: (windowLoader.loadedVertical ? barWindow.height : barWindow.width) - (IrisFrame.band + root.outerMargin) * 2
@@ -1552,6 +1553,12 @@ Scope {
                     active: barWindow.editHere || editLoader.lingering
                     // By file: the edit bar's types compile when arranging first starts, not with the bar.
                     Component.onCompleted: editLoader.setSource(Qt.resolvedUrl("../edit/IrisEditBar.qml"), { screenData: barWindow.screen })
+                    Binding {
+                        target: editLoader.item
+                        when: editLoader.item !== null
+                        property: "arrangingBar"
+                        value: islandLoader.item?.barDragActive ?? false
+                    }
                     Binding {
                         target: editLoader.item
                         when: editLoader.item !== null

@@ -406,24 +406,50 @@ QtObject {
         return root.barArrangements.map(choice => Object.assign({ sketch: Sketches.barArrangement(choice.zones ?? custom) }, choice))
     }
     // The Island across its whole edge (Shelf, and Menu bar and Pods on top or bottom): its zones replace the bubbles.
-    function islandZoned(): bool {
-        const bar = Config.options?.iris?.bar ?? ({})
-        const layout = String(bar.layout ?? "island")
-        const upright = ["left", "right"].includes(String(bar.position ?? "top"))
-        return layout === "full" || !upright && (layout === "menubar" || layout === "pods")
-    }
+    function islandZoned(): bool { return IrisPieces.zonedBar() }
     // The zones as the bar reads them, the Island in one of them (the bar puts it back in the middle when none has it).
     readonly property var barZonePaths: ["iris.bar.fullStart", "iris.bar.fullCenter", "iris.bar.fullEnd"]
     readonly property var barZoneFactory: [["workspaces", "window"], ["island"], ["tray", "notifications", "sound", "controls"]]
-    function barZones(): var {
-        const out = root.barZonePaths.map((path, i) => Array.from(Config.getNestedValue(path, root.barZoneFactory[i]) ?? []).map(String))
-        if (!out.some(list => list.includes("island"))) out[1].unshift("island")
+    function normalizeBarZones(value: var): var {
+        const seen = new Set()
+        const out = [0, 1, 2].map(i => Array.from(value?.[i] ?? []).map(String).filter(id => {
+            if (id === "|") return true
+            if (!id.length || seen.has(id)) return false
+            seen.add(id)
+            return true
+        }))
+        if (!seen.has("island")) out[1].unshift("island")
         return out
     }
+    function barZones(): var {
+        void Config.revision
+        return root.normalizeBarZones(root.barZonePaths.map((path, i) => Config.getNestedValue(path, root.barZoneFactory[i])))
+    }
     function setBarZones(next: var): void {
+        const normalized = root.normalizeBarZones(next)
+        if (root.same(root.barZones(), normalized)) return
         const updates = ({})
-        root.barZonePaths.forEach((path, i) => updates[path] = Array.from(next?.[i] ?? []).map(String))
+        root.barZonePaths.forEach((path, i) => updates[path] = normalized[i])
         Config.setNestedValues(updates)
+    }
+    function moveBarPiece(kind: string, zone: int, before: string): void {
+        if (!kind.length || kind === "|" || zone < -1 || zone > 2 || (kind === "island" && zone < 0)) return
+        const current = root.barZones()
+        if (!current.some(list => list.includes(kind))) return
+        const next = current.map(list => list.filter(id => id !== kind))
+        if (zone >= 0) {
+            const index = before.length > 0 ? next[zone].indexOf(before) : -1
+            next[zone].splice(index < 0 ? next[zone].length : index, 0, kind)
+        }
+        root.setBarZones(next)
+    }
+    function addBarPiece(kind: string, zone: int): void {
+        if (zone < 0 || zone > 2 || !kind.length || kind === "island") return
+        const next = root.barZones()
+        const placed = [].concat(...next)
+        if (!IrisPieces.repeatable(kind) && placed.includes(kind)) return
+        next[zone].push(IrisPieces.nextBarId(kind, placed))
+        root.setBarZones(next)
     }
     // Starting points, as Material's M3 bar offers: a preset keeps your own arrangement, and Custom brings it back.
     readonly property var barArrangements: [
@@ -465,6 +491,7 @@ QtObject {
         updates: "No update checker found", vpn: "No VPN set up", keyboard: "Shows with a keyboard layout set in Niri" })
     function barPieceWhy(instance: string): var {
         const id = IrisPieces.barKind(instance)
+        if (id === "window" && !CompositorService.isNiri) return { say: "Not on this compositor", waits: false }
         if (id === "|" || IrisPieces.barOwn.some(piece => piece.id === id)) return { say: "", waits: false }
         if (!IrisPieces.extraIds.includes(id)) return { say: "Unknown piece", waits: false }
         if (id === "workspaces" && !CompositorService.isNiri) return { say: "Not on this compositor", waits: false }
@@ -1398,7 +1425,7 @@ QtObject {
         { section: "bar", group: "Interaction", label: "Scroll on bubbles", description: "Also adjust over the media, controls and tray bubbles.", path: "iris.bar.scrollBubbles", tune: true, kind: "switch", fallback: true },
         { section: "bar", group: "Resting Island", label: "Trailing bubble", description: "The bubble beside a Cluster Island.", visibleWhen: "iris.bar.composition=cluster", path: "iris.bar.trailing", kind: "choice", fallback: "controls", choices: [{label:"Controls",value:"controls"},{label:"Notifications",value:"notifications"},{label:"Weather",value:"weather"},{label:"Sound",value:"sound"},{label:"Microphone",value:"mic"},{label:"None",value:"none"}] },
         { section: "bar", group: "Resting Island", label: "Bubbles in the Island", description: "Small faces the Island carries.", path: "iris.bar.pieces", kind: "pieces", fallback: [], choices: IrisPieces.extras.map(piece => ({ label: piece.label, value: piece.id })) },
-        { section: "bar", group: "Resting Island", label: "Where they sit", description: "Which end of the Island carries them.", path: "iris.bar.piecesSide", kind: "choice", fallback: "end", choices: [{label:"After the clock",value:"end"},{label:"Before the clock",value:"start"}] },
+        { section: "bar", group: "Resting Island", showIf: () => !root.islandZoned(), label: "Where they sit", description: "Which end of the Island carries them.", path: "iris.bar.piecesSide", kind: "choice", fallback: "end", choices: [{label:"After the clock",value:"end"},{label:"Before the clock",value:"start"}] },
         { id: "barArrangement", section: "bar", group: "Bar", showIf: () => root.islandZoned(), label: "Arrangement", description: "A starting point for what the bar carries.", kind: "choice", tiles: true, wide: true, restorable: true, fallback: "compact",
             state: () => root.barArrangement(), set: next => root.setBarArrangement(String(next)), get choices() { return root.barArrangementChoices() },
             keywords: ["arrangement", "preset", "layout", "compact", "showcase", "information", "minimal", "custom", "m3", "disposición", "diseño"] },

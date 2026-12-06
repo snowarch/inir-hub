@@ -88,7 +88,7 @@ Item {
         const out = [zones.start, zones.center, zones.end].map(list => Array.from(list ?? []).filter(kind => {
             const id = String(kind)
             if (id === "|") return true
-            if (seen.includes(id) || !zones.usable(IrisPieces.barKind(id))) return false
+            if (seen.includes(id) || !(zones.arranging && zones.own.some(own => own.includes(id))) && !zones.usable(IrisPieces.barKind(id))) return false
             seen.push(id)
             return true
         }).filter((kind, i, list) => kind !== "|" || (i > 0 && i < list.length - 1 && list[i - 1] !== "|")))
@@ -109,7 +109,11 @@ Item {
         Config.revision
         return zones.arranging ? IrisOptions.barZones() : [[], [], []]
     }
-    function carriable(kind: string): bool { return kind !== "island" && kind !== "|" && zones.own.some(list => list.includes(kind)) }
+    function carriable(kind: string): bool { return kind !== "|" && zones.own.some(list => list.includes(kind)) }
+    readonly property int editableCount: zones.own.reduce((count, list) => count + list.filter(id => id !== "island" && id !== "|").length, 0)
+    readonly property real editLimit: Math.max(1, Math.floor((zones.length - zones.heartLength - 2 * zones.endInset - zones.gap * (zones.editableCount + 5)) / Math.max(1, zones.editableCount)))
+    onArrangingChanged: if (!zones.arranging) zones.cancel()
+    onOwnChanged: if (zones.lifted.length && !zones.carriable(zones.lifted)) zones.cancel()
     property string lifted: ""
     property Item liftedItem: null
     property point pointer
@@ -119,13 +123,18 @@ Item {
         const along = zones.vertical ? p.y : p.x
         const across = zones.vertical ? p.x : p.y
         const span = zones.vertical ? zones.width : zones.height
-        if (across < -zones.pieceSize || across > span + zones.pieceSize) return { zone: -1, before: "", mark: 0 }
+        if (along < -zones.pieceSize || along > zones.length + zones.pieceSize
+                || across < -zones.pieceSize || across > span + zones.pieceSize)
+            return { zone: -1, before: "", mark: 0 }
         const ends = [startGroup, centerGroup, endGroup].map(group => zones.vertical ? [group.y, group.y + group.height] : [group.x, group.x + group.width])
-        const zone = along < (ends[0][1] + ends[1][0]) / 2 ? 0 : along < (ends[1][1] + ends[2][0]) / 2 ? 1 : 2
+        const splitA = Math.max(zones.endInset, Math.min(zones.length / 2, (ends[0][1] + ends[1][0]) / 2))
+        const splitB = Math.min(zones.length - zones.endInset, Math.max(zones.length / 2, (ends[1][1] + ends[2][0]) / 2))
+        const zone = along < splitA ? 0 : along > splitB ? 2 : 1
         let before = ""
         let mark = zone === 0 ? ends[0][0] : zone === 2 ? ends[2][1] : (ends[1][0] + ends[1][1]) / 2
         for (const kind of zones.entries[zone]) {
-            const item = kind === "|" || kind === zones.lifted ? null : zones.itemFor(kind)
+            if (kind === zones.lifted || !zones.carriable(kind)) continue
+            const item = zones.itemFor(kind)
             if (!item) continue
             const at = item.mapToItem(zones, 0, 0)
             const from = zones.vertical ? at.y : at.x
@@ -133,23 +142,37 @@ Item {
             if (along < from + size / 2) { before = kind; mark = from - zones.gap / 2; break }
             mark = from + size + zones.gap / 2
         }
-        return { zone: zone, before: before, mark: mark }
+        return { zone: zone, before: before, mark: Math.max(1, Math.min(zones.length - 1, mark)) }
     }
     function place(kind: string, zone: int, before: string): void {
-        const next = IrisOptions.barZones().map(list => list.filter(id => id !== kind))
-        if (zone >= 0) {
-            const list = next[zone]
-            const at = before.length > 0 ? list.indexOf(before) : -1
-            list.splice(at >= 0 ? at : list.length, 0, kind)
-        }
-        IrisOptions.setBarZones(next)
+        IrisOptions.moveBarPiece(kind, zone, before)
+        if (zone < 0 && IrisState.editSelection === "bar:" + kind) IrisState.editSelection = ""
     }
-    function drop(): void {
-        const landing = zones.landing
-        const kind = zones.lifted
+    function select(kind: string): void {
+        IrisState.editTarget = ""
+        IrisState.editSelection = IrisState.editSelection === "bar:" + kind ? "" : "bar:" + kind
+    }
+    function cancel(): void {
         zones.lifted = ""
         zones.liftedItem = null
-        if (landing) zones.place(kind, landing.zone, landing.before)
+    }
+    property var pendingDrop: null
+    Timer {
+        id: applyDrop
+        interval: 0
+        onTriggered: {
+            const drop = zones.pendingDrop
+            zones.pendingDrop = null
+            if (zones.arranging && drop) zones.place(drop.kind, drop.zone, drop.before)
+        }
+    }
+    function drop(at: point): void {
+        const landing = zones.landAt(at)
+        const kind = zones.lifted
+        zones.cancel()
+        if (kind === "island" && landing.zone < 0) return
+        zones.pendingDrop = { kind: kind, zone: landing.zone, before: landing.before }
+        applyDrop.restart()
     }
     function itemFor(kind: string): var {
         const item = zones.registry[kind] ?? null
@@ -187,7 +210,29 @@ Item {
                 required property string modelData
                 readonly property string kind: IrisPieces.barKind(entry.modelData)
                 readonly property bool seated: entry.kind !== "divider" && entry.modelData !== "|" && entry.modelData !== "island"
-                visible: (item?.implicitWidth ?? 0) > 0.5 && (item?.implicitHeight ?? 0) > 0.5
+                readonly property bool editable: zones.arranging && zones.carriable(entry.modelData)
+                readonly property real naturalAlong: zones.vertical ? (item?.implicitHeight ?? 0) : (item?.implicitWidth ?? 0)
+                readonly property bool missing: entry.editable && entry.modelData !== "island"
+                    && (!zones.usable(entry.kind) || entry.naturalAlong < 1)
+                readonly property bool compactEdit: entry.editable && entry.modelData !== "island" && (entry.missing || entry.naturalAlong > zones.editLimit)
+                width: zones.vertical ? (entry.compactEdit ? zones.pieceSize : (item?.implicitWidth ?? 0))
+                    : entry.compactEdit ? Math.min(zones.pieceSize, zones.editLimit) : (item?.implicitWidth ?? 0)
+                height: zones.vertical ? (entry.compactEdit ? Math.min(zones.pieceSize, zones.editLimit) : (item?.implicitHeight ?? 0))
+                    : entry.compactEdit ? zones.pieceSize : (item?.implicitHeight ?? 0)
+                visible: entry.editable || ((item?.implicitWidth ?? 0) > 0.5 && (item?.implicitHeight ?? 0) > 0.5)
+                Binding {
+                    target: entry.item
+                    property: "opacity"
+                    when: entry.item !== null && entry.compactEdit
+                    value: 0
+                }
+                MaterialSymbol {
+                    anchors.centerIn: parent
+                    visible: entry.compactEdit
+                    text: IrisPieces.listGlyph(entry.kind)
+                    iconSize: Math.max(1, Math.min(IrisStyle.typeTitle, Math.min(entry.width, entry.height) - 4 * zones.d))
+                    color: entry.missing ? IrisStyle.muted : IrisStyle.text
+                }
                 opacity: zones.lifted === entry.modelData ? 0.3 : 1
                 Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                 Seat { entry: entry }
@@ -212,6 +257,12 @@ Item {
                     target: entry.item
                     property: "backdrop"
                     value: group.backdrop
+                }
+                Binding {
+                    target: entry.item
+                    property: "enabled"
+                    when: entry.item !== null && zones.arranging
+                    value: false
                 }
                 onLoaded: {
                     entry.item.kind = entry.kind
@@ -277,30 +328,34 @@ Item {
         preventStealing: true
         cursorShape: carry.held ? Qt.ClosedHandCursor : Qt.OpenHandCursor
         property point from
-        onPressed: mouse => carry.from = Qt.point(mouse.x, mouse.y)
+        property bool spent: false
+        onPressed: mouse => { carry.from = Qt.point(mouse.x, mouse.y); carry.spent = false }
         onPositionChanged: mouse => {
             if (!carry.pressed) return
             if (!carry.held) {
-                if (Math.hypot(mouse.x - carry.from.x, mouse.y - carry.from.y) < 4 * zones.d) return
+                if (carry.spent || Math.hypot(mouse.x - carry.from.x, mouse.y - carry.from.y) < Qt.styleHints.startDragDistance) return
+                carry.spent = true
                 zones.grab = carry.from
                 zones.liftedItem = carry.entry
                 zones.lifted = carry.kind
+                ghost.scheduleUpdate()
             }
             zones.pointer = carry.mapToItem(zones, mouse.x, mouse.y)
         }
-        onReleased: if (carry.held) zones.drop()
-        onCanceled: if (carry.held) { zones.lifted = ""; zones.liftedItem = null }
+        onReleased: mouse => {
+            if (carry.held) zones.drop(carry.mapToItem(zones, mouse.x, mouse.y))
+        }
+        onClicked: if (!carry.spent) zones.select(carry.kind)
+        onCanceled: if (carry.held) zones.cancel()
         Accessible.role: Accessible.Button
         Accessible.name: Translation.tr("Move %1").arg(Translation.tr(IrisPieces.barLabel(carry.kind)))
         Rectangle {
             id: badge
             readonly property real side: Math.round(16 * zones.d)
-            readonly property real lead: zones.vertical ? (carry.entry.parent?.x ?? 0) + carry.entry.x
-                : (carry.entry.parent?.y ?? 0) + carry.entry.y - zones.laneTop
-            visible: zones.lifted === "" && (carry.containsMouse || badgeArea.containsMouse)
-            x: zones.vertical ? Math.min(carry.width - badge.side + Math.round(3 * zones.d), zones.width - badge.lead - badge.side - 1)
-                : carry.width - badge.side + Math.round(3 * zones.d)
-            y: zones.vertical ? -Math.round(3 * zones.d) : Math.max(1 - badge.lead, zones.seatInset - Math.round(5 * zones.d))
+            visible: carry.kind !== "island" && zones.lifted === "" && (carry.containsMouse || badgeArea.containsMouse)
+            x: zones.vertical ? (zones.island.rightEdge ? 0 : Math.max(0, carry.width - badge.side))
+                : Math.max(0, carry.width - badge.side)
+            y: zones.vertical ? 0 : zones.bottomEdge ? 0 : Math.max(0, carry.height - badge.side)
             width: badge.side
             height: badge.side
             radius: IrisStyle.capsule(badge.side)
@@ -317,10 +372,13 @@ Item {
             MouseArea {
                 id: badgeArea
                 anchors.fill: parent
-                anchors.margins: -Math.round(4 * zones.d)
+                anchors.margins: 0
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: zones.place(carry.kind, -1, "")
+                onClicked: {
+                    zones.pendingDrop = { kind: carry.kind, zone: -1, before: "" }
+                    applyDrop.restart()
+                }
                 Accessible.role: Accessible.Button
                 Accessible.name: Translation.tr("Take %1 off the bar").arg(Translation.tr(IrisPieces.barLabel(carry.kind)))
             }
@@ -393,17 +451,35 @@ Item {
     }
     ShaderEffectSource {
         id: ghost
-        visible: zones.liftedItem !== null
+        visible: zones.liftedItem !== null && zones.lifted !== "island" && !zones.liftedItem.compactEdit
         z: 6
-        sourceItem: zones.liftedItem
-        live: true
+        sourceItem: ghost.visible ? zones.liftedItem?.item ?? null : null
+        live: false
         hideSource: false
         width: zones.liftedItem?.width ?? 0
         height: zones.liftedItem?.height ?? 0
         x: zones.pointer.x - zones.grab.x
         y: zones.pointer.y - zones.grab.y
         opacity: zones.landing?.zone === -1 ? 0.35 : 1
-        scale: 1.06
+    }
+    Rectangle {
+        visible: zones.lifted === "island" || (zones.liftedItem?.compactEdit ?? false)
+        z: 6
+        x: zones.pointer.x - zones.grab.x
+        y: zones.pointer.y - zones.grab.y
+        width: Math.max(zones.pieceSize, zones.liftedItem?.width ?? 0)
+        height: Math.max(zones.pieceSize, zones.liftedItem?.height ?? 0)
+        radius: IrisStyle.capsule(Math.min(width, height))
+        color: IrisStyle.bodySurface
+        IrisText {
+            anchors.centerIn: parent
+            text: Translation.tr(IrisPieces.barLabel(zones.lifted))
+            width: Math.max(0, parent.width - 8 * zones.d)
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            color: IrisStyle.text
+            font.pixelSize: IrisStyle.typeMeta
+        }
     }
 
     component Platter: Rectangle {
@@ -443,6 +519,14 @@ Item {
             property string kind: ""
             implicitWidth: zones.vertical ? zones.thickness : zones.heartLength
             implicitHeight: zones.vertical ? zones.heartLength : zones.thickness
+            IrisText {
+                anchors.centerIn: parent
+                visible: zones.island.heartEditingOnly
+                text: Translation.tr("Island")
+                color: IrisStyle.text
+                font.pixelSize: IrisStyle.typeMeta
+                rotation: zones.vertical ? 90 : 0
+            }
         }
     }
 

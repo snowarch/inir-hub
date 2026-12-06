@@ -1,7 +1,12 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.162",
+  "version": "2.33.163",
   "changes": {
+    "2.33.163": [
+      "Arrange Shelf, Pods and Menu bar directly, including the Island and modules awaiting data",
+      "Choose a module’s zone, reorder it or remove it from the live inspector and Pieces library",
+      "Keep live arrangement and Settings in sync, and make each drop a single configuration change"
+    ],
     "2.33.162": [
       "The bar arranges in place: tap a piece to add it or take it away, carry it along the bar to move it",
       "A network traffic piece shows upload and download rates on the bar",

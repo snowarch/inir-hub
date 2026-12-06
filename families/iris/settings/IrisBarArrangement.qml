@@ -58,7 +58,7 @@ Item {
         if (id === "|") return { value: id, label: "Space", glyph: "space_bar" }
         return root.choices.find(choice => String(choice.value) === IrisPieces.barKind(id)) ?? ({ value: id, label: id })
     }
-    function write(next: var): void { IrisOptions.commit(root.spec, next) }
+    function write(next: var): void { IrisOptions.commit(root.spec, IrisOptions.normalizeBarZones(next)) }
     function moveTo(fz: int, fi: int, tz: int, ti: int): void {
         if (fz < 0 || fz > 2 || tz < 0 || tz > 2 || fi < 0 || fi >= root.zones[fz].length) return
         const next = root.zones.map(list => list.slice())
@@ -84,8 +84,13 @@ Item {
         root.write(next)
         if (root.rest.length === 0) root.addingTo = -1
     }
+    property int focusZone: -1
+    property string focusId: ""
+    Timer { id: focusLater; interval: 0; onTriggered: cards.itemAt(root.focusZone)?.focusRow(root.focusId) }
     function refocus(z: int, id: string): void {
-        Qt.callLater(() => cards.itemAt(z)?.focusRow(id))
+        root.focusZone = z
+        root.focusId = id
+        focusLater.restart()
     }
     function slotOf(z: int, i: int): int {
         if (root.fromZone < 0 || root.toZone < 0) return i

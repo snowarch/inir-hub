@@ -27,10 +27,13 @@ import qs.modules.iris.control
 import qs.modules.iris.edit
 import qs.modules.iris.stage
 import qs.modules.iris.state
+import qs.modules.iris.settings
 
 Item {
     id: root
 
+    property bool editingBar: false
+    readonly property bool barDragActive: barZones.lifted.length > 0
     property var targetScreen
     property real availableWidth: 800
     property real availableAcross: 800
@@ -927,8 +930,9 @@ Item {
     readonly property rect menuStartArea: root.zoneArea(barZones.startArea)
     readonly property rect menuEndArea: root.zoneArea(barZones.endArea)
     readonly property bool zoned: root.fullWidth
-    readonly property bool heartShown: !root.zoned || root.compactMode !== "idle" || !barZones.hasTime
-    readonly property real heartTarget: !root.heartShown ? 0
+    readonly property bool heartEditingOnly: root.editingBar && root.zoned && root.compactMode === "idle" && barZones.hasTime
+    readonly property bool heartShown: root.heartEditingOnly || !root.zoned || root.compactMode !== "idle" || !barZones.hasTime
+    readonly property real heartTarget: !root.heartShown ? 0 : root.heartEditingOnly ? Math.round(84 * root.d)
         : Math.max(root.compactFloor, Math.min(root.compactCeiling, root.compactContentWidth + Math.round(29 * root.d * root.breathing)))
     readonly property alias heartLength: heartSpring.value
     IrisSpring { id: heartSpring; surface: "island"; intent: "move"; to: root.heartTarget; minimum: 0; epsilon: 0.25 }
@@ -1261,6 +1265,11 @@ Item {
             })
         }
     }
+    function cancelBarDrag(): bool {
+        if (barZones.lifted.length === 0) return false
+        barZones.cancel()
+        return true
+    }
     function pieceItem(kind: string): var {
         if (root.zoned) return barZones.itemFor(kind)
         if (!root.barPieces.includes(kind)) return null
@@ -1277,11 +1286,16 @@ Item {
         const out = []
         const kinds = root.zoned ? [].concat(...barZones.entries) : root.barPieces
         for (const kind of kinds) {
-            if (!IrisPieces.extraIds.includes(String(kind))) continue
+            if (root.zoned ? !barZones.carriable(String(kind)) : !IrisPieces.extraIds.includes(String(kind))) continue
             const item = root.pieceItem(String(kind))
             if (!item || !item.visible || item.width <= 0) continue
             const at = item.mapToItem(root.QsWindow.window?.contentItem, 0, 0)
             const size = Math.min(item.width, item.height)
+            if (root.zoned) {
+                out.push({ id: "bar:" + kind, x: at.x, y: at.y, width: item.width, height: item.height,
+                    radius: IrisStyle.pieceRadius(size) })
+                continue
+            }
             out.push({ id: "piece:extra-" + kind, x: at.x + (item.width - size) / 2, y: at.y + (item.height - size) / 2,
                 width: size, height: size, radius: IrisStyle.pieceRadius(size) })
         }
@@ -2205,7 +2219,7 @@ Item {
                     + (root.piecesAtStart ? root.barPieceReserve : 0)
                 width: Math.max(0, compactRow.laidWidth - compactRow.leadMargin - 15 * root.d - root.barPieceReserve - 2 * compactRow.wing)
                 spacing: 9 * root.d
-                opacity: (compactRow.current && root.heartShown && !root.vertical && !root.faceTakes ? 1 : 0) * root.heartUncovered
+                opacity: (compactRow.current && root.heartShown && !root.heartEditingOnly && !root.vertical && !root.faceTakes ? 1 : 0) * root.heartUncovered
                 scale: root.zoned && compactPress.pressed ? IrisStyle.pressScale(0.93) : 1
                 Behavior on scale { NumberAnimation { duration: IrisStyle.duration(compactPress.pressed ? 80 : 200); easing.type: IrisStyle.feedbackEasing } }
                 visible: opacity > 0
@@ -2851,7 +2865,7 @@ Item {
                 y: designFace.bandShift
                 width: Math.max(0, designFace.boxWidth - 2 * designFace.inset)
                 height: parent.height
-                opacity: root.heartShown && root.faceTakes ? root.heartUncovered : 0
+                opacity: root.heartShown && !root.heartEditingOnly && root.faceTakes ? root.heartUncovered : 0
                 visible: opacity > 0
                 onLoaded: item.island = root
             }
@@ -3018,7 +3032,7 @@ Item {
             IslandCompactColumn {
                 id: compactColumn
                 opacity: root.heartUncovered
-                visible: root.vertical && root.heartShown
+                visible: root.vertical && root.heartShown && !root.heartEditingOnly
                 island: root
                 mode: root.compactMode
                 thickness: root.compactHeight
@@ -3035,7 +3049,7 @@ Item {
                 anchors.fill: parent
                 visible: root.zoned
                 vertical: root.vertical
-                arranging: IrisState.edit && root.zoned
+                arranging: root.editingBar && root.zoned
                 island: root
                 thickness: root.stripHeight
                 // A clear strip has no body of its own: its items share the notch's line, as a status bar shares the island's.
@@ -3049,9 +3063,9 @@ Item {
                 bottomEdge: root.bottomEdge
                 lift: root.bandLift
                 heartLength: root.heartLength
-                start: root.zoned ? Array.from(IrisStyle.structuralValue("bar.fullStart", ["workspaces", "window"])).concat(root.absorbedStart.length > 0 ? ["|"] : [], root.absorbedStart) : []
-                center: root.zoned ? IrisStyle.structuralValue("bar.fullCenter", ["island"]) : []
-                end: root.zoned ? Array.from(IrisStyle.structuralValue("bar.fullEnd", ["tray", "notifications", "sound", "controls"]))
+                start: root.zoned ? Array.from(root.editingBar ? IrisOptions.barZones()[0] : IrisStyle.structuralValue("bar.fullStart", ["workspaces", "window"])).concat(root.absorbedStart.length > 0 ? ["|"] : [], root.absorbedStart) : []
+                center: root.zoned ? (root.editingBar ? IrisOptions.barZones()[1] : IrisStyle.structuralValue("bar.fullCenter", ["island"])) : []
+                end: root.zoned ? Array.from(root.editingBar ? IrisOptions.barZones()[2] : IrisStyle.structuralValue("bar.fullEnd", ["tray", "notifications", "sound", "controls"]))
                     .concat(IrisPieces.carriedBy(Config.options?.iris?.bubbles, IrisStyle.structuralValue("bar.pieces", [])).filter(kind => kind !== "media"))
                     .concat(root.absorbedPieces.some(kind => !root.absorbedStart.includes(kind)) ? ["|"] : [],
                         root.absorbedPieces.filter(kind => !root.absorbedStart.includes(kind))) : []
@@ -3070,7 +3084,7 @@ Item {
                 y: root.zoned && root.vertical ? Math.round(barZones.heartAlong) : root.bottomEdge ? -compactPress.noticeReach : 0
                 width: root.zoned && !root.vertical ? Math.round(root.heartLength) : parent.width
                 height: root.zoned && root.vertical ? Math.round(root.heartLength) : parent.height + compactPress.noticeReach
-                enabled: !root.inlineExpanded && (!root.zoned || root.heartShown)
+                enabled: !root.inlineExpanded && (!root.zoned || root.heartShown) && !(root.zoned && root.editingBar)
                 // A timer's face: right click stops it (with undo), middle click pauses it.
                 readonly property bool timerFace: root.compactMode === "timer"
                 acceptedButtons: Qt.LeftButton | Qt.MiddleButton | (compactPress.timerFace ? Qt.RightButton : Qt.NoButton)

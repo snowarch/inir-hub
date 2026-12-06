@@ -19,30 +19,24 @@ ColumnLayout {
     id: root
 
     readonly property real d: IrisStyle.density
-    // With a bar across the edge the pieces are the bar's: a tap puts one at the end of the bar, or takes it off.
+    // With a bar across the edge the pieces are the bar's: a tap puts one in the chosen zone, or takes it off.
     readonly property bool barred: { Config.revision; return IrisOptions.islandZoned() }
     readonly property var extras: root.barred ? IrisPieces.barOwn.filter(piece => piece.id !== "island").concat(IrisPieces.extras)
         : IrisPieces.extras.filter(extra => !IrisFrame.announcements.includes(extra.id))
+    property int targetZone: 2
+    readonly property bool upright: ["left", "right"].includes(String(Config.options?.iris?.bar?.position ?? "top"))
     readonly property int onCount: {
         Config.revision
-        return root.extras.filter(extra => root.isOn(extra.id)).length
+        return root.barred ? [].concat(...IrisOptions.barZones()).filter(id => id !== "island" && id !== "|").length : root.extras.filter(extra => root.isOn(extra.id)).length
     }
     function isOn(id: string): bool {
-        if (root.barred) return IrisOptions.barZones().some(zone => zone.includes(id))
+        if (root.barred) return IrisOptions.barZones().some(zone => zone.some(kind => IrisPieces.barKind(kind) === id))
         return Config.options?.iris?.bubbles?.extras?.[id]?.enable ?? false
     }
     function toggle(id: string): void {
         if (root.barred) {
-            if (IrisPieces.repeatable(id)) {
-                const zones = IrisOptions.barZones()
-                const placed = zones.reduce((all, zone) => all.concat(zone), [])
-                zones[2].unshift(IrisPieces.nextBarId(id, placed))
-                IrisOptions.setBarZones(zones)
-                return
-            }
-            const next = IrisOptions.barZones().map(zone => zone.filter(kind => kind !== id))
-            if (!root.isOn(id)) next[2].unshift(id)
-            IrisOptions.setBarZones(next)
+            if (IrisPieces.repeatable(id) || !root.isOn(id)) IrisOptions.addBarPiece(id, root.targetZone)
+            else IrisOptions.moveBarPiece(id, -1, "")
             return
         }
         Config.setNestedValue("iris.bubbles.extras." + id + ".enable", !root.isOn(id))
@@ -61,6 +55,15 @@ ColumnLayout {
         wrapMode: Text.WordWrap
     }
 
+    IrisSegmented {
+        Layout.fillWidth: true
+        visible: root.barred
+        options: (root.upright ? ["Top", "Middle", "Bottom"] : ["Left", "Centre", "Right"]).map((label, value) => ({ label: label, value: value }))
+        current: root.targetZone
+        accessibleName: Translation.tr("Zones")
+        onPicked: value => root.targetZone = Number(value)
+    }
+
     GridLayout {
         id: grid
         Layout.fillWidth: true
@@ -75,6 +78,8 @@ ColumnLayout {
                 id: tile
                 required property var modelData
                 readonly property bool on: { Config.revision; return root.isOn(tile.modelData.id) }
+                readonly property bool repeat: root.barred && IrisPieces.repeatable(tile.modelData.id)
+                readonly property int copies: root.barred ? [].concat(...IrisOptions.barZones()).filter(id => IrisPieces.barKind(id) === tile.modelData.id).length : 0
                 readonly property bool ready: root.barred || IrisPieces.available(tile.modelData.id)
                 Layout.fillWidth: true
                 Layout.preferredHeight: face.height + name.implicitHeight + Math.round(6 * root.d)
@@ -105,7 +110,7 @@ ColumnLayout {
                     anchors.topMargin: Math.round(5 * root.d)
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: Translation.tr(tile.modelData.label)
+                    text: Translation.tr(tile.modelData.label) + (tile.repeat && tile.copies > 0 ? " · " + tile.copies : "")
                     color: tile.on ? IrisStyle.text : IrisStyle.muted
                     font.pixelSize: IrisStyle.typeFootnote
                     wrapMode: Text.WordWrap
@@ -120,7 +125,7 @@ ColumnLayout {
                     cursorShape: Qt.PointingHandCursor
                     Accessible.role: root.barred && IrisPieces.repeatable(tile.modelData.id) ? Accessible.Button : Accessible.CheckBox
                     Accessible.name: root.barred && IrisPieces.repeatable(tile.modelData.id) ? Translation.tr("Add %1").arg(Translation.tr(tile.modelData.label)) : Translation.tr(tile.modelData.label)
-                    Accessible.checked: tile.on
+                    Accessible.checked: !tile.repeat && tile.on
                     onClicked: root.toggle(tile.modelData.id)
                 }
             }

@@ -23,6 +23,7 @@ Item {
     id: root
 
     property var screenData: null
+    property bool arrangingBar: false
     // The chassis field's bodies: what the pointer is over, and what is selected, is outlined from them.
     property var shapes: []
     readonly property real d: IrisStyle.density
@@ -76,6 +77,7 @@ Item {
     function labelFor(id: string): string {
         if (id === "island") return Translation.tr("Island")
         if (id === "dock") return Translation.tr("Dock")
+        if (id.startsWith("bar:")) return Translation.tr(IrisPieces.barLabel(id.slice(4)))
         if (id.startsWith("satellite:")) return Translation.tr(IrisPieces.labelOf(id.slice(10)))
         if (id.startsWith("piece:")) {
             const slot = id.slice(6)
@@ -88,6 +90,7 @@ Item {
         if (target === "island" || target === "dock") return target
         const selection = IrisState.editSelection
         if (selection.length === 0) return ""
+        if (selection.startsWith("bar:")) return selection
         if (["left", "right", "utility"].includes(selection)) return "satellite:" + selection
         return "piece:" + selection.replace(/^extra:/, "extra-")
     }
@@ -104,7 +107,7 @@ Item {
     // which is what a click there selects (IrisDock.editSelect).
     readonly property bool dockEntered: root.selectedId === "dock" || Boolean(root.selected?.inDock)
     readonly property var hovered: {
-        if (!root.present || !pointer.hovered) return null
+        if (!root.present || root.arrangingBar || !pointer.hovered) return null
         const hit = root.shapeAt(pointer.point.position.x, pointer.point.position.y)
         if (hit?.inDock && !root.dockEntered) return root.shapeOf("dock") ?? hit
         return hit
@@ -125,22 +128,36 @@ Item {
     readonly property var selected: {
         if (!root.present || root.selectedId.length === 0) return null
         const face = root.shapeOf(root.selectedId)
-        if (face || !root.selectedId.startsWith("piece:")) return face
+        if (face || !(root.selectedId.startsWith("piece:") || root.selectedId.startsWith("bar:"))) return face
         return { id: root.selectedId, orphan: true, x: root.capsuleX, y: root.capsuleY, width: root.capsuleW, height: root.capsuleH, radius: root.capsuleH / 2 }
     }
     readonly property bool inspecting: root.selected !== null
     onInspectingChanged: if (root.inspecting) root.tool = ""
-    readonly property string selectionKind: IrisState.editSelection.replace(/^extra[:-]/, "")
+    readonly property string selectionKind: IrisPieces.barKind(IrisState.editSelection.replace(/^(extra[:-]|bar:)/, ""))
+    readonly property string barSelection: root.selectedId.startsWith("bar:") ? root.selectedId.slice(4) : ""
+    readonly property var selectedBarZones: root.barSelection.length ? IrisOptions.barZones() : [[], [], []]
+    readonly property int selectedZone: root.selectedBarZones.findIndex(list => list.includes(root.barSelection))
+    readonly property int selectedIndex: root.selectedZone < 0 ? -1 : root.selectedBarZones[root.selectedZone].indexOf(root.barSelection)
+    function stepBarPiece(delta: int): void {
+        if (root.selectedZone < 0) return
+        const list = root.selectedBarZones[root.selectedZone]
+        const index = root.selectedIndex
+        if (index + delta < 0 || index + delta >= list.length) return
+        IrisOptions.moveBarPiece(root.barSelection, root.selectedZone, list[index + (delta < 0 ? -1 : 2)] ?? "")
+    }
     readonly property var inspectorSpecs: {
         Config.revision
         const id = root.selectedId
         // An app or piece in the Dock is shaped by the Dock: its inspector is the Dock's.
         if (id === "dock" || root.selected?.inDock) return IrisOptions.studio.filter(spec => spec.target === "dock")
-        if (id === "island") return IrisOptions.studio.filter(spec => spec.target === "island")
+        if (id === "island" || id === "bar:island") return IrisOptions.studio.filter(spec => spec.target === "island")
         if (id.length === 0) return []
         const own = IrisPieces.isApp(IrisState.editSelection) ? []
             : IrisOptions.behaviour.filter(spec => spec.piece === root.selectionKind)
                 .map(spec => Object.assign({}, spec, { group: spec.group ?? root.labelFor(id) }))
+        if (root.barSelection.length) return own.filter(spec => !String(spec.path ?? "").endsWith(".enable")
+            && !String(spec.path ?? "").endsWith(".place") && spec.kind !== "zone")
+            .map(spec => spec.kind === "icon" ? Object.assign({}, spec, { visibleWhen: "" }) : spec)
         return own.length > 0 ? own : IrisOptions.studio.filter(spec => spec.target === "pieces")
     }
     HoverHandler { id: pointer; enabled: root.present }
@@ -221,9 +238,9 @@ Item {
     property string anchorBody: ""
     function holderOf(shape: var): string {
         const id = String(shape?.id ?? "")
-        if (!id.startsWith("piece:")) return id
+        if (!id.startsWith("piece:") && !id.startsWith("bar:")) return id
         const cx = shape.x + shape.width / 2, cy = shape.y + shape.height / 2
-        const holder = (root.shapes ?? []).find(body => !String(body.id ?? "").startsWith("piece:") && body.paints
+        const holder = (root.shapes ?? []).find(body => !String(body.id ?? "").startsWith("piece:") && !String(body.id ?? "").startsWith("bar:") && body.paints
             && !["editcapsule", "editsheet", "inspector"].includes(String(body.id ?? ""))
             && cx >= body.x && cx <= body.x + body.width && cy >= body.y && cy <= body.y + body.height)
         return holder ? String(holder.id) : id
@@ -414,6 +431,48 @@ Item {
                         materialIcon: "close"
                         Accessible.name: Translation.tr("Close")
                         onClicked: { IrisState.editSelection = ""; IrisState.editTarget = "" }
+                    }
+                }
+                IrisText {
+                    Layout.fillWidth: true
+                    visible: root.selectedZone >= 0 && text.length > 0
+                    text: root.selectedZone >= 0 ? Translation.tr(IrisOptions.barPieceWhy(root.barSelection).say) : ""
+                    color: IrisStyle.textSecondary
+                    font.pixelSize: IrisStyle.typeMeta
+                    wrapMode: Text.WordWrap
+                }
+                IrisSegmented {
+                    Layout.fillWidth: true
+                    visible: root.selectedZone >= 0
+                    options: (root.vertical ? ["Top", "Middle", "Bottom"] : ["Left", "Centre", "Right"]).map((label, value) => ({ label: label, value: value }))
+                    current: root.selectedZone
+                    accessibleName: Translation.tr("Zones")
+                    onPicked: value => { if (Number(value) !== root.selectedZone) IrisOptions.moveBarPiece(root.barSelection, Number(value), "") }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    visible: root.selectedZone >= 0
+                    IrisIconButton {
+                        materialIcon: root.vertical ? "arrow_upward" : "arrow_back"
+                        enabled: root.selectedIndex > 0
+                        Accessible.name: Translation.tr("Previous")
+                        onClicked: root.stepBarPiece(-1)
+                    }
+                    IrisIconButton {
+                        materialIcon: root.vertical ? "arrow_downward" : "arrow_forward"
+                        enabled: root.selectedZone >= 0 && root.selectedIndex < root.selectedBarZones[root.selectedZone].length - 1
+                        Accessible.name: Translation.tr("Next")
+                        onClicked: root.stepBarPiece(1)
+                    }
+                    Item { Layout.fillWidth: true }
+                    IrisButton {
+                        visible: root.barSelection !== "island"
+                        quiet: true
+                        text: Translation.tr("Remove")
+                        onClicked: {
+                            IrisOptions.moveBarPiece(root.barSelection, -1, "")
+                            IrisState.editSelection = ""
+                        }
                     }
                 }
                 IrisEditRows {
@@ -609,7 +668,7 @@ Item {
         readonly property real gap: Math.round(3 * root.d)
         readonly property bool below: (outline.shape?.y ?? 0) + (outline.shape?.height ?? 0) / 2 < root.height / 2
         // A piece is labelled beside itself, toward the middle; a wide body under or over it.
-        readonly property bool beside: (outline.shape?.width ?? 0) < 2 * (outline.shape?.height ?? 0)
+        readonly property bool beside: String(outline.shape?.id ?? "").startsWith("bar:") ? root.vertical : (outline.shape?.width ?? 0) < 2 * (outline.shape?.height ?? 0)
         readonly property bool toRight: (outline.shape?.x ?? 0) + (outline.shape?.width ?? 0) / 2 < root.width / 2
         visible: outline.shape !== null
         opacity: outline.shape !== null ? 1 : 0
@@ -622,7 +681,7 @@ Item {
         // so it follows the silhouette instead of closing a capsule inside it or across the frame.
         readonly property real band: IrisFrame.band
         // A piece's face is a disc: its ring stays whole, it reads better than arms up to the band.
-        readonly property bool opens: outline.shape !== null && !String(outline.shape.id ?? "").startsWith("piece:")
+        readonly property bool opens: outline.shape !== null && !["piece:", "bar:"].some(prefix => String(outline.shape.id ?? "").startsWith(prefix))
         readonly property bool edgeTop: outline.opens && outline.shape.y <= outline.band + 1
         readonly property bool edgeBottom: outline.opens && outline.shape.y + outline.shape.height >= root.height - outline.band - 1
         readonly property bool edgeLeft: outline.opens && outline.shape.x <= outline.band + 1
