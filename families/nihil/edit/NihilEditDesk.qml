@@ -42,7 +42,7 @@ Scope {
                 ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             anchors { top: true; bottom: true; left: true; right: true }
 
-            BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur && desk.shown ? glassZone : null
+            BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.nativeBlurAvailable && desk.shown ? glassZone : null
             Region {
                 id: glassZone
                 regions: [editor.region]

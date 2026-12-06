@@ -37,7 +37,7 @@ PanelWindow {
     WlrLayershell.namespace: "quickshell:nihil-pip"
     anchors { top: true; bottom: true; left: true; right: true }
     mask: Region { item: card }
-    BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur ? glass.region : null
+    BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.nativeBlurAvailable ? glass.region : null
 
     function restX(spot: string, width: real): real {
         return spot.endsWith("Left") ? root.gap : spot.endsWith("Right") ? root.width - width - root.gap : (root.width - width) / 2

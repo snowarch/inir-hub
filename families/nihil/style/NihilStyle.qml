@@ -182,6 +182,10 @@ Singleton {
     // Menus and lists that open over other controls: dense enough to read over anything, whatever the glass is set to.
     readonly property color menuBackground: Qt.alpha(root.glassBase, Math.max(0.95, root.glassOpacity))
     readonly property bool blur: !Appearance._gameModeDisablesEffects && Boolean(root.opt("blur", true))
+    function backendFor(area: string): string {
+        return root.blur ? Appearance.blurBackendFor(area, Appearance.blurTopology.roundedRectangle, "compositor") : "off"
+    }
+    readonly property bool nativeBlurAvailable: root.blur && Appearance.compositorBlurActive
     // The compositor's overview draws no blur behind the shell's glass, and a thin pane read as clear there. In it a pane
     // takes `bareGlass` of body, easing in and out with the overview (`bare`).
     property real bare: NiriService.inOverview && root.blur ? 1 : 0

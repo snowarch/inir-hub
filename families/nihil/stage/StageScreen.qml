@@ -133,15 +133,15 @@ Scope {
         }
 
         // Only the glass on show is blurred, each pane by its own region: it moves with the pane and stays a pixel inside it.
-        BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur ? glassZone : null
+        BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.nativeBlurAvailable ? glassZone : null
         Region {
             id: glassZone
             regions: [bar.glass.region].concat(bar.islandRegions, [dashboardShown.blurs ? (dashboardLoader.item?.glass?.region ?? null) : null, osdGlass.region, bannerGlass.region, veilZone])
         }
         Region {
             id: veilZone
-            width: ringShown.value > 0.5 ? veil.width : 0
-            height: ringShown.value > 0.5 ? veil.height : 0
+            width: ringShown.value > 0.5 && NihilStyle.backendFor("panels") === "compositor" ? veil.width : 0
+            height: ringShown.value > 0.5 && NihilStyle.backendFor("panels") === "compositor" ? veil.height : 0
         }
 
         // The bar slides out of its edge and back.

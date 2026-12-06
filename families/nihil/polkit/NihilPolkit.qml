@@ -31,7 +31,7 @@ Scope {
             WlrLayershell.namespace: "quickshell:polkit"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-            BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur ? card.glassRegion : null
+            BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.nativeBlurAvailable ? card.glassRegion : null
 
             NihilPolkitCard { id: card; anchors.fill: parent }
         }

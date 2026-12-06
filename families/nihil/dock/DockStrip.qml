@@ -12,6 +12,7 @@ import qs.modules.nihil.state
 // its window comes. Running apps carry a mark for each window on the side towards the screen's edge, the focused one
 // in the accent.
 NGlass {
+    blurArea: "dock"
     id: root
 
     required property string output

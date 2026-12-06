@@ -36,7 +36,7 @@ PanelWindow {
 
     // A blur cannot fade: it comes once the glass mostly covers it and leaves before the glass is gone. The pieces follow
     // the glass as it grows (a Region follows the scale of every item above it).
-    BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur && fold.blurs ? zone : null
+    BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.nativeBlurAvailable && fold.blurs ? zone : null
     Region { id: zone; regions: root.blurPieces }
 
     NFold { id: fold; open: root.open; from: root.from }

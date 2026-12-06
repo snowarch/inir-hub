@@ -65,6 +65,7 @@ Item {
     }
 
     NGlass {
+        blurArea: "bar"
         id: body
         anchors.fill: parent
         radius: NihilStyle.barFloats ? Math.min(NihilStyle.r(26), NihilStyle.barThickness / 2) : 0
@@ -78,6 +79,7 @@ Item {
     // One island: the pane under one zone's parts, from its packed end to its last part. A zone packs one spacing
     // past its last part (the filler's), which the island leaves out.
     component Island: NGlass {
+        blurArea: "bar"
         id: island
         required property Item zone
         property bool atEnd: false

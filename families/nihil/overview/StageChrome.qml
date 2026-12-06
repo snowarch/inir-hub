@@ -76,7 +76,7 @@ PanelWindow {
         Region { item: dash }
         Region { item: index }
     }
-    BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur && root.open ? glassZone : null
+    BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.nativeBlurAvailable && root.open ? glassZone : null
     Region {
         id: glassZone
         regions: [entryGlass.region, dash.region, menu.region]

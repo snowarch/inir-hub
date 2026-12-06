@@ -79,7 +79,7 @@ Item {
                 item: dock.blocked ? null : dock.menuOpen ? frame : dock.shown || dock.reveal > 0.01 ? zone : trigger
                 Region { item: !dock.blocked && dock.previewOpen ? preview : null }
             }
-            BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.blur ? dockGlass : null
+            BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.nativeBlurAvailable ? dockGlass : null
             Region {
                 id: dockGlass
                 regions: [dock.reveal > 0.01 ? strip.region : null, preview.region, menu.region]

@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.services
+import qs.modules.common.widgets
 
 // A pane of NiHiL glass. `region` is its shape for the compositor's blur; with `followPointer` the light follows the pointer.
 // `activeGlow` raises the glow from its bottom edge (what is active); `material` overrides the material for one pane.
@@ -22,8 +23,10 @@ Item {
     // Set on a pane that carries its own blur under it (a desktop widget): the compositor's blur is not what holds it.
     property bool frosted: false
     // Where the compositor draws no blur behind the pane (its overview), the pane takes the body it needs.
+    property string blurArea: "panels"
+    readonly property string backend: root.blurred && !root.frosted ? NihilStyle.backendFor(root.blurArea) : "off"
     readonly property real unblurred: root.frosted || !root.blurred ? 0
-        : (!NihilStyle.blur || !CompositorService.blurRegions) ? 1 : NihilStyle.bare
+        : root.backend === "off" ? 1 : root.backend === "compositor" ? NihilStyle.bare : 0
     readonly property color shownTint: Qt.alpha(root.tint, root.tint.a + Math.max(0, NihilStyle.bareGlass - root.tint.a) * root.unblurred)
     readonly property real effectiveRadius: Math.max(0, Math.min(root.radius, root.width / 2, root.height / 2))
     readonly property real pad: root.shadow * NihilStyle.glassShadow > 0 ? NihilStyle.s(30) : 3
@@ -31,7 +34,7 @@ Item {
     // draws and showed as a saw on every corner, so the blur stops a pixel inside, under the lit rim (iRiS does the same).
     // The region follows the pane's every move and scale, and is empty while the pane is hidden or held back.
     readonly property Region region: Region {
-        item: root.blurred && root.visible && root.width > 2 && root.height > 2 ? blurShape : null
+        item: root.backend === "compositor" && root.visible && root.width > 2 && root.height > 2 ? blurShape : null
         radius: Math.max(0, Math.floor(root.effectiveRadius - 1))
     }
     Item {
@@ -46,6 +49,22 @@ Item {
     HoverHandler {
         enabled: root.followPointer && root.visible && root.edgeGlow > 0
         onPointChanged: if (hovered) root.lightPosition = point.position
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: root.visible && root.backend === "wallpaper" && root.width > 0 && root.height > 0
+        sourceComponent: GlassBackground {
+            radius: root.effectiveRadius
+            blurArea: root.blurArea
+            followWindow: true
+            forceBackdrop: true
+            forceNeutralMaterial: true
+            liquid: false
+            fallbackColor: root.tint
+            overlayColor: "transparent"
+            auroraTransparency: 1
+        }
     }
 
     ShaderEffect {
