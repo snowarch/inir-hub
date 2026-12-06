@@ -95,8 +95,16 @@ var pages = [
                 { type: "color", key: "look.customAccent", label: "Custom", note: "" }
             ] },
             { title: "Glass", rows: [
-                choice("look.material", "Material", [["smoke", "Smoked"], ["frost", "Frosted"], ["fluted", "Fluted"], ["prism", "Prism"]]),
+                choice("look.material", "Material", [["smoke", "Smoked"], ["frost", "Frosted"], ["fluted", "Fluted"], ["prism", "Prism"], ["glass", "Glass"], ["liquid", "Liquid"], ["blur", "Compositor blur"]]),
                 when(level("look.ribWidth", "Rib width", 6, 32, 1, "px"), "nihil.look.material=fluted"),
+                when(level("look.wallpaperFrost", "Frost", 0, 1, 0.01, "percent"), "nihil.look.material=glass"),
+                when(system("appearance.liquid.blur", "Blur", "level", 13, { from: 0, to: 64, step: 1, unit: "px" }), "nihil.look.material=liquid"),
+                when(system("appearance.liquid.bevel", "Liquid rim bevel", "level", 64, { from: 4, to: 160, step: 4, unit: "px" }), "nihil.look.material=liquid"),
+                when(system("appearance.liquid.depth", "Refraction depth", "level", 210, { from: 0, to: 400, step: 10, unit: "px" }), "nihil.look.material=liquid"),
+                when(system("appearance.liquid.ior", "Refractive index", "level", 152, { from: 100, to: 250, step: 2 }), "nihil.look.material=liquid"),
+                when(system("appearance.liquid.dispersion", "Chromatic dispersion", "level", 40, { from: 0, to: 100, step: 5 }), "nihil.look.material=liquid"),
+                when(system("appearance.liquid.bulge", "Lens dome", "level", 5, { from: 0, to: 20, step: 1 }), "nihil.look.material=liquid"),
+                when(system("appearance.liquid.adapt", "Adaptive tint", "level", 35, { from: 0, to: 100, step: 5 }), "nihil.look.material=liquid"),
                 level("look.glass", "Opacity", 0, 1, 0.01, "percent"),
                 level("look.tint", "Tint", 0, 1, 0.01, "percent"),
                 level("look.shadow", "Shadow", 0, 1, 0.01, "percent"),

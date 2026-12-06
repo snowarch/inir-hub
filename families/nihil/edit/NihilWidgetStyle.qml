@@ -257,8 +257,8 @@ Column {
         Pick {
             visible: root.surface !== "clear"
             label: Translation.tr("Material")
-            options: [["shell", "Shell"], ["smoke", "Smoked"], ["frost", "Frosted"], ["fluted", "Fluted"], ["prism", "Prism"]]
-            current: ["smoke", "frost", "fluted", "prism"].includes(String(root.options.texture)) ? String(root.options.texture) : "shell"
+            options: [["shell", "Shell"], ["smoke", "Smoked"], ["frost", "Frosted"], ["fluted", "Fluted"], ["prism", "Prism"], ["glass", "Glass"], ["liquid", "Liquid"], ["blur", "Blur"]]
+            current: ["smoke", "frost", "fluted", "prism", "glass", "liquid", "blur"].includes(String(root.options.texture)) ? String(root.options.texture) : "shell"
             onPicked: value => root.write("texture", value)
         }
         Range {

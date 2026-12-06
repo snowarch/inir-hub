@@ -43,6 +43,8 @@ Item {
     readonly property bool tinted: root.material === "tinted"
     readonly property string tone: root.look?.tone ?? "default"
     readonly property bool lightGlass: root.tone === "default" ? !NihilStyle.dark : root.tone === "light"
+    readonly property int texture: root.look?.texture ?? NihilStyle.materialIndex
+    readonly property bool sharedMaterial: root.texture >= 4
     readonly property real frost: root.clear || root.solid ? 0 : (root.look?.blur ?? 1)
     readonly property color tint: root.clear ? "transparent"
         : NihilStyle.paneTint(root.tone, root.solid ? 1 : (root.look?.glassOpacity ?? NihilStyle.glassOpacity), root.tinted ? 0.18 : 0)
@@ -101,7 +103,7 @@ Item {
 
         Loader {
             anchors.fill: parent
-            active: NihilStyle.blur && root.frost > 0 && root.plated && root.visible
+            active: NihilStyle.blur && !root.sharedMaterial && root.frost > 0 && root.plated && root.visible
             sourceComponent: ClippingRectangle {
                 id: frost
                 readonly property var host: root.QsWindow?.window ?? null
@@ -169,9 +171,12 @@ Item {
             anchors.fill: parent
             visible: root.plated && !root.clear
             radius: root.radius
-            frosted: root.frost > 0
-            blurred: false
-            material: root.look?.texture ?? NihilStyle.materialIndex
+            frosted: !root.sharedMaterial && root.frost > 0
+            blurred: root.sharedMaterial && root.frost > 0 && !root.solid
+            blurArea: "widgets"
+            material: root.texture
+            frostAmount: (root.texture === 4 ? NihilStyle.wallpaperFrost : 1) * root.frost
+            lensAmount: root.frost
             edgeLight: root.outlined ? NihilStyle.glassEdgeLight : 0
             edgeGlow: root.outlined ? NihilStyle.glassEdgeGlow : 0
             tint: root.tint

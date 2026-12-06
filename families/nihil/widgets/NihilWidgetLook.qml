@@ -66,7 +66,7 @@ WidgetLook {
         return look.materials.includes(value) || value === "clear" ? value : "glass"
     }
     readonly property string tone: ["default", "light", "dark"].includes(String(look.options.tone)) ? String(look.options.tone) : "default"
-    readonly property int texture: ({ smoke: 0, frost: 1, fluted: 2, prism: 3 })[String(look.options.texture ?? "shell")] ?? NihilStyle.materialIndex
+    readonly property int texture: String(look.options.texture ?? "shell") === "shell" ? NihilStyle.materialIndex : NihilStyle.indexFor(String(look.options.texture))
     readonly property real glassOpacity: NihilStyle.clamp(Number(look.options.opacity ?? 0.62) || 0, 0, 1)
     readonly property real blur: NihilStyle.clamp(Number(look.options.blur ?? 1), 0, 1)
     readonly property real cornerRadius: NihilStyle.r(NihilStyle.clamp(Number(look.options.radius ?? 18), 0, 40))

@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.services
+import qs.modules.common
 import qs.modules.common.widgets
 
 // A pane of NiHiL glass. `region` is its shape for the compositor's blur; with `followPointer` the light follows the pointer.
@@ -24,7 +25,10 @@ Item {
     property bool frosted: false
     // Where the compositor draws no blur behind the pane (its overview), the pane takes the body it needs.
     property string blurArea: "panels"
-    readonly property string backend: root.blurred && !root.frosted ? NihilStyle.backendFor(root.blurArea) : "off"
+    property real frostAmount: root.material === 4 ? NihilStyle.wallpaperFrost : 1
+    property real lensAmount: 1
+    readonly property string backend: root.blurred && !root.frosted ? NihilStyle.materialBackend(root.blurArea, root.material) : "off"
+    readonly property bool lensed: root.material === 5 && root.backend === "wallpaper"
     readonly property real unblurred: root.frosted || !root.blurred ? 0
         : root.backend === "off" ? 1 : root.backend === "compositor" ? NihilStyle.bare : 0
     readonly property color shownTint: Qt.alpha(root.tint, root.tint.a + Math.max(0, NihilStyle.bareGlass - root.tint.a) * root.unblurred)
@@ -53,17 +57,26 @@ Item {
 
     Loader {
         anchors.fill: parent
-        active: root.visible && root.backend === "wallpaper" && root.width > 0 && root.height > 0
+        active: root.visible && root.opacity > 0 && root.backend === "wallpaper" && root.width > 0 && root.height > 0
         sourceComponent: GlassBackground {
             radius: root.effectiveRadius
             blurArea: root.blurArea
             followWindow: true
             forceBackdrop: true
             forceNeutralMaterial: true
-            liquid: false
-            fallbackColor: root.tint
-            overlayColor: "transparent"
-            auroraTransparency: 1
+            liquid: root.lensed
+            liquidLight: root.tint.hslLightness > 0.5
+            liquidReadable: true
+            liquidBlur: LiquidStyle.blur * root.lensAmount
+            liquidRimStrength: LiquidStyle.rim * 0.5
+            blurStrength: root.frostAmount
+            saturationStrength: 0
+            contrastStrength: 0
+            brightnessStrength: 0
+            fallbackColor: Qt.alpha(root.tint, 1)
+            inirColor: fallbackColor
+            overlayColor: root.lensed ? Qt.alpha(root.tint, 1) : "transparent"
+            auroraTransparency: root.lensed ? 1 - root.tint.a : 1
         }
     }
 
@@ -84,9 +97,9 @@ Item {
         readonly property real grain: root.grain
         readonly property real activeGlow: root.activeGlow
         readonly property real shadow: root.shadow * NihilStyle.glassShadow
-        readonly property real material: root.material
+        readonly property real material: root.material <= 3 ? root.material : 0
         readonly property real ribWidth: NihilStyle.ribWidth
-        readonly property color tint: root.shownTint
+        readonly property color tint: root.lensed ? Qt.alpha(root.shownTint, 0) : root.shownTint
         readonly property color highlight: NihilStyle.highlight
         readonly property color highlightTint: NihilStyle.highlightTint
     }

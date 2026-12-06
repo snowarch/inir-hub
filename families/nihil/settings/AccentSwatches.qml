@@ -77,14 +77,9 @@ Item {
                     radius: width / 2
                     color: swatch.modelData.id === "custom" ? NihilStyle.customAccent : swatch.colour || NihilStyle.pictureInk
                     Behavior on anchors.margins { NumberAnimation { duration: NihilStyle.durationShort } }
-                    Image {
+                    NWallpaperPreview {
                         anchors.fill: parent
                         visible: swatch.modelData.id === "wallpaper"
-                        source: visible ? Wallpapers.effectiveWallpaperUrl : ""
-                        retainWhileLoading: true
-                        sourceSize: Qt.size(64, 64)
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
                     }
                     NIcon {
                         anchors.centerIn: parent

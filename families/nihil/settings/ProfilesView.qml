@@ -70,12 +70,8 @@ NScroller {
         radius: NihilStyle.r(12)
         color: NihilStyle.inset
 
-        Image {
+        NWallpaperPreview {
             anchors.fill: parent
-            source: Wallpapers.effectiveWallpaperUrl
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            sourceSize.width: Math.ceil(plan.width)
         }
         // The overview's dim, which keeps the glass readable over any picture.
         Rectangle {

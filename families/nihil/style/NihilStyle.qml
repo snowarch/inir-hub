@@ -24,8 +24,8 @@ Singleton {
         : root.opt("scheme", "dark") === "light" ? "light" : "dark"
     readonly property bool dark: root.scheme === "dark"
 
-    // The accents. "white" follows the text colour (white on dark, near black on light); "wallpaper" takes the most
-    // vivid colour of the picture.
+    // The accents. "white" follows the text colour (white on dark, near black on light); "wallpaper" takes the
+    // representative colour of the effective wallpaper.
     readonly property var accents: ({
         white: "",
         wallpaper: "",
@@ -47,32 +47,10 @@ Singleton {
     readonly property bool monochrome: root.accentName === "white"
 
     readonly property bool worn: Plugins.active === "nihil"
-    ColorQuantizer {
-        id: pictureColours
-        source: root.worn && root.fromWallpaper ? Wallpapers.shownWallpaperUrl : ""
-        depth: 4
-        rescaleSize: 64
-    }
-    property color wallpaperColor: "#9CCBF2"
-    property bool tinted: false
+    property color wallpaperColor: Appearance.wallpaperAccent
     Behavior on wallpaperColor {
-        enabled: root.tinted
+        enabled: root.worn && root.fromWallpaper
         ColorAnimation { duration: root.durationMedium; easing.type: Easing.OutCubic }
-    }
-    Connections {
-        target: pictureColours
-        function onColorsChanged(): void {
-            const colours = pictureColours.colors ?? []
-            if (!root.fromWallpaper || colours.length === 0) return
-            let best = colours[0]
-            let score = -1
-            for (const colour of colours) {
-                const vivid = colour.hslSaturation * (1 - Math.abs(colour.hslLightness - 0.55))
-                if (vivid > score) { score = vivid; best = colour }
-            }
-            root.wallpaperColor = best
-            root.tinted = true
-        }
     }
     readonly property color baseColor: root.fromWallpaper ? root.wallpaperColor : root.monochrome ? root.text : root.accents[root.accentName]
     // A colour at the lightness that reads on this glass: pale on dark, deep on light.
@@ -115,9 +93,13 @@ Singleton {
     function dangerOn(light: bool): color { return light ? "#C62F2F" : "#FF7B72" }
 
     // Glass.
-    // "smoke", "frost", "fluted" or "prism".
+    // The four original finishes, plus wallpaper glass, liquid lenses and native blur.
     readonly property string material: String(root.opt("material", "smoke"))
-    readonly property int materialIndex: ({ smoke: 0, frost: 1, fluted: 2, prism: 3 })[root.material] ?? 0
+    function indexFor(name: string): int {
+        return ({ smoke: 0, frost: 1, fluted: 2, prism: 3, glass: 4, liquid: 5, blur: 6 })[name] ?? 0
+    }
+    readonly property int materialIndex: root.indexFor(root.material)
+    readonly property real wallpaperFrost: root.clamp(Number(root.opt("wallpaperFrost", 0.16)), 0, 1)
     // The glass holds its words over the picture it stands on. Lume reads each screen's wallpaper: its darkest and
     // brightest parts (gamma levels), as far as the picture strays either way.
     readonly property var backdrop: {
@@ -183,7 +165,18 @@ Singleton {
     readonly property color menuBackground: Qt.alpha(root.glassBase, Math.max(0.95, root.glassOpacity))
     readonly property bool blur: !Appearance._gameModeDisablesEffects && Boolean(root.opt("blur", true))
     function backendFor(area: string): string {
-        return root.blur ? Appearance.blurBackendFor(area, Appearance.blurTopology.roundedRectangle, "compositor") : "off"
+        return root.materialBackend(area, root.materialIndex)
+    }
+    function materialBackend(area: string, index: int): string {
+        if (!root.blur || !Appearance.effectsEnabled) return "off"
+        const options = Config.options?.performance ?? ({})
+        const override = options.blurAreas?.[area] ?? "inherit"
+        const requested = override === "inherit" ? (options.blurBackend ?? "auto") : override
+        if (requested === "off") return "off"
+        // Wallpaper glass and Liquid deliberately sample the visible picture. Native blur sees real windows.
+        // A desktop widget cannot ask the compositor to blur its own window.
+        if (index === 4 || index === 5 || area === "widgets") return "wallpaper"
+        return Appearance.blurBackendFor(area, Appearance.blurTopology.roundedRectangle, "compositor")
     }
     readonly property bool nativeBlurAvailable: root.blur && Appearance.compositorBlurActive
     // The compositor's overview draws no blur behind the shell's glass, and a thin pane read as clear there. In it a pane

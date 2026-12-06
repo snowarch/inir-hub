@@ -57,12 +57,8 @@ NScroller {
         radius: NihilStyle.r(26)
         color: NihilStyle.inset
 
-        Image {
+        NWallpaperPreview {
             anchors.fill: parent
-            source: Wallpapers.effectiveWallpaperUrl
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            sourceSize.width: root.innerWidth
         }
         // The words stay readable over any picture.
         Rectangle {

@@ -24,13 +24,8 @@ ClippingRectangle {
     radius: NihilStyle.r(26)
     color: NihilStyle.inset
 
-    Image {
+    NWallpaperPreview {
         anchors.fill: parent
-        source: Wallpapers.effectiveWallpaperUrl
-        asynchronous: true
-        retainWhileLoading: true
-        sourceSize.width: Math.max(1, Math.ceil(root.width))
-        fillMode: Image.PreserveAspectCrop
     }
     Rectangle {
         anchors.fill: parent

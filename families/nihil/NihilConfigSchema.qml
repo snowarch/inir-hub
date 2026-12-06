@@ -16,6 +16,7 @@ JsonObject {
         property string customAccent: "#9CCBF2" // literal: initial editable accent seed
         // "smoke", "frost", "fluted" or "prism".
         property string material: "smoke"
+        property real wallpaperFrost: 0.16
         // Width of each rib of fluted glass.
         property int ribWidth: 14
         property real glass: 0.62
@@ -43,7 +44,7 @@ JsonObject {
         property string material: "glass"
         // "default" (the palette's glass), "light" or "dark", as the dock's.
         property string tone: "default"
-        // The glass's texture: "shell" (the shell's own), "smoke", "frost", "fluted" or "prism".
+        // The glass's texture: "shell", the four original finishes, or "glass", "liquid", "blur".
         property string texture: "shell"
         property real opacity: 0.62
         // How much the glass frosts the wallpaper under it, 0 for none.
