@@ -8,6 +8,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
 import Quickshell.Services.SystemTray
+import Quickshell.Services.Mpris
 import qs
 import qs.services
 import qs.services.deferred
@@ -727,26 +728,70 @@ Item {
             root.showEvent("volume_off", IrisStyle.danger, Translation.tr("Volume held back"), reason, -1)
         }
     }
+    property string pendingMediaAction: ""
+    property string pendingMediaKey: ""
+    property string mediaNoticeKey: ""
+    Timer {
+        id: mediaNoticeUpdate
+        interval: 0
+        onTriggered: root.refreshMediaNotice()
+    }
+    Timer {
+        id: mediaActionExpiry
+        interval: 2000
+        onTriggered: { root.pendingMediaAction = ""; root.pendingMediaKey = "" }
+    }
+    onPlayingChanged: if (root.eventsEnabled && root.osdMediaMode === "every") mediaNoticeUpdate.restart()
     Connections {
         target: root.eventsEnabled ? GlobalStates : null
         function onOsdMediaActionTriggered(action: string): void {
-            if (root.osdMediaMode !== "off") root.showTrack(action)
+            if (root.osdMediaMode === "off") return
+            if (action === "next" || action === "previous") {
+                root.pendingMediaAction = action
+                root.pendingMediaKey = root.mediaTrack().key
+                mediaActionExpiry.restart()
+            } else {
+                root.pendingMediaAction = ""
+                mediaActionExpiry.stop()
+                root.showTrack(action, root.mediaTrack())
+            }
         }
     }
     Connections {
-        target: root.eventsEnabled && root.osdMediaMode === "every" ? MprisController : null
-        function onTrackChanged(reverse: bool): void {
-            if (root.eventShown || root.title.length === 0) return
-            root.showTrack("")
-        }
+        target: root.eventsEnabled && (root.osdMediaMode === "every" || root.pendingMediaAction.length > 0) ? MprisController : null
+        function onTrackChanged(reverse: bool): void { mediaNoticeUpdate.restart() }
     }
-    function showTrack(action: string): void {
-        if (!root.hasMedia || root.primary === "media" || root.osdGameRule !== "show") return
-        const title = StringUtils.cleanMusicTitle(root.title)
+    function mediaTrack(): var {
+        const player = MprisController.activePlayer
+        if (!player) return { key: "", title: "", artist: "", playing: false }
+        const youtube = MprisController._isYtMusicMpv(player)
+        const title = String(youtube ? YtMusic.currentTitle : MprisController.titleOf(player) ?? "")
+        const artist = String(youtube ? YtMusic.currentArtist : MprisController.artistOf(player) ?? "")
+        return { key: JSON.stringify([player.dbusName, title, artist]), title: title, artist: artist,
+            playing: youtube ? YtMusic.isPlaying : player.playbackState === MprisPlaybackState.Playing }
+    }
+    function refreshMediaNotice(): void {
+        const track = root.mediaTrack()
+        if (!track.playing || track.title.length === 0) return
+        if (root.pendingMediaAction.length > 0) {
+            if (track.key === root.pendingMediaKey) return
+            const action = root.pendingMediaAction
+            root.pendingMediaAction = ""
+            mediaActionExpiry.stop()
+            root.showTrack(action, track)
+            return
+        }
+        if (root.osdMediaMode !== "every" || (root.eventShown && root.event.kind !== "media")) return
+        if (root.eventShown && root.mediaNoticeKey === track.key) return
+        root.showTrack("", track)
+    }
+    function showTrack(action: string, track: var): void {
+        if (track.title.length === 0 || root.primary === "media" || root.osdGameRule !== "show") return
+        root.mediaNoticeKey = track.key
+        const title = StringUtils.cleanMusicTitle(track.title)
         root.showEvent(action === "next" ? "skip_next" : action === "previous" ? "skip_previous"
             : action === "pause" ? "pause" : action === "play" ? "play_arrow" : "music_note", IrisStyle.accent,
-            title.length > 0 ? title : Translation.tr("Now playing"),
-            root.ytMusic ? YtMusic.currentArtist : String(MprisController.artistOf(root.player) ?? ""), -1)
+            title.length > 0 ? title : Translation.tr("Now playing"), track.artist, -1, "media")
     }
     Connections {
         target: root.eventsEnabled ? KeyboardIndicators : null
