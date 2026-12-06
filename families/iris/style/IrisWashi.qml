@@ -27,11 +27,12 @@ Singleton {
     // (washi.rs colour_families), so a small vivid area outweighs a wide dull one and a grey wallpaper gives a grey.
     ColorQuantizer {
         id: quantizer
-        source: root.worn && root.wallpaperPath.length > 0 ? Wallpapers.stillUrlFor(root.wallpaperPath) : ""
+        source: root.worn && !Appearance.glyphFixedPalette && root.wallpaperPath.length > 0 ? Wallpapers.stillUrlFor(root.wallpaperPath) : ""
         depth: 6
         rescaleSize: 64
     }
-    readonly property var colours: Array.from(quantizer.colors ?? []).filter(c => c && c.valid !== false).map(c => root.hex(c))
+    readonly property var colours: (Appearance.glyphPaletteColours.length > 0 ? Appearance.glyphPaletteColours
+        : Array.from(quantizer.colors ?? []).filter(c => c && c.valid !== false)).map(c => root.hex(c))
 
     function hex(c: color): string {
         const part = v => ("0" + Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16)).slice(-2)
@@ -59,7 +60,7 @@ Singleton {
             return out
         }, ({})),
         seeds: {
-            wallpaper: root.hex(Appearance.wallpaperDominantColor),
+            wallpaper: root.hex(Appearance.glyphPaletteColours.length > 0 ? Appearance.wallpaperAccent : Appearance.wallpaperDominantColor),
             primary: root.appsWearPalette ? String(root.wallpaperSeeds?.primary ?? "") : root.hex(Appearance.colors.colPrimary),
             secondary: root.appsWearPalette ? String(root.wallpaperSeeds?.secondary ?? "") : root.hex(Appearance.colors.colSecondary),
             tertiary: root.appsWearPalette ? String(root.wallpaperSeeds?.tertiary ?? "") : root.hex(Appearance.colors.colTertiary),
