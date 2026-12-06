@@ -177,68 +177,159 @@ Item {
                     delegate: ConnectPlate {
                         id: notifItem
                         required property var modelData
+                        readonly property bool canReply: String(notifItem.modelData.replyId ?? "").length > 0
+                        property bool replying: false
+
                         Layout.fillWidth: true
-                        implicitHeight: nRow.implicitHeight + Math.round(12 * root.d)
+                        implicitHeight: notifCol.implicitHeight + Math.round(14 * root.d)
                         radius: ConnectStyle.radiusTile
                         color: ConnectStyle.formPlate
 
-                        RowLayout {
-                            id: nRow
+                        ColumnLayout {
+                            id: notifCol
                             anchors.fill: parent
                             anchors.margins: Math.round(8 * root.d)
-                            spacing: Math.round(8 * root.d)
+                            spacing: Math.round(6 * root.d)
 
-                            MaterialSymbol {
-                                text: "chat"
-                                iconSize: Math.round(16 * root.d)
-                                color: ConnectStyle.accent
-                            }
-
-                            Column {
+                            RowLayout {
+                                id: nRow
                                 Layout.fillWidth: true
-                                spacing: Math.round(1 * root.d)
-
-                                StyledText {
-                                    width: parent.width
-                                    elide: Text.ElideRight
-                                    text: `${notifItem.modelData.appName || "App"}: ${notifItem.modelData.title || ""}`
-                                    color: ConnectStyle.text
-                                    font.family: ConnectStyle.fontMain
-                                    font.pixelSize: ConnectStyle.typeCaption
-                                    font.weight: ConnectStyle.weight(Font.Bold)
-                                }
-
-                                StyledText {
-                                    width: parent.width
-                                    wrapMode: Text.WordWrap
-                                    text: notifItem.modelData.text || notifItem.modelData.ticker || ""
-                                    color: ConnectStyle.subtext
-                                    font.family: ConnectStyle.fontMain
-                                    font.pixelSize: Math.max(9, Math.round(10 * root.d))
-                                    visible: text.length > 0
-                                }
-                            }
-
-                            ConnectPlate {
-                                visible: Boolean(notifItem.modelData.dismissable)
-                                implicitWidth: Math.round(24 * root.d)
-                                implicitHeight: Math.round(24 * root.d)
-                                radius: Math.round(implicitHeight / 2)
-                                color: dMouse.containsMouse ? ConnectStyle.fillHover : "transparent"
+                                spacing: Math.round(8 * root.d)
 
                                 MaterialSymbol {
-                                    anchors.centerIn: parent
-                                    text: "close"
-                                    iconSize: Math.round(13 * root.d)
-                                    color: ConnectStyle.subtext
+                                    text: "chat"
+                                    iconSize: Math.round(16 * root.d)
+                                    color: ConnectStyle.accent
                                 }
 
-                                MouseArea {
-                                    id: dMouse
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: AndroidState.dismissNotification(notifItem.modelData.id)
+                                Column {
+                                    Layout.fillWidth: true
+                                    spacing: Math.round(1 * root.d)
+
+                                    StyledText {
+                                        width: parent.width
+                                        elide: Text.ElideRight
+                                        text: `${notifItem.modelData.appName || "App"}: ${notifItem.modelData.title || ""}`
+                                        color: ConnectStyle.text
+                                        font.family: ConnectStyle.fontMain
+                                        font.pixelSize: ConnectStyle.typeCaption
+                                        font.weight: ConnectStyle.weight(Font.Bold)
+                                    }
+
+                                    StyledText {
+                                        width: parent.width
+                                        wrapMode: Text.WordWrap
+                                        text: notifItem.modelData.text || notifItem.modelData.ticker || ""
+                                        color: ConnectStyle.subtext
+                                        font.family: ConnectStyle.fontMain
+                                        font.pixelSize: Math.max(9, Math.round(10 * root.d))
+                                        visible: text.length > 0
+                                    }
+                                }
+
+                                ConnectPlate {
+                                    visible: notifItem.canReply
+                                    implicitWidth: Math.round(24 * root.d)
+                                    implicitHeight: Math.round(24 * root.d)
+                                    radius: Math.round(implicitHeight / 2)
+                                    color: notifItem.replying
+                                        ? ConnectStyle.accentFill
+                                        : (rMouse.containsMouse ? ConnectStyle.fillHover : "transparent")
+
+                                    MaterialSymbol {
+                                        anchors.centerIn: parent
+                                        text: "reply"
+                                        iconSize: Math.round(14 * root.d)
+                                        color: notifItem.replying ? ConnectStyle.inkOnAccentFill : ConnectStyle.accent
+                                    }
+
+                                    MouseArea {
+                                        id: rMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            notifItem.replying = !notifItem.replying
+                                            if (notifItem.replying) replyField.forceActiveFocus()
+                                        }
+                                    }
+                                }
+
+                                ConnectPlate {
+                                    visible: Boolean(notifItem.modelData.dismissable)
+                                    implicitWidth: Math.round(24 * root.d)
+                                    implicitHeight: Math.round(24 * root.d)
+                                    radius: Math.round(implicitHeight / 2)
+                                    color: dMouse.containsMouse ? ConnectStyle.fillHover : "transparent"
+
+                                    MaterialSymbol {
+                                        anchors.centerIn: parent
+                                        text: "close"
+                                        iconSize: Math.round(13 * root.d)
+                                        color: ConnectStyle.subtext
+                                    }
+
+                                    MouseArea {
+                                        id: dMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: AndroidState.dismissNotification(notifItem.modelData.id)
+                                    }
+                                }
+                            }
+
+                            RowLayout {
+                                visible: notifItem.replying && notifItem.canReply
+                                Layout.fillWidth: true
+                                spacing: Math.round(6 * root.d)
+
+                                ConnectPlate {
+                                    Layout.fillWidth: true
+                                    implicitHeight: Math.round(28 * root.d)
+                                    radius: ConnectStyle.radiusRow
+                                    color: ConnectStyle.fillQuiet
+
+                                    TextInput {
+                                        id: replyField
+                                        anchors.fill: parent
+                                        anchors.leftMargin: Math.round(8 * root.d)
+                                        anchors.rightMargin: Math.round(8 * root.d)
+                                        verticalAlignment: TextInput.AlignVCenter
+                                        color: ConnectStyle.text
+                                        font.family: ConnectStyle.fontMain
+                                        font.pixelSize: ConnectStyle.typeCaption
+                                        clip: true
+                                        onAccepted: {
+                                            if (replyField.text.trim().length > 0) {
+                                                AndroidState.replyNotification(notifItem.modelData.id, notifItem.modelData.replyId, replyField.text.trim())
+                                                replyField.text = ""
+                                                notifItem.replying = false
+                                            }
+                                        }
+
+                                        StyledText {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            visible: replyField.text.length === 0 && !replyField.activeFocus
+                                            text: Translation.tr("Reply...")
+                                            color: ConnectStyle.muted
+                                            font.family: ConnectStyle.fontMain
+                                            font.pixelSize: ConnectStyle.typeCaption
+                                        }
+                                    }
+                                }
+
+                                ConnectButton {
+                                    text: Translation.tr("Send")
+                                    implicitHeight: Math.round(28 * root.d)
+                                    emphasized: true
+                                    onClicked: {
+                                        if (replyField.text.trim().length > 0) {
+                                            AndroidState.replyNotification(notifItem.modelData.id, notifItem.modelData.replyId, replyField.text.trim())
+                                            replyField.text = ""
+                                            notifItem.replying = false
+                                        }
+                                    }
                                 }
                             }
                         }

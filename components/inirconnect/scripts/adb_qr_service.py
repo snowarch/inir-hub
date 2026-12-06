@@ -6,6 +6,7 @@ Generates Android 11+ Wireless Debugging QR code and monitors mDNS to pair/conne
 
 import sys
 import os
+import re
 import json
 import time
 import random

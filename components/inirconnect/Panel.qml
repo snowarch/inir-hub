@@ -6,16 +6,19 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs
 import qs.services
-import qs.modules.iris.frame
-import qs.modules.iris.components
 import "state"
-import "views"
 
 Scope {
     id: root
 
     readonly property string activeFamily: Plugins.active
     readonly property bool windowed: AndroidState.windowed
+    readonly property url viewUrl: {
+        if (root.activeFamily === "iris") return Qt.resolvedUrl("views/IrisView.qml")
+        if (root.activeFamily === "nihil") return Qt.resolvedUrl("views/NihilView.qml")
+        if (root.activeFamily === "waffle") return Qt.resolvedUrl("views/WaffleView.qml")
+        return Qt.resolvedUrl("views/MaterialView.qml")
+    }
 
     LazyLoader {
         active: !root.windowed
@@ -25,11 +28,19 @@ Scope {
             readonly property Item viewItem: overlayLoader.item
             readonly property Item frame: viewItem?.frame ?? null
             visible: AndroidState.open || (overlayWin.frame?.progress ?? 0) > 0
-            IrisOutputHold {
+
+            QtObject {
                 id: outputHold
-                wanted: GlobalStates.focusedScreen
-                live: overlayWin.visible
+                property var wanted: GlobalStates.focusedScreen
+                property bool live: overlayWin.visible
+                property var held: null
+                readonly property bool heldConnected: held !== null
+                    && Quickshell.screens.some(s => (s?.name ?? "") === (held?.name ?? ""))
+                readonly property var output: live && heldConnected ? held : wanted
+                onLiveChanged: if (live) held = wanted
+                Component.onCompleted: if (live) held = wanted
             }
+
             screen: outputHold.output
             color: "transparent"
             anchors { left: true; right: true; top: true; bottom: true }
@@ -37,16 +48,19 @@ Scope {
             WlrLayershell.namespace: "quickshell:inirconnect"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: AndroidState.open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            BackgroundEffect.blurRegion: CompositorService.blurRegions && (overlayWin.viewItem?.blurActive ?? false)
+                ? (overlayWin.viewItem?.blurRegion ?? null)
+                : null
             mask: (AndroidState.open && AndroidState.pinned) ? bodyRegion : (AndroidState.open ? null : bodyRegion)
             Region { id: bodyRegion; item: overlayWin.frame }
 
             Loader {
                 id: overlayLoader
                 anchors.fill: parent
-                sourceComponent: {
-                    if (root.activeFamily === "iris") return irisOverlayComp
-                    if (root.activeFamily === "waffle") return waffleOverlayComp
-                    return materialOverlayComp
+                source: root.viewUrl
+                onLoaded: {
+                    item.open = Qt.binding(() => AndroidState.open)
+                    item.windowed = false
                 }
             }
         }
@@ -62,18 +76,18 @@ Scope {
             color: ConnectStyle.surface
 
             readonly property Item viewItem: windowLoader.item
-            readonly property real contentW: Math.round((AndroidState.verticalLayout ? 440 : 640) * ConnectStyle.density)
+            readonly property real contentW: AndroidState.panelTargetWidth
             readonly property real contentH: {
-                const baseH = AndroidState.verticalLayout ? 680 : 440
+                const baseH = AndroidState.effectiveVertical ? 540 : 420
                 const natural = Math.round(viewItem?.implicitHeight ?? 0)
-                const minH = Math.round((AndroidState.verticalLayout ? 580 : 420) * ConnectStyle.density)
+                const minH = Math.round(150 * ConnectStyle.density)
                 return Math.max(minH, natural > 0 ? natural : Math.round(baseH * ConnectStyle.density))
             }
 
             implicitWidth: floatWin.contentW
             implicitHeight: floatWin.contentH
-            minimumSize: Qt.size(Math.round(360 * ConnectStyle.density), Math.round(340 * ConnectStyle.density))
-            onClosed: AndroidState.open = false
+            minimumSize: Qt.size(Math.round(280 * ConnectStyle.baseDensity), Math.round(140 * ConnectStyle.baseDensity))
+            onClosed: if (root.windowed) AndroidState.open = false
 
             readonly property var niriWindow: (NiriService.windows ?? []).find(w => w.title === floatWin.title && w.pid === Quickshell.processId) ?? null
             property bool configuredOnce: false
@@ -118,22 +132,14 @@ Scope {
             Loader {
                 id: windowLoader
                 anchors.fill: parent
-                sourceComponent: {
-                    if (root.activeFamily === "iris") return irisWindowComp
-                    if (root.activeFamily === "waffle") return waffleWindowComp
-                    return materialWindowComp
+                source: root.viewUrl
+                onLoaded: {
+                    item.open = Qt.binding(() => AndroidState.open)
+                    item.windowed = true
                 }
             }
         }
     }
-
-    Component { id: irisOverlayComp; IrisView { open: AndroidState.open; windowed: false } }
-    Component { id: materialOverlayComp; MaterialView { open: AndroidState.open; windowed: false } }
-    Component { id: waffleOverlayComp; WaffleView { open: AndroidState.open; windowed: false } }
-
-    Component { id: irisWindowComp; IrisView { open: AndroidState.open; windowed: true } }
-    Component { id: materialWindowComp; MaterialView { open: AndroidState.open; windowed: true } }
-    Component { id: waffleWindowComp; WaffleView { open: AndroidState.open; windowed: true } }
 
     /// The Android companion panel: live status, quick actions, and screen mirroring.
     ///
@@ -158,7 +164,11 @@ Scope {
         function windowed(): void { AndroidState.windowed = !AndroidState.windowed }
         /// Toggle keeping the overlay panel pinned
         function pin(): void { AndroidState.pinned = !AndroidState.pinned }
-        /// Toggle a specific subsheet (wireless, notifications, devices)
+        /// Set size preset (25, 50, 75, or 100) for all quick action buttons
+        function size(pct: int): void { AndroidState.setAllActionSizes(pct) }
+        /// Set size preset (25, 50, 75, or 100) for a single quick action button
+        function buttonSize(id: string, pct: int): void { AndroidState.setActionSize(id, pct) }
+        /// Toggle a specific subsheet (wireless, notifications, devices, customize)
         function sheet(name: string): void { AndroidState.toggleSheet(name) }
     }
 }

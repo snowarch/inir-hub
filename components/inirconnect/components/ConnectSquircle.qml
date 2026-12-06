@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.modules.common.widgets
-import qs.modules.iris.components
 import "../state"
 
 Item {
@@ -14,22 +13,22 @@ Item {
     readonly property bool _inlineSmall: Math.min(root.width, root.height) <= 20
 
     Loader {
+        id: irisLoader
         anchors.fill: parent
         active: ConnectStyle.isIris
-        sourceComponent: Component {
-            IrisSquircle {
-                tint: root.tint
-                glyph: root.glyph
-                glyphShare: root.glyphShare
-            }
+        source: active ? Qt.resolvedUrl("iris/IrisSquircleBridge.qml") : ""
+        onLoaded: {
+            item.tint = Qt.binding(() => root.tint)
+            item.glyph = Qt.binding(() => root.glyph)
+            item.glyphShare = Qt.binding(() => root.glyphShare)
         }
     }
 
     Rectangle {
         anchors.fill: parent
         visible: !ConnectStyle.isIris
-        radius: root._inlineSmall ? 0 : Math.round(Math.min(width, height) * 0.28)
-        color: root._inlineSmall ? "transparent" : ConnectStyle.tintFill(root.tint)
+        radius: root._inlineSmall ? 0 : Math.round(Math.min(width, height) * (ConnectStyle.isNihil ? 0.5 : 0.28))
+        color: root._inlineSmall ? "transparent" : (ConnectStyle.isNihil ? ConnectStyle.fillHover : ConnectStyle.tintFill(root.tint))
 
         MaterialSymbol {
             anchors.centerIn: parent

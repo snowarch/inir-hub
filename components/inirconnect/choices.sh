@@ -5,6 +5,7 @@ CFG="${XDG_CONFIG_HOME:-$HOME/.config}/illogical-impulse/config.json"
 PLUGIN_CFG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/inir/plugins"
 PLUGIN_CFG="$PLUGIN_CFG_DIR/inirconnect.json"
 APP_ID="inirconnect"
+DESKTOP_ID="inir-plugin-inirconnect"
 OLD_ID="android-connect"
 
 mkdir -p "$PLUGIN_CFG_DIR"
@@ -15,7 +16,10 @@ has_bubble() {
 }
 
 has_dock() {
-  jq -e --arg id "$APP_ID" --arg old "$OLD_ID" '(.dock.pinnedApps // []) | (index($id) != null or index($old) != null)' "$CFG" >/dev/null 2>&1
+  jq -e --arg id "$APP_ID" --arg did "$DESKTOP_ID" --arg old "$OLD_ID" '
+    ((.dock.pinnedApps // []) | (index($id) != null or index($old) != null))
+    or ((.apps.pinned // []) | (index($did) != null or index($id) != null))
+  ' "$CFG" >/dev/null 2>&1
 }
 
 is_windowed() {
@@ -26,9 +30,10 @@ case "${1:-list}" in
   leave)
     if [[ -f "$CFG" ]]; then
       tmp="$(mktemp)"
-      jq --arg id "$APP_ID" '
+      jq --arg id "$APP_ID" --arg did "$DESKTOP_ID" '
         if .iris.bubbles.apps then .iris.bubbles.apps |= map(select(.appId != $id)) else . end |
-        if .dock.pinnedApps then .dock.pinnedApps |= map(select(. != $id)) else . end
+        if .dock.pinnedApps then .dock.pinnedApps |= map(select(. != $id)) else . end |
+        if .apps.pinned then .apps.pinned |= map(select(. != $did and . != $id)) else . end
       ' "$CFG" > "$tmp" && mv "$tmp" "$CFG"
     fi
     exit 0
@@ -55,9 +60,15 @@ case "${1:-list}" in
       dock)
         tmp="$(mktemp)"
         if has_dock; then
-          jq --arg id "$APP_ID" '.dock.pinnedApps = ((.dock.pinnedApps // []) | map(select(. != $id)))' "$CFG" > "$tmp" && mv "$tmp" "$CFG"
+          jq --arg id "$APP_ID" --arg did "$DESKTOP_ID" --arg old "$OLD_ID" '
+            if .dock.pinnedApps then .dock.pinnedApps |= map(select(. != $id and . != $old)) else . end |
+            if .apps.pinned then .apps.pinned |= map(select(. != $did and . != $id)) else . end
+          ' "$CFG" > "$tmp" && mv "$tmp" "$CFG"
         else
-          jq --arg id "$APP_ID" '.dock.pinnedApps = ((.dock.pinnedApps // []) + [$id])' "$CFG" > "$tmp" && mv "$tmp" "$CFG"
+          jq --arg id "$APP_ID" --arg did "$DESKTOP_ID" '
+            .dock.pinnedApps = (((.dock.pinnedApps // []) | map(select(. != $id))) + [$id]) |
+            .apps.pinned = (((.apps.pinned // []) | map(select(. != $did and . != $id))) + [$did])
+          ' "$CFG" > "$tmp" && mv "$tmp" "$CFG"
         fi
         ;;
       open)

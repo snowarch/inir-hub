@@ -133,7 +133,7 @@ Item {
                                     const d = devRow.modelData
                                     const badge = d.serial && d.kdeId ? "ADB + KDE Connect"
                                         : d.serial ? (d.serial.includes(":") ? "ADB Wi-Fi" : "ADB USB")
-                                        : (d.online ? "KDE Connect" : "KDE Connect (Sin conexión)")
+                                        : (d.online ? "KDE Connect" : Translation.tr("KDE Connect (Offline)"))
                                     const addr = d.ip || d.serial || ""
                                     return addr.length > 0 ? `${badge} • ${addr}` : badge
                                 }

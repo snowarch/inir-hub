@@ -9,6 +9,7 @@ import "../state"
 ColumnLayout {
     id: root
     readonly property real d: ConnectStyle.density
+    readonly property bool compact: root.width > 0 && root.width < Math.round(320 * root.d)
     spacing: Math.round(6 * root.d)
     implicitHeight: titleText.implicitHeight + grid.implicitHeight + spacing
 
@@ -25,7 +26,6 @@ ColumnLayout {
     GridLayout {
         id: grid
         Layout.fillWidth: true
-        Layout.fillHeight: true
         columns: 3
         columnSpacing: Math.round(6 * root.d)
         rowSpacing: Math.round(6 * root.d)
@@ -56,9 +56,9 @@ ColumnLayout {
                 id: card
                 required property var modelData
                 Layout.fillWidth: true
-                Layout.fillHeight: true
                 Layout.preferredWidth: 1
-                Layout.minimumHeight: Math.round(46 * root.d)
+                Layout.preferredHeight: Math.round(48 * root.d)
+                Layout.maximumHeight: Math.round(52 * root.d)
                 implicitHeight: Math.round(48 * root.d)
                 radius: ConnectStyle.radiusTile
                 color: cardMouse.containsMouse ? ConnectStyle.fillHover : ConnectStyle.formPlate
@@ -66,13 +66,13 @@ ColumnLayout {
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: Math.round(8 * root.d)
-                    anchors.rightMargin: Math.round(8 * root.d)
-                    spacing: Math.round(7 * root.d)
+                    anchors.leftMargin: Math.round((root.compact ? 5 : 8) * root.d)
+                    anchors.rightMargin: Math.round((root.compact ? 5 : 8) * root.d)
+                    spacing: Math.round((root.compact ? 4 : 7) * root.d)
 
                     ConnectSquircle {
-                        Layout.preferredWidth: Math.round(26 * root.d)
-                        Layout.preferredHeight: Math.round(26 * root.d)
+                        Layout.preferredWidth: Math.round((root.compact ? 20 : 26) * root.d)
+                        Layout.preferredHeight: Math.round((root.compact ? 20 : 26) * root.d)
                         glyph: card.modelData.icon
                         tint: card.modelData.tint
                     }
