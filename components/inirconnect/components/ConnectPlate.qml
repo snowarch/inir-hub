@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.modules.iris.components
 import "../state"
 
 Item {
@@ -13,14 +12,14 @@ Item {
     default property alias content: host.data
 
     Loader {
+        id: irisLoader
         anchors.fill: parent
         active: ConnectStyle.isIris
-        sourceComponent: Component {
-            IrisPlate {
-                color: root.color
-                radius: root.radius
-                lit: root.lit
-            }
+        source: active ? Qt.resolvedUrl("iris/IrisPlateBridge.qml") : ""
+        onLoaded: {
+            item.color = Qt.binding(() => root.color)
+            item.radius = Qt.binding(() => root.radius)
+            item.lit = Qt.binding(() => root.lit)
         }
     }
 
@@ -29,7 +28,7 @@ Item {
         visible: !ConnectStyle.isIris
         radius: root.radius
         color: root.color
-        border.width: root.color.a > 0 ? 1 : 0
+        border.width: root.color.a > 0 && !(ConnectStyle.isNihil && root.lit) ? 1 : 0
         border.color: ConnectStyle.plateEdge
     }
 

@@ -12,9 +12,11 @@ It seamlessly bridges your Android device with your Linux desktop through a hybr
 - **Wireless ADB QR Pairing**: Instant wireless pairing using the standard AOSP barcode protocol (`WIFI:T:ADB;S:...;P:...;;`) with local mDNS advertisement.
 - **Pixel-Perfect Screen Mirroring**: Integrated `scrcpy` launcher pre-configured with zero-letterboxing, optimal bitrate (12M), 60 FPS, and native Niri floating window placement.
 - **Fluid Layout Morphing**: Dynamic transition between wide (horizontal 2-column) and compact (vertical 1-column) views with seamless container transforms and spring physics.
-- **Windowed & Overlay Modes**: Switch on the fly between an overlay surface and a persistent floating Wayland window. Window preferences persist across sessions.
-- **Multicompatible Family Design**: First-class support and styling across all three iNiR visual families:
+- **Modular Bento Customization**: Hide/show any module, quick action, or header button, reorder action tiles, and resize each action button individually to **25%**, **50%**, **75%**, or **100%** width with live preview.
+- **Windowed, Overlay & Floating Mirror Modes**: Switch on the fly between an overlay surface and a persistent floating Wayland window, and toggle default floating mode for `scrcpy` mirrors directly from the panel.
+- **Multicompatible Family Design**: First-class support and styling across all four iNiR visual families:
   - **iRiS**: Island chassis joins, glass shaders, and spring-driven morphology.
+  - **NiHiL**: Procedural smoked glass (`NGlass`), compositor blur region, `NFold` transitions, bar-edge alignment, and Geist typography.
   - **Material (ii)**: Material 3 container colors, expressive decel curves, and adaptive elevation.
   - **Waffle**: Compact geometry, unified border styling, and taskbar integration.
 - **Comprehensive Phone Controls**:
@@ -150,8 +152,14 @@ inir ipc inirconnect mirror
 # Refresh connected devices
 inir ipc inirconnect refresh
 
-# Open specific sheets ("wireless", "notifications", "devices")
-inir ipc inirconnect sheet wireless
+# Open specific sheets ("wireless", "notifications", "devices", "customize")
+inir ipc inirconnect sheet customize
+
+# Resize all quick action buttons (25, 50, 75, or 100)
+inir ipc inirconnect size 50
+
+# Resize a single quick action button
+inir ipc inirconnect buttonSize screenshot 75
 ```
 
 ### Adding Keybindings to Niri
@@ -177,27 +185,34 @@ inirconnect/
 │   ├── icon-dark.svg        # Adaptive dark launcher icon
 │   └── icon-light.svg       # Adaptive light launcher icon
 ├── components/              # Reusable UI modules
+│   ├── iris/                # Lazy iRiS-only bridges (IrisPlateBridge, IrisSquircleBridge)
+│   ├── ConnectBody.qml      # Shared modular panel body & incoming call banner
+│   ├── CustomizeSheet.qml   # Live modular layout & per-button 25/50/75/100% editor
 │   ├── DeviceSheet.qml      # Device selector & connection manager
-│   ├── HeaderBar.qml        # Status badge, quick toggles & layout actions
-│   ├── MediaCard.qml        # Album art & media playback controls
-│   ├── NotificationsSheet.qml # Synced Android notifications view
-│   ├── PhoneMirror.qml      # Phone card, scrcpy launcher & nav buttons
-│   ├── QuickActions.qml     # 10 device actions (ring, files, screenshot, etc.)
+│   ├── HeaderBar.qml        # Status badge, mirror button & customizable quick toggles
+│   ├── MediaCard.qml        # Album art, player switcher, seek bar, volume & mirror audio
+│   ├── NotificationsSheet.qml # Synced Android notifications with inline quick replies
+│   ├── PhoneMirror.qml      # Embedded 60 FPS live mirror, touch/keyboard & pop-out HUD
+│   ├── QuickActions.qml     # 4-column modular bento actions (25/50/75/100% + reorder)
 │   ├── StatusCards.qml      # Telemetry cards (Battery, Network, Signal)
 │   └── WirelessSheet.qml    # Wireless pairing guide & QR code generator
 ├── scripts/
+│   ├── probe.py             # Fast batched ADB + direct D-Bus KDE Connect probe
 │   └── adb_qr_service.py    # AOSP QR generator + avahi mDNS pairing daemon
 ├── state/
-│   └── AndroidState.qml     # Unified reactive backend & IPC coordinator
+│   ├── AndroidState.qml     # Unified reactive backend & IPC coordinator
+│   └── ConnectStyle.qml     # FamilyStyle-bridged adaptive design tokens
 ├── translations/
 │   ├── en_US.json           # English localization
 │   └── es_419.json          # Spanish localization
 ├── views/
 │   ├── IrisView.qml         # iRiS family surface implementation
 │   ├── MaterialView.qml     # Material (ii) family surface implementation
+│   ├── NihilView.qml        # NiHiL family procedural glass implementation
 │   └── WaffleView.qml       # Waffle family surface implementation
-├── Panel.qml                # Root Scope, window host & IPC handler
-├── choices.sh               # Hub options script (pin to dock, default mode)
+├── Panel.qml                # Root Scope, lazy view loader, window host & IPC handler
+├── choices.sh               # Hub options script (iRiS bubble, Dock/NiHiL pin, default mode)
+├── hub.json                 # Community Hub package manifest
 ├── hub-index.json           # Community Hub metadata registry
 └── plugin.json              # iNiR plugin manifest
 ```
@@ -206,4 +221,4 @@ inirconnect/
 
 ## License
 
-This project is licensed under the **MIT License**. Created by [ltar](https://github.com/ltar) for the **iNiR** shell ecosystem.
+This project is licensed under the **MIT License**. Created by [LATAR-web](https://github.com/LATAR-web) for the **iNiR** shell ecosystem.

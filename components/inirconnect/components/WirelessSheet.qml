@@ -152,7 +152,9 @@ Item {
                         height: width
                         fillMode: Image.PreserveAspectFit
                         cache: false
-                        source: AndroidState.qrImagePath.length > 0 ? `file://${AndroidState.qrImagePath}?t=${AndroidState.qrUpdated}` : ""
+                        source: AndroidState.wirelessOpen && AndroidState.qrUpdated > 0 && AndroidState.qrImagePath.length > 0
+                            ? `file://${AndroidState.qrImagePath}?t=${AndroidState.qrUpdated}`
+                            : ""
                     }
 
                     Rectangle {

@@ -15,20 +15,99 @@ Singleton {
     property alias verticalLayout: adapter.verticalLayout
     property alias pinned: adapter.pinned
     property alias mediaVisible: adapter.mediaVisible
+    property alias showMirror: adapter.showMirror
+    property alias showNavButtons: adapter.showNavButtons
+    property alias showStatus: adapter.showStatus
+    property alias showQuickActions: adapter.showQuickActions
+    property alias mirrorInPanel: adapter.mirrorInPanel
+    property alias mirrorFloating: adapter.mirrorFloating
+    property alias audioEnabled: adapter.audioEnabled
+    property alias hiddenActions: adapter.hiddenActions
+    property alias actionSizes: adapter.actionSizes
+    property alias actionOrder: adapter.actionOrder
+    property alias hiddenHeaderButtons: adapter.hiddenHeaderButtons
+
     property bool wirelessOpen: false
     property bool devicesOpen: false
     property bool shareOpen: false
     property bool notificationsOpen: false
+    property bool customizeOpen: false
     property bool moreOpen: false
-    property bool audioEnabled: false
+
+    readonly property var actionIds: [
+        "share", "files", "notifications", "sms",
+        "clipboard", "screenshot", "ring", "record",
+        "ping", "keepAwake", "screenOff", "kdeApp",
+        "mirror", "muteCall"
+    ]
+    readonly property var defaultActionSizes: ({
+        share: 50,
+        files: 50,
+        notifications: 50,
+        sms: 50,
+        clipboard: 25,
+        screenshot: 25,
+        ring: 25,
+        record: 25,
+        ping: 25,
+        keepAwake: 25,
+        screenOff: 25,
+        kdeApp: 25,
+        mirror: 100,
+        muteCall: 50
+    })
+    readonly property var orderedActionIds: {
+        const saved = Array.from(root.actionOrder ?? []).filter(id => root.actionIds.includes(id))
+        const result = []
+        for (const id of saved)
+            if (!result.includes(id)) result.push(id)
+        for (const id of root.actionIds)
+            if (!result.includes(id)) result.push(id)
+        return result
+    }
+    readonly property bool hasVisibleActions: root.showQuickActions && root.actionIds.some(id => !(root.hiddenActions ?? []).includes(id))
+    readonly property bool hasRightColumn: root.showStatus || root.mediaVisible || root.hasVisibleActions
+    readonly property bool anyModuleVisible: root.showMirror || root.hasRightColumn
+    readonly property bool forceSingleColumn: !root.showMirror || !root.hasRightColumn
+    readonly property bool effectiveVertical: root.verticalLayout || root.forceSingleColumn
+    readonly property int panelTargetWidth: Math.round((root.effectiveVertical ? 440 : 640) * ConnectStyle.baseDensity)
+
     property bool keepAwake: false
     property bool recording: false
-    property bool mirrorRunning: scrcpyProc.running
+    readonly property bool mirrorRunning: mirrorCtrl.running
+    property int phoneScreenW: 1080
+    property int phoneScreenH: 2400
+    property bool incomingCall: false
+    property string incomingCallCaller: ""
+    property bool mirrorKeyboardOpen: false
+    property bool mirrorDetached: false
+    readonly property var scrcpyWindow: {
+        if (!root.mirrorRunning) return null
+        const list = NiriService.windows ?? []
+        return list.find(w => {
+            const aid = String(w.appId ?? w.app_id ?? "").toLowerCase()
+            const ttl = String(w.title ?? "")
+            return aid.includes("scrcpy") || ttl === "iNiRConnectMirror" || (root.deviceName.length > 0 && ttl === root.deviceName)
+        }) ?? null
+    }
+    readonly property int scrcpyWindowId: root.scrcpyWindow ? Number(root.scrcpyWindow.id) : -1
+    readonly property bool mirrorEmbeddedActive: root.mirrorRunning && root.mirrorInPanel && !root.mirrorDetached
+
     property bool mediaPlaying: false
     property string mediaTitle: ""
     property string mediaArtist: ""
+    property string mediaAlbum: ""
     property string mediaArtUrl: ""
+    property string mediaPlayer: ""
+    property var mediaPlayers: []
+    property int mediaVolume: -1
+    property int _lastNonZeroVolume: 50
+    property int mediaLength: 0
+    property int mediaPosition: 0
+    property bool mediaCanSeek: false
+    property double _mediaPlayHoldUntil: 0
     property var phoneNotifications: []
+    signal mediaSynced()
 
     readonly property bool isLightTheme: !ConnectStyle.dark
     readonly property string iconInk: Qt.color(ConnectStyle.text).toString()
@@ -36,9 +115,28 @@ Singleton {
     Component.onCompleted: iconWriter.syncIcon()
     onIconInkChanged: iconWriter.syncIcon()
     onIsLightThemeChanged: iconWriter.syncIcon()
+    onScrcpyWindowIdChanged: mirrorCtrl.onWindowDetected()
+    onMirrorFloatingChanged: if (root.mirrorRunning && !root.mirrorEmbeddedActive) mirrorCtrl.applyPlacement()
+    onMirrorInPanelChanged: {
+        if (root.mirrorRunning) {
+            root.mirrorDetached = !root.mirrorInPanel
+            mirrorCtrl.applyPlacement()
+        }
+    }
+
     Connections {
         target: AppSearch
         function on_StartupClassMapChanged(): void { iconWriter.registerAppEntry() }
+    }
+
+    MirrorController {
+        id: mirrorCtrl
+        state: root
+    }
+
+    DeviceActions {
+        id: devActions
+        state: root
     }
 
     FileView {
@@ -58,9 +156,7 @@ Singleton {
                 name: "iNiRConnect",
                 icon: variantFile,
                 command: [],
-                execute: () => {
-                    root.open = !root.open
-                }
+                execute: () => { root.open = !root.open }
             }
             AppSearch._startupClassMap = nextMap
             iconWriter._updatingMap = false
@@ -88,6 +184,17 @@ Singleton {
             property bool mediaVisible: true
             property bool pinned: false
             property string preferredDeviceId: ""
+            property bool showMirror: true
+            property bool showNavButtons: true
+            property bool showStatus: true
+            property bool showQuickActions: true
+            property bool mirrorInPanel: true
+            property bool mirrorFloating: true
+            property bool audioEnabled: false
+            property list<string> hiddenActions: ["mirror", "muteCall"]
+            property var actionSizes: ({})
+            property list<string> actionOrder: []
+            property list<string> hiddenHeaderButtons: []
         }
     }
 
@@ -115,9 +222,9 @@ Singleton {
 
     onWirelessOpenChanged: {
         if (root.wirelessOpen)
-            root.startQrPairing()
+            devActions.startQrPairing()
         else
-            root.stopQrPairing()
+            devActions.stopQrPairing()
     }
 
     readonly property bool connected: root.selectedSerial.length > 0 || root.selectedKdeId.length > 0
@@ -129,6 +236,83 @@ Singleton {
         root.shareOpen = (sheet === "share") ? !root.shareOpen : false
         root.notificationsOpen = (sheet === "notifications") ? !root.notificationsOpen : false
         root.wirelessOpen = (sheet === "wireless") ? !root.wirelessOpen : false
+        root.customizeOpen = (sheet === "customize") ? !root.customizeOpen : false
+    }
+
+    function actionSize(actionId: string): int {
+        const raw = Number((adapter.actionSizes ?? ({}))[actionId])
+        if ([25, 50, 75, 100].includes(raw)) return raw
+        return root.defaultActionSizes[actionId] ?? 50
+    }
+
+    function setActionSize(actionId: string, pct: int): void {
+        const clamped = [25, 50, 75, 100].includes(pct) ? pct : 50
+        const next = Object.assign({}, adapter.actionSizes ?? ({}))
+        next[actionId] = clamped
+        adapter.actionSizes = next
+    }
+
+    function cycleActionSize(actionId: string): void {
+        const steps = [25, 50, 75, 100]
+        const cur = root.actionSize(actionId)
+        root.setActionSize(actionId, steps[(steps.indexOf(cur) + 1) % steps.length])
+    }
+
+    function setAllActionSizes(pct: int): void {
+        const clamped = [25, 50, 75, 100].includes(pct) ? pct : 50
+        const next = {}
+        for (const id of root.actionIds)
+            next[id] = clamped
+        adapter.actionSizes = next
+    }
+
+    function moveAction(actionId: string, delta: int): void {
+        const list = Array.from(root.orderedActionIds)
+        const idx = list.indexOf(actionId)
+        const target = idx + delta
+        if (idx < 0 || target < 0 || target >= list.length) return
+        const item = list.splice(idx, 1)[0]
+        list.splice(target, 0, item)
+        adapter.actionOrder = list
+    }
+
+    function isActionVisible(actionId: string): bool {
+        return !(adapter.hiddenActions ?? []).includes(actionId)
+    }
+
+    function toggleAction(actionId: string): void {
+        const current = Array.from(adapter.hiddenActions ?? [])
+        const idx = current.indexOf(actionId)
+        if (idx >= 0) current.splice(idx, 1)
+        else current.push(actionId)
+        adapter.hiddenActions = current
+    }
+
+    function isHeaderButtonVisible(btnId: string): bool {
+        return !(adapter.hiddenHeaderButtons ?? []).includes(btnId)
+    }
+
+    function toggleHeaderButton(btnId: string): void {
+        const current = Array.from(adapter.hiddenHeaderButtons ?? [])
+        const idx = current.indexOf(btnId)
+        if (idx >= 0) current.splice(idx, 1)
+        else current.push(btnId)
+        adapter.hiddenHeaderButtons = current
+    }
+
+    function resetCustomization(): void {
+        adapter.showMirror = true
+        adapter.showNavButtons = true
+        adapter.showStatus = true
+        adapter.mediaVisible = true
+        adapter.showQuickActions = true
+        adapter.mirrorInPanel = true
+        adapter.mirrorFloating = true
+        adapter.windowed = false
+        adapter.hiddenActions = ["mirror", "muteCall"]
+        adapter.actionSizes = ({})
+        adapter.actionOrder = []
+        adapter.hiddenHeaderButtons = []
     }
 
     function detectBrand(modelStr: string): string {
@@ -162,8 +346,18 @@ Singleton {
             root.mediaPlaying = false
             root.mediaTitle = ""
             root.mediaArtist = ""
+            root.mediaAlbum = ""
             root.mediaArtUrl = ""
+            root.mediaPlayer = ""
+            root.mediaPlayers = []
+            root.mediaVolume = -1
+            root.mediaLength = 0
+            root.mediaPosition = 0
+            root.mediaCanSeek = false
+            root.incomingCall = false
+            root.incomingCallCaller = ""
             root.phoneNotifications = []
+            root.mediaSynced()
             return
         }
 
@@ -183,11 +377,28 @@ Singleton {
         root.isCharging = Boolean(chosen.isCharging)
         root.networkType = chosen.networkType || "Wi-Fi"
         root.signalQuality = chosen.online ? (chosen.signalQuality || "Good") : "Offline"
-        root.mediaPlaying = Boolean(chosen.mediaPlaying)
+        if ((chosen.screenWidth ?? 0) > 0 && (chosen.screenHeight ?? 0) > 0) {
+            root.phoneScreenW = chosen.screenWidth
+            root.phoneScreenH = chosen.screenHeight
+        }
+        root.incomingCall = Boolean(chosen.incomingCall)
+        root.incomingCallCaller = chosen.incomingCallCaller ?? ""
+        if (Date.now() >= root._mediaPlayHoldUntil)
+            root.mediaPlaying = Boolean(chosen.mediaPlaying)
         root.mediaTitle = chosen.mediaTitle ?? ""
         root.mediaArtist = chosen.mediaArtist ?? ""
+        root.mediaAlbum = chosen.mediaAlbum ?? ""
         root.mediaArtUrl = chosen.mediaArtUrl ?? ""
+        root.mediaPlayer = chosen.mediaPlayer ?? ""
+        root.mediaPlayers = chosen.mediaPlayers ?? []
+        const vol = chosen.mediaVolume ?? -1
+        root.mediaVolume = vol
+        if (vol > 0) root._lastNonZeroVolume = vol
+        root.mediaLength = Math.max(0, chosen.mediaLength ?? 0)
+        root.mediaPosition = Math.max(0, chosen.mediaPosition ?? 0)
+        root.mediaCanSeek = Boolean(chosen.mediaCanSeek)
         root.phoneNotifications = chosen.notifications ?? []
+        root.mediaSynced()
     }
 
     function selectDevice(id: string): void {
@@ -207,6 +418,15 @@ Singleton {
             adbProbeProc.running = true
     }
 
+    function pausePollingForMirror(): void {
+        pollTimer.stop()
+        if (adbProbeProc.running) adbProbeProc.running = false
+    }
+
+    function resumePolling(): void {
+        if (root.open) pollTimer.start()
+    }
+
     onOpenChanged: {
         if (root.open) {
             root.refresh()
@@ -217,13 +437,17 @@ Singleton {
             root.devicesOpen = false
             root.shareOpen = false
             root.notificationsOpen = false
+            root.customizeOpen = false
+            root.mirrorKeyboardOpen = false
             root.moreOpen = false
+            if (root.mirrorEmbeddedActive)
+                mirrorCtrl.stop()
         }
     }
 
     Timer {
         id: pollTimer
-        interval: 2500
+        interval: root.mirrorRunning ? 4500 : 2500
         repeat: true
         onTriggered: root.refresh()
     }
@@ -245,54 +469,6 @@ Singleton {
         }
     }
 
-    Process {
-        id: actionProc
-        stdout: SplitParser {
-            onRead: data => {
-                const line = data.trim()
-                if (line.length > 0)
-                    root.statusMessage = line
-            }
-        }
-        onExited: root.refresh()
-    }
-
-    Process {
-        id: qrProc
-        command: ["python3", Plugins.path("inirconnect", "scripts/adb_qr_service.py")]
-        stdout: SplitParser {
-            onRead: data => {
-                const line = data.trim()
-                if (line.startsWith("JSON:")) {
-                    try {
-                        const parsed = JSON.parse(line.slice(5))
-                        root.qrStatus = parsed.status ?? "waiting"
-                        root.qrMessage = parsed.message ?? ""
-                        root.qrCode = parsed.password ?? ""
-                        root.qrService = parsed.service ?? ""
-                        root.qrUpdated = Date.now()
-                        if (parsed.status === "connected") {
-                            root.refresh()
-                            Quickshell.execDetached([
-                                "notify-send", "-a", "AndroidConnect",
-                                "ADB Inalámbrico Conectado",
-                                parsed.message
-                            ])
-                        }
-                    } catch (e) {}
-                }
-            }
-        }
-        onExited: {
-            if (root.qrStatus !== "connected")
-                root.qrStatus = "idle"
-        }
-    }
-
-    Process {
-        id: scrcpyProc
-    }
-
     function requireAdbOrGuide(featureName: string): bool {
         if (root.selectedSerial.length > 0)
             return true
@@ -308,258 +484,54 @@ Singleton {
         return false
     }
 
-    function runAdb(args: var): void {
-        if (root.selectedSerial.length === 0) return
-        actionProc.command = ["adb", "-s", root.selectedSerial].concat(args)
-        actionProc.running = true
-    }
+    // Facade delegates
+    function openScrcpyWindow(): void { mirrorCtrl.openOrToggle() }
+    function turnScreenOff(): void { mirrorCtrl.turnScreenOff() }
+    function popOutMirror(): void { mirrorCtrl.popOut() }
+    function embedMirror(): void { mirrorCtrl.embed() }
+    function stopMirror(): void { mirrorCtrl.stop() }
+    function sendTap(normX: real, normY: real): void { mirrorCtrl.sendTap(normX, normY) }
+    function sendSwipe(nx1: real, ny1: real, nx2: real, ny2: real, durationMs: int): void { mirrorCtrl.sendSwipe(nx1, ny1, nx2, ny2, durationMs) }
+    function sendScroll(normX: real, normY: real, deltaY: real): void { mirrorCtrl.sendScroll(normX, normY, deltaY) }
 
-    function wakeAndUnlock(): void {
-        if (root.selectedSerial.length > 0) {
-            root.runAdb(["shell", "input keyevent KEYCODE_WAKEUP && wm dismiss-keyguard"])
-            return
-        }
-        if (root.selectedKdeId.length > 0) {
-            Quickshell.execDetached([
-                "sh", "-c",
-                `kdeconnect-cli -d "${root.selectedKdeId}" --unlock >/dev/null 2>&1; kdeconnect-cli -d "${root.selectedKdeId}" --ping-msg "AndroidConnect" >/dev/null 2>&1`
-            ])
-            return
-        }
-        root.requireAdbOrGuide("Desbloquear pantalla")
+    function runAdb(args: var): void { devActions.runAdb(args) }
+    function wakeAndUnlock(): void { devActions.wakeAndUnlock() }
+    function sendKeyEvent(key: string): void { devActions.sendKeyEvent(key) }
+    function takeScreenshot(): void { devActions.takeScreenshot() }
+    function toggleRecording(): void { devActions.toggleRecording() }
+    function toggleKeepAwake(): void { devActions.toggleKeepAwake() }
+    function findPhone(): void { devActions.findPhone() }
+    function browseFiles(): void { devActions.browseFiles() }
+    function shareFile(): void { root.toggleSheet("share") }
+    function shareFileDialog(): void { devActions.shareFileDialog() }
+    function sendFilePath(filePath: string): void { devActions.sendFilePath(filePath) }
+    function sendTextOrPath(val: string): void { devActions.sendTextOrPath(val) }
+    function pingDevice(customMsg: string): void { devActions.pingDevice(customMsg) }
+    function dismissNotification(publicId: string): void { devActions.dismissNotification(publicId) }
+    function replyNotification(publicId: string, replyId: string, message: string): void { devActions.replyNotification(publicId, replyId, message) }
+    function openSmsApp(): void { devActions.openSmsApp() }
+    function sendRemoteText(text: string, submitEnter: bool): void { devActions.sendRemoteText(text, submitEnter) }
+    function sendRemoteBackspace(): void { devActions.sendRemoteBackspace() }
+    function muteIncomingCall(): void { devActions.muteIncomingCall() }
+    function endIncomingCall(): void { devActions.endIncomingCall() }
+    function openKdeConnectApp(): void { devActions.openKdeConnectApp() }
+    function sendClipboard(): void { devActions.sendClipboard() }
+    function mediaAction(cmd: string): void { devActions.mediaAction(cmd) }
+    function setMediaVolume(pct: int): void { devActions.setMediaVolume(pct) }
+    function toggleMediaMute(): void { devActions.toggleMediaMute() }
+    function seekMedia(ms: int): void { devActions.seekMedia(ms) }
+    function seekMediaBy(deltaMs: int): void { devActions.seekMedia(root.mediaPosition + deltaMs) }
+    function selectMediaPlayer(playerName: string): void { devActions.selectMediaPlayer(playerName) }
+    function cycleMediaPlayer(): void {
+        const list = root.mediaPlayers ?? []
+        if (list.length < 2) return
+        const idx = list.indexOf(root.mediaPlayer)
+        devActions.selectMediaPlayer(list[(idx + 1) % list.length])
     }
-
-    function sendKeyEvent(key: string): void {
-        if (!root.requireAdbOrGuide("Botones de navegación")) return
-        root.runAdb(["shell", "input", "keyevent", key])
-    }
-
-    function openScrcpyWindow(): void {
-        if (scrcpyProc.running) {
-            scrcpyProc.running = false
-            return
-        }
-        if (!root.requireAdbOrGuide("Espejo de pantalla (scrcpy)")) return
-        let cmd = `command -v scrcpy >/dev/null 2>&1 && exec scrcpy -s "${root.selectedSerial}" --window-title="${root.deviceName}" --window-height=820 --max-fps=60 --video-bit-rate=12M`
-        if (!root.audioEnabled)
-            cmd += " --no-audio"
-        if (root.keepAwake)
-            cmd += " --stay-awake"
-        if (!root.windowed && !root.pinned)
-            root.open = false
-        scrcpyProc.command = ["sh", "-c", cmd]
-        scrcpyProc.running = true
-    }
-
-    function turnScreenOff(): void {
-        if (!root.requireAdbOrGuide("Pantalla apagada")) return
-        if (!root.windowed && !root.pinned)
-            root.open = false
-        scrcpyProc.command = [
-            "sh", "-c",
-            `command -v scrcpy >/dev/null 2>&1 && exec scrcpy -s "${root.selectedSerial}" --turn-screen-off --stay-awake --window-title="${root.deviceName}" --window-height=820 --max-fps=60 --video-bit-rate=12M`
-        ]
-        scrcpyProc.running = true
-    }
-
-    function takeScreenshot(): void {
-        if (!root.requireAdbOrGuide("Captura de pantalla")) return
-        Quickshell.execDetached([
-            "sh", "-c",
-            `dir="\${XDG_PICTURES_DIR:-$HOME/Pictures}"; mkdir -p "$dir"; out="$dir/android-$(date +%Y%m%d-%H%M%S).png"; if adb -s "${root.selectedSerial}" exec-out screencap -p > "$out" && [ -s "$out" ]; then wl-copy < "$out" 2>/dev/null || true; notify-send -a "AndroidConnect" "Captura guardada y copiada" "$out"; else rm -f "$out"; notify-send -a "AndroidConnect" "Error al capturar pantalla" "Verifica la conexión ADB"; fi`
-        ])
-    }
-
-    function toggleRecording(): void {
-        if (!root.requireAdbOrGuide("Grabar pantalla")) return
-        if (!root.recording) {
-            root.recording = true
-            Quickshell.execDetached([
-                "sh", "-c",
-                `notify-send -a "AndroidConnect" "Grabando pantalla" "Pulsa Detener cuando termines"; adb -s "${root.selectedSerial}" shell screenrecord /sdcard/inir_rec.mp4`
-            ])
-        } else {
-            root.recording = false
-            Quickshell.execDetached([
-                "sh", "-c",
-                `adb -s "${root.selectedSerial}" shell pkill -INT screenrecord; sleep 1; dir="\${XDG_VIDEOS_DIR:-$HOME/Videos}"; mkdir -p "$dir"; out="$dir/android-$(date +%Y%m%d-%H%M%S).mp4"; if adb -s "${root.selectedSerial}" pull /sdcard/inir_rec.mp4 "$out" >/dev/null 2>&1; then adb -s "${root.selectedSerial}" shell rm -f /sdcard/inir_rec.mp4; notify-send -a "AndroidConnect" "Grabación guardada" "$out"; fi`
-            ])
-        }
-    }
-
-    function toggleKeepAwake(): void {
-        if (!root.requireAdbOrGuide("Mantener activo")) return
-        root.keepAwake = !root.keepAwake
-        root.runAdb(["shell", "svc", "power", "stayon", root.keepAwake ? "true" : "false"])
-        Quickshell.execDetached([
-            "notify-send", "-a", "AndroidConnect",
-            root.keepAwake ? "Mantener activo: Activado" : "Mantener activo: Desactivado",
-            root.deviceName
-        ])
-    }
-
-    function findPhone(): void {
-        Quickshell.execDetached([
-            "sh", "-c",
-            `id="${root.selectedKdeId}"; [ -z "$id" ] && id=$(kdeconnect-cli -a --id-only 2>/dev/null | head -n1); if [ -n "$id" ]; then kdeconnect-cli -d "$id" --ring; notify-send -a "AndroidConnect" "Haciendo sonar teléfono" "${root.deviceName}"; elif [ -n "${root.selectedSerial}" ]; then adb -s "${root.selectedSerial}" shell cmd notification post -S bigtext -t "AndroidConnect" "ring" "¡Aquí está tu teléfono!" >/dev/null 2>&1; fi`
-        ])
-    }
-
-    function browseFiles(): void {
-        if (!root.windowed && !root.pinned)
-            root.open = false
-        Quickshell.execDetached([
-            "sh", "-c",
-            `id="${root.selectedKdeId}"; [ -z "$id" ] && id=$(kdeconnect-cli -a --id-only 2>/dev/null | head -n1); if [ -n "$id" ]; then qdbus6 org.kde.kdeconnect "/modules/kdeconnect/devices/$id/sftp" org.kde.kdeconnect.device.sftp.mountAndWait >/dev/null 2>&1 || kdeconnect-cli -d "$id" --mount >/dev/null 2>&1; mp="/run/user/$(id -u)/$id/storage/emulated/0"; [ ! -d "$mp" ] && mp="/run/user/$(id -u)/$id"; if [ -d "$mp" ]; then exec xdg-open "$mp"; else notify-send -a "AndroidConnect" "No se pudo montar el almacenamiento" "Activa el permiso de Archivos en la app KDE Connect de tu teléfono"; fi; else notify-send -a "AndroidConnect" "Sin conexión KDE Connect" "Vincula tu teléfono con KDE Connect para explorar sus carpetas"; fi`
-        ])
-    }
-
-    function shareFile(): void {
-        root.toggleSheet("share")
-    }
-
-    function shareFileDialog(): void {
-        if (!root.windowed && !root.pinned)
-            root.open = false
-        Quickshell.execDetached([
-            "sh", "-c",
-            `files=$(kdialog --title "Enviar archivo a ${root.deviceName}" --multiple --separate-output --getopenfilename "$HOME" 2>/dev/null); [ -z "$files" ] && exit 0; id="${root.selectedKdeId}"; [ -z "$id" ] && id=$(kdeconnect-cli -a --id-only 2>/dev/null | head -n1); serial="${root.selectedSerial}"; count=0; IFS='
-'; for f in $files; do [ -e "$f" ] || continue; if [ -n "$id" ]; then kdeconnect-cli -d "$id" --share "$f"; count=$((count + 1)); elif [ -n "$serial" ]; then adb -s "$serial" push "$f" /sdcard/Download/ >/dev/null 2>&1 && count=$((count + 1)); fi; done; if [ "$count" -gt 0 ]; then notify-send -a "AndroidConnect" "Archivo enviado" "Se enviaron $count archivo(s) a ${root.deviceName}"; else notify-send -a "AndroidConnect" "Error al enviar" "No hay dispositivo conectado"; fi`
-        ])
-    }
-
-    function sendFilePath(filePath: string): void {
-        if (filePath.length === 0) return
-        Quickshell.execDetached([
-            "sh", "-c",
-            `f="$1"; id="${root.selectedKdeId}"; [ -z "$id" ] && id=$(kdeconnect-cli -a --id-only 2>/dev/null | head -n1); serial="${root.selectedSerial}"; if [ -n "$id" ]; then kdeconnect-cli -d "$id" --share "$f" && notify-send -a "AndroidConnect" "Archivo enviado" "$(basename "$f") enviado a ${root.deviceName}"; elif [ -n "$serial" ]; then adb -s "$serial" push "$f" /sdcard/Download/ >/dev/null 2>&1 && notify-send -a "AndroidConnect" "Archivo enviado por ADB" "$(basename "$f") guardado en /sdcard/Download/"; else notify-send -a "AndroidConnect" "Sin conexión" "Conecta tu teléfono primero"; fi`,
-            "sh", filePath
-        ])
-    }
-
-    function sendTextOrPath(val: string): void {
-        if (val.length === 0) return
-        Quickshell.execDetached([
-            "sh", "-c",
-            `v="$1"; id="${root.selectedKdeId}"; [ -z "$id" ] && id=$(kdeconnect-cli -a --id-only 2>/dev/null | head -n1); serial="${root.selectedSerial}"; if [ -e "$v" ]; then if [ -n "$id" ]; then kdeconnect-cli -d "$id" --share "$v" && notify-send -a "AndroidConnect" "Archivo enviado" "$(basename "$v") enviado a ${root.deviceName}"; elif [ -n "$serial" ]; then adb -s "$serial" push "$v" /sdcard/Download/ >/dev/null 2>&1 && notify-send -a "AndroidConnect" "Archivo enviado" "$(basename "$v") en /sdcard/Download/"; fi; else if [ -n "$id" ]; then kdeconnect-cli -d "$id" --share-text "$v" && notify-send -a "AndroidConnect" "Texto/URL enviado" "Enviado a ${root.deviceName}"; elif [ -n "$serial" ]; then escaped=$(printf '%s' "$v" | sed 's/ /%s/g'); adb -s "$serial" shell input text "$escaped" >/dev/null 2>&1 && notify-send -a "AndroidConnect" "Texto enviado por ADB" "${root.deviceName}"; fi; fi`,
-            "sh", val
-        ])
-    }
-
-    function pingDevice(customMsg: string): void {
-        const msg = (customMsg && customMsg.length > 0) ? customMsg : "¡Hola desde AndroidConnect!"
-        Quickshell.execDetached([
-            "sh", "-c",
-            `id="${root.selectedKdeId}"; [ -z "$id" ] && id=$(kdeconnect-cli -a --id-only 2>/dev/null | head -n1);
-            if [ -n "$id" ]; then
-                kdeconnect-cli -d "$id" --ping-msg "$1"
-                notify-send -a "AndroidConnect" "Notificación enviada al teléfono" "$1"
-            elif [ -n "${root.selectedSerial}" ]; then
-                adb -s "${root.selectedSerial}" shell cmd notification post -S bigtext -t "AndroidConnect" "ping" "$1" >/dev/null 2>&1
-                notify-send -a "AndroidConnect" "Notificación enviada por ADB" "$1"
-            else
-                notify-send -a "AndroidConnect" "Sin conexión" "Conecta tu teléfono primero"
-            fi`,
-            "sh", msg
-        ])
-    }
-
-    function dismissNotification(publicId: string): void {
-        if (!publicId || publicId.length === 0) return
-        Quickshell.execDetached([
-            "sh", "-c",
-            `id="${root.selectedKdeId}"; [ -z "$id" ] && id=$(kdeconnect-cli -a --id-only 2>/dev/null | head -n1);
-            if [ -n "$id" ]; then
-                qdbus6 org.kde.kdeconnect "/modules/kdeconnect/devices/$id/notifications/$1" org.kde.kdeconnect.device.notifications.notification.dismiss >/dev/null 2>&1
-            fi`,
-            "sh", publicId
-        ])
-        Qt.callLater(root.refresh)
-    }
-
-    function sendClipboard(): void {
-        Quickshell.execDetached([
-            "sh", "-c",
-            `clip=$(wl-paste -n 2>/dev/null); if [ -z "$clip" ]; then notify-send -a "AndroidConnect" "Portapapeles vacío" "Copia un texto o enlace primero"; exit 0; fi; id="${root.selectedKdeId}"; [ -z "$id" ] && id=$(kdeconnect-cli -a --id-only 2>/dev/null | head -n1); if [ -n "$id" ]; then kdeconnect-cli -d "$id" --send-clipboard >/dev/null 2>&1; kdeconnect-cli -d "$id" --share-text "$clip" >/dev/null 2>&1; notify-send -a "AndroidConnect" "Portapapeles enviado" "Texto enviado a ${root.deviceName}"; elif [ -n "${root.selectedSerial}" ]; then escaped=$(printf '%s' "$clip" | sed 's/ /%s/g'); adb -s "${root.selectedSerial}" shell input text "$escaped" >/dev/null 2>&1; notify-send -a "AndroidConnect" "Texto enviado por ADB" "${root.deviceName}"; else notify-send -a "AndroidConnect" "Sin conexión" "Conecta tu teléfono primero"; fi`
-        ])
-    }
-
-    function mediaAction(cmd: string): void {
-        if (cmd === "playpause") root.mediaPlaying = !root.mediaPlaying
-        Quickshell.execDetached([
-            "sh", "-c",
-            `cmd="$1"; id="${root.selectedKdeId}"; [ -z "$id" ] && id=$(kdeconnect-cli -a --id-only 2>/dev/null | head -n1); serial="${root.selectedSerial}";
-            if [ -n "$id" ]; then
-                case "$cmd" in
-                    playpause) qdbus6 org.kde.kdeconnect "/modules/kdeconnect/devices/$id/mprisremote" org.kde.kdeconnect.device.mprisremote.sendAction "PlayPause" >/dev/null 2>&1 ;;
-                    next) qdbus6 org.kde.kdeconnect "/modules/kdeconnect/devices/$id/mprisremote" org.kde.kdeconnect.device.mprisremote.sendAction "Next" >/dev/null 2>&1 ;;
-                    prev) qdbus6 org.kde.kdeconnect "/modules/kdeconnect/devices/$id/mprisremote" org.kde.kdeconnect.device.mprisremote.sendAction "Previous" >/dev/null 2>&1 ;;
-                    volup) cur=$(qdbus6 org.kde.kdeconnect "/modules/kdeconnect/devices/$id/mprisremote" org.kde.kdeconnect.device.mprisremote.volume 2>/dev/null || echo 50); nxt=$((cur + 10)); [ "$nxt" -gt 100 ] && nxt=100; qdbus6 org.kde.kdeconnect "/modules/kdeconnect/devices/$id/mprisremote" org.freedesktop.DBus.Properties.Set org.kde.kdeconnect.device.mprisremote volume "$nxt" >/dev/null 2>&1 ;;
-                    voldown) cur=$(qdbus6 org.kde.kdeconnect "/modules/kdeconnect/devices/$id/mprisremote" org.kde.kdeconnect.device.mprisremote.volume 2>/dev/null || echo 50); nxt=$((cur - 10)); [ "$nxt" -lt 0 ] && nxt=0; qdbus6 org.kde.kdeconnect "/modules/kdeconnect/devices/$id/mprisremote" org.freedesktop.DBus.Properties.Set org.kde.kdeconnect.device.mprisremote volume "$nxt" >/dev/null 2>&1 ;;
-                esac
-            fi
-            if [ -n "$serial" ]; then
-                case "$cmd" in
-                    playpause) [ -z "$id" ] && adb -s "$serial" shell input keyevent KEYCODE_MEDIA_PLAY_PAUSE >/dev/null 2>&1 ;;
-                    next) [ -z "$id" ] && adb -s "$serial" shell input keyevent KEYCODE_MEDIA_NEXT >/dev/null 2>&1 ;;
-                    prev) [ -z "$id" ] && adb -s "$serial" shell input keyevent KEYCODE_MEDIA_PREVIOUS >/dev/null 2>&1 ;;
-                    volup) adb -s "$serial" shell input keyevent KEYCODE_VOLUME_UP >/dev/null 2>&1 ;;
-                    voldown) adb -s "$serial" shell input keyevent KEYCODE_VOLUME_DOWN >/dev/null 2>&1 ;;
-                esac
-            fi`,
-            "sh", cmd
-        ])
-        Qt.callLater(root.refresh)
-    }
-
-    function startQrPairing(): void {
-        qrProc.running = false
-        root.qrStatus = "starting"
-        root.qrMessage = "Generando código QR..."
-        qrProc.running = true
-    }
-
-    function stopQrPairing(): void {
-        qrProc.running = false
-        root.qrStatus = "idle"
-        root.qrMessage = ""
-    }
-
-    function pairAndConnect(ip: string, pairPort: string, code: string, connectPort: string): void {
-        if (ip.length === 0 || pairPort.length === 0 || code.length === 0) {
-            root.statusMessage = "Faltan datos de vinculación (IP, puerto o código)"
-            return
-        }
-        const cPort = connectPort.length > 0 ? connectPort : pairPort
-        root.statusMessage = `Vinculando con ${ip}:${pairPort}...`
-        actionProc.command = [
-            "sh", "-c",
-            `out=$(adb pair "${ip}:${pairPort}" "${code}" 2>&1); echo "$out"; if echo "$out" | grep -qi "success"; then echo "Conectando a ${ip}:${cPort}..."; adb connect "${ip}:${cPort}"; fi`
-        ]
-        actionProc.running = true
-    }
-
-    function enableUsbTcpip(): void {
-        root.statusMessage = "Cambiando ADB de USB a Wi-Fi (puerto 5555)..."
-        const ip = root.deviceIp.length > 0 ? root.deviceIp : ""
-        actionProc.command = [
-            "sh", "-c",
-            `adb tcpip 5555 2>&1; sleep 1; if [ -n "${ip}" ]; then adb connect "${ip}:5555" 2>&1; fi`
-        ]
-        actionProc.running = true
-    }
-
-    function pairWireless(hostPort: string, code: string): void {
-        if (hostPort.length === 0 || code.length === 0) return
-        root.statusMessage = "Vinculando con " + hostPort + "..."
-        actionProc.command = ["adb", "pair", hostPort, code]
-        actionProc.running = true
-    }
-
-    function connectWireless(hostPort: string): void {
-        if (hostPort.length === 0) return
-        root.statusMessage = "Conectando a " + hostPort + "..."
-        actionProc.command = ["sh", "-c", "adb connect \"" + hostPort + "\" 2>&1"]
-        actionProc.running = true
-    }
+    function startQrPairing(): void { devActions.startQrPairing() }
+    function stopQrPairing(): void { devActions.stopQrPairing() }
+    function pairAndConnect(ip: string, pairPort: string, code: string, connectPort: string): void { devActions.pairAndConnect(ip, pairPort, code, connectPort) }
+    function enableUsbTcpip(): void { devActions.enableUsbTcpip() }
+    function pairWireless(hostPort: string, code: string): void { devActions.pairWireless(hostPort, code) }
+    function connectWireless(hostPort: string): void { devActions.connectWireless(hostPort) }
 }
