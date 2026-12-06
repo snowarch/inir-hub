@@ -60,6 +60,13 @@ PanelWindow {
         id: glassLoader
         active: root.visible && PrismTheme.glassWallpaper
         sourceComponent: Field.IrisGlassSource { screen: root.screen }
+        property Item lent: null
+        onItemChanged: {
+            if (lent) Field.IrisGlassBackdrops.unregister(lent)
+            lent = item
+            if (lent) Field.IrisGlassBackdrops.register(glassLoader.QsWindow.contentItem, lent)
+        }
+        Component.onDestruction: if (lent) Field.IrisGlassBackdrops.unregister(lent)
     }
 
     Item {

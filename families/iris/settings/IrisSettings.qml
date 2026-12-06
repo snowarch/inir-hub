@@ -416,6 +416,7 @@ Item {
         model: [1, 1024]
         IrisWallpaperView {
             required property int modelData
+            glyphBackdrop: false
             visible: false
             live: false
             screen: GlobalStates.focusedScreen

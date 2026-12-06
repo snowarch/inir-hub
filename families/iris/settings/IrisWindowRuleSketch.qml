@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
@@ -41,13 +42,12 @@ Column {
             clip: true
             readonly property real gap: Math.round(6 * root.d)
 
-            Image {
+            IrisWallpaperView {
+                reuseBackdrop: true
                 anchors.fill: parent
-                source: Wallpapers.effectiveWallpaperUrl
-                sourceSize.width: Math.round(360 * root.d)
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                cache: true
+                screen: GlobalStates.focusedScreen
+                live: false
+                decodeSize: Qt.size(Math.round(360 * root.d), 0)
             }
 
             // The workspace it lands on: a stack of them down the left, the one it opens on lit.

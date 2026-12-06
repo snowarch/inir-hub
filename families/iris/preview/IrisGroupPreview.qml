@@ -137,6 +137,7 @@ ClippingRectangle {
     color: IrisStyle.surfaceHigh
 
     IrisWallpaperView {
+        reuseBackdrop: true
         live: false
         id: wallpaperImage
         anchors.fill: parent

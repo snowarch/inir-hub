@@ -107,6 +107,7 @@ Variants {
         }
 
         WallpaperGlyphs {
+            publishPhase: true
             anchors.fill: canvas
             picture: panel.previewPath.length > 0 ? canvas : null
             path: panel.previewPath

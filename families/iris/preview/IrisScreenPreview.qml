@@ -238,7 +238,9 @@ ClippingRectangle {
         height: root.screenH * root.s
 
         IrisWallpaperView {
+            reuseBackdrop: true
             id: canvasWallpaper
+            provideTexture: true
             live: false
             anchors.fill: parent
             screen: root.screen

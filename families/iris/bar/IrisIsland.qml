@@ -1359,7 +1359,7 @@ Item {
     Image {
         id: heroPreload
         visible: false
-        source: String(root.options?.desktopBanner ?? "wallpaper") === "wallpaper"
+        source: String(root.options?.desktopBanner ?? "wallpaper") === "wallpaper" && !Wallpapers.glyphs
             ? WallpaperListener.wallpaperUrlForScreen(root.targetScreen) : ""
         asynchronous: true
         cache: true

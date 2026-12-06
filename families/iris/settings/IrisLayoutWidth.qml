@@ -31,10 +31,6 @@ Column {
     }
     readonly property real gap: Math.round(8 * root.d)
     readonly property real tileWidth: Math.floor((root.width - root.gap * (root.steps.length - 1)) / root.steps.length)
-    readonly property url picture: {
-        const mine = WallpaperListener.multiMonitorEnabled ? WallpaperListener.effectivePerMonitor?.[root.out?.name ?? ""]?.path : ""
-        return mine ? Wallpapers.stillUrlFor(mine) : Wallpapers.effectiveWallpaperUrl
-    }
     readonly property bool sideways: { CompositorConfig.revision; return String(root.out?.workspace_axis ?? "vertical") === "horizontal" }
     readonly property var ownWidths: { CompositorConfig.revision; return root.own ? [] : CompositorConfig.outputs.filter(entry => Number(entry.new_width ?? 0) >= 0.1) }
     function shareName(value: real): string {
@@ -96,15 +92,13 @@ Column {
                         color: "#0b0b0c" // iris-literal: the bezel is the hardware's black, whatever the theme
                         clip: true
 
-                        Image {
+                        IrisWallpaperView {
+                            reuseBackdrop: true
                             anchors.fill: parent
                             anchors.margins: Math.max(1, Math.round(2 * root.d))
-                            source: root.picture
-                            sourceSize.width: Math.round(200 * root.d)
-                            fillMode: Image.PreserveAspectCrop
-                            asynchronous: true
-                            cache: true
-                            smooth: true
+                            screen: Quickshell.screens.find(screen => screen.name === root.out?.name) ?? null
+                            live: false
+                            decodeSize: Qt.size(Math.round(200 * root.d), 0)
                             opacity: step.chosen ? 1 : press.containsMouse || tile.activeFocus ? 0.8 : 0.5
                             Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
                         }

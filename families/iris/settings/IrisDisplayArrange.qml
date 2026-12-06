@@ -145,19 +145,14 @@ Column {
                     border.width: 1
                     border.color: IrisStyle.hairline
 
-                    Image {
+                    IrisWallpaperView {
+                        reuseBackdrop: true
                         id: picture
                         anchors.fill: parent
                         anchors.margins: Math.max(2, Math.round(2.5 * root.d))
-                        source: {
-                            const own = WallpaperListener.multiMonitorEnabled ? WallpaperListener.effectivePerMonitor?.[screen.modelData]?.path : ""
-                            return own ? Wallpapers.stillUrlFor(own) : Wallpapers.effectiveWallpaperUrl
-                        }
-                        sourceSize.width: Math.round(320 * root.d)
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        cache: true
-                        smooth: true
+                        screen: Quickshell.screens.find(output => output.name === screen.modelData) ?? null
+                        live: false
+                        decodeSize: Qt.size(Math.round(320 * root.d), 0)
                     }
                     // The screens not chosen step back; the chosen one is simply the lit one.
                     Rectangle {

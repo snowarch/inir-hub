@@ -1,6 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
+import Quickshell
+import qs.modules.iris.components
 import qs
 import qs.services
 import qs.modules.common
@@ -27,10 +29,6 @@ Rectangle {
     readonly property string port: String(root.screen?.name ?? "")
     readonly property var room: CompositorConfig.logicalRect(root.screen)
     readonly property real aspect: CompositorConfig.aspectOf(root.screen) || 16 / 9
-    readonly property url wallpaper: {
-        const own = WallpaperListener.multiMonitorEnabled ? WallpaperListener.effectivePerMonitor?.[root.port]?.path : ""
-        return own ? Wallpapers.stillUrlFor(own) : Wallpapers.effectiveWallpaperUrl
-    }
 
     function v(comp: string, key: string, fallback: var, read: var): var {
         const spec = { comp: comp, key: key, fallback: fallback }
@@ -188,15 +186,14 @@ Rectangle {
                 anchors.margins: stage.bezel
                 clip: true
 
-                Image {
+                IrisWallpaperView {
+                    reuseBackdrop: true
                     id: wall
                     anchors.fill: parent
-                    source: root.wallpaper
-                    sourceSize.width: Math.round(PrismTheme.dp(640))
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    cache: true
-                    smooth: true
+                    screen: Quickshell.screens.find(output => output.name === root.port) ?? null
+                    live: false
+                    provideTexture: true
+                    decodeSize: Qt.size(Math.round(PrismTheme.dp(640)), 0)
                 }
 
                 Repeater {
@@ -391,19 +388,15 @@ Rectangle {
 
         // The blur: what lies behind, frosted, seen through the window where the app lets it through.
         Item {
-            visible: root.frosted && (win.term || win.see < 1)
+            visible: root.frosted && wall.ready && (win.term || win.see < 1)
             x: -win.x
             y: -win.y
             width: picture.width
             height: picture.height
-            Image {
+            ShaderEffect {
                 id: behind
                 anchors.fill: parent
-                source: root.wallpaper
-                sourceSize.width: Math.round(PrismTheme.dp(640))
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                cache: true
+                property variant source: wall.textureItem
                 visible: false
             }
             Item {

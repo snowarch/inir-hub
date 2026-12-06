@@ -68,9 +68,11 @@ MouseArea {
             sourceComponent: ClippingRectangle {
                 radius: plate.radius
                 color: "transparent"
-                IrisImage {
+                IrisWallpaperView {
                     anchors.fill: parent
-                    source: WallpaperListener.wallpaperUrlForScreen(card.screen)
+                    screen: card.screen
+                    live: false
+                    decodeSize: Qt.size(Math.round(width), Math.round(height))
                 }
                 Rectangle {
                     anchors.fill: parent

@@ -95,19 +95,14 @@ Flow {
                     border.color: IrisStyle.hairline
 
                     // A panel is square inside its rounded bezel, so the picture needs no mask.
-                    Image {
+                    IrisWallpaperView {
+                        reuseBackdrop: true
                         anchors.fill: parent
                         anchors.margins: Math.max(2, Math.round(2.5 * root.d))
                         // Its own wallpaper when each screen keeps one.
-                        source: {
-                            const own = WallpaperListener.multiMonitorEnabled ? WallpaperListener.effectivePerMonitor?.[tile.modelData?.name]?.path : ""
-                            return own ? Wallpapers.stillUrlFor(own) : Wallpapers.effectiveWallpaperUrl
-                        }
-                        sourceSize.width: Math.round(192 * root.d)
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        cache: true
-                        smooth: true
+                        screen: Quickshell.screens.find(output => output.name === tile.modelData?.name) ?? null
+                        live: false
+                        decodeSize: Qt.size(Math.round(192 * root.d), 0)
                     }
                 }
             }

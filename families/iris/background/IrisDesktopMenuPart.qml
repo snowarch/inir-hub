@@ -16,6 +16,7 @@ IrisDesktopMenu {
     // The hero's still, decoded here once and held: each open finds it in the image cache instead of decoding the
     // wallpaper again while the menu grows.
     IrisWallpaperView {
+        glyphBackdrop: false
         visible: false
         active: IrisDesktopActions.showWallpaper && menu.wallpaperPath.length > 0
         path: menu.wallpaperPath

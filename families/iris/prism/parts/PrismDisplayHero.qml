@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import Quickshell
+import qs.modules.iris.components
 import qs.services
 import qs.modules.common
 import qs.modules.iris.prism.core
@@ -91,18 +92,13 @@ Rectangle {
                 anchors.margins: stage.bezel
                 clip: true
 
-                Image {
+                IrisWallpaperView {
+                    reuseBackdrop: true
                     anchors.fill: parent
                     // Its own wallpaper where each screen keeps one.
-                    source: {
-                        const own = WallpaperListener.multiMonitorEnabled ? WallpaperListener.effectivePerMonitor?.[root.port]?.path : ""
-                        return own ? Wallpapers.stillUrlFor(own) : Wallpapers.effectiveWallpaperUrl
-                    }
-                    sourceSize.width: Math.round(PrismTheme.dp(560))
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    cache: true
-                    smooth: true
+                    screen: Quickshell.screens.find(output => output.name === root.port) ?? null
+                    live: false
+                    decodeSize: Qt.size(Math.round(PrismTheme.dp(560)), 0)
                 }
 
                 // One window of 960 × 600 points, drawn at the screen's own points: a larger scale or fewer pixels
