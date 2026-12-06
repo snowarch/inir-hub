@@ -110,7 +110,8 @@ MouseArea {
         running: root.lifted
         onTriggered: if (root.pending) { root.pending = false; root.publish(false) }
     }
-    onReleased: {
+    onReleased: mouse => {
+        root.lastScene = root.toScreen(mouse.x, mouse.y)
         hold.stop()
         if (root.sliding) {
             root.sliding = false
@@ -127,12 +128,13 @@ MouseArea {
         hold.stop()
         if (root.sliding) {
             root.sliding = false
-            root.slideEnded(true)
+            root.slideEnded(false)
         }
         if (root.lifted) {
             root.lifted = false
             root.pending = false
-            root.publish(true)
+            if (IrisState.bubbleDrag?.slot === root.slot && IrisState.bubbleDrag?.screen === root.screenName)
+                IrisState.bubbleDrag = null
         }
     }
 }

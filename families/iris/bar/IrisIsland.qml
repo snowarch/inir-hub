@@ -1710,6 +1710,7 @@ Item {
             if (page.length === 0 || !root.focusedOutput) return
             IrisState.islandPageRequest = ""
             if (page === "collapse") { root.expanded = false; return }
+            if (IrisState.edit) return
             root.openPage(page, true, null)
         }
     }

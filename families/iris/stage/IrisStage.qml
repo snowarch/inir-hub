@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Controls
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
@@ -27,6 +28,11 @@ Item {
     property bool suppressed: false
     property bool zonedBar: false
     property var barTarget: null
+    property var editOccluders: []
+    function coveredByEditor(x: real, y: real, w: real, h: real): bool {
+        return root.editOccluders.some(r => r && r.width > 0 && r.height > 0
+            && x < r.x + r.width && x + w > r.x && y < r.y + r.height && y + h > r.y)
+    }
     readonly property real d: IrisStyle.density
     readonly property var options: Config.options?.iris?.bubbles ?? ({})
     readonly property var islandSlots: IrisPieces.slotIds
@@ -1323,8 +1329,9 @@ Item {
         function settle(): void {
             bubble.report()
             if (!bubble.floating) { bubble.placed = false; return }
-            Qt.callLater(() => bubble.placed = bubble.floating)
+            settleTimer.restart()
         }
+        Timer { id: settleTimer; interval: 0; onTriggered: bubble.placed = bubble.floating }
         Behavior on x { enabled: bubble.placed; NumberAnimation { duration: IrisStyle.moveDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.moveCurve } }
         Behavior on y { enabled: bubble.placed; NumberAnimation { duration: IrisStyle.moveDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.moveCurve } }
         function report(): void {
@@ -1336,7 +1343,9 @@ Item {
         onCarriedChanged: bubble.report()
         readonly property bool yielded: root.placeName(bubble.slot) === "island"
             && (IrisFrame.placeBodies["spotlight"]?.screen ?? "") === root.screenName
-        opacity: bubble.carried || bubble.yielded ? 0 : 1
+        readonly property bool covered: IrisState.edit && root.coveredByEditor(bubble.x + bubble.tuck.x, bubble.y + bubble.tuck.y, bubble.width, bubble.height)
+        opacity: bubble.carried || bubble.yielded || bubble.covered ? 0 : 1
+        enabled: !bubble.covered
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
 
         IrisBubbleFace {
@@ -1350,6 +1359,7 @@ Item {
             absorb: bubble.absorb
             pressed: grip.pressed && !grip.lifting
             hovered: bubbleHover.hovered
+            open: IrisState.edit ? IrisState.editSelection === bubble.owner : (root.cardOpen && root.cardSource === (bubble.rect?.source ?? "float-" + bubble.slot)) || bubble.menuUp
         }
         property real wheelAccumulator: 0
         HoverHandler {
@@ -1362,12 +1372,12 @@ Item {
             }
         }
         WheelHandler {
-            enabled: bubble.kind === "trayApp"
+            enabled: !IrisState.edit && bubble.kind === "trayApp"
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             onWheel: event => bubble.trayItem?.scroll(event.angleDelta.y || event.angleDelta.x, event.angleDelta.y === 0)
         }
         WheelHandler {
-            enabled: bubble.kind === "sound" || bubble.kind === "mic"
+            enabled: !IrisState.edit && (bubble.kind === "sound" || bubble.kind === "mic")
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             onWheel: event => {
                 bubble.wheelAccumulator += event.angleDelta.y || event.pixelDelta.y * 4
@@ -1397,20 +1407,12 @@ Item {
             }
         }
         Rectangle {
-            visible: IrisState.edit && bubble.floating
-            anchors.fill: parent
-            anchors.margins: -Math.round(3 * root.d)
-            radius: IrisStyle.pieceRadius(width)
-            color: "transparent"
-            border.width: Math.max(1, Math.round(2 * root.d))
-            border.color: IrisState.editSelection === bubble.owner ? IrisStyle.accent : IrisStyle.border
-            Behavior on border.color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
-        }
-        Rectangle {
             id: editBadge
-            visible: IrisState.edit && bubble.floating && !bubble.carried
-            anchors.horizontalCenter: parent.left
-            anchors.verticalCenter: parent.top
+            visible: IrisState.edit && bubble.floating && !bubble.carried && (bubbleHover.hovered || IrisState.editSelection === bubble.owner || homeHover.hovered)
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.leftMargin: -Math.round(2 * root.d)
+            anchors.topMargin: -Math.round(2 * root.d)
             width: Math.round(16 * root.d)
             height: width
             radius: IrisStyle.capsule(width)
@@ -1418,7 +1420,6 @@ Item {
             border.width: Math.max(1, Math.round(root.d))
             border.color: IrisStyle.bodySurface
             scale: IrisState.edit ? 1 : 0
-            Behavior on scale { NumberAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
             MaterialSymbol {
                 anchors.centerIn: parent
                 text: "remove"
@@ -1426,6 +1427,7 @@ Item {
                 iconSize: Math.round(12 * root.d)
                 color: IrisStyle.onTint
             }
+            HoverHandler { id: homeHover }
             MouseArea {
                 anchors.fill: parent
                 anchors.margins: -Math.round(4 * root.d)
@@ -1709,14 +1711,11 @@ Item {
             x: Math.round(hint.cx - width / 2)
             y: Math.round(hint.cy - height / 2)
             radius: IrisStyle.pieceRadius(width)
-            color: hint.active ? IrisStyle.tintFill(IrisStyle.accent) : IrisStyle.veilLight
-            border.width: Math.max(1, Math.round(1.5 * root.d))
-            border.color: hint.active ? IrisStyle.accent : IrisStyle.borderStrong
-            scale: hint.active ? 1.08 : 1
+            color: hint.active ? IrisStyle.tintFillHover(IrisStyle.accent) : IrisStyle.veilLight
+            border.width: 0
             opacity: root.drag?.released ? 0 : 1
             Behavior on x { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
             Behavior on y { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
-            Behavior on scale { NumberAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
             Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
             Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
         }
@@ -1732,9 +1731,8 @@ Item {
         radius: IrisStyle.pieceRadius(width)
         visible: opacity > 0
         opacity: shown ? 1 : 0
-        color: IrisStyle.tintFill(IrisStyle.accent)
-        border.width: Math.max(1, Math.round(1.5 * root.d))
-        border.color: IrisStyle.accent
+        color: IrisStyle.tintFillHover(IrisStyle.accent)
+        border.width: 0
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
     }
     Repeater {
@@ -1964,9 +1962,10 @@ Item {
         // it can be put away. Hidden while the resize grip owns that edge.
         Rectangle {
             id: cardGrabber
+            z: 25
             readonly property bool sideways: root.cardPlacement?.sideways ?? root.islandSide
             visible: IrisStyle.cardGrabber && !IrisState.edit && card.progress > 0.6
-            opacity: grabberHover.hovered ? 1 : 0.55
+            opacity: grabberHover.containsMouse ? 1 : 0.55
             Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
             width: cardGrabber.sideways ? Math.max(2, Math.round(3 * root.d)) : Math.round(34 * root.d)
             height: cardGrabber.sideways ? Math.round(34 * root.d) : Math.max(2, Math.round(3 * root.d))
@@ -1978,8 +1977,14 @@ Item {
             y: cardGrabber.sideways
                 ? Math.round((card.height - height) / 2)
                 : (root.barBottom ? card.height - height - Math.round(7 * root.d) : Math.round(7 * root.d))
-            HoverHandler { id: grabberHover; cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: IrisState.bubbleCard = null }
+            MouseArea {
+                id: grabberHover
+                anchors.fill: parent
+                anchors.margins: -Math.round(8 * root.d)
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: IrisState.bubbleCard = null
+            }
         }
 
         Item {
@@ -2036,13 +2041,17 @@ Item {
                 readonly property bool moreBelow: cardScroller.contentY + cardScroller.height < cardScroller.contentHeight - 1
                 anchors.fill: parent
                 anchors.margins: cardContent.bleeds ? 0 : root.cardPad
+                contentWidth: width
                 contentHeight: cardContent.contentHeight
+                boundsBehavior: Flickable.StopAtBounds
+                ScrollBar.vertical: IrisScrollBar { showWhileActive: true; active: cardScroller.moving || hovered || pressed }
                 interactive: cardScroller.contentHeight > cardScroller.height + 1
                 clip: !cardContent.bleeds
 
                 IrisCardContent {
                     id: cardContent
                     width: cardScroller.width
+                    onKindChanged: cardScroller.contentY = 0
                     bodyRadius: card.radius
                     bodyInset: root.cardPad
                     kind: root.cardKind

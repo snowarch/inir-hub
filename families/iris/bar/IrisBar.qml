@@ -55,7 +55,10 @@ Scope {
     Connections {
         target: IrisState
         function onEditChanged(): void {
-            if (IrisState.edit) root.editScreen = GlobalStates.focusedScreen?.name ?? ""
+            if (IrisState.edit) {
+                root.editScreen = GlobalStates.focusedScreen?.name ?? ""
+                root.islandRequested(false, "")
+            }
         }
     }
 
@@ -1445,6 +1448,7 @@ Scope {
                                 island.activatePiece(kind, part)
                             }
                             function onIslandRequested(open: bool, page: string): void {
+                                if (open && IrisState.edit) return
                                 if (!open || barWindow.screen?.name === GlobalStates.focusedScreen?.name) {
                                     if (open && (page === "next" || page === "prev")) {
                                         island.stepPage(page === "next" ? 1 : -1)
@@ -1535,6 +1539,8 @@ Scope {
                     modelData: barWindow.screen
                     zonedBar: islandLoader.item?.zoned ?? false
                     barTarget: (x, y) => islandLoader.item?.barTarget(x, y) ?? null
+                    editOccluders: barWindow.editHere && editLoader.item
+                        ? [editLoader.item.hitRect, editLoader.item.sheetRect, editLoader.item.inspectorRect] : []
                     suppressed: barWindow.canvasSuppressed
                     pointerIn: stage.autoHide && canvasHover.hovered
                     pointerAt: stage.autoHide ? canvasHover.point.position : Qt.point(-1, -1)

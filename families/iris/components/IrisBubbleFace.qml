@@ -232,17 +232,6 @@ Item {
         : ColorUtils.applyAlpha(root.ink, 0)
     // In a bar the cell is the touch target; the plate keeps to the marks' own box, like the bar's other plates.
     Rectangle {
-        visible: (root.plated || root.bodyless)
-        anchors.fill: parent
-        anchors.topMargin: root.plateInset
-        anchors.bottomMargin: root.plateInset
-        anchors.leftMargin: root.inline ? 0 : root.plateSide
-        anchors.rightMargin: root.inline ? 0 : root.plateSide
-        radius: root.inline ? height / 2 : Math.min(Math.min(width, height) / 2, IrisStyle.pieceRadius(Math.min(width, height)))
-        color: root.plateColor
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
-    }
-    Rectangle {
         anchors.fill: parent
         radius: IrisStyle.pieceRadius(width)
         color: IrisStyle.bodySurface
@@ -261,11 +250,21 @@ Item {
         border.color: ColorUtils.applyAlpha(root.kindTint, 0.9) // iris-literal: the kind's ring, a touch under full
     }
 
+    Rectangle {
+        visible: root.plated || root.bodyless || root.pressed || root.hovered || root.open
+        anchors.fill: parent
+        anchors.topMargin: root.plateInset
+        anchors.bottomMargin: root.plateInset
+        anchors.leftMargin: root.inline ? 0 : root.plateSide
+        anchors.rightMargin: root.inline ? 0 : root.plateSide
+        radius: root.inline ? height / 2 : Math.min(Math.min(width, height) / 2, IrisStyle.pieceRadius(Math.min(width, height)))
+        color: root.plateColor
+        Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+    }
+
     Item {
         anchors.fill: parent
         anchors.margins: root.contentInset
-        scale: root.pressed ? IrisStyle.pressScale(0.88) : root.hovered ? 1.06 : 1
-        Behavior on scale { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
 
         // One body per face, the one its kind shows: every face built all twenty-odd bodies hidden (757 objects for
         // the handful of faces at rest), and each hidden one still followed its readings.

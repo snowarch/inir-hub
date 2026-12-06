@@ -53,7 +53,8 @@ Item {
         root.tool = root.tool === name ? "" : name
     }
     function route(target: string): void {
-        if (target.length === 0 || target === "island" || target === "dock") return
+        if (target.length === 0) return
+        if (target === "island" || target === "dock") { root.tool = ""; return }
         if (target === "themes") root.tool = "themes"
         else if (target === "pieces") root.tool = "pieces"
         else if (root.lookTabs.some(tab => tab.id === target)) { root.lookTab = target; root.tool = "look" }
@@ -61,6 +62,7 @@ Item {
     Connections {
         target: IrisState
         function onEditTargetChanged(): void { root.route(IrisState.editTarget) }
+        function onEditSelectionChanged(): void { if (IrisState.editSelection.length > 0) root.tool = "" }
         function onEditChanged(): void { if (!IrisState.edit) root.tool = "" }
     }
     Component.onCompleted: {
@@ -110,7 +112,10 @@ Item {
     readonly property bool dockEntered: root.selectedId === "dock" || Boolean(root.selected?.inDock)
     readonly property var hovered: {
         if (!root.present || root.arrangingBar || !pointer.hovered) return null
-        const hit = root.shapeAt(pointer.point.position.x, pointer.point.position.y)
+        const p = pointer.point.position
+        if ([root.hitRect, root.sheetRect, root.inspectorRect].some(r => r.width > 0 && r.height > 0
+                && p.x >= r.x && p.x < r.x + r.width && p.y >= r.y && p.y < r.y + r.height)) return null
+        const hit = root.shapeAt(p.x, p.y)
         if (hit?.id === "island" && IrisOptions.islandZoned()) return null
         if (String(hit?.id ?? "").startsWith("bar:") && hit.id !== "bar:" + root.barHover) return null
         if (hit?.inDock && !root.dockEntered) return root.shapeOf("dock") ?? hit
@@ -209,7 +214,7 @@ Item {
     readonly property real capsuleY: root.capsuleRestY
 
     readonly property bool sheetShown: root.shown && root.tool.length > 0
-    readonly property real sheetW: Math.min(root.width - 2 * root.lo, Math.round((root.tool === "themes" ? 720 : root.tool === "look" ? 640 : 580) * root.d))
+    readonly property real sheetW: Math.min(root.width - 2 * root.lo, Math.round((root.tool === "themes" ? 720 : root.tool === "look" ? 640 : 720) * root.d))
     // Room on the side the sheet grows toward: away from the edge the Island rests on.
     readonly property real sheetRoom: root.vertical ? root.height - root.ceilingInset - root.floorInset
         : root.edge === "bottom" ? root.capsuleRestY - root.gap - root.ceilingInset
@@ -392,11 +397,11 @@ Item {
                 anchors.margins: Math.round(16 * root.d)
                 contentHeight: sheetContent.implicitHeight
                 clip: true
-                ScrollBar.vertical: IrisScrollBar {}
+                ScrollBar.vertical: IrisScrollBar { showWhileActive: true; active: sheetFlick.moving || hovered || pressed }
                 ColumnLayout {
                     id: sheetContent
-                    width: sheetFlick.width
-                    spacing: Math.round(12 * root.d)
+                    width: Math.max(0, sheetFlick.width - (sheetFlick.contentHeight > sheetFlick.height ? Math.round(10 * root.d) : 0))
+                    spacing: Math.round(16 * root.d)
                     Loader {
                         Layout.fillWidth: true
                         active: root.tool === "themes"
@@ -790,7 +795,7 @@ Item {
             }
         }
         Rectangle {
-            visible: outline.openSides === 0 && !outline.barPiece
+            visible: outline.openSides === 0 && !outline.barPiece && !String(outline.shape?.id ?? "").startsWith("piece:")
             anchors.fill: parent
             radius: outline.ringRadius
             color: "transparent"

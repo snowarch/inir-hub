@@ -263,11 +263,11 @@ QtObject {
     // The bar's groups, in the order its arrangement lists them. A piece's tonal plate takes its group's tone of the
     // accent, so a bar reads by group and never as one colour per piece.
     readonly property var barGroups: [
-        { id: "place", label: "Time and place", tone: 0, kinds: ["island", "workspaces", "window", "time", "clock", "calendar", "weather"] },
+        { id: "place", label: "Time and place", tone: 0, kinds: ["island", "workspaces", "window", "time", "clock", "calendar", "weather", "divider", "leftPanel", "rightPanel"] },
         { id: "status", label: "Status", tone: 0.5, kinds: ["notifications", "controls", "sound", "mic", "network", "bluetooth", "vpn",
-            "battery", "keyboard", "vitals", "updates", "shellUpdate"] },
+            "battery", "keyboard", "vitals", "updates", "shellUpdate", "traffic"] },
         { id: "tools", label: "Media and tools", tone: 1, kinds: ["media", "visualizer", "tray", "tools", "focus", "awake", "nightLight",
-            "capture", "wallpaper", "power", "anime", "watching"] }
+            "capture", "wallpaper", "power", "anime", "watching", "dockApps"] }
     ]
     // Each copy keeps its own ID when the person moves or removes it. Existing unsuffixed IDs stay valid.
     function barKind(id: string): string { return id.replace(/^(visualizer|divider):[0-9]+$/, "$1") }

@@ -61,6 +61,8 @@ Singleton {
         if (!edit) { editSelection = ""; editTarget = "" }
         else {
             GlobalStates.settingsOverlayOpen = false
+            arrange = false
+            islandPageRequest = ""
             if (GlobalStates.widgetEditMode) GlobalStates.setWidgetEditMode(false)
         }
         if (edit && studioOpen) studioOpen = false
