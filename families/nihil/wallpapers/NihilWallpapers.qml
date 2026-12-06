@@ -306,7 +306,7 @@ FocusScope {
 
             NField {
                 id: search
-                width: shelf.width
+                width: Math.max(0, shelf.width - glyphToggle.width - NihilStyle.s(6))
                 height: NihilStyle.s(40)
                 glyph: root.pathMode ? "folder" : "search"
                 placeholder: Translation.tr("Search in %1, or type a path").arg(root.folderName)
@@ -329,6 +329,20 @@ FocusScope {
                 onWalked: by => root.move(by)
                 onEntered: root.enter()
                 Keys.onTabPressed: root.showWeb(true)
+            }
+
+            NButton {
+                id: glyphToggle
+                anchors.right: parent.right
+                anchors.verticalCenter: search.verticalCenter
+                width: NihilStyle.s(40)
+                height: NihilStyle.s(40)
+                icon: "grid"
+                highlighted: Wallpapers.glyphs
+                Accessible.name: Translation.tr("Draw the wallpaper as glyphs")
+                Accessible.checkable: true
+                Accessible.checked: Wallpapers.glyphs
+                onClicked: Config.setNestedValue("background.effects.glyphs.enable", !Wallpapers.glyphs)
             }
 
             // The folder's bar: up, the folder itself (its places open from it), and its pin.

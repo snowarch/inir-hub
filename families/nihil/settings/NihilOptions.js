@@ -499,6 +499,7 @@ var pages = [
                 system("background.transition.duration", "Duration", "level", 800, { from: 200, to: 3000, step: 100, unit: "ms", when: "background.transition.enable" })
             ] },
             { title: "Effects", rows: [
+                system("background.effects.glyphs.enable", "Draw the wallpaper as glyphs", "switch", false, { note: "Pictures, GIFs and videos are redrawn as glowing characters." }),
                 system("background.effects.enableBlur", "Blur the wallpaper", "switch", true),
                 system("background.effects.blurRadius", "Blur", "level", 22, { from: 4, to: 80, step: 2, unit: "px", when: "background.effects.enableBlur" }),
                 system("background.effects.dim", "Always dim", "level", 0, { from: 0, to: 60, step: 5, unit: "share" }),
