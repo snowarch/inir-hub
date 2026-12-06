@@ -19,7 +19,9 @@ Item {
         : gridLayout.implicitWidth < 1
     readonly property Item spectrumClipItem: background
     // Alone over the desktop, with no bar behind it: it carries the glass itself.
-    property bool glass: false
+    property string blurBackend: "off"
+    readonly property bool glass: root.blurBackend === "compositor"
+    readonly property bool wallpaperGlass: root.blurBackend === "wallpaper"
     readonly property color plateColor: !(Config.options?.material?.bar?.m3?.showBackground ?? true)
         ? "transparent"
         : (root.isMaterial && !root.paintMaterialPill)
@@ -68,7 +70,7 @@ Item {
             leftMargin: root.vertical ? 4 : 0
             rightMargin: root.vertical ? 4 : 0
         }
-        color: Appearance.glassTint(root.plateColor, root.glass)
+        color: root.wallpaperGlass && root.plateColor.a > 0 ? Qt.alpha(root.plateColor, 0.01) : Appearance.glassTint(root.plateColor, root.glass)
         border.width: (root.glass && root.plateColor.a > 0) || (root.isMaterial && root.paintMaterialPill
             && (Config.options?.material?.bar?.m3?.borderless ?? "pills") === "separated") ? 1 : 0
         border.color: Appearance.glassBorder(M3Palette.outlineVariant, root.glass)
@@ -77,6 +79,25 @@ Item {
         bottomLeftRadius: (root.isMaterial && root.paintMaterialPill) ? root.fullRadius : (Config.options?.material?.bar.m3.borderless === "separated" ? root.fullRadius : root.vertical ? root.endRadius : root.startRadius)
         topRightRadius: (root.isMaterial && root.paintMaterialPill) ? root.fullRadius : (Config.options?.material?.bar.m3.borderless === "separated" ? root.fullRadius : root.vertical ? root.startRadius : root.endRadius)
         bottomRightRadius: (root.isMaterial && root.paintMaterialPill) ? root.fullRadius : (Config.options?.material?.bar.m3.borderless === "separated" ? root.fullRadius : root.endRadius)
+
+        Loader {
+            anchors.fill: parent
+            active: root.plateColor.a > 0 && root.visible && (root.wallpaperGlass || (root.glass && Appearance.liquidEverywhere))
+            sourceComponent: GlassBackground {
+                radius: background.radius
+                topLeftRadius: background.topLeftRadius
+                topRightRadius: background.topRightRadius
+                bottomLeftRadius: background.bottomLeftRadius
+                bottomRightRadius: background.bottomRightRadius
+                followWindow: true
+                blurArea: "bar"
+                forceBackdrop: root.wallpaperGlass
+                compositorBacked: root.glass
+                fallbackColor: root.plateColor
+                overlayColor: root.plateColor
+                auroraTransparency: root.glass ? 1 : Appearance.liquidEverywhere ? 1 - LiquidStyle.tint : 1 - (Config.options?.material?.glassOpacity ?? 72) / 100
+            }
+        }
 
         EditorialPaperStack {
             anchors.fill: parent

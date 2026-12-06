@@ -30,7 +30,7 @@ Rectangle {
     readonly property bool editorialGlassActive: Appearance.editorialEverywhere
         && Appearance.editorial.glassActive && !gameModeMinimal
     readonly property bool editorialBackdropReady: editorialGlassActive
-        && (root.nativeBlurActive || macBlurWall.status === Image.Ready)
+        && (root.nativeBlurActive || macBlurWall.ready)
 
     // ─── Shape ───────────────────────────────────────────────────────
     radius: zzzEverywhere   ? Appearance.zzz.panelRadius
@@ -95,19 +95,16 @@ Rectangle {
     }
 
     // ─── Blurred wallpaper ────────────────────────────────────────────
-    Image {
+    WallpaperFrostView {
         id: macBlurWall
         readonly property bool wanted: root.visible && !root.gameModeMinimal
             && (!Appearance.editorialEverywhere || root.editorialGlassActive)
             && !root.nativeBlurActive
         readonly property bool requested: wanted && !Appearance.liquidEverywhere
-        visible: requested && status === Image.Ready
-        source: requested ? root.wallpaperUrl : ""
-        fillMode: Image.PreserveAspectCrop
-        cache: true
-        sourceSize.width: macBlurWall.scrW
-        sourceSize.height: macBlurWall.scrH
-        asynchronous: true
+        visible: requested
+
+        active: requested && macBlurWall.visible
+        wallpaperUrl: root.wallpaperUrl
 
         readonly property real scrW: root.dockScreen?.width  ?? 1920
         readonly property real scrH: root.dockScreen?.height ?? 1080
@@ -120,24 +117,18 @@ Rectangle {
             : (-(scrH)     + root.height + Appearance.sizes.hyprlandGapsOut)
 
         // See #159 — skip QML blur when compositor blur covers this layer
-        layer.enabled: requested && root.visible && Appearance.effectsEnabled
-            && !root.gameModeMinimal && !root.nativeBlurActive
-        layer.effect: MultiEffect {
-            source: macBlurWall
-            anchors.fill: source
-            contrast: Appearance.aurora.backdropContrast
-            brightness: Appearance.aurora.backdropBrightness
-            saturation: root.angelEverywhere
-                ? (Appearance.angel.blurSaturation * Appearance.angel.colorStrength)
-                : root.editorialGlassActive ? 0.04
-                : (Appearance.effectsEnabled ? (Appearance.auroraEverywhere ? Appearance.aurora.backdropSaturation : 0.35) : 0)
-            blurEnabled: Appearance.effectsEnabled
-            blurMax: 64
-            blur: Appearance.effectsEnabled
-                ? (root.angelEverywhere ? Appearance.angel.blurIntensity
-                    : root.editorialGlassActive ? Appearance.editorial.glassBlur : 0.9)
-                : 0
-        }
+
+        contrast: Appearance.aurora.backdropContrast
+        brightness: Appearance.aurora.backdropBrightness
+        saturation: root.angelEverywhere
+            ? (Appearance.angel.blurSaturation * Appearance.angel.colorStrength)
+            : root.editorialGlassActive ? 0.04
+            : (Appearance.effectsEnabled ? (Appearance.auroraEverywhere ? Appearance.aurora.backdropSaturation : 0.35) : 0)
+        blurMax: 64
+        blur: Appearance.effectsEnabled
+            ? (root.angelEverywhere ? Appearance.angel.blurIntensity
+                : root.editorialGlassActive ? Appearance.editorial.glassBlur : 0.9)
+            : 0
 
         // Tinted overlay — lighter than the standard panel
         Rectangle {

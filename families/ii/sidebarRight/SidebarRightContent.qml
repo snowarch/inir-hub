@@ -487,13 +487,13 @@ Item {
         readonly property bool nativeBlurActive: !root.framed && root.panelVisible && !gameModeMinimal && !islandStyle
             && !regaliaEverywhere && !zzzEverywhere
             && Appearance.useCompositorBlur("panels", Appearance.blurTopology.roundedRectangle)
-        readonly property bool useWallpaperBackdrop: !root.framed && root.panelVisible && !nativeBlurActive
+        readonly property bool useWallpaperBackdrop: Appearance.blurBackendFor("panels", Appearance.blurTopology.roundedRectangle) === "wallpaper" && !root.framed && root.panelVisible && !nativeBlurActive
             && (auroraEverywhere || editorialGlassActive)
             && !inirEverywhere
             && !gameModeMinimal
             && wallpaperUrl.length > 0
         readonly property bool editorialBackdropReady: editorialGlassActive
-            && (nativeBlurActive || (useWallpaperBackdrop && sidebarRightBlurredWallpaper.status === Image.Ready))
+            && (nativeBlurActive || (useWallpaperBackdrop && sidebarRightBlurredWallpaper.ready))
 
         ColorQuantizer {
             id: sidebarRightWallpaperQuantizer
@@ -585,39 +585,31 @@ Item {
             }
         }
 
-        Image {
+        WallpaperFrostView {
             id: sidebarRightBlurredWallpaper
             z: 0
             x: -(root.screenWidth - sidebarRightBackground.width - Appearance.sizes.hyprlandGapsOut)
             y: -Appearance.sizes.hyprlandGapsOut
             width: root.screenWidth ?? 1920
             height: root.screenHeight ?? 1080
-            visible: !Appearance.liquidEverywhere && sidebarRightBackground.useWallpaperBackdrop && status === Image.Ready
-            source: sidebarRightBackground.useWallpaperBackdrop && !Appearance.liquidEverywhere ? sidebarRightBackground.wallpaperUrl : ""
-            fillMode: Image.PreserveAspectCrop
-            cache: true
-            sourceSize.width: root.screenWidth ?? 1920
-            sourceSize.height: root.screenHeight ?? 1080
-            asynchronous: true
+            visible: !Appearance.liquidEverywhere && sidebarRightBackground.useWallpaperBackdrop
+
+            active: sidebarRightBackground.useWallpaperBackdrop && !Appearance.liquidEverywhere && sidebarRightBlurredWallpaper.visible
+            wallpaperUrl: sidebarRightBackground.wallpaperUrl
 
             // OPTIMIZATION: Release FBO when sidebar is hidden (saves ~16 MiB VRAM)
-            layer.enabled: !Appearance.liquidEverywhere && Appearance.effectsEnabled && sidebarRightBackground.useWallpaperBackdrop && root.panelVisible
-            layer.effect: MultiEffect {
-                source: sidebarRightBlurredWallpaper
-                anchors.fill: source
-                contrast: Appearance.aurora.backdropContrast
-                brightness: Appearance.aurora.backdropBrightness
-                saturation: sidebarRightBackground.angelEverywhere
-                    ? (Appearance.angel.blurSaturation * Appearance.angel.colorStrength)
-                    : sidebarRightBackground.editorialGlassActive ? 0.04
-                    : (Appearance.effectsEnabled ? Appearance.aurora.backdropSaturation : 0)
-                blurEnabled: Appearance.effectsEnabled
-                blurMax: 64
-                blur: Appearance.effectsEnabled
-                    ? (sidebarRightBackground.angelEverywhere ? Appearance.angel.blurIntensity
-                        : sidebarRightBackground.editorialGlassActive ? Appearance.editorial.glassBlur : 1)
-                    : 0
-            }
+
+            contrast: Appearance.aurora.backdropContrast
+            brightness: Appearance.aurora.backdropBrightness
+            saturation: sidebarRightBackground.angelEverywhere
+                ? (Appearance.angel.blurSaturation * Appearance.angel.colorStrength)
+                : sidebarRightBackground.editorialGlassActive ? 0.04
+                : (Appearance.effectsEnabled ? Appearance.aurora.backdropSaturation : 0)
+            blurMax: 64
+            blur: Appearance.effectsEnabled
+                ? (sidebarRightBackground.angelEverywhere ? Appearance.angel.blurIntensity
+                    : sidebarRightBackground.editorialGlassActive ? Appearance.editorial.glassBlur : 1)
+                : 0
 
             Rectangle {
                 anchors.fill: parent

@@ -411,7 +411,7 @@ Scope {
                                         && Appearance.editorial.glassActive
                                         && !gameModeMinimal
                                     readonly property bool editorialBackdropReady: editorialGlassActive
-                                        && (dockRoot.nativeBlurActive || dockBlurredWallpaper.status === Image.Ready)
+                                        && (dockRoot.nativeBlurActive || dockBlurredWallpaper.ready)
                                     readonly property string wallpaperUrl: {
                                         const _dep1 = WallpaperListener.multiMonitorEnabled
                                         const _dep2 = WallpaperListener.effectivePerMonitor
@@ -598,7 +598,7 @@ Scope {
                                     }
                                 }
 
-                                Image {
+                                WallpaperFrostView {
                                     id: dockBlurredWallpaper
                                     readonly property bool wanted: (dockVisualBackground.auroraEverywhere || dockVisualBackground.editorialGlassActive)
                                         && !dockVisualBackground.inirEverywhere
@@ -614,36 +614,26 @@ Scope {
                                         : (root.isTop ? 0 : (-(dockRoot.screen?.height ?? 1080) + dockVisualBackground.height + (root.isNotchStyle ? 0 : dockRoot.edgeGap)))
                                     width: dockRoot.screen?.width ?? 1920
                                     height: dockRoot.screen?.height ?? 1080
-                                    visible: requested && status === Image.Ready
+                                    visible: requested
                                     // An invisible Image still decodes its source: gate it too,
                                     // or non-aurora users keep a screen-sized wallpaper resident.
-                                    source: requested ? dockVisualBackground.wallpaperUrl : ""
-                                    fillMode: Image.PreserveAspectCrop
-                                    cache: true
-                                    sourceSize.width: dockRoot.screen?.width ?? 1920
-                                    sourceSize.height: dockRoot.screen?.height ?? 1080
-                                    asynchronous: true
+
+                                    active: requested && dockBlurredWallpaper.visible
+                                    wallpaperUrl: dockVisualBackground.wallpaperUrl
 
                                     // See #159 — skip QML blur when compositor blur covers this layer
-                                    layer.enabled: requested && Appearance.effectsEnabled
-                                        && (dockVisualBackground.auroraEverywhere || dockVisualBackground.editorialGlassActive)
-                                        && !dockVisualBackground.inirEverywhere && !dockVisualBackground.gameModeMinimal && !dockRoot.nativeBlurActive
-                                    layer.effect: MultiEffect {
-                                        source: dockBlurredWallpaper
-                                        anchors.fill: source
-                                        contrast: Appearance.aurora.backdropContrast
-                                        brightness: Appearance.aurora.backdropBrightness
-                                        saturation: dockVisualBackground.angelEverywhere
-                                            ? (Appearance.angel.blurSaturation * Appearance.angel.colorStrength)
-                                            : dockVisualBackground.editorialGlassActive ? 0.04
-                                            : (Appearance.effectsEnabled ? Appearance.aurora.backdropSaturation : 0)
-                                        blurEnabled: Appearance.effectsEnabled
-                                        blurMax: 64
-                                        blur: Appearance.effectsEnabled
-                                            ? (dockVisualBackground.angelEverywhere ? Appearance.angel.blurIntensity
-                                                : dockVisualBackground.editorialGlassActive ? Appearance.editorial.glassBlur : 1)
-                                            : 0
-                                    }
+
+                                    contrast: Appearance.aurora.backdropContrast
+                                    brightness: Appearance.aurora.backdropBrightness
+                                    saturation: dockVisualBackground.angelEverywhere
+                                        ? (Appearance.angel.blurSaturation * Appearance.angel.colorStrength)
+                                        : dockVisualBackground.editorialGlassActive ? 0.04
+                                        : (Appearance.effectsEnabled ? Appearance.aurora.backdropSaturation : 0)
+                                    blurMax: 64
+                                    blur: Appearance.effectsEnabled
+                                        ? (dockVisualBackground.angelEverywhere ? Appearance.angel.blurIntensity
+                                            : dockVisualBackground.editorialGlassActive ? Appearance.editorial.glassBlur : 1)
+                                        : 0
 
                                     Rectangle {
                                         anchors.fill: parent

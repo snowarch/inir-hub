@@ -162,9 +162,9 @@ Scope {
                     }
                 }
                 color: "transparent"
-                readonly property bool nativeBlurActive: !framed && showBarBackground
-                    && Appearance.useCompositorBlur("bar", Appearance.blurTopology.islandsUnion)
-                    && !Appearance.gameModeMinimal
+                readonly property string blurBackend: !framed && showBarBackground && !Appearance.gameModeMinimal
+                    ? Appearance.blurBackendFor("bar", Appearance.blurTopology.islandsUnion) : "off"
+                readonly property bool nativeBlurActive: blurBackend === "compositor"
                 property Region nativeBlurRegion: Region {
                     SurfaceBlurRegions {
                         surfaces: barContent.blurItems
@@ -352,7 +352,7 @@ Scope {
                     BarContent {
                         id: barContent
                         framed: barRoot.framed
-                        nativeBlurActive: barRoot.nativeBlurActive
+                        blurBackend: barRoot.blurBackend
 
                         readonly property real hidden: BarEdge.thickness + (hoverRegion.hugs ? Appearance.rounding.screenRounding : 0)
                         property real slide: barRoot.autoHideEnabled ? (!barRoot.mustShow ? -hidden : barRoot.layerGap) : 0
@@ -373,9 +373,28 @@ Scope {
 
                     // The concave pieces of a hugging bar: past its ends on the desktop's side, or beside a lone centre
                     // pill on the screen's edge. All wear the plate's own fill, so they read as one surface.
+                    WallpaperFrostSource {
+                        id: hugFrost
+                        active: barContent.huggingFrost && hoverRegion.hugs
+                        blur: barContent.hugBlur
+                        blurMax: barContent.hugBlurMax
+                        saturation: barContent.hugSaturation
+                        contrast: barContent.hugContrast
+                        brightness: barContent.hugBrightness
+                    }
                     component HugCorner: RoundCorner {
+                        id: hug
                         implicitSize: Appearance.rounding.screenRounding
-                        color: barContent.glassFill
+                        wallpaperFill: hugFrost.ready ? hugFrost.texture : null
+                        wallpaperOrigin: {
+                            void hug.x; void hug.y
+                            const pos = hug.mapToItem(null, 0, 0)
+                            return Qt.point(pos.x + (barRoot.vertical && barRoot.far ? barRoot.screen.width - barRoot.width : 0),
+                                pos.y + (!barRoot.vertical && barRoot.far ? barRoot.screen.height - barRoot.height : 0))
+                        }
+                        color: barContent.huggingFrost
+                            ? (hugFrost.ready ? Qt.alpha(Appearance.colors.colLayer0Base, barContent.hugTint) : Appearance.colors.colLayer0)
+                            : barContent.glassFill
                     }
                     readonly property bool hugs: !barRoot.framed && bar.showBarBackground && barContent.cornerStyle === 0
 

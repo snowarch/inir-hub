@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs
 import qs.modules.common
+import qs.modules.common.widgets
 import qs.services
 import qs.modules.ii.frame
 
@@ -56,10 +57,15 @@ Variants {
             Component.onDestruction: MaterialFrame.unregister("frames", output.outputName, frame)
 
             readonly property string backend: Appearance.blurBackendFor("bar", Appearance.blurTopology.islandsUnion)
-            // Liquid bends the wallpaper inside a plate, and the frame has none: there it takes the compositor's blur.
-            readonly property bool nativeBlurActive: (frame.backend === "compositor"
-                || (Appearance.liquidEverywhere && frame.backend === "wallpaper"
-                    && Appearance.useCompositorBlur("islands", Appearance.blurTopology.islandsUnion)))
+            readonly property bool nativeBlurActive: frame.backend === "compositor"
+            readonly property bool wallpaperBlurActive: frame.backend === "wallpaper"
+            WallpaperFrostSource {
+                id: frameFrost
+                active: frame.wallpaperBlurActive && outline.visible && !GlobalStates.screenLocked
+                blurMax: Appearance.liquidEverywhere ? Math.max(2, Math.round(LiquidStyle.blur)) : 64
+                blur: Appearance.liquidEverywhere ? (LiquidStyle.blur > 0 ? 1 : 0) : 1
+                saturation: Appearance.liquidEverywhere ? 0 : Appearance.aurora.backdropSaturation
+            }
             // Keep the blur under the last painted frame of the edit transition. Lock still clears it immediately.
             BackgroundEffect.blurRegion: !GlobalStates.screenLocked && outline.visible && CompositorService.blurRegions && nativeBlurActive ? nativeRegion : null
             MaterialContourRegion {
@@ -74,8 +80,11 @@ Variants {
                 anchors.fill: parent
                 visible: outline.opacity > 0
                 opacity: GlobalStates.screenLocked ? 0 : 1 - output.editProgress
-                fill: Appearance.glassTint(MaterialFrame.fill, frame.nativeBlurActive)
-                glassEdge: frame.nativeBlurActive
+                wallpaperFill: frameFrost.ready ? frameFrost.texture : null
+                fill: frame.wallpaperBlurActive && frameFrost.ready
+                    ? Qt.alpha(MaterialFrame.fill, Appearance.liquidEverywhere ? LiquidStyle.tint : 1 - Appearance.aurora.overlayTransparentize)
+                    : Appearance.glassTint(MaterialFrame.fill, frame.nativeBlurActive)
+                glassEdge: frame.nativeBlurActive || frameFrost.ready
                 joinRadius: MaterialFrame.join
                 capRadius: MaterialFrame.body
                 barBodies: output.bar?.framedBodies ?? []

@@ -760,7 +760,7 @@ Item { // Bar content region
             && root.barAppearance === "classic"
             && !root.isFrame && !root.isScenic
         readonly property bool editorialBackdropReady: editorialGlassActive
-            && (root.nativeBlurActive || blurredWallpaper.status === Image.Ready)
+            && (root.nativeBlurActive || blurredWallpaper.ready)
         readonly property int cornerStyle: Config.options?.material?.bar?.cornerStyle ?? 0
         readonly property bool zzzGlassActive: root.zzzEverywhere
             && root.barAppearance === "classic"
@@ -1029,7 +1029,7 @@ Item { // Bar content region
             }
         }
 
-        Image {
+        WallpaperFrostView {
             id: blurredWallpaper
             readonly property bool wanted: (barBackground.auroraEverywhere || barBackground.editorialGlassActive)
                 && !root.inirEverywhere && !root.zzzEverywhere
@@ -1040,38 +1040,28 @@ Item { // Bar content region
             y: barBackground.isBottom ? -(root.screen?.height ?? 1080) + barBackground.height + barBackground.barMargin : -barBackground.barMargin
             width: root.screen?.width ?? 1920
             height: root.screen?.height ?? 1080
-            visible: requested && status === Image.Ready
+            visible: requested
             // An invisible Image still downloads and decodes its source, so gating
             // only `visible` on the style left a screen-sized wallpaper bitmap
             // resident for every user NOT on aurora. Gate the source too.
-            source: requested ? root.wallpaperUrl : ""
-            fillMode: Image.PreserveAspectCrop
-            cache: true
-            sourceSize.width: root.screen?.width ?? 1920
-            sourceSize.height: root.screen?.height ?? 1080
-            asynchronous: true
+
+            active: requested && blurredWallpaper.visible
+            wallpaperUrl: root.wallpaperUrl
 
             // Skip QML blur when the compositor is already blurring this layer
             // (avoids double-blur and the FBO cost). See #159.
-            layer.enabled: requested && Appearance.effectsEnabled
-                && (barBackground.auroraEverywhere || barBackground.editorialGlassActive)
-                && !root.inirEverywhere && !root.nativeBlurActive
-            layer.effect: MultiEffect {
-                source: blurredWallpaper
-                anchors.fill: source
-                contrast: Appearance.aurora.backdropContrast
-                brightness: Appearance.aurora.backdropBrightness
-                saturation: root.angelEverywhere
-                    ? (Appearance.angel.blurSaturation * Appearance.angel.colorStrength)
-                    : barBackground.editorialGlassActive ? 0.04
-                    : (Appearance.effectsEnabled ? Appearance.aurora.backdropSaturation : 0)
-                blurEnabled: Appearance.effectsEnabled
-                blurMax: 64
-                blur: Appearance.effectsEnabled
-                    ? (root.angelEverywhere ? Appearance.angel.blurIntensity
-                        : barBackground.editorialGlassActive ? Appearance.editorial.glassBlur : 1)
-                    : 0
-            }
+
+            contrast: Appearance.aurora.backdropContrast
+            brightness: Appearance.aurora.backdropBrightness
+            saturation: root.angelEverywhere
+                ? (Appearance.angel.blurSaturation * Appearance.angel.colorStrength)
+                : barBackground.editorialGlassActive ? 0.04
+                : (Appearance.effectsEnabled ? Appearance.aurora.backdropSaturation : 0)
+            blurMax: 64
+            blur: Appearance.effectsEnabled
+                ? (root.angelEverywhere ? Appearance.angel.blurIntensity
+                    : barBackground.editorialGlassActive ? Appearance.editorial.glassBlur : 1)
+                : 0
 
             Rectangle {
                 anchors.fill: parent

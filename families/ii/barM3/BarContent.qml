@@ -21,17 +21,25 @@ Item {
     property bool framed: false
     readonly property var framedSections: [leftSection, centerSection, rightSection].map(section => ({
         pos: section.pos, length: section.length })).filter(section => section.length > 1)
-    property bool nativeBlurActive: false
+    property string blurBackend: "off"
+    readonly property bool nativeBlurActive: root.blurBackend === "compositor"
+    readonly property bool wallpaperBlurActive: root.blurBackend === "wallpaper"
     readonly property int cornerStyle: Config.options?.material?.bar?.m3?.cornerStyle ?? 3
     readonly property string groupStyle: Config.options?.material?.bar?.m3?.borderless ?? "pills"
     readonly property bool showBackground: Config.options?.material?.bar?.m3?.showBackground ?? true
     readonly property real gapsOut: Config.options?.material?.bar?.m3?.gapsOut ?? 5
     readonly property bool floating: root.cornerStyle === 1 && !root.framed
-    // Liquid draws the floating plates as lenses; a hugging bar keeps its solid face, as its corner pieces do.
-    readonly property bool liquid: Appearance.liquidEverywhere && Appearance.effectsEnabled && !root.framed
-        && [1, 3].includes(root.cornerStyle)
-    readonly property color glassFill: root.liquid ? ColorUtils.applyAlpha(Appearance.colors.colLayer0, root.nativeBlurActive ? 0.46 : 0.01)
+    // The same backend and material are used by every painted topology, including separated groups.
+    readonly property bool liquid: Appearance.liquidEverywhere && root.blurBackend !== "off"
+    readonly property color glassFill: root.wallpaperBlurActive ? ColorUtils.applyAlpha(Appearance.colors.colLayer0, 0.01)
         : Appearance.glassTint(Appearance.colors.colLayer0, root.nativeBlurActive)
+    readonly property bool huggingFrost: root.cornerStyle === 0 && root.wallpaperBlurActive
+    readonly property real hugBlur: Appearance.liquidEverywhere ? (LiquidStyle.blur > 0 ? 1 : 0) : 1
+    readonly property int hugBlurMax: Appearance.liquidEverywhere ? Math.max(2, Math.round(LiquidStyle.blur)) : 64
+    readonly property real hugSaturation: Appearance.liquidEverywhere ? 0 : Appearance.aurora.backdropSaturation
+    readonly property real hugContrast: Appearance.liquidEverywhere ? 0 : Appearance.aurora.backdropContrast
+    readonly property real hugBrightness: Appearance.liquidEverywhere ? 0 : Appearance.aurora.backdropBrightness
+    readonly property real hugTint: Appearance.liquidEverywhere ? LiquidStyle.tint : (Config.options?.material?.glassOpacity ?? 72) / 100
     readonly property bool litEdge: root.nativeBlurActive && !root.liquid && !root.framed
     // Groups with no bar or section behind them are the plates.
     readonly property bool looseGroups: root.showBackground && !root.framed
@@ -298,17 +306,30 @@ Item {
         return "";
     }
 
-    component LiquidPlate: Loader {
+    component MaterialPlate: Loader {
         id: lens
         required property Rectangle plate
         anchors.fill: parent
-        active: root.liquid && lens.plate.visible && lens.plate.color.a > 0
+        active: root.blurBackend !== "off" && lens.plate.visible && lens.plate.color.a > 0
+            && (root.wallpaperBlurActive || root.liquid)
         sourceComponent: GlassBackground {
             radius: lens.plate.radius
+            topLeftRadius: lens.plate.topLeftRadius
+            topRightRadius: lens.plate.topRightRadius
+            bottomLeftRadius: lens.plate.bottomLeftRadius
+            bottomRightRadius: lens.plate.bottomRightRadius
             followWindow: true
+            blurArea: "bar"
+            liquid: root.liquid && !root.huggingFrost
+            blurStrength: root.huggingFrost ? root.hugBlur : 1
+            blurMax: root.huggingFrost ? root.hugBlurMax : 64
+            saturationStrength: root.huggingFrost ? root.hugSaturation : Appearance.aurora.backdropSaturation
+            contrastStrength: root.huggingFrost ? root.hugContrast : Appearance.aurora.backdropContrast
+            brightnessStrength: root.huggingFrost ? root.hugBrightness : Appearance.aurora.backdropBrightness
+            forceBackdrop: root.wallpaperBlurActive
             compositorBacked: root.nativeBlurActive
             fallbackColor: Appearance.colors.colLayer0
-            auroraTransparency: root.nativeBlurActive ? 1 : Appearance.aurora.overlayTransparentize
+            auroraTransparency: root.nativeBlurActive ? 1 : Appearance.liquidEverywhere ? 1 - LiquidStyle.tint : 1 - (Config.options?.material?.glassOpacity ?? 72) / 100
         }
     }
 
@@ -412,7 +433,7 @@ Item {
             border.width: root.litEdge && plate.color.a > 0 ? 1 : 0
             border.color: Appearance.glassRim
 
-            LiquidPlate { plate: section.pill }
+            MaterialPlate { plate: section.pill }
 
             SurfaceSpectrum {
                 id: sectionSpectrum
@@ -453,7 +474,7 @@ Item {
                     totalCount: section.layout.length
                     paintMaterialPill: root.shouldPaintMaterialPill(group.modelData)
                     bgColor: root.getMaterialPillColor(group.modelData)
-                    glass: root.looseGroups && root.nativeBlurActive
+                    blurBackend: root.looseGroups ? root.blurBackend : "off"
                     Loader {
                         Layout.fillHeight: !root.vertical
                         Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
@@ -508,7 +529,7 @@ Item {
         border.width: barBackground.painted && !root.liquid && root.cornerStyle === 1 ? 1 : 0
         border.color: Appearance.glassBorder(Appearance.colors.colLayer0Border, root.litEdge)
 
-        LiquidPlate { plate: barBackground }
+        MaterialPlate { plate: barBackground }
 
         SurfaceSpectrum {
             plate: barBackground
@@ -541,7 +562,7 @@ Item {
         bottomLeftRadius: hugging && (BarEdge.edge === "top" || BarEdge.edge === "right") ? hugRadius : radius
         bottomRightRadius: hugging && (BarEdge.edge === "top" || BarEdge.edge === "left") ? hugRadius : radius
 
-        LiquidPlate { plate: centerPill }
+        MaterialPlate { plate: centerPill }
 
         SurfaceSpectrum {
             plate: centerPill

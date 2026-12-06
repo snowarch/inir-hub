@@ -1,20 +1,21 @@
 import QtQuick
 import QtQuick.Shapes
 import qs.modules.common
+import qs.modules.common.widgets
 import qs.modules.ii.frame
 import "Contour.js" as Contour
 
 // One silhouette, including the concave joints, for both paint and blur.
-Shape {
+Item {
     id: root
     required property color fill
+    property Item wallpaperFill: null
     required property real corner
     required property real topDepth
     required property real rightDepth
     required property real bottomDepth
     required property real leftDepth
     property bool glassEdge: false
-    antialiasing: true
     property string dockEdge: "bottom"
     property real dockDepth: 0
     property real dockSpan: 0
@@ -38,23 +39,36 @@ Shape {
     readonly property var rim: root.glassEdge ? Contour.opening(width,height,bands.map(depth => Math.max(0,depth-rimInset)),
         corner > 0 ? corner+rimInset : 0,joinRadius+rimInset,Math.max(0,capRadius-rimInset),
         bodies.map(b => Object.assign({},b,{span:b.span-2*rimInset,depth:b.depth-rimInset})),smoothing) : []
-    preferredRendererType: Shape.CurveRenderer
-
-    ShapePath {
-        strokeWidth: -1
-        fillColor: root.fill
-        fillRule: ShapePath.OddEvenFill
-        PathSvg { path: Contour.path(root.width,root.height,root.outline,root.banded) }
+    Shape {
+        anchors.fill: parent
+        antialiasing: true
+        preferredRendererType: Shape.CurveRenderer
+        layer.enabled: root.wallpaperFill !== null && root.visible
+        layer.effect: WallpaperContourMaterial {
+            wallpaper: root.wallpaperFill
+            tint: root.fill
+        }
+        ShapePath {
+            strokeWidth: -1
+            fillColor: root.wallpaperFill ? "white" : root.fill
+            fillRule: ShapePath.OddEvenFill
+            PathSvg { path: Contour.path(root.width,root.height,root.outline,root.banded) }
+        }
     }
 
-    // The compositor has a binary mask. A thin antialiased rim covers its
-    // quantized boundary, on the drawn edges only: never along the screen's.
-    ShapePath {
-        strokeWidth: root.glassEdge ? 1 : -1
-        strokeColor: Appearance.glassRim
-        fillColor: "transparent"
-        joinStyle: ShapePath.RoundJoin
-        capStyle: ShapePath.FlatCap
-        PathSvg { path: root.glassEdge ? Contour.strokePath(root.rim) : "" }
+    // Draw the lit seam after compositing the material so its antialiasing stays independent.
+    Shape {
+        anchors.fill: parent
+        visible: root.glassEdge
+        antialiasing: true
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            strokeWidth: 1
+            strokeColor: Appearance.glassRim
+            fillColor: "transparent"
+            joinStyle: ShapePath.RoundJoin
+            capStyle: ShapePath.FlatCap
+            PathSvg { path: root.glassEdge ? Contour.strokePath(root.rim) : "" }
+        }
     }
 }

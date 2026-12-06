@@ -325,7 +325,7 @@ Item { // Bar content region
             }
         }
 
-        Image {
+        WallpaperFrostView {
             id: blurredWallpaper
             // Position relative to screen — uses screen-sized source so the
             // wallpaper portion shown matches corner decorators exactly.
@@ -337,26 +337,16 @@ Item { // Bar content region
             width: root.screen?.width ?? 1920
             height: root.screen?.height ?? 1080
             visible: !Appearance.liquidEverywhere
-            source: Appearance.liquidEverywhere || root.nativeBlurActive ? "" : root.wallpaperUrl
-            fillMode: Image.PreserveAspectCrop
-            cache: true
-            sourceSize.width: root.screen?.width ?? 1920
-            sourceSize.height: root.screen?.height ?? 1080
-            asynchronous: true
 
-            layer.enabled: !Appearance.liquidEverywhere && Appearance.effectsEnabled && root.auroraEverywhere && !root.inirEverywhere && !root.nativeBlurActive
-            layer.effect: MultiEffect {
-                source: blurredWallpaper
-                anchors.fill: source
-                contrast: Appearance.aurora.backdropContrast
-                brightness: Appearance.aurora.backdropBrightness
-                saturation: Appearance.angelEverywhere
-                    ? Appearance.angel.blurSaturation
-                    : (Appearance.effectsEnabled ? Appearance.aurora.backdropSaturation : 0)
-                blurEnabled: Appearance.effectsEnabled
-                blurMax: 64
-                blur: Appearance.effectsEnabled ? 1 : 0
-            }
+            active: !Appearance.liquidEverywhere && !root.nativeBlurActive && auroraBlurLayer.visible
+            wallpaperUrl: root.wallpaperUrl
+            contrast: Appearance.aurora.backdropContrast
+            brightness: Appearance.aurora.backdropBrightness
+            saturation: Appearance.angelEverywhere
+                ? Appearance.angel.blurSaturation
+                : (Appearance.effectsEnabled ? Appearance.aurora.backdropSaturation : 0)
+            blurMax: 64
+            blur: Appearance.effectsEnabled ? 1 : 0
 
             Rectangle {
                 anchors.fill: parent

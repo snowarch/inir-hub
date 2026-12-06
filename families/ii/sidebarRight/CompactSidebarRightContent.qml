@@ -824,7 +824,7 @@ Item {
         // SidebarHost publishes; dialects that draw their own material (islands, ZZZ) keep it.
         readonly property bool nativeBlurActive: !root.framed && root.panelVisible && !gameModeMinimal && !islandStyle && !zzzEverywhere
             && Appearance.useCompositorBlur("panels", Appearance.blurTopology.roundedRectangle)
-        readonly property bool useWallpaperBackdrop: !root.framed && root.panelVisible && !nativeBlurActive
+        readonly property bool useWallpaperBackdrop: Appearance.blurBackendFor("panels", Appearance.blurTopology.roundedRectangle) === "wallpaper" && !root.framed && root.panelVisible && !nativeBlurActive
             && auroraEverywhere
             && !inirEverywhere
             && !gameModeMinimal
@@ -913,33 +913,23 @@ Item {
         }
 
         // Aurora blurred wallpaper
-        Image {
+        WallpaperFrostView {
             id: bgBlurWallpaper
             x: -(root.screenWidth - bg.width - Appearance.sizes.hyprlandGapsOut)
             y: -Appearance.sizes.hyprlandGapsOut
             width:  root.screenWidth  ?? 1920
             height: root.screenHeight ?? 1080
             visible: !Appearance.liquidEverywhere && bg.useWallpaperBackdrop
-            source: bg.useWallpaperBackdrop && !Appearance.liquidEverywhere ? bg.wallpaperUrl : ""
-            fillMode: Image.PreserveAspectCrop
-            cache: true; asynchronous: true
-            sourceSize.width: root.screenWidth ?? 1920
-            sourceSize.height: root.screenHeight ?? 1080
-            // OPTIMIZATION: Release FBO when sidebar is hidden (saves ~16 MiB VRAM)
-            layer.enabled: !Appearance.liquidEverywhere && Appearance.effectsEnabled && bg.useWallpaperBackdrop && root.panelVisible
-            layer.effect: MultiEffect {
-                source: bgBlurWallpaper
-                anchors.fill: source
-                contrast: Appearance.aurora.backdropContrast
-                brightness: Appearance.aurora.backdropBrightness
-                saturation: bg.angelEverywhere
-                    ? (Appearance.angel.blurSaturation * Appearance.angel.colorStrength)
-                    : (Appearance.effectsEnabled ? Appearance.aurora.backdropSaturation : 0)
-                blurEnabled: Appearance.effectsEnabled
-                blurMax: 64
-                blur: Appearance.effectsEnabled
-                    ? (bg.angelEverywhere ? Appearance.angel.blurIntensity : 1) : 0
-            }
+            active: !Appearance.liquidEverywhere && bg.useWallpaperBackdrop && root.panelVisible
+            wallpaperUrl: bg.wallpaperUrl
+            contrast: Appearance.aurora.backdropContrast
+            brightness: Appearance.aurora.backdropBrightness
+            saturation: bg.angelEverywhere
+                ? (Appearance.angel.blurSaturation * Appearance.angel.colorStrength)
+                : (Appearance.effectsEnabled ? Appearance.aurora.backdropSaturation : 0)
+            blurMax: 64
+            blur: Appearance.effectsEnabled
+                ? (bg.angelEverywhere ? Appearance.angel.blurIntensity : 1) : 0
             Rectangle {
                 anchors.fill: parent
                 color: bg.angelEverywhere

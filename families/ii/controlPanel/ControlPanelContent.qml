@@ -65,7 +65,7 @@ Item {
         && !Appearance.zzzEverywhere && !Appearance.regaliaEverywhere
         && !root.islandStyle && Appearance.useCompositorBlur("panels", Appearance.blurTopology.roundedRectangle)
     property alias blurSurface: background
-    readonly property bool useWallpaperBackdrop: !root.nativeBlurActive && !root.islandStyle && root.auroraEverywhere && !root.inirEverywhere && !Appearance.gameModeMinimal && root.wallpaperUrl.length > 0
+    readonly property bool useWallpaperBackdrop: Appearance.blurBackendFor("panels", Appearance.blurTopology.roundedRectangle) === "wallpaper" && !root.nativeBlurActive && !root.islandStyle && root.auroraEverywhere && !root.inirEverywhere && !Appearance.gameModeMinimal && root.wallpaperUrl.length > 0
     
     ColorQuantizer {
         id: wallpaperColorQuantizer
@@ -177,32 +177,23 @@ Item {
         }
 
         // Aurora blurred wallpaper
-        Image {
+        WallpaperFrostView {
             id: blurredWallpaper
             anchors.centerIn: parent
             width: root.screenWidth
             height: root.screenHeight
             visible: !Appearance.liquidEverywhere && root.useWallpaperBackdrop
-            source: root.useWallpaperBackdrop && !Appearance.liquidEverywhere ? root.wallpaperUrl : ""
-            fillMode: Image.PreserveAspectCrop
-            cache: true
-            sourceSize.width: root.screenWidth
-            sourceSize.height: root.screenHeight
-            asynchronous: true
 
-            layer.enabled: !Appearance.liquidEverywhere && Appearance.effectsEnabled && root.auroraEverywhere && !root.inirEverywhere
-            layer.effect: MultiEffect {
-                source: blurredWallpaper
-                anchors.fill: source
-                contrast: Appearance.aurora.backdropContrast
-                brightness: Appearance.aurora.backdropBrightness
-                saturation: root.angelEverywhere
-                    ? Appearance.angel.blurSaturation
-                    : (Appearance.effectsEnabled ? Appearance.aurora.backdropSaturation : 0)
-                blurEnabled: Appearance.effectsEnabled
-                blurMax: 64
-                blur: Appearance.effectsEnabled ? 1 : 0
-            }
+            active: root.useWallpaperBackdrop && !Appearance.liquidEverywhere && blurredWallpaper.visible
+            wallpaperUrl: root.wallpaperUrl
+
+            contrast: Appearance.aurora.backdropContrast
+            brightness: Appearance.aurora.backdropBrightness
+            saturation: root.angelEverywhere
+                ? Appearance.angel.blurSaturation
+                : (Appearance.effectsEnabled ? Appearance.aurora.backdropSaturation : 0)
+            blurMax: 64
+            blur: Appearance.effectsEnabled ? 1 : 0
 
             Rectangle {
                 anchors.fill: parent
