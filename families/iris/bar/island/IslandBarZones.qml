@@ -390,7 +390,7 @@ Item {
         height: zones.vertical ? plate.extent : plate.across
         radius: IrisStyle.capsule(Math.min(width, height))
         lit: plate.receiving
-        color: plate.receiving ? IrisStyle.tintFill(IrisStyle.accent)
+        color: plate.receiving ? IrisStyle.tintFillHover(IrisStyle.accent)
             : plate.aimed ? (plate.normalPlate && zones.plates && !plate.empty
                 ? IrisStyle.fillHoverOf(plate.group.light ? IrisStyle.inkOnLight : IrisStyle.text)
                 : IrisStyle.fillQuietOf(plate.group.light ? IrisStyle.inkOnLight : IrisStyle.text))
@@ -425,7 +425,7 @@ Item {
         height: zones.vertical ? seat.entry.height : zones.seatAcross
         radius: zones.seatRadius(width, height, seat.entry.item?.inline ?? false)
         readonly property color ink: seat.entry.item?.light ? IrisStyle.inkOnLight : IrisStyle.text
-        color: seat.pressed ? IrisStyle.fillActiveOf(seat.ink) : seat.picked || seat.placed ? IrisStyle.tintFill(IrisStyle.accent)
+        color: seat.pressed ? IrisStyle.fillActiveOf(seat.ink) : seat.picked || seat.placed ? IrisStyle.tintFillHover(IrisStyle.accent)
             : seat.hovered ? IrisStyle.fillHoverOf(seat.ink)
             : zones.tonal ? IrisPieces.barTone(seat.entry.modelData) : IrisStyle.fillQuiet
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }

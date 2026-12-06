@@ -71,7 +71,7 @@ ColumnLayout {
         for (const row of rows) row.last = row.line === lines - 1
     }
 
-    spacing: Math.round(12 * root.d)
+    spacing: Math.round(16 * root.d)
 
     Repeater {
         model: ScriptModel { objectProp: "modelKey"; values: root.groups }
@@ -82,11 +82,11 @@ ColumnLayout {
             spacing: Math.round(6 * root.d)
             IrisText {
                 visible: group.modelData.title.length > 0
-                Layout.leftMargin: Math.round(12 * root.d)
+                Layout.leftMargin: Math.round(4 * root.d)
                 text: Translation.tr(group.modelData.title)
-                color: IrisStyle.subtext
+                color: IrisStyle.text
                 font.family: IrisStyle.fontTitle
-                font.pixelSize: IrisStyle.typeMeta
+                font.pixelSize: IrisStyle.typeHeadline
                 font.weight: IrisStyle.weight(Font.DemiBold)
             }
             IrisPlate {

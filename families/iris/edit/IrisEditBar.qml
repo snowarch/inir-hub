@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import QtQuick.Effects
 import Quickshell
 import qs
 import qs.services
@@ -187,8 +188,10 @@ Item {
     readonly property real lo: IrisFrame.band + Math.round(12 * root.d)
     readonly property real loLeft: IrisFrame.wallOn("left") + Math.round(12 * root.d)
     readonly property real loRight: IrisFrame.wallOn("right") + Math.round(12 * root.d)
+    readonly property real floorInset: IrisFrame.dockEdge === "bottom" && root.edge !== "bottom" ? Math.max(root.lo, IrisFrame.inset("bottom") + root.gap) : root.lo
+    readonly property real ceilingInset: IrisFrame.dockEdge === "top" && root.edge !== "top" ? Math.max(root.lo, IrisFrame.inset("top") + root.gap) : root.lo
     function clampX(x: real, w: real): real { return Math.round(Math.max(root.loLeft, Math.min(root.width - root.loRight - w, x))) }
-    function clampY(y: real, h: real): real { return Math.round(Math.max(root.lo, Math.min(root.height - root.lo - h, y))) }
+    function clampY(y: real, h: real): real { return Math.round(Math.max(root.ceilingInset, Math.min(root.height - root.floorInset - h, y))) }
 
     readonly property real capsuleW: Math.round(capsuleRow.implicitWidth + 12 * root.d)
     readonly property real capsuleH: Math.round(44 * root.d)
@@ -206,12 +209,12 @@ Item {
     readonly property real capsuleY: root.capsuleRestY
 
     readonly property bool sheetShown: root.shown && root.tool.length > 0
-    readonly property real sheetW: Math.min(root.width - 2 * root.lo, Math.round((root.tool === "themes" ? 640 : root.tool === "look" ? 600 : 520) * root.d))
+    readonly property real sheetW: Math.min(root.width - 2 * root.lo, Math.round((root.tool === "themes" ? 720 : root.tool === "look" ? 640 : 580) * root.d))
     // Room on the side the sheet grows toward: away from the edge the Island rests on.
-    readonly property real sheetRoom: root.vertical ? root.height
-        : root.edge === "bottom" ? root.capsuleRestY - root.gap - root.lo
-        : root.height - root.capsuleRestY - root.capsuleH
-    readonly property real sheetMaxH: Math.round(Math.min(root.sheetRoom, root.height * 0.62))
+    readonly property real sheetRoom: root.vertical ? root.height - root.ceilingInset - root.floorInset
+        : root.edge === "bottom" ? root.capsuleRestY - root.gap - root.ceilingInset
+        : root.height - root.capsuleRestY - root.capsuleH - root.floorInset
+    readonly property real sheetMaxH: Math.max(1, Math.round(Math.min(root.sheetRoom - root.gap, root.height * 0.70)))
     readonly property real sheetFullH: Math.min(root.sheetMaxH, sheetContent.implicitHeight + Math.round(32 * root.d))
     readonly property real sheetLiveW: root.sheetW
     readonly property real sheetH: Math.round(root.sheetFullH)
@@ -282,9 +285,9 @@ Item {
         : root.inspectorSide === "left" ? root.a.x - root.loLeft - root.gap : root.width - root.loLeft - root.loRight
     readonly property real inspectorW: Math.max(1, Math.min(root.inspectorPreferredW, root.inspectorAcross))
     // Room on the side it grows toward, past the capsule when the capsule is in the way.
-    readonly property real inspectorRoom: root.inspectorSide === "up" ? root.a.y - root.gap - root.lo
-        : root.inspectorSide === "down" ? root.height - root.lo - (root.a.y + root.a.height + root.gap)
-        : root.height - 2 * root.lo
+    readonly property real inspectorRoom: root.inspectorSide === "up" ? root.a.y - root.gap - root.ceilingInset
+        : root.inspectorSide === "down" ? root.height - root.floorInset - (root.a.y + root.a.height + root.gap)
+        : root.height - root.ceilingInset - root.floorInset
     readonly property real inspectorFullH: Math.max(1, Math.min(Math.round(root.height * (root.islandInspector ? 0.80 : 0.64)), root.inspectorRoom,
         inspectorHeader.implicitHeight + inspectorContent.implicitHeight + Math.round(38 * root.d)))
     readonly property real inspectorH: Math.round(Math.max(Math.round(36 * root.d), root.inspectorFullH * root.inspectorP))
@@ -339,11 +342,12 @@ Item {
             ToolChip { glyph: "palette"; label: Translation.tr("Look"); on: root.tool === "look"; onActivated: root.openTool("look") }
             ToolChip { glyph: "add_circle"; label: Translation.tr("Pieces"); on: root.tool === "pieces"; onActivated: root.openTool("pieces") }
             Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: Math.round(20 * root.d); Layout.leftMargin: Math.round(4 * root.d); Layout.rightMargin: Math.round(4 * root.d); color: IrisStyle.hairline }
-            IrisIconButton { materialIcon: "undo"; enabled: IrisEditHistory.undoStack.length > 0; opacity: enabled ? 1 : 0.35; Accessible.name: Translation.tr("Undo"); onClicked: IrisEditHistory.undo() }
-            IrisIconButton { materialIcon: "redo"; enabled: IrisEditHistory.redoStack.length > 0; opacity: enabled ? 1 : 0.35; Accessible.name: Translation.tr("Redo"); onClicked: IrisEditHistory.redo() }
+            IrisIconButton { materialIcon: "undo"; enabled: IrisEditHistory.undoStack.length > 0; opacity: enabled ? 1 : 0.35; Accessible.name: Translation.tr("Undo"); tooltip: Accessible.name; onClicked: IrisEditHistory.undo() }
+            IrisIconButton { materialIcon: "redo"; enabled: IrisEditHistory.redoStack.length > 0; opacity: enabled ? 1 : 0.35; Accessible.name: Translation.tr("Redo"); tooltip: Accessible.name; onClicked: IrisEditHistory.redo() }
             IrisIconButton {
                 materialIcon: "view_sidebar"
                 Accessible.name: Translation.tr("Open in Studio")
+                tooltip: Accessible.name
                 onClicked: {
                     IrisState.studioTarget = root.tool === "look" ? root.lookTab : root.tool
                     IrisState.studioOpen = true
@@ -432,8 +436,8 @@ Item {
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Math.round(14 * root.d)
-            spacing: Math.round(10 * root.d)
+            anchors.margins: Math.round((root.islandInspector ? 20 : 14) * root.d)
+            spacing: Math.round(14 * root.d)
             ColumnLayout {
                 id: inspectorHeader
                 Layout.fillWidth: true
@@ -441,18 +445,32 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Math.round(8 * root.d)
+                    IrisPlate {
+                        visible: !root.islandInspector
+                        Layout.preferredWidth: Math.round(36 * root.d)
+                        Layout.preferredHeight: width
+                        radius: IrisStyle.iconRadius(width)
+                        color: IrisStyle.tintFill(IrisStyle.accent)
+                        lit: true
+                        MaterialSymbol {
+                            anchors.centerIn: parent
+                            text: root.islandInspector ? "horizontal_rule" : root.selectedId === "dock" ? "dock"
+                                : IrisPieces.listGlyph(root.selectionKind)
+                            iconSize: Math.round(21 * root.d)
+                            color: IrisStyle.accent
+                        }
+                    }
                     IrisText {
                         Layout.fillWidth: true
-                        Layout.leftMargin: Math.round(4 * root.d)
                         text: root.labelFor(String(root.anchorShape?.id ?? ""))
-                        font.family: IrisStyle.fontTitle
-                        font.pixelSize: IrisStyle.typeTitle
-                        font.weight: IrisStyle.weight(Font.DemiBold)
+                        role: IrisText.Display
+                        font.pixelSize: root.islandInspector ? IrisStyle.typeTitleL : IrisStyle.typeTitle
                         elide: Text.ElideRight
                     }
                     IrisIconButton {
                         materialIcon: "close"
                         Accessible.name: Translation.tr("Close")
+                        tooltip: Accessible.name
                         onClicked: { IrisState.editSelection = ""; IrisState.editTarget = "" }
                     }
                 }
@@ -522,11 +540,21 @@ Item {
                 contentWidth: width
                 contentHeight: inspectorContent.implicitHeight
                 clip: true
-                ScrollBar.vertical: IrisScrollBar {}
+                ScrollBar.vertical: IrisScrollBar { showWhileActive: true; active: inspectorFlick.moving || hovered || pressed }
                 IrisEditRows {
                     id: inspectorContent
-                    width: inspectorFlick.width
+                    width: Math.max(0, inspectorFlick.width - (inspectorFlick.contentHeight > inspectorFlick.height ? Math.round(10 * root.d) : 0))
                     specs: root.inspectorSpecs
+                }
+                layer.enabled: root.inspectorShown && inspectorEdge.active
+                layer.effect: MultiEffect { maskEnabled: true; maskSource: inspectorEdge.mask }
+                IrisScrollEdge {
+                    id: inspectorEdge
+                    parent: inspectorFlick
+                    flick: inspectorFlick
+                    anchors.fill: parent
+                    reach: Math.round(16 * root.d)
+                    blurs: false
                 }
             }
         }
@@ -569,7 +597,7 @@ Item {
             GridLayout {
                 id: cells
                 Layout.fillWidth: true
-                columns: 3
+                columns: Math.max(1, Math.min(3, Math.floor(width / Math.round(190 * root.d))))
                 rowSpacing: Math.round(12 * root.d)
                 columnSpacing: Math.round(10 * root.d)
                 Repeater {
@@ -577,7 +605,7 @@ Item {
                     IrisThemeCard {
                         required property var modelData
                         Layout.fillWidth: true
-                        Layout.preferredWidth: (cells.width - 2 * cells.columnSpacing) / 3
+                        Layout.preferredWidth: (cells.width - (cells.columns - 1) * cells.columnSpacing) / cells.columns
                         theme: modelData
                         screen: root.screenData
                         onShareRequested: {
@@ -668,48 +696,14 @@ Item {
         }
     }
 
-    component ToolChip: MouseArea {
+    component ToolChip: IrisChip {
         id: chip
-        property string glyph: ""
-        property string label: ""
         property bool on: false
         signal activated()
-        implicitWidth: chipRow.implicitWidth + Math.round(22 * root.d)
+        selected: chip.on
+        quiet: true
         implicitHeight: Math.round(32 * root.d)
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        Accessible.role: Accessible.Button
-        Accessible.name: chip.label
-        Accessible.checked: chip.on
-        activeFocusOnTab: true
-        Keys.onReturnPressed: chip.activated()
-        Keys.onSpacePressed: chip.activated()
-        Accessible.onPressAction: chip.activated()
         onClicked: chip.activated()
-        Rectangle {
-            anchors.fill: parent
-            radius: IrisStyle.capsule(height)
-            color: chip.on ? IrisStyle.tintFill(IrisStyle.accent) : (chip.containsMouse || chip.activeFocus) ? IrisStyle.fillHover : "transparent"
-            Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
-        }
-        RowLayout {
-            id: chipRow
-            anchors.centerIn: parent
-            spacing: Math.round(6 * root.d)
-            MaterialSymbol {
-                visible: chip.glyph.length > 0
-                text: chip.glyph
-                fill: chip.on ? 1 : 0
-                iconSize: Math.round(17 * root.d)
-                color: chip.on ? IrisStyle.accent : IrisStyle.text
-            }
-            IrisText {
-                text: chip.label
-                color: chip.on ? IrisStyle.accent : IrisStyle.text
-                font.pixelSize: IrisStyle.typeLabel
-                font.weight: IrisStyle.weight(chip.on ? Font.DemiBold : Font.Medium)
-            }
-        }
     }
 
     // An outline ring on a body of the chassis; hovered, its name on a capsule beside it.

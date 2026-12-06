@@ -1056,14 +1056,21 @@ Item {
             readonly property int columns: width >= 640 * root.d * Math.max(1, IrisStyle.typeScale) ? 3 : width >= 400 * root.d * Math.max(1, IrisStyle.typeScale) ? 2 : 1
             readonly property real cardWidth: Math.floor((width - (faces.columns - 1) * faces.gap) / faces.columns)
             property int generation: 0
-            readonly property real cardHeight: {
+            readonly property var rowHeights: {
                 faces.generation
-                let tallest = Math.round(45 * root.d)
-                for (let i = 0; i < faceCards.count; i++)
-                    tallest = Math.max(tallest, faceCards.itemAt(i)?.captionHeight ?? 0)
-                return Math.round(91 * root.d + tallest)
+                const rows = []
+                for (let i = 0; i < faceCards.count; i++) {
+                    const row = Math.floor(i / faces.columns)
+                    rows[row] = Math.max(rows[row] ?? 0, Math.round(77 * root.d + (faceCards.itemAt(i)?.captionHeight ?? Math.round(45 * root.d))))
+                }
+                return rows
             }
-            implicitHeight: Math.ceil(root.choices.length / faces.columns) * (faces.cardHeight + faces.gap) - faces.gap
+            function rowOffset(row: int): real {
+                let y = 0
+                for (let i = 0; i < row; i++) y += (faces.rowHeights[i] ?? 0) + faces.gap
+                return y
+            }
+            implicitHeight: Math.max(0, faces.rowOffset(faces.rowHeights.length) - faces.gap)
             // What a face reads of the Island, at a preview's size.
             QtObject {
                 id: sample
@@ -1101,9 +1108,9 @@ Item {
                     required property int index
                     readonly property bool selected: root.value === faceCard.modelData.value
                     x: (faceCard.index % faces.columns) * (faces.cardWidth + faces.gap)
-                    y: Math.floor(faceCard.index / faces.columns) * (faces.cardHeight + faces.gap)
+                    y: faces.rowOffset(Math.floor(faceCard.index / faces.columns))
                     width: faces.cardWidth
-                    height: faces.cardHeight
+                    height: faces.rowHeights[Math.floor(faceCard.index / faces.columns)] ?? Math.round(128 * root.d)
                     readonly property real captionHeight: captions.implicitHeight
                     activeFocusOnTab: true
                     Keys.onReturnPressed: root.commit(faceCard.modelData.value)
@@ -1116,7 +1123,7 @@ Item {
                         anchors.fill: parent
                         radius: IrisStyle.radiusTile
                         lit: faceCard.selected
-                        color: faceTap.pressed ? IrisStyle.fillActive : root.pickFill(faceCard.selected, faceHover.hovered)
+                        color: faceTap.pressed ? IrisStyle.fillActive : faceCard.selected && faceHover.hovered ? IrisStyle.tintFillHover(IrisStyle.accent) : root.pickFill(faceCard.selected, faceHover.hovered)
                         border.width: faceCard.activeFocus ? Math.max(1, Math.round(root.d)) : 0
                         border.color: IrisStyle.accent
                         Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
@@ -1126,15 +1133,15 @@ Item {
                         x: Math.round(7 * root.d)
                         y: Math.round(7 * root.d)
                         width: parent.width - 2 * x
-                        height: Math.round(66 * root.d)
+                        height: Math.round(52 * root.d)
                         radius: IrisStyle.concentric(IrisStyle.radiusTile, x, IrisStyle.radiusRow)
                         color: IrisStyle.surfaceHighOpaque
                         Rectangle {
                             id: body
                             readonly property real want: (faceLoader.item?.contentWidth ?? 120 * root.d) + Math.round(26 * root.d)
                             anchors.horizontalCenter: parent.horizontalCenter
-                            y: Math.round(10 * root.d)
-                            width: Math.min(screen.width - Math.round(16 * root.d), body.want)
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.min(screen.width - Math.round(12 * root.d), body.want)
                             height: sample.compactHeight
                             radius: height / 2
                             color: IrisStyle.bodySurface
@@ -1160,13 +1167,31 @@ Item {
                         anchors.margins: Math.round(10 * root.d)
                         anchors.topMargin: Math.round(8 * root.d)
                         spacing: Math.round(1 * root.d)
-                        IrisText {
+                        Item {
                             width: parent.width
-                            text: Translation.tr(faceCard.modelData.label)
-                            color: IrisStyle.text
-                            font.pixelSize: IrisStyle.typeLabel
-                            font.weight: IrisStyle.weight(Font.DemiBold)
-                            wrapMode: Text.WordWrap
+                            implicitHeight: faceName.implicitHeight + Math.round(6 * root.d)
+                            IrisPlate {
+                                anchors.left: parent.left
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: Math.min(parent.width, faceName.implicitWidth + Math.round(18 * root.d))
+                                height: parent.height
+                                radius: IrisStyle.capsule(height)
+                                lit: faceCard.selected
+                                color: faceCard.selected ? IrisStyle.tintFillHover(IrisStyle.accent) : "transparent"
+                                Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+                            }
+                            IrisText {
+                                id: faceName
+                                anchors.left: parent.left
+                                anchors.leftMargin: Math.round(9 * root.d)
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: Math.max(0, parent.width - Math.round(18 * root.d))
+                                text: Translation.tr(faceCard.modelData.label)
+                                color: IrisStyle.text
+                                font.pixelSize: IrisStyle.typeLabel
+                                font.weight: IrisStyle.weight(Font.DemiBold)
+                                wrapMode: Text.WordWrap
+                            }
                         }
                         IrisText {
                             width: parent.width

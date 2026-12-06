@@ -77,9 +77,9 @@ ColumnLayout {
     GridLayout {
         id: grid
         Layout.fillWidth: true
-        readonly property real cell: Math.round(70 * root.d)
-        columns: Math.max(4, Math.floor((width + columnSpacing) / (grid.cell + columnSpacing)))
-        columnSpacing: Math.round(4 * root.d)
+        readonly property real cell: Math.round(152 * root.d)
+        columns: Math.max(1, Math.min(3, Math.floor((width + columnSpacing) / (grid.cell + columnSpacing))))
+        columnSpacing: Math.round(8 * root.d)
         rowSpacing: Math.round(8 * root.d)
 
         Repeater {
@@ -92,38 +92,50 @@ ColumnLayout {
                 readonly property int copies: root.barred ? root.placed.filter(id => IrisPieces.barKind(id) === tile.modelData.id).length : 0
                 readonly property bool ready: root.barred || IrisPieces.available(tile.modelData.id)
                 Layout.fillWidth: true
-                Layout.preferredHeight: face.height + name.implicitHeight + Math.round(6 * root.d)
-                opacity: tile.ready ? 1 : 0.45
-
-                Rectangle {
-                    id: face
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: Math.round(42 * root.d)
-                    height: width
-                    radius: IrisStyle.iconRadius(width)
-                    color: area.pressed ? IrisStyle.fillActive : tile.on ? IrisStyle.tintFill(IrisStyle.accent)
+                Layout.preferredHeight: Math.max(Math.round(60 * root.d), content.implicitHeight + Math.round(18 * root.d))
+                opacity: tile.ready ? 1 : 0.55
+                IrisPlate {
+                    anchors.fill: parent
+                    radius: IrisStyle.radiusTile
+                    lit: tile.on
+                    color: area.pressed ? IrisStyle.fillActive
+                        : tile.on ? (area.containsMouse ? IrisStyle.tintFillHover(IrisStyle.accent) : IrisStyle.tintFill(IrisStyle.accent))
                         : area.containsMouse || area.activeFocus ? IrisStyle.fillHover : IrisStyle.fillQuiet
+                    border.width: area.activeFocus ? 1 : 0
+                    border.color: IrisStyle.accent
                     Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
-                    MaterialSymbol {
-                        anchors.centerIn: parent
-                        text: IrisPieces.listGlyph(tile.modelData.id)
-                        fill: tile.on ? 1 : 0
-                        iconSize: Math.round(20 * root.d)
-                        color: tile.on ? IrisStyle.accent : IrisStyle.text
-                    }
                 }
-                IrisText {
-                    id: name
-                    anchors.top: face.bottom
-                    anchors.topMargin: Math.round(5 * root.d)
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    text: Translation.tr(tile.modelData.label) + (tile.repeatable && tile.copies > 0 ? " · " + tile.copies : "")
-                    color: tile.on ? IrisStyle.text : IrisStyle.muted
-                    font.pixelSize: IrisStyle.typeFootnote
-                    wrapMode: Text.WordWrap
-                    maximumLineCount: 2
-                    elide: Text.ElideRight
+                RowLayout {
+                    id: content
+                    anchors.fill: parent
+                    anchors.margins: Math.round(9 * root.d)
+                    spacing: Math.round(8 * root.d)
+                    IrisPlate {
+                        Layout.preferredWidth: Math.round(32 * root.d)
+                        Layout.preferredHeight: width
+                        radius: IrisStyle.iconRadius(width)
+                        color: tile.on ? IrisStyle.tintFillHover(IrisStyle.accent) : IrisStyle.fillQuiet
+                        MaterialSymbol {
+                            anchors.centerIn: parent
+                            text: IrisPieces.listGlyph(tile.modelData.id)
+                            fill: tile.on ? 1 : 0
+                            iconSize: Math.round(19 * root.d)
+                            color: tile.on ? IrisStyle.accent : IrisStyle.text
+                        }
+                    }
+                    IrisText {
+                        Layout.fillWidth: true
+                        text: Translation.tr(tile.modelData.label) + (tile.repeatable && tile.copies > 0 ? " · " + tile.copies : "")
+                        color: IrisStyle.text
+                        font.pixelSize: IrisStyle.typeMeta
+                        wrapMode: Text.WordWrap
+                    }
+                    MaterialSymbol {
+                        visible: tile.ready
+                        text: tile.repeatable || !tile.on ? "add" : "check"
+                        iconSize: Math.round(15 * root.d)
+                        color: tile.on ? IrisStyle.accent : IrisStyle.textTertiary
+                    }
                 }
                 MouseArea {
                     id: area
