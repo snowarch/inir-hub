@@ -1053,9 +1053,16 @@ Item {
         Item {
             id: faces
             readonly property real gap: Math.round(10 * root.d)
-            readonly property int columns: width >= 640 * root.d ? 3 : width >= 400 * root.d ? 2 : 1
+            readonly property int columns: width >= 640 * root.d * Math.max(1, IrisStyle.typeScale) ? 3 : width >= 400 * root.d * Math.max(1, IrisStyle.typeScale) ? 2 : 1
             readonly property real cardWidth: Math.floor((width - (faces.columns - 1) * faces.gap) / faces.columns)
-            readonly property real cardHeight: Math.round(138 * root.d)
+            property int generation: 0
+            readonly property real cardHeight: {
+                faces.generation
+                let tallest = Math.round(45 * root.d)
+                for (let i = 0; i < faceCards.count; i++)
+                    tallest = Math.max(tallest, faceCards.itemAt(i)?.captionHeight ?? 0)
+                return Math.round(91 * root.d + tallest)
+            }
             implicitHeight: Math.ceil(root.choices.length / faces.columns) * (faces.cardHeight + faces.gap) - faces.gap
             // What a face reads of the Island, at a preview's size.
             QtObject {
@@ -1084,7 +1091,10 @@ Item {
                 }
             }
             Repeater {
+                id: faceCards
                 model: root.choices
+                onItemAdded: faces.generation++
+                onItemRemoved: faces.generation++
                 Item {
                     id: faceCard
                     required property var modelData
@@ -1094,15 +1104,21 @@ Item {
                     y: Math.floor(faceCard.index / faces.columns) * (faces.cardHeight + faces.gap)
                     width: faces.cardWidth
                     height: faces.cardHeight
-                    scale: faceTap.pressed ? IrisStyle.pressScale(0.98) : 1
-                    Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+                    readonly property real captionHeight: captions.implicitHeight
+                    activeFocusOnTab: true
+                    Keys.onReturnPressed: root.commit(faceCard.modelData.value)
+                    Keys.onSpacePressed: root.commit(faceCard.modelData.value)
+                    Accessible.onPressAction: root.commit(faceCard.modelData.value)
                     Accessible.role: Accessible.RadioButton
                     Accessible.name: Translation.tr(root.spec.label) + ": " + Translation.tr(faceCard.modelData.label)
                     Accessible.checked: faceCard.selected
-                    Rectangle {
+                    IrisPlate {
                         anchors.fill: parent
                         radius: IrisStyle.radiusTile
-                        color: faceCard.selected ? IrisStyle.tintFill(IrisStyle.accent) : faceHover.hovered ? IrisStyle.fill : IrisStyle.fillQuiet
+                        lit: faceCard.selected
+                        color: faceTap.pressed ? IrisStyle.fillActive : root.pickFill(faceCard.selected, faceHover.hovered)
+                        border.width: faceCard.activeFocus ? Math.max(1, Math.round(root.d)) : 0
+                        border.color: IrisStyle.accent
                         Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
                     }
                     ClippingRectangle {
@@ -1137,6 +1153,7 @@ Item {
                         }
                     }
                     Column {
+                        id: captions
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.top: screen.bottom
@@ -1146,10 +1163,10 @@ Item {
                         IrisText {
                             width: parent.width
                             text: Translation.tr(faceCard.modelData.label)
-                            color: faceCard.selected ? IrisStyle.accent : IrisStyle.text
+                            color: IrisStyle.text
                             font.pixelSize: IrisStyle.typeLabel
                             font.weight: IrisStyle.weight(Font.DemiBold)
-                            elide: Text.ElideRight
+                            wrapMode: Text.WordWrap
                         }
                         IrisText {
                             width: parent.width
@@ -1157,9 +1174,17 @@ Item {
                             color: IrisStyle.textTertiary
                             font.pixelSize: IrisStyle.typeFootnote
                             wrapMode: Text.WordWrap
-                            maximumLineCount: 2
-                            elide: Text.ElideRight
+
                         }
+                    }
+                    MaterialSymbol {
+                        anchors.top: screen.top
+                        anchors.right: screen.right
+                        anchors.margins: Math.round(6 * root.d)
+                        visible: faceCard.selected
+                        text: "check_circle"
+                        iconSize: Math.round(16 * root.d)
+                        color: IrisStyle.accent
                     }
                     HoverHandler { id: faceHover; cursorShape: Qt.PointingHandCursor }
                     TapHandler { id: faceTap; onTapped: root.commit(faceCard.modelData.value) }

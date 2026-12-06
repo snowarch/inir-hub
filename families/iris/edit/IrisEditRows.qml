@@ -39,14 +39,15 @@ ColumnLayout {
     // pictured choices (three to five, under its name) takes the whole width: in half a plate its names were cut. The
     // row before it then takes the whole width too, so no cell is left empty.
     function wide(spec: var): bool {
-        if (spec.kind !== "choice" || spec.cards || spec.tiles === true) return false
+        if (spec.cards || spec.tiles === true || spec.wide || spec.view || spec.kind === "list") return true
+        if (spec.kind !== "choice") return false
         const choices = IrisOptions.choicesOf(spec)
         return choices.length >= 3 && choices.length <= 5 && !choices.some(choice => choice.swatch !== undefined)
             && choices.some(choice => String(choice.glyph ?? "").length > 0)
     }
     function lay(group: var): void {
         const rows = group.rows
-        group.columns = root.specs.length > 6 && rows.length > 1 ? 2 : 1
+        group.columns = root.width >= Math.round(560 * Math.max(root.d, IrisStyle.settingsDensity)) && root.specs.length > 6 && rows.length > 1 ? 2 : 1
         let column = 0
         let line = 0
         for (let i = 0; i < rows.length; i++) {
@@ -83,12 +84,12 @@ ColumnLayout {
                 visible: group.modelData.title.length > 0
                 Layout.leftMargin: Math.round(12 * root.d)
                 text: Translation.tr(group.modelData.title)
-                color: root.tint
+                color: IrisStyle.subtext
                 font.family: IrisStyle.fontTitle
                 font.pixelSize: IrisStyle.typeMeta
                 font.weight: IrisStyle.weight(Font.DemiBold)
             }
-            Rectangle {
+            IrisPlate {
                 Layout.fillWidth: true
                 implicitHeight: plate.implicitHeight
                 radius: root.plateRadius

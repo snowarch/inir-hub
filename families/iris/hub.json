@@ -1,7 +1,11 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.165",
+  "version": "2.33.166",
   "changes": {
+    "2.33.166": [
+      "Customize: a wider Island inspector with responsive design previews and fixed placement controls",
+      "Native plates distinguish hovered modules and zones, insertion targets and completed moves"
+    ],
     "2.33.165": [
       "Customize uses the visible bar arrangement, including pieces absorbed from floating bubbles",
       "Reorder the Island along the bar or carry it to another edge, move pieces between the bar and bubbles, and inspect each module",

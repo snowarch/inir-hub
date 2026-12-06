@@ -109,6 +109,15 @@ Item {
     // Customize: a piece of the bar's own is carried along it to another place, or off it to take it away.
     property bool arranging: false
     property string hoveredKind: ""
+    property int hoveredZone: -1
+    property string placedKind: ""
+    readonly property int feedbackZone: zones.lifted.length || zones.externalDrag
+        ? (zones.landing?.zone ?? -1) : zones.hoveredZone
+    Timer {
+        id: placedFeedback
+        interval: 420
+        onTriggered: zones.placedKind = ""
+    }
     property string pressedKind: ""
     property string lifted: ""
     property Item liftedItem: null
@@ -145,6 +154,17 @@ Item {
         }
         return ""
     }
+    function hoverAt(p: point): void {
+        const across = zones.vertical ? p.x : p.y
+        const along = zones.vertical ? p.y : p.x
+        if (along < 0 || along >= zones.length || across < 0 || across >= (zones.vertical ? zones.width : zones.height)) {
+            zones.hoveredKind = ""
+            zones.hoveredZone = -1
+            return
+        }
+        zones.hoveredKind = zones.hit(p)
+        zones.hoveredZone = zones.landAt(p, "").zone
+    }
     function landAt(p: point, kind: string): var {
         const along = zones.vertical ? p.y : p.x
         const across = zones.vertical ? p.x : p.y
@@ -157,7 +177,10 @@ Item {
         const splitB = Math.max(zones.length / 2, (ends[1][1] + ends[2][0]) / 2)
         const zone = along < splitA ? 0 : along > splitB ? 2 : 1
         let before = ""
-        let mark = zone === 0 ? ends[0][0] : zone === 2 ? ends[2][1] : (ends[1][0] + ends[1][1]) / 2
+        let mark = ends[zone][0] === ends[zone][1]
+            ? zone === 0 ? zones.endInset + zones.faceBox / 2
+                : zone === 2 ? zones.length - zones.endInset - zones.faceBox / 2 : zones.length / 2
+            : zone === 0 ? ends[0][0] : zone === 2 ? ends[2][1] : (ends[1][0] + ends[1][1]) / 2
         for (const id of zones.entries[zone]) {
             const item = id === "|" || id === kind ? null : zones.itemFor(id)
             if (!item) continue
@@ -174,7 +197,12 @@ Item {
         IrisState.editSelection = IrisState.editSelection === "bar:" + kind ? "" : "bar:" + kind
     }
     function move(kind: string, zone: int, before: string): void {
+        const previous = JSON.stringify(IrisOptions.barZonesFor(zones.screenName))
         IrisOptions.moveBarPiece(kind, zone, before, zones.screenName)
+        if (zone >= 0 && previous !== JSON.stringify(IrisOptions.barZonesFor(zones.screenName))) {
+            zones.placedKind = kind
+            placedFeedback.restart()
+        }
         if (zone < 0 && zones.selectedKind === kind) IrisState.editSelection = ""
     }
     function publishExternal(released: bool): void {
@@ -194,10 +222,13 @@ Item {
         zones.liftedItem = null
         zones.heldEntries = null
         zones.hoveredKind = ""
+        zones.hoveredZone = -1
     }
     function cancel(): void {
         if (IrisState.bubbleDrag?.barOrigin && IrisState.bubbleDrag.screen === zones.screenName) IrisState.bubbleDrag = null
         zones.clearGesture()
+        placedFeedback.stop()
+        zones.placedKind = ""
         zones.spent = true
     }
     property var pendingMove: null
@@ -336,39 +367,66 @@ Item {
         }
     }
 
-    component GroupPlate: Rectangle {
+    component GroupPlate: IrisPlate {
         id: plate
         required property Item group
+        required property int zoneIndex
+        property bool normalPlate: true
+        readonly property bool aimed: zones.arranging && zones.feedbackZone === plate.zoneIndex
+        readonly property bool receiving: plate.aimed && (zones.lifted.length > 0 || zones.externalDrag !== null)
         readonly property real lead: -(zones.seats ? zones.platePad : Math.round(4 * zones.d))
         readonly property real across: zones.plateAcross
-        opacity: zones.plates && zones.alongOf(plate.group) > 1 ? 1 : 0
+        readonly property real groupAlong: zones.alongOf(plate.group)
+        readonly property bool empty: plate.groupAlong <= 1
+        readonly property real extent: plate.empty ? Math.round(94 * zones.d) : Math.max(0, plate.groupAlong - 2 * plate.lead)
+        readonly property real origin: plate.empty
+            ? plate.zoneIndex === 0 ? zones.endInset : plate.zoneIndex === 2 ? zones.length - zones.endInset - plate.extent : (zones.length - plate.extent) / 2
+            : (zones.vertical ? plate.group.y : plate.group.x) + plate.lead
+        opacity: plate.aimed || (plate.normalPlate && zones.plates && !plate.empty) ? 1 : 0
         visible: plate.opacity > 0
-        x: zones.vertical ? Math.round((zones.width - plate.across) / 2) : plate.group.x + plate.lead
-        y: zones.vertical ? plate.group.y + plate.lead : Math.round(plate.group.y + (plate.group.height - plate.across) / 2)
-        width: zones.vertical ? plate.across : Math.max(0, plate.group.width - 2 * plate.lead)
-        height: zones.vertical ? Math.max(0, plate.group.height - 2 * plate.lead) : plate.across
-        radius: Math.min(width, height) / 2
-        color: IrisStyle.fillQuiet
-        Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
+        x: zones.vertical ? Math.round((zones.width - plate.across) / 2) : Math.round(plate.origin)
+        y: zones.vertical ? Math.round(plate.origin) : Math.round(zones.laneTop + (zones.lane - plate.across) / 2 + zones.liftY)
+        width: zones.vertical ? plate.across : plate.extent
+        height: zones.vertical ? plate.extent : plate.across
+        radius: IrisStyle.capsule(Math.min(width, height))
+        lit: plate.receiving
+        color: plate.receiving ? IrisStyle.tintFill(IrisStyle.accent)
+            : plate.aimed ? (plate.normalPlate && zones.plates && !plate.empty
+                ? IrisStyle.fillHoverOf(plate.group.light ? IrisStyle.inkOnLight : IrisStyle.text)
+                : IrisStyle.fillQuietOf(plate.group.light ? IrisStyle.inkOnLight : IrisStyle.text))
+            : IrisStyle.fillQuiet
+        Behavior on opacity { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+        IrisText {
+            anchors.centerIn: parent
+            visible: plate.empty && plate.aimed
+            rotation: zones.vertical ? 90 : 0
+            text: Translation.tr((zones.vertical ? ["Top", "Middle", "Bottom"] : ["Left", "Centre", "Right"])[plate.zoneIndex])
+            font.pixelSize: IrisStyle.typeMeta
+            color: plate.receiving ? IrisStyle.accent : IrisStyle.subtext
+        }
     }
     // A piece's own plate: in its group's tone of the accent, or the shelf's quiet fill. It runs the whole cell along
     // the bar, so seats keep one gap between them, and the piece lights the same shape on hover.
-    component Seat: Rectangle {
+    component Seat: IrisPlate {
         id: seat
         required property Loader entry
         z: -1
         readonly property bool picked: zones.arranging && zones.selectedKind === seat.entry.modelData
         readonly property bool hovered: zones.arranging && zones.hoveredKind === seat.entry.modelData && zones.lifted.length === 0
         readonly property bool pressed: zones.arranging && zones.pressedKind === seat.entry.modelData
-        opacity: (zones.seats && seat.entry.seated || picked || hovered || pressed) && seat.entry.modelData !== "|" ? 1 : 0
+        readonly property bool placed: zones.arranging && zones.placedKind === seat.entry.modelData
+        lit: seat.picked || seat.placed
+        opacity: (zones.seats && seat.entry.seated || picked || hovered || pressed || placed) && seat.entry.modelData !== "|" ? 1 : 0
         visible: seat.opacity > 0
         x: zones.vertical ? zones.seatInset : 0
         y: zones.vertical ? 0 : zones.seatInset
         width: zones.vertical ? zones.seatAcross : seat.entry.width
         height: zones.vertical ? seat.entry.height : zones.seatAcross
         radius: zones.seatRadius(width, height, seat.entry.item?.inline ?? false)
-        color: seat.picked ? IrisStyle.tintFill(IrisStyle.accent) : seat.pressed ? IrisStyle.fillActive
-            : seat.hovered ? IrisStyle.fillHoverOf(seat.entry.item?.light ? IrisStyle.inkOnLight : IrisStyle.text)
+        readonly property color ink: seat.entry.item?.light ? IrisStyle.inkOnLight : IrisStyle.text
+        color: seat.pressed ? IrisStyle.fillActiveOf(seat.ink) : seat.picked || seat.placed ? IrisStyle.tintFill(IrisStyle.accent)
+            : seat.hovered ? IrisStyle.fillHoverOf(seat.ink)
             : zones.tonal ? IrisPieces.barTone(seat.entry.modelData) : IrisStyle.fillQuiet
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
         Behavior on color { ColorAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
@@ -388,14 +446,14 @@ Item {
             if (mouse.button !== Qt.LeftButton) return
             zones.spent = false
             zones.pressAt = Qt.point(mouse.x, mouse.y)
-            zones.pressedKind = zones.hit(zones.pressAt)
-            zones.hoveredKind = zones.pressedKind
+            zones.hoverAt(zones.pressAt)
+            zones.pressedKind = zones.hoveredKind
             zones.heldEntries = zones.entries
             arrangeInput.forceActiveFocus(Qt.MouseFocusReason)
         }
         onPositionChanged: mouse => {
             const at = Qt.point(mouse.x, mouse.y)
-            if (!(mouse.buttons & Qt.LeftButton)) { zones.hoveredKind = zones.hit(at); return }
+            if (!(mouse.buttons & Qt.LeftButton)) { zones.hoverAt(at); return }
             if (!zones.lifted.length) {
                 if (zones.spent || !zones.pressedKind.length || Math.hypot(at.x - zones.pressAt.x, at.y - zones.pressAt.y) < Qt.styleHints.startDragDistance) return
                 const item = zones.itemFor(zones.pressedKind)
@@ -416,10 +474,12 @@ Item {
                 const clicked = !zones.spent && zones.hit(Qt.point(mouse.x, mouse.y)) === kind
                 zones.clearGesture()
                 if (clicked) zones.select(kind)
+                zones.hoverAt(Qt.point(mouse.x, mouse.y))
             }
         }
         onCanceled: zones.cancel()
-        onExited: if (!pressed) zones.hoveredKind = ""
+        onEntered: if (!pressed) zones.hoverAt(Qt.point(mouseX, mouseY))
+        onExited: if (!pressed) { zones.hoveredKind = ""; zones.hoveredZone = -1 }
         onWheel: wheel => wheel.accepted = true
         Keys.onPressed: event => {
             if (event.key === Qt.Key_Escape && zones.lifted.length) { zones.cancel(); event.accepted = true; return }
@@ -473,8 +533,9 @@ Item {
         }
     }
 
-    GroupPlate { group: startGroup }
-    GroupPlate { group: endGroup }
+    GroupPlate { group: startGroup; zoneIndex: 0 }
+    GroupPlate { group: centerGroup; zoneIndex: 1; normalPlate: false }
+    GroupPlate { group: endGroup; zoneIndex: 2 }
 
     Group {
         id: startGroup
@@ -512,6 +573,17 @@ Item {
         radius: caret.thin / 2
         color: IrisStyle.accent
     }
+    IrisPlate {
+        visible: ghost.visible
+        z: 8
+        x: ghost.x
+        y: ghost.y
+        width: ghost.width
+        height: ghost.height
+        radius: IrisStyle.capsule(Math.min(width, height))
+        color: IrisStyle.bodySurface
+        opacity: ghost.opacity
+    }
     ShaderEffectSource {
         id: ghost
         visible: zones.liftedItem !== null && zones.lifted !== "island" && !zones.liftedItem.compactEdit && !zones.externalCarry
@@ -525,7 +597,7 @@ Item {
         y: zones.pointer.y - zones.grab.y
         opacity: zones.outside ? 0.45 : 1
     }
-    Rectangle {
+    IrisPlate {
         visible: zones.lifted.length > 0 && !zones.externalCarry && (zones.lifted === "island" || (zones.liftedItem?.compactEdit ?? false))
         z: 9
         width: Math.max(zones.faceBox, zones.liftedItem?.width ?? 0)
