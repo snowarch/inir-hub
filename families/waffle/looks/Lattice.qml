@@ -33,7 +33,8 @@ Singleton {
     readonly property string accentSource: ["wallpaper", "syrup", "custom"].includes(root.theming.accent) ? root.theming.accent : "wallpaper"
     readonly property color customAccent: /^#[0-9a-fA-F]{6}$/.test(String(root.theming.customAccent ?? "")) ? root.theming.customAccent : "#0078D4"
     readonly property color seed: root.accentSource === "custom" ? root.customAccent
-        : root.accentSource === "syrup" ? "#D08A2E" : Appearance.colors.colPrimary
+        : root.accentSource === "syrup" ? "#D08A2E"
+        : Appearance.glyphPaletteColours.length > 0 ? Appearance.wallpaperAccent : Appearance.colors.colPrimary
     readonly property real hue: Math.max(0, root.seed.hslHue)
     readonly property real tint: !root.inheritedGlass && root.material === "solid" ? 0 : Math.min(root.seed.hslSaturation, root.dark ? 0.14 : 0.22)
 
