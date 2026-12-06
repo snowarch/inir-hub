@@ -1,6 +1,6 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "4.9.4",
+  "version": "4.9.5",
   "changes": {
     "4.9.4": [
       "The welcome wizard sets the bar's edge and whether it floats or meets the edge"

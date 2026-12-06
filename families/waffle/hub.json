@@ -1,6 +1,6 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.34.45",
+    "version": "2.34.46",
     "changes": {
     "2.34.45": [
       "Settings has an address bar that holds the path, history and search, and each group opens on a grid of its pages"

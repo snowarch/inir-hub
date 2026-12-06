@@ -1,6 +1,6 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.36.30",
+    "version": "2.36.31",
     "changes": {
     "2.36.27": ["Every option in Settings goes back to its default on its own: a mark shows beside what you changed",
       "Dock and bar hovers are clear glass instead of black with compositor blur",
