@@ -1370,9 +1370,7 @@ Item {
                                             color: card.pressed ? IrisStyle.fillActive
                                                 : card.focusedWindow ? (card.containsMouse ? IrisStyle.tintFillHover(IrisStyle.accent) : IrisStyle.tintFill(IrisStyle.accent))
                                                 : card.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet
-                                            scale: card.pressed ? IrisStyle.pressScale(0.97) : 1
                                             Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
-                                            Behavior on scale { NumberAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
 
                                             readonly property real aspect: {
                                                 const size = card.niriWindow?.layout?.window_size ?? [16, 10]

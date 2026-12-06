@@ -1,7 +1,12 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.167",
+  "version": "2.33.168",
   "changes": {
+    "2.33.168": [
+      "Group Pieces by purpose, show availability and use the active look’s native selection",
+      "Refine bubble, card and widget feedback; keep text and hit targets stable. Prevent Customize and Island overlap",
+      "Improve card scrolling, docking previews and control placement feedback"
+    ],
     "2.33.167": [
       "Refine Customize with native toolbar chips, clearer inspector hierarchy, responsive design cards and scroll feedback",
       "Make Pieces a responsive library with visible add and selected states, and reserve room for the dock"
