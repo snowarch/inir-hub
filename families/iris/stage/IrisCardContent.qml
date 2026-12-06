@@ -141,21 +141,11 @@ Item {
                     font.pixelSize: IrisStyle.typeFootnote
                 }
             }
-            Rectangle {
-                implicitWidth: Math.round(38 * root.d)
-                implicitHeight: Math.round(22 * root.d)
-                radius: IrisStyle.capsule(height)
-                color: vpnRow.on ? IrisStyle.identity.green : IrisStyle.fillHover
-                Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
-                Rectangle {
-                    y: Math.round(3 * root.d)
-                    x: vpnRow.on ? parent.width - width - Math.round(3 * root.d) : Math.round(3 * root.d)
-                    width: parent.height - Math.round(6 * root.d)
-                    height: width
-                    radius: IrisStyle.capsule(width)
-                    color: IrisStyle.onTint
-                    Behavior on x { NumberAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
-                }
+            IrisSwitch {
+                on: vpnRow.on
+                name: vpnRow.label
+                enabled: vpnRow.enabled
+                onToggled: vpnRow.toggled()
             }
         }
     }
@@ -237,39 +227,72 @@ Item {
         id: level
         property bool input: false
         readonly property bool muted: level.input ? Audio.micMuted : (Audio.sink?.audio?.muted ?? false)
-        readonly property real value: Math.min(1, (level.input ? Audio.micVolume : Audio.value) ?? 0)
-        spacing: 12 * root.d
+        readonly property real value: Math.max(0, Math.min(1, (level.input ? Audio.micVolume : Audio.value) ?? 0))
+        readonly property string device: Audio.friendlyDeviceName(level.input ? Audio.source : Audio.defaultSink)
+        readonly property string name: level.input ? Translation.tr("Microphone") : Translation.tr("Sound")
+        readonly property string glyph: level.input ? (level.muted ? "mic_off" : "mic")
+            : level.muted ? "volume_off" : level.value < 0.34 ? "volume_mute" : level.value < 0.67 ? "volume_down" : "volume_up"
+        spacing: Math.round(12 * root.d)
         CardHeader {
             visible: root.cardOptions?.header ?? true
             glyph: level.input ? "mic" : "volume_up"
-            tint: level.input ? IrisStyle.identity.orange : IrisStyle.identity.indigo
-            title: level.input ? Translation.tr("Microphone") : Translation.tr("Sound")
-            detail: Audio.friendlyDeviceName(level.input ? Audio.source : Audio.defaultSink)
-            IrisNumber {
-                text: Math.round(level.value * 100) + "%"
-                // The level is the head's figure: it reads before the device under the title.
-                color: level.muted ? IrisStyle.textTertiary : IrisStyle.text
-                pixelSize: IrisStyle.typeHeadline
-                weight: IrisStyle.figureWeight
-            }
+            tint: IrisStyle.accent
+            title: level.name
+            detail: level.device
         }
-        IrisCapsuleSlider {
+        IrisPlate {
             Layout.fillWidth: true
-            implicitHeight: Math.round(48 * root.d)
-            muted: level.muted
-            icon: level.input ? (level.muted ? "mic_off" : "mic")
-                : level.muted ? "volume_off" : level.value < 0.34 ? "volume_mute" : level.value < 0.67 ? "volume_down" : "volume_up"
-            value: level.value
-            Accessible.name: level.input ? Translation.tr("Microphone") : Translation.tr("Volume")
-            onMoved: next => level.input ? Audio.setSourceVolume(next) : Audio.setSinkVolume(next)
-            onIconClicked: level.input ? Audio.toggleMicMute() : Audio.toggleMute()
+            implicitHeight: levelContent.implicitHeight + Math.round(24 * root.d)
+            radius: root.plateRadius
+            color: IrisStyle.fillQuiet
+            ColumnLayout {
+                id: levelContent
+                anchors.fill: parent
+                anchors.margins: Math.round(12 * root.d)
+                spacing: Math.round(10 * root.d)
+                RowLayout {
+                    Layout.fillWidth: true
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: Math.round(2 * root.d)
+                        IrisText {
+                            text: level.input ? Translation.tr("Microphone") : Translation.tr("Volume")
+                            role: IrisText.Meta
+                        }
+                        IrisNumber {
+                            text: Math.round(level.value * 100) + "%"
+                            pixelSize: Math.round(IrisStyle.typeTitleLarge * 1.5)
+                            weight: IrisStyle.figureWeight
+                            color: level.muted ? IrisStyle.textTertiary : IrisStyle.text
+                        }
+                    }
+                    IrisIconButton {
+                        materialIcon: level.glyph
+                        selected: !level.muted
+                        implicitWidth: Math.round(44 * root.d)
+                        implicitHeight: implicitWidth
+                        Accessible.name: level.input ? Translation.tr("Microphone") : Translation.tr("Volume")
+                        tooltip: Accessible.name
+                        onClicked: level.input ? Audio.toggleMicMute() : Audio.toggleMute()
+                    }
+                }
+                IrisCapsuleSlider {
+                    Layout.fillWidth: true
+                    implicitHeight: Math.round(38 * root.d)
+                    muted: level.muted
+                    icon: level.glyph
+                    value: level.value
+                    Accessible.name: level.input ? Translation.tr("Microphone") : Translation.tr("Volume")
+                    onMoved: next => level.input ? Audio.setSourceVolume(next) : Audio.setSinkVolume(next)
+                    onIconClicked: level.input ? Audio.toggleMicMute() : Audio.toggleMute()
+                }
+            }
         }
         IrisDeviceList {
             rowRadius: root.listRadius
             visible: root.cardOptions?.devices ?? true
             Layout.fillWidth: true
-            Layout.leftMargin: -6 * root.d
-            Layout.rightMargin: -6 * root.d
+            headings: true
             outputs: !level.input
             inputs: level.input
         }

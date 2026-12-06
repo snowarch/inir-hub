@@ -1,7 +1,11 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.168",
+  "version": "2.33.169",
   "changes": {
+    "2.33.169": [
+      "Pieces: live placement map, search, category filters and distinct add, inspect and remove actions",
+      "Audio cards: prominent volume controls, native device selection and VPN switches"
+    ],
     "2.33.168": [
       "Group Pieces by purpose, show availability and use the active look’s native selection",
       "Refine bubble, card and widget feedback; keep text and hit targets stable. Prevent Customize and Island overlap",
