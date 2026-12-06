@@ -1,7 +1,10 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.163",
+  "version": "2.33.164",
   "changes": {
+    "2.33.164": [
+      "Wallpaper picker: wrap toolbar and keep apply controls visible on narrower displays (#339)"
+    ],
     "2.33.163": [
       "Arrange Shelf, Pods and Menu bar directly, including the Island and modules awaiting data",
       "Choose a module’s zone, reorder it or remove it from the live inspector and Pieces library",

@@ -54,10 +54,13 @@ Item {
         anchors.margins: root.pad
         spacing: root.gap
 
-        RowLayout {
+        GridLayout {
             Layout.fillWidth: true
-            spacing: Math.round(8 * root.d)
+            columns: root.bodyWidth - 2 * root.pad < Math.max(Math.round(84 * root.d) * sources.options.length + 2 * sources.inset, sources.fitWidth) + 690 * root.d ? 1 : 2
+            columnSpacing: Math.round(8 * root.d)
+            rowSpacing: Math.round(8 * root.d)
             IrisSegmented {
+                id: sources
                 Layout.preferredHeight: Math.round(36 * root.d)
                 Layout.preferredWidth: Math.max(Math.round(84 * root.d) * options.length + 2 * inset, fitWidth)
                 accessibleName: Translation.tr("Source")
@@ -65,29 +68,34 @@ Item {
                 current: root.engine.source
                 onPicked: value => root.engine.setSource(value, "")
             }
-            Item { Layout.fillWidth: true }
-            WallpaperSearch {
-                id: search
-                Layout.preferredWidth: Math.round(320 * root.d)
-                engine: root.engine
-                navigate: event => root.navigate(event)
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Math.round(8 * root.d)
+                WallpaperSearch {
+                    id: search
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    Layout.preferredWidth: Math.round(320 * root.d)
+                    engine: root.engine
+                    navigate: event => root.navigate(event)
+                }
+                WallpaperOrder { engine: root.engine }
+                WallpaperGlyphButton {
+                    glyph: root.engine.online ? "refresh" : "shuffle"
+                    implicitWidth: Math.round(36 * root.d)
+                    enabled: root.engine.online || root.engine.count > 0
+                    Accessible.name: root.engine.online ? Translation.tr("Refresh") : Translation.tr("Random wallpaper")
+                    onClicked: root.engine.online ? root.engine.searchOnline(1, true) : root.engine.shuffle()
+                }
+                WallpaperGlyphButton {
+                    glyph: "grid_on"
+                    implicitWidth: Math.round(36 * root.d)
+                    selected: Wallpapers.glyphs
+                    Accessible.name: Translation.tr("Draw the wallpaper as glyphs")
+                    onClicked: Config.setNestedValue("background.effects.glyphs.enable", !Wallpapers.glyphs)
+                }
+                WallpaperLayoutSwitch { layout: "mosaic" }
             }
-            WallpaperOrder { engine: root.engine }
-            WallpaperGlyphButton {
-                glyph: root.engine.online ? "refresh" : "shuffle"
-                implicitWidth: Math.round(36 * root.d)
-                enabled: root.engine.online || root.engine.count > 0
-                Accessible.name: root.engine.online ? Translation.tr("Refresh") : Translation.tr("Random wallpaper")
-                onClicked: root.engine.online ? root.engine.searchOnline(1, true) : root.engine.shuffle()
-            }
-            WallpaperGlyphButton {
-                glyph: "grid_on"
-                implicitWidth: Math.round(36 * root.d)
-                selected: Wallpapers.glyphs
-                Accessible.name: Translation.tr("Draw the wallpaper as glyphs")
-                onClicked: Config.setNestedValue("background.effects.glyphs.enable", !Wallpapers.glyphs)
-            }
-            WallpaperLayoutSwitch { layout: "mosaic" }
         }
 
         WallpaperContext {
