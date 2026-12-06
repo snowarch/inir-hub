@@ -58,7 +58,7 @@ Item {
         if (id === "|") return { value: id, label: "Space", glyph: "space_bar" }
         return root.choices.find(choice => String(choice.value) === IrisPieces.barKind(id)) ?? ({ value: id, label: id })
     }
-    function write(next: var): void { IrisOptions.commit(root.spec, IrisOptions.normalizeBarZones(next)) }
+    function write(next: var): void { IrisOptions.commit(root.spec, next) }
     function moveTo(fz: int, fi: int, tz: int, ti: int): void {
         if (fz < 0 || fz > 2 || tz < 0 || tz > 2 || fi < 0 || fi >= root.zones[fz].length) return
         const next = root.zones.map(list => list.slice())
@@ -84,14 +84,14 @@ Item {
         root.write(next)
         if (root.rest.length === 0) root.addingTo = -1
     }
-    property int focusZone: -1
-    property string focusId: ""
-    Timer { id: focusLater; interval: 0; onTriggered: cards.itemAt(root.focusZone)?.focusRow(root.focusId) }
     function refocus(z: int, id: string): void {
         root.focusZone = z
         root.focusId = id
         focusLater.restart()
     }
+    property int focusZone: -1
+    property string focusId: ""
+    Timer { id: focusLater; interval: 0; onTriggered: cards.itemAt(root.focusZone)?.focusRow(root.focusId) }
     function slotOf(z: int, i: int): int {
         if (root.fromZone < 0 || root.toZone < 0) return i
         if (z === root.fromZone && z === root.toZone) {
@@ -239,9 +239,8 @@ Item {
         Layout.preferredWidth: 1
         implicitHeight: column.implicitHeight + 2 * root.pad
         radius: IrisStyle.radiusTile
-        color: IrisStyle.fillQuiet
-        border.width: card.aimed ? 1 : 0
-        border.color: IrisStyle.tintBorder(IrisStyle.accent)
+        color: card.aimed ? IrisStyle.tintFill(IrisStyle.accent) : IrisStyle.fillQuiet
+        Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
 
         Column {
             id: column

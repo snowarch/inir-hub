@@ -16,6 +16,7 @@ import qs.modules.iris.components
 import qs.modules.iris.frame
 import qs.modules.iris.pieces
 import qs.modules.iris.state
+import qs.modules.iris.settings
 
 Item {
     id: root
@@ -24,6 +25,8 @@ Item {
     readonly property string screenName: root.modelData?.name ?? ""
     readonly property bool occupied: root.anyFloating || root.drag !== null || landing.running || root.cardPresent
     property bool suppressed: false
+    property bool zonedBar: false
+    property var barTarget: null
     readonly property real d: IrisStyle.density
     readonly property var options: Config.options?.iris?.bubbles ?? ({})
     readonly property var islandSlots: IrisPieces.slotIds
@@ -372,6 +375,7 @@ Item {
                     && ["top-left", "top-right", "bottom-left", "bottom-right"].includes(place) && place.includes(root.islandSideName))
                 owner = "island"
             if (owner.length === 0) continue
+            if (owner === "island" && root.zonedBar && !root.isExtra(slot)) continue
             const vertical = IrisFrame.vertical(side)
             const members = place.startsWith("edge:") ? [slot]
                 : root.ordered(place, owned.filter(other => root.configuredPlace(other) === place && root.baseKindOf(other).length > 0))
@@ -1086,6 +1090,9 @@ Item {
         if (!root.isExtra(root.drag.slot)) {
             const slot = root.slotCentre(root.drag.slot)
             if (Math.hypot(x - slot.x, y - slot.y) < root.attachDistance) return { zone: "island", x: slot.x, y: slot.y }
+        } else if (root.zonedBar && IrisState.edit) {
+            const target = root.barTarget?.(x, y)
+            if (target) return { zone: "island", barZone: target.zone, before: target.before, x: x, y: y }
         } else if (root.islandReach(x, y) < root.attachDistance) {
             const centre = root.islandCentre()
             return { zone: "island", x: centre.x, y: centre.y }
@@ -1128,15 +1135,17 @@ Item {
 
     function writeEntry(slot: string, place): void {
         slot = root.ownerSlot(slot)
+        const updates = {}
         if ((place.index ?? -1) >= 0) {
             const line = (root.baseLines[place.zone] ?? []).filter(other => other !== slot)
             line.splice(Math.min(place.index, line.length), 0, slot)
             const order = root.lineOrder.filter(entry => entry && entry.place !== place.zone)
                 .map(entry => ({ place: String(entry.place), slots: Array.from(entry.slots ?? []).map(String) }))
             order.push({ place: place.zone, slots: line })
-            Config.setNestedValue("iris.bubbles.order", order)
+            updates["iris.bubbles.order"] = order
         }
         if (root.isApp(slot)) {
+            if (Object.keys(updates).length) Config.setNestedValues(updates)
             const appId = IrisPieces.appIdOf(slot)
             if (place.zone === "island" || place.zone === "dock") IrisPieces.removeApp(appId)
             else IrisPieces.placeApp(appId, place.zone,
@@ -1151,7 +1160,6 @@ Item {
             return
         }
         const path = root.configPath(slot)
-        const updates = {}
         updates[path + ".place"] = place.zone
         if (root.isExtra(slot)) {
             const kind = slot.slice(6)
@@ -1160,10 +1168,22 @@ Item {
             // One piece, one place: the Island carries it in bar.pieces, or it floats as
             // an extra. Landing on the Island joins that list, leaving it drops out of it.
             const carried = Array.from(Config.options?.iris?.bar?.pieces ?? []).map(entry => String(entry))
-            if (onIsland && !carried.includes(kind))
+            if (onIsland && place.barZone !== undefined) {
+                const previous = IrisOptions.barZonesFor(root.screenName)
+                const next = previous.map(list => list.filter(id => id !== kind))
+                const list = next[place.barZone]
+                const at = list.indexOf(String(place.before ?? ""))
+                list.splice(at < 0 ? list.length : at, 0, kind)
+                Object.assign(updates, IrisOptions.barZoneWrites(next, previous))
+            } else if (onIsland && !carried.includes(kind)) {
                 updates["iris.bar.pieces"] = carried.concat([kind])
-            else if (!onIsland && carried.includes(kind))
-                updates["iris.bar.pieces"] = carried.filter(entry => entry !== kind)
+            } else if (!onIsland) {
+                if (carried.includes(kind)) updates["iris.bar.pieces"] = carried.filter(entry => entry !== kind)
+                if (root.drag?.barOrigin) IrisOptions.barZonePaths.forEach((key, i) => {
+                    const list = IrisOptions.configuredBarZones()[i]
+                    if (list.includes(kind)) updates[key] = list.filter(id => id !== kind)
+                })
+            }
         }
         if (place.zone === "free" || place.zone.startsWith("edge:")) {
             updates[path + ".fx"] = Math.round(place.x / Math.max(1, root.width) * 10000) / 10000
@@ -1183,7 +1203,17 @@ Item {
         const place = root.resolve(drag.x, drag.y)
         if (root.carryingIsland) {
             IrisState.bubbleDrag = null
-            if (place.zone !== IrisFrame.islandEdge) Config.setNestedValue("iris.bar.position", place.zone)
+            if (place.zone !== IrisFrame.islandEdge) {
+                const layout = String(Config.options?.iris?.bar?.layout ?? "island")
+                if (drag.barOrigin) {
+                    const current = IrisOptions.barZonesFor(root.screenName)
+                    const updates = IrisOptions.barZoneWrites(current, current)
+                    updates["iris.bar.position"] = place.zone
+                    if (["pods", "menubar"].includes(layout) && ["left", "right"].includes(place.zone))
+                        updates["iris.bar.layout"] = "full"
+                    Config.setNestedValues(updates)
+                } else Config.setNestedValue("iris.bar.position", place.zone)
+            }
             return
         }
         landing.slot = drag.slot
@@ -1723,8 +1753,7 @@ Item {
                 : Math.round((root.height - height) / 2)
             radius: Math.min(width, height) / 2
             color: edgeHint.active ? IrisStyle.tintFill(IrisStyle.accent) : IrisStyle.veilLight
-            border.width: Math.max(1, Math.round(1.5 * root.d))
-            border.color: edgeHint.active ? IrisStyle.accent : IrisStyle.borderStrong
+            border.width: 0
             Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
         }
     }

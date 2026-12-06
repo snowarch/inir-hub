@@ -151,6 +151,22 @@ QtObject {
     }
     function commit(spec: var, next: var): void {
         const key = root.rowKey(spec)
+        if (key === "barZones" || key === "barArrangement") {
+            const previous = root.barSnapshot()
+            const previousValue = root.plain(root.currentValue(spec))
+            root.write(spec, next)
+            const current = root.barSnapshot()
+            const before = ({}), after = ({})
+            for (const path of Object.keys(previous)) {
+                if (root.same(previous[path], current[path])) continue
+                before[path] = previous[path]
+                after[path] = current[path]
+            }
+            if (Object.keys(before).length) root.remember({ kind: "change", key: key, at: Date.now(),
+                steps: [{ spec: spec, before: previousValue, after: root.plain(root.currentValue(spec)) }],
+                back: () => Config.setNestedValues(before), again: () => Config.setNestedValues(after) })
+            return
+        }
         if (!root.undoable(spec)) { delete root.held[key]; root.write(spec, next); return }
         const before = key in root.held ? root.held[key] : root.plain(root.currentValue(spec))
         delete root.held[key]
@@ -345,6 +361,10 @@ QtObject {
             const floating = (spec.path.endsWith(".enable") ? Boolean(next) : true) && place !== "island"
             const listed = Array.from(Config.options?.iris?.bar?.pieces ?? []).map(entry => String(entry))
             if (floating && listed.includes(id)) updates["iris.bar.pieces"] = listed.filter(entry => entry !== id)
+            if (floating && root.islandZoned()) root.barZonePaths.forEach((path, i) => {
+                const list = root.configuredBarZones()[i]
+                if (list.includes(id)) updates[path] = list.filter(entry => entry !== id)
+            })
             Config.setNestedValues(updates)
         }
         // A number typed as text (coordinates) is stored as a number; anything unreadable as 0, which means unset.
@@ -406,50 +426,88 @@ QtObject {
         return root.barArrangements.map(choice => Object.assign({ sketch: Sketches.barArrangement(choice.zones ?? custom) }, choice))
     }
     // The Island across its whole edge (Shelf, and Menu bar and Pods on top or bottom): its zones replace the bubbles.
-    function islandZoned(): bool { return IrisPieces.zonedBar() }
+    function islandZoned(): bool {
+        const bar = Config.options?.iris?.bar ?? ({})
+        const layout = String(bar.layout ?? "island")
+        const upright = ["left", "right"].includes(String(bar.position ?? "top"))
+        return layout === "full" || !upright && (layout === "menubar" || layout === "pods")
+    }
     // The zones as the bar reads them, the Island in one of them (the bar puts it back in the middle when none has it).
     readonly property var barZonePaths: ["iris.bar.fullStart", "iris.bar.fullCenter", "iris.bar.fullEnd"]
     readonly property var barZoneFactory: [["workspaces", "window"], ["island"], ["tray", "notifications", "sound", "controls"]]
-    function normalizeBarZones(value: var): var {
-        const seen = new Set()
-        const out = [0, 1, 2].map(i => Array.from(value?.[i] ?? []).map(String).filter(id => {
-            if (id === "|") return true
-            if (!id.length || seen.has(id)) return false
-            seen.add(id)
-            return true
-        }))
-        if (!seen.has("island")) out[1].unshift("island")
-        return out
-    }
-    function barZones(): var {
-        void Config.revision
+    function configuredBarZones(): var {
         return root.normalizeBarZones(root.barZonePaths.map((path, i) => Config.getNestedValue(path, root.barZoneFactory[i])))
     }
-    function setBarZones(next: var): void {
+    function normalizeBarZones(value: var): var {
+        const seen = []
+        const out = [0, 1, 2].map(i => Array.from(value?.[i] ?? []).map(String).filter(id => {
+            if (!id.length || id !== "|" && seen.includes(id)) return false
+            seen.push(id)
+            return true
+        }))
+        if (!seen.includes("island")) out[1].unshift("island")
+        return out
+    }
+    function barZonesFor(screen: string): var {
+        void Config.revision
+        const out = root.configuredBarZones()
+        const absorbed = IrisState.absorbed?.[screen] ?? ({})
+        const enabled = id => IrisFrame.extraOn(Config.options?.iris?.bubbles?.extras, id)
+        const start = Array.from(absorbed.islandStart ?? []).filter(enabled)
+        const end = Array.from(absorbed.island ?? []).filter(id => !start.includes(id) && enabled(id))
+        const carried = IrisPieces.carriedBy(Config.options?.iris?.bubbles, Config.options?.iris?.bar?.pieces ?? []).filter(id => id !== "media")
+        const explicit = [].concat(...out)
+        out[0] = out[0].concat(start.filter(id => !explicit.includes(id)))
+        out[2] = out[2].concat(carried.concat(end).filter(id => !explicit.includes(id)))
+        return root.normalizeBarZones(out)
+    }
+    function barZones(): var { return root.barZonesFor(GlobalStates.focusedScreen?.name ?? "") }
+    function barZoneWrites(next: var, previous: var): var {
         const normalized = root.normalizeBarZones(next)
-        if (root.same(root.barZones(), normalized)) return
         const updates = ({})
         root.barZonePaths.forEach((path, i) => updates[path] = normalized[i])
-        Config.setNestedValues(updates)
+        const kept = [].concat(...normalized).map(id => IrisPieces.barKind(id))
+        const removed = [].concat(...previous).map(id => IrisPieces.barKind(id)).filter(id => !kept.includes(id))
+        const legacy = Array.from(Config.options?.iris?.bar?.pieces ?? [])
+        if (legacy.some(id => removed.includes(id))) updates["iris.bar.pieces"] = legacy.filter(id => !removed.includes(id))
+        for (const id of removed)
+            if (IrisPieces.extraIds.includes(id) && IrisFrame.extraOn(Config.options?.iris?.bubbles?.extras, id))
+                updates["iris.bubbles.extras." + id + ".enable"] = false
+        return updates
     }
-    function moveBarPiece(kind: string, zone: int, before: string): void {
-        if (!kind.length || kind === "|" || zone < -1 || zone > 2 || (kind === "island" && zone < 0)) return
-        const current = root.barZones()
-        if (!current.some(list => list.includes(kind))) return
-        const next = current.map(list => list.filter(id => id !== kind))
+    function setBarZonesFor(next: var, screen: string): void {
+        const previous = root.barZonesFor(screen)
+        if (root.same(previous, root.normalizeBarZones(next))) return
+        Config.setNestedValues(root.barZoneWrites(next, previous))
+    }
+    function setBarZones(next: var): void { root.setBarZonesFor(next, GlobalStates.focusedScreen?.name ?? "") }
+    function moveBarPiece(kind: string, zone: int, before: string, screen: string): void {
+        if (!kind.length || kind === "|" || zone < -1 || zone > 2 || kind === "island" && zone < 0) return
+        const previous = root.barZonesFor(screen)
+        const next = previous.map(list => list.filter(id => id !== kind))
         if (zone >= 0) {
-            const index = before.length > 0 ? next[zone].indexOf(before) : -1
-            next[zone].splice(index < 0 ? next[zone].length : index, 0, kind)
+            const at = next[zone].indexOf(before)
+            next[zone].splice(at < 0 ? next[zone].length : at, 0, kind)
         }
-        root.setBarZones(next)
+        root.setBarZonesFor(next, screen)
     }
-    function addBarPiece(kind: string, zone: int): void {
-        if (zone < 0 || zone > 2 || !kind.length || kind === "island") return
-        const next = root.barZones()
-        const placed = [].concat(...next)
-        if (!IrisPieces.repeatable(kind) && placed.includes(kind)) return
-        next[zone].push(IrisPieces.nextBarId(kind, placed))
-        root.setBarZones(next)
+    readonly property var barTransactionPaths: root.barZonePaths.concat(
+        ["iris.bar.position", "iris.bar.layout", "iris.bar.pieces", "iris.bar.custom.start", "iris.bar.custom.center", "iris.bar.custom.end", "iris.bubbles.order"],
+        IrisPieces.extraIds.reduce((all, id) => all.concat(["enable", "place", "fx", "fy"].map(key => "iris.bubbles.extras." + id + "." + key)), []))
+    function barFallback(path: string): var {
+        const zone = root.barZonePaths.indexOf(path)
+        if (zone >= 0) return root.barZoneFactory[zone]
+        if (path === "iris.bar.position") return "top"
+        if (path === "iris.bar.layout") return "island"
+        if (path.endsWith(".enable")) return false
+        if (path.endsWith(".place")) return IrisPieces.defaultPlace
+        if (path.endsWith(".fx") || path.endsWith(".fy")) return 0.5
+        return []
+    }
+    function barSnapshot(): var {
+        const result = ({})
+        for (const path of root.barTransactionPaths) result[path] = root.plain(Config.getNestedValue(path, root.barFallback(path)))
+        return result
     }
     // Starting points, as Material's M3 bar offers: a preset keeps your own arrangement, and Custom brings it back.
     readonly property var barArrangements: [
@@ -469,18 +527,12 @@ QtObject {
     function setBarArrangement(value: string): void {
         const choice = root.barArrangements.find(candidate => candidate.value === value)
         if (!choice) return
-        const updates = ({})
-        if (choice.zones) {
-            if (root.barArrangement() === "custom") {
-                const own = root.barZones()
-                ;["start", "center", "end"].forEach((key, i) => updates["iris.bar.custom." + key] = own[i])
-            }
-            root.barZonePaths.forEach((path, i) => updates[path] = Array.from(choice.zones[i]))
-        } else {
-            const saved = ["start", "center", "end"].map(key => Array.from(Config.options?.iris?.bar?.custom?.[key] ?? []).map(String))
-            if (!saved.some(list => list.length > 0)) return
-            root.barZonePaths.forEach((path, i) => updates[path] = saved[i])
-        }
+        const current = root.barZones()
+        const saved = ["start", "center", "end"].map(key => Array.from(Config.options?.iris?.bar?.custom?.[key] ?? []).map(String))
+        if (!choice.zones && !saved.some(list => list.length > 0)) return
+        const updates = root.barZoneWrites(choice.zones ?? saved, current)
+        if (choice.zones && root.barArrangement() === "custom")
+            ["start", "center", "end"].forEach((key, i) => updates["iris.bar.custom." + key] = current[i])
         Config.setNestedValues(updates)
     }
     // Why a piece placed in a zone is not on the bar now, so its row says it instead of leaving a gap. `waits`: it
@@ -1424,7 +1476,7 @@ QtObject {
         { section: "bar", group: "Interaction", label: "Scroll on the Island", description: "Shift swaps volume for brightness; Ctrl, the mic.", path: "iris.bar.scrollAction", kind: "choice", tune: true, fallback: "volume", choices: [{label:"Volume",value:"volume"},{label:"Brightness",value:"brightness"},{label:"Off",value:"none"}] },
         { section: "bar", group: "Interaction", label: "Scroll on bubbles", description: "Also adjust over the media, controls and tray bubbles.", path: "iris.bar.scrollBubbles", tune: true, kind: "switch", fallback: true },
         { section: "bar", group: "Resting Island", label: "Trailing bubble", description: "The bubble beside a Cluster Island.", visibleWhen: "iris.bar.composition=cluster", path: "iris.bar.trailing", kind: "choice", fallback: "controls", choices: [{label:"Controls",value:"controls"},{label:"Notifications",value:"notifications"},{label:"Weather",value:"weather"},{label:"Sound",value:"sound"},{label:"Microphone",value:"mic"},{label:"None",value:"none"}] },
-        { section: "bar", group: "Resting Island", label: "Bubbles in the Island", description: "Small faces the Island carries.", path: "iris.bar.pieces", kind: "pieces", fallback: [], choices: IrisPieces.extras.map(piece => ({ label: piece.label, value: piece.id })) },
+        { section: "bar", group: "Resting Island", showIf: () => !root.islandZoned(), label: "Bubbles in the Island", description: "Small faces the Island carries.", path: "iris.bar.pieces", kind: "pieces", fallback: [], choices: IrisPieces.extras.map(piece => ({ label: piece.label, value: piece.id })) },
         { section: "bar", group: "Resting Island", showIf: () => !root.islandZoned(), label: "Where they sit", description: "Which end of the Island carries them.", path: "iris.bar.piecesSide", kind: "choice", fallback: "end", choices: [{label:"After the clock",value:"end"},{label:"Before the clock",value:"start"}] },
         { id: "barArrangement", section: "bar", group: "Bar", showIf: () => root.islandZoned(), label: "Arrangement", description: "A starting point for what the bar carries.", kind: "choice", tiles: true, wide: true, restorable: true, fallback: "compact",
             state: () => root.barArrangement(), set: next => root.setBarArrangement(String(next)), get choices() { return root.barArrangementChoices() },

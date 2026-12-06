@@ -355,7 +355,8 @@ Scope {
             }
             if (!["on", "off", "toggle", ""].includes(action)) {
                 IrisState.edit = true
-                if (IrisPieces.extraIds.includes(action)) IrisState.editSelection = "extra:" + action
+                if (IrisOptions.islandZoned() && IrisOptions.barZones().some(zone => zone.includes(action))) IrisState.editSelection = "bar:" + action
+                else if (IrisPieces.extraIds.includes(action)) IrisState.editSelection = "extra:" + action
                 else if (IrisPieces.slotIds.includes(action) || IrisPieces.isApp(action)) IrisState.editSelection = action
                 else IrisState.editTarget = action
                 return action
@@ -1309,7 +1310,11 @@ Scope {
                         const front = [orbitLoader.item, spotlightLoader.item, galleryLoader.item,
                             controlCentreLoader.externalOpen ? controlCentreLoader.item : null, stage, dockLoader.item]
                         if (front.some(surface => surface?.escapeKey?.() ?? false)) return
-                        if (barWindow.editHere) { if (!(islandLoader.item?.cancelBarDrag() ?? false) && !(editLoader.item?.fold() ?? false)) IrisState.edit = false }
+                        if (barWindow.editHere) {
+                            if (islandLoader.item?.cancelBarDrag() ?? false) return
+                            if (IrisState.bubbleDrag) { IrisState.bubbleDrag = null; return }
+                            if (!(editLoader.item?.fold() ?? false)) IrisState.edit = false
+                        }
                         else if (barWindow.expanded) islandLoader.item.expanded = false
                     }
                 }
@@ -1528,6 +1533,8 @@ Scope {
                     z: 2
                     anchors.fill: parent
                     modelData: barWindow.screen
+                    zonedBar: islandLoader.item?.zoned ?? false
+                    barTarget: (x, y) => islandLoader.item?.barTarget(x, y) ?? null
                     suppressed: barWindow.canvasSuppressed
                     pointerIn: stage.autoHide && canvasHover.hovered
                     pointerAt: stage.autoHide ? canvasHover.point.position : Qt.point(-1, -1)
@@ -1558,6 +1565,12 @@ Scope {
                         when: editLoader.item !== null
                         property: "arrangingBar"
                         value: islandLoader.item?.barDragActive ?? false
+                    }
+                    Binding {
+                        target: editLoader.item
+                        when: editLoader.item !== null
+                        property: "barHover"
+                        value: islandLoader.item?.barHover ?? ""
                     }
                     Binding {
                         target: editLoader.item

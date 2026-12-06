@@ -24,6 +24,7 @@ Item {
 
     property var screenData: null
     property bool arrangingBar: false
+    property string barHover: ""
     // The chassis field's bodies: what the pointer is over, and what is selected, is outlined from them.
     property var shapes: []
     readonly property real d: IrisStyle.density
@@ -109,6 +110,8 @@ Item {
     readonly property var hovered: {
         if (!root.present || root.arrangingBar || !pointer.hovered) return null
         const hit = root.shapeAt(pointer.point.position.x, pointer.point.position.y)
+        if (hit?.id === "island" && IrisOptions.islandZoned()) return null
+        if (String(hit?.id ?? "").startsWith("bar:") && hit.id !== "bar:" + root.barHover) return null
         if (hit?.inDock && !root.dockEntered) return root.shapeOf("dock") ?? hit
         return hit
     }
@@ -134,16 +137,27 @@ Item {
     readonly property bool inspecting: root.selected !== null
     onInspectingChanged: if (root.inspecting) root.tool = ""
     readonly property string selectionKind: IrisPieces.barKind(IrisState.editSelection.replace(/^(extra[:-]|bar:)/, ""))
+    Shortcut { sequences: ["Ctrl+Z"]; enabled: root.present; onActivated: IrisEditHistory.undo() }
+    Shortcut { sequences: ["Ctrl+Shift+Z", "Ctrl+Y"]; enabled: root.present; onActivated: IrisEditHistory.redo() }
     readonly property string barSelection: root.selectedId.startsWith("bar:") ? root.selectedId.slice(4) : ""
-    readonly property var selectedBarZones: root.barSelection.length ? IrisOptions.barZones() : [[], [], []]
-    readonly property int selectedZone: root.selectedBarZones.findIndex(list => list.includes(root.barSelection))
-    readonly property int selectedIndex: root.selectedZone < 0 ? -1 : root.selectedBarZones[root.selectedZone].indexOf(root.barSelection)
+    readonly property var barLists: root.barSelection.length ? IrisOptions.barZonesFor(root.screenData?.name ?? "") : [[], [], []]
+    readonly property int barZone: root.barLists.findIndex(list => list.includes(root.barSelection))
+    readonly property int barIndex: root.barZone < 0 ? -1 : root.barLists[root.barZone].indexOf(root.barSelection)
+    onBarZoneChanged: validateBarSelection.restart()
+    Timer {
+        id: validateBarSelection
+        interval: 0
+        onTriggered: if (root.barZone < 0 && root.barSelection.length && root.present) IrisState.editSelection = ""
+    }
+    function moveBarPiece(zone: int, before: string): void {
+        IrisOptions.moveBarPiece(root.barSelection, zone, before, root.screenData?.name ?? "")
+        if (zone < 0) IrisState.editSelection = ""
+    }
     function stepBarPiece(delta: int): void {
-        if (root.selectedZone < 0) return
-        const list = root.selectedBarZones[root.selectedZone]
-        const index = root.selectedIndex
-        if (index + delta < 0 || index + delta >= list.length) return
-        IrisOptions.moveBarPiece(root.barSelection, root.selectedZone, list[index + (delta < 0 ? -1 : 2)] ?? "")
+        if (root.barZone < 0) return
+        const list = root.barLists[root.barZone]
+        if (root.barIndex + delta >= 0 && root.barIndex + delta < list.length)
+            root.moveBarPiece(root.barZone, list[root.barIndex + (delta < 0 ? -1 : 2)] ?? "")
     }
     readonly property var inspectorSpecs: {
         Config.revision
@@ -161,7 +175,7 @@ Item {
         return own.length > 0 ? own : IrisOptions.studio.filter(spec => spec.target === "pieces")
     }
     HoverHandler { id: pointer; enabled: root.present }
-    Outline { shape: root.selected?.orphan ? null : root.selected; strong: true }
+    Outline { shape: root.selected?.orphan || root.barSelection.length || root.selectedId === "island" && IrisOptions.islandZoned() ? null : root.selected; strong: true }
     Outline { shape: root.hovered && root.hovered.id !== root.selectedId ? root.hovered : null; strong: false }
 
     // ── Geometry ─────────────────────────────────────────────────────────
@@ -435,44 +449,42 @@ Item {
                 }
                 IrisText {
                     Layout.fillWidth: true
-                    visible: root.selectedZone >= 0 && text.length > 0
-                    text: root.selectedZone >= 0 ? Translation.tr(IrisOptions.barPieceWhy(root.barSelection).say) : ""
-                    color: IrisStyle.textSecondary
+                    visible: root.barZone >= 0 && text.length > 0
+                    text: root.barZone >= 0 ? Translation.tr(IrisOptions.barPieceWhy(root.barSelection).say) : ""
+                    color: IrisStyle.subtext
                     font.pixelSize: IrisStyle.typeMeta
                     wrapMode: Text.WordWrap
                 }
                 IrisSegmented {
                     Layout.fillWidth: true
-                    visible: root.selectedZone >= 0
+                    visible: root.barZone >= 0
                     options: (root.vertical ? ["Top", "Middle", "Bottom"] : ["Left", "Centre", "Right"]).map((label, value) => ({ label: label, value: value }))
-                    current: root.selectedZone
+                    current: root.barZone
                     accessibleName: Translation.tr("Zones")
-                    onPicked: value => { if (Number(value) !== root.selectedZone) IrisOptions.moveBarPiece(root.barSelection, Number(value), "") }
+                    onPicked: value => { if (Number(value) !== root.barZone) root.moveBarPiece(Number(value), "") }
                 }
                 RowLayout {
                     Layout.fillWidth: true
-                    visible: root.selectedZone >= 0
+                    visible: root.barZone >= 0
                     IrisIconButton {
                         materialIcon: root.vertical ? "arrow_upward" : "arrow_back"
-                        enabled: root.selectedIndex > 0
+                        enabled: root.barIndex > 0
                         Accessible.name: Translation.tr("Previous")
                         onClicked: root.stepBarPiece(-1)
                     }
                     IrisIconButton {
                         materialIcon: root.vertical ? "arrow_downward" : "arrow_forward"
-                        enabled: root.selectedZone >= 0 && root.selectedIndex < root.selectedBarZones[root.selectedZone].length - 1
+                        enabled: root.barZone >= 0 && root.barIndex < root.barLists[root.barZone].length - 1
                         Accessible.name: Translation.tr("Next")
                         onClicked: root.stepBarPiece(1)
                     }
                     Item { Layout.fillWidth: true }
                     IrisButton {
-                        visible: root.barSelection !== "island"
                         quiet: true
+                        visible: root.barSelection !== "island"
                         text: Translation.tr("Remove")
-                        onClicked: {
-                            IrisOptions.moveBarPiece(root.barSelection, -1, "")
-                            IrisState.editSelection = ""
-                        }
+                        Accessible.name: Translation.tr("Take %1 off the bar").arg(IrisPieces.labelOf(root.barSelection))
+                        onClicked: root.moveBarPiece(-1, "")
                     }
                 }
                 IrisEditRows {
@@ -633,11 +645,15 @@ Item {
         Accessible.role: Accessible.Button
         Accessible.name: chip.label
         Accessible.checked: chip.on
+        activeFocusOnTab: true
+        Keys.onReturnPressed: chip.activated()
+        Keys.onSpacePressed: chip.activated()
+        Accessible.onPressAction: chip.activated()
         onClicked: chip.activated()
         Rectangle {
             anchors.fill: parent
             radius: IrisStyle.capsule(height)
-            color: chip.on ? IrisStyle.tintFill(IrisStyle.accent) : chip.containsMouse ? IrisStyle.fillHover : "transparent"
+            color: chip.on ? IrisStyle.tintFill(IrisStyle.accent) : (chip.containsMouse || chip.activeFocus) ? IrisStyle.fillHover : "transparent"
             Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
         }
         RowLayout {
@@ -668,7 +684,8 @@ Item {
         readonly property real gap: Math.round(3 * root.d)
         readonly property bool below: (outline.shape?.y ?? 0) + (outline.shape?.height ?? 0) / 2 < root.height / 2
         // A piece is labelled beside itself, toward the middle; a wide body under or over it.
-        readonly property bool beside: String(outline.shape?.id ?? "").startsWith("bar:") ? root.vertical : (outline.shape?.width ?? 0) < 2 * (outline.shape?.height ?? 0)
+        readonly property bool barPiece: String(outline.shape?.id ?? "").startsWith("bar:")
+        readonly property bool beside: outline.barPiece ? root.vertical : (outline.shape?.width ?? 0) < 2 * (outline.shape?.height ?? 0)
         readonly property bool toRight: (outline.shape?.x ?? 0) + (outline.shape?.width ?? 0) / 2 < root.width / 2
         visible: outline.shape !== null
         opacity: outline.shape !== null ? 1 : 0
@@ -681,7 +698,7 @@ Item {
         // so it follows the silhouette instead of closing a capsule inside it or across the frame.
         readonly property real band: IrisFrame.band
         // A piece's face is a disc: its ring stays whole, it reads better than arms up to the band.
-        readonly property bool opens: outline.shape !== null && !["piece:", "bar:"].some(prefix => String(outline.shape.id ?? "").startsWith(prefix))
+        readonly property bool opens: outline.shape !== null && !outline.barPiece && !String(outline.shape.id ?? "").startsWith("piece:")
         readonly property bool edgeTop: outline.opens && outline.shape.y <= outline.band + 1
         readonly property bool edgeBottom: outline.opens && outline.shape.y + outline.shape.height >= root.height - outline.band - 1
         readonly property bool edgeLeft: outline.opens && outline.shape.x <= outline.band + 1
@@ -743,7 +760,7 @@ Item {
             }
         }
         Rectangle {
-            visible: outline.openSides === 0
+            visible: outline.openSides === 0 && !outline.barPiece
             anchors.fill: parent
             radius: outline.ringRadius
             color: "transparent"

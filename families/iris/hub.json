@@ -1,7 +1,12 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.164",
+  "version": "2.33.165",
   "changes": {
+    "2.33.165": [
+      "Customize uses the visible bar arrangement, including pieces absorbed from floating bubbles",
+      "Reorder the Island along the bar or carry it to another edge, move pieces between the bar and bubbles, and inspect each module",
+      "Use native iRiS hover and selection, zone controls, cancellation and reversible placement changes"
+    ],
     "2.33.164": [
       "Wallpaper picker: wrap toolbar and keep apply controls visible on narrower displays (#339)"
     ],

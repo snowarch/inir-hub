@@ -69,13 +69,17 @@ Grid {
                 holdLifts: !IrisState.edit
                 pullDistance: IrisState.edit ? 6 * IrisStyle.density : 0
                 onTapped: {
-                    if (IrisState.edit) return
+                    if (IrisState.edit) {
+                        IrisState.editSelection = IrisState.editSelection === "extra-tray" ? "" : "extra-tray"
+                        return
+                    }
                     cell.primary()
                 }
             }
             MouseArea {
                 id: clicks
                 anchors.fill: parent
+                enabled: !(root.draggable && IrisState.edit)
                 acceptedButtons: root.draggable ? Qt.RightButton | Qt.MiddleButton : Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                 onClicked: event => {
                     const item = cell.modelData
@@ -86,6 +90,7 @@ Grid {
                 }
             }
             WheelHandler {
+                enabled: !(root.draggable && IrisState.edit)
                 acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                 onWheel: event => cell.modelData?.scroll(event.angleDelta.y || event.angleDelta.x, event.angleDelta.y === 0)
             }

@@ -12,6 +12,7 @@ import qs.modules.iris.style
 import qs.modules.iris.frame
 import qs.modules.iris.components
 import qs.modules.iris.pieces
+import qs.modules.iris.settings
 import qs.modules.iris.bar.island
 import qs.modules.iris.field as Field
 import qs.modules.iris.state
@@ -209,9 +210,11 @@ ClippingRectangle {
         }
     }
     readonly property bool menubar: root.layout === "menubar" && !root.island.vertical
-    readonly property var zoneLists: root.island.fullWidth && (root.layout === "full" || root.layout === "menubar")
-        ? [IrisStyle.structuralValue("bar.fullStart", ["workspaces", "window"]), IrisStyle.structuralValue("bar.fullEnd", ["tray", "notifications", "sound", "controls"])]
-        : [[], []]
+    readonly property var zoneLists: {
+        if (!root.island.fullWidth || !["full", "menubar", "pods"].includes(root.layout)) return [[], []]
+        const zones = IrisOptions.barZonesFor(root.screenName)
+        return [zones[0], zones[2]]
+    }
     readonly property bool dockNotch: Boolean(root.dockOptions?.notch ?? false)
     readonly property var apps: (TaskbarApps.apps ?? []).filter(app => app && !app.separator && String(app.appId ?? "").length > 0 && app.appId !== "SEPARATOR")
 

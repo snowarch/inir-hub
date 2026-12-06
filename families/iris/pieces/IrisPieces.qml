@@ -434,17 +434,12 @@ QtObject {
     // One piece, one place. The Island's own list (Settings › Island › Bubbles in the Island) wins over a
     // floating switch left on: a piece listed there is carried by the Island and its floating bubble is not drawn
     // (a list and a switch both on had left three pieces on the frame while Settings showed them in the Island).
-    function zonedBar(): bool {
-        const bar = Config.options?.iris?.bar ?? ({})
-        const layout = String(bar.layout ?? "island")
-        const upright = ["left", "right"].includes(String(bar.position ?? "top"))
-        return layout === "full" || !upright && ["menubar", "pods"].includes(layout)
-    }
     function listedOnIsland(id: string): bool {
         const bar = Config.options?.iris?.bar ?? ({})
-        if (root.zonedBar() && [bar.fullStart, bar.fullCenter, bar.fullEnd].some(list =>
-                Array.from(list ?? []).some(kind => root.barKind(String(kind)) === id))) return true
-        return Array.from(bar.pieces ?? []).map(String).includes(id)
+        const upright = ["left", "right"].includes(String(bar.position ?? "top"))
+        const zoned = bar.layout === "full" || !upright && ["pods", "menubar"].includes(String(bar.layout))
+        if (zoned && [bar.fullStart, bar.fullCenter, bar.fullEnd].some(list => Array.from(list ?? []).includes(id))) return true
+        return Array.from(bar.pieces ?? []).map(entry => String(entry)).includes(id)
     }
     function floats(options: var, id: string): bool {
         const extra = options?.extras?.[id]

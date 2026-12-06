@@ -25,7 +25,7 @@ QtObject {
     // the others. Geometry still springs across the swap: the silhouette is
     // continuous, its contents are replaced.
     readonly property var structuralPaths: ["bar.composition", "bar.clockStyle", "bar.trailing",
-        "bar.auxiliary", "bar.pieces", "bar.fullStart", "bar.fullCenter", "bar.fullEnd", "bar.navItems", "bar.desktopBlocks", "bar.mediaBlocks",
+        "bar.auxiliary", "bar.pieces", "bar.navItems", "bar.desktopBlocks", "bar.mediaBlocks",
         "controlCenter.sections", "controlCenter.controls", "appearance.design"]
     function readPath(path: string): var {
         let node = root.options

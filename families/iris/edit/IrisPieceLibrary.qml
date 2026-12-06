@@ -19,24 +19,34 @@ ColumnLayout {
     id: root
 
     readonly property real d: IrisStyle.density
-    // With a bar across the edge the pieces are the bar's: a tap puts one in the chosen zone, or takes it off.
+    // With a bar across the edge the pieces are the bar's: a tap puts one at the end of the bar, or takes it off.
     readonly property bool barred: { Config.revision; return IrisOptions.islandZoned() }
     readonly property var extras: root.barred ? IrisPieces.barOwn.filter(piece => piece.id !== "island").concat(IrisPieces.extras)
         : IrisPieces.extras.filter(extra => !IrisFrame.announcements.includes(extra.id))
     property int targetZone: 2
     readonly property bool upright: ["left", "right"].includes(String(Config.options?.iris?.bar?.position ?? "top"))
+    readonly property var zones: root.barred ? IrisOptions.barZones() : [[], [], []]
+    readonly property var placed: [].concat(...root.zones)
     readonly property int onCount: {
         Config.revision
-        return root.barred ? [].concat(...IrisOptions.barZones()).filter(id => id !== "island" && id !== "|").length : root.extras.filter(extra => root.isOn(extra.id)).length
+        return root.barred ? root.placed.filter(id => id !== "island" && id !== "|").length : root.extras.filter(extra => root.isOn(extra.id)).length
     }
     function isOn(id: string): bool {
-        if (root.barred) return IrisOptions.barZones().some(zone => zone.some(kind => IrisPieces.barKind(kind) === id))
+        if (root.barred) return root.placed.some(instance => IrisPieces.barKind(instance) === id)
         return Config.options?.iris?.bubbles?.extras?.[id]?.enable ?? false
     }
     function toggle(id: string): void {
         if (root.barred) {
-            if (IrisPieces.repeatable(id) || !root.isOn(id)) IrisOptions.addBarPiece(id, root.targetZone)
-            else IrisOptions.moveBarPiece(id, -1, "")
+            if (IrisPieces.repeatable(id)) {
+                const zones = IrisOptions.barZones()
+                const placed = zones.reduce((all, zone) => all.concat(zone), [])
+                zones[root.targetZone].push(IrisPieces.nextBarId(id, placed))
+                IrisOptions.setBarZones(zones)
+                return
+            }
+            const next = IrisOptions.barZones().map(zone => zone.filter(kind => kind !== id))
+            if (!root.isOn(id)) next[root.targetZone].push(id)
+            IrisOptions.setBarZones(next)
             return
         }
         Config.setNestedValue("iris.bubbles.extras." + id + ".enable", !root.isOn(id))
@@ -78,8 +88,8 @@ ColumnLayout {
                 id: tile
                 required property var modelData
                 readonly property bool on: { Config.revision; return root.isOn(tile.modelData.id) }
-                readonly property bool repeat: root.barred && IrisPieces.repeatable(tile.modelData.id)
-                readonly property int copies: root.barred ? [].concat(...IrisOptions.barZones()).filter(id => IrisPieces.barKind(id) === tile.modelData.id).length : 0
+                readonly property bool repeatable: root.barred && IrisPieces.repeatable(tile.modelData.id)
+                readonly property int copies: root.barred ? root.placed.filter(id => IrisPieces.barKind(id) === tile.modelData.id).length : 0
                 readonly property bool ready: root.barred || IrisPieces.available(tile.modelData.id)
                 Layout.fillWidth: true
                 Layout.preferredHeight: face.height + name.implicitHeight + Math.round(6 * root.d)
@@ -91,11 +101,9 @@ ColumnLayout {
                     width: Math.round(42 * root.d)
                     height: width
                     radius: IrisStyle.iconRadius(width)
-                    color: tile.on ? IrisStyle.tintFill(IrisStyle.accent)
-                        : area.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet
-                    scale: area.pressed ? IrisStyle.pressScale(0.9) : area.containsMouse ? 1.04 : 1
+                    color: area.pressed ? IrisStyle.fillActive : tile.on ? IrisStyle.tintFill(IrisStyle.accent)
+                        : area.containsMouse || area.activeFocus ? IrisStyle.fillHover : IrisStyle.fillQuiet
                     Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
-                    Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
                     MaterialSymbol {
                         anchors.centerIn: parent
                         text: IrisPieces.listGlyph(tile.modelData.id)
@@ -110,7 +118,7 @@ ColumnLayout {
                     anchors.topMargin: Math.round(5 * root.d)
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: Translation.tr(tile.modelData.label) + (tile.repeat && tile.copies > 0 ? " · " + tile.copies : "")
+                    text: Translation.tr(tile.modelData.label) + (tile.repeatable && tile.copies > 0 ? " · " + tile.copies : "")
                     color: tile.on ? IrisStyle.text : IrisStyle.muted
                     font.pixelSize: IrisStyle.typeFootnote
                     wrapMode: Text.WordWrap
@@ -125,7 +133,11 @@ ColumnLayout {
                     cursorShape: Qt.PointingHandCursor
                     Accessible.role: root.barred && IrisPieces.repeatable(tile.modelData.id) ? Accessible.Button : Accessible.CheckBox
                     Accessible.name: root.barred && IrisPieces.repeatable(tile.modelData.id) ? Translation.tr("Add %1").arg(Translation.tr(tile.modelData.label)) : Translation.tr(tile.modelData.label)
-                    Accessible.checked: !tile.repeat && tile.on
+                    Accessible.checked: !tile.repeatable && tile.on
+                    activeFocusOnTab: enabled
+                    Keys.onReturnPressed: root.toggle(tile.modelData.id)
+                    Keys.onSpacePressed: root.toggle(tile.modelData.id)
+                    Accessible.onPressAction: root.toggle(tile.modelData.id)
                     onClicked: root.toggle(tile.modelData.id)
                 }
             }
