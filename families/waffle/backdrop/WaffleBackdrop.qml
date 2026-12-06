@@ -99,10 +99,13 @@ Variants {
         readonly property bool wallpaperIsGif: wallpaperPathRaw.toLowerCase().endsWith(".gif")
         // A still backdrop of a live wallpaper is its frame: no decoder stays open for it.
         readonly property bool liveVideo: wallpaperIsVideo && enableAnimation
-        readonly property bool mediaPlays: backdropWindow.enableAnimation && !Wallpapers.batteryPauseActive
+        readonly property bool seen: backdropWindow.visible && (Wallpapers.useBackdropWallpaper || NiriService.inOverview)
+        readonly property bool mediaPlays: backdropWindow.seen && backdropWindow.enableAnimation && !Wallpapers.batteryPauseActive
             && !GlobalStates.screenLocked && !Looks.gameModeActive
+            && Wallpapers.videoMotionAllowedOn(WallpaperListener.getMonitorName(backdropWindow.modelData))
 
         Item {
+            id: backdropMedia
             anchors.fill: parent
             clip: true
 
@@ -120,7 +123,7 @@ Variants {
                 anchors.fill: parent
                 anchors.margins: -parent.blurOverflow
                 fillMode: Image.PreserveAspectCrop
-                source: !backdropWindow.wallpaperIsGif && !backdropWindow.wallpaperIsVideo ? backdropWindow.wallpaperPathRaw : ""
+                source: !backdropWindow.wallpaperIsGif && !backdropWindow.wallpaperIsVideo && !(glyphs.active && glyphs.ownSubject) ? backdropWindow.wallpaperPathRaw : ""
                 sourceSize: backdropWindow.backdropSourceSize
                 visible: !backdropWindow.wallpaperIsGif && !backdropWindow.wallpaperIsVideo
                 enableTransitions: false
@@ -133,7 +136,7 @@ Variants {
                 anchors.fill: parent
                 anchors.margins: -parent.blurOverflow
                 fillMode: Image.PreserveAspectCrop
-                source: backdropWindow.wallpaperIsGif ? Wallpapers.stillUrlFor(backdropWindow.wallpaperPathRaw) : ""
+                source: backdropWindow.wallpaperIsGif && !(glyphs.active && glyphs.ownSubject) ? Wallpapers.stillUrlFor(backdropWindow.wallpaperPathRaw) : ""
                 asynchronous: true
                 cache: false
                 // No sourceSize for GIFs - let Qt handle native size for performance
@@ -158,7 +161,7 @@ Variants {
                 id: frozenVideoWallpaper
                 anchors.fill: parent
                 anchors.margins: -parent.blurOverflow
-                visible: backdropWindow.wallpaperIsVideo && !backdropWindow.liveVideo
+                visible: backdropWindow.wallpaperIsVideo && !backdropWindow.liveVideo && !(glyphs.active && glyphs.ownSubject)
                 source: visible ? Wallpapers.stillUrlFor(backdropWindow.wallpaperPathRaw) : ""
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
@@ -179,10 +182,15 @@ Variants {
             }
 
             VideoCrossfader {
+                id: video
                 anchors.fill: parent
                 anchors.margins: -parent.blurOverflow
-                visible: backdropWindow.liveVideo
-                source: backdropWindow.liveVideo ? backdropWindow.wallpaperPathRaw : ""
+                visible: backdropWindow.liveVideo && !(glyphs.active && glyphs.ownSubject)
+                source: visible ? backdropWindow.wallpaperPathRaw : ""
+                decodeHeight: glyphs.item?.readHeight ?? -1
+                decodeFps: glyphs.item?.readFps ?? 0
+                reportFrames: glyphs.active
+                onFrameShown: glyphs.item?.pictureFrame()
                 fillMode: VideoOutput.PreserveAspectCrop
                 enableTransitions: false
                 shouldPlay: backdropWindow.mediaPlays
@@ -227,6 +235,17 @@ Variants {
                     GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, backdropWindow.vignetteIntensity) }
                 }
             }
+        }
+
+        WallpaperGlyphs {
+            id: glyphs
+            anchors.fill: backdropMedia
+            picture: backdropWindow.wallpaperPathRaw.length > 0 ? backdropMedia : null
+            path: backdropWindow.wallpaperPathRaw
+            output: WallpaperListener.getMonitorName(backdropWindow.modelData)
+            publishPhase: Plugins.active === "waffle" && Wallpapers.useBackdropWallpaper
+            live: backdropWindow.seen
+            framed: video.visible && video.shouldPlay
         }
     }
 }

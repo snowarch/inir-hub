@@ -367,7 +367,7 @@ Variants {
                     transitionDirection: Config.options?.background?.transition?.direction ?? "right"
                     transitionBaseDuration: Config.options?.background?.transition?.duration ?? 800
                     source: wallpaperContainer.needsStaticTexture
-                        && !panelRoot.webWallpaperActive ? panelRoot.wallpaperSourceRaw : ""
+                        && !(glyphs.active && glyphs.ownSubject) && !panelRoot.webWallpaperActive ? panelRoot.wallpaperSourceRaw : ""
                     hold: panelRoot.wallpaperIsVideo
                     visible: !panelRoot.webWallpaperActive && !wallpaperContainer.liveCovers && ready
                     opacity: panelRoot.showInternalStaticWallpaper
@@ -381,7 +381,7 @@ Variants {
                     id: gifWallpaper
                     anchors.fill: parent
                     fillMode: Wallpapers.imageFillFor(panelRoot.fillMode)
-                    source: panelRoot.wallpaperIsGif && !panelRoot.webWallpaperActive
+                    source: panelRoot.wallpaperIsGif && !panelRoot.webWallpaperActive && !(glyphs.active && glyphs.ownSubject)
                         ? Wallpapers.stillUrlFor(panelRoot.wallpaperSourceRaw)
                         : ""
                     asynchronous: true
@@ -392,6 +392,7 @@ Variants {
                     playing: visible && panelRoot.enableAnimation
                         && !GlobalStates.screenLocked && !Looks.gameModeActive
                         && !Wallpapers.batteryPauseActive
+                        && Wallpapers.videoMotionAllowedOn(panelRoot._monitorName)
 
                     layer.enabled: visible && Looks.effectsEnabled
                         && panelRoot.enableAnimatedBlur
@@ -415,15 +416,21 @@ Variants {
                         NumberAnimation { duration: Looks.transition.duration.fast; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
                     }
                     linger: panelRoot._familyOwnsScreen ? panelRoot._wallpaperTransitionDurationMs + 450 : 0
-                    source: (panelRoot.wallpaperIsVideo && panelRoot._familyOwnsScreen && !panelRoot.webWallpaperActive)
+                    source: (panelRoot.wallpaperIsVideo && panelRoot._familyOwnsScreen && !panelRoot.webWallpaperActive && !(glyphs.active && glyphs.ownSubject))
                         ? panelRoot.wallpaperSourceRaw : ""
                     fillMode: Wallpapers.videoFillFor(panelRoot.fillMode)
                     enableTransitions: Config.options?.background?.transition?.enable ?? true
                     transitionBaseDuration: Config.options?.background?.transition?.duration ?? 800
+                    decodeHeight: glyphs.item?.readHeight ?? -1
+                    decodeFps: glyphs.item?.readFps ?? 0
+                    reportFrames: glyphs.active
+                    onFrameShown: glyphs.item?.pictureFrame()
                     shouldPlay: panelRoot.enableAnimation && !GlobalStates.screenLocked
                         && !Looks.gameModeActive && !Wallpapers.batteryPauseActive
                         && panelRoot._familyOwnsScreen
                         && visible
+                        && Wallpapers.videoMotionAllowedOn(panelRoot._monitorName)
+                        && !(glyphs.active && glyphs.ownSubject)
 
                     layer.enabled: visible && Looks.effectsEnabled
                         && panelRoot.enableAnimatedBlur
@@ -450,7 +457,10 @@ Variants {
             }
 
             WallpaperGlyphs {
-                publishPhase: Plugins.active === "waffle"
+                id: glyphs
+                publishPhase: Plugins.active === "waffle" && !panelRoot.backdropOnly
+                live: panelRoot._familyOwnsScreen && panelRoot.visible
+                framed: panelRoot.wallpaperIsVideo && videoWallpaper.shouldPlay
                 anchors.fill: wallpaperContainer
                 picture: panelRoot.webWallpaperActive ? null : wallpaperContainer
                 path: panelRoot.wallpaperSourceRaw
