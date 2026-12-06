@@ -214,7 +214,7 @@ Item {
     readonly property real capsuleY: root.capsuleRestY
 
     readonly property bool sheetShown: root.shown && root.tool.length > 0
-    readonly property real sheetW: Math.min(root.width - 2 * root.lo, Math.round((root.tool === "themes" ? 720 : root.tool === "look" ? 640 : 720) * root.d))
+    readonly property real sheetW: Math.min(root.width - 2 * root.lo, Math.round((root.tool === "themes" ? 720 : root.tool === "look" ? 640 : 860) * root.d))
     // Room on the side the sheet grows toward: away from the edge the Island rests on.
     readonly property real sheetRoom: root.vertical ? root.height - root.ceilingInset - root.floorInset
         : root.edge === "bottom" ? root.capsuleRestY - root.gap - root.ceilingInset
@@ -421,7 +421,7 @@ Item {
                         sourceComponent: ColumnLayout {
                             spacing: Math.round(12 * root.d)
                             TipLine { Layout.fillWidth: true; area: "pieces"; visible: !library.barred && tip.length > 0 }
-                            IrisPieceLibrary { id: library; Layout.fillWidth: true }
+                            IrisPieceLibrary { id: library; Layout.fillWidth: true; screenName: root.screenData?.name ?? "" }
                         }
                     }
                 }

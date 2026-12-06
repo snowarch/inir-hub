@@ -1,8 +1,6 @@
 {
   "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "اسحب كل قطعة على طول الشريط لنقلها. لإزالتها، اسحبها خارجه أو اضغط على شارتها.",
   "Arrange on the bar": "رتّب القطع على الشريط",
-  "%1 pieces on the bar. Tap one to add it or take it away; carry one along the bar to move it.": "%1 قطعة على الشريط. اضغط على قطعة لإضافتها أو إزالتها؛ اسحب قطعة على طول الشريط لنقلها.",
-  "1 piece on the bar. Tap one to add it or take it away; carry one along the bar to move it.": "قطعة واحدة على الشريط. اضغط عليها لإضافتها أو إزالتها؛ اسحبها على طول الشريط لنقلها.",
   "Take %1 off the bar": "إزالة %1 من الشريط",
   "Middle": "في الوسط",
   "Show all": "إظهار الكل",
@@ -917,9 +915,7 @@
   "Theme: %1": "السمة: %1",
   "Switch": "تبديل",
   "Your desktop widgets, as they look there. Tap one on the lock to give it a shape and material of its own.": "أدوات سطح المكتب كما تظهر هناك. اضغط على إحداها في شاشة القفل لتمنحها شكلًا ومادة خاصة بها.",
-  "%1 pieces on screen. Tap one to add it or take it away; carry it on screen to place it.": "%1 قطع على الشاشة. انقر قطعة لإضافتها أو إزالتها؛ وحرّكها على الشاشة لتضعها في مكانها.",
   "+%1 more in Today": "+%1 أخرى في اليوم",
-  "1 piece on screen. Tap one to add it or take it away; carry it on screen to place it.": "قطعة واحدة على الشاشة. انقر قطعة لإضافتها أو إزالتها؛ وحرّكها على الشاشة لتضعها في مكانها.",
   "Clear everything?": "مسح كل شيء؟",
   "Copied “%1”, paste it anywhere to share it": "تم نسخ “%1”، الصقه في أي مكان لمشاركته",
   "Customize": "تخصيص",

@@ -1,8 +1,6 @@
 {
   "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.",
   "Arrange on the bar": "Arrange on the bar",
-  "%1 pieces on the bar. Tap one to add it or take it away; carry one along the bar to move it.": "%1 pieces on the bar. Tap one to add it or take it away; carry one along the bar to move it.",
-  "1 piece on the bar. Tap one to add it or take it away; carry one along the bar to move it.": "1 piece on the bar. Tap one to add it or take it away; carry one along the bar to move it.",
   "Take %1 off the bar": "Take %1 off the bar",
   "Middle": "Middle",
   "Show all": "Show all",
@@ -917,9 +915,7 @@
   "Theme: %1": "Theme: %1",
   "Switch": "Switch",
   "Your desktop widgets, as they look there. Tap one on the lock to give it a shape and material of its own.": "Your desktop widgets, as they look there. Tap one on the lock to give it a shape and material of its own.",
-  "%1 pieces on screen. Tap one to add it or take it away; carry it on screen to place it.": "%1 pieces on screen. Tap one to add it or take it away; carry it on screen to place it.",
   "+%1 more in Today": "+%1 more in Today",
-  "1 piece on screen. Tap one to add it or take it away; carry it on screen to place it.": "1 piece on screen. Tap one to add it or take it away; carry it on screen to place it.",
   "Clear everything?": "Clear everything?",
   "Copied “%1”, paste it anywhere to share it": "Copied “%1”, paste it anywhere to share it",
   "Customize": "Customize",

@@ -1,8 +1,6 @@
 {
   "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "Faites glisser chaque élément le long de la barre pour le déplacer. Pour le retirer, faites-le glisser hors de la barre ou cliquez sur son badge.",
   "Arrange on the bar": "Organiser sur la barre",
-  "%1 pieces on the bar. Tap one to add it or take it away; carry one along the bar to move it.": "%1 éléments sur la barre. Touchez-en un pour l'ajouter ou le retirer ; faites-le glisser le long de la barre pour le déplacer.",
-  "1 piece on the bar. Tap one to add it or take it away; carry one along the bar to move it.": "1 élément sur la barre. Touchez-le pour l'ajouter ou le retirer ; faites-le glisser le long de la barre pour le déplacer.",
   "Take %1 off the bar": "Retirer %1 de la barre",
   "Middle": "Milieu",
   "Show all": "Afficher tout",
@@ -917,9 +915,7 @@
   "Theme: %1": "Thème : %1",
   "Switch": "Basculer",
   "Your desktop widgets, as they look there. Tap one on the lock to give it a shape and material of its own.": "Vos widgets de bureau, tels qu'ils y apparaissent. Touchez-en un sur l'écran de verrouillage pour lui donner une forme et une matière propres.",
-  "%1 pieces on screen. Tap one to add it or take it away; carry it on screen to place it.": "%1 pièces à l'écran. Touchez-en une pour l'ajouter ou la retirer ; déplacez-la à l'écran pour la placer.",
   "+%1 more in Today": "+%1 de plus dans Aujourd'hui",
-  "1 piece on screen. Tap one to add it or take it away; carry it on screen to place it.": "1 pièce à l'écran. Touchez-en une pour l'ajouter ou la retirer ; déplacez-la à l'écran pour la placer.",
   "Clear everything?": "Tout effacer ?",
   "Copied “%1”, paste it anywhere to share it": "« %1 » copié, collez-le n'importe où pour le partager",
   "Customize": "Personnaliser",

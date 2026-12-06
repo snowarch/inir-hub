@@ -1,8 +1,6 @@
 {
   "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "Ziehe ein Element an die gewünschte Stelle auf der Leiste. Ziehe es von der Leiste weg oder klicke auf seine Plakette, um es zu entfernen.",
   "Arrange on the bar": "Auf der Leiste anordnen",
-  "%1 pieces on the bar. Tap one to add it or take it away; carry one along the bar to move it.": "%1 Teile auf der Leiste. Tippe auf eines, um es hinzuzufügen oder zu entfernen; ziehe eines entlang der Leiste, um es zu verschieben.",
-  "1 piece on the bar. Tap one to add it or take it away; carry one along the bar to move it.": "1 Teil auf der Leiste. Tippe darauf, um es hinzuzufügen oder zu entfernen; ziehe es entlang der Leiste, um es zu verschieben.",
   "Take %1 off the bar": "%1 von der Leiste entfernen",
   "Middle": "Mitte",
   "Show all": "Alle anzeigen",
@@ -917,9 +915,7 @@
   "Theme: %1": "Design: %1",
   "Switch": "Umschalten",
   "Your desktop widgets, as they look there. Tap one on the lock to give it a shape and material of its own.": "Deine Desktop-Widgets, so wie sie dort aussehen. Tippe auf dem Sperrbildschirm auf eines, um ihm eine eigene Form und ein eigenes Material zu geben.",
-  "%1 pieces on screen. Tap one to add it or take it away; carry it on screen to place it.": "%1 Teile auf dem Bildschirm. Tippe auf eines, um es hinzuzufügen oder zu entfernen; trage es über den Bildschirm, um es zu platzieren.",
   "+%1 more in Today": "+%1 weitere in Heute",
-  "1 piece on screen. Tap one to add it or take it away; carry it on screen to place it.": "1 Teil auf dem Bildschirm. Tippe auf eines, um es hinzuzufügen oder zu entfernen; trage es über den Bildschirm, um es zu platzieren.",
   "Clear everything?": "Alles löschen?",
   "Copied “%1”, paste it anywhere to share it": "„%1“ kopiert, füge es irgendwo ein, um es zu teilen",
   "Customize": "Anpassen",

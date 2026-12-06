@@ -12,175 +12,276 @@ import qs.modules.iris.components
 import qs.modules.iris.pieces
 import qs.modules.iris.frame
 import qs.modules.iris.settings
+import qs.modules.iris.state
 
-// Every piece iRiS can place, one tile each. A tile carries its own state: lit when the piece is on
-// screen. Tap to add or take it away; carry it on screen to place it.
 ColumnLayout {
     id: root
-
+    property string screenName: GlobalStates.focusedScreen?.name ?? ""
     readonly property real d: IrisStyle.density
-    // With a bar across the edge the pieces are the bar's: a tap puts one at the end of the bar, or takes it off.
     readonly property bool barred: { Config.revision; return IrisOptions.islandZoned() }
     readonly property var extras: root.barred ? IrisPieces.barOwn.filter(piece => piece.id !== "island").concat(IrisPieces.extras)
         : IrisPieces.extras.filter(extra => !IrisFrame.announcements.includes(extra.id))
     property int targetZone: 2
-    readonly property var groups: IrisPieces.barGroups.map(group => ({
-        label: group.label,
-        entries: root.extras.filter(piece => IrisPieces.barGroupOf(piece.id).id === group.id)
-    })).filter(group => group.entries.length > 0)
-
+    property string category: "all"
     readonly property bool upright: ["left", "right"].includes(String(Config.options?.iris?.bar?.position ?? "top"))
-    readonly property var zones: root.barred ? IrisOptions.barZones() : [[], [], []]
-    readonly property var placed: [].concat(...root.zones)
-    readonly property int onCount: {
-        Config.revision
-        return root.barred ? root.placed.filter(id => id !== "island" && id !== "|").length : root.extras.filter(extra => root.isOn(extra.id)).length
+    readonly property var zones: root.barred ? IrisOptions.barZonesFor(root.screenName) : [[], [], []]
+    readonly property var placed: root.barred ? [].concat(...root.zones).filter(id => id !== "|")
+        : root.extras.filter(piece => root.isOn(piece.id)).map(piece => piece.id)
+    readonly property var zoneNames: root.upright ? ["Top", "Middle", "Bottom"] : ["Left", "Centre", "Right"]
+    readonly property var filtered: {
+        const query = search.text.trim().toLowerCase()
+        return root.extras.filter(piece => (root.category === "all" || IrisPieces.barGroupOf(piece.id).id === root.category)
+            && (!query || [piece.label, Translation.tr(piece.label), piece.description, Translation.tr(piece.description ?? ""), ...(piece.keywords ?? [])]
+                .some(value => String(value ?? "").toLowerCase().includes(query))))
     }
     function isOn(id: string): bool {
         if (root.barred) return root.placed.some(instance => IrisPieces.barKind(instance) === id)
         return Config.options?.iris?.bubbles?.extras?.[id]?.enable ?? false
     }
-    function toggle(id: string): void {
+    function add(id: string): void {
         if (root.barred) {
-            if (IrisPieces.repeatable(id)) {
-                const zones = IrisOptions.barZones()
-                const placed = zones.reduce((all, zone) => all.concat(zone), [])
-                zones[root.targetZone].push(IrisPieces.nextBarId(id, placed))
-                IrisOptions.setBarZones(zones)
-                return
-            }
-            const next = IrisOptions.barZones().map(zone => zone.filter(kind => kind !== id))
-            if (!root.isOn(id)) next[root.targetZone].push(id)
-            IrisOptions.setBarZones(next)
-            return
-        }
-        Config.setNestedValue("iris.bubbles.extras." + id + ".enable", !root.isOn(id))
+            const next = IrisOptions.barZonesFor(root.screenName)
+            if (!IrisPieces.repeatable(id) && next.some(zone => zone.includes(id))) return
+            next[root.targetZone].push(IrisPieces.nextBarId(id, [].concat(...next)))
+            IrisOptions.setBarZonesFor(next, root.screenName)
+        } else Config.setNestedValue("iris.bubbles.extras." + id + ".enable", true)
+    }
+    function remove(id: string): void {
+        if (id === "island") return
+        if (root.barred) IrisOptions.moveBarPiece(id, -1, "", root.screenName)
+        else Config.setNestedValue("iris.bubbles.extras." + id + ".enable", false)
+    }
+    property string pendingInspection: ""
+    Timer {
+        id: inspectLater
+        interval: 0
+        onTriggered: IrisState.editSelection = (root.barred ? "bar:" : "extra-") + root.pendingInspection
+    }
+    function inspect(id: string): void {
+        root.pendingInspection = id
+        inspectLater.restart()
     }
 
-    spacing: Math.round(10 * root.d)
-
-    IrisText {
+    spacing: Math.round(14 * root.d)
+    RowLayout {
         Layout.fillWidth: true
-        text: root.barred ? (root.onCount === 1 ? Translation.tr("1 piece on the bar. Tap one to add it or take it away; carry one along the bar to move it.")
-                : Translation.tr("%1 pieces on the bar. Tap one to add it or take it away; carry one along the bar to move it.").arg(root.onCount))
-            : root.onCount === 1 ? Translation.tr("1 piece on screen. Tap one to add it or take it away; carry it on screen to place it.")
-            : Translation.tr("%1 pieces on screen. Tap one to add it or take it away; carry it on screen to place it.").arg(root.onCount)
-        color: IrisStyle.textSecondary
-        font.pixelSize: IrisStyle.typeMeta
-        wrapMode: Text.WordWrap
-    }
-
-    IrisSegmented {
-        Layout.fillWidth: true
-        visible: root.barred
-        options: (root.upright ? ["Top", "Middle", "Bottom"] : ["Left", "Centre", "Right"]).map((label, value) => ({ label: label, value: value }))
-        current: root.targetZone
-        accessibleName: Translation.tr("Zones")
-        onPicked: value => root.targetZone = Number(value)
-    }
-
-    Repeater {
-        model: root.groups
-        ColumnLayout {
-            id: section
-            required property var modelData
+        IrisText {
             Layout.fillWidth: true
+            text: Translation.tr("Pieces")
+            role: IrisText.Display
+            font.pixelSize: IrisStyle.typeTitleL
+        }
+        IrisText {
+            text: Translation.tr("On screen") + " · " + root.placed.length
+            role: IrisText.Meta
+        }
+    }
+    IrisPlate {
+        Layout.fillWidth: true
+        implicitHeight: arrangement.implicitHeight + Math.round(20 * root.d)
+        radius: IrisStyle.radiusTile
+        color: IrisStyle.fillQuiet
+        ColumnLayout {
+            id: arrangement
+            anchors.fill: parent
+            anchors.margins: Math.round(10 * root.d)
             spacing: Math.round(8 * root.d)
             IrisText {
                 Layout.fillWidth: true
-                Layout.leftMargin: Math.round(4 * root.d)
-                text: Translation.tr(section.modelData.label)
+                text: Translation.tr(root.barred ? "Placement" : "On screen")
                 role: IrisText.Name
                 font.weight: IrisStyle.weight(Font.DemiBold)
             }
             GridLayout {
-                id: grid
                 Layout.fillWidth: true
-                readonly property real cell: Math.round(208 * root.d)
-                columns: Math.max(1, Math.min(3, Math.floor((width + columnSpacing) / (grid.cell + columnSpacing))))
-                columnSpacing: Math.round(8 * root.d)
-                rowSpacing: Math.round(8 * root.d)
-
+                columns: root.barred && width >= 360 * root.d ? 3 : 1
+                columnSpacing: Math.round(6 * root.d)
+                rowSpacing: Math.round(6 * root.d)
                 Repeater {
-                    model: section.modelData.entries
-                    Item {
-                        id: tile
-                        required property var modelData
-                        readonly property bool on: { Config.revision; return root.isOn(tile.modelData.id) }
-                        readonly property bool repeatable: root.barred && IrisPieces.repeatable(tile.modelData.id)
-                        readonly property int copies: root.barred ? root.placed.filter(id => IrisPieces.barKind(id) === tile.modelData.id).length : 0
-                        readonly property bool ready: root.barred || IrisPieces.available(tile.modelData.id)
+                    model: root.barred ? root.zoneNames : ["On screen"]
+                    ColumnLayout {
+                        id: zone
+                        required property int index
+                        required property string modelData
+                        readonly property var instances: root.barred ? root.zones[zone.index].filter(id => id !== "|") : root.placed
                         Layout.fillWidth: true
-                        readonly property var reason: root.barred || !tile.ready ? IrisOptions.barPieceWhy(tile.modelData.id)
-                            : { say: "", waits: false }
-                        Layout.preferredHeight: Math.max(Math.round(62 * root.d), content.implicitHeight + Math.round(18 * root.d))
-                        IrisButton {
-                            id: area
-                            anchors.fill: parent
-                            selected: tile.on
-                            enabled: tile.ready
-                            quiet: false
-                            buttonRadius: area.skinned ? 0 : area.synth ? IrisStyle.synthKeyRadius : IrisStyle.radiusTile
-                            buttonRadiusPressed: buttonRadius
-                            pressScaleEnabled: false
-                            gloss: tile.on && area.gel
-                            Binding { target: area; property: "colBackground"; when: area.look === "apple" && !area.skinned; value: IrisStyle.fillQuiet }
-                            Binding { target: area; property: "colBackgroundHover"; when: area.look === "apple" && !area.skinned; value: IrisStyle.fillHover }
-                            readonly property bool reversed: tile.on && (area.prism || area.nothing && IrisStyle.invertSelection || area.skinned && IrisStyle.plateSelection)
-                            Accessible.role: tile.repeatable ? Accessible.Button : Accessible.CheckBox
-                            Accessible.name: tile.repeatable ? Translation.tr("Add %1").arg(Translation.tr(tile.modelData.label)) : Translation.tr(tile.modelData.label)
-                            Accessible.description: Translation.tr(tile.reason.say)
-                            Accessible.checked: !tile.repeatable && tile.on
-                            onClicked: root.toggle(tile.modelData.id)
+                        Layout.alignment: Qt.AlignTop
+                        spacing: Math.round(5 * root.d)
+                        IrisChip {
+                            Layout.fillWidth: true
+                            visible: root.barred
+                            label: Translation.tr(zone.modelData) + " · " + zone.instances.length
+                            selected: root.targetZone === zone.index
+                            quiet: !selected
+                            onClicked: root.targetZone = zone.index
                         }
-                        RowLayout {
-                            id: content
-                            anchors.fill: parent
-                            anchors.margins: Math.round(9 * root.d)
-                            spacing: Math.round(8 * root.d)
-                            IrisPlate {
-                                Layout.preferredWidth: Math.round(32 * root.d)
-                                Layout.preferredHeight: width
-                                radius: IrisStyle.iconRadius(width)
-                                color: area.reversed ? "transparent" : tile.on ? IrisStyle.tintFillHover(IrisStyle.accent) : IrisStyle.fillQuiet
-                                MaterialSymbol {
-                                    anchors.centerIn: parent
-                                    text: IrisPieces.listGlyph(tile.modelData.id)
-                                    fill: tile.on ? 1 : 0
-                                    iconSize: Math.round(19 * root.d)
-                                    color: area.reversed ? area.foreground : tile.on ? IrisStyle.accent : IrisStyle.text
+                        Flow {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: Math.max(Math.round(30 * root.d), implicitHeight)
+                            spacing: Math.round(4 * root.d)
+                            Repeater {
+                                model: zone.instances
+                                IrisChip {
+                                    required property string modelData
+                                    glyph: IrisPieces.listGlyph(modelData)
+                                    label: Translation.tr(IrisPieces.barLabel(modelData))
+                                    labelCap: Math.round(146 * root.d)
+                                    width: Math.min(implicitWidth, Math.max(0, parent.width))
+                                    quiet: true
+                                    onClicked: root.inspect(modelData)
                                 }
                             }
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: Math.round(2 * root.d)
-                                IrisText {
-                                    Layout.fillWidth: true
-                                    text: Translation.tr(tile.modelData.label) + (tile.repeatable && tile.copies > 0 ? " · " + tile.copies : "")
-                                    role: IrisText.Name
-                                    color: area.reversed ? area.foreground : IrisStyle.text
-                                    font.pixelSize: IrisStyle.typeMeta
-                                    wrapMode: Text.WordWrap
-                                }
-                                IrisText {
-                                    Layout.fillWidth: true
-                                    visible: tile.reason.say.length > 0
-                                    text: Translation.tr(tile.reason.say)
-                                    color: area.reversed ? IrisStyle.secondaryOf(area.foreground) : IrisStyle.textSecondary
-                                    font.pixelSize: IrisStyle.typeFootnote
-                                    wrapMode: Text.WordWrap
-                                }
+                            IrisChip {
+                                visible: root.barred && zone.instances.length === 0
+                                glyph: "add"
+                                label: Translation.tr("Add")
+                                quiet: true
+                                onClicked: { root.targetZone = zone.index; search.forceActiveFocus() }
                             }
-                            MaterialSymbol {
-                                visible: tile.ready
-                                text: tile.repeatable || !tile.on ? "add" : area.buttonHovered ? "remove" : "check"
-                                iconSize: Math.round(15 * root.d)
-                                color: area.reversed ? area.foreground : tile.on ? IrisStyle.accent : IrisStyle.textTertiary
+                            IrisText {
+                                visible: !root.barred && zone.instances.length === 0
+                                text: Translation.tr("No results")
+                                role: IrisText.Meta
                             }
                         }
                     }
                 }
             }
         }
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Math.round(6 * root.d)
+        IrisField {
+            id: search
+            Layout.fillWidth: true
+            implicitHeight: Math.round(38 * root.d)
+            placeholderText: Translation.tr("Search")
+            Accessible.name: placeholderText
+            font.pixelSize: IrisStyle.typeLabel
+        }
+        IrisIconButton {
+            visible: search.text.length > 0
+            materialIcon: "close"
+            Accessible.name: Translation.tr("Clear")
+            onClicked: search.clear()
+        }
+    }
+    Flow {
+        Layout.fillWidth: true
+        Layout.preferredHeight: implicitHeight
+        spacing: Math.round(5 * root.d)
+        Repeater {
+            model: [{ id: "all", label: "All" }].concat(IrisPieces.barGroups)
+            IrisChip {
+                required property var modelData
+                label: Translation.tr(modelData.label)
+                selected: root.category === modelData.id
+                quiet: !selected
+                onClicked: root.category = modelData.id
+            }
+        }
+    }
+    GridLayout {
+        id: catalog
+        Layout.fillWidth: true
+        columns: width >= 490 * root.d ? 2 : 1
+        columnSpacing: Math.round(8 * root.d)
+        rowSpacing: Math.round(8 * root.d)
+        Repeater {
+            model: root.filtered
+            Item {
+                id: tile
+                required property var modelData
+                readonly property var instances: root.placed.filter(id => IrisPieces.barKind(id) === tile.modelData.id)
+                readonly property bool on: tile.instances.length > 0
+                readonly property bool repeatable: root.barred && IrisPieces.repeatable(tile.modelData.id)
+                readonly property bool ready: root.barred || IrisPieces.available(tile.modelData.id)
+                readonly property var reason: root.barred || !tile.ready ? IrisOptions.barPieceWhy(tile.modelData.id) : { say: "", waits: false }
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                Layout.preferredHeight: Math.max(Math.round(84 * root.d), tileContent.implicitHeight + Math.round(20 * root.d))
+                IrisPlate {
+                    anchors.fill: parent
+                    color: IrisStyle.fillQuiet
+                    radius: IrisStyle.radiusTile
+                }
+                RowLayout {
+                    id: tileContent
+                    anchors.fill: parent
+                    anchors.margins: Math.round(10 * root.d)
+                    spacing: Math.round(9 * root.d)
+                    IrisPlate {
+                        Layout.preferredWidth: Math.round(46 * root.d)
+                        Layout.preferredHeight: width
+                        radius: IrisStyle.iconRadius(width)
+                        color: tile.on ? IrisStyle.tintFill(IrisStyle.accent) : IrisStyle.fillHover
+                        lit: tile.on
+                        MaterialSymbol {
+                            anchors.centerIn: parent
+                            text: IrisPieces.listGlyph(tile.modelData.id)
+                            iconSize: Math.round(25 * root.d)
+                            color: tile.on ? IrisStyle.accent : IrisStyle.text
+                            fill: tile.on ? 1 : 0
+                        }
+                    }
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        spacing: Math.round(3 * root.d)
+                        IrisText {
+                            Layout.fillWidth: true
+                            text: Translation.tr(tile.modelData.label)
+                            role: IrisText.Name
+                            font.weight: IrisStyle.weight(Font.DemiBold)
+                            wrapMode: Text.WordWrap
+                        }
+                        IrisText {
+                            Layout.fillWidth: true
+                            visible: text.length > 0
+                            text: Translation.tr(tile.reason.say || (tile.modelData.description === tile.modelData.label ? "" : tile.modelData.description) || "")
+                            role: IrisText.Meta
+                            wrapMode: Text.WordWrap
+                            maximumLineCount: 3
+                            elide: Text.ElideRight
+                        }
+                        IrisText {
+                            Layout.fillWidth: true
+                            visible: tile.on
+                            text: root.barred ? root.zones.map((zone, i) => ({ name: root.zoneNames[i], count: zone.filter(id => tile.instances.includes(id)).length })).filter(zone => zone.count > 0).map(zone => Translation.tr(zone.name) + (zone.count > 1 ? " ×" + zone.count : "")).join(" · ")
+                                : Translation.tr("Added")
+                            color: IrisStyle.accent
+                            font.pixelSize: IrisStyle.typeFootnote
+                            elide: Text.ElideRight
+                        }
+                    }
+                    ColumnLayout {
+                        spacing: Math.round(5 * root.d)
+                        IrisIconButton {
+                            materialIcon: tile.on && !tile.repeatable ? "tune" : "add"
+                            selected: tile.on && !tile.repeatable
+                            enabled: tile.ready || tile.on
+                            Accessible.name: tile.on && !tile.repeatable ? Translation.tr("Edit") : Translation.tr("Add %1").arg(Translation.tr(tile.modelData.label))
+                            tooltip: Accessible.name
+                            onClicked: tile.on && !tile.repeatable ? root.inspect(tile.instances[0]) : root.add(tile.modelData.id)
+                        }
+                        IrisIconButton {
+                            visible: tile.on && !tile.repeatable
+                            materialIcon: "remove"
+                            Accessible.name: Translation.tr("Remove") + " " + Translation.tr(tile.modelData.label)
+                            tooltip: Accessible.name
+                            onClicked: root.remove(tile.instances[0])
+                        }
+                    }
+                }
+            }
+        }
+    }
+    IrisText {
+        Layout.fillWidth: true
+        visible: root.filtered.length === 0
+        text: Translation.tr("No results")
+        horizontalAlignment: Text.AlignHCenter
+        role: IrisText.Meta
     }
 }
