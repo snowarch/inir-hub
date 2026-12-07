@@ -29,7 +29,7 @@ WSettingsPage {
     readonly property string sort: Config.options?.hub?.sort ?? "popular"
     readonly property bool grid: (Config.options?.hub?.view ?? "list") === "grid"
     readonly property var shown: Hub.sorted(Hub.items.filter(item => Hub.matches(item, root.kind, root.query, root.filter === "installed")
-        && (root.filter !== "updates" || Hub.stateOf(item) === "update")), root.sort)
+        && (root.filter !== "updates" || (Hub.stateOf(item) === "update" || Boolean(item.reachReview)))), root.sort)
     readonly property var listed: root.shown.slice(0, root.shownCount)
     readonly property var opened: root.openId.length > 0 ? Hub.find(root.openId) : null
     readonly property bool hasStats: Hub.items.some(item => item.downloads !== undefined || Hub.votes(item) > 0)
@@ -58,6 +58,8 @@ WSettingsPage {
     onSortChanged: root.shownCount = 40
 
     function actionOf(item: var): var {
+        if (typeof Hub.reviewOf === "function" && Hub.reviewOf(item) && !Hub.busy[item.id])
+            return { text: Translation.tr("Review update"), accent: true, run: () => root.openId = item.id }
         switch (Hub.stateOf(item)) {
         case "installing": return { text: Translation.tr("Installing…"), busy: true }
         case "updating": return { text: Translation.tr("Updating…"), busy: true }
@@ -66,6 +68,7 @@ WSettingsPage {
         case "pulled": return { text: Translation.tr("Remove"), run: () => Hub.remove(item.id) }
         case "blocked": return { text: Translation.tr("Pulled") }
         case "update": return { text: Translation.tr("Update"), accent: true, run: () => Hub.update(item.id) }
+        case "offline": return { text: Translation.tr("Offline") }
         case "conflict": return { text: Translation.tr("Name taken") }
         case "incompatible": return { text: Translation.tr("Needs iNiR %1").arg(item.minInir) }
         case "get": return { text: Translation.tr("Get"), accent: true, run: () => Hub.install(item.id) }
@@ -144,8 +147,8 @@ WSettingsPage {
             }
         }
         WButton {
-            visible: Hub.updates > 0
-            text: Translation.tr("Update all (%1)").arg(Hub.updates)
+            visible: (Hub.readyUpdates ?? Hub.updates) > 0
+            text: Translation.tr("Update all (%1)").arg(Hub.readyUpdates ?? Hub.updates)
             colBackground: Looks.colors.accent
             colBackgroundHover: Looks.colors.accentHover
             colForeground: Looks.colors.accentFg
@@ -772,6 +775,7 @@ WSettingsPage {
     component ItemPage: ColumnLayout {
         id: page
         property var item
+        readonly property var review: typeof Hub.reviewOf === "function" ? Hub.reviewOf(page.item) : null
         spacing: Looks.dp(12)
 
         WBorderlessButton {
@@ -782,6 +786,24 @@ WSettingsPage {
                 WText { text: Translation.tr("Hub"); font.pixelSize: Looks.font.pixelSize.normal }
             }
             onClicked: root.openId = ""
+        }
+
+        WSettingsCard {
+            visible: page.review !== null
+            title: Translation.tr("Review update")
+            icon: "shield"
+            WText {
+                Layout.fillWidth: true
+                text: typeof Hub.reviewText === "function" ? Hub.reviewText(page.item) : ""
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+            }
+            WButton {
+                visible: Boolean(page.review?.token)
+                enabled: !Hub.busy[page.item?.id]
+                text: Translation.tr("Approve update")
+                onClicked: Hub.approveUpdate(page.item)
+            }
         }
 
         WSettingsInfoBar {
@@ -852,6 +874,7 @@ WSettingsPage {
                         Layout.topMargin: Looks.dp(10)
                         spacing: Looks.dp(8)
                         ActionButton {
+                            visible: page.review === null
                             item: page.item
                         }
                         WBorderedButton {

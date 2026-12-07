@@ -21,7 +21,7 @@ Item {
     readonly property string order: Config.options?.hub?.sort ?? "popular"
     readonly property bool browsing: !root.openId.length && !root.sourcesOpen
     readonly property var filtered: root.browsing ? Hub.sorted(Hub.items.filter(item => Hub.matches(item, root.kind, root.query, root.filter === "installed")
-        && (root.filter !== "updates" || Hub.stateOf(item) === "update")), root.order) : []
+        && (root.filter !== "updates" || (Hub.stateOf(item) === "update" || Boolean(item.reachReview)))), root.order) : []
     readonly property var listed: root.filtered.slice(root.offset, root.offset + root.pageSize)
     readonly property real contentY: pane.item?.contentY ?? 0
     property real shelfY: 0
@@ -83,12 +83,15 @@ Item {
         return ({ widget: "widgets", theme: "palette", "iris-theme": "palette", webapp: "globe", component: "extension", design: "edit", family: "desktop" })[kind] ?? "extension"
     }
     function stateLabel(item: var): string {
+        if (typeof Hub.reviewOf === "function" && Hub.reviewOf(item) && !Hub.busy[item.id])
+            return Translation.tr("Review update")
         switch (Hub.stateOf(item)) {
         case "installing": return Translation.tr("Installing…")
         case "updating": return Translation.tr("Updating…")
         case "removing": return Translation.tr("Removing…")
         case "failed": return Translation.tr("Try again")
         case "pulled": case "blocked": return Translation.tr("Pulled")
+        case "offline": return Translation.tr("Offline")
         case "conflict": return Translation.tr("Name taken")
         case "incompatible": return Translation.tr("Needs iNiR %1").arg(item.minInir)
         case "update": return Translation.tr("Update")
@@ -181,8 +184,8 @@ Item {
                     onClicked: root.host.openMenu(orders, orderKey)
                 }
                 NButton {
-                    visible: Hub.updates > 0
-                    label: Translation.tr("Update all (%1)").arg(Hub.updates)
+                    visible: (Hub.readyUpdates ?? Hub.updates) > 0
+                    label: Translation.tr("Update all (%1)").arg(Hub.readyUpdates ?? Hub.updates)
                     icon: "download"
                     onClicked: Hub.updateAll()
                 }

@@ -13,6 +13,7 @@ NScroller {
     signal backRequested()
     readonly property var entry: Hub.find(root.itemId)
     readonly property string itemState: root.entry ? Hub.stateOf(root.entry) : ""
+    readonly property var review: typeof Hub.reviewOf === "function" ? Hub.reviewOf(root.entry) : null
     readonly property bool busy: ["installing", "updating", "removing"].includes(root.itemState)
     readonly property string failure: String(Hub.failures[root.itemId] ?? "")
     readonly property var authors: typeof Hub.authorLinks === "function" ? Hub.authorLinks(root.entry) : []
@@ -39,6 +40,7 @@ NScroller {
         case "failed": return { label: Translation.tr("Try again"), icon: "restart", run: () => root.entry.installed ? Hub.update(root.itemId) : Hub.install(root.itemId) }
         case "pulled": return { label: Translation.tr("Remove"), icon: "trash", run: () => Hub.remove(root.itemId) }
         case "blocked": return { label: Translation.tr("Pulled"), icon: "warning" }
+        case "offline": return { label: Translation.tr("Offline"), icon: "warning" }
         case "conflict": return { label: Translation.tr("Name taken"), icon: "warning" }
         case "incompatible": return { label: Translation.tr("Needs iNiR %1").arg(root.entry.minInir), icon: "info" }
         case "active": return { label: Translation.tr("In use"), icon: "check" }
@@ -126,10 +128,31 @@ NScroller {
             wrapMode: Text.Wrap
             elide: Text.ElideNone
         }
+        Column {
+            width: parent.width
+            visible: root.review !== null
+            spacing: NihilStyle.s(8)
+            NText {
+                width: parent.width
+                text: typeof Hub.reviewText === "function" ? Hub.reviewText(root.entry) : ""
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                elide: Text.ElideNone
+            }
+            NButton {
+                visible: Boolean(root.review?.token)
+                enabled: !root.busy
+                label: Translation.tr("Approve update")
+                icon: "shield"
+                highlighted: true
+                onClicked: Hub.approveUpdate(root.entry)
+            }
+        }
         Flow {
             width: parent.width
             spacing: NihilStyle.s(8)
             NButton {
+                visible: root.review === null
                 label: root.action.label
                 icon: root.action.icon
                 enabled: Boolean(root.action.run) && !root.busy
