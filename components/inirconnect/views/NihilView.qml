@@ -14,8 +14,9 @@ Item {
     property bool windowed: false
     property bool open: false
     readonly property alias frame: surfaceFrame
+    readonly property bool windowTransparent: true
     readonly property Region blurRegion: glassPane.region
-    readonly property bool blurActive: !root.windowed && NihilStyle.nativeBlurAvailable && fold.blurs
+    readonly property bool blurActive: NihilStyle.nativeBlurAvailable && (root.windowed ? root.open : fold.blurs)
 
     readonly property real d: ConnectStyle.density
     readonly property real availW: root.width > 0 ? root.width : (root.QsWindow.window?.screen?.width ?? 1920)
@@ -129,15 +130,16 @@ Item {
 
         NGlass {
             id: glassPane
-            visible: !root.windowed && surfaceFrame.reach > 0.005
-            width: surfaceFrame.across ? Math.round(surfaceFrame.width * surfaceFrame.reach) : surfaceFrame.width
-            height: surfaceFrame.across ? surfaceFrame.height : Math.round(surfaceFrame.height * surfaceFrame.reach)
-            x: root.barEdge === "right" ? surfaceFrame.width - width : 0
-            y: root.barEdge === "bottom" ? surfaceFrame.height - height : 0
-            radius: NihilStyle.radiusPanel
+            visible: root.windowed ? root.open : surfaceFrame.reach > 0.005
+            width: root.windowed ? surfaceFrame.width : (surfaceFrame.across ? Math.round(surfaceFrame.width * surfaceFrame.reach) : surfaceFrame.width)
+            height: root.windowed ? surfaceFrame.height : (surfaceFrame.across ? surfaceFrame.height : Math.round(surfaceFrame.height * surfaceFrame.reach))
+            x: root.windowed ? 0 : (root.barEdge === "right" ? surfaceFrame.width - width : 0)
+            y: root.windowed ? 0 : (root.barEdge === "bottom" ? surfaceFrame.height - height : 0)
+            radius: root.windowed ? 0 : NihilStyle.radiusPanel
+            shadow: root.windowed ? 0 : 1
             followPointer: true
             blurArea: "panels"
-            blurred: fold.blurs
+            blurred: root.windowed ? root.open : fold.blurs
         }
 
         MouseArea {

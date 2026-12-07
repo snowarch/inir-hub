@@ -7,7 +7,7 @@ every family, on niri.
 ## Open it
 
 - App launcher: **Display Projection**.
-- Niri keybind: `Mod+P { spawn "inir" "display-projection" "toggle"; }`
+- Niri keybind: `Mod+P repeat=false { spawn "env" "INIR_NO_CLI=1" "inir" "display-projection" "toggle"; }`. `INIR_NO_CLI=1` sends the call through inir's own launcher: started from a niri keybind, inir-cli 0.2.22 answers without reaching the shell, so the card never opened. `repeat=false` keeps a held key from opening and closing it again and again.
 - Close it with its × button, Escape, or a click beside the card.
 
 ## The four modes

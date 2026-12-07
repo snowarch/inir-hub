@@ -73,7 +73,13 @@ Scope {
             id: floatWin
             title: "iNiR AndroidConnect"
             Binding { target: floatWin; property: "visible"; value: AndroidState.open }
-            color: ConnectStyle.surface
+            surfaceFormat: ({ opaque: false })
+            color: root.activeFamily === "nihil" || (floatWin.viewItem?.windowTransparent ?? false)
+                ? "transparent"
+                : ConnectStyle.surface
+            BackgroundEffect.blurRegion: CompositorService.blurRegions && (floatWin.viewItem?.blurActive ?? false)
+                ? (floatWin.viewItem?.blurRegion ?? null)
+                : null
 
             readonly property Item viewItem: windowLoader.item
             readonly property real contentW: AndroidState.panelTargetWidth

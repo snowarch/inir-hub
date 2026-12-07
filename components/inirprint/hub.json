@@ -1,0 +1,34 @@
+{
+    "$schema": "../../schema/hub.schema.json",
+    "version": "1.0.0",
+    "changes": {
+        "1.0.0": [
+            "Initial release: native CUPS/IPP printer manager and SANE scanner dashboard for iNiR",
+            "Multi-brand driver advisor, live USB/network auto-watch, PolicyKit admin, and CUPS printer pools",
+            "Drag-and-drop multi-file printing, saved print presets, clipboard print, and minimal iNiR test PDF",
+            "SANE scanner with 75 DPI preview, multi-page PDF, optional Tesseract OCR, and auto-failover",
+            "Real IPP/SNMP ink and page counters, RFC 8011/SNMP hardware alerts, and optional floating pill",
+            "Native 4-family support (NiHiL, iRiS, Material ii, Waffle) with English and Spanish translations"
+        ]
+    },
+    "summary": "CUPS printers, live queues, ink levels, driver setup and quick scan",
+    "description": "Manage local and network CUPS printers from iNiR: live IPP status and ink levels, print queue control, PPD options, USB/mDNS printer discovery via cups-pk-helper, test pages, file printing, and quick SANE scanner access.",
+    "authors": [
+        "LATAR-web"
+    ],
+    "license": "MIT",
+    "tags": [
+        "printers",
+        "cups",
+        "ipp",
+        "scanner",
+        "hardware"
+    ],
+    "permissions": [
+        "process",
+        "files"
+    ],
+    "minInir": "2.33.0",
+    "provides": "modules/inirprint",
+    "preview": "preview.webp"
+}

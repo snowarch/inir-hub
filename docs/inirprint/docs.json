@@ -1,0 +1,13 @@
+{
+	"id": "inirprint",
+	"edit": "https://github.com/snowarch/inir-hub/edit/main/docs/inirprint/",
+	"order": 26,
+	"groups": [
+		{
+			"label": "Components",
+			"pages": [
+				"INIRPRINT"
+			]
+		}
+	]
+}

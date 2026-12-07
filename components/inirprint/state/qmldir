@@ -1,0 +1,4 @@
+singleton PrinterStyle 1.0 PrinterStyle.qml
+singleton PrinterState 1.0 PrinterState.qml
+PrinterActions 1.0 PrinterActions.qml
+ScannerActions 1.0 ScannerActions.qml
