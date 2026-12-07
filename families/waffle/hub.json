@@ -1,7 +1,8 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.34.53",
+    "version": "2.34.54",
     "changes": {
+    "2.34.54": ["Share common Settings translations with the base."],
     "2.34.53": ["Open an individual Hub item from the CLI, including when Settings is already open."],
     "2.34.52": ["Open author profiles, browse item-specific issues, report a bug or suggest an improvement directly from the Hub."],
     "2.34.51": ["Release closed cached panels under system memory pressure, preserving warm reopening when memory is available."],
