@@ -74,7 +74,7 @@ WSettingsPage {
     }
 
     WSettingsCard {
-        visible: CompositorConfig.outputs.length > 0
+        visible: CompositorConfig.outputs.length > 0 && !CompositorConfig.jayActive
         WDisplayArrangement { Layout.fillWidth: true }
     }
 
@@ -83,7 +83,14 @@ WSettingsPage {
         title: CompositorConfig.screenName(root.out)
 
         WSettingsDropdown {
-            visible: root.several
+            visible: root.several && CompositorConfig.jayActive
+            label: Translation.tr("Screen")
+            options: root.picks("screen")
+            currentValue: root.out?.name ?? ""
+            onSelected: newValue => CompositorConfig.selectedOutput = newValue
+        }
+        WSettingsDropdown {
+            visible: root.several && root.shows("arrange")
             label: Translation.tr("Position")
             options: root.picks("place")
             currentValue: { CompositorConfig.revision; return root.out ? CompositorConfig.placeOf(root.out, CompositorConfig.neighbour(root.out)) : "" }
@@ -138,6 +145,15 @@ WSettingsPage {
         visible: CompositorSettingRows.of("Colour").length > 0
         Repeater {
             model: ScriptModel { values: CompositorSettingRows.of("Colour"); objectProp: "key" }
+            WCompositorRow {}
+        }
+    }
+
+    WSettingsCard {
+        title: Translation.tr("Graphics")
+        visible: CompositorSettingRows.of("Graphics").length > 0
+        Repeater {
+            model: ScriptModel { values: CompositorSettingRows.of("Graphics"); objectProp: "key" }
             WCompositorRow {}
         }
     }

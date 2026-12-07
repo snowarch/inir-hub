@@ -51,3 +51,7 @@ between groups.
 **Waffle Settings › Personalization › Themes** picks the colour theme. Waffle keeps its own layouts. With **Take style from Material**
 on (the default) it also wears Material's global style (Aurora or Liquid glass, Angel, Editorial type...) and its transparency,
 chosen right below. Switch it off and Waffle is plain Fluent whatever Material uses. Colours follow the wallpaper unless you pick a theme: [Colours and themes](THEMING_PRESETS.md).
+
+## Jay compositor
+
+On Jay, Settings exposes supported window, input and graphics configuration through the family’s native controls. Graphics options are global defaults; individual monitor and device overrides still belong to Jay’s Control Center. Settings preserves existing TOML rules and shortcuts. Changes take effect on Jay’s reload; options that require a new login are marked in their descriptions.
