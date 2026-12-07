@@ -32,7 +32,7 @@ NScroller {
             readonly property var definition: root.sections[section.modelData] ?? ({ rows: [] })
             readonly property bool screens: section.definition.screenPicker === true
             readonly property var rows: root.host.sectionRows(section.definition, section.modelData, root.sections, root.leadsWithLight)
-            visible: section.rows.length > 0
+            visible: section.rows.length > 0 || (section.screens && CompositorConfig.jayActive && CompositorConfig.error.length > 0)
             width: root.innerWidth
             spacing: NihilStyle.s(10)
 
@@ -61,6 +61,13 @@ NScroller {
                         onClicked: CompositorConfig.applyDisplay("screen", modelData.name)
                     }
                 }
+            }
+
+            NText {
+                visible: section.screens && CompositorConfig.jayActive && CompositorConfig.error.length > 0
+                width: section.width
+                text: CompositorConfig.error
+                wrapMode: Text.WordWrap
             }
 
             // A screen change that may have left nothing to see goes back by itself unless it is kept.
