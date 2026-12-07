@@ -135,9 +135,8 @@ Item {
     // An auto-hidden Island or Dock that stays up on an empty workspace keeps its edge out of the room.
     readonly property bool workspaceEmpty: {
         const out = root.screen?.name ?? ""
-        if (root.windowed || out === "" || !CompositorService.isNiri) return false
-        const active = (NiriService.allWorkspaces ?? []).find(ws => ws.output === out && ws.is_active)
-        return active !== undefined && !(NiriService.windows ?? []).some(w => w.workspace_id === active.id)
+        if (root.windowed || out === "") return false
+        return CompositorService.workspaceEmptyOnOutput(out)
     }
     // The overlay's free box: clear of the band, the Island, the Dock and the pieces on their edges.
     readonly property var room: {

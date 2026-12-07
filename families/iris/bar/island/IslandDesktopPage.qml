@@ -183,6 +183,7 @@ ColumnLayout {
         ? (NiriService.allWorkspaces ?? []).filter(ws => ws.output === page.island.targetScreen?.name) : []
     readonly property var activeWorkspace: page.workspaces.find(ws => ws.is_active) ?? null
     readonly property var focusedWindow: {
+        if (CompositorService.isJay) return CompositorService.activeWindowOnOutput(page.island.targetScreen?.name ?? "")
         const ws = page.activeWorkspace
         if (!ws) return null
         const onWorkspace = (NiriService.windows ?? []).filter(w => w.workspace_id === ws.id)
@@ -586,7 +587,7 @@ ColumnLayout {
                 ? (String(page.activeWorkspace.name ?? "").length > 0
                     ? page.activeWorkspace.name
                     : Translation.tr("Workspace %1").arg(page.activeWorkspace.idx))
-                : ""
+                : CompositorService.isJay ? String(page.focusedWindow?.workspace ?? "") : ""
             readonly property var entry: AppSearch.lookupDesktopEntry(page.focusedWindow?.app_id ?? "")
 
             Item {

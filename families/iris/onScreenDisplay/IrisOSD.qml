@@ -33,7 +33,7 @@ Scope {
         live: root.presentationVisible
     }
     readonly property var brightnessMonitor: Brightness.getMonitorForScreen(root.screen)
-    readonly property bool fullscreen: CompositorService.isNiri
+    readonly property bool fullscreen: CompositorService.fullscreenStateSupported
         && GameMode.hasFullscreenOnOutput(root.screen?.name ?? "") && !NiriService.inOverview
     readonly property var prefs: Config.options?.iris?.osd
     readonly property bool atTop: root.prefs?.position === "top"

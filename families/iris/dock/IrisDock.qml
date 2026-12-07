@@ -315,15 +315,14 @@ Item {
                 && windowHover.point.position.y < hitArea.y + hitArea.height
             HoverHandler { id: windowHover }
             readonly property bool workspaceEmpty: {
-                if (!root.revealOnEmpty || !CompositorService.isNiri) return false
-                const active = (NiriService.allWorkspaces ?? []).find(ws => ws.output === root.screen?.name && ws.is_active)
-                return active !== undefined && !(NiriService.windows ?? []).some(w => w.workspace_id === active.id)
+                if (!root.revealOnEmpty) return false
+                return CompositorService.workspaceEmptyOnOutput(root.screen?.name ?? "")
             }
             readonly property bool editingDock: IrisState.edit && IrisState.editTarget === "dock"
             readonly property bool focusedOutput: (root.screen?.name ?? "") === (GlobalStates.focusedScreen?.name ?? "")
             readonly property bool askedShown: IrisState.dockShown && window.focusedOutput
             readonly property bool spotlightHere: GlobalStates.searchOpen && window.focusedOutput
-            readonly property bool fullscreenCovered: CompositorService.isNiri
+            readonly property bool fullscreenCovered: CompositorService.fullscreenStateSupported
                 && GameMode.hasFullscreenOnOutput(root.screen?.name ?? "")
                 && !NiriService.inOverview
             readonly property bool overFullscreen: window.fullscreenCovered

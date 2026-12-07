@@ -97,7 +97,10 @@ Item {
     function baseKindOf(slot: string): string {
         if (root.isTrayApp(slot)) return ""
         if (root.isApp(slot)) return "app"
-        if (!root.isExtra(slot)) return String(root.kinds[slot] ?? "")
+        if (!root.isExtra(slot)) {
+            const kind = String(root.kinds[slot] ?? "")
+            return kind === "workspaces" && !CompositorService.isNiri ? "" : kind
+        }
         const kind = slot.slice(6)
         return IrisPieces.available(kind) ? kind : ""
     }
@@ -955,9 +958,8 @@ Item {
     // rests on that edge, the way the Island and the Dock do. A bubble placed freely over the desktop has no edge and stays.
     readonly property bool autoHide: Boolean(root.options?.autoHide ?? false) && root.bubblesHere
     readonly property bool workspaceEmpty: {
-        if (!root.autoHide || !(root.options?.revealOnEmpty ?? true) || !CompositorService.isNiri) return false
-        const active = (NiriService.allWorkspaces ?? []).find(ws => ws.output === root.screenName && ws.is_active)
-        return active !== undefined && !(NiriService.windows ?? []).some(w => w.workspace_id === active.id)
+        if (!root.autoHide || !(root.options?.revealOnEmpty ?? true)) return false
+        return CompositorService.workspaceEmptyOnOutput(root.screenName)
     }
     // The bubble whose menu is open: its edge stays out while the menu does.
     property string menuSlot: ""

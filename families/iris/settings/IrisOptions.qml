@@ -543,7 +543,7 @@ QtObject {
         updates: "No update checker found", vpn: "No VPN set up", keyboard: "Shows with a keyboard layout set in Niri" })
     function barPieceWhy(instance: string): var {
         const id = IrisPieces.barKind(instance)
-        if (id === "window" && !CompositorService.isNiri) return { say: "Not on this compositor", waits: false }
+        if (id === "window" && !CompositorService.isNiri && !CompositorService.isJay) return { say: "Not on this compositor", waits: false }
         if (id === "|" || IrisPieces.barOwn.some(piece => piece.id === id)) return { say: "", waits: false }
         if (!IrisPieces.extraIds.includes(id)) return { say: "Unknown piece", waits: false }
         if (id === "workspaces" && !CompositorService.isNiri) return { say: "Not on this compositor", waits: false }

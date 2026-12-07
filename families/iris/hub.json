@@ -1,7 +1,8 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.174",
+  "version": "2.33.175",
   "changes": {
+    "2.33.175": ["Jay: adaptive Island, dock, cards, notices and desktop window context."],
     "2.33.174": ["Jay Settings explain native capabilities and open the compositor Control Center"],
     "2.33.173": ["Feedback stays beside an open bubble card, without covering it, and unavailable levels show a dash."],
     "2.33.172": ["Jay: monitor tearing and VRR policies, with clear configuration status."],

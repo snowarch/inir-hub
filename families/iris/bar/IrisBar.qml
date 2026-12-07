@@ -936,7 +936,7 @@ Scope {
                     id: chassisShown
                     readonly property string screenName: barWindow.screen?.name ?? ""
                     readonly property bool shown: !barWindow.canvasSuppressed && !barWindow.overlaid && !barWindow.carded
-                        && !(CompositorService.isNiri && GameMode.hasFullscreenOnOutput(chassisShown.screenName))
+                        && !(CompositorService.fullscreenStateSupported && GameMode.hasFullscreenOnOutput(chassisShown.screenName))
                     property string told: ""
                     function tell(): void {
                         if (chassisShown.told && chassisShown.told !== chassisShown.screenName) IrisFrame.showChassis(chassisShown.told, false)
@@ -1010,9 +1010,8 @@ Scope {
 
                 readonly property bool islandAutoHide: IrisFrame.islandAutoHide && islandLoader.active
                 readonly property bool islandWorkspaceEmpty: {
-                    if (!(root.options?.revealOnEmpty ?? true) || !CompositorService.isNiri) return false
-                    const active = (NiriService.allWorkspaces ?? []).find(ws => ws.output === barWindow.screen?.name && ws.is_active)
-                    return active !== undefined && !(NiriService.windows ?? []).some(w => w.workspace_id === active.id)
+                    if (!(root.options?.revealOnEmpty ?? true)) return false
+                    return CompositorService.workspaceEmptyOnOutput(barWindow.screen?.name ?? "")
                 }
                 property bool islandEdgeIntent: false
                 readonly property bool islandWants: barWindow.expanded || barWindow.pinned || barWindow.editHere || GlobalStates.widgetEditMode

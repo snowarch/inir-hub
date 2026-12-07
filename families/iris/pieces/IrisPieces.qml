@@ -218,6 +218,7 @@ QtObject {
 
     readonly property int trayCount: SystemTray.items.values.filter(item => item && item.id).length
     function available(id: string): bool {
+        if (id === "workspaces" && !CompositorService.isNiri) return false
         if (id === "media" || id === "visualizer") return root.hasPlayer
         if (id === "tray") return root.trayCount > 0
         if (id === "battery") return Battery.available
