@@ -10,6 +10,12 @@ import subprocess
 import sys
 from urllib.parse import urlparse
 
+from connectivity import (
+    check_printer_connected,
+    discover_lpinfo_devices,
+    discover_unprivileged_usb_devices,
+    list_sysfs_usb_devices,
+)
 from driver_advisor import detect_brand_name, detect_distro, detect_usb_printers_lsusb, optional_tools_hints, recommend_drivers
 from ipp_client import (
     OP_CUPS_GET_CLASSES,
@@ -20,63 +26,27 @@ from ipp_client import (
     ipp_request,
 )
 from network_ink import read_network_telemetry
-from pk_admin import PK_BUS, handle_action, has_pk_helper
+from pk_admin import handle_action, has_pk_helper
 from printer_alerts import build_printer_alerts, is_benign_state_message
-from scan_ink_helpers import (
-    detect_ocr_info,
-    detect_pdf_compressor,
-    detect_usb_ink_tool,
-    read_usb_ink_levels,
-    scans_dir,
-)
+from scan_ink_helpers import detect_ocr_info, detect_pdf_compressor, detect_usb_ink_tool, read_usb_ink_levels, scans_dir
 from usb_ink import detect_maintenance_tools
 
 PRINTER_STATES = {3: "idle", 4: "processing", 5: "stopped"}
-JOB_STATES = {
-    3: "pending",
-    4: "held",
-    5: "processing",
-    6: "stopped",
-    7: "canceled",
-    8: "aborted",
-    9: "completed",
-}
+JOB_STATES = {3: "pending", 4: "held", 5: "processing", 6: "stopped", 7: "canceled", 8: "aborted", 9: "completed"}
 
 FRIENDLY_VALUES = {
-    "COLOR": "Color",
-    "MONO": "Monochrome",
-    "GRAY": "Grayscale",
-    "RGB": "Color",
-    "CMYK": "Color (CMYK)",
-    "KGray": "Grayscale",
-    "Gray": "Grayscale",
-    "color": "Color",
-    "monochrome": "Grayscale",
-    "one-sided": "1-Sided",
-    "two-sided-long-edge": "Duplex (Long)",
-    "two-sided-short-edge": "Duplex (Short)",
-    "FastDraft": "Fast Draft",
-    "PLAIN_NORMAL": "Plain (Normal)",
-    "PLAIN_HIGH": "Plain (High)",
-    "SFINE_NORMAL": "Fine (Normal)",
-    "SFINE_HIGH": "Fine (High)",
-    "PMMATT_NORMAL": "Matte (Normal)",
-    "PMMATT_HIGH": "Matte (High)",
-    "PMPHOTO_DRAFT": "Photo (Draft)",
-    "PMPHOTO_NORMAL": "Photo (Normal)",
-    "PMPHOTO_HIGH": "Photo (High)",
-    "PSGLOS_DRAFT": "Glossy (Draft)",
-    "PSGLOS_NORMAL": "Glossy (Normal)",
-    "PSGLOS_HIGH": "Glossy (High)",
-    "ENV_NORMAL": "Envelope (Normal)",
-    "ENV_HIGH": "Envelope (High)",
-    "None": "Off",
-    "DuplexNoTumble": "Long Edge",
-    "DuplexTumble": "Short Edge",
-    "4X6FULL": "4x6 Photo",
-    "T4X6FULL": "4x6 Borderless",
-    "Postcard": "Postcard",
-    "ENV10": "Envelope #10",
+    "COLOR": "Color", "MONO": "Monochrome", "GRAY": "Grayscale", "RGB": "Color",
+    "CMYK": "Color (CMYK)", "KGray": "Grayscale", "Gray": "Grayscale",
+    "color": "Color", "monochrome": "Grayscale", "one-sided": "1-Sided",
+    "two-sided-long-edge": "Duplex (Long)", "two-sided-short-edge": "Duplex (Short)",
+    "FastDraft": "Fast Draft", "PLAIN_NORMAL": "Plain (Normal)", "PLAIN_HIGH": "Plain (High)",
+    "SFINE_NORMAL": "Fine (Normal)", "SFINE_HIGH": "Fine (High)",
+    "PMMATT_NORMAL": "Matte (Normal)", "PMMATT_HIGH": "Matte (High)",
+    "PMPHOTO_DRAFT": "Photo (Draft)", "PMPHOTO_NORMAL": "Photo (Normal)", "PMPHOTO_HIGH": "Photo (High)",
+    "PSGLOS_DRAFT": "Glossy (Draft)", "PSGLOS_NORMAL": "Glossy (Normal)", "PSGLOS_HIGH": "Glossy (High)",
+    "ENV_NORMAL": "Envelope (Normal)", "ENV_HIGH": "Envelope (High)",
+    "None": "Off", "DuplexNoTumble": "Long Edge", "DuplexTumble": "Short Edge",
+    "4X6FULL": "4x6 Photo", "T4X6FULL": "4x6 Borderless", "Postcard": "Postcard", "ENV10": "Envelope #10",
 }
 
 NUMERIC_KEYS = {"Brightness", "Contrast", "Saturation", "Cyan", "Magenta", "Yellow", "Gamma"}
@@ -189,6 +159,7 @@ def cmd_probe(host: str, port: int) -> dict:
         return {"ok": False, "error": str(exc), "health": health, "printers": [], "activeJobs": [], "completedJobs": []}
 
     printers = []
+    sysfs_usb = list_sysfs_usb_devices()
     try:
         _st, p_groups = ipp_request(OP_CUPS_GET_PRINTERS, base_attrs, host=host, port=port)
         for grp in p_groups:
@@ -204,21 +175,31 @@ def cmd_probe(host: str, port: int) -> dict:
             allowed = [str(u) for u in _as_list(grp.get("requesting-user-name-allowed")) if u]
             denied = [str(u) for u in _as_list(grp.get("requesting-user-name-denied")) if u]
             brand = _detect_brand(make_model, info, uri)
-            markers = _extract_markers(grp)
+            conn_kind = _connection_kind(uri)
+            raw_msg = str(grp.get("printer-state-message") or "")
+            p_msg = "" if is_benign_state_message(raw_msg) else raw_msg
+            net_markers, snmp_reasons, lan_host, page_count = read_network_telemetry(brand, uri, f"{info} {make_model} {name}")
+            connected = check_printer_connected(
+                uri,
+                conn_kind,
+                reasons,
+                p_msg,
+                make_model=f"{info} {make_model}",
+                lan_host=lan_host,
+                sysfs_devices=sysfs_usb,
+            )
+            markers = _extract_markers(grp) if connected else []
             ink_src = "ipp" if markers else ""
-            if not markers:
+            if not markers and connected and conn_kind == "usb":
                 markers = read_usb_ink_levels(brand, uri)
                 if markers:
                     ink_src = "usb"
-            net_markers, snmp_reasons, lan_host, page_count = read_network_telemetry(brand, uri, f"{info} {make_model} {name}")
             if not markers and net_markers:
                 markers = net_markers
                 ink_src = "snmp"
             if snmp_reasons:
                 reasons = list(dict.fromkeys(reasons + snmp_reasons))
             p_state = PRINTER_STATES.get(state_code, "idle")
-            raw_msg = str(grp.get("printer-state-message") or "")
-            p_msg = "" if is_benign_state_message(raw_msg) else raw_msg
             printers.append(
                 {
                     "name": name, "info": info, "brand": brand,
@@ -226,10 +207,10 @@ def cmd_probe(host: str, port: int) -> dict:
                     "makeModel": make_model, "uri": uri,
                     "webUrl": f"http://{lan_host}/" if lan_host else "",
                     "inkSource": ink_src, "pageCount": page_count,
-                    "connectionKind": _connection_kind(uri),
+                    "connectionKind": conn_kind, "connected": connected,
                     "state": p_state, "stateCode": state_code,
                     "stateMessage": p_msg, "stateReasons": reasons,
-                    "alerts": build_printer_alerts(p_state, reasons, markers, p_msg),
+                    "alerts": build_printer_alerts(p_state, reasons, markers, p_msg, connected=connected),
                     "errorPolicy": str(grp.get("printer-error-policy") or "stop-printer"),
                     "bannerStart": str(sheets[0]) if len(sheets) > 0 else "none",
                     "bannerEnd": str(sheets[1]) if len(sheets) > 1 else "none",
@@ -449,21 +430,13 @@ def _all_ppds(host: str, port: int) -> list[dict]:
 
 
 def cmd_discover() -> dict:
+    """Discover USB & network printers without triggering PolicyKit authentication prompts."""
     devices: list[dict] = []
     seen: set[str] = set()
-    if shutil.which("busctl"):
-        res = subprocess.run(
-            ["busctl", "--system", "call", PK_BUS, "/", PK_BUS, "DevicesGet", "iiasas", "5", "40", "0", "0"],
-            capture_output=True,
-            text=True,
-            timeout=12,
-            check=False,
-        )
-        if res.returncode == 0:
-            for dev in _parse_busctl_devices(res.stdout):
-                if dev["uri"] not in seen:
-                    seen.add(dev["uri"])
-                    devices.append(dev)
+    for dev in discover_lpinfo_devices(_connection_kind) + discover_unprivileged_usb_devices():
+        if dev["uri"] not in seen:
+            seen.add(dev["uri"])
+            devices.append(dev)
 
     if shutil.which("ippfind"):
         res = subprocess.run(["ippfind", "-T", "2", "--print"], capture_output=True, text=True, timeout=5, check=False)

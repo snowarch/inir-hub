@@ -27,7 +27,7 @@ QtObject {
 
     function checkTransitions(printers: var, activeJobs: var, completedJobs: var): void {
         const nextJobs = ({})
-        for (const j of (activeJobs ?? [])) nextJobs[String(j.id)] = { title: String(j.title || ("#" + j.id)), printer: String(j.printer || ""), state: String(j.state || "") }
+        for (const j of (activeJobs ?? [])) nextJobs[String(j.id)] = { title: String(j.name || j.title || ("#" + j.id)), printer: String(j.printer || ""), state: String(j.state || "") }
         const nextPrinters = ({})
         const nextAlerts = ({})
         for (const p of (printers ?? [])) {

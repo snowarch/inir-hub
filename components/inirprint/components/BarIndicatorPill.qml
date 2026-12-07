@@ -24,22 +24,26 @@ PanelWindow {
         }
         return best
     }
+    readonly property bool selDisconnected: pillWin.sel !== null && pillWin.sel.connected === false
     readonly property bool hasError: PrinterState.errorMessage.length > 0
         || (pillWin.topAlert !== null && pillWin.topAlert.severity === "critical")
-        || (PrinterState.printers ?? []).some(p => p.state === "stopped" || !p.acceptingJobs)
-    readonly property bool hasLowInk: pillWin.topAlert !== null
-    readonly property bool hasActivity: pillWin.activeJobs > 0 || pillWin.hasError || pillWin.topAlert !== null
+        || (PrinterState.printers ?? []).some(p => p.connected !== false && (p.state === "stopped" || !p.acceptingJobs))
+    readonly property bool hasLowInk: pillWin.topAlert !== null && pillWin.topAlert.code !== "offline"
+    readonly property bool hasActivity: pillWin.activeJobs > 0 || pillWin.hasError || pillWin.hasLowInk
     readonly property bool showPill: PrinterState.barIndicatorEnabled
         && (!PrinterState.barIndicatorAutoHide || pillWin.hasActivity)
     readonly property color statusColor: pillWin.hasError
         ? PrinterStyle.danger
         : (pillWin.activeJobs > 0
             ? PrinterStyle.accent
-            : (pillWin.topAlert !== null ? PrinterStyle.warning : PrinterStyle.success))
+            : (pillWin.hasLowInk
+                ? PrinterStyle.warning
+                : (pillWin.selDisconnected ? PrinterStyle.muted : PrinterStyle.success)))
     readonly property string statusLabel: {
         if (pillWin.activeJobs > 0) return Translation.tr("Printing (%1)").arg(pillWin.activeJobs)
         if (pillWin.topAlert !== null) return PrinterState.alertShortLabel(pillWin.topAlert)
         if (pillWin.hasError) return Translation.tr("Printer alert")
+        if (pillWin.selDisconnected) return Translation.tr("Disconnected")
         if (pillWin.sel) return String(pillWin.sel.info || pillWin.sel.name)
         return "iNiRPrint"
     }
@@ -106,9 +110,13 @@ PanelWindow {
             }
 
             MaterialSymbol {
-                text: pillWin.hasError ? "print_disabled" : "print"
+                text: pillWin.hasError
+                    ? "print_disabled"
+                    : (pillWin.selDisconnected
+                        ? (String(pillWin.sel?.connectionKind ?? "") === "usb" ? "usb_off" : "wifi_off")
+                        : "print")
                 iconSize: Math.round(15 * pillWin.d)
-                color: pillWin.hasActivity ? pillWin.statusColor : PrinterStyle.text
+                color: pillWin.hasActivity ? pillWin.statusColor : (pillWin.selDisconnected ? PrinterStyle.muted : PrinterStyle.text)
             }
 
             StyledText {

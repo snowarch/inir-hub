@@ -70,6 +70,7 @@ Singleton {
         Appearance.colors.colTertiary ?? Appearance.colors.colPrimary
     )
     readonly property color danger: tok.pickColor(tok.irisPalette ? tok.irisPalette.danger : "transparent", FamilyStyle.danger, Appearance.colors.colError)
+    readonly property color gray: tok.muted
 
     // Typeface & scale
     readonly property string fontMain: tok.pickFont(tok.irisPalette ? tok.irisPalette.fontRead : "", FamilyStyle.fontMain, Appearance.font.family.main)
@@ -93,6 +94,9 @@ Singleton {
 
     // Motion helpers
     readonly property int feedbackDuration: FamilyStyle.feedbackDuration
+    readonly property int revealDuration: tok.motionEnabled ? Math.max(140, Math.round(FamilyStyle.feedbackDuration * 1.4)) : 0
+    readonly property int feedbackEasing: Easing.OutCubic
+    function pressScale(target: real): real { return tok.motionEnabled ? target : 1.0 }
     function weight(w: int): int { return FamilyStyle.weight(w) }
     function tintFill(c: color): color { return FamilyStyle.tintFill(c) }
     function tintFillHover(c: color): color { return FamilyStyle.tintFillHover(c) }

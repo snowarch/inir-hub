@@ -55,7 +55,16 @@ def _strip_rfc_suffix(reason: str) -> str:
     return low
 
 
-def build_printer_alerts(state: str, state_reasons: list[str], markers: list[dict], state_message: str = "") -> list[dict]:
+from connectivity import is_offline_message
+
+
+def build_printer_alerts(
+    state: str,
+    state_reasons: list[str],
+    markers: list[dict],
+    state_message: str = "",
+    connected: bool = True,
+) -> list[dict]:
     """Return structured, deduplicated printer alerts ordered by severity (critical first)."""
     alerts: dict[str, dict] = {}
 
@@ -94,9 +103,13 @@ def build_printer_alerts(state: str, state_reasons: list[str], markers: list[dic
             continue
         alerts[code] = {"code": code, "severity": sev, "detail": ""}
 
-    # 3. Fallback paused alert if CUPS state is stopped without a specific critical hardware reason
-    if state == "stopped" and "paused" not in alerts:
-        alerts["paused"] = {"code": "paused", "severity": "warning", "detail": (state_message or "").strip()}
+    # 3. Physical / network disconnection or CUPS unplugged message overrides a generic "paused" alert
+    clean_msg = (state_message or "").strip()
+    if not connected or is_offline_message(clean_msg):
+        alerts["offline"] = {"code": "offline", "severity": "warning", "detail": clean_msg}
+        alerts.pop("paused", None)
+    elif state == "stopped" and "paused" not in alerts:
+        alerts["paused"] = {"code": "paused", "severity": "warning", "detail": clean_msg}
 
     ordered = list(alerts.values())
     ordered.sort(key=lambda a: (0 if a["severity"] == "critical" else 1, a["code"]))

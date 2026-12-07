@@ -10,6 +10,7 @@ ColumnLayout {
     id: root
     readonly property real d: PrinterStyle.density
     readonly property var sel: PrinterState.selectedPrinter
+    readonly property bool isDisconnected: root.sel ? root.sel.connected === false : false
     readonly property bool isPaused: root.sel ? root.sel.state === "stopped" : false
     readonly property bool accepting: root.sel ? Boolean(root.sel.acceptingJobs) : false
     readonly property bool isDefault: root.sel ? Boolean(root.sel.isDefault) : false
@@ -20,7 +21,7 @@ ColumnLayout {
     spacing: Math.round(12 * root.d)
 
     function stateTint(p: var): color {
-        if (!p) return PrinterStyle.muted
+        if (!p || p.connected === false) return PrinterStyle.muted
         if (p.state === "processing") return PrinterStyle.accent
         if (p.state === "stopped" || !p.acceptingJobs) return PrinterStyle.warning
         return PrinterStyle.success
@@ -28,6 +29,7 @@ ColumnLayout {
 
     function stateText(p: var): string {
         if (!p) return ""
+        if (p.connected === false) return Translation.tr("Disconnected")
         if (p.state === "processing") return Translation.tr("Printing")
         if (p.state === "stopped") return Translation.tr("Paused")
         if (!p.acceptingJobs) return Translation.tr("Rejecting")
@@ -196,7 +198,9 @@ ColumnLayout {
                     PrintSquircle {
                         Layout.preferredWidth: Math.round(46 * root.d)
                         Layout.preferredHeight: Math.round(46 * root.d)
-                        glyph: root.isPaused ? "print_disabled" : "print"
+                        glyph: root.isDisconnected
+                            ? (String(root.sel?.connectionKind ?? "") === "usb" ? "usb_off" : "wifi_off")
+                            : (root.isPaused ? "print_disabled" : "print")
                         tint: root.stateTint(root.sel)
                     }
 
@@ -305,7 +309,7 @@ ColumnLayout {
                                 }
 
                                 PrintButton {
-                                    visible: String(modelData.code) === "paused" && root.isPaused
+                                    visible: String(modelData.code) === "paused" && root.isPaused && !root.isDisconnected
                                     implicitHeight: Math.round(26 * root.d)
                                     emphasized: true
                                     enabled: !PrinterState.busyAction
@@ -412,9 +416,15 @@ ColumnLayout {
             spacing: Math.round(6 * root.d)
 
             PrintSettingRow {
-                glyph: root.isPaused ? "pause_circle" : "check_circle"
+                glyph: root.isDisconnected
+                    ? (String(root.sel?.connectionKind ?? "") === "usb" ? "usb_off" : "wifi_off")
+                    : (root.isPaused ? "pause_circle" : "check_circle")
                 title: Translation.tr("Printer enabled")
-                subtitle: root.isPaused ? Translation.tr("Paused — resume to process jobs") : Translation.tr("Active and ready to print")
+                subtitle: root.isDisconnected
+                    ? (root.isPaused
+                        ? Translation.tr("Paused — printer is currently disconnected")
+                        : Translation.tr("Queue enabled — printer is currently disconnected"))
+                    : (root.isPaused ? Translation.tr("Paused — resume to process jobs") : Translation.tr("Active and ready to print"))
                 checked: !root.isPaused
                 onToggled: PrinterState.setPrinterEnabled(root.sel.name, root.isPaused)
             }
