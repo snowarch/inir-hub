@@ -1,2 +1,4 @@
 singleton AndroidState 1.0 AndroidState.qml
 singleton ConnectStyle 1.0 ConnectStyle.qml
+MirrorController 1.0 MirrorController.qml
+DeviceActions 1.0 DeviceActions.qml

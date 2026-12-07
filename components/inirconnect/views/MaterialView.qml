@@ -16,45 +16,9 @@ Item {
 
     readonly property real availW: root.width > 0 ? root.width : (root.QsWindow.window?.screen?.width ?? 1920)
     readonly property real availH: root.height > 0 ? root.height : (root.QsWindow.window?.screen?.height ?? 1080)
-    readonly property bool isVertical: AndroidState.verticalLayout
-    property bool displayedVertical: AndroidState.verticalLayout
-    property real contentProgress: 1.0
 
-    onIsVerticalChanged: {
-        if (!root.open) {
-            root.displayedVertical = root.isVertical
-            root.contentProgress = 1.0
-            return
-        }
-        morphTransition.restart()
-    }
-
-    SequentialAnimation {
-        id: morphTransition
-        NumberAnimation {
-            target: root
-            property: "contentProgress"
-            to: 0.0
-            duration: 80
-            easing.type: Easing.InQuad
-        }
-        ScriptAction {
-            script: {
-                root.displayedVertical = root.isVertical
-            }
-        }
-        NumberAnimation {
-            target: root
-            property: "contentProgress"
-            to: 1.0
-            duration: 240
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.animationCurves?.emphasizedDecel ?? [0.05, 0.7, 0.1, 1, 1, 1]
-        }
-    }
-
-    implicitWidth: Math.round((root.isVertical ? 440 : 640) * root.d)
-    implicitHeight: Math.round(headerBar.implicitHeight + 10 * root.d + bodyCol.implicitHeight + 32 * root.d)
+    implicitWidth: AndroidState.panelTargetWidth
+    implicitHeight: Math.round(body.naturalHeight + 32 * root.d)
     readonly property int enterDuration: Appearance.animation?.elementMoveEnter?.duration ?? 400
     readonly property int exitDuration: Appearance.animation?.elementMoveExit?.duration ?? 200
 
@@ -111,9 +75,9 @@ Item {
         property real panelOpacity: 0.0
         property real panelTranslateY: Math.round(-24 * root.d)
 
-        width: root.windowed ? root.availW : Math.round(Math.min((root.isVertical ? 460 : 640) * root.d, root.availW - 32 * root.d))
-        readonly property real naturalHeight: headerBar.implicitHeight + Math.round(10 * root.d) + bodyCol.implicitHeight + Math.round(32 * root.d)
-        readonly property real minTargetHeight: Math.round((root.isVertical ? 580 : 430) * root.d)
+        width: root.windowed ? root.availW : Math.round(Math.min(AndroidState.panelTargetWidth, root.availW - 32 * root.d))
+        readonly property real naturalHeight: body.naturalHeight + Math.round(32 * root.d)
+        readonly property real minTargetHeight: Math.round(130 * root.d)
         height: root.windowed ? root.availH : Math.min(root.availH - Math.round(84 * root.d), Math.max(cardFrame.minTargetHeight, cardFrame.naturalHeight))
         x: root.windowed ? 0 : Math.round((root.availW - width) / 2)
         y: root.windowed ? 0 : Math.round(52 * root.d)
@@ -297,102 +261,11 @@ Item {
 
         MouseArea { anchors.fill: parent }
 
-        ColumnLayout {
-            id: mainLayout
+        ConnectBody {
+            id: body
+            open: root.open
             anchors.fill: parent
             anchors.margins: Math.round(16 * root.d)
-            spacing: Math.round(10 * root.d)
-
-            HeaderBar {
-                id: headerBar
-                Layout.fillWidth: true
-            }
-
-            Flickable {
-                id: bodyScroll
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                implicitHeight: bodyCol.implicitHeight
-                contentWidth: width
-                contentHeight: bodyCol.implicitHeight
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-
-                ColumnLayout {
-                    id: bodyCol
-                    width: bodyScroll.width
-                    height: Math.max(bodyScroll.height, bodyCol.implicitHeight)
-                    spacing: Math.round(10 * root.d)
-
-                    DeviceSheet {
-                        Layout.fillWidth: true
-                    }
-
-                    NotificationsSheet {
-                        Layout.fillWidth: true
-                    }
-
-                    ShareSheet {
-                        Layout.fillWidth: true
-                    }
-
-                    WirelessSheet {
-                        Layout.fillWidth: true
-                    }
-
-                    GridLayout {
-                        id: contentGrid
-                        columns: root.displayedVertical ? 1 : 2
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        rowSpacing: Math.round(12 * root.d)
-                        columnSpacing: Math.round(14 * root.d)
-                        opacity: root.contentProgress
-                        scale: 0.96 + 0.04 * root.contentProgress
-                        transformOrigin: Item.Top
-
-                        PhoneMirror {
-                            id: phoneMirror
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            Layout.preferredWidth: root.displayedVertical ? -1 : Math.round(230 * root.d)
-                        }
-
-                        ColumnLayout {
-                            id: rightCol
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            Layout.preferredWidth: root.displayedVertical ? -1 : Math.round(330 * root.d)
-                            spacing: Math.round(10 * root.d)
-
-                            StatusCards {
-                                Layout.fillWidth: true
-                            }
-
-                            MediaCard {
-                                visible: AndroidState.mediaVisible
-                                Layout.fillWidth: true
-                            }
-
-                            QuickActions {
-                                Layout.fillWidth: true
-                                Layout.fillHeight: true
-                            }
-                        }
-                    }
-                }
-
-                Rectangle {
-                    visible: bodyScroll.contentHeight > bodyScroll.height + 2
-                    anchors.right: parent.right
-                    y: bodyScroll.visibleArea.yPosition * bodyScroll.height
-                    width: Math.round(4 * root.d)
-                    height: Math.max(Math.round(24 * root.d), bodyScroll.visibleArea.heightRatio * bodyScroll.height)
-                    radius: width / 2
-                    color: ConnectStyle.subtext
-                    opacity: 0.45
-                }
-            }
         }
     }
 }

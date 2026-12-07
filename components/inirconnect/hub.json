@@ -1,7 +1,18 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.0.3",
+    "version": "2.0.1",
     "changes": {
+        "2.0.1": [
+            "Fix duplicate clipboard send when using the Clipboard quick action (use --send-clipboard with --share-text fallback only on failure)"
+        ],
+        "2.0.0": [
+            "Native NiHiL family support with NGlass, compositor blur, NFold motion, and Geist typography",
+            "Embedded 60 FPS live phone mirror in panel with touch/swipe/scroll, remote keyboard, and floating pop-out",
+            "Modular customization: per-button 25/50/75/100% sizing, reordering, hide/show modules, and 2+2+4+4 default layout",
+            "Rich MediaCard with seek bar, volume slider, mute, player switcher, and scrcpy audio toggle",
+            "Full KDE Connect features: inline notification replies, SMS, incoming call banner, and fast direct D-Bus probe",
+            "Decouple Panel/ConnectStyle from iRiS via FamilyStyle, add NiHiL dock pin in choices.sh, and fix adb_qr_service.py"
+        ],
         "1.0.3": [
             "Fix dark and light mode contrast in Material and Waffle panel families",
             "Add family-aware ConnectStyle bridge and adaptive controls while preserving native iRiS styling"
@@ -21,8 +32,7 @@
     "summary": "Phone status, wireless pairing, KDE Connect actions and live ADB/scrcpy control",
     "description": "Manage your Android device from iNiR: live ADB and KDE Connect telemetry (battery, network, signal), wireless QR pairing, screen mirroring via scrcpy, screenshot, screen recording, unlock, locate phone, and file browsing.",
     "authors": [
-        "LATAR-web",
-        "ltar"
+        "LATAR-web"
     ],
     "license": "MIT",
     "tags": [
