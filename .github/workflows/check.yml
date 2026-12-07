@@ -70,6 +70,9 @@ jobs:
       - name: Validate every item
         if: ${{ !cancelled() }}
         run: inir hub validate
+      - name: Item ownership and support routing tests
+        if: ${{ !cancelled() }}
+        run: python3 -B .github/test-item-policy.py
       - name: Build
         if: ${{ !cancelled() }}
         run: inir hub build --out "$RUNNER_TEMP/dist"

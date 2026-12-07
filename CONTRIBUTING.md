@@ -59,6 +59,8 @@ Every item lives in its own folder and its own lane. Nothing outside a family ca
 
 ## The path
 
+Community items remain the responsibility of their listed authors. Keep support and compatibility in mind after a merge: reproduce reports for your item, fix them in that item's own pull request, and document migrations without overwriting a person's choices. A new item lists the submitting account as its author; additional authors and ownership transfers need explicit confirmation. Changes by non-authors need confirmation from an established author and a maintainer's explicit acceptance. This does not grant repository write access. Functional issues notify the authors; moderation and platform problems remain with Hub maintainers. Never put credentials, private logs or exploit details in public reports.
+
 0. Every step runs the `inir` command, version 0.2.2 or newer (`inir cli version`). The one an iNiR install carries
    may be older: take the binary from [its releases](https://github.com/snowarch/inir-cli/releases) or
    `go install github.com/snowarch/inir-cli/cmd/inir@latest`. An older one checks less than CI does. CI runs the
@@ -342,32 +344,9 @@ Never accepted, whatever it declares:
 
 ## Review
 
-Nobody has to click merge for you. Once Check passes, a pull request that changes one item and its `docs/<id>/` only:
+Check first verifies the item's ownership and scope. Data-only themes and updates by an established author that add no permissions, hosts or web app address can merge automatically. New executable items and expanded reach receive advisory review; entering the stable catalogue requires explicit approval. New coauthors, ownership transfers, and contributions to another author's item wait for ownership confirmation. Families, tooling and multi-item changes wait for a maintainer.
 
-- a colour theme or an iRiS theme: data, nothing in it runs, so it merges on Check alone;
-- an update by one of the item's authors that asks for no new permission or host (and, for a web app, keeps its
-  address): people already trust you with that item, so it merges on Check alone;
-- anything else (a new widget, component, Design or web app, a change to someone else's item, more permissions): a
-  reviewer (an AI model reading the item's files as data, with `.github/review.md`, `AGENTS.md`, this file and the
-  rule files `.claude/rules/hub-items.md`, `hub-qml.md`, `hub-scripts.md` and the item's kind (`hub-<kind>.md`) as its
-  rules, and the maintainers' earlier requests on the pull request) reads what no check can:
-  - nothing in it is abuse: no data sent off the machine, no code downloaded and run, nothing outside its own folder;
-  - it does what the summary says, in each family it claims, every state handled;
-  - it looks like it belongs there: the family's parts, sizes on the family's grid, every string translated;
-  - it reuses the family instead of copying it, and is quiet at idle;
-  - the permissions and hosts are honest, the sources allow the use, the license allows sharing, the preview is real;
-  - a change to someone else's item is a fix or a translation.
-
-With nothing to fix it merges, and the pull request gets one comment: what the item does to a desktop and anything
-worth a later version. Otherwise that comment lists each fix with its file and line; push them on the same branch,
-Check and the reviewer run again, and it merges when nothing is left. Fixes a maintainer asked for in a comment count
-the same: the reviewer checks each one against your last push. When the reviewer could not answer (the free
-model it runs on is sometimes busy), the comment says so and a maintainer asks it again with a `/review` comment. A pull request that changes a family, the
-tools, another item's page or several items at once, or that the reviewer rejects, waits for a maintainer; the
-comment says which and why.
-
-The item stays yours. You are listed as its author, and later changes come as pull requests that raise its version.
-An item that breaks on a new iNiR and is not fixed may be hidden until it is.
+The reviewer reads the submitted item as data, against the Hub rules, and lists concrete findings. Fix them on the same branch and run Check again. A clean review is not a substitute for execution tests or approval. If the base changes during review, a fresh Check or `/review` is required. The item's authors handle functional reports and follow-up fixes in their own pull requests. The Hub maintainers handle the registry, official families, compatibility, installer and moderation. An unmaintained item may eventually be marked as such; its existing user settings are not silently removed.
 
 ## Translations
 

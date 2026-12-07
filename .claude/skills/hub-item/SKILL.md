@@ -85,7 +85,5 @@ with the families, looks and states actually gone through.
 
 ## After review
 
-Once `inir hub check` passes, a reviewer either merges the item or leaves one comment listing each fix with its file and
-line. Make every listed fix on the same branch, run `inir hub check` and push: the check and the reviewer run again, and
-it merges when nothing is left. Do not reply to the reviewer inside the item's files. A later feature is a new branch and
+After `inir hub check` passes, ownership is verified. Only eligible data themes and established-author updates merge automatically; new executable items and expanded reach need explicit approval. Make listed fixes on the same branch, check again, and wait for the applicable approval. Keep functional reports with the item authors and preserve existing settings across versions. Do not reply to the reviewer inside the item's files. A later feature is a new branch and
 a new pull request, with `version` and its `changes` line raised in `hub.json` (and the native file's `version`).

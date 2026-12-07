@@ -34,6 +34,8 @@ file before writing anything. Claude Code loads it through `CLAUDE.md`; any othe
 
 The full step-by-step is the skill in `.claude/skills/hub-item/SKILL.md`.
 
+Authors handle functional support and follow-up fixes for their items. Do not change the established author list or another author's item without confirmation. Test upgrades with existing settings; never reset choices to make a migration pass. AI review is advisory for new executable items and expanded reach.
+
 ## What an item never does
 
 Each of these is held by `inir hub check` and CI, or by review where no machine can see it:

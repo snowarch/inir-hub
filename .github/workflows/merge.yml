@@ -2,12 +2,13 @@ name: Merge
 
 # Acceptance once Check passes, so what people send never waits on a person to click merge. This never runs the pull
 # request's code: it reads its files as data.
-#   - A colour theme or an iRiS theme: data, nothing in it runs. Merges on Check alone.
+#   - Ownership is checked before every automatic path, including themes. Transfers and unconfirmed coauthors wait.
+#   - A colour theme or an iRiS theme: data, nothing in it runs. Merges on Check and ownership alone.
 #   - An update by one of the item's authors that asks for no new permission or host: merges on Check alone.
-#   - Anything else in one item (new code, someone else's change, more permissions, a web app's address): the
+#   - Anything else from an established author or a new self-authored item (new code, more permissions, a web app's address): the
 #     reviewer reads it (Gemini, free tier, one request with no tools: .github/review.md and the hub's rules as its
-#     instructions, the item as data). Nothing to fix: it merges. Else one comment lists each fix; the author pushes
-#     again and Check and the reviewer run again.
+#     instructions, the item as data). Its findings are advisory; new executable items or expanded reach require
+#     explicit approval before entering the stable catalogue. The author pushes fixes and Check runs again.
 #   - The families, the tools, schema/, templates/, .github/, several items at once: a maintainer merges it.
 #   - A maintainer's `/review` comment runs all of this again now, on the pull request's last push (Check must have
 #     passed on it): for when the reviewer could not answer, without waiting for the author to push.
@@ -42,11 +43,17 @@ jobs:
     outputs:
       pr: ${{ steps.decide.outputs.pr }}
       sha: ${{ steps.decide.outputs.sha }}
+      base_sha: ${{ steps.decide.outputs.base_sha }}
       repo: ${{ steps.decide.outputs.repo }}
       item: ${{ steps.decide.outputs.item }}
       next: ${{ steps.decide.outputs.next }}
       why: ${{ steps.decide.outputs.why }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: .github
       - name: What this pull request is
         id: decide
         env:
@@ -86,7 +93,15 @@ jobs:
             [ -n "$pr" ] || { echo "no open pull request at $SHA"; exit 0; }
           fi
           { echo "pr=$pr"; echo "sha=$SHA"; echo "repo=$HEAD_REPO"; } >> "$GITHUB_OUTPUT"
-          author=$(gh api "repos/$REPO/pulls/$pr" --jq '.user.login' | tr 'A-Z' 'a-z')
+          pr_data=$(gh api "repos/$REPO/pulls/$pr")
+          [ "$(jq -r '.head.sha' <<<"$pr_data")" = "$SHA" ] || exit 0
+          [ "$(jq -r '.state' <<<"$pr_data")" = open ] || exit 0
+          author=$(jq -r '.user.login' <<<"$pr_data")
+          base=$(jq -r '.base.ref' <<<"$pr_data")
+          [ "$base" = main ] || hold "It targets a development branch"
+          base_sha=$(gh api "repos/$REPO/git/ref/heads/main" --jq '.object.sha')
+          [[ "$base_sha" =~ ^[0-9a-f]{40}$ ]] || hold "The current base revision could not be verified"
+          echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
           files=$(gh api --paginate "repos/$REPO/pulls/$pr/files" --jq '.[].filename')
           items=$(echo "$files" | grep -v '^docs/' | cut -d/ -f1-2 | sort -u)
           [ "$(echo "$items" | wc -l)" = 1 ] || hold "It changes more than one item ($(echo "$items" | tr '\n' ' '))"
@@ -95,18 +110,26 @@ jobs:
           kind=${items%%/*} id=${items#*/}
           [ -z "$(echo "$files" | grep '^docs/' | grep -v "^docs/$id/" || true)" ] || hold "It touches another item's docs"
           echo "item=$items" >> "$GITHUB_OUTPUT"
+          raw() { gh api -H "Accept: application/vnd.github.raw" "repos/$1/contents/$items/${3:-hub.json}?ref=$2"; }
+          now=$(raw "$HEAD_REPO" "$SHA") || hold "The submitted manifest could not be read"
+          if ! was=$(raw "$REPO" "$base_sha" 2>/dev/null); then
+            # Distinguish a missing item from an API error using the trusted base tree.
+            tree=$(gh api "repos/$REPO/git/trees/$base_sha?recursive=1") || hold "The current catalogue could not be read"
+            jq -e --arg path "$items/hub.json" '.truncated == false and ([.tree[].path] | index($path) == null)' <<<"$tree" >/dev/null || hold "The existing manifest could not be verified"
+            was=""
+          fi
+          ownership=$(python3 .github/item-ownership.py "$author" "$was" "$now") || hold "Item ownership could not be verified"
+          [ "$ownership" = allowed ] || hold "$ownership"
           case "$kind" in themes|iris-themes) echo "next=merge" >> "$GITHUB_OUTPUT"; exit 0 ;; esac
-          # empty when the file is not there: gh prints the 404's JSON on stdout, which read as a hub.json without authors
-          raw() { local out; out=$(gh api -H "Accept: application/vnd.github.raw" "repos/$REPO/contents/$items/hub.json?ref=$1" 2>/dev/null) && printf '%s' "$out"; return 0; }
-          was=$(raw main) now=$(raw "$SHA")
           if [ -z "$was" ]; then why="$items is new"
-          elif ! echo "$was" | jq -e --arg a "$author" '[.authors[]? | ascii_downcase] | index($a)' >/dev/null; then
-            [ "$(echo "$was" | jq -c '.authors')" = "$(echo "$now" | jq -c '.authors')" ] || hold "It changes who the authors of $items are"
-            why="@$author is not among the authors of $items"
           else
-            grown=$(jq -rn --argjson was "$was" --argjson now "$now" --arg kind "$kind" \
-              '[(($now.permissions // []) - ($was.permissions // []))[], (($now.hosts // []) - ($was.hosts // []))[],
-                (if $kind == "webapps" and $now.url != $was.url then "its address" else empty end)] | join(", ")')
+            grown=$(jq -rn --argjson was "$was" --argjson now "$now" \
+              '[(($now.permissions // []) - ($was.permissions // []))[], (($now.hosts // []) - ($was.hosts // []))[]] | join(", ")')
+            if [ "$kind" = webapps ]; then
+              old_url=$(raw "$REPO" "$base_sha" manifest.json | jq -er '.url | strings') || hold "The existing web address could not be verified"
+              new_url=$(raw "$HEAD_REPO" "$SHA" manifest.json | jq -er '.url | strings') || hold "The submitted web address could not be verified"
+              [ "$old_url" = "$new_url" ] || grown="${grown:+$grown, }its address"
+            fi
             # people already trust its authors with it: the same reach merges on Check
             [ -n "$grown" ] || { echo "next=merge" >> "$GITHUB_OUTPUT"; exit 0; }
             why="It asks for more than $items had ($grown)"
@@ -261,6 +284,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ needs.decide.outputs.sha }}
+          BASE_SHA: ${{ needs.decide.outputs.base_sha }}
           PR: ${{ needs.decide.outputs.pr }}
           ITEM: ${{ needs.decide.outputs.item }}
           NEXT: ${{ needs.decide.outputs.next }}
@@ -292,7 +316,7 @@ jobs:
             if [ "$verdict" != ready ]; then
               fix=$(lines blocker; lines issue)
               if [ "$verdict" = reject ]; then tail="It can't merge as it is; a maintainer reads it."
-              else tail="Push the fixes on this branch: Check and the reviewer run again, and it merges when nothing is left."; fi
+              else tail="Push the fixes on this branch: Check and the reviewer run again."; fi
               say "Check passed. The reviewer read $ITEM: $summary
 
           $(printf '%s\n' "$fix" | sed '/^$/d')
@@ -300,18 +324,22 @@ jobs:
           $tail"
               exit 0
             fi
+            say "Check passed. Advisory review of $ITEM: $summary
+
+          What it does on a desktop: $(jq -r '.footprint' <<<"$RESULT")
+
+          New executable items and expanded reach require explicit approval before entering the stable catalogue."
+            exit 0
+          fi
+          pr_data=$(gh api "repos/$REPO/pulls/$PR")
+          jq -e --arg sha "$SHA" '.state == "open" and .base.ref == "main" and .head.sha == $sha' <<<"$pr_data" >/dev/null || exit 0
+          current=$(gh api "repos/$REPO/git/ref/heads/main" --jq '.object.sha')
+          if [ "$current" != "$BASE_SHA" ]; then
+            say "The catalogue changed during review. A fresh Check or /review is required before merging."
+            exit 0
           fi
           gh pr merge "$PR" --repo "$REPO" --squash --match-head-commit "$SHA"
           echo "merged=true" >> "$GITHUB_OUTPUT"
-          if [ "$NEXT" = review ]; then
-            notes=$(lines note)
-            say "Merged: $summary
-
-          What it does on a desktop: $(jq -r '.footprint' <<<"$RESULT")${notes:+
-
-          For a later version:
-          $notes}"
-          fi
       - name: Ask inir.space to deploy
         # A merge made by this workflow's token starts no other workflow, so Publish would not run.
         if: steps.land.outputs.merged == 'true'
