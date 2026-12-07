@@ -1,7 +1,10 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "changes": {
+        "2.0.1": [
+            "Fix duplicate clipboard send when using the Clipboard quick action (use --send-clipboard with --share-text fallback only on failure)"
+        ],
         "2.0.0": [
             "Native NiHiL family support with NGlass, compositor blur, NFold motion, and Geist typography",
             "Embedded 60 FPS live phone mirror in panel with touch/swipe/scroll, remote keyboard, and floating pop-out",
