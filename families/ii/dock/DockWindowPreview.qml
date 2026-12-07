@@ -246,6 +246,12 @@ Button {
                     anchors.fill: parent
                     windowId: previewArea.windowId || -1
                     active: root.live
+                    Binding {
+                        target: "jayToplevel" in liveShot ? liveShot : null
+                        property: "jayToplevel"
+                        value: root.toplevel
+                        when: CompositorService.isJay
+                    }
                 }
             }
 
