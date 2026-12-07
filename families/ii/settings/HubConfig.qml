@@ -1034,11 +1034,32 @@ ContentPage {
                 }
                 StyledText {
                     Layout.fillWidth: true
-                    text: [Translation.tr("by %1").arg(root.authorsOf(page.item)), Translation.tr(Hub.kindName(page.item?.kind ?? "")),
+                    text: [Translation.tr(Hub.kindName(page.item?.kind ?? "")),
                         root.whereOf(page.item)].join(" · ")
                     font.pixelSize: Appearance.font.pixelSize.smallie
                     color: SettingsMaterialPreset.supportingColor
                     elide: Text.ElideRight
+                }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 4
+                    Repeater {
+                        model: typeof Hub.authorLinks === "function" ? Hub.authorLinks(page.item) : []
+                        delegate: LinkButton {
+                            required property var modelData
+                            materialIcon: modelData.icon
+                            mainText: modelData.text
+                            Accessible.name: modelData.text
+                            onClicked: Qt.openUrlExternally(modelData.url)
+                        }
+                    }
+                }
+                StyledText {
+                    Layout.fillWidth: true
+                    visible: typeof Hub.authorLinks !== "function" && root.authorsOf(page.item).length > 0
+                    text: Translation.tr("by %1").arg(root.authorsOf(page.item))
+                    color: SettingsMaterialPreset.supportingColor
+                    wrapMode: Text.WordWrap
                 }
                 Row {
                     Layout.topMargin: 4
@@ -1079,6 +1100,28 @@ ContentPage {
             ActionButton {
                 Layout.alignment: Qt.AlignVCenter
                 item: page.item
+            }
+        }
+
+        Flow {
+            Layout.fillWidth: true
+            spacing: 4
+            LinkButton {
+                visible: typeof Hub.supportLinks !== "function" && Hub.reportUrl(page.item).length > 0
+                materialIcon: "flag"
+                mainText: Translation.tr("Report")
+                contentColor: Appearance.colors.colError
+                onClicked: Qt.openUrlExternally(Hub.reportUrl(page.item))
+            }
+            Repeater {
+                model: typeof Hub.supportLinks === "function" ? Hub.supportLinks(page.item) : []
+                delegate: LinkButton {
+                    required property var modelData
+                    materialIcon: modelData.icon
+                    mainText: modelData.text
+                    Accessible.name: modelData.text
+                    onClicked: Qt.openUrlExternally(modelData.url)
+                }
             }
         }
 
@@ -1310,13 +1353,7 @@ ContentPage {
                         mainText: Translation.tr("Source and setup guide")
                         onClicked: Qt.openUrlExternally(page.item.page)
                     }
-                    LinkButton {
-                        visible: Hub.reportUrl(page.item).length > 0
-                        materialIcon: "flag"
-                        mainText: Translation.tr("Report")
-                        contentColor: Appearance.colors.colError
-                        onClicked: Qt.openUrlExternally(Hub.reportUrl(page.item))
-                    }
+
                 }
             }
 
