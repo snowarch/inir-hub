@@ -14,7 +14,7 @@ Singleton {
     readonly property bool isNihil: Plugins.active === "nihil"
     readonly property var _c: Appearance.colors
     readonly property var _f: FamilyStyle
-    readonly property var _iris: root.isIris ? FamilyStyle.p : null
+    readonly property var _iris: (root.isIris && FamilyStyle.p && FamilyStyle.p.identity !== undefined) ? FamilyStyle.p : null
     readonly property real _scale: FamilyStyle.typeScale
 
     property real userScale: 1.0

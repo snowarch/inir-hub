@@ -1,7 +1,11 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.0.1",
+    "version": "2.0.2",
     "changes": {
+        "2.0.2": [
+            "Keep NiHiL native glass and compositor blur active in FloatingWindow mode",
+            "Guard iRiS token lookup in ConnectStyle during family switches"
+        ],
         "2.0.1": [
             "Fix duplicate clipboard send when using the Clipboard quick action (use --send-clipboard with --share-text fallback only on failure)"
         ],
