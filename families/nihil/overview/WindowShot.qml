@@ -12,6 +12,7 @@ ClippingRectangle {
 
     required property int windowId
     property string appId: ""
+    property var jayToplevel: null
     property bool live: true
     property bool iconWhileEmpty: true
     property int decodeWidth: 960
@@ -39,5 +40,11 @@ ClippingRectangle {
         anchors.fill: parent
         windowId: root.windowId
         active: root.live
+        Binding {
+            target: "jayToplevel" in stream ? stream : null
+            property: "jayToplevel"
+            value: root.jayToplevel
+            when: CompositorService.isJay
+        }
     }
 }

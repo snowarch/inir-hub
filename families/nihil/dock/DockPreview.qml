@@ -127,7 +127,8 @@ NGlass {
                     windowId: CompositorService.isJay ? -1 : shot.modelData
                     appId: shot.win.app_id ?? ""
                     decodeWidth: 480
-                    live: root.visible && !CompositorService.isJay
+                    jayToplevel: CompositorService.isJay ? shot.win.handle : null
+                    live: root.visible
                 }
                 Rectangle {
                     anchors.fill: picture
