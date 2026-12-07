@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-06T20:58:56Z",
+ "generated": "2026-12-07T02:55:32Z",
  "items": {
   "afterglyph": {
-   "downloads": 159,
-   "installs": 180,
+   "downloads": 160,
+   "installs": 181,
    "up": 5,
    "down": 0,
    "reactions": {
@@ -11,8 +11,8 @@
    }
   },
   "airisu": {
-   "downloads": 2032,
-   "installs": 1525,
+   "downloads": 2033,
+   "installs": 1514,
    "up": 19,
    "down": 0,
    "reactions": {
@@ -22,7 +22,7 @@
    }
   },
   "countdown": {
-   "downloads": 121,
+   "downloads": 123,
    "installs": 122,
    "up": 5,
    "down": 0,
@@ -37,8 +37,8 @@
    "down": 0
   },
   "display-projection": {
-   "downloads": 1388,
-   "installs": 630,
+   "downloads": 1393,
+   "installs": 628,
    "up": 5,
    "down": 0,
    "reactions": {
@@ -47,14 +47,14 @@
    }
   },
   "excalidraw": {
-   "downloads": 67,
-   "installs": 113,
+   "downloads": 68,
+   "installs": 114,
    "up": 3,
    "down": 0
   },
   "fastfetch": {
-   "downloads": 2360,
-   "installs": 1608,
+   "downloads": 2364,
+   "installs": 1598,
    "up": 9,
    "down": 1,
    "reactions": {
@@ -62,38 +62,38 @@
    }
   },
   "ii": {
-   "downloads": 4096,
-   "installs": 1902,
+   "downloads": 4213,
+   "installs": 1913,
    "up": 10,
    "down": 0
   },
   "image-wheel": {
-   "downloads": 559,
+   "downloads": 562,
    "installs": 226,
    "up": 0,
    "down": 0
   },
   "inir-docker": {
-   "downloads": 178,
-   "installs": 130,
+   "downloads": 184,
+   "installs": 133,
    "up": 3,
    "down": 0
   },
   "inircam": {
-   "downloads": 2677,
-   "installs": 951,
+   "downloads": 2683,
+   "installs": 945,
    "up": 6,
    "down": 0
   },
   "inircam-widget": {
-   "downloads": 403,
-   "installs": 77,
+   "downloads": 405,
+   "installs": 79,
    "up": 0,
    "down": 0
   },
   "inirconnect": {
-   "downloads": 2260,
-   "installs": 862,
+   "downloads": 2272,
+   "installs": 860,
    "up": 10,
    "down": 2,
    "reactions": {
@@ -101,14 +101,14 @@
    }
   },
   "inknotes": {
-   "downloads": 1223,
-   "installs": 531,
+   "downloads": 1226,
+   "installs": 528,
    "up": 1,
    "down": 0
   },
   "iris": {
-   "downloads": 4144,
-   "installs": 1870,
+   "downloads": 4260,
+   "installs": 1882,
    "up": 20,
    "down": 0,
    "reactions": {
@@ -117,29 +117,29 @@
    }
   },
   "media-corner": {
-   "downloads": 3361,
-   "installs": 1147,
+   "downloads": 3366,
+   "installs": 1142,
    "up": 5,
-   "down": 2,
+   "down": 3,
    "reactions": {
     "🔥": 2
    }
   },
   "moss-garden": {
-   "downloads": 109,
-   "installs": 151,
+   "downloads": 111,
+   "installs": 153,
    "up": 2,
    "down": 0
   },
   "net-traffic": {
-   "downloads": 23,
+   "downloads": 24,
    "installs": 25,
    "up": 2,
    "down": 0
   },
   "nihil": {
-   "downloads": 1087,
-   "installs": 305,
+   "downloads": 1202,
+   "installs": 331,
    "up": 0,
    "down": 0
   },
@@ -153,19 +153,19 @@
    }
   },
   "presets": {
-   "downloads": 1195,
-   "installs": 513,
+   "downloads": 1198,
+   "installs": 509,
    "up": 1,
    "down": 0
   },
   "prism": {
-   "downloads": 2406,
-   "installs": 1265,
+   "downloads": 2414,
+   "installs": 1257,
    "up": 4,
    "down": 0
   },
   "radio": {
-   "downloads": 137,
+   "downloads": 139,
    "installs": 110,
    "up": 2,
    "down": 0,
@@ -174,8 +174,8 @@
    }
   },
   "rmpc": {
-   "downloads": 1526,
-   "installs": 620,
+   "downloads": 1529,
+   "installs": 616,
    "up": 1,
    "down": 0,
    "reactions": {
@@ -189,37 +189,37 @@
    "down": 0
   },
   "storage": {
-   "downloads": 19,
-   "installs": 23,
+   "downloads": 22,
+   "installs": 26,
    "up": 2,
    "down": 0
   },
   "tidepool": {
    "downloads": 129,
-   "installs": 178,
+   "installs": 177,
    "up": 0,
    "down": 0
   },
   "video-editor": {
-   "downloads": 1943,
-   "installs": 771,
+   "downloads": 1945,
+   "installs": 767,
    "up": 3,
    "down": 0
   },
   "vinyl-player": {
-   "downloads": 637,
-   "installs": 259,
+   "downloads": 641,
+   "installs": 260,
    "up": 3,
    "down": 0
   },
   "waffle": {
-   "downloads": 3964,
-   "installs": 1811,
+   "downloads": 4079,
+   "installs": 1822,
    "up": 1,
    "down": 0
   },
   "workspaces": {
-   "downloads": 19,
+   "downloads": 21,
    "installs": 23,
    "up": 1,
    "down": 0
