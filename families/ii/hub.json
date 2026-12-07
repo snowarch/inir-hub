@@ -2,7 +2,8 @@
     "$schema": "../../schema/hub.schema.json",
     "version": "2.36.32",
     "changes": {
-    "2.36.32": ["Open Hub item details from Settings and CLI, with author profiles and item-specific support links.", "Release closed cached panels under memory pressure, keeping warm reopening when memory is available.", "Jay: native fullscreen behavior, active-window labels and capability-aware compositor settings.", "Share common Settings translations with the base.", "Review new permissions and network destinations before updating Hub items; other updates can proceed."],
+    "2.36.32": ["Open Hub item details from Settings and CLI, with author profiles and item-specific support links.", "Release closed cached panels under memory pressure, keeping warm reopening when memory is available.", "Jay: native fullscreen behavior, active-window labels and capability-aware compositor settings.", "Share common Settings translations with the base.", "Review new permissions and network destinations before updating Hub items; other updates can proceed.",
+    "Anime covers use bounded local thumbnails instead of untrusted image decodes (#352)."],
     "2.36.31": ["M3 bars, docks and Framed surfaces follow the selected blur backend and the live Glyph wallpaper.", "Glass and Liquid share wallpaper textures instead of recreating them for each plate."],
     "2.36.27": ["Every option in Settings goes back to its default on its own: a mark shows beside what you changed",
       "Dock and bar hovers are clear glass instead of black with compositor blur",

@@ -2,7 +2,8 @@
   "$schema": "../../schema/hub.schema.json",
   "version": "2.33.171",
   "changes": {
-    "2.33.171": ["Open author profiles and item-specific support links from the Hub.", "Jay: adaptive Island, dock, cards, notices and native compositor settings.", "Keep feedback beside open bubble cards and show unavailable levels as a dash.", "Share common Settings translations with the base.", "Review new permissions and network destinations before updating Hub items; other updates can proceed."],
+    "2.33.171": ["Open author profiles and item-specific support links from the Hub.", "Jay: adaptive Island, dock, cards, notices and native compositor settings.", "Keep feedback beside open bubble cards and show unavailable levels as a dash.", "Share common Settings translations with the base.", "Review new permissions and network destinations before updating Hub items; other updates can proceed.",
+    "Bound anime cover decodes and show floating windows in workspace cards (#351, #352)."],
     "2.33.170": ["Pieces uses consistent spacing on the iRiS layout grid; live wallpaper materials follow Glyph."],
     "2.33.169": [
       "Pieces: live placement map, search, category filters and distinct add, inspect and remove actions",

@@ -90,7 +90,7 @@ Singleton {
     readonly property string playingTitle: root.phase === "playing" ? mpv.mediaTitle : ""
 
     function coverOf(entry: var): string {
-        return String(root.covers[root.progressKey(entry)] ?? "")
+        return typeof AnimeService.coverSource === "function" ? AnimeService.coverSource(String(root.covers[root.progressKey(entry)] ?? "")) : ""
     }
 
     function _wantCover(title: string): void {

@@ -1046,7 +1046,8 @@ Item {
                 id: animeFace
                 anchors.fill: parent
                 readonly property var show: IrisPieces.animeNext
-                readonly property string cover: String(animeFace.show?.imageSmall ?? animeFace.show?.image ?? "")
+                readonly property string coverUrl: String(animeFace.show?.imageSmall || animeFace.show?.image || "")
+                readonly property string cover: typeof AnimeService.coverSource === "function" ? AnimeService.coverSource(coverUrl) : ""
                 readonly property real approach: animeFace.show ? IrisPieces.animeApproach(animeFace.show.airingAt) : 0
                 Component.onCompleted: AnimeService.fetchTopAiring()
                 Ring {
@@ -1064,12 +1065,13 @@ Item {
                     color: IrisStyle.fillQuiet
                     visible: animeFace.cover.length > 0
                     IrisImage {
+                        id: animeCover
                         anchors.fill: parent
                         source: animeFace.cover
                     }
                 }
                 Glyph {
-                    visible: animeFace.cover.length === 0
+                    visible: !animeCover.painted
                     anchors.centerIn: parent
                     text: "live_tv"
                     iconSize: 18 * root.d

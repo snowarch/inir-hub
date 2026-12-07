@@ -15,7 +15,7 @@ import qs.modules.iris.pieces
 Item {
     id: root
 
-    property int workspaceId: -1
+    property var workspaceId: -1
     property var windows: []
     property string outputName: ""
     property bool active: false
@@ -26,13 +26,13 @@ Item {
     // Show every column, narrowed together to fit, instead of sliding a strip wider than this item.
     property bool fit: false
     // The tile the keyboard is on, ringed in the accent (the focused window is tinted).
-    property int cursorWindowId: -1
+    property var cursorWindowId: -1
     readonly property real d: IrisStyle.density
     readonly property real outputWidth: Math.max(1, Number(NiriService.outputs?.[root.outputName]?.logical?.width ?? 1920))
     readonly property real unit: root.width / root.outputWidth
     readonly property real gap: Math.round(4 * root.d)
     // While a card or Orbit holds the keyboard nothing is focused for Niri: the workspace's last focused window stands in.
-    readonly property int lastFocusedId: root.active ? Number(NiriService.workspaces?.[root.workspaceId]?.active_window_id ?? -1) : -1
+    readonly property var lastFocusedId: root.active ? Number(NiriService.workspaces?.[root.workspaceId]?.active_window_id ?? -1) : -1
 
     readonly property var windowMap: {
         const map = {}
@@ -54,10 +54,10 @@ Item {
     readonly property string layoutKey: {
         const parts = [Math.round(root.width), root.lastFocusedId, root.fit]
         for (const window of root.windows) {
-            if (window.workspace_id !== root.workspaceId || window.is_floating) continue
+            if (window.workspace_id !== root.workspaceId) continue
             const pos = window.layout?.pos_in_scrolling_layout
             const size = window.layout?.tile_size
-            parts.push(window.id + ":" + (Array.isArray(pos) ? pos[0] + "." + pos[1] : "-") + ":" + (Array.isArray(size) ? Math.round(size[0]) : "-")
+            parts.push(window.id + ":" + (window.is_floating ? "floating:" : "tiled:") + (Array.isArray(pos) ? pos[0] + "." + pos[1] : "-") + ":" + (Array.isArray(size) ? Math.round(size[0]) : "-")
                 + (window.is_focused ? "f" : ""))
         }
         return parts.join("|")
@@ -65,8 +65,13 @@ Item {
     property var columns: []
     function rebuild(): void {
         const grouped = {}
+        const floating = []
         for (const window of root.windows) {
-            if (window.workspace_id !== root.workspaceId || window.is_floating) continue
+            if (window.workspace_id !== root.workspaceId) continue
+            if (window.is_floating) {
+                floating.push({ id: window.id, row: 1, focused: root.isFocused(window) })
+                continue
+            }
             const pos = window.layout?.pos_in_scrolling_layout
             const column = Array.isArray(pos) ? Number(pos[0]) : 1
             if (!grouped[column]) grouped[column] = { index: column, width: 0, tiles: [] }
@@ -75,6 +80,8 @@ Item {
             grouped[column].tiles.push({ id: window.id, row: Array.isArray(pos) ? Number(pos[1]) : 1, focused: root.isFocused(window) })
         }
         const list = Object.values(grouped).sort((a, b) => a.index - b.index)
+        for (const tile of floating)
+            list.push({ index: list.length, width: root.outputWidth / 3, tiles: [tile] })
         const minimum = Math.round(30 * root.d)
         let squeeze = 1
         if (root.fit && list.length > 0) {
@@ -102,8 +109,8 @@ Item {
         return Math.max(0, Math.min(root.total - root.width, focus.x + focus.w - root.width))
     }
 
-    signal windowActivated(int windowId)
-    signal windowMiddleClicked(int windowId)
+    signal windowActivated(var windowId)
+    signal windowMiddleClicked(var windowId)
 
     clip: true
 

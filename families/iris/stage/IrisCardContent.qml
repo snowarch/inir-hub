@@ -1147,7 +1147,7 @@ Item {
                             color: IrisStyle.fillQuiet
                             IrisImage {
                                 anchors.fill: parent
-                                source: String(showRow.modelData.imageSmall ?? showRow.modelData.image ?? "")
+                                source: typeof AnimeService.coverSource === "function" ? AnimeService.coverSource(String(showRow.modelData.imageSmall || showRow.modelData.image || "")) : ""
                             }
                         }
                         ColumnLayout {

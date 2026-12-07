@@ -96,7 +96,7 @@ RippleButton {
             Image {
                 id: coverImage
                 anchors.fill: parent
-                source: root.anime?.image ?? root.anime?.imageSmall ?? ""
+                source: typeof AnimeService.coverSource === "function" ? AnimeService.coverSource(String(root.anime?.imageSmall || root.anime?.image || "")) : ""
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 cache: true

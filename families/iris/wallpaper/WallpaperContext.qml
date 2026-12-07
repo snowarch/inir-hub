@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Widgets
 import qs.services
+import qs.services.deferred
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
@@ -195,7 +196,7 @@ Flickable {
                 id: seriesChip
                 required property var modelData
                 anchors.verticalCenter: strip.verticalCenter
-                artwork: String(seriesChip.modelData.imageSmall ?? "")
+                artwork: typeof AnimeService.coverSource === "function" ? AnimeService.coverSource(String(seriesChip.modelData.imageSmall || seriesChip.modelData.image || "")) : ""
                 label: root.engine.seriesLabel(seriesChip.modelData)
                 labelCap: Math.round(170 * root.d)
                 selected: root.engine.series?.id === seriesChip.modelData.id
