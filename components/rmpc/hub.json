@@ -1,7 +1,12 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.5.2",
+    "version": "1.6.0",
     "changes": {
+        "1.6.0": [
+            "Album cover colour mode adapts the theme to the playing track cover with WCAG contrast checks and iNiR fallback",
+            "Added wide and mini layouts, Repeat/Random/Consume/Single status indicators and modal backdrop dimming",
+            "Added cava colour: inir (reads ~/.config/cava/config), pane border styles and row selection styles"
+        ],
         "1.5.2": [
             "The rainbow cava colour is finer: eleven steps from red through yellow, green and blue to purple"
         ],
@@ -33,8 +38,8 @@
             "The cava visualiser follows your palette, and a Hub page chip picks its style: spectrum, mirror, top, solid, dense or chunky"
         ]
     },
-    "summary": "rmpc theme in your iNiR colours, with a cover, lyrics and cava layout",
-    "description": "A theme for the rmpc music player that follows your wallpaper colours on every theme change. It brings a layout with album art, song info, synced lyrics, progress bar, tabs and a cava visualiser, sized for small screens.",
+    "summary": "rmpc theme in iNiR or album cover colours, with cover, lyrics and cava layout",
+    "description": "A theme for the rmpc music player that follows your iNiR palette or adapts live to the playing album cover. It brings four layouts with album art, song info, synced lyrics, playback indicators, progress bar and a cava visualiser.",
     "authors": [
         "Imperiumjervi"
     ],
