@@ -359,6 +359,7 @@ var pages = [
         sections: [
             { title: "Screen", screenPicker: true, group: "Screen", rows: [] },
             compositorGroup("Colour", "Colour"),
+            compositorGroup("Graphics", "Graphics"),
             { title: "Night Light", rows: [
                 system("light.night.automatic", "On a schedule", "switch", false),
                 system("light.night.from", "From", "text", "19:00", { when: "light.night.automatic", placeholder: "19:00" }),

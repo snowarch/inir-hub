@@ -38,3 +38,7 @@ wallpaper in Settings before you wear it. `inir nihil profile <name>` applies on
 
 The keys reach everything: a ring shows where you are, the arrows walk, **Space** or **Enter** acts, **Delete** lets
 go, **Ctrl+F** searches Settings and **Alt+1** to **Alt+9** turn its pages.
+
+## Jay compositor
+
+On Jay, Settings exposes supported window, input and graphics configuration through the family’s native controls. Graphics options are global defaults; individual monitor and device overrides still belong to Jay’s Control Center. Settings preserves existing TOML rules and shortcuts. Changes take effect on Jay’s reload; options that require a new login are marked in their descriptions.
