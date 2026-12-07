@@ -881,8 +881,8 @@ Item {
                                             while (Math.abs(accumulated) >= 120) {
                                                 const direction = accumulated > 0 ? -1 : 1
                                                 accumulated += direction * 120
-                                                const current = Math.max(0, windows.findIndex(t => t.activated))
-                                                const next = windows[(current + direction + windows.length) % windows.length]
+                                                const current = windows.findIndex(t => t.activated)
+                                                const next = windows[current < 0 ? (direction < 0 ? windows.length - 1 : 0) : (current + direction + windows.length) % windows.length]
                                                 if (CompositorService.isNiri && next.niriWindowId !== undefined) NiriService.focusWindow(next.niriWindowId)
                                                 else next.activate()
                                             }

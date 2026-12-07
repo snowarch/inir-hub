@@ -40,13 +40,13 @@ NGlass {
         : (root.pictures ? root.head + root.shotHeight + NihilStyle.s(26) + root.pad : root.head)
 
     // In a steady order, so focusing one does not shuffle the pictures.
-    readonly property var windows: root.app ? root.appWindows.slice().sort((a, b) => a.id - b.id).slice(0, root.fits) : []
+    readonly property var windows: root.app ? (CompositorService.isJay ? root.appWindows : root.appWindows.slice().sort((a, b) => a.id - b.id)).slice(0, root.fits) : []
     readonly property var byId: {
         const map = {}
         for (const win of root.windows) map[win.id] = win
         return map
     }
-    readonly property string pictured: root.showsWindows ? root.windows.map(win => win.id).join(",") : ""
+    readonly property string pictured: root.showsWindows && !CompositorService.isJay ? root.windows.map(win => win.id).join(",") : ""
     readonly property string name: root.app ? (AppSearch.lookupDesktopEntry(root.app.appId)?.name ?? root.app.appId) : ""
     readonly property bool showsWindows: root.pictures && root.windows.length > 0
     readonly property real nameWidth: Math.min(title.implicitWidth, root.nameMax)
@@ -67,7 +67,7 @@ NGlass {
     Timer {
         id: capture
         interval: 260
-        onTriggered: if (root.visible && root.showsWindows) WindowPreviewService.captureForTaskView(root.windows.map(win => win.id), 30000)
+        onTriggered: if (root.visible && root.showsWindows && !CompositorService.isJay) WindowPreviewService.captureForTaskView(root.windows.map(win => win.id), 30000)
     }
     onPicturedChanged: if (root.visible && root.pictured.length > 0) capture.restart()
     onVisibleChanged: {
@@ -97,11 +97,11 @@ NGlass {
         spacing: root.gap
         Repeater {
             // Keyed by window id: a window that changes keeps its picture instead of being built again.
-            model: ScriptModel { values: root.showsWindows ? root.windows.map(win => win.id) : [] }
+            model: ScriptModel { values: root.showsWindows ? root.windows.map(win => win.handle ?? win.id) : [] }
             MouseArea {
                 id: shot
                 required property var modelData
-                readonly property var win: root.byId[shot.modelData] ?? ({})
+                readonly property var win: (CompositorService.isJay ? root.windows.find(win => win.handle === shot.modelData) : root.byId[shot.modelData]) ?? ({})
                 width: root.shotWidth
                 height: root.shotHeight + NihilStyle.s(26)
                 hoverEnabled: true
@@ -110,9 +110,12 @@ NGlass {
                 Accessible.role: Accessible.Button
                 Accessible.name: shot.win.title ?? ""
                 onClicked: mouse => {
-                    if (mouse.button === Qt.MiddleButton) NiriService.closeWindow(shot.modelData)
-                    else {
-                        NiriService.focusWindow(shot.modelData)
+                    if (mouse.button === Qt.MiddleButton) {
+                        if (CompositorService.isJay) shot.win.handle?.close()
+                        else NiriService.closeWindow(shot.modelData)
+                    } else {
+                        if (CompositorService.isJay) shot.win.handle?.activate()
+                        else NiriService.focusWindow(shot.modelData)
                         root.chosen()
                     }
                 }
@@ -121,10 +124,10 @@ NGlass {
                     width: root.shotWidth
                     height: root.shotHeight
                     radius: NihilStyle.r(12)
-                    windowId: shot.modelData
+                    windowId: CompositorService.isJay ? -1 : shot.modelData
                     appId: shot.win.app_id ?? ""
                     decodeWidth: 480
-                    live: root.visible
+                    live: root.visible && !CompositorService.isJay
                 }
                 Rectangle {
                     anchors.fill: picture
@@ -144,7 +147,10 @@ NGlass {
                     iconSize: NihilStyle.s(13)
                     tone: NihilStyle.scrim
                     Accessible.name: Translation.tr("Close")
-                    onClicked: NiriService.closeWindow(shot.modelData)
+                    onClicked: {
+                        if (CompositorService.isJay) shot.win.handle?.close()
+                        else NiriService.closeWindow(shot.modelData)
+                    }
                 }
                 NText {
                     anchors.bottom: parent.bottom

@@ -86,7 +86,15 @@ NGlass {
         return d >= 1 ? 1 : 1 + root.magnify * root.presence * (Math.cos(d * Math.PI) + 1) / 2
     }
 
-    function windowsOf(app: var): var { return NihilState.windowsOfApp(app.appId) }
+    function windowsOf(app: var): var {
+        if (!CompositorService.isJay) return NihilState.windowsOfApp(app.appId)
+        return (app.toplevels ?? []).map(t => ({
+            handle: t, title: t.title ?? "", app_id: t.appId ?? app.appId,
+            is_focused: t.activated === true,
+            here: typeof CompositorService.jayToplevelOnOutput === "function"
+                && CompositorService.jayToplevelOnOutput(t, root.output)
+        }))
+    }
     function launch(app: var): void {
         const entry = AppSearch.lookupDesktopEntry(app.appId)
         if (!entry) return
@@ -98,6 +106,13 @@ NGlass {
         const windows = root.windowsOf(app)
         const mode = root.dash?.click ?? "activate"
         if (windows.length === 0 || mode === "newWindow") { root.launch(app); return }
+        if (CompositorService.isJay) {
+            const here = windows.filter(win => win.here)
+            const pool = (mode === "preferCurrent" || mode === "workspaceFirst") && here.length > 0 ? here : windows
+            const focused = pool.findIndex(win => win.is_focused)
+            pool[(focused + 1) % pool.length].handle?.activate()
+            return
+        }
         const here = windows.filter(win => win.workspace_id === root.activeWorkspace?.id)
         if (mode === "workspaceFirst" && here.length === 0) {
             NiriService.switchToWorkspaceById(windows[0].workspace_id)
@@ -115,7 +130,8 @@ NGlass {
     property real wheelRest: 0
     function wheeled(app: var, wheel: var): void {
         const mode = root.dash?.scroll ?? "cycleWindowsAll"
-        if (mode !== "workspace" && mode !== "cycleWindows" && mode !== "cycleWindowsAll") {
+        if ((CompositorService.isJay && mode === "workspace")
+            || (mode !== "workspace" && mode !== "cycleWindows" && mode !== "cycleWindowsAll")) {
             wheel.accepted = false
             return
         }
@@ -129,10 +145,13 @@ NGlass {
     }
     function cycle(app: var, by: int): void {
         const everywhere = (root.dash?.scroll ?? "cycleWindowsAll") === "cycleWindowsAll"
-        const windows = root.windowsOf(app).filter(win => everywhere || win.workspace_id === root.activeWorkspace?.id)
+        const windows = root.windowsOf(app).filter(win => everywhere || (CompositorService.isJay
+            ? win.here : win.workspace_id === root.activeWorkspace?.id))
         if (windows.length === 0) return
         const at = windows.findIndex(win => win.is_focused)
-        NiriService.focusWindow(windows[at < 0 ? (by < 0 ? windows.length - 1 : 0) : (at + by + windows.length) % windows.length].id)
+        const next = windows[at < 0 ? (by < 0 ? windows.length - 1 : 0) : (at + by + windows.length) % windows.length]
+        if (CompositorService.isJay) next.handle?.activate()
+        else NiriService.focusWindow(next.id)
     }
 
     // Apps asked to start, by id, with when they were asked; each one leaves once its window shows or after a while.

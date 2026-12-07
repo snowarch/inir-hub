@@ -37,7 +37,9 @@ Item {
             readonly property var outputs: Array.from(dock.options?.screenList ?? [])
             readonly property string output: dock.modelData.name
             readonly property var workspace: NihilState.workspacesOn(dock.output).find(ws => ws.is_active)
-            readonly property bool bare: NihilState.windowsOn(dock.workspace?.id).length === 0
+            readonly property bool bare: CompositorService.isJay
+                ? CompositorService.workspaceEmptyOnOutput(dock.output)
+                : NihilState.windowsOn(dock.workspace?.id).length === 0
             readonly property real margin: strip.shape === "float" ? NihilStyle.s(dock.options?.margin ?? 8) : 0
             readonly property real depth: strip.across + dock.margin * 2
             readonly property bool menuOpen: menu.app !== null

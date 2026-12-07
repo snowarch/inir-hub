@@ -32,6 +32,11 @@ Item {
         for (const action of (root.entry?.actions ?? []))
             add("arrow_forward", action.name, () => { action.execute(); NihilState.closeOverview() })
         add("push_pin", root.app.pinned ? Translation.tr("Unpin") : Translation.tr("Pin"), () => TaskbarApps.togglePin(root.app.appId))
+        if (CompositorService.isJay) {
+            const handles = root.app.toplevels ?? []
+            if (handles.length > 0) add("close", Translation.tr("Close all"), () => handles.forEach(t => t?.close()))
+            return list
+        }
         if ((root.options?.menuMoveApp ?? true) && root.workspace && root.windows.length > root.here.length)
             add("arrow_forward", Translation.tr("Move all here"), () => root.windows.forEach(win =>
                 NiriService.moveWindowToWorkspaceById(win.id, root.workspace.id, false)))

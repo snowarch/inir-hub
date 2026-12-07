@@ -93,7 +93,8 @@ Scope {
                 id: dockRoot
                 screen: panelLoader.modelData
                 // Arranging: it slides away over its edge (recede) and is kept, never rebuilt.
-                visible: !GlobalStates.screenLocked
+                visible: !GlobalStates.screenLocked && !(CompositorService.isJay
+                    && GameMode.hasFullscreenOnOutput(dockRoot.screen?.name ?? ""))
 
                 // Shows on a rest at the edge, not on a pass; stays a moment after the pointer slips off.
                 EdgeReveal {
@@ -107,7 +108,9 @@ Scope {
                         || dockEdge.revealed
                         || (dockApps?.requestDockShow || dockAppsVertical?.requestDockShow)
                         || (Config.options?.material?.dock?.showOnDesktop !== false
-                            && !ToplevelManager.activeToplevel?.activated))
+                            && (CompositorService.isJay
+                                ? CompositorService.workspaceEmptyOnOutput(dockRoot.screen?.name ?? "")
+                                : !ToplevelManager.activeToplevel?.activated)))
 
                 // Shell edit resize previews locally and persists once on release.
                 property real editThicknessPreview: -1
