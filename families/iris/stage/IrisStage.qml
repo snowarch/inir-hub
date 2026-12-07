@@ -959,7 +959,11 @@ Item {
     readonly property bool autoHide: Boolean(root.options?.autoHide ?? false) && root.bubblesHere
     readonly property bool workspaceEmpty: {
         if (!root.autoHide || !(root.options?.revealOnEmpty ?? true)) return false
-        return CompositorService.workspaceEmptyOnOutput(root.screenName)
+        if (typeof CompositorService.workspaceEmptyOnOutput === "function")
+            return CompositorService.workspaceEmptyOnOutput(root.screenName)
+        if (!CompositorService.isNiri) return false
+        const active = (NiriService.allWorkspaces ?? []).find(ws => ws.output === (root.screenName) && ws.is_active)
+        return active !== undefined && !(NiriService.windows ?? []).some(w => w.workspace_id === active.id)
     }
     // The bubble whose menu is open: its edge stays out while the menu does.
     property string menuSlot: ""

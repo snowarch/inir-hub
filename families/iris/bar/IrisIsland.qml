@@ -1151,7 +1151,7 @@ Item {
     property bool pointerHeld: false
     onPointerHeldChanged: if (!root.pointerHeld && !root.pointerOnIsland && root.expanded && !root.pinned) leaveDelay.restart()
 
-    readonly property bool fullscreenCovered: CompositorService.fullscreenStateSupported
+    readonly property bool fullscreenCovered: (CompositorService.fullscreenStateSupported ?? CompositorService.isNiri)
         && GameMode.hasFullscreenOnOutput(root.targetScreen?.name ?? "")
         && !NiriService.inOverview
     readonly property bool suppressed: root.fullscreenCovered && !root.feedback && !root.expanded

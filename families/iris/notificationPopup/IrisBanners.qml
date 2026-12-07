@@ -22,7 +22,7 @@ Item {
     readonly property string irisPlace: "notifications"
     property var screenData: null
     readonly property string screenName: root.screenData?.name ?? ""
-    readonly property bool fullscreenHere: CompositorService.fullscreenStateSupported && GameMode.hasFullscreenOnOutput(root.screenName) && !NiriService.inOverview
+    readonly property bool fullscreenHere: (CompositorService.fullscreenStateSupported ?? CompositorService.isNiri) && GameMode.hasFullscreenOnOutput(root.screenName) && !NiriService.inOverview
     // Customize owns the Island's surroundings while it is open, the wallpaper picker its whole screen and the toolbar
     // a banner landed on: banners wait, and still land in Today.
     readonly property bool present: root.screenName === (GlobalStates.focusedScreen?.name ?? "") && !root.fullscreenHere

@@ -162,7 +162,7 @@ Item {
         closeGraceMs: IrisStyle.settleDuration * 2 + 160
         extraCondition: (Config.options?.iris?.modules?.notificationPopup ?? true)
             && (!(Config.options?.enabledPanels ?? []).includes("irisBar")
-                || (CompositorService.fullscreenStateSupported && GameMode.hasFullscreenOnOutput(GlobalStates.focusedScreen?.name ?? "") && !NiriService.inOverview
+                || ((CompositorService.fullscreenStateSupported ?? CompositorService.isNiri) && GameMode.hasFullscreenOnOutput(GlobalStates.focusedScreen?.name ?? "") && !NiriService.inOverview
                     && (Config.options?.iris?.notifications?.fullscreen ?? true)))
         source: "./notificationPopup/IrisNotificationPopup.qml"
     }
@@ -262,7 +262,7 @@ Item {
         identifier: "irisOnScreenDisplay"
         extraCondition: (Config.options?.iris?.modules?.osd ?? true)
             && (!GlobalStates.barOpen
-                || (CompositorService.fullscreenStateSupported && GameMode.hasFullscreenOnOutput(GlobalStates.focusedScreen?.name ?? "") && !NiriService.inOverview)
+                || ((CompositorService.fullscreenStateSupported ?? CompositorService.isNiri) && GameMode.hasFullscreenOnOutput(GlobalStates.focusedScreen?.name ?? "") && !NiriService.inOverview)
                 || !(Config.options?.enabledPanels ?? []).includes("irisBar")
                 || ((Config.options?.iris?.bar?.screenList ?? []).length > 0
                     && !(Config.options.iris.bar.screenList).includes(GlobalStates.focusedScreen?.name ?? "")))

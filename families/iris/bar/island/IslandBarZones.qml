@@ -936,7 +936,15 @@ Item {
             property string kind: ""
             property bool light: false
             property var backdrop: null
-            readonly property var window: CompositorService.activeWindowOnOutput(zones.screenName)
+            readonly property var window: {
+                if (typeof CompositorService.activeWindowOnOutput === "function")
+                    return CompositorService.activeWindowOnOutput(zones.screenName)
+                if (!CompositorService.isNiri) return null
+                const ws = (NiriService.allWorkspaces ?? []).find(w => w.output === zones.screenName && w.is_active)
+                if (!ws) return null
+                const onWorkspace = (NiriService.windows ?? []).filter(w => w.workspace_id === ws.id)
+                return onWorkspace.find(w => w.id === ws.active_window_id) ?? null
+            }
             readonly property string title: String(current.window?.title ?? "")
             // The app leads by name on a shelf (a menu bar's habit); the title follows a step quieter.
             readonly property string appName: {

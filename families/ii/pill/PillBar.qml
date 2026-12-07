@@ -185,7 +185,7 @@ Scope {
              */
             readonly property string screenName: modelData ? modelData.name : ""
             readonly property bool fsCovered: {
-                if (!CompositorService.fullscreenStateSupported)
+                if (!(CompositorService.fullscreenStateSupported ?? CompositorService.isNiri))
                     return GameMode.hasAnyFullscreenWindow;
                 return GameMode.hasFullscreenOnOutput(screenName);
             }
