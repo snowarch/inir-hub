@@ -38,6 +38,14 @@ ApplicationWindow {
         }
     }
 
+    Connections {
+        target: Hub
+        ignoreUnknownSignals: true
+        function onNavigationRequested(): void {
+            chrome.openPage(chrome.pages.findIndex(page => page.key === "hub"), "")
+        }
+    }
+
     SettingsChrome {
         id: chrome
         anchors.fill: parent

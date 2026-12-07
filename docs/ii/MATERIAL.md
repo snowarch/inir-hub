@@ -3,6 +3,8 @@
 Material (ii) is the default family: a bar on an edge, two sidebars, a dock and an overview, in ten global styles.
 Everything here is set in **Settings**, which opens with **Super+,**.
 
+Open a specific Hub item with `inir hub open ITEM_ID`. An existing Settings window navigates to the item without restarting.
+
 <!-- preview shot=material-bar -->
 
 ## On your screen
