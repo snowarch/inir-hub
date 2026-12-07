@@ -124,6 +124,12 @@ Item {
             anchors.fill: parent
             windowId: root.windowId
             active: root.live
+            Binding {
+                target: "jayToplevel" in stream ? stream : null
+                property: "jayToplevel"
+                value: root.toplevel
+                when: CompositorService.isJay
+            }
             fillMode: Image.PreserveAspectFit
         }
     }
