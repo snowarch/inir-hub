@@ -303,5 +303,6 @@
   "Mute %1": "Silenciar %1",
   "Unmute %1": "Activar sonido de %1",
   "Widgets with their own surface": "Widgets con una superficie propia",
-  "Other designs": "Otros diseños"
+  "Other designs": "Otros diseños",
+  "Dependencies": "Dependencias"
 }

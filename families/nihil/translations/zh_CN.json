@@ -303,5 +303,6 @@
   "Mute %1": "静音 %1",
   "Unmute %1": "取消静音 %1",
   "Widgets with their own surface": "有独立表面的小组件",
-  "Other designs": "其他设计"
+  "Other designs": "其他设计",
+  "Dependencies": "依赖项"
 }

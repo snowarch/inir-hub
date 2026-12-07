@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 import qs.modules.common
+import qs.modules.common.functions
 import qs.modules.nihil.style
 
 // An item's own place in Settings. Metadata, install state and links all come from Hub.
@@ -11,6 +12,10 @@ NScroller {
     id: root
     required property string itemId
     signal backRequested()
+    signal dependencyRequested(string id)
+    property bool pickingReaction: false
+    readonly property var dependencies: Array.from(root.entry?.requires ?? [])
+    readonly property bool launchable: root.entry?.kind === "component" && Plugins.components.includes(root.itemId) && Plugins.wornWith(root.itemId, "nihil")
     readonly property var entry: Hub.find(root.itemId)
     readonly property string itemState: root.entry ? Hub.stateOf(root.entry) : ""
     readonly property var review: typeof Hub.reviewOf === "function" ? Hub.reviewOf(root.entry) : null
@@ -26,7 +31,7 @@ NScroller {
     spacing: NihilStyle.s(14)
     bottomPad: NihilStyle.s(28)
 
-    onItemIdChanged: root.toTop()
+    onItemIdChanged: { root.pickingReaction = false; root.toTop() }
     onChoicesTitleChanged: if (root.hasChoices) Hub.readChoices(root.itemId)
     Component.onCompleted: if (root.hasChoices) Hub.readChoices(root.itemId)
 
@@ -46,6 +51,8 @@ NScroller {
         case "active": return { label: Translation.tr("In use"), icon: "check" }
         case "present": return { label: Translation.tr("Use"), icon: "desktop", run: () => Hub.useFamily(root.itemId) }
         case "installed":
+            if (root.launchable) return { label: Translation.tr("Open"), icon: "open", run: () => ShellExec.ipc(root.itemId, "toggle") }
+            if (root.entry?.kind === "theme") return { label: Translation.tr("Use"), icon: "palette", run: () => Hub.useTheme(root.itemId) }
             if (root.desktopWidget)
                 return root.onDesktop ? { label: Translation.tr("On your desktop"), icon: "check" }
                     : { label: Translation.tr("Add to desktop"), icon: "add", run: () => Hub.useWidget(root.itemId, "nihil") }
@@ -223,6 +230,83 @@ NScroller {
                     onClicked: Hub.react(root.itemId, modelData)
                 }
             }
+            NButton {
+                id: reactionButton
+                visible: typeof Hub.emojiSearch === "function"
+                enabled: Hub.canReact(root.itemId) || root.pickingReaction
+                label: Translation.tr("Add a reaction")
+                icon: root.pickingReaction ? "close" : "add"
+                highlighted: root.pickingReaction
+                onClicked: root.pickingReaction = !root.pickingReaction
+            }
+        }
+        Loader {
+            id: reactionPicker
+            width: parent.width
+            active: root.pickingReaction
+            visible: active
+            height: active ? item?.implicitHeight ?? 0 : 0
+            sourceComponent: Column {
+                id: picker
+                spacing: NihilStyle.s(8)
+                property string query: ""
+                readonly property var emojis: Hub.emojiSearch(query)
+                readonly property int columns: Math.max(1, Math.floor(width / NihilStyle.s(40)))
+                function pick(emoji: string): void {
+                    Hub.react(root.itemId, emoji)
+                    root.pickingReaction = false
+                    reactionButton.forceActiveFocus()
+                }
+                Component.onCompleted: search.take()
+                NField {
+                    id: search
+                    width: parent.width
+                    value: picker.query
+                    glyph: "search"
+                    clearable: true
+                    placeholder: Translation.tr("Search emoji")
+                    onEdited: value => picker.query = value
+                    onEntered: if (picker.emojis.length) picker.pick(picker.emojis[0])
+                    onStepped: by => { if (by > 0) cells.walk(0) }
+                }
+                GridView {
+                    id: cells
+                    width: parent.width
+                    height: Math.min(5, Math.ceil(count / picker.columns)) * cellHeight
+                    cellWidth: width / picker.columns
+                    cellHeight: NihilStyle.s(40)
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    model: picker.emojis
+                    function walk(at: int): void {
+                        if (at < 0) { search.resume(); return }
+                        if (at >= count) return
+                        currentIndex = at
+                        positionViewAtIndex(at, GridView.Contain)
+                        currentItem?.forceActiveFocus()
+                    }
+                    delegate: NButton {
+                        id: emoji
+                        required property string modelData
+                        required property int index
+                        width: Math.floor(cells.cellWidth - NihilStyle.s(4))
+                        height: NihilStyle.s(36)
+                        label: modelData
+                        highlighted: Array.from(Hub.mine(root.itemId).reactions ?? []).includes(modelData)
+                        enabled: highlighted || Hub.canReact(root.itemId)
+                        Keys.onLeftPressed: cells.walk(index - 1)
+                        Keys.onRightPressed: cells.walk(index + 1)
+                        Keys.onUpPressed: cells.walk(index - picker.columns)
+                        Keys.onDownPressed: cells.walk(index + picker.columns)
+                        Keys.onEscapePressed: { root.pickingReaction = false; reactionButton.forceActiveFocus() }
+                        onClicked: picker.pick(modelData)
+                    }
+                }
+                NLabel {
+                    visible: picker.emojis.length === 0
+                    text: Translation.tr("No results")
+                }
+            }
         }
         Loader {
             width: parent.width
@@ -263,6 +347,23 @@ NScroller {
                     NLabel { Layout.fillWidth: true; visible: text.length > 0; text: modelData.note ?? ""; textFormat: Text.PlainText; wrapMode: Text.Wrap; elide: Text.ElideNone }
                 }
                 NSwitch { name: modelData.label; on: modelData.on === true; onToggled: Hub.toggleChoice(root.itemId, modelData.id) }
+            }
+        }
+        NText {
+            visible: root.dependencies.length > 0
+            text: Translation.tr("Dependencies")
+            font.pixelSize: NihilStyle.textTitle
+            font.weight: Font.DemiBold
+        }
+        Repeater {
+            model: root.dependencies
+            delegate: NButton {
+                required property string modelData
+                readonly property var dependency: Hub.find(modelData)
+                width: root.innerWidth
+                label: (dependency?.name ?? modelData) + " · " + (dependency?.installed || Plugins.has(modelData) ? Translation.tr("Installed") : dependency ? Translation.tr("Available") : Translation.tr("Nothing found"))
+                enabled: Boolean(dependency)
+                onClicked: root.dependencyRequested(modelData)
             }
         }
         NText { text: Translation.tr("About it"); font.pixelSize: NihilStyle.textTitle; font.weight: Font.DemiBold }

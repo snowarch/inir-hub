@@ -303,5 +303,6 @@
   "Mute %1": "%1 음소거",
   "Unmute %1": "%1 음소거 해제",
   "Widgets with their own surface": "자체 표면을 쓰는 위젯",
-  "Other designs": "다른 디자인"
+  "Other designs": "다른 디자인",
+  "Dependencies": "의존성"
 }

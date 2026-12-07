@@ -303,5 +303,6 @@
   "Mute %1": "%1 म्यूट करें",
   "Unmute %1": "%1 की आवाज़ चालू करें",
   "Widgets with their own surface": "अपनी सतह वाले विजेट",
-  "Other designs": "अन्य डिज़ाइन"
+  "Other designs": "अन्य डिज़ाइन",
+  "Dependencies": "निर्भरताएँ"
 }

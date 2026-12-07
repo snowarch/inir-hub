@@ -303,5 +303,6 @@
   "Mute %1": "%1 をミュート",
   "Unmute %1": "%1 のミュートを解除",
   "Widgets with their own surface": "独自のサーフェスのウィジェット",
-  "Other designs": "その他のデザイン"
+  "Other designs": "その他のデザイン",
+  "Dependencies": "依存関係"
 }

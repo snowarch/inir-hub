@@ -18,6 +18,7 @@ Item {
     property bool sourcesOpen: false
     property int offset: 0
     readonly property int pageSize: 20
+    readonly property bool grid: (Config.options?.hub?.view ?? "list") === "grid"
     readonly property string order: Config.options?.hub?.sort ?? "popular"
     readonly property bool browsing: !root.openId.length && !root.sourcesOpen
     readonly property var filtered: root.browsing ? Hub.sorted(Hub.items.filter(item => Hub.matches(item, root.kind, root.query, root.filter === "installed")
@@ -183,6 +184,13 @@ Item {
                     icon: "expand_more"
                     onClicked: root.host.openMenu(orders, orderKey)
                 }
+                NSegmented {
+                    width: Math.min(implicitWidth, parent.width)
+                    current: root.grid ? "grid" : "list"
+                    accessibleName: Translation.tr("Hub")
+                    options: [{ value: "list", label: Translation.tr("List") }, { value: "grid", label: Translation.tr("Grid") }]
+                    onPicked: value => Config.setNestedValue("hub.view", value)
+                }
                 NButton {
                     visible: (Hub.readyUpdates ?? Hub.updates) > 0
                     label: Translation.tr("Update all (%1)").arg(Hub.readyUpdates ?? Hub.updates)
@@ -206,36 +214,60 @@ Item {
                 icon: "search"
                 title: root.filter === "installed" && !root.query.length ? Translation.tr("Nothing installed from the hub yet") : Translation.tr("Nothing found")
             }
-            Repeater {
-                id: rows
-                model: root.listed
-                delegate: NButton {
-                    id: row
-                    required property var modelData
-                    required property int index
-                    width: list.innerWidth
-                    height: NihilStyle.s(60)
-                    readonly property string statusText: root.stateLabel(modelData)
-                    readonly property string byline: [Translation.tr(Hub.kindName(modelData.kind)), Array.from(modelData.authors ?? []).map(author => "@" + author).join(", ")].filter(Boolean).join(" · ")
-                    Accessible.name: modelData.name
-                    Accessible.description: [row.byline, modelData.summary, row.statusText].filter(Boolean).join(" · ")
-                    Keys.onUpPressed: list.walk(row.index - 1)
-                    Keys.onDownPressed: list.walk(row.index + 1)
-                    onClicked: root.open(modelData.id, false)
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: NihilStyle.s(17)
-                        anchors.rightMargin: NihilStyle.s(17)
-                        spacing: NihilStyle.s(12)
-                        NIcon { text: root.glyph(row.modelData.kind); size: NihilStyle.s(21); color: NihilStyle.textSecondary }
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: NihilStyle.s(2)
-                            NText { Layout.fillWidth: true; text: row.modelData.name; textFormat: Text.PlainText; font.weight: Font.Medium }
-                            NLabel { Layout.fillWidth: true; text: row.byline; textFormat: Text.PlainText }
+            Grid {
+                id: shelfGrid
+                width: list.innerWidth
+                columns: root.grid ? Math.max(1, Math.floor((width + columnSpacing) / NihilStyle.s(270))) : 1
+                columnSpacing: NihilStyle.s(8)
+                rowSpacing: NihilStyle.s(8)
+                Repeater {
+                    id: rows
+                    model: root.listed
+                    delegate: NButton {
+                        id: row
+                        required property var modelData
+                        required property int index
+                        width: Math.floor((shelfGrid.width - (shelfGrid.columns - 1) * shelfGrid.columnSpacing) / shelfGrid.columns)
+                        height: root.grid ? NihilStyle.s(112) : NihilStyle.s(60)
+                        radius: NihilStyle.radiusCard
+                        readonly property string statusText: root.stateLabel(modelData)
+                        readonly property string byline: [Translation.tr(Hub.kindName(modelData.kind)), Array.from(modelData.authors ?? []).map(author => "@" + author).join(", ")].filter(Boolean).join(" · ")
+                        Accessible.name: modelData.name
+                        Accessible.description: [row.byline, modelData.summary, row.statusText].filter(Boolean).join(" · ")
+                        Keys.onUpPressed: list.walk(row.index - shelfGrid.columns)
+                        Keys.onDownPressed: list.walk(row.index + shelfGrid.columns)
+                        Keys.onLeftPressed: if (root.grid) list.walk(row.index - 1)
+                        Keys.onRightPressed: if (root.grid) list.walk(row.index + 1)
+                        onClicked: root.open(modelData.id, false)
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.margins: NihilStyle.s(14)
+                            spacing: NihilStyle.s(10)
+                            visible: !root.grid
+                            NIcon { text: root.glyph(row.modelData.kind); size: NihilStyle.s(21); color: NihilStyle.textSecondary }
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: NihilStyle.s(2)
+                                NText { Layout.fillWidth: true; text: row.modelData.name; textFormat: Text.PlainText; font.weight: Font.Medium }
+                                NLabel { Layout.fillWidth: true; text: row.byline; textFormat: Text.PlainText }
+                            }
+                            NLabel { Layout.maximumWidth: Math.round(row.width * 0.36); text: row.statusText }
+                            NIcon { text: "chevron_right"; size: NihilStyle.s(16); color: NihilStyle.textTertiary }
                         }
-                        NLabel { Layout.maximumWidth: Math.round(row.width * 0.36); text: row.statusText }
-                        NIcon { text: "chevron_right"; size: NihilStyle.s(16); color: NihilStyle.textTertiary }
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: NihilStyle.s(12)
+                            spacing: NihilStyle.s(4)
+                            visible: root.grid
+                            RowLayout {
+                                Layout.fillWidth: true
+                                NIcon { text: root.glyph(row.modelData.kind); size: NihilStyle.s(20); color: NihilStyle.textSecondary }
+                                NText { Layout.fillWidth: true; text: row.modelData.name; textFormat: Text.PlainText; font.weight: Font.Medium }
+                            }
+                            NLabel { Layout.fillWidth: true; text: row.byline; textFormat: Text.PlainText }
+                            NText { Layout.fillWidth: true; Layout.fillHeight: true; text: row.modelData.summary ?? ""; textFormat: Text.PlainText; wrapMode: Text.Wrap; maximumLineCount: 2; color: NihilStyle.textSecondary; font.pixelSize: NihilStyle.textSmall }
+                            NLabel { Layout.fillWidth: true; text: row.statusText }
+                        }
                     }
                 }
             }
@@ -267,6 +299,7 @@ Item {
         HubItemView {
             itemId: root.openId
             onBackRequested: root.back()
+            onDependencyRequested: id => root.open(id, false)
         }
     }
     Component {

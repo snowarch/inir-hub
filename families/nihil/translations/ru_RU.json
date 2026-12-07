@@ -303,5 +303,6 @@
   "Mute %1": "Выключить звук %1",
   "Unmute %1": "Включить звук %1",
   "Widgets with their own surface": "Виджеты со своей поверхностью",
-  "Other designs": "Другие дизайны"
+  "Other designs": "Другие дизайны",
+  "Dependencies": "Зависимости"
 }

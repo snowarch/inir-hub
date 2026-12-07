@@ -303,5 +303,6 @@
   "Mute %1": "%1 sessize al",
   "Unmute %1": "%1 sesini aç",
   "Widgets with their own surface": "Kendi yüzeyi olan widget'lar",
-  "Other designs": "Diğer tasarımlar"
+  "Other designs": "Diğer tasarımlar",
+  "Dependencies": "Bağımlılıklar"
 }

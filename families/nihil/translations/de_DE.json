@@ -303,5 +303,6 @@
   "Mute %1": "%1 stummschalten",
   "Unmute %1": "Ton für %1 an",
   "Widgets with their own surface": "Widgets mit eigener Oberfläche",
-  "Other designs": "Andere Designs"
+  "Other designs": "Andere Designs",
+  "Dependencies": "Abhängigkeiten"
 }
