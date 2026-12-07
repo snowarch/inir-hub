@@ -117,3 +117,7 @@ it lies over the windows, which the compositor blurs (Niri). Colours follow the 
 The pill and the active-window label use native fullscreen and window state.
 
 On Jay, Settings exposes supported window, input and graphics configuration through the family’s native controls. Display exposes the active monitor’s tearing policy and, when supported by the monitor, variable refresh policy. Changes apply immediately through Jay and are saved as output-specific TOML rules when the compatible iNiR accelerator is installed. With an older accelerator, monitor policy changes apply to the current session only; other configuration controls wait for the updated helper. Graphics defaults are separate from the active monitor’s policy; other per-device and output options remain in Jay’s Control Center. Settings preserves existing TOML rules and shortcuts. Changes take effect on Jay’s reload; options that require a new login are marked in their descriptions.
+
+## Memory under pressure
+
+Closed retained panels now release their object trees when system memory is low, after their exit transition. Normal warm reopening is unchanged. In a development A/B test (three overview cycles, Niri software-rendered nest at 1280×720, qs-rs 4fb339c, previous Hub revision 4550924f), median shell PSS after simulated pressure fell from 391.83 to 372.15 MiB and the object census from 5,627 to 3,854. These are workload-specific development measurements, not released-build or physical-GPU benchmarks.
