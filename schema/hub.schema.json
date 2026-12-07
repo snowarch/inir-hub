@@ -20,6 +20,11 @@
             "pattern": "^\\d+\\.\\d+\\.\\d+$",
             "description": "x.y.z; raise it with every change"
         },
+        "versionEpoch": {
+            "type": "integer",
+            "const": 1,
+            "description": "Reserved for the official NiHiL reset to the unused 1.4.x series; requires iNiR 3.2.1 or newer."
+        },
         "changes": {
             "type": "object",
             "description": "What people notice in each version, newest kept: {\"1.1.0\": [\"Clock face follows the wallpaper\"]}. Every version raise adds its line.",

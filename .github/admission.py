@@ -24,6 +24,10 @@ def values(item, key):
 
 
 def stage_reason(previous, candidate):
+    if candidate.get("versionEpoch", 0) != (previous or {}).get("versionEpoch", 0):
+        if candidate["id"] != "nihil" or candidate["kind"] != "family" or candidate.get("versionEpoch") != 1:
+            raise ValueError("unsupported version epoch transition")
+        return "NiHiL version reset"
     if candidate["kind"] not in EXECUTABLE:
         return ""
     if previous is None:
@@ -52,7 +56,7 @@ def index(document):
 
 def staged_identity(item):
     return (
-        item["id"], item["kind"], item["version"], item["sha256"],
+        item["id"], item["kind"], item["version"], item["sha256"], item.get("versionEpoch", 0),
         item.get("provides", ""), item.get("url", ""), item.get("minInir", ""),
         *(frozenset(values(item, key)) for key in REACH),
         frozenset(values(item, "authors")),

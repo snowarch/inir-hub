@@ -101,6 +101,16 @@ class AdmissionTest(unittest.TestCase):
             other["files"][0]["filename"] = name
             self.assertFalse(admission.verified(run, [job], moved, current, "widgets/clock", (), compare))
 
+    def test_nihil_reset_requires_exact_staging(self):
+        def doc(item): return {"schema": 1, "items": [item]}
+        old = dict(id="nihil", kind="family", version="4.9.6", sha256="a"*64)
+        new = dict(old, version="1.4.0", versionEpoch=1, minInir="3.2.1", sha256="b"*64)
+        admission.check_staging(doc(old), doc(new), doc(new))
+        with self.assertRaisesRegex(ValueError, "version reset"):
+            admission.check_staging(doc(old), doc(old), doc(new))
+        with self.assertRaisesRegex(ValueError, "version reset"):
+            admission.check_staging(doc(old), doc(new), doc(dict(new, sha256="c"*64)))
+
     def test_stable_admission(self):
         def item(**kwargs):
             return dict(dict(id="clock", kind="widget", version="1.0.0", sha256="a" * 64,
