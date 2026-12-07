@@ -50,6 +50,13 @@ ContentPage {
 
     NoticeBox {
         Layout.fillWidth: true
+        visible: CompositorConfig.jayActive && CompositorConfig.error.length > 0
+        materialIcon: "info"
+        text: CompositorConfig.error
+    }
+
+    NoticeBox {
+        Layout.fillWidth: true
         visible: CompositorConfig.pending !== null
         materialIcon: "timer"
         text: Translation.tr("Keep this display setting? It goes back in %1 s.").arg(CompositorConfig.secondsLeft)
@@ -89,7 +96,7 @@ ContentPage {
             DisplayFacts { out: root.out }
             ContentSubsection {
                 title: Translation.tr("Position")
-                visible: root.several
+                visible: root.several && root.shows("arrange")
                 ConfigSelectionArray {
                     options: root.picks("place")
                     currentValue: { CompositorConfig.revision; return root.out ? CompositorConfig.placeOf(root.out, CompositorConfig.neighbour(root.out)) : "" }
@@ -243,6 +250,7 @@ ContentPage {
 
     Repeater {
         model: [
+            { group: "Graphics", icon: "developer_board", title: Translation.tr("Graphics") },
             { group: "Borders", icon: "border_style", title: Translation.tr("Borders") },
             { group: "Shape", icon: "rounded_corner", title: Translation.tr("Shape") },
             { group: "Tabs", icon: "tab", title: Translation.tr("Tabs") },

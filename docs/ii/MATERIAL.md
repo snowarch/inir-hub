@@ -111,3 +111,7 @@ it lies over the windows, which the compositor blurs (Niri). Colours follow the 
   recording sound: **Settings › Tools**.
 - Lock screen: **Super+Alt+L** locks; **Settings › System › Lock screen** sets what it shows.
 - Weather: **Settings › Services › Weather** (place, units, how often it refreshes).
+
+## Jay compositor
+
+On Jay, Settings exposes supported window, input and graphics configuration through the family’s native controls. Graphics options are global defaults; individual monitor and device overrides still belong to Jay’s Control Center. Settings preserves existing TOML rules and shortcuts. Changes take effect on Jay’s reload; options that require a new login are marked in their descriptions.
