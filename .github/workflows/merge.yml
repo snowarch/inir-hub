@@ -4,11 +4,11 @@ name: Merge
 # request's code: it reads its files as data.
 #   - Ownership is checked before every automatic path, including themes. Transfers and unconfirmed coauthors wait.
 #   - A colour theme or an iRiS theme: data, nothing in it runs. Merges on Check and ownership alone.
-#   - An update by one of the item's authors that asks for no new permission or host: merges on Check alone.
+#   - An update by an established author with unchanged reach can merge on an exact, current Check.
 #   - Anything else from an established author or a new self-authored item (new code, more permissions, a web app's address): the
 #     reviewer reads it (Gemini, free tier, one request with no tools: .github/review.md and the hub's rules as its
 #     instructions, the item as data). Its findings are advisory; new executable items or expanded reach require
-#     explicit approval before entering the stable catalogue. The author pushes fixes and Check runs again.
+#     explicit maintainer acceptance into prerelease and a tested immutable package before stable promotion.
 #   - The families, the tools, schema/, templates/, .github/, several items at once: a maintainer merges it.
 #   - A maintainer's `/review` comment runs all of this again now, on the pull request's last push (Check must have
 #     passed on it): for when the reviewer could not answer, without waiting for the author to push.
@@ -37,6 +37,7 @@ jobs:
        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       pull-requests: write
       issues: write
@@ -44,6 +45,7 @@ jobs:
       pr: ${{ steps.decide.outputs.pr }}
       sha: ${{ steps.decide.outputs.sha }}
       base_sha: ${{ steps.decide.outputs.base_sha }}
+      base: ${{ steps.decide.outputs.base }}
       repo: ${{ steps.decide.outputs.repo }}
       item: ${{ steps.decide.outputs.item }}
       next: ${{ steps.decide.outputs.next }}
@@ -51,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.repository.default_branch }}
+          ref: ${{ github.sha }}
           persist-credentials: false
           sparse-checkout: .github
       - name: What this pull request is
@@ -61,6 +63,8 @@ jobs:
           REPO: ${{ github.repository }}
           EVENT: ${{ github.event_name }}
           SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
           BRANCH: ${{ github.event.workflow_run.head_branch }}
           OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
           HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
@@ -77,20 +81,23 @@ jobs:
             elif [ "$(gh api "repos/$REPO/issues/comments/$id" --jq .body)" != "$body" ]; then
               gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" >/dev/null; fi
           }
-          hold() { echo "#$pr: $1"; say "Check passed. $1, so a maintainer merges it."; exit 0; }
+          hold() { echo "#$pr: $1"; say "$1. The pull request stays open."; exit 0; }
           if [ "$EVENT" = issue_comment ]; then
             pr=$COMMENTED
             # the eyes on the comment say the reviewer took it
             gh api -X POST "repos/$REPO/issues/comments/$COMMENT/reactions" -f content=eyes >/dev/null || true
             read -r SHA HEAD_REPO state < <(gh api "repos/$REPO/pulls/$pr" --jq '"\(.head.sha) \(.head.repo.full_name) \(.state)"')
             [ "$state" = open ] || { echo "#$pr is $state"; exit 0; }
-            check=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&event=pull_request" \
-              --jq '[.workflow_runs[] | select(.name == "Check")][0].conclusion // "running"')
-            [ "$check" = success ] || { echo "#$pr: Check is $check at $SHA"
-              say "Check has not passed on the last push yet; the reviewer reads it as soon as it does."; exit 0; }
+            run=$(gh api "repos/$REPO/actions/workflows/check.yml/runs?head_sha=$SHA&event=pull_request" \
+              --jq '.workflow_runs[0] // empty')
+            [ -n "$run" ] || hold "Check has not completed for this head"
+            RUN_ID=$(jq -er .id <<<"$run")
+            RUN_ATTEMPT=$(jq -er .run_attempt <<<"$run")
           else
-            pr=$(gh api "repos/$REPO/pulls?state=open&head=$OWNER:$BRANCH" --jq ".[] | select(.head.sha == \"$SHA\") | .number" | head -1)
-            [ -n "$pr" ] || { echo "no open pull request at $SHA"; exit 0; }
+            candidates=$(gh api --paginate --method GET "repos/$REPO/pulls" -f state=open -f "head=$OWNER:$BRANCH" |
+              jq -s --arg sha "$SHA" --arg repo "$HEAD_REPO" '[.[][] | select(.head.sha == $sha and .head.repo.full_name == $repo) | .number]')
+            [ "$(jq length <<<"$candidates")" = 1 ] || { echo "No unique open pull request at $SHA; use /review on the intended PR"; exit 0; }
+            pr=$(jq -er '.[0]' <<<"$candidates")
           fi
           { echo "pr=$pr"; echo "sha=$SHA"; echo "repo=$HEAD_REPO"; } >> "$GITHUB_OUTPUT"
           pr_data=$(gh api "repos/$REPO/pulls/$pr")
@@ -98,17 +105,21 @@ jobs:
           [ "$(jq -r '.state' <<<"$pr_data")" = open ] || exit 0
           author=$(jq -r '.user.login' <<<"$pr_data")
           base=$(jq -r '.base.ref' <<<"$pr_data")
-          [ "$base" = main ] || hold "It targets a development branch"
-          base_sha=$(gh api "repos/$REPO/git/ref/heads/main" --jq '.object.sha')
+          [[ "$base" = main || "$base" = prerelease ]] || hold "Only main and prerelease are admission branches"
+          base_sha=$(gh api "repos/$REPO/git/ref/heads/$base" --jq '.object.sha')
           [[ "$base_sha" =~ ^[0-9a-f]{40}$ ]] || hold "The current base revision could not be verified"
-          echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
-          files=$(gh api --paginate "repos/$REPO/pulls/$pr/files" --jq '.[].filename')
-          items=$(echo "$files" | grep -v '^docs/' | cut -d/ -f1-2 | sort -u)
-          [ "$(echo "$items" | wc -l)" = 1 ] || hold "It changes more than one item ($(echo "$items" | tr '\n' ' '))"
-          echo "$items" | grep -Eq '^(themes|iris-themes|webapps|widgets|components|designs)/[a-z0-9-]+$' ||
-            hold "It changes $items, which only maintainers change"
+          { echo "base_sha=$base_sha"; echo "base=$base"; } >> "$GITHUB_OUTPUT"
+          printf '%s' "$pr_data" > "$RUNNER_TEMP/pr.json"
+          gh api --paginate "repos/$REPO/pulls/$pr/files?per_page=100" | jq -s 'add' > "$RUNNER_TEMP/files.json"
+          items=$(python3 .github/admission.py lane "$RUNNER_TEMP/files.json" "$(jq -er .changed_files <<<"$pr_data")") ||
+            hold "The PR changes paths outside one community item or has an incomplete file list"
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$RUN_ATTEMPT" =~ ^[0-9]+$ ]] || hold "The Check run identity is unavailable"
+          gh api "repos/$REPO/actions/runs/$RUN_ID" > "$RUNNER_TEMP/run.json"
+          [ "$(jq -r .run_attempt "$RUNNER_TEMP/run.json")" = "$RUN_ATTEMPT" ] || hold "Check has been rerun"
+          gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" > "$RUNNER_TEMP/jobs.json"
+          python3 .github/admission.py verified "$RUNNER_TEMP/run.json" "$RUNNER_TEMP/jobs.json" "$RUNNER_TEMP/pr.json" "$base_sha" ||
+            hold "A successful Check for the exact head and current base is required; update the branch and rerun Check"
           kind=${items%%/*} id=${items#*/}
-          [ -z "$(echo "$files" | grep '^docs/' | grep -v "^docs/$id/" || true)" ] || hold "It touches another item's docs"
           echo "item=$items" >> "$GITHUB_OUTPUT"
           raw() { gh api -H "Accept: application/vnd.github.raw" "repos/$1/contents/$items/${3:-hub.json}?ref=$2"; }
           now=$(raw "$HEAD_REPO" "$SHA") || hold "The submitted manifest could not be read"
@@ -124,7 +135,7 @@ jobs:
           if [ -z "$was" ]; then why="$items is new"
           else
             grown=$(jq -rn --argjson was "$was" --argjson now "$now" \
-              '[(($now.permissions // []) - ($was.permissions // []))[], (($now.hosts // []) - ($was.hosts // []))[]] | join(", ")')
+              '[(($now.permissions // []) - ($was.permissions // []))[], (($now.hosts // []) - ($was.hosts // []))[], (($now.requires // []) - ($was.requires // []))[]] | join(", ")')
             if [ "$kind" = webapps ]; then
               old_url=$(raw "$REPO" "$base_sha" manifest.json | jq -er '.url | strings') || hold "The existing web address could not be verified"
               new_url=$(raw "$HEAD_REPO" "$SHA" manifest.json | jq -er '.url | strings') || hold "The submitted web address could not be verified"
@@ -134,6 +145,7 @@ jobs:
             [ -n "$grown" ] || { echo "next=merge" >> "$GITHUB_OUTPUT"; exit 0; }
             why="It asks for more than $items had ($grown)"
           fi
+          [ "$base" = prerelease ] || hold "$why; retarget the PR to prerelease, update its branch, and run Check again"
           echo "why=$why" >> "$GITHUB_OUTPUT"
           echo "next=review" >> "$GITHUB_OUTPUT"
 
@@ -153,23 +165,11 @@ jobs:
       - uses: actions/checkout@v7
         with:
           path: review/hub
+          ref: ${{ github.sha }}
           persist-credentials: false
           sparse-checkout: |
             .github
             .claude/rules
-      # The pull request's item, read as data: nothing from it is run (cat, find, base64 and jq only; no hooks, LFS,
-      # submodules or credentials), so checkout's refusal of a fork's code here does not apply.
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ needs.decide.outputs.repo }}
-          ref: ${{ needs.decide.outputs.sha }}
-          path: review/pr
-          persist-credentials: false
-          allow-unsafe-pr-checkout: true
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /${{ needs.decide.outputs.item }}/
-            /docs/
       - name: Review
         id: read
         env:
@@ -179,12 +179,26 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ needs.decide.outputs.pr }}
           ITEM: ${{ needs.decide.outputs.item }}
+          HEAD_REPO: ${{ needs.decide.outputs.repo }}
+          SHA: ${{ needs.decide.outputs.sha }}
+          BASE_SHA: ${{ needs.decide.outputs.base_sha }}
         working-directory: review
         run: |
           if [ -z "$GEMINI_API_KEY$GEMINI_API_KEY_2" ]; then echo "state=nokey" >> "$GITHUB_OUTPUT"; echo "no GEMINI_API_KEY"; exit 0; fi
+          current_pr() {
+            gh api "repos/$REPO/pulls/$PR" | jq -e --arg head "$SHA" --arg base "$BASE_SHA" \
+              '.state == "open" and .head.sha == $head and .base.sha == $base' >/dev/null
+          }
+          current_pr || { echo "state=failed" >> "$GITHUB_OUTPUT"; exit 0; }
+          # A privileged workflow never checks out a fork. Fetch only regular
+          # blobs at the reviewed commit, with bounded size and verified hashes.
+          if ! python3 hub/.github/admission.py review-files "$HEAD_REPO" "$SHA" "$ITEM" pr; then
+            echo "state=failed" >> "$GITHUB_OUTPUT"; exit 0
+          fi
           # The reviewer reads the diff whole or not at all: past 400 KB (some 10k lines) a maintainer reads it instead, so
           # nothing merges unread. The pull request's size itself is not capped; a plugin is as big as its job.
           gh pr diff "$PR" --repo "$REPO" > diff.txt
+          current_pr || { echo "state=failed" >> "$GITHUB_OUTPUT"; exit 0; }
           if [ "$(wc -c < diff.txt)" -gt 400000 ]; then echo "state=toobig" >> "$GITHUB_OUTPUT"; echo "diff over 400 KB"; exit 0; fi
           kind=${ITEM%%/*} id=${ITEM#*/}
           case "$kind" in iris-themes) kind=themes ;; esac # no hub-iris-themes.md: an iRiS theme reads hub-themes.md
@@ -211,7 +225,7 @@ jobs:
             echo "===== Pull request #$PR ====="
             gh api "repos/$REPO/pulls/$PR" --jq '"Author: \(.user.login)\nTitle: \(.title)\nDescription:\n\(.body // "")"'
             echo "Item: $ITEM"
-            echo "Authors on main: $(gh api -H "Accept: application/vnd.github.raw" "repos/$REPO/contents/$ITEM/hub.json?ref=main" 2>/dev/null | jq -c '.authors // []' 2>/dev/null || echo 'none, a new item')"
+            echo "Authors at the checked base: $(gh api -H "Accept: application/vnd.github.raw" "repos/$REPO/contents/$ITEM/hub.json?ref=$BASE_SHA" 2>/dev/null | jq -c '.authors // []' 2>/dev/null || echo 'none, a new item')"
             echo "Files changed:"
             gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | "- \(.status) \(.filename) (+\(.additions) -\(.deletions))"'
             echo; echo "===== Diff ====="
@@ -285,6 +299,7 @@ jobs:
           REPO: ${{ github.repository }}
           SHA: ${{ needs.decide.outputs.sha }}
           BASE_SHA: ${{ needs.decide.outputs.base_sha }}
+          BASE: ${{ needs.decide.outputs.base }}
           PR: ${{ needs.decide.outputs.pr }}
           ITEM: ${{ needs.decide.outputs.item }}
           NEXT: ${{ needs.decide.outputs.next }}
@@ -328,14 +343,22 @@ jobs:
 
           What it does on a desktop: $(jq -r '.footprint' <<<"$RESULT")
 
-          New executable items and expanded reach require explicit approval before entering the stable catalogue."
+          A maintainer must explicitly accept this into prerelease. Verify the installed package in an isolated profile before promoting its exact bytes to stable."
             exit 0
           fi
           pr_data=$(gh api "repos/$REPO/pulls/$PR")
-          jq -e --arg sha "$SHA" '.state == "open" and .base.ref == "main" and .head.sha == $sha' <<<"$pr_data" >/dev/null || exit 0
-          current=$(gh api "repos/$REPO/git/ref/heads/main" --jq '.object.sha')
+          [[ "$BASE" = main || "$BASE" = prerelease ]] || exit 1
+          jq -e --arg sha "$SHA" --arg base "$BASE" --arg base_sha "$BASE_SHA" '.state == "open" and .base.ref == $base and .base.sha == $base_sha and .head.sha == $sha' <<<"$pr_data" >/dev/null || exit 0
+          current=$(gh api "repos/$REPO/git/ref/heads/$BASE" --jq '.object.sha')
           if [ "$current" != "$BASE_SHA" ]; then
             say "The catalogue changed during review. A fresh Check or /review is required before merging."
+            exit 0
+          fi
+          # --match-head-commit alone cannot prevent the base advancing between
+          # this read and GitHub's merge. Require an active strict check rule.
+          rules=$(gh api "repos/$REPO/rules/branches/$BASE")
+          if ! jq -e 'any(.[]; .type == "required_status_checks" and .parameters.strict_required_status_checks_policy == true and any(.parameters.required_status_checks[]; .context == "check" and .integration_id == 15368))' <<<"$rules" >/dev/null; then
+            say "The exact Check passed, but the admission branch lacks a strict GitHub Actions check rule. A maintainer must configure it before automatic merging."
             exit 0
           fi
           gh pr merge "$PR" --repo "$REPO" --squash --match-head-commit "$SHA"
@@ -349,7 +372,7 @@ jobs:
           [ -z "$GH_TOKEN" ] || gh api repos/snowarch/inir-site/dispatches -f event_type=hub-updated
       - name: Upload its package
         # Nor would Packages, so the item's downloads would count only from the next push; a dispatch still starts it.
-        if: steps.land.outputs.merged == 'true'
+        if: steps.land.outputs.merged == 'true' && needs.decide.outputs.base == 'main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run packages.yml --repo "${{ github.repository }}" --ref main

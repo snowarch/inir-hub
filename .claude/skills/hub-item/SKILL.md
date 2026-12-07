@@ -28,6 +28,9 @@ git fetch https://github.com/snowarch/inir-hub.git main:refs/remotes/hub-upstrea
 git switch -c <id>-<next-version> hub-upstream/main
 ```
 
+New executable items and changes expanding permissions, hosts, dependencies or a web app address start from
+`hub-upstream/prerelease` instead (fetch that branch from the same upstream). Use that same base for check and submit.
+
 Only for a new item:
 
 ```sh
@@ -97,5 +100,5 @@ The development CLI supports `submit --base` and checks the entire PR scope, inc
 
 ## After review
 
-After `inir hub check` passes, ownership is verified. Only eligible data themes and established-author updates merge automatically; new executable items and expanded reach need explicit approval. Make listed fixes on the same branch, check again, and wait for the applicable approval. Keep functional reports with the item authors and preserve existing settings across versions. Do not reply to the reviewer inside the item's files. A later feature is a new branch and
+After `inir hub check` passes, ownership and the exact head/base are verified. Only eligible data themes and established-author updates merge automatically on a strictly protected branch; new executable items and expanded reach need explicit acceptance into prerelease, isolated lifecycle testing of the exact served package, then maintainer promotion to stable. Make listed fixes on the same branch, check again, and wait for the applicable approval. Keep functional reports with the item authors and preserve existing settings across versions. Do not reply to the reviewer inside the item's files. A later feature is a new branch and
 a new pull request from current upstream, with `version` and its `changes` line raised in `hub.json` (and the native file's `version`). The item-specific issues list and author mentions remain the support channel; contributors need no repository write access to maintain their item through PRs.

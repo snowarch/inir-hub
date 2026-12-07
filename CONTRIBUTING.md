@@ -111,12 +111,18 @@ Start follow-up work from the current upstream revision using the `hub-item` ski
    inir hub submit widgets/my-clock
    ```
 
+   For a new executable item or an update expanding declared permissions, hosts, dependencies or a web app's
+   address, start from the current prerelease branch and submit with `--base origin/prerelease` (or the corresponding
+   upstream remote). The development CLI checks and targets the same branch. Older CLIs: check against prerelease
+   explicitly, then open the PR against prerelease yourself. Do not point a fork's unrelated development branch at main.
+
    Without `gh`: commit your item's folder on a branch, push it and open the pull request yourself.
 
-Once it is merged, people vote and react on its page in their shell's Hub; installs, votes and reactions are counted
+Once it is merged and published to its channel, people vote and react on its page in their shell's Hub; installs, votes and reactions are counted
 daily from what they publish, and downloads from the packages release. It
-reaches people within the hour: inir.space/hub rebuilds from `main`, and `inir hub update` (or a family through
-`inir update`) brings it.
+reaches users of that channel: inir.space/hub rebuilds from `main` and its prerelease catalogue from `prerelease`.
+`inir hub update` (or a family through `inir update`) follows the person's chosen channel; a stable installation
+does not opt into prerelease by installing an item.
 
 ## What `inir hub check` holds you to
 
@@ -353,9 +359,9 @@ Never accepted, whatever it declares:
 
 ## Review
 
-Check first verifies the item's ownership and scope. Data-only themes and updates by an established author that add no permissions, hosts or web app address can merge automatically. New executable items and expanded reach receive advisory review; entering the stable catalogue requires explicit approval. New coauthors, ownership transfers, and contributions to another author's item wait for ownership confirmation. Families, tooling and multi-item changes wait for a maintainer.
+Check verifies the item scope and the tested head/base pair. Merge verifies ownership independently. Data-only themes and updates by an established author that add no permissions, hosts, dependencies or web app address can merge automatically after an exact current Check on a strictly protected branch. New executable items and expanded reach go to prerelease for advisory review and explicit maintainer acceptance. New coauthors, ownership transfers, and contributions to another author's item wait for ownership confirmation. Families, tooling and multi-item changes wait for a maintainer.
 
-The reviewer reads the submitted item as data, against the Hub rules, and lists concrete findings. Fix them on the same branch and run Check again. A clean review is not a substitute for execution tests or approval. If the base changes during review, a fresh Check or `/review` is required. The item's authors handle functional reports and follow-up fixes in their own pull requests. The Hub maintainers handle the registry, official families, compatibility, installer and moderation. An unmaintained item may eventually be marked as such; its existing user settings are not silently removed.
+The reviewer reads regular files from the exact submitted Git revision as data, against the Hub rules, and lists concrete findings. Fix them on the same branch and run Check again. A clean review is not a substitute for execution tests or approval. If the base changes, update the PR branch and rerun Check; `/review` cannot reuse a stale result. Before promoting a new or expanded executable item, a maintainer must test its published prerelease package in an isolated profile (install, open, close, update from the previous version with existing settings, remove; supported families and compositors), recording item/version/hash and test results in the promotion PR. Stable publication requires the exact already-served prerelease package and declared reach, not a package built in the same deploy. The item's authors handle functional reports and follow-up fixes in their own pull requests. The Hub maintainers handle the registry, official families, compatibility, installer and moderation. An unmaintained item may eventually be marked as such; its existing user settings are not silently removed.
 
 ## Translations
 

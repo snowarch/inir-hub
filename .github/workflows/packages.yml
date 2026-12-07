@@ -17,6 +17,7 @@ concurrency:
 
 jobs:
   upload:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -31,6 +32,7 @@ jobs:
         shell: bash
         run: |
           prerelease=https://inir.space/hub/prerelease
+          curl --fail --silent --show-error --retry 3 --max-time 30 https://inir.space/hub/index.json -o "$RUNNER_TEMP/stable.json"
           curl --fail --silent --show-error --retry 3 --max-time 30 "$prerelease/index.json" -o "$RUNNER_TEMP/prerelease.json"
           jq -e '.schema == 1 and (.items | type == "array")' "$RUNNER_TEMP/prerelease.json" >/dev/null
           while IFS=$'\t' read -r id version package; do
@@ -49,7 +51,12 @@ jobs:
               exit 1
             fi
             cp "$RUNNER_TEMP/promoted-package.tar.gz" "$candidate"
+            size=$(stat -c %s "$candidate")
+            jq --arg id "$id" --arg sha "$hash" --argjson size "$size" '(.items[] | select(.id == $id)) |= (.sha256 = $sha | .size = $size)' \
+              "$RUNNER_TEMP/dist/index.json" > "$RUNNER_TEMP/dist/index.next"
+            mv "$RUNNER_TEMP/dist/index.next" "$RUNNER_TEMP/dist/index.json"
           done < <(jq -r '.items[] | [.id,.version,.package] | @tsv' "$RUNNER_TEMP/dist/index.json")
+          python3 .github/admission.py staging "$RUNNER_TEMP/stable.json" "$RUNNER_TEMP/prerelease.json" "$RUNNER_TEMP/dist/index.json"
       - name: Upload the packages the release lacks
         shell: bash
         env:

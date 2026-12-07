@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 import importlib.util
+import base64
+import hashlib
 import json
 import tempfile
 import unittest
@@ -15,6 +17,103 @@ def load(name):
 
 ownership = load("item-ownership")
 routing = load("route-item-issue")
+admission = load("admission")
+
+
+class AdmissionTest(unittest.TestCase):
+    def test_review_reads_regular_immutable_blobs_only(self):
+        payload = b"import QtQuick\nItem {}\n"
+        sha = hashlib.sha1(f"blob {len(payload)}\0".encode() + payload).hexdigest()
+        entry = {"path": "widgets/clock/Clock.qml", "type": "blob", "mode": "100644",
+                 "size": len(payload), "sha": sha}
+        tree = {"truncated": False, "tree": [entry, dict(entry, path="other/Secret.qml")]}
+        blob = {"encoding": "base64", "sha": sha, "content": base64.b64encode(payload).decode()}
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            calls = []
+
+            def api(endpoint):
+                calls.append(endpoint)
+                return tree if "/trees/" in endpoint else blob
+
+            admission.review_files("alice/hub", "a" * 40, "widgets/clock", root / "ok", api)
+            self.assertEqual((root / "ok/widgets/clock/Clock.qml").read_bytes(), payload)
+            self.assertEqual(len(calls), 2)
+            self.assertFalse((root / "ok/other").exists())
+            for n, bad in enumerate([dict(entry, mode="120000"), dict(entry, type="commit"),
+                                     dict(entry, path="widgets/clock/../outside"), dict(entry, size=4 * 1024 * 1024)]):
+                tree["tree"] = [bad]
+                with self.assertRaises(ValueError):
+                    admission.review_files("alice/hub", "a" * 40, "widgets/clock", root / f"bad-{n}", api)
+            tree["tree"] = [entry]
+            blob["content"] = base64.b64encode(b"malicious replacement").decode()
+            with self.assertRaisesRegex(ValueError, "differs"):
+                admission.review_files("alice/hub", "a" * 40, "widgets/clock", root / "modified", api)
+
+    def test_one_complete_lane(self):
+        files = [{"filename": "widgets/clock/Clock.qml", "status": "modified"},
+                 {"filename": "docs/clock/CLOCK.md", "status": "added"}]
+        self.assertEqual(admission.lane(files, 2), "widgets/clock")
+        for bad, count in [
+            (files, 3),
+            (files, 3001),
+            ([files[0], files[0]], 2),
+            (files + [{"filename": ".github/workflows/check.yml"}], 3),
+            (files + [{"filename": "docs/other/README.md"}], 3),
+            (files + [{"filename": "widgets/clock/../outside.qml"}], 3),
+            ([{"filename": "widgets/clock/Clock.qml", "status": "renamed",
+               "previous_filename": ".github/workflows/check.yml"}], 1),
+            ([{"filename": "widgets/clock/Clock.qml", "status": "renamed",
+               "previous_filename": "components/other/Clock.qml"}], 1),
+        ]:
+            with self.subTest(bad=bad, count=count), self.assertRaises(ValueError):
+                admission.lane(bad, count)
+
+    def test_check_is_bound_to_current_pr_and_base(self):
+        head, base = "a" * 40, "b" * 40
+        pr = {"state": "open", "number": 42, "base": {"ref": "prerelease", "sha": base},
+              "head": {"sha": head, "repo": {"full_name": "alice/hub"}}}
+        run = {"event": "pull_request", "path": ".github/workflows/check.yml",
+               "conclusion": "success", "head_sha": head, "head_repository": {"full_name": "alice/hub"}}
+        step = {"name": f"Verified PR 42 prerelease {base} {head}", "conclusion": "success"}
+        job = {"name": "check", "head_sha": head, "conclusion": "success", "steps": [step]}
+        self.assertTrue(admission.verified(run, [job], pr, base))
+        self.assertFalse(admission.verified(run, [job], pr, "c" * 40))
+        self.assertFalse(admission.verified(run, [job], dict(pr, number=43), base))
+        self.assertFalse(admission.verified(dict(run, conclusion="failure"), [job], pr, base))
+        self.assertFalse(admission.verified(dict(run, path=".github/workflows/other.yml"), [job], pr, base))
+        self.assertFalse(admission.verified(dict(run, head_repository={"full_name": "mallory/hub"}), [job], pr, base))
+        self.assertFalse(admission.verified(run, [dict(job, steps=[dict(step, conclusion="skipped")])], pr, base))
+        self.assertFalse(admission.verified(run, [dict(job, steps=[])], pr, base))
+        self.assertFalse(admission.verified(run, [job], dict(pr, base={"ref": "main", "sha": base}), base))
+
+    def test_stable_admission(self):
+        def item(**kwargs):
+            return dict(dict(id="clock", kind="widget", version="1.0.0", sha256="a" * 64,
+                             permissions=[], hosts=[], requires=[], authors=["alice"], minInir="3.1.0"), **kwargs)
+
+        def catalogue(*items):
+            return {"schema": 1, "items": list(items)}
+
+        old = item()
+        candidate = item(version="1.0.1", sha256="b" * 64, permissions=["network"], hosts=["example.com"])
+        check = admission.check_staging
+        check(catalogue(old), catalogue(candidate), catalogue(candidate))
+        check(catalogue(), catalogue(candidate), catalogue(candidate))
+        check(catalogue(old), catalogue(), catalogue(item(version="1.0.1", sha256="c" * 64)))
+        check(catalogue(), catalogue(), catalogue(item(kind="theme"), item(id="ii", kind="family")))
+        for staged in [catalogue(), catalogue(dict(candidate, sha256="c" * 64)),
+                       catalogue(dict(candidate, version="1.0.2")), catalogue(dict(candidate, hosts=["other.com"])),
+                       catalogue(dict(candidate, authors=["bob"])), catalogue(dict(candidate, minInir="3.2.0"))]:
+            with self.subTest(staged=staged), self.assertRaisesRegex(ValueError, "exact prerelease"):
+                check(catalogue(old), staged, catalogue(candidate))
+        with self.assertRaisesRegex(ValueError, "new executable"):
+            check(catalogue(), catalogue(), catalogue(old))
+        with self.assertRaisesRegex(ValueError, "requires"):
+            check(catalogue(old), catalogue(), catalogue(item(version="1.0.1", requires=["other"])))
+        web = item(kind="webapp", url="https://example.com")
+        with self.assertRaisesRegex(ValueError, "address"):
+            check(catalogue(web), catalogue(), catalogue(dict(web, url="https://other.com", version="1.0.1")))
 
 
 class OwnershipTest(unittest.TestCase):
