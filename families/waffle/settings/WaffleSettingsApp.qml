@@ -241,6 +241,17 @@ ApplicationWindow {
         target: Persistent
         function onReadyChanged() { root.initializeNavigation() }
     }
+
+    Connections {
+        target: Hub
+        ignoreUnknownSignals: true
+        function onNavigationRequested(): void {
+            const index = root.pages.findIndex(page => page.key === "hub")
+            root._requestedStartPage = index
+            if (root._navigationInitialized)
+                settingsContent.openPage(index)
+        }
+    }
     
     Connections {
         target: Config

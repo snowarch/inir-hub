@@ -41,7 +41,16 @@ WSettingsPage {
     readonly property var permissionGlyphs: ({ process: "terminal", network: "globe-search", files: "folder", inject: "wand" })
     readonly property var kindGlyphs: ({ widget: "board", theme: "paint-bucket", "iris-theme": "wand", webapp: "globe-search", component: "apps", design: "wand" })
 
-    Component.onCompleted: Hub.ensureLoaded()
+    Component.onCompleted: {
+        Hub.ensureLoaded()
+        if (Hub.requestedId.length > 0) root.openId = Hub.takeRequest()
+    }
+    Connections {
+        target: Hub
+        function onRequestedIdChanged(): void {
+            if (Hub.requestedId.length > 0) root.openId = Hub.takeRequest()
+        }
+    }
     onOpenIdChanged: root.contentY = 0
     onKindChanged: root.shownCount = 40
     onFilterChanged: root.shownCount = 40

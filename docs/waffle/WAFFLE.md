@@ -3,6 +3,8 @@
 Waffle is laid out like Windows 11: a taskbar along the bottom, a Start menu, an Action Center and a Notification
 Center. Everything here is set in **Waffle Settings**, which opens with **Super+,**.
 
+Open a specific Hub item with `inir hub open ITEM_ID`. An existing Settings window navigates to the item without restarting.
+
 <!-- preview shot=waffle-start -->
 
 ## On your screen
