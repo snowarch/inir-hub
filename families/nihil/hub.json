@@ -1,7 +1,8 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "4.9.7",
+  "version": "4.9.8",
   "changes": {
+    "4.9.8": ["Jay Settings explain native capabilities and open the compositor Control Center"],
     "4.9.7": ["Jay: monitor tearing and VRR policies, with clear configuration status."],
     "4.9.6": ["Native Jay compositor settings, with explanations and capability-aware controls."],
     "4.9.5": ["Glass, Liquid and Compositor blur join the original finishes, with live wallpaper sampling and adjustable lens controls.", "Toggle Glyph in the wallpaper picker or Settings; wallpaper accents and previews follow its colours."],

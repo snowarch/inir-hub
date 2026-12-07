@@ -32,7 +32,8 @@ NScroller {
             readonly property var definition: root.sections[section.modelData] ?? ({ rows: [] })
             readonly property bool screens: section.definition.screenPicker === true
             readonly property var rows: root.host.sectionRows(section.definition, section.modelData, root.sections, root.leadsWithLight)
-            visible: section.rows.length > 0 || (section.screens && CompositorConfig.jayActive && CompositorConfig.error.length > 0)
+            readonly property bool jayIntro: CompositorConfig.jayActive && (section.screens || section.definition.group === "Layout")
+            visible: section.rows.length > 0 || section.jayIntro
             width: root.innerWidth
             spacing: NihilStyle.s(10)
 
@@ -45,6 +46,21 @@ NScroller {
                     size: NihilStyle.s(20)
                     font.weight: Font.DemiBold
                     color: NihilStyle.text
+                }
+            }
+
+            Column {
+                visible: section.jayIntro
+                width: section.width
+                spacing: NihilStyle.s(8)
+                NText {
+                    width: parent.width
+                    text: CompositorConfig.jayCompatibility
+                    wrapMode: Text.WordWrap
+                }
+                NButton {
+                    label: Translation.tr("Control Center")
+                    onClicked: CompositorConfig.openJayControlCenter()
                 }
             }
 
