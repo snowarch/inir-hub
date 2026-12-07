@@ -809,10 +809,23 @@ WSettingsPage {
                     }
                     WText {
                         Layout.fillWidth: true
-                        visible: Array.from(page.item?.authors ?? []).length > 0
+                        visible: typeof Hub.authorLinks !== "function" && Array.from(page.item?.authors ?? []).length > 0
                         text: Translation.tr("By %1").arg(Array.from(page.item?.authors ?? []).join(", "))
                         font.pixelSize: Looks.font.pixelSize.normal
                         color: Looks.colors.subfg
+                    }
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: Looks.dp(4)
+                        Repeater {
+                            model: typeof Hub.authorLinks === "function" ? Hub.authorLinks(page.item) : []
+                            delegate: WBorderlessButton {
+                                required property var modelData
+                                text: modelData.text
+                                Accessible.name: modelData.text
+                                onClicked: Qt.openUrlExternally(modelData.url)
+                            }
+                        }
                     }
                     Stats {
                         Layout.topMargin: Looks.dp(2)
@@ -843,7 +856,7 @@ WSettingsPage {
                             onClicked: Qt.openUrlExternally(page.item.page)
                         }
                         WBorderlessButton {
-                            visible: Hub.reportUrl(page.item).length > 0
+                            visible: typeof Hub.supportLinks !== "function" && Hub.reportUrl(page.item).length > 0
                             implicitHeight: Looks.dp(32)
                             contentItem: WText {
                                 text: Translation.tr("Report")
@@ -853,6 +866,15 @@ WSettingsPage {
                                 verticalAlignment: Text.AlignVCenter
                             }
                             onClicked: Qt.openUrlExternally(Hub.reportUrl(page.item))
+                        }
+                        Repeater {
+                            model: typeof Hub.supportLinks === "function" ? Hub.supportLinks(page.item) : []
+                            delegate: WBorderedButton {
+                                required property var modelData
+                                text: modelData.text
+                                Accessible.name: modelData.text
+                                onClicked: Qt.openUrlExternally(modelData.url)
+                            }
                         }
                     }
                     // What people think of it, and the person's own say: a vote, the reactions it has (a tap gives or takes
