@@ -21,6 +21,12 @@ Window {
         Qt.quit()
     }
 
+    Connections {
+        target: Hub
+        ignoreUnknownSignals: true
+        function onNavigationRequested(): void { view.goTo("hub") }
+    }
+
     NihilSettingsView {
         id: view
         anchors.fill: parent

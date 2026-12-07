@@ -3,6 +3,11 @@
 NiHiL is a floating glass bar on any edge and one dashboard beside it that holds every page. Its glass is neutral and
 smoked, with a bright edge and one accent for what is on. Everything here is set in **NiHiL Settings**.
 
+**Settings › Hub** browses and manages community items. Search by name, tag or author; filter installed items
+and available updates, or inspect an item's permissions, compatibility, author profiles and support links before
+installing it. Desktop widgets can be added from their detail page. Items made for other families remain available
+in the catalogue, with their supported families named. `inir hub open ITEM_ID` opens an item's details.
+
 <!-- preview shot=nihil-dashboard -->
 
 ## On your screen

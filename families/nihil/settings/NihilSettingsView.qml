@@ -314,7 +314,10 @@ Item {
     Shortcut {
         sequence: "Ctrl+F"
         enabled: root.visible
-        onActivated: search.take()
+        onActivated: {
+            if (root.page.view === "hub" && root.query.length === 0 && body.item?.focusSearch?.()) return
+            search.take()
+        }
     }
     Shortcut {
         sequences: ["Ctrl+Tab", "Ctrl+PgDown"]
@@ -333,6 +336,8 @@ Item {
             menu.close()
         else if (root.query.length > 0)
             search.clear()
+        else if (root.page.view === "hub" && body.item?.back?.())
+            event.accepted = true
         else
             event.accepted = false
     }
@@ -610,7 +615,8 @@ Item {
                 : root.page.view === "home" ? homePage
                 : root.page.view === "profiles" ? profilesPage
                 : root.page.view === "about" ? aboutPage
-                : root.page.view === "widgets" ? widgetsPage : optionsPage
+                : root.page.view === "widgets" ? widgetsPage
+                : root.page.view === "hub" ? hubPage : optionsPage
         }
 
         Column {
@@ -640,6 +646,10 @@ Item {
     Component {
         id: widgetsPage
         WidgetsView { host: root; selectedSection: root.subsection }
+    }
+    Component {
+        id: hubPage
+        HubView { host: root }
     }
     Component {
         id: optionsPage
