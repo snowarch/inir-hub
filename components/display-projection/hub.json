@@ -1,7 +1,10 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "changes": {
+        "1.0.2": [
+            "The Mod+P keybind in its page opens the card again: from niri, inir-cli 0.2.22 never reached it, so it goes through inir's launcher"
+        ],
         "1.0.1": [
             "The keybind in its page now has repeat=false, so a held key no longer opens and closes the card over and over"
         ]

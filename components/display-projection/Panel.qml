@@ -112,7 +112,7 @@ Scope {
     /// Display Projection: this screen only, duplicate it, extend the desktop or the second screen only.
     ///
     /// ```kdl
-    /// Mod+P repeat=false { spawn "inir" "display-projection" "toggle"; }
+    /// Mod+P repeat=false { spawn "env" "INIR_NO_CLI=1" "inir" "display-projection" "toggle"; }
     /// ```
     IpcHandler {
         target: "display-projection"
