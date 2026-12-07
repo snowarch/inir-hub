@@ -50,6 +50,17 @@ ContentPage {
 
     NoticeBox {
         Layout.fillWidth: true
+        visible: CompositorConfig.jayActive
+        materialIcon: "info"
+        text: CompositorConfig.jayCompatibility
+        RippleButton {
+            buttonText: Translation.tr("Control Center")
+            onClicked: CompositorConfig.openJayControlCenter()
+        }
+    }
+
+    NoticeBox {
+        Layout.fillWidth: true
         visible: CompositorConfig.jayActive && CompositorConfig.error.length > 0
         materialIcon: "info"
         text: CompositorConfig.error
