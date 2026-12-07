@@ -61,6 +61,13 @@ Every item lives in its own folder and its own lane. Nothing outside a family ca
 
 Community items remain the responsibility of their listed authors. Keep support and compatibility in mind after a merge: reproduce reports for your item, fix them in that item's own pull request, and document migrations without overwriting a person's choices. A new item lists the submitting account as its author; additional authors and ownership transfers need explicit confirmation. Changes by non-authors need confirmation from an established author and a maintainer's explicit acceptance. This does not grant repository write access. Functional issues notify the authors; moderation and platform problems remain with Hub maintainers. Never put credentials, private logs or exploit details in public reports.
 
+### Maintain an existing item
+
+The Hub owns the source, public bug reports, suggestions and version history. Each item page links to its author profiles and issue list. Reports and suggestions carry the folder/id and installed version; the workflow labels functional issues and notifies registered authors. Official-family reports stay with their maintainers; moderation does not notify community authors automatically.
+
+Start follow-up work from the current upstream revision using the `hub-item` skill, not a stale fork branch. Preserve identity, author list, existing option keys and user choices. Reproduce the reported version, test a clean profile and an upgrade from a populated old profile, and check the disable/rollback path. Keep each PR scoped to the item and `docs/<id>/`; include an issue reference, user-visible outcome, versions tested and limitations. Never infer runtime success from a static check alone.
+
+
 0. Every step runs the `inir` command, version 0.2.2 or newer (`inir cli version`). The one an iNiR install carries
    may be older: take the binary from [its releases](https://github.com/snowarch/inir-cli/releases) or
    `go install github.com/snowarch/inir-cli/cmd/inir@latest`. An older one checks less than CI does. CI runs the

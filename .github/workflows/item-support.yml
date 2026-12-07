@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   route:
-    if: contains(github.event.issue.labels.*.name, 'bug') || contains(github.event.issue.labels.*.name, 'report')
+    if: contains(github.event.issue.labels.*.name, 'bug') || contains(github.event.issue.labels.*.name, 'report') || contains(github.event.issue.labels.*.name, 'idea')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -26,14 +26,19 @@ jobs:
             iris-themes
             webapps
             families
-      - name: Route functional reports to listed item authors
+      - name: Route item reports and suggestions to listed authors
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           ISSUE: ${{ github.event.issue.number }}
         run: |
-          body=$(python3 .github/route-item-issue.py "$GITHUB_EVENT_PATH" .)
-          [ -n "$body" ] || exit 0
+          result=$(python3 .github/route-item-issue.py "$GITHUB_EVENT_PATH" .)
+          [ -n "$result" ] || exit 0
+          label=$(jq -er '.label' <<<"$result")
+          identity=$(jq -er '.identity' <<<"$result")
+          body=$(jq -er '.message' <<<"$result")
+          gh label create "$label" --repo "$REPO" --color c5def5 --description "Support for $identity" --force
+          gh issue edit "$ISSUE" --repo "$REPO" --add-label "$label"
           existing=$(gh api --paginate "repos/$REPO/issues/$ISSUE/comments" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- item-support -->"))) | .id')
           [ -z "$existing" ] || exit 0
           gh issue comment "$ISSUE" --repo "$REPO" --body "$body"
