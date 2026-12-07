@@ -1,0 +1,31 @@
+{
+    "id": "inirprint",
+    "kind": "component",
+    "name": "iNiRPrint",
+    "summary": "CUPS printers, live queues, ink levels, driver setup and quick scan",
+    "description": "Manage local and network CUPS printers from iNiR: live IPP status and ink levels, print queue control, PPD options, USB/mDNS printer discovery via cups-pk-helper, test pages, file printing, and quick SANE scanner access.",
+    "icon": "print",
+    "preview": "preview.webp",
+    "version": "1.0.0",
+    "author": "LATAR-web",
+    "license": "MIT",
+    "minInir": "2.33.0",
+    "provides": "modules/inirprint",
+    "parts": {
+        "panel": "Panel.qml"
+    },
+    "choices": {
+        "title": "Shell options",
+        "run": "choices.sh"
+    },
+    "families": [
+        "iris",
+        "ii",
+        "waffle",
+        "nihil"
+    ],
+    "permissions": [
+        "process",
+        "files"
+    ]
+}
