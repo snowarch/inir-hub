@@ -1232,7 +1232,7 @@ Item {
                 }
                 property var app: null
                 property var windows: []
-                function windowKey(entry: var): string { return String(entry?.niriWindowId ?? entry?._sourceKey ?? entry?.title ?? "") }
+                function windowKey(entry: var): string { return IrisDockOrder.windowKey(entry) }
                 // In the order they sit on screen: by workspace, then by column along the strip.
                 function placeOf(entry: var): int {
                     const w = (NiriService.windows ?? []).find(item => item.id === entry?.niriWindowId)
@@ -1348,7 +1348,7 @@ Item {
                                         Accessible.name: String(card.win?.title ?? "")
                                         onClicked: mouse => {
                                             if (mouse.button === Qt.MiddleButton) {
-                                                if (card.win?.niriWindowId !== undefined) NiriService.closeWindow(card.win.niriWindowId)
+                                                IrisDockOrder.closeWindow(card.win)
                                                 return
                                             }
                                             const id = card.win?.niriWindowId
@@ -1465,7 +1465,7 @@ Item {
                                                 height: width
                                                 radius: IrisStyle.capsule(width)
                                                 color: closeHover.hovered ? IrisStyle.danger : IrisStyle.veilHeavy
-                                                opacity: card.containsMouse && CompositorService.isNiri ? 1 : 0
+                                                opacity: card.containsMouse && IrisDockOrder.canClose(card.win) ? 1 : 0
                                                 visible: opacity > 0
                                                 Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                                                 MaterialSymbol {
@@ -1477,7 +1477,7 @@ Item {
                                                 HoverHandler { id: closeHover; cursorShape: Qt.PointingHandCursor }
                                                 TapHandler {
                                                     onTapped: {
-                                                        if (card.win?.niriWindowId !== undefined) NiriService.closeWindow(card.win.niriWindowId)
+                                                        IrisDockOrder.closeWindow(card.win)
                                                     }
                                                 }
                                             }
@@ -1644,12 +1644,12 @@ Item {
                                 }
                             }
                             MenuRow {
-                                visible: CompositorService.isNiri && (menu.windows?.length ?? 0) > 0
+                                visible: (menu.windows ?? []).some(t => IrisDockOrder.canClose(t))
                                 glyph: "close"
                                 danger: true
                                 label: (menu.windows?.length ?? 0) > 1 ? Translation.tr("Close all windows") : Translation.tr("Close window")
                                 onClicked: {
-                                    (menu.windows ?? []).forEach(t => { if (t.niriWindowId !== undefined) NiriService.closeWindow(t.niriWindowId) })
+                                    (menu.windows ?? []).forEach(t => IrisDockOrder.closeWindow(t))
                                     window.menuApp = null
                                 }
                             }
