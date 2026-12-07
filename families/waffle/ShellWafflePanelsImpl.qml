@@ -71,6 +71,15 @@ Item {
             interval: onDemandLoader.retainIdleMs
             onTriggered: onDemandLoader.resident = onDemandLoader.open
         }
+        property Connections pressure: Connections {
+            target: MemoryPressureService
+            function onOverChanged(): void {
+                if (MemoryPressureService.over && onDemandLoader.resident && !onDemandLoader.open) {
+                    onDemandLoader.retainIdle.stop()
+                    if (!onDemandLoader.closeGrace.running) onDemandLoader.closeGrace.restart()
+                }
+            }
+        }
         readonly property bool enabledPanel: Config.ready
             && (!requireEnabledPanel || (Config.options?.enabledPanels ?? []).includes(identifier))
         onOpenChanged: {
@@ -79,7 +88,7 @@ Item {
                 closeGrace.stop()
                 retainIdle.stop()
                 resident = true
-            } else if (retainAfterUse && used) {
+            } else if (retainAfterUse && used && !MemoryPressureService.over) {
                 retainIdle.restart()
             } else {
                 closeGrace.restart()

@@ -1,7 +1,8 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.34.50",
+    "version": "2.34.51",
     "changes": {
+    "2.34.51": ["Release closed cached panels under system memory pressure, preserving warm reopening when memory is available."],
     "2.34.50": ["Jay: native window presence drives desktop focus and fullscreen behavior."],
     "2.34.49": ["Jay Settings explain native capabilities and open the compositor Control Center"],
     "2.34.48": ["Jay: monitor tearing and VRR policies, with clear configuration status."],
