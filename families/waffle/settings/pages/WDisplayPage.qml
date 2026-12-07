@@ -47,6 +47,14 @@ WSettingsPage {
     }
 
     WSettingsRow {
+        visible: CompositorConfig.jayActive && CompositorConfig.error.length > 0
+        enableSettingsSearch: false
+        icon: "info"
+        label: Translation.tr("Jay configuration")
+        description: CompositorConfig.error
+    }
+
+    WSettingsRow {
         visible: CompositorConfig.pending !== null
         enableSettingsSearch: false
         icon: "alert"
