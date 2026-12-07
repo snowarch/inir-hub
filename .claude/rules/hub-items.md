@@ -49,8 +49,9 @@ The listing. Its fields:
 
 ## Changing an item in the hub
 
-- Any change raises `version` in `hub.json`, and in the native file where it has one. CI refuses a changed item whose
-  version did not move. Installed copies update only when it moves, and a published version never changes its contents.
+- Every published item change raises `version` in `hub.json` and in the native file where it has one. Use the
+  smallest necessary increment, not one increment per edit or commit. CI refuses publication without a new version.
+  Installed copies update only when it moves, and a published version never changes its contents.
 - The raised version gets its line in `hub.json` `changes`: `{"1.1.0": ["Clock face follows the wallpaper"]}`. Each
   version holds 1 to 6 lines of up to 140 characters, and no version in `changes` may be above `version`.
 - One change per pull request, described in one sentence.

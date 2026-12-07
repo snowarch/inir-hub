@@ -1,15 +1,8 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.34.54",
+    "version": "2.34.47",
     "changes": {
-    "2.34.54": ["Share common Settings translations with the base."],
-    "2.34.53": ["Open an individual Hub item from the CLI, including when Settings is already open."],
-    "2.34.52": ["Open author profiles, browse item-specific issues, report a bug or suggest an improvement directly from the Hub."],
-    "2.34.51": ["Release closed cached panels under system memory pressure, preserving warm reopening when memory is available."],
-    "2.34.50": ["Jay: native window presence drives desktop focus and fullscreen behavior."],
-    "2.34.49": ["Jay Settings explain native capabilities and open the compositor Control Center"],
-    "2.34.48": ["Jay: monitor tearing and VRR policies, with clear configuration status."],
-    "2.34.47": ["Native Jay compositor settings, with explanations and capability-aware controls."],
+    "2.34.47": ["Open Hub item details from Settings and CLI, with author profiles and item-specific support links.", "Release closed cached panels under memory pressure, keeping warm reopening when memory is available.", "Jay: native window presence, fullscreen and capability-aware compositor settings.", "Share common Settings translations with the base."],
     "2.34.46": ["Glyph follows the visible desktop and overview backdrop, including video playback.", "Glass and Liquid use the effective wallpaper and respect the blur backend for each area."],
     "2.34.45": [
       "Settings has an address bar that holds the path, history and search, and each group opens on a grid of its pages"

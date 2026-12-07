@@ -38,4 +38,9 @@ singleton another family borrows on purpose (Material's Settings under Waffle, `
 `worn`. The family's surfaces close through its `dev.close` verb, which the base calls on every switch.
 
 Maintainers: `CONTRIBUTING.md › Changing a family` (one change per pull request, the family's tokens and parts, every
-string in every language the family ships, the version raised in `hub.json` and `plugin.json`, its page in `docs/<id>/`).
+string in every language the family ships, its page in `docs/<id>/`).
+
+Keep the candidate version during local development. Use `inir hub check --maintainer --development --base HEAD`
+for local family validation only. At publication, consolidate the changes into one minimal patch increment in
+`hub.json` and `plugin.json`, with user-facing notes. Use a minor or major increment only for a deliberate release
+with that scope. Never lower or reuse a published version. PR and publication checks remain strict.

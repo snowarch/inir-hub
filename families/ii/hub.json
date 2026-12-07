@@ -1,15 +1,8 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.36.39",
+    "version": "2.36.32",
     "changes": {
-    "2.36.39": ["Share common Settings translations with the base."],
-    "2.36.38": ["Open an individual Hub item from the CLI, including when Settings is already open."],
-    "2.36.37": ["Open author profiles, browse item-specific issues, report a bug or suggest an improvement directly from the Hub."],
-    "2.36.36": ["Release closed cached panels under system memory pressure, preserving warm reopening when memory is available."],
-    "2.36.35": ["Jay: native fullscreen behavior and active-window labels."],
-    "2.36.34": ["Jay Settings explain native capabilities and open the compositor Control Center"],
-    "2.36.33": ["Jay: monitor tearing and VRR policies, with clear configuration status."],
-    "2.36.32": ["Native Jay compositor settings, with explanations and capability-aware controls."],
+    "2.36.32": ["Open Hub item details from Settings and CLI, with author profiles and item-specific support links.", "Release closed cached panels under memory pressure, keeping warm reopening when memory is available.", "Jay: native fullscreen behavior, active-window labels and capability-aware compositor settings.", "Share common Settings translations with the base."],
     "2.36.31": ["M3 bars, docks and Framed surfaces follow the selected blur backend and the live Glyph wallpaper.", "Glass and Liquid share wallpaper textures instead of recreating them for each plate."],
     "2.36.27": ["Every option in Settings goes back to its default on its own: a mark shows beside what you changed",
       "Dock and bar hovers are clear glass instead of black with compositor blur",
