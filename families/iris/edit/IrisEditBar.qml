@@ -400,7 +400,11 @@ Item {
                 ScrollBar.vertical: IrisScrollBar { showWhileActive: true; active: sheetFlick.moving || hovered || pressed }
                 ColumnLayout {
                     id: sheetContent
-                    width: Math.max(0, sheetFlick.width - (sheetFlick.contentHeight > sheetFlick.height ? Math.round(10 * root.d) : 0))
+                    // The sheet's height follows this content's implicit height.
+                    // Reserve the scroll gutter independently of overflow: a
+                    // width-dependent card height can otherwise toggle overflow
+                    // on and off indefinitely when filtering the theme grid.
+                    width: Math.max(0, sheetFlick.width - Math.round(10 * root.d))
                     spacing: Math.round(16 * root.d)
                     Loader {
                         Layout.fillWidth: true
