@@ -7,7 +7,7 @@ every family, on niri.
 ## Open it
 
 - App launcher: **Display Projection**.
-- Niri keybind: `Mod+P { spawn "inir" "display-projection" "toggle"; }`
+- Niri keybind: `Mod+P repeat=false { spawn "inir" "display-projection" "toggle"; }`. `repeat=false` keeps a held key from opening and closing the card again and again.
 - Close it with its × button, Escape, or a click beside the card.
 
 ## The four modes
