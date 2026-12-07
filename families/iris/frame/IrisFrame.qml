@@ -283,6 +283,32 @@ QtObject {
     readonly property real bodyMargin: Math.round(8 * root.d)
     readonly property string placementMode: String(root.theme?.placement ?? "auto")
 
+    function feedbackPlacement(card, width, height, screenWidth, screenHeight, screen) {
+        const gap = Math.max(root.bodyAir, root.bodyMargin)
+        const left = root.safeInset("left", screen) + gap
+        const top = root.safeInset("top", screen) + gap
+        const right = screenWidth - root.safeInset("right", screen) - gap
+        const bottom = screenHeight - root.safeInset("bottom", screen) - gap
+        if (width <= 0 || height <= 0 || right - left < width || bottom - top < height) return null
+        const obstacles = (root.surfaces[screen] ?? []).concat(Object.keys(root.openBodies)
+            .filter(key => key !== "card:" + screen && root.openBodies[key].screen === screen)
+            .map(key => root.openBodies[key]), [card])
+        const clamp = (v, lo, hi) => Math.round(Math.max(lo, Math.min(hi, v)))
+        const cx = card.x + card.width / 2, cy = card.y + card.height / 2
+        const x = clamp(cx - width / 2, left, right - width)
+        const y = clamp(cy - height / 2, top, bottom - height)
+        const below = { x, y: Math.ceil(card.y + card.height + gap), side: "below" }
+        const above = { x, y: Math.floor(card.y - height - gap), side: "above" }
+        const after = { x: Math.ceil(card.x + card.width + gap), y, side: "right" }
+        const before = { x: Math.floor(card.x - width - gap), y, side: "left" }
+        const candidates = (cy <= screenHeight / 2 ? [below, above] : [above, below])
+            .concat(cx <= screenWidth / 2 ? [after, before] : [before, after])
+        return candidates.find(p => p.x >= left && p.y >= top && p.x + width <= right && p.y + height <= bottom
+            && !obstacles.some(b => b && b.width > 0 && b.height > 0
+                && p.x < b.x + b.width + gap && p.x + width + gap > b.x
+                && p.y < b.y + b.height + gap && p.y + height + gap > b.y)) ?? null
+    }
+
     function place(origin: var, width: real, height: real, screenWidth: real, screenHeight: real, radius: real, avoid: var, air: real, screen: string): var {
         if (!origin) return { sideways: false, towardsLeft: false, towardsUp: false, x: (screenWidth - width) / 2, y: (screenHeight - height) / 2 }
         const ob = origin.obstacle ?? origin

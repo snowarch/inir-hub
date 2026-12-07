@@ -419,6 +419,7 @@ Item {
     }
     Component.onDestruction: {
         if (root.screenName.length === 0) return
+        IrisFrame.publishOpen("card:" + root.screenName, root.screenName, null)
         DesktopArrange.setBodies(root.screenName, "iris", [])
         const next = Object.assign({}, IrisState.absorbed ?? {})
         delete next[root.screenName]
@@ -1868,8 +1869,8 @@ Item {
         return a
     }
     readonly property var cardBesides: root.cardAnchor ? IrisFrame.besides(root.screenName, root.cardOrigin, false) : []
-    readonly property var cardRest: root.cardOpen && root.cardPlacement
-        ? ({ x: root.cardPlacement.x, y: root.cardPlacement.y, width: card.width, height: card.height }) : null
+    readonly property var cardRest: root.cardPresent && card.width > 1 && card.height > 1
+        ? ({ x: card.x, y: card.y, width: card.width, height: card.height }) : null
     onCardRestChanged: IrisFrame.publishOpen("card:" + root.screenName, root.screenName, root.cardRest)
     readonly property real cardBaseRadius: IrisStyle.surfaceRadius("cards", IrisStyle.radiusSheet)
     readonly property var cardNest: {

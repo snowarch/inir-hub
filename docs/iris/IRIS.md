@@ -77,6 +77,8 @@ Pieces are the small things around the Island: weather, notifications, sound, th
 
 You can also move a bubble by holding it and dragging. Rings show where it can go: one at the end of each line, one where two lines start from the same empty corner, and one on the Island. A corner has two lines running out of its curve, one along the top or bottom and one down or up the side, and together they make one shape with the frame: the side line carries on from the corner's bubble, on its axis and at a line's spacing, so a bubble above, below or beside another joins it as one body, never two with a bulge each. Over a line, the line opens a gap where the bubble would land, and you can drop it before, between or after the bubbles there; that order is kept. With Settings › Bubbles › Snap to corners and edges off, only the Island takes it and it otherwise stays where you let go.
 
+While a bubble card is open, on-screen level feedback and Island notices use the free space below or above the card instead of covering its controls. They keep clear of the frame and other open bodies; when the card closes, feedback returns to the Island.
+
 The Dock is set under iRiS Settings › Dock:
 
 - Visibility: Show dock, Automatically hide, Reserve space for windows, Stay visible on empty workspaces.

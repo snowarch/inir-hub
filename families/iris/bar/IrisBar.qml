@@ -1430,6 +1430,7 @@ Scope {
                     sourceComponent: IrisIsland {
                         id: island
                         targetScreen: barWindow.screen
+                        feedbackCard: stage.cardRest
                         editingBar: barWindow.editHere
                         onPieceActivated: (slot, kind, rect) => stage.activate(slot, kind, rect)
                         pointerHeld: islandInput.holding

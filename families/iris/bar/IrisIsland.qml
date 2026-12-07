@@ -36,6 +36,7 @@ Item {
     readonly property bool barDragActive: barZones.lifted.length > 0
     readonly property string barHover: barZones.hoveredKind
     property var targetScreen
+    property var feedbackCard: null
     property real availableWidth: 800
     property real availableAcross: 800
     property real compactHeight: 42
@@ -471,7 +472,7 @@ Item {
     readonly property bool feedback: (feedbackTimer.running || root.wheelHold) && !root.expanded && !root.fullscreenCovered
     readonly property var brightnessMonitor: Brightness.getMonitorForScreen(root.targetScreen)
     readonly property real feedbackValue: root.feedbackKind === "brightness"
-        ? (root.brightnessMonitor?.brightness ?? 0)
+        ? (root.brightnessMonitor?.ready ? root.brightnessMonitor.brightness : NaN)
         : root.feedbackKind === "mic" ? (Audio.micVolume ?? 0) : (Audio.value ?? 0)
     readonly property bool feedbackMuted: root.feedbackKind === "mic" ? Audio.micMuted
         : root.feedbackKind === "volume" ? (Audio.sink?.audio?.muted ?? false) : false
@@ -508,7 +509,7 @@ Item {
     readonly property bool noticeSized: String(root.notices?.style ?? "compact") === "large" && !root.vertical
     readonly property bool noticeLarge: root.noticeSized && root.eventShown && !root.feedback && !root.dropHover
     // The floating Island's own body grows; on a bar the hanging body does.
-    readonly property bool noticeGrows: root.noticeLarge && !root.anchored
+    readonly property bool noticeGrows: root.noticeLarge && !root.anchored && !root.feedbackCard
     IrisSpring { id: noticeSpring; surface: "island"; intent: "move"; to: root.noticeGrows ? 1 : 0; minimum: 0; epsilon: 0.002 }
     readonly property real noticeOpen: noticeSpring.value
     // The card owns its measure (IslandNoticeCard): the bodies only grow to it.
@@ -890,8 +891,8 @@ Item {
         }
     }
     readonly property string compactMode: root.dropHover && !root.anchored && !root.expanded ? "drop"
-        : root.feedback && !root.anchored ? "feedback"
-        : root.eventShown && !root.anchored ? (root.noticeGrows ? "notice" : "event")
+        : root.feedback && !root.anchored && !root.feedbackCard ? "feedback"
+        : root.eventShown && !root.anchored && !root.feedbackCard ? (root.noticeGrows ? "notice" : "event")
         : IrisStyle.cluster && !root.zoned ? (root.islandActivity.length > 0 ? root.islandActivity : "clock") : root.primary
     readonly property string layout: String(root.options?.layout ?? "island")
     // Menu bar: a thin strip across the edge with the heart hanging from its middle as a notch.
@@ -1047,8 +1048,20 @@ Item {
         : root.feedback ? "feedback"
         : root.eventShown ? "event" : ""
     onWantedRoleChanged: if (root.wantedRole.length > 0) root.extensionRole = root.wantedRole
-    readonly property bool extensionOpen: root.wantedRole.length > 0 && (root.anchored
-        ? !(root.inlinePages && root.wantedRole === "page") : root.pagesHang && root.wantedRole === "page")
+    readonly property bool detachedFeedback: root.feedbackCard !== null && root.extensionRole !== "page"
+    readonly property bool extensionOpen: root.wantedRole.length > 0 && (root.detachedFeedback || (root.anchored
+        ? !(root.inlinePages && root.wantedRole === "page") : root.pagesHang && root.wantedRole === "page"))
+    function feedbackPosition(w: real, h: real): var {
+        if (!root.feedbackCard) return null
+        const name = root.targetScreen?.name ?? ""
+        const window = root.QsWindow.window
+        const position = IrisFrame.feedbackPlacement(root.feedbackCard, w, h,
+            window?.width ?? root.targetScreen?.width ?? 0, window?.height ?? root.targetScreen?.height ?? 0, name)
+        if (!position) return null
+        void (root.x + root.y + (root.parent?.x ?? 0) + (root.parent?.y ?? 0))
+        const local = root.mapFromItem(window?.contentItem, position.x, position.y)
+        return { x: local.x, y: local.y, side: position.side }
+    }
     readonly property real joinFillet: Math.round(root.compactHeight * 0.6)
     readonly property real floatGap: Math.round(6 * root.d)
     readonly property Item extensionOrigin: root.extensionRole === "page" ? root.pageOrigin
@@ -1092,11 +1105,11 @@ Item {
         return Math.round(Math.max(min, Math.min(max, root.originCenterY - height / 2)))
     }
 
-    implicitWidth: root.vertical ? chassis.across + (extension.anchoredShape ? extension.reach : 0)
-        : Math.max(chassis.width + 2 * Math.max(root.sideReserve, root.fillet), root.pagesHang ? extension.width : 0)
+    implicitWidth: root.vertical ? chassis.across + (extension.anchoredShape && !root.detachedFeedback ? extension.reach : 0)
+        : Math.max(chassis.width + 2 * Math.max(root.sideReserve, root.fillet), root.pagesHang && !root.detachedFeedback ? extension.width : 0)
     implicitHeight: root.vertical ? chassis.height + 2 * Math.max(root.sideReserve, root.fillet)
-        : chassis.bodyHeight + (root.anchored || root.pagesHang ? extension.reach + root.seam * extension.presentation : 0)
-    readonly property rect extensionArea: (root.anchored || root.pagesHang) && extension.reach > 0.5
+        : chassis.bodyHeight + (!root.detachedFeedback && (root.anchored || root.pagesHang) ? extension.reach + root.seam * extension.presentation : 0)
+    readonly property rect extensionArea: extension.visible && (root.anchored || root.pagesHang || root.detachedFeedback) && extension.reach > 0.5
         ? Qt.rect(extension.x, extension.y, extension.width, extension.height)
         : Qt.rect(0, 0, 0, 0)
     // The input region is a Wayland commit: while a shape is under way it only
@@ -1725,9 +1738,9 @@ Item {
     // polish) or, failing that, after the animations and before the field syncs. Same frame, never a turn later.
     readonly property string shapeKey: [root.x, root.y, root.parent?.x ?? 0, root.parent?.y ?? 0,
         chassis.x, chassis.width, chassis.bodyHeight, chassis.radius,
-        extension.x, extension.y, extension.width, extension.height,
+        extension.x, extension.y, extension.width, extension.height, extension.visible, root.detachedFeedback,
         leftSatellite.x, rightSatellite.x, auxiliarySatellite.x, leftSatellite.width,
-        badgePill.x, badgePill.y, badgePill.bodyWidth, badgePill.visible,
+        badgePill.x, badgePill.y, badgePill.bodyWidth, badgePill.visible, root.feedbackCard !== null,
         compactColumn.y, compactColumn.height].join()
     property bool shapesDirty: false
     property int shapeRevision: 0
@@ -1826,7 +1839,7 @@ Item {
             const floating = root.zoned && !root.vertical && !root.fromHeart
             const grown = root.grownPage
             const shelved = root.zoned && root.fromHeart
-            const sink = grown || shelved ? 0 : root.fullWidth && !floating ? Math.min(extension.radius, root.compactHeight) : 0
+            const sink = root.detachedFeedback || grown || shelved ? 0 : root.fullWidth && !floating ? Math.min(extension.radius, root.compactHeight) : 0
             out.push({ x: page.x - (root.vertical && !root.rightEdge ? sink : 0), y: page.y - (!root.vertical && !root.bottomEdge ? sink : 0),
                 width: extension.width + (root.vertical ? sink : 0), height: extension.height + (root.vertical ? 0 : sink),
                 radius: extension.radius, paints: true, id: "islandPage",
@@ -1834,16 +1847,16 @@ Item {
                 // into the strip or the band it is welded to.
                 art: artBackdrop.item && artBackdrop.opacity > 0 ? artBackdrop : null, artShow: artBackdrop.opacity,
                 artRise: Math.round(44 * root.d),
-                fuse: grown ? IrisStyle.fuseEdge : IrisStyle.fuseDeep,
+                fuse: root.detachedFeedback ? 0 : grown ? IrisStyle.fuseEdge : IrisStyle.fuseDeep,
                 // Inline, the page is the chassis rectangle itself: a smooth union of two equal shapes swells the contour by fuse / 4.
-                joins: root.pagesHang && !floating ? (root.clearStrip ? "islandnotch" : "island")
+                joins: root.detachedFeedback ? "" : root.pagesHang && !floating ? (root.clearStrip ? "islandnotch" : "island")
                     : !extension.anchoredShape || floating ? "" : grown && root.clearStrip ? (IrisFrame.framed ? "frame" : "edge")
                     : root.clearStrip ? "islandnotch" : "island" })
         }
         if (badgePill.visible) {
             const at = badgePill.mapToItem(root.QsWindow.window?.contentItem, (badgePill.width - badgePill.bodyWidth) / 2, 0)
             out.push({ x: at.x, y: at.y, width: badgePill.bodyWidth, height: badgePill.height, radius: badgePill.height / 2,
-                paints: false, id: "badge", joins: "island", fuse: IrisStyle.fuseDeep * (1 - badgePill.reveal) })
+                paints: false, id: "badge", joins: root.feedbackCard ? "" : "island", fuse: root.feedbackCard ? 0 : IrisStyle.fuseDeep * (1 - badgePill.reveal) })
         }
         for (const satellite of [leftSatellite, rightSatellite, auxiliarySatellite]) {
             if (!satellite.visible || satellite.emerge <= 0.01) continue
@@ -1961,20 +1974,21 @@ Item {
 
     Item {
         id: badgePill
-        readonly property bool shown: badgeTimer.running
+        readonly property bool shown: badgeTimer.running && !(root.feedbackCard && root.extensionOpen)
         property real reveal: badgePill.shown ? 1 : 0
         Behavior on reveal { NumberAnimation { duration: IrisStyle.emergeDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.emergeCurve } }
         readonly property real gap: Math.round(8 * root.d)
         width: badgeRow.implicitWidth + Math.round(22 * root.d)
         height: Math.round(28 * root.d)
-        x: !root.vertical ? (root.width - width) / 2
+        readonly property var cardPosition: root.feedbackCard && badgePill.reveal > 0 ? root.feedbackPosition(width, height) : null
+        x: root.feedbackCard && cardPosition ? cardPosition.x : !root.vertical ? (root.width - width) / 2
             : root.rightEdge ? chassis.x - (width + gap) * badgePill.reveal + width * (1 - badgePill.reveal)
             : chassis.x + chassis.width - width + (width + gap) * badgePill.reveal
-        y: root.vertical ? Math.round(chassis.y + (chassis.height - height) / 2)
+        y: root.feedbackCard && cardPosition ? cardPosition.y : root.vertical ? Math.round(chassis.y + (chassis.height - height) / 2)
             : root.bottomEdge ? -(height + gap) * badgePill.reveal + height * (1 - badgePill.reveal)
             : chassis.bodyHeight - height + (height + gap) * badgePill.reveal
         z: -2
-        visible: badgePill.reveal > 0.01
+        visible: badgePill.reveal > 0.01 && (!root.feedbackCard || cardPosition !== null) && !(root.feedbackCard && extension.visible)
         // The body is the field's (a drop out of the Island that stretches into the pill); only the words live here.
         readonly property real bodyWidth: badgePill.height + (badgePill.width - badgePill.height) * badgePill.reveal
         Row {
@@ -3226,31 +3240,36 @@ Item {
         readonly property real targetRadius: root.extensionRole === "page"
             ? IrisStyle.openedRadius(IrisStyle.barShape, IrisStyle.radiusPanel)
             : extension.carded ? root.noticeRadius : root.meltedCorner
+        readonly property var cardPosition: root.detachedFeedback && extension.presentation > 0 ? root.feedbackPosition(extension.targetWidth, extension.targetHeight) : null
         readonly property alias presentation: extensionSpring.value
         IrisSpring { id: extensionSpring; surface: "island"; to: root.extensionOpen ? 1 : 0; minimum: 0 }
         readonly property real reach: Math.round((root.vertical ? extension.targetWidth : extension.targetHeight) * extension.presentation)
         readonly property real liveWidth: Math.round(root.originWidth
             + ((root.vertical ? extension.targetHeight : extension.targetWidth) - root.originWidth) * extension.presentation)
-        x: !extension.anchoredShape ? chassis.x
+        x: root.detachedFeedback ? (extension.cardPosition?.x ?? 0) + Math.round((extension.targetWidth - width) / 2)
+            : !extension.anchoredShape ? chassis.x
             : root.pagesHang ? Math.round((root.width - extension.width) / 2)
             : root.vertical ? (root.rightEdge ? chassis.x - extension.reach : chassis.x + chassis.width)
             : root.extensionX(root.originWidth) + (root.extensionX(extension.targetWidth)
                 - root.extensionX(root.originWidth)) * extension.presentation
-        y: !extension.anchoredShape ? chassis.y
+        y: root.detachedFeedback ? (extension.cardPosition?.y ?? 0) + (extension.cardPosition?.side === "above" ? extension.targetHeight - height : Math.round((extension.targetHeight - height) / 2))
+            : !extension.anchoredShape ? chassis.y
             : root.vertical ? root.extensionY(root.originWidth) + (root.extensionY(extension.targetHeight)
                 - root.extensionY(root.originWidth)) * extension.presentation
             : root.zoned && !root.vertical && !root.fromHeart
                 ? (root.bottomEdge ? root.height - root.stripHeight - root.floatGap - extension.reach : root.stripHeight + root.floatGap)
             : root.grownPage ? (root.bottomEdge ? root.height - extension.reach : -root.grownInset)
             : root.bottomEdge ? root.height - chassis.bodyHeight - root.seam - extension.reach : chassis.bodyHeight + root.seam
-        width: !extension.anchoredShape ? chassis.width : root.vertical ? extension.reach : extension.liveWidth
-        height: !extension.anchoredShape ? chassis.height : root.vertical ? extension.liveWidth : extension.reach + root.grownInset
-        radius: root.pagesHang ? IrisStyle.corner(extension.targetRadius)
+        width: root.detachedFeedback ? Math.round(Math.min(extension.targetWidth, root.compactHeight + (extension.targetWidth - root.compactHeight) * extension.presentation))
+            : !extension.anchoredShape ? chassis.width : root.vertical ? extension.reach : extension.liveWidth
+        height: root.detachedFeedback ? Math.round(extension.targetHeight * extension.presentation)
+            : !extension.anchoredShape ? chassis.height : root.vertical ? extension.liveWidth : extension.reach + root.grownInset
+        radius: root.detachedFeedback ? Math.min(height / 2, IrisStyle.corner(extension.targetRadius)) : root.pagesHang ? IrisStyle.corner(extension.targetRadius)
             : extension.anchoredShape
             ? root.originWidth / 2 + (extension.targetRadius - root.originWidth / 2) * extension.presentation
             : chassis.radius
         color: IrisStyle.bodyClip
-        readonly property bool anchoredShape: (root.anchored || root.pagesHang) && !(root.inlinePages && root.extensionRole === "page")
+        readonly property bool anchoredShape: root.detachedFeedback || (root.anchored || root.pagesHang) && !(root.inlinePages && root.extensionRole === "page")
         HoverHandler { id: extensionHover }
         WheelHandler {
             enabled: root.expanded
@@ -3261,7 +3280,7 @@ Item {
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             onActiveChanged: if (active && root.expanded) root.pinned = true
         }
-        visible: extension.anchoredShape ? extension.presentation > 0
+        visible: root.detachedFeedback ? extension.presentation > 0 && extension.cardPosition !== null : extension.anchoredShape ? extension.presentation > 0
             : (details.opacity > 0 || artBackdrop.opacity > 0)
 
         Loader {
@@ -3322,7 +3341,7 @@ Item {
             }
             onActiveChanged: { if (!active) root.page = "" }
             readonly property real presentation: extension.anchoredShape ? extension.presentation : chassis.presentation
-            opacity: (root.anchored && root.extensionRole !== "page" ? 0 : 1) * IrisStyle.recompose * (IrisStyle.revealDrops
+            opacity: (extension.anchoredShape && root.extensionRole !== "page" ? 0 : 1) * IrisStyle.recompose * (IrisStyle.revealDrops
                 ? IrisStyle.ramp(details.presentation, IrisStyle.dropRise, IrisStyle.dropSpan)
                 : IrisStyle.contentAt(details.presentation))
             scale: IrisStyle.revealInflates
