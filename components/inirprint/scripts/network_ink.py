@@ -10,6 +10,7 @@ import subprocess
 import time
 from urllib.parse import urlparse
 
+from connectivity import probe_tcp_reachable
 from usb_ink import color_for_supply, supply_kind_for_name
 
 OID_TYPE = (1, 3, 6, 1, 2, 1, 43, 11, 1, 1, 5)
@@ -312,7 +313,7 @@ def _extract_host(uri: str) -> str:
 
 
 def _resolve_companion_lan_host(model_text: str) -> str:
-    """For USB/dnssd printers that also sit on Wi-Fi/LAN, find their IP via mDNS (cached 5 min)."""
+    """For USB/dnssd printers that also sit on Wi-Fi/LAN, find their IP via mDNS (cached 5 min, verified live)."""
     tokens = [t for t in re.findall(r"[a-z0-9]+", (model_text or "").lower()) if len(t) >= 3 and any(c.isdigit() for c in t)]
     if not tokens or not shutil.which("avahi-browse"):
         return ""
@@ -325,7 +326,13 @@ def _resolve_companion_lan_host(model_text: str) -> str:
             cache = json.load(fh)
         hit = cache.get(key)
         if isinstance(hit, dict) and now - float(hit.get("ts", 0)) < 300.0:
-            return str(hit.get("host") or "")
+            cached_ip = str(hit.get("host") or "")
+            if not cached_ip:
+                return ""
+            if probe_tcp_reachable(cached_ip, (631, 9100, 80, 515), timeout=0.3):
+                return cached_ip
+            # Cached LAN IP is no longer reachable (moved networks or powered off) -> evict
+            cache.pop(key, None)
     except Exception:
         pass
 
@@ -359,9 +366,9 @@ def _resolve_companion_lan_host(model_text: str) -> str:
 
 
 def read_network_telemetry(brand: str, uri: str, model_text: str = "", force: bool = False) -> tuple[list[dict], list[str], str, int]:
-    """Return (markers, snmp_reasons, host, page_count) for network printers or USB printers with a LAN IP."""
+    """Return (markers, snmp_reasons, host, page_count) for reachable network printers or USB printers with a live LAN IP."""
     host = _extract_host(uri) or _resolve_companion_lan_host(model_text)
-    if not host:
+    if not host or not probe_tcp_reachable(host, (631, 9100, 80, 515), timeout=0.35):
         return [], [], "", 0
 
     cfile = _cache_path("net_ink_cache.json")

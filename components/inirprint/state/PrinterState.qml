@@ -92,6 +92,7 @@ Singleton {
         return list.find(p => p.isDefault) ?? list[0]
     }
     readonly property bool selectedPrinterReady: root.selectedPrinter !== null
+        && root.selectedPrinter.connected !== false
         && root.selectedPrinter.state !== "stopped"
         && Boolean(root.selectedPrinter.acceptingJobs)
     readonly property int activeJobCount: (root.activeJobs ?? []).length
@@ -233,7 +234,7 @@ Singleton {
         if (c === "waste_full") return Translation.tr("Waste ink full")
         if (c === "door_open") return Translation.tr("Cover open")
         if (c === "tray_full") return Translation.tr("Tray full")
-        if (c === "offline") return Translation.tr("Offline")
+        if (c === "offline") return Translation.tr("Disconnected")
         if (c === "driver_error") return Translation.tr("Driver error")
         if (c === "paused") return Translation.tr("Paused")
         return Translation.tr("Printer alert")
@@ -250,7 +251,7 @@ Singleton {
         if (c === "waste_full") return Translation.tr("Waste ink pad or toner container is full")
         if (c === "door_open") return Translation.tr("Printer cover or door is open")
         if (c === "tray_full") return Translation.tr("Output tray is full")
-        if (c === "offline") return Translation.tr("Printer is offline or unreachable")
+        if (c === "offline") return Translation.tr("Printer is disconnected or turned off — reconnect via USB or network")
         if (c === "driver_error") return Translation.tr("CUPS driver or filter error")
         if (c === "paused") return d.length > 0 ? d : Translation.tr("Printer is paused")
         return d.length > 0 ? d : Translation.tr("Printer needs attention")

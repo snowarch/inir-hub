@@ -64,11 +64,20 @@ def parse_server_settings(stdout: str) -> dict[str, str]:
     return settings
 
 
-def get_server_settings() -> dict:
-    ok, out = pk_call("ServerGetSettings", "", timeout=5.0)
-    if not ok:
-        return {"ok": False, "error": out, "settings": {}}
-    raw = parse_server_settings(out)
+def parse_cupsctl_output(stdout: str) -> dict[str, str]:
+    settings: dict[str, str] = {}
+    for line in (stdout or "").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k = k.strip()
+        if k:
+            settings[k] = v.strip()
+    return settings
+
+
+def _settings_from_raw(raw: dict[str, str]) -> dict:
     return {
         "ok": True,
         "settings": {
@@ -82,6 +91,28 @@ def get_server_settings() -> dict:
         },
         "raw": raw,
     }
+
+
+def get_server_settings() -> dict:
+    """Read CUPS server settings without prompting PolicyKit (uses unprivileged `cupsctl`)."""
+    if shutil.which("cupsctl"):
+        try:
+            res = subprocess.run(["cupsctl"], capture_output=True, text=True, timeout=3.0, check=False)
+            if res.returncode == 0 and res.stdout.strip():
+                return _settings_from_raw(parse_cupsctl_output(res.stdout))
+        except Exception:
+            pass
+    # Fallback: read /etc/cups/cupsd.conf directly if readable (still no Polkit prompt)
+    raw: dict[str, str] = {}
+    try:
+        with open("/etc/cups/cupsd.conf", "r", encoding="utf-8", errors="replace") as fh:
+            text = fh.read()
+        raw["WebInterface"] = "Yes" if re.search(r"^\s*WebInterface\s+Yes\b", text, re.I | re.M) else "No"
+        raw["_debug_logging"] = "1" if re.search(r"^\s*LogLevel\s+debug\b", text, re.I | re.M) else "0"
+        raw["_share_printers"] = "1" if re.search(r"^\s*Browsing\s+(On|Yes)\b", text, re.I | re.M) else "0"
+        return _settings_from_raw(raw)
+    except OSError:
+        return _settings_from_raw({})
 
 
 def set_server_settings(updates: dict[str, str]) -> dict:

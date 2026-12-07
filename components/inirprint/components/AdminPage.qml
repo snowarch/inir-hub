@@ -50,7 +50,8 @@ ColumnLayout {
 
     Component.onCompleted: {
         root.syncFromPrinter()
-        PrinterState.loadServerSettings()
+        if (PrinterState.open && !PrinterState.serverSettingsLoading)
+            PrinterState.loadServerSettings()
     }
     onPrinterChanged: root.syncFromPrinter()
 
