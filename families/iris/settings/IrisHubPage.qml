@@ -928,8 +928,22 @@ Flickable {
                     Layout.fillWidth: true
                     role: IrisText.Meta
                     elide: Text.ElideRight
-                    visible: Array.from(page.item?.authors ?? []).length > 0
+                    visible: typeof Hub.authorLinks !== "function" && Array.from(page.item?.authors ?? []).length > 0
                     text: Translation.tr("By %1").arg(Array.from(page.item?.authors ?? []).join(", "))
+                }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: Math.round(4 * root.d)
+                    Repeater {
+                        model: typeof Hub.authorLinks === "function" ? Hub.authorLinks(page.item) : []
+                        delegate: IrisButton {
+                            required property var modelData
+                            quiet: true
+                            text: modelData.text
+                            Accessible.name: modelData.text
+                            onClicked: Qt.openUrlExternally(modelData.url)
+                        }
+                    }
                 }
                 IrisText {
                     Layout.fillWidth: true
@@ -1013,6 +1027,28 @@ Flickable {
                             onClicked: Hub.toggleChoice(page.item.id, modelData.id)
                         }
                     }
+                }
+            }
+        }
+
+        Flow {
+            Layout.fillWidth: true
+            spacing: Math.round(6 * root.d)
+            IrisButton {
+                visible: typeof Hub.supportLinks !== "function" && Hub.reportUrl(page.item).length > 0
+                quiet: true
+                danger: true
+                text: Translation.tr("Report")
+                onClicked: Qt.openUrlExternally(Hub.reportUrl(page.item))
+            }
+            Repeater {
+                model: typeof Hub.supportLinks === "function" ? Hub.supportLinks(page.item) : []
+                delegate: IrisButton {
+                    required property var modelData
+                    quiet: true
+                    text: modelData.text
+                    Accessible.name: modelData.text
+                    onClicked: Qt.openUrlExternally(modelData.url)
                 }
             }
         }
@@ -1231,13 +1267,7 @@ Flickable {
                 text: Translation.tr("See its files")
                 onClicked: Qt.openUrlExternally(page.item.page)
             }
-            IrisButton {
-                visible: Hub.reportUrl(page.item).length > 0
-                quiet: true
-                danger: true
-                text: Translation.tr("Report")
-                onClicked: Qt.openUrlExternally(Hub.reportUrl(page.item))
-            }
+
         }
     }
 
