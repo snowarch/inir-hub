@@ -1,7 +1,8 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.171",
+  "version": "2.33.172",
   "changes": {
+    "2.33.172": ["Jay: monitor tearing and VRR policies, with clear configuration status."],
     "2.33.171": ["Native Jay compositor settings, with explanations and capability-aware controls."],
     "2.33.170": ["Pieces uses consistent spacing on the iRiS layout grid; live wallpaper materials follow Glyph."],
     "2.33.169": [
