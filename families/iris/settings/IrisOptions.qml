@@ -2604,7 +2604,8 @@ QtObject {
     }
     readonly property var settings: {
         // A widget goes on or off in Desktop's grid; Widgets holds only what each one on the desktop offers.
-        const rows = root.behaviour.concat(root.glyphRows).concat(root.shared).concat(root.niriRows).concat(DesktopWidgetOptions.rows.filter(spec => !spec.widgetEnable)).concat(root.edgeRows).map(spec => root.placed(spec))
+        const jayRows = CompositorSettingRows.jayRows.map(spec => Object.assign({}, spec, { section: ["Graphics", "Colour", "Screen"].includes(spec.group) ? "display" : ["Keyboard", "Mouse", "Pointer"].includes(spec.group) ? "keyboard" : "windows", showIf: spec.when }))
+        const rows = root.behaviour.concat(root.glyphRows).concat(root.shared).concat(root.niriRows).concat(jayRows).concat(DesktopWidgetOptions.rows.filter(spec => !spec.widgetEnable)).concat(root.edgeRows).map(spec => root.placed(spec))
         const known = new Set(rows.filter(spec => !spec.mirror).map(spec => spec.path))
         const own = path => rows.find(spec => spec.path === path && !spec.mirror) ?? root.studio.find(spec => spec.path === path && !spec.mirror)
         // Home: the rows it was given (Customize › On Home), each the area's own row said once more.

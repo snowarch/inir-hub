@@ -173,3 +173,7 @@ The sidebar lists these areas, in this order:
 - Sources, Community Hub
 
 Ctrl+F searches every option. Ctrl+Up and Ctrl+Down move between areas. Back and forward are the mouse side buttons, Alt+Left and Alt+Right, or Ctrl+[ and Ctrl+].
+
+## Jay compositor
+
+On Jay, Settings exposes supported window, input and graphics configuration through the family’s native controls. Graphics options are global defaults; individual monitor and device overrides still belong to Jay’s Control Center. Settings preserves existing TOML rules and shortcuts. Changes take effect on Jay’s reload; options that require a new login are marked in their descriptions.

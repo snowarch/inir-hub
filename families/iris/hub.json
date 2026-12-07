@@ -1,7 +1,8 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.170",
+  "version": "2.33.171",
   "changes": {
+    "2.33.171": ["Native Jay compositor settings, with explanations and capability-aware controls."],
     "2.33.170": ["Pieces uses consistent spacing on the iRiS layout grid; live wallpaper materials follow Glyph."],
     "2.33.169": [
       "Pieces: live placement map, search, category filters and distinct add, inspect and remove actions",
