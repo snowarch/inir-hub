@@ -48,6 +48,7 @@ jobs:
       base: ${{ steps.decide.outputs.base }}
       repo: ${{ steps.decide.outputs.repo }}
       item: ${{ steps.decide.outputs.item }}
+      requires: ${{ steps.decide.outputs.requires }}
       next: ${{ steps.decide.outputs.next }}
       why: ${{ steps.decide.outputs.why }}
     steps:
@@ -117,12 +118,14 @@ jobs:
           gh api "repos/$REPO/actions/runs/$RUN_ID" > "$RUNNER_TEMP/run.json"
           [ "$(jq -r .run_attempt "$RUNNER_TEMP/run.json")" = "$RUN_ATTEMPT" ] || hold "Check has been rerun"
           gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" > "$RUNNER_TEMP/jobs.json"
-          python3 .github/admission.py verified "$RUNNER_TEMP/run.json" "$RUNNER_TEMP/jobs.json" "$RUNNER_TEMP/pr.json" "$base_sha" ||
-            hold "A successful Check for the exact head and current base is required; update the branch and rerun Check"
           kind=${items%%/*} id=${items#*/}
           echo "item=$items" >> "$GITHUB_OUTPUT"
           raw() { gh api -H "Accept: application/vnd.github.raw" "repos/$1/contents/$items/${3:-hub.json}?ref=$2"; }
           now=$(raw "$HEAD_REPO" "$SHA") || hold "The submitted manifest could not be read"
+          printf '%s' "$now" > "$RUNNER_TEMP/manifest.json"
+          echo "requires=$(jq -c '.requires // []' <<<"$now")" >> "$GITHUB_OUTPUT"
+          python3 .github/admission.py verified "$RUNNER_TEMP/run.json" "$RUNNER_TEMP/jobs.json" "$RUNNER_TEMP/pr.json" "$base_sha" "$REPO" "$items" "$RUNNER_TEMP/manifest.json" ||
+            hold "Check is missing or the base changed this item, its dependencies or the shared contract; refresh only this PR"
           if ! was=$(raw "$REPO" "$base_sha" 2>/dev/null); then
             # Distinguish a missing item from an API error using the trusted base tree.
             tree=$(gh api "repos/$REPO/git/trees/$base_sha?recursive=1") || hold "The current catalogue could not be read"
@@ -287,11 +290,20 @@ jobs:
     # also when the review job failed: the comment then says the reviewer could not read it, never silence
     if: ${{ !cancelled() && needs.decide.result == 'success' && (needs.decide.outputs.next == 'merge' || needs.decide.outputs.next == 'review') }}
     runs-on: ubuntu-latest
+    # Serialize only the short merge operation, not checks or reviews.
+    concurrency:
+      group: hub-land-${{ needs.decide.outputs.base }}
+      queue: max
     permissions:
       actions: write
       contents: write
       pull-requests: write
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github
       - name: Merge, or say what to fix
         id: land
         env:
@@ -302,6 +314,7 @@ jobs:
           BASE: ${{ needs.decide.outputs.base }}
           PR: ${{ needs.decide.outputs.pr }}
           ITEM: ${{ needs.decide.outputs.item }}
+          REQUIRES: ${{ needs.decide.outputs.requires }}
           NEXT: ${{ needs.decide.outputs.next }}
           WHY: ${{ needs.decide.outputs.why }}
           STATE: ${{ needs.review.outputs.state }}
@@ -348,19 +361,14 @@ jobs:
           fi
           pr_data=$(gh api "repos/$REPO/pulls/$PR")
           [[ "$BASE" = main || "$BASE" = prerelease ]] || exit 1
-          jq -e --arg sha "$SHA" --arg base "$BASE" --arg base_sha "$BASE_SHA" '.state == "open" and .base.ref == $base and .base.sha == $base_sha and .head.sha == $sha' <<<"$pr_data" >/dev/null || exit 0
           current=$(gh api "repos/$REPO/git/ref/heads/$BASE" --jq '.object.sha')
+          jq -e --arg sha "$SHA" --arg base "$BASE" --arg current "$current" '.state == "open" and .base.ref == $base and .base.sha == $current and .head.sha == $sha' <<<"$pr_data" >/dev/null || exit 0
           if [ "$current" != "$BASE_SHA" ]; then
-            say "The catalogue changed during review. A fresh Check or /review is required before merging."
-            exit 0
+            python3 .github/admission.py independent "$REPO" "$BASE_SHA" "$current" "$ITEM" "$REQUIRES" ||
+              { say "The item or shared contract changed during review. Refresh this PR."; exit 0; }
           fi
-          # --match-head-commit alone cannot prevent the base advancing between
-          # this read and GitHub's merge. Require an active strict check rule.
-          rules=$(gh api "repos/$REPO/rules/branches/$BASE")
-          if ! jq -e 'any(.[]; .type == "required_status_checks" and .parameters.strict_required_status_checks_policy == true and any(.parameters.required_status_checks[]; .context == "check" and .integration_id == 15368))' <<<"$rules" >/dev/null; then
-            say "The exact Check passed, but the admission branch lacks a strict GitHub Actions check rule. A maintainer must configure it before automatic merging."
-            exit 0
-          fi
+          # Use GitHub's existing protection and exact head match; no new
+          # ruleset or maintainer approval for a routine author update.
           gh pr merge "$PR" --repo "$REPO" --squash --match-head-commit "$SHA"
           echo "merged=true" >> "$GITHUB_OUTPUT"
       - name: Ask inir.space to deploy

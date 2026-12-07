@@ -148,22 +148,56 @@ def lane(files, changed):
     return item
 
 
-def verified(run, jobs, pr, base_sha):
+def checked_base(run, jobs, pr):
     head = pr["head"]["sha"]
     base = pr["base"]["ref"]
-    if base not in ("main", "prerelease") or not SHA.fullmatch(base_sha) or not SHA.fullmatch(head):
-        return False
-    if (pr["state"] != "open" or pr["base"]["sha"] != base_sha
-            or run["event"] != "pull_request" or run["path"] != ".github/workflows/check.yml"
+    if base not in ("main", "prerelease") or not SHA.fullmatch(head):
+        return None
+    if (pr["state"] != "open" or run["event"] != "pull_request" or run["path"] != ".github/workflows/check.yml"
             or run["conclusion"] != "success" or run["head_sha"] != head
             or run["head_repository"]["full_name"] != pr["head"]["repo"]["full_name"]):
+        return None
+    marker = re.compile(rf"Verified PR {pr['number']} {base} ([0-9a-f]{{40}}) {head}")
+    for job in jobs:
+        if job["name"] != "check" or job["conclusion"] != "success" or job["head_sha"] != head:
+            continue
+        for step in job.get("steps", []):
+            match = marker.fullmatch(step["name"])
+            if match and step["conclusion"] == "success":
+                return match[1]
+    return None
+
+
+def independent_changes(comparison, item, requires):
+    """An unrelated item landing must not force everyone else to rerun CI."""
+    files = comparison.get("files")
+    # The compare API caps its changed-file list at 300 entries. Never infer
+    # independence from a potentially truncated comparison or a rewritten base.
+    if comparison.get("status") != "ahead" or not isinstance(files, list) or len(files) >= 300:
         return False
-    name = f"Verified PR {pr['number']} {base} {base_sha} {head}"
-    return any(job["name"] == "check" and job["conclusion"] == "success"
-               and job["head_sha"] == head
-               and any(step["name"] == name and step["conclusion"] == "success"
-                       for step in job.get("steps", []))
-               for job in jobs)
+    item_id = item.split("/")[1]
+    for entry in files:
+        paths = [entry["filename"]]
+        if entry.get("status") == "renamed":
+            paths.append(entry["previous_filename"])
+        for path in paths:
+            parts = path.split("/")
+            if len(parts) < 3 or parts[1] == item_id:
+                return False
+            if parts[0] == "docs":
+                continue
+            # With dependencies, don't guess the transitive closure. Otherwise
+            # different community item IDs have independent package contents.
+            if requires or not ITEM.fullmatch("/".join(parts[:2])):
+                return False
+    return True
+
+
+def verified(run, jobs, pr, base_sha, item="", requires=(), compare=None):
+    tested = checked_base(run, jobs, pr)
+    if not tested or not SHA.fullmatch(base_sha) or pr["base"]["sha"] != base_sha:
+        return False
+    return tested == base_sha or bool(compare and item and independent_changes(compare(tested, base_sha), item, requires))
 
 
 if __name__ == "__main__":
@@ -172,12 +206,23 @@ if __name__ == "__main__":
         read = lambda path: json.loads(Path(path).read_text())
         if mode == "lane" and len(args) == 2:
             print(lane(read(args[0]), int(args[1])))
-        elif mode == "verified" and len(args) == 4:
-            if not verified(read(args[0]), read(args[1])["jobs"], read(args[2]), args[3]):
+        elif mode == "verified" and len(args) in (4, 7):
+            options = {}
+            if len(args) == 7:
+                repo, item, manifest = args[4:]
+                options = dict(item=item, requires=values(read(manifest), "requires"),
+                               compare=lambda a, b: gh_api(f"repos/{repo}/compare/{a}...{b}"))
+            if not verified(read(args[0]), read(args[1])["jobs"], read(args[2]), args[3], **options):
                 raise ValueError("Check did not verify this exact PR and base")
         elif mode == "staging" and len(args) == 3:
             check_staging(*(read(path) for path in args))
             print("Hub staging: new and expanded executable packages match the previously served prerelease")
+        elif mode == "independent" and len(args) == 5:
+            repo, checked, current, item, requires = args
+            if not SHA.fullmatch(checked) or not SHA.fullmatch(current) or not ITEM.fullmatch(item):
+                raise ValueError("invalid comparison identity")
+            if not independent_changes(gh_api(f"repos/{repo}/compare/{checked}...{current}"), item, json.loads(requires)):
+                raise ValueError("base changes affect the reviewed item or shared contract")
         elif mode == "review-files" and len(args) == 4:
             review_files(*args[:3], Path(args[3]), gh_api)
         else:

@@ -24,9 +24,10 @@ file before writing anything. Claude Code loads it through `CLAUDE.md`; any othe
    reshape code only to slip past a rule (a colour hidden in a variable, an import through another file); the rule
    is what a reviewer reads for, and the pull request comes back.
 5. **Try it running**, the way people get it: `inir hub build && INIR_HUB_SOURCES=$PWD/dist inir hub install <id>`
-   (a component: `inir restart` once), then find and open it from the Hub page with the mouse, as someone who never
-   opened a terminal, in every family; then every state (empty, loading, failed, full, light and dark, small and
-   large scale) in every family it is worn with. `inir logs --issues` shows nothing new from it. Then
+   (a component: `inir restart` once). Reproduce the changed behavior in the affected families and states, including
+   the actual entry point for a new item. Use an isolated profile for executable lifecycle or migration tests.
+   Reuse valid evidence for unchanged behavior; no exhaustive matrix for a routine fix.
+   `inir logs --issues` shows nothing new from it. Then
    `INIR_HUB_SOURCES=$PWD/dist inir hub remove <id>`. If you cannot see the screen, tell the person exactly what to
    open and look at; never claim it works from the check alone.
 6. **Send it:** `inir hub submit <kind-folder>/<id>` (with `gh` logged in), or a branch with only the item's folder

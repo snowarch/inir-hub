@@ -71,9 +71,9 @@ inir hub build && INIR_HUB_SOURCES=$PWD/dist inir hub install <id>
 inir restart        # components only: their panel loads at start
 ```
 
-Go through it in each family it is worn with: reach it from the Hub page with the mouse, as someone who never opened a
-terminal; open and close it there (IPC and keybind last, as extras); then each state the item has (empty, loading,
-failed: no network, a missing program), long text, light and dark, small and large scale. Then:
+For a new item, reach and open it from the Hub with the mouse; check the affected families and actual states. For a
+fix, reproduce the changed behavior and exercise only affected surfaces, including scale, error or migration cases
+when relevant. Reuse earlier valid checks for unchanged behavior. Then:
 
 ```sh
 inir logs --issues  # nothing new from your item
@@ -100,5 +100,5 @@ The development CLI supports `submit --base` and checks the entire PR scope, inc
 
 ## After review
 
-After `inir hub check` passes, ownership and the exact head/base are verified. Only eligible data themes and established-author updates merge automatically on a strictly protected branch; new executable items and expanded reach need explicit acceptance into prerelease, isolated lifecycle testing of the exact served package, then maintainer promotion to stable. Make listed fixes on the same branch, check again, and wait for the applicable approval. Keep functional reports with the item authors and preserve existing settings across versions. Do not reply to the reviewer inside the item's files. A later feature is a new branch and
+After `inir hub check` passes, ownership and the submitted head are verified against the current item and shared contract. Eligible data themes and established-author updates merge automatically; new executable items and expanded reach need explicit acceptance into prerelease and a targeted isolated lifecycle check before stable promotion of the same package. Unrelated independent items do not force a recheck. Test the change, not every feature of the shell again. Keep functional reports with the item authors and preserve existing settings across versions. Do not reply to the reviewer inside the item's files. A later feature is a new branch and
 a new pull request from current upstream, with `version` and its `changes` line raised in `hub.json` (and the native file's `version`). The item-specific issues list and author mentions remain the support channel; contributors need no repository write access to maintain their item through PRs.

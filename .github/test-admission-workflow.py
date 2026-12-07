@@ -56,6 +56,8 @@ elif "/git/trees/" in q:
     data = {"truncated": False, "tree": []}
 elif "/rules/branches/" in q:
     data = f["rules"]
+elif "/compare/" in q:
+    data = f.get("compare", {"status": "diverged"})
 else:
     raise SystemExit("unexpected mock endpoint: " + p)
 if "--jq" in a:
@@ -103,7 +105,7 @@ class Workflow(unittest.TestCase):
                          GITHUB_OUTPUT=str(output), REPO="snowarch/inir-hub", EVENT="workflow_run",
                          HEAD_REPO="alice/hub", OWNER="alice", BRANCH="clock", SHA=HEAD,
                          RUN_ID="7", RUN_ATTEMPT="1", BASE="main", BASE_SHA=BASE,
-                         PR="42", ITEM="widgets/clock", NEXT="merge", STATE="", RESULT="", WHY="")
+                         PR="42", ITEM="widgets/clock", REQUIRES="[]", NEXT="merge", STATE="", RESULT="", WHY="")
         variables.update(env)
         result = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", script(step)],
                                 cwd=ROOT, env=variables, text=True, capture_output=True)
@@ -117,9 +119,15 @@ class Workflow(unittest.TestCase):
         self.assertIn("merged=true", out)
         self.assertIn('"merge"', calls)
         self.fixture["current"] = "c" * 40
+        self.fixture["pr"]["base"]["sha"] = "c" * 40
         out, calls = self.run_step("land")
         self.assertNotIn("merged=true", out)
         self.assertNotIn('"merge"', calls)
+        self.fixture["compare"] = {"status": "ahead", "files": [{"filename": "widgets/other/Face.qml"}]}
+        out, _ = self.run_step("land")
+        self.assertIn("merged=true", out)
+        out, _ = self.run_step("land", REQUIRES='["other"]')
+        self.assertNotIn("merged=true", out)
 
     def test_new_code_needs_prerelease_and_human_acceptance(self):
         self.fixture["old"] = None
@@ -135,11 +143,11 @@ class Workflow(unittest.TestCase):
         self.assertNotIn("merged=true", out)
         self.assertIn("explicitly accept this into prerelease", calls)
 
-    def test_stale_check_rename_and_unprotected_branch_hold(self):
+    def test_stale_check_rename_and_existing_branch_policy(self):
         self.fixture["jobs"][0]["steps"] = []
         out, calls = self.run_step("decide")
         self.assertNotIn("next=", out)
-        self.assertIn("exact head and current base", calls)
+        self.assertIn("Check is missing or the base changed", calls)
         self.fixture["files"] = [{"filename": "widgets/clock/Clock.qml", "status": "renamed",
                                   "previous_filename": ".github/workflows/check.yml"}]
         out, calls = self.run_step("decide")
@@ -147,8 +155,8 @@ class Workflow(unittest.TestCase):
         self.assertIn("outside one community item", calls)
         self.fixture["rules"] = []
         out, calls = self.run_step("land")
-        self.assertNotIn("merged=true", out)
-        self.assertIn("lacks a strict GitHub Actions check rule", calls)
+        self.assertIn("merged=true", out)
+        self.assertNotIn("/rules/branches/", calls)
 
 
 if __name__ == "__main__":

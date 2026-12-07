@@ -87,6 +87,20 @@ class AdmissionTest(unittest.TestCase):
         self.assertFalse(admission.verified(run, [dict(job, steps=[])], pr, base))
         self.assertFalse(admission.verified(run, [job], dict(pr, base={"ref": "main", "sha": base}), base))
 
+        # A successful Check stays useful when the base advances in a
+        # different, independent community item.
+        current = "c" * 40
+        moved = dict(pr, base={"ref": "prerelease", "sha": current})
+        other = {"status": "ahead", "files": [{"filename": "widgets/other/Face.qml", "status": "modified"}]}
+        def compare(a, b):
+            self.assertEqual((a, b), (base, current))
+            return other
+        self.assertTrue(admission.verified(run, [job], moved, current, "widgets/clock", (), compare))
+        self.assertFalse(admission.verified(run, [job], moved, current, "widgets/clock", ["other"], compare))
+        for name in ("widgets/clock/Face.qml", "components/clock/plugin.json", "families/iris/Panel.qml", ".github/workflows/check.yml"):
+            other["files"][0]["filename"] = name
+            self.assertFalse(admission.verified(run, [job], moved, current, "widgets/clock", (), compare))
+
     def test_stable_admission(self):
         def item(**kwargs):
             return dict(dict(id="clock", kind="widget", version="1.0.0", sha256="a" * 64,

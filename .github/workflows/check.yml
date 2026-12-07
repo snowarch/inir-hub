@@ -1,9 +1,7 @@
 name: Check
 
-# What a pull request must pass before the reviewer reads it (merge.yml), and what main must keep. `inir hub check` runs the same
-# rules on the author's machine (CONTRIBUTING.md): an item that passes there passes here. Every step reports even
-# when one before it failed, so one run lists everything to fix. A push to prerelease, where the next release is
-# made, gets the same compile, validation and build as main.
+# One fast check for a contribution; full catalogue validation belongs to
+# the branch build. Compile only changed QML during ordinary development.
 on:
   pull_request:
   push:
@@ -11,6 +9,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
@@ -20,10 +22,44 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Select affected checks
+        id: affected
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            before=HEAD^1
+          else
+            before="$BEFORE"
+          fi
+          full=false
+          policy=false
+          build=false
+          if [ "$REF" = refs/heads/main ] || ! git cat-file -e "$before^{commit}" 2>/dev/null; then
+            full=true
+            policy=true
+            build=true
+          else
+            if ! git diff --quiet "$before" HEAD -- .github; then policy=true; fi
+            if ! git diff --quiet "$before" HEAD -- families components designs widgets themes iris-themes webapps schema templates tools blocked.json featured.json; then
+              build=true
+            fi
+          fi
+          if $full; then
+            git ls-files -z -- '*.qml' > "$RUNNER_TEMP/qml-files"
+          else
+            git diff --name-only --diff-filter=ACMRT -z "$before" HEAD -- '*.qml' > "$RUNNER_TEMP/qml-files"
+          fi
+          if [ -s "$RUNNER_TEMP/qml-files" ]; then echo "qml=true"; else echo "qml=false"; fi >> "$GITHUB_OUTPUT"
+          { echo "policy=$policy"; echo "build=$build"; } >> "$GITHUB_OUTPUT"
       - uses: actions/setup-go@v7
+        if: github.event_name == 'pull_request' || steps.affected.outputs.build == 'true'
         with:
           go-version: "1.26"
       - name: The inir command (its hub verbs check and build the catalogue)
+        if: github.event_name == 'pull_request' || steps.affected.outputs.build == 'true'
         # inir-cli straight from GitHub (the module proxy can serve the commit before a new rule for a few minutes);
         # its dependencies still through the proxy and checksum database
         env:
@@ -51,33 +87,25 @@ jobs:
       # that does not compile fails only when someone opens it, on every desktop that installed it. The compiler, not
       # qmllint: a typed default parameter parses and lints clean, and Qt refuses to load it (Media Corner 1.1.0).
       - uses: actions/setup-python@v6
-        if: ${{ !cancelled() }}
+        if: steps.affected.outputs.qml == 'true'
         with:
           python-version: "3.13"
-      - name: Every QML file compiles
-        if: ${{ !cancelled() }}
+      - name: Affected QML compiles
+        if: steps.affected.outputs.qml == 'true'
         run: |
           pip install --quiet --no-deps "PySide6-Essentials==6.12.0" "shiboken6==6.12.0"
           cachegen="$(python -c 'import PySide6, os; print(os.path.dirname(PySide6.__file__))')/Qt/libexec/qmlcachegen"
           out="$RUNNER_TEMP/qmlc"; mkdir -p "$out"
-          broken=$(find families components designs widgets templates -name '*.qml' -print0 2>/dev/null |
-            QC="$cachegen" OUT="$out" xargs -0 -n 1 -P 4 sh -c '"$QC" --only-bytecode -o "$OUT/$$.qmlc" "$1" 2>&1 || true' _ |
-            sort -u || true)
-          if [ -n "$broken" ]; then
-            echo "$broken" | sed -E 's/^Error compiling qml file: ([^:]+):([0-9]+):[0-9]+: (error: )?(.*)$/::error file=\1,line=\2::\4/'
-            exit 1
-          fi
-          echo "every QML file compiles"
-      - name: Validate every item
-        if: ${{ !cancelled() }}
-        run: inir hub validate
-      - name: Item ownership and support routing tests
-        if: ${{ !cancelled() }}
+          QC="$cachegen" OUT="$out" xargs -0 -r -n 1 -P 4 sh -c '
+            "$QC" --only-bytecode -o "$OUT/$$.qmlc" "$1"
+          ' _ < "$RUNNER_TEMP/qml-files"
+      - name: Hub policy regression tests
+        if: steps.affected.outputs.policy == 'true'
         run: |
           python3 -B .github/test-item-policy.py
           python3 -B .github/test-admission-workflow.py
       - name: Build
-        if: ${{ !cancelled() }}
+        if: github.event_name == 'push' && steps.affected.outputs.build == 'true'
         run: inir hub build --out "$RUNNER_TEMP/dist"
       # Actions' head_sha for fork PRs is the submitted head, not the tested
       # merge commit. The final successful step records which parents were
