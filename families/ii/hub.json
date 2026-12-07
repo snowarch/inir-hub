@@ -1,7 +1,8 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.36.32",
+    "version": "2.36.33",
     "changes": {
+    "2.36.33": ["Jay: monitor tearing and VRR policies, with clear configuration status."],
     "2.36.32": ["Native Jay compositor settings, with explanations and capability-aware controls."],
     "2.36.31": ["M3 bars, docks and Framed surfaces follow the selected blur backend and the live Glyph wallpaper.", "Glass and Liquid share wallpaper textures instead of recreating them for each plate."],
     "2.36.27": ["Every option in Settings goes back to its default on its own: a mark shows beside what you changed",
