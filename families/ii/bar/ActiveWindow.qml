@@ -23,7 +23,7 @@ Item {
 
     property string displayAppName: shortenText(root.focusedAppId || Translation.tr("Desktop"), 40)
     property string displayTitle: shortenText(root.focusedWindow?.title ||
-        `${Translation.tr("Workspace")} ${CompositorService.isNiri ? NiriService.getCurrentWorkspaceNumber() : 1}`, 80)
+        (CompositorService.isJay ? Translation.tr("Desktop") : `${Translation.tr("Workspace")} ${CompositorService.isNiri ? NiriService.getCurrentWorkspaceNumber() : 1}`), 80)
 
     // Terminal spinners and browser progress titles can change many times per
     // second. Keep the app identity reactive, but only repaint the title after
