@@ -47,6 +47,20 @@ WSettingsPage {
     }
 
     WSettingsRow {
+        visible: CompositorConfig.jayActive
+        enableSettingsSearch: false
+        icon: "info"
+        label: "Jay"
+        description: CompositorConfig.jayCompatibility
+        control: Component {
+            WButton {
+                text: Translation.tr("Control Center")
+                onClicked: CompositorConfig.openJayControlCenter()
+            }
+        }
+    }
+
+    WSettingsRow {
         visible: CompositorConfig.jayActive && CompositorConfig.error.length > 0
         enableSettingsSearch: false
         icon: "info"

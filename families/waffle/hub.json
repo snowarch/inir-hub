@@ -1,7 +1,8 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.34.48",
+    "version": "2.34.49",
     "changes": {
+    "2.34.49": ["Jay Settings explain native capabilities and open the compositor Control Center"],
     "2.34.48": ["Jay: monitor tearing and VRR policies, with clear configuration status."],
     "2.34.47": ["Native Jay compositor settings, with explanations and capability-aware controls."],
     "2.34.46": ["Glyph follows the visible desktop and overview backdrop, including video playback.", "Glass and Liquid use the effective wallpaper and respect the blur backend for each area."],

@@ -37,6 +37,20 @@ WSettingsPage {
 
     Component.onCompleted: CompositorConfig.ensure()
 
+    WSettingsRow {
+        visible: CompositorConfig.jayActive
+        enableSettingsSearch: false
+        icon: "info"
+        label: "Jay"
+        description: CompositorConfig.jayCompatibility
+        control: Component {
+            WButton {
+                text: Translation.tr("Control Center")
+                onClicked: CompositorConfig.openJayControlCenter()
+            }
+        }
+    }
+
     WSettingsCard {
         title: Translation.tr("Layout")
         icon: "layout-column-two"
