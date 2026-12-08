@@ -12,6 +12,7 @@ import qs.modules.common.widgets
 import qs.modules.iris.components
 import qs.modules.iris.style
 import qs.modules.iris.state
+import qs.modules.iris.prism.controls
 
 ColumnLayout {
     id: root
@@ -634,23 +635,12 @@ ColumnLayout {
                                 font.pixelSize: IrisStyle.typeLabel
                                 font.weight: IrisStyle.weight(Font.DemiBold)
                             }
-                            Flow {
+                            PrismChips {
                                 Layout.fillWidth: true
-                                spacing: Math.round(5 * root.d)
-                                Repeater {
-                                    model: pickRow.modelData.ids
-                                    delegate: IrisButton {
-                                        id: pick
-                                        required property string modelData
-                                        readonly property bool on: pickRow.chosen.includes(pick.modelData)
-                                        text: Translation.tr(IrisControlOptions.labelOf(pick.modelData))
-                                        quiet: !pick.on
-                                        selected: pick.on
-                                        implicitHeight: Math.round(28 * root.d)
-                                        buttonRadius: IrisStyle.capsule(height)
-                                        onClicked: IrisControlOptions.toggleIn(pickRow.modelData.key, pick.modelData, pickRow.modelData.limit)
-                                    }
-                                }
+                                choices: pickRow.modelData.ids.map(value => ({ value: value, label: IrisControlOptions.labelOf(value) }))
+                                current: pickRow.chosen
+                                multiple: true
+                                onPicked: value => IrisControlOptions.toggleIn(pickRow.modelData.key, value, pickRow.modelData.limit)
                             }
                         }
                     }
@@ -670,14 +660,11 @@ ColumnLayout {
                                 font.pixelSize: IrisStyle.typeLabel
                                 font.weight: IrisStyle.weight(Font.DemiBold)
                             }
-                            IrisSegmented {
+                            PrismChips {
                                 Layout.fillWidth: true
-                                options: panelRow.modelData.options.map(option => ({ value: String(option.value), label: Translation.tr(option.label) }))
-                                current: String(panelRow.modelData.current)
-                                onPicked: value => {
-                                    const option = panelRow.modelData.options.find(entry => String(entry.value) === value)
-                                    if (option) IrisControlOptions.setPanel(panelRow.modelData.key, option.value)
-                                }
+                                choices: panelRow.modelData.options
+                                current: panelRow.modelData.current
+                                onPicked: value => IrisControlOptions.setPanel(panelRow.modelData.key, value)
                             }
                         }
                     }

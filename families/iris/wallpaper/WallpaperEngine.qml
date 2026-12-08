@@ -569,7 +569,7 @@ Item {
     // Keyed on the wallpaper, not the index: a list that arrives under a resting selection is a new choice too.
     readonly property string selectedKey: String(root.selected?.key ?? "")
     onSelectedKeyChanged: {
-        if (root.local) previewDelay.restart()
+        root.schedulePreview()
         detailDelay.restart()
     }
     Connections {
@@ -674,6 +674,7 @@ Item {
     onOpenChanged: {
         if (root.open) root.prepare()
         else {
+            previewDelay.stop()
             root.prepared = false
             if (!root.committing) Wallpapers.cancelWallpaperPreview()
         }
@@ -695,25 +696,43 @@ Item {
     readonly property string currentPath: Wallpapers.currentWallpaperPathForTarget(root.selectionTarget, root.targetMonitor)
 
     readonly property bool livePreview: root.options?.livePreview ?? true
-    readonly property bool previewing: root.livePreview && root.previewArmed && root.local && !root.targetsOverview
+    readonly property bool previewEligible: root.livePreview && root.previewArmed && root.local && !root.targetsOverview
         && String(root.selected?.path ?? "").length > 0 && !(root.selected?.video ?? false) && !root.isCurrent(root.selected)
+    readonly property bool previewing: root.previewEligible
+        && Wallpapers.internalPreviewPath === FileUtils.trimFileProtocol(String(root.selected?.path ?? ""))
+        && Wallpapers.internalPreviewMonitor === root.targetMonitor
+
+    function schedulePreview(): void {
+        previewDelay.stop()
+        if (!root.open || root.committing) return
+        if (root.previewEligible) previewDelay.restart()
+        else Wallpapers.cancelWallpaperPreview()
+    }
+    onPreviewArmedChanged: root.schedulePreview()
+    onLivePreviewChanged: root.schedulePreview()
+    onTargetMonitorChanged: {
+        if (root.open && !root.committing) Wallpapers.cancelWallpaperPreview()
+        root.schedulePreview()
+    }
     property bool committing: false
     Timer {
         id: previewDelay
-        interval: 180
+        // Keep navigation and thumbnail feedback immediate; only a settled
+        // selection should start a desktop transition/decode.
+        interval: Wallpapers.pickerPreviewDelay ?? 900
         onTriggered: {
-            if (!root.open || !root.local || !root.livePreview || !root.previewArmed || root.targetsOverview) return
+            if (!root.open || !root.previewEligible || root.committing) return
             const path = String(root.selected?.path ?? "")
             if (!path || Wallpapers.isVideoFile(path) || path === FileUtils.trimFileProtocol(String(root.currentPath ?? ""))) Wallpapers.cancelWallpaperPreview()
             else Wallpapers.previewWallpaper(path, root.targetMonitor)
         }
     }
-    onLivePreviewChanged: if (!root.livePreview) Wallpapers.cancelWallpaperPreview()
 
     signal finished()
     function apply(entry: var): void {
         if (!entry) return
         if (entry.path.length === 0) { root.download(entry); return }
+        previewDelay.stop()
         root.committing = true
         Wallpapers.applySelectionTarget(entry.path, root.selectionTarget, Appearance.m3colors.darkmode, root.targetMonitor)
         Config.setNestedValue("wallpaperSelector.selectionTarget", "main")
