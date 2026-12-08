@@ -357,7 +357,7 @@ Variants {
                     fillMode: Wallpapers.imageFillFor(panelRoot.fillMode)
                     // Decoded at the size it is drawn, not the file's full resolution; tile and center draw it at its own.
                     sourceSize: panelRoot.fillMode === "tile" || panelRoot.fillMode === "center" ? Qt.size(0, 0)
-                        : Qt.size(Math.ceil(wallpaperContainer.width * panelRoot.devicePixelRatio),
+                        : glyphs.item?.readSize ?? Qt.size(Math.ceil(wallpaperContainer.width * panelRoot.devicePixelRatio),
                             Math.ceil(wallpaperContainer.height * panelRoot.devicePixelRatio))
                     // A scaling awww does not draw (fit, stretch, tile, center, span) hides awww's transition: this one runs.
                     enableTransitions: (!AwwwBackend.active
@@ -387,8 +387,9 @@ Variants {
                         : ""
                     asynchronous: true
                     cache: false
-                    sourceSize.width: 1920
-                    sourceSize.height: 1080
+                    sourceSize: glyphs.item && panelRoot.fillMode !== "tile" && panelRoot.fillMode !== "center"
+                        ? glyphs.item.readSize : Qt.size(1920, 1080)
+                    onCurrentFrameChanged: glyphs.item?.pictureFrame()
                     visible: panelRoot.wallpaperIsGif && !blurEffect.visible && !panelRoot.externalMainWallpaperActive
                     playing: visible && panelRoot.enableAnimation
                         && !GlobalStates.screenLocked && !Looks.gameModeActive
@@ -461,7 +462,7 @@ Variants {
                 id: glyphs
                 publishPhase: Plugins.active === "waffle" && !panelRoot.backdropOnly
                 live: panelRoot._familyOwnsScreen && panelRoot.visible
-                framed: panelRoot.wallpaperIsVideo && videoWallpaper.shouldPlay
+                framed: (panelRoot.wallpaperIsVideo && videoWallpaper.shouldPlay) || (panelRoot.wallpaperIsGif && gifWallpaper.playing)
                 anchors.fill: wallpaperContainer
                 picture: panelRoot.webWallpaperActive ? null : wallpaperContainer
                 path: panelRoot.wallpaperSourceRaw

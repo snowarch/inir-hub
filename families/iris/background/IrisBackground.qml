@@ -74,7 +74,7 @@ Variants {
                 visible: needed
                 // Decoded at the size it is drawn; tile and center draw the picture at its own size.
                 sourceSize: panel.fillMode === "tile" || panel.fillMode === "center" ? Qt.size(0, 0)
-                    : Qt.size(canvas.width * (panel.screen?.devicePixelRatio ?? 1), canvas.height * (panel.screen?.devicePixelRatio ?? 1))
+                    : glyphs.item?.readSize ?? Qt.size(canvas.width * (panel.screen?.devicePixelRatio ?? 1), canvas.height * (panel.screen?.devicePixelRatio ?? 1))
                 source: needed && !(glyphs.active && glyphs.ownSubject) ? panel.previewPath : ""
                 hold: panel.video
                 fillMode: Wallpapers.imageFillFor(panel.fillMode)
@@ -82,12 +82,16 @@ Variants {
             }
 
             AnimatedImage {
+                id: gif
                 anchors.fill: parent
                 visible: panel.gif && status === AnimatedImage.Ready
                 source: panel.gif && !(glyphs.active && glyphs.ownSubject) ? Wallpapers.stillUrlFor(panel.previewPath) : ""
                 fillMode: Wallpapers.imageFillFor(panel.fillMode)
                 asynchronous: true
                 cache: false
+                sourceSize: glyphs.item && panel.fillMode !== "tile" && panel.fillMode !== "center"
+                    ? glyphs.item.readSize : Qt.size(0, 0)
+                onCurrentFrameChanged: glyphs.item?.pictureFrame()
                 playing: visible && panel.motion && !(glyphs.active && glyphs.ownSubject)
             }
 
@@ -114,7 +118,7 @@ Variants {
             id: glyphs
             publishPhase: true
             live: panel.motion
-            framed: panel.video && player.shouldPlay
+            framed: (panel.video && player.shouldPlay) || (panel.gif && gif.playing)
             anchors.fill: canvas
             picture: panel.previewPath.length > 0 ? canvas : null
             path: panel.previewPath
