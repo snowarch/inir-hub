@@ -265,15 +265,16 @@ Item {
         visible: root.plated
         sourceComponent: ClippingRectangle {
             id: glassPane
-            // The desktop's own wallpaper layer, parallax included, no second decoder. It is copied again only when
-            // the layer or this widget moved, or on the layer's paced beat while it moves by itself (glyphs, a video:
-            // `wallpaperLayerFrame`, at most four a second, on its own frames): copying it every frame the desktop redraws (music playing, a clock)
-            // cost the shell 17 % CPU with Afterglow against 6 % for solid widgets.
+            // The desktop's own cached texture is the native material source.
+            // Liquid reads it directly; cropped frost is only needed by blur
+            // and the legacy fallback for an uncached wallpaper.
             readonly property var host: root.QsWindow?.window ?? null
             readonly property Item desktopLayer: glassPane.host?.wallpaperLayer ?? null
             readonly property int layerRevision: glassPane.host?.wallpaperLayerRevision ?? 0
             readonly property int layerFrame: glassPane.host?.wallpaperLayerFrame ?? 0
-            onLayerFrameChanged: if (!glassPane.moving) crop.scheduleUpdate()
+            readonly property Item directTexture: root.lensed ? glassPane.host?.wallpaperTexture ?? null : null
+            readonly property bool needsCrop: glassPane.directTexture === null
+            onLayerFrameChanged: if (glassPane.needsCrop && !glassPane.moving) crop.scheduleUpdate()
             // Copied live only while it flies to or from the shelf by a transform; arranging otherwise moves it by its place
             // (`at`, below), which retakes the copy.
             readonly property bool moving: settling.running || Boolean(root.widget._shelfMoving)
@@ -284,8 +285,8 @@ Item {
             }
             // Parallax and Afterglow's fade run up to about a second after the bump that announced them.
             Timer { id: settling; interval: 1500 }
-            onLayerRevisionChanged: settling.restart()
-            onAtChanged: crop.scheduleUpdate()
+            onLayerRevisionChanged: if (glassPane.needsCrop) { crop.scheduleUpdate(); settling.restart() }
+            onAtChanged: if (glassPane.needsCrop) crop.scheduleUpdate()
             onWidthChanged: crop.scheduleUpdate()
             onHeightChanged: crop.scheduleUpdate()
             visible: glassPane.desktopLayer !== null || wallpaper.status === Image.Ready
@@ -334,12 +335,12 @@ Item {
                         height: root.height
                         visible: root.lensed
                         radius: root.radius
-                        backdrop: crop
+                        backdrop: glassPane.directTexture ?? crop
                         blur: glassPane.blur
-                        screenX: glassPane.into.x
-                        screenY: glassPane.into.y
-                        screenWidth: crop.width
-                        screenHeight: crop.height
+                        screenX: glassPane.directTexture ? glassPane.at.x : glassPane.into.x
+                        screenY: glassPane.directTexture ? glassPane.at.y : glassPane.into.y
+                        screenWidth: glassPane.directTexture?.width ?? crop.width
+                        screenHeight: glassPane.directTexture?.height ?? crop.height
                         readable: false
                         rimStrength: 0
                         tintOpacity: 0
@@ -381,8 +382,8 @@ Item {
                 y: -glassPane.into.y
                 width: glassPane.cut.width
                 height: glassPane.cut.height
-                sourceItem: glassPane.desktopLayer ?? wallpaper
-                live: glassPane.moving
+                sourceItem: glassPane.needsCrop ? (glassPane.desktopLayer ?? wallpaper) : null
+                live: glassPane.needsCrop && glassPane.moving
                 sourceRect: glassPane.cut
                 readonly property int grain: root.lensed && glassPane.blur < 8 ? 1 : 2
                 textureSize: Qt.size(Math.max(1, Math.round(crop.width / crop.grain)), Math.max(1, Math.round(crop.height / crop.grain)))
@@ -392,7 +393,7 @@ Item {
                 visible: !root.ownPlate && !root.lensed
                 // The field's recipe: blurred at half resolution, so blurMax reaches as far on screen as the field's
                 // glass does (at full size it reached half as far and the face read as clear, not frosted).
-                layer.enabled: !root.ownPlate && !root.lensed
+                layer.enabled: glassPane.needsCrop && !root.ownPlate && !root.lensed
                 layer.textureSize: crop.textureSize
                 layer.effect: MultiEffect {
                     blurEnabled: true
@@ -417,12 +418,13 @@ Item {
         active: root.lensed && root.plated && !root.ownPlate && glassLoader.item !== null
         sourceComponent: LiquidGlass {
             radius: root.radius
-            backdrop: glassLoader.item?.copy ?? null
-            blur: glassLoader.item?.blur ?? 0
-            screenX: glassLoader.item?.into.x ?? 0
-            screenY: glassLoader.item?.into.y ?? 0
-            screenWidth: glassLoader.item?.cut.width ?? 1
-            screenHeight: glassLoader.item?.cut.height ?? 1
+            readonly property var pane: glassLoader.item
+            backdrop: pane?.directTexture ?? pane?.copy ?? null
+            blur: pane?.blur ?? 0
+            screenX: pane?.directTexture ? pane.at.x : pane?.into.x ?? 0
+            screenY: pane?.directTexture ? pane.at.y : pane?.into.y ?? 0
+            screenWidth: pane?.directTexture?.width ?? pane?.cut.width ?? 1
+            screenHeight: pane?.directTexture?.height ?? pane?.cut.height ?? 1
             light: root.lightBackdrop
             tint: root.plateBase
             tintOpacity: root.veil
