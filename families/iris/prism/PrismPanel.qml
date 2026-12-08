@@ -68,9 +68,13 @@ Item {
     property real enter: 1
     NumberAnimation { id: pageIn; target: root; property: "enter"; from: 0; to: 1; duration: PrismTheme.ms(260); easing.type: Easing.OutCubic }
     // The new page builds in this turn; its rise starts on the next, so a slow build never eats the motion.
-    onPageIdChanged: if (root.visible && !PrismState.searching) {
+    onPageIdChanged: if (root.watching && !PrismState.searching) {
+        pageIn.stop()
         root.enter = 0
-        Qt.callLater(() => pageIn.restart())
+        Qt.callLater(() => {
+            if (root.watching && !PrismState.searching) pageIn.restart()
+            else root.enter = 1
+        })
     }
     readonly property bool home: !PrismState.searching && root.pageId === "general"
     // A page iRiS draws as a view of its own (Community Hub, Keyboard shortcuts, About) fills the room under its head.
@@ -272,7 +276,17 @@ Item {
     }
 
     readonly property bool watching: root.active && root.visible
-    onWatchingChanged: PrismModel.watching = root.watching
+    onWatchingChanged: {
+        PrismModel.watching = root.watching
+        if (!root.watching) {
+            pageIn.stop()
+            root.enter = 1
+            root.cancelAim()
+            readLater.stop()
+            groupLater.stop()
+            reachLater.stop()
+        }
+    }
     Component.onCompleted: PrismModel.watching = root.watching
     Component.onDestruction: PrismModel.watching = false
 
@@ -302,6 +316,7 @@ Item {
     property string held: ""
     property real heldY: -1
     function readNow(): void {
+        if (!root.watching) return
         if (root.subsections.length < 2 || !shelf.visible) { if (root.reading.length > 0) root.reading = []; return }
         if (root.held.length > 0) {
             if (glider.running || Math.abs(centre.contentY - root.heldY) < PrismTheme.dp(24)) {
@@ -430,7 +445,10 @@ Item {
             contentHeight: content.y + content.implicitHeight + PrismTheme.dp(96)
             boundsBehavior: Flickable.StopAtBounds
             clip: true
-            onMovingChanged: if (centre.moving) root.cancelAim()
+            onMovingChanged: {
+                if (centre.moving) root.cancelAim()
+                else if (root.watching) readLater.restart()
+            }
             onContentHeightChanged: {
                 if (Date.now() < root.aimUntil) aimLater.restart()
                 else if (!glider.running && centre.contentHeight > 0) {
@@ -439,7 +457,7 @@ Item {
                 }
                 readLater.restart()
             }
-            onContentYChanged: readLater.restart()
+            onContentYChanged: if (root.watching && root.subsections.length > 1) readLater.restart()
             // Over glass the rows fade out through a mask, as the sidebar's do: a band of the fill would stand darker
             // than the glass, and rows cut square at the edge read as a fault (his 11-21).
             layer.enabled: PrismTheme.glass && centreEdge.active

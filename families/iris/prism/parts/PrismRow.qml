@@ -118,8 +118,22 @@ Item {
         return ""
     }
 
-    implicitHeight: line.height + (slot.active ? slot.height + PrismTheme.dp(16) : 0)
-    Behavior on implicitHeight { NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic } }
+    readonly property real foldHeight: slot.active ? slot.height + PrismTheme.dp(16) : 0
+    // Keep the line's intrinsic geometry exact. Only an explicit fold toggled
+    // by the user animates its extra room; page builds and resize must not
+    // start hundreds of independent layout animations.
+    property bool foldTransition: false
+    onOpenChanged: {
+        if (!root.foldTransition) root.foldTransition = true
+        foldRest.restart()
+    }
+    Timer { id: foldRest; interval: PrismTheme.ms(220); onTriggered: root.foldTransition = false }
+    property real shownFoldHeight: root.foldHeight
+    Behavior on shownFoldHeight {
+        enabled: root.foldTransition
+        NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic }
+    }
+    implicitHeight: line.height + root.shownFoldHeight
     HoverHandler { id: hover }
     // Hover is a quiet rounded plate in Prism's own fill that stands a little past the row's sides, on the line alone (a
     // gallery or chips under it stay clear); the card's padding holds it. A row just found flashes the plate in the

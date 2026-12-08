@@ -30,8 +30,8 @@ Item {
         if (root.everywhere) return ({ rows: [], before: ({}) })
         const _ = PrismModel.revision
         const own = ({})
-        for (const row of PrismModel.rows)
-            if (row.page === root.pageId && !PrismModel.virtual(row)) own[IrisOptions.rowKey(row.spec)] = row
+        for (const row of PrismModel.pageRows(root.pageId))
+            if (!PrismModel.virtual(row)) own[IrisOptions.rowKey(row.spec)] = row
         const before = ({})
         const order = []
         for (const entry of Array.from(IrisOptions.history)) {

@@ -287,7 +287,17 @@ Singleton {
         const _ = root.revision
         return row.virtual ? true : IrisOptions.shown(row.spec)
     }
-    function rowsOf(id: string): var { return root.rows.filter(row => row.page === id && !row.onStage && root.shown(row)) }
+    // Index immutable row identities once, not on every page/layout lookup.
+    readonly property var rowsByPage: {
+        const byPage = Object.create(null)
+        for (const row of root.rows) {
+            if (!byPage[row.page]) byPage[row.page] = []
+            byPage[row.page].push(row)
+        }
+        return byPage
+    }
+    function pageRows(id: string): var { return root.rowsByPage[id] ?? [] }
+    function rowsOf(id: string): var { return root.pageRows(id).filter(row => !row.onStage && root.shown(row)) }
     // A page's groups, in IrisOptions' order, each with the rows it shows now.
     function sectionsOf(id: string): var {
         const out = []
@@ -302,8 +312,8 @@ Singleton {
     function layoutOf(id: string): var {
         const _ = root.revision
         const out = []
-        for (const row of root.rows) {
-            if (row.page !== id || row.onStage || !(row.virtual || IrisOptions.fits(row.spec))) continue
+        for (const row of root.pageRows(id)) {
+            if (row.onStage || !(row.virtual || IrisOptions.fits(row.spec))) continue
             let group = out.find(entry => entry.title === row.section)
             if (!group) { group = { title: row.section, rows: [] }; out.push(group) }
             group.rows.push(row)
@@ -377,9 +387,9 @@ Singleton {
     // Changed: the row left its factory value. Restorable: Restore defaults may put it back (iRiS's own keys).
     function changed(row: var): bool { const _ = root.revision; return !root.virtual(row) && IrisOptions.changed(row.spec) }
     function restorable(row: var): bool { const _ = root.revision; return !root.virtual(row) && IrisOptions.modified(row.spec) }
-    function changedOf(id: string): var { return root.rows.filter(row => row.page === id && root.changed(row)) }
+    function changedOf(id: string): var { return root.pageRows(id).filter(row => root.changed(row)) }
     // What Restore defaults would put back on a page (iRiS's own keys; shared ones stay as the person set them).
-    function restorableOf(id: string): int { return root.rows.filter(row => row.page === id && root.restorable(row)).length }
+    function restorableOf(id: string): int { return root.pageRows(id).filter(row => root.restorable(row)).length }
     // What differs from the factory, for the rail and the Changes page. Reading it walks every row (~12 ms over 1695),
     // so it is read only while Prism is on screen and once a burst of writes settles: as a binding it ran on every write
     // anywhere in the shell, Prism closed or not, and on every wheel notch (11-07).
@@ -387,15 +397,18 @@ Singleton {
     property var changes: []
     function refreshChanges(): void { root.changes = root.rows.filter(row => root.changed(row)) }
     // Each visit reads the compositor's own settings again (windows, input, screens): they change outside the shell.
-    onWatchingChanged: if (root.watching) { CompositorConfig.ensure(); root.refreshChanges() }
+    onWatchingChanged: {
+        if (root.watching) { CompositorConfig.ensure(); root.refreshChanges() }
+        else changesLater.stop()
+    }
     onRowsChanged: if (root.watching) changesLater.restart()
     Connections {
         target: Config
         enabled: root.worn && root.watching
         function onRevisionChanged() { changesLater.restart() }
     }
-    Timer { id: changesLater; interval: 150; onTriggered: root.refreshChanges() }
-    function restore(id: string): void { IrisOptions.restore(root.rows.filter(row => row.page === id && !root.virtual(row)).map(row => row.spec)) }
+    Timer { id: changesLater; interval: 150; onTriggered: if (root.watching && root.worn) root.refreshChanges() }
+    function restore(id: string): void { IrisOptions.restore(root.pageRows(id).filter(row => !root.virtual(row)).map(row => row.spec)) }
     function restoreRow(row: var): void { IrisOptions.restore([row.spec]) }
 
     function say(row: var, value: var): string {
