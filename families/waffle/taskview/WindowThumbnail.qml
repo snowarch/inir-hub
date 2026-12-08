@@ -36,11 +36,15 @@ Item {
     property string searchQuery: ""
 
     // Track focus state - compare with currently focused window
-    property int _focusedWindowId: {
+    property var _focusedWindowId: {
+        if (CompositorService.isJay) return CompositorService.jayActiveWindow?.id ?? ""
         const wins = NiriService.windows ?? []
         const focused = wins.find(w => w.is_focused)
         return focused?.id ?? -1
     }
+    readonly property var jayToplevel: CompositorService.isJay
+        ? CompositorService.jayToplevelForWindow(String(windowData?.id ?? "")) : null
+    readonly property bool canControl: !CompositorService.isJay || !!jayToplevel
     readonly property bool isFocused: windowData?.id === _focusedWindowId
 
     readonly property bool isMaximized: tileWidth > 0 && tileWidth >= (screenWidth - 60)
@@ -60,7 +64,6 @@ Item {
     signal dragStarted(int workspaceIdx, int windowId)
     signal dragEnded()
     signal dragCanceled()
-    signal niriAction(string action, int windowId)
     signal focusRequested(int workspaceSlot)  // Request to center this workspace
 
     // Layout calculations - uniform padding for centered content
@@ -229,7 +232,7 @@ Item {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
 
-                readonly property int windowId: root.windowData?.id ?? 0
+                readonly property int windowId: CompositorService.isJay ? -1 : root.windowData?.id ?? 0
                 property string previewUrl: ""
 
                 // Loading shimmer effect
@@ -307,12 +310,13 @@ Item {
                     id: liveShot
                     anchors.fill: windowPreview
                     windowId: previewArea.windowId > 0 ? previewArea.windowId : -1
+                    jayToplevel: root.jayToplevel
                     active: WaffleState.taskViewOpen
                 }
 
                 // Listen for preview updates
                 Connections {
-                    target: WindowPreviewService
+                    target: CompositorService.isJay ? null : WindowPreviewService
                     function onPreviewUpdated(updatedId: int): void {
                         if (updatedId === previewArea.windowId) {
                             const url = WindowPreviewService.getPreviewUrl(updatedId)
@@ -330,7 +334,7 @@ Item {
 
                 // Also watch for previewCache changes directly
                 Connections {
-                    target: WindowPreviewService
+                    target: CompositorService.isJay ? null : WindowPreviewService
                     function onPreviewCacheChanged(): void {
                         if (!previewArea.previewUrl) {
                             const url = WindowPreviewService.getPreviewUrl(previewArea.windowId)
@@ -343,6 +347,7 @@ Item {
                 Component.onCompleted: {
                     // Delay slightly to ensure service is ready
                     Qt.callLater(() => {
+                        if (CompositorService.isJay) return
                         const url = WindowPreviewService.getPreviewUrl(windowId)
                         if (url) {
                             previewUrl = url
@@ -383,7 +388,7 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 enabled: !thumbEscape.letGo
-                drag.target: root
+                drag.target: CompositorService.isJay ? null : root
                 acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
 
                 property real pressX: 0
@@ -401,12 +406,13 @@ Item {
 
                     // Middle-click to close window
                     if (mouse.button === Qt.MiddleButton) {
-                        NiriService.closeWindow(root.windowData?.id)
+                        CompositorService.taskViewWindowAction(root.windowData?.id, true)
                         return
                     }
 
                     // Right-click opens context menu (no drag)
                     if (mouse.button === Qt.RightButton) {
+                        if (!root.canControl) return
                         // Close any other open menu first
                         if (GlobalStates.activeTaskViewMenu && GlobalStates.activeTaskViewMenu !== contextMenu) {
                             GlobalStates.activeTaskViewMenu.active = false
@@ -421,6 +427,7 @@ Item {
                     pressX = mouse.x
                     pressY = mouse.y
                     wasDragging = false
+                    if (CompositorService.isJay) return
                     root.isBeingDragged = true
                     const ws = NiriService.workspaces?.[root.windowData?.workspace_id]
                     root.dragStarted(ws?.idx ?? -1, root.windowData?.id ?? -1)
@@ -440,20 +447,22 @@ Item {
                 }
 
                 onReleased: mouse => {
-                    if (mouse.button === Qt.RightButton) return
+                    if (mouse.button !== Qt.LeftButton) return
 
                     const wasActualDrag = wasDragging
 
-                    root.Drag.active = false
-                    root.isBeingDragged = false
-                    root.dragEnded()
+                    if (root.isBeingDragged) {
+                        root.Drag.active = false
+                        root.isBeingDragged = false
+                        root.dragEnded()
+                    }
                     root.x = Qt.binding(() => root.baseX)
                     root.y = Qt.binding(() => root.baseY)
 
                     // Left click without drag = focus window and center on its workspace
                     if (mouse.button === Qt.LeftButton && !wasActualDrag) {
                         root.focusRequested(root.workspaceSlot)
-                        NiriService.focusWindow(root.windowData?.id)
+                        if (!CompositorService.taskViewWindowAction(root.windowData?.id, false)) return
                         if (Config.options?.waffles?.taskView?.closeOnSelect) {
                             WaffleState.taskViewOpen = false
                         }
@@ -472,8 +481,8 @@ Item {
 
                 onDoubleClicked: mouse => {
                     if (mouse.button === Qt.LeftButton) {
-                        NiriService.focusWindow(root.windowData?.id)
-                        WaffleState.taskViewOpen = false
+                        if (CompositorService.taskViewWindowAction(root.windowData?.id, false))
+                            WaffleState.taskViewOpen = false
                     }
                 }
             }
@@ -494,7 +503,7 @@ Item {
                 radius: 0
                 topRightRadius: Looks.radius.medium
                 color: closeBtnArea.containsMouse ? Looks.colors.danger : "transparent"
-                visible: root.hovered && !root.Drag.active
+                visible: root.canControl && root.hovered && !root.Drag.active
                 z: 20
 
                 Behavior on color {
@@ -514,7 +523,7 @@ Item {
                     hoverEnabled: true
                     onEntered: { root.hovered = true; root.closeHovered = true }
                     onExited: root.closeHovered = false
-                    onClicked: NiriService.closeWindow(root.windowData?.id)
+                    onClicked: CompositorService.taskViewWindowAction(root.windowData?.id, true)
                 }
             }
 
@@ -541,8 +550,8 @@ Item {
                     text: Translation.tr("Switch to Window"),
                     action: () => {
                         contextMenu.active = false
-                        NiriService.focusWindow(root.windowData?.id)
-                        WaffleState.taskViewOpen = false
+                        if (CompositorService.taskViewWindowAction(root.windowData?.id, false))
+                            WaffleState.taskViewOpen = false
                     }
                 },
                 { type: "separator" },
@@ -551,7 +560,7 @@ Item {
                     text: Translation.tr("Close Window"),
                     action: () => {
                         contextMenu.active = false
-                        NiriService.closeWindow(root.windowData?.id)
+                        CompositorService.taskViewWindowAction(root.windowData?.id, true)
                     }
                 }
             ]

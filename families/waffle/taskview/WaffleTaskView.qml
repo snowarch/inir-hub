@@ -21,7 +21,7 @@ Scope {
     function openTaskView(): void {
         if (WaffleState.taskViewOpen) return
         // Open INSTANTLY - previews load progressively in background
-        WaffleState.taskViewOpen = true
+        WaffleState.openTaskView("")
     }
 
     Loader {
@@ -29,6 +29,7 @@ Scope {
         active: WaffleState.taskViewOpen
         sourceComponent: PanelWindow {
             id: panelWindow
+            screen: Quickshell.screens.find(s => s.name === WaffleState.taskViewOutput) ?? GlobalStates.focusedScreen
             exclusiveZone: 0
             WlrLayershell.namespace: "quickshell:wTaskView"
             WlrLayershell.layer: WlrLayer.Overlay
@@ -136,6 +137,7 @@ Scope {
 
             WaffleTaskViewContent {
                 id: content
+                outputScreen: panelWindow.screen
                 anchors.centerIn: blurStrip
                 transform: Scale { id: contentScale; origin.x: content.width / 2; origin.y: content.height / 2; xScale: 0.96; yScale: 0.96 }
                 focus: true

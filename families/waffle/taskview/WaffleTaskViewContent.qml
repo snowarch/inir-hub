@@ -14,22 +14,21 @@ Item {
     id: root
     signal closed
 
-    readonly property var workspaces: NiriService.currentOutputWorkspaces ?? []
+    required property var outputScreen
+    readonly property string outputName: outputScreen?.name ?? ""
+    readonly property bool isJay: CompositorService.isJay
+    readonly property var workspaces: isJay
+        ? CompositorService.jayWorkspacesOnOutput(outputName)
+        : NiriService.allWorkspaces.filter(w => w.output === outputName)
+    onWorkspacesChanged: refreshTimer.restart()
     readonly property int currentWorkspaceIdx: {
         const ws = workspaces.find(w => w.is_active || w.is_focused)
         return ws ? ws.idx : 1
     }
 
-    // Screen dimensions
-    readonly property real screenWidth: {
-        const info = NiriService.outputs?.[NiriService.currentOutput]
-        return info?.logical?.width ?? 1920
-    }
-    readonly property real screenHeight: {
-        const info = NiriService.outputs?.[NiriService.currentOutput]
-        return info?.logical?.height ?? 1080
-    }
-    
+    readonly property real screenWidth: outputScreen?.width ?? 1920
+    readonly property real screenHeight: outputScreen?.height ?? 1080
+
     // Thumbnail sizing
     readonly property real workspaceSpacing: 48
     readonly property real thumbnailWidth: Math.round(Math.min(screenWidth * 0.38, 600))
@@ -52,7 +51,7 @@ Item {
         const query = searchQuery.toLowerCase()
         return cachedWindowItems.filter(w => {
             const title = (w.window.title ?? "").toLowerCase()
-            const appId = (AppSearch.resolveWindowIdentity(w.window) ?? "").toLowerCase()
+            const appId = (w.window.app_id ?? "").toLowerCase()
             return title.includes(query) || appId.includes(query)
         })
     }
@@ -117,27 +116,29 @@ Item {
     height: totalHeight
 
     function switchToWorkspace(idx: int): void {
-        NiriService.switchToWorkspace(idx)
+        const selected = cachedWorkspaces.find(w => w.idx === idx)
+        const ws = workspaces.find(w => w.id === selected?.id)
+        if (!ws) return
+        if (isJay) {
+            if (!CompositorService.activateJayWorkspaceOnOutput(outputName, ws.id)) return
+        } else if (!NiriService.switchToWorkspaceById(ws.id)) return
         WaffleState.taskViewOpen = false
     }
 
     function moveWindowToWorkspace(windowId: int, targetIdx: int): void {
-        Quickshell.execDetached(["niri", "msg", "action", "move-window-to-workspace",
-            "--window-id", windowId.toString(),
-            "--focus", "false",
-            targetIdx.toString()])
+        if (isJay) return
+        const selected = cachedWorkspaces.find(w => w.idx === targetIdx)
+        const ws = workspaces.find(w => w.id === selected?.id)
+        if (ws) NiriService.moveWindowToWorkspaceById(windowId, ws.id, false)
     }
-    
+
     function moveWindowToNewWorkspace(windowId: int): void {
-        // Move window to a new workspace at the end
-        const lastWs = cachedWorkspaces[cachedWorkspaces.length - 1]
-        const newWsIdx = lastWs ? lastWs.idx + 1 : 1
-        Quickshell.execDetached(["niri", "msg", "action", "move-window-to-workspace",
-            "--window-id", windowId.toString(),
-            "--focus", "false",
-            newWsIdx.toString()])
+        if (isJay) return
+        const lastWs = workspaces[workspaces.length - 1]
+        if (lastWs && !NiriService.windows.some(w => w.workspace_id === lastWs.id))
+            NiriService.moveWindowToWorkspaceById(windowId, lastWs.id, false)
     }
-    
+
     function renameWorkspace(wsIdx: int, newName: string): void {
         const names = Array.from(Config.options?.waffles?.taskView?.names ?? []).filter(entry => entry?.workspace !== wsIdx)
         names.push({ workspace: wsIdx, name: newName })
@@ -156,22 +157,16 @@ Item {
         ) ?? cachedWorkspaces.find(ws => ws.idx !== wsIdx)
         
         if (otherWs) {
-            NiriService.switchToWorkspace(otherWs.idx)
+            NiriService.switchToWorkspaceById(otherWs.id)
             refreshTimer.interval = 300
             refreshTimer.start()
         }
     }
     
-    function executeNiriAction(action: string, windowId: int): void {
-        Quickshell.execDetached(["niri", "msg", "action", "focus-window", "--id", windowId.toString()])
-        Qt.callLater(() => {
-            Quickshell.execDetached(["niri", "msg", "action", action])
-            refreshTimer.start()
-        })
-    }
-    
     function refreshCache(): void {
-        cachedWorkspaces = workspaces.map(ws => ({
+        if (isDragging) return
+        const previous = cachedWorkspaces[selectedSlot]?.id
+        const nextWorkspaces = workspaces.map(ws => ({
             id: ws.id,
             idx: ws.idx,
             name: ws.name,
@@ -180,12 +175,23 @@ Item {
             output: ws.output
         }))
         
+        if (JSON.stringify(nextWorkspaces) !== JSON.stringify(cachedWorkspaces)) {
+            cachedWorkspaces = nextWorkspaces
+            const slot = cachedWorkspaces.findIndex(w => w.id === previous)
+            selectedSlot = slot >= 0 ? slot : Math.max(0, cachedWorkspaces.findIndex(w => w.is_active || w.is_focused))
+        }
         const wsList = cachedWorkspaces
         const result = []
         
         for (let wsIdx = 0; wsIdx < wsList.length; wsIdx++) {
             const ws = wsList[wsIdx]
-            let wins = (NiriService.windows ?? []).filter(w => w.workspace_id === ws.id)
+            let wins = isJay
+                ? (CompositorService.jayWorkspaceWindows(outputName, ws.id) ?? []).map(w => ({
+                    id: w.id, app_id: w.app_id, title: w.title, workspace_id: ws.id,
+                    is_focused: CompositorService.jayActiveWindow?.id === w.id,
+                    layout: { pos_in_scrolling_layout: [w.x], tile_size: [Math.max(1, w.width), Math.max(1, w.height)] }
+                }))
+                : (NiriService.windows ?? []).filter(w => w.workspace_id === ws.id)
             
             // Sort windows by their X position in scrolling layout (column order)
             wins = wins.sort((a, b) => {
@@ -217,7 +223,7 @@ Item {
                     id: win.id,
                     window: {
                         id: win.id,
-                        app_id: AppSearch.resolveWindowIdentity(win),
+                        app_id: isJay ? win.app_id : AppSearch.resolveWindowIdentity(win),
                         title: win.title,
                         workspace_id: win.workspace_id,
                         is_focused: win.is_focused
@@ -236,10 +242,10 @@ Item {
                 cumulativeX += tileWidth
             }
         }
-        cachedWindowItems = result
-        
-        // Capture previews for TaskView (only stale/missing ones)
-        Qt.callLater(() => WindowPreviewService.captureForTaskView())
+        if (JSON.stringify(result) !== JSON.stringify(cachedWindowItems)) {
+            cachedWindowItems = result
+            if (!isJay) Qt.callLater(() => WindowPreviewService.captureForTaskView())
+        }
     }
     
     Connections {
@@ -253,24 +259,25 @@ Item {
     
     Connections {
         target: NiriService
-        function onWindowsChanged(): void {
-            // Only refresh if window count changed (window closed/opened), not on focus change
-            if (WaffleState.taskViewOpen) {
-                const currentCount = (NiriService.windows ?? []).length
-                const cachedCount = root.cachedWindowItems.length
-                if (currentCount !== cachedCount) {
-                    root.refreshCache()
-                }
-            }
-        }
+        enabled: !root.isJay
+        function onWindowsChanged(): void { refreshTimer.restart() }
     }
-    
+    Connections {
+        target: CompositorService
+        enabled: root.isJay
+        function onJayWindowsChanged(): void { refreshTimer.restart() }
+        function onJayTreeReadyChanged(): void { refreshTimer.restart() }
+        function onJayActiveWindowChanged(): void { refreshTimer.restart() }
+    }
+
     Component.onCompleted: {
-        if (WaffleState.taskViewOpen) {
-            refreshCache()
-        }
+        if (isJay) CompositorService.setJayGeometryConsumer("waffle-taskview", true)
+        refreshCache()
     }
-    
+    Component.onDestruction: {
+        if (isJay) CompositorService.setJayGeometryConsumer("waffle-taskview", false)
+    }
+
     Timer {
         id: refreshTimer
         interval: 150
@@ -379,16 +386,16 @@ Item {
             const idx = Math.max(0, Math.min(focusedWindowIndex, filteredWindowItems.length - 1))
             const win = filteredWindowItems[idx]
             if (win) {
-                NiriService.focusWindow(win.window.id)
-                WaffleState.taskViewOpen = false
+                if (CompositorService.taskViewWindowAction(win.window.id, false))
+                    WaffleState.taskViewOpen = false
+                else switchToWorkspace(win.workspaceIdx)
                 return
             }
         }
         
         // Normal mode - focus window or switch workspace
         const focusedWin = getFocusedWindow()
-        if (focusedWin) {
-            NiriService.focusWindow(focusedWin.window.id)
+        if (focusedWin && CompositorService.taskViewWindowAction(focusedWin.window.id, false)) {
             WaffleState.taskViewOpen = false
         } else {
             const ws = cachedWorkspaces[selectedSlot]
@@ -416,7 +423,7 @@ Item {
         if (event.key === Qt.Key_Delete && !event.modifiers) {
             const focusedWin = getFocusedWindow()
             if (focusedWin) {
-                NiriService.closeWindow(focusedWin.window.id)
+                if (!CompositorService.taskViewWindowAction(focusedWin.window.id, true)) return
                 refreshTimer.start()
                 event.accepted = true
                 return
@@ -469,11 +476,12 @@ Item {
                         isSelected: index === root.selectedSlot
                         isDragTarget: root.dragTargetWorkspace === modelData.idx
                         isLastEmpty: {
+                            if (root.isJay) return false
                             const isLast = index === root.cachedWorkspaces.length - 1
                             if (!isLast) return false
                             return !root.cachedWindowItems.some(w => w.workspaceSlot === index)
                         }
-                        isEmpty: !root.cachedWindowItems.some(w => w.workspaceSlot === index)
+                        isEmpty: !root.isJay && !root.cachedWindowItems.some(w => w.workspaceSlot === index)
                         
                         // Centered mode properties
                         viewMode: root.viewMode
@@ -633,6 +641,7 @@ Item {
                             root.draggingFromWorkspace = -1
                             root.dragTargetWorkspace = -1
                             root.draggingWindowId = -1
+                            refreshTimer.restart()
                         }
                         onDragEnded: function() {
                             const fromWs = root.draggingFromWorkspace
@@ -662,13 +671,8 @@ Item {
                             root.dragTargetWorkspace = -1
                             root.draggingWindowId = -1
                             
-                            if (movedToOther) {
-                                refreshTimer.interval = 150
-                                refreshTimer.start()
-                            }
-                        }
-                        onNiriAction: function(action, windowId) {
-                            root.executeNiriAction(action, windowId)
+                            refreshTimer.interval = 150
+                            refreshTimer.restart()
                         }
                         onFocusRequested: function(slot) {
                             root.selectedSlot = slot

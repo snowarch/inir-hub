@@ -162,7 +162,7 @@ Rectangle {
 
         StartButton {}
         SearchButton {}
-        TaskViewButton {}
+        TaskViewButton { outputName: root.panelScreen?.name ?? "" }
         WTaskbarSeparator { }
         Tasks {}
     }

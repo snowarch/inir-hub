@@ -17,6 +17,12 @@ Singleton {
     property bool altSwitcherOpen: false
     property bool clipboardOpen: false
     property bool taskViewOpen: false
+    property string taskViewOutput: ""
+
+    function openTaskView(output: string): void {
+        taskViewOutput = output || GlobalStates.focusedScreen?.name || ""
+        taskViewOpen = true
+    }
 
     // Close other waffle popups when one opens (unless allowMultiplePanels is enabled)
     readonly property bool _allowMultiple: Config.options?.waffles?.behavior?.allowMultiplePanels ?? false
