@@ -33,6 +33,9 @@ Item {
      * keys on the workspace index, Hyprland on the workspace id.
      */
     readonly property var slots: {
+        if (CompositorService.isJay)
+            return CompositorService.jayWorkspacesOnOutput(workspaces.screenName)
+                .map(w => ({ key: w.id, active: w.is_active, canActivate: w.canActivate }))
         if (CompositorService.isNiri) {
             const all = NiriService.allWorkspaces ?? [];
             const mine = all
@@ -71,7 +74,7 @@ Item {
     }
 
     readonly property int hyprActiveId: {
-        if (CompositorService.isNiri)
+        if (CompositorService.isNiri || CompositorService.isJay)
             return -1;
         const mons = Hyprland.monitors?.values ?? [];
         for (let i = 0; i < mons.length; i++)
@@ -83,6 +86,8 @@ Item {
     readonly property int activeIndex: slots.findIndex(sl => sl.active)
 
     function focusSlot(key) {
+        if (CompositorService.isJay)
+            return CompositorService.activateJayWorkspaceOnOutput(workspaces.screenName, key);
         if (CompositorService.isNiri)
             NiriService.switchToWorkspace(key);
         else

@@ -81,7 +81,7 @@ Item {
     }
     function usable(kind: string): bool {
         if (kind === "|" || IrisPieces.barOwn.some(piece => piece.id === kind)) return true
-        if (kind === "workspaces") return CompositorService.isNiri && !zones.taken(kind)
+        if (kind === "workspaces") return (CompositorService.isNiri || CompositorService.jayWorkspaceReady) && !zones.taken(kind)
         return IrisPieces.extraIds.includes(kind) && IrisPieces.available(kind) && !zones.taken(kind)
     }
     readonly property var liveEntries: {
@@ -846,6 +846,11 @@ Item {
             property var backdrop: null
             readonly property color ink: strip.light ? IrisStyle.inkOnLight : IrisStyle.text
             readonly property var list: {
+                if (CompositorService.isJay)
+                    return CompositorService.jayWorkspacesOnOutput(zones.screenName).map(ws => ({
+                        id: ws.id, active: ws.is_active, urgent: ws.is_urgent ?? false, canActivate: ws.canActivate,
+                        used: (CompositorService.jayWorkspaceWindows(zones.screenName, ws.id)?.length ?? 0) > 0
+                    }))
                 const all = (NiriService.allWorkspaces ?? []).filter(ws => ws.output === zones.screenName)
                     .sort((a, b) => a.idx - b.idx)
                 const windows = NiriService.windows ?? []
@@ -861,8 +866,13 @@ Item {
             implicitHeight: strip.list.length === 0 ? 0 : zones.vertical ? dots.implicitHeight + 2 * strip.pad : zones.pieceSize
             function step(by: int): void {
                 const at = strip.list.findIndex(ws => ws.active)
+                if (at < 0 && CompositorService.isJay) return
                 const next = strip.list[Math.max(0, Math.min(strip.list.length - 1, at + by))]
-                if (next && !next.active) NiriService.switchToWorkspaceById(next.id)
+                if (next && !next.active) strip.activate(next)
+            }
+            function activate(ws: var): void {
+                if (CompositorService.isJay) CompositorService.activateJayWorkspaceOnOutput(zones.screenName, ws.id)
+                else NiriService.switchToWorkspaceById(ws.id)
             }
             property real wheel: 0
             WheelHandler {
@@ -920,7 +930,10 @@ Item {
                             Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
                         }
                         HoverHandler { id: spaceHover; enabled: !zones.arranging; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: if (!space.modelData.active) NiriService.switchToWorkspaceById(space.modelData.id) }
+                        TapHandler {
+                            enabled: !CompositorService.isJay || space.modelData.canActivate
+                            onTapped: if (!space.modelData.active) strip.activate(space.modelData)
+                        }
                     }
                 }
             }

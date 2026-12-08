@@ -179,7 +179,9 @@ ColumnLayout {
     }
 
 
-    readonly property var workspaces: CompositorService.isNiri
+    readonly property var workspaces: CompositorService.isJay
+        ? CompositorService.jayWorkspacesOnOutput(page.island.targetScreen?.name ?? "")
+        : CompositorService.isNiri
         ? (NiriService.allWorkspaces ?? []).filter(ws => ws.output === page.island.targetScreen?.name) : []
     readonly property var activeWorkspace: page.workspaces.find(ws => ws.is_active) ?? null
     readonly property var focusedWindow: {
@@ -639,14 +641,20 @@ ColumnLayout {
                         id: dot
                         required property var modelData
                         readonly property bool active: dot.modelData.is_active
-                        readonly property bool occupied: (NiriService.windows ?? []).some(w => w.workspace_id === dot.modelData.id)
+                        readonly property bool occupied: CompositorService.isJay
+                            ? (CompositorService.jayWorkspaceWindows(page.island.targetScreen?.name ?? "", dot.modelData.id)?.length ?? 0) > 0
+                            : (NiriService.windows ?? []).some(w => w.workspace_id === dot.modelData.id)
                         width: indicator.width + 6 * IrisStyle.density
                         height: 20 * IrisStyle.density
                         hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
+                        cursorShape: CompositorService.isJay && !dot.modelData.canActivate ? Qt.ArrowCursor : Qt.PointingHandCursor
                         Accessible.role: Accessible.Button
                         Accessible.name: Translation.tr("Workspace %1").arg(dot.modelData.idx)
-                        onClicked: NiriService.switchToWorkspaceById(dot.modelData.id)
+                        onClicked: {
+                            if (CompositorService.isJay)
+                                CompositorService.activateJayWorkspaceOnOutput(page.island.targetScreen?.name ?? "", dot.modelData.id)
+                            else NiriService.switchToWorkspaceById(dot.modelData.id)
+                        }
                         Rectangle {
                             id: indicator
                             anchors.centerIn: parent
@@ -854,6 +862,7 @@ ColumnLayout {
             anchors.rightMargin: page.island.studio ? page.island.studioHandlesWidth : 0
             enabled: !page.island.studio
             workspaces: page.workspaces
+            outputName: page.island.targetScreen?.name ?? ""
             plateRadius: page.plateRadius
         }
     }

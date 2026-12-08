@@ -65,7 +65,7 @@ Item {
     }
 
     function _workspaceLabel(workspace, workspaceValue): string {
-        if (CompositorService.isNiri && workspace) {
+        if ((CompositorService.isNiri || CompositorService.isJay) && workspace) {
             const name = root._stringOr(workspace.name, "")
             if (name.length > 0)
                 return name
@@ -124,6 +124,7 @@ Item {
     readonly property bool perMonitor: root.configuredPerMonitor && CompositorService.isNiri === true
     readonly property string screenName: root.QsWindow.window?.screen?.name ?? ""
     readonly property var outputWorkspaces: {
+        if (CompositorService.isJay) return CompositorService.jayWorkspacesOnOutput(root.screenName)
         if (!CompositorService.isNiri) return []
         if (perMonitor && screenName.length > 0) {
             return (NiriService.allWorkspaces ?? []).filter(w => w.output === screenName)
@@ -131,6 +132,8 @@ Item {
         return NiriService.currentOutputWorkspaces ?? []
     }
     function workspaceForSlot(slotNumber) {
+        if (CompositorService.isJay)
+            return root.outputWorkspaces[slotNumber - 1] ?? null
         if (!CompositorService.isNiri)
             return null
         if (!root.perMonitor)
@@ -148,18 +151,23 @@ Item {
     // resolves against the *focused* output and idx repeats across outputs — so
     // clicking slot 1 here switched the other monitor whenever focus was
     // elsewhere. Ids are globally unique; fall back to idx only when unavailable.
-    function switchToSlot(slotNumber) {
+    function switchToSlot(slotNumber): bool {
         const ws = root.workspaceForSlot(slotNumber)
+        if (CompositorService.isJay) {
+            return !!ws && CompositorService.activateJayWorkspaceOnOutput(root.screenName, ws.id)
+        }
         if (ws?.id !== undefined)
-            NiriService.switchToWorkspaceById(ws.id)
+            return NiriService.switchToWorkspaceById(ws.id)
         else
-            NiriService.switchToWorkspace(root.workspaceIndexForSlot(slotNumber))
+            return NiriService.switchToWorkspace(root.workspaceIndexForSlot(slotNumber))
     }
 
     // Scroll behavior: "workspace" = switch workspaces, "column" = cycle windows left/right in same workspace
     readonly property bool columnMode: root.scrollBehavior === "column" && CompositorService.isNiri
 
     readonly property int currentWorkspaceNumber: {
+        if (CompositorService.isJay)
+            return root.outputWorkspaces.findIndex(w => w.is_active) + 1
         if (CompositorService.isNiri) {
             if (root.perMonitor) {
                 const activeSlot = root.outputWorkspaces.findIndex(w => w.is_active)
@@ -173,6 +181,7 @@ Item {
     // Dynamic workspace count: use actual workspaces from Niri, or fixed count
     readonly property bool dynamicCount: root.configuredDynamicCount && CompositorService.isNiri === true
     readonly property int actualWorkspaceCount: {
+        if (CompositorService.isJay) return root.outputWorkspaces.length
         if (!dynamicCount)
             return root.configuredWorkspaceCount
         // Niri: count workspaces on this output
@@ -180,9 +189,9 @@ Item {
     }
     readonly property int workspacesShown: actualWorkspaceCount
     // Coalesced so the Repeater never outruns the Grid during a config reload.
-    property int renderedWorkspaceCount: Math.max(actualWorkspaceCount, 1)
+    property int renderedWorkspaceCount: CompositorService.isJay ? actualWorkspaceCount : Math.max(actualWorkspaceCount, 1)
 
-    readonly property int workspaceGroup: Math.floor((currentWorkspaceNumber - 1) / root.workspacesShown)
+    readonly property int workspaceGroup: Math.max(0, Math.floor((currentWorkspaceNumber - 1) / Math.max(1, root.workspacesShown)))
     property list<bool> workspaceOccupied: []
     property int widgetPadding: 4
     property int workspaceButtonWidth: 26
@@ -191,13 +200,13 @@ Item {
     property real workspaceIconSizeShrinked: workspaceButtonWidth * 0.55
     property real workspaceIconOpacityShrinked: 1
     property real workspaceIconMarginShrinked: -4
-    property int workspaceIndexInGroup: (currentWorkspaceNumber - 1) % root.workspacesShown
+    property int workspaceIndexInGroup: Math.max(0, currentWorkspaceNumber - 1) % Math.max(1, root.workspacesShown)
 
     Timer {
         id: workspaceLayoutTimer
         interval: 0
         repeat: false
-        onTriggered: root.renderedWorkspaceCount = Math.max(root.workspacesShown, 1)
+        onTriggered: root.renderedWorkspaceCount = CompositorService.isJay ? root.workspacesShown : Math.max(root.workspacesShown, 1)
     }
 
     onWorkspacesShownChanged: workspaceLayoutTimer.restart()
@@ -251,6 +260,11 @@ Item {
     }
 
     function doUpdateWorkspaceOccupied() {
+        if (CompositorService.isJay) {
+            workspaceOccupied = root.outputWorkspaces.map(w =>
+                (CompositorService.jayWorkspaceWindows(root.screenName, w.id)?.length ?? 0) > 0)
+            return
+        }
         const base = workspaceGroup * root.workspacesShown
         const occupied = new Set((NiriService.windows ?? []).map(window => window.workspace_id))
         workspaceOccupied = Array.from({ length: root.workspacesShown }, (_, i) => {
@@ -263,7 +277,7 @@ Item {
     Component.onCompleted: {
         root.syncWorkspaceConfig()
         root.doUpdateWorkspaceOccupied()
-        root.renderedWorkspaceCount = Math.max(root.workspacesShown, 1)
+        root.renderedWorkspaceCount = CompositorService.isJay ? root.workspacesShown : Math.max(root.workspacesShown, 1)
     }
     Connections {
         target: NiriService
@@ -278,6 +292,13 @@ Item {
             updateWorkspaceOccupied();
         }
     }
+    Connections {
+        target: CompositorService
+        enabled: CompositorService.isJay
+        function onJayWindowsChanged() { root.updateWorkspaceOccupied() }
+        function onJayTreeReadyChanged() { root.updateWorkspaceOccupied() }
+    }
+    onOutputWorkspacesChanged: if (CompositorService.isJay) root.updateWorkspaceOccupied()
     onWorkspaceGroupChanged: {
         updateWorkspaceOccupied();
     }
@@ -312,7 +333,9 @@ Item {
             if (root.invertScroll) delta = -delta
             const direction = delta > 0 ? 1 : -1
 
-            if (CompositorService.isNiri) {
+            if (CompositorService.isJay) {
+                CompositorService.stepJayWorkspace(root.screenName, direction, root.wrapAround)
+            } else if (CompositorService.isNiri) {
                 if (root.columnMode) {
                     // Column mode with wrap-around
                     const windowCount = root.currentWorkspaceWindows.length
@@ -372,7 +395,7 @@ Item {
 
         rowSpacing: 0
         columnSpacing: 0
-        columns: root.vertical ? 1 : root.renderedWorkspaceCount
+        columns: root.vertical ? 1 : Math.max(1, root.renderedWorkspaceCount)
 
         Repeater {
             model: root.renderedWorkspaceCount
@@ -429,7 +452,7 @@ Item {
     // Active workspace indicator (workspace mode only)
     Rectangle {
         z: 2
-        visible: !root.columnMode
+        visible: !root.columnMode && root.currentWorkspaceNumber > 0
         // Make active ws indicator, which has a brighter color, smaller to look like it is of the same size as ws occupied highlight
         radius: root.useZzzStyle ? Appearance.zzz.cornerRadius
             : root.useAngelStyle ? Appearance.angel.roundingSmall : Math.min(width, height) / 2
@@ -470,7 +493,7 @@ Item {
         z: 3
         visible: !root.columnMode
 
-        columns: root.vertical ? 1 : root.renderedWorkspaceCount
+        columns: root.vertical ? 1 : Math.max(1, root.renderedWorkspaceCount)
         columnSpacing: 0
         rowSpacing: 0
 
@@ -484,7 +507,8 @@ Item {
                 property int workspaceValue: workspaceGroup * root.workspacesShown + index + 1
                 implicitHeight: vertical ? Appearance.sizes.verticalBarWidth : Appearance.sizes.barHeight
                 implicitWidth: vertical ? Appearance.sizes.verticalBarWidth : Appearance.sizes.verticalBarWidth
-                onPressed: if (CompositorService.isNiri) root.switchToSlot(workspaceValue)
+                enabled: !CompositorService.isJay || !!root.workspaceForSlot(workspaceValue)?.canActivate
+                onPressed: if (CompositorService.isNiri || CompositorService.isJay) root.switchToSlot(workspaceValue)
                 width: vertical ? undefined : workspaceButtonWidth
                 height: vertical ? workspaceButtonWidth : undefined
 
@@ -495,7 +519,11 @@ Item {
                     readonly property var niriWorkspace: root.workspaceForSlot(button.workspaceValue)
                     readonly property var biggestWindow: {
                         if (!niriWorkspace) return null
-                        const windows = (NiriService.windows ?? []).filter(window => window.workspace_id === niriWorkspace.id)
+                        const windows = CompositorService.isJay
+                            ? CompositorService.jayWorkspaceWindows(root.screenName, niriWorkspace.id) ?? []
+                            : (NiriService.windows ?? []).filter(window => window.workspace_id === niriWorkspace.id)
+                        if (CompositorService.isJay)
+                            return windows.find(window => window.id === CompositorService.jayActiveWindow?.id) ?? windows[0] ?? null
                         return windows.find(window => window.is_focused) ?? windows[0] ?? null
                     }
                     property var mainAppIconSource: AppSearch.getIconSource(biggestWindow?.app_id || biggestWindow?.appId)

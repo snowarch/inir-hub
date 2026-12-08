@@ -490,6 +490,10 @@ Singleton {
         return Math.max(0, root.workspacesOn(output).findIndex(ws => ws.is_active))
     }
     function stepWorkspace(output: string, by: int): void {
+        if (CompositorService.isJay) {
+            CompositorService.stepJayWorkspace(output, by, root.nihil?.switcher?.wrap ?? false)
+            return
+        }
         const list = root.cycleOn(output)
         if (list.length === 0) return
         const at = list.findIndex(ws => ws.is_active)

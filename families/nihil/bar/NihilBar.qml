@@ -26,9 +26,14 @@ Item {
     readonly property var panel: Config.options?.nihil?.panel
     readonly property bool vertical: NihilStyle.barVertical
     readonly property string edge: NihilStyle.barEdge
-    readonly property var workspaces: NihilState.workspacesOn(bar.output)
-    readonly property int at: NihilState.activeIndexOn(bar.output)
-    readonly property var windows: NihilState.windowsOn(bar.workspaces[bar.at]?.id)
+    readonly property var workspaces: CompositorService.isJay ? CompositorService.jayWorkspacesOnOutput(bar.output) : NihilState.workspacesOn(bar.output)
+    readonly property int at: CompositorService.isJay ? bar.workspaces.findIndex(ws => ws.is_active) : NihilState.activeIndexOn(bar.output)
+    readonly property var windows: CompositorService.isJay ? [] : NihilState.windowsOn(bar.workspaces[bar.at]?.id)
+    function activateWorkspace(ws: var): bool {
+        if (CompositorService.isJay)
+            return CompositorService.activateJayWorkspaceOnOutput(bar.output, ws.id)
+        return NiriService.switchToWorkspaceById(ws.id)
+    }
     readonly property real key: NihilStyle.barThickness - NihilStyle.s(12)
     readonly property real gap: NihilStyle.s(10)
     // What the pointer rests on: { text, item }, shown by the stage as a hint beside the bar.
@@ -261,19 +266,21 @@ Item {
                     required property var modelData
                     required property int index
                     readonly property bool active: space.index === bar.at
-                    readonly property int count: NihilState.windowsOn(space.modelData.id).length
+                    readonly property int count: CompositorService.isJay
+                        ? (CompositorService.jayWorkspaceWindows(bar.output, space.modelData.id)?.length ?? 0)
+                        : NihilState.windowsOn(space.modelData.id).length
                     readonly property real across: spaces.numbers ? NihilStyle.s(30) : space.active ? NihilStyle.s(40) : NihilStyle.s(18)
                     Layout.alignment: Qt.AlignCenter
                     implicitWidth: bar.vertical ? bar.key : space.across
                     implicitHeight: bar.vertical ? space.across : bar.key
                     hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
+                    cursorShape: CompositorService.isJay && !space.modelData.canActivate ? Qt.ArrowCursor : Qt.PointingHandCursor
                     Accessible.role: Accessible.Button
                     Accessible.name: Translation.tr("Workspace %1").arg(space.index + 1)
                     onContainsMouseChanged: bar.tell(space, space.count > 0
                         ? Translation.tr("Workspace %1 · %2 windows").arg(space.index + 1).arg(space.count)
                         : Translation.tr("Workspace %1").arg(space.index + 1), space.containsMouse)
-                    onClicked: NiriService.switchToWorkspaceById(space.modelData.id)
+                    onClicked: bar.activateWorkspace(space.modelData)
                     Behavior on implicitHeight { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
                     Behavior on implicitWidth { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
                     Rectangle {
