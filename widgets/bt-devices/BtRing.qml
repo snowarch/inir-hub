@@ -14,6 +14,11 @@ Item {
     property color ink
     property color track
     property real stroke: 2
+    // The arc runs from empty to the level when the ring first shows, and glides when the level changes.
+    property bool animate: false
+    property real shown: 0
+    Behavior on shown { enabled: root.animate; NumberAnimation { duration: 420; easing.type: Easing.OutCubic } }
+    Component.onCompleted: root.shown = Qt.binding(() => Math.max(0, root.level))
 
     implicitWidth: 32
     implicitHeight: 32
@@ -35,7 +40,7 @@ Item {
             strokeWidth: root.stroke
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
-            PathAngleArc { centerX: ring.width / 2; centerY: ring.height / 2; radiusX: ring.r; radiusY: ring.r; startAngle: -90; sweepAngle: 360 * Math.max(0, root.level) / 100 }
+            PathAngleArc { centerX: ring.width / 2; centerY: ring.height / 2; radiusX: ring.r; radiusY: ring.r; startAngle: -90; sweepAngle: 360 * root.shown / 100 }
         }
     }
     MaterialSymbol {

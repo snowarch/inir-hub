@@ -1,12 +1,14 @@
 pragma ComponentBehavior: Bound
 
-// The iRiS face, on the Island's Desktop page: the headset you wear first (its battery as a ring round it, where the
-// sound plays), then every paired device as a row a click connects or disconnects, then the way to pair a new one.
-// IrisStyle tokens and the Iris* parts only, so it follows the theme, the density and the type ladder of the Island.
+// The iRiS face, on the Island's Desktop page: the headset you wear first (its battery as a ring round it), a notice
+// only when the sound plays somewhere else, then every paired device as a row a click connects or disconnects, then
+// the way to pair a new one. IrisStyle tokens and the Iris* parts only, so it follows the theme, the density and the
+// type ladder of the Island.
 
 import QtQuick
 import QtQuick.Layouts
 import qs.services
+import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
 
@@ -20,8 +22,13 @@ Item {
 
     readonly property real d: IrisStyle.density
     readonly property var worn: BtState.wornDevice
-    readonly property int level: BtState.battery(root.worn)
+    // The header keeps showing a headset you just disconnected, dimmed, for the few seconds "Reconnect" lasts.
+    readonly property var lead: root.worn ?? (BtState.dropped && !BtState.dropped.connected ? BtState.dropped : null)
+    readonly property bool leadDropped: !!root.lead && !root.lead.connected
+    readonly property int level: root.leadDropped ? -1 : BtState.battery(root.lead)
     readonly property color ink: root.level >= 0 && root.level <= 20 ? IrisStyle.danger : IrisStyle.text
+    readonly property bool soundAway: !root.leadDropped && BtState.soundElsewhere(root.lead)
+    readonly property int ease: IrisStyle.duration(200)
 
     implicitWidth: root.availableWidth > 0 ? root.availableWidth : Math.round(360 * root.d)
     implicitHeight: content.implicitHeight + 2 * Math.round(10 * root.d)
@@ -31,70 +38,158 @@ Item {
         x: Math.round(10 * root.d)
         y: Math.round(10 * root.d)
         width: root.width - 2 * x
-        spacing: Math.round(8 * root.d)
+        spacing: 0
 
-        // What you wear: only while a headset is connected. A click disconnects it, like its row would.
-        IrisButton {
-            visible: !!root.worn
+        // What you wear. It slides open when a headset connects and closed when it goes.
+        Item {
             Layout.fillWidth: true
-            quiet: true
-            implicitHeight: header.implicitHeight + 2 * Math.round(6 * root.d)
-            buttonRadius: IrisStyle.radiusTile
-            Accessible.name: String(root.worn?.name ?? "") + ", " + BtState.status(root.worn)
-            onClicked: BtState.toggle(root.worn)
+            Layout.preferredHeight: root.lead ? header.implicitHeight + Math.round(12 * root.d) : 0
+            opacity: root.lead ? 1 : 0
+            clip: true
+            Behavior on Layout.preferredHeight { NumberAnimation { duration: root.ease; easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: root.ease } }
+
             RowLayout {
                 id: header
-                anchors.fill: parent
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
                 anchors.leftMargin: Math.round(6 * root.d)
-                anchors.rightMargin: Math.round(10 * root.d)
+                anchors.rightMargin: Math.round(2 * root.d)
                 spacing: Math.round(12 * root.d)
-                BtRing {
-                    Layout.preferredWidth: Math.round(40 * root.d)
-                    Layout.preferredHeight: Math.round(40 * root.d)
-                    glyph: BluetoothStatus.iconForDevice(root.worn)
-                    level: root.level
-                    ink: root.ink
-                    track: IrisStyle.trackOf(IrisStyle.text)
-                    stroke: Math.max(2, 2.2 * root.d)
-                }
-                ColumnLayout {
+
+                RowLayout {
                     Layout.fillWidth: true
-                    spacing: 0
-                    IrisText {
+                    spacing: Math.round(12 * root.d)
+                    opacity: root.leadDropped ? 0.45 : 1
+                    Behavior on opacity { NumberAnimation { duration: root.ease } }
+                    BtRing {
+                        Layout.preferredWidth: Math.round(40 * root.d)
+                        Layout.preferredHeight: Math.round(40 * root.d)
+                        glyph: BluetoothStatus.iconForDevice(root.lead)
+                        level: root.level
+                        ink: root.ink
+                        track: IrisStyle.trackOf(IrisStyle.text)
+                        stroke: Math.max(2, 2.2 * root.d)
+                        animate: IrisStyle.motionEnabled
+                    }
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        text: root.worn?.name ?? ""
-                        elide: Text.ElideRight
-                        font.weight: IrisStyle.weight(Font.DemiBold)
+                        spacing: 0
+                        IrisText {
+                            Layout.fillWidth: true
+                            text: root.lead?.name ?? ""
+                            elide: Text.ElideRight
+                            font.weight: IrisStyle.weight(Font.DemiBold)
+                        }
+                        IrisText {
+                            Layout.fillWidth: true
+                            role: IrisText.Meta
+                            color: root.level >= 0 && root.level <= 20 ? IrisStyle.danger : IrisStyle.textSecondary
+                            text: root.leadDropped ? Translation.tr("Disconnected")
+                                : root.level >= 0 ? Translation.tr("%1% battery").arg(root.level)
+                                : Translation.tr("Connected")
+                            elide: Text.ElideRight
+                        }
+                    }
+                }
+                // The one control that cuts the sound is a small, named button, never the whole header.
+                IrisIconButton {
+                    materialIcon: root.leadDropped ? "link" : "link_off"
+                    selected: root.leadDropped
+                    Accessible.name: root.leadDropped ? Translation.tr("Reconnect %1").arg(String(root.lead?.name ?? ""))
+                        : Translation.tr("Disconnect %1").arg(String(root.lead?.name ?? ""))
+                    onClicked: root.leadDropped ? BtState.reconnect() : BtState.toggle(root.lead)
+                }
+            }
+        }
+
+        // Only when the sound is not where you would expect it, with the act that puts it there.
+        Item {
+            Layout.fillWidth: true
+            Layout.preferredHeight: root.soundAway ? away.implicitHeight + Math.round(8 * root.d) : 0
+            opacity: root.soundAway ? 1 : 0
+            clip: true
+            Behavior on Layout.preferredHeight { NumberAnimation { duration: root.ease; easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: root.ease } }
+
+            Rectangle {
+                id: away
+                readonly property real pad: Math.round(10 * root.d)
+                anchors.left: parent.left
+                anchors.right: parent.right
+                y: root.soundAway ? 0 : -Math.round(8 * root.d)
+                Behavior on y { NumberAnimation { duration: root.ease; easing.type: Easing.OutCubic } }
+                implicitHeight: awayRow.implicitHeight + 2 * away.pad
+                radius: IrisStyle.radiusTile
+                color: IrisStyle.tintFill(IrisStyle.text)
+                RowLayout {
+                    id: awayRow
+                    anchors.fill: parent
+                    anchors.margins: away.pad
+                    spacing: Math.round(10 * root.d)
+                    MaterialSymbol {
+                        text: "volume_up"
+                        iconSize: Math.round(17 * root.d)
+                        color: IrisStyle.textSecondary
                     }
                     IrisText {
                         Layout.fillWidth: true
                         role: IrisText.Meta
-                        color: IrisStyle.textSecondary
-                        text: root.level >= 0 ? Translation.tr("%1% · %2").arg(root.level).arg(BtState.status(root.worn))
-                            : BtState.status(root.worn)
+                        text: BtState.soundPlace.length > 0 ? Translation.tr("Sound is playing on %1").arg(BtState.soundPlace)
+                            : Translation.tr("Sound is playing somewhere else")
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 2
                         elide: Text.ElideRight
+                    }
+                    IrisChip {
+                        label: Translation.tr("Move sound here")
+                        onClicked: BtState.useHere(root.lead)
                     }
                 }
             }
         }
 
+        Rectangle {
+            visible: !!root.lead
+            Layout.fillWidth: true
+            Layout.leftMargin: Math.round(8 * root.d)
+            Layout.rightMargin: Math.round(8 * root.d)
+            Layout.bottomMargin: Math.round(6 * root.d)
+            implicitHeight: 1
+            color: IrisStyle.trackOf(IrisStyle.textSecondary)
+            opacity: 0.5
+        }
+
         BtList {
             Layout.fillWidth: true
             limit: 5
-            skip: root.worn
+            skip: root.lead
         }
 
         IrisButton {
             Layout.fillWidth: true
+            Layout.topMargin: Math.round(4 * root.d)
             quiet: true
             implicitHeight: Math.round(36 * root.d)
             buttonRadius: IrisStyle.radiusTile
+            Accessible.name: Translation.tr("Pair new device (opens Blueman)")
             onClicked: BtState.pairNew()
-            IrisText {
+            Row {
                 anchors.centerIn: parent
-                text: Translation.tr("Pair new device…")
-                role: IrisText.Meta
-                color: IrisStyle.textSecondary
+                spacing: Math.round(6 * root.d)
+                IrisText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Translation.tr("Pair new device")
+                    role: IrisText.Meta
+                    color: IrisStyle.textSecondary
+                }
+                MaterialSymbol {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "open_in_new"
+                    iconSize: Math.round(15 * root.d)
+                    color: IrisStyle.textSecondary
+                }
             }
         }
     }

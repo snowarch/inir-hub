@@ -62,22 +62,54 @@ Singleton {
     function job(device) {
         return root.jobs[String(device?.address ?? "")] ?? null
     }
-    // What a row says about its device, in words.
+    // What a row says about its device, in words, only when there is something to say: a device at rest says nothing,
+    // the first try says nothing about tries, and where the sound plays is said only when it is not where you expect.
     function status(device): string {
         const job = root.job(device)
-        if (job?.phase === "connecting") return Translation.tr("Connecting… try %1 of %2").arg(job.attempt).arg(root.attemptsFor(device))
-        if (job?.phase === "failed") return Translation.tr("Not responding. It may be off, far away or on another device.")
-        if (device?.connected) {
-            if (root.soundHere(device)) return Translation.tr("Connected · sound here")
-            if (root.battery(device) < 0 && !root.isAudio(device)) return Translation.tr("Connected · no battery reading")
-            return Translation.tr("Connected")
-        }
-        return root.recent[0] === String(device?.address ?? "") ? Translation.tr("Last used") : Translation.tr("Paired")
+        if (job?.phase === "connecting")
+            return job.attempt > 1 ? Translation.tr("Connecting… try %1").arg(job.attempt) : Translation.tr("Connecting…")
+        if (job?.phase === "failed") return Translation.tr("Not responding: off, far away or on another device")
+        if (device?.connected) return Translation.tr("Connected")
+        return ""
+    }
+    // A connected device with its own output while the sound plays somewhere else.
+    function soundElsewhere(device): bool {
+        return !!device?.connected && !!root.sinkOf(device) && !root.soundHere(device)
+    }
+    // An output in words: the laptop's own speakers by that name, the rest by the name PipeWire gives them.
+    function sinkLabel(sink): string {
+        const name = String(sink?.name ?? "")
+        if (/^alsa_output/.test(name) && /speaker|analog/i.test(name)) return Translation.tr("the built-in speakers")
+        return String(sink?.nickname || sink?.description || "")
+    }
+    readonly property string soundPlace: root.sinkLabel(Audio.rawSink)
+    function useHere(device): void {
+        const sink = root.sinkOf(device)
+        if (!sink || Audio.rawSink === sink) return
+        root.previousSink = Audio.rawSink
+        Audio.setDefaultSink(sink)
+    }
+    function turnOn(): void {
+        if (Bluetooth.defaultAdapter) Bluetooth.defaultAdapter.enabled = true
+    }
+
+    // The headset you just disconnected, for a few seconds: the face keeps its place, dimmed, with a way back.
+    property var dropped: null
+    Timer { id: dropTimer; interval: 4000; onTriggered: root.dropped = null }
+    function reconnect(): void {
+        const device = root.dropped
+        root.dropped = null
+        dropTimer.stop()
+        if (device && !device.connected) root.toggle(device)
     }
 
     function toggle(device): void {
         if (!device || !root.installed) return
-        if (device.connected) { device.disconnect(); return }
+        if (device.connected) {
+            if (root.isAudio(device)) { root.dropped = device; dropTimer.restart() }
+            device.disconnect()
+            return
+        }
         root.setJob(String(device.address), { phase: "connecting", attempt: 1, since: Date.now(), fireAt: 0 })
         device.connect()
     }
@@ -134,6 +166,7 @@ Singleton {
     function connectedNow(device): void {
         const address = String(device.address)
         root.setJob(address, null)
+        if (root.dropped === device) { root.dropped = null; dropTimer.stop() }
         CustomWidgets.setConfigValue("bt-devices", "recent", [address].concat(root.recent.filter(each => each !== address)).slice(0, 12))
         if (root.warm && root.isAudio(device)) { sinkWait.device = device; sinkWait.tries = 0; sinkWait.restart() }
     }
@@ -152,10 +185,7 @@ Singleton {
             stop()
             if (Audio.rawSink === sink) return
             root.previousSink = Audio.rawSink
-            const name = String(root.previousSink?.name ?? "")
-            const builtIn = /^alsa_output/.test(name) && /speaker|analog/i.test(name)
-            const before = builtIn ? Translation.tr("the built-in speakers")
-                : String(root.previousSink?.nickname || root.previousSink?.description || "")
+            const before = root.sinkLabel(root.previousSink)
             Audio.setDefaultSink(sink)
             root.notify(sinkWait.device, Translation.tr("Sound on %1").arg(String(sinkWait.device.name ?? "")),
                 before.length > 0 ? Translation.tr("It was playing on %1").arg(before) : "", true)
