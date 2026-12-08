@@ -1,0 +1,4 @@
+singleton BtState 1.0 BtState.qml
+BtService 1.0 BtService.qml
+BtRing 1.0 BtRing.qml
+BtList 1.0 BtList.qml

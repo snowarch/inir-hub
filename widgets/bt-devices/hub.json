@@ -1,0 +1,20 @@
+{
+    "$schema": "../../schema/hub.schema.json",
+    "version": "1.0.0",
+    "summary": "Your headset's battery, one-click connect that retries, sound that follows",
+    "authors": [
+        "lothesito"
+    ],
+    "license": "MIT",
+    "tags": [
+        "bluetooth",
+        "headphones",
+        "battery",
+        "audio"
+    ],
+    "permissions": [
+        "process"
+    ],
+    "minInir": "2.33.0",
+    "preview": "preview.webp"
+}
