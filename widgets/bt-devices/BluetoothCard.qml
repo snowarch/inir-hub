@@ -50,7 +50,7 @@ AbstractBackgroundWidget {
     readonly property int level: BtState.battery(root.lead)
     readonly property real fraction: Math.max(0.02, root.level / 100)
     readonly property string figure: root.level >= 0 ? root.level + " %" : root.lead ? Translation.tr("On") : Translation.tr("Off")
-    readonly property string detail: root.lead ? [String(root.lead.name ?? ""), BtState.status(root.lead)].filter(part => part.length > 0).join(" · ")
+    readonly property string detail: root.lead ? [String(root.lead.name ?? ""), root.lead.connected ? "" : BtState.status(root.lead)].filter(part => part.length > 0).join(" · ")
         : !BluetoothStatus.enabled ? Translation.tr("Bluetooth is off") : Translation.tr("Nothing connected")
     readonly property string glyph: root.lead ? BluetoothStatus.iconForDevice(root.lead) : "bluetooth"
     readonly property bool low: root.level >= 0 && root.level <= 20

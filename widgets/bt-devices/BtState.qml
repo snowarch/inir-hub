@@ -163,6 +163,19 @@ Singleton {
         }
     }
 
+    // "Couldn't connect" is news for a while, not for ever: a failure clears itself after 20 seconds.
+    readonly property int failShownMs: 20000
+    Timer {
+        interval: 2000
+        repeat: true
+        running: root.installed && Object.keys(root.jobs).some(address => root.jobs[address].phase === "failed")
+        onTriggered: {
+            const now = Date.now()
+            for (const address of Object.keys(root.jobs))
+                if (root.jobs[address].phase === "failed" && now - root.jobs[address].since > root.failShownMs) root.setJob(address, null)
+        }
+    }
+
     // ── Every connect, its own or one the device made by itself ──
     // The first seconds after the shell starts are devices it finds already connected: no sound moves for those.
     property bool warm: false
