@@ -349,6 +349,8 @@ Variants {
 
                 WallpaperCrossfader {
                     id: wallpaper
+                    onShowingRequestedChanged: glyphs.pictureInvalidated()
+                    onTransitionFinished: glyphs.pictureInvalidated()
                     readonly property bool shaderOverlayHeld: panelRoot.internalShaderTransitionRequested
                         && (wallpaper.shaderTransitionBusy
                             || panelRoot.internalShaderPreviewActive
@@ -390,6 +392,7 @@ Variants {
                     sourceSize: glyphs.item && panelRoot.fillMode !== "tile" && panelRoot.fillMode !== "center"
                         ? glyphs.item.readSize : Qt.size(1920, 1080)
                     onCurrentFrameChanged: glyphs.item?.pictureFrame()
+                    onStatusChanged: glyphs.pictureInvalidated()
                     visible: panelRoot.wallpaperIsGif && !blurEffect.visible && !panelRoot.externalMainWallpaperActive
                     playing: visible && panelRoot.enableAnimation
                         && !GlobalStates.screenLocked && !Looks.gameModeActive
@@ -429,6 +432,7 @@ Variants {
                     seamlessLoop: !glyphs.active || !!glyphs.options.smoothLoop
                     reportFrames: glyphs.active
                     onFrameShown: glyphs.item?.pictureFrame()
+                    onPresentationChanged: glyphs.pictureInvalidated()
                     shouldPlay: panelRoot.enableAnimation && !GlobalStates.screenLocked
                         && !Looks.gameModeActive && !Wallpapers.batteryPauseActive
                         && panelRoot._familyOwnsScreen
@@ -464,6 +468,7 @@ Variants {
                 id: glyphs
                 publishPhase: Plugins.active === "waffle" && !panelRoot.backdropOnly
                 live: panelRoot._familyOwnsScreen && panelRoot.visible
+                pictureTransitioning: wallpaper.visualTransition || videoWallpaper.visualTransition
                 framed: (panelRoot.wallpaperIsVideo && videoWallpaper.shouldPlay) || (panelRoot.wallpaperIsGif && gifWallpaper.playing)
                 anchors.fill: wallpaperContainer
                 picture: panelRoot.webWallpaperActive ? null : wallpaperContainer

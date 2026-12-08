@@ -120,6 +120,7 @@ Variants {
             // second wallpaper transition of its own.
             WallpaperCrossfader {
                 id: wallpaper
+                onShowingRequestedChanged: glyphs.pictureInvalidated()
                 anchors.fill: parent
                 anchors.margins: -parent.blurOverflow
                 fillMode: Image.PreserveAspectCrop
@@ -133,6 +134,7 @@ Variants {
             // Always loaded for GIFs: plays when animation enabled, frozen (first frame) when disabled
             AnimatedImage {
                 id: gifWallpaper
+                onStatusChanged: glyphs.pictureInvalidated()
                 anchors.fill: parent
                 anchors.margins: -parent.blurOverflow
                 fillMode: Image.PreserveAspectCrop
@@ -159,6 +161,7 @@ Variants {
             // is equivalent to a paused video and lets Qt release the decoder.
             Image {
                 id: frozenVideoWallpaper
+                onStatusChanged: glyphs.pictureInvalidated()
                 anchors.fill: parent
                 anchors.margins: -parent.blurOverflow
                 visible: backdropWindow.wallpaperIsVideo && !backdropWindow.liveVideo && !(glyphs.active && glyphs.ownSubject)
@@ -193,6 +196,7 @@ Variants {
                 seamlessLoop: !glyphs.active || !!glyphs.options.smoothLoop
                 reportFrames: glyphs.active
                 onFrameShown: glyphs.item?.pictureFrame()
+                onPresentationChanged: glyphs.pictureInvalidated()
                 fillMode: VideoOutput.PreserveAspectCrop
                 enableTransitions: false
                 shouldPlay: backdropWindow.mediaPlays
@@ -247,6 +251,7 @@ Variants {
             output: WallpaperListener.getMonitorName(backdropWindow.modelData)
             publishPhase: Plugins.active === "waffle" && Wallpapers.useBackdropWallpaper
             live: backdropWindow.seen
+            pictureTransitioning: video.visualTransition
             framed: video.visible && video.shouldPlay
         }
     }

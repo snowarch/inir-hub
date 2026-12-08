@@ -68,6 +68,9 @@ Variants {
             height: panel.spanning ? Wallpapers.spanArea.height : parent.height
 
             WallpaperCrossfader {
+                id: stillWallpaper
+                onShowingRequestedChanged: glyphs.pictureInvalidated()
+                onTransitionFinished: glyphs.pictureInvalidated()
                 anchors.fill: parent
                 // The picture a video replaces stays until the video has something to show.
                 readonly property bool needed: !panel.externalWallpaper && !(panel.video && player.opacity === 1)
@@ -92,6 +95,7 @@ Variants {
                 sourceSize: glyphs.item && panel.fillMode !== "tile" && panel.fillMode !== "center"
                     ? glyphs.item.readSize : Qt.size(0, 0)
                 onCurrentFrameChanged: glyphs.item?.pictureFrame()
+                onStatusChanged: glyphs.pictureInvalidated()
                 playing: visible && panel.motion && !(glyphs.active && glyphs.ownSubject)
             }
 
@@ -113,6 +117,7 @@ Variants {
                 seamlessLoop: !glyphs.active || !!glyphs.options.smoothLoop
                 reportFrames: glyphs.active
                 onFrameShown: glyphs.item?.pictureFrame()
+                onPresentationChanged: glyphs.pictureInvalidated()
             }
         }
 
@@ -120,6 +125,7 @@ Variants {
             id: glyphs
             publishPhase: true
             live: panel.motion
+            pictureTransitioning: stillWallpaper.visualTransition || player.visualTransition
             framed: (panel.video && player.shouldPlay) || (panel.gif && gif.playing)
             anchors.fill: canvas
             picture: panel.previewPath.length > 0 ? canvas : null
