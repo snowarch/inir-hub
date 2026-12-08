@@ -19,8 +19,8 @@ Item {
     signal focused()
 
     implicitHeight: PrismTheme.dp(36)
-    readonly property bool pointed: area.containsMouse || tailArea.containsMouse
-    readonly property bool engaged: root.pointed || area.activeFocus || tailArea.activeFocus
+    readonly property bool pointed: area.containsMouse || (tail.item?.pointed ?? false)
+    readonly property bool engaged: root.pointed || area.activeFocus || (tail.item?.focused ?? false)
 
     Rectangle {
         anchors.fill: parent
@@ -66,22 +66,12 @@ Item {
         width: PrismTheme.dp(5)
         height: width
         radius: width / 2
-        visible: scale > 0 && !tail.visible
+        visible: scale > 0 && !(tail.active && root.engaged)
         scale: root.changed ? 1 : 0
         // Quiet at rest: with many pages changed, bright dots out-shouted the names.
         color: root.current || root.pointed ? PrismTheme.ink : PrismTheme.ink2
         Behavior on scale { NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutBack } }
         Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
-    }
-    PrismGlyph {
-        id: tail
-        visible: root.trailing.length > 0 && root.engaged
-        anchors.right: parent.right
-        anchors.rightMargin: PrismTheme.dp(10)
-        anchors.verticalCenter: parent.verticalCenter
-        text: root.trailing
-        iconSize: PrismTheme.dp(15)
-        color: tailArea.activeFocus ? PrismTheme.navVoice : tailArea.containsMouse ? PrismTheme.ink : PrismTheme.ink2
     }
     MouseArea {
         id: area
@@ -99,20 +89,37 @@ Item {
         Keys.onSpacePressed: root.clicked()
         onClicked: root.clicked()
     }
-    MouseArea {
-        id: tailArea
-        visible: root.trailing.length > 0
+    Loader {
+        id: tail
+        active: root.trailing.length > 0
         anchors.right: parent.right
         width: PrismTheme.dp(34)
         height: parent.height
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        Accessible.role: Accessible.Button
-        Accessible.name: Translation.tr("Unpin")
-        Accessible.onPressAction: root.trailingClicked()
-        activeFocusOnTab: visible
-        Keys.onReturnPressed: root.trailingClicked()
-        Keys.onSpacePressed: root.trailingClicked()
-        onClicked: root.trailingClicked()
+        sourceComponent: Item {
+            readonly property bool pointed: tailArea.containsMouse
+            readonly property bool focused: tailArea.activeFocus
+            PrismGlyph {
+                visible: root.engaged
+                anchors.right: parent.right
+                anchors.rightMargin: PrismTheme.dp(10)
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.trailing
+                iconSize: PrismTheme.dp(15)
+                color: tailArea.activeFocus ? PrismTheme.navVoice : tailArea.containsMouse ? PrismTheme.ink : PrismTheme.ink2
+            }
+            MouseArea {
+                id: tailArea
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                Accessible.role: Accessible.Button
+                Accessible.name: Translation.tr("Unpin")
+                Accessible.onPressAction: root.trailingClicked()
+                activeFocusOnTab: visible
+                Keys.onReturnPressed: root.trailingClicked()
+                Keys.onSpacePressed: root.trailingClicked()
+                onClicked: root.trailingClicked()
+            }
+        }
     }
 }

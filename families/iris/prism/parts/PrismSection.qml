@@ -11,6 +11,9 @@ import qs.modules.iris.prism.controls
 // share a line; everything else takes the whole width. A part of the group gets its own caption.
 Item {
     id: root
+    property bool ready: false
+    readonly property bool reading: root.visible || !root.ready
+    Component.onCompleted: root.ready = true
     property string title: ""
     property var rows: []
     property bool editable: true
@@ -41,7 +44,9 @@ Item {
         }
         return ""
     }
+    readonly property var retained: ({ lines: [] })
     readonly property var lines: {
+        if (!root.reading) return root.retained.lines
         const out = []
         const list = root.rows
         for (let i = 0; i < list.length; i++) {
@@ -53,6 +58,7 @@ Item {
                 i++
             } else out.push({ key: row.key, rows: [row], shape: "", first: i })
         }
+        root.retained.lines = out
         return out
     }
 

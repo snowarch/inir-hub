@@ -24,15 +24,27 @@ ClippingRectangle {
     // Awake for a few seconds after it appears, after any change and while the pointer is on it; then every scene rests on
     // what it shows. Settings left open stops drawing (measured 2026-10-11: a scene looping in an idle Settings cost the
     // shell 16-18 % CPU, closed 1.4 %).
-    readonly property bool awake: root.animated && (wakeTimer.running || sceneHover.hovered)
-    function wake(): void { wakeTimer.restart() }
-    Timer { id: wakeTimer; interval: 9000; running: true }
+    readonly property bool awake: root.visible && root.playing && root.animated && (wakeTimer.running || sceneHover.hovered)
+    function wake(): void { if (root.visible && root.playing && root.animated) wakeTimer.restart() }
+    Timer { id: wakeTimer; interval: 9000; running: root.visible && root.playing && root.animated }
     HoverHandler { id: sceneHover }
     Connections {
         target: Config
         function onRevisionChanged(): void { root.wake() }
     }
-    onPlayingChanged: if (root.playing) root.wake()
+    onPlayingChanged: {
+        if (root.playing) root.wake()
+        else wakeTimer.stop()
+    }
+    onVisibleChanged: {
+        if (root.visible) root.wake()
+        else {
+            wakeTimer.stop()
+            crossMotion.stop()
+            root.cross = 1
+            root.dropHidden()
+        }
+    }
     property bool compact: false
     property string caption: ""
     // The host prints the caption beside the stage: inside it a chip would sit on what it describes.

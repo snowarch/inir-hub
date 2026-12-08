@@ -15,12 +15,17 @@ import qs.modules.iris.preview
 // here (PrismPanel takes their rows out of the groups). PrismModel.leads says what each page leads with.
 Column {
     id: root
+    property bool ready: false
+    readonly property bool reading: root.visible || !root.ready
+    Component.onCompleted: root.ready = true
     property string page: ""
     readonly property var lead: PrismModel.leads[root.page] ?? ({})
     readonly property string live: String(root.lead.live ?? "")
+    readonly property var retained: ({ tiles: [] })
     readonly property var tiles: {
+        if (!root.reading) return root.retained.tiles
         const _ = PrismModel.revision
-        return Array.from(root.lead.tiles ?? []).map(([path, glyph]) => {
+        root.retained.tiles = Array.from(root.lead.tiles ?? []).map(([path, glyph]) => {
             if (path.startsWith("live:")) {
                 const live = IrisOptions.dailySwitches.find(entry => entry.id === path.slice(5))
                 return live ? { key: path, glyph: glyph, live: live, label: live.label } : null
@@ -28,6 +33,7 @@ Column {
             const row = PrismModel.find(path)
             return row && PrismModel.shown(row) ? { key: path, glyph: glyph, row: row, label: row.label } : null
         }).filter(tile => tile !== null)
+        return root.retained.tiles
     }
     spacing: PrismTheme.dp(14)
 
@@ -88,7 +94,14 @@ Column {
                 delegate: PrismTile {
                     id: tile
                     required property var modelData
-                    readonly property var value: { const _ = PrismModel.revision; return tile.modelData.live ? tile.modelData.live.state() : PrismModel.read(tile.modelData.row) }
+                    readonly property var retained: ({ value: undefined, says: "" })
+                    readonly property var value: {
+                        if (tile.visible || !root.ready) {
+                            const _ = PrismModel.revision
+                            tile.retained.value = tile.modelData.live ? tile.modelData.live.state() : PrismModel.read(tile.modelData.row)
+                        }
+                        return tile.retained.value
+                    }
                     readonly property bool flips: Boolean(tile.modelData.live) || String(tile.modelData.row?.kind) === "switch"
                     width: grid.tileWidth
                     height: grid.rowHeight
@@ -98,7 +111,10 @@ Column {
                     isSwitch: tile.flips
                     glyph: tile.modelData.glyph
                     label: Translation.tr(tile.modelData.label)
-                    says: tile.modelData.live ? (tile.value ? Translation.tr("On") : Translation.tr("Off")) : PrismModel.sayNow(tile.modelData.row)
+                    says: {
+                        if (tile.visible || !root.ready) tile.retained.says = tile.modelData.live ? (tile.value ? Translation.tr("On") : Translation.tr("Off")) : PrismModel.sayNow(tile.modelData.row)
+                        return tile.retained.says
+                    }
                     onClicked: {
                         if (tile.modelData.live) tile.modelData.live.set(!tile.value)
                         else if (tile.flips) PrismModel.write(tile.modelData.row, !Boolean(tile.value))

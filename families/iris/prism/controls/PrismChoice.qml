@@ -1,6 +1,7 @@
 import QtQuick
 import qs.services
 import qs.modules.iris.prism.core
+import qs.modules.iris.prism.model
 
 // One of a few (B · Carpeta): the names on a dark track, the chosen one on a white thumb that glides there. Past four
 // choices or past its room it folds to a value pill, the chosen name and the up and down marks; `open` then asks the
@@ -25,7 +26,7 @@ Item {
         return sum + PrismTheme.dp(6)
     }
     readonly property bool folded: root.choices.length > root.most || root.wanted > root.room
-    readonly property int chosen: root.choices.findIndex(choice => JSON.stringify(choice.value) === JSON.stringify(root.current))
+    readonly property int chosen: root.choices.findIndex(choice => PrismModel.same(choice.value, root.current))
 
     implicitHeight: PrismTheme.dp(30)
     implicitWidth: root.folded ? foldRow.implicitWidth + PrismTheme.dp(24) : root.wanted
@@ -67,7 +68,7 @@ Item {
             Behavior on width { NumberAnimation { duration: PrismTheme.ms(240); easing.type: Easing.OutCubic } }
         }
         Repeater {
-            model: root.names
+            model: root.folded ? [] : root.names
             delegate: Item {
                 required property int index
                 required property string modelData

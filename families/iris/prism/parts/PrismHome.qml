@@ -15,13 +15,17 @@ import qs.modules.iris.prism.controls
 // Settings show the same; Edit takes tiles off and offers the daily ones to add, in place.
 Column {
     id: root
+    property bool ready: false
+    readonly property bool reading: root.visible || !root.ready
+    Component.onCompleted: root.ready = true
     signal reach(var row)
     property bool editing: false
     spacing: 0
 
+    readonly property var retained: ({ ids: [] })
     readonly property var ids: {
-        const _ = PrismModel.revision
-        return Array.from(Config.options?.iris?.appearance?.settingsHome ?? IrisOptions.homeDefault).map(entry => String(entry))
+        if (root.reading) root.retained.ids = Array.from(Config.options?.iris?.appearance?.settingsHome ?? IrisOptions.homeDefault).map(entry => String(entry))
+        return root.retained.ids
     }
     // A live switch of the shell (Night Light, Game mode) or a row of Prism's pages; anything else is left out.
     readonly property var glyphs: ({ nightLight: "nightlight", gameMode: "sports_esports" })
@@ -108,12 +112,19 @@ Column {
             delegate: PrismTile {
                 id: tile
                 required property var modelData
+                readonly property var retained: ({ on: false, says: "" })
                 width: grid.tileWidth
                 offer: Boolean(tile.modelData.offer)
-                on: !tile.offer && root.isOn(tile.modelData)
+                on: {
+                    if (tile.visible || !root.ready) tile.retained.on = !tile.offer && root.isOn(tile.modelData)
+                    return tile.retained.on
+                }
                 glyph: tile.modelData.glyph
                 label: Translation.tr(tile.modelData.label)
-                says: String(tile.offer ? root.whereOf(tile.modelData) : root.says(tile.modelData))
+                says: {
+                    if (tile.visible || !root.ready) tile.retained.says = String(tile.offer ? root.whereOf(tile.modelData) : root.says(tile.modelData))
+                    return tile.retained.says
+                }
                 isSwitch: tile.modelData.kind === "switch"
                 removable: root.editing && !tile.offer
                 onClicked: {

@@ -86,14 +86,16 @@ Item {
         Accessible.checked: root.on
         onClicked: root.clicked()
     }
-    PrismRound {
-        visible: root.removable
+    Loader {
+        active: root.removable
         anchors.right: parent.right
         anchors.rightMargin: PrismTheme.dp(10)
         anchors.verticalCenter: parent.verticalCenter
-        implicitWidth: PrismTheme.dp(24)
-        glyphSize: PrismTheme.dp(15)
-        glyph: "remove"
-        onClicked: root.removeClicked()
+        sourceComponent: PrismRound {
+            implicitWidth: PrismTheme.dp(24)
+            glyphSize: PrismTheme.dp(15)
+            glyph: "remove"
+            onClicked: root.removeClicked()
+        }
     }
 }

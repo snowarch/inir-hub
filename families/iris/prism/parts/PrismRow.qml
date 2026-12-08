@@ -17,6 +17,9 @@ import qs.modules.iris.prism.controls
 // side in a card, `stacked` (name over the control, which takes the whole width).
 Item {
     id: root
+    property bool ready: false
+    readonly property bool reading: root.visible || !root.ready
+    Component.onCompleted: root.ready = true
     required property var row
     property bool editable: true
     property bool searchResults: false
@@ -42,17 +45,20 @@ Item {
 
     readonly property var spec: root.row.spec ?? ({})
     readonly property string kind: String(root.row.kind ?? "")
-    readonly property var value: PrismModel.read(root.row)
-    readonly property var choices: PrismModel.choicesOf(root.row)
-    readonly property bool changed: PrismModel.changed(root.row)
-    readonly property bool restorable: PrismModel.restorable(root.row)
-    readonly property bool locked: PrismModel.locked(root.row)
-    readonly property string note: PrismModel.note(root.row) || (root.locked ? Translation.tr("Unavailable") : "")
+    readonly property var retained: ({ value: undefined, choices: [], changed: false, restorable: false, locked: false, note: "", home: NaN, about: "" })
+    function retain(key: string, value: var): var { root.retained[key] = value; return value }
+    readonly property var value: root.reading ? root.retain("value", PrismModel.read(root.row)) : root.retained.value
+    readonly property var choices: root.reading ? root.retain("choices", PrismModel.choicesOf(root.row)) : root.retained.choices
+    readonly property bool changed: root.reading ? root.retain("changed", PrismModel.changed(root.row)) : root.retained.changed
+    readonly property bool restorable: root.reading ? root.retain("restorable", PrismModel.restorable(root.row)) : root.retained.restorable
+    readonly property bool locked: root.reading ? root.retain("locked", PrismModel.locked(root.row)) : root.retained.locked
+    readonly property string note: root.reading ? root.retain("note", PrismModel.note(root.row) || (root.locked ? Translation.tr("Unavailable") : "")) : root.retained.note
     readonly property bool writable: root.editable && !root.locked
     // Read from the row's spec each time: a description that follows live state (a compositor's refusal) stays current.
-    readonly property string about: String(root.spec.description ?? root.row.detail ?? "")
+    readonly property string about: root.reading ? root.retain("about", String(root.spec.description ?? root.row.detail ?? "")) : root.retained.about
     readonly property bool hovered: hover.hovered
     property bool open: false
+    Timer { id: restoreLater; interval: 0; onTriggered: PrismModel.restoreRow(root.row) }
 
     // A colour pick: every choice (but at most one, a "custom") carries the colour it gives.
     readonly property bool swatched: root.kind === "choice" && root.choices.length > 1
@@ -217,22 +223,25 @@ Item {
                 text: Translation.tr(root.about)
                 prose: true
             }
-            Row {
-                visible: root.note.length > 0
+            Loader {
+                active: root.note.length > 0
+                visible: active
                 width: parent.width
-                spacing: PrismTheme.dp(6)
-                PrismGlyph {
-                    id: noteMark
-                    text: root.locked ? "lock" : "info"
-                    color: PrismTheme.ink2
-                    iconSize: PrismTheme.dp(14)
-                    y: PrismTheme.dp(2)
-                }
-                PrismText {
-                    width: Math.max(0, parent.width - noteMark.width - parent.spacing)
-                    text: root.note
-                    prose: true
-                    font.weight: Font.Medium
+                sourceComponent: Row {
+                    spacing: PrismTheme.dp(6)
+                    PrismGlyph {
+                        id: noteMark
+                        text: root.locked ? "lock" : "info"
+                        color: PrismTheme.ink2
+                        iconSize: PrismTheme.dp(14)
+                        y: PrismTheme.dp(2)
+                    }
+                    PrismText {
+                        width: Math.max(0, parent.width - noteMark.width - parent.spacing)
+                        text: root.note
+                        prose: true
+                        font.weight: Font.Medium
+                    }
                 }
             }
         }
@@ -268,36 +277,40 @@ Item {
             x: name.x + Math.min(label.implicitWidth, label.width) + PrismTheme.dp(2)
             y: name.y + Math.round((Math.min(label.height, PrismTheme.dp(20)) - PrismTheme.dp(24)) / 2)
             spacing: 0
-            Item {
+            Loader {
                 id: back
-                readonly property bool open: root.hovered || resetArea.containsMouse
                 width: PrismTheme.dp(24); height: PrismTheme.dp(24)
-                visible: root.restorable && root.writable
-                Rectangle {
-                    anchors.centerIn: parent
-                    width: back.open ? parent.width : PrismTheme.dp(6)
-                    height: width
-                    radius: width / 2
-                    color: !back.open ? PrismTheme.accent : resetArea.pressed || resetArea.containsMouse ? PrismTheme.accentPlate : "transparent"
-                    Behavior on width { NumberAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
-                    Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
-                }
-                PrismGlyph {
-                    anchors.centerIn: parent
-                    text: "restart_alt"
-                    iconSize: PrismTheme.dp(16)
-                    color: PrismTheme.accentInk
-                    opacity: back.open ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
-                }
-                MouseArea {
-                    id: resetArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    Accessible.role: Accessible.Button
-                    Accessible.name: Translation.tr("Reset %1").arg(Translation.tr(root.row.label))
-                    onClicked: PrismModel.restoreRow(root.row)
+                active: root.restorable && root.writable
+                visible: active
+                sourceComponent: Item {
+                    id: reset
+                    readonly property bool open: root.hovered || resetArea.containsMouse
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: reset.open ? parent.width : PrismTheme.dp(6)
+                        height: width
+                        radius: width / 2
+                        color: !reset.open ? PrismTheme.accent : resetArea.pressed || resetArea.containsMouse ? PrismTheme.accentPlate : "transparent"
+                        Behavior on width { NumberAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
+                        Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
+                    }
+                    PrismGlyph {
+                        anchors.centerIn: parent
+                        text: "restart_alt"
+                        iconSize: PrismTheme.dp(16)
+                        color: PrismTheme.accentInk
+                        opacity: reset.open ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+                    }
+                    MouseArea {
+                        id: resetArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        Accessible.role: Accessible.Button
+                        Accessible.name: Translation.tr("Reset %1").arg(Translation.tr(root.row.label))
+                        onClicked: restoreLater.restart()
+                    }
                 }
             }
             PrismGlyph {
@@ -397,7 +410,7 @@ Item {
                 to: Number(root.spec.max ?? 100)
                 stepSize: Number(root.spec.step ?? 1)
                 value: Number(root.value ?? 0)
-                home: PrismModel.home(root.row)
+                home: root.reading ? root.retain("home", PrismModel.home(root.row)) : root.retained.home
                 glyph: parent.figured ? "" : root.row.glyph ?? ""
                 label: parent.figured ? "" : PrismModel.figure(root.row, slider.live)
                 onMoved: value => PrismModel.preview(root.row, value)

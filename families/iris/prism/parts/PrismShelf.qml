@@ -6,6 +6,9 @@ import qs.modules.iris.prism.model
 
 Column {
     id: root
+    property bool ready: false
+    readonly property bool reading: root.visible || !root.ready
+    Component.onCompleted: root.ready = true
     property var groups: []
     property string page: ""
     property string flashPath: ""
@@ -28,7 +31,9 @@ Column {
     function bandOf(title: string): var {
         return root.bands.find(band => band.groups.includes(title)) ?? null
     }
+    readonly property var retained: ({ cards: [] })
     readonly property var cards: {
+        if (!root.reading) return root.retained.cards
         const out = []
         let run = []
         const flush = () => {
@@ -47,6 +52,7 @@ Column {
             out.push(group)
         }
         flush()
+        root.retained.cards = out
         return out
     }
     function boxOf(title: string): var {

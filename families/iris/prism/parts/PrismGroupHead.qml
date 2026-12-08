@@ -10,6 +10,9 @@ import qs.modules.iris.prism.controls
 // master gives the head its words and keeps only its control below (PrismSection.headlessKey).
 Item {
     id: root
+    property bool ready: false
+    readonly property bool reading: root.visible || !root.ready
+    Component.onCompleted: root.ready = true
     // { title, rows }
     property var entry: ({ title: "", rows: [] })
     // The page's own head is bigger than a group's.
@@ -36,16 +39,21 @@ Item {
         return root.same(said.label, root.title) || about.length === 0 ? Translation.tr(about)
             : Translation.tr(String(said.label)) + " · " + Translation.tr(about)
     }
+    readonly property var retained: ({ note: "", on: true })
     readonly property string note: {
+        if (!root.reading) return root.retained.note
         const _ = PrismModel.revision
         const row = root.master ?? root.leadMaster
-        return row ? PrismModel.note(row) || (PrismModel.locked(row) ? Translation.tr("Unavailable") : "") : ""
+        root.retained.note = row ? PrismModel.note(row) || (PrismModel.locked(row) ? Translation.tr("Unavailable") : "") : ""
+        return root.retained.note
     }
 
     readonly property var leadMaster: root.entry?.lead ?? null
     readonly property bool on: {
+        if (!root.reading) return root.retained.on
         const _ = PrismModel.revision
-        return root.masterSwitch ? Boolean(PrismModel.read(root.master)) : root.leadMaster ? Boolean(PrismModel.read(root.leadMaster)) : true
+        root.retained.on = root.masterSwitch ? Boolean(PrismModel.read(root.master)) : root.leadMaster ? Boolean(PrismModel.read(root.leadMaster)) : true
+        return root.retained.on
     }
 
     implicitHeight: Math.max(words.implicitHeight, root.masterSwitch ? toggle.height : 0)

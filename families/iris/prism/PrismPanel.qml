@@ -26,6 +26,7 @@ Item {
     property string flashPath: ""
     // Hosted as a window: square corners (the compositor rounds a window), the keys act on the window.
     property bool windowed: false
+    visible: root.active || (!root.windowed && root.opacity > 0)
     // Under Glass the overlay lends the blurred wallpaper and where the panel lies on it.
     property Item backdrop: null
     property point screenAt: Qt.point(0, 0)
@@ -61,7 +62,11 @@ Item {
     Shortcut { sequences: ["Ctrl+Z"]; enabled: root.active && IrisOptions.canUndo; onActivated: IrisOptions.undo() }
     Shortcut { sequences: ["Ctrl+Shift+Z", "Ctrl+Y"]; enabled: root.active && IrisOptions.canRedo; onActivated: IrisOptions.redo() }
 
-    readonly property var page: PrismModel.page(PrismState.page)
+    readonly property var retained: ({ page: { pageId: "", name: "" }, sections: [] })
+    readonly property var page: {
+        if (root.active) root.retained.page = PrismModel.page(PrismState.page)
+        return root.retained.page
+    }
     readonly property string pageId: String(root.page.pageId ?? "")
     // A page comes in rising a step from under where it rests, so a press in the sidebar reads as going there (his 11-21:
     // interactions without motion). A search's answers stay put: they change with every key.
@@ -71,23 +76,27 @@ Item {
     onPageIdChanged: if (root.watching && !PrismState.searching) {
         pageIn.stop()
         root.enter = 0
-        Qt.callLater(() => {
+        pageReady.restart()
+    }
+    Timer {
+        id: pageReady
+        interval: 0
+        onTriggered: {
             if (root.watching && !PrismState.searching) pageIn.restart()
             else root.enter = 1
-        })
+        }
     }
     readonly property bool home: !PrismState.searching && root.pageId === "general"
     // A page iRiS draws as a view of its own (Community Hub, Keyboard shortcuts, About) fills the room under its head.
     readonly property bool hosted: !PrismState.searching && String(root.page.view ?? "").length > 0
     // The page's lead (PrismLead) says some rows itself: they leave the groups, and a group it stands for whole goes.
     readonly property var lead: PrismModel.leads[root.pageId] ?? null
-    readonly property var sections: {
-        if (PrismState.searching || root.hosted) return []
-        const all = PrismModel.sectionsOf(root.pageId)
-        if (!root.lead) return all
-        const owned = Array.from(root.lead.tiles ?? []).map(tile => tile[0])
-        const gone = Array.from(root.lead.groups ?? [])
-        return all.filter(group => !gone.includes(group.title)).map(group => {
+    readonly property var sections: root.active ? root.sectionsForPage() : root.retained.sections
+    function sectionsForPage(): var {
+        const all = PrismState.searching || root.hosted ? [] : PrismModel.sectionsOf(root.pageId)
+        const owned = Array.from(root.lead?.tiles ?? []).map(tile => tile[0])
+        const gone = Array.from(root.lead?.groups ?? [])
+        const next = all.filter(group => !gone.includes(group.title)).map(group => {
             const kept = group.rows.filter(row => !owned.includes(row.path))
             if (kept.length === group.rows.length) return group
             const first = group.rows[0]
@@ -96,6 +105,12 @@ Item {
             const master = named && owned.includes(first.path) && String(first.kind) === "switch" ? first : null
             return { title: group.title, glyph: group.glyph, rows: kept, lead: master }
         }).filter(group => group.rows.length > 0)
+        const previous = root.retained.sections
+        if (next.length === previous.length && next.every((group, i) => group.title === previous[i].title
+            && group.glyph === previous[i].glyph && group.lead === previous[i].lead
+            && group.rows.length === previous[i].rows.length && group.rows.every((row, j) => row === previous[i].rows[j]))) return previous
+        root.retained.sections = next
+        return next
     }
     // The keyboard page draws the keyboard itself, live, where the compositor says which one it is.
     readonly property bool keyboardShown: root.pageId === "keyboard" && CompositorConfig.has("input", "keyboard.layout")
@@ -280,11 +295,14 @@ Item {
         PrismModel.watching = root.watching
         if (!root.watching) {
             pageIn.stop()
+            pageReady.stop()
             root.enter = 1
             root.cancelAim()
             readLater.stop()
             groupLater.stop()
             reachLater.stop()
+            flashOff.stop()
+            root.flashPath = ""
         }
     }
     Component.onCompleted: PrismModel.watching = root.watching
@@ -495,7 +513,10 @@ Item {
                         : Translation.tr(String(root.page.subtitle ?? ""))
                     actions: PrismState.searching ? [] : root.pageActions
                     // The page's way back to iNiR's at once stands here alone: the side column puts back one line at a time.
-                    restorable: !PrismState.searching && PrismModel.restorableOf(root.pageId) > 0
+                    restorable: {
+                        if (root.active) root.retained.restorable = !PrismState.searching && PrismModel.restorableOf(root.pageId) > 0
+                        return root.retained.restorable ?? false
+                    }
                     onAction: id => root.act(id)
                     onRestore: PrismModel.restore(root.pageId)
                     onPictureAsked: root.chooseAvatar()

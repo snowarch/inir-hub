@@ -73,6 +73,9 @@ Item {
             if (open) {
                 closeGrace.stop()
                 resident = true
+            } else if (!loader.active) {
+                closeGrace.stop()
+                resident = false
             } else {
                 closeGrace.restart()
             }
