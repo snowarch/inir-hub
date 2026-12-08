@@ -107,8 +107,10 @@ Variants {
                 enableTransitions: panel.transitions
                 transitionBaseDuration: Config.options?.background?.transition?.duration ?? 800
                 shouldPlay: panel.motion && !(glyphs.active && glyphs.ownSubject)
-                decodeHeight: glyphs.item?.readHeight ?? -1
+                decodeHeight: glyphs.item?.videoReadHeight ?? -1
                 decodeFps: glyphs.item?.readFps ?? 0
+                glyphPlayback: glyphs.active
+                seamlessLoop: !glyphs.active || !!glyphs.options.smoothLoop
                 reportFrames: glyphs.active
                 onFrameShown: glyphs.item?.pictureFrame()
             }

@@ -187,8 +187,10 @@ Variants {
                 anchors.margins: -parent.blurOverflow
                 visible: backdropWindow.liveVideo && !(glyphs.active && glyphs.ownSubject)
                 source: visible ? backdropWindow.wallpaperPathRaw : ""
-                decodeHeight: glyphs.item?.readHeight ?? -1
+                decodeHeight: glyphs.item?.videoReadHeight ?? -1
                 decodeFps: glyphs.item?.readFps ?? 0
+                glyphPlayback: glyphs.active
+                seamlessLoop: !glyphs.active || !!glyphs.options.smoothLoop
                 reportFrames: glyphs.active
                 onFrameShown: glyphs.item?.pictureFrame()
                 fillMode: VideoOutput.PreserveAspectCrop

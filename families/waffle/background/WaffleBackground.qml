@@ -423,8 +423,10 @@ Variants {
                     fillMode: Wallpapers.videoFillFor(panelRoot.fillMode)
                     enableTransitions: Config.options?.background?.transition?.enable ?? true
                     transitionBaseDuration: Config.options?.background?.transition?.duration ?? 800
-                    decodeHeight: glyphs.item?.readHeight ?? -1
+                    decodeHeight: glyphs.item?.videoReadHeight ?? -1
                     decodeFps: glyphs.item?.readFps ?? 0
+                    glyphPlayback: glyphs.active
+                    seamlessLoop: !glyphs.active || !!glyphs.options.smoothLoop
                     reportFrames: glyphs.active
                     onFrameShown: glyphs.item?.pictureFrame()
                     shouldPlay: panelRoot.enableAnimation && !GlobalStates.screenLocked
