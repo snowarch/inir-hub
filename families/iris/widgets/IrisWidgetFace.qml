@@ -271,7 +271,7 @@ Item {
             readonly property var host: root.QsWindow?.window ?? null
             readonly property Item desktopLayer: glassPane.host?.wallpaperLayer ?? null
             readonly property int layerRevision: glassPane.host?.wallpaperLayerRevision ?? 0
-            readonly property int layerFrame: glassPane.host?.wallpaperLayerFrame ?? 0
+            readonly property int layerFrame: glassPane.needsCrop ? glassPane.host?.wallpaperLayerFrame ?? 0 : 0
             readonly property Item directTexture: root.lensed ? glassPane.host?.wallpaperTexture ?? null : null
             readonly property bool needsCrop: glassPane.directTexture === null
             onLayerFrameChanged: if (glassPane.needsCrop && !glassPane.moving) crop.scheduleUpdate()
@@ -351,6 +351,8 @@ Item {
                         width: root.width
                         height: root.height
                         sourceItem: root.lensed ? frostLens : frostBlur
+                        textureSize: Qt.size(Math.max(1, Math.ceil(width / (glassPane.blur >= 8 ? 2 : 1))),
+                            Math.max(1, Math.ceil(height / (glassPane.blur >= 8 ? 2 : 1))))
                         hideSource: true
                         sourceRect: root.lensed ? Qt.rect(0, 0, 0, 0) : Qt.rect(glassPane.margin, glassPane.margin, root.width, root.height)
                         live: true
