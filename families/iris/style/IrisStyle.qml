@@ -891,13 +891,15 @@ QtObject {
     // On paper a group is a faint well of the ink, the same step the solid ramp takes (washi darkens, it never greys);
     // at night a faint lift of the ink. Sheer over glass and over a textured material (Afterglow, Light leak).
     readonly property color surfaceHigh: root.glassy || root.textured
-        ? ColorUtils.applyAlpha(root.light ? root.text : root.fillInk, root.fillAlpha(root.light ? 0.06 : 0.07))
+        ? root.fillMaterial === "solid" && root.light ? ColorUtils.applyAlpha(root.text, root.fillAlpha(0.06))
+            : root.materialFill(0.07, root.fillMaterial)
         : root.tinted(root.surfaceHighOpaque, 0.16)
     readonly property color surfaceHighest: root.glassy || root.textured
-        ? ColorUtils.applyAlpha(root.light ? root.text : root.fillInk, root.fillAlpha(root.light ? 0.1 : 0.12))
+        ? root.fillMaterial === "solid" && root.light ? ColorUtils.applyAlpha(root.text, root.fillAlpha(0.1))
+            : root.materialFill(root.light ? 0.1 : 0.12, root.fillMaterial)
         : root.tinted(root.surfaceHighestOpaque, 0.2)
     // What sits raised on a group (a segmented thumb): the brighter step in the dark, a lit plate on paper.
-    readonly property color raised: root.light ? ColorUtils.applyAlpha(root.litLayer, root.glassy ? 0.86 : 1) : root.fillHover
+    readonly property color raised: root.light ? root.materialSheet(root.litLayer, root.glassy ? 0.72 : 1, root.fillMaterial) : root.fillHover
     readonly property color field: root.surfaceHighest
     // Sumi on paper, paper white at night: the paper's own hue, 7:1 on its deepest group.
     readonly property color text: root.role("text", "#f5f5f7")
@@ -1223,8 +1225,33 @@ QtObject {
     readonly property color fillInk: root.afterglow && !root.light
         ? ColorUtils.mix(Qt.color(root.afterglowPalette.light), root.text, 0.5 * root.afterglowAtmosphere)
         : root.tinted(root.role("fillInk", root.text.toString()), 0.22)
-    readonly property color fillQuiet: ColorUtils.applyAlpha(root.fillInk, root.fillAlpha(0.08))
-    readonly property color fill: ColorUtils.applyAlpha(root.fillInk, root.fillAlpha(0.12))
+    readonly property string fillMaterial: !root.glassy ? "solid"
+        : root.liquidGlass || root.rinLiquid ? "liquid" : root.glassCompositor ? "blur" : "glass"
+    readonly property color materialPigment: {
+        const seed = root.baseAccent
+        const [l, c, h] = root.oklchOf(seed)
+        if (root.mono || root.fixedRoles.fillInk !== undefined || c < 0.025) return root.fillInk
+        const [, baseC, baseH] = root.oklchOf(root.surfaceOpaque)
+        const hue = baseC > 0.035 ? baseH : h
+        return root.oklch(root.light ? Math.min(0.35, l) : 0.82,
+            Math.min(root.light ? 0.065 : 0.095, c * 0.75), hue)
+    }
+    function materialFill(level: real, material: string): color {
+        const alpha = root.fillAlpha(level)
+        if (material === "solid") return ColorUtils.applyAlpha(root.fillInk, alpha)
+        const transmission = root.light ? 1.16 : material === "liquid" ? 0.84 : material === "blur" ? 1.16 : 0.94
+        return ColorUtils.applyAlpha(root.materialPigment, Math.min(0.5, alpha * transmission))
+    }
+    function materialSheet(base: color, alpha: real, material: string): color {
+        if (material === "solid") return ColorUtils.applyAlpha(base, alpha)
+        const [l, c, h] = root.oklchOf(base)
+        const [, pigmentC, pigmentH] = root.oklchOf(root.materialPigment)
+        const pigment = root.mono || root.fixedRoles.fillInk !== undefined || pigmentC < 0.025 ? base
+            : root.oklch(l, Math.max(c, Math.min(root.light ? 0.025 : 0.045, pigmentC * 0.55)), c > 0.035 ? h : pigmentH)
+        return ColorUtils.applyAlpha(pigment, alpha * (material === "liquid" ? 0.82 : material === "blur" ? 0.90 : 1))
+    }
+    readonly property color fillQuiet: root.materialFill(0.08, root.fillMaterial)
+    readonly property color fill: root.materialFill(0.12, root.fillMaterial)
     // A plate Design (AIRISU `hover: "plate"`) answers the pointer with an opaque plate of ink laid on the body, clearly
     // above every resting fill and crisp at its cut, never a film the wallpaper shows through; pressed, a step brighter.
     readonly property bool plateHover: IrisDesign.trait("hover") === "plate"
@@ -1234,8 +1261,8 @@ QtObject {
     }
     // The plate is laid in the accent's pigment, not the ink's: an ink plate on a coloured body was the grey hover of any
     // dark theme, while a coat of the chosen pigment reads as the same lacquer warmed (below the chosen row's full coat).
-    readonly property color fillHover: root.plateHover ? root.hoverPlate(root.accentFill, root.light ? 0.14 : 0.22) : ColorUtils.applyAlpha(root.fillInk, root.fillAlpha(0.18)) // iris-literal: the plate's share of pigment
-    readonly property color fillActive: root.plateHover ? root.hoverPlate(root.accentFill, root.light ? 0.22 : 0.32) : ColorUtils.applyAlpha(root.fillInk, root.fillAlpha(0.26)) // iris-literal: the pressed plate's share
+    readonly property color fillHover: root.plateHover ? root.hoverPlate(root.accentFill, root.light ? 0.14 : 0.22) : root.materialFill(0.18, root.fillMaterial)
+    readonly property color fillActive: root.plateHover ? root.hoverPlate(root.accentFill, root.light ? 0.22 : 0.32) : root.materialFill(0.26, root.fillMaterial)
     // A strong fill (a slider's level, a scrubber) is ink, not a film: the body's hue at 60 % turned paper's levels brown.
     // On paper the strong fill is ink: at the night's 0.6 it read as a dark grey slab beside the controls; 0.46 is a pencil line.
     // A level's fill (sliders, scrubbers, the Island's levels). Dark at 0.6 read as a disabled grey beside lit tiles.
@@ -1485,15 +1512,15 @@ QtObject {
     // Ink's plate is its own paper a step brighter, never white: a white veil read as bleached cards on washi (his 10-30).
     readonly property color formPlate: root.plateStyle === "key" ? root.synthPanel : !root.glassy ? root.readingCard
         : root.ink ? ColorUtils.applyAlpha(ColorUtils.mix(Qt.rgba(1, 1, 1, 1), root.surfaceOpaque, 0.32), 0.82) // iris-literal: paper lift
-        : root.light ? Qt.rgba(1, 1, 1, 0.66) : Qt.rgba(1, 1, 1, 0.055) // iris-literal: white veils of a form's plate
+        : root.light ? root.materialSheet(root.litLayer, 0.60, root.fillMaterial) : root.materialFill(0.07, root.fillMaterial)
     // A Settings group as an island (his 11-04 22:30, Dynamic Island). The sheet under it is already the Island's black
     // in dark (glass at his 96 % tint read black on black, nest 11-04), so an island lifts off it as iOS's dark cells do
     // off black; in a light scheme it is a Live Activity's light plate (HIG: the Lock Screen presentation follows the
     // appearance) on a soft shadow. Either way the rows on it keep the scheme's ink. Synth's panel keeps its make.
     readonly property color islandPlate: root.plateStyle === "key" ? root.synthPanel
         : root.ink ? root.formPlate
-        : root.light ? (root.glassy ? Qt.rgba(1, 1, 1, 0.84) : root.liftOver(root.surfaceHigh, root.surfaceOpaque)) // iris-literal: a light island's plate
-        : root.glassy ? Qt.rgba(1, 1, 1, 0.075) : ColorUtils.mix(Qt.rgba(1, 1, 1, 1), root.surfaceOpaque, 0.075) // iris-literal: a dark island's lift (mix weighs its first colour: the other order was 92 % white with glass off)
+        : root.light ? (root.glassy ? root.materialSheet(root.litLayer, 0.78, root.fillMaterial) : root.liftOver(root.surfaceHigh, root.surfaceOpaque)) // iris-literal: a light island's plate
+        : root.glassy ? root.materialFill(0.095, root.fillMaterial) : ColorUtils.mix(Qt.rgba(1, 1, 1, 1), root.surfaceOpaque, 0.075) // iris-literal: a dark island's lift (mix weighs its first colour: the other order was 92 % white with glass off)
     readonly property color islandShadow: root.light && !root.ink ? Qt.rgba(0, 0, 0, 0.07) : "transparent" // iris-literal: a light island's shadow
     // The Settings island (what a change did and its Undo, a display change waiting for Keep): the Dynamic Island's own
     // black in both schemes, the one live object over the sheet; on a dark sheet it stands a step off the sheet's black
@@ -1964,7 +1991,9 @@ QtObject {
             preset: root.presetName, glassTint: Math.round(root.glassTint * 100) / 100, bodies: out, fails: fails, contrast: contrast,
             tokens: { surface: root.surfaceOpaque.toString(), surfaceHigh: root.surfaceHigh.toString(), accent: root.accent.toString(),
                 highlight: root.secondaryAccent.toString(), text: root.text.toString(), textSecondary: root.textSecondary.toString(),
-                fill: root.fill.toString(), border: root.border.toString(), hairline: root.hairline.toString(), readingCard: root.readingCard.toString(), appsSurface: root.appsSurface.toString(),
+                fill: root.fill.toString(), fillQuiet: root.fillQuiet.toString(), fillHover: root.fillHover.toString(),
+                fillActive: root.fillActive.toString(), materialPigment: root.materialPigment.toString(), fillMaterial: root.fillMaterial,
+                border: root.border.toString(), hairline: root.hairline.toString(), readingCard: root.readingCard.toString(), appsSurface: root.appsSurface.toString(),
                 appsAccent: root.appsShareAccent ? root.appsAccent.toString() : "" }
         }
     }
