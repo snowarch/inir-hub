@@ -51,7 +51,7 @@ Item {
         const query = searchQuery.toLowerCase()
         return cachedWindowItems.filter(w => {
             const title = (w.window.title ?? "").toLowerCase()
-            const appId = (w.window.app_id ?? "").toLowerCase()
+            const appId = AppSearch.resolveWindowIdentity(w.window).toLowerCase()
             return title.includes(query) || appId.includes(query)
         })
     }
