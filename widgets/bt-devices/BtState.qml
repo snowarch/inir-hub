@@ -68,7 +68,7 @@ Singleton {
         const job = root.job(device)
         if (job?.phase === "connecting")
             return job.attempt > 1 ? Translation.tr("Connecting… try %1").arg(job.attempt) : Translation.tr("Connecting…")
-        if (job?.phase === "failed") return Translation.tr("Not responding: off, far away or on another device")
+        if (job?.phase === "failed") return Translation.tr("Couldn't connect")
         if (device?.connected) return Translation.tr("Connected")
         return ""
     }
