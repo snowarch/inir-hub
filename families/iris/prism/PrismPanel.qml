@@ -418,21 +418,23 @@ Item {
             onPickGroup: title => root.markGroup(title)
         }
 
-        PrismAside {
+        Loader {
             id: aside
             x: body.width - root.asideBase
             width: root.asideBase
             height: parent.height
             visible: opacity > 0
             opacity: root.asideOpen ? 1 : 0
+            active: root.asideOpen || opacity > 0
             Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(200); easing.type: Easing.OutCubic } }
-            // It slides in from the edge as it comes, and back out as it goes.
             transform: Translate { x: Math.round((1 - aside.opacity) * PrismTheme.dp(18)) }
-            active: root.active && root.asideOpen
-            pageId: root.pageId
-            everywhere: root.home || PrismState.searching
-            onReach: row => root.reach(row)
-            onPictureAsked: root.chooseAvatar()
+            sourceComponent: PrismAside {
+                active: root.active && root.asideOpen
+                pageId: root.pageId
+                everywhere: root.home || PrismState.searching
+                onReach: row => root.reach(row)
+                onPictureAsked: root.chooseAvatar()
+            }
         }
 
         Flickable {
@@ -535,46 +537,50 @@ Item {
         }
 
         // A page iRiS draws itself: Prism gives it its head and the room; the view scrolls on its own.
-        Item {
-            id: hostedBox
-            visible: root.hosted
+        Loader {
+            id: hostedLoader
+            active: root.hosted
+            visible: active
             opacity: root.enter
             transform: Translate { y: Math.round((1 - root.enter) * PrismTheme.dp(14)) }
             anchors.left: sidebar.right
             anchors.right: parent.right
             height: parent.height
-            PrismPageHead {
-                id: hostedHead
-                x: Math.round((hostedBox.width - root.measure) / 2)
-                y: PrismTheme.dp(24)
-                width: root.measure
-                eyebrow: Translation.tr(String(root.page.group ?? ""))
-                tint: String(root.page.tint ?? "grey")
-                turn: PrismModel.index(root.pageId)
-                title: Translation.tr(root.page.name)
-                line: Translation.tr(String(root.page.subtitle ?? ""))
-            }
-            Loader {
-                anchors.top: hostedHead.bottom
-                anchors.topMargin: PrismTheme.dp(12)
-                anchors.bottom: parent.bottom
-                anchors.left: parent.left
-                anchors.right: parent.right
-                active: root.hosted
-                source: root.hosted ? root.page.view : ""
-                // Prism's marks are ink alone (only the chosen wears colour): the page's own tinted marks give way.
-                onLoaded: {
-                    if (item && item.markDelegate !== undefined) item.markDelegate = hostedMark
-                    if (item && item.plainMarks !== undefined) item.plainMarks = true
-                    if (item && item.measure !== undefined) item.measure = Qt.binding(() => root.measure)
+            sourceComponent: Item {
+                id: hostedBox
+                PrismPageHead {
+                    id: hostedHead
+                    x: Math.round((hostedBox.width - root.measure) / 2)
+                    y: PrismTheme.dp(24)
+                    width: root.measure
+                    eyebrow: Translation.tr(String(root.page.group ?? ""))
+                    tint: String(root.page.tint ?? "grey")
+                    turn: PrismModel.index(root.pageId)
+                    title: Translation.tr(root.page.name)
+                    line: Translation.tr(String(root.page.subtitle ?? ""))
                 }
-            }
-            Component {
-                id: hostedMark
-                PrismGlyph {
-                    text: parent ? String(parent.glyph ?? "") : ""
-                    iconSize: PrismTheme.dp(18)
-                    color: PrismTheme.ink2
+                Loader {
+                    anchors.top: hostedHead.bottom
+                    anchors.topMargin: PrismTheme.dp(12)
+                    anchors.bottom: parent.bottom
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    active: root.hosted
+                    source: root.hosted ? root.page.view : ""
+                    // Prism's marks are ink alone (only the chosen wears colour): the page's own tinted marks give way.
+                    onLoaded: {
+                        if (item && item.markDelegate !== undefined) item.markDelegate = hostedMark
+                        if (item && item.plainMarks !== undefined) item.plainMarks = true
+                        if (item && item.measure !== undefined) item.measure = Qt.binding(() => root.measure)
+                    }
+                }
+                Component {
+                    id: hostedMark
+                    PrismGlyph {
+                        text: parent ? String(parent.glyph ?? "") : ""
+                        iconSize: PrismTheme.dp(18)
+                        color: PrismTheme.ink2
+                    }
                 }
             }
         }

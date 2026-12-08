@@ -171,13 +171,15 @@ Singleton {
     // The pages whose rows the compositor in use shows none of (Glass on one without blur): left out, never drawn
     // empty. A string, so the page list is rebuilt only when the set itself changes.
     readonly property string bareCompositorPages: {
-        const seen = ({})
-        for (const row of root.rows) {
-            if (!row.spec || row.spec.notice) continue
-            if (!(row.page in seen)) seen[row.page] = false
-            if (!seen[row.page] && IrisOptions.shown(row.spec)) seen[row.page] = true
+        const bare = []
+        // Only compositor pages consume this result. Looking at unrelated
+        // settings would also subscribe the sidebar to their visibility.
+        for (const id of Object.keys(root.dress)) {
+            if (root.dress[id].cluster !== 5) continue
+            const rows = root.pageRows(id).filter(row => row.spec && !row.spec.notice)
+            if (rows.length > 0 && !rows.some(row => IrisOptions.shown(row.spec))) bare.push(id)
         }
-        return Object.keys(seen).filter(id => !seen[id]).sort().join(",")
+        return bare.sort().join(",")
     }
 
     // ── Rows. Every IrisOptions row once, as a line of the chart: its spec, the page and group it lives in, the key
@@ -260,7 +262,7 @@ Singleton {
     }
 
     function page(id: string): var { return root.pages.find(entry => entry.pageId === id) ?? root.pages[0] }
-    function find(path: string): var { return root.rows.find(row => row.path === path) ?? null }
+    function find(path: string): var { return root.rowIndex.byPath[path] ?? null }
     // What a page's head says: the machine's own facts only (the charge, what the screen can). A row's value is said by
     // its row on the same page, never again as a figure over it (his 11-17: "datos repetidos").
     function leadOf(page: var): var { return root.factsOf(String(page?.pageId ?? "")) }
@@ -288,15 +290,17 @@ Singleton {
         return row.virtual ? true : IrisOptions.shown(row.spec)
     }
     // Index immutable row identities once, not on every page/layout lookup.
-    readonly property var rowsByPage: {
+    readonly property var rowIndex: {
         const byPage = Object.create(null)
+        const byPath = Object.create(null)
         for (const row of root.rows) {
             if (!byPage[row.page]) byPage[row.page] = []
             byPage[row.page].push(row)
+            if (!(row.path in byPath)) byPath[row.path] = row
         }
-        return byPage
+        return { byPage: byPage, byPath: byPath }
     }
-    function pageRows(id: string): var { return root.rowsByPage[id] ?? [] }
+    function pageRows(id: string): var { return root.rowIndex.byPage[id] ?? [] }
     function rowsOf(id: string): var { return root.pageRows(id).filter(row => !row.onStage && root.shown(row)) }
     // A page's groups, in IrisOptions' order, each with the rows it shows now.
     function sectionsOf(id: string): var {
@@ -420,7 +424,7 @@ Singleton {
     // The picture a group's module wears among its rows: the drawn keyboard where a row of the group is drawn by it,
     // else null. Prism shows no scene.
     function figureOf(id: string, group: string): var {
-        const keyRow = root.rows.find(row => row.onStage && row.page === id && row.section === group && root.shown(row))
+        const keyRow = root.pageRows(id).find(row => row.onStage && row.section === group && root.shown(row))
         return keyRow ? { keys: true, row: keyRow } : null
     }
     // Which group of a page wears the keyboard: the first one it belongs to.

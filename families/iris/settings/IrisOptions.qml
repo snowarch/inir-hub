@@ -1297,13 +1297,14 @@ QtObject {
         }
         return out
     }
-    readonly property var studio: {
+    readonly property var studioCatalog: {
         const rows = root.studioRows.slice()
         const outline = rows.findIndex(spec => spec.path === "iris.widgets.outline")
         // Derive mirrors from the same snapshot, not a second binding to studioRows.
         rows.splice(outline < 0 ? rows.length : outline + 1, 0, ...root.edgeMirrors(rows))
-        return rows.map((spec, index) => root.derive(spec, { modelKey: "studio:" + index }))
+        return rows
     }
+    readonly property var studio: root.studioCatalog.map((spec, index) => root.derive(spec, { modelKey: "studio:" + index }))
 
     // Alternatives offered for a piece whose resting face is a glyph. The description
     // names what is drawn on screen, so searching for the glyph finds the control.
@@ -2615,7 +2616,7 @@ QtObject {
         const jayRows = (CompositorSettingRows.jayRows ?? []).map(spec => Object.assign({}, spec, { section: ["Graphics", "Colour", "Screen"].includes(spec.group) ? "display" : ["Keyboard", "Mouse", "Pointer"].includes(spec.group) ? "keyboard" : "windows", showIf: spec.when }))
         const rows = root.behaviour.concat(root.glyphRows).concat(root.shared).concat(root.niriRows).concat(jayRows).concat(DesktopWidgetOptions.rows.filter(spec => !spec.widgetEnable)).concat(root.edgeRows).map(spec => root.placed(spec))
         const known = new Set(rows.filter(spec => !spec.mirror).map(spec => spec.path))
-        const own = path => rows.find(spec => spec.path === path && !spec.mirror) ?? root.studio.find(spec => spec.path === path && !spec.mirror)
+        const own = path => rows.find(spec => spec.path === path && !spec.mirror) ?? root.studioCatalog.find(spec => spec.path === path && !spec.mirror)
         // Home: the rows it was given (Customize › On Home), each the area's own row said once more.
         for (const id of Array.from(Config.options?.iris?.appearance?.settingsHome ?? root.homeDefault)) {
             const spec = root.dailySwitches.find(entry => entry.id === id) ?? own(id)
@@ -2624,7 +2625,7 @@ QtObject {
         }
         rows.push(root.homeEdit)
         const look = []
-        for (const spec of root.studio) {
+        for (const spec of root.studioCatalog) {
             if (spec.mirror) { look.push(root.placed(root.derive({ section: root.sectionOf(spec) }, spec))); continue }
             if (spec.path !== undefined && known.has(spec.path)) continue
             if (spec.path !== undefined) known.add(spec.path)
