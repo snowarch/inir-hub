@@ -892,7 +892,7 @@ QtObject {
     // at night a faint lift of the ink. Sheer over glass and over a textured material (Afterglow, Light leak).
     readonly property color surfaceHigh: root.glassy || root.textured
         ? root.fillMaterial === "solid" && root.light ? ColorUtils.applyAlpha(root.text, root.fillAlpha(0.06))
-            : root.materialFill(0.07, root.fillMaterial)
+            : root.glassy ? root.materialGroup : root.materialFill(0.07, root.fillMaterial)
         : root.tinted(root.surfaceHighOpaque, 0.16)
     readonly property color surfaceHighest: root.glassy || root.textured
         ? root.fillMaterial === "solid" && root.light ? ColorUtils.applyAlpha(root.text, root.fillAlpha(0.1))
@@ -1250,7 +1250,43 @@ QtObject {
             : root.oklch(l, Math.max(c, Math.min(root.light ? 0.025 : 0.045, pigmentC * 0.55)), c > 0.035 ? h : pigmentH)
         return ColorUtils.applyAlpha(pigment, alpha * (material === "liquid" ? 0.82 : material === "blur" ? 0.90 : 1))
     }
-    readonly property color fillQuiet: root.materialFill(0.08, root.fillMaterial)
+    // The group's elevation is a low-contrast surface distinction, not a text
+    // contrast target. Solve only the missing lift, inside the existing fill
+    // ladder; never trade away readability or make the body itself more opaque.
+    readonly property color materialGroup: {
+        const base = root.materialFill(0.07, root.fillMaterial)
+        if (!root.glassy) return base
+        const grounds = Object.values(root.materialGrounds)
+        const cap = Math.min(root.materialFill(0.12, root.fillMaterial).a, base.a + 0.025)
+        const score = (plate) => grounds.reduce((worst, ground) =>
+            Math.min(worst, ColorUtils.contrastRatio(root.compositeFill(plate, ground), ground)), 21)
+        let best = base
+        let bestScore = score(base)
+        if (bestScore >= 1.12 || cap <= base.a) return base
+        const readable = (plate) => grounds.every(ground => {
+            const before = root.compositeFill(base, ground)
+            const after = root.compositeFill(plate, ground)
+            return [[root.text, 7], [root.textSecondary, 4.5], [root.accent, 4.5]].every(pair =>
+                ColorUtils.contrastRatio(root.compositeFill(pair[0], after), after) >=
+                    Math.min(pair[1], ColorUtils.contrastRatio(root.compositeFill(pair[0], before), before)))
+        })
+        // At most seven alpha steps; the sample is the existing cached Lume
+        // grid, never a video-frame readback or another wallpaper capture.
+        for (let i = 1; i <= 7; i++) {
+            const next = ColorUtils.applyAlpha(base, base.a + (cap - base.a) * i / 7)
+            const contrast = score(next)
+            if (contrast > bestScore && readable(next)) {
+                best = next
+                bestScore = contrast
+                if (bestScore >= 1.12) break
+            }
+        }
+        return best
+    }
+    readonly property color fillQuiet: {
+        const quiet = root.materialFill(0.08, root.fillMaterial)
+        return root.glassy && root.materialGroup.a > quiet.a ? root.materialGroup : quiet
+    }
     readonly property color fill: root.materialFill(0.12, root.fillMaterial)
     // A plate Design (AIRISU `hover: "plate"`) answers the pointer with an opaque plate of ink laid on the body, clearly
     // above every resting fill and crisp at its cut, never a film the wallpaper shows through; pressed, a step brighter.
@@ -1939,24 +1975,32 @@ QtObject {
     readonly property int feedbackEasing: Easing.OutCubic
     readonly property var morphCurve: root.moveCurve
 
-    // `inir iris tokens`: each key pair's contrast on the body as it is seen; over glass the worst of the wallpaper's
-    // mean, darkest and brightest reading (and, under Blur, a mixed desktop of windows). Afterglow's shading is not modelled.
-    function audit(): var {
-        const over = (fg, bg) => Qt.rgba(fg.r * fg.a + bg.r * (1 - fg.a), fg.g * fg.a + bg.g * (1 - fg.a), fg.b * fg.a + bg.b * (1 - fg.a), 1)
+    function compositeFill(fg: color, bg: color): color {
+        return Qt.rgba(fg.r * fg.a + bg.r * (1 - fg.a), fg.g * fg.a + bg.g * (1 - fg.a), fg.b * fg.a + bg.b * (1 - fg.a), 1)
+    }
+    // Use the same sampled grounds for the elevation solve and the diagnostic.
+    readonly property var materialGrounds: {
         const grey = level => Qt.rgba(level, level, level, 1)
         const screen = Lume.screenNamed(root.appsOutput)
-        const sample = screen ? Lume.read(root.appsOutput, 0, 0, screen.width, screen.height) : null
+        const sample = root.glassy && screen ? Lume.read(root.appsOutput, 0, 0, screen.width, screen.height) : null
         const bodies = {}
         if (!root.glassy || !sample) bodies.solid = root.surfaceOpaque
         else {
-            bodies.mean = over(root.bodyTint, sample.color)
-            bodies.dark = over(root.bodyTint, grey(Math.max(0, sample.level - sample.spread)))
-            bodies.bright = over(root.bodyTint, grey(Math.min(1, sample.level + sample.spread)))
+            bodies.mean = root.compositeFill(root.bodyTint, sample.color)
+            bodies.dark = root.compositeFill(root.bodyTint, grey(Math.max(0, sample.level - sample.spread)))
+            bodies.bright = root.compositeFill(root.bodyTint, grey(Math.min(1, sample.level + sample.spread)))
             if (root.bodiesCovered) {
-                bodies.windowsDark = over(root.bodyTint, grey(0.54))
-                bodies.windowsBright = over(root.bodyTint, grey(0.9))
+                bodies.windowsDark = root.compositeFill(root.bodyTint, grey(0.54))
+                bodies.windowsBright = root.compositeFill(root.bodyTint, grey(0.9))
             }
         }
+        return bodies
+    }
+
+    // `inir iris tokens`: contrast on the sampled body. Afterglow's shading is not modelled.
+    function audit(): var {
+        const over = (fg, bg) => root.compositeFill(fg, bg)
+        const bodies = root.materialGrounds
         // [ink, what it sits on (null: the body), contrast it needs]
         const pairs = {
             text: [root.text, null, 7], textSecondary: [root.textSecondary, null, 4.5], textTertiary: [root.textTertiary, null, 3],
