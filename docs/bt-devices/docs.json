@@ -1,0 +1,13 @@
+{
+	"id": "bt-devices",
+	"edit": "https://github.com/snowarch/inir-hub/edit/main/docs/bt-devices/",
+	"order": 27,
+	"groups": [
+		{
+			"label": "Widgets",
+			"pages": [
+				"BT-DEVICES"
+			]
+		}
+	]
+}
