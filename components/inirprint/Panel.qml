@@ -118,22 +118,26 @@ Scope {
 
             readonly property var niriWindow: (NiriService.windows ?? []).find(w => w.title === floatWin.title && w.pid === Quickshell.processId) ?? null
             property bool configuredOnce: false
+            property int syncAttempts: 0
 
             Timer {
                 id: syncTimer
-                interval: 20
+                interval: 25
                 repeat: false
                 onTriggered: floatWin.doSyncNiri()
             }
 
             function syncNiri(): void {
+                if (!PrinterState.open || !floatWin.visible) return
+                floatWin.syncAttempts = 0
                 syncTimer.restart()
             }
 
             function doSyncNiri(): void {
+                if (!PrinterState.open || !floatWin.visible) return
                 const win = floatWin.niriWindow ?? (NiriService.windows ?? []).find(w => w.title === floatWin.title)
                 if (!win) {
-                    syncTimer.restart()
+                    if (++floatWin.syncAttempts < 15) syncTimer.restart()
                     return
                 }
                 const wid = String(win.id)
@@ -154,7 +158,10 @@ Scope {
                 NiriService.focusWindow(floatWin.niriWindow.id)
                 floatWin.syncNiri()
             }
-            onVisibleChanged: if (!floatWin.visible) floatWin.configuredOnce = false
+            onVisibleChanged: if (!floatWin.visible) {
+                floatWin.configuredOnce = false
+                syncTimer.stop()
+            }
 
             Loader {
                 id: windowLoader

@@ -3,7 +3,9 @@
 
 import struct
 import unittest
+from connectivity import check_printer_connected, check_usb_connected, parse_lpinfo_devices
 from cups_backend import _connection_kind, _parse_busctl_devices, parse_lpoptions_output
+from pk_admin import parse_cupsctl_output
 from driver_advisor import detect_brand_name, optional_tools_hints, recommend_drivers
 from ipp_client import build_ipp_request, parse_ipp_response
 from network_ink import _decode_oid, _encode_oid, _encode_snmp_getnext, decode_hr_error_bits, parse_epson_bdc_ink
@@ -261,6 +263,31 @@ device `epsonscan2:L3150 Series:583545383136353822:esci2:usb:ES016E:4419' is a E
         self.assertEqual(supply_kind_for_name("Waste Toner Box", 4), "waste")
         self.assertEqual(supply_kind_for_name("Imaging Unit", 9), "maintenance")
         self.assertEqual(supply_kind_for_name("Black Toner", 21), "toner")
+
+    def test_connectivity_and_unprivileged_parsers(self):
+        usb_uri = "usb://EPSON/L3150%20Series?serial=583545383136353822&interface=1"
+        attached = [{"vid": "04b8", "pid": "1142", "manufacturer": "EPSON", "product": "L3150 Series", "serial": "583545383136353822", "isPrinter": True}]
+        other_usb = [{"vid": "1234", "pid": "5678", "manufacturer": "Generic", "product": "Keyboard", "serial": "ABC", "isPrinter": False}]
+        self.assertTrue(check_usb_connected(usb_uri, "EPSON L3150", sysfs_devices=attached))
+        self.assertFalse(check_usb_connected(usb_uri, "EPSON L3150", sysfs_devices=other_usb))
+        self.assertFalse(check_printer_connected(usb_uri, "usb", [], "", "EPSON L3150", sysfs_devices=other_usb))
+        self.assertFalse(check_printer_connected(usb_uri, "usb", ["paused"], "Unplugged or turned off", "EPSON L3150", sysfs_devices=attached))
+        self.assertTrue(check_printer_connected("cups-pdf:/", "virtual", [], "", "PDF", sysfs_devices=other_usb))
+
+        alerts = build_printer_alerts("stopped", ["paused"], [], "Unplugged or turned off", connected=False)
+        codes = [a["code"] for a in alerts]
+        self.assertIn("offline", codes)
+        self.assertNotIn("paused", codes)
+
+        lpinfo_out = "network lpd\ndirect usb://EPSON/L3150%20Series?serial=123\nnetwork ipp://192.168.0.13:631/ipp/print\n"
+        devs = parse_lpinfo_devices(lpinfo_out, _connection_kind)
+        self.assertEqual(len(devs), 2)
+        self.assertEqual(devs[0]["connectionKind"], "usb")
+        self.assertEqual(devs[1]["connectionKind"], "network")
+
+        ctl = parse_cupsctl_output("_debug_logging=0\n_share_printers=1\nWebInterface=Yes\n")
+        self.assertEqual(ctl["_share_printers"], "1")
+        self.assertEqual(ctl["WebInterface"], "Yes")
 
 
 if __name__ == "__main__":

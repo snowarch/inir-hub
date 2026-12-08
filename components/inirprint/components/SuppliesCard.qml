@@ -17,6 +17,7 @@ PrintPlate {
     readonly property string inkSrc: String(root.printer?.inkSource ?? "")
     readonly property int pageCount: Number(root.printer?.pageCount ?? 0)
     readonly property bool isUsb: String(root.printer?.connectionKind ?? "") === "usb"
+    readonly property bool isDisconnected: root.printer ? root.printer.connected === false : false
     readonly property string usbHint: String(PrinterState.health?.optionalHints?.usbInk ?? "")
 
     visible: root.printer !== null && (root.markers.length > 0 || root.expanded)
@@ -61,7 +62,7 @@ PrintPlate {
             PrintButton {
                 glyph: "refresh"
                 implicitHeight: Math.round(26 * root.d)
-                enabled: !PrinterState.busyAction
+                enabled: !root.isDisconnected && !PrinterState.busyAction
                 text: Translation.tr("Check ink")
                 onClicked: PrinterState.checkInkLevels(root.printer.name)
             }
@@ -142,7 +143,9 @@ PrintPlate {
             StyledText {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: Translation.tr("No electronic ink sensor detected on this printer (refillable tank models like EcoTank/MegaTank/Smart Tank are checked visually on the front tanks).")
+                text: root.isDisconnected
+                    ? Translation.tr("Printer is currently disconnected — reconnect via USB or network to read ink levels and telemetry.")
+                    : Translation.tr("No electronic ink sensor detected on this printer (refillable tank models like EcoTank/MegaTank/Smart Tank are checked visually on the front tanks).")
                 color: PrinterStyle.subtext
                 font.family: PrinterStyle.fontMain
                 font.pixelSize: PrinterStyle.typeCaption
