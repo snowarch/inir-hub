@@ -1136,9 +1136,8 @@ QtObject {
     // the highlight is. Over imagery (the lock) the night palette's.
     readonly property color wallpaperTone: root.mono ? root.text : Qt.color(root.highlights.wallpaper ?? root.wallpaperLight)
     readonly property color wallpaperOnMedia: root.mono ? root.mediaInk : Qt.color(root.washiDark?.highlights?.wallpaper ?? root.wallpaperLight)
-    // A wallpaper or theme accent already is the apps' palette.
+    // Sharing is an independent opt-in, including wallpaper and theme accents.
     readonly property bool appsShareAccent: Boolean(root.appearance?.accentForApps ?? true)
-        && !["theme", "wallpaper"].includes(root.accentChoice)
     readonly property color appsAccent: root.baseAccent
     readonly property string auraName: ["off", "subtle", "vivid"].includes(root.appearance?.aura ?? "")
         ? root.appearance.aura : "subtle"

@@ -15,7 +15,7 @@ Singleton {
     id: root
 
     // The solver's version (inir-accel's washi VERSION): a newer solver answers the same request again.
-    readonly property int version: 32
+    readonly property int version: 33
     readonly property string cachePath: `${Directories.stateUserPath}/generated/iris-washi.json`
     readonly property var appearance: Config.options?.iris?.appearance ?? ({})
     readonly property bool followsTheme: String(ThemeService.currentTheme ?? "auto") !== "auto" && Boolean(root.appearance?.followTheme ?? true)
@@ -73,7 +73,7 @@ Singleton {
     // While the apps wear this palette, the Material colours are its own output: the wallpaper's seeds come from the
     // generator's record of them (iris-seeds.json), or "theme" would read back the accent it handed over.
     readonly property bool appsWearPalette: !root.followsTheme && String(ThemeService.currentTheme ?? "auto") === "auto"
-        && Boolean(root.appearance?.materialForApps ?? true)
+        && (Boolean(root.appearance?.materialForApps ?? true) || Boolean(root.appearance?.accentForApps ?? true))
     readonly property var wallpaperSeeds: {
         try { return JSON.parse(root.seedsFile.text()) } catch (e) { return null }
     }
