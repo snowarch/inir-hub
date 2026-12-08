@@ -2603,5 +2603,8 @@
   "The time as text; the Island then rests without its clock.": "以文字显示时间；岛屿将不显示时钟。",
   "Drag a piece here": "将部件拖到这里",
   "1 piece": "1 个部件",
-  "%1 pieces": "%1 个部件"
+  "%1 pieces": "%1 个部件",
+  "Surface finish": "表面效果",
+  "Chromatic": "色彩",
+  "Choose the finish of groups, fields and cards.": "选择分组、字段和卡片的表面效果。"
 }

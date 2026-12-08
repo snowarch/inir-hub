@@ -2603,5 +2603,8 @@
   "The time as text; the Island then rests without its clock.": "Piffissaq allatut; Island nalunaaqutaqanngitsoq qasuersaartarpoq.",
   "Drag a piece here": "Immikkoortoq maanga nusussiuk",
   "1 piece": "Immikkoortoq 1",
-  "%1 pieces": "Immikkoortut %1"
+  "%1 pieces": "Immikkoortut %1",
+  "Surface finish": "Surface finish",
+  "Chromatic": "Chromatic",
+  "Choose the finish of groups, fields and cards.": "Choose the finish of groups, fields and cards."
 }

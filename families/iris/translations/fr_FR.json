@@ -2603,5 +2603,8 @@
   "The time as text; the Island then rests without its clock.": "L'heure en texte ; l'Îlot se repose alors sans son horloge.",
   "Drag a piece here": "Déposez une pièce ici",
   "1 piece": "1 pièce",
-  "%1 pieces": "%1 pièces"
+  "%1 pieces": "%1 pièces",
+  "Surface finish": "Finition des surfaces",
+  "Chromatic": "Chromatique",
+  "Choose the finish of groups, fields and cards.": "Choisissez la finition des groupes, champs et cartes."
 }

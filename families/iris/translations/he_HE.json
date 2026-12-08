@@ -2603,5 +2603,8 @@
   "The time as text; the Island then rests without its clock.": "השעה כטקסט; האיילנד נח אז בלי השעון.",
   "Drag a piece here": "גררו חלק לכאן",
   "1 piece": "חלק אחד",
-  "%1 pieces": "%1 חלקים"
+  "%1 pieces": "%1 חלקים",
+  "Surface finish": "גימור משטחים",
+  "Chromatic": "כרומטי",
+  "Choose the finish of groups, fields and cards.": "בחרו את הגימור של קבוצות, שדות וכרטיסים."
 }

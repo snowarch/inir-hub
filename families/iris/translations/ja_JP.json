@@ -2603,5 +2603,8 @@
   "The time as text; the Island then rests without its clock.": "時刻をテキストで表示。アイランドは時計なしで待機します。",
   "Drag a piece here": "ここにピースをドラッグ",
   "1 piece": "ピース1個",
-  "%1 pieces": "ピース%1個"
+  "%1 pieces": "ピース%1個",
+  "Surface finish": "サーフェスの仕上げ",
+  "Chromatic": "クロマティック",
+  "Choose the finish of groups, fields and cards.": "グループ、フィールド、カードの仕上げを選択します。"
 }

@@ -2603,5 +2603,8 @@
   "The time as text; the Island then rests without its clock.": "समय टेक्स्ट के रूप में; तब द्वीप बिना घड़ी के रहता है।",
   "Drag a piece here": "पीस यहाँ खींचें",
   "1 piece": "1 पीस",
-  "%1 pieces": "%1 पीस"
+  "%1 pieces": "%1 पीस",
+  "Surface finish": "सतह की फिनिश",
+  "Chromatic": "रंगीन",
+  "Choose the finish of groups, fields and cards.": "समूहों, फ़ील्ड और कार्ड की फिनिश चुनें।"
 }

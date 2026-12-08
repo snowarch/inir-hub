@@ -2603,5 +2603,8 @@
   "The time as text; the Island then rests without its clock.": "시간을 텍스트로 표시합니다. 이때 아일랜드는 시계 없이 쉽니다.",
   "Drag a piece here": "여기로 조각을 드래그",
   "1 piece": "조각 1개",
-  "%1 pieces": "조각 %1개"
+  "%1 pieces": "조각 %1개",
+  "Surface finish": "표면 마감",
+  "Chromatic": "색조",
+  "Choose the finish of groups, fields and cards.": "그룹, 필드 및 카드의 마감을 선택합니다."
 }

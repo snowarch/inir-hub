@@ -2603,5 +2603,8 @@
   "The time as text; the Island then rests without its clock.": "Waktu sebagai teks; Pulau lalu diam tanpa jamnya.",
   "Drag a piece here": "Seret bagian ke sini",
   "1 piece": "1 bagian",
-  "%1 pieces": "%1 bagian"
+  "%1 pieces": "%1 bagian",
+  "Surface finish": "Finis permukaan",
+  "Chromatic": "Kromatik",
+  "Choose the finish of groups, fields and cards.": "Pilih finis grup, kolom, dan kartu."
 }

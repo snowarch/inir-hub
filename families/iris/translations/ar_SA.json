@@ -2603,5 +2603,8 @@
   "The time as text; the Island then rests without its clock.": "الوقت كنص؛ وتستقر الجزيرة حينها بلا ساعة.",
   "Drag a piece here": "اسحب قطعة إلى هنا",
   "1 piece": "قطعة واحدة",
-  "%1 pieces": "عدد القطع: %1"
+  "%1 pieces": "عدد القطع: %1",
+  "Surface finish": "تشطيب الأسطح",
+  "Chromatic": "لوني",
+  "Choose the finish of groups, fields and cards.": "اختر تشطيب المجموعات والحقول والبطاقات."
 }

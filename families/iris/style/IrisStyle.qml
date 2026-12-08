@@ -891,15 +891,15 @@ QtObject {
     // On paper a group is a faint well of the ink, the same step the solid ramp takes (washi darkens, it never greys);
     // at night a faint lift of the ink. Sheer over glass and over a textured material (Afterglow, Light leak).
     readonly property color surfaceHigh: root.glassy || root.textured
-        ? root.fillMaterial === "solid" && root.light ? ColorUtils.applyAlpha(root.text, root.fillAlpha(0.06))
+        ? (root.classicFills || root.fillMaterial === "solid") && root.light ? ColorUtils.applyAlpha(root.text, root.fillAlpha(0.06))
             : root.glassy ? root.materialGroup : root.materialRest(0.07, root.fillMaterial)
         : root.tinted(root.surfaceHighOpaque, 0.16)
     readonly property color surfaceHighest: root.glassy || root.textured
-        ? root.fillMaterial === "solid" && root.light ? ColorUtils.applyAlpha(root.text, root.fillAlpha(0.1))
+        ? (root.classicFills || root.fillMaterial === "solid") && root.light ? ColorUtils.applyAlpha(root.text, root.fillAlpha(0.1))
             : root.materialRest(root.light ? 0.1 : 0.12, root.fillMaterial)
         : root.tinted(root.surfaceHighestOpaque, 0.2)
     // What sits raised on a group (a segmented thumb): the brighter step in the dark, a lit plate on paper.
-    readonly property color raised: root.light ? root.materialSheet(root.litLayer, root.glassy ? 0.72 : 1, root.fillMaterial) : root.fillHover
+    readonly property color raised: root.light ? (root.classicFills ? ColorUtils.applyAlpha(root.litLayer, root.glassy ? 0.86 : 1) : root.materialSheet(root.litLayer, root.glassy ? 0.72 : 1, root.fillMaterial)) : root.fillHover
     readonly property color field: root.surfaceHighest
     // Sumi on paper, paper white at night: the paper's own hue, 7:1 on its deepest group.
     readonly property color text: root.role("text", "#f5f5f7")
@@ -1225,6 +1225,11 @@ QtObject {
     readonly property color fillInk: root.afterglow && !root.light
         ? ColorUtils.mix(Qt.color(root.afterglowPalette.light), root.text, 0.5 * root.afterglowAtmosphere)
         : root.tinted(root.role("fillInk", root.text.toString()), 0.22)
+    readonly property string fillStyle: {
+        const value = String(root.glassOptions?.fillStyle ?? "adaptive")
+        return ["classic", "chromatic", "adaptive", "smoked"].includes(value) ? value : "adaptive"
+    }
+    readonly property bool classicFills: root.fillStyle === "classic"
     readonly property string fillMaterial: !root.glassy ? "solid"
         : root.liquidGlass || root.rinLiquid ? "liquid" : root.glassCompositor ? "blur" : "glass"
     readonly property color materialPigment: {
@@ -1238,17 +1243,17 @@ QtObject {
     }
     function materialFill(level: real, material: string): color {
         const alpha = root.fillAlpha(level)
-        if (material === "solid") return ColorUtils.applyAlpha(root.fillInk, alpha)
+        if (material === "solid" || root.classicFills) return ColorUtils.applyAlpha(root.fillInk, alpha)
         const transmission = root.light ? 1.16 : material === "liquid" ? 0.84 : material === "blur" ? 1.16 : 0.94
         return ColorUtils.applyAlpha(root.materialPigment, Math.min(0.5, alpha * transmission))
     }
-    readonly property bool smoked: !root.light && root.fixedRoles.fillInk === undefined
+    readonly property bool smoked: root.fillStyle === "smoked" && !root.light && root.fixedRoles.fillInk === undefined
     readonly property color smokeInk: {
         const [, c, h] = root.oklchOf(root.materialPigment)
         return root.oklch(0.105, root.mono ? 0 : Math.min(0.025, c * 0.35), h)
     }
     readonly property color smokeGroup: {
-        if (!root.smoked || !root.worn) return root.smokeInk
+        if (!root.smoked || !root.worn) return "transparent"
         const grounds = Object.values(root.materialGrounds)
         const [, c, h] = root.oklchOf(root.materialPigment)
         const chroma = root.mono ? 0 : Math.min(0.045, c * 0.55)
@@ -1299,7 +1304,7 @@ QtObject {
     // ladder; never trade away readability or make the body itself more opaque.
     readonly property color materialGroup: {
         const base = root.materialFill(0.07, root.fillMaterial)
-        if (!root.glassy) return base
+        if (!root.glassy || root.classicFills || root.fillStyle === "chromatic") return base
         if (root.smoked) return root.materialRest(0.07, root.fillMaterial)
         const grounds = Object.values(root.materialGrounds)
         const cap = Math.min(root.materialFill(0.12, root.fillMaterial).a, base.a + 0.025)
@@ -1330,10 +1335,10 @@ QtObject {
     }
     readonly property color fillQuiet: {
         const quiet = root.materialRest(0.08, root.fillMaterial)
-        return root.glassy && root.materialGroup.a > quiet.a ? root.materialGroup : quiet
+        return root.glassy && (root.fillStyle === "adaptive" || root.smoked) && root.materialGroup.a > quiet.a ? root.materialGroup : quiet
     }
     readonly property color fill: root.materialRest(0.12, root.fillMaterial)
-    readonly property color quietHover: root.materialFill(0.08, root.fillMaterial)
+    readonly property color quietHover: root.smoked ? root.materialFill(0.08, root.fillMaterial) : root.fillQuiet
     // A plate Design (AIRISU `hover: "plate"`) answers the pointer with an opaque plate of ink laid on the body, clearly
     // above every resting fill and crisp at its cut, never a film the wallpaper shows through; pressed, a step brighter.
     readonly property bool plateHover: IrisDesign.trait("hover") === "plate"
@@ -1594,6 +1599,7 @@ QtObject {
     // Ink's plate is its own paper a step brighter, never white: a white veil read as bleached cards on washi (his 10-30).
     readonly property color formPlate: root.plateStyle === "key" ? root.synthPanel : !root.glassy ? root.readingCard
         : root.ink ? ColorUtils.applyAlpha(ColorUtils.mix(Qt.rgba(1, 1, 1, 1), root.surfaceOpaque, 0.32), 0.82) // iris-literal: paper lift
+        : root.classicFills ? (root.light ? Qt.rgba(1, 1, 1, 0.66) : Qt.rgba(1, 1, 1, 0.055))
         : root.light ? root.materialSheet(root.litLayer, 0.60, root.fillMaterial) : root.materialRest(0.07, root.fillMaterial)
     // A Settings group as an island (his 11-04 22:30, Dynamic Island). The sheet under it is already the Island's black
     // in dark (glass at his 96 % tint read black on black, nest 11-04), so an island lifts off it as iOS's dark cells do
@@ -1601,8 +1607,8 @@ QtObject {
     // appearance) on a soft shadow. Either way the rows on it keep the scheme's ink. Synth's panel keeps its make.
     readonly property color islandPlate: root.plateStyle === "key" ? root.synthPanel
         : root.ink ? root.formPlate
-        : root.light ? (root.glassy ? root.materialSheet(root.litLayer, 0.78, root.fillMaterial) : root.liftOver(root.surfaceHigh, root.surfaceOpaque)) // iris-literal: a light island's plate
-        : root.glassy ? root.materialFill(0.095, root.fillMaterial) : ColorUtils.mix(Qt.rgba(1, 1, 1, 1), root.surfaceOpaque, 0.075) // iris-literal: a dark island's lift (mix weighs its first colour: the other order was 92 % white with glass off)
+        : root.light ? (root.glassy ? (root.classicFills ? Qt.rgba(1, 1, 1, 0.84) : root.materialSheet(root.litLayer, 0.78, root.fillMaterial)) : root.liftOver(root.surfaceHigh, root.surfaceOpaque)) // iris-literal: a light island's plate
+        : root.glassy ? (root.classicFills ? Qt.rgba(1, 1, 1, 0.075) : root.materialFill(0.095, root.fillMaterial)) : ColorUtils.mix(Qt.rgba(1, 1, 1, 1), root.surfaceOpaque, 0.075) // iris-literal: a dark island's lift (mix weighs its first colour: the other order was 92 % white with glass off)
     readonly property color islandShadow: root.light && !root.ink ? Qt.rgba(0, 0, 0, 0.07) : "transparent" // iris-literal: a light island's shadow
     // The Settings island (what a change did and its Undo, a display change waiting for Keep): the Dynamic Island's own
     // black in both schemes, the one live object over the sheet; on a dark sheet it stands a step off the sheet's black
@@ -2082,7 +2088,7 @@ QtObject {
             tokens: { surface: root.surfaceOpaque.toString(), surfaceHigh: root.surfaceHigh.toString(), accent: root.accent.toString(),
                 highlight: root.secondaryAccent.toString(), text: root.text.toString(), textSecondary: root.textSecondary.toString(),
                 fill: root.fill.toString(), fillQuiet: root.fillQuiet.toString(), fillHover: root.fillHover.toString(),
-                fillActive: root.fillActive.toString(), materialPigment: root.materialPigment.toString(), smokeGroup: root.smokeGroup.toString(), fillMaterial: root.fillMaterial,
+                fillActive: root.fillActive.toString(), materialPigment: root.materialPigment.toString(), smokeGroup: root.smokeGroup.toString(), fillMaterial: root.fillMaterial, fillStyle: root.fillStyle,
                 border: root.border.toString(), hairline: root.hairline.toString(), readingCard: root.readingCard.toString(), appsSurface: root.appsSurface.toString(),
                 appsAccent: root.appsShareAccent ? root.appsAccent.toString() : "" }
         }

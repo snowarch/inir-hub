@@ -2603,5 +2603,8 @@
   "The time as text; the Island then rests without its clock.": "Saat metin olarak; Ada bu durumda saatsiz dinlenir.",
   "Drag a piece here": "Parçayı buraya sürükle",
   "1 piece": "1 parça",
-  "%1 pieces": "%1 parça"
+  "%1 pieces": "%1 parça",
+  "Surface finish": "Yüzey görünümü",
+  "Chromatic": "Kromatik",
+  "Choose the finish of groups, fields and cards.": "Grupların, alanların ve kartların görünümünü seçin."
 }

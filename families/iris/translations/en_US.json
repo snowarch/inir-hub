@@ -2603,5 +2603,8 @@
   "The time as text; the Island then rests without its clock.": "The time as text; the Island then rests without its clock.",
   "Drag a piece here": "Drag a piece here",
   "1 piece": "1 piece",
-  "%1 pieces": "%1 pieces"
+  "%1 pieces": "%1 pieces",
+  "Surface finish": "Surface finish",
+  "Chromatic": "Chromatic",
+  "Choose the finish of groups, fields and cards.": "Choose the finish of groups, fields and cards."
 }

@@ -2603,5 +2603,8 @@
   "The time as text; the Island then rests without its clock.": "Час текстом; Острів тоді відпочиває без годинника.",
   "Drag a piece here": "Перетягніть деталь сюди",
   "1 piece": "1 деталь",
-  "%1 pieces": "Деталей: %1"
+  "%1 pieces": "Деталей: %1",
+  "Surface finish": "Оздоблення поверхонь",
+  "Chromatic": "Хроматичне",
+  "Choose the finish of groups, fields and cards.": "Виберіть оздоблення груп, полів і карток."
 }

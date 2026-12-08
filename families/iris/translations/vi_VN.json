@@ -2603,5 +2603,8 @@
   "The time as text; the Island then rests without its clock.": "Giờ dạng chữ; khi đó Đảo nghỉ mà không có đồng hồ.",
   "Drag a piece here": "Kéo một mảnh vào đây",
   "1 piece": "1 mảnh",
-  "%1 pieces": "%1 mảnh"
+  "%1 pieces": "%1 mảnh",
+  "Surface finish": "Hoàn thiện bề mặt",
+  "Chromatic": "Sắc màu",
+  "Choose the finish of groups, fields and cards.": "Chọn kiểu bề mặt cho nhóm, trường và thẻ."
 }
