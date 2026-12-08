@@ -2480,7 +2480,9 @@ QtObject {
     function quickActions(): var {
         const out = []
         for (const spec of root.settings) {
-            if (!spec.path || !root.shown(spec)) continue
+            // Only actionable rows need visibility checks and translated metadata here.
+            const actionable = spec.kind === "switch" || (spec.kind === "choice" && (spec.widgetDesign || spec.path === "iris.widgets.tint"))
+            if (!spec.path || !actionable || !root.shown(spec)) continue
             const section = root.sectionById(String(spec.section ?? ""))
             const place = Translation.tr(section.title) + (spec.group ? " › " + Translation.tr(String(spec.group)) : "")
             const words = [spec.label, spec.group ?? "", section.title].concat(spec.keywords ?? []).join(" ")
@@ -2491,7 +2493,7 @@ QtObject {
                     area: section.id, areaName: Translation.tr(section.title),
                     words: words, priority: first >= 0 ? first : 100, isOn: () => spec.invert ? !Boolean(root.currentValue(spec)) : Boolean(root.currentValue(spec)),
                     run: () => root.commit(spec, !Boolean(root.currentValue(spec))) })
-            } else if (spec.kind === "choice" && (spec.widgetDesign || spec.path === "iris.widgets.tint")) {
+            } else {
                 for (const choice of root.choicesOf(spec))
                     out.push({ id: "set:" + spec.path + "=" + choice.value, name: Translation.tr(spec.quickName ?? spec.label) + ": " + Translation.tr(choice.label),
                         english: (spec.quickName ?? spec.label) + " " + choice.label, area: section.id, areaName: Translation.tr(section.title), detail: place, icon: String(choice.glyph ?? icon), tint: section.tint, words: words + " " + choice.label, priority: 50, pick: true,
@@ -2635,7 +2637,10 @@ QtObject {
             const order = root.groupOrder[section] ?? []
             const rank = spec => { const at = order.indexOf(String(spec.group ?? "")); return at < 0 ? order.length : at }
             const lookRank = spec => spec.trail ? 2 : String(spec.path ?? "").startsWith("iris.appearance.surfaces.") ? 1 : 0
-            own.map((spec, at) => ({ spec: spec, at: at })).sort((a, b) => rank(a.spec) - rank(b.spec) || lookRank(a.spec) - lookRank(b.spec) || a.at - b.at).forEach(item => out.push(item.spec))
+            // The registry is rebuilt synchronously. Compute sort keys once per row,
+            // rather than reading strings and scanning group order on each comparison.
+            own.map((spec, at) => ({ spec: spec, at: at, rank: rank(spec), look: lookRank(spec) }))
+                .sort((a, b) => a.rank - b.rank || a.look - b.look || a.at - b.at).forEach(item => out.push(item.spec))
         }
         // A row's key is what it is, not where it falls: keyed by index, one row more or less above shifted every key
         // and every page rebuilt all its rows on a write (tiles went blank while they came back, 10-25).
