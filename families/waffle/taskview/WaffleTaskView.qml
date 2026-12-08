@@ -24,16 +24,23 @@ Scope {
         WaffleState.openTaskView("")
     }
 
+    // Keep the surface only while its existing exit fade is visible. Input is
+    // released as soon as the intent closes, not when the animation finishes.
+    property bool lingering: false
     Loader {
         id: panelLoader
-        active: WaffleState.taskViewOpen
+        active: WaffleState.taskViewOpen || root.lingering
+        onLoaded: root.lingering = WaffleState.taskViewOpen
         sourceComponent: PanelWindow {
             id: panelWindow
             screen: Quickshell.screens.find(s => s.name === WaffleState.taskViewOutput) ?? GlobalStates.focusedScreen
             exclusiveZone: 0
             WlrLayershell.namespace: "quickshell:wTaskView"
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: PolkitService.active ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
+            WlrLayershell.keyboardFocus: PolkitService.active || !WaffleState.taskViewOpen
+                ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
+            mask: WaffleState.taskViewOpen ? null : emptyRegion
+            Region { id: emptyRegion }
             color: "transparent"
 
             anchors {
@@ -65,6 +72,7 @@ Scope {
             // Click outside to close - but not during drag
             MouseArea {
                 anchors.fill: parent
+                enabled: WaffleState.taskViewOpen
                 acceptedButtons: Qt.LeftButton
                 z: -1  // Below everything so workspace clicks work
                 onClicked: mouse => {
@@ -89,6 +97,34 @@ Scope {
                         opacity = 1
                         contentScale.xScale = contentScale.yScale = 1
                     }
+                }
+
+                Connections {
+                    target: WaffleState
+                    function onTaskViewOpenChanged(): void {
+                        if (WaffleState.taskViewOpen) {
+                            stripExitAnim.stop()
+                            if (Looks.transition.enabled) stripEntryAnim.restart()
+                            else {
+                                blurStrip.opacity = 1
+                                contentScale.xScale = contentScale.yScale = 1
+                            }
+                        } else {
+                            stripEntryAnim.stop()
+                            if (Looks.transition.enabled) stripExitAnim.restart()
+                            else root.lingering = false
+                        }
+                    }
+                }
+                NumberAnimation {
+                    id: stripExitAnim
+                    target: blurStrip
+                    property: "opacity"
+                    to: 0
+                    duration: Looks.transition.duration.medium
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Looks.transition.easing.bezierCurve.decelerate
+                    onFinished: if (!WaffleState.taskViewOpen) root.lingering = false
                 }
 
                 ParallelAnimation {
@@ -140,7 +176,8 @@ Scope {
                 outputScreen: panelWindow.screen
                 anchors.centerIn: blurStrip
                 transform: Scale { id: contentScale; origin.x: content.width / 2; origin.y: content.height / 2; xScale: 0.96; yScale: 0.96 }
-                focus: true
+                enabled: WaffleState.taskViewOpen
+                focus: WaffleState.taskViewOpen
                 onClosed: WaffleState.taskViewOpen = false
                 
                 Keys.onEscapePressed: WaffleState.taskViewOpen = false
