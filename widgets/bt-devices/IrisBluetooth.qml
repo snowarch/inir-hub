@@ -33,36 +33,47 @@ Item {
         width: root.width - 2 * x
         spacing: Math.round(8 * root.d)
 
-        // What you wear: only while a headset is connected.
-        RowLayout {
+        // What you wear: only while a headset is connected. A click disconnects it, like its row would.
+        IrisButton {
             visible: !!root.worn
             Layout.fillWidth: true
-            spacing: Math.round(12 * root.d)
-            BtRing {
-                Layout.preferredWidth: Math.round(40 * root.d)
-                Layout.preferredHeight: Math.round(40 * root.d)
-                glyph: BluetoothStatus.iconForDevice(root.worn)
-                level: root.level
-                ink: root.ink
-                track: IrisStyle.trackOf(IrisStyle.text)
-                stroke: Math.max(2, 2.2 * root.d)
-            }
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 0
-                IrisText {
-                    Layout.fillWidth: true
-                    text: root.worn?.name ?? ""
-                    elide: Text.ElideRight
-                    font.weight: IrisStyle.weight(Font.DemiBold)
+            quiet: true
+            implicitHeight: header.implicitHeight + 2 * Math.round(6 * root.d)
+            buttonRadius: IrisStyle.radiusTile
+            Accessible.name: String(root.worn?.name ?? "") + ", " + BtState.status(root.worn)
+            onClicked: BtState.toggle(root.worn)
+            RowLayout {
+                id: header
+                anchors.fill: parent
+                anchors.leftMargin: Math.round(6 * root.d)
+                anchors.rightMargin: Math.round(10 * root.d)
+                spacing: Math.round(12 * root.d)
+                BtRing {
+                    Layout.preferredWidth: Math.round(40 * root.d)
+                    Layout.preferredHeight: Math.round(40 * root.d)
+                    glyph: BluetoothStatus.iconForDevice(root.worn)
+                    level: root.level
+                    ink: root.ink
+                    track: IrisStyle.trackOf(IrisStyle.text)
+                    stroke: Math.max(2, 2.2 * root.d)
                 }
-                IrisText {
+                ColumnLayout {
                     Layout.fillWidth: true
-                    role: IrisText.Meta
-                    color: IrisStyle.textSecondary
-                    text: root.level >= 0 ? Translation.tr("%1% · %2").arg(root.level).arg(BtState.status(root.worn))
-                        : BtState.status(root.worn)
-                    elide: Text.ElideRight
+                    spacing: 0
+                    IrisText {
+                        Layout.fillWidth: true
+                        text: root.worn?.name ?? ""
+                        elide: Text.ElideRight
+                        font.weight: IrisStyle.weight(Font.DemiBold)
+                    }
+                    IrisText {
+                        Layout.fillWidth: true
+                        role: IrisText.Meta
+                        color: IrisStyle.textSecondary
+                        text: root.level >= 0 ? Translation.tr("%1% · %2").arg(root.level).arg(BtState.status(root.worn))
+                            : BtState.status(root.worn)
+                        elide: Text.ElideRight
+                    }
                 }
             }
         }
