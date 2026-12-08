@@ -23,8 +23,10 @@ Item {
     readonly property real d: IrisStyle.density
     readonly property var worn: BtState.wornDevice
     // The header keeps showing a headset you just disconnected, dimmed, for the few seconds "Reconnect" lasts.
-    readonly property var lead: root.worn ?? (BtState.dropped && !BtState.dropped.connected ? BtState.dropped : null)
-    readonly property bool leadDropped: !!root.lead && !root.lead.connected
+    // It shows as disconnected from the click on, before Bluetooth has finished the disconnect.
+    readonly property var lead: BtState.dropped ?? root.worn
+    readonly property bool leadDropped: !!root.lead && root.lead === BtState.dropped
+    readonly property bool leadBusy: root.leadDropped && !!BtState.job(root.lead)
     readonly property int level: root.leadDropped ? -1 : BtState.battery(root.lead)
     readonly property color ink: root.level >= 0 && root.level <= 20 ? IrisStyle.danger : IrisStyle.text
     readonly property bool soundAway: !root.leadDropped && BtState.soundElsewhere(root.lead)
@@ -61,7 +63,7 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Math.round(12 * root.d)
-                    opacity: root.leadDropped ? 0.45 : 1
+                    opacity: root.leadDropped && !root.leadBusy ? 0.45 : 1
                     Behavior on opacity { NumberAnimation { duration: root.ease } }
                     BtRing {
                         Layout.preferredWidth: Math.round(40 * root.d)
@@ -85,8 +87,10 @@ Item {
                         IrisText {
                             Layout.fillWidth: true
                             role: IrisText.Meta
-                            color: root.level >= 0 && root.level <= 20 ? IrisStyle.danger : IrisStyle.textSecondary
-                            text: root.leadDropped ? Translation.tr("Disconnected")
+                            color: BtState.job(root.lead)?.phase === "failed" || (root.level >= 0 && root.level <= 20)
+                                ? IrisStyle.danger : IrisStyle.textSecondary
+                            text: root.leadBusy ? BtState.status(root.lead)
+                                : root.leadDropped ? Translation.tr("Disconnected")
                                 : root.level >= 0 ? Translation.tr("%1% battery").arg(root.level)
                                 : Translation.tr("Connected")
                             elide: Text.ElideRight
@@ -99,6 +103,7 @@ Item {
                     selected: root.leadDropped
                     Accessible.name: root.leadDropped ? Translation.tr("Reconnect %1").arg(String(root.lead?.name ?? ""))
                         : Translation.tr("Disconnect %1").arg(String(root.lead?.name ?? ""))
+                    enabled: BtState.job(root.lead)?.phase !== "connecting"
                     onClicked: root.leadDropped ? BtState.reconnect() : BtState.toggle(root.lead)
                 }
             }

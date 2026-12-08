@@ -96,13 +96,17 @@ Singleton {
     // The headset you just disconnected, for a few seconds: the face keeps its place, dimmed, with a way back.
     property var dropped: null
     Timer { id: dropTimer; interval: 4000; onTriggered: root.dropped = null }
+    // It stays in the header while it connects; a connect clears it, a failure gives it the usual few seconds. A click
+    // that comes while the disconnect is still going waits for it to end, then connects.
     function reconnect(): void {
         const device = root.dropped
-        root.dropped = null
         dropTimer.stop()
-        if (device && !device.connected) root.toggle(device)
+        if (!device || !root.installed) { root.dropped = null; return }
+        const now = Date.now()
+        root.setJob(String(device.address), { phase: "connecting", attempt: 1, since: now + root.retryGapMs,
+            fireAt: device.connected ? now + root.retryGapMs : 0 })
+        if (!device.connected) device.connect()
     }
-
     function toggle(device): void {
         if (!device || !root.installed) return
         if (device.connected) {
@@ -136,14 +140,24 @@ Singleton {
                 if (job.phase !== "connecting") continue
                 const device = root.paired.find(each => String(each.address) === address)
                 if (!device) { root.setJob(address, null); continue }
-                if (device.connected) continue
+                if (device.connected && job.fireAt === 0) continue
                 if (job.fireAt > 0 && now >= job.fireAt) {
+                    // A reconnect that came while the disconnect was still going: wait for it, but not for ever.
+                    if (device.connected) {
+                        if (now - job.since > root.attemptMs) { root.setJob(address, null); if (root.dropped === device) root.dropped = null }
+                        else root.setJob(address, Object.assign({}, job, { fireAt: now + 500 }))
+                        continue
+                    }
                     root.setJob(address, Object.assign({}, job, { fireAt: 0 }))
                     device.connect()
                     continue
                 }
                 if (now - job.since < root.attemptMs) continue
-                if (job.attempt >= root.attemptsFor(device)) { root.setJob(address, { phase: "failed", attempt: job.attempt, since: now }); continue }
+                if (job.attempt >= root.attemptsFor(device)) {
+                    root.setJob(address, { phase: "failed", attempt: job.attempt, since: now })
+                    if (root.dropped === device) dropTimer.restart()
+                    continue
+                }
                 root.setJob(address, { phase: "connecting", attempt: job.attempt + 1, since: now + root.retryGapMs, fireAt: now + root.retryGapMs })
             }
         }
