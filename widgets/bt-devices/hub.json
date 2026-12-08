@@ -1,0 +1,21 @@
+{
+    "$schema": "../../schema/hub.schema.json",
+    "version": "1.0.0",
+    "summary": "Your headset's battery, one-click connect that retries, sound that follows",
+    "description": "The headset you wear comes first, with its battery as a ring, then every paired device one click away. A connect tries again before it gives up, the sound moves to a headset as it connects (with Undo), and the list tells you when the sound plays somewhere else. Notices at 20 % and 10 % battery.",
+    "authors": [
+        "lothesito"
+    ],
+    "license": "MIT",
+    "tags": [
+        "bluetooth",
+        "headphones",
+        "battery",
+        "audio"
+    ],
+    "permissions": [
+        "process"
+    ],
+    "minInir": "2.33.0",
+    "preview": "preview.webp"
+}
