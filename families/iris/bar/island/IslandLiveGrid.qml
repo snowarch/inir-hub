@@ -209,7 +209,7 @@ GridLayout {
             tint: IrisStyle.danger
             Accessible.name: Translation.tr("Stop")
             onClicked: {
-                Quickshell.execDetached([Directories.recordScriptPath, "--stop"])
+                Quickshell.execDetached((Directories.recordCommand ?? [Directories.recordScriptPath]).concat(["--stop"]))
                 RecorderStatus.scheduleQuickCheck()
             }
         }

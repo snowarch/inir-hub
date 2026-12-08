@@ -281,7 +281,7 @@ WSettingsPage {
     Process {
         id: recordingCapabilityProbe
         running: true
-        command: [Directories.recordScriptPath, "--probe-capabilities"]
+        command: (Directories.recordCommand ?? [Directories.recordScriptPath]).concat(["--probe-capabilities"])
         stdout: StdioCollector {
             id: recordingCapabilityCollector
             onStreamFinished: root.updateRecordingCapabilities(recordingCapabilityCollector.text)

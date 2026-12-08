@@ -61,7 +61,7 @@ Item {
                     anchors.fill: parent
 
                     onClicked: {
-                        const args = [Directories.recordScriptPath]
+                        const args = (Directories.recordCommand ?? [Directories.recordScriptPath]).slice()
                         if (recordButtonWrapper.isRecording)
                             args.push("--stop")
                         else

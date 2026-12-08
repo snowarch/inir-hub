@@ -60,7 +60,7 @@ PillSurface {
     }
 
     function start(fullscreen) {
-        const args = ["bash", Directories.recordScriptPath];
+        const args = (Directories.recordCommand ?? [Directories.recordScriptPath]).slice();
         if (fullscreen)
             args.push("--fullscreen");
         if (root.withSound)
@@ -73,7 +73,7 @@ PillSurface {
     }
 
     function stop() {
-        Quickshell.execDetached(["bash", Directories.recordScriptPath, "--stop"]);
+        Quickshell.execDetached((Directories.recordCommand ?? [Directories.recordScriptPath]).concat(["--stop"]));
         RecorderStatus.scheduleQuickCheck();
     }
 

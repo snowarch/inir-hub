@@ -411,7 +411,7 @@ Item {
             if (!ctl.ready || root.editing) return
             if (ctl.moduleId === "devices") { root.picker = root.picker === "devices" ? "" : "devices"; return }
             if (ctl.moduleId === "record") {
-                const args = ["bash", Directories.recordScriptPath]
+                const args = (Directories.recordCommand ?? [Directories.recordScriptPath]).slice()
                 args.push(...(ctl.recording ? ["--stop"] : ["--fullscreen", "--sound"]))
                 Quickshell.execDetached(args)
                 RecorderStatus.scheduleQuickCheck()
