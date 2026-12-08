@@ -399,7 +399,14 @@ Singleton {
     // anywhere in the shell, Prism closed or not, and on every wheel notch (11-07).
     property bool watching: false
     property var changes: []
-    function refreshChanges(): void { root.changes = root.rows.filter(row => root.changed(row)) }
+    function refreshChanges(): void {
+        const next = root.rows.filter(row => root.changed(row))
+        const previous = root.changes
+        // Rows are replaced when their registry changes. Compare references,
+        // not keys: an updated row must reach its consumers even at the same path.
+        if (next.length === previous.length && next.every((row, i) => row === previous[i])) return
+        root.changes = next
+    }
     // Each visit reads the compositor's own settings again (windows, input, screens): they change outside the shell.
     onWatchingChanged: {
         if (root.watching) { CompositorConfig.ensure(); root.refreshChanges() }
