@@ -30,6 +30,12 @@ QtObject {
         return out
     }
     function same(a: var, b: var): bool {
+        // Typed switches, sliders and choices are already JSON scalar values.
+        // Keep the structural comparison for lists, QML objects and exotic
+        // values (including nonfinite numbers, serialized as null).
+        if (a === b) return true
+        const scalar = v => v === null || v === undefined || typeof v === "string" || typeof v === "boolean" || typeof v === "number" && Number.isFinite(v)
+        if (scalar(a) && scalar(b)) return false
         return JSON.stringify(root.plain(a)) === JSON.stringify(root.plain(b))
     }
     // The layout in use named in the shell's language, as the drawn keyboard read it; its card's chip says it (the
