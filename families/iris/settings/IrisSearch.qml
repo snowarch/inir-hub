@@ -319,12 +319,18 @@ Singleton {
         }
         return out
     }
-    // Rebuilt once per config revision, and only when someone searches.
-    readonly property var cache: ({ revision: -1, entries: [] })
+    // Translations finish loading asynchronously after a config write. A
+    // search made during that load must not pin the old language in the cache.
+    readonly property var cache: ({ revision: -1, translations: null, settings: null, entries: [] })
     function entries(): var {
-        if (root.cache.revision !== Config.revision || root.cache.entries.length === 0) {
+        const translations = Translation.activeTranslations
+        const settings = IrisOptions.settings
+        if (root.cache.revision !== Config.revision || root.cache.translations !== translations
+            || root.cache.settings !== settings || root.cache.entries.length === 0) {
             root.cache.entries = root.build()
             root.cache.revision = Config.revision
+            root.cache.translations = translations
+            root.cache.settings = settings
         }
         return root.cache.entries
     }
