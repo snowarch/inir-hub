@@ -80,7 +80,7 @@ Singleton {
     // The bar that rows pass under (the strip): denser glass, so what scrolls beneath it never reads through.
     readonly property color bar: root.glass ? ColorUtils.applyAlpha(root.canvas, Math.min(0.94, root.veil + 0.3)) : root.raised
     readonly property color line: root.light ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.065) // iris-literal: Prism's own fills and scrims, scheme-aware above
-    readonly property color fill: root.glass ? IrisStyle.materialFill(root.light ? 0.045 : 0.055, root.fillMaterial)
+    readonly property color fill: root.glass ? IrisStyle.materialRest(root.light ? 0.045 : 0.055, root.fillMaterial)
         : root.light ? Qt.rgba(0, 0, 0, 0.045) : Qt.rgba(1, 1, 1, 0.055) // iris-literal: Prism's own fills and scrims, scheme-aware above
     readonly property color fillHover: root.glass ? IrisStyle.materialFill(root.light ? 0.075 : 0.09, root.fillMaterial)
         : root.light ? Qt.rgba(0, 0, 0, 0.075) : Qt.rgba(1, 1, 1, 0.09) // iris-literal: Prism's own fills and scrims, scheme-aware above

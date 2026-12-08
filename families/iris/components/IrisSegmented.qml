@@ -242,7 +242,7 @@ Rectangle {
                 anchors.fill: parent
                 radius: thumb.radius
                 // Under a skin the hover and the focus are the skin's to draw.
-                color: !segment.selected && segment.containsMouse && !root.skinned ? IrisStyle.fillQuiet : "transparent"
+                color: !segment.selected && segment.containsMouse && !root.skinned ? IrisStyle.quietHover : "transparent"
                 border.width: segment.activeFocus && !root.skinned ? 1 : 0
                 border.color: root.nothing ? IrisStyle.text : IrisStyle.appleAccent
                 Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }

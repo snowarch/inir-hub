@@ -1605,7 +1605,7 @@ Item {
             radius: sectionRow.washRadius
             color: sectionRow.selected && !sectionRow.travels ? (IrisStyle.plateSelection ? IrisStyle.selectionFill : "transparent")
                 : sectionRow.selected ? "transparent"
-                : sectionRow.containsMouse ? IrisStyle.fillQuiet : "transparent"
+                : sectionRow.containsMouse ? IrisStyle.quietHover : "transparent"
             Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
             Rectangle {
                 anchors.fill: parent

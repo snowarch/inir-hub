@@ -489,7 +489,7 @@ Item {
                             width: Math.min(parent.width, (figure.editing ? parent.width : figureText.contentWidth)) + Math.round(12 * root.d)
                             height: parent.height
                             radius: IrisStyle.radiusChip
-                            color: figure.editing ? IrisStyle.fill : figureHover.hovered ? IrisStyle.fillQuiet : "transparent"
+                            color: figure.editing ? IrisStyle.fill : figureHover.hovered ? IrisStyle.quietHover : "transparent"
                             border.width: figure.editing ? 1 : 0
                             border.color: IrisStyle.tintBorder(IrisStyle.accent)
                             Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }

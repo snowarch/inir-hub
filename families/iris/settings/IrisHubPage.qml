@@ -660,7 +660,7 @@ Flickable {
         Rectangle {
             anchors.fill: parent
             radius: root.rowRadius
-            color: rowHover.hovered ? IrisStyle.fillQuiet : "transparent"
+            color: rowHover.hovered ? IrisStyle.quietHover : "transparent"
             Behavior on color {
                 enabled: IrisStyle.motionEnabled
                 ColorAnimation { duration: IrisStyle.duration(110) }

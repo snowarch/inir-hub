@@ -232,7 +232,7 @@ Flickable {
                         anchors.fill: parent
                         anchors.margins: 3 * root.d
                         radius: IrisStyle.radiusRow
-                        color: addHeader.containsMouse ? IrisStyle.fillQuiet : "transparent"
+                        color: addHeader.containsMouse ? IrisStyle.quietHover : "transparent"
                     }
                     MaterialSymbol {
                         anchors.left: parent.left
@@ -296,7 +296,7 @@ Flickable {
                     anchors.fill: parent
                     anchors.margins: 3 * root.d
                     radius: IrisStyle.radiusRow
-                    color: header.containsMouse ? IrisStyle.fillQuiet : "transparent"
+                    color: header.containsMouse ? IrisStyle.quietHover : "transparent"
                     Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
                 }
                 IrisSquircle {
