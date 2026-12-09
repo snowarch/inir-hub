@@ -13,6 +13,7 @@ WSettingsRow {
     property int to: 100
     property int stepSize: 1
     property string suffix: ""
+    property string specialValueText: ""
     
     control: Component {
         RowLayout {
@@ -65,7 +66,7 @@ WSettingsRow {
                 WText {
                     id: valueText
                     anchors.centerIn: parent
-                    text: root.value + root.suffix
+                    text: root.value === root.from && root.specialValueText ? root.specialValueText : root.value + root.suffix
                     font.pixelSize: Looks.settings.body
                     font.family: Looks.font.family.ui
                     font.weight: Looks.font.weight.strong

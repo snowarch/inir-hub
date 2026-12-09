@@ -498,7 +498,6 @@
   "Discord, Slack, Spotify": "Discord, Slack, Spotify",
   "Fill opacity for shared wave visualizers": "Непрозрачность заливки общих волновых визуализаторов",
   "Hide the main wallpaper while a fullscreen window is active. The Task View backdrop stays available.": "Скрывать основное фоновое изображение при активном полноэкранном окне. Фон представления задач останется доступен.",
-  "How long the wallpaper transition takes": "Длительность перехода между фоновыми изображениями",
   "Kira is an optional download. Run `inir setup extras` and choose Install mascot pack. The controls below become available after the download finishes.": "Kira загружается отдельно. Выполните `inir setup extras` и выберите Install mascot pack. Параметры ниже станут доступны после завершения загрузки.",
   "Leave empty to use Pictures/Screenshots": "Оставьте пустым, чтобы использовать Pictures/Screenshots",
   "Live palette for internal visualizers and standalone cava": "Динамическая палитра внутренних визуализаторов и автономного cava",

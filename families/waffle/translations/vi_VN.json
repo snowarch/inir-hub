@@ -498,7 +498,6 @@
   "Discord, Slack, Spotify": "Discord, Slack, Spotify",
   "Fill opacity for shared wave visualizers": "Độ mờ nền của các trình trực quan hóa dạng sóng dùng chung",
   "Hide the main wallpaper while a fullscreen window is active. The Task View backdrop stays available.": "Ẩn hình nền chính khi có cửa sổ toàn màn hình. Phông nền Chế độ xem tác vụ vẫn khả dụng.",
-  "How long the wallpaper transition takes": "Thời lượng chuyển hình nền",
   "Kira is an optional download. Run `inir setup extras` and choose Install mascot pack. The controls below become available after the download finishes.": "Kira là gói tải xuống tùy chọn. Chạy `inir setup extras` và chọn Cài đặt gói linh vật. Các điều khiển bên dưới sẽ khả dụng sau khi tải xong.",
   "Leave empty to use Pictures/Screenshots": "Để trống để dùng Pictures/Screenshots",
   "Live palette for internal visualizers and standalone cava": "Bảng màu trực tiếp cho trình trực quan hóa tích hợp và cava độc lập",

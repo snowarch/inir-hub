@@ -30,7 +30,7 @@ Variants {
         readonly property string fillMode: Wallpapers.fillMode
         readonly property bool spanning: panel.fillMode === "span"
         readonly property bool transitions: Config.options?.background?.transition?.enable ?? true
-        readonly property int transitionMs: panel.transitions ? Appearance.calcEffectiveDuration(Config.options?.background?.transition?.duration ?? 800) : 0
+        readonly property int transitionMs: panel.transitions ? Wallpapers.transitionMs : 0
         // Shader transitions are drawn by the shell: while one is chosen it owns the picture.
         readonly property bool externalWallpaper: AwwwBackend.supportsVisibleMainWallpaper(
             panel.configuredPath, panel.fillMode, false, false, panel.monitorName)
@@ -73,15 +73,16 @@ Variants {
                 onTransitionFinished: glyphs.pictureInvalidated()
                 anchors.fill: parent
                 // The picture a video replaces stays until the video has something to show.
-                readonly property bool needed: !panel.externalWallpaper && !(panel.video && player.opacity === 1)
+                readonly property bool needed: handoff.busy || (!panel.externalWallpaper && !(panel.video && player.opacity === 1))
                 visible: needed
+                z: handoff.busy && !handoff.fromVideo ? 1 : 0
                 // Decoded at the size it is drawn; tile and center draw the picture at its own size.
                 sourceSize: panel.fillMode === "tile" || panel.fillMode === "center" ? Qt.size(0, 0)
                     : glyphs.item?.readSize ?? Qt.size(canvas.width * (panel.screen?.devicePixelRatio ?? 1), canvas.height * (panel.screen?.devicePixelRatio ?? 1))
-                source: needed && !(glyphs.active && glyphs.ownSubject) ? panel.previewPath : ""
-                hold: panel.video
+                source: needed && !(glyphs.active && glyphs.ownSubject) ? handoff.stillPath : ""
+                hold: handoff.busy ? !handoff.fromVideo : panel.video
                 fillMode: Wallpapers.imageFillFor(panel.fillMode)
-                enableTransitions: panel.transitions
+                enableTransitions: panel.transitions && !handoff.busy
             }
 
             AnimatedImage {
@@ -103,14 +104,15 @@ Variants {
                 id: player
                 anchors.fill: parent
                 publishOutput: panel.monitorName
-                visible: opacity > 0
+                visible: opacity > 0 || handoff.busy
+                z: handoff.busy && handoff.fromVideo ? 1 : 0
                 opacity: player.presents ? 1 : 0
-                Behavior on opacity { animation: NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
-                source: panel.video && !(glyphs.active && glyphs.ownSubject) ? panel.previewPath : ""
-                linger: panel.transitionMs + 450
+                Behavior on opacity { enabled: !handoff.managed; animation: NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                source: !(glyphs.active && glyphs.ownSubject) ? handoff.videoPath : ""
+                linger: handoff.managed ? 0 : panel.transitionMs + 450
                 fillMode: Wallpapers.videoFillFor(panel.fillMode)
                 enableTransitions: panel.transitions
-                transitionBaseDuration: Config.options?.background?.transition?.duration ?? 800
+                transitionBaseDuration: Wallpapers.configuredTransitionDuration
                 shouldPlay: panel.motion && !(glyphs.active && glyphs.ownSubject)
                 decodeHeight: glyphs.item?.videoReadHeight ?? -1
                 decodeFps: glyphs.item?.readFps ?? 0
@@ -120,13 +122,23 @@ Variants {
                 onFrameShown: glyphs.item?.pictureFrame()
                 onPresentationChanged: glyphs.pictureInvalidated()
             }
+            WallpaperMediaHandoff {
+                id: handoff
+                anchors.fill: parent
+                path: panel.previewPath
+                available: !panel.externalWallpaper && !(glyphs.active && glyphs.ownSubject)
+                still: stillWallpaper
+                video: player
+                captureHeight: glyphs.item?.videoReadHeight ?? 0
+                onVisualTransitionChanged: glyphs.pictureInvalidated()
+            }
         }
 
         WallpaperGlyphs {
             id: glyphs
             publishPhase: true
             live: panel.motion
-            pictureTransitioning: stillWallpaper.visualTransition || player.visualTransition
+            pictureTransitioning: handoff.visualTransition || stillWallpaper.visualTransition || player.visualTransition
             framed: (panel.video && player.shouldPlay) || (panel.gif && gif.playing)
             anchors.fill: canvas
             picture: panel.previewPath.length > 0 ? canvas : null

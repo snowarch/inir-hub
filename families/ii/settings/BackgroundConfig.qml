@@ -1378,6 +1378,9 @@ ContentPage {
                             case "photoCutout":  return Translation.tr("Editorial cutout with layered colour and a photographic reveal.")
                             case "cropRelay":    return Translation.tr("Moving photographic crops carry the new image across the screen.")
                             case "softWarp":     return Translation.tr("A subtle fluid distortion blends both wallpapers.")
+                            case "slatTurn":     return Translation.tr("Spinning Slats")
+                            case "sunlitArcade": return Translation.tr("Sunlit Arcade")
+                            case "paperHeart":   return Translation.tr("Paper Heart")
                             case "shaderRandom": return Translation.tr("Chooses a different internal shader for each wallpaper change.")
                             }
                         }
@@ -1449,7 +1452,10 @@ ContentPage {
                             { displayName: Translation.tr("Sumi Wash"), icon: "ink_highlighter", value: "inirInk" },
                             { displayName: Translation.tr("Photo Cutout"), icon: "photo_filter", value: "photoCutout" },
                             { displayName: Translation.tr("Crop Relay"), icon: "crop", value: "cropRelay" },
-                            { displayName: Translation.tr("Soft Warp"), icon: "water", value: "softWarp" }
+                            { displayName: Translation.tr("Soft Warp"), icon: "water", value: "softWarp" },
+                            { displayName: Translation.tr("Spinning Slats"), icon: "view_column_2", value: "slatTurn" },
+                            { displayName: Translation.tr("Sunlit Arcade"), icon: "view_in_ar", value: "sunlitArcade" },
+                            { displayName: Translation.tr("Paper Heart"), icon: "favorite", value: "paperHeart" }
                         ] },
                         { name: Translation.tr("Random"), options: [
                             { displayName: Translation.tr("Random"), icon: "casino", value: "random" },
@@ -1542,15 +1548,16 @@ ContentPage {
                 }
                 icon: "timer"
                 text: Translation.tr("Transition duration (ms)")
-                value: Config.options?.background?.transition?.duration ?? 800
-                from: 200
-                to: 3000
+                value: Config.options?.background?.transition?.duration ?? 0
+                specialValueText: Translation.tr("Automatic")
+                from: 0
+                to: 6000
                 stepSize: 100
                 onValueModified: {
                     Config.setNestedValue("background.transition.duration", value);
                 }
                 StyledToolTip {
-                    text: Translation.tr("How long the transition takes in milliseconds. Ignored for 'Simple' and 'None' modes; shader transitions use this duration directly.")
+                    text: Translation.tr("How long the wallpaper transition takes")
                 }
             }
 

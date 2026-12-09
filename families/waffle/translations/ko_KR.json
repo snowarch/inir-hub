@@ -498,7 +498,6 @@
   "Discord, Slack, Spotify": "Discord, Slack, Spotify",
   "Fill opacity for shared wave visualizers": "공유 웨이브 시각화 도구의 채우기 불투명도",
   "Hide the main wallpaper while a fullscreen window is active. The Task View backdrop stays available.": "전체 화면 창이 활성화된 동안 기본 배경화면을 숨깁니다. 작업 보기 배경은 계속 사용할 수 있습니다.",
-  "How long the wallpaper transition takes": "배경화면 전환에 걸리는 시간",
   "Kira is an optional download. Run `inir setup extras` and choose Install mascot pack. The controls below become available after the download finishes.": "Kira는 선택적 다운로드 항목입니다. `inir setup extras`를 실행하고 Install mascot pack을 선택하세요. 다운로드가 끝나면 아래 제어 항목을 사용할 수 있습니다.",
   "Leave empty to use Pictures/Screenshots": "비워 두면 Pictures/Screenshots 사용",
   "Live palette for internal visualizers and standalone cava": "내부 시각화 도구 및 독립 실행형 cava의 실시간 팔레트",

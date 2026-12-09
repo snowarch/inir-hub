@@ -172,7 +172,7 @@ Variants {
         on_FamilyOwnsScreenChanged: if (!panelRoot._familyOwnsScreen) desktopMenu.open = false
 
         readonly property int _wallpaperTransitionDurationMs: {
-            const transitionBaseDuration = Config.options?.background?.transition?.duration ?? 800
+            const transitionBaseDuration = Wallpapers.transitionBaseMs
             const qmlTransitionDuration = (Config.options?.background?.transition?.enable ?? true)
                 ? Looks.effectiveDuration(transitionBaseDuration)
                 : 0
@@ -334,10 +334,10 @@ Variants {
                 // The picture a video replaces stays until the video has something to show.
                 readonly property bool liveCovers: panelRoot.wallpaperIsVideo && videoWallpaper.opacity === 1
                 readonly property bool needsStaticTexture:
-                    !wallpaperContainer.liveCovers
+                    (!wallpaperContainer.liveCovers || handoff.busy)
                     && (panelRoot.showInternalStaticWallpaper
                         || wallpaperContainer.localBlurNeedsStaticTexture
-                        || panelRoot.internalShaderTransitionRequested)
+                        || panelRoot.internalShaderTransitionRequested || handoff.busy)
 
                 // Fit and center leave bars around the picture: black, as awww draws them, never what awww holds underneath.
                 Rectangle {
@@ -362,18 +362,19 @@ Variants {
                         : glyphs.item?.readSize ?? Qt.size(Math.ceil(wallpaperContainer.width * panelRoot.devicePixelRatio),
                             Math.ceil(wallpaperContainer.height * panelRoot.devicePixelRatio))
                     // A scaling awww does not draw (fit, stretch, tile, center, span) hides awww's transition: this one runs.
-                    enableTransitions: (!AwwwBackend.active
+                    enableTransitions: !handoff.busy && (!AwwwBackend.active
                             || panelRoot.internalShaderTransitionRequested
                             || !AwwwBackend.supportsFillMode(panelRoot.fillMode))
                         && (Config.options?.background?.transition?.enable ?? true)
                     transitionType: Config.options?.background?.transition?.type ?? "crossfade"
                     transitionDirection: Config.options?.background?.transition?.direction ?? "right"
-                    transitionBaseDuration: Config.options?.background?.transition?.duration ?? 800
+                    transitionBaseDuration: Wallpapers.configuredTransitionDuration
                     source: wallpaperContainer.needsStaticTexture
-                        && !(glyphs.active && glyphs.ownSubject) && !panelRoot.webWallpaperActive ? panelRoot.wallpaperSourceRaw : ""
-                    hold: panelRoot.wallpaperIsVideo
-                    visible: !panelRoot.webWallpaperActive && !wallpaperContainer.liveCovers && ready
-                    opacity: panelRoot.showInternalStaticWallpaper
+                        && !(glyphs.active && glyphs.ownSubject) && !panelRoot.webWallpaperActive ? handoff.stillPath : ""
+                    hold: handoff.busy ? !handoff.fromVideo : panelRoot.wallpaperIsVideo
+                    visible: !panelRoot.webWallpaperActive && (!wallpaperContainer.liveCovers || handoff.busy) && ready
+                    z: handoff.busy && !handoff.fromVideo ? 1 : 0
+                    opacity: handoff.busy || panelRoot.showInternalStaticWallpaper
                         || wallpaper.shaderOverlayHeld ? 1 : 0
                     layer.enabled: wallpaperContainer.needsStaticTexture
                         && !panelRoot.showInternalStaticWallpaper
@@ -415,18 +416,19 @@ Variants {
                     id: videoWallpaper
                     anchors.fill: parent
                     publishOutput: panelRoot._monitorName
-                    visible: opacity > 0 && !blurEffect.visible
+                    visible: (opacity > 0 || handoff.busy) && !blurEffect.visible
+                    z: handoff.busy && handoff.fromVideo ? 1 : 0
                     opacity: videoWallpaper.presents ? 1 : 0
                     Behavior on opacity {
-                        enabled: Looks.transition.enabled
+                        enabled: Looks.transition.enabled && !handoff.managed
                         NumberAnimation { duration: Looks.transition.duration.fast; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
                     }
-                    linger: panelRoot._familyOwnsScreen ? panelRoot._wallpaperTransitionDurationMs + 450 : 0
-                    source: (panelRoot.wallpaperIsVideo && panelRoot._familyOwnsScreen && !panelRoot.webWallpaperActive && !(glyphs.active && glyphs.ownSubject))
-                        ? panelRoot.wallpaperSourceRaw : ""
+                    linger: panelRoot._familyOwnsScreen && !handoff.managed ? panelRoot._wallpaperTransitionDurationMs + 450 : 0
+                    source: (panelRoot._familyOwnsScreen && !panelRoot.webWallpaperActive && !(glyphs.active && glyphs.ownSubject))
+                        ? handoff.videoPath : ""
                     fillMode: Wallpapers.videoFillFor(panelRoot.fillMode)
                     enableTransitions: Config.options?.background?.transition?.enable ?? true
-                    transitionBaseDuration: Config.options?.background?.transition?.duration ?? 800
+                    transitionBaseDuration: Wallpapers.configuredTransitionDuration
                     decodeHeight: glyphs.item?.videoReadHeight ?? -1
                     decodeFps: glyphs.item?.readFps ?? 0
                     glyphPlayback: glyphs.active
@@ -450,6 +452,17 @@ Variants {
                         blurMax: 64
                     }
                 }
+                WallpaperMediaHandoff {
+                    id: handoff
+                    anchors.fill: parent
+                    path: panelRoot.wallpaperSourceRaw
+                    available: panelRoot._familyOwnsScreen && !panelRoot.webWallpaperActive
+                        && !blurEffect.visible && !(glyphs.active && glyphs.ownSubject)
+                    still: wallpaper
+                    video: videoWallpaper
+                    captureHeight: glyphs.item?.videoReadHeight ?? 0
+                    onVisualTransitionChanged: glyphs.pictureInvalidated()
+                }
             }
 
             // Blur effect for static images — reads from crossfader texture (works with both QML and awww rendering)
@@ -469,7 +482,7 @@ Variants {
                 id: glyphs
                 publishPhase: Plugins.active === "waffle" && !panelRoot.backdropOnly
                 live: panelRoot._familyOwnsScreen && panelRoot.visible
-                pictureTransitioning: wallpaper.visualTransition || videoWallpaper.visualTransition
+                pictureTransitioning: handoff.visualTransition || wallpaper.visualTransition || videoWallpaper.visualTransition
                 framed: (panelRoot.wallpaperIsVideo && videoWallpaper.shouldPlay) || (panelRoot.wallpaperIsGif && gifWallpaper.playing)
                 anchors.fill: wallpaperContainer
                 picture: panelRoot.webWallpaperActive ? null : wallpaperContainer

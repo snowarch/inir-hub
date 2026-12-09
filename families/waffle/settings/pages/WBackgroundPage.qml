@@ -1190,6 +1190,9 @@ WSettingsPage {
                 { value: "photoCutout", displayName: Translation.tr("Photo Cutout") },
                 { value: "cropRelay", displayName: Translation.tr("Crop Relay") },
                 { value: "softWarp", displayName: Translation.tr("Soft Warp") },
+                { value: "slatTurn", displayName: Translation.tr("Spinning Slats") },
+                { value: "sunlitArcade", displayName: Translation.tr("Sunlit Arcade") },
+                { value: "paperHeart", displayName: Translation.tr("Paper Heart") },
                 { value: "shaderRandom", displayName: Translation.tr("Random shader") }
             ]
             onSelected: value => root.setNestedValueWhenReady("background.transition.type", value)
@@ -1216,10 +1219,11 @@ WSettingsPage {
             icon: "timer"
             description: Translation.tr("How long the wallpaper transition takes")
             suffix: " ms"
-            from: 200
-            to: 3000
+            from: 0
+            to: 6000
             stepSize: 100
-            value: Config.options?.background?.transition?.duration ?? 800
+            specialValueText: Translation.tr("Automatic")
+            value: Config.options?.background?.transition?.duration ?? 0
             onValueChanged: root.setNestedValueWhenReady("background.transition.duration", value)
         }
     }
