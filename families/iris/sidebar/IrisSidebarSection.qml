@@ -653,8 +653,7 @@ Loader {
             property date selectedDate: DateTime.clock.date
             property bool composing: false
             readonly property date month: new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
-            readonly property int weekStart: Qt.locale().firstDayOfWeek % 7
-            readonly property int offset: (month.getDay() - calendar.weekStart + 7) % 7
+            readonly property int weekStart: Translation.locale.firstDayOfWeek % 7
             function eventsOn(date): var {
                 Events.list; CalendarSync.events
                 return Events.getAllEventsForDate(date)
@@ -741,77 +740,10 @@ Loader {
                 }
             ]
 
-            GridLayout {
-                id: monthGrid
+            IrisMonthGrid {
                 Layout.fillWidth: true
-                columns: 7
-                columnSpacing: 0
-                rowSpacing: 2 * root.d
-                Repeater {
-                    model: 7
-                    Item {
-                        id: weekday
-                        required property int index
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 1
-                        implicitHeight: weekdayLabel.implicitHeight
-                        IrisText {
-                            id: weekdayLabel
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: Translation.locale.dayName((calendar.weekStart + weekday.index) % 7, Locale.ShortFormat).slice(0, 2)
-                            color: IrisStyle.muted
-                            font.pixelSize: IrisStyle.typeFootnote
-                        }
-                    }
-                }
-                Repeater {
-                    model: 42
-                    MouseArea {
-                        id: day
-                        required property int index
-                        readonly property date date: new Date(calendar.month.getFullYear(), calendar.month.getMonth(), day.index - calendar.offset + 1)
-                        readonly property bool today: day.date.toDateString() === DateTime.clock.date.toDateString()
-                        readonly property bool chosen: day.date.toDateString() === calendar.selectedDate.toDateString()
-                        readonly property bool inMonth: day.date.getMonth() === calendar.month.getMonth()
-                        readonly property bool hasEvents: day.inMonth && calendar.eventsOn(day.date).length > 0
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 1
-                        Layout.preferredHeight: Math.round(34 * root.d)
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        Accessible.role: Accessible.Button
-                        Accessible.name: Translation.locale.toString(day.date, "dddd, d MMMM yyyy")
-                        onClicked: calendar.selectedDate = day.date
-                        Rectangle {
-                            anchors.centerIn: parent
-                            width: Math.round(30 * root.d)
-                            height: width
-                            radius: IrisStyle.capsule(width)
-                            color: day.today ? IrisStyle.identity.red
-                                : day.chosen ? IrisStyle.tintFillHover(IrisStyle.accent)
-                                : day.containsMouse ? IrisStyle.fillHover : "transparent"
-                            Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
-                        }
-                        IrisText {
-                            anchors.centerIn: parent
-                            text: String(day.date.getDate())
-                            color: day.today ? IrisStyle.onTint : day.chosen ? IrisStyle.accent : IrisStyle.text
-                            opacity: day.inMonth ? 1 : 0.32
-                            font.family: IrisStyle.fontNumbers
-                            font.pixelSize: IrisStyle.typeLabel
-                            font.weight: day.today || day.chosen ? IrisStyle.weight(Font.Bold) : IrisStyle.weight(Font.Medium)
-                        }
-                        Rectangle {
-                            visible: day.hasEvents && !day.today
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            anchors.bottom: parent.bottom
-                            width: Math.round(4 * root.d)
-                            height: width
-                            radius: IrisStyle.capsule(width)
-                            color: IrisStyle.secondaryAccent
-                        }
-                    }
-                }
+                selectedDate: calendar.selectedDate
+                onDateSelected: value => calendar.selectedDate = value
             }
 
             Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: IrisStyle.hairline }

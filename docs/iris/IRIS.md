@@ -4,6 +4,16 @@ iRiS is the Island family. One Island sits on a screen edge and grows into whate
 
 ## The Island
 
+**iRiS Settings › Island › Pages › Expanded layout** chooses the original pages or **Dashboard**. The dashboard follows
+Caelestia's composition: weather and your profile above a vertical clock, calendar and resource meters, with a tall
+music card alongside. Its tabs open Dashboard, Media, Performance and Weather; the surrounding Island keeps its own
+position, frame, material and motion.
+
+**Island › Dashboard** adjusts the width and the order and visibility of the six cards. The reference arrangement
+uses six columns on a wide Island; a custom arrangement or a narrower screen reflows into two columns or one scrolling
+stack. Music controls share the existing player, and the calendar shares the sidebar's dates and event markers.
+Use arrow keys to move by day or week, Page Up/Down to change month, and Home to return to today.
+
 <!-- preview shot=iris-edge -->
 
 - It rests on the top, bottom, left or right edge: iRiS Settings › Island › Layout › Screen edge.

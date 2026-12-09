@@ -1,4 +1,13 @@
 {
+  "Computer": "컴퓨터",
+  "Customize dashboard": "대시보드 사용자 지정",
+  "Set up weather": "날씨 설정",
+  "Expanded layout": "펼침 레이아웃",
+  "Compact pages or a dashboard with weather, calendar, resources and music.": "간결한 페이지 또는 날씨, 달력, 리소스, 음악을 담은 대시보드입니다.",
+  "Island pages": "Island 페이지",
+  "Dashboard width": "대시보드 너비",
+  "Dashboard cards": "대시보드 카드",
+  "Hide cards or choose their order. Smaller screens arrange them in columns.": "카드를 숨기거나 순서를 선택하세요. 작은 화면에서는 열로 배치됩니다.",
   "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "항목을 바를 따라 끌어서 위치를 바꾸세요. 제거하려면 바 밖으로 끌거나 항목의 배지를 누르세요.",
   "Arrange on the bar": "바에서 배치하기",
   "Take %1 off the bar": "바에서 %1 빼기",

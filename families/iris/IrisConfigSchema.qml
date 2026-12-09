@@ -332,6 +332,9 @@ JsonObject {
         // Expanded Island: page width (px) and its navigation, in order (media, activity, desktop,
         // tray, tools, focus, today, controls, settings).
         property int pageWidth: 440
+        property string expandedLayout: "pages" // "pages" or the wide Caelestia-style "dashboard"
+        property int dashboardWidth: 1000
+        property list<string> dashboardCards: ["weather", "profile", "clock", "calendar", "resources", "media"]
         property list<string> navItems: ["media", "activity", "desktop", "shelf", "weather", "calendar", "vitals", "tray", "tools", "focus", "today", "controls", "settings"]
         property string design: "halo" // the Island's design: "halo", "ledger" or "tiles"
         property bool designFace: true // a worn Design that brings an Island face draws the resting Island; off, `design` does

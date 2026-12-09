@@ -54,6 +54,7 @@ Item {
 
     readonly property real d: IrisStyle.density
     readonly property var options: Config.options?.iris?.bar ?? ({})
+    readonly property bool dashboardMode: String(root.options?.expandedLayout ?? "pages") === "dashboard"
     readonly property real clockScale: Math.max(0.8, Math.min(1.5, Number(root.options?.clockScale ?? 100) / 100))
     readonly property real breathing: Math.max(0.5, Math.min(2.5, Number(root.options?.padding ?? 100) / 100))
     readonly property color clockAccent: IrisStyle.clockAccent
@@ -90,7 +91,7 @@ Item {
     property int arrangeSteps: 0
     property real arrangeSpan: 0
     readonly property bool studio: IrisState.arrange && root.focusedOutput && root.visualExpanded
-        && root.effectivePage === "desktop"
+        && root.effectivePage === "desktop" && !root.dashboardMode
     Connections {
         target: root
         function onVisualExpandedChanged(): void { if (!root.visualExpanded && root.focusedOutput) IrisState.arrange = false }
@@ -255,6 +256,7 @@ Item {
         return kind === "media" ? "media" : "activity"
     }
     readonly property string effectivePage: {
+        if (root.dashboardMode) return root.page.length > 0 ? root.page : "desktop"
         const requested = root.page.length > 0 ? root.page : root.pageFor(root.primary)
         if (requested === "media" && !root.hasMedia) return root.pageFor(root.primary)
         if (requested === "activity" && !root.hasSystemActivity) return root.pageFor(root.primary)
@@ -307,7 +309,8 @@ Item {
         }
         return out
     }
-    readonly property var pageCycle: root.navEntries.filter(entry => (entry.page ?? "").length > 0).map(entry => entry.page)
+    readonly property var pageCycle: root.dashboardMode ? ["desktop", "media", "vitals", "weather"]
+        : root.navEntries.filter(entry => (entry.page ?? "").length > 0).map(entry => entry.page)
     function activateNav(kind: string): void {
         const page = root.navPageOf(kind)
         if (kind === "controls") {
@@ -832,7 +835,9 @@ Item {
     readonly property real satelliteOffset: root.satelliteGap + Math.round(IrisStyle.fuseEdge / 4 * root.notchness)
     readonly property real fillet: Math.round(chassis.radius * 0.62 * root.notchness)
     readonly property real expandedRoom: root.vertical ? root.availableAcross : root.availableWidth - 2 * (root.bubble + root.satelliteGap)
-    readonly property real pageBodyWidth: root.effectivePage === "controls" ? (Math.max(340, Number(Config.options?.iris?.controlCenter?.width ?? 360))
+    readonly property real pageBodyWidth: root.dashboardMode && root.effectivePage === "desktop"
+        ? Math.max(600, Math.min(1400, Number(root.options?.dashboardWidth ?? 1000))) * root.d
+        : root.effectivePage === "controls" ? (Math.max(340, Number(Config.options?.iris?.controlCenter?.width ?? 360))
             + (IrisState.controlEdit ? IrisControlOptions.editorExtra : 0)) * root.d + 2 * root.padding
             : (root.effectivePage === "activity" ? root.pageWidth * 384 / 440 : root.pageWidth) * root.d
     readonly property int navButtons: root.navEntries.filter(entry => entry.kind !== "|").length
@@ -3560,10 +3565,14 @@ Item {
                             asynchronous: !desktopPage.current
                             // A Design may print the page its own way (`islandDesktop`, on the same blocks in the same
                             // order); while the blocks are being arranged the engine's page stands in to be arranged.
-                            readonly property string designUrl: root.studio ? "" : root.skinOf(IrisDesign.skin("islandDesktop"), "Desktop.qml")
+                            readonly property string designUrl: root.studio || root.dashboardMode ? "" : root.skinOf(IrisDesign.skin("islandDesktop"), "Desktop.qml")
                             source: desktopLoader.designUrl
-                            sourceComponent: desktopLoader.designUrl.length > 0 ? null : engineDesktopPage
+                            sourceComponent: desktopLoader.designUrl.length > 0 ? null : root.dashboardMode ? dashboardPage : engineDesktopPage
                             onLoaded: if (desktopLoader.designUrl.length > 0) item.island = root
+                        }
+                        Component {
+                            id: dashboardPage
+                            IslandDashboard { width: desktopLoader.width; island: root }
                         }
                         Component {
                             id: engineDesktopPage
@@ -3572,7 +3581,7 @@ Item {
                                 island: root
                                 bodyRadius: chassis.openRadius
                                 bodyInset: root.padding
-                                navOffset: (root.navUrl.length > 0 ? designNav.height : navFrame.height) + expandedContent.rowSpacing
+                                navOffset: (root.dashboardMode ? dashboardNav.height : root.navUrl.length > 0 ? designNav.height : navFrame.height) + expandedContent.rowSpacing
                             }
                         }
                     }
@@ -3582,17 +3591,27 @@ Item {
                     id: designNav
                     Layout.row: root.bottomEdge ? 1 : 0
                     Layout.fillWidth: true
-                    active: root.navUrl.length > 0
+                    active: !root.dashboardMode && root.navUrl.length > 0
                     visible: designNav.active
                     source: root.navUrl
                     onLoaded: item.island = root
+                }
+
+                Loader {
+                    id: dashboardNav
+                    Layout.row: root.bottomEdge ? 1 : 0
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: item?.implicitHeight ?? 0
+                    active: root.dashboardMode
+                    visible: active
+                    sourceComponent: IslandDashboardNav { island: root }
                 }
 
                 IrisControlPlate {
                     id: navFrame
                     Layout.row: root.bottomEdge ? 1 : 0
                     Layout.alignment: Qt.AlignHCenter
-                    visible: root.navUrl.length === 0
+                    visible: !root.dashboardMode && root.navUrl.length === 0
                     material: root.pagePlate
 
                     RowLayout {

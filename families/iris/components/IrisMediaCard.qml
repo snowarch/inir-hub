@@ -14,6 +14,8 @@ Item {
     id: root
     property var player: MprisController.activePlayer
     property bool compact: false
+    property bool portrait: false
+    property real contentPadding: Math.round(14 * IrisStyle.density)
     property bool active: visible
     property bool showBackground: true
     property real headerReserve: 0
@@ -97,7 +99,7 @@ Item {
     readonly property var playback: media
     readonly property bool skinned: cardSkin.active
     implicitHeight: root.skinned ? (cardSkin.item?.implicitHeight ?? 0)
-        : (root.compact ? compactBody.implicitHeight : body.implicitHeight) + 28 * IrisStyle.density
+        : (root.compact ? compactBody.implicitHeight : body.implicitHeight) + root.contentPadding * 2
     implicitWidth: 360 * IrisStyle.density
     PlayerBase { id: media; player: root.player; positionUpdatesActive: root.active }
 
@@ -118,31 +120,34 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.margins: 14 * IrisStyle.density
+        anchors.margins: root.contentPadding
         spacing: 12 * IrisStyle.density
-        RowLayout {
+        GridLayout {
             Layout.fillWidth: true
             Layout.rightMargin: root.headerReserve
-            spacing: 14 * IrisStyle.density
+            columns: root.portrait ? 1 : 3
+            columnSpacing: Math.round(14 * IrisStyle.density)
+            rowSpacing: Math.round(12 * IrisStyle.density)
             IrisArtwork {
                 source: media.displayedArtFilePath
                 appIcon: root.emptyIcon
-                circular: Config.options?.iris?.player?.roundCover ?? false
-                Layout.preferredWidth: 78 * IrisStyle.density
-                Layout.preferredHeight: 78 * IrisStyle.density
+                circular: root.portrait || (Config.options?.iris?.player?.roundCover ?? false)
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: root.portrait ? Math.min(body.width, Math.round(132 * IrisStyle.density)) : Math.round(78 * IrisStyle.density)
+                Layout.preferredHeight: Layout.preferredWidth
             }
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: Math.round(3 * IrisStyle.density) // iris-literal: title and artist sit tight, as Apple's player
-                IrisText { Layout.fillWidth: true; text: root.hasPlayer ? media.effectiveTitle : Translation.tr("Nothing playing"); color: root.ink; font.pixelSize: IrisStyle.typeHeadline; font.weight: IrisStyle.weight(Font.Bold); elide: Text.ElideRight }
-                IrisText { Layout.fillWidth: true; text: root.hasPlayer ? media.effectiveArtist : root.emptyDetail; color: !root.hasPlayer && IrisPieces.musicLaunch === "failed" && root.offersOpen ? (root.overMedia ? IrisStyle.dangerOnMedia : IrisStyle.danger) : root.inkSecondary; elide: Text.ElideRight }
+                IrisText { Layout.fillWidth: true; text: root.hasPlayer ? media.effectiveTitle : Translation.tr("Nothing playing"); color: root.ink; font.pixelSize: IrisStyle.typeHeadline; font.weight: IrisStyle.weight(Font.Bold); horizontalAlignment: root.portrait ? Text.AlignHCenter : Text.AlignLeft; elide: Text.ElideRight; maximumLineCount: root.portrait ? 2 : 1; wrapMode: root.portrait ? Text.WordWrap : Text.NoWrap }
+                IrisText { Layout.fillWidth: true; text: root.hasPlayer ? media.effectiveArtist : root.emptyDetail; color: !root.hasPlayer && IrisPieces.musicLaunch === "failed" && root.offersOpen ? (root.overMedia ? IrisStyle.dangerOnMedia : IrisStyle.danger) : root.inkSecondary; horizontalAlignment: root.portrait ? Text.AlignHCenter : Text.AlignLeft; elide: Text.ElideRight; maximumLineCount: root.portrait ? 2 : 1; wrapMode: root.portrait ? Text.WordWrap : Text.NoWrap }
             }
             // The app's mark in the corner; a tap brings it forward.
             IrisImage {
                 Layout.alignment: Qt.AlignTop
                 Layout.preferredWidth: Math.round(22 * IrisStyle.density)
                 Layout.preferredHeight: Layout.preferredWidth
-                visible: root.appMark.length > 0
+                visible: !root.portrait && root.appMark.length > 0
                 decodeWidth: Math.round(22 * IrisStyle.density)
                 decodeHeight: decodeWidth
                 source: root.appMark
@@ -216,7 +221,7 @@ Item {
                 spacing: Math.round((transport.framed ? 4 : 10) * IrisStyle.density)
                 CardButton {
                     side: true
-                    visible: root.canShuffle || root.canSeekBy
+                    visible: !root.portrait && (root.canShuffle || root.canSeekBy)
                     on: root.canShuffle && (root.player?.shuffle ?? false)
                     materialIcon: root.canShuffle ? "shuffle" : "replay_10"
                     Accessible.name: root.canShuffle ? Translation.tr("Shuffle") : Translation.tr("Back 10 seconds")
@@ -242,7 +247,7 @@ Item {
                 }
                 CardButton {
                     side: true
-                    visible: root.canLoop || root.canSeekBy
+                    visible: !root.portrait && (root.canLoop || root.canSeekBy)
                     on: root.canLoop && root.loopState !== MprisLoopState.None
                     materialIcon: !root.canLoop ? "forward_10" : root.loopState === MprisLoopState.Track ? "repeat_one" : "repeat"
                     Accessible.name: root.canLoop ? Translation.tr("Repeat") : Translation.tr("Ahead 10 seconds")
@@ -269,7 +274,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        anchors.margins: 14 * IrisStyle.density
+        anchors.margins: root.contentPadding
         spacing: 12 * IrisStyle.density
         IrisArtwork {
             source: media.displayedArtFilePath
@@ -304,7 +309,8 @@ Item {
         IrisIconButton { visible: root.hasPlayer; foreground: root.ink; materialIcon: "skip_next"; Accessible.name: Translation.tr("Next track"); enabled: media.effectiveCanGoNext; onClicked: media.next() }
     }
 
-    IrisSkin { id: cardSkin; part: "mediaCard"; host: root }
+    // The dashboard's tall cell keeps its anatomy; a Design still supplies its colours and type.
+    IrisSkin { id: cardSkin; part: "mediaCard"; host: root; wanted: !root.portrait }
 
     component CardTime: IrisText {
         Layout.minimumWidth: Math.round(30 * IrisStyle.density)

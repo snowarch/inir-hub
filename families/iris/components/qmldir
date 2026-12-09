@@ -1,4 +1,5 @@
 module qs.modules.iris.components
+IrisMonthGrid 1.0 IrisMonthGrid.qml
 IrisText 1.0 IrisText.qml
 IrisSurface 1.0 IrisSurface.qml
 IrisActionRow 1.0 IrisActionRow.qml

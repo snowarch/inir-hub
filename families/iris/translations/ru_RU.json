@@ -1,4 +1,13 @@
 {
+  "Computer": "Компьютер",
+  "Customize dashboard": "Настроить панель",
+  "Set up weather": "Настроить погоду",
+  "Expanded layout": "Развёрнутая компоновка",
+  "Compact pages or a dashboard with weather, calendar, resources and music.": "Компактные страницы или панель с погодой, календарём, ресурсами и музыкой.",
+  "Island pages": "Страницы Island",
+  "Dashboard width": "Ширина панели",
+  "Dashboard cards": "Карточки панели",
+  "Hide cards or choose their order. Smaller screens arrange them in columns.": "Скройте карточки или измените их порядок. На небольших экранах они располагаются в столбцы.",
   "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "Перетащите элемент вдоль панели, чтобы переместить его. Чтобы убрать элемент, перетащите его за пределы панели или нажмите на его значок.",
   "Arrange on the bar": "Расположить на панели",
   "Take %1 off the bar": "Убрать %1 с панели",

@@ -1,4 +1,13 @@
 {
+  "Computer": "Equipo",
+  "Customize dashboard": "Personalizar dashboard",
+  "Set up weather": "Configurar el clima",
+  "Expanded layout": "Diseño expandido",
+  "Compact pages or a dashboard with weather, calendar, resources and music.": "Páginas compactas o un dashboard con clima, calendario, recursos y música.",
+  "Island pages": "Páginas de Island",
+  "Dashboard width": "Ancho del dashboard",
+  "Dashboard cards": "Tarjetas del dashboard",
+  "Hide cards or choose their order. Smaller screens arrange them in columns.": "Ocultá tarjetas o elegí su orden. En pantallas pequeñas se distribuyen en columnas.",
   "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "Arrastra cada pieza por la barra para moverla. Para quitarla, arrástrala fuera de la barra o pulsa su insignia.",
   "Arrange on the bar": "Ordenar en la barra",
   "Take %1 off the bar": "Quitar %1 de la barra",

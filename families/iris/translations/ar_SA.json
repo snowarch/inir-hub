@@ -1,4 +1,13 @@
 {
+  "Computer": "الحاسوب",
+  "Customize dashboard": "تخصيص لوحة المعلومات",
+  "Set up weather": "إعداد الطقس",
+  "Expanded layout": "التخطيط الموسّع",
+  "Compact pages or a dashboard with weather, calendar, resources and music.": "صفحات مدمجة أو لوحة معلومات تضم الطقس والتقويم والموارد والموسيقى.",
+  "Island pages": "صفحات Island",
+  "Dashboard width": "عرض لوحة المعلومات",
+  "Dashboard cards": "بطاقات لوحة المعلومات",
+  "Hide cards or choose their order. Smaller screens arrange them in columns.": "أخفِ البطاقات أو اختر ترتيبها. ترتّبها الشاشات الصغيرة في أعمدة.",
   "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "اسحب كل قطعة على طول الشريط لنقلها. لإزالتها، اسحبها خارجه أو اضغط على شارتها.",
   "Arrange on the bar": "رتّب القطع على الشريط",
   "Take %1 off the bar": "إزالة %1 من الشريط",

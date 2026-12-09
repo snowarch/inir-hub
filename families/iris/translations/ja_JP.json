@@ -1,4 +1,13 @@
 {
+  "Computer": "コンピューター",
+  "Customize dashboard": "ダッシュボードをカスタマイズ",
+  "Set up weather": "天気を設定",
+  "Expanded layout": "展開時のレイアウト",
+  "Compact pages or a dashboard with weather, calendar, resources and music.": "コンパクトなページ、または天気、カレンダー、リソース、音楽をまとめたダッシュボード。",
+  "Island pages": "Island のページ",
+  "Dashboard width": "ダッシュボードの幅",
+  "Dashboard cards": "ダッシュボードのカード",
+  "Hide cards or choose their order. Smaller screens arrange them in columns.": "カードを非表示にしたり順序を変更したりできます。小さい画面では列に並びます。",
   "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "パーツをバーに沿ってドラッグすると移動できます。取り除くには、バーの外へドラッグするか、パーツのバッジを押します。",
   "Arrange on the bar": "バー上で並べ替え",
   "Take %1 off the bar": "%1 をバーから外す",

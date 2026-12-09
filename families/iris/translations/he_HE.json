@@ -1,4 +1,13 @@
 {
+  "Computer": "מחשב",
+  "Customize dashboard": "התאמה אישית של לוח הבקרה",
+  "Set up weather": "הגדרת מזג האוויר",
+  "Expanded layout": "פריסה מורחבת",
+  "Compact pages or a dashboard with weather, calendar, resources and music.": "דפים קומפקטיים או לוח בקרה עם מזג אוויר, לוח שנה, משאבים ומוזיקה.",
+  "Island pages": "דפי Island",
+  "Dashboard width": "רוחב לוח הבקרה",
+  "Dashboard cards": "כרטיסי לוח הבקרה",
+  "Hide cards or choose their order. Smaller screens arrange them in columns.": "אפשר להסתיר כרטיסים או לבחור את הסדר שלהם. במסכים קטנים הם מסודרים בעמודות.",
   "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "יש לגרור כל פריט לאורך הסרגל כדי להזיז אותו. כדי להסיר פריט, יש לגרור אותו מחוץ לסרגל או ללחוץ על התג שלו.",
   "Arrange on the bar": "סידור בסרגל",
   "Take %1 off the bar": "הסר את %1 מהסרגל",

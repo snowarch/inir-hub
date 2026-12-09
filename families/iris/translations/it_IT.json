@@ -1,4 +1,13 @@
 {
+  "Computer": "Computer",
+  "Customize dashboard": "Personalizza dashboard",
+  "Set up weather": "Configura meteo",
+  "Expanded layout": "Layout espanso",
+  "Compact pages or a dashboard with weather, calendar, resources and music.": "Pagine compatte o una dashboard con meteo, calendario, risorse e musica.",
+  "Island pages": "Pagine Island",
+  "Dashboard width": "Larghezza dashboard",
+  "Dashboard cards": "Schede dashboard",
+  "Hide cards or choose their order. Smaller screens arrange them in columns.": "Nascondi le schede o scegli il loro ordine. Sugli schermi piccoli vengono disposte in colonne.",
   "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "Trascina ogni elemento lungo la barra per spostarlo. Per rimuoverlo, trascinalo fuori dalla barra o premi il suo badge.",
   "Arrange on the bar": "Disponi sulla barra",
   "Take %1 off the bar": "Rimuovi %1 dalla barra",

@@ -1,4 +1,13 @@
 {
+  "Computer": "计算机",
+  "Customize dashboard": "自定义仪表盘",
+  "Set up weather": "设置天气",
+  "Expanded layout": "展开布局",
+  "Compact pages or a dashboard with weather, calendar, resources and music.": "紧凑页面，或包含天气、日历、资源和音乐的仪表盘。",
+  "Island pages": "Island 页面",
+  "Dashboard width": "仪表盘宽度",
+  "Dashboard cards": "仪表盘卡片",
+  "Hide cards or choose their order. Smaller screens arrange them in columns.": "隐藏卡片或调整顺序。在较小的屏幕上，卡片会按列排列。",
   "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "沿栏拖动各组件即可移动。将组件拖出栏外，或点击其徽标，即可移除。",
   "Arrange on the bar": "在栏上排列",
   "Take %1 off the bar": "从栏中移除 %1",

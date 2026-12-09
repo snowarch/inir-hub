@@ -1,4 +1,6 @@
 module qs.modules.iris.bar.island
+IslandDashboard 1.0 IslandDashboard.qml
+IslandDashboardNav 1.0 IslandDashboardNav.qml
 Tabular 1.0 Tabular.qml
 DateMark 1.0 DateMark.qml
 Metric 1.0 Metric.qml

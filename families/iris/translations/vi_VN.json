@@ -1,4 +1,13 @@
 {
+  "Computer": "Máy tính",
+  "Customize dashboard": "Tùy chỉnh bảng điều khiển",
+  "Set up weather": "Thiết lập thời tiết",
+  "Expanded layout": "Bố cục mở rộng",
+  "Compact pages or a dashboard with weather, calendar, resources and music.": "Các trang gọn hoặc bảng điều khiển với thời tiết, lịch, tài nguyên và nhạc.",
+  "Island pages": "Các trang Island",
+  "Dashboard width": "Chiều rộng bảng điều khiển",
+  "Dashboard cards": "Thẻ bảng điều khiển",
+  "Hide cards or choose their order. Smaller screens arrange them in columns.": "Ẩn thẻ hoặc chọn thứ tự. Trên màn hình nhỏ, các thẻ được xếp thành cột.",
   "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "Kéo từng mục dọc theo thanh để di chuyển. Để bỏ một mục, kéo mục đó ra khỏi thanh hoặc nhấn vào huy hiệu của mục.",
   "Arrange on the bar": "Sắp xếp trên thanh",
   "Take %1 off the bar": "Gỡ %1 khỏi thanh",

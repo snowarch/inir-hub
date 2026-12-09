@@ -1,4 +1,13 @@
 {
+  "Computer": "Komputer",
+  "Customize dashboard": "Sesuaikan dasbor",
+  "Set up weather": "Atur cuaca",
+  "Expanded layout": "Tata letak diperluas",
+  "Compact pages or a dashboard with weather, calendar, resources and music.": "Halaman ringkas atau dasbor dengan cuaca, kalender, sumber daya, dan musik.",
+  "Island pages": "Halaman Island",
+  "Dashboard width": "Lebar dasbor",
+  "Dashboard cards": "Kartu dasbor",
+  "Hide cards or choose their order. Smaller screens arrange them in columns.": "Sembunyikan kartu atau pilih urutannya. Layar kecil menyusunnya dalam kolom.",
   "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "Seret tiap elemen di sepanjang bilah untuk memindahkannya. Untuk menghapusnya, seret ke luar bilah atau tekan lencananya.",
   "Arrange on the bar": "Atur di bilah",
   "Take %1 off the bar": "Hapus %1 dari bilah",

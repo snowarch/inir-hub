@@ -1,4 +1,13 @@
 {
+  "Computer": "Ordinateur",
+  "Customize dashboard": "Personnaliser le tableau de bord",
+  "Set up weather": "Configurer la météo",
+  "Expanded layout": "Disposition développée",
+  "Compact pages or a dashboard with weather, calendar, resources and music.": "Des pages compactes ou un tableau de bord avec météo, calendrier, ressources et musique.",
+  "Island pages": "Pages Island",
+  "Dashboard width": "Largeur du tableau de bord",
+  "Dashboard cards": "Cartes du tableau de bord",
+  "Hide cards or choose their order. Smaller screens arrange them in columns.": "Masquez des cartes ou choisissez leur ordre. Les petits écrans les disposent en colonnes.",
   "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "Faites glisser chaque élément le long de la barre pour le déplacer. Pour le retirer, faites-le glisser hors de la barre ou cliquez sur son badge.",
   "Arrange on the bar": "Organiser sur la barre",
   "Take %1 off the bar": "Retirer %1 de la barre",

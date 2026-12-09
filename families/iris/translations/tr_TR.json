@@ -1,4 +1,13 @@
 {
+  "Computer": "Bilgisayar",
+  "Customize dashboard": "Panoyu özelleştir",
+  "Set up weather": "Hava durumunu ayarla",
+  "Expanded layout": "Genişletilmiş düzen",
+  "Compact pages or a dashboard with weather, calendar, resources and music.": "Kompakt sayfalar veya hava durumu, takvim, kaynaklar ve müzik içeren bir pano.",
+  "Island pages": "Island sayfaları",
+  "Dashboard width": "Pano genişliği",
+  "Dashboard cards": "Pano kartları",
+  "Hide cards or choose their order. Smaller screens arrange them in columns.": "Kartları gizleyin veya sıralarını seçin. Küçük ekranlarda sütunlar hâlinde düzenlenirler.",
   "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "Her parçayı taşımak için çubuk boyunca sürükle. Kaldırmak için çubuğun dışına sürükle veya rozetine bas.",
   "Arrange on the bar": "Çubukta düzenle",
   "Take %1 off the bar": "%1 çubuktan kaldır",

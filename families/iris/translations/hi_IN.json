@@ -1,4 +1,13 @@
 {
+  "Computer": "कंप्यूटर",
+  "Customize dashboard": "डैशबोर्ड अनुकूलित करें",
+  "Set up weather": "मौसम सेट करें",
+  "Expanded layout": "विस्तृत लेआउट",
+  "Compact pages or a dashboard with weather, calendar, resources and music.": "संक्षिप्त पृष्ठ या मौसम, कैलेंडर, संसाधन और संगीत वाला डैशबोर्ड।",
+  "Island pages": "Island पृष्ठ",
+  "Dashboard width": "डैशबोर्ड की चौड़ाई",
+  "Dashboard cards": "डैशबोर्ड कार्ड",
+  "Hide cards or choose their order. Smaller screens arrange them in columns.": "कार्ड छिपाएँ या उनका क्रम चुनें। छोटे पर्दों पर वे स्तंभों में व्यवस्थित होते हैं।",
   "Carry each piece along the bar itself; drag one off it, or press its badge, to take it away.": "हर घटक को उसकी जगह बदलने के लिए बार पर खींचें। हटाने के लिए उसे बार से बाहर खींचें या उसका बैज दबाएँ।",
   "Arrange on the bar": "बार पर व्यवस्थित करें",
   "Take %1 off the bar": "%1 को बार से हटाएँ",
