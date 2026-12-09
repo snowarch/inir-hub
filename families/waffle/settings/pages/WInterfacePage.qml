@@ -21,18 +21,15 @@ WSettingsPage {
     property var detectedVideoCodecs: []
     property var detectedAudioCodecs: []
     property var detectedAudioSources: []
-    property var detectedHardwareDevices: []
     property string detectedDefaultSink: ""
     property string detectedDefaultSource: ""
     property bool audioMixAvailable: false
-    property string preferredVideoCodec: "libx264"
-    property bool nvidiaDetected: false
-    property bool vaapiAvailable: false
-    property bool nvencAvailable: false
+    property string preferredVideoCodec: "h264"
+    property bool gpuRecordingAvailable: false
+    property bool softwareRecordingAvailable: false
 
     readonly property string recordingAudioMode: RecorderStatus.configuredAudioMode
     readonly property string detectedDefaultAudioSource: detectedDefaultSink.length > 0 ? `${detectedDefaultSink}.monitor` : ""
-    readonly property bool gpuRecordingAvailable: vaapiAvailable || nvencAvailable
     readonly property bool customRecordingPreset: (Config.options?.screenRecord?.qualityPreset ?? "balanced") === "custom"
 
     function floatingToolsEnabled(): bool {
@@ -74,20 +71,33 @@ WSettingsPage {
         { value: "master", displayName: Translation.tr("Master") },
         { value: "custom", displayName: Translation.tr("Custom") }
     ]
-    readonly property var recordingAccelerationOptions: gpuRecordingAvailable
-        ? [
-            { value: "auto", displayName: Translation.tr("Auto") },
-            { value: "gpu", displayName: Translation.tr("Prefer GPU") },
-            { value: "software", displayName: Translation.tr("Software only") }
-        ]
-        : [
-            { value: "auto", displayName: Translation.tr("Auto") },
-            { value: "software", displayName: Translation.tr("Software only") }
-        ]
+    readonly property var recordingAccelerationOptions: [
+        { value: "auto", displayName: Translation.tr("Auto") },
+        { value: "gpu", displayName: Translation.tr("Prefer GPU") },
+        { value: "software", displayName: Translation.tr("Software only") }
+    ]
+    readonly property var recordingQualityOptions: [
+        { value: "medium", displayName: Translation.tr("Compact") },
+        { value: "high", displayName: Translation.tr("Balanced") },
+        { value: "very_high", displayName: Translation.tr("Quality") },
+        { value: "ultra", displayName: Translation.tr("Master") }
+    ]
+    readonly property var recordingBitrateModeOptions: [
+        { value: "qp", displayName: Translation.tr("Constant quality") },
+        { value: "cbr", displayName: Translation.tr("Constant bitrate") }
+    ]
+    readonly property var recordingFrameRateModeOptions: [
+        { value: "vfr", displayName: Translation.tr("Variable frame rate") },
+        { value: "cfr", displayName: Translation.tr("Constant frame rate") }
+    ]
     readonly property var recordingFpsOptions: [24, 30, 45, 60, 90, 120, 144].map(value => ({ value: value, displayName: `${value} FPS` }))
     readonly property var recordingVideoBitrateOptions: [4000, 6000, 8000, 10000, 12000, 16000, 20000, 28000].map(value => ({ value: value, displayName: `${value} kbps` }))
     readonly property var recordingAudioBitrateOptions: [96, 128, 160, 192, 256, 320].map(value => ({ value: value, displayName: `${value} kbps` }))
     readonly property var recordingSoftwarePresetOptions: ["ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow"].map(value => ({ value: value, displayName: value }))
+    readonly property var recordingPixelFormatOptions: [
+        { value: "yuv420p", displayName: Translation.tr("yuv420p — smaller files") },
+        { value: "yuv444p", displayName: Translation.tr("yuv444p — sharper text, bigger files") }
+    ]
     readonly property var recordingDiscordTargetSizeOptions: [
         { value: 8, displayName: Translation.tr("8 MB") },
         { value: 10, displayName: Translation.tr("10 MB") },
@@ -95,16 +105,6 @@ WSettingsPage {
         { value: 50, displayName: Translation.tr("50 MB") }
     ]
     readonly property var recordingDiscordDimensionOptions: [540, 720, 960, 1280, 1440, 1920].map(value => ({ value: value, displayName: `${value}px` }))
-    readonly property var recordingAudioBackendOptions: [
-        { value: "", displayName: Translation.tr("Auto") },
-        { value: "pipewire", displayName: "PipeWire" },
-        { value: "pulse", displayName: "PulseAudio" }
-    ]
-    readonly property var recordingVaapiFilterOptions: [
-        { value: "scale_vaapi=format=nv12:out_range=full", displayName: Translation.tr("Full range — recommended") },
-        { value: "scale_vaapi=format=nv12", displayName: Translation.tr("Limited range") },
-        { value: "", displayName: Translation.tr("No VAAPI filter") }
-    ]
 
     function setRecordingConfig(path, value) {
         Config.setNestedValue(path, value)
@@ -124,15 +124,10 @@ WSettingsPage {
 
     function videoCodecDisplayName(codec) {
         switch (codec) {
-        case "h264_vaapi": return Translation.tr("H.264 (GPU / VAAPI)")
-        case "hevc_vaapi": return Translation.tr("H.265 / HEVC (GPU / VAAPI)")
-        case "vp9_vaapi": return Translation.tr("VP9 (GPU / VAAPI)")
-        case "av1_vaapi": return Translation.tr("AV1 (GPU / VAAPI)")
-        case "h264_nvenc": return Translation.tr("H.264 (GPU / NVENC)")
-        case "hevc_nvenc": return Translation.tr("H.265 / HEVC (GPU / NVENC)")
-        case "av1_nvenc": return Translation.tr("AV1 (GPU / NVENC)")
-        case "libx264": return Translation.tr("H.264 (software)")
-        case "libx265": return Translation.tr("H.265 / HEVC (software)")
+        case "auto": return Translation.tr("Auto")
+        case "h264": return "H.264"
+        case "hevc": return "H.265 / HEVC"
+        case "av1": return "AV1"
         default: return codec
         }
     }
@@ -140,7 +135,6 @@ WSettingsPage {
     function audioCodecDisplayName(codec) {
         switch (codec) {
         case "aac": return Translation.tr("AAC")
-        case "libopus": return Translation.tr("Libopus")
         case "opus": return Translation.tr("Opus")
         default: return codec
         }
@@ -166,11 +160,6 @@ WSettingsPage {
         return source
     }
 
-    function hardwareDeviceDisplayName(device) {
-        return device === "/dev/dri/renderD128"
-            ? `${Translation.tr("Primary render device")} (${device})`
-            : device
-    }
 
     function updateRecordingCapabilities(payloadText) {
         try {
@@ -178,33 +167,29 @@ WSettingsPage {
             detectedVideoCodecs = payload.videoCodecs ?? []
             detectedAudioCodecs = payload.audioCodecs ?? []
             detectedAudioSources = payload.audioSources ?? []
-            detectedHardwareDevices = payload.hardwareDevices ?? []
             detectedDefaultSink = payload.defaultSink ?? ""
             detectedDefaultSource = payload.defaultSource ?? ""
             audioMixAvailable = payload.audioMixAvailable ?? false
-            preferredVideoCodec = payload.preferredCodec ?? "libx264"
-            nvidiaDetected = payload.nvidia ?? false
-            vaapiAvailable = payload.vaapiAvailable ?? false
-            nvencAvailable = payload.nvencAvailable ?? false
+            gpuRecordingAvailable = payload.gpuAvailable ?? false
+            softwareRecordingAvailable = payload.softwareAvailable ?? false
+            preferredVideoCodec = payload.preferredCodec ?? "h264"
         } catch (e) {
             detectedVideoCodecs = []
             detectedAudioCodecs = []
             detectedAudioSources = []
-            detectedHardwareDevices = []
             detectedDefaultSink = ""
             detectedDefaultSource = ""
             audioMixAvailable = false
-            preferredVideoCodec = "libx264"
-            nvidiaDetected = false
-            vaapiAvailable = false
-            nvencAvailable = false
+            gpuRecordingAvailable = false
+            softwareRecordingAvailable = false
+            preferredVideoCodec = "h264"
         }
         recordingCapabilitiesLoaded = true
     }
 
     function availableVideoCodecOptions() {
-        let options = detectedVideoCodecs.map(codec => ({ value: codec, displayName: videoCodecDisplayName(codec) }))
-        options = ensureOption(options, Config.options?.screenRecord?.videoCodec ?? preferredVideoCodec, `${Translation.tr("Configured")}: ${Config.options?.screenRecord?.videoCodec ?? preferredVideoCodec}`)
+        let options = [{ value: "auto", displayName: Translation.tr("Auto") }].concat(detectedVideoCodecs.map(codec => ({ value: codec, displayName: videoCodecDisplayName(codec) })))
+        options = ensureOption(options, Config.options?.screenRecord?.videoCodec ?? "auto", `${Translation.tr("Configured")}: ${Config.options?.screenRecord?.videoCodec ?? "auto"}`)
         return options
     }
 
@@ -234,48 +219,9 @@ WSettingsPage {
         return options
     }
 
-    function availableHardwareDeviceOptions() {
-        let options = detectedHardwareDevices.map(device => ({ value: device, displayName: hardwareDeviceDisplayName(device) }))
-        options = ensureOption(options, Config.options?.screenRecord?.hardwareDevice ?? "/dev/dri/renderD128", `${Translation.tr("Configured device")}: ${Config.options?.screenRecord?.hardwareDevice ?? "/dev/dri/renderD128"}`)
-        return options
-    }
 
     function applyRecordingPreset(preset) {
-        Config.setNestedValue("screenRecord.qualityPreset", preset)
-        switch (preset) {
-        case "compact":
-            Config.setNestedValue("screenRecord.accelerationMode", "auto")
-            Config.setNestedValue("screenRecord.videoCodec", "libx264")
-            Config.setNestedValue("screenRecord.audioCodec", "aac")
-            Config.setNestedValue("screenRecord.fps", 30)
-            Config.setNestedValue("screenRecord.videoBitrateKbps", 6000)
-            Config.setNestedValue("screenRecord.audioBitrateKbps", 128)
-            break
-        case "balanced":
-            Config.setNestedValue("screenRecord.accelerationMode", "auto")
-            Config.setNestedValue("screenRecord.videoCodec", "libx264")
-            Config.setNestedValue("screenRecord.audioCodec", "aac")
-            Config.setNestedValue("screenRecord.fps", 60)
-            Config.setNestedValue("screenRecord.videoBitrateKbps", 10000)
-            Config.setNestedValue("screenRecord.audioBitrateKbps", 160)
-            break
-        case "quality":
-            Config.setNestedValue("screenRecord.accelerationMode", "auto")
-            Config.setNestedValue("screenRecord.videoCodec", "libx264")
-            Config.setNestedValue("screenRecord.audioCodec", "aac")
-            Config.setNestedValue("screenRecord.fps", 60)
-            Config.setNestedValue("screenRecord.videoBitrateKbps", 16000)
-            Config.setNestedValue("screenRecord.audioBitrateKbps", 192)
-            break
-        case "master":
-            Config.setNestedValue("screenRecord.accelerationMode", "auto")
-            Config.setNestedValue("screenRecord.videoCodec", "libx264")
-            Config.setNestedValue("screenRecord.audioCodec", "aac")
-            Config.setNestedValue("screenRecord.fps", 60)
-            Config.setNestedValue("screenRecord.videoBitrateKbps", 28000)
-            Config.setNestedValue("screenRecord.audioBitrateKbps", 256)
-            break
-        }
+        RecorderStatus.applyQualityPreset(preset)
     }
 
     Process {
@@ -852,19 +798,12 @@ WSettingsPage {
         icon: "record"
 
         WSettingsRow {
-            label: !recordingCapabilitiesLoaded
-                ? Translation.tr("Detecting recorder capabilities")
-                : (gpuRecordingAvailable
-                    ? Translation.tr("Hardware acceleration available")
-                    : Translation.tr("Software recording fallback"))
-            icon: !recordingCapabilitiesLoaded ? "settings" : (gpuRecordingAvailable ? "desktop" : "record")
-            description: !recordingCapabilitiesLoaded
-                ? Translation.tr("Checking available codecs, devices, and audio sources from the recorder script")
-                : (nvidiaDetected
-                    ? Translation.tr("NVIDIA-compatible encoders detected. NVENC paths will be preferred when available.")
-                    : (vaapiAvailable
-                        ? Translation.tr("VAAPI-compatible render devices detected. AMD/Intel GPU encoding is available.")
-                        : Translation.tr("No GPU encoder detected. wf-recorder will use software encoding.")))
+            label: !root.recordingCapabilitiesLoaded ? Translation.tr("Detecting recorder capabilities")
+                : root.gpuRecordingAvailable ? Translation.tr("Hardware acceleration available")
+                : root.softwareRecordingAvailable ? Translation.tr("Software encoding available.")
+                : Translation.tr("GPU Screen Recorder unavailable.")
+            icon: !root.recordingCapabilitiesLoaded ? "settings" : (root.gpuRecordingAvailable ? "desktop" : "record")
+            description: "GPU Screen Recorder"
         }
 
         WSettingsRow {
@@ -910,7 +849,7 @@ WSettingsPage {
             label: Translation.tr("System + microphone")
             icon: root.audioMixAvailable ? "speaker-settings" : "info"
             description: root.audioMixAvailable
-                ? Translation.tr("iNiR combines system audio and microphone automatically. The temporary audio route is removed when recording ends")
+                ? Translation.tr("GPU Screen Recorder mixes system audio and microphone directly.")
                 : Translation.tr("System and microphone audio cannot be combined on this setup. Recording will continue with whichever source is available")
         }
 
@@ -962,9 +901,9 @@ WSettingsPage {
         }
 
         WSettingsSwitch {
-            label: Translation.tr("Fallback if preferred encoder fails")
+            label: Translation.tr("Allow H.264 software encoding fallback")
             icon: "arrow-sync"
-            description: Translation.tr("Retry with a safer recording path if the preferred encoder fails")
+            description: Translation.tr("Allow H.264 software encoding when GPU encoding is unavailable.")
             checked: Config.options?.screenRecord?.enableFallback ?? true
             onToggled: checked => root.setRecordingConfig("screenRecord.enableFallback", checked)
         }
@@ -1025,7 +964,7 @@ WSettingsPage {
             visible: root.customRecordingPreset
             label: Translation.tr("Video codec")
             icon: "record"
-            currentValue: Config.options?.screenRecord?.videoCodec ?? root.preferredVideoCodec
+            currentValue: Config.options?.screenRecord?.videoCodec ?? "auto"
             options: root.availableVideoCodecOptions()
             onSelected: newValue => root.setRecordingConfig("screenRecord.videoCodec", newValue)
         }
@@ -1041,11 +980,47 @@ WSettingsPage {
 
         WSettingsDropdown {
             visible: root.customRecordingPreset
+            label: Translation.tr("Bitrate mode")
+            icon: "pulse"
+            currentValue: Config.options?.screenRecord?.bitrateMode ?? "qp"
+            options: root.recordingBitrateModeOptions
+            onSelected: newValue => root.setRecordingConfig("screenRecord.bitrateMode", newValue)
+        }
+
+        WSettingsDropdown {
+            visible: root.customRecordingPreset && (Config.options?.screenRecord?.bitrateMode ?? "qp") !== "cbr"
+            label: Translation.tr("Quality")
+            icon: "pulse"
+            currentValue: Config.options?.screenRecord?.videoQuality ?? "high"
+            options: root.recordingQualityOptions
+            onSelected: newValue => root.setRecordingConfig("screenRecord.videoQuality", newValue)
+        }
+
+        WSettingsDropdown {
+            visible: root.customRecordingPreset && (Config.options?.screenRecord?.bitrateMode ?? "qp") === "cbr"
             label: Translation.tr("Video bitrate")
             icon: "pulse"
             currentValue: Config.options?.screenRecord?.videoBitrateKbps ?? 12000
             options: root.recordingVideoBitrateOptions
             onSelected: newValue => root.setRecordingConfig("screenRecord.videoBitrateKbps", newValue)
+        }
+
+        WSettingsDropdown {
+            visible: root.customRecordingPreset
+            label: Translation.tr("Frame rate mode")
+            icon: "pulse"
+            currentValue: Config.options?.screenRecord?.frameRateMode ?? "vfr"
+            options: root.recordingFrameRateModeOptions
+            onSelected: newValue => root.setRecordingConfig("screenRecord.frameRateMode", newValue)
+        }
+
+        WSettingsDropdown {
+            visible: root.customRecordingPreset
+            label: Translation.tr("Pixel format")
+            icon: "pulse"
+            currentValue: Config.options?.screenRecord?.pixelFormat ?? "yuv420p"
+            options: root.recordingPixelFormatOptions
+            onSelected: newValue => root.setRecordingConfig("screenRecord.pixelFormat", newValue)
         }
 
         WSettingsDropdown {
@@ -1066,31 +1041,5 @@ WSettingsPage {
             onSelected: newValue => root.setRecordingConfig("screenRecord.audioBitrateKbps", newValue)
         }
 
-        WSettingsDropdown {
-            visible: root.customRecordingPreset
-            label: Translation.tr("Audio backend")
-            icon: "speaker-settings"
-            currentValue: Config.options?.screenRecord?.audioBackend ?? ""
-            options: root.recordingAudioBackendOptions
-            onSelected: newValue => root.setRecordingConfig("screenRecord.audioBackend", newValue)
-        }
-
-        WSettingsDropdown {
-            visible: root.customRecordingPreset && root.vaapiAvailable
-            label: Translation.tr("Render device")
-            icon: "device-eq"
-            currentValue: Config.options?.screenRecord?.hardwareDevice ?? "/dev/dri/renderD128"
-            options: root.availableHardwareDeviceOptions()
-            onSelected: newValue => root.setRecordingConfig("screenRecord.hardwareDevice", newValue)
-        }
-
-        WSettingsDropdown {
-            visible: root.customRecordingPreset && root.vaapiAvailable
-            label: Translation.tr("VAAPI filter")
-            icon: "eyedropper"
-            currentValue: Config.options?.screenRecord?.vaapiFilter ?? "scale_vaapi=format=nv12:out_range=full"
-            options: root.ensureOption(root.recordingVaapiFilterOptions, Config.options?.screenRecord?.vaapiFilter ?? "scale_vaapi=format=nv12:out_range=full", `${Translation.tr("Configured filter")}: ${Config.options?.screenRecord?.vaapiFilter ?? "scale_vaapi=format=nv12:out_range=full"}`)
-            onSelected: newValue => root.setRecordingConfig("screenRecord.vaapiFilter", newValue)
-        }
     }
 }
