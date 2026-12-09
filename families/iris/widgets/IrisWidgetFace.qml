@@ -314,41 +314,48 @@ Item {
                 height: crop.height
                 sourceComponent: Item {
                     readonly property Item texture: frostSource
-                    MultiEffect {
-                        id: frostBlur
-                        anchors.fill: parent
-                        visible: !root.lensed
-                        source: crop
-                        blurEnabled: true
-                        blur: root.widget.look.blur
-                        blurMax: IrisStyle.glassBlurMax
-                        saturation: IrisStyle.widgetGlassSaturation
+                    // A Design consumes one material texture. Do not build
+                    // the unused MultiEffect pyramid alongside its lens.
+                    Loader {
+                        id: frostEffect
+                        x: root.lensed ? glassPane.into.x : 0
+                        y: root.lensed ? glassPane.into.y : 0
+                        width: root.lensed ? root.width : parent.width
+                        height: root.lensed ? root.height : parent.height
+                        sourceComponent: root.lensed ? lensComponent : blurComponent
+                    }
+                    Component {
+                        id: blurComponent
+                        MultiEffect {
+                            source: crop
+                            blurEnabled: true
+                            blur: root.widget.look.blur
+                            blurMax: IrisStyle.glassBlurMax
+                            saturation: IrisStyle.widgetGlassSaturation
+                        }
                     }
                     // The lens bends what its die cuts: the Design's plate lays its own colour over it.
-                    LiquidGlass {
-                        id: frostLens
-                        x: glassPane.into.x
-                        y: glassPane.into.y
-                        width: root.width
-                        height: root.height
-                        visible: root.lensed
-                        radius: root.radius
-                        backdrop: glassPane.directTexture ?? crop
-                        blur: glassPane.blur
-                        screenX: glassPane.directTexture ? glassPane.at.x : glassPane.into.x
-                        screenY: glassPane.directTexture ? glassPane.at.y : glassPane.into.y
-                        screenWidth: glassPane.directTexture?.width ?? crop.width
-                        screenHeight: glassPane.directTexture?.height ?? crop.height
-                        readable: false
-                        rimStrength: 0
-                        tintOpacity: 0
+                    Component {
+                        id: lensComponent
+                        LiquidGlass {
+                            radius: root.radius
+                            backdrop: glassPane.directTexture ?? crop
+                            blur: glassPane.blur
+                            screenX: glassPane.directTexture ? glassPane.at.x : glassPane.into.x
+                            screenY: glassPane.directTexture ? glassPane.at.y : glassPane.into.y
+                            screenWidth: glassPane.directTexture?.width ?? crop.width
+                            screenHeight: glassPane.directTexture?.height ?? crop.height
+                            readable: false
+                            rimStrength: 0
+                            tintOpacity: 0
+                        }
                     }
                     ShaderEffectSource {
                         id: frostSource
                         visible: false
                         width: root.width
                         height: root.height
-                        sourceItem: root.lensed ? frostLens : frostBlur
+                        sourceItem: frostEffect.item
                         textureSize: Qt.size(Math.max(1, Math.ceil(width / (glassPane.blur >= 8 ? 2 : 1))),
                             Math.max(1, Math.ceil(height / (glassPane.blur >= 8 ? 2 : 1))))
                         hideSource: true
