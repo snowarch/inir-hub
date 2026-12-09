@@ -19,14 +19,7 @@ QtObject {
         owner: "waffle",
         // Leaving Waffle closes its panels, so they don't come back open with it.
         family: {
-            leave: () => {
-                WaffleState.actionCenterOpen = false
-                WaffleState.notificationCenterOpen = false
-                WaffleState.widgetsOpen = false
-                WaffleState.altSwitcherOpen = false
-                WaffleState.clipboardOpen = false
-                WaffleState.taskViewOpen = false
-            }
+            leave: () => WaffleState.closeAll()
         },
         taskview: {
             toggle: () => { if (WaffleState.taskViewOpen) WaffleState.taskViewOpen = false; else WaffleState.openTaskView("") },
@@ -54,12 +47,7 @@ QtObject {
                 }
                 return false
             },
-            close: () => {
-                WaffleState.actionCenterOpen = false
-                WaffleState.notificationCenterOpen = false
-                WaffleState.widgetsOpen = false
-                WaffleState.taskViewOpen = false
-            }
+            close: () => WaffleState.closeAll()
         },
         clipboard: {
             open: () => { WaffleState.clipboardOpen = true },
