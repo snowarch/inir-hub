@@ -508,7 +508,7 @@ var pages = [
                     ["ripple", "Ripple"], ["shatter", "Shatter"], ["inirMelt", "iNiR Melt"], ["inirVeil", "Chromatic Veil"],
                     ["inirFracture", "Glass Fracture"], ["inirInk", "Sumi Wash"], ["inirPrism", "Prism Slices"],
                     ["photoCutout", "Photo Cutout"], ["cropRelay", "Crop Relay"], ["softWarp", "Soft Warp"],
-                    ["slatTurn", "Spinning Slats"], ["sunlitArcade", "Sunlit Arcade"], ["paperHeart", "Paper Heart"],
+                    ["editorialFolio", "Folio"], ["editorialAperture", "Aperture"], ["editorialDiptych", "Diptych"],
                     ["shaderRandom", "Random shader"]] }),
                 system("background.transition.duration", "Duration", "level", 0, { from: 0, to: 6000, step: 100, unit: "ms", fit: 0, fitLabel: "Automatic", when: "background.transition.enable" })
             ] },

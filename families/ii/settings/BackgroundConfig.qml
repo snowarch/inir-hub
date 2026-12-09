@@ -1378,9 +1378,9 @@ ContentPage {
                             case "photoCutout":  return Translation.tr("Editorial cutout with layered colour and a photographic reveal.")
                             case "cropRelay":    return Translation.tr("Moving photographic crops carry the new image across the screen.")
                             case "softWarp":     return Translation.tr("A subtle fluid distortion blends both wallpapers.")
-                            case "slatTurn":     return Translation.tr("Spinning Slats")
-                            case "sunlitArcade": return Translation.tr("Sunlit Arcade")
-                            case "paperHeart":   return Translation.tr("Paper Heart")
+                            case "editorialFolio":     return Translation.tr("Folio")
+                            case "editorialAperture": return Translation.tr("Aperture")
+                            case "editorialDiptych":   return Translation.tr("Diptych")
                             case "shaderRandom": return Translation.tr("Chooses a different internal shader for each wallpaper change.")
                             }
                         }
@@ -1453,9 +1453,9 @@ ContentPage {
                             { displayName: Translation.tr("Photo Cutout"), icon: "photo_filter", value: "photoCutout" },
                             { displayName: Translation.tr("Crop Relay"), icon: "crop", value: "cropRelay" },
                             { displayName: Translation.tr("Soft Warp"), icon: "water", value: "softWarp" },
-                            { displayName: Translation.tr("Spinning Slats"), icon: "view_column_2", value: "slatTurn" },
-                            { displayName: Translation.tr("Sunlit Arcade"), icon: "view_in_ar", value: "sunlitArcade" },
-                            { displayName: Translation.tr("Paper Heart"), icon: "favorite", value: "paperHeart" }
+                            { displayName: Translation.tr("Folio"), icon: "view_column_2", value: "editorialFolio" },
+                            { displayName: Translation.tr("Aperture"), icon: "crop_free", value: "editorialAperture" },
+                            { displayName: Translation.tr("Diptych"), icon: "view_column_2", value: "editorialDiptych" }
                         ] },
                         { name: Translation.tr("Random"), options: [
                             { displayName: Translation.tr("Random"), icon: "casino", value: "random" },

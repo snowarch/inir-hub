@@ -77,7 +77,7 @@ Variants {
                 _monitorName
             )
         readonly property bool internalShaderTransitionRequested:
-            (Config.options?.background?.transition?.enable ?? true)
+            Wallpapers.transitionEnabled
             && !panelRoot.webWallpaperActive
             && AwwwBackend.isInternalShaderTransitionType(
                 Config.options?.background?.transition?.type ?? "crossfade")
@@ -173,10 +173,10 @@ Variants {
 
         readonly property int _wallpaperTransitionDurationMs: {
             const transitionBaseDuration = Wallpapers.transitionBaseMs
-            const qmlTransitionDuration = (Config.options?.background?.transition?.enable ?? true)
+            const qmlTransitionDuration = Wallpapers.transitionEnabled
                 ? Looks.effectiveDuration(transitionBaseDuration)
                 : 0
-            const awwwTransitionDuration = AwwwBackend.active ? AwwwBackend.transitionDurationMs : 0
+            const awwwTransitionDuration = AwwwBackend.active && AwwwBackend.transitionsEnabled ? AwwwBackend.transitionDurationMs : 0
             return Math.max(qmlTransitionDuration, awwwTransitionDuration)
         }
 
@@ -420,10 +420,12 @@ Variants {
                     z: handoff.busy && handoff.fromVideo ? 1 : 0
                     opacity: videoWallpaper.presents ? 1 : 0
                     Behavior on opacity {
-                        enabled: Looks.transition.enabled && !handoff.managed
+                        enabled: Looks.transition.enabled && !handoff.managed && !Wallpapers.glyphs
                         NumberAnimation { duration: Looks.transition.duration.fast; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
                     }
-                    linger: panelRoot._familyOwnsScreen && !handoff.managed ? panelRoot._wallpaperTransitionDurationMs + 450 : 0
+                    linger: panelRoot._familyOwnsScreen && !handoff.managed ? (glyphs.active ? 1 : panelRoot._wallpaperTransitionDurationMs + 450) : 0
+                    releaseOnCover: glyphs.active
+                    coverReady: !panelRoot.wallpaperIsVideo && (panelRoot.wallpaperIsGif ? gifWallpaper.status === AnimatedImage.Ready : wallpaper.showingRequested)
                     source: (panelRoot._familyOwnsScreen && !panelRoot.webWallpaperActive && !(glyphs.active && glyphs.ownSubject))
                         ? handoff.videoPath : ""
                     fillMode: Wallpapers.videoFillFor(panelRoot.fillMode)
@@ -480,6 +482,7 @@ Variants {
 
             WallpaperGlyphs {
                 id: glyphs
+                requestedReady: panelRoot.wallpaperIsVideo ? (videoWallpaper.currentFrame || videoWallpaper.replaceWithPoster) : (!videoWallpaper.presents && (panelRoot.wallpaperIsGif ? gifWallpaper.status === AnimatedImage.Ready : wallpaper.showingRequested))
                 publishPhase: Plugins.active === "waffle" && !panelRoot.backdropOnly
                 live: panelRoot._familyOwnsScreen && panelRoot.visible
                 pictureTransitioning: handoff.visualTransition || wallpaper.visualTransition || videoWallpaper.visualTransition

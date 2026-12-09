@@ -107,9 +107,11 @@ Variants {
                 visible: opacity > 0 || handoff.busy
                 z: handoff.busy && handoff.fromVideo ? 1 : 0
                 opacity: player.presents ? 1 : 0
-                Behavior on opacity { enabled: !handoff.managed; animation: NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                Behavior on opacity { enabled: !handoff.managed && !Wallpapers.glyphs; animation: NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
                 source: !(glyphs.active && glyphs.ownSubject) ? handoff.videoPath : ""
-                linger: handoff.managed ? 0 : panel.transitionMs + 450
+                linger: glyphs.active && !glyphs.ownSubject ? 1 : handoff.managed ? 0 : panel.transitionMs + 450
+                releaseOnCover: glyphs.active
+                coverReady: !panel.video && (panel.gif ? gif.status === AnimatedImage.Ready : stillWallpaper.showingRequested)
                 fillMode: Wallpapers.videoFillFor(panel.fillMode)
                 enableTransitions: panel.transitions
                 transitionBaseDuration: Wallpapers.configuredTransitionDuration
@@ -136,6 +138,7 @@ Variants {
 
         WallpaperGlyphs {
             id: glyphs
+            requestedReady: panel.video ? (player.currentFrame || player.replaceWithPoster) : (!player.presents && (panel.gif ? gif.status === AnimatedImage.Ready : stillWallpaper.showingRequested))
             publishPhase: true
             live: panel.motion
             pictureTransitioning: handoff.visualTransition || stillWallpaper.visualTransition || player.visualTransition
