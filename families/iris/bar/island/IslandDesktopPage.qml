@@ -195,7 +195,8 @@ ColumnLayout {
     }
     readonly property var customModules: ["left", "center", "right"]
         .reduce((all, slot) => all.concat(page.island.options?.[slot + "Modules"] ?? []), [])
-        .filter(id => String(id).startsWith("custom:"))
+        .filter(id => String(id).startsWith("custom:") && CustomWidgets.ready
+            && CustomWidgets.widgets.some(w => "custom:" + w.id === id && String(w.faces?.iris?.path ?? "").length > 0))
     readonly property bool weatherReady: Weather.enabled && !String(Weather.data?.temp ?? "--").startsWith("--")
     readonly property string bannerSource: String(page.island.options?.desktopBanner ?? "wallpaper") === "wallpaper"
         ? WallpaperListener.wallpaperUrlForScreen(page.island.targetScreen) : ""
@@ -973,7 +974,7 @@ ColumnLayout {
             visible: page.customModules.length > 0
             spacing: 6 * IrisStyle.density
             Repeater {
-                model: page.customModules
+                model: ScriptModel { values: page.customModules }
                 IrisCustomModule {
                     required property string modelData
                     widgetId: modelData.slice("custom:".length)

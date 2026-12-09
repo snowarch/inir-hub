@@ -741,8 +741,11 @@ WBarAttachedPanelContent {
             // Installed widgets with a Waffle face (widget.json "waffle": { "main": … }), from the Hub or the
             // user's own; each loads on its own, so one that fails leaves no gap and takes nothing else down.
             Repeater {
-                model: CustomWidgets.ready && (Config.options?.waffles?.widgetsPanel?.showCustom ?? true)
-                    ? CustomWidgets.widgets.filter(widget => String(widget.faces?.waffle?.path ?? "").length > 0) : []
+                model: ScriptModel {
+                    objectProp: "qmlPath"
+                    values: CustomWidgets.ready && (Config.options?.waffles?.widgetsPanel?.showCustom ?? true)
+                        ? CustomWidgets.widgets.filter(widget => String(widget.faces?.waffle?.path ?? "").length > 0) : []
+                }
 
                 delegate: ColumnLayout {
                     id: customCard

@@ -2611,6 +2611,13 @@ ContentPage {
                 }
             }
 
+            NoticeBox {
+                visible: CustomWidgets.scanError.length > 0 || CustomWidgets.operationError.length > 0
+                Layout.fillWidth: true
+                materialIcon: "warning"
+                text: CustomWidgets.operationError || CustomWidgets.scanError
+            }
+
             // Create widget inline form (hidden by default)
             ColumnLayout {
                 id: _cwCreateRow
@@ -2693,7 +2700,7 @@ ContentPage {
 
         // Per-widget cards
         Repeater {
-            model: CustomWidgets.ready ? CustomWidgets.widgets : []
+            model: ScriptModel { objectProp: "qmlPath"; values: CustomWidgets.ready ? CustomWidgets.widgets : [] }
 
             SettingsGroup {
                 id: cwDelegate

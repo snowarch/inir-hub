@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import Quickshell
 import qs
 import qs.services
 import qs.modules.common
@@ -73,7 +74,7 @@ Item {
         }
     }
     Repeater {
-        model: root.active && CustomWidgets.ready ? CustomWidgets.widgets : []
+        model: ScriptModel { objectProp: "qmlPath"; values: root.active && CustomWidgets.ready ? CustomWidgets.widgets : [] }
         DesktopWidgetSlot {
             required property var modelData
             required property int index
