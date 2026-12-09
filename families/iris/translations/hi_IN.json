@@ -1352,7 +1352,6 @@
   "Slower makes a better copy at the same size.": "धीमा, उसी आकार में बेहतर कॉपी बनाता है।",
   "Snap to content": "सामग्री से चिपकें",
   "Snap to panels": "पैनलों से चिपकें",
-  "Sound system": "साउंड सिस्टम",
   "System sound from": "सिस्टम आवाज़ कहाँ से",
   "The next snip opens on the mode you used last.": "अगला स्निप आखिरी इस्तेमाल किए मोड में खुलता है।",
   "Keep it under": "इससे नीचे रखें",
@@ -2134,7 +2133,6 @@
   "The size the copy must fit, like 10 MB for Discord.": "वह आकार जिसमें प्रति को फ़िट होना है, जैसे Discord के लिए 10 MB।",
   "A recording already small enough is left as it is.": "जो रिकॉर्डिंग पहले से काफ़ी छोटी है, वह जैसी है वैसी रहती है।",
   "The copy is scaled down to this; lower fits longer clips.": "प्रति इतनी घटाई जाती है; कम मान लंबी क्लिप फ़िट करता है।",
-  "Which sound server records; Auto picks the one running.": "कौन सा साउंड सर्वर रिकॉर्ड करता है; स्वचालित वह चुनता है जो चल रहा है।",
   "Room kept round what you circled.": "जिसके चारों ओर घेरा बनाया, उसके आसपास छोड़ी गई जगह।",
   "The language a lookup is translated into; needs internet.": "जिस भाषा में खोज का अनुवाद होता है; इंटरनेट चाहिए।",
   "Where Anki listens, as AnkiConnect shows it.": "Anki कहाँ सुनता है, जैसा AnkiConnect दिखाता है।",
@@ -2439,7 +2437,6 @@
   "Readings and meanings for captured Japanese.": "मंगा, गेम या स्ट्रीम से कैप्चर किए जापानी का उच्चारण और अर्थ।",
   "A smaller copy that fits Discord's limit.": "Discord की सीमा के नीचे एक छोटी प्रति।",
   "The copy's sound quality.": "प्रति की ध्वनि गुणवत्ता।",
-  "If the encoder fails, it records without the GPU.": "एन्कोडर विफल हो तो GPU के बिना रिकॉर्ड।",
   "Circle anything to search it with Google Lens.": "Google Lens से खोजने के लिए किसी भी चीज़ पर घेरा बनाएँ।",
   "The selection snaps to the Island and panels.": "चयन द्वीप और पैनलों से जुड़ता है।",
   "Jitendex, about 37 MB.": "Jitendex, लगभग 37 MB।",
@@ -2615,5 +2612,6 @@
   "%1 pieces": "%1 पीस",
   "Surface finish": "सतह की फिनिश",
   "Chromatic": "रंगीन",
-  "Choose the finish of groups, fields and cards.": "समूहों, फ़ील्ड और कार्ड की फिनिश चुनें।"
+  "Choose the finish of groups, fields and cards.": "समूहों, फ़ील्ड और कार्ड की फिनिश चुनें।",
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "ऑटो एक कुशल हार्डवेयर कोडेक चुनता है; H.264 को व्यापक प्लेबैक समर्थन प्राप्त है।"
 }

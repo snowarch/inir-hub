@@ -1352,7 +1352,6 @@
   "Slower makes a better copy at the same size.": "Медленнее — лучше копия при том же размере.",
   "Snap to content": "Прилипать к содержимому",
   "Snap to panels": "Прилипать к панелям",
-  "Sound system": "Звуковая система",
   "System sound from": "Системный звук из",
   "The next snip opens on the mode you used last.": "Следующий снимок откроется в последнем режиме.",
   "Keep it under": "Держать ниже",
@@ -2134,7 +2133,6 @@
   "The size the copy must fit, like 10 MB for Discord.": "Размер, в который должна уложиться копия, например 10 МБ для Discord.",
   "A recording already small enough is left as it is.": "Достаточно маленькая запись остаётся как есть.",
   "The copy is scaled down to this; lower fits longer clips.": "Копия уменьшается до этого размера; меньше — длиннее клипы.",
-  "Which sound server records; Auto picks the one running.": "Какой звуковой сервер записывает; «Авто» выбирает запущенный.",
   "Room kept round what you circled.": "Отступ вокруг того, что вы обвели.",
   "The language a lookup is translated into; needs internet.": "Язык, на который переводится поиск; нужен интернет.",
   "Where Anki listens, as AnkiConnect shows it.": "Где слушает Anki, как показывает AnkiConnect.",
@@ -2439,7 +2437,6 @@
   "Readings and meanings for captured Japanese.": "Чтения и значения японского текста с захвата.",
   "A smaller copy that fits Discord's limit.": "Копия меньше, чем лимит Discord.",
   "The copy's sound quality.": "Качество звука копии.",
-  "If the encoder fails, it records without the GPU.": "Если кодировщик сбоит, запись идёт без GPU.",
   "Circle anything to search it with Google Lens.": "Обведите что угодно, чтобы искать через Google Lens.",
   "The selection snaps to the Island and panels.": "Выделение прилипает к Острову и панелям.",
   "Jitendex, about 37 MB.": "Jitendex, около 37 МБ.",
@@ -2615,5 +2612,6 @@
   "%1 pieces": "Деталей: %1",
   "Surface finish": "Отделка поверхностей",
   "Chromatic": "Хроматическая",
-  "Choose the finish of groups, fields and cards.": "Выберите отделку групп, полей и карточек."
+  "Choose the finish of groups, fields and cards.": "Выберите отделку групп, полей и карточек.",
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "Автовыбор использует эффективный аппаратный кодек; H.264 широко поддерживается при воспроизведении."
 }

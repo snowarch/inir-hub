@@ -1352,7 +1352,6 @@
   "Slower makes a better copy at the same size.": "Lebih lambat membuat salinan lebih baik dengan ukuran sama.",
   "Snap to content": "Tempel ke konten",
   "Snap to panels": "Tempel ke panel",
-  "Sound system": "Sistem suara",
   "System sound from": "Suara sistem dari",
   "The next snip opens on the mode you used last.": "Potongan berikutnya terbuka di mode yang terakhir Anda pakai.",
   "Keep it under": "Jaga di bawah",
@@ -2134,7 +2133,6 @@
   "The size the copy must fit, like 10 MB for Discord.": "Ukuran yang harus dimuat salinan, seperti 10 MB untuk Discord.",
   "A recording already small enough is left as it is.": "Rekaman yang sudah cukup kecil dibiarkan apa adanya.",
   "The copy is scaled down to this; lower fits longer clips.": "Salinan diperkecil hingga ini; lebih kecil memuat klip lebih panjang.",
-  "Which sound server records; Auto picks the one running.": "Server suara mana yang merekam; Otomatis memilih yang berjalan.",
   "Room kept round what you circled.": "Ruang yang disisakan di sekitar yang kamu lingkari.",
   "The language a lookup is translated into; needs internet.": "Bahasa tujuan terjemahan pencarian; perlu internet.",
   "Where Anki listens, as AnkiConnect shows it.": "Alamat tempat Anki mendengarkan, seperti yang ditunjukkan AnkiConnect.",
@@ -2439,7 +2437,6 @@
   "Readings and meanings for captured Japanese.": "Bacaan dan arti dari bahasa Jepang yang ditangkap.",
   "A smaller copy that fits Discord's limit.": "Salinan yang lebih kecil sesuai batas Discord.",
   "The copy's sound quality.": "Kualitas suara salinan.",
-  "If the encoder fails, it records without the GPU.": "Jika encoder gagal, merekam tanpa GPU.",
   "Circle anything to search it with Google Lens.": "Lingkari apa saja untuk mencarinya dengan Google Lens.",
   "The selection snaps to the Island and panels.": "Pilihan menempel ke Pulau dan panel.",
   "Jitendex, about 37 MB.": "Jitendex, sekitar 37 MB.",
@@ -2615,5 +2612,6 @@
   "%1 pieces": "%1 bagian",
   "Surface finish": "Finis permukaan",
   "Chromatic": "Kromatik",
-  "Choose the finish of groups, fields and cards.": "Pilih finis grup, kolom, dan kartu."
+  "Choose the finish of groups, fields and cards.": "Pilih finis grup, kolom, dan kartu.",
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "Otomatis memilih kodek perangkat keras yang efisien; H.264 memiliki kompatibilitas pemutaran luas."
 }

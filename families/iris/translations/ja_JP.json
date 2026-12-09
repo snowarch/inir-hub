@@ -1352,7 +1352,6 @@
   "Slower makes a better copy at the same size.": "遅いほど同じサイズで良いコピーになります。",
   "Snap to content": "内容に吸着",
   "Snap to panels": "パネルに吸着",
-  "Sound system": "サウンドシステム",
   "System sound from": "システム音声の元",
   "The next snip opens on the mode you used last.": "次の切り取りは前回のモードで開きます。",
   "Keep it under": "この大きさ未満に",
@@ -2134,7 +2133,6 @@
   "The size the copy must fit, like 10 MB for Discord.": "コピーを収めるサイズ。Discord なら 10 MB など。",
   "A recording already small enough is left as it is.": "すでに十分小さい録画はそのまま残します。",
   "The copy is scaled down to this; lower fits longer clips.": "コピーをここまで縮小します。小さいほど長いクリップが収まります。",
-  "Which sound server records; Auto picks the one running.": "録音に使うサウンドサーバー。自動なら動いているものを選びます。",
   "Room kept round what you circled.": "囲んだものの周りに残す余白。",
   "The language a lookup is translated into; needs internet.": "調べた語を翻訳する言語。インターネットが必要です。",
   "Where Anki listens, as AnkiConnect shows it.": "AnkiConnect が示す、Anki の待ち受けアドレス。",
@@ -2439,7 +2437,6 @@
   "Readings and meanings for captured Japanese.": "キャプチャした日本語の読みと意味。",
   "A smaller copy that fits Discord's limit.": "Discord の上限より小さいコピーを隣に作ります。",
   "The copy's sound quality.": "コピーの音質。",
-  "If the encoder fails, it records without the GPU.": "エンコーダーが失敗したら GPU なしで録画します。",
   "Circle anything to search it with Google Lens.": "Google Lens で、囲んだものを検索します。",
   "The selection snaps to the Island and panels.": "選択範囲がアイランドとパネルに吸着します。",
   "Jitendex, about 37 MB.": "Jitendex、約 37 MB。",
@@ -2615,5 +2612,6 @@
   "%1 pieces": "ピース%1個",
   "Surface finish": "サーフェスの仕上げ",
   "Chromatic": "クロマティック",
-  "Choose the finish of groups, fields and cards.": "グループ、フィールド、カードの仕上げを選択します。"
+  "Choose the finish of groups, fields and cards.": "グループ、フィールド、カードの仕上げを選択します。",
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "自動では効率的なハードウェアコーデックを選択します。H.264 は幅広い再生互換性があります。"
 }

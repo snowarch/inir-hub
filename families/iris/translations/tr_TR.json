@@ -1352,7 +1352,6 @@
   "Slower makes a better copy at the same size.": "Daha yavaş, aynı boyutta daha iyi bir kopya yapar.",
   "Snap to content": "İçeriğe yapış",
   "Snap to panels": "Panellere yapış",
-  "Sound system": "Ses sistemi",
   "System sound from": "Sistem sesi kaynağı",
   "The next snip opens on the mode you used last.": "Sonraki kesit en son kullandığınız modda açılır.",
   "Keep it under": "Altında tut",
@@ -2134,7 +2133,6 @@
   "The size the copy must fit, like 10 MB for Discord.": "Kopyanın sığması gereken boyut, Discord için 10 MB gibi.",
   "A recording already small enough is left as it is.": "Zaten yeterince küçük bir kayıt olduğu gibi kalır.",
   "The copy is scaled down to this; lower fits longer clips.": "Kopya buna kadar küçültülür; daha düşüğü daha uzun klipleri sığdırır.",
-  "Which sound server records; Auto picks the one running.": "Hangi ses sunucusunun kaydettiği; Otomatik çalışanı seçer.",
   "Room kept round what you circled.": "Daire içine aldığın şeyin çevresinde bırakılan boşluk.",
   "The language a lookup is translated into; needs internet.": "Bir aramanın çevrildiği dil; internet gerekir.",
   "Where Anki listens, as AnkiConnect shows it.": "AnkiConnect'in gösterdiği gibi Anki'nin dinlediği adres.",
@@ -2439,7 +2437,6 @@
   "Readings and meanings for captured Japanese.": "Yakalanan Japonca metinlerin okunuşları ve anlamları.",
   "A smaller copy that fits Discord's limit.": "Discord sınırına sığan daha küçük bir kopya.",
   "The copy's sound quality.": "Kopyanın ses kalitesi.",
-  "If the encoder fails, it records without the GPU.": "Kodlayıcı başarısız olursa GPU olmadan kaydeder.",
   "Circle anything to search it with Google Lens.": "Google Lens ile aramak için herhangi bir şeyi çevreleyin.",
   "The selection snaps to the Island and panels.": "Seçim Ada'ya ve panellere yapışır.",
   "Jitendex, about 37 MB.": "Jitendex, yaklaşık 37 MB.",
@@ -2615,5 +2612,6 @@
   "%1 pieces": "%1 parça",
   "Surface finish": "Yüzey görünümü",
   "Chromatic": "Kromatik",
-  "Choose the finish of groups, fields and cards.": "Grupların, alanların ve kartların görünümünü seçin."
+  "Choose the finish of groups, fields and cards.": "Grupların, alanların ve kartların görünümünü seçin.",
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "Otomatik, verimli bir donanım codec bileşeni seçer; H.264 geniş oynatma desteğine sahiptir."
 }

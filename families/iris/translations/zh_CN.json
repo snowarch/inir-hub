@@ -1352,7 +1352,6 @@
   "Slower makes a better copy at the same size.": "越慢，同样大小下副本越好。",
   "Snap to content": "吸附到内容",
   "Snap to panels": "吸附到面板",
-  "Sound system": "声音系统",
   "System sound from": "系统声音来自",
   "The next snip opens on the mode you used last.": "下次截取以上次用的模式打开。",
   "Keep it under": "保持在以下",
@@ -2134,7 +2133,6 @@
   "The size the copy must fit, like 10 MB for Discord.": "副本必须压到的大小，例如 Discord 的 10 MB。",
   "A recording already small enough is left as it is.": "已经足够小的录制保持原样。",
   "The copy is scaled down to this; lower fits longer clips.": "副本缩小到这个尺寸；越小越能放下更长的片段。",
-  "Which sound server records; Auto picks the one running.": "使用哪个声音服务器录制；自动会选正在运行的。",
   "Room kept round what you circled.": "圈选内容周围留出的空间。",
   "The language a lookup is translated into; needs internet.": "查词结果翻译成的语言；需要联网。",
   "Where Anki listens, as AnkiConnect shows it.": "Anki 的监听地址，与 AnkiConnect 显示的一致。",
@@ -2439,7 +2437,6 @@
   "Readings and meanings for captured Japanese.": "已截取日语文本的读音与释义。",
   "A smaller copy that fits Discord's limit.": "适合 Discord 大小限制的较小副本。",
   "The copy's sound quality.": "副本的音质。",
-  "If the encoder fails, it records without the GPU.": "如果编码器失败，则在不使用 GPU 的情况下录制。",
   "Circle anything to search it with Google Lens.": "圈出任何内容以用 Google Lens 搜索。",
   "The selection snaps to the Island and panels.": "选区吸附到岛屿与面板。",
   "Jitendex, about 37 MB.": "Jitendex，约 37 MB。",
@@ -2615,5 +2612,6 @@
   "%1 pieces": "%1 个部件",
   "Surface finish": "表面效果",
   "Chromatic": "色彩",
-  "Choose the finish of groups, fields and cards.": "选择分组、字段和卡片的表面效果。"
+  "Choose the finish of groups, fields and cards.": "选择分组、字段和卡片的表面效果。",
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "自动选择高效的硬件编解码器；H.264 具有广泛的播放兼容性。"
 }

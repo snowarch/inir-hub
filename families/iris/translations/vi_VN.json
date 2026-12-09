@@ -1352,7 +1352,6 @@
   "Slower makes a better copy at the same size.": "Chậm hơn cho bản sao tốt hơn cùng kích thước.",
   "Snap to content": "Bám vào nội dung",
   "Snap to panels": "Bám vào bảng",
-  "Sound system": "Hệ thống âm thanh",
   "System sound from": "Âm thanh hệ thống từ",
   "The next snip opens on the mode you used last.": "Lần cắt tiếp theo mở ở chế độ bạn dùng gần nhất.",
   "Keep it under": "Giữ dưới",
@@ -2134,7 +2133,6 @@
   "The size the copy must fit, like 10 MB for Discord.": "Kích thước bản sao phải vừa, như 10 MB cho Discord.",
   "A recording already small enough is left as it is.": "Bản ghi đã đủ nhỏ được giữ nguyên.",
   "The copy is scaled down to this; lower fits longer clips.": "Bản sao được thu nhỏ đến mức này; thấp hơn thì vừa clip dài hơn.",
-  "Which sound server records; Auto picks the one running.": "Máy chủ âm thanh nào ghi; Tự động chọn cái đang chạy.",
   "Room kept round what you circled.": "Khoảng trống chừa quanh thứ bạn khoanh.",
   "The language a lookup is translated into; needs internet.": "Ngôn ngữ mà kết quả tra cứu được dịch sang; cần internet.",
   "Where Anki listens, as AnkiConnect shows it.": "Nơi Anki lắng nghe, như AnkiConnect hiển thị.",
@@ -2439,7 +2437,6 @@
   "Readings and meanings for captured Japanese.": "Cách đọc và nghĩa của tiếng Nhật đã chụp.",
   "A smaller copy that fits Discord's limit.": "Bản sao nhỏ hơn giới hạn của Discord.",
   "The copy's sound quality.": "Chất lượng âm thanh của bản sao.",
-  "If the encoder fails, it records without the GPU.": "Nếu bộ mã hóa lỗi, ghi hình không dùng GPU.",
   "Circle anything to search it with Google Lens.": "Khoanh một vòng để tìm bằng Google Lens.",
   "The selection snaps to the Island and panels.": "Vùng chọn bám vào Đảo và các bảng.",
   "Jitendex, about 37 MB.": "Jitendex, khoảng 37 MB.",
@@ -2615,5 +2612,6 @@
   "%1 pieces": "%1 mảnh",
   "Surface finish": "Hoàn thiện bề mặt",
   "Chromatic": "Sắc màu",
-  "Choose the finish of groups, fields and cards.": "Chọn kiểu bề mặt cho nhóm, trường và thẻ."
+  "Choose the finish of groups, fields and cards.": "Chọn kiểu bề mặt cho nhóm, trường và thẻ.",
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "Tự động chọn codec phần cứng hiệu quả; H.264 có khả năng tương thích phát lại rộng."
 }

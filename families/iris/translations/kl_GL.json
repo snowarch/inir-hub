@@ -1352,7 +1352,6 @@
   "Slower makes a better copy at the same size.": "Aqitsunerusoq angissutsimi assigiimmi kopii pitsaanerusoq pilersittarpaa.",
   "Snap to content": "Imaanut naleqqussaruk",
   "Snap to panels": "Panelinut naleqqussaruk",
-  "Sound system": "Nipip aaqqissuussinera",
   "System sound from": "Systemip nipaa suminngaanneersoq",
   "The next snip opens on the mode you used last.": "Assiliineq tulliuttoq atugaq kingulleq atorlugu ammartarpoq.",
   "Keep it under": "Una ataatsigiuk",
@@ -2134,7 +2133,6 @@
   "The size the copy must fit, like 10 MB for Discord.": "Copy-ip angissusaq, Discord-ip ilaani 10 MB-imik.",
   "A recording already small enough is left as it is.": "Recording taamaatsoq aallaqqinnagu naammassinneqarpoq.",
   "The copy is scaled down to this; lower fits longer clips.": "Copy tassaniittoq annerpaaffik aningaasarneqarpoq; minnerpaaq ingerlaatinneqarpoq.",
-  "Which sound server records; Auto picks the one running.": "Sound server-iit sumi recording-imi; Auto pisoq toqqarpoq.",
   "Room kept round what you circled.": "Circle-ip tunuani inissaq amerlatigisoq.",
   "The language a lookup is translated into; needs internet.": "Oqaatsit lookup-ip nalunaarutigineqarnerat; internet pisariaqarpoq.",
   "Where Anki listens, as AnkiConnect shows it.": "Anki-p tusarnera, AnkiConnect-ip takutittai.",
@@ -2439,7 +2437,6 @@
   "Readings and meanings for captured Japanese.": "Japanese-ip allagaq manga-mit atuarneqarnerat isumaallu.",
   "A smaller copy that fits Discord's limit.": "Discord-ip angissusiliisa tikkuussaq mikinerusoq.",
   "The copy's sound quality.": "Copy-ip ilusaa.",
-  "If the encoder fails, it records without the GPU.": "Encoder ajortoqarpat, GPU atorneqarnanngitsoq immiussivoq.",
   "Circle anything to search it with Google Lens.": "Suna toqqaarlugu Google Lens-imik ujarlerit.",
   "The selection snaps to the Island and panels.": "Toqqaneq Island-imut aamma paneelinut ilanngullugu.",
   "Jitendex, about 37 MB.": "Jitendex, missaa 37 MB.",
@@ -2615,5 +2612,6 @@
   "%1 pieces": "Immikkoortut %1",
   "Surface finish": "Surface finish",
   "Chromatic": "Chromatic",
-  "Choose the finish of groups, fields and cards.": "Choose the finish of groups, fields and cards."
+  "Choose the finish of groups, fields and cards.": "Choose the finish of groups, fields and cards.",
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "Auto hardware codec sunniuteqarluartoq toqqartarpoq; H.264 playback-imi tapersersorneqarpoq."
 }

@@ -1352,7 +1352,6 @@
   "Slower makes a better copy at the same size.": "Plus lent donne une meilleure copie à taille égale.",
   "Snap to content": "S'aligner sur le contenu",
   "Snap to panels": "S'aligner sur les panneaux",
-  "Sound system": "Système audio",
   "System sound from": "Son du système depuis",
   "The next snip opens on the mode you used last.": "La prochaine capture s'ouvre sur le dernier mode utilisé.",
   "Keep it under": "La garder sous",
@@ -2134,7 +2133,6 @@
   "The size the copy must fit, like 10 MB for Discord.": "La taille que la copie doit respecter, comme 10 Mo pour Discord.",
   "A recording already small enough is left as it is.": "Un enregistrement déjà assez petit est laissé tel quel.",
   "The copy is scaled down to this; lower fits longer clips.": "La copie est réduite à cette taille ; plus bas, des clips plus longs tiennent.",
-  "Which sound server records; Auto picks the one running.": "Le serveur de son qui enregistre ; Auto choisit celui qui tourne.",
   "Room kept round what you circled.": "L'espace laissé autour de ce que vous avez entouré.",
   "The language a lookup is translated into; needs internet.": "La langue vers laquelle une recherche est traduite ; nécessite Internet.",
   "Where Anki listens, as AnkiConnect shows it.": "L'adresse où Anki écoute, telle qu'AnkiConnect l'affiche.",
@@ -2439,7 +2437,6 @@
   "Readings and meanings for captured Japanese.": "Lectures et sens du japonais capturé.",
   "A smaller copy that fits Discord's limit.": "Une copie plus légère sous la limite de Discord.",
   "The copy's sound quality.": "La qualité sonore de la copie.",
-  "If the encoder fails, it records without the GPU.": "Si l'encodeur échoue, enregistre sans le GPU.",
   "Circle anything to search it with Google Lens.": "Entourez n'importe quoi pour le chercher avec Google Lens.",
   "The selection snaps to the Island and panels.": "La sélection s'aligne sur l'Îlot et les panneaux.",
   "Jitendex, about 37 MB.": "Jitendex, environ 37 Mo.",
@@ -2615,5 +2612,6 @@
   "%1 pieces": "%1 pièces",
   "Surface finish": "Finition des surfaces",
   "Chromatic": "Chromatique",
-  "Choose the finish of groups, fields and cards.": "Choisissez la finition des groupes, champs et cartes."
+  "Choose the finish of groups, fields and cards.": "Choisissez la finition des groupes, champs et cartes.",
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "Auto choisit un codec matériel efficace ; H.264 offre une large compatibilité de lecture."
 }

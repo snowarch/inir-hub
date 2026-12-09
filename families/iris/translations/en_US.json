@@ -1352,7 +1352,6 @@
   "Slower makes a better copy at the same size.": "Slower makes a better copy at the same size.",
   "Snap to content": "Snap to content",
   "Snap to panels": "Snap to panels",
-  "Sound system": "Sound system",
   "System sound from": "System sound from",
   "The next snip opens on the mode you used last.": "The next snip opens on the mode you used last.",
   "Keep it under": "Keep it under",
@@ -2134,7 +2133,6 @@
   "The size the copy must fit, like 10 MB for Discord.": "The size the copy must fit, like 10 MB for Discord.",
   "A recording already small enough is left as it is.": "A recording already small enough is left as it is.",
   "The copy is scaled down to this; lower fits longer clips.": "The copy is scaled down to this; lower fits longer clips.",
-  "Which sound server records; Auto picks the one running.": "Which sound server records; Auto picks the one running.",
   "Room kept round what you circled.": "Room kept round what you circled.",
   "The language a lookup is translated into; needs internet.": "The language a lookup is translated into; needs internet.",
   "Where Anki listens, as AnkiConnect shows it.": "Where Anki listens, as AnkiConnect shows it.",
@@ -2439,7 +2437,6 @@
   "Readings and meanings for captured Japanese.": "Readings and meanings for captured Japanese.",
   "A smaller copy that fits Discord's limit.": "A smaller copy that fits Discord's limit.",
   "The copy's sound quality.": "The copy's sound quality.",
-  "If the encoder fails, it records without the GPU.": "If the encoder fails, it records without the GPU.",
   "Circle anything to search it with Google Lens.": "Circle anything to search it with Google Lens.",
   "The selection snaps to the Island and panels.": "The selection snaps to the Island and panels.",
   "Jitendex, about 37 MB.": "Jitendex, about 37 MB.",
@@ -2615,5 +2612,6 @@
   "%1 pieces": "%1 pieces",
   "Surface finish": "Surface finish",
   "Chromatic": "Chromatic",
-  "Choose the finish of groups, fields and cards.": "Choose the finish of groups, fields and cards."
+  "Choose the finish of groups, fields and cards.": "Choose the finish of groups, fields and cards.",
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "Auto chooses an efficient hardware codec; H.264 has broad playback support."
 }

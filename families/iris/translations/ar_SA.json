@@ -1352,7 +1352,6 @@
   "Slower makes a better copy at the same size.": "الأبطأ يصنع نسخة أفضل بالحجم نفسه.",
   "Snap to content": "الالتقاط إلى المحتوى",
   "Snap to panels": "الالتقاط إلى اللوحات",
-  "Sound system": "نظام الصوت",
   "System sound from": "صوت النظام من",
   "The next snip opens on the mode you used last.": "يفتح القص التالي على آخر وضع استخدمته.",
   "Keep it under": "أبقها تحت",
@@ -2134,7 +2133,6 @@
   "The size the copy must fit, like 10 MB for Discord.": "الحجم الذي يجب أن تتسع له النسخة، مثل 10 MB لـ Discord.",
   "A recording already small enough is left as it is.": "التسجيل الصغير بما يكفي يُترك كما هو.",
   "The copy is scaled down to this; lower fits longer clips.": "تُصغَّر النسخة إلى هذا الحد؛ القيمة الأدنى تتسع لمقاطع أطول.",
-  "Which sound server records; Auto picks the one running.": "أي خادم صوت يُسجِّل؛ «تلقائي» يختار الخادم العامل.",
   "Room kept round what you circled.": "المساحة المتروكة حول ما حددته بالدائرة.",
   "The language a lookup is translated into; needs internet.": "اللغة التي تُترجم إليها عمليات البحث؛ تحتاج إلى إنترنت.",
   "Where Anki listens, as AnkiConnect shows it.": "المكان الذي يستمع إليه Anki، كما يعرضه AnkiConnect.",
@@ -2439,7 +2437,6 @@
   "Readings and meanings for captured Japanese.": "القراءات والمعاني لليابانية الملتقطة.",
   "A smaller copy that fits Discord's limit.": "نسخة أصغر تناسب حد Discord.",
   "The copy's sound quality.": "جودة صوت النسخة.",
-  "If the encoder fails, it records without the GPU.": "إن فشل المرمّز، يسجّل بلا GPU.",
   "Circle anything to search it with Google Lens.": "Google Lens: ارسم دائرة حول أي شيء للبحث.",
   "The selection snaps to the Island and panels.": "التحديد ينجذب إلى الجزيرة واللوحات.",
   "Jitendex, about 37 MB.": "Jitendex، نحو 37 ميغابايت.",
@@ -2615,5 +2612,6 @@
   "%1 pieces": "عدد القطع: %1",
   "Surface finish": "تشطيب الأسطح",
   "Chromatic": "لوني",
-  "Choose the finish of groups, fields and cards.": "اختر تشطيب المجموعات والحقول والبطاقات."
+  "Choose the finish of groups, fields and cards.": "اختر تشطيب المجموعات والحقول والبطاقات.",
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "يختار الوضع التلقائي ترميزًا عتاديًا فعالًا؛ ويدعم H.264 التشغيل على نطاق واسع."
 }

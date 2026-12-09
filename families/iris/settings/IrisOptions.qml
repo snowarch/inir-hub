@@ -403,6 +403,11 @@ QtObject {
             .map(widget => ({ label: String(widget.name ?? widget.id), value: "custom:" + widget.id }))
         // Recording sources by the names PipeWire gives them; a system source is an output's monitor.
         if (spec.choicesFrom === "primaryScreens") return [{ label: "Auto", value: "" }].concat(Quickshell.screens.map(screen => ({ label: String(screen.name), value: String(screen.name) })))
+        if (spec.choicesFrom === "recordingCodecs") {
+            Qt.callLater(RecorderStatus.requestRecordingCapabilities)
+            const labels = {h264:"H.264",hevc:"H.265 / HEVC",av1:"AV1"}
+            return [{label:"Auto",value:"auto"}].concat(RecorderStatus.recordingVideoCodecs.map(codec => ({label:labels[codec] ?? codec,value:codec})))
+        }
         if (spec.choicesFrom === "monitorSources") return [{ label: "Default output", value: "" }].concat(Audio.outputDevices.map(node => ({ label: Audio.friendlyDeviceName(node), value: String(node.name) + ".monitor" })))
         if (spec.choicesFrom === "microphones") return [{ label: "Default microphone", value: "" }].concat(Audio.inputDevices.map(node => ({ label: Audio.friendlyDeviceName(node), value: String(node.name) })))
         if (spec.choicesFrom === "iconThemes") { IconThemeService.ensureInitialized(); return IconThemeService.availableThemes.map(name => ({ label: String(name).replace(/[_-]/g, " "), value: String(name) })) }
@@ -1822,14 +1827,22 @@ QtObject {
         { section: "capture", group: "Read text", label: "Read text in", description: "The language Copy text recognises.", path: "regionSelector.ocrLanguage", kind: "choice", fallback: "auto",
             choices: [{label:"Auto",value:"auto"},{label:"English",value:"eng"},{label:"Spanish",value:"spa"},{label:"Russian",value:"rus"},{label:"Japanese",value:"jpn"},{label:"Japanese, vertical",value:"jpn_vert"},{label:"Chinese",value:"chi_sim"},{label:"Chinese, traditional",value:"chi_tra"},{label:"English + Spanish",value:"eng+spa"},{label:"Japanese + English",value:"jpn+eng"}],
             keywords: ["ocr", "tesseract", "text", "copy text", "texto"] },
-        { section: "capture", group: "Recording", label: "Quality", description: "Small files, a balance, sharper, or near lossless and large.", kind: "choice", keyed: true,
-            bundle: ["screenRecord.qualityPreset", "screenRecord.accelerationMode", "screenRecord.videoCodec", "screenRecord.audioCodec", "screenRecord.fps", "screenRecord.videoBitrateKbps", "screenRecord.audioBitrateKbps", "screenRecord.preset", "screenRecord.crf"],
-            choices: [{ label: "Compact", value: "compact", values: ["compact", "auto", "libx264", "aac", 30, 6000, 128, "veryfast", 28] },
-                { label: "Balanced", value: "balanced", values: ["balanced", "auto", "libx264", "aac", 60, 10000, 160, "veryfast", 23] },
-                { label: "High", value: "quality", values: ["quality", "auto", "libx264", "aac", 60, 16000, 192, "medium", 18] },
-                { label: "Master", value: "master", values: ["master", "auto", "libx264", "aac", 60, 28000, 256, "slow", 14] }],
-            keywords: ["record", "video", "quality", "bitrate", "fps", "calidad"] },
-
+        { section: "capture", group: "Recording", label: "Quality", description: "Small files, a balance, sharper, or near lossless and large.", path: "screenRecord.qualityPreset", kind: "choice", fallback: "balanced",
+            choices: [{label:"Compact",value:"compact"},{label:"Balanced",value:"balanced"},{label:"High",value:"quality"},{label:"Master",value:"master"},{label:"Custom",value:"custom"}],
+            set: next => RecorderStatus.applyQualityPreset(String(next)),
+            keywords: ["record", "video", "quality", "bitrate", "fps", "calidad", "gpu-screen-recorder"] },
+        { section: "capture", group: "Recording", label: "Acceleration", path: "screenRecord.accelerationMode", kind: "choice", fallback: "auto", tune: true,
+            choices: [{label:"Auto",value:"auto"},{label:"Prefer GPU",value:"gpu"},{label:"Software only",value:"software"}] },
+        { section: "capture", group: "Recording", label: "Video codec", description: "Auto chooses an efficient hardware codec; H.264 has broad playback support.", path: "screenRecord.videoCodec", visibleWhen: "screenRecord.qualityPreset=custom", kind: "choice", fallback: "auto", tune: true,
+            choicesFrom: "recordingCodecs" },
+        { section: "capture", group: "Recording", label: "Frame rate", path: "screenRecord.fps", visibleWhen: "screenRecord.qualityPreset=custom", kind: "choice", fallback: 60, tune: true, choices: [24,30,45,60,90,120,144].map(v => ({label: v+" FPS",value:v})) },
+        { section: "capture", group: "Recording", label: "Bitrate mode", path: "screenRecord.bitrateMode", visibleWhen: "screenRecord.qualityPreset=custom", kind: "choice", fallback: "qp", tune: true, choices: [{label:"Constant quality",value:"qp"},{label:"Constant bitrate",value:"cbr"}] },
+        { section: "capture", group: "Recording", label: "Quality", path: "screenRecord.videoQuality", showIf: () => Config.options?.screenRecord?.qualityPreset === "custom" && Config.options?.screenRecord?.bitrateMode !== "cbr", kind: "choice", fallback: "high", tune: true, choices: [{label:"Compact",value:"medium"},{label:"Balanced",value:"high"},{label:"High",value:"very_high"},{label:"Master",value:"ultra"}] },
+        { section: "capture", group: "Recording", label: "Video bitrate", path: "screenRecord.videoBitrateKbps", showIf: () => Config.options?.screenRecord?.qualityPreset === "custom" && Config.options?.screenRecord?.bitrateMode === "cbr", kind: "choice", fallback: 12000, tune: true, choices: [4000,6000,8000,10000,12000,16000,20000,28000].map(v => ({label:v+" kbps",value:v})) },
+        { section: "capture", group: "Recording", label: "Frame rate mode", path: "screenRecord.frameRateMode", visibleWhen: "screenRecord.qualityPreset=custom", kind: "choice", fallback: "vfr", tune: true, choices: [{label:"Variable frame rate",value:"vfr"},{label:"Constant frame rate",value:"cfr"}] },
+        { section: "capture", group: "Recording", label: "Pixel format", path: "screenRecord.pixelFormat", visibleWhen: "screenRecord.qualityPreset=custom", kind: "choice", fallback: "yuv420p", tune: true, choices: [{label:"yuv420p — smaller files",value:"yuv420p"},{label:"yuv444p — sharper text, bigger files",value:"yuv444p"}] },
+        { section: "capture", group: "Recording", label: "Audio codec", path: "screenRecord.audioCodec", visibleWhen: "screenRecord.qualityPreset=custom", kind: "choice", fallback: "aac", tune: true, choices: [{label:"AAC",value:"aac"},{label:"Opus",value:"opus"}] },
+        { section: "capture", group: "Recording", label: "Audio bitrate", path: "screenRecord.audioBitrateKbps", visibleWhen: "screenRecord.qualityPreset=custom", kind: "choice", fallback: 192, tune: true, choices: [96,128,160,192,256,320].map(v => ({label:v+" kbps",value:v})) },
 
         { section: "notifications", group: "Do Not Disturb", label: "Do Not Disturb", description: "Banners stay away; notifications still collect in Today.", path: "notifications.silent", kind: "switch", fallback: false, keywords: ["dnd", "silent", "focus", "quiet", "mute"] },
         { section: "notifications", group: "Do Not Disturb", label: "Quiet hours", description: "Do Not Disturb turns on between these times.", path: "notifications.quietHours.enable", kind: "switch", fallback: false, keywords: ["dnd", "night", "schedule"] },
@@ -1885,8 +1898,7 @@ QtObject {
         { section: "capture", group: "Recording", label: "Largest side", description: "The copy is scaled down to this; lower fits longer clips.", path: "screenRecord.discordCompress.maxDimension", visibleWhen: "screenRecord.discordCompress.enabled", kind: "choice", fallback: 1280, tune: true, choices: [540, 720, 960, 1280, 1440, 1920].map(size => ({ label: size + " px", value: size })) },
         { section: "capture", group: "Recording", label: "Copy sound", description: "The copy's sound quality.", path: "screenRecord.discordCompress.audioBitrateKbps", visibleWhen: "screenRecord.discordCompress.enabled", kind: "choice", fallback: 96, tune: true, choices: [96, 128, 160, 192, 256, 320].map(rate => ({ label: rate + " kbps", value: rate })) },
         { section: "capture", group: "Recording", label: "Copy encoding", description: "Slower makes a better copy at the same size.", path: "screenRecord.discordCompress.preset", visibleWhen: "screenRecord.discordCompress.enabled", kind: "choice", fallback: "slow", tune: true, choices: [{label:"Fast",value:"veryfast"},{label:"Balanced",value:"medium"},{label:"Slow",value:"slow"},{label:"Slowest",value:"veryslow"}] },
-        { section: "capture", group: "Recording", label: "Retry in software", description: "If the encoder fails, it records without the GPU.", path: "screenRecord.enableFallback", kind: "switch", fallback: true, tune: true },
-        { section: "capture", group: "Recording", label: "Sound system", description: "Which sound server records; Auto picks the one running.", path: "screenRecord.audioBackend", kind: "choice", fallback: "", tune: true, choices: [{label:"Auto",value:""},{label:"PipeWire",value:"pipewire"},{label:"PulseAudio",value:"pulse"}] },
+        { section: "capture", group: "Recording", label: "Retry in software", description: "Allow H.264 software encoding when GPU encoding is unavailable.", path: "screenRecord.enableFallback", kind: "switch", fallback: true, tune: true },
         { section: "capture", group: "Recording", label: "File name", description: "Date codes such as %Y, %m and %H fill in when it is saved.", path: "screenRecord.recordingNameFormat", kind: "text", placeholder: "recording_%Y-%m-%d_%H.%M.%S", fallback: "recording_%Y-%m-%d_%H.%M.%S", tune: true },
         { section: "capture", group: "Snip", label: "Circle to search", description: "Circle anything to search it with Google Lens.", path: "search.imageSearch.useCircleSelection", kind: "switch", fallback: false, tune: true, keywords: ["lens", "google", "circle", "search", "círculo"] },
         { tune: true, section: "capture", group: "Snip", label: "Remember the last mode", description: "The next snip opens on the mode you used last.", path: "regionSelector.rememberSnipChoice", kind: "switch", fallback: true },

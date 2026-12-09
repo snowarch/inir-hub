@@ -1352,7 +1352,6 @@
   "Slower makes a better copy at the same size.": "איטי יותר יוצר עותק טוב יותר באותו גודל.",
   "Snap to content": "הצמדה לתוכן",
   "Snap to panels": "הצמדה ללוחות",
-  "Sound system": "מערכת שמע",
   "System sound from": "שמע המערכת מתוך",
   "The next snip opens on the mode you used last.": "החיתוך הבא נפתח במצב שבו השתמשתם לאחרונה.",
   "Keep it under": "להשאיר מתחת ל",
@@ -2134,7 +2133,6 @@
   "The size the copy must fit, like 10 MB for Discord.": "הגודל שאליו העותק חייב להיכנס, כמו 10 MB ל-Discord.",
   "A recording already small enough is left as it is.": "הקלטה שכבר קטנה מספיק נשארת כמות שהיא.",
   "The copy is scaled down to this; lower fits longer clips.": "העותק מוקטן לזה; ערך נמוך יותר נכנס לקטעים ארוכים יותר.",
-  "Which sound server records; Auto picks the one running.": "איזה שרת שמע מקליט; אוטומטי בוחר את הפעיל.",
   "Room kept round what you circled.": "מרווח שנשמר סביב מה שסימנת במעגל.",
   "The language a lookup is translated into; needs internet.": "השפה שאליה מתורגם החיפוש; דורש חיבור לאינטרנט.",
   "Where Anki listens, as AnkiConnect shows it.": "היכן Anki מאזין, כפי ש-AnkiConnect מציג.",
@@ -2439,7 +2437,6 @@
   "Readings and meanings for captured Japanese.": "קריאות ומשמעויות ליפנית שנלכדה.",
   "A smaller copy that fits Discord's limit.": "עותק קטן יותר שנכנס למגבלה של Discord.",
   "The copy's sound quality.": "איכות השמע של העותק.",
-  "If the encoder fails, it records without the GPU.": "אם המקודד נכשל, מקליט בלי GPU.",
   "Circle anything to search it with Google Lens.": "Google Lens: הקף כל דבר כדי לחפש אותו.",
   "The selection snaps to the Island and panels.": "הבחירה נצמדת לאיילנד ולפאנלים.",
   "Jitendex, about 37 MB.": "Jitendex, כ־37 MB.",
@@ -2615,5 +2612,6 @@
   "%1 pieces": "%1 חלקים",
   "Surface finish": "גימור משטחים",
   "Chromatic": "כרומטי",
-  "Choose the finish of groups, fields and cards.": "בחרו את הגימור של קבוצות, שדות וכרטיסים."
+  "Choose the finish of groups, fields and cards.": "בחרו את הגימור של קבוצות, שדות וכרטיסים.",
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "בחירה אוטומטית בוחרת מקודד חומרה יעיל; H.264 נתמך בהתקנים רבים."
 }
