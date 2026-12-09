@@ -37,7 +37,7 @@ Rectangle {
         GlobalStates.clearDesktopWidgetSelection()
         for (const entry of shelf.entries)
             if (shelf.enabledOf(entry.key))
-                DesktopEditStage.depart(root.outputName, entry.key, DesktopEditStage.tiles[entry.key] ?? shelf.screenRect(root))
+                DesktopEditStage.depart(root.outputName, entry.key, DesktopEditStage.tile(root.outputName, entry.key) ?? shelf.screenRect(root))
     }
 
     component GlyphKey: RippleButton {
@@ -121,13 +121,13 @@ Rectangle {
             GlyphKey {
                 glyph: "undo"
                 name: Translation.tr("Undo")
-                enabled: DesktopEditHistory.undoStack.length > 0
+                enabled: DesktopEditHistory.canUndo
                 onClicked: DesktopEditHistory.undo()
             }
             GlyphKey {
                 glyph: "redo"
                 name: Translation.tr("Redo")
-                enabled: DesktopEditHistory.redoStack.length > 0
+                enabled: DesktopEditHistory.canRedo
                 onClicked: DesktopEditHistory.redo()
             }
         }
