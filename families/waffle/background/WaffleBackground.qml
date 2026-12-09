@@ -136,11 +136,28 @@ Variants {
         readonly property bool editTyping: editControls.item?.searching ?? false
         Shortcut { sequence: "Ctrl+F"; enabled: panelRoot.ownsEditFocus; onActivated: editControls.item?.focusSearch() }
         Shortcut { sequences: [StandardKey.Undo]; enabled: panelRoot.ownsEditFocus && !panelRoot.editTyping; onActivated: DesktopEditHistory.undo() }
-        Shortcut { sequences: [StandardKey.Redo]; enabled: panelRoot.ownsEditFocus && !panelRoot.editTyping; onActivated: DesktopEditHistory.redo() }
-        Shortcut { sequence: "Left"; enabled: panelRoot.ownsEditFocus && !panelRoot.editTyping && GlobalStates.selectedDesktopWidget.length > 0; onActivated: GlobalStates.desktopWidgetNudge(-1, 0) }
-        Shortcut { sequence: "Right"; enabled: panelRoot.ownsEditFocus && !panelRoot.editTyping && GlobalStates.selectedDesktopWidget.length > 0; onActivated: GlobalStates.desktopWidgetNudge(1, 0) }
-        Shortcut { sequence: "Up"; enabled: panelRoot.ownsEditFocus && !panelRoot.editTyping && GlobalStates.selectedDesktopWidget.length > 0; onActivated: GlobalStates.desktopWidgetNudge(0, -1) }
-        Shortcut { sequence: "Down"; enabled: panelRoot.ownsEditFocus && !panelRoot.editTyping && GlobalStates.selectedDesktopWidget.length > 0; onActivated: GlobalStates.desktopWidgetNudge(0, 1) }
+        Shortcut { sequences: [StandardKey.Redo, "Ctrl+Y"]; enabled: panelRoot.ownsEditFocus && !panelRoot.editTyping; onActivated: DesktopEditHistory.redo() }
+        readonly property bool nudging: panelRoot.ownsEditFocus && !panelRoot.editTyping
+            && GlobalStates.selectedDesktopWidget.startsWith(panelRoot.outputName + "::")
+        Shortcut { sequence: "Left"; enabled: panelRoot.nudging; onActivated: GlobalStates.desktopWidgetNudge(-1, 0) }
+        Shortcut { sequence: "Right"; enabled: panelRoot.nudging; onActivated: GlobalStates.desktopWidgetNudge(1, 0) }
+        Shortcut { sequence: "Up"; enabled: panelRoot.nudging; onActivated: GlobalStates.desktopWidgetNudge(0, -1) }
+        Shortcut { sequence: "Down"; enabled: panelRoot.nudging; onActivated: GlobalStates.desktopWidgetNudge(0, 1) }
+        Shortcut { sequence: "Shift+Left"; enabled: panelRoot.nudging; onActivated: GlobalStates.desktopWidgetNudge(-10, 0) }
+        Shortcut { sequence: "Shift+Right"; enabled: panelRoot.nudging; onActivated: GlobalStates.desktopWidgetNudge(10, 0) }
+        Shortcut { sequence: "Shift+Up"; enabled: panelRoot.nudging; onActivated: GlobalStates.desktopWidgetNudge(0, -10) }
+        Shortcut { sequence: "Shift+Down"; enabled: panelRoot.nudging; onActivated: GlobalStates.desktopWidgetNudge(0, 10) }
+        Shortcut {
+            sequences: [StandardKey.Delete, "Backspace"]
+            enabled: panelRoot.nudging
+            onActivated: {
+                const chosen = DesktopEditStage.chosen
+                const widget = chosen?.output === panelRoot.outputName ? chosen.widget : null
+                if (!widget || widget.locked) return
+                GlobalStates.clearDesktopWidgetSelection()
+                widget.takeAway()
+            }
+        }
 
         MouseArea {
             anchors.fill: parent

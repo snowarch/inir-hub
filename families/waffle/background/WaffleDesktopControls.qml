@@ -113,14 +113,14 @@ Item {
                 kind: "subtle"
                 icon: "arrow-undo"
                 tip: Translation.tr("Undo")
-                enabled: DesktopEditHistory.undoStack.length > 0
+                enabled: DesktopEditHistory.canUndo
                 onClicked: DesktopEditHistory.undo()
             }
             LButton {
                 kind: "subtle"
                 icon: "arrow-redo"
                 tip: Translation.tr("Redo")
-                enabled: DesktopEditHistory.redoStack.length > 0
+                enabled: DesktopEditHistory.canRedo
                 onClicked: DesktopEditHistory.redo()
             }
             LButton {
