@@ -81,10 +81,15 @@ face shows. Use it only for what must answer with no face on screen, such as an 
 holds a reference to your singleton (`QtObject { readonly property var state: MyState }`) and runs nothing on its
 own. An older iNiR ignores the key, so the widget's IPC answers there only while a face shows.
 
-Every Hub install reloads widgets from a fresh folder, and with it a fresh copy of your singleton; the old copy is
-never destroyed. So the singleton retires itself, for good, once the list no longer points at its folder: it stops
-what it plays and turns its `IpcHandler` off (`enabled: root.installed`). `widgets/radio/Radio.qml` (`installed`,
-`retired`) is the pattern to copy.
+A Hub update loads the replaced widget from a fresh folder, with a fresh copy of its singleton. Unchanged widgets
+keep their load paths and running services when the native widget provider is available. For local source edits,
+use the explicit widget reload action. Older providers may reload all widgets.
+
+The QML engine can retain an old singleton after replacement. The singleton retires itself, for good, once the
+list no longer points at its folder: it stops what it plays and turns its `IpcHandler` off
+(`enabled: root.installed`). `widgets/radio/Radio.qml` (`installed`, `retired`) is the pattern to copy.
+No manifest or API change is required for existing widgets. Store personal values in the existing widget config
+namespace; package removal and reinstallation retain those values and saved placements.
 
 ### `options`: rows like the built-in widgets' (iNiR 3.0.2)
 

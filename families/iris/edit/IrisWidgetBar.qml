@@ -90,7 +90,7 @@ Item {
         DesktopEditStage.setSheetHost(root.outputName, false)
         DesktopEditStage.setAside(root.outputName, 0, 0)
         DesktopEditStage.setStage(root.outputName, 0, 0, 0)
-        DesktopEditStage.tiles = ({})
+        DesktopEditStage.setTiles(root.outputName, null)
         if (!root.present) DesktopEditStage.unpark()
     }
 
@@ -282,7 +282,7 @@ Item {
     // scrolled out of view lands on the gallery's nearest edge; one not listed (a search, another page) on the panel's top.
     function publishTiles(): void {
         if (!root.present) {
-            DesktopEditStage.tiles = ({})
+            DesktopEditStage.setTiles(root.outputName, null)
             return
         }
         const listed = galleryView.visible && galleryView.height > 0
@@ -303,7 +303,7 @@ Item {
                 out[entry.key] = Qt.rect(root.bodyX + root.bodyWidth / 4, root.bodyY + root.cardHeight / 2, root.bodyWidth / 2, root.cardHeight)
             }
         }
-        DesktopEditStage.tiles = out
+        DesktopEditStage.setTiles(root.outputName, out)
     }
     Timer { id: tilesLater; interval: 120; onTriggered: root.publishTiles() }
     onShownChanged: tilesLater.restart()
@@ -335,7 +335,7 @@ Item {
                 implicitHeight: Math.round(32 * root.d)
                 materialIcon: "undo"
                 iconSize: Math.round(17 * root.d)
-                enabled: DesktopEditHistory.undoStack.length > 0
+                enabled: DesktopEditHistory.canUndo
                 opacity: enabled ? 1 : 0.35
                 Accessible.name: Translation.tr("Undo")
                 tooltip: Translation.tr("Undo")
@@ -346,7 +346,7 @@ Item {
                 implicitHeight: Math.round(32 * root.d)
                 materialIcon: "redo"
                 iconSize: Math.round(17 * root.d)
-                enabled: DesktopEditHistory.redoStack.length > 0
+                enabled: DesktopEditHistory.canRedo
                 opacity: enabled ? 1 : 0.35
                 Accessible.name: Translation.tr("Redo")
                 tooltip: Translation.tr("Redo")

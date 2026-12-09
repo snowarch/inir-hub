@@ -252,7 +252,7 @@ Scope {
                             NButton {
                                 icon: "undo"
                                 tone: "transparent"
-                                enabled: DesktopEditHistory.undoStack.length > 0
+                                enabled: DesktopEditHistory.canUndo
                                 opacity: enabled ? 1 : 0.35
                                 Accessible.name: Translation.tr("Undo")
                                 onClicked: DesktopEditHistory.undo()
@@ -260,7 +260,7 @@ Scope {
                             NButton {
                                 icon: "redo"
                                 tone: "transparent"
-                                enabled: DesktopEditHistory.redoStack.length > 0
+                                enabled: DesktopEditHistory.canRedo
                                 opacity: enabled ? 1 : 0.35
                                 Accessible.name: Translation.tr("Redo")
                                 onClicked: DesktopEditHistory.redo()
