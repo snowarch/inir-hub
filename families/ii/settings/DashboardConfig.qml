@@ -166,6 +166,19 @@ ContentPage {
 
         SettingsGroup {
             ContentSubsection {
+                title: Translation.tr("Responsive layout")
+                ConfigSelectionArray {
+                    setting: "material.dashboard.appearance.layout"
+                    currentValue: Config.options?.material?.dashboard?.appearance?.layout ?? "auto"
+                    options: [
+                        { displayName: Translation.tr("Automatic"), icon: "fit_screen", value: "auto" },
+                        { displayName: Translation.tr("Columns"), icon: "view_column", value: "columns" },
+                        { displayName: Translation.tr("Stacked"), icon: "view_agenda", value: "stack" }
+                    ]
+                    onSelected: value => Config.setNestedValue("material.dashboard.appearance.layout", value)
+                }
+            }
+            ContentSubsection {
                 title: Translation.tr("Density")
                 ConfigSelectionArray {
                     setting: "material.dashboard.appearance.density"
@@ -208,6 +221,10 @@ ContentPage {
         title: Translation.tr("Widgets & layout")
 
         SettingsGroup {
+            ContentSubsection {
+                title: Translation.tr("Presets")
+                DashLayoutPresets {}
+            }
             DashLayoutEditor {
                 Layout.fillWidth: true
             }

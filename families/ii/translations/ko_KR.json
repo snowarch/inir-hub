@@ -1,4 +1,7 @@
 {
+  "Narrow": "좁게",
+  "Responsive layout": "반응형 레이아웃",
+  "Restore saved layout": "저장된 레이아웃 복원",
   "Clear glass that bends what is behind it": "뒤에 있는 것을 굴절시키는 투명한 유리",
   "Rim light": "테두리 빛",
   "Group bar sections": "바 영역 그룹화",
@@ -1171,7 +1174,6 @@
   "Set the current API provider": "현재 API 제공업체 설정",
   "Set the system prompt for the model.": "모델에 대한 시스템 프롬프트를 설정합니다.",
   "Set the tool to use for the model.": "모델에 사용할 도구를 설정합니다.",
-  "Settings UI": "설정 UI",
   "Settings cards, groups, internal containers": "설정 카드, 그룹, 내부 컨테이너",
   "Settings cards, notification cards, internal containers": "설정 카드, 알림 카드, 내부 컨테이너",
   "Shadow color": "그림자 색상",

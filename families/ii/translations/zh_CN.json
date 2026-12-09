@@ -1,4 +1,7 @@
 {
+  "Narrow": "窄",
+  "Responsive layout": "自适应布局",
+  "Restore saved layout": "恢复已保存的布局",
   "Clear glass that bends what is behind it": "折射其后内容的透明玻璃",
   "Rim light": "边缘光",
   "Group bar sections": "对栏区段进行分组",
@@ -1171,7 +1174,6 @@
   "Set the current API provider": "设置当前 API 提供商",
   "Set the system prompt for the model.": "为模型设置系统提示。",
   "Set the tool to use for the model.": "设置模型使用的工具。",
-  "Settings UI": "设置界面",
   "Settings cards, groups, internal containers": "设置卡、组、内部容器",
   "Settings cards, notification cards, internal containers": "设置卡、通知卡、内部容器",
   "Shadow color": "阴影颜色",

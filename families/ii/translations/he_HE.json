@@ -1,4 +1,7 @@
 {
+  "Narrow": "צר",
+  "Responsive layout": "פריסה מותאמת",
+  "Restore saved layout": "שחזור הפריסה השמורה",
   "Clear glass that bends what is behind it": "זכוכית צלולה שמעקמת את מה שמאחוריה",
   "Rim light": "אור השפה",
   "Group bar sections": "קיבוץ מקטעי הסרגל",
@@ -1171,7 +1174,6 @@
   "Set the current API provider": "הגדר את ספק ה-API הנוכחי",
   "Set the system prompt for the model.": "הגדר פרומפט מערכת למודל",
   "Set the tool to use for the model.": "הגדר את הכלי לשימוש עבור המודל.",
-  "Settings UI": "ממשק המשתמש של הגדרות",
   "Settings cards, groups, internal containers": "כרטיסי הגדרות, קבוצות, מיכלים פנימיים",
   "Settings cards, notification cards, internal containers": "כרטיסי הגדרות, כרטיסי הודעה, מיכלים פנימיים",
   "Shadow color": "צבע צל",

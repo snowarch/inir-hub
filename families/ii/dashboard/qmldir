@@ -6,6 +6,8 @@ DashClock 1.0 DashClock.qml
 DashFocus 1.0 DashFocus.qml
 DashGithub 1.0 DashGithub.qml
 DashLayoutEditor 1.0 DashLayoutEditor.qml
+DashLayoutPresets 1.0 DashLayoutPresets.qml
+singleton DashboardLayouts 1.0 DashboardLayouts.qml
 DashMedia 1.0 DashMedia.qml
 DashNotes 1.0 DashNotes.qml
 DashNotifications 1.0 DashNotifications.qml

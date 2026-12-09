@@ -1,4 +1,7 @@
 {
+  "Narrow": "ضيّقة",
+  "Responsive layout": "تخطيط متكيّف",
+  "Restore saved layout": "استعادة التخطيط المحفوظ",
   "Clear glass that bends what is behind it": "زجاج صافٍ يحني ما خلفه",
   "Rim light": "ضوء الحافة",
   "Group bar sections": "تجميع أقسام الشريط",
@@ -1171,7 +1174,6 @@
   "Set the current API provider": "قم بتعيين موفر API الحالي",
   "Set the system prompt for the model.": "قم بتعيين موجه النظام للنموذج.",
   "Set the tool to use for the model.": "قم بتعيين الأداة التي سيتم استخدامها للنموذج.",
-  "Settings UI": "واجهة المستخدم للإعدادات",
   "Settings cards, groups, internal containers": "بطاقات الإعدادات والمجموعات والحاويات الداخلية",
   "Settings cards, notification cards, internal containers": "بطاقات الإعدادات، بطاقات الإشعارات، الحاويات الداخلية",
   "Shadow color": "لون الظل",

@@ -39,21 +39,7 @@ ColumnLayout {
     readonly property string availableZone: "__available__"
     readonly property var zones: ["left", "center", "right"]
 
-    // Widget catalog — id → display metadata. Single source for the editor.
-    readonly property var catalog: ({
-        welcome:       { icon: "waving_hand",         label: Translation.tr("Welcome") },
-        clock:         { icon: "schedule",            label: Translation.tr("Clock") },
-        system:        { icon: "monitoring",          label: Translation.tr("System usage") },
-        github:        { icon: "deployed_code",       label: Translation.tr("GitHub activity") },
-        notifications: { icon: "notifications",       label: Translation.tr("Notifications") },
-        todo:          { icon: "checklist",           label: Translation.tr("To Do") },
-        media:         { icon: "music_note",          label: Translation.tr("Media player") },
-        weather:       { icon: "partly_cloudy_day",   label: Translation.tr("Weather") },
-        calendar:      { icon: "calendar_month",      label: Translation.tr("Calendar") },
-        agenda:        { icon: "event_upcoming",      label: Translation.tr("Agenda") },
-        focus:         { icon: "timer", label: Translation.tr("Focus") },
-        notes:         { icon: "edit_note",           label: Translation.tr("Notes") }
-    })
+    readonly property var catalog: DashboardLayouts.catalog
     readonly property var allIds: Object.keys(catalog)
 
     function _meta(id) { return root.catalog[id] ?? ({ icon: "widgets", label: id }) }
@@ -69,11 +55,7 @@ ColumnLayout {
     }
 
     // ─── Reactive layout view ───────────────────────────────────────────
-    readonly property var _defaults: ({
-        left: ["welcome", "clock", "system"],
-        center: ["notifications", "todo"],
-        right: ["media", "weather", "calendar"]
-    })
+    readonly property var _defaults: DashboardLayouts.defaults
     function _getZone(name) {
         // list<string> from QML is array-LIKE (has .length / indices) but NOT a
         // real Array, so Array.isArray() is false for it — never use it here, it

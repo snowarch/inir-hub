@@ -46,6 +46,8 @@ Item {
 
     // ── Design: one lever in both chromes, the kit follows through SettingsMaterialPreset ──
     readonly property bool classic: (Config.options?.material?.settingsUi?.design ?? "expressive") === "classic"
+    readonly property bool compact: (Config.options?.material?.settingsUi?.density ?? "comfortable") === "compact"
+    readonly property string navigationWidth: Config.options?.material?.settingsUi?.navigationWidth ?? "auto"
     Binding {
         target: SettingsMaterialPreset
         property: "classic"
@@ -762,7 +764,10 @@ Item {
             Item {
                 id: navPane
                 Layout.fillHeight: true
-                Layout.preferredWidth: root.classic ? (root.navEditMode ? 228 : 180) : (root.navEditMode ? 340 : 280)
+                Layout.preferredWidth: Math.min(root.width * 0.38,
+                    (root.classic ? (root.navigationWidth === "wide" ? 240 : root.navigationWidth === "narrow" ? 160 : 180)
+                        : (root.navigationWidth === "wide" ? 320 : root.navigationWidth === "narrow" ? 220 : 280))
+                    + (root.navEditMode ? 60 : 0))
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -893,7 +898,7 @@ Item {
                                             readonly property bool first: navItem.index === 0
                                             readonly property bool last: navItem.index === navGroup.modelData.pages.length - 1
                                             Layout.fillWidth: true
-                                            implicitHeight: root.classic ? Math.round(34 * Appearance.fontSizeScale) : 42
+                                            implicitHeight: Math.round((root.classic ? (root.compact ? 30 : 34) : (root.compact ? 36 : 42)) * Appearance.fontSizeScale)
                                             pressScaleEnabled: false
                                             focusRingInward: true
                                             // the chosen page morphs fully round (M3 Expressive's selected list item); classic: a pill

@@ -1,4 +1,7 @@
 {
+  "Narrow": "Étroite",
+  "Responsive layout": "Disposition adaptative",
+  "Restore saved layout": "Restaurer la disposition enregistrée",
   "Clear glass that bends what is behind it": "Un verre clair qui courbe ce qui est derrière",
   "Rim light": "Lumière du bord",
   "Group bar sections": "Grouper les sections de la barre",
@@ -1171,7 +1174,6 @@
   "Set the current API provider": "Définir le fournisseur d'API actuel",
   "Set the system prompt for the model.": "Définissez l'invite système pour le modèle.",
   "Set the tool to use for the model.": "Définissez l'outil à utiliser pour le modèle.",
-  "Settings UI": "Interface utilisateur des paramètres",
   "Settings cards, groups, internal containers": "Cartes de paramètres, groupes, conteneurs internes",
   "Settings cards, notification cards, internal containers": "Cartes de paramètres, cartes de notification, conteneurs internes",
   "Shadow color": "Couleur de l'ombre",

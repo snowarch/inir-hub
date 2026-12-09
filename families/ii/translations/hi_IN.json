@@ -1,4 +1,7 @@
 {
+  "Narrow": "संकीर्ण",
+  "Responsive layout": "अनुकूलनीय लेआउट",
+  "Restore saved layout": "सहेजा गया लेआउट बहाल करें",
   "Clear glass that bends what is behind it": "साफ़ काँच जो पीछे की चीज़ों को मोड़ता है",
   "Rim light": "किनारे की रोशनी",
   "Group bar sections": "बार के खंड समूहित करें",
@@ -1171,7 +1174,6 @@
   "Set the current API provider": "वर्तमान API प्रदाता सेट करें",
   "Set the system prompt for the model.": "मॉडल के लिए सिस्टम प्रॉम्प्ट सेट करें.",
   "Set the tool to use for the model.": "मॉडल के लिए उपयोग करने के लिए उपकरण सेट करें.",
-  "Settings UI": "सेटिंग्स यूआई",
   "Settings cards, groups, internal containers": "सेटिंग्स कार्ड, समूह, आंतरिक कंटेनर",
   "Settings cards, notification cards, internal containers": "सेटिंग्स कार्ड, अधिसूचना कार्ड, आंतरिक कंटेनर",
   "Shadow color": "छाया रंग",

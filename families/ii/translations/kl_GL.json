@@ -1,4 +1,7 @@
 {
+  "Narrow": "Narrow",
+  "Responsive layout": "Responsive layout",
+  "Restore saved layout": "Restore saved layout",
   "Clear glass that bends what is behind it": "Clear glass that bends what is behind it",
   "Rim light": "Rim light",
   "Group bar sections": "Barip immikkoortui katersukkit",
@@ -1171,7 +1174,6 @@
   "Set the current API provider": "Current API provider inissiguk",
   "Set the system prompt for the model.": "Model-imut system prompt inissiguk.",
   "Set the tool to use for the model.": "Model-imut tool atorneqartussaq inissiguk.",
-  "Settings UI": "Aaqqissuinerit UI",
   "Settings cards, groups, internal containers": "Settings cards, group-it, internal container-it",
   "Settings cards, notification cards, internal containers": "Settings cards, notification cards, internal container-it",
   "Shadow color": "Shadow qalipaat",

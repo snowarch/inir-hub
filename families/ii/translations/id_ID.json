@@ -1,4 +1,7 @@
 {
+  "Narrow": "Sempit",
+  "Responsive layout": "Tata letak adaptif",
+  "Restore saved layout": "Pulihkan tata letak tersimpan",
   "Clear glass that bends what is behind it": "Kaca bening yang membiaskan apa yang di belakangnya",
   "Rim light": "Cahaya tepi",
   "Group bar sections": "Kelompokkan bagian bilah",
@@ -1171,7 +1174,6 @@
   "Set the current API provider": "Atur penyedia API saat ini",
   "Set the system prompt for the model.": "Atur prompt sistem untuk model.",
   "Set the tool to use for the model.": "Atur alat yang digunakan untuk model.",
-  "Settings UI": "UI Pengaturan",
   "Settings cards, groups, internal containers": "Kartu pengaturan, grup, kontainer internal",
   "Settings cards, notification cards, internal containers": "Kartu pengaturan, kartu notifikasi, kontainer internal",
   "Shadow color": "Warna bayangan",

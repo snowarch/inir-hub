@@ -1,4 +1,7 @@
 {
+  "Narrow": "狭い",
+  "Responsive layout": "可変レイアウト",
+  "Restore saved layout": "保存したレイアウトを復元",
   "Clear glass that bends what is behind it": "背後を屈折させる透明なガラス",
   "Rim light": "縁の光",
   "Group bar sections": "バーのセクションをグループ化",
@@ -1171,7 +1174,6 @@
   "Set the current API provider": "現在のAPIプロバイダーを設定します",
   "Set the system prompt for the model.": "モデルのシステムプロンプトを設定",
   "Set the tool to use for the model.": "モデルが使用するツールを設定します。",
-  "Settings UI": "設定UI",
   "Settings cards, groups, internal containers": "設定カード、グループ、内部コンテナ",
   "Settings cards, notification cards, internal containers": "設定カード、通知カード、内部コンテナ",
   "Shadow color": "影の色",

@@ -25,6 +25,18 @@ Open a specific Hub item with `inir hub open ITEM_ID`. An existing Settings wind
 
 <!-- preview shot=material-sidebars -->
 
+## Dashboard layouts
+
+**Settings › Dashboard › Appearance › Responsive layout** chooses automatic columns, fixed columns or one scrolling
+stack. Automatic uses three columns on a wide panel, two on a medium panel and one on a narrow panel, without changing
+the saved order of your widgets. Editing still exposes the three source columns.
+
+**Dashboard › Layout › Presets** offers Overview, Focus, Media and Minimal. Choosing a preset keeps the previous
+arrangement; **Restore saved layout** brings it back. You can then move, add and remove cards with the existing editor.
+
+**Modules › Interface › Settings UI** also controls the density and width of the Settings navigation in both
+Expressive and Classic designs.
+
 ## Where things are in Settings
 
 The sidebar groups the pages. The pencil at the top of the list (**Arrange** at its foot in the classic design), or

@@ -1,4 +1,7 @@
 {
+  "Narrow": "Narrow",
+  "Responsive layout": "Responsive layout",
+  "Restore saved layout": "Restore saved layout",
   "Clear glass that bends what is behind it": "Clear glass that bends what is behind it",
   "Rim light": "Rim light",
   "Group bar sections": "Group bar sections",
@@ -1171,7 +1174,6 @@
   "Set the current API provider": "Set the current API provider",
   "Set the system prompt for the model.": "Set the system prompt for the model.",
   "Set the tool to use for the model.": "Set the tool to use for the model.",
-  "Settings UI": "Settings UI",
   "Settings cards, groups, internal containers": "Settings cards, groups, internal containers",
   "Settings cards, notification cards, internal containers": "Settings cards, notification cards, internal containers",
   "Shadow color": "Shadow color",

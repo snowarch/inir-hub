@@ -1,4 +1,7 @@
 {
+  "Narrow": "Hẹp",
+  "Responsive layout": "Bố cục thích ứng",
+  "Restore saved layout": "Khôi phục bố cục đã lưu",
   "Clear glass that bends what is behind it": "Kính trong bẻ cong những gì phía sau",
   "Rim light": "Ánh sáng viền",
   "Group bar sections": "Nhóm các phần của thanh",
@@ -1171,7 +1174,6 @@
   "Set the current API provider": "Đặt nguồn cung cấp API",
   "Set the system prompt for the model.": "Đặt chỉ dẫn hệ thống cho model.",
   "Set the tool to use for the model.": "Chọn công cụ để sử dụng với model.",
-  "Settings UI": "Giao diện người dùng cài đặt",
   "Settings cards, groups, internal containers": "Thẻ cài đặt, nhóm, vùng chứa nội bộ",
   "Settings cards, notification cards, internal containers": "Thẻ cài đặt, thẻ thông báo, vùng chứa nội bộ",
   "Shadow color": "Màu bóng",

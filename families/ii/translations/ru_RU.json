@@ -1,4 +1,7 @@
 {
+  "Narrow": "Узкая",
+  "Responsive layout": "Адаптивная компоновка",
+  "Restore saved layout": "Восстановить сохранённую компоновку",
   "Clear glass that bends what is behind it": "Прозрачное стекло, преломляющее то, что за ним",
   "Rim light": "Свет кромки",
   "Group bar sections": "Группировать секции панели",
@@ -1171,7 +1174,6 @@
   "Set the current API provider": "Задать текущего провайдера API",
   "Set the system prompt for the model.": "Задать системный промпт для этой модели.",
   "Set the tool to use for the model.": "Установите инструмент для этой модели.",
-  "Settings UI": "Интерфейс настроек",
   "Settings cards, groups, internal containers": "Карты настроек, группы, внутренние контейнеры",
   "Settings cards, notification cards, internal containers": "Карты настроек, карточки уведомлений, внутренние контейнеры",
   "Shadow color": "Цвет тени",

@@ -1,4 +1,7 @@
 {
+  "Narrow": "Вузька",
+  "Responsive layout": "Адаптивне компонування",
+  "Restore saved layout": "Відновити збережене компонування",
   "Clear glass that bends what is behind it": "Прозоре скло, що заломлює те, що за ним",
   "Rim light": "Світло крайки",
   "Group bar sections": "Групувати секції панелі",
@@ -1171,7 +1174,6 @@
   "Set the current API provider": "Встановити поточного провайдера API",
   "Set the system prompt for the model.": "Встановіть системний запит для моделі.",
   "Set the tool to use for the model.": "Вкажіть інструмент для роботи з моделью",
-  "Settings UI": "Інтерфейс налаштування",
   "Settings cards, groups, internal containers": "Картки налаштувань, групи, внутрішні контейнери",
   "Settings cards, notification cards, internal containers": "Картки налаштувань, картки повідомлень, внутрішні контейнери",
   "Shadow color": "Колір тіні",

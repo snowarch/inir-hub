@@ -1,4 +1,7 @@
 {
+  "Narrow": "Angosta",
+  "Responsive layout": "Diseño adaptable",
+  "Restore saved layout": "Restaurar diseño guardado",
   "Clear glass that bends what is behind it": "Vidrio claro que curva lo que hay detrás",
   "Rim light": "Luz del borde",
   "Group bar sections": "Agrupar secciones de la barra",
@@ -1171,7 +1174,6 @@
   "Set the current API provider": "Establecer el proveedor de API actual",
   "Set the system prompt for the model.": "Configura el prompt del sistema para el modelo.",
   "Set the tool to use for the model.": "Configura la herramienta que va a usar el modelo.",
-  "Settings UI": "Interfaz de usuario de configuración",
   "Settings cards, groups, internal containers": "Tarjetas de configuración, grupos, contenedores internos.",
   "Settings cards, notification cards, internal containers": "Tarjetas de configuración, tarjetas de notificación, contenedores internos.",
   "Shadow color": "Color de sombra",

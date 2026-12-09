@@ -106,35 +106,21 @@ Item {
 
     readonly property string availableZone: "__available__"
     readonly property var zones: ["left", "center", "right"]
-    readonly property var _defaults: ({
-        left: ["welcome", "clock", "system"],
-        center: ["notifications", "todo"],
-        right: ["media", "weather", "calendar"]
-    })
-    // Mirror of DashLayoutEditor.catalog (icon + tr label). Kept local so the
-    // i18n extractor still sees the literal tr() strings — same msgids → shared
-    // translations. Add a widget → update BOTH catalogs.
-    readonly property var _catalog: ({
-        welcome:       { icon: "waving_hand",       label: Translation.tr("Welcome") },
-        clock:         { icon: "schedule",          label: Translation.tr("Clock") },
-        system:        { icon: "monitoring",        label: Translation.tr("System usage") },
-        github:        { icon: "deployed_code",     label: Translation.tr("GitHub activity") },
-        notifications: { icon: "notifications",     label: Translation.tr("Notifications") },
-        todo:          { icon: "checklist",         label: Translation.tr("To Do") },
-        media:         { icon: "music_note",        label: Translation.tr("Media player") },
-        weather:       { icon: "partly_cloudy_day", label: Translation.tr("Weather") },
-        calendar:      { icon: "calendar_month",    label: Translation.tr("Calendar") },
-        agenda:        { icon: "event_upcoming",    label: Translation.tr("Agenda") },
-        focus:         { icon: "timer", label: Translation.tr("Focus") },
-        notes:         { icon: "edit_note",         label: Translation.tr("Notes") }
-    })
-    readonly property var _allIds: ["welcome", "clock", "system", "github", "notifications", "todo", "media", "weather", "calendar", "agenda", "notes", "focus"]
+    readonly property var _defaults: DashboardLayouts.defaults
+    readonly property var _catalog: DashboardLayouts.catalog
+    readonly property var _allIds: Object.keys(root._catalog)
     function _icon(id) { return (root._catalog[id]?.icon) ?? "widgets" }
     function _label(id) { return (root._catalog[id]?.label) ?? id }
 
     readonly property var leftIds: root._column("left", root._defaults.left)
     readonly property var centerIds: root._column("center", root._defaults.center)
     readonly property var rightIds: root._column("right", root._defaults.right)
+    // Collapse the presentation without rewriting the person's three-zone arrangement.
+    // Editing retains the real zones, so every drag still has an unambiguous destination.
+    readonly property string layoutMode: Config.options?.material?.dashboard?.appearance?.layout ?? "auto"
+    readonly property int displayColumns: root.editMode || root.layoutMode === "columns" ? 3
+        : root.layoutMode === "stack" || root.width < 740 * Appearance.fontSizeScale ? 1
+        : root.width < 1050 * Appearance.fontSizeScale ? 2 : 3
 
     function _zoneItems(name) { return root._column(name, root._defaults[name] ?? []) }
     function _placedIds() {
@@ -642,9 +628,24 @@ Item {
                 }
 
                 // Side/center weights follow the reference composition (27/46/27)
-                WidgetColumn { id: leftCol; ids: root.leftIds; zoneName: "left"; widthWeight: 27 }
-                WidgetColumn { id: centerCol; ids: root.centerIds; zoneName: "center"; widthWeight: 46 }
-                WidgetColumn { id: rightCol; ids: root.rightIds; zoneName: "right"; widthWeight: 27 }
+                WidgetColumn {
+                    id: leftCol
+                    ids: root.displayColumns === 1 ? root.leftIds.concat(root.centerIds, root.rightIds) : root.leftIds
+                    zoneName: "left"
+                    widthWeight: root.displayColumns === 3 ? 27 : 1
+                }
+                WidgetColumn {
+                    id: centerCol
+                    ids: root.displayColumns === 1 ? [] : root.displayColumns === 2 ? root.centerIds.concat(root.rightIds) : root.centerIds
+                    zoneName: "center"
+                    widthWeight: root.displayColumns === 3 ? 46 : 1
+                }
+                WidgetColumn {
+                    id: rightCol
+                    ids: root.displayColumns === 3 ? root.rightIds : []
+                    zoneName: "right"
+                    widthWeight: 27
+                }
             }
         }
 

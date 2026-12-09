@@ -1269,6 +1269,31 @@ ContentPage {
         }
 
         SettingsGroup {
+            ContentSubsection {
+                title: Translation.tr("Settings density")
+                ConfigSelectionArray {
+                    setting: "material.settingsUi.density"
+                    currentValue: Config.options?.material?.settingsUi?.density ?? "comfortable"
+                    options: [
+                        { displayName: Translation.tr("Comfortable"), icon: "expand", value: "comfortable" },
+                        { displayName: Translation.tr("Compact"), icon: "compress", value: "compact" }
+                    ]
+                    onSelected: value => Config.setNestedValue("material.settingsUi.density", value)
+                }
+            }
+            ContentSubsection {
+                title: Translation.tr("Navigation width")
+                ConfigSelectionArray {
+                    setting: "material.settingsUi.navigationWidth"
+                    currentValue: Config.options?.material?.settingsUi?.navigationWidth ?? "auto"
+                    options: [
+                        { displayName: Translation.tr("Automatic"), icon: "fit_screen", value: "auto" },
+                        { displayName: Translation.tr("Narrow"), icon: "compress", value: "narrow" },
+                        { displayName: Translation.tr("Wide"), icon: "expand", value: "wide" }
+                    ]
+                    onSelected: value => Config.setNestedValue("material.settingsUi.navigationWidth", value)
+                }
+            }
             SettingsSwitch {
                 setting: "material.settingsUi.easyMode"
                 buttonIcon: "school"

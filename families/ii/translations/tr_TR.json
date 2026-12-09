@@ -1,4 +1,7 @@
 {
+  "Narrow": "Dar",
+  "Responsive layout": "Uyarlanabilir düzen",
+  "Restore saved layout": "Kaydedilen düzeni geri yükle",
   "Clear glass that bends what is behind it": "Arkasındakini büken berrak cam",
   "Rim light": "Kenar ışığı",
   "Group bar sections": "Çubuk bölümlerini grupla",
@@ -1171,7 +1174,6 @@
   "Set the current API provider": "Mevcut API sağlayıcısını ayarla",
   "Set the system prompt for the model.": "Model için sistem istemini ayarla.",
   "Set the tool to use for the model.": "Model için kullanılacak aracı ayarla.",
-  "Settings UI": "Ayarlar UI'si",
   "Settings cards, groups, internal containers": "Ayarlar kartları, gruplar, dahili kaplar",
   "Settings cards, notification cards, internal containers": "Ayarlar kartları, bildirim kartları, dahili kaplar",
   "Shadow color": "Gölge rengi",

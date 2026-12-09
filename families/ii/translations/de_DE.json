@@ -1,4 +1,7 @@
 {
+  "Narrow": "Schmal",
+  "Responsive layout": "Adaptives Layout",
+  "Restore saved layout": "Gespeichertes Layout wiederherstellen",
   "Clear glass that bends what is behind it": "Klares Glas, das den Hintergrund bricht",
   "Rim light": "Randlicht",
   "Group bar sections": "Leistenabschnitte gruppieren",
@@ -1171,7 +1174,6 @@
   "Set the current API provider": "Lege den aktuellen API-Anbieter fest",
   "Set the system prompt for the model.": "Lege die Systemaufforderung für das Modell fest.",
   "Set the tool to use for the model.": "Lege das für das Modell zu verwendende Werkzeug fest.",
-  "Settings UI": "Benutzeroberfläche für Einstellungen",
   "Settings cards, groups, internal containers": "Einstellungskarten, Gruppen, interne Container",
   "Settings cards, notification cards, internal containers": "Einstellungskarten, Benachrichtigungskarten, interne Container",
   "Shadow color": "Schattenfarbe",
