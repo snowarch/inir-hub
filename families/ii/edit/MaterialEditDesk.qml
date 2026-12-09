@@ -200,6 +200,7 @@ Scope {
                     width: outfit.width
                     height: outfit.height
                     room: Qt.rect(0, 0, desk.width - desk.panelReserve, desk.height)
+                    toolbarTopReserve: wallpapers.visible ? wallpapers.reserveTop : 0
                 }
             }
             Outfit {

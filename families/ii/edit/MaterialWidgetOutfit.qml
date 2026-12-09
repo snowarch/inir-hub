@@ -21,6 +21,7 @@ Item {
     property bool overlay: false
     // The overlay's room on screen: the toolbar and the name stay inside it.
     property rect room: Qt.rect(0, 0, 1920, 1080)
+    property real toolbarTopReserve: 0
     anchors.fill: root.overlay ? undefined : parent
     readonly property bool dressed: root.overlay || !root.hostedElsewhere
     // Where the toolbar and the grips take the pointer, in the edit window's pixels (its input mask). A mask made from
@@ -148,9 +149,91 @@ Item {
     }
     readonly property real barHeight: bar.height * root.hair
     readonly property real barWidth: bar.width * root.hair
-    // Above the widget, else below it, else over its top edge.
-    readonly property string barAt: root.topNow - root.barHeight - 2 * root.gap >= root.roomTop ? "above"
-        : root.topNow + root.height + 2 * root.gap + root.barHeight <= root.roomBottom ? "below" : "inside"
+    // Only the chosen outfit needs the other widgets' geometry. DesktopArrange
+    // already owns it, in desktop pixels; project it into the edit card once
+    // per placement, without moving any widget or changing its saved layout.
+    readonly property Item neighbourSource: root.dressed && root.selected && !root.carried ? root.widget : null
+    property var neighbours: []
+    function refreshNeighbours(): void {
+        const widget = root.neighbourSource
+        root.neighbours = widget ? DesktopArrange.othersOf(widget.outputName, widget.editInstanceKey, widget.stack?.id ?? "") : []
+    }
+    onNeighbourSourceChanged: root.refreshNeighbours()
+    Component.onCompleted: root.refreshNeighbours()
+    Connections {
+        target: root.neighbourSource ? DesktopArrange : null
+        function onMoved(output: string, key: string): void {
+            const widget = root.neighbourSource
+            if (widget && output === widget.outputName && key !== widget.editInstanceKey)
+                root.refreshNeighbours()
+        }
+    }
+
+    function placeBar(): var {
+        const w = root.barWidth, h = root.barHeight, gap = 2 * root.gap
+        const preferred = root.inside(root.leftNow + (root.width - w) / 2, w)
+        const above = root.topNow - h - gap
+        const below = root.topNow + root.height + gap
+        const inside = Math.max(root.roomTop, Math.min(root.roomBottom - h, root.topNow + gap))
+        const positions = []
+        if (above >= root.roomTop) positions.push({ side: "above", y: above })
+        if (below + h <= root.roomBottom) positions.push({ side: "below", y: below })
+        const left = root.leftNow - w - gap, right = root.leftNow + root.width + gap
+        if (left >= root.roomLeft + gap) positions.push({ side: "left", x: left })
+        if (right + w <= root.roomRight - gap) positions.push({ side: "right", x: right })
+        // The reduced desktop can leave free space outside its card. Use it
+        // before obscuring the chosen widget or a shell body in a crowded card.
+        const projected = root.overlay && root.card.p > 0
+        if (projected) {
+            const overCard = root.card.y - h - gap
+            if (overCard >= Math.max(root.room.y, root.toolbarTopReserve))
+                positions.push({ side: "above", y: overCard })
+        }
+        positions.push({ side: "inside", y: inside })
+
+        const s = root.overlay ? root.card.s : 1
+        const ox = root.overlay ? root.card.x : 0, oy = root.overlay ? root.card.y : 0
+        const bodies = projected && root.neighbourSource ? DesktopArrange.bodiesOf(root.neighbourSource.outputName) : []
+        const boxes = root.neighbours.concat(bodies).map(r => ({ x: ox + r.x * s, y: oy + r.y * s, w: r.w * s, h: r.h * s }))
+        let best = null
+        let bestOverlap = Infinity
+        for (const position of positions) {
+            const horizontal = position.y !== undefined
+            const fixed = horizontal ? position.y : position.x
+            const size = horizontal ? w : h
+            const anchor = horizontal ? root.leftNow : root.topNow
+            const span = horizontal ? root.width : root.height
+            const clamp = value => horizontal ? root.inside(value, w)
+                : Math.max(root.roomTop, Math.min(root.roomBottom - h, value))
+            const centre = clamp(anchor + (span - size) / 2)
+            const blockers = boxes.filter(r => horizontal ? fixed < r.y + r.h && fixed + h > r.y
+                : fixed < r.x + r.w && fixed + w > r.x)
+            const choices = [centre]
+            for (const r of blockers) {
+                // Shift along this edge if a neighbouring widget leaves a gap.
+                const start = horizontal ? r.x : r.y
+                const extent = horizontal ? r.w : r.h
+                for (const value of [clamp(start - size - root.gap), clamp(start + extent + root.gap)]) {
+                    if (value < anchor + span && value + size > anchor)
+                        choices.push(value)
+                }
+            }
+            choices.sort((a, b) => Math.abs(a - centre) - Math.abs(b - centre))
+            for (const value of choices) {
+                const x = horizontal ? value : fixed, y = horizontal ? fixed : value
+                const overlap = blockers.reduce((area, r) => area + Math.max(0, Math.min(x + w, r.x + r.w) - Math.max(x, r.x))
+                    * Math.max(0, Math.min(y + h, r.y + r.h) - Math.max(y, r.y)), 0)
+                if (overlap === 0) return { side: position.side, x: x, y: y }
+                if (overlap < bestOverlap) {
+                    bestOverlap = overlap
+                    best = { side: position.side, x: x, y: y }
+                }
+            }
+        }
+        return best ?? { side: "inside", x: preferred, y: inside }
+    }
+    readonly property var barPlacement: root.placeBar()
+    readonly property string barAt: root.barPlacement.side
     readonly property bool chipBelow: root.topNow + root.height + 2 * root.gap + chip.height * root.hair <= root.roomBottom
 
     // ── Its name, under the pointer ──
@@ -227,10 +310,9 @@ Item {
         color: Appearance.colors.colLayer2
         scale: root.hair * (0.86 + 0.14 * root.rise)
         transformOrigin: root.barAt === "below" ? Item.Top : Item.Bottom
-        x: root.inside(root.leftNow + (root.width - root.barWidth) / 2, root.barWidth) - root.leftNow + (root.barWidth - bar.width) / 2
-        y: root.barAt === "above" ? -2 * root.gap - bar.height + (1 - root.rise) * 10 * root.hair
-            : root.barAt === "below" ? root.height + 2 * root.gap - (1 - root.rise) * 10 * root.hair
-            : 2 * root.gap
+        x: root.barPlacement.x - root.leftNow + (root.barWidth - bar.width) / 2
+        y: root.barPlacement.y - root.topNow + (root.barAt === "below" ? -(1 - root.rise) * 10 * root.hair
+            : root.barHeight - bar.height + (root.barAt === "above" ? (1 - root.rise) * 10 * root.hair : 0))
         StyledRectangularShadow { target: bar; z: -1 }
         // The press lands here, never on the widget or the card under it.
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
