@@ -1190,9 +1190,6 @@ WSettingsPage {
                 { value: "photoCutout", displayName: Translation.tr("Photo Cutout") },
                 { value: "cropRelay", displayName: Translation.tr("Crop Relay") },
                 { value: "softWarp", displayName: Translation.tr("Soft Warp") },
-                { value: "editorialFolio", displayName: Translation.tr("Folio") },
-                { value: "editorialAperture", displayName: Translation.tr("Aperture") },
-                { value: "editorialDiptych", displayName: Translation.tr("Diptych") },
                 { value: "shaderRandom", displayName: Translation.tr("Random shader") }
             ]
             onSelected: value => root.setNestedValueWhenReady("background.transition.type", value)

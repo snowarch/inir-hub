@@ -1378,9 +1378,6 @@ ContentPage {
                             case "photoCutout":  return Translation.tr("Editorial cutout with layered colour and a photographic reveal.")
                             case "cropRelay":    return Translation.tr("Moving photographic crops carry the new image across the screen.")
                             case "softWarp":     return Translation.tr("A subtle fluid distortion blends both wallpapers.")
-                            case "editorialFolio":     return Translation.tr("Folio")
-                            case "editorialAperture": return Translation.tr("Aperture")
-                            case "editorialDiptych":   return Translation.tr("Diptych")
                             case "shaderRandom": return Translation.tr("Chooses a different internal shader for each wallpaper change.")
                             }
                         }
@@ -1452,10 +1449,7 @@ ContentPage {
                             { displayName: Translation.tr("Sumi Wash"), icon: "ink_highlighter", value: "inirInk" },
                             { displayName: Translation.tr("Photo Cutout"), icon: "photo_filter", value: "photoCutout" },
                             { displayName: Translation.tr("Crop Relay"), icon: "crop", value: "cropRelay" },
-                            { displayName: Translation.tr("Soft Warp"), icon: "water", value: "softWarp" },
-                            { displayName: Translation.tr("Folio"), icon: "view_column_2", value: "editorialFolio" },
-                            { displayName: Translation.tr("Aperture"), icon: "crop_free", value: "editorialAperture" },
-                            { displayName: Translation.tr("Diptych"), icon: "view_column_2", value: "editorialDiptych" }
+                            { displayName: Translation.tr("Soft Warp"), icon: "water", value: "softWarp" }
                         ] },
                         { name: Translation.tr("Random"), options: [
                             { displayName: Translation.tr("Random"), icon: "casino", value: "random" },
