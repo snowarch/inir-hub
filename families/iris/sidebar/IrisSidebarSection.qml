@@ -1342,17 +1342,20 @@ Loader {
                 Layout.fillWidth: true
                 spacing: 4 * root.d
                 Repeater {
-                    model: [
-                        { label: Translation.tr("CPU"), level: ResourceUsage.cpuUsage, value: Math.round(ResourceUsage.cpuUsage * 100) + "%", warn: 0.85 },
-                        { label: Translation.tr("Memory"), level: ResourceUsage.memoryUsedPercentage, value: Math.round(ResourceUsage.memoryUsedPercentage * 100) + "%", warn: 0.85 },
-                        { label: Translation.tr("Heat"), level: ResourceUsage.tempPercentage, value: ResourceUsage.maxTemp + "°", warn: ResourceUsage.tempWarningThreshold / 100 },
-                        { label: Translation.tr("Disk"), level: ResourceUsage.diskUsedPercentage, value: Math.round(ResourceUsage.diskUsedPercentage * 100) + "%", warn: 0.9 }
-                    ]
+                    model: ["cpu", "memory", "heat", "disk"]
                     ColumnLayout {
                         id: gauge
-                        required property var modelData
-                        readonly property real level: Math.max(0, Math.min(1, Number(gauge.modelData.level) || 0))
-                        readonly property color tint: gauge.level >= gauge.modelData.warn ? IrisStyle.danger : IrisStyle.accent
+                        required property string modelData
+                        readonly property real rawLevel: modelData === "cpu" ? ResourceUsage.cpuUsage
+                            : modelData === "memory" ? ResourceUsage.memoryUsedPercentage
+                            : modelData === "heat" ? ResourceUsage.tempPercentage : ResourceUsage.diskUsedPercentage
+                        readonly property real level: Math.max(0, Math.min(1, rawLevel || 0))
+                        readonly property real warn: modelData === "heat" ? ResourceUsage.tempWarningThreshold / 100
+                            : modelData === "disk" ? 0.9 : 0.85
+                        readonly property string reading: modelData === "heat" ? ResourceUsage.maxTemp + "°" : Math.round(rawLevel * 100) + "%"
+                        readonly property string label: modelData === "cpu" ? Translation.tr("CPU")
+                            : modelData === "memory" ? Translation.tr("Memory") : modelData === "heat" ? Translation.tr("Heat") : Translation.tr("Disk")
+                        readonly property color tint: gauge.level >= gauge.warn ? IrisStyle.danger : IrisStyle.accent
                         // Four equal columns, each ring centred in its own: a layout with no filling child stops at its implicit width.
                         Layout.fillWidth: true
                         Layout.preferredWidth: 1
@@ -1369,13 +1372,13 @@ Loader {
                             }
                             IrisText {
                                 anchors.centerIn: parent
-                                text: gauge.modelData.value
+                                text: gauge.reading
                                 font.family: IrisStyle.fontNumbers
                                 font.pixelSize: IrisStyle.typeLabel
                                 font.weight: IrisStyle.weight(Font.Bold)
                             }
                         }
-                        IrisText { Layout.alignment: Qt.AlignHCenter; text: gauge.modelData.label; color: IrisStyle.muted; font.pixelSize: IrisStyle.typeFootnote }
+                        IrisText { Layout.alignment: Qt.AlignHCenter; text: gauge.label; color: IrisStyle.muted; font.pixelSize: IrisStyle.typeFootnote }
                     }
                 }
             }

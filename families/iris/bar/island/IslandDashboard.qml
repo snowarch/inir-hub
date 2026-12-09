@@ -39,7 +39,7 @@ Flickable {
         visible: root.cards.length === 0
         anchors.centerIn: parent
         text: Translation.tr("Customize dashboard")
-        onClicked: GlobalStates.openSettingsAt("bar", "iris.bar.dashboardCards")
+        onClicked: GlobalStates.openSettingsAt("iris", "bar/Dashboard")
     }
 
     function cell(kind: string, index: int): var {
@@ -126,7 +126,7 @@ Flickable {
                 Layout.fillWidth: true
                 quiet: true
                 text: Weather.enabled ? Translation.tr("Forecast") : Translation.tr("Set up weather")
-                onClicked: Weather.enabled ? root.island.page = "weather" : GlobalStates.openSettingsAt("weather", "")
+                onClicked: Weather.enabled ? root.island.page = "weather" : GlobalStates.openSettingsAt("iris", "sources/Weather")
             }
         }
     }
@@ -137,7 +137,7 @@ Flickable {
             FaceAvatar { Layout.preferredWidth: Math.round(64 * root.d); Layout.preferredHeight: Layout.preferredWidth }
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: Math.round(3 * root.d)
+                spacing: Math.round(4 * root.d)
                 IrisText {
                     Layout.fillWidth: true
                     text: SystemInfo.displayName || SystemInfo.username
@@ -161,7 +161,7 @@ Flickable {
                         materialIcon: "palette"
                         Accessible.name: Translation.tr("Customize dashboard")
                         tooltip: Accessible.name
-                        onClicked: GlobalStates.openSettingsAt("bar", "iris.bar.expandedLayout")
+                        onClicked: GlobalStates.openSettingsAt("iris", "bar/Pages")
                     }
                     IrisIconButton {
                         materialIcon: "power_settings_new"
@@ -255,30 +255,30 @@ Flickable {
             spacing: Math.round(8 * root.d)
             ResourceUsageMonitor { target: meters; active: root.active }
             Repeater {
-                model: [
-                    { label: Translation.tr("CPU"), value: ResourceUsage.cpuUsage },
-                    { label: Translation.tr("RAM"), value: ResourceUsage.memoryUsedPercentage },
-                    { label: Translation.tr("Disk"), value: ResourceUsage.diskUsedPercentage }
-                ]
+                model: ["cpu", "memory", "disk"]
                 ColumnLayout {
                     id: meter
-                    required property var modelData
+                    required property string modelData
+                    readonly property real value: modelData === "cpu" ? ResourceUsage.cpuUsage
+                        : modelData === "memory" ? ResourceUsage.memoryUsedPercentage : ResourceUsage.diskUsedPercentage
+                    readonly property string label: modelData === "cpu" ? Translation.tr("CPU")
+                        : modelData === "memory" ? Translation.tr("RAM") : Translation.tr("Disk")
                     Layout.alignment: Qt.AlignHCenter
-                    spacing: Math.round(3 * root.d)
+                    spacing: Math.round(4 * root.d)
                     ProgressRing {
                         Layout.alignment: Qt.AlignHCenter
                         Layout.preferredWidth: Math.round(44 * root.d)
                         Layout.preferredHeight: Layout.preferredWidth
-                        progress: meter.modelData.value
+                        progress: meter.value
                         tint: IrisStyle.accent
                         IrisText {
                             anchors.centerIn: parent
-                            text: Math.round(meter.modelData.value * 100)
+                            text: Math.round(meter.value * 100)
                             font.pixelSize: IrisStyle.typeFootnote
                             font.family: IrisStyle.fontNumbers
                         }
                     }
-                    IrisText { Layout.alignment: Qt.AlignHCenter; text: meter.modelData.label; role: IrisText.Meta }
+                    IrisText { Layout.alignment: Qt.AlignHCenter; text: meter.label; role: IrisText.Meta }
                 }
             }
         }
