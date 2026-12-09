@@ -36,6 +36,13 @@ Yellow, one of your own or the wallpaper's own colour. The glass can take a tint
 
 ## Layouts
 
+**Bar › Dashboard › Navigation** chooses icons and names, icons only, or a row of top tabs. The top row scrolls on
+narrow screens and brings the selected page into view; arrows move between tabs and Ctrl+Tab moves through pages.
+The same pages remain available as individual panels.
+
+**This computer › Desktop** adjusts Settings density and navigation width. These choices apply to both the overlay
+and the separate Settings window, while preserving the page groups and their subsections.
+
 Four desktop profiles start you off: vertical, horizontal, corner and dock. Each one draws its layout over your
 wallpaper in Settings before you wear it. `inir nihil profile <name>` applies one from a terminal.
 

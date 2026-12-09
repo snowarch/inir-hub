@@ -353,7 +353,8 @@ Item {
     // The side: the family's name, the search, and every page, on a plate of its own. The page on show wears the accent.
     Item {
         id: side
-        width: Math.min(NihilStyle.s(268), Math.round(root.width * 0.33))
+        readonly property bool compact: Config.options?.nihil?.settings?.density === "compact"
+        width: Math.min(NihilStyle.s(Math.max(200, Math.min(320, Number(Config.options?.nihil?.settings?.sidebarWidth ?? 268)))), Math.round(root.width * 0.38))
         height: parent.height
 
         Rectangle {
@@ -429,8 +430,8 @@ Item {
                         visible: Boolean(entry.modelData.heading)
                         width: parent.width
                         leftPadding: NihilStyle.s(14)
-                        topPadding: NihilStyle.s(13)
-                        bottomPadding: NihilStyle.s(7)
+                        topPadding: NihilStyle.s(side.compact ? 7 : 13)
+                        bottomPadding: NihilStyle.s(side.compact ? 4 : 7)
                         text: Translation.tr(entry.modelData.heading ?? "")
                         font.pixelSize: NihilStyle.textCaption
                         font.weight: Font.DemiBold
@@ -440,7 +441,7 @@ Item {
                     MouseArea {
                         id: pageKey
                         width: parent.width
-                        height: NihilStyle.s(40)
+                        height: NihilStyle.s(side.compact ? 34 : 40)
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         activeFocusOnTab: entry.here
@@ -498,7 +499,7 @@ Item {
                             readonly property bool selected: root.subsection === child.index
                             readonly property bool available: (root.subsectionRows[child.index]?.length ?? 0) > 0
                             width: entry.width
-                            height: NihilStyle.s(32)
+                            height: NihilStyle.s(side.compact ? 28 : 32)
                             visible: available
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor

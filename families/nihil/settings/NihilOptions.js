@@ -325,7 +325,7 @@ var pages = [
                 toggle("modules.notifications", "Notification popups")
             ] },
             { title: "Dashboard", rows: [
-                choice("dashboard.sidebar", "Sidebar", [["full", "Icons and names"], ["icons", "Icons only"]]),
+                choice("dashboard.sidebar", "Navigation", [["full", "Icons and names"], ["icons", "Icons only"], ["top", "Top tabs"]]),
                 choice("dashboard.alignment", "Alignment", [["start", "Start"], ["center", "Center"], ["end", "End"]]),
                 level("dashboard.width", "Width", 720, 1600, 10, "px"),
                 level("dashboard.height", "Height", 440, 960, 10, "px"),
@@ -556,7 +556,9 @@ var pages = [
             { title: "Desktop", rows: [
                 system("panelFamily", "Family", "choice", "nihil", { source: "families", note: "The whole desktop changes to it" }),
                 system("familyTransitionAnimation", "Animate the switch", "switch", true),
-                toggle("settings.overlay", "Settings over the desktop", "Opens inside the shell, with the desktop in sight, instead of in a window")
+                toggle("settings.overlay", "Settings over the desktop", "Opens inside the shell, with the desktop in sight, instead of in a window"),
+                choice("settings.density", "Settings density", [["comfortable", "Comfortable"], ["compact", "Compact"]]),
+                level("settings.sidebarWidth", "Navigation width", 200, 320, 4, "px")
             ] },
             { title: "Weather", rows: [
                 system("weather.enable", "Weather", "switch", true),

@@ -30,7 +30,9 @@ FocusScope {
 
     readonly property var modules: Config.options?.nihil?.modules
     readonly property bool compact: (Config.options?.nihil?.dashboard?.sidebar ?? "full") === "icons" || dashboard.implicitWidth < NihilStyle.s(800)
-    readonly property real sideWidth: dashboard.individual ? 0 : dashboard.compact ? NihilStyle.s(66)
+    readonly property bool topNavigation: !dashboard.individual && Config.options?.nihil?.dashboard?.sidebar === "top"
+    readonly property real topHeight: dashboard.topNavigation ? NihilStyle.s(60) : 0
+    readonly property real sideWidth: dashboard.individual || dashboard.topNavigation ? 0 : dashboard.compact ? NihilStyle.s(66)
         : Math.min(NihilStyle.s(240), Math.max(NihilStyle.s(188), dashboard.longestName + NihilStyle.s(42) + NihilStyle.s(12) + NihilStyle.s(16) + dashboard.pad))
     readonly property real longestName: Math.ceil(Math.max(0, ...dashboard.entries.map(entry => nameMetrics.advanceWidth(entry.name))))
     readonly property real pad: dashboard.individual ? 1 : NihilStyle.s(8)
@@ -161,7 +163,7 @@ FocusScope {
             // The side: the pages, then the person and the ways out.
             Item {
                 id: side
-                visible: !dashboard.individual
+                visible: !dashboard.individual && !dashboard.topNavigation
                 x: dashboard.pad
                 y: dashboard.pad
                 width: Math.max(0, dashboard.sideWidth - dashboard.pad)
@@ -341,14 +343,28 @@ FocusScope {
                 }
             }
 
+            Loader {
+                active: dashboard.topNavigation
+                x: dashboard.pad
+                y: dashboard.pad
+                width: parent.width - dashboard.pad * 2
+                height: dashboard.topHeight - dashboard.pad
+                sourceComponent: NihilDashboardTabs {
+                    entries: dashboard.entries
+                    current: dashboard.page
+                    onSelected: page => NihilState.show(page)
+                    onStep: by => dashboard.step(by)
+                }
+            }
+
             // The page, on a plate whose corners run with the pane's: a page that paints to its edges (Media's cover) keeps
             // round corners, as a square clip there poked past the pane's own.
             ClippingRectangle {
                 id: holder
                 x: dashboard.sideWidth + dashboard.pad
-                y: dashboard.pad
+                y: dashboard.pad + dashboard.topHeight
                 width: parent.width - x - dashboard.pad
-                height: parent.height - dashboard.pad * 2
+                height: parent.height - y - dashboard.pad
                 radius: dashboard.radius - dashboard.pad
                 color: "transparent"
 

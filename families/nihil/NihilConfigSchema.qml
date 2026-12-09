@@ -98,7 +98,7 @@ JsonObject {
     // The dashboard: the one pane beside the bar that holds every page.
     property JsonObject dashboard: JsonObject {
         property string presentation: "dashboard"
-        // "full" names each page; "icons" keeps only their marks.
+        // "full" names each page; "icons" keeps only their marks; "top" uses tabs.
         property string sidebar: "full"
         // Along the bar: "start", "center" or "end". Individual panels still follow their key.
         property string alignment: "center"
@@ -321,5 +321,7 @@ JsonObject {
     property JsonObject settings: JsonObject {
         // Settings opens over the desktop, inside the shell, instead of in its own window.
         property bool overlay: false
+        property string density: "comfortable"
+        property int sidebarWidth: 268
     }
 }
