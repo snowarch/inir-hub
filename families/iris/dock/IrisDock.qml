@@ -598,13 +598,12 @@ Item {
                     onActivated: GlobalStates.openSettingsAt("iris", "")
                 }
 
-                Grid {
+                Flow {
                     id: appRow
-                    // One line, never a count: a Grid lays out at once when its columns change, so a count bound
-                    // here resized the Dock before the reflow could start and every app jumped into place.
-                    columns: root.vertical ? 1 : -1
-                    rows: root.vertical ? -1 : 1
-                    flow: root.vertical ? Grid.TopToBottom : Grid.LeftToRight
+                    objectName: "irisDockStrip"
+                    // With no explicit width or height, Flow is a single strip. Changing its direction
+                    // cannot briefly constrain both dimensions, and reflow keeps the existing delegates.
+                    flow: root.vertical ? Flow.TopToBottom : Flow.LeftToRight
                     // On the rail each plate centres on all you see of it, frame band included, as a sidebar's marks do
                     // (the window stands on the screen's edge; a plate sits 4·d from its slot's outer side).
                     x: root.rail ? Math.round(root.atLeft
