@@ -102,6 +102,7 @@ Variants {
             VideoCrossfader {
                 id: player
                 anchors.fill: parent
+                publishOutput: panel.monitorName
                 visible: opacity > 0
                 opacity: player.presents ? 1 : 0
                 Behavior on opacity { animation: NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }

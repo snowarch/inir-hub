@@ -187,6 +187,7 @@ Variants {
             VideoCrossfader {
                 id: video
                 anchors.fill: parent
+                mirrorOutput: WallpaperListener.getMonitorName(backdropWindow.modelData)
                 anchors.margins: -parent.blurOverflow
                 visible: backdropWindow.liveVideo && !(glyphs.active && glyphs.ownSubject)
                 source: visible ? backdropWindow.wallpaperPathRaw : ""

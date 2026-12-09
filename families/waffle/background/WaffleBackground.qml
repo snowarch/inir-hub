@@ -414,6 +414,7 @@ Variants {
                 VideoCrossfader {
                     id: videoWallpaper
                     anchors.fill: parent
+                    publishOutput: panelRoot._monitorName
                     visible: opacity > 0 && !blurEffect.visible
                     opacity: videoWallpaper.presents ? 1 : 0
                     Behavior on opacity {
