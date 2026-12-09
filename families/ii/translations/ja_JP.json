@@ -2499,7 +2499,6 @@
   "Hover row": "ホバー行",
   "Hover screen edges": "画面端にホバー",
   "How close the pointer must get to both screen edges before Orbit opens": "Orbitを開くためにポインターを画面の両端へ近づける距離",
-  "How long the transition takes in milliseconds. Ignored for 'Simple' and 'None' modes; shader transitions use this duration directly.": "トランジション時間（ミリ秒）。「シンプル」と「なし」では無視され、シェーダートランジションではこの時間が直接使われます。",
   "How softly the wallpaper is diffused behind the surface.": "サーフェス背面の壁紙をぼかす柔らかさ。",
   "Idle motion (%)": "待機モーション（%）",
   "Import Yomitan Japanese dictionary": "Yomitan日本語辞書をインポート",

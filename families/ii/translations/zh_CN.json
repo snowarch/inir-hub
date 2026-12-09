@@ -2499,7 +2499,6 @@
   "Hover row": "悬停行",
   "Hover screen edges": "悬停屏幕边缘",
   "How close the pointer must get to both screen edges before Orbit opens": "指针需多靠近两侧屏幕边缘才会打开 Orbit",
-  "How long the transition takes in milliseconds. Ignored for 'Simple' and 'None' modes; shader transitions use this duration directly.": "过渡所需时长（毫秒）。“简单”和“无”模式会忽略此项；着色器过渡会直接使用此时长。",
   "How softly the wallpaper is diffused behind the surface.": "表面后方壁纸的柔化程度。",
   "Idle motion (%)": "空闲动效（%）",
   "Import Yomitan Japanese dictionary": "导入 Yomitan 日语词典",

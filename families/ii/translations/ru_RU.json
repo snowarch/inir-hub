@@ -2499,7 +2499,6 @@
   "Hover row": "Строка при наведении",
   "Hover screen edges": "Наведение на края экрана",
   "How close the pointer must get to both screen edges before Orbit opens": "Насколько близко указатель должен подойти к обоим краям экрана, чтобы открылся Orbit",
-  "How long the transition takes in milliseconds. Ignored for 'Simple' and 'None' modes; shader transitions use this duration directly.": "Длительность перехода в миллисекундах. Не учитывается в режимах «Простой» и «Нет»; переходы с шейдерами используют её напрямую.",
   "How softly the wallpaper is diffused behind the surface.": "Степень размытия фонового изображения за поверхностью.",
   "Idle motion (%)": "Анимация бездействия (%)",
   "Import Yomitan Japanese dictionary": "Импортировать японский словарь Yomitan",

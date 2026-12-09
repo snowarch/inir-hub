@@ -2499,7 +2499,6 @@
   "Hover row": "Fila al pasar el puntero",
   "Hover screen edges": "Bordes de pantalla al pasar el puntero",
   "How close the pointer must get to both screen edges before Orbit opens": "Qué tan cerca debe estar el puntero de ambos bordes de la pantalla para que se abre Orbit",
-  "How long the transition takes in milliseconds. Ignored for 'Simple' and 'None' modes; shader transitions use this duration directly.": "Cuánto tarda la transición, en milisegundos. Se ignora en los modos 'Simple' y 'None'; las transiciones con shaders usan directamente esta duración.",
   "How softly the wallpaper is diffused behind the surface.": "Qué tan suavemente se difumina el fondo de pantalla detrás de la superficie.",
   "Idle motion (%)": "Movimiento en inactividad (%)",
   "Import Yomitan Japanese dictionary": "Importar diccionario japonés de Yomitan",

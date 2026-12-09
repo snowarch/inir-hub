@@ -2499,7 +2499,6 @@
   "Hover row": "होवर पंक्ति",
   "Hover screen edges": "स्क्रीन किनारों पर होवर करें",
   "How close the pointer must get to both screen edges before Orbit opens": "Orbit खुलने के लिए पॉइंटर को स्क्रीन के दोनों किनारों के कितना पास पहुँचना होगा",
-  "How long the transition takes in milliseconds. Ignored for 'Simple' and 'None' modes; shader transitions use this duration directly.": "ट्रांज़िशन में लगने वाला समय, मिलीसेकंड में। 'Simple' और 'None' मोड में इसे अनदेखा किया जाता है; शेडर ट्रांज़िशन सीधे इसी अवधि का उपयोग करते हैं।",
   "How softly the wallpaper is diffused behind the surface.": "सतह के पीछे वॉलपेपर कितनी कोमलता से धुँधला होता है।",
   "Idle motion (%)": "निष्क्रिय गति (%)",
   "Import Yomitan Japanese dictionary": "Yomitan जापानी शब्दकोश आयात करें",

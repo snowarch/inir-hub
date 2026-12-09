@@ -2499,7 +2499,6 @@
   "Hover row": "Hover-Zeile",
   "Hover screen edges": "Mauszeiger an Bildschirmränder bewegen",
   "How close the pointer must get to both screen edges before Orbit opens": "Wie nah der Mauszeiger an beide Bildschirmränder kommen muss, bevor Orbit geöffnet wird",
-  "How long the transition takes in milliseconds. Ignored for 'Simple' and 'None' modes; shader transitions use this duration directly.": "Dauer des Übergangs in Millisekunden. Wird in den Modi „Einfach“ und „Keiner“ ignoriert; Shader-Übergänge verwenden diese Dauer direkt.",
   "How softly the wallpaper is diffused behind the surface.": "Wie weich das Hintergrundbild hinter der Oberfläche gestreut wird.",
   "Idle motion (%)": "Bewegung im Leerlauf (%)",
   "Import Yomitan Japanese dictionary": "Japanisches Yomitan-Wörterbuch importieren",

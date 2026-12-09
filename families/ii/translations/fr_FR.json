@@ -2499,7 +2499,6 @@
   "Hover row": "Rangée au survol",
   "Hover screen edges": "Survol des bords de l’écran",
   "How close the pointer must get to both screen edges before Orbit opens": "Distance maximale du pointeur aux deux bords de l’écran pour ouvrir Orbit",
-  "How long the transition takes in milliseconds. Ignored for 'Simple' and 'None' modes; shader transitions use this duration directly.": "Durée de la transition en millisecondes. Ignorée pour les modes « Simple » et « Aucun » ; les transitions par shader utilisent directement cette durée.",
   "How softly the wallpaper is diffused behind the surface.": "Intensité de diffusion du fond d’écran derrière la surface.",
   "Idle motion (%)": "Animation au repos (%)",
   "Import Yomitan Japanese dictionary": "Importer un dictionnaire japonais Yomitan",

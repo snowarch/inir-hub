@@ -2499,7 +2499,6 @@
   "Hover row": "Hover row-i",
   "Hover screen edges": "Screen edge hover-gikkit",
   "How close the pointer must get to both screen edges before Orbit opens": "Orbit ammarniarlugu pointer screen edge marluusunut qanoq qanitsigissanersoq",
-  "How long the transition takes in milliseconds. Ignored for 'Simple' and 'None' modes; shader transitions use this duration directly.": "Transition milliseconds-ini qanoq sivisutigisoq. 'Simple' aamma 'None' mode-ni ignore-erneqarpoq; shader transition-it duration una directly atorpaat.",
   "How softly the wallpaper is diffused behind the surface.": "Surface-ip tunuani wallpaper qanoq sakkukitsigisumik diffuse-ernersoq.",
   "Idle motion (%)": "Idle movement (%)",
   "Import Yomitan Japanese dictionary": "Yomitan Japanese dictionary import-guk",
