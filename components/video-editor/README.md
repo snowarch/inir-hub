@@ -28,7 +28,7 @@ live. All 18 Hub languages are supported.
   files and folders, `libnotify` (`notify-send`) for notifications, and LosslessCut for the external editor option.
 
 Automatic recording prompts use iNiR's recorder notifications and `RecorderStatus`. The fallback
-path capture requires Linux `/proc` and wf-recorder, supplied by iNiR's recording setup.
+path capture requires Linux `/proc` and gpu-screen-recorder, supplied by iNiR's recording setup.
 
 On NixOS, add the programs to your own configuration and rebuild normally:
 
@@ -108,7 +108,7 @@ The options file is watched for changes and re-read when opening the editor or p
 
 When iNiR's recorder finishes successfully, its “Recording saved” notification supplies the exact
 path. The prompt appears on the screen focused at completion, and **Edit Video** opens that clip.
-With recorder notifications disabled or suppressed, the plugin captures wf-recorder's actual output
+With recorder notifications disabled or suppressed, the plugin captures gpu-screen-recorder's actual output
 argument once when `RecorderStatus` reports a recording, then probes that path after recording stops.
 It reads only a current-user recorder's `/proc` command line, cwd and process identity; it does not
 scan video folders or poll while idle. Duplicate completion events show one prompt. Only files with

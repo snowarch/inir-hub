@@ -79,17 +79,17 @@ class FilterTests(unittest.TestCase):
         proc = self.source.parent
         process = proc / '42'
         process.mkdir()
-        (process / 'stat').write_text('42 (wf-recorder) S ' + '0 ' * 18 + '100')
-        (process / 'comm').write_text('wf-recorder\n')
+        (process / 'stat').write_text('42 (gpu-screen-reco) S ' + '0 ' * 18 + '100')
+        (process / 'comm').write_text('gpu-screen-reco\n')
         (process / 'cwd').symlink_to(proc)
         for arguments, expected in [
-            ([b'wf-recorder', b'-f', "clip ' ação #.mp4".encode()], proc / "clip ' ação #.mp4"),
-            ([b'wf-recorder', b'--file=/tmp/absolute.mp4'], Path('/tmp/absolute.mp4')),
-            ([b'wf-recorder', b'--file', b'relative.mp4'], proc / 'relative.mp4'),
+            ([b'gpu-screen-recorder', b'-o', "clip ' ação #.mp4".encode()], proc / "clip ' ação #.mp4"),
+            ([b'gpu-screen-recorder', b'-o', b'/tmp/absolute.mp4'], Path('/tmp/absolute.mp4')),
+            ([b'gpu-screen-recorder', b'-o', b'relative.mp4'], proc / 'relative.mp4'),
         ]:
             (process / 'cmdline').write_bytes(b'\0'.join(arguments) + b'\0')
             stat = (process / 'stat').read_text()
-            with patch.object(Path, 'read_text', side_effect=[stat, 'wf-recorder', stat.replace('S 0 ', 'S 20 ', 1)]):
+            with patch.object(Path, 'read_text', side_effect=[stat, 'gpu-screen-reco', stat.replace('S 0 ', 'S 20 ', 1)]):
                 self.assertEqual(recording_path(42, proc)['path'], str(expected))
         (process / 'comm').write_text('unrelated\n')
         self.assertEqual(recording_path(42, proc)['path'], '')

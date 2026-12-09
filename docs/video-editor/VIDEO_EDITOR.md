@@ -29,7 +29,7 @@ launcher entry and editing work the same way, but live verification there is sti
 
 When iNiR's recorder finishes, its “Recording saved” notification supplies the exact path and the
 prompt appears automatically on the screen focused at completion. With recorder notifications
-disabled, the plugin captures wf-recorder's output argument once while recording and probes it after
+disabled, the plugin captures gpu-screen-recorder's output argument once while recording and probes it after
 the recording stops. Duplicate events show one prompt; completion while locked waits until unlock.
 The prompt expires after eight seconds while not hovered or busy, and **Edit Video** opens the clip.
 
