@@ -46,7 +46,9 @@ PanelWindow {
         onClicked: root.dismissed()
     }
 
-    Item {
+    // Keep the focused menu list inside this scope when the flyout acquires
+    // keyboard focus; an ordinary Item competes with its own descendants.
+    FocusScope {
         id: stage
         width: root.width
         height: root.height

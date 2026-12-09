@@ -9,6 +9,7 @@ Item {
     id: root
 
     property bool open: false
+    property Item menuOwner: null
     property point at: Qt.point(0, 0)
     property var screen: null
     readonly property int count: TrayService.unpinnedItems.length
@@ -20,6 +21,7 @@ Item {
     }
     function close(): void {
         root.open = false
+        root.menuOwner = null
     }
 
     onCountChanged: if (root.count === 0) root.close()
@@ -41,6 +43,7 @@ Item {
             open: root.open
             screen: root.screen ?? Quickshell.screens[0]
             namespace: "waffle-tray-overflow"
+            keyboardEnabled: root.menuOwner === null
             travel: Lattice.s(12)
             blurPieces: [card.region]
             onDismissed: root.close()
@@ -81,7 +84,14 @@ Item {
                             Drag.active: button.pointer.drag.active
                             Drag.hotSpot.x: button.width / 2
                             Drag.hotSpot.y: button.height / 2
-                            onMenuOpenChanged: if (!button.menuOpen && !button.dragged) root.close()
+                            onMenuOpenChanged: {
+                                if (button.menuOpen) {
+                                    root.menuOwner = button
+                                } else if (root.menuOwner === button) {
+                                    root.menuOwner = null
+                                    if (!button.dragged) root.close()
+                                }
+                            }
 
                             Connections {
                                 target: button.pointer
