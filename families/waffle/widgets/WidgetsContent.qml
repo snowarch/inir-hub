@@ -255,7 +255,7 @@ WBarAttachedPanelContent {
                         ColumnLayout {
                             spacing: Looks.dp(2)
                             WText {
-                                text: Translation.tr("Feels ") + (Weather.data.tempFeelsLike || "--")
+                                text: Translation.tr("Feels %1").arg(Weather.data.tempFeelsLike || "--")
                                 font.pixelSize: Looks.font.pixelSize.small
                                 color: Looks.colors.fg1
                             }
