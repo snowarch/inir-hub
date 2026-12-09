@@ -556,10 +556,10 @@ Variants {
                 WaffleBackgroundClock {
                     id: backgroundClockWidget
                     outputName: panelRoot.modelData?.name ?? ""
-                    screenWidth: panelRoot.screen.width
-                    screenHeight: panelRoot.screen.height
-                    scaledScreenWidth: panelRoot.screen.width
-                    scaledScreenHeight: panelRoot.screen.height
+                    screenWidth: panelRoot.screen?.width ?? panelRoot.width
+                    screenHeight: panelRoot.screen?.height ?? panelRoot.height
+                    scaledScreenWidth: screenWidth
+                    scaledScreenHeight: screenHeight
                     wallpaperScale: 1
                     wallpaperPath: panelRoot.wallpaperIsVideo
                         ? (panelRoot.wallpaperThumbnail || panelRoot.wallpaperSourceRaw)
