@@ -32,12 +32,13 @@ PopupWindow {
     BackgroundEffect.blurRegion: CompositorService.blurRegions && nativeBlurActive ? nativeBlurRegion : null
 
     color: "transparent"
-    grabFocus: CompositorService.isNiri
+    grabFocus: false
     property real padding: Appearance.sizes.elevationMargin
     onVisibleChanged: {
         if (!visible)
             root.finishClose()
     }
+    onClosed: if (root.opened) root.close()
 
     implicitHeight: {
         let result = 0;
@@ -88,6 +89,7 @@ PopupWindow {
 
     PanelWindow {
         visible: root.visible && CompositorService.isNiri
+        screen: root.screen
         color: "transparent"
         exclusiveZone: 0
         WlrLayershell.layer: WlrLayer.Top
@@ -100,8 +102,37 @@ PopupWindow {
         }
     }
 
+    // Like ContextMenu, a layer-anchored popup on Niri needs an independent
+    // keyboard surface. Keep it off the pointer path and on the popup output.
+    PanelWindow {
+        visible: root.visible && CompositorService.isNiri
+        screen: root.screen
+        color: "transparent"
+        implicitWidth: 1
+        implicitHeight: 1
+        exclusionMode: ExclusionMode.Ignore
+        anchors { top: true; left: true }
+        mask: Region {}
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.namespace: "quickshell:m3TrayMenuKeyboard"
+        WlrLayershell.keyboardFocus: PolkitService.active ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
+        Item {
+            anchors.fill: parent
+            focus: true
+            Keys.onEscapePressed: event => {
+                event.accepted = true
+                root.close()
+            }
+        }
+    }
+
     MouseArea {
         anchors.fill: parent
+        focus: true
+        Keys.onEscapePressed: event => {
+            event.accepted = true
+            root.close()
+        }
         acceptedButtons: Qt.BackButton | Qt.RightButton
         onPressed: event => {
             if ((event.button === Qt.BackButton || event.button === Qt.RightButton) && stackView.depth > 1)

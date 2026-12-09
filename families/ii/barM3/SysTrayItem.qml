@@ -44,9 +44,22 @@ MouseArea {
         tooltip.text = TrayService.getTooltipForItem(root.item);
     }
 
+    // An entry's releaseAction can close its own menu. Keep its QML context
+    // alive until the input handler has returned, including overflow menus.
+    Timer {
+        id: releaseMenu
+        interval: 0
+        onTriggered: {
+            if (menu.item?.opened ?? false) return
+            menu.active = false
+            root.menuClosed()
+        }
+    }
+
     Loader {
         id: menu
         function open() {
+            releaseMenu.stop()
             menu.active = true;
         }
         active: false
@@ -64,10 +77,7 @@ MouseArea {
                     : PopupAdjustment.SlideX
             }
             onMenuOpened: (window) => root.menuOpened(window);
-            onMenuClosed: {
-                root.menuClosed();
-                menu.active = false;
-            }
+            onMenuClosed: releaseMenu.restart()
         }
     }
 
