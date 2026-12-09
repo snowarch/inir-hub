@@ -263,7 +263,7 @@ Item {
         anchors.fill: parent
         active: root.glass && !root.compositorGlass && !(CompositorService.isRin && GlobalStates.widgetEditMode)
         visible: root.plated
-        sourceComponent: ClippingRectangle {
+        sourceComponent: Item {
             id: glassPane
             // The desktop's own cached texture is the native material source.
             // Liquid reads it directly; cropped frost is only needed by blur
@@ -290,8 +290,6 @@ Item {
             onWidthChanged: crop.scheduleUpdate()
             onHeightChanged: crop.scheduleUpdate()
             visible: glassPane.desktopLayer !== null || wallpaper.status === Image.Ready
-            radius: root.radius
-            color: "transparent"
             readonly property Item frost: frostLoader.item?.texture ?? null
             readonly property Item copy: crop
             // The picture cut for this face. The lens mirrors past the screen's edge, so its cut stops there: past it the
@@ -378,8 +376,21 @@ Item {
                 onStatusChanged: crop.scheduleUpdate()
             }
 
+            // The lens and a Design's own body already clip their own glass.
+            // A transparent ClippingRectangle around these texture producers
+            // captured an empty scene on every wallpaper sample.
+            Loader {
+                id: roundedFrost
+                anchors.fill: parent
+                active: !root.ownPlate && !root.lensed
+                sourceComponent: ClippingRectangle {
+                    radius: root.radius
+                    color: "transparent"
+                }
+            }
             ShaderEffectSource {
                 id: crop
+                parent: roundedFrost.item?.contentItem ?? glassPane
                 x: -glassPane.into.x
                 y: -glassPane.into.y
                 width: glassPane.cut.width
