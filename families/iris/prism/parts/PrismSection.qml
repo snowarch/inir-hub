@@ -58,6 +58,15 @@ Item {
                 i++
             } else out.push({ key: row.key, rows: [row], shape: "", first: i })
         }
+        const previous = root.retained.lines
+        let same = out.length === previous.length
+        for (let i = 0; i < out.length; i++) {
+            const a = out[i], b = previous[i]
+            if (b && a.key === b.key && a.shape === b.shape && a.first === b.first
+                && a.rows.length === b.rows.length && a.rows.every((row, j) => row === b.rows[j])) out[i] = b
+            else same = false
+        }
+        if (same) return previous
         root.retained.lines = out
         return out
     }
