@@ -270,7 +270,7 @@ QtObject {
     }
     // What Home can hold, looked up per row: scanning the list for every row of every page cost Prism's sidebar 180 ms
     // on each write (11-07).
-    readonly property var homeValues: root.homeCandidates.reduce((all, entry) => { all[entry.value] = true; return all }, ({}))
+    readonly property var homeValues: root.homeSpecs.reduce((all, spec) => { all[spec.path ?? spec.id] = true; return all }, ({}))
     function pinValue(spec: var): string {
         const value = String(spec.id ?? spec.path ?? "")
         return value.length > 0 && root.homeValues[value] === true ? value : ""
@@ -2583,7 +2583,18 @@ QtObject {
     // Every row Home can hold, for the sheet: the live switches, then every other area's rows that set a value in
     // place; `daily` ones are offered before anything is typed.
     readonly property var homeSuggested: root.homeDefault.concat(["background.autoWallpaper.enable", "iris.dock.autoHide", "iris.appearance.motion", "light.night.colorTemperature", "audio.protection.enable"])
-    readonly property var homeCandidates: {
+    readonly property var homeSpecs: {
+        const out = root.dailySwitches.slice()
+        const seen = new Set()
+        for (const spec of root.settingsRows) {
+            if (!spec.path || spec.mirror || spec.section === "general" || seen.has(spec.path) || !["switch", "choice", "range"].includes(String(spec.kind))) continue
+            seen.add(spec.path)
+            out.push(spec)
+        }
+        return out
+    }
+    // Only the Home editor needs decorated candidates. Pin membership does not.
+    function homeCandidates(): var {
         const out = []
         const areas = new Map()
         const add = (spec, value) => {
@@ -2608,13 +2619,7 @@ QtObject {
                     return words
                 } })
         }
-        root.dailySwitches.forEach(spec => add(spec, spec.id))
-        const seen = new Set()
-        for (const spec of root.settings) {
-            if (!spec.path || spec.mirror || spec.section === "general" || seen.has(spec.path) || !["switch", "choice", "range"].includes(String(spec.kind))) continue
-            seen.add(spec.path)
-            add(spec, spec.path)
-        }
+        root.homeSpecs.forEach(spec => add(spec, spec.path ?? spec.id))
         return out
     }
     readonly property var movedGroups: ({
@@ -2624,18 +2629,17 @@ QtObject {
         const move = root.movedGroups[String(spec.section ?? "")]
         return move && move.groups.indexOf(String(spec.group ?? "")) >= 0 ? root.derive(spec, { section: move.to }) : spec
     }
-    readonly property var settings: {
+    // The canonical settings registry is independent of the person's Home pins.
+    // Classic/Folio insert the mirrors below; Prism draws its own Home tiles.
+    readonly property var settingsRegistry: {
         // A widget goes on or off in Desktop's grid; Widgets holds only what each one on the desktop offers.
         const jayRows = (CompositorSettingRows.jayRows ?? []).map(spec => Object.assign({}, spec, { section: ["Graphics", "Colour", "Screen"].includes(spec.group) ? "display" : ["Keyboard", "Mouse", "Pointer"].includes(spec.group) ? "keyboard" : "windows", showIf: spec.when }))
         const rows = root.behaviour.concat(root.glyphRows).concat(root.shared).concat(root.niriRows).concat(jayRows).concat(DesktopWidgetOptions.rows.filter(spec => !spec.widgetEnable)).concat(root.edgeRows).map(spec => root.placed(spec))
-        const known = new Set(rows.filter(spec => !spec.mirror).map(spec => spec.path))
-        const own = path => rows.find(spec => spec.path === path && !spec.mirror) ?? root.studioCatalog.find(spec => spec.path === path && !spec.mirror)
-        // Home: the rows it was given (Customize › On Home), each the area's own row said once more.
-        for (const id of Array.from(Config.options?.iris?.appearance?.settingsHome ?? root.homeDefault)) {
-            const spec = root.dailySwitches.find(entry => entry.id === id) ?? own(id)
-            if (spec) rows.push(root.derive(spec, { section: "general", group: "Every day", mirror: true,
-                origin: { section: String(spec.section ?? root.placed(root.derive({ section: root.sectionOf(spec) }, spec)).section), group: String(spec.group ?? "") }, tune: false, description: undefined, cards: undefined, tiles: undefined, visibleWhen: undefined, target: undefined }))
+        const byPath = new Map()
+        for (const spec of rows.concat(root.studioCatalog)) {
+            if (!spec.mirror && !byPath.has(spec.path)) byPath.set(spec.path, spec)
         }
+        const known = new Set(rows.filter(spec => !spec.mirror).map(spec => spec.path))
         rows.push(root.homeEdit)
         const look = []
         for (const spec of root.studioCatalog) {
@@ -2654,20 +2658,42 @@ QtObject {
             const own = bySection[section] ?? []
             const order = root.groupOrder[section] ?? []
             const rank = spec => { const at = order.indexOf(String(spec.group ?? "")); return at < 0 ? order.length : at }
-            const lookRank = spec => spec.trail ? 2 : String(spec.path ?? "").startsWith("iris.appearance.surfaces.") ? 1 : 0
             // The registry is rebuilt synchronously. Compute sort keys once per row,
             // rather than reading strings and scanning group order on each comparison.
-            own.map((spec, at) => ({ spec: spec, at: at, rank: rank(spec), look: lookRank(spec) }))
+            own.map((spec, at) => ({ spec: spec, at: at, rank: rank(spec), look: root.settingsLookRank(spec) }))
                 .sort((a, b) => a.rank - b.rank || a.look - b.look || a.at - b.at).forEach(item => out.push(item.spec))
         }
         // A row's key is what it is, not where it falls: keyed by index, one row more or less above shifted every key
         // and every page rebuilt all its rows on a write (tiles went blank while they came back, 10-25).
+        return { rows: root.keyedSettings(out), byPath: byPath, homeIndex: out.indexOf(root.homeEdit) }
+    }
+    function settingsLookRank(spec: var): int {
+        return spec.trail ? 2 : String(spec.path ?? "").startsWith("iris.appearance.surfaces.") ? 1 : 0
+    }
+    function keyedSettings(rows: var): var {
         const seen = {}
-        return out.map(spec => {
+        return rows.map(spec => {
             const what = String(spec.path ?? (spec.comp !== undefined ? spec.comp + ":" + spec.key : spec.label ?? spec.kind))
             const key = "settings:" + spec.section + "/" + String(spec.group ?? "") + "/" + what + (spec.mirror ? ":mirror" : "")
             seen[key] = (seen[key] ?? 0) + 1
             return root.derive(spec, { modelKey: seen[key] > 1 ? key + "#" + seen[key] : key })
         })
+    }
+    readonly property var settingsRows: root.settingsRegistry.rows
+    readonly property var settings: {
+        const mirrors = []
+        for (const id of Array.from(Config.options?.iris?.appearance?.settingsHome ?? root.homeDefault)) {
+            const spec = root.dailySwitches.find(entry => entry.id === id) ?? root.settingsRegistry.byPath.get(id)
+            if (spec) mirrors.push(root.derive(spec, { section: "general", group: "Every day", mirror: true,
+                origin: { section: String(spec.section ?? root.placed(root.derive({ section: root.sectionOf(spec) }, spec)).section), group: String(spec.group ?? "") }, tune: false, description: undefined, cards: undefined, tiles: undefined, visibleWhen: undefined, target: undefined }))
+        }
+        const rows = root.settingsRows
+        const at = root.settingsRegistry.homeIndex
+        if (at < 0 || mirrors.length === 0) return rows
+        const keyed = root.keyedSettings(mirrors.map((spec, at) => ({ spec: spec, at: at, rank: root.settingsLookRank(spec) }))
+            .sort((a, b) => a.rank - b.rank || a.at - b.at).map(item => item.spec))
+        const firstLate = keyed.findIndex(spec => root.settingsLookRank(spec) > 0)
+        const split = firstLate < 0 ? keyed.length : firstLate
+        return rows.slice(0, at).concat(keyed.slice(0, split), [rows[at]], keyed.slice(split), rows.slice(at + 1))
     }
 }

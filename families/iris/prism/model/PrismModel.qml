@@ -211,7 +211,7 @@ Singleton {
     readonly property var rows: {
         const out = []
         let designPlaced = false
-        for (let spec of IrisOptions.settings) {
+        for (let spec of IrisOptions.settingsRows) {
             if (spec.mirror || (spec.section === "general" && spec.group === "Every day") || root.unworn.includes(String(spec.path ?? ""))) continue
             if (root.designRowOf(spec)) {
                 if (!designPlaced) { out.push(root.designRow); designPlaced = true }
