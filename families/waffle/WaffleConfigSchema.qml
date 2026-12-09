@@ -6,6 +6,7 @@ import Quickshell.Io
 JsonObject {
     property JsonObject settings: JsonObject {
         property bool useMaterialStyle: false
+        property string navigation: "auto" // "auto" | "expanded" | "compact"
     }
     property JsonObject modules: JsonObject {
         property bool sidebarLeft: false
@@ -210,6 +211,9 @@ JsonObject {
     property JsonObject startMenu: JsonObject {
         property string sizePreset: "normal" // mini, compact, normal, large, wide
         property real scale: 1.0 // Start menu scale (0.8 - 1.5)
+        property string layout: "balanced" // "balanced" | "pinned" | "apps"
+        property int columns: 6
+        property bool showLabels: true
     }
     property JsonObject behavior: JsonObject {
         property bool allowMultiplePanels: false // Allow multiple panels open at once (for screenshots)

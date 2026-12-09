@@ -22,7 +22,8 @@ Item {
     property bool navigationReady: false
     property string searchText: ""
     property var searchResults: []
-    property bool navExpanded: width > Lattice.s(760)
+    readonly property string navigation: Config.options?.waffles?.settings?.navigation ?? "auto"
+    readonly property bool navExpanded: navigation === "expanded" || (navigation === "auto" && width > Lattice.s(760))
 
     Component.onCompleted: Qt.callLater(() => { root.navigationReady = true; keys.forceActiveFocus() })
     
@@ -766,7 +767,7 @@ Item {
                             color: Looks.colors.subfg
                         }
                     }
-                    onClicked: root.navExpanded = !root.navExpanded
+                    onClicked: Config.setNestedValue("waffles.settings.navigation", root.navExpanded ? "compact" : "expanded")
                 }
             }
         }

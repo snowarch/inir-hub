@@ -34,6 +34,14 @@ Open a specific Hub item with `inir hub open ITEM_ID`. An existing Settings wind
 
 ## Where things are in Waffle Settings
 
+**Waffle Style › Start Menu** offers Balanced (pins and running apps), Pinned only and All apps as the initial view.
+Every pinned app is reachable in the scrolling grid; the column count, labels and text size are adjustable. Arrow
+keys move through the grid, Home/End reach its ends, and the context menu opens, unpins or moves an app to the front.
+Size presets change the actual menu dimensions and stay within the screen.
+
+**Waffle Style › Settings UI › Navigation** selects automatic, expanded or compact navigation. The sidebar toggle
+remembers the choice after Settings closes; Automatic follows the window width again.
+
 Groups are listed on the left. Open a group to see a card for each page, or choose About at the bottom. The bar at the top says
 where you are: click a step of the path to go up, and click the bar, start typing or press **Ctrl+F** to search every
 option. **Backspace**, **Alt+Left** or the mouse's back button go back; **Ctrl+PageDown** and **Ctrl+PageUp** move

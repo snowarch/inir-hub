@@ -18,10 +18,15 @@ WBarAttachedPanelContent {
     property bool searching: false
     property string searchText: LauncherSearch.query
     property bool showAllApps: false
+    readonly property string sizePreset: Config.options?.waffles?.startMenu?.sizePreset ?? "normal"
+    readonly property int bodyWidth: Math.min(Math.max(240, root._screenW - Looks.dp(48)),
+        Looks.dp(({ mini: 360, compact: 460, normal: 600, large: 680, wide: 780 })[root.sizePreset] ?? 600))
+    readonly property int bodyHeight: Math.min(Math.max(180, root._screenH - Looks.dp(180)),
+        Looks.dp(({ mini: 340, compact: 420, normal: 520, large: 600, wide: 520 })[root.sizePreset] ?? 520))
 
     function applyDevDestination(): void {
         const view = DevNavigation.requestedView || "start"
-        showAllApps = view === "all-apps"
+        showAllApps = view === "all-apps" || (view === "start" && (Config.options?.waffles?.startMenu?.layout ?? "balanced") === "apps")
         if (view === "search" && LauncherSearch.query.length === 0)
             LauncherSearch.query = "a"
         else if (view !== "search")
@@ -69,13 +74,13 @@ WBarAttachedPanelContent {
             }
         }
 
-        if (event.key === Qt.Key_Down) {
+        if (root.searching && event.key === Qt.Key_Down) {
             const maxIndex = Math.max(0, LauncherSearch.results.length - 1);
             const next = Math.min(context.currentIndex + 1, maxIndex);
             if (next !== context.currentIndex) Audio.playEvent("navigate");
             context.setCurrentIndex(next);
             event.accepted = true;
-        } else if (event.key === Qt.Key_Up) {
+        } else if (root.searching && event.key === Qt.Key_Up) {
             if (context.currentIndex > 0) Audio.playEvent("navigate");
             context.setCurrentIndex(Math.max(context.currentIndex - 1, 0));
             event.accepted = true;
@@ -95,7 +100,7 @@ WBarAttachedPanelContent {
             SearchBar {
                 id: searchBar
                 Layout.fillWidth: true
-                implicitWidth: Looks.dp(600)
+                implicitWidth: root.bodyWidth
                 horizontalPadding: root.searching
                     ? Looks.dp(16)
                     : Looks.dp(24)
@@ -112,8 +117,8 @@ WBarAttachedPanelContent {
             }
             
             Item {
-                implicitHeight: Looks.dp(520)
-                implicitWidth: Looks.dp(600)
+                implicitHeight: root.bodyHeight
+                implicitWidth: root.bodyWidth
                 Layout.fillWidth: true
                 clip: true
 

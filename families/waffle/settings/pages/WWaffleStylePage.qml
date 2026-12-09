@@ -279,6 +279,33 @@ WSettingsPage {
             onSelected: newValue => Config.setNestedValue("waffles.startMenu.sizePreset", newValue)
         }
 
+        WSettingsDropdown {
+            label: Translation.tr("Layout")
+            icon: "apps"
+            currentValue: Config.options?.waffles?.startMenu?.layout ?? "balanced"
+            options: [
+                { value: "balanced", displayName: Translation.tr("Balanced") },
+                { value: "pinned", displayName: Translation.tr("Pinned only") },
+                { value: "apps", displayName: Translation.tr("All apps") }
+            ]
+            onSelected: value => Config.setNestedValue("waffles.startMenu.layout", value)
+        }
+
+        WSettingsSpinBox {
+            label: Translation.tr("Columns")
+            icon: "grid"
+            from: 3; to: 8; stepSize: 1
+            value: Config.options?.waffles?.startMenu?.columns ?? 6
+            onValueChanged: Config.setNestedValue("waffles.startMenu.columns", value)
+        }
+
+        WSettingsSwitch {
+            label: Translation.tr("Show labels")
+            icon: "text"
+            checked: Config.options?.waffles?.startMenu?.showLabels ?? true
+            onToggled: value => Config.setNestedValue("waffles.startMenu.showLabels", value)
+        }
+
         WSettingsSpinBox {
             label: Translation.tr("Text scale")
             icon: "auto"
@@ -287,6 +314,23 @@ WSettingsPage {
             from: 80; to: 150; stepSize: 5
             value: Math.round((Config.options?.waffles?.startMenu?.scale ?? 1.0) * 100)
             onValueChanged: Config.setNestedValue("waffles.startMenu.scale", value / 100.0)
+        }
+    }
+
+    WSettingsCard {
+        visible: root.isWaffleActive
+        title: Translation.tr("Settings UI")
+        icon: "settings"
+        WSettingsDropdown {
+            label: Translation.tr("Navigation")
+            icon: "panel-left-expand"
+            currentValue: Config.options?.waffles?.settings?.navigation ?? "auto"
+            options: [
+                { value: "auto", displayName: Translation.tr("Automatic") },
+                { value: "expanded", displayName: Translation.tr("Expanded") },
+                { value: "compact", displayName: Translation.tr("Compact") }
+            ]
+            onSelected: value => Config.setNestedValue("waffles.settings.navigation", value)
         }
     }
 
