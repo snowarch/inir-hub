@@ -1375,6 +1375,9 @@ ContentPage {
                             case "inirFracture": return Translation.tr("Glass Fracture shifts large screen fragments outward before resolving cleanly into the next wallpaper.")
                             case "inirInk":      return Translation.tr("Sumi Wash reveals the next wallpaper through an irregular ink-like front with a muted monochrome edge.")
                             case "inirPrism":    return Translation.tr("Prism Slices resolves the next wallpaper through staggered refractive strips with restrained chromatic edges.")
+                            case "photoCutout":  return Translation.tr("Editorial cutout with layered colour and a photographic reveal.")
+                            case "cropRelay":    return Translation.tr("Moving photographic crops carry the new image across the screen.")
+                            case "softWarp":     return Translation.tr("A subtle fluid distortion blends both wallpapers.")
                             case "shaderRandom": return Translation.tr("Chooses a different internal shader for each wallpaper change.")
                             }
                         }
@@ -1443,7 +1446,10 @@ ContentPage {
                             { displayName: Translation.tr("Shatter"), icon: "broken_image", value: "shatter" },
                             { displayName: Translation.tr("iNiR Melt"), icon: "waterfall_chart", value: "inirMelt" },
                             { displayName: Translation.tr("Glass Fracture"), icon: "deployed_code", value: "inirFracture" },
-                            { displayName: Translation.tr("Sumi Wash"), icon: "ink_highlighter", value: "inirInk" }
+                            { displayName: Translation.tr("Sumi Wash"), icon: "ink_highlighter", value: "inirInk" },
+                            { displayName: Translation.tr("Photo Cutout"), icon: "photo_filter", value: "photoCutout" },
+                            { displayName: Translation.tr("Crop Relay"), icon: "crop", value: "cropRelay" },
+                            { displayName: Translation.tr("Soft Warp"), icon: "water", value: "softWarp" }
                         ] },
                         { name: Translation.tr("Random"), options: [
                             { displayName: Translation.tr("Random"), icon: "casino", value: "random" },

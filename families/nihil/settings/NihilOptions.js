@@ -507,6 +507,7 @@ var pages = [
                     ["pixelate", "Pixelate"], ["stripes", "Stripes"], ["crt", "CRT"], ["dissolve", "Dissolve"], ["glitch", "Glitch"],
                     ["ripple", "Ripple"], ["shatter", "Shatter"], ["inirMelt", "iNiR Melt"], ["inirVeil", "Chromatic Veil"],
                     ["inirFracture", "Glass Fracture"], ["inirInk", "Sumi Wash"], ["inirPrism", "Prism Slices"],
+                    ["photoCutout", "Photo Cutout"], ["cropRelay", "Crop Relay"], ["softWarp", "Soft Warp"],
                     ["shaderRandom", "Random shader"]] }),
                 system("background.transition.duration", "Duration", "level", 800, { from: 200, to: 3000, step: 100, unit: "ms", when: "background.transition.enable" })
             ] },

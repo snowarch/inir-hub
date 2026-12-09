@@ -3176,5 +3176,8 @@
   "Windows, blurred": "विंडो, धुंधली",
   "How much of the theme's colour covers what is behind": "थीम का रंग पीछे की चीज़ों को कितना ढके",
   "How far the edge bends what is behind": "किनारा पीछे की चीज़ों को कितना मोड़े",
-  "Background fill opacity. Widgets stay fully opaque.": "पृष्ठभूमि भराव की अपारदर्शिता। विजेट पूरी तरह अपारदर्शी रहते हैं।"
+  "Background fill opacity. Widgets stay fully opaque.": "पृष्ठभूमि भराव की अपारदर्शिता। विजेट पूरी तरह अपारदर्शी रहते हैं।",
+  "Editorial cutout with layered colour and a photographic reveal.": "रंग की परतों के साथ संपादकीय कटआउट नई तस्वीर दिखाता है।",
+  "Moving photographic crops carry the new image across the screen.": "चलते फ़ोटो फ़्रेम नई तस्वीर को स्क्रीन पर लाते हैं।",
+  "A subtle fluid distortion blends both wallpapers.": "हल्का तरल विरूपण दोनों वॉलपेपर को मिलाता है।"
 }

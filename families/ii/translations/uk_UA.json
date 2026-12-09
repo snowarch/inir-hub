@@ -3176,5 +3176,8 @@
   "Windows, blurred": "Вікна, розмиті",
   "How much of the theme's colour covers what is behind": "Наскільки колір теми закриває те, що позаду",
   "How far the edge bends what is behind": "Наскільки край заломлює те, що позаду",
-  "Background fill opacity. Widgets stay fully opaque.": "Непрозорість заливки тла. Віджети залишаються повністю непрозорими."
+  "Background fill opacity. Widgets stay fully opaque.": "Непрозорість заливки тла. Віджети залишаються повністю непрозорими.",
+  "Editorial cutout with layered colour and a photographic reveal.": "Редакційна вирізка з шарами кольору та проявленням фотографії.",
+  "Moving photographic crops carry the new image across the screen.": "Рухомі фрагменти фотографій переносять нове зображення екраном.",
+  "A subtle fluid distortion blends both wallpapers.": "Легке плинне викривлення поєднує обидва фонові зображення."
 }

@@ -3176,5 +3176,8 @@
   "Windows, blurred": "창, 흐림",
   "How much of the theme's colour covers what is behind": "테마 색이 뒤쪽을 덮는 정도",
   "How far the edge bends what is behind": "가장자리가 뒤쪽을 굴절시키는 정도",
-  "Background fill opacity. Widgets stay fully opaque.": "배경 채우기 불투명도. 위젯은 완전히 불투명하게 유지됩니다."
+  "Background fill opacity. Widgets stay fully opaque.": "배경 채우기 불투명도. 위젯은 완전히 불투명하게 유지됩니다.",
+  "Editorial cutout with layered colour and a photographic reveal.": "색상 레이어를 겹친 편집 디자인으로 새 사진을 드러냅니다.",
+  "Moving photographic crops carry the new image across the screen.": "움직이는 사진 프레임이 새 이미지를 화면에 펼칩니다.",
+  "A subtle fluid distortion blends both wallpapers.": "미세한 유체 왜곡으로 두 배경 화면을 섞습니다."
 }

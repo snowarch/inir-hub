@@ -3176,5 +3176,8 @@
   "Windows, blurred": "Fenster, unscharf",
   "How much of the theme's colour covers what is behind": "Wie stark die Farbe des Themas das Dahinterliegende deckt",
   "How far the edge bends what is behind": "Wie stark die Kante das Dahinterliegende bricht",
-  "Background fill opacity. Widgets stay fully opaque.": "Opazität der Hintergrundfüllung. Widgets bleiben vollständig deckend."
+  "Background fill opacity. Widgets stay fully opaque.": "Opazität der Hintergrundfüllung. Widgets bleiben vollständig deckend.",
+  "Editorial cutout with layered colour and a photographic reveal.": "Redaktioneller Fotoausschnitt mit Farbschichten und fotografischer Enthüllung.",
+  "Moving photographic crops carry the new image across the screen.": "Bewegte Fotoausschnitte tragen das neue Bild über den Bildschirm.",
+  "A subtle fluid distortion blends both wallpapers.": "Eine dezente fließende Verzerrung verbindet beide Hintergrundbilder."
 }

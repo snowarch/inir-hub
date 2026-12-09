@@ -3176,5 +3176,8 @@
   "Windows, blurred": "Jendela, diburamkan",
   "How much of the theme's colour covers what is behind": "Seberapa banyak warna tema menutupi apa di baliknya",
   "How far the edge bends what is behind": "Seberapa jauh tepi membelokkan apa di baliknya",
-  "Background fill opacity. Widgets stay fully opaque.": "Opasitas isian latar. Widget tetap sepenuhnya buram."
+  "Background fill opacity. Widgets stay fully opaque.": "Opasitas isian latar. Widget tetap sepenuhnya buram.",
+  "Editorial cutout with layered colour and a photographic reveal.": "Potongan bergaya editorial dengan lapisan warna yang menyingkap foto.",
+  "Moving photographic crops carry the new image across the screen.": "Potongan foto bergerak membawa gambar baru melintasi layar.",
+  "A subtle fluid distortion blends both wallpapers.": "Distorsi cair yang halus memadukan kedua wallpaper."
 }

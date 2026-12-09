@@ -3176,5 +3176,8 @@
   "Windows, blurred": "Pencereler, bulanık",
   "How much of the theme's colour covers what is behind": "Tema renginin arkadakini ne kadar kapladığı",
   "How far the edge bends what is behind": "Kenarın arkadakini ne kadar büktüğü",
-  "Background fill opacity. Widgets stay fully opaque.": "Arka plan dolgusunun opaklığı. Widget'lar tamamen opak kalır."
+  "Background fill opacity. Widgets stay fully opaque.": "Arka plan dolgusunun opaklığı. Widget'lar tamamen opak kalır.",
+  "Editorial cutout with layered colour and a photographic reveal.": "Renk katmanları ve fotoğraf açılımıyla editoryal bir kesit.",
+  "Moving photographic crops carry the new image across the screen.": "Hareketli fotoğraf kadrajları yeni görüntüyü ekran boyunca taşır.",
+  "A subtle fluid distortion blends both wallpapers.": "Hafif akışkan bir bozulma iki duvar kâğıdını harmanlar."
 }

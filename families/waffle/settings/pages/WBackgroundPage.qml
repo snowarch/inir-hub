@@ -1187,6 +1187,9 @@ WSettingsPage {
                 { value: "inirFracture", displayName: Translation.tr("Glass Fracture") },
                 { value: "inirInk", displayName: Translation.tr("Sumi Wash") },
                 { value: "inirPrism", displayName: Translation.tr("Prism Slices") },
+                { value: "photoCutout", displayName: Translation.tr("Photo Cutout") },
+                { value: "cropRelay", displayName: Translation.tr("Crop Relay") },
+                { value: "softWarp", displayName: Translation.tr("Soft Warp") },
                 { value: "shaderRandom", displayName: Translation.tr("Random shader") }
             ]
             onSelected: value => root.setNestedValueWhenReady("background.transition.type", value)

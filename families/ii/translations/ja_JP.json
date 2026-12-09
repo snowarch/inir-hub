@@ -3176,5 +3176,8 @@
   "Windows, blurred": "ウィンドウ（ぼかし）",
   "How much of the theme's colour covers what is behind": "テーマの色が背後を覆う度合い",
   "How far the edge bends what is behind": "縁が背後を曲げる度合い",
-  "Background fill opacity. Widgets stay fully opaque.": "背景の塗りの不透明度。ウィジェットは完全に不透明のままです。"
+  "Background fill opacity. Widgets stay fully opaque.": "背景の塗りの不透明度。ウィジェットは完全に不透明のままです。",
+  "Editorial cutout with layered colour and a photographic reveal.": "色のレイヤーを重ねた編集風の切り抜きで写真を表示します。",
+  "Moving photographic crops carry the new image across the screen.": "動く写真のフレームで新しい画像を画面全体に展開します。",
+  "A subtle fluid distortion blends both wallpapers.": "穏やかな流体のような歪みで二つの壁紙をなじませます。"
 }

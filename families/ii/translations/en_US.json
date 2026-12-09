@@ -3176,5 +3176,8 @@
   "Windows, blurred": "Windows, blurred",
   "How much of the theme's colour covers what is behind": "How much of the theme's colour covers what is behind",
   "How far the edge bends what is behind": "How far the edge bends what is behind",
-  "Background fill opacity. Widgets stay fully opaque.": "Background fill opacity. Widgets stay fully opaque."
+  "Background fill opacity. Widgets stay fully opaque.": "Background fill opacity. Widgets stay fully opaque.",
+  "Editorial cutout with layered colour and a photographic reveal.": "Editorial cutout with layered colour and a photographic reveal.",
+  "Moving photographic crops carry the new image across the screen.": "Moving photographic crops carry the new image across the screen.",
+  "A subtle fluid distortion blends both wallpapers.": "A subtle fluid distortion blends both wallpapers."
 }
