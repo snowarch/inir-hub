@@ -380,6 +380,7 @@ var pages = [
     {
         id: "windows", summary: "Layout, borders, corners, tabs and motion", title: "Windows", glyph: "windows",
         sections: [
+            compositorGroup("Arrangement", "Arrangement"),
             compositorGroup("Layout", "Layout"),
             compositorGroup("Borders", "Borders"),
             compositorGroup("Shape", "Shape"),
