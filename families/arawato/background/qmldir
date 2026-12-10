@@ -1,0 +1,6 @@
+module qs.modules.arawato.background
+ArawatoBackground 1.0 ArawatoBackground.qml
+ArawatoWidgetsLayer 1.0 ArawatoWidgetsLayer.qml
+WidgetMiniChip 1.0 WidgetMiniChip.qml
+FreeWidgetCard 1.0 FreeWidgetCard.qml
+GroupedWidgetsHud 1.0 GroupedWidgetsHud.qml

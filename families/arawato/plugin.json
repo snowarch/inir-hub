@@ -1,0 +1,60 @@
+{
+  "id": "arawato",
+  "kind": "family",
+  "name": "aRaWaTo",
+  "summary": "Chevron bars that fold open and a two-panel TUI core, in carbon and crimson.",
+  "tagline": "Cyber-TUI chevron bars, a TUI launcher and docked cards.",
+  "icon": "terminal",
+  "version": "0.1.0",
+  "provides": "modules/arawato",
+  "configKey": "arawato",
+  "parts": {
+    "critical": "critical/ShellArawatoCriticalPanels.qml",
+    "panels": "ShellArawatoPanelsImpl.qml",
+    "style": "ArawatoFamilyStyle.qml",
+    "config": "ArawatoConfigSchema.qml",
+    "layout": "ArawatoLayout.qml",
+    "settingsApp": "settings/ArawatoSettingsApp.qml",
+    "settingsHost": "settings/ArawatoSettingsHost.qml"
+  },
+  "enabledPanels": [
+    "arawatoBackground",
+    "arawatoTopBar",
+    "arawatoBottomBar",
+    "arawatoNotificationPopup",
+    "iiLock",
+    "iiPolkit",
+    "iiRegionSelector",
+    "iiSessionScreen",
+    "iiCheatsheet",
+    "iiClipboard",
+    "iiShellUpdate"
+  ],
+  "flags": {
+    "sharedDesktop": false,
+    "widgetFreeSize": false
+  },
+  "switch": {
+    "name": "Switch to aRaWaTo Panel Family",
+    "description": "Chevron bars, a TUI launcher and docked cards",
+    "icon": "terminal",
+    "keywords": [
+      "family",
+      "panel",
+      "arawato",
+      "tui",
+      "terminal",
+      "chevron"
+    ]
+  },
+  "settings": {
+    "scheme": {
+      "key": "arawato.look.scheme",
+      "fallback": "dark"
+    },
+    "settingsOverlay": {
+      "key": "arawato.settings.overlay",
+      "fallback": true
+    }
+  }
+}

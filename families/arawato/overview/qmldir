@@ -1,0 +1,3 @@
+module qs.modules.arawato.overview
+ArawatoBackdrop 1.0 ArawatoBackdrop.qml
+ArawatoOverview 1.0 ArawatoOverview.qml

@@ -1,0 +1,4 @@
+module qs.modules.arawato.bar
+ArawatoBar 1.0 ArawatoBar.qml
+SegmentChain 1.0 SegmentChain.qml
+Segment 1.0 Segment.qml
