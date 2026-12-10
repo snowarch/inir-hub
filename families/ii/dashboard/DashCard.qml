@@ -15,6 +15,7 @@ Rectangle {
     property string icon: ""
     property string headerActionIcon: ""
     property string headerActionTooltip: ""
+    property bool setupNeeded: false
     signal headerAction()
     default property alias content: inner.data
 

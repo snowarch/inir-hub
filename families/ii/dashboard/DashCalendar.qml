@@ -26,6 +26,7 @@ DashCard {
     signal requestEventsDialog(var event)
 
     CalendarWidget {
+        showExpandButton: false
         Layout.fillWidth: true
         Layout.preferredHeight: implicitHeight
         onOpenEventsDialog: editEvent => root.requestEventsDialog(editEvent)

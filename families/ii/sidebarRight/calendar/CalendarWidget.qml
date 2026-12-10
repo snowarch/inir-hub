@@ -17,6 +17,7 @@ Item {
     // means a new event prefilled to that day.
     signal openEventsDialog(var editEvent)
     signal requestExpand()
+    property bool showExpandButton: true
 
     // Two states: "month" (grid + upcoming) and "day" (day detail)
     property string viewState: "month"
@@ -288,6 +289,7 @@ Item {
                         }
 
                         CalNavButton {
+                            visible: root.showExpandButton
                             icon: "open_in_full"
                             tooltipText: Translation.tr("Open full calendar")
                             onClicked: root.requestExpand()

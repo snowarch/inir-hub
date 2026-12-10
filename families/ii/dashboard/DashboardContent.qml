@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Effects
 import Qt5Compat.GraphicalEffects as GE
@@ -121,6 +122,52 @@ Item {
     readonly property int displayColumns: root.editMode || root.layoutMode === "columns" ? 3
         : root.layoutMode === "stack" || root.width < 740 * Appearance.fontSizeScale ? 1
         : root.width < 1050 * Appearance.fontSizeScale ? 2 : 3
+
+    property var _cardHeights: Object.assign({}, DashboardLayouts.cardHeights)
+    property var _pairSplit: root._splitPair()
+    function _stackHeight(ids, heights) {
+        let total = 0
+        for (const id of ids) {
+            const h = heights[id] ?? 0
+            if (h > 0) total += h + root.rowGap
+        }
+        return total
+    }
+    function _splitPair() {
+        const heights = root._cardHeights ?? {}
+        let leftHeight = root._stackHeight(root.leftIds, heights)
+        let centerHeight = root._stackHeight(root.centerIds, heights)
+        const split = { left: [], center: [] }
+        for (const id of root.rightIds) {
+            const h = heights[id] ?? 0
+            const step = h > 0 ? h + root.rowGap : 0
+            if (leftHeight <= centerHeight) { split.left.push(id); leftHeight += step }
+            else { split.center.push(id); centerHeight += step }
+        }
+        return split
+    }
+    function _balancePair() {
+        if (root.displayColumns !== 2) return
+        const split = root._splitPair()
+        if (JSON.stringify(split) !== JSON.stringify(root._pairSplit)) root._pairSplit = split
+    }
+    function _noteCardHeight(id, height) {
+        if (root.displayColumns !== 2 || height < 0 || root._cardHeights[id] === height) return
+        root._cardHeights[id] = height
+        pairSettle.restart()
+    }
+    Timer {
+        id: pairSettle
+        interval: 80
+        onTriggered: {
+            DashboardLayouts.cardHeights = Object.assign({}, root._cardHeights)
+            root._balancePair()
+        }
+    }
+    onDisplayColumnsChanged: root._balancePair()
+    onRightIdsChanged: root._balancePair()
+    onLeftIdsChanged: root._balancePair()
+    onCenterIdsChanged: root._balancePair()
 
     function _zoneItems(name) { return root._column(name, root._defaults[name] ?? []) }
     function _placedIds() {
@@ -403,11 +450,11 @@ Item {
             anchors.margins: compact ? 12 : 16
             spacing: compact ? 8 : 12
 
-            Loader {
+            DashboardHeader {
                 Layout.fillWidth: true
-                active: root.showHeader
-                visible: active
-                sourceComponent: DashboardHeader {}
+                full: root.showHeader
+                editMode: root.editMode
+                onEditToggled: root.editMode = !root.editMode
             }
 
             RowLayout {
@@ -470,6 +517,14 @@ Item {
                         contentWidth: width
                         contentHeight: contentWrap.height
                         clip: true
+                        ScrollBar.vertical: StyledScrollBar {
+                            parent: widgetColumn
+                            anchors.top: colFlick.top
+                            anchors.bottom: colFlick.bottom
+                            anchors.left: colFlick.right
+                            anchors.leftMargin: Math.round((root.rowGap - width) / 2)
+                            policy: colFlick.contentHeight > colFlick.height + 1 ? ScrollBar.AlwaysOn : ScrollBar.AsNeeded
+                        }
 
                         Item {
                             id: contentWrap
@@ -503,7 +558,12 @@ Item {
                                         // reflows to live order and drop-slot math stays exact.
                                         Layout.preferredHeight: isSource ? 0 : implicitHeight
                                         opacity: isSource ? 0 : 1
-                                        visible: cardLoader.sourceComponent !== null
+                                        readonly property bool shown: cardLoader.sourceComponent !== null
+                                            && (root.editMode || !(cardLoader.item?.setupNeeded ?? false))
+                                        visible: shown
+                                        readonly property real stackHeight: cardLoader.status !== Loader.Ready ? -1 : shown ? implicitHeight : 0
+                                        onStackHeightChanged: root._noteCardHeight(modelData, stackHeight)
+                                        Component.onCompleted: root._noteCardHeight(modelData, stackHeight)
                                         clip: true
                                         Behavior on opacity { enabled: Appearance.animationsEnabled; NumberAnimation { duration: Appearance.animation.elementMoveFast.duration } }
 
@@ -630,13 +690,14 @@ Item {
                 // Side/center weights follow the reference composition (27/46/27)
                 WidgetColumn {
                     id: leftCol
-                    ids: root.displayColumns === 1 ? root.leftIds.concat(root.centerIds, root.rightIds) : root.leftIds
+                    ids: root.displayColumns === 1 ? root.centerIds.concat(root.rightIds, root.leftIds)
+                        : root.displayColumns === 2 ? root.leftIds.concat(root._pairSplit.left) : root.leftIds
                     zoneName: "left"
                     widthWeight: root.displayColumns === 3 ? 27 : 1
                 }
                 WidgetColumn {
                     id: centerCol
-                    ids: root.displayColumns === 1 ? [] : root.displayColumns === 2 ? root.centerIds.concat(root.rightIds) : root.centerIds
+                    ids: root.displayColumns === 1 ? [] : root.displayColumns === 2 ? root.centerIds.concat(root._pairSplit.center) : root.centerIds
                     zoneName: "center"
                     widthWeight: root.displayColumns === 3 ? 46 : 1
                 }
@@ -658,7 +719,7 @@ Item {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.leftMargin: 14
-            anchors.rightMargin: 64
+            anchors.rightMargin: 14
             anchors.bottomMargin: 14
             z: 22
             visible: opacity > 0
@@ -823,33 +884,6 @@ Item {
             }
         }
 
-        // Edit-mode toggle: morphs between edit and done
-        RippleButton {
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.margins: 14
-            z: 25
-            implicitWidth: 40
-            implicitHeight: 40
-            buttonRadius: root.editMode ? Appearance.rounding.normal : Appearance.rounding.full
-            Behavior on buttonRadius {
-                enabled: Appearance.animationsEnabled
-                NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
-            }
-            colBackground: root.editMode ? Appearance.colors.colPrimaryContainer : Appearance.colors.colLayer2
-            colBackgroundHover: root.editMode ? Appearance.colors.colPrimaryContainerHover : Appearance.colors.colLayer2Hover
-            colRipple: root.editMode ? Appearance.colors.colPrimaryContainerActive : Appearance.colors.colLayer2Active
-            onClicked: root.editMode = !root.editMode
-            StyledToolTip { text: root.editMode ? Translation.tr("Done") : Translation.tr("Edit layout") }
-            contentItem: MaterialSymbol {
-                anchors.centerIn: parent
-                text: root.editMode ? "done" : "edit"
-                iconSize: Appearance.font.pixelSize.larger
-                color: root.editMode ? Appearance.colors.colOnPrimaryContainer : Appearance.colors.colOnLayer2
-                horizontalAlignment: Text.AlignHCenter
-            }
-        }
-
         Component {
             id: agendaDetailComponent
             EventsWidget {
@@ -859,11 +893,12 @@ Item {
         Component {
             id: calendarDetailComponent
             CalendarWidget {
+                showExpandButton: false
                 onOpenEventsDialog: editEvent => root.openAgendaDialog(editEvent)
                 onDayWithEventsClicked: date => root.openAgendaDialog(date)
             }
         }
-        Component { id: todoDetailComponent; TodoWidget {} }
+        Component { id: todoDetailComponent; TodoWidget { showExpandButton: false } }
 
         // Full-detail surface: the compact card remains a glance; this layer is
         // where lists can scroll and calendars/tasks can use the available panel.

@@ -232,6 +232,7 @@ Item {
 
                         CalendarWidget {
                             id: calWidget
+                            showExpandButton: false
                             anchors.fill: parent
                             anchors.margins: root.compactGridSpacing
                             onDayWithEventsClicked: (date) => {
@@ -436,6 +437,7 @@ Item {
                 anchors.fill: parent
 
                 TodoWidget {
+                    showExpandButton: false
                     anchors.fill: parent
                     anchors.margins: root.compactGridSpacing
                 }

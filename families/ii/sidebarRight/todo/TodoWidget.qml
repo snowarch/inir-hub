@@ -11,6 +11,7 @@ import qs.services
 Item {
     id: root
     signal requestExpand()
+    property bool showExpandButton: true
     property int currentTab: 0
     property var tabButtonList: [{"icon": "checklist", "name": Translation.tr("Unfinished")}, {"name": Translation.tr("Done"), "icon": "check_circle"}]
     property bool showAddDialog: false
@@ -53,18 +54,17 @@ Item {
                 anchors.left: parent.left
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
-                anchors.right: expandViewButton.left
-                anchors.rightMargin: 6
-                currentIndex: currentTab
-                onCurrentIndexChanged: currentTab = currentIndex
+                anchors.right: root.showExpandButton ? expandViewButton.left : parent.right
+                anchors.rightMargin: root.showExpandButton ? 6 : 0
+                currentIndex: root.currentTab
 
                 background: Item {
                     WheelHandler {
                         onWheel: (event) => {
                             if (event.angleDelta.y < 0)
-                                tabBar.currentIndex = Math.min(tabBar.currentIndex + 1, root.tabButtonList.length - 1)
+                                root.currentTab = Math.min(root.currentTab + 1, root.tabButtonList.length - 1)
                             else if (event.angleDelta.y > 0)
-                                tabBar.currentIndex = Math.max(tabBar.currentIndex - 1, 0)
+                                root.currentTab = Math.max(root.currentTab - 1, 0)
                         }
                         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                     }
@@ -76,12 +76,14 @@ Item {
                         selected: (index == currentTab)
                         buttonText: modelData.name
                         buttonIcon: modelData.icon
+                        onClicked: root.currentTab = index
                     }
                 }
             }
 
             RippleButton {
                 id: expandViewButton
+                visible: root.showExpandButton
                 anchors.top: parent.top
                 anchors.right: parent.right
                 z: 5
@@ -117,7 +119,7 @@ Item {
                 id: indicator
                 property int tabCount: root.tabButtonList.length
                 property real fullTabSize: root.width / tabCount;
-                property real targetWidth: tabBar?.contentItem?.children[0]?.children[tabBar.currentIndex]?.tabContentWidth ?? 0
+                property real targetWidth: tabBar?.contentItem?.children[0]?.children[root.currentTab]?.tabContentWidth ?? 0
 
                 implicitWidth: targetWidth
                 anchors {
@@ -125,7 +127,7 @@ Item {
                     bottom: parent.bottom
                 }
 
-                x: tabBar.currentIndex * fullTabSize + (fullTabSize - targetWidth) / 2
+                x: root.currentTab * fullTabSize + (fullTabSize - targetWidth) / 2
 
                 color: Appearance.colors.colPrimary
                 radius: Math.min(width, height) / 2

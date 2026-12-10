@@ -100,7 +100,7 @@ DashCard {
             StyledText {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
-                text: root.hasPlayer ? (MprisController.artistOf(root.player) ?? "") : Translation.tr("No music is currently playing")
+                text: root.hasPlayer ? (MprisController.artistOf(root.player) ?? "") : ""
                 font.pixelSize: Appearance.font.pixelSize.smaller
                 color: root.colSubtext
                 elide: Text.ElideRight
