@@ -6,8 +6,8 @@ import qs.services
 import qs.modules.iris.components
 import qs.modules.iris.style
 
-// The same compact control vocabulary as the ordinary Island: a segmented
-// destination picker and its adjacent utility controls, never full-width tabs.
+// Named destinations are the primary navigation. Utilities keep their own
+// native plate, and move below the rail only when there is not enough width.
 Item {
     id: root
     required property var island
@@ -22,41 +22,51 @@ Item {
     readonly property var primaryPages: root.tabs.map(tab => tab.value)
     readonly property var auxiliaryEntries: (root.island.navEntries ?? []).filter(entry =>
         entry.kind !== "|" && !root.primaryPages.includes(entry.page))
+    readonly property real gap: IrisStyle.spaceSmall
+    readonly property real primaryWidth: Math.max(340 * root.d, Math.ceil(tabs.needTotal + 2 * tabs.inset))
+    readonly property bool singleRail: root.primaryWidth + utilities.implicitWidth + root.gap <= root.width
     implicitHeight: Math.ceil(rail.implicitHeight)
-    implicitWidth: Math.ceil(rail.implicitWidth)
+    implicitWidth: Math.ceil(root.primaryWidth + utilities.implicitWidth + root.gap)
 
-    Flickable {
-        id: strip
+    GridLayout {
+        id: rail
+        columns: root.singleRail ? 2 : 1
+        width: Math.min(root.width, implicitWidth)
         anchors.horizontalCenter: parent.horizontalCenter
-        width: Math.min(root.width, rail.implicitWidth)
-        height: root.implicitHeight
-        contentWidth: rail.implicitWidth
-        contentHeight: height
-        interactive: contentWidth > width
-        flickableDirection: Flickable.HorizontalFlick
-        boundsBehavior: Flickable.StopAtBounds
-        clip: interactive
-        RowLayout {
-            id: rail
-            height: parent.height
-            spacing: Math.round(8 * root.d)
-            IrisSegmented {
-                id: tabs
-                objectName: "islandDashboardTabs"
-                glyphOnly: true
-                accessibleName: Translation.tr("Dashboard")
-                Layout.preferredWidth: implicitWidth
-                options: root.tabs
-                current: root.island.effectivePage
-                onPicked: value => { root.island.page = value; root.island.pinned = true }
-            }
+        rowSpacing: root.gap
+        columnSpacing: root.gap
+        IrisSegmented {
+            id: tabs
+            objectName: "islandDashboardTabs"
+            accessibleName: Translation.tr("Dashboard")
+            Layout.alignment: Qt.AlignHCenter
+            Layout.preferredWidth: Math.min(root.width, root.primaryWidth)
+            Layout.minimumWidth: Layout.preferredWidth
+            Layout.preferredHeight: Math.max(implicitHeight, Math.round(36 * root.d))
+            options: root.tabs
+            current: root.island.effectivePage
+            onPicked: value => { root.island.pinned = true; root.island.page = value }
+        }
+        Flickable {
+            id: strip
+            visible: root.auxiliaryEntries.length > 0
+            Layout.alignment: Qt.AlignHCenter
+            Layout.preferredWidth: Math.min(root.width, utilities.implicitWidth)
+            Layout.preferredHeight: utilities.implicitHeight
+            contentWidth: utilities.implicitWidth
+            contentHeight: height
+            interactive: contentWidth > width
+            flickableDirection: Flickable.HorizontalFlick
+            boundsBehavior: Flickable.StopAtBounds
+            clip: interactive
             IrisControlPlate {
                 id: utilities
-                visible: root.auxiliaryEntries.length > 0
                 material: root.island.pagePlate ?? IrisStyle.controlPlate
-                controlHeight: Math.round(30 * root.d)
+                controlHeight: Math.round(36 * root.d)
+                width: implicitWidth
+                height: implicitHeight
                 RowLayout {
-                    spacing: Math.round(3 * root.d)
+                    spacing: Math.round(4 * root.d)
                     Repeater {
                         model: root.auxiliaryEntries
                         IrisIconButton {
@@ -69,6 +79,7 @@ Item {
                             buttonRadius: utilities.controlRadius
                             buttonRadiusPressed: buttonRadius
                             Accessible.name: Translation.tr(modelData.label)
+                            tooltip: Accessible.name
                             selected: !!modelData.page && root.island.effectivePage === modelData.page
                             quiet: !selected
                             onClicked: {
@@ -77,7 +88,7 @@ Item {
                                 else root.island.activateNav(modelData.kind)
                             }
                             onActiveFocusChanged: if (activeFocus) {
-                                const at = action.mapToItem(rail, 0, 0).x
+                                const at = action.mapToItem(strip.contentItem, 0, 0).x
                                 if (at < strip.contentX) strip.contentX = at
                                 else if (at + width > strip.contentX + strip.width)
                                     strip.contentX = Math.min(strip.contentWidth - strip.width, at + width - strip.width)

@@ -347,6 +347,8 @@ Item {
     }
     property real pageWheel: 0
     function wheelPages(event, vertical: bool): void {
+        // In Dashboard the wheel belongs to its content, not page selection.
+        if (root.dashboardMode) { event.accepted = false; return }
         const dx = event.angleDelta.x !== 0 ? event.angleDelta.x : event.pixelDelta.x * 4
         const dy = event.angleDelta.y !== 0 ? event.angleDelta.y : event.pixelDelta.y * 4
         const across = Math.abs(dx) > Math.abs(dy)
@@ -840,8 +842,8 @@ Item {
     readonly property real expandedRoom: root.vertical ? root.availableAcross : root.availableWidth - 2 * (root.bubble + root.satelliteGap)
     // Dashboard is a workspace, not a collection of independent popovers. Its canvas
     // is fixed for the entire open session; only the content inside it changes.
-    readonly property real dashboardViewportHeight: Math.max(140 * root.d, Math.min(336 * root.d,
-        (root.targetScreen?.height ?? 900) * 0.5 - 48 * root.d))
+    readonly property real dashboardViewportHeight: Math.max(140 * root.d, Math.min(420 * root.d,
+        (root.targetScreen?.height ?? 900) * 0.66 - 56 * root.d))
     readonly property real pageBodyWidth: root.dashboardMode
         ? Math.min(Math.max(600, Math.min(1400, Number(root.options?.dashboardWidth ?? 840))) * root.d,
             Math.max(360 * root.d, (root.targetScreen?.width ?? 1280) * 0.72))
@@ -870,7 +872,7 @@ Item {
     }
     readonly property real expandedWidth: Math.min(root.expandedRoom, Math.max(root.pageBodyWidth, root.dashboardMode ? 0 : root.navWidth + 2 * root.padding))
     readonly property real pageWidth: Math.max(360, Math.min(600, Number(root.options?.pageWidth ?? 440)))
-    readonly property real padding: Math.round((root.dashboardMode ? 14 : 20) * root.d)
+    readonly property real padding: Math.round((root.dashboardMode ? 16 : 20) * root.d)
     readonly property bool editingDesktop: GlobalStates.widgetEditMode
         && root.targetScreen?.name === GlobalStates.focusedScreen?.name
     // A file held over the Island (AirDrop's radar): what it carries, and the Shelf it lands on if it waits there.
@@ -3285,7 +3287,7 @@ Item {
         readonly property bool anchoredShape: root.detachedFeedback || (root.anchored || root.pagesHang) && !(root.inlinePages && root.extensionRole === "page")
         HoverHandler { id: extensionHover }
         WheelHandler {
-            enabled: root.expanded
+            enabled: root.expanded && !root.dashboardMode
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             onWheel: event => root.wheelPages(event, false)
         }
@@ -3370,7 +3372,7 @@ Item {
             sourceComponent: GridLayout {
                 id: expandedContent
                 columns: 1
-                rowSpacing: (root.dashboardMode ? 8 : 14) * root.d
+                rowSpacing: (root.dashboardMode ? 12 : 14) * root.d
 
                 component Page: ColumnLayout {
                     id: pageItem
@@ -3386,15 +3388,18 @@ Item {
                     opacity: pageItem.current ? 1 : 0
                     scale: root.dashboardMode || pageItem.current || pageItem.bleeds ? 1 : 0.97
                     transformOrigin: root.bottomEdge ? Item.Bottom : Item.Top
-                    visible: opacity > 0
+                    // In the fixed dashboard viewport the outgoing text must
+                    // not paint over the next destination. Fade the incoming
+                    // page only; ordinary Pages keep their existing morph.
+                    visible: opacity > 0 && (!root.dashboardMode || pageItem.current)
                     enabled: pageItem.current
                     Behavior on opacity {
                         id: pageFade
-                        enabled: pageItem.switching
+                        enabled: pageItem.switching && (!root.dashboardMode || pageItem.current)
                         SequentialAnimation {
-                            PauseAnimation { duration: pageFade.targetValue > 0 ? IrisStyle.duration(50) : 0 }
+                            PauseAnimation { duration: !root.dashboardMode && pageFade.targetValue > 0 ? IrisStyle.duration(50) : 0 }
                             NumberAnimation {
-                                duration: IrisStyle.duration(pageFade.targetValue > 0 ? 170 : 80)
+                                duration: IrisStyle.duration(root.dashboardMode ? 120 : pageFade.targetValue > 0 ? 170 : 80)
                                 easing.type: IrisStyle.feedbackEasing
                             }
                         }
@@ -3418,13 +3423,6 @@ Item {
                         : root.cardPages.includes(root.effectivePage) ? cardPage.implicitHeight
                         : desktopPage.implicitHeight
                     implicitHeight: root.dashboardMode ? root.dashboardViewportHeight : naturalHeight
-                    IrisPlate {
-                        anchors.fill: parent
-                        visible: root.dashboardMode && root.effectivePage !== "desktop"
-                        radius: IrisStyle.radiusCard
-                        color: IrisStyle.islandPlate
-                        IrisBodyLight { anchors.fill: parent; radius: parent.radius }
-                    }
                     Flickable {
                         id: pageViewport
                         objectName: "islandDashboardViewport"
@@ -3435,6 +3433,7 @@ Item {
                         boundsBehavior: Flickable.StopAtBounds
                         flickableDirection: Flickable.VerticalFlick
                         clip: root.dashboardMode
+                        IrisScrollFeel {}
                         ScrollBar.vertical: IrisScrollBar { showWhileActive: true; visible: root.dashboardMode }
                         Connections {
                             target: root
@@ -3466,8 +3465,9 @@ Item {
                             sourceComponent: Flickable {
                                 id: trayView
                                 width: trayLoader.width
-                                implicitHeight: Math.min(300 * root.d, trayContent.implicitHeight)
+                                implicitHeight: root.dashboardMode ? trayContent.implicitHeight : Math.min(300 * root.d, trayContent.implicitHeight)
                                 contentHeight: trayContent.implicitHeight
+                                interactive: !root.dashboardMode && contentHeight > height
                                 clip: true
                                 IrisTray { id: trayContent; width: parent.width; bottomEdge: root.bottomEdge; items: root.trayItems }
                             }
@@ -3476,7 +3476,19 @@ Item {
                     // Weather, Calendar and Vitals: the bubble's card, grown inside the Island.
                     Page {
                         id: cardPage
-                        name: root.cardPages.includes(root.effectivePage) ? root.effectivePage : root.cardPages[0]
+                        // Retain the last real card while leaving it. Falling
+                        // back to Weather during the exit rebuilt and painted a
+                        // different card underneath the incoming page.
+                        property string cardName: root.cardPages[0]
+                        name: cardName
+                        Component.onCompleted: if (root.cardPages.includes(root.effectivePage)) cardName = root.effectivePage
+                        Connections {
+                            target: root
+                            function onEffectivePageChanged(): void {
+                                if (root.cardPages.includes(root.effectivePage))
+                                    cardPage.cardName = root.effectivePage
+                            }
+                        }
                         Loader {
                             id: cardLoader
                             Layout.fillWidth: true
@@ -3606,7 +3618,7 @@ Item {
                         }
                         Component {
                             id: dashboardPage
-                            IslandDashboard { width: desktopLoader.width; island: root }
+                            IslandDashboard { width: desktopLoader.width; island: root; bodyRadius: chassis.openRadius; bodyInset: root.padding }
                         }
                         Component {
                             id: engineDesktopPage
