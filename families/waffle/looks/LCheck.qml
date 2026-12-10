@@ -49,7 +49,7 @@ Item {
             color: Lattice.onAccent
             Behavior on width { NumberAnimation { duration: Lattice.quick } }
         }
-        LFocusRing { round: box.radius }
+        LFocusRing { round: box.radius; shown: root.activeFocus }
     }
     LText {
         id: label

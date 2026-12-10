@@ -6,8 +6,7 @@ Rectangle {
     property Item target: parent
     property real round: Lattice.radiusControl
     property real gap: 0
-    readonly property bool keyed: [Qt.TabFocusReason, Qt.BacktabFocusReason, Qt.ShortcutFocusReason].includes(root.target?.focusReason ?? -1)
-    property bool shown: (root.target?.activeFocus ?? false) && (root.target?.visualFocus ?? root.keyed)
+    property bool shown: (root.target?.activeFocus ?? false) && (root.target?.visualFocus ?? true)
 
     x: -root.gap - 2
     y: -root.gap - 2
