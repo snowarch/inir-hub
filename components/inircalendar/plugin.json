@@ -5,7 +5,7 @@
     "summary": "GNOME Calendar-style app with multi-account Google, Outlook, CalDAV & Tasks",
     "description": "Full calendar and tasks app for iNiR with Year, Month, Week, Day, Agenda and Tasks views, multi-account Google Calendar & Tasks, Microsoft Outlook & To Do, CalDAV, ICS feeds, drag-to-create events, background desktop reminders, and native theming for NiHiL, iRiS, Material and Waffle.",
     "icon": "calendar_month",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "author": "LATAR-web",
     "license": "MIT",
     "minInir": "2.33.0",
