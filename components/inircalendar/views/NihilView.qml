@@ -17,12 +17,12 @@ Item {
 
     readonly property alias frame: panelFrame
     readonly property Region blurRegion: pane.region
-    readonly property bool blurActive: !host.windowed && NihilStyle.nativeBlurAvailable && foldAnim.blurs
+    readonly property bool blurActive: NihilStyle.nativeBlurAvailable && (host.windowed ? host.open : foldAnim.blurs)
     readonly property real pad: Math.round(14 * CalendarStyle.density)
 
     readonly property real viewW: host.width > 0 ? host.width : (host.QsWindow.window?.screen?.width ?? 1920)
     readonly property real viewH: host.height > 0 ? host.height : (host.QsWindow.window?.screen?.height ?? 1080)
-    readonly property var safeBox: FamilyStyle.insets(host.QsWindow.window?.screen ?? GlobalStates.focusedScreen)
+    readonly property var safeBox: FamilyStyle.insets ? FamilyStyle.insets(host.QsWindow.window?.screen ?? GlobalStates.focusedScreen) : ({ left: 0, top: 0, right: 0, bottom: 0 })
     readonly property real padL: (host.safeBox?.left ?? 0) > 0 ? host.safeBox.left + NihilStyle.s(12) : NihilStyle.screenMargin
     readonly property real padR: (host.safeBox?.right ?? 0) > 0 ? host.safeBox.right + NihilStyle.s(12) : NihilStyle.screenMargin
     readonly property real padT: (host.safeBox?.top ?? 0) > 0 ? host.safeBox.top + NihilStyle.s(12) : NihilStyle.screenMargin
@@ -67,9 +67,10 @@ Item {
             anchors.fill: parent
             visible: host.windowed ? host.open : foldAnim.shown
             radius: host.windowed ? 0 : NihilStyle.radiusPanel
+            shadow: host.windowed ? 0 : 1
             followPointer: true
             blurArea: host.windowed ? "widgets" : "panels"
-            blurred: host.windowed ? true : foldAnim.blurs
+            blurred: host.windowed ? host.open : foldAnim.blurs
         }
 
         MouseArea {
