@@ -197,8 +197,16 @@ Scope {
         Item {
             id: dashboardBox
             readonly property real lead: chassis.barSpace + chassis.gap
-            readonly property real roomWidth: chassis.width - (stage.vertical ? dashboardBox.lead + chassis.gap : chassis.gap * 2)
-            readonly property real roomHeight: chassis.height - (stage.vertical ? chassis.gap * 2 : dashboardBox.lead + chassis.gap)
+            readonly property var dock: chassis.dockBody
+            readonly property real roomLeft: Math.max(stage.edge === "left" ? dashboardBox.lead : chassis.gap,
+                dashboardBox.dock && chassis.dockEdge === "left" ? dashboardBox.dock.x + dashboardBox.dock.w + chassis.gap : 0)
+            readonly property real roomRight: Math.min(chassis.width - (stage.edge === "right" ? dashboardBox.lead : chassis.gap),
+                dashboardBox.dock && chassis.dockEdge === "right" ? dashboardBox.dock.x - chassis.gap : chassis.width)
+            readonly property real roomTop: stage.edge === "top" ? dashboardBox.lead : chassis.gap
+            readonly property real roomBottom: Math.min(chassis.height - (stage.edge === "bottom" ? dashboardBox.lead : chassis.gap),
+                dashboardBox.dock && chassis.dockEdge !== "left" && chassis.dockEdge !== "right" ? dashboardBox.dock.y - chassis.gap : chassis.height)
+            readonly property real roomWidth: dashboardBox.roomRight - dashboardBox.roomLeft
+            readonly property real roomHeight: dashboardBox.roomBottom - dashboardBox.roomTop
             width: Math.min(dashboardLoader.item?.implicitWidth ?? 0, dashboardBox.roomWidth)
             height: Math.min(dashboardLoader.item?.implicitHeight ?? 0, dashboardBox.roomHeight)
             readonly property real span: stage.vertical ? chassis.height : chassis.width
@@ -207,10 +215,10 @@ Scope {
                 : stage.individual || dashboardBox.alignment === "center" ? dashboardBox.span / 2
                 : dashboardBox.alignment === "start" ? 0 : dashboardBox.span
             property real along: dashboardBox.target
-            x: stage.edge === "left" ? dashboardBox.lead : stage.edge === "right" ? chassis.width - dashboardBox.lead - width
-                : Math.round(Math.max(chassis.gap, Math.min(chassis.width - width - chassis.gap, along - width / 2)))
-            y: stage.edge === "top" ? dashboardBox.lead : stage.edge === "bottom" ? chassis.height - dashboardBox.lead - height
-                : Math.round(Math.max(chassis.gap, Math.min(chassis.height - height - chassis.gap, along - height / 2)))
+            x: stage.edge === "left" ? dashboardBox.roomLeft : stage.edge === "right" ? dashboardBox.roomRight - width
+                : Math.round(Math.max(dashboardBox.roomLeft, Math.min(dashboardBox.roomRight - width, along - width / 2)))
+            y: stage.edge === "top" ? dashboardBox.roomTop : stage.edge === "bottom" ? dashboardBox.roomBottom - height
+                : Math.round(Math.max(dashboardBox.roomTop, Math.min(dashboardBox.roomBottom - height, along - height / 2)))
             visible: dashboardShown.value > 0.01
             // A rising pane grows out of the bar's side and comes the last few pixels from it.
             opacity: dashboardShown.fade
