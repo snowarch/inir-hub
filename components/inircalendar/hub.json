@@ -1,0 +1,46 @@
+{
+    "$schema": "../../schema/hub.schema.json",
+    "version": "1.0.0",
+    "changes": {
+        "1.0.0": [
+            "6 full views: Year, Month, Week, Day, Agenda, and unified Tasks (Local, Google Tasks, Microsoft To Do)",
+            "Multi-account Google Calendar & Tasks + Microsoft Outlook/To Do via 1-click GOA or OAuth2 + PKCE",
+            "Collapsible per-email calendar & task groups with one-click group visibility toggle",
+            "Drag-to-create events, 12 Google colors, attendee invites, per-event timezones, CalDAV, ICS and desktop alerts",
+            "Media-corner style window and overlay modes across NiHiL, iRiS, Material and Waffle"
+        ]
+    },
+    "summary": "GNOME Calendar-style app with multi-account Google, Outlook, CalDAV & Tasks",
+    "description": "Full calendar and tasks app for iNiR with Year, Month, Week, Day, Agenda and Tasks views, multi-account Google Calendar & Tasks, Microsoft Outlook & To Do, CalDAV, ICS feeds, drag-to-create events, background desktop reminders, and native theming for NiHiL, iRiS, Material and Waffle.",
+    "authors": [
+        "LATAR-web"
+    ],
+    "license": "MIT",
+    "tags": [
+        "calendar",
+        "tasks",
+        "google",
+        "outlook",
+        "caldav",
+        "productivity"
+    ],
+    "preview": "preview.webp",
+    "permissions": [
+        "process",
+        "network",
+        "files"
+    ],
+    "hosts": [
+        "accounts.google.com",
+        "calendar.google.com",
+        "console.cloud.google.com",
+        "oauth2.googleapis.com",
+        "tasks.googleapis.com",
+        "www.googleapis.com",
+        "login.microsoftonline.com",
+        "graph.microsoft.com",
+        "portal.azure.com"
+    ],
+    "minInir": "2.33.0",
+    "provides": "modules/inircalendar"
+}

@@ -1,0 +1,41 @@
+{
+    "name": "Bluetooth",
+    "icon": "bluetooth",
+    "version": "1.0.0",
+    "author": "lothesito",
+    "description": "Your headset first: its battery as a ring, and where the sound plays. Every paired device is one click to connect, with tries again and a plain reason when it does not answer. When a headset connects the sound moves to it, with Undo in the notice; at 20 % and 10 % you hear about the battery. A list on the iRiS Island, a card on the desktop.",
+    "category": "system",
+    "main": "BluetoothCard.qml",
+    "service": "BtService.qml",
+    "iris": {
+        "main": "IrisBluetooth.qml",
+        "slots": [
+            "island.desktop"
+        ]
+    },
+    "defaultConfig": {
+        "placementStrategy": "free",
+        "widgetScale": 100,
+        "widgetOpacity": 100,
+        "colorMode": "auto",
+        "dim": 0,
+        "showBackground": true,
+        "backgroundOpacity": 0.16,
+        "borderWidth": 1,
+        "borderOpacity": 0.2,
+        "cornerRadius": -1,
+        "useBlur": false,
+        "x": 240,
+        "y": 240,
+        "style": "shape",
+        "shape": "Cookie7Sided"
+    },
+    "configKeys": {},
+    "resizableAxes": {
+        "uniform": "widgetScale"
+    },
+    "defaultSize": {
+        "width": 296,
+        "height": 116
+    }
+}
