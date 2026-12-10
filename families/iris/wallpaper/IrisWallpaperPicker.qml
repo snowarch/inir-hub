@@ -167,7 +167,17 @@ Item {
             onLoaded: if (root.morphOpen) layoutLoader.item.focusSearch()
         }
         Component { id: reel; WallpaperReel { engine: engine; host: root; maxWidth: root.width; maxHeight: root.height } }
-        Component { id: mosaic; WallpaperMosaic { engine: engine; host: root; maxWidth: root.width; maxHeight: root.height } }
+        Component {
+            id: mosaic
+            WallpaperMosaic {
+                engine: engine
+                host: root
+                maxWidth: root.width
+                maxHeight: root.height
+                maxBodyHeight: Math.max(1, root.height - surface.edgeGap - 24 * root.d
+                    - IrisFrame.musicReach(root.barBottom ? "bottom" : "top"))
+            }
+        }
         Component { id: browser; WallpaperBrowser { engine: engine; host: root; maxWidth: root.width; maxHeight: root.height } }
     }
 }
