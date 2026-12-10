@@ -1,0 +1,13 @@
+{
+	"id": "inircalendar",
+	"edit": "https://github.com/snowarch/inir-hub/edit/main/docs/inircalendar/",
+	"order": 28,
+	"groups": [
+		{
+			"label": "Components",
+			"pages": [
+				"INIRCALENDAR"
+			]
+		}
+	]
+}

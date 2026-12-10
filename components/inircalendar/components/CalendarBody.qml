@@ -1,0 +1,301 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import qs.services
+import qs.modules.common.widgets
+import "../state"
+
+Item {
+    id: root
+
+    property bool open: false
+    property bool windowed: true
+    readonly property real d: CalendarStyle.density
+    readonly property bool showSidebar: CalendarState.sidebarVisible && root.width >= Math.round(740 * root.d)
+
+    readonly property url activeViewUrl: {
+        if (CalendarState.activeView === "year") return Qt.resolvedUrl("YearView.qml")
+        if (CalendarState.activeView === "week") return Qt.resolvedUrl("WeekView.qml")
+        if (CalendarState.activeView === "day") return Qt.resolvedUrl("DayView.qml")
+        if (CalendarState.activeView === "agenda") return Qt.resolvedUrl("AgendaView.qml")
+        if (CalendarState.activeView === "tasks") return Qt.resolvedUrl("TasksView.qml")
+        return Qt.resolvedUrl("MonthView.qml")
+    }
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: root.open
+        onActivated: {
+            if (CalendarState.contextOpen) CalendarState.contextOpen = false
+            else if (CalendarState.quickAddOpen) CalendarState.quickAddOpen = false
+            else if (CalendarState.previewOpen) CalendarState.previewOpen = false
+            else if (CalendarState.editorOpen) CalendarState.editorOpen = false
+            else if (CalendarState.accountsOpen) CalendarState.accountsOpen = false
+            else if (CalendarState.dayPopoverOpen) CalendarState.dayPopoverOpen = false
+            else if (CalendarState.searchQuery.length > 0) CalendarState.searchQuery = ""
+            else CalendarState.open = false
+        }
+    }
+
+    Shortcut {
+        sequence: "Ctrl+K"
+        enabled: root.open && !CalendarState.editorOpen && !CalendarState.accountsOpen
+        onActivated: CalendarState.quickAddOpen = !CalendarState.quickAddOpen
+    }
+
+    Shortcut {
+        sequence: "Ctrl+Z"
+        enabled: root.open && !CalendarState.editorOpen && !CalendarState.quickAddOpen && CalendarState.lastUndo !== null
+        onActivated: CalendarState.performUndo()
+    }
+
+    Shortcut {
+        sequence: "Ctrl+N"
+        enabled: root.open && !CalendarState.editorOpen
+        onActivated: CalendarState.openNewEvent(CalendarState.selectedDateKey, 9)
+    }
+
+    Shortcut {
+        sequence: "Ctrl+F"
+        enabled: root.open
+        onActivated: {
+            CalendarState.sidebarVisible = true
+            sidebar.focusSearch()
+        }
+    }
+
+    Shortcut {
+        sequence: "Ctrl+Shift+T"
+        enabled: root.open && !CalendarState.editorOpen
+        onActivated: CalendarState.openNewTask(CalendarState.selectedDateKey)
+    }
+
+    Shortcut {
+        sequence: "Ctrl+R"
+        enabled: root.open
+        onActivated: CalendarState.refreshAll()
+    }
+
+    Shortcut {
+        sequence: "Alt+Left"
+        enabled: root.open && !CalendarState.editorOpen && !CalendarState.accountsOpen
+        onActivated: CalendarState.stepPeriod(-1)
+    }
+
+    Shortcut {
+        sequence: "Alt+Right"
+        enabled: root.open && !CalendarState.editorOpen && !CalendarState.accountsOpen
+        onActivated: CalendarState.stepPeriod(1)
+    }
+
+    Repeater {
+        model: root.open ? ["year", "month", "week", "day", "agenda", "tasks"] : []
+        delegate: Item {
+            required property string modelData
+            required property int index
+            Shortcut {
+                sequence: `Alt+${index + 1}`
+                onActivated: CalendarState.setView(modelData)
+            }
+        }
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: Math.round(10 * root.d)
+
+        CalendarHeader {
+            Layout.fillWidth: true
+            windowed: root.windowed
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 1
+            color: CalendarStyle.hairline
+            opacity: 0.65
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: Math.round(root.showSidebar ? 12 * root.d : 0)
+
+            // Smooth collapsible sidebar container
+            Item {
+                id: sidebarWrap
+                Layout.fillHeight: true
+                Layout.preferredWidth: root.showSidebar ? sidebar.implicitWidth : 0
+                Layout.minimumWidth: 0
+                clip: true
+                visible: root.showSidebar || width > 0.5
+                opacity: root.showSidebar ? 1.0 : 0.0
+
+                Behavior on Layout.preferredWidth {
+                    enabled: CalendarStyle.motionEnabled
+                    NumberAnimation { duration: CalendarStyle.revealDuration; easing.type: Easing.OutCubic }
+                }
+                Behavior on opacity {
+                    enabled: CalendarStyle.motionEnabled
+                    NumberAnimation { duration: CalendarStyle.feedbackDuration; easing.type: Easing.OutCubic }
+                }
+
+                CalendarSidebar {
+                    id: sidebar
+                    width: implicitWidth
+                    height: parent.height
+                }
+            }
+
+            Rectangle {
+                visible: sidebarWrap.visible
+                Layout.fillHeight: true
+                implicitWidth: 1
+                color: CalendarStyle.hairline
+                opacity: root.showSidebar ? 0.6 : 0.0
+                Behavior on opacity {
+                    enabled: CalendarStyle.motionEnabled
+                    NumberAnimation { duration: CalendarStyle.feedbackDuration }
+                }
+            }
+
+            // Animated main view canvas
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+
+                Loader {
+                    id: viewLoader
+                    anchors.fill: parent
+                    source: root.activeViewUrl
+                    opacity: 1.0
+
+                    transform: Translate {
+                        id: viewShift
+                        y: 0
+                    }
+
+                    onLoaded: {
+                        if (CalendarStyle.motionEnabled) {
+                            viewEnterAnim.restart()
+                        }
+                    }
+
+                    ParallelAnimation {
+                        id: viewEnterAnim
+                        NumberAnimation {
+                            target: viewLoader
+                            property: "opacity"
+                            from: 0.0
+                            to: 1.0
+                            duration: CalendarStyle.revealDuration
+                            easing.type: Easing.OutCubic
+                        }
+                        NumberAnimation {
+                            target: viewShift
+                            property: "y"
+                            from: Math.round(10 * root.d)
+                            to: 0
+                            duration: CalendarStyle.revealDuration
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: CalendarState.dayPopoverOpen
+        source: Qt.resolvedUrl("DayPopoverSheet.qml")
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: CalendarState.previewOpen
+        source: Qt.resolvedUrl("EventPreviewSheet.qml")
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: CalendarState.editorOpen
+        source: Qt.resolvedUrl("EventEditorSheet.qml")
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: CalendarState.accountsOpen
+        source: Qt.resolvedUrl("AccountsSheet.qml")
+    }
+
+    Loader {
+        anchors.fill: parent
+        z: 90
+        active: CalendarState.quickAddOpen
+        source: Qt.resolvedUrl("QuickAddSheet.qml")
+    }
+
+    Loader {
+        anchors.fill: parent
+        z: 95
+        active: CalendarState.contextOpen
+        source: Qt.resolvedUrl("EventContextMenu.qml")
+    }
+
+    // Animated floating toast bar
+    CalPlate {
+        id: toastPill
+        readonly property bool shown: CalendarState.toastMessage.length > 0
+        visible: toastPill.shown || opacity > 0.01
+        opacity: toastPill.shown ? 1.0 : 0.0
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: toastPill.shown ? Math.round(14 * root.d) : Math.round(4 * root.d)
+        z: 99
+        radius: CalendarStyle.radiusTile
+        color: CalendarState.toastIsError ? CalendarStyle.tintFillHover(CalendarStyle.danger) : CalendarStyle.surface
+        implicitWidth: Math.min(root.width - Math.round(48 * root.d), toastRow.implicitWidth + Math.round(28 * root.d))
+        implicitHeight: Math.round(38 * root.d)
+
+        Behavior on opacity {
+            enabled: CalendarStyle.motionEnabled
+            NumberAnimation { duration: CalendarStyle.feedbackDuration; easing.type: Easing.OutCubic }
+        }
+        Behavior on anchors.bottomMargin {
+            enabled: CalendarStyle.motionEnabled
+            NumberAnimation { duration: CalendarStyle.feedbackDuration; easing.type: Easing.OutCubic }
+        }
+
+        RowLayout {
+            id: toastRow
+            anchors.centerIn: parent
+            spacing: Math.round(8 * root.d)
+
+            MaterialSymbol {
+                text: CalendarState.toastIsError ? "error" : "check_circle"
+                iconSize: Math.round(17 * root.d)
+                color: CalendarState.toastIsError ? CalendarStyle.danger : CalendarStyle.success
+            }
+
+            StyledText {
+                text: CalendarState.toastMessage
+                color: CalendarStyle.text
+                font.family: CalendarStyle.fontMain
+                font.pixelSize: CalendarStyle.typeMeta
+                font.weight: CalendarStyle.weight(Font.Medium)
+                elide: Text.ElideRight
+            }
+
+            CalButton {
+                visible: CalendarState.lastUndo !== null && !CalendarState.toastIsError
+                compact: true
+                icon: "undo"
+                text: Translation.tr("Undo")
+                onClicked: CalendarState.performUndo()
+            }
+        }
+    }
+}
