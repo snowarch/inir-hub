@@ -842,8 +842,18 @@ Item {
     readonly property real expandedRoom: root.vertical ? root.availableAcross : root.availableWidth - 2 * (root.bubble + root.satelliteGap)
     // Dashboard is a workspace, not a collection of independent popovers. Its canvas
     // is fixed for the entire open session; only the content inside it changes.
-    readonly property real dashboardViewportHeight: Math.max(140 * root.d, Math.min(420 * root.d,
-        (root.targetScreen?.height ?? 900) * 0.66 - 56 * root.d))
+    property real dashboardNaturalHeight: 0
+    readonly property real dashboardRoom: {
+        const name = root.targetScreen?.name ?? ""
+        const screenH = root.Window.window?.height ?? root.targetScreen?.height ?? 1080
+        const gap = Math.round(8 * root.d)
+        const clear = edge => Math.max(IrisFrame.safeInset(edge, name),
+            IrisFrame.band + IrisFrame.emptyDepth(edge) + IrisFrame.musicReach(edge)) + gap
+        if (root.vertical) return screenH - clear("top") - clear("bottom")
+        const start = !extension.anchoredShape ? 0 : root.zoned && !root.fromHeart ? root.stripHeight + root.floatGap
+            : root.grownPage ? 0 : chassis.restHeight + root.seam
+        return screenH - IrisFrame.band - IrisFrame.islandMargin - start - clear(root.bottomEdge ? "top" : "bottom")
+    }
     readonly property real pageBodyWidth: root.dashboardMode
         ? Math.min(Math.max(600, Math.min(1400, Number(root.options?.dashboardWidth ?? 840))) * root.d,
             Math.max(360 * root.d, (root.targetScreen?.width ?? 1280) * 0.72))
@@ -3422,19 +3432,38 @@ Item {
                         : root.effectivePage === "shelf" ? shelfPage.implicitHeight
                         : root.cardPages.includes(root.effectivePage) ? cardPage.implicitHeight
                         : desktopPage.implicitHeight
-                    implicitHeight: root.dashboardMode ? root.dashboardViewportHeight : naturalHeight
+                    readonly property real contentNatural: pageStack.naturalHeight + (root.effectivePage === "desktop" ? 0 : 2 * root.padding)
+                    implicitHeight: root.dashboardMode ? Math.max(140 * root.d, Math.min(
+                        root.dashboardNaturalHeight > 0 ? root.dashboardNaturalHeight : pageStack.contentNatural,
+                        root.dashboardRoom - 2 * root.padding - expandedContent.rowSpacing - dashboardNav.height)) : naturalHeight
+                    Binding {
+                        target: root
+                        property: "dashboardNaturalHeight"
+                        when: root.dashboardMode && root.effectivePage === "desktop" && desktopPage.implicitHeight > 0
+                        value: desktopPage.implicitHeight
+                        restoreMode: Binding.RestoreNone
+                    }
                     Flickable {
                         id: pageViewport
                         objectName: "islandDashboardViewport"
                         anchors.fill: parent
                         contentWidth: width
-                        contentHeight: root.dashboardMode ? Math.max(height, pageStack.naturalHeight + (root.effectivePage === "desktop" ? 0 : 2 * root.padding)) : height
+                        contentHeight: root.dashboardMode ? Math.max(height, pageStack.contentNatural) : height
                         interactive: root.dashboardMode && contentHeight > height
                         boundsBehavior: Flickable.StopAtBounds
                         flickableDirection: Flickable.VerticalFlick
                         clip: root.dashboardMode
                         IrisScrollFeel {}
-                        ScrollBar.vertical: IrisScrollBar { showWhileActive: true; visible: root.dashboardMode }
+                        ScrollBar.vertical: IrisScrollBar {
+                            parent: pageStack
+                            anchors.top: pageViewport.top
+                            anchors.bottom: pageViewport.bottom
+                            anchors.left: pageViewport.right
+                            anchors.leftMargin: Math.round((root.padding - width) / 2)
+                            showWhileActive: true
+                            showAtRest: true
+                            visible: root.dashboardMode
+                        }
                         Connections {
                             target: root
                             function onEffectivePageChanged(): void { pageViewport.cancelFlick(); pageViewport.contentY = 0 }
