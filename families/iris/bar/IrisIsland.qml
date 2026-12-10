@@ -309,7 +309,7 @@ Item {
         }
         return out
     }
-    readonly property var pageCycle: root.dashboardMode ? ["desktop", "media", "vitals", "weather"]
+    readonly property var pageCycle: root.dashboardMode ? ["desktop", "calendar", "media", "vitals", "weather"]
         : root.navEntries.filter(entry => (entry.page ?? "").length > 0).map(entry => entry.page)
     function activateNav(kind: string): void {
         const page = root.navPageOf(kind)
@@ -835,8 +835,8 @@ Item {
     readonly property real satelliteOffset: root.satelliteGap + Math.round(IrisStyle.fuseEdge / 4 * root.notchness)
     readonly property real fillet: Math.round(chassis.radius * 0.62 * root.notchness)
     readonly property real expandedRoom: root.vertical ? root.availableAcross : root.availableWidth - 2 * (root.bubble + root.satelliteGap)
-    readonly property real pageBodyWidth: root.dashboardMode && root.effectivePage === "desktop"
-        ? Math.max(600, Math.min(1400, Number(root.options?.dashboardWidth ?? 1000))) * root.d
+    readonly property real pageBodyWidth: root.dashboardMode && root.pageCycle.includes(root.effectivePage)
+        ? Math.max(600, Math.min(840, Number(root.options?.dashboardWidth ?? 760))) * root.d
         : root.effectivePage === "controls" ? (Math.max(340, Number(Config.options?.iris?.controlCenter?.width ?? 360))
             + (IrisState.controlEdit ? IrisControlOptions.editorExtra : 0)) * root.d + 2 * root.padding
             : (root.effectivePage === "activity" ? root.pageWidth * 384 / 440 : root.pageWidth) * root.d
@@ -860,7 +860,7 @@ Item {
         widths[name] = root.openWidth
         IrisState.islandOpenWidth = widths
     }
-    readonly property real expandedWidth: Math.min(root.expandedRoom, Math.max(root.pageBodyWidth, root.navWidth + 2 * root.padding))
+    readonly property real expandedWidth: Math.min(root.expandedRoom, Math.max(root.pageBodyWidth, root.dashboardMode ? 0 : root.navWidth + 2 * root.padding))
     readonly property real pageWidth: Math.max(360, Math.min(600, Number(root.options?.pageWidth ?? 440)))
     readonly property real padding: Math.round(20 * root.d)
     readonly property bool editingDesktop: GlobalStates.widgetEditMode

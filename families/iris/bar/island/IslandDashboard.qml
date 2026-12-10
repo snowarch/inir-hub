@@ -22,11 +22,11 @@ Flickable {
             .filter((kind, index, all) => root.kinds.includes(kind) && all.indexOf(kind) === index)
         return chosen
     }
-    readonly property bool wide: width >= Math.round(780 * root.d)
-    readonly property bool composed: wide && root.cards.join() === root.kinds.join()
-    readonly property int columns: root.composed ? 6 : width >= Math.round(540 * root.d) ? 2 : 1
+    readonly property bool wide: width >= Math.round(500 * root.d)
+    readonly property int columns: root.wide ? 2 : 1
     readonly property real gap: Math.round(10 * root.d)
-    readonly property real maxHeight: Math.max(160 * root.d, (root.island.targetScreen?.height ?? 900) - 180 * root.d)
+    readonly property real maxHeight: Math.max(160 * root.d, Math.min(510 * root.d,
+        (root.island.targetScreen?.height ?? 900) - 180 * root.d))
     readonly property bool active: root.island.expanded && root.island.effectivePage === "desktop"
     property date selectedDate: DateTime.clock.date
     implicitHeight: Math.min(maxHeight, contentHeight)
@@ -42,15 +42,10 @@ Flickable {
         onClicked: GlobalStates.openSettingsAt("iris", "bar/Dashboard")
     }
 
-    function cell(kind: string, index: int): var {
-        if (!root.composed) return { row: Math.floor(index / root.columns), column: index % root.columns, rows: 1, span: 1 }
-        return ({ weather: { row: 0, column: 0, rows: 1, span: 2 },
-            profile: { row: 0, column: 2, rows: 1, span: 3 },
-            clock: { row: 1, column: 0, rows: 1, span: 1 },
-            calendar: { row: 1, column: 1, rows: 1, span: 3 },
-            resources: { row: 1, column: 4, rows: 1, span: 1 },
-            media: { row: 0, column: 5, rows: 2, span: 1 } })[kind]
-    }
+    // The default pairs the small glance cards and the two detailed cards.
+    // A custom order is respected exactly at every width.
+    readonly property var orderedCards: root.cards.join() === root.kinds.join()
+        ? ["weather", "profile", "clock", "resources", "calendar", "media"] : root.cards
 
     GridLayout {
         id: board
@@ -59,26 +54,19 @@ Flickable {
         rowSpacing: root.gap
         columnSpacing: root.gap
         Repeater {
-            model: root.cards
+            model: root.orderedCards
             IrisPlate {
                 id: card
                 required property string modelData
                 required property int index
-                readonly property var place: root.cell(modelData, index)
-                Layout.row: place.row
-                Layout.column: place.column
-                Layout.rowSpan: place.rows
-                Layout.columnSpan: place.span
+                Layout.row: Math.floor(index / root.columns)
+                Layout.column: index % root.columns
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.preferredWidth: !root.composed ? 1 : modelData === "media" ? 240 * root.d
-                    : modelData === "clock" || modelData === "resources" ? 82 * root.d
-                    : modelData === "weather" ? 290 * root.d : modelData === "profile" ? 390 * root.d : 340 * root.d
-                Layout.minimumWidth: root.composed && modelData === "media" ? Math.round(200 * root.d) : 0
-                Layout.maximumWidth: root.composed && (modelData === "clock" || modelData === "resources") ? Math.round(88 * root.d)
-                    : root.composed && modelData === "media" ? Math.round(260 * root.d) : Infinity
+                Layout.preferredWidth: 1
+                Layout.minimumWidth: 0
                 implicitHeight: (content.item?.implicitHeight ?? 0) + Math.round(28 * root.d)
-                radius: modelData === "media" ? IrisStyle.radiusSheet : IrisStyle.radiusCard
+                radius: IrisStyle.radiusCard
                 color: IrisStyle.fillQuiet
                 Loader {
                     id: content
@@ -116,7 +104,7 @@ Flickable {
                     }
                     IrisText {
                         Layout.fillWidth: true
-                        text: Weather.enabled ? String(Weather.data?.city ?? Weather.data?.location ?? "") : Translation.tr("Disabled")
+                        text: !Weather.enabled ? Translation.tr("Disabled") : Weather.showVisibleCity ? Weather.visibleCity : Translation.tr("Weather")
                         role: IrisText.Meta
                         elide: Text.ElideRight
                     }
@@ -126,7 +114,10 @@ Flickable {
                 Layout.fillWidth: true
                 quiet: true
                 text: Weather.enabled ? Translation.tr("Forecast") : Translation.tr("Set up weather")
-                onClicked: Weather.enabled ? root.island.page = "weather" : GlobalStates.openSettingsAt("iris", "sources/Weather")
+                onClicked: {
+                    if (Weather.enabled) { root.island.page = "weather"; root.island.pinned = true }
+                    else GlobalStates.openSettingsAt("iris", "sources/Weather")
+                }
             }
         }
     }
@@ -161,7 +152,7 @@ Flickable {
                         materialIcon: "palette"
                         Accessible.name: Translation.tr("Customize dashboard")
                         tooltip: Accessible.name
-                        onClicked: GlobalStates.openSettingsAt("iris", "bar/Pages")
+                        onClicked: GlobalStates.openSettingsAt("iris", "bar/Dashboard")
                     }
                     IrisIconButton {
                         materialIcon: "power_settings_new"
@@ -176,37 +167,22 @@ Flickable {
     Component {
         id: clock
         ColumnLayout {
-            id: clockFace
-            readonly property var parts: IrisFaceData.clockParts(DateTime.timeDisplay)
-            spacing: Math.round(2 * root.d)
+            spacing: Math.round(4 * root.d)
             Item { Layout.fillHeight: true }
             IrisText {
-                Layout.alignment: Qt.AlignHCenter
-                text: clockFace.parts.hours
-                font.pixelSize: IrisStyle.typeTitleLarge * 1.5
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                text: DateTime.timeDisplay
+                font.pixelSize: Math.round(IrisStyle.typeTitleLarge * 1.5)
                 font.family: IrisStyle.fontNumbers
-                color: IrisStyle.accent
-            }
-            IrisText { Layout.alignment: Qt.AlignHCenter; text: "•••"; role: IrisText.Meta }
-            IrisText {
-                Layout.alignment: Qt.AlignHCenter
-                text: clockFace.parts.minutes
-                font.pixelSize: IrisStyle.typeTitleLarge * 1.5
-                font.family: IrisStyle.fontNumbers
-                color: IrisStyle.accent
-            }
-            IrisText {
-                visible: clockFace.parts.period.length > 0
-                Layout.alignment: Qt.AlignHCenter
-                text: clockFace.parts.period
-                role: IrisText.Meta
+                elide: Text.ElideRight
             }
             IrisText {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
-                text: Translation.locale.toString(DateTime.clock.date, "ddd d")
+                text: Translation.locale.toString(DateTime.clock.date, "dddd d MMMM")
                 role: IrisText.Meta
-                wrapMode: Text.WordWrap
+                elide: Text.ElideRight
             }
             Item { Layout.fillHeight: true }
         }
@@ -250,7 +226,7 @@ Flickable {
     }
     Component {
         id: resources
-        ColumnLayout {
+        RowLayout {
             id: meters
             spacing: Math.round(8 * root.d)
             ResourceUsageMonitor { target: meters; active: root.active }
@@ -263,7 +239,8 @@ Flickable {
                         : modelData === "memory" ? ResourceUsage.memoryUsedPercentage : ResourceUsage.diskUsedPercentage
                     readonly property string label: modelData === "cpu" ? Translation.tr("CPU")
                         : modelData === "memory" ? Translation.tr("RAM") : Translation.tr("Disk")
-                    Layout.alignment: Qt.AlignHCenter
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignVCenter
                     spacing: Math.round(4 * root.d)
                     ProgressRing {
                         Layout.alignment: Qt.AlignHCenter
