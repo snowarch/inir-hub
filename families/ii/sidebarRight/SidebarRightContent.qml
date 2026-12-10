@@ -991,6 +991,7 @@ Item {
     Component {
         id: expandedCalendarComponent
         CalendarWidget {
+            showExpandButton: false
             onOpenEventsDialog: editEvent => {
                 root.eventsDialogEditEvent = editEvent
                 root.showEventsDialog = true
@@ -1001,7 +1002,7 @@ Item {
             }
         }
     }
-    Component { id: expandedTodoComponent; TodoWidget {} }
+    Component { id: expandedTodoComponent; TodoWidget { showExpandButton: false } }
 
     MouseArea {
         anchors.fill: parent
