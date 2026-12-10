@@ -1709,7 +1709,7 @@ ContentPage {
 
                 Process {
                     id: applyTerminalColorsProcess
-                    command: ["bash", Directories.scriptsPath + "/colors/applycolor.sh"]
+                    command: [Directories.accelPath, "applycolor-native", Directories.colorsPath]
                 }
             }
         }

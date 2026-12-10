@@ -24,7 +24,7 @@ WSettingsPage {
         interval: 500
         repeat: false
         onTriggered: Quickshell.execDetached([
-            Directories.wallpaperSwitchScriptPath, "--noswitch"])
+            ...Directories.wallpaperSwitchCommand, "--noswitch"])
     }
 
     function setCavaValue(path, value, regenerateStandalone): void {
@@ -890,7 +890,7 @@ WSettingsPage {
             checked: Config.options?.appearance?.wallpaperTheming?.enableSpicetify ?? true
             onToggled: checked => {
                 Config.setNestedValue("appearance.wallpaperTheming.enableSpicetify", checked)
-                Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--noswitch"])
+                Quickshell.execDetached([...Directories.wallpaperSwitchCommand, "--noswitch"])
             }
         }
 
@@ -906,7 +906,7 @@ WSettingsPage {
             ]
             onSelected: newValue => {
                 Config.setNestedValue("appearance.wallpaperTheming.spicetifyTheme", newValue)
-                Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--noswitch"])
+                Quickshell.execDetached([...Directories.wallpaperSwitchCommand, "--noswitch"])
             }
         }
 

@@ -387,7 +387,7 @@ QtObject {
             if (section === "blur" || section === "rin.appearance") IrisCompositorBlur.reload()
         }
     }
-    readonly property Timer regenerate: Timer { interval: 500; onTriggered: Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--noswitch"]) }
+    readonly property Timer regenerate: Timer { interval: 500; onTriggered: Quickshell.execDetached([...Directories.wallpaperSwitchCommand, "--noswitch"]) }
     // A leading "!" negates either form, so a row can hide on one value of a choice.
     function moded(spec: var, choices: var): bool {
         if ((choices?.length ?? 0) < 2) return false

@@ -29,8 +29,8 @@ ColumnLayout {
     // pictures from the web, for people whose policy asks for them (policies.weeb)
     Process {
         id: webWall
-        property string script: ""
-        command: ["bash", "-c", FileUtils.trimFileProtocol(webWall.script)]
+        property string provider: ""
+        command: [Directories.inir, "wallpaper", "random", webWall.provider]
     }
 
     // ── Wallpaper | mode, colour, style ──
@@ -180,7 +180,7 @@ ColumnLayout {
                 PictureAction {
                     symbol: "folder_open"
                     tip: Translation.tr("Pick an image file")
-                    onClicked: Quickshell.execDetached([Directories.wallpaperSwitchScriptPath])
+                    onClicked: Quickshell.execDetached(Directories.wallpaperSwitchCommand)
                 }
                 PictureAction {
                     visible: (Config.options?.policies?.weeb ?? 0) === 1 && wallTile.width > 520
@@ -189,7 +189,7 @@ ColumnLayout {
                     label: webWall.running ? Translation.tr("...") : Translation.tr("Konachan")
                     tip: Translation.tr("Random SFW Anime wallpaper from Konachan\nImage is saved to ~/Pictures/Wallpapers").replace("~/Pictures/Wallpapers", Directories.shortHomePath(Directories.wallpapersPath))
                     onClicked: {
-                        webWall.script = `${Directories.scriptsPath}/colors/random/random_konachan_wall.sh`
+                        webWall.provider = "konachan"
                         webWall.running = true
                     }
                 }
@@ -200,7 +200,7 @@ ColumnLayout {
                     label: webWall.running ? Translation.tr("...") : Translation.tr("osu!")
                     tip: Translation.tr("Random osu! seasonal background\nImage is saved to ~/Pictures/Wallpapers").replace("~/Pictures/Wallpapers", Directories.shortHomePath(Directories.wallpapersPath))
                     onClicked: {
-                        webWall.script = `${Directories.scriptsPath}/colors/random/random_osu_wall.sh`
+                        webWall.provider = "osu"
                         webWall.running = true
                     }
                 }

@@ -53,7 +53,7 @@ Item {
     Process {
         id: glassRuleWriter
         property string lastPolicy: ""
-        command: ["bash", Quickshell.shellPath("scripts/colors/modules/15-umbriel.sh"), lastPolicy]
+        command: [Directories.accelPath, "app-target-native", Directories.colorsPath, "umbriel", lastPolicy]
         onExited: code => {
             if (code === 0) Appearance.refreshNativeGlassRules()
             if (root.syncGlassRules && lastPolicy !== root.glassPolicy) glassRuleDelay.restart()
