@@ -13,6 +13,7 @@ Scope {
 
     readonly property string activeFamily: Plugins.active
     readonly property bool windowed: CalendarState.windowed
+    readonly property url fallbackViewUrl: Qt.resolvedUrl("views/CardSurfaceView.qml")
     readonly property url viewUrl: {
         if (root.activeFamily === "iris") return Qt.resolvedUrl("views/IrisView.qml")
         if (root.activeFamily === "nihil") return Qt.resolvedUrl("views/NihilView.qml")
@@ -82,6 +83,12 @@ Scope {
                 id: overlayLoader
                 anchors.fill: parent
                 source: root.viewUrl
+                onStatusChanged: {
+                    if (status === Loader.Error && source !== root.fallbackViewUrl) {
+                        console.warn("[iNiRCalendar] Overlay view failed to load for family:", root.activeFamily)
+                        source = root.fallbackViewUrl
+                    }
+                }
                 onLoaded: {
                     item.open = Qt.binding(() => CalendarState.open)
                     item.windowed = false
@@ -98,7 +105,7 @@ Scope {
             title: "iNiRCalendar"
             visible: CalendarState.open
             surfaceFormat: ({ opaque: false })
-            color: root.activeFamily === "nihil" ? "transparent" : CalendarStyle.surface
+            color: (root.activeFamily === "nihil" && windowLoader.source !== root.fallbackViewUrl && windowLoader.status === Loader.Ready) ? "transparent" : CalendarStyle.surface
             BackgroundEffect.blurRegion: CompositorService.blurRegions && (floatWin.viewItem?.blurActive ?? false)
                 ? (floatWin.viewItem?.blurRegion ?? null)
                 : null
@@ -121,6 +128,12 @@ Scope {
                 id: windowLoader
                 anchors.fill: parent
                 source: root.viewUrl
+                onStatusChanged: {
+                    if (status === Loader.Error && source !== root.fallbackViewUrl) {
+                        console.warn("[iNiRCalendar] Window view failed to load for family:", root.activeFamily)
+                        source = root.fallbackViewUrl
+                    }
+                }
                 onLoaded: {
                     item.open = Qt.binding(() => CalendarState.open)
                     item.windowed = true

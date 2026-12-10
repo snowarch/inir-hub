@@ -25,7 +25,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        visible: !CalendarStyle.isIris
+        visible: !CalendarStyle.isIris || irisLoader.status !== Loader.Ready
         radius: root.radius
         color: root.color
         border.width: root.color.a > 0 && !(CalendarStyle.isNihil && root.lit) ? 1 : 0

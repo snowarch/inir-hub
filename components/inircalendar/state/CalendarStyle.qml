@@ -35,9 +35,9 @@ Singleton {
         return baseVal
     }
 
-    readonly property real baseDensity: tok.irisPalette ? tok.irisPalette.density : (tok.isNihil ? FamilyStyle.typeScale : 1.0)
+    readonly property real baseDensity: tok.irisPalette ? (tok.irisPalette.density ?? 1.0) : (tok.isNihil ? (FamilyStyle.typeScale ?? 1.0) : 1.0)
     readonly property real density: tok.baseDensity
-    readonly property bool motionEnabled: FamilyStyle.motionEnabled
+    readonly property bool motionEnabled: FamilyStyle.motionEnabled ?? true
 
     // Surfaces & borders
     readonly property color surface: tok.pickColor(tok.irisPalette?.surface ?? Appearance.colors.colLayer2Base, FamilyStyle.bodySurface, Appearance.colors.colLayer2Base)
@@ -78,23 +78,23 @@ Singleton {
     readonly property string fontMono: tok.irisPalette?.fontMono ?? Appearance.font.family.monospace
     readonly property string fontLabel: tok.pickFont(tok.irisPalette?.fontLabel ?? Appearance.font.family.main, FamilyStyle.fontMain, Appearance.font.family.main)
 
-    readonly property int typeHeadline: Math.max(13, tok.pickInt(tok.irisPalette ? tok.irisPalette.typeHeadline : 16, FamilyStyle.typeTitle, Math.round(16 * FamilyStyle.typeScale)))
-    readonly property int typeBody: Math.max(11, tok.pickInt(tok.irisPalette ? tok.irisPalette.typeBody : 14, FamilyStyle.typeLabel, Math.round(14 * FamilyStyle.typeScale)))
-    readonly property int typeLabel: Math.max(11, tok.pickInt(tok.irisPalette ? tok.irisPalette.typeLabel : 13, FamilyStyle.typeLabel, Math.round(13 * FamilyStyle.typeScale)))
-    readonly property int typeMeta: Math.max(10, tok.pickInt(tok.irisPalette ? tok.irisPalette.typeMeta : 12, FamilyStyle.typeMeta, Math.round(12 * FamilyStyle.typeScale)))
-    readonly property int typeCaption: Math.max(9, tok.pickInt(tok.irisPalette ? tok.irisPalette.typeCaption : 11, FamilyStyle.typeFootnote, Math.round(11 * FamilyStyle.typeScale)))
+    readonly property int typeHeadline: Math.max(13, tok.pickInt(tok.irisPalette?.typeHeadline ?? tok.irisPalette?.typeTitle ?? 16, FamilyStyle.typeTitle ?? 16, Math.round(16 * (FamilyStyle.typeScale ?? 1.0))))
+    readonly property int typeBody: Math.max(11, tok.pickInt(tok.irisPalette?.typeBody ?? tok.irisPalette?.typeLabel ?? 14, FamilyStyle.typeLabel ?? 14, Math.round(14 * (FamilyStyle.typeScale ?? 1.0))))
+    readonly property int typeLabel: Math.max(11, tok.pickInt(tok.irisPalette?.typeLabel ?? 13, FamilyStyle.typeLabel ?? 13, Math.round(13 * (FamilyStyle.typeScale ?? 1.0))))
+    readonly property int typeMeta: Math.max(10, tok.pickInt(tok.irisPalette?.typeMeta ?? 12, FamilyStyle.typeMeta ?? 12, Math.round(12 * (FamilyStyle.typeScale ?? 1.0))))
+    readonly property int typeCaption: Math.max(9, tok.pickInt(tok.irisPalette?.typeCaption ?? tok.irisPalette?.typeFootnote ?? 11, FamilyStyle.typeFootnote ?? 11, Math.round(11 * (FamilyStyle.typeScale ?? 1.0))))
 
     // Radii
-    readonly property int radiusPanel: tok.pickInt(tok.irisPalette ? tok.irisPalette.radiusPanel : 16, FamilyStyle.radiusCard, tok.isWaffle ? Appearance.rounding.normal : Appearance.rounding.large)
-    readonly property int radiusCard: tok.pickInt(tok.irisPalette ? tok.irisPalette.radiusCard : 14, FamilyStyle.radiusCard, Appearance.rounding.normal)
-    readonly property int radiusTile: tok.pickInt(tok.irisPalette ? tok.irisPalette.radiusTile : 10, FamilyStyle.radiusTile, Appearance.rounding.small)
-    readonly property int radiusRow: tok.pickInt(tok.irisPalette ? tok.irisPalette.radiusRow : 8, FamilyStyle.radiusRow, Appearance.rounding.verysmall)
-    readonly property int radiusButton: tok.pickInt(tok.irisPalette ? tok.irisPalette.radiusSmall : 8, FamilyStyle.radiusTile, Appearance.rounding.small)
+    readonly property int radiusPanel: tok.pickInt(tok.irisPalette?.radiusPanel ?? 16, FamilyStyle.radiusCard ?? 14, tok.isWaffle ? Appearance.rounding.normal : Appearance.rounding.large)
+    readonly property int radiusCard: tok.pickInt(tok.irisPalette?.radiusCard ?? 14, FamilyStyle.radiusCard ?? 14, Appearance.rounding.normal)
+    readonly property int radiusTile: tok.pickInt(tok.irisPalette?.radiusTile ?? 10, FamilyStyle.radiusTile ?? 10, Appearance.rounding.small)
+    readonly property int radiusRow: tok.pickInt(tok.irisPalette?.radiusRow ?? 8, FamilyStyle.radiusRow ?? 8, Appearance.rounding.verysmall)
+    readonly property int radiusButton: tok.pickInt(tok.irisPalette?.radiusSmall ?? tok.irisPalette?.radiusTile ?? 8, FamilyStyle.radiusTile ?? 8, Appearance.rounding.small)
 
     // Motion
-    readonly property int feedbackDuration: FamilyStyle.feedbackDuration
-    readonly property int revealDuration: tok.motionEnabled ? Math.max(140, Math.round(FamilyStyle.feedbackDuration * 1.4)) : 0
-    readonly property int settleDuration: tok.irisPalette && tok.irisPalette.settleDuration !== undefined ? tok.irisPalette.settleDuration : 240
+    readonly property int feedbackDuration: FamilyStyle.feedbackDuration ?? 100
+    readonly property int revealDuration: tok.motionEnabled ? Math.max(140, Math.round(tok.feedbackDuration * 1.4)) : 0
+    readonly property int settleDuration: tok.irisPalette?.settleDuration ?? 240
     readonly property int feedbackEasing: Easing.OutCubic
 
     function pressScale(target: real): real { return tok.motionEnabled ? target : 1.0 }
