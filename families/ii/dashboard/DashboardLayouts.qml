@@ -8,6 +8,7 @@ import qs.modules.common
 QtObject {
     id: root
     readonly property var zones: ["left", "center", "right"]
+    property var cardHeights: ({})
     readonly property var catalog: ({
         welcome: { icon: "waving_hand", label: Translation.tr("Welcome") },
         clock: { icon: "schedule", label: Translation.tr("Clock") },
@@ -23,9 +24,9 @@ QtObject {
         focus: { icon: "timer", label: Translation.tr("Focus") }
     })
     readonly property var defaults: ({
-        left: ["welcome", "clock", "system", "github"],
-        center: ["notifications", "todo"],
-        right: ["media", "weather", "calendar"]
+        left: ["welcome", "calendar", "github"],
+        center: ["notifications", "media", "todo"],
+        right: ["clock", "weather", "system"]
     })
     readonly property var presets: ({
         overview: root.defaults,

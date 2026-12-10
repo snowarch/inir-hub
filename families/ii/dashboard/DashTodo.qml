@@ -20,6 +20,7 @@ DashCard {
     Layout.fillHeight: true
 
     TodoWidget {
+        showExpandButton: false
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.minimumHeight: 180

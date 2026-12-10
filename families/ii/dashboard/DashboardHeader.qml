@@ -14,6 +14,10 @@ RowLayout {
     id: root
     spacing: 8
 
+    property bool full: true
+    property bool editMode: false
+    signal editToggled()
+
     readonly property bool inirEverywhere: Appearance.inirEverywhere
     readonly property bool auroraEverywhere: Appearance.auroraEverywhere
     readonly property bool showPowerButtons: Config.options?.material?.dashboard?.showPowerButtons ?? true
@@ -60,12 +64,16 @@ RowLayout {
                 ? (Appearance.editorialEverywhere ? Appearance.editorial.fieldInk : Appearance.colors.colOnSecondaryContainer)
                 : root.colText
         }
+        Accessible.name: headerButton.tooltip
+        Keys.onReturnPressed: headerButton.clicked()
+        Keys.onEnterPressed: headerButton.clicked()
         StyledToolTip { text: headerButton.tooltip }
     }
 
     // Uptime and dashboard context. Editorial adds a compact title/date stack;
     // the existing uptime row remains the complete non-Editorial treatment.
     ColumnLayout {
+        visible: root.full
         Layout.alignment: Qt.AlignVCenter
         Layout.minimumWidth: 0
         spacing: 1
@@ -115,12 +123,20 @@ RowLayout {
     Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }
 
     HeaderButton {
+        iconName: root.editMode ? "done" : "edit"
+        tooltip: root.editMode ? Translation.tr("Done") : Translation.tr("Edit layout")
+        toggled: root.editMode
+        onClicked: root.editToggled()
+    }
+    HeaderButton {
+        visible: root.full
         iconName: "notifications_paused"
         tooltip: Translation.tr("Do Not Disturb")
         toggled: Notifications.silent
         onClicked: Notifications.toggleSilent()
     }
     HeaderButton {
+        visible: root.full
         iconName: "wallpaper"
         tooltip: Translation.tr("Wallpapers")
         onClicked: {
@@ -129,6 +145,7 @@ RowLayout {
         }
     }
     HeaderButton {
+        visible: root.full
         iconName: "settings"
         tooltip: Translation.tr("Settings")
         onClicked: {
@@ -137,7 +154,7 @@ RowLayout {
         }
     }
     HeaderButton {
-        visible: root.showPowerButtons
+        visible: root.full && root.showPowerButtons
         iconName: "lock"
         tooltip: Translation.tr("Lock")
         onClicked: {
@@ -146,7 +163,7 @@ RowLayout {
         }
     }
     HeaderButton {
-        visible: root.showPowerButtons
+        visible: root.full && root.showPowerButtons
         iconName: "power_settings_new"
         tooltip: Translation.tr("Session")
         onClicked: {

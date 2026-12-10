@@ -64,6 +64,7 @@ DashCard {
             required property string icon
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.preferredWidth: 1
             spacing: 6
 
             readonly property color barColor: bar.value > 0.8 ? Appearance.colors.colError
@@ -71,7 +72,8 @@ DashCard {
                 : root.colAccent
 
             StyledText {
-                Layout.alignment: Qt.AlignHCenter
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
                 text: `${Math.round(bar.value * 100)}%`
                 font.pixelSize: Appearance.editorialEverywhere
                     ? Appearance.font.pixelSize.normal
@@ -103,7 +105,8 @@ DashCard {
             }
 
             MaterialSymbol {
-                Layout.alignment: Qt.AlignHCenter
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
                 text: bar.icon
                 iconSize: Appearance.font.pixelSize.normal
                 color: bar.barColor

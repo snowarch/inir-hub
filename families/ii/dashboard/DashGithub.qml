@@ -21,6 +21,7 @@ DashCard {
     property double _lastFetch: 0
     property bool fetching: false
     readonly property bool hasData: total >= 0 && weeks.length > 0
+    setupNeeded: username.length === 0
 
     onVisibleChanged: if (visible) refresh()
     Component.onCompleted: if (visible) refresh()

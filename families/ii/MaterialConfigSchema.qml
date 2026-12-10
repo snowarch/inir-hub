@@ -17,7 +17,7 @@ JsonObject {
     property int glassOpacity: 72
     property int glassEdge: 8 // strength of the light on a native glass edge, %
     property bool framed: false // M3 bar and dock share a continuous desktop frame
-    property int factoryLook: 1 // the factory look a file was moved to (ConfigMigrations.js)
+    property int factoryLook: 2 // the factory look a file was moved to (ConfigMigrations.js)
     property JsonObject bar: JsonObject {
         // Options for bar.appearanceStyle === "pill": the morphing centre
         // island that replaces the bar and grows on hover.
@@ -672,9 +672,9 @@ JsonObject {
         property real widthRatio: 0.62 // Panel width as fraction of screen width (0.4–0.9)
         property string savedLayout: "" // JSON snapshot before choosing a layout preset
         property JsonObject layout: JsonObject {
-            property list<string> left: ["welcome", "clock", "system", "github"]
-            property list<string> center: ["notifications", "todo"]
-            property list<string> right: ["media", "weather", "calendar"]
+            property list<string> left: ["welcome", "calendar", "github"]
+            property list<string> center: ["notifications", "media", "todo"]
+            property list<string> right: ["clock", "weather", "system"]
         }
         property JsonObject github: JsonObject {
             property string username: "" // GitHub user for the contributions widget. Empty disables fetching.
