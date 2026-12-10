@@ -22,10 +22,16 @@ Flickable {
             .filter((kind, index, all) => root.kinds.includes(kind) && all.indexOf(kind) === index)
         return chosen
     }
-    readonly property bool wide: width >= Math.round(500 * root.d)
-    readonly property int columns: root.wide ? 2 : 1
+    readonly property bool wide: width >= Math.round(780 * root.d)
+    readonly property bool composed: wide && root.cards.join() === root.kinds.join()
+    readonly property var orderedCards: !root.composed && root.cards.join() === root.kinds.join() && root.columns === 2
+        ? ["weather", "profile", "clock", "resources", "calendar", "media"] : root.cards
+    readonly property int columns: root.composed ? 6 : width >= Math.round(540 * root.d) ? 2 : 1
     readonly property real gap: Math.round(10 * root.d)
-    readonly property real maxHeight: Math.max(160 * root.d, Math.min(510 * root.d,
+    readonly property real cardPadding: Math.round(12 * root.d)
+    readonly property real narrowPadding: Math.round(6 * root.d)
+    readonly property real clockWidth: Math.ceil(Math.max(92 * root.d, 3 * IrisStyle.typeTitleLarge + 2 * root.narrowPadding))
+    readonly property real maxHeight: Math.max(160 * root.d, Math.min(540 * root.d,
         (root.island.targetScreen?.height ?? 900) - 180 * root.d))
     readonly property bool active: root.island.expanded && root.island.effectivePage === "desktop"
     property date selectedDate: DateTime.clock.date
@@ -42,10 +48,15 @@ Flickable {
         onClicked: GlobalStates.openSettingsAt("iris", "bar/Dashboard")
     }
 
-    // The default pairs the small glance cards and the two detailed cards.
-    // A custom order is respected exactly at every width.
-    readonly property var orderedCards: root.cards.join() === root.kinds.join()
-        ? ["weather", "profile", "clock", "resources", "calendar", "media"] : root.cards
+    function cell(kind: string, index: int): var {
+        if (!root.composed) return { row: Math.floor(index / root.columns), column: index % root.columns, rows: 1, span: 1 }
+        return ({ weather: { row: 0, column: 0, rows: 1, span: 2 },
+            profile: { row: 0, column: 2, rows: 1, span: 3 },
+            clock: { row: 1, column: 0, rows: 1, span: 1 },
+            calendar: { row: 1, column: 1, rows: 1, span: 3 },
+            resources: { row: 1, column: 4, rows: 1, span: 1 },
+            media: { row: 0, column: 5, rows: 2, span: 1 } })[kind]
+    }
 
     GridLayout {
         id: board
@@ -59,19 +70,30 @@ Flickable {
                 id: card
                 required property string modelData
                 required property int index
-                Layout.row: Math.floor(index / root.columns)
-                Layout.column: index % root.columns
+                readonly property var place: root.cell(modelData, index)
+                Layout.row: place.row
+                Layout.column: place.column
+                Layout.rowSpan: place.rows
+                Layout.columnSpan: place.span
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.preferredWidth: 1
-                Layout.minimumWidth: 0
-                implicitHeight: (content.item?.implicitHeight ?? 0) + Math.round(28 * root.d)
-                radius: IrisStyle.radiusCard
+                Layout.preferredWidth: !root.composed ? 1 : modelData === "media" ? 240 * root.d
+                    : modelData === "clock" ? root.clockWidth : modelData === "resources" ? 82 * root.d
+                    : modelData === "weather" ? 290 * root.d : modelData === "profile" ? 390 * root.d : 340 * root.d
+                Layout.minimumWidth: root.composed && modelData === "clock" ? root.clockWidth
+                    : root.composed && modelData === "media" ? Math.round(200 * root.d) : 0
+                Layout.maximumWidth: root.composed && modelData === "clock" ? root.clockWidth
+                    : root.composed && modelData === "resources" ? Math.round(88 * root.d)
+                    : root.composed && modelData === "media" ? Math.round(260 * root.d) : Infinity
+                implicitHeight: (content.item?.implicitHeight ?? 0) + 2 * root.cardPadding
+                radius: modelData === "media" ? IrisStyle.radiusSheet : IrisStyle.radiusCard
                 color: IrisStyle.fillQuiet
                 Loader {
                     id: content
                     anchors.fill: parent
-                    anchors.margins: Math.round(14 * root.d)
+                    anchors.margins: root.cardPadding
+                    anchors.leftMargin: root.composed && (card.modelData === "clock" || card.modelData === "resources") ? root.narrowPadding : root.cardPadding
+                    anchors.rightMargin: anchors.leftMargin
                     sourceComponent: card.modelData === "weather" ? weather
                         : card.modelData === "profile" ? profile
                         : card.modelData === "clock" ? clock
@@ -167,20 +189,47 @@ Flickable {
     Component {
         id: clock
         ColumnLayout {
-            spacing: Math.round(4 * root.d)
+            id: clockFace
+            readonly property var parts: IrisFaceData.clockParts(DateTime.timeDisplay)
+            spacing: Math.round((root.composed ? 2 : 4) * root.d)
             Item { Layout.fillHeight: true }
             IrisText {
+                objectName: "dashboardClockHours"
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
-                text: DateTime.timeDisplay
+                text: root.composed ? clockFace.parts.hours : DateTime.timeDisplay
                 font.pixelSize: Math.round(IrisStyle.typeTitleLarge * 1.5)
                 font.family: IrisStyle.fontNumbers
+                color: root.composed ? IrisStyle.accent : IrisStyle.text
                 elide: Text.ElideRight
+            }
+            IrisText {
+                objectName: "dashboardClockMinutes"
+                visible: root.composed
+                Layout.alignment: Qt.AlignHCenter
+                text: "•••"
+                role: IrisText.Meta
+            }
+            IrisText {
+                visible: root.composed
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                text: clockFace.parts.minutes
+                font.pixelSize: Math.round(IrisStyle.typeTitleLarge * 1.5)
+                font.family: IrisStyle.fontNumbers
+                color: IrisStyle.accent
+                elide: Text.ElideRight
+            }
+            IrisText {
+                visible: root.composed && clockFace.parts.period.length > 0
+                Layout.alignment: Qt.AlignHCenter
+                text: clockFace.parts.period
+                role: IrisText.Meta
             }
             IrisText {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
-                text: Translation.locale.toString(DateTime.clock.date, "dddd d MMMM")
+                text: Translation.locale.toString(DateTime.clock.date, root.composed ? "ddd d" : "dddd d MMMM")
                 role: IrisText.Meta
                 elide: Text.ElideRight
             }
@@ -213,7 +262,7 @@ Flickable {
             IrisMonthGrid {
                 Layout.fillWidth: true
                 selectedDate: root.selectedDate
-                cellHeight: Math.round(28 * root.d)
+                cellHeight: Math.round((root.composed ? 28 : 24) * root.d)
                 onDateSelected: value => root.selectedDate = value
             }
             IrisButton {
@@ -226,9 +275,11 @@ Flickable {
     }
     Component {
         id: resources
-        RowLayout {
+        GridLayout {
             id: meters
-            spacing: Math.round(8 * root.d)
+            columns: root.composed ? 1 : 3
+            rowSpacing: Math.round(8 * root.d)
+            columnSpacing: rowSpacing
             ResourceUsageMonitor { target: meters; active: root.active }
             Repeater {
                 model: ["cpu", "memory", "disk"]
@@ -262,7 +313,20 @@ Flickable {
     }
     Component {
         id: media
-        IrisMediaCard { active: root.active; portrait: true; contentPadding: 0; showBackground: false; showPlayers: false }
+        Item {
+            implicitHeight: player.implicitHeight
+            IrisMediaCard {
+                id: player
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width
+                height: implicitHeight
+                active: root.active
+                portrait: true
+                contentPadding: 0
+                showBackground: false
+                showPlayers: false
+            }
+        }
     }
     ScrollBar.vertical: IrisScrollBar {}
 }

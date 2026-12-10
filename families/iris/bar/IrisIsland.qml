@@ -835,10 +835,11 @@ Item {
     readonly property real satelliteOffset: root.satelliteGap + Math.round(IrisStyle.fuseEdge / 4 * root.notchness)
     readonly property real fillet: Math.round(chassis.radius * 0.62 * root.notchness)
     readonly property real expandedRoom: root.vertical ? root.availableAcross : root.availableWidth - 2 * (root.bubble + root.satelliteGap)
-    readonly property real pageBodyWidth: root.dashboardMode && root.pageCycle.includes(root.effectivePage)
-        ? Math.max(600, Math.min(840, Number(root.options?.dashboardWidth ?? 760))) * root.d
+    readonly property real pageBodyWidth: root.dashboardMode && root.effectivePage === "desktop"
+        ? Math.max(600, Math.min(1400, Number(root.options?.dashboardWidth ?? 1000))) * root.d
         : root.effectivePage === "controls" ? (Math.max(340, Number(Config.options?.iris?.controlCenter?.width ?? 360))
             + (IrisState.controlEdit ? IrisControlOptions.editorExtra : 0)) * root.d + 2 * root.padding
+            : root.dashboardMode ? root.pageWidth * root.d
             : (root.effectivePage === "activity" ? root.pageWidth * 384 / 440 : root.pageWidth) * root.d
     readonly property int navButtons: root.navEntries.filter(entry => entry.kind !== "|").length
     readonly property int navDividers: root.navEntries.length - root.navButtons

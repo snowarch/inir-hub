@@ -97,10 +97,24 @@ GridLayout {
     // round a bar with its knob; five controls on soft discs, the pause the largest, the two at the ends the player's
     // shuffle and repeat or, where it has none, ten seconds back and ahead.
     readonly property real coverSide: Math.round(Math.min(page.island.pageWidth * 0.23, 104 * IrisStyle.density))
+    readonly property bool soundOutputAvailable: Audio.defaultSink !== null && Audio.defaultSink !== undefined && page.cardKinds.includes("sound")
+    Loader {
+        Layout.row: Math.max(0, page.rowOf("player"))
+        Layout.fillWidth: true
+        active: page.rowOf("player") >= 0 && !page.island.hasMedia
+        visible: active
+        sourceComponent: IrisMediaCard {
+            player: page.island.player
+            active: page.current && page.island.visualExpanded
+            showBackground: false
+            showPlayers: false
+            contentPadding: 0
+        }
+    }
     RowLayout {
         Layout.row: Math.max(0, page.rowOf("player"))
         Layout.fillWidth: true
-        visible: page.rowOf("player") >= 0
+        visible: page.rowOf("player") >= 0 && page.island.hasMedia
         spacing: Math.round(16 * IrisStyle.density)
         IrisArtwork {
             id: pageCover
@@ -171,7 +185,7 @@ GridLayout {
         Layout.row: Math.max(0, page.rowOf("timeline"))
         Layout.fillWidth: true
         Layout.topMargin: Math.round(4 * IrisStyle.density)
-        visible: page.rowOf("timeline") >= 0 && page.timelineShown
+        visible: page.rowOf("timeline") >= 0 && page.island.hasMedia && page.timelineShown
         spacing: Math.round(12 * IrisStyle.density)
         Tabular {
             Layout.minimumWidth: Math.round(34 * IrisStyle.density)
@@ -213,13 +227,14 @@ GridLayout {
     ColumnLayout {
         Layout.row: Math.max(0, page.rowOf("transport"))
         Layout.fillWidth: true
-        visible: page.rowOf("transport") >= 0
+        visible: page.rowOf("transport") >= 0 && (page.island.hasMedia || page.soundOutputAvailable)
         spacing: 10 * IrisStyle.density
         Item {
             Layout.fillWidth: true
             implicitHeight: transport.implicitHeight
             IrisControlPlate {
                 id: transport
+                visible: page.island.hasMedia
                 anchors.centerIn: parent
                 material: page.island.pagePlate
                 controlHeight: 54 * IrisStyle.density
@@ -272,7 +287,7 @@ GridLayout {
             GlyphButton {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                visible: Audio.defaultSink !== null && Audio.defaultSink !== undefined && page.cardKinds.includes("sound")
+                visible: page.soundOutputAvailable
                 // A plain speaker shows Apple's output picker; earbuds, headphones and screens show themselves.
                 readonly property string device: IrisStyle.soundDeviceGlyph(Audio.defaultSink, false)
                 glyph: device === "speaker" ? "airplay" : device
