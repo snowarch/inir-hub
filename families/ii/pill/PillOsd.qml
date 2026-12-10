@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell.Widgets
-import Quickshell.Hyprland
 import Quickshell.Services.Pipewire
 import qs
 import qs.services
@@ -74,25 +73,22 @@ Item {
     readonly property real desiredH: kind === "track" ? 64 * s : 44 * s
 
     /**
-     * Active workspace name on this monitor. Any switch (Super+arrow,
+     * Active workspace identity on this monitor. Any switch (Super+arrow,
      * Super+wheel, clicking a dot) changes it, so flashing the workspace OSD
      * here briefly morphs the pill open to show where you landed. The arm timer
      * swallows the initial populate, so login doesn't flash. Skipped while the
      * pill is expanded: the hover/surface pill already shows the live dots with
      * the active one marked, so the OSD would only be a redundant morph.
      */
-    readonly property string activeWsName: {
-        if (CompositorService.isNiri) {
-            const ws = (NiriService.allWorkspaces ?? []).find(w => w.is_focused && w.output === root.screenName);
-            return ws ? String(ws.idx) : "";
-        }
-        const mons = Hyprland.monitors?.values ?? [];
-        for (let i = 0; i < mons.length; i++)
-            if (mons[i].name === root.screenName)
-                return mons[i].activeWorkspace ? mons[i].activeWorkspace.name : "";
-        return "";
+    readonly property string activeWorkspaceKey: {
+        if (CompositorService.isJay)
+            return String(CompositorService.jayActiveWorkspaceOnOutput(root.screenName)?.key ?? "")
+        if (!CompositorService.isNiri || !NiriService.modelReady)
+            return ""
+        const ws = (NiriService.allWorkspaces ?? []).find(w => w.is_active && w.output === root.screenName)
+        return String(ws?.id ?? "")
     }
-    onActiveWsNameChanged: if (activeWsName.length > 0 && !expanded) flash("workspace");
+    onActiveWorkspaceKeyChanged: if (activeWorkspaceKey.length > 0 && !expanded) flash("workspace");
 
     /**
      * Wait for the track to settle before flashing. Hovering the YouTube grid

@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Hyprland
 import qs.services
 import qs.modules.common
 import qs.modules.common.pill
@@ -11,11 +10,8 @@ import qs.modules.common.pill
  * Workspace dots for one monitor. No numbers, no icons. Active one is a larger
  * filled accent stick; the rest are small and dim, brightening on hover.
  *
- * Upstream drove this through a Hyprland-Lua dispatcher that only exists in that
- * config. Here both compositors are served through their own service: Niri via
- * NiriService.allWorkspaces / switchToWorkspace, Hyprland via the stock model and
- * dispatcher. The layout maths (slot centres, active stick width) is unchanged,
- * because Ame's bead maps onto slotCenterX to park on a dot.
+ * Read the output-local workspace model and activate its stable identity.
+ * Keep slot geometry unchanged: Ame uses slotCenterX as its landing point.
  */
 Item {
     id: workspaces
@@ -28,70 +24,30 @@ Item {
 
     property int hoverIndex: -1
 
-    /**
-     * Slots as {key, active} pairs so both compositors share one delegate. Niri
-     * keys on the workspace index, Hyprland on the workspace id.
-     */
     readonly property var slots: {
         if (CompositorService.isJay)
             return CompositorService.jayWorkspacesOnOutput(workspaces.screenName)
                 .map(w => ({ key: w.id, active: w.is_active, canActivate: w.canActivate }))
-        if (CompositorService.isNiri) {
-            const all = NiriService.allWorkspaces ?? [];
-            const mine = all
-                .filter(w => !workspaces.screenName || w.output === workspaces.screenName)
-                .sort((a, b) => a.idx - b.idx);
-
-            /**
-             * Niri always keeps one empty workspace past the last used one, and
-             * creates/destroys it as windows come and go. Rendering it makes the
-             * dot row change width on every window event, which drags the pill's
-             * hover geometry (and Ame's anchor) with it. Drop it unless it is the
-             * one you are actually looking at.
-             */
-            const trimmed = mine.filter((w, i) =>
-                !(i === mine.length - 1 && !w.is_focused && !w.active_window_id));
-
-            return trimmed.map(w => ({ key: w.idx, active: w.is_focused === true }));
-        }
-
-        const out = [];
-        const seen = ({});
-        const wss = Hyprland.workspaces?.values ?? [];
-        for (let i = 0; i < wss.length; i++) {
-            const w = wss[i];
-            if (w.id >= 1 && w.monitor && w.monitor.name === workspaces.screenName && !seen[w.id]) {
-                seen[w.id] = true;
-                out.push(w.id);
-            }
-        }
-        out.sort((x, y) => x - y);
-
-        const activeId = workspaces.hyprActiveId;
-        if (activeId >= 1 && !seen[activeId])
-            out.push(activeId);
-        return out.map(id => ({ key: id, active: id === activeId }));
-    }
-
-    readonly property int hyprActiveId: {
-        if (CompositorService.isNiri || CompositorService.isJay)
-            return -1;
-        const mons = Hyprland.monitors?.values ?? [];
-        for (let i = 0; i < mons.length; i++)
-            if (mons[i].name === workspaces.screenName)
-                return mons[i].activeWorkspace ? mons[i].activeWorkspace.id : -1;
-        return -1;
+        if (!CompositorService.isNiri || !NiriService.modelReady)
+            return []
+        const output = workspaces.screenName || NiriService.currentOutput
+        const mine = (NiriService.allWorkspaces ?? []).filter(w => w.output === output)
+            .sort((a, b) => a.idx - b.idx)
+        // Keep the dynamic empty tail out of the dot row, unless it is
+        // active or deliberately named. Hyprland has no implicit empty tail.
+        const visible = CompositorService.isHyprland ? mine : mine.filter((w, i) =>
+            !(i === mine.length - 1 && !w.is_active && !w.name && !w.active_window_id))
+        return visible.map(w => ({ key: w.id, active: w.is_active === true, canActivate: NiriService.actionReady }))
     }
 
     readonly property int activeIndex: slots.findIndex(sl => sl.active)
 
-    function focusSlot(key) {
+    function focusSlot(key): bool {
+        if (!slots.some(slot => slot.key === key && slot.canActivate))
+            return false
         if (CompositorService.isJay)
-            return CompositorService.activateJayWorkspaceOnOutput(workspaces.screenName, key);
-        if (CompositorService.isNiri)
-            NiriService.switchToWorkspace(key);
-        else
-            Hyprland.dispatch("workspace " + key);
+            return CompositorService.activateJayWorkspaceOnOutput(workspaces.screenName, key)
+        return NiriService.switchToWorkspaceById(key)
     }
 
     /**

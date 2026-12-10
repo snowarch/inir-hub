@@ -4,7 +4,6 @@ import qs
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets

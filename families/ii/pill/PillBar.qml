@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import qs
@@ -88,7 +87,7 @@ Scope {
     }
 
     function focusedScreenName() {
-        const focused = CompositorService.isNiri ? NiriService.currentOutput : (Hyprland.focusedMonitor?.name ?? "");
+        const focused = CompositorService.isJay ? CompositorService.jayFocusedOutput : NiriService.currentOutput;
         if (focused.length > 0 && root.targetScreens.some(screen => screen.name === focused))
             return focused;
         return root.targetScreens.length > 0 ? root.targetScreens[0].name : "";
