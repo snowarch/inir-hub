@@ -1,0 +1,3 @@
+singleton CalendarStyle 1.0 CalendarStyle.qml
+singleton CalendarState 1.0 CalendarState.qml
+CalendarActions 1.0 CalendarActions.qml
