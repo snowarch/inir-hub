@@ -1110,7 +1110,7 @@ ContentPage {
                                     Config.setNestedValue("appearance.wallpaperTheming.useBackdropForColors", checked)
                                     // Regenerate on both ON and OFF when backdrop has a custom wallpaper
                                     if (!(Config.options?.background?.backdrop?.useMainWallpaper ?? true)) {
-                                        Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--noswitch"])
+                                        Quickshell.execDetached([...Directories.wallpaperSwitchCommand, "--noswitch"])
                                     }
                                 }
                             }
@@ -2289,7 +2289,7 @@ ContentPage {
                         Config.setNestedValue("appearance.wallpaperTheming.useBackdropForColors", checked)
                         // Regenerate on both ON and OFF when backdrop has a custom wallpaper
                         if (!(Config.options?.background?.backdrop?.useMainWallpaper ?? true)) {
-                            Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--noswitch"])
+                            Quickshell.execDetached([...Directories.wallpaperSwitchCommand, "--noswitch"])
                         }
                     }
                     StyledToolTip {

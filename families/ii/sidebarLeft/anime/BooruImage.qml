@@ -282,8 +282,8 @@ Button {
                         const localPath = `${targetPath}/${root.fileName}`;
                         const mode = Appearance.m3colors.darkmode ? "dark" : "light";
                         Quickshell.execDetached(["bash", "-c",
-                            'mkdir -p "$1" && curl -sSL "$2" -o "$3" && "$4" --image "$3" --mode "$5"',
-                            "booru-wallpaper", targetPath, root.imageData.file_url, localPath, Directories.wallpaperSwitchScriptPath, mode
+                            'mkdir -p "$1" && curl -sSL "$2" -o "$3" && "$4" switchwall-native "$5" --image "$3" --mode "$6"',
+                            "booru-wallpaper", targetPath, root.imageData.file_url, localPath, Directories.accelPath, Directories.shellRootPath, mode
                         ])
                     }
                 }

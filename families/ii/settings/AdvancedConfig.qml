@@ -64,7 +64,7 @@ ContentPage {
     Timer {
         id: colorRegenTimer
         interval: 500  // Reduced for faster terminal color previews
-        onTriggered: Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--noswitch"])
+        onTriggered: Quickshell.execDetached([...Directories.wallpaperSwitchCommand, "--noswitch"])
     }
 
     SettingsTaskLoader {

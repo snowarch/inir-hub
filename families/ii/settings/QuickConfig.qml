@@ -302,7 +302,7 @@ ContentPage {
                     if (!_ready) return;
                     Config.setNestedValue("appearance.wallpaperTheming.colorStrength", value / 100)
                     if (ThemeService.isAutoTheme)
-                        Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--noswitch"])
+                        Quickshell.execDetached([...Directories.wallpaperSwitchCommand, "--noswitch"])
                 }
 
                 StyledToolTip {
@@ -721,7 +721,7 @@ ContentPage {
                 Timer {
                     id: colorRegenTimer
                     interval: 1000
-                    onTriggered: Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--noswitch"])
+                    onTriggered: Quickshell.execDetached([...Directories.wallpaperSwitchCommand, "--noswitch"])
                 }
 
                 // Visual monitor layout

@@ -939,7 +939,7 @@ WSettingsPage {
                                     return
                                 Config.setNestedValue("appearance.wallpaperTheming.useBackdropForColors", checked)
                                 if (checked && !(root.wBackdrop.useMainWallpaper ?? true)) {
-                                    Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--noswitch"])
+                                    Quickshell.execDetached([...Directories.wallpaperSwitchCommand, "--noswitch"])
                                 }
                             }
                         }
@@ -1395,7 +1395,7 @@ WSettingsPage {
                             return
                         Config.setNestedValue("appearance.wallpaperTheming.useBackdropForColors", checked)
                         if (checked && !(root.wBackdrop.useMainWallpaper ?? true)) {
-                            Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--noswitch"])
+                            Quickshell.execDetached([...Directories.wallpaperSwitchCommand, "--noswitch"])
                         }
                     }
                 }

@@ -82,7 +82,7 @@ Singleton {
     onGlassModeChanged: if (CompositorService.isUmbriel && Config.ready && !umbrielRules.running) umbrielRules.running = true
     Process {
         id: umbrielRules
-        command: ["bash", Quickshell.shellPath("scripts/colors/modules/15-umbriel.sh")]
+        command: [Directories.accelPath, "app-target-native", Directories.colorsPath, "umbriel"]
     }
 
     Process {
