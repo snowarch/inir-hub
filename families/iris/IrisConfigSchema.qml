@@ -48,7 +48,7 @@ JsonObject {
     }
     property JsonObject desktopMenu: JsonObject {
         property bool wallpaper: true // The wallpaper at the head of the right-click menu
-        property list<string> items: ["widgets", "customize", "screenshot", "terminal", "settings", "restart"]
+        property list<string> items: ["widgets", "customize", "screenshot", "terminal", "settings", "restart", "poweroff", "reboot", "logout"]
     }
     property JsonObject dock: JsonObject {
         property bool enable: true
@@ -84,7 +84,7 @@ JsonObject {
         property string controlPlate: "none" // rows of round controls: "none", "veil", "glass" or "solid" (IrisControlPlate)
         // What the material is drawn as: "solid" (Ricelin's card), "aurora", "angel", "regalia", "flat", "afterglow", "leak" or "streak".
         property string texture: "flat"
-        property int factoryLook: 4 // the factory look a file was moved to (ConfigMigrations.js)
+        property int factoryLook: 5 // the factory look a file was moved to (ConfigMigrations.js)
         // Afterglow: grade "dusk", "cyber", "fog", "acid" or "wallpaper"; the rest 0..100 %; wallpaper grades the desktop too.
         property JsonObject afterglow: JsonObject {
             property string grade: "dusk"

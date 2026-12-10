@@ -13,6 +13,7 @@ import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
+import qs.modules.iris.state
 
 Variants {
     id: root
@@ -120,6 +121,15 @@ Variants {
                     window.runAction(action.id)
                 }
 
+                function selectRequestedAction(): void {
+                    const index = stage.actions.findIndex(action => action.id === IrisState.sessionActionRequest)
+                    stage.focusIndex = Math.max(0, index)
+                    stage.keyboardNavigation = false
+                    stage.pending = index >= 0 ? stage.actions[index].id : ""
+                    if (index >= 0) pendingExpiry.restart()
+                    else pendingExpiry.stop()
+                }
+
                 // A Design that confirms its own way (AIRISU seals by holding) runs the action once it has confirmed.
                 function commit(index: int): void {
                     stage.focusIndex = index
@@ -129,7 +139,20 @@ Variants {
                 Timer { id: pendingExpiry; interval: 5000; onTriggered: stage.pending = "" }
 
                 focus: true
-                Component.onCompleted: Qt.callLater(() => stage.forceActiveFocus())
+                Component.onCompleted: {
+                    stage.selectRequestedAction()
+                    Qt.callLater(() => stage.forceActiveFocus())
+                }
+                Connections {
+                    target: GlobalStates
+                    function onSessionOpenChanged(): void {
+                        if (GlobalStates.sessionOpen) stage.selectRequestedAction()
+                        else {
+                            stage.pending = ""
+                            pendingExpiry.stop()
+                        }
+                    }
+                }
                 Keys.onPressed: event => {
                     const count = stage.actions.length
                     if (event.key === Qt.Key_Right || event.key === Qt.Key_Tab || (stage.scene.length > 0 && event.key === Qt.Key_Down)) {

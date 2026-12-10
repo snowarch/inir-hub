@@ -14,6 +14,9 @@ Singleton {
 
     readonly property bool worn: Plugins.active === "iris"
 
+    property string sessionActionRequest: ""
+    onWornChanged: if (!worn) sessionActionRequest = ""
+
     property real levelQuietUntil: 0
     function quietLevels(): void { root.levelQuietUntil = Date.now() + 700 }
 
@@ -167,6 +170,7 @@ Singleton {
         function onWallpaperLauncherOpenChanged(): void { if (GlobalStates.wallpaperLauncherOpen) root.orbitOpen = false }
         function onControlPanelOpenChanged(): void { if (!GlobalStates.controlPanelOpen) root.controlEdit = false }
         function onWidgetEditModeChanged(): void { if (GlobalStates.widgetEditMode) root.edit = false }
+        function onSessionOpenChanged(): void { if (!GlobalStates.sessionOpen) root.sessionActionRequest = "" }
     }
 
     // The lock shows seconds while it is rehearsed unlocked, so the clock ticks each second meanwhile.

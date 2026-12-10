@@ -45,15 +45,29 @@ Singleton {
         { id: "settings", group: 2, label: Translation.tr("Settings"), glyph: "settings", tint: "gray",
             run: screen => ShellExec.ipc("iris", "settings", [""]) },
         { id: "restart", group: 2, label: Translation.tr("Restart shell"), glyph: "restart_alt", tint: "gray",
-            run: screen => ShellExec.inir(["restart"]) }
+            run: screen => ShellExec.inir(["restart"]) },
+        { id: "poweroff", group: 3, label: Translation.tr("Shut Down"), glyph: "power_settings_new", tint: "gray",
+            enabled: root.sessionAvailable, run: screen => root.requestSession("poweroff") },
+        { id: "reboot", group: 3, label: Translation.tr("Restart"), glyph: "restart_alt", tint: "gray",
+            enabled: root.sessionAvailable, run: screen => root.requestSession("reboot") },
+        { id: "logout", group: 3, label: Translation.tr("Log Out"), glyph: "logout", tint: "gray",
+            enabled: root.sessionAvailable, run: screen => root.requestSession("logout") }
     ]
-    readonly property var defaultItems: ["widgets", "customize", "screenshot", "terminal", "settings", "restart"]
+    readonly property var defaultItems: ["widgets", "customize", "screenshot", "terminal", "settings", "restart", "poweroff", "reboot", "logout"]
 
     readonly property var options: Config.options?.iris?.desktopMenu ?? ({})
+    readonly property bool sessionAvailable: (Config.options?.iris?.modules?.sessionScreen ?? true)
+        && (Config.options?.enabledPanels ?? []).includes("irisSessionScreen")
     readonly property bool showWallpaper: root.options.wallpaper ?? true
     readonly property var chosen: {
         const list = Array.from(root.options.items ?? root.defaultItems)
         return list.filter(id => root.catalogue.some(entry => entry.id === id))
+    }
+
+    function requestSession(action: string): void {
+        if (!root.sessionAvailable) return
+        IrisState.sessionActionRequest = action
+        GlobalStates.sessionOpen = true
     }
 
     function menu(screenName: string, wallpaper: string, preview: string): var {
@@ -76,7 +90,7 @@ Singleton {
             if (group >= 0 ? entry.group !== group : out.length > 0)
                 out.push({ type: "separator" })
             group = entry.group
-            out.push({ id: entry.id, text: entry.label, iconName: entry.glyph, tint: entry.tint, action: () => entry.run(screenName) })
+            out.push({ id: entry.id, text: entry.label, iconName: entry.glyph, tint: entry.tint, enabled: entry.enabled !== false, action: () => entry.run(screenName) })
         }
         return out
     }
