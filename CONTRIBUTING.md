@@ -59,6 +59,15 @@ Every item lives in its own folder and its own lane. Nothing outside a family ca
 
 ## The path
 
+Community items remain the responsibility of their listed authors. Keep support and compatibility in mind after a merge: reproduce reports for your item, fix them in that item's own pull request, and document migrations without overwriting a person's choices. A new item lists the submitting account as its author; additional authors and ownership transfers need explicit confirmation. Changes by non-authors need confirmation from an established author and a maintainer's explicit acceptance. This does not grant repository write access. Functional issues notify the authors; moderation and platform problems remain with Hub maintainers. Never put credentials, private logs or exploit details in public reports.
+
+### Maintain an existing item
+
+The Hub owns the source, public bug reports, suggestions and version history. Each item page links to its author profiles and issue list. Reports and suggestions carry the folder/id and installed version; the workflow labels functional issues and notifies registered authors. Official-family reports stay with their maintainers; moderation does not notify community authors automatically.
+
+Start follow-up work from the current upstream revision using the `hub-item` skill, not a stale fork branch. Preserve identity, author list, existing option keys and user choices. Reproduce the reported version, test a clean profile and an upgrade from a populated old profile, and check the disable/rollback path. Keep each PR scoped to the item and `docs/<id>/`; include an issue reference, user-visible outcome, versions tested and limitations. Never infer runtime success from a static check alone.
+
+
 0. Every step runs the `inir` command, version 0.2.2 or newer (`inir cli version`). The one an iNiR install carries
    may be older: take the binary from [its releases](https://github.com/snowarch/inir-cli/releases) or
    `go install github.com/snowarch/inir-cli/cmd/inir@latest`. An older one checks less than CI does. CI runs the
@@ -102,16 +111,24 @@ Every item lives in its own folder and its own lane. Nothing outside a family ca
    inir hub submit widgets/my-clock
    ```
 
+   For a new executable item or an update expanding declared permissions, hosts, dependencies or a web app's
+   address, start from the current prerelease branch and submit with `--base origin/prerelease` (or the corresponding
+   upstream remote). The development CLI checks and targets the same branch. Older CLIs: check against prerelease
+   explicitly, then open the PR against prerelease yourself. Do not point a fork's unrelated development branch at main.
+
    Without `gh`: commit your item's folder on a branch, push it and open the pull request yourself.
 
-Once it is merged, people vote and react on its page in their shell's Hub; installs, votes and reactions are counted
+Once it is merged and published to its channel, people vote and react on its page in their shell's Hub; installs, votes and reactions are counted
 daily from what they publish, and downloads from the packages release. It
-reaches people within the hour: inir.space/hub rebuilds from `main`, and `inir hub update` (or a family through
-`inir update`) brings it.
+reaches users of that channel: inir.space/hub rebuilds from `main` and its prerelease catalogue from `prerelease`.
+`inir hub update` (or a family through `inir update`) follows the person's chosen channel; a stable installation
+does not opt into prerelease by installing an item.
 
 ## What `inir hub check` holds you to
 
 It reads what your branch changed since `origin/main` (`--base REF` for another branch), committed or not.
+Maintainers may use `--maintainer --development --base HEAD` for local family iterations without a version bump;
+this does not replace the strict PR or publication check.
 
 | Rule | Why |
 | --- | --- |
@@ -122,7 +139,7 @@ It reads what your branch changed since `origin/main` (`--base REF` for another 
 | Outside a family, no `Config.setNestedValue(…)` or `Config.options.x = …`. | The person's settings are theirs: removing your item must leave them as they were. |
 | Outside a family, every `IpcHandler` target starts with the item's id. | So it can never answer for the shell or another plugin. |
 | The item validates (`inir hub validate <folder>`): its files, listing, preview and permissions. | What the Hub shows and installs comes from these. |
-| A changed item raises its `version`, in `hub.json` and the native file alike. | Installed copies update only when the version moves, and a published version never changes its contents. |
+| A published item change raises its `version`, in `hub.json` and the native file alike. | Installed copies update only when the version moves, and a published version never changes its contents. |
 | Each raise says what changed, in `hub.json` › `changes`: `{"1.1.0": ["Clock face follows the wallpaper"]}`, a line people understand. | The Hub, the update notice and inir.space show it beside the update; a new preview alone needs no raise. |
 | Every `IpcHandler` has a `///` comment right above it (one line on what the target is for), and every function in it has one too. | `inir help` and the IPC reference on inir.space are built from them. |
 | A language the item ships holds every string its `en_US.json` holds. | A language you don't ship shows English; one that is half there mixes two languages on one screen. |
@@ -158,7 +175,7 @@ An item is a folder with the file iNiR itself reads, plus `hub.json` for the lis
 
 | Field | |
 | --- | --- |
-| `version` | `x.y.z`. Raise it with every change. For widgets, web apps, families and components it matches the version in the native file. |
+| `version` | `x.y.z`. Raise it once per published change, by the smallest necessary increment. For widgets, web apps, families and components it matches the version in the native file. |
 | `changes` | Optional on a first version, required from the next: each version's notes, 1-6 lines of up to 140 characters, newest first in the Hub. |
 | `summary` | What the card says, 8 to 80 characters: two lines on the smallest card. Say what it does, not what it is. |
 | `description` | Optional, up to 600 characters. Widgets and themes take it from their own file. |
@@ -342,32 +359,9 @@ Never accepted, whatever it declares:
 
 ## Review
 
-Nobody has to click merge for you. Once Check passes, a pull request that changes one item and its `docs/<id>/` only:
+One Check verifies the item and compiles its changed QML. Merge verifies ownership independently and uses GitHub's existing branch protection. Data-only themes and established-author updates without new permissions, hosts, dependencies or web app addresses can merge automatically. A passing Check is reusable when only an unrelated, independent item changed on the destination branch. New executable items and expanded reach go to prerelease for advisory review and explicit maintainer acceptance. Ownership changes and platform changes remain maintainer decisions.
 
-- a colour theme or an iRiS theme: data, nothing in it runs, so it merges on Check alone;
-- an update by one of the item's authors that asks for no new permission or host (and, for a web app, keeps its
-  address): people already trust you with that item, so it merges on Check alone;
-- anything else (a new widget, component, Design or web app, a change to someone else's item, more permissions): a
-  reviewer (an AI model reading the item's files as data, with `.github/review.md`, `AGENTS.md`, this file and the
-  rule files `.claude/rules/hub-items.md`, `hub-qml.md`, `hub-scripts.md` and the item's kind (`hub-<kind>.md`) as its
-  rules, and the maintainers' earlier requests on the pull request) reads what no check can:
-  - nothing in it is abuse: no data sent off the machine, no code downloaded and run, nothing outside its own folder;
-  - it does what the summary says, in each family it claims, every state handled;
-  - it looks like it belongs there: the family's parts, sizes on the family's grid, every string translated;
-  - it reuses the family instead of copying it, and is quiet at idle;
-  - the permissions and hosts are honest, the sources allow the use, the license allows sharing, the preview is real;
-  - a change to someone else's item is a fix or a translation.
-
-With nothing to fix it merges, and the pull request gets one comment: what the item does to a desktop and anything
-worth a later version. Otherwise that comment lists each fix with its file and line; push them on the same branch,
-Check and the reviewer run again, and it merges when nothing is left. Fixes a maintainer asked for in a comment count
-the same: the reviewer checks each one against your last push. When the reviewer could not answer (the free
-model it runs on is sometimes busy), the comment says so and a maintainer asks it again with a `/review` comment. A pull request that changes a family, the
-tools, another item's page or several items at once, or that the reviewer rejects, waits for a maintainer; the
-comment says which and why.
-
-The item stays yours. You are listed as its author, and later changes come as pull requests that raise its version.
-An item that breaks on a new iNiR and is not fixed may be hidden until it is.
+The reviewer reads regular files from the submitted Git revision as data and lists concrete findings. Fix them on the same branch. Recheck if the item, a dependency or the shared contract changes; unrelated independent items do not invalidate the result. For new or expanded executable items, test the affected lifecycle in an isolated profile before stable promotion. No mandatory test matrix or separate approval for every routine fix: exercise the changed behavior and reuse valid evidence. Stable publication automatically verifies the exact already-served prerelease package and declared reach. Authors handle functional reports and follow-up fixes; Hub maintainers handle the registry, platform, compatibility and moderation. Unmaintained items do not have their users' settings silently removed.
 
 ## Translations
 

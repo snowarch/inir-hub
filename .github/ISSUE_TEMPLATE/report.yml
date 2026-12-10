@@ -1,17 +1,28 @@
 name: Report an item
-description: An item does something it shouldn't, or something it doesn't say.
+description: Report a functional problem or a concern about a Hub item.
 labels: [report]
 body:
   - type: input
     id: item
     attributes:
       label: Item
+      description: Item id and installed version, if known.
+    validations:
+      required: true
+  - type: dropdown
+    id: report_type
+    attributes:
+      label: Report type
+      description: Functional reports are routed to the item's listed authors; moderation reports stay with Hub maintainers.
+      options:
+        - Functional problem
+        - Moderation or other concern
     validations:
       required: true
   - type: textarea
     id: what
     attributes:
       label: What it does
-      description: What you saw, and where in its code if you found it.
+      description: What you saw, how to reproduce it, and what you expected. Do not include credentials or private data.
     validations:
       required: true

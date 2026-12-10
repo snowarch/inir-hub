@@ -1,7 +1,17 @@
 name: An idea for the Hub
-description: Something you'd like to see here, or a better way for the Hub to work.
+description: An improvement to an existing item, or an idea for the Hub itself.
 labels: [idea]
 body:
+  - type: input
+    id: item
+    attributes:
+      label: Item
+      description: Leave empty for Hub-wide ideas. For an existing item use its folder/id and installed version, if known.
+  - type: input
+    id: version
+    attributes:
+      label: iNiR version and family
+      description: Include your compositor if relevant.
   - type: textarea
     id: idea
     attributes:
@@ -14,4 +24,4 @@ body:
     attributes:
       label: Family
       multiple: true
-      options: [Material, iRiS, Waffle, Any]
+      options: [Material, iRiS, Waffle, NiHiL, Any]

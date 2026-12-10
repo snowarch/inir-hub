@@ -19,12 +19,25 @@ Read `AGENTS.md` first if you have not this session. The steps below are in orde
   none, say so and stop.
 - Write the plan as a short list of files, each with its one job, each under the 600-line limit (`hub-items.md › Size`).
 
-## 2. Start
+## 2. Start or resume a published item
+
+Inspect `git status --short` before changing branches; never discard local work. Start each new or follow-up PR from the current upstream revision, not the original PR branch or an installed package:
 
 ```sh
-git switch -c <id> origin/main
+git fetch https://github.com/snowarch/inir-hub.git main:refs/remotes/hub-upstream/main
+git switch -c <id>-<next-version> hub-upstream/main
+```
+
+New executable items and changes expanding permissions, hosts, dependencies or a web app address start from
+`hub-upstream/prerelease` instead (fetch that branch from the same upstream). Use that same base for check and submit.
+
+Only for a new item:
+
+```sh
 inir hub new <kind> <id> --author <github-handle>
 ```
+
+For an existing item, read its manifest, docs, configuration contract and issue. Reproduce the reported version before changing it. Preserve the folder/id, registered authors, user choices and stored keys; raise the manifest and native versions and add a user-facing change note. Test clean installation and upgrade from a populated old profile in a disposable environment. State the actual family, compositor, runtime and version tested.
 
 `<kind>` is `widget`, `component`, `design`, `theme`, `iris-theme` or `webapp`.
 
@@ -44,7 +57,7 @@ Read the template it wrote, the example of the kind (`widgets/countdown`, `compo
 ## 4. Check, until it prints `nothing to fix`
 
 ```sh
-inir hub check
+inir hub check --base hub-upstream/main
 ```
 
 Fix each error the way its message says, and run it after every round of edits. For an error you think is wrong, read the
@@ -58,9 +71,9 @@ inir hub build && INIR_HUB_SOURCES=$PWD/dist inir hub install <id>
 inir restart        # components only: their panel loads at start
 ```
 
-Go through it in each family it is worn with: reach it from the Hub page with the mouse, as someone who never opened a
-terminal; open and close it there (IPC and keybind last, as extras); then each state the item has (empty, loading,
-failed: no network, a missing program), long text, light and dark, small and large scale. Then:
+For a new item, reach and open it from the Hub with the mouse; check the affected families and actual states. For a
+fix, reproduce the changed behavior and exercise only affected surfaces, including scale, error or migration cases
+when relevant. Reuse earlier valid checks for unchanged behavior. Then:
 
 ```sh
 inir logs --issues  # nothing new from your item
@@ -77,15 +90,15 @@ A real screenshot with nothing private in it: `inir hub preview <folder> --shot 
 ## 7. Send
 
 ```sh
-inir hub submit <kind-folder>/<id>      # --dry-run shows the steps without running them
+inir hub submit <kind-folder>/<id> --base hub-upstream/main  # --dry-run does not publish
 ```
 
 It checks once more, commits on its own branch, pushes to the person's fork and opens the pull request. Fill "Tried on"
 with the families, looks and states actually gone through.
 
+The development CLI supports `submit --base` and checks the entire PR scope, including item docs. Older CLI versions without this flag: run `inir hub check --base hub-upstream/main`, commit only the item and its docs explicitly, and open a PR to upstream main. Reference the issue without closing it before the verified fix is distributed. Do not publish without the owner’s authorization.
+
 ## After review
 
-Once `inir hub check` passes, a reviewer either merges the item or leaves one comment listing each fix with its file and
-line. Make every listed fix on the same branch, run `inir hub check` and push: the check and the reviewer run again, and
-it merges when nothing is left. Do not reply to the reviewer inside the item's files. A later feature is a new branch and
-a new pull request, with `version` and its `changes` line raised in `hub.json` (and the native file's `version`).
+After `inir hub check` passes, ownership and the submitted head are verified against the current item and shared contract. Eligible data themes and established-author updates merge automatically; new executable items and expanded reach need explicit acceptance into prerelease and a targeted isolated lifecycle check before stable promotion of the same package. Unrelated independent items do not force a recheck. Test the change, not every feature of the shell again. Keep functional reports with the item authors and preserve existing settings across versions. Do not reply to the reviewer inside the item's files. A later feature is a new branch and
+a new pull request from current upstream, with `version` and its `changes` line raised in `hub.json` (and the native file's `version`). The item-specific issues list and author mentions remain the support channel; contributors need no repository write access to maintain their item through PRs.

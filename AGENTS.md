@@ -12,7 +12,7 @@ file before writing anything. Claude Code loads it through `CLAUDE.md`; any othe
    an issue, not a pull request; what people use is a widget (a face in each family: Material's desktop and sidebars, the iRiS
    Island, Waffle's panel); a window of its own that people open from the app launcher is a component. Before the first file, write where a person
    finds and opens it with the mouse in each family; if the kind gives it no such place, the kind is wrong.
-2. **Start from the template:** `inir hub new <kind> <id> --author <github-handle>`. The id is the folder name.
+2. **New or existing item:** use `inir hub new <kind> <id> --author <github-handle>` only for a new item. For a published item, use the current upstream revision; keep its identity, authors, option keys and documented compatibility. Read the linked issue and the reported version first. The `hub-item` skill has the maintenance workflow.
 3. **Read before writing:** the template it gave you, the example of the kind (`widgets/countdown`,
    `components/fastfetch`, `designs/airisu`, `themes/tidepool`, `iris-themes/moss-garden`, `webapps/excalidraw`), and the
    rules for the files you touch in `.claude/rules/` (`hub-items.md` always; then `hub-qml.md`, `hub-components.md`,
@@ -24,15 +24,20 @@ file before writing anything. Claude Code loads it through `CLAUDE.md`; any othe
    reshape code only to slip past a rule (a colour hidden in a variable, an import through another file); the rule
    is what a reviewer reads for, and the pull request comes back.
 5. **Try it running**, the way people get it: `inir hub build && INIR_HUB_SOURCES=$PWD/dist inir hub install <id>`
-   (a component: `inir restart` once), then find and open it from the Hub page with the mouse, as someone who never
-   opened a terminal, in every family; then every state (empty, loading, failed, full, light and dark, small and
-   large scale) in every family it is worn with. `inir logs --issues` shows nothing new from it. Then
+   (a component: `inir restart` once). Reproduce the changed behavior in the affected families and states, including
+   the actual entry point for a new item. Use an isolated profile for executable lifecycle or migration tests.
+   Reuse valid evidence for unchanged behavior; no exhaustive matrix for a routine fix.
+   `inir logs --issues` shows nothing new from it. Then
    `INIR_HUB_SOURCES=$PWD/dist inir hub remove <id>`. If you cannot see the screen, tell the person exactly what to
    open and look at; never claim it works from the check alone.
 6. **Send it:** `inir hub submit <kind-folder>/<id>` (with `gh` logged in), or a branch with only the item's folder
    and `docs/<id>/`.
 
 The full step-by-step is the skill in `.claude/skills/hub-item/SKILL.md`.
+
+Authors handle functional support and follow-up fixes for their items. Do not change the established author list or another author's item without confirmation. Test upgrades with existing settings; never reset choices to make a migration pass. AI review is advisory for new executable items and expanded reach.
+
+**After a merge:** maintain the same item. Its Hub page links to the source, author profiles, item issues, bug reports and suggestions. Functional issues belong in this repository; platform defects belong to the base repository. Reproduce the reported version, test a populated old profile and clean installation, and explain the observable result and test limitations. Use the shared API instead of copying a family or adding a parallel implementation. A clean static check is not a running test.
 
 ## What an item never does
 

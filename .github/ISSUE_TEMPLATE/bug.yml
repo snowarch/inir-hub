@@ -6,14 +6,14 @@ body:
     id: item
     attributes:
       label: Item
-      description: Its id, as in `inir hub install <id>`.
+      description: Its folder/id and installed version, e.g. `widgets/my-clock 1.2.0`. Community item authors receive functional reports.
     validations:
       required: true
   - type: input
     id: version
     attributes:
       label: iNiR version and family
-      description: "`inir version`, and Material, iRiS or Waffle."
+      description: "`inir version`, family (Material, iRiS, Waffle or NiHiL), compositor and runtime version."
     validations:
       required: true
   - type: textarea
@@ -27,5 +27,5 @@ body:
     id: logs
     attributes:
       label: Logs
-      description: "`inir logs --issues` right after it happens."
+      description: "`inir logs --issues` right after it happens. Remove tokens, private paths and personal data."
       render: text

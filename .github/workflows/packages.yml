@@ -17,6 +17,7 @@ concurrency:
 
 jobs:
   upload:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -27,13 +28,68 @@ jobs:
           go-version: "1.26"
       - run: go install github.com/snowarch/inir-cli/cmd/inir@main
       - run: inir hub build --out "$RUNNER_TEMP/dist"
+      - name: Reuse tested prerelease package bytes when promoting
+        shell: bash
+        run: |
+          prerelease=https://inir.space/hub/prerelease
+          curl --fail --silent --show-error --retry 3 --max-time 30 https://inir.space/hub/index.json -o "$RUNNER_TEMP/stable.json"
+          curl --fail --silent --show-error --retry 3 --max-time 30 "$prerelease/index.json" -o "$RUNNER_TEMP/prerelease.json"
+          jq -e '.schema == 1 and (.items | type == "array")' "$RUNNER_TEMP/prerelease.json" >/dev/null
+          while IFS=$'\t' read -r id version package; do
+            [ "$package" = "packages/$id-$version.tar.gz" ] || exit 1
+            hash=$(jq -r --arg id "$id" --arg version "$version" '.items[] | select(.id == $id and .version == $version) | .sha256' "$RUNNER_TEMP/prerelease.json")
+            [ -n "$hash" ] || continue
+            [[ "$hash" =~ ^[a-f0-9]{64}$ ]] || exit 1
+            candidate="$RUNNER_TEMP/dist/$package"
+            [ "$(sha256sum "$candidate" | cut -d' ' -f1)" != "$hash" ] || continue
+            curl --fail --silent --show-error --retry 3 --max-time 60 "$prerelease/$package" -o "$RUNNER_TEMP/promoted-package.tar.gz"
+            [ "$(sha256sum "$RUNNER_TEMP/promoted-package.tar.gz" | cut -d' ' -f1)" = "$hash" ] || exit 1
+            published=$(gzip -cd "$RUNNER_TEMP/promoted-package.tar.gz" | sha256sum)
+            rebuilt=$(gzip -cd "$candidate" | sha256sum)
+            if [ "$published" != "$rebuilt" ]; then
+              echo "::error::$id $version differs from the published prerelease payload"
+              exit 1
+            fi
+            cp "$RUNNER_TEMP/promoted-package.tar.gz" "$candidate"
+            size=$(stat -c %s "$candidate")
+            jq --arg id "$id" --arg sha "$hash" --argjson size "$size" '(.items[] | select(.id == $id)) |= (.sha256 = $sha | .size = $size)' \
+              "$RUNNER_TEMP/dist/index.json" > "$RUNNER_TEMP/dist/index.next"
+            mv "$RUNNER_TEMP/dist/index.next" "$RUNNER_TEMP/dist/index.json"
+          done < <(jq -r '.items[] | [.id,.version,.package] | @tsv' "$RUNNER_TEMP/dist/index.json")
+          python3 .github/admission.py staging "$RUNNER_TEMP/stable.json" "$RUNNER_TEMP/prerelease.json" "$RUNNER_TEMP/dist/index.json"
       - name: Upload the packages the release lacks
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view packages >/dev/null 2>&1 || gh release create packages --title "Packages" --latest=false \
             --notes 'What `inir hub install` downloads. Each asset'\''s download count is that item'\''s downloads.'
-          have=$(gh release view packages --json assets -q '.assets[].name')
+          # An asset with the same name must already contain these exact bytes. Check all before uploading any.
+          release_id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/packages" --jq .id)
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$release_id/assets?per_page=100" --jq '.[] | [.name, (.digest // "")] | @tsv' > "$RUNNER_TEMP/assets.tsv"
           for f in "$RUNNER_TEMP"/dist/packages/*.tar.gz; do
-            grep -qxF "$(basename "$f")" <<<"$have" || gh release upload packages "$f"
+            name=$(basename "$f")
+            if awk -F '\t' -v name="$name" '$1 == name {found=1} END {exit !found}' "$RUNNER_TEMP/assets.tsv"; then
+              expected=$(awk -F '\t' -v name="$name" '$1 == name {print $2}' "$RUNNER_TEMP/assets.tsv")
+              if [ -z "$expected" ]; then
+                # Old assets may predate GitHub's digest field. Hash the existing bytes instead of assuming equality.
+                gh release download packages --pattern "$name" --output "$RUNNER_TEMP/existing-package.tar.gz" --clobber
+                expected="sha256:$(sha256sum "$RUNNER_TEMP/existing-package.tar.gz" | cut -d' ' -f1)"
+              fi
+              actual="sha256:$(sha256sum "$f" | cut -d' ' -f1)"
+              if [ "$expected" != "$actual" ]; then
+                gh release download packages --pattern "$name" --output "$RUNNER_TEMP/existing-package.tar.gz" --clobber
+                stored="sha256:$(sha256sum "$RUNNER_TEMP/existing-package.tar.gz" | cut -d' ' -f1)"
+                published=$(gzip -cd "$RUNNER_TEMP/existing-package.tar.gz" | sha256sum)
+                rebuilt=$(gzip -cd "$f" | sha256sum)
+                if [ "$stored" != "$expected" ] || [ "$published" != "$rebuilt" ]; then
+                  echo "::error::$name is already published with different content. Raise the version once before publication."
+                  exit 1
+                fi
+              fi
+            fi
+          done
+          for f in "$RUNNER_TEMP"/dist/packages/*.tar.gz; do
+            name=$(basename "$f")
+            awk -F '\t' -v name="$name" '$1 == name {found=1} END {exit !found}' "$RUNNER_TEMP/assets.tsv" || gh release upload packages "$f"
           done
