@@ -9,13 +9,10 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.waffle.looks
 
-// Every app, A to Z. A letter opens the alphabet to jump through the list; what is pinned wears a dot, and a right
-// click pins or unpins it. Typing goes to the search above, so this page holds no search of its own.
-WPanelPageColumn {
+ColumnLayout {
     id: root
     signal back()
 
-    // true while the alphabet covers the list
     property bool jumping: false
     property var menuEntry: null
 
@@ -24,8 +21,6 @@ WPanelPageColumn {
         .filter(e => !e.noDisplay)
         .sort((a, b) => (a.name || "").localeCompare(b.name || ""))
 
-    // [{letter: "A", apps: [...]}, ...]; names that start with a digit or a sign go under #
-    // one group per letter even where the collation interleaves É with E
     readonly property var groupedApps: {
         const groups = []
         const byLetter = {}
@@ -40,13 +35,11 @@ WPanelPageColumn {
         return groups
     }
     readonly property var usedLetters: root.groupedApps.map(g => g.letter)
-    // the whole alphabet, so a letter with no app sits there dimmed, plus any letter of another script that is in use
     readonly property var alphabet: {
         const base = "#ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")
         return base.concat(root.usedLetters.filter(l => !base.includes(l)))
     }
 
-    // É files under E and ß under S: the accent goes, and an upper case of two letters keeps its first
     function letterOf(name: string): string {
         const c = (name || "#").charAt(0).normalize("NFD").charAt(0).toUpperCase().charAt(0)
         return c.toLowerCase() === c ? "#" : c
@@ -75,7 +68,6 @@ WPanelPageColumn {
         }
     }
 
-    // Esc closes the alphabet first, then leaves the page
     function leave(): void {
         if (root.jumping)
             root.jumping = false
@@ -83,222 +75,173 @@ WPanelPageColumn {
             root.back()
     }
 
-    BodyRectangle {
+    spacing: Lattice.space4
+
+    RowLayout {
+        Layout.fillWidth: true
+        Layout.leftMargin: Lattice.space7
+        Layout.rightMargin: Lattice.space7
+        spacing: Lattice.space3
+
+        LButton {
+            kind: "subtle"
+            icon: "chevron-left"
+            tip: Translation.tr("Back")
+            onClicked: root.back()
+        }
+        LText {
+            Layout.fillWidth: true
+            text: Translation.tr("All apps")
+            strong: true
+        }
+        LText {
+            text: Translation.tr("%1 apps").arg(root.apps.length)
+            kind: "caption"
+            color: Lattice.textSecondary
+        }
+    }
+
+    Item {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        clip: true
+        Layout.leftMargin: Lattice.space5
+        Layout.rightMargin: Lattice.space3
+        Layout.bottomMargin: Lattice.space5
 
-        ColumnLayout {
+        Flickable {
+            id: appsFlickable
             anchors.fill: parent
-            anchors.leftMargin: Looks.dp(16)
-            anchors.rightMargin: Looks.dp(10)
-            anchors.topMargin: Looks.dp(2)
-            anchors.bottomMargin: Looks.dp(10)
-            spacing: Looks.dp(6)
+            contentHeight: appsColumn.implicitHeight
+            clip: true
+            interactive: !root.jumping
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: LScrollBar {}
+            opacity: root.jumping ? 0.08 : 1
+            scale: root.jumping ? 0.98 : 1
+            Behavior on opacity { NumberAnimation { duration: Lattice.brisk; easing.type: Easing.OutQuad } }
+            Behavior on scale { NumberAnimation { duration: Lattice.brisk; easing.type: Easing.BezierSpline; easing.bezierCurve: Lattice.decelerate } }
 
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.leftMargin: Looks.dp(4)
-                Layout.rightMargin: Looks.dp(10)
-                spacing: Looks.dp(10)
-
-                WBorderlessButton {
-                    implicitWidth: Looks.dp(32)
-                    implicitHeight: Looks.dp(32)
-                    radius: height / 2
-                    colBackground: Qt.alpha(Looks.colors.fg, Looks.dark ? 0.06 : 0.05)
-                    contentItem: Item {
-                        FluentIcon { anchors.centerIn: parent; icon: "chevron-left"; implicitSize: Looks.dp(14) }
-                    }
-                    onClicked: root.back()
-                    WToolTip { text: Translation.tr("Back") }
-                }
-                WText {
-                    text: Translation.tr("All apps")
-                    font.pixelSize: Looks.font.pixelSize.larger
-                    font.weight: Looks.font.weight.strong
-                }
-                Item { Layout.fillWidth: true }
-                WText {
-                    text: Translation.tr("%1 apps").arg(root.apps.length)
-                    color: Looks.colors.subfg
-                    font.pixelSize: Looks.font.pixelSize.small
-                }
+            NumberAnimation {
+                id: scrollAnim
+                target: appsFlickable
+                property: "contentY"
+                duration: Lattice.calm
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Lattice.decelerate
             }
 
-            Item {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
+            Column {
+                id: appsColumn
+                width: appsFlickable.width - Lattice.space3
+                spacing: Lattice.space2
 
-                Flickable {
-                    id: appsFlickable
-                    anchors.fill: parent
-                    contentHeight: appsColumn.implicitHeight
-                    clip: true
-                    interactive: !root.jumping
-                    boundsBehavior: Flickable.StopAtBounds
-                    ScrollBar.vertical: WScrollBar {}
-                    // the list steps back while the alphabet is over it
-                    opacity: root.jumping ? 0.08 : 1
-                    scale: root.jumping ? 0.98 : 1
-                    Behavior on opacity { NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0; easing.type: Easing.OutQuad } }
-                    Behavior on scale { NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.decelerate } }
+                Repeater {
+                    model: root.groupedApps
 
-                    NumberAnimation {
-                        id: scrollAnim
-                        target: appsFlickable
-                        property: "contentY"
-                        duration: Looks.transition.enabled ? 260 : 0
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Looks.transition.easing.bezierCurve.decelerate
-                    }
+                    delegate: Column {
+                        id: section
+                        required property var modelData
+                        required property int index
+                        objectName: "section_" + modelData.letter
+                        width: appsColumn.width
+                        spacing: Lattice.space1
 
-                    Column {
-                        id: appsColumn
-                        width: appsFlickable.width - Looks.dp(6)
-                        spacing: Looks.dp(4)
+                        opacity: 0
+                        transform: Translate { id: sectionShift; y: Lattice.space3 }
+                        Component.onCompleted: {
+                            if (Lattice.motion && section.index < 6) {
+                                sectionEntry.start()
+                            } else {
+                                opacity = 1
+                                sectionShift.y = 0
+                            }
+                        }
+                        SequentialAnimation {
+                            id: sectionEntry
+                            PauseAnimation { duration: Lattice.ms(40 * section.index) }
+                            ParallelAnimation {
+                                NumberAnimation { target: section; property: "opacity"; to: 1; duration: Lattice.brisk; easing.type: Easing.OutQuad }
+                                NumberAnimation { target: sectionShift; property: "y"; to: 0; duration: Lattice.calm; easing.type: Easing.BezierSpline; easing.bezierCurve: Lattice.decelerate }
+                            }
+                        }
 
-                        Repeater {
-                            model: root.groupedApps
+                        RowLayout {
+                            width: parent.width
+                            height: Lattice.rowHeight
+                            spacing: Lattice.space3
 
-                            delegate: Column {
-                                id: section
-                                required property var modelData
-                                required property int index
-                                objectName: "section_" + modelData.letter
-                                width: appsColumn.width
-                                spacing: Looks.dp(2)
-
-                                // the sections arrive top to bottom, as one sheet
-                                opacity: 0
-                                transform: Translate { id: sectionShift; y: Looks.dp(10) }
-                                Component.onCompleted: {
-                                    if (Looks.transition.enabled && section.index < 6) {
-                                        sectionEntry.start()
-                                    } else {
-                                        opacity = 1
-                                        sectionShift.y = 0
-                                    }
+                            LButton {
+                                kind: "subtle"
+                                square: true
+                                tip: Translation.tr("Jump to a letter")
+                                Accessible.name: section.modelData.letter
+                                onClicked: root.jumping = true
+                                LText {
+                                    anchors.centerIn: parent
+                                    text: section.modelData.letter
+                                    strong: true
                                 }
-                                SequentialAnimation {
-                                    id: sectionEntry
-                                    PauseAnimation { duration: Looks.transition.staggerDelay(section.index, 40) }
-                                    ParallelAnimation {
-                                        NumberAnimation { target: section; property: "opacity"; to: 1; duration: Looks.transition.duration.normal; easing.type: Easing.OutQuad }
-                                        NumberAnimation { target: sectionShift; property: "y"; to: 0; duration: Looks.transition.duration.medium; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.arrive }
+                            }
+                            LDivider {
+                                Layout.fillWidth: true
+                                Layout.rightMargin: Lattice.space2
+                            }
+                        }
+
+                        Flow {
+                            id: appFlow
+                            readonly property int cols: Math.max(1, Math.floor(width / Lattice.s(96)))
+                            readonly property real cellWidth: Math.floor(width / cols)
+                            width: parent.width
+
+                            Repeater {
+                                model: section.modelData.apps
+
+                                delegate: LButton {
+                                    id: cell
+                                    required property var modelData
+                                    readonly property bool pinned: root.isPinned(cell.modelData)
+                                    width: appFlow.cellWidth
+                                    height: Lattice.s(88)
+                                    kind: "subtle"
+                                    square: false
+                                    radius: Lattice.radiusCard
+                                    tip: cell.modelData.name || ""
+                                    onClicked: root.launch(cell.modelData)
+                                    onContextRequested: {
+                                        root.menuEntry = cell.modelData
+                                        appMenu.popupFrom(cell)
                                     }
-                                }
 
-                                RowLayout {
-                                    width: parent.width
-                                    height: Looks.dp(40)
-                                    spacing: Looks.dp(10)
+                                    ColumnLayout {
+                                        anchors.top: parent.top
+                                        anchors.topMargin: Lattice.space4
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        width: parent.width - Lattice.space3
+                                        spacing: Lattice.space3
 
-                                    WBorderlessButton {
-                                        Layout.leftMargin: Looks.dp(4)
-                                        implicitWidth: Looks.dp(30)
-                                        implicitHeight: Looks.dp(30)
-                                        radius: Looks.radius.medium
-                                        colBackground: Qt.alpha(Looks.colors.accent, Looks.dark ? 0.18 : 0.12)
-                                        colBackgroundHover: Qt.alpha(Looks.colors.accent, Looks.dark ? 0.3 : 0.22)
-                                        contentItem: Item {
-                                            WText {
-                                                anchors.centerIn: parent
-                                                text: section.modelData.letter
-                                                color: Looks.colors.accent
-                                                font.pixelSize: Looks.font.pixelSize.large
-                                                font.weight: Looks.font.weight.strong
+                                        LAppIcon {
+                                            Layout.alignment: Qt.AlignHCenter
+                                            appId: cell.modelData.id ?? ""
+                                            iconName: cell.modelData.icon ?? ""
+                                            label: cell.modelData.name ?? ""
+                                            size: Lattice.s(36)
+
+                                            LBadge {
+                                                visible: cell.pinned
+                                                dot: true
+                                                anchors.right: parent.right
+                                                anchors.top: parent.top
+                                                anchors.margins: -Lattice.space1
                                             }
                                         }
-                                        onClicked: root.jumping = true
-                                        WToolTip { text: Translation.tr("Jump to a letter") }
-                                    }
-                                    Rectangle {
-                                        Layout.fillWidth: true
-                                        Layout.rightMargin: Looks.dp(4)
-                                        implicitHeight: 1
-                                        color: Qt.alpha(Looks.colors.fg, Looks.dark ? 0.08 : 0.07)
-                                    }
-                                }
-
-                                // whole columns edge to edge, so the grid lines up under its letter
-                                Flow {
-                                    id: appFlow
-                                    readonly property int cols: Math.max(1, Math.floor(width / Looks.dp(96)))
-                                    readonly property real cellWidth: Math.floor(width / cols)
-                                    width: parent.width
-
-                                    Repeater {
-                                        model: section.modelData.apps
-
-                                        delegate: WBorderlessButton {
-                                            id: appBtn
-                                            required property var modelData
-                                            readonly property bool pinned: root.isPinned(appBtn.modelData)
-                                            implicitWidth: appFlow.cellWidth
-                                            implicitHeight: Looks.dp(88)
-                                            radius: Looks.radius.large
-                                            onClicked: root.launch(appBtn.modelData)
-
-                                            MouseArea {
-                                                anchors.fill: parent
-                                                acceptedButtons: Qt.RightButton
-                                                onClicked: mouse => {
-                                                    root.menuEntry = appBtn.modelData
-                                                    appMenu.popup(appBtn, mouse.x, mouse.y)
-                                                }
-                                            }
-
-                                            contentItem: Item {
-                                                // icons on one line across the row, whether the name takes one line or two
-                                                ColumnLayout {
-                                                    anchors.top: parent.top
-                                                    anchors.topMargin: Looks.dp(12)
-                                                    anchors.horizontalCenter: parent.horizontalCenter
-                                                    width: parent.width - Looks.dp(8)
-                                                    spacing: Looks.dp(6)
-                                                    Item {
-                                                        Layout.alignment: Qt.AlignHCenter
-                                                        implicitWidth: Looks.dp(36)
-                                                        implicitHeight: Looks.dp(36)
-                                                        Image {
-                                                            anchors.fill: parent
-                                                            fillMode: Image.PreserveAspectFit
-                                                            source: Quickshell.iconPath(appBtn.modelData.icon || appBtn.modelData.name, "application-x-executable")
-                                                            sourceSize: Qt.size(Looks.dp(36), Looks.dp(36))
-                                                            smooth: true
-                                                            mipmap: true
-                                                            scale: appBtn.down ? 0.92 : appBtn.hovered ? 1.06 : 1
-                                                            Behavior on scale {
-                                                                animation: NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.fast : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.arrive }
-                                                            }
-                                                        }
-                                                        // pinned: a dot in the accent at the icon's corner
-                                                        Rectangle {
-                                                            visible: appBtn.pinned
-                                                            anchors.right: parent.right
-                                                            anchors.top: parent.top
-                                                            anchors.margins: -Looks.dp(2)
-                                                            width: Looks.dp(8)
-                                                            height: width
-                                                            radius: width / 2
-                                                            color: Looks.colors.accent
-                                                            border.width: Looks.dp(1.5)
-                                                            border.color: Looks.colors.bg0Opaque
-                                                        }
-                                                    }
-                                                    WText {
-                                                        Layout.fillWidth: true
-                                                        text: appBtn.modelData.name || ""
-                                                        font.pixelSize: Looks.font.pixelSize.small
-                                                        horizontalAlignment: Text.AlignHCenter
-                                                        elide: Text.ElideRight
-                                                        maximumLineCount: 2
-                                                        wrapMode: Text.Wrap
-                                                    }
-                                                }
-                                            }
-                                            WToolTip { text: appBtn.modelData.name || "" }
+                                        LText {
+                                            Layout.fillWidth: true
+                                            text: cell.tip
+                                            kind: "caption"
+                                            horizontalAlignment: Text.AlignHCenter
+                                            maximumLineCount: 2
+                                            wrapMode: Text.Wrap
                                         }
                                     }
                                 }
@@ -306,71 +249,65 @@ WPanelPageColumn {
                         }
                     }
                 }
+            }
+        }
 
-                ColumnLayout {
-                    anchors.centerIn: parent
-                    visible: root.groupedApps.length === 0
-                    spacing: Looks.dp(8)
+        ColumnLayout {
+            anchors.centerIn: parent
+            visible: root.groupedApps.length === 0
+            spacing: Lattice.space3
 
-                    MascotImage {
-                        Layout.alignment: Qt.AlignHCenter
-                        Layout.preferredWidth: Looks.dp(96)
-                        Layout.preferredHeight: Looks.dp(96)
-                        surface: "startMenu"
-                        fallbackSurface: "emptyStates"
-                        pose: "fisheye-inspect"
-                    }
-                    WText {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: Translation.tr("No apps found")
-                        color: Looks.colors.subfg
-                    }
-                }
+            MascotImage {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: Lattice.s(96)
+                Layout.preferredHeight: Lattice.s(96)
+                surface: "startMenu"
+                fallbackSurface: "emptyStates"
+                pose: "fisheye-inspect"
+            }
+            LText {
+                Layout.alignment: Qt.AlignHCenter
+                text: Translation.tr("No apps found")
+                color: Lattice.textSecondary
+            }
+        }
 
-                // The alphabet over the list: a letter with apps jumps there, one without sits dimmed
-                Item {
-                    id: jumpLayer
-                    anchors.fill: parent
-                    visible: opacity > 0
-                    opacity: root.jumping ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0; easing.type: Easing.OutQuad } }
+        Item {
+            id: jumpLayer
+            anchors.fill: parent
+            visible: opacity > 0
+            opacity: root.jumping ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Lattice.brisk; easing.type: Easing.OutQuad } }
 
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: root.jumping = false
-                    }
+            LPointer {
+                anchors.fill: parent
+                onClicked: root.jumping = false
+            }
 
-                    Grid {
-                        id: letterGrid
-                        anchors.centerIn: parent
-                        columns: 7
-                        spacing: Looks.dp(6)
-                        scale: root.jumping ? 1 : 0.92
-                        Behavior on scale { NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.arrive } }
+            Grid {
+                anchors.centerIn: parent
+                columns: 7
+                spacing: Lattice.space2
+                scale: root.jumping ? 1 : 0.92
+                Behavior on scale { NumberAnimation { duration: Lattice.brisk; easing.type: Easing.BezierSpline; easing.bezierCurve: Lattice.decelerate } }
 
-                        Repeater {
-                            model: root.alphabet
-                            delegate: WBorderlessButton {
-                                id: letterBtn
-                                required property string modelData
-                                readonly property bool used: root.usedLetters.includes(letterBtn.modelData)
-                                implicitWidth: Looks.dp(48)
-                                implicitHeight: Looks.dp(48)
-                                radius: Looks.radius.large
-                                enabled: letterBtn.used
-                                colBackground: letterBtn.used ? Qt.alpha(Looks.colors.fg, Looks.dark ? 0.06 : 0.05) : "transparent"
-                                contentItem: Item {
-                                    WText {
-                                        anchors.centerIn: parent
-                                        text: letterBtn.modelData
-                                        color: letterBtn.used ? Looks.colors.fg : Looks.colors.subfg
-                                        opacity: letterBtn.used ? 1 : 0.35
-                                        font.pixelSize: Looks.font.pixelSize.xlarger
-                                        font.weight: letterBtn.used ? Looks.font.weight.strong : Looks.font.weight.regular
-                                    }
-                                }
-                                onClicked: root.jumpTo(letterBtn.modelData)
-                            }
+                Repeater {
+                    model: root.alphabet
+                    delegate: LButton {
+                        id: letter
+                        required property string modelData
+                        width: Lattice.s(48)
+                        height: Lattice.s(48)
+                        kind: "subtle"
+                        radius: Lattice.radiusCard
+                        enabled: root.usedLetters.includes(letter.modelData)
+                        Accessible.name: letter.modelData
+                        onClicked: root.jumpTo(letter.modelData)
+                        LText {
+                            anchors.centerIn: parent
+                            text: letter.modelData
+                            kind: "subtitle"
+                            color: letter.ink
                         }
                     }
                 }
@@ -378,17 +315,16 @@ WPanelPageColumn {
         }
     }
 
-    WMenu {
+    LContextMenu {
         id: appMenu
-        Action {
-            icon.name: "open"
-            text: Translation.tr("Open")
-            onTriggered: root.launch(root.menuEntry)
-        }
-        Action {
-            icon.name: root.isPinned(root.menuEntry) ? "pin-off" : "pin"
-            text: root.isPinned(root.menuEntry) ? Translation.tr("Unpin from taskbar") : Translation.tr("Pin to taskbar")
-            onTriggered: TaskbarApps.togglePin(root.menuEntry?.id ?? "")
-        }
+        namespace: "waffle-start-all-apps-menu"
+        rows: [
+            { label: Translation.tr("Open"), icon: "open", run: () => root.launch(root.menuEntry) },
+            {
+                label: root.isPinned(root.menuEntry) ? Translation.tr("Unpin from taskbar") : Translation.tr("Pin to taskbar"),
+                icon: root.isPinned(root.menuEntry) ? "pin-off" : "pin",
+                run: () => TaskbarApps.togglePin(root.menuEntry?.id ?? "")
+            }
+        ]
     }
 }

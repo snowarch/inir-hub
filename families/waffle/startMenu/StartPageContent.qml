@@ -10,8 +10,6 @@ import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.waffle.looks
 
-// Start uses the same Fluent kit as the taskbar and Settings. Pins are a viewport,
-// not a truncated list: every configured application remains reachable.
 ColumnLayout {
     id: root
     spacing: 0
@@ -157,7 +155,6 @@ ColumnLayout {
                         spacing: Lattice.space3
                         LAppIcon { appId: running.appId; size: Lattice.s(28) }
                         LText { Layout.fillWidth: true; text: running.tip }
-                        Rectangle { width: Lattice.s(5); height: width; radius: width / 2; color: Lattice.accent }
                     }
                 }
             }

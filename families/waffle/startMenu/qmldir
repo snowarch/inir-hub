@@ -9,4 +9,4 @@ SearchEntryIcon 1.0 SearchEntryIcon.qml
 SearchResults 1.0 SearchResults.qml
 AllAppsContent 1.0 AllAppsContent.qml
 TagStrip 1.0 TagStrip.qml
-WSearchResultButton 1.0 WSearchResultButton.qml
+SearchResultRow 1.0 SearchResultRow.qml

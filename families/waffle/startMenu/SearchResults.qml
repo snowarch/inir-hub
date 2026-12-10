@@ -1,15 +1,12 @@
 pragma ComponentBehavior: Bound
-import qs
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 import qs.services
 import qs.services.deferred
 import qs.modules.common
-import qs.modules.waffle.looks
-import qs.modules.common.functions
 import qs.modules.common.models
-import Quickshell
-import QtQuick.Layouts
-import QtQuick.Controls
-import QtQuick
+import qs.modules.waffle.looks
 
 RowLayout {
     id: root
@@ -21,88 +18,98 @@ RowLayout {
     readonly property int searchIconSize: Config.options?.waffles?.bar?.searchIconSize ?? 24
     readonly property int searchPreviewIconSize: Math.max(36, Math.round(root.searchIconSize * 2))
     readonly property int searchActionIconSize: Math.max(14, Math.round(root.searchIconSize * 0.58))
-    
+    readonly property bool filtered: (root.context?.categories ?? []).some(category => category.prefix !== "" && LauncherSearch.query.startsWith(category.prefix))
+
+    spacing: Lattice.space2
+
     function focusFirstItem() {
         context.currentIndex = 0;
     }
 
     Connections {
-        target: context
+        target: root.context
         function onAccepted() {
             resultList.currentItem?.execute();
         }
     }
 
-    ResultList {
+    ListView {
         id: resultList
         Layout.fillHeight: true
         Layout.fillWidth: true
-    }
-    
-    ResultPreview {
-        Layout.preferredWidth: 260
-        Layout.leftMargin: 1
-        Layout.rightMargin: 1
-        entry: resultList.model[resultList.currentIndex] ?? null
-    }
+        clip: true
+        spacing: Lattice.space1
+        boundsBehavior: Flickable.StopAtBounds
+        currentIndex: root.context.currentIndex
+        highlightFollowsCurrentItem: true
+        highlightMoveDuration: Lattice.brisk
+        highlightMoveVelocity: -1
+        highlightResizeDuration: Lattice.brisk
+        highlightResizeVelocity: -1
+        ScrollBar.vertical: LScrollBar {}
 
-    component ResultList: WListView {
-        id: resultListView
+        highlight: Rectangle {
+            radius: Lattice.radiusControl
+            color: Lattice.accentQuiet
+            Rectangle {
+                x: Lattice.space1
+                anchors.verticalCenter: parent.verticalCenter
+                width: Lattice.s(3)
+                height: Lattice.s(16)
+                radius: width / 2
+                color: Lattice.accent
+            }
+        }
+
         section {
             criteria: ViewSection.FullString
             property: "category"
             labelPositioning: ViewSection.InlineLabels
             delegate: Item {
-                id: sectionButton
+                id: header
                 required property string section
-                implicitHeight: sectionChoiceButton.implicitHeight + resultListView.spacing
-                width: ListView.view?.width
-                WChoiceButton {
-                    id: sectionChoiceButton
-                    anchors {
-                        left: parent.left
-                        right: parent.right
-                        top: parent.top
+                readonly property bool leading: header.section === (resultList.model[0]?.category ?? "")
+                readonly property bool narrows: !root.filtered && header.section !== Translation.tr("Best match")
+                width: (ListView.view?.width ?? 0) - Lattice.space3
+                implicitHeight: Lattice.controlHeight + (header.leading ? 0 : Lattice.space3) + Lattice.space1
+
+                RowLayout {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: Lattice.space1
+                    height: Lattice.controlHeight
+                    LText {
+                        Layout.fillWidth: true
+                        text: header.section
+                        strong: true
                     }
-                    implicitHeight: 38
-                    contentItem: WText {
-                        text: sectionButton.section
-                        font.pixelSize: Looks.font.pixelSize.large
-                        font.weight: Looks.font.weight.strong
-                    }
-                    onClicked: {
-                        root.context.selectCategory(sectionButton.section);
+                    LButton {
+                        visible: header.narrows
+                        text: Translation.tr("See all")
+                        icon: "chevron-right"
+                        onClicked: root.context.selectCategory(header.section)
                     }
                 }
             }
         }
-        clip: true
-        spacing: 4
-        currentIndex: root.context.currentIndex
-        highlightFollowsCurrentItem: true
-        // Use Looks.transition for consistent animation timing
-        highlightMoveDuration: Looks.transition.enabled ? Looks.transition.duration.chromeMove : 0
-        highlightMoveVelocity: -1  // Disable velocity-based animation, use duration only
 
         model: {
             const allResults = LauncherSearch.results;
             if (allResults.length === 0) return [];
-            
-            // Use Map to preserve insertion order and count per category
+
             const categoryCount = new Map();
             const categorizedResults = [];
-            
+
             for (let i = 0; i < allResults.length; i++) {
                 if (categorizedResults.length >= root.resultLimit) break;
-                
+
                 const entry = allResults[i];
                 const type = entry.type;
                 const count = categoryCount.get(type) ?? 0;
-                
+
                 if (count >= root.maxResultsPerCategory) continue;
-                
-                // Never mutate LauncherSearch.results from inside this model binding;
-                // doing so makes the source binding depend on its own output.
+
                 categorizedResults.push(Object.assign({}, entry, {
                     category: categorizedResults.length === 0
                         ? Translation.tr("Best match") : type
@@ -111,131 +118,107 @@ RowLayout {
             }
             return categorizedResults;
         }
-        onModelChanged: {
-            root.focusFirstItem();
-        }
-        delegate: WSearchResultButton {
+        onModelChanged: root.focusFirstItem()
+
+        delegate: SearchResultRow {
             required property int index
             required property var modelData
             entry: modelData
             firstEntry: index === 0
-            width: ListView.view?.width
+            width: (ListView.view?.width ?? 0) - Lattice.space3
         }
     }
 
-
-    component ResultPreview: Rectangle {
-        id: resultPreview
-
-        property var entry
-
+    LSurface {
+        id: preview
+        readonly property var entry: resultList.model[resultList.currentIndex] ?? null
+        readonly property bool app: preview.entry?.type === Translation.tr("App")
+        readonly property string appId: preview.app ? (preview.entry?.id ?? "") : ""
+        readonly property bool pinned: preview.app && (Config.options?.apps?.pinned?.includes(preview.appId) ?? false)
+        level: "layer"
+        visible: root.width >= Lattice.s(480)
         Layout.fillHeight: true
-        color: Looks.glassActive ? Looks.colors.bgPanelBody : Looks.colors.bg1
-        radius: Looks.radius.medium
-        border.width: Looks.glassActive ? 1 : 0
-        border.color: Looks.glassActive
-            ? (Looks.angelEverywhere ? Appearance.angel.colPanelBorder : Appearance.aurora.colTooltipBorder)
-            : "transparent"
+        Layout.preferredWidth: Lattice.s(260)
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 16
-            spacing: 8
+            anchors.margins: Lattice.space5
+            spacing: Lattice.space2
 
-            ColumnLayout {
-                id: mainInfoColumn
+            SearchEntryIcon {
                 Layout.alignment: Qt.AlignHCenter
-                spacing: 4
-                SearchEntryIcon {
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.topMargin: 8
-                    Layout.bottomMargin: 6
-                    entry: resultPreview.entry
-                    iconSize: root.searchPreviewIconSize
-                }
-                WText {
-                    Layout.fillWidth: true
-                    horizontalAlignment: Text.AlignHCenter
-                    elide: Text.ElideRight
-                    wrapMode: Text.Wrap
-                    maximumLineCount: 2
-                    text: resultPreview.entry?.name ?? ""
-                    font.pixelSize: Looks.font.pixelSize.large
-                }
-                WText {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: resultPreview.entry?.type ?? ""
-                    color: Looks.colors.accentUnfocused
-                    font.pixelSize: Looks.font.pixelSize.small
-                }
+                Layout.topMargin: Lattice.space3
+                Layout.bottomMargin: Lattice.space2
+                entry: preview.entry
+                iconSize: root.searchPreviewIconSize
             }
-            Rectangle {
-                id: resultSeparator
-                implicitHeight: 1
-                Layout.topMargin: 8
+            LText {
                 Layout.fillWidth: true
-                color: Looks.colors.bg2Hover
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
+                maximumLineCount: 2
+                text: preview.entry?.name ?? ""
+                kind: "bodyLarge"
             }
-            WListView {
-                id: actionsColumn
-                Layout.fillHeight: true
+            LText {
                 Layout.fillWidth: true
-                clip: true
-                spacing: 1
-                model: {
-                    const isAppEntry = resultPreview.entry?.type === Translation.tr("App");
-                    const appId = isAppEntry ? (resultPreview.entry?.id ?? "") : "";
-                    const pinned = isAppEntry ? (Config.options?.apps?.pinned?.includes(appId) ?? false) : false;
-                    var result = [
-                        ({
-                            name: resultPreview.entry?.verb ?? Translation.tr("Open"),
-                            iconName: isAppEntry ? "open_in_new" : "keyboard_return",
-                            iconType: LauncherSearchResult.IconType.Material,
-                            execute: () => {
-                                resultPreview.entry?.execute();
-                            }
-                        }),
-                        ...(isAppEntry ? [
-                            ({
-                                name: pinned ? Translation.tr("Unpin from taskbar") : Translation.tr("Pin to taskbar"),
-                                iconName: pinned ? "keep_off" : "keep",
-                                iconType: LauncherSearchResult.IconType.Material,
-                                execute: () => {
-                                    TaskbarApps.togglePin(appId);
-                                }
-                            })
-                        ] : [])
-                    ];
-                    if (resultPreview.entry?.actions) {
-                        result = result.concat(resultPreview.entry.actions);
-                    }
-                    return result;
-                }
-                delegate: WButton {
-                    id: actionButton
-                    required property var modelData
-                    width: ListView.view?.width
-                    implicitHeight: 32
-                    icon.name: modelData.iconName
-                    text: modelData.name
-                    onClicked: modelData.execute();
+                horizontalAlignment: Text.AlignHCenter
+                text: preview.entry?.type ?? ""
+                kind: "caption"
+                color: Lattice.textSecondary
+            }
+            LDivider {
+                Layout.fillWidth: true
+                Layout.topMargin: Lattice.space3
+                Layout.bottomMargin: Lattice.space2
+            }
 
-                    contentItem: RowLayout {
-                        spacing: 8
+            Repeater {
+                model: {
+                    const result = [
+                        ({
+                            name: preview.entry?.verb ?? Translation.tr("Open"),
+                            iconName: preview.app ? "open_in_new" : "keyboard_return",
+                            iconType: LauncherSearchResult.IconType.Material,
+                            execute: () => preview.entry?.execute()
+                        })
+                    ];
+                    if (preview.app) {
+                        result.push({
+                            name: preview.pinned ? Translation.tr("Unpin from taskbar") : Translation.tr("Pin to taskbar"),
+                            iconName: preview.pinned ? "keep_off" : "keep",
+                            iconType: LauncherSearchResult.IconType.Material,
+                            execute: () => TaskbarApps.togglePin(preview.appId)
+                        });
+                    }
+                    return result.concat(preview.entry?.actions ?? []);
+                }
+                delegate: LButton {
+                    id: action
+                    required property var modelData
+                    Layout.fillWidth: true
+                    kind: "subtle"
+                    square: false
+                    Accessible.name: action.modelData.name ?? ""
+                    onClicked: action.modelData.execute()
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: Lattice.space4
+                        anchors.rightMargin: Lattice.space4
+                        spacing: Lattice.space3
                         SearchEntryIcon {
-                            entry: actionButton.modelData
+                            entry: action.modelData
                             iconSize: root.searchActionIconSize
                         }
-                        WText {
+                        LText {
                             Layout.fillWidth: true
-                            horizontalAlignment: Text.AlignLeft
-                            text: actionButton.text
-                            font.pixelSize: Looks.font.pixelSize.small
+                            text: action.modelData.name ?? ""
                         }
                     }
                 }
             }
+            Item { Layout.fillHeight: true }
         }
     }
-
 }

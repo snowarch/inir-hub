@@ -1,53 +1,46 @@
 import QtQuick
-import QtQuick.Layouts
-import Quickshell
-import qs
-import qs.services
 import qs.modules.common
 import qs.modules.common.models
-import qs.modules.common.functions
-import qs.modules.common.widgets
 import qs.modules.waffle.looks
 
 Item {
     id: root
     property var entry
     property int iconSize: Config.options?.waffles?.bar?.searchIconSize ?? 24
-    implicitWidth: Math.max(iconSize, textIconLoader.implicitWidth)
-    implicitHeight: iconSize
-    
+    readonly property int kind: root.entry?.iconType ?? LauncherSearchResult.IconType.None
+    readonly property string iconName: root.entry?.iconName ?? ""
+
+    implicitWidth: Math.max(root.iconSize, textIcon.active ? textIcon.implicitWidth : 0)
+    implicitHeight: root.iconSize
+
     Loader {
         anchors.centerIn: parent
-        active: (root.entry?.iconType === LauncherSearchResult.IconType.System) && (root.entry?.iconName ?? "") !== ""
-        sourceComponent: WAppIcon {
-            implicitSize: root.iconSize
-            iconName: root.entry?.iconName ?? ""
-            tryCustomIcon: false
+        active: root.kind === LauncherSearchResult.IconType.System
+        sourceComponent: LAppIcon {
+            size: root.iconSize
+            iconName: root.iconName
+            appId: root.entry?.id ?? ""
+            label: root.entry?.name ?? ""
         }
     }
-    
+
     Loader {
-        id: textIconLoader
+        id: textIcon
         anchors.centerIn: parent
-        active: root.entry?.iconType === LauncherSearchResult.IconType.Text
-        sourceComponent: WText {
-            text: root.entry?.iconName ?? ""
+        active: root.kind === LauncherSearchResult.IconType.Text
+        sourceComponent: LText {
+            text: root.iconName
             font.pixelSize: root.iconSize
             horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
         }
     }
-    
+
     Loader {
         anchors.centerIn: parent
-        active: (root.entry?.iconType === LauncherSearchResult.IconType.Material)
-            || (root.entry?.iconType === LauncherSearchResult.IconType.None)
-            || ((root.entry?.iconName ?? "") === "")
-        sourceComponent: FluentIcon {
-            icon: (root.entry?.iconName ?? "") !== ""
-                ? WIcons.fluentFromMaterial(root.entry?.iconName ?? "")
-                : WIcons.guessIconForName(root.entry?.name ?? "")
-            implicitSize: root.iconSize
+        active: root.kind === LauncherSearchResult.IconType.Material || root.kind === LauncherSearchResult.IconType.None
+        sourceComponent: LGlyph {
+            text: root.iconName.length > 0 ? root.iconName : "apps"
+            size: root.iconSize
         }
     }
 }
