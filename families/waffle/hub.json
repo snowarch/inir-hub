@@ -1,7 +1,8 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.34.47",
+    "version": "2.34.48",
     "changes": {
+    "2.34.48": ["Expanded Start layouts and shared desktop editing.", "Refined flyout motion, task previews and keyboard navigation.", "Native GPU screen recorder settings and coordinated wallpaper materials."],
     "2.34.47": ["Open Hub item details from Settings and CLI, with author profiles and item-specific support links.", "Release closed cached panels under memory pressure, keeping warm reopening when memory is available.", "Jay: native window presence, fullscreen and capability-aware compositor settings.", "Share common Settings translations with the base.", "Review new permissions and network destinations before updating Hub items; other updates can proceed."],
     "2.34.46": ["Glyph follows the visible desktop and overview backdrop, including video playback.", "Glass and Liquid use the effective wallpaper and respect the blur backend for each area."],
     "2.34.45": [
