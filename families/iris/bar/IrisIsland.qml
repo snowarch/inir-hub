@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Shapes
 import Quickshell
@@ -51,6 +52,7 @@ Item {
     property bool expanded: false
     property bool pinned: false
     property string page: ""
+    property date dashboardSelectedDate: DateTime.clock.date
 
     readonly property real d: IrisStyle.density
     readonly property var options: Config.options?.iris?.bar ?? ({})
@@ -309,7 +311,8 @@ Item {
         }
         return out
     }
-    readonly property var pageCycle: root.dashboardMode ? ["desktop", "calendar", "media", "vitals", "weather"]
+    readonly property var pageCycle: root.dashboardMode ? [...new Set(["desktop", "calendar", "media", "vitals", "weather"].concat(
+        root.navEntries.filter(entry => (entry.page ?? "").length > 0).map(entry => entry.page)))]
         : root.navEntries.filter(entry => (entry.page ?? "").length > 0).map(entry => entry.page)
     function activateNav(kind: string): void {
         const page = root.navPageOf(kind)
@@ -835,11 +838,15 @@ Item {
     readonly property real satelliteOffset: root.satelliteGap + Math.round(IrisStyle.fuseEdge / 4 * root.notchness)
     readonly property real fillet: Math.round(chassis.radius * 0.62 * root.notchness)
     readonly property real expandedRoom: root.vertical ? root.availableAcross : root.availableWidth - 2 * (root.bubble + root.satelliteGap)
-    readonly property real pageBodyWidth: root.dashboardMode && root.effectivePage === "desktop"
-        ? Math.max(600, Math.min(1400, Number(root.options?.dashboardWidth ?? 1000))) * root.d
+    // Dashboard is a workspace, not a collection of independent popovers. Its canvas
+    // is fixed for the entire open session; only the content inside it changes.
+    readonly property real dashboardViewportHeight: Math.max(140 * root.d, Math.min(336 * root.d,
+        (root.targetScreen?.height ?? 900) * 0.5 - 48 * root.d))
+    readonly property real pageBodyWidth: root.dashboardMode
+        ? Math.min(Math.max(600, Math.min(1400, Number(root.options?.dashboardWidth ?? 840))) * root.d,
+            Math.max(360 * root.d, (root.targetScreen?.width ?? 1280) * 0.72))
         : root.effectivePage === "controls" ? (Math.max(340, Number(Config.options?.iris?.controlCenter?.width ?? 360))
             + (IrisState.controlEdit ? IrisControlOptions.editorExtra : 0)) * root.d + 2 * root.padding
-            : root.dashboardMode ? root.pageWidth * root.d
             : (root.effectivePage === "activity" ? root.pageWidth * 384 / 440 : root.pageWidth) * root.d
     readonly property int navButtons: root.navEntries.filter(entry => entry.kind !== "|").length
     readonly property int navDividers: root.navEntries.length - root.navButtons
@@ -863,7 +870,7 @@ Item {
     }
     readonly property real expandedWidth: Math.min(root.expandedRoom, Math.max(root.pageBodyWidth, root.dashboardMode ? 0 : root.navWidth + 2 * root.padding))
     readonly property real pageWidth: Math.max(360, Math.min(600, Number(root.options?.pageWidth ?? 440)))
-    readonly property real padding: Math.round(20 * root.d)
+    readonly property real padding: Math.round((root.dashboardMode ? 14 : 20) * root.d)
     readonly property bool editingDesktop: GlobalStates.widgetEditMode
         && root.targetScreen?.name === GlobalStates.focusedScreen?.name
     // A file held over the Island (AirDrop's radar): what it carries, and the Shelf it lands on if it waits there.
@@ -3363,7 +3370,7 @@ Item {
             sourceComponent: GridLayout {
                 id: expandedContent
                 columns: 1
-                rowSpacing: 14 * root.d
+                rowSpacing: (root.dashboardMode ? 8 : 14) * root.d
 
                 component Page: ColumnLayout {
                     id: pageItem
@@ -3373,11 +3380,11 @@ Item {
                     readonly property bool resident: pageItem.current || pageItem.opacity > 0.004
                         || root.pageIntent === pageItem.name
                     readonly property bool switching: root.visualExpanded && details.opacity >= 1
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: parent.top
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: root.dashboardMode && name !== "desktop" ? Math.max(0, Math.min(pageViewport.width - 2 * root.padding, 660 * root.d)) : parent.width
+                    y: root.dashboardMode && name !== "desktop" ? Math.max(root.padding, Math.round((pageViewport.height - implicitHeight) / 2)) : 0
                     opacity: pageItem.current ? 1 : 0
-                    scale: pageItem.current || pageItem.bleeds ? 1 : 0.97
+                    scale: root.dashboardMode || pageItem.current || pageItem.bleeds ? 1 : 0.97
                     transformOrigin: root.bottomEdge ? Item.Bottom : Item.Top
                     visible: opacity > 0
                     enabled: pageItem.current
@@ -3402,7 +3409,7 @@ Item {
                     id: pageStack
                     Layout.row: root.bottomEdge ? 0 : 1
                     Layout.fillWidth: true
-                    implicitHeight: root.effectivePage === "controls" ? controlsPage.implicitHeight
+                    readonly property real naturalHeight: root.effectivePage === "controls" ? controlsPage.implicitHeight
                         : root.effectivePage === "media" ? mediaPage.implicitHeight
                         : root.effectivePage === "activity" ? activityPage.implicitHeight
                         : root.effectivePage === "tray" ? trayPage.implicitHeight
@@ -3410,6 +3417,29 @@ Item {
                         : root.effectivePage === "shelf" ? shelfPage.implicitHeight
                         : root.cardPages.includes(root.effectivePage) ? cardPage.implicitHeight
                         : desktopPage.implicitHeight
+                    implicitHeight: root.dashboardMode ? root.dashboardViewportHeight : naturalHeight
+                    IrisPlate {
+                        anchors.fill: parent
+                        visible: root.dashboardMode && root.effectivePage !== "desktop"
+                        radius: IrisStyle.radiusCard
+                        color: IrisStyle.islandPlate
+                        IrisBodyLight { anchors.fill: parent; radius: parent.radius }
+                    }
+                    Flickable {
+                        id: pageViewport
+                        objectName: "islandDashboardViewport"
+                        anchors.fill: parent
+                        contentWidth: width
+                        contentHeight: root.dashboardMode ? Math.max(height, pageStack.naturalHeight + (root.effectivePage === "desktop" ? 0 : 2 * root.padding)) : height
+                        interactive: root.dashboardMode && contentHeight > height
+                        boundsBehavior: Flickable.StopAtBounds
+                        flickableDirection: Flickable.VerticalFlick
+                        clip: root.dashboardMode
+                        ScrollBar.vertical: IrisScrollBar { showWhileActive: true; visible: root.dashboardMode }
+                        Connections {
+                            target: root
+                            function onEffectivePageChanged(): void { pageViewport.cancelFlick(); pageViewport.contentY = 0 }
+                        }
 
                     Page {
                         id: shelfPage
@@ -3455,7 +3485,8 @@ Item {
                             asynchronous: !cardPage.current
                             sourceComponent: Flickable {
                                 width: cardLoader.width
-                                implicitHeight: Math.min(Math.round(520 * root.d), cardContent.implicitHeight)
+                                implicitHeight: root.dashboardMode ? cardContent.implicitHeight : Math.min(Math.round(520 * root.d), cardContent.implicitHeight)
+                                interactive: !root.dashboardMode && contentHeight > height
                                 contentHeight: cardContent.implicitHeight
                                 clip: true
                                 IrisCardContent {
@@ -3466,6 +3497,8 @@ Item {
                                     contentActive: cardPage.current && root.visualExpanded
                                     bodyRadius: chassis.openRadius
                                     bodyInset: root.padding
+                                    initialCalendarDate: root.dashboardMode ? root.dashboardSelectedDate : DateTime.clock.date
+                                    onCalendarDateSelected: value => { if (root.dashboardMode) root.dashboardSelectedDate = value }
                                     onNavigate: root.expanded = false
                                 }
                             }
@@ -3585,6 +3618,7 @@ Item {
                                 navOffset: (root.dashboardMode ? dashboardNav.height : root.navUrl.length > 0 ? designNav.height : navFrame.height) + expandedContent.rowSpacing
                             }
                         }
+                    }
                     }
                 }
 

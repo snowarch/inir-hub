@@ -21,6 +21,8 @@ Loader {
     property bool contentActive: true
     property bool expanded: false
     property bool bare: false
+    property date initialCalendarDate: DateTime.clock.date
+    signal calendarDateSelected(date value)
     property bool morphing: false
     // The card's corner; a side panel sets it concentric with its own.
     property real plateRadius: IrisStyle.radiusCard
@@ -650,7 +652,11 @@ Loader {
         id: calendarComponent
         Section {
             id: calendar
-            property date selectedDate: DateTime.clock.date
+            property date selectedDate: root.initialCalendarDate
+            function selectDate(value): void {
+                calendar.selectedDate = value
+                root.calendarDateSelected(value)
+            }
             property bool composing: false
             readonly property date month: new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
             readonly property int weekStart: Translation.locale.firstDayOfWeek % 7
@@ -666,7 +672,7 @@ Loader {
             readonly property var entries: calendar.eventsOn(calendar.selectedDate)
             readonly property var todayEntries: calendar.eventsOn(DateTime.clock.date)
             function moveMonth(delta: int): void {
-                calendar.selectedDate = new Date(calendar.month.getFullYear(), calendar.month.getMonth() + delta, 1)
+                calendar.selectDate(new Date(calendar.month.getFullYear(), calendar.month.getMonth() + delta, 1))
             }
             onOpenChanged: if (!open) calendar.composing = false
 
@@ -676,7 +682,7 @@ Loader {
             detail: !calendar.open && calendar.todayEntries.length > 0 ? String(calendar.todayEntries.length) : ""
             actions: [
                 IrisIconButton { materialIcon: "chevron_left"; Accessible.name: Translation.tr("Previous month"); onClicked: calendar.moveMonth(-1) },
-                IrisIconButton { materialIcon: "today"; Accessible.name: Translation.tr("Today"); onClicked: calendar.selectedDate = DateTime.clock.date },
+                IrisIconButton { materialIcon: "today"; Accessible.name: Translation.tr("Today"); onClicked: calendar.selectDate(DateTime.clock.date) },
                 IrisIconButton { materialIcon: "chevron_right"; Accessible.name: Translation.tr("Next month"); onClicked: calendar.moveMonth(1) }
             ]
 
@@ -743,7 +749,7 @@ Loader {
             IrisMonthGrid {
                 Layout.fillWidth: true
                 selectedDate: calendar.selectedDate
-                onDateSelected: value => calendar.selectedDate = value
+                onDateSelected: value => calendar.selectDate(value)
             }
 
             Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: IrisStyle.hairline }

@@ -333,7 +333,7 @@ JsonObject {
         // tray, tools, focus, today, controls, settings).
         property int pageWidth: 440
         property string expandedLayout: "pages" // "pages" or the compact "dashboard"
-        property int dashboardWidth: 1000
+        property int dashboardWidth: 840
         property list<string> dashboardCards: ["weather", "profile", "clock", "calendar", "resources", "media"]
         property list<string> navItems: ["media", "activity", "desktop", "shelf", "weather", "calendar", "vitals", "tray", "tools", "focus", "today", "controls", "settings"]
         property string design: "halo" // the Island's design: "halo", "ledger" or "tiles"

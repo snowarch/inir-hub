@@ -3,115 +3,89 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.services
-import qs.modules.common.widgets
 import qs.modules.iris.components
 import qs.modules.iris.style
 
-ColumnLayout {
+// The same compact control vocabulary as the ordinary Island: a segmented
+// destination picker and its adjacent utility controls, never full-width tabs.
+Item {
     id: root
     required property var island
-    spacing: Math.round(6 * IrisStyle.density)
-    readonly property bool compact: width < Math.round(600 * IrisStyle.density)
+    readonly property real d: IrisStyle.density
     readonly property var tabs: [
-        { page: "desktop", label: Translation.tr("Dashboard"), glyph: "space_dashboard" },
-        { page: "calendar", label: Translation.tr("Calendar"), glyph: "calendar_month" },
-        { page: "media", label: Translation.tr("Media"), glyph: "queue_music" },
-        { page: "vitals", label: Translation.tr("Performance"), glyph: "monitoring" },
-        { page: "weather", label: Translation.tr("Weather"), glyph: "partly_cloudy_day" }
+        { value: "desktop", label: "Dashboard", glyph: "space_dashboard" },
+        { value: "calendar", label: "Calendar", glyph: "calendar_month" },
+        { value: "media", label: "Media", glyph: "music_note" },
+        { value: "vitals", label: "Performance", glyph: "monitor_heart" },
+        { value: "weather", label: "Weather", glyph: "partly_cloudy_day" }
     ]
-
-    readonly property var primaryPages: root.tabs.map(tab => tab.page)
+    readonly property var primaryPages: root.tabs.map(tab => tab.value)
     readonly property var auxiliaryEntries: (root.island.navEntries ?? []).filter(entry =>
-        entry.kind !== "|" && entry.kind !== "settings" && !root.primaryPages.includes(entry.page))
+        entry.kind !== "|" && !root.primaryPages.includes(entry.page))
+    implicitHeight: Math.ceil(rail.implicitHeight)
+    implicitWidth: Math.ceil(rail.implicitWidth)
 
-    function step(delta: int): void {
-        if (root.island.stepPage(delta)) {
-            const index = root.primaryPages.indexOf(root.island.effectivePage)
-            if (index >= 0) tabRepeater.itemAt(index)?.forceActiveFocus(Qt.TabFocusReason)
-        }
-    }
-
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Math.round(4 * IrisStyle.density)
-        Repeater {
-            id: tabRepeater
-            model: root.tabs
-            IrisButton {
-                id: tab
-                required property var modelData
-                Layout.fillWidth: true
-                Layout.preferredWidth: root.compact && selected ? 2 : 1
-                implicitWidth: 0
-                implicitHeight: Math.round((root.compact ? 48 : 58) * IrisStyle.density)
-                selected: root.island.effectivePage === modelData.page
-                quiet: !selected
-                Accessible.name: modelData.label
-                Accessible.role: Accessible.PageTab
-                Accessible.selected: selected
-                onClicked: { root.island.page = modelData.page; root.island.pinned = true }
-                activeFocusOnTab: selected || (!root.primaryPages.includes(root.island.effectivePage) && modelData.page === "desktop")
-                Keys.onRightPressed: root.step(1)
-                Keys.onLeftPressed: root.step(-1)
-                Loader {
-                    anchors.fill: parent
-                    sourceComponent: StyledToolTip {
-                        text: tab.modelData.label
-                        extraVisibleCondition: tab.buttonHovered
-                    }
-                }
-                ColumnLayout {
-                    anchors.centerIn: parent
-                    width: parent.width - Math.round(8 * IrisStyle.density)
-                    spacing: Math.round(4 * IrisStyle.density)
-                    Glyph {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: tab.modelData.glyph
-                        iconSize: IrisStyle.typeTitle
-                        color: tab.selected ? IrisStyle.accent : IrisStyle.textSecondary
-                    }
-                    IrisText {
-                        visible: !root.compact || tab.selected
-                        Layout.fillWidth: true
-                        text: tab.modelData.label
-                        horizontalAlignment: Text.AlignHCenter
-                        elide: Text.ElideRight
-                        font.pixelSize: IrisStyle.typeMeta
-                        color: tab.selected ? IrisStyle.accent : IrisStyle.textSecondary
+    Flickable {
+        id: strip
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.min(root.width, rail.implicitWidth)
+        height: root.implicitHeight
+        contentWidth: rail.implicitWidth
+        contentHeight: height
+        interactive: contentWidth > width
+        flickableDirection: Flickable.HorizontalFlick
+        boundsBehavior: Flickable.StopAtBounds
+        clip: interactive
+        RowLayout {
+            id: rail
+            height: parent.height
+            spacing: Math.round(8 * root.d)
+            IrisSegmented {
+                id: tabs
+                objectName: "islandDashboardTabs"
+                glyphOnly: true
+                accessibleName: Translation.tr("Dashboard")
+                Layout.preferredWidth: implicitWidth
+                options: root.tabs
+                current: root.island.effectivePage
+                onPicked: value => { root.island.page = value; root.island.pinned = true }
+            }
+            IrisControlPlate {
+                id: utilities
+                visible: root.auxiliaryEntries.length > 0
+                material: root.island.pagePlate ?? IrisStyle.controlPlate
+                controlHeight: Math.round(30 * root.d)
+                RowLayout {
+                    spacing: Math.round(3 * root.d)
+                    Repeater {
+                        model: root.auxiliaryEntries
+                        IrisIconButton {
+                            id: action
+                            required property var modelData
+                            objectName: "islandDashboardAction_" + modelData.kind
+                            materialIcon: modelData.glyph ?? "settings"
+                            implicitWidth: utilities.controlHeight
+                            implicitHeight: implicitWidth
+                            buttonRadius: utilities.controlRadius
+                            buttonRadiusPressed: buttonRadius
+                            Accessible.name: Translation.tr(modelData.label)
+                            selected: !!modelData.page && root.island.effectivePage === modelData.page
+                            quiet: !selected
+                            onClicked: {
+                                root.island.pinned = true
+                                if (modelData.kind === "settings") root.island.openSettingsFrom(action)
+                                else root.island.activateNav(modelData.kind)
+                            }
+                            onActiveFocusChanged: if (activeFocus) {
+                                const at = action.mapToItem(rail, 0, 0).x
+                                if (at < strip.contentX) strip.contentX = at
+                                else if (at + width > strip.contentX + strip.width)
+                                    strip.contentX = Math.min(strip.contentWidth - strip.width, at + width - strip.width)
+                            }
+                        }
                     }
                 }
             }
         }
-        IrisIconButton {
-            id: moreButton
-            objectName: "islandDashboardMore"
-            visible: root.auxiliaryEntries.length > 0
-            materialIcon: "more_horiz"
-            selected: moreMenu.active || root.auxiliaryEntries.some(entry => entry.page && entry.page === root.island.effectivePage)
-            Accessible.name: Translation.tr("More actions")
-            tooltip: Accessible.name
-            onClicked: { root.island.pinned = true; moreMenu.requestOpen() }
-        }
-        IrisDesktopMenu {
-            id: moreMenu
-            anchorItem: moreButton
-            opensToward: root.island.bottomEdge ? "up" : "down"
-            model: root.auxiliaryEntries.map(entry => ({
-                text: Translation.tr(entry.label), iconName: entry.glyph,
-                checked: !!entry.page && entry.page === root.island.effectivePage,
-                action: () => root.island.activateNav(entry.kind)
-            }))
-        }
-        IrisIconButton {
-            materialIcon: "settings"
-            Accessible.name: Translation.tr("Settings")
-            tooltip: Accessible.name
-            onClicked: root.island.openSettingsFrom(root)
-        }
     }
-    Connections {
-        target: root.island
-        function onExpandedChanged(): void { if (!root.island.expanded) moreMenu.close() }
-    }
-    Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: IrisStyle.hairline }
 }

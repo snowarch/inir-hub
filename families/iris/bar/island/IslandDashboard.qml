@@ -11,7 +11,8 @@ import qs.modules.iris.components
 import qs.modules.iris.style
 import qs.modules.iris.widgets
 
-// Caelestia's six-part composition, on the Island's existing body and services.
+// The Island’s daybook: a material Bento, with a typographic clock, forecast,
+// calendar and live playback. Each tile uses the same plate/light/ink as Iris.
 Flickable {
     id: root
     required property var island
@@ -22,19 +23,23 @@ Flickable {
             .filter((kind, index, all) => root.kinds.includes(kind) && all.indexOf(kind) === index)
         return chosen
     }
-    readonly property bool wide: width >= Math.round(780 * root.d)
+    readonly property bool wide: width >= Math.round(730 * root.d)
     readonly property bool composed: wide && root.cards.join() === root.kinds.join()
     readonly property var orderedCards: !root.composed && root.cards.join() === root.kinds.join() && root.columns === 2
         ? ["weather", "profile", "clock", "resources", "calendar", "media"] : root.cards
     readonly property int columns: root.composed ? 6 : width >= Math.round(540 * root.d) ? 2 : 1
-    readonly property real gap: Math.round(10 * root.d)
-    readonly property real cardPadding: Math.round(12 * root.d)
+    readonly property real gap: Math.round(8 * root.d)
+    readonly property real cardPadding: Math.round(10 * root.d)
     readonly property real narrowPadding: Math.round(6 * root.d)
-    readonly property real clockWidth: Math.ceil(Math.max(92 * root.d, 3 * IrisStyle.typeTitleLarge + 2 * root.narrowPadding))
-    readonly property real maxHeight: Math.max(160 * root.d, Math.min(540 * root.d,
-        (root.island.targetScreen?.height ?? 900) - 180 * root.d))
+    readonly property real clockWidth: Math.ceil(Math.max(88 * root.d, 3 * IrisStyle.typeTitleLarge + 2 * root.narrowPadding))
+    readonly property real maxHeight: root.island.dashboardViewportHeight ?? Math.max(160 * root.d, Math.min(440 * root.d,
+        (root.island.targetScreen?.height ?? 900) - 226 * root.d))
     readonly property bool active: root.island.expanded && root.island.effectivePage === "desktop"
-    property date selectedDate: DateTime.clock.date
+    property date selectedDate: root.island.dashboardSelectedDate ?? DateTime.clock.date
+    function selectDate(value): void {
+        if (root.island.dashboardSelectedDate !== undefined) root.island.dashboardSelectedDate = value
+        else root.selectedDate = value
+    }
     implicitHeight: Math.min(maxHeight, contentHeight)
     contentHeight: root.cards.length ? board.implicitHeight : Math.round(136 * root.d)
     contentWidth: width
@@ -81,18 +86,25 @@ Flickable {
                     : modelData === "clock" ? root.clockWidth : modelData === "resources" ? 82 * root.d
                     : modelData === "weather" ? 290 * root.d : modelData === "profile" ? 390 * root.d : 340 * root.d
                 Layout.minimumWidth: root.composed && modelData === "clock" ? root.clockWidth
-                    : root.composed && modelData === "media" ? Math.round(200 * root.d) : 0
+                    : root.composed && modelData === "media" ? Math.round(180 * root.d) : 0
                 Layout.maximumWidth: root.composed && modelData === "clock" ? root.clockWidth
-                    : root.composed && modelData === "resources" ? Math.round(88 * root.d)
-                    : root.composed && modelData === "media" ? Math.round(260 * root.d) : Infinity
+                    : root.composed && modelData === "resources" ? Math.round(96 * root.d)
+                    : root.composed && modelData === "media" ? Math.round(220 * root.d) : Infinity
                 implicitHeight: (content.item?.implicitHeight ?? 0) + 2 * root.cardPadding
-                radius: modelData === "media" ? IrisStyle.radiusSheet : IrisStyle.radiusCard
-                color: IrisStyle.fillQuiet
+                radius: IrisStyle.radiusCard
+                color: IrisStyle.islandPlate
+                // The light and edge follow the selected Iris material, rather than a new grey overlay.
+                IrisBodyLight { anchors.fill: parent; radius: card.radius }
+                Loader {
+                    anchors.fill: parent
+                    active: IrisStyle.edgeLit && root.active
+                    sourceComponent: IrisGlassEdge { radius: card.radius }
+                }
                 Loader {
                     id: content
                     anchors.fill: parent
-                    anchors.margins: root.cardPadding
-                    anchors.leftMargin: root.composed && (card.modelData === "clock" || card.modelData === "resources") ? root.narrowPadding : root.cardPadding
+                    anchors.margins: card.modelData === "media" ? 0 : root.cardPadding
+                    anchors.leftMargin: root.composed && (card.modelData === "clock" || card.modelData === "resources") ? root.narrowPadding : card.modelData === "media" ? 0 : root.cardPadding
                     anchors.rightMargin: anchors.leftMargin
                     sourceComponent: card.modelData === "weather" ? weather
                         : card.modelData === "profile" ? profile
@@ -107,38 +119,77 @@ Flickable {
     Component {
         id: weather
         ColumnLayout {
-            spacing: Math.round(6 * root.d)
+            id: sky
+            readonly property bool ready: Weather.enabled && !String(Weather.data?.temp ?? "--").startsWith("--")
+            readonly property string glyph: Weather.enabled ? Icons.getWeatherIcon(Weather.data?.wCode, Weather.isNightNow()) ?? "partly_cloudy_day" : "cloud_off"
+            spacing: Math.round(4 * root.d)
             RowLayout {
                 Layout.fillWidth: true
-                Glyph {
-                    text: Weather.enabled ? Icons.getWeatherIcon(Weather.data?.wCode, Weather.isNightNow()) ?? "partly_cloudy_day" : "cloud_off"
-                    iconSize: IrisStyle.typeTitleLarge * 1.5
-                    color: IrisStyle.accent
+                IrisSquircle {
+                    Layout.preferredWidth: Math.round(26 * root.d)
+                    Layout.preferredHeight: Layout.preferredWidth
+                    tint: IrisStyle.identity.sky
+                    glyph: sky.glyph
+                }
+                IrisText {
+                    Layout.fillWidth: true
+                    text: Weather.enabled && Weather.showVisibleCity ? Weather.visibleCity : Translation.tr("Weather")
+                    role: IrisText.Name
+                    font.weight: IrisStyle.weight(Font.DemiBold)
+                    elide: Text.ElideRight
+                }
+                IrisIconButton {
+                    visible: Weather.enabled
+                    implicitWidth: Math.round(26 * root.d)
+                    implicitHeight: implicitWidth
+                    materialIcon: "arrow_outward"
+                    Accessible.name: Weather.enabled ? Translation.tr("Forecast") : Translation.tr("Set up weather")
+                    onClicked: {
+                        if (Weather.enabled) { root.island.page = "weather"; root.island.pinned = true }
+                        else GlobalStates.openSettingsAt("iris", "sources/Weather")
+                    }
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: Math.round(10 * root.d)
+                IrisNumber {
+                    visible: sky.ready
+                    text: String(Weather.data?.temp ?? "")
+                    pixelSize: Math.round(IrisStyle.typeTitleLarge * 1.5)
+                    weight: IrisStyle.figureWeight
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 0
                     IrisText {
                         Layout.fillWidth: true
-                        text: Weather.enabled ? String(Weather.data?.temp ?? "--") : Translation.tr("Weather")
-                        font.pixelSize: IrisStyle.typeTitleLarge
-                        font.family: IrisStyle.fontNumbers
+                        text: !Weather.enabled ? Translation.tr("Disabled") : sky.ready ? String(Weather.data?.description ?? "") : Translation.tr("Weather")
+                        role: IrisText.Name
+                        elide: Text.ElideRight
                     }
                     IrisText {
+                        visible: sky.ready
                         Layout.fillWidth: true
-                        text: !Weather.enabled ? Translation.tr("Disabled") : Weather.showVisibleCity ? Weather.visibleCity : Translation.tr("Weather")
+                        text: Translation.tr("Feels like %1").arg(Weather.data?.tempFeelsLike ?? "—")
                         role: IrisText.Meta
                         elide: Text.ElideRight
                     }
                 }
-            }
-            IrisButton {
-                Layout.fillWidth: true
-                quiet: true
-                text: Weather.enabled ? Translation.tr("Forecast") : Translation.tr("Set up weather")
-                onClicked: {
-                    if (Weather.enabled) { root.island.page = "weather"; root.island.pinned = true }
-                    else GlobalStates.openSettingsAt("iris", "sources/Weather")
+                IrisChip {
+                    visible: !Weather.enabled
+                    glyph: "settings"
+                    label: Translation.tr("Set up weather")
+                    labelCap: Math.max(0, Math.round(sky.width * 0.48))
+                    onClicked: GlobalStates.openSettingsAt("iris", "sources/Weather")
+                }
+                MaterialSymbol {
+                    visible: sky.ready
+                    text: sky.glyph
+                    fill: 1
+                    iconSize: Math.round(IrisStyle.typeTitleLarge * 1.8)
+                    color: IrisStyle.skyLight(sky.glyph)
                 }
             }
         }
@@ -146,11 +197,11 @@ Flickable {
     Component {
         id: profile
         RowLayout {
-            spacing: Math.round(14 * root.d)
-            FaceAvatar { Layout.preferredWidth: Math.round(64 * root.d); Layout.preferredHeight: Layout.preferredWidth }
+            spacing: Math.round(10 * root.d)
+            FaceAvatar { Layout.preferredWidth: Math.round(52 * root.d); Layout.preferredHeight: Layout.preferredWidth }
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: Math.round(4 * root.d)
+                spacing: Math.round(2 * root.d)
                 IrisText {
                     Layout.fillWidth: true
                     text: SystemInfo.displayName || SystemInfo.username
@@ -165,21 +216,27 @@ Flickable {
                 }
                 RowLayout {
                     IrisIconButton {
+                        quiet: false
+                        implicitWidth: Math.round(26 * root.d)
+                        implicitHeight: implicitWidth
                         materialIcon: "tune"
                         Accessible.name: Translation.tr("Quick controls")
-                        tooltip: Accessible.name
                         onClicked: root.island.activateNav("controls")
                     }
                     IrisIconButton {
+                        quiet: false
+                        implicitWidth: Math.round(26 * root.d)
+                        implicitHeight: implicitWidth
                         materialIcon: "palette"
                         Accessible.name: Translation.tr("Customize dashboard")
-                        tooltip: Accessible.name
                         onClicked: GlobalStates.openSettingsAt("iris", "bar/Dashboard")
                     }
                     IrisIconButton {
+                        quiet: false
+                        implicitWidth: Math.round(26 * root.d)
+                        implicitHeight: implicitWidth
                         materialIcon: "power_settings_new"
                         Accessible.name: Translation.tr("Session")
-                        tooltip: Accessible.name
                         onClicked: { root.island.expanded = false; GlobalStates.sessionOpen = true }
                     }
                 }
@@ -190,48 +247,38 @@ Flickable {
         id: clock
         ColumnLayout {
             id: clockFace
-            readonly property var parts: IrisFaceData.clockParts(DateTime.timeDisplay)
-            spacing: Math.round((root.composed ? 2 : 4) * root.d)
+            spacing: Math.round(4 * root.d)
             Item { Layout.fillHeight: true }
             IrisText {
-                objectName: "dashboardClockHours"
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
-                text: root.composed ? clockFace.parts.hours : DateTime.timeDisplay
-                font.pixelSize: Math.round(IrisStyle.typeTitleLarge * 1.5)
-                font.family: IrisStyle.fontNumbers
-                color: root.composed ? IrisStyle.accent : IrisStyle.text
+                text: Translation.locale.toString(DateTime.clock.date, "ddd")
+                role: IrisText.Meta
                 elide: Text.ElideRight
             }
-            IrisText {
-                objectName: "dashboardClockMinutes"
-                visible: root.composed
+            IrisNumber {
                 Layout.alignment: Qt.AlignHCenter
-                text: "•••"
-                role: IrisText.Meta
-            }
-            IrisText {
-                visible: root.composed
-                Layout.fillWidth: true
-                horizontalAlignment: Text.AlignHCenter
-                text: clockFace.parts.minutes
-                font.pixelSize: Math.round(IrisStyle.typeTitleLarge * 1.5)
-                font.family: IrisStyle.fontNumbers
+                text: Translation.locale.toString(DateTime.clock.date, "d")
+                pixelSize: Math.round(IrisStyle.typeTitleLarge * (root.composed ? 1.6 : 1.2))
                 color: IrisStyle.accent
-                elide: Text.ElideRight
             }
-            IrisText {
-                visible: root.composed && clockFace.parts.period.length > 0
+            Item { Layout.preferredHeight: Math.round(4 * root.d) }
+            IslandStackedClock {
+                visible: root.composed
                 Layout.alignment: Qt.AlignHCenter
-                text: clockFace.parts.period
-                role: IrisText.Meta
+                pixelSize: Math.round(IrisStyle.typeTitleLarge * 1.35)
+                color: IrisStyle.text
+            }
+            IrisClock {
+                visible: !root.composed
+                Layout.alignment: Qt.AlignHCenter
+                pixelSize: Math.round(IrisStyle.typeTitleLarge * 1.4)
             }
             IrisText {
-                Layout.fillWidth: true
-                horizontalAlignment: Text.AlignHCenter
-                text: Translation.locale.toString(DateTime.clock.date, root.composed ? "ddd d" : "dddd d MMMM")
+                visible: root.composed && IrisFaceData.clockParts(DateTime.timeDisplay).period.length > 0
+                Layout.alignment: Qt.AlignHCenter
+                text: IrisFaceData.clockParts(DateTime.timeDisplay).period
                 role: IrisText.Meta
-                elide: Text.ElideRight
             }
             Item { Layout.fillHeight: true }
         }
@@ -239,38 +286,46 @@ Flickable {
     Component {
         id: calendar
         ColumnLayout {
-            spacing: Math.round(6 * root.d)
+            spacing: Math.round(4 * root.d)
             RowLayout {
                 Layout.fillWidth: true
                 IrisIconButton {
+                    implicitWidth: Math.round(26 * root.d)
+                    implicitHeight: implicitWidth
                     materialIcon: "chevron_left"
                     Accessible.name: Translation.tr("Previous month")
-                    onClicked: root.selectedDate = new Date(root.selectedDate.getFullYear(), root.selectedDate.getMonth() - 1, 1)
+                    onClicked: root.selectDate(new Date(root.selectedDate.getFullYear(), root.selectedDate.getMonth() - 1, 1))
                 }
                 IrisButton {
                     Layout.fillWidth: true
+                    implicitHeight: Math.round(28 * root.d)
                     quiet: true
                     text: Translation.locale.toString(root.selectedDate, "MMMM yyyy")
-                    onClicked: root.selectedDate = DateTime.clock.date
+                    Accessible.name: Translation.tr("Calendar") + ": " + text
+                    onClicked: { root.island.page = "calendar"; root.island.pinned = true }
                 }
                 IrisIconButton {
+                    implicitWidth: Math.round(26 * root.d)
+                    implicitHeight: implicitWidth
+                    materialIcon: "today"
+                    Accessible.name: Translation.tr("Today")
+                    onClicked: root.selectDate(DateTime.clock.date)
+                }
+                IrisIconButton {
+                    implicitWidth: Math.round(26 * root.d)
+                    implicitHeight: implicitWidth
                     materialIcon: "chevron_right"
                     Accessible.name: Translation.tr("Next month")
-                    onClicked: root.selectedDate = new Date(root.selectedDate.getFullYear(), root.selectedDate.getMonth() + 1, 1)
+                    onClicked: root.selectDate(new Date(root.selectedDate.getFullYear(), root.selectedDate.getMonth() + 1, 1))
                 }
             }
             IrisMonthGrid {
                 Layout.fillWidth: true
                 selectedDate: root.selectedDate
-                cellHeight: Math.round((root.composed ? 28 : 24) * root.d)
-                onDateSelected: value => root.selectedDate = value
+                cellHeight: Math.round(21 * root.d)
+                onDateSelected: value => root.selectDate(value)
             }
-            IrisButton {
-                Layout.fillWidth: true
-                quiet: true
-                text: Translation.tr("Calendar")
-                onClicked: { root.island.page = "calendar"; root.island.pinned = true }
-            }
+
         }
     }
     Component {
@@ -278,7 +333,7 @@ Flickable {
         GridLayout {
             id: meters
             columns: root.composed ? 1 : 3
-            rowSpacing: Math.round(8 * root.d)
+            rowSpacing: Math.round(5 * root.d)
             columnSpacing: rowSpacing
             ResourceUsageMonitor { target: meters; active: root.active }
             Repeater {
@@ -292,21 +347,25 @@ Flickable {
                         : modelData === "memory" ? Translation.tr("RAM") : Translation.tr("Disk")
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
-                    spacing: Math.round(4 * root.d)
+                    spacing: Math.round(2 * root.d)
                     ProgressRing {
                         Layout.alignment: Qt.AlignHCenter
-                        Layout.preferredWidth: Math.round(44 * root.d)
+                        Layout.preferredWidth: Math.round(38 * root.d)
                         Layout.preferredHeight: Layout.preferredWidth
                         progress: meter.value
-                        tint: IrisStyle.accent
+                        tint: meter.value >= 0.85 ? IrisStyle.danger : IrisStyle.accent
+                        stroke: Math.max(2, Math.round(3 * root.d))
                         IrisText {
                             anchors.centerIn: parent
-                            text: Math.round(meter.value * 100)
+                            text: Math.round(meter.value * 100) + "%"
                             font.pixelSize: IrisStyle.typeFootnote
                             font.family: IrisStyle.fontNumbers
+                            font.weight: IrisStyle.weight(Font.DemiBold)
+                            font.features: ({ "tnum": 1 })
                         }
                     }
                     IrisText { Layout.alignment: Qt.AlignHCenter; text: meter.label; role: IrisText.Meta }
+                    TapHandler { cursorShape: Qt.PointingHandCursor; onTapped: { root.island.page = "vitals"; root.island.pinned = true } }
                 }
             }
         }
@@ -314,19 +373,34 @@ Flickable {
     Component {
         id: media
         Item {
-            implicitHeight: player.implicitHeight
+            id: mediaTile
+            implicitHeight: player.implicitHeight + 2 * root.cardPadding
+            readonly property bool artwork: root.active && (Config.options?.iris?.player?.artworkBackground ?? true)
+                && player.hasPlayer && player.playback.displayedArtFilePath.length > 0
+            Loader {
+                anchors.fill: parent
+                active: mediaTile.artwork
+                sourceComponent: IrisMediaBackdrop {
+                    source: player.playback.displayedArtFilePath
+                    radius: IrisStyle.radiusCard
+                    strength: 0.72
+                }
+            }
             IrisMediaCard {
                 id: player
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.margins: root.cardPadding
                 height: implicitHeight
                 active: root.active
                 portrait: true
                 contentPadding: 0
                 showBackground: false
                 showPlayers: false
+                overMedia: mediaTile.artwork && !IrisStyle.light
             }
         }
     }
-    ScrollBar.vertical: IrisScrollBar {}
+    ScrollBar.vertical: IrisScrollBar { showWhileActive: true }
 }

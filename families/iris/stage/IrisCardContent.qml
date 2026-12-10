@@ -27,6 +27,8 @@ Item {
     property string kind: ""
     property string screenName: ""
     property bool contentActive: true
+    property date initialCalendarDate: DateTime.clock.date
+    signal calendarDateSelected(date value)
     readonly property real d: IrisStyle.density
     // The card's body (IrisStage sets both): every plate on its edge rounds by what the inset leaves of the body's corner,
     // so the band between them is as wide round the curve as along the sides (DI29).
@@ -308,7 +310,11 @@ Item {
     }
     Component {
         id: calendarCard
-        SectionCard { kind: "calendar" }
+        SectionCard {
+            kind: "calendar"
+            initialCalendarDate: root.initialCalendarDate
+            onCalendarDateSelected: value => root.calendarDateSelected(value)
+        }
     }
     Component {
         id: soundCard
