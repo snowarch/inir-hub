@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Effects
 import QtQuick.Layouts
 import QtQuick.Shapes
 import Quickshell
@@ -20,6 +21,12 @@ Item {
     id: part
     visible: false
     readonly property var wizard: WelcomeHost.wizard
+
+    component PageMask: MultiEffect {
+        maskEnabled: true
+        maskThresholdMin: 0.5
+        maskSpreadAtMin: 1
+    }
 
     readonly property color welcomeSurfaceRaised: IrisStyle.surface
     readonly property color welcomeSurfaceHigh: IrisStyle.surfaceHigh
@@ -161,22 +168,22 @@ Item {
     Component {
         id: startPage
         Item {
-            IrisWelcomeStart { id: page; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom }
-            ScrollEdgeFade { target: page; visible: page.contentHeight > page.height }
+            IrisWelcomeStart { id: page; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom; layer.enabled: startEdge.active; layer.effect: PageMask { maskSource: startEdge.mask } }
+            Iris.IrisScrollEdge { id: startEdge; flick: page; anchors.fill: page; blurs: false }
         }
     }
     Component {
         id: appearancePage
         Item {
-            IrisWelcomeAppearance { id: page; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom }
-            ScrollEdgeFade { target: page; visible: page.contentHeight > page.height }
+            IrisWelcomeAppearance { id: page; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom; layer.enabled: appearanceEdge.active; layer.effect: PageMask { maskSource: appearanceEdge.mask } }
+            Iris.IrisScrollEdge { id: appearanceEdge; flick: page; anchors.fill: page; blurs: false }
         }
     }
     Component {
         id: layoutPage
         Item {
-            IrisWelcomeLayout { id: page; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom }
-            ScrollEdgeFade { target: page; visible: page.contentHeight > page.height }
+            IrisWelcomeLayout { id: page; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom; layer.enabled: layoutEdge.active; layer.effect: PageMask { maskSource: layoutEdge.mask } }
+            Iris.IrisScrollEdge { id: layoutEdge; flick: page; anchors.fill: page; blurs: false }
         }
     }
 
