@@ -112,6 +112,7 @@ Rectangle {
     Component {
         id: eventsWidgetComponent
         EventsWidget {
+            showExpandButton: true
             anchors.fill: parent
             anchors.margins: 5
             onOpenEventsDialog: (editEvent) => root.openEventsDialog(editEvent)

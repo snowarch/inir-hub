@@ -14,6 +14,7 @@ Item {
     // Signal to open external EventsDialog
     signal openEventsDialog(var editEvent)
     signal requestExpand()
+    property bool showExpandButton: false
     
     property int fabSize: 48
     property int fabMargins: 14
@@ -149,6 +150,7 @@ Item {
             }
 
             RippleButton {
+                visible: root.showExpandButton
                 implicitWidth: 32
                 implicitHeight: 32
                 buttonRadius: Appearance.editorialEverywhere ? Appearance.rounding.small : Appearance.rounding.full
