@@ -6,7 +6,6 @@ layout(std140,binding=0) uniform buf {
     float qt_Opacity;
     vec4 geometry; // size, cover
     vec4 interaction; // pointer, presence, reach
-    vec4 qt_SubRect_picture;
 };
 layout(binding=1) uniform sampler2D picture;
 
@@ -17,7 +16,7 @@ float hash(vec2 p) {
 }
 vec4 art(vec2 uv,float lod) {
     vec2 t=clamp((uv-.5)*geometry.zw+.5,vec2(0),vec2(1));
-    return textureLod(picture,qt_SubRect_picture.xy+t*qt_SubRect_picture.zw,lod);
+    return textureLod(picture,t,lod);
 }
 void main() {
     vec2 uv=qt_TexCoord0;
@@ -28,13 +27,13 @@ void main() {
     float reach=max(1.,interaction.w);
     float field=interaction.z*exp(-dot(d,d)/(reach*reach)*1.65);
     if(field<.008) {
-        fragColor=original*qt_Opacity;
+        fragColor=vec4(0.);
         return;
     }
 
     // A print of the original, not a fluid warp. Detail breaks into a fine
     // stochastic halftone over a low-frequency optical veil.
-    float pitch=clamp(min(size.x,size.y)*.014,3.4,5.3);
+    float pitch=clamp(min(size.x,size.y)*.012,2.6,4.6);
     vec2 cell=floor(px/pitch);
     vec2 f=fract(px/pitch)-.5;
     float seed=hash(cell);
@@ -45,7 +44,7 @@ void main() {
     float breakup=field*(.56+.24*clamp(edge*2.5,0.,1.));
     float release=smoothstep(1.-breakup-.05,1.-breakup+.06,seed)*field;
     vec4 veil=art(uv,3.4);
-    vec3 quiet=mix(original.rgb,veil.rgb,field*.28);
+    vec3 quiet=mix(original.rgb,veil.rgb,field*.40);
     float hole=1.-smoothstep(.17,.55,length(f-jitter*.10));
     vec3 under=mix(quiet,veil.rgb*.79,release*hole*.86);
 
@@ -58,10 +57,14 @@ void main() {
     float r=mix(.12,.32,seed2);
     float grain=1.-smoothstep(.47,.90,seed);
     float spot=1.-smoothstep(r*.60,r+.12,length(f-jitter*.17));
-    float dust=spot*grain*field*(.45+.55*lum);
+    float dust=spot*grain*field*(.55+.65*lum);
     vec3 ink=mix(fragment,fragment*1.15+vec3(.05),.32);
     vec3 c=mix(under,ink,dust*.83);
     float glow=(1.-smoothstep(.16,.60,length(f-jitter*.17)))*grain*field*lum*.06;
     c=clamp(c+fragment*glow,0.,1.);
-    fragColor=vec4(c,original.a)*qt_Opacity;
+    // A missing or not-yet-uploaded texture cannot cover the real image.
+    // The unmodified image remains beneath this local premultiplied overlay.
+    float energy=max(max(length(original.rgb),length(veil.rgb)),length(fragment));
+    float alpha=smoothstep(.008,.18,field)*original.a*smoothstep(0.,.025,energy);
+    fragColor=vec4(c*alpha,alpha)*qt_Opacity;
 }
