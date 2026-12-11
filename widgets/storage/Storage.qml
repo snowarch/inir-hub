@@ -60,19 +60,26 @@ AbstractBackgroundWidget {
 
     Process {
         id: reader
-        command: ["sh", "-c", "LC_ALL=C df -B1 --output=source,fstype,size,used,avail,target 2>/dev/null; echo '@@'; lsblk -rno PATH,LABEL 2>/dev/null"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const parts = String(this.text).split("@@")
-                root.failed = String(parts[0] ?? "").trim().length === 0
-                const drives = Logic.drivesOf(parts[0] ?? "", Logic.labelsOf(parts[1] ?? ""))
-                const key = Logic.keyOf(drives)
-                if (key !== root._key) {
-                    root._key = key
-                    root.drives = drives
-                }
-                root.read = true
+        command: ["df", "-B1", "--output=source,fstype,size,used,avail,target"]
+        environment: ({ LC_ALL: "C" })
+        stdout: StdioCollector { id: dfOutput }
+        onExited: labelsReader.running = true
+    }
+    Process {
+        id: labelsReader
+        command: ["lsblk", "-rno", "PATH,LABEL"]
+        environment: ({ LC_ALL: "C" })
+        stdout: StdioCollector { id: labelsOutput }
+        onExited: {
+            const df = String(dfOutput.text ?? "")
+            root.failed = df.trim().length === 0
+            const drives = Logic.drivesOf(df, Logic.labelsOf(labelsOutput.text ?? ""))
+            const key = Logic.keyOf(drives)
+            if (key !== root._key) {
+                root._key = key
+                root.drives = drives
             }
+            root.read = true
         }
     }
     Timer {
@@ -80,7 +87,7 @@ AbstractBackgroundWidget {
         repeat: true
         triggeredOnStart: true
         running: root.sampling
-        onTriggered: if (!reader.running) reader.running = true
+        onTriggered: if (!reader.running && !labelsReader.running) reader.running = true
     }
 
     // The words every face shares.
