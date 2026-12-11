@@ -76,7 +76,7 @@ ClippingRectangle {
         title: Translation.tr("Profile picture")
         nameFilters: [Translation.tr("Images") + " (*.png *.jpg *.jpeg *.webp *.bmp *.avif)"]
         onAccepted: {
-            setAvatar.command = [Quickshell.shellPath("scripts/accounts/set-avatar.sh"), FileUtils.trimFileProtocol(String(selectedFile))]
+            setAvatar.command = [Directories.inir, "__set-avatar", FileUtils.trimFileProtocol(String(selectedFile))]
             setAvatar.running = true
         }
     }

@@ -49,7 +49,7 @@ ContentPage {
 
     Process {
         id: setProfileAvatarProcess
-        command: [Quickshell.shellPath("scripts/accounts/set-avatar.sh"), root.pendingProfileAvatarPath]
+        command: [Directories.inir, "__set-avatar", root.pendingProfileAvatarPath]
         onExited: exitCode => {
             if (exitCode === 0)
                 Directories.userAvatarRevision++
