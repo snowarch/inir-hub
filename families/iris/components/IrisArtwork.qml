@@ -51,13 +51,9 @@ Item {
         anchors.fill: parent
         active: root.breaks && cover.painted
         sourceComponent: ImageDust {
-            id: dust
             source: cover
             motion: IrisStyle.motionEnabled
             radius: root.radius
-            responding: hover.hovered
-            pointer: Qt.point(hover.point.position.x / Math.max(1, dust.width), hover.point.position.y / Math.max(1, dust.height))
-            HoverHandler { id: hover }
         }
     }
     // No cover on screen shows the stand-in: a first cover loading (or never arriving) left an empty disc (11-02). A cover
