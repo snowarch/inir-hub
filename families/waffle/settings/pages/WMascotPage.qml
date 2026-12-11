@@ -640,7 +640,7 @@ WSettingsPage {
                     onClicked: {
                         switch (actionBtn.modelData.action) {
                         case "reload":
-                            Quickshell.execDetached(["bash", Quickshell.shellPath("scripts/restart-shell.sh")])
+                            Quickshell.execDetached([Directories.inir, "restart", "-c", Directories.shellRootPath])
                             break
                         case "config":
                             Qt.openUrlExternally(Directories.shellConfigPath)

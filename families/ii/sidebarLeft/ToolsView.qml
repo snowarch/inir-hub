@@ -298,7 +298,7 @@ Item {
                 ActionButton {
                     btnIcon: "restart_alt"
                     label: Translation.tr("Restart shell")
-                    onClicked: Quickshell.execDetached(["bash", Quickshell.shellPath("scripts/restart-shell.sh")])
+                    onClicked: Quickshell.execDetached([Directories.inir, "restart", "-c", Directories.shellRootPath])
                 }
                 ActionButton {
                     btnIcon: "lock"

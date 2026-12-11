@@ -300,7 +300,7 @@ ColumnLayout {
             glyph: "stop"
             Accessible.name: Translation.tr("Stop")
             onClicked: {
-                Quickshell.execDetached((Directories.recordCommand ?? [Directories.recordScriptPath]).concat(["--stop"]))
+                Quickshell.execDetached(Directories.recordCommand.concat(["--stop"]))
                 RecorderStatus.scheduleQuickCheck()
             }
         }
