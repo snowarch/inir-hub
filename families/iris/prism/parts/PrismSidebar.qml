@@ -332,7 +332,7 @@ Item {
                                                 Accessible.role: Accessible.Link
                                                 Accessible.name: Translation.tr(part.modelData)
                                                 Accessible.onPressAction: root.pickGroup(part.modelData)
-                                                activeFocusOnTab: parts.open
+                                                activeFocusOnTab: activeFocus || parts.open
                                                 onActiveFocusChanged: if (activeFocus) { revealLater.stop(); root.reveal(part, 0) }
                                                 Keys.onReturnPressed: root.pickGroup(part.modelData)
                                                 Keys.onSpacePressed: root.pickGroup(part.modelData)

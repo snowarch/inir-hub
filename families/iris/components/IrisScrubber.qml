@@ -34,7 +34,7 @@ Item {
     property string voice: ""
     // What a voiced skin prints the value from (Folio's ruler, Console's dots): the row's own numbers.
     property var range: null
-    activeFocusOnTab: root.seekable
+    activeFocusOnTab: activeFocus || root.seekable
 
     property real dragValue: -1
     readonly property bool dragging: pointer.pressed

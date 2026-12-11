@@ -31,7 +31,7 @@ Item {
     }
 
     implicitHeight: Looks.dp(6)
-    activeFocusOnTab: root.seekable
+    activeFocusOnTab: activeFocus || root.seekable
     Accessible.role: root.seekable ? Accessible.Slider : Accessible.ProgressBar
     Accessible.name: root.name
     Keys.onLeftPressed: if (root.seekable) root.picked(Math.max(0, Math.min(1, root.shown - 0.05)))

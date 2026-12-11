@@ -51,7 +51,7 @@ Flow {
 
             function choose(): void { if (root.picks) CompositorConfig.applyDisplay("screen", tile.modelData.name) }
 
-            activeFocusOnTab: root.picks
+            activeFocusOnTab: activeFocus || root.picks
             Accessible.role: root.picks ? Accessible.RadioButton : Accessible.StaticText
             Accessible.name: [CompositorConfig.screenName(tile.modelData), tile.details].filter(part => part.length > 0).join(", ")
             Accessible.checkable: root.picks

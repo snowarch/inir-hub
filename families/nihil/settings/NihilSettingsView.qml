@@ -444,7 +444,7 @@ Item {
                         height: NihilStyle.s(side.compact ? 34 : 40)
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        activeFocusOnTab: entry.here
+                        activeFocusOnTab: activeFocus || entry.here
                         Accessible.role: Accessible.PageTab
                         Accessible.name: Translation.tr(entry.modelData.title)
                         Accessible.selected: entry.here

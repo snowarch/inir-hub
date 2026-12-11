@@ -86,7 +86,7 @@ ColumnLayout {
                 kind: "subtle"
                 radius: Lattice.radiusCard
                 tip: tile.entry?.name ?? tile.modelData
-                activeFocusOnTab: tile.index === pins.currentIndex
+                activeFocusOnTab: activeFocus || tile.index === pins.currentIndex
                 onClicked: { pins.currentIndex = tile.index; root.launch(tile.modelData) }
                 onContextRequested: { appMenu.appId = tile.modelData; appMenu.popupFrom(tile) }
                 Keys.onLeftPressed: pins.focusIndex(tile.index - 1)

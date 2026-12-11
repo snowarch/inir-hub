@@ -31,7 +31,7 @@ Item {
     }
 
     implicitHeight: NihilStyle.s(6)
-    activeFocusOnTab: root.seekable
+    activeFocusOnTab: activeFocus || root.seekable
     Accessible.role: root.seekable ? Accessible.Slider : Accessible.ProgressBar
     Accessible.name: root.name
     Keys.onLeftPressed: if (root.seekable) root.picked(NihilStyle.clamp(root.shown - 0.05, 0, 1))

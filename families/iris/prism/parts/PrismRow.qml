@@ -192,7 +192,7 @@ Item {
             Accessible.role: Accessible.Link
             Accessible.name: Translation.tr("Open %1").arg(Translation.tr(root.row.label))
             Accessible.onPressAction: root.openRequested()
-            activeFocusOnTab: root.searchResults
+            activeFocusOnTab: activeFocus || root.searchResults
             Keys.onReturnPressed: root.openRequested()
             Keys.onSpacePressed: root.openRequested()
             onClicked: root.openRequested()

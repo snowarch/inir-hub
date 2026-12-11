@@ -197,7 +197,7 @@ Rectangle {
             height: root.height - 2 * root.inset
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            activeFocusOnTab: segment.selected || (root.selectedIndex < 0 && segment.index === 0)
+            activeFocusOnTab: activeFocus || segment.selected || (root.selectedIndex < 0 && segment.index === 0)
             Accessible.role: Accessible.RadioButton
             Accessible.name: (root.accessibleName.length > 0 ? root.accessibleName + ": " : "") + Translation.tr(String(segment.modelData.label ?? ""))
             Accessible.checked: segment.selected

@@ -21,7 +21,7 @@ Item {
     implicitWidth: NihilStyle.s(208)
     implicitHeight: implicitWidth
     readonly property bool small: root.width < NihilStyle.s(140)
-    activeFocusOnTab: root.handled
+    activeFocusOnTab: activeFocus || root.handled
     Accessible.role: root.handled ? Accessible.Dial : Accessible.ProgressBar
     Accessible.name: root.word
 

@@ -83,7 +83,7 @@ Item {
                 x: segments.starts[index] * segments.scaleX
                 width: segments.widths[index] * segments.scaleX
                 height: segments.height
-                activeFocusOnTab: index === root.chosen || (root.chosen < 0 && index === 0)
+                activeFocusOnTab: activeFocus || index === root.chosen || (root.chosen < 0 && index === 0)
                 Accessible.role: Accessible.RadioButton
                 Accessible.name: modelData
                 Accessible.checked: index === root.chosen
@@ -143,7 +143,7 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        activeFocusOnTab: root.folded && root.visible
+        activeFocusOnTab: activeFocus || root.folded && root.visible
         Accessible.role: Accessible.ComboBox
         Accessible.name: foldName.text
         Keys.onSpacePressed: root.toggleOpen()

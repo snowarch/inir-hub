@@ -75,7 +75,7 @@ Item {
             font.pixelSize: PrismTheme.small
             font.weight: root.changed ? Font.Bold : Font.Normal
             font.underline: root.changed && (restoreHover.hovered || activeFocus)
-            activeFocusOnTab: root.changed
+            activeFocusOnTab: activeFocus || root.changed
             Accessible.role: root.changed ? Accessible.Button : Accessible.StaticText
             Accessible.name: root.changed ? Translation.tr("Revert") + " · " + root.label : text
             Accessible.onPressAction: if (root.changed) root.restore()

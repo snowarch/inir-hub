@@ -26,7 +26,7 @@ Item {
 
     signal clicked()
 
-    activeFocusOnTab: root.clickable
+    activeFocusOnTab: activeFocus || root.clickable
     Accessible.role: root.clickable ? Accessible.Button : Accessible.NoRole
     Accessible.name: root.clickable ? root.label : ""
     Accessible.onPressAction: if (root.clickable) root.clicked()

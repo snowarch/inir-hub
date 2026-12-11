@@ -46,7 +46,7 @@ FocusScope {
                         tone: "transparent"
                         Accessible.role: Accessible.PageTab
                         Accessible.selected: highlighted
-                        activeFocusOnTab: highlighted
+                        activeFocusOnTab: activeFocus || highlighted
                         onClicked: root.selected(modelData.id)
                         Keys.onLeftPressed: root.step(-1)
                         Keys.onRightPressed: root.step(1)

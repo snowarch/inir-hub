@@ -79,7 +79,7 @@ FocusScope {
                 emphasized: day.today
                 buttonRadius: IrisStyle.capsule(root.cellHeight)
                 buttonRadiusPressed: buttonRadius
-                activeFocusOnTab: day.selected
+                activeFocusOnTab: activeFocus || day.selected
                 Accessible.name: Translation.locale.toString(day.date, "dddd, d MMMM yyyy")
                 onClicked: root.dateSelected(day.date)
                 IrisText {

@@ -19,7 +19,7 @@ MouseArea {
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     opacity: root.usable ? 1 : 0.4
-    activeFocusOnTab: root.usable
+    activeFocusOnTab: activeFocus || root.usable
     Keys.onSpacePressed: root.tapped()
     Keys.onReturnPressed: root.tapped()
     Accessible.role: Accessible.Button

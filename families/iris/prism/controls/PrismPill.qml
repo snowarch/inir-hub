@@ -21,8 +21,9 @@ Item {
 
     implicitHeight: PrismTheme.dp(34)
     implicitWidth: row.implicitWidth + PrismTheme.dp(root.glyph.length > 0 ? 30 : 36)
+    enabled: root.enabled_
     opacity: root.enabled_ ? 1 : 0.38
-    activeFocusOnTab: root.enabled_ && root.visible
+    activeFocusOnTab: root.enabled && root.visible
     Accessible.role: Accessible.Button
     Accessible.name: root.text
     Keys.onSpacePressed: root.clicked()
@@ -77,7 +78,6 @@ Item {
         id: area
         anchors.fill: parent
         hoverEnabled: true
-        enabled: root.enabled_
         cursorShape: Qt.PointingHandCursor
         onClicked: root.clicked()
     }

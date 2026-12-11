@@ -32,7 +32,7 @@ Item {
 
     implicitWidth: NihilStyle.s(220)
     implicitHeight: NihilStyle.s(20)
-    activeFocusOnTab: root.handled && root.enabled
+    activeFocusOnTab: activeFocus || root.handled && root.enabled
     Accessible.role: root.handled ? Accessible.Slider : Accessible.ProgressBar
     Accessible.name: root.name
 

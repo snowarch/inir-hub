@@ -25,7 +25,7 @@ MouseArea {
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     opacity: root.usable ? 1 : 0.45
-    activeFocusOnTab: root.usable
+    activeFocusOnTab: activeFocus || root.usable
     Keys.onSpacePressed: root.tapped()
     Keys.onReturnPressed: root.tapped()
     // Right is the arrow at the end.

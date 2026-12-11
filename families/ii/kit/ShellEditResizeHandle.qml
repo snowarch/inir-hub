@@ -23,7 +23,7 @@ Item {
 
     visible: root.active
     enabled: root.active
-    activeFocusOnTab: root.active
+    activeFocusOnTab: activeFocus || root.active
 
     Accessible.role: Accessible.Slider
     Accessible.name: qsTr("Resize shell surface")
