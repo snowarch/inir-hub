@@ -18,6 +18,9 @@ Item {
     Accessible.checkable: true
     Accessible.checked: root.checked
     Accessible.name: root.checked ? Translation.tr("On") : Translation.tr("Off")
+    activeFocusOnTab: root.enabled && root.visible
+    Keys.onSpacePressed: root.toggled(!root.checked)
+    Keys.onReturnPressed: root.toggled(!root.checked)
 
     Rectangle {
         anchors.fill: parent
@@ -37,6 +40,15 @@ Item {
         Behavior on x { NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic } }
         Behavior on color { ColorAnimation { duration: PrismTheme.ms(180); easing.type: Easing.OutCubic } }
         Behavior on scale { NumberAnimation { duration: PrismTheme.ms(90); easing.type: Easing.OutCubic } }
+    }
+    Rectangle {
+        visible: root.activeFocus
+        anchors.fill: parent
+        anchors.margins: -PrismTheme.dp(3)
+        radius: height / 2
+        color: "transparent"
+        border.width: Math.max(1, PrismTheme.dp(1.5))
+        border.color: PrismTheme.ink
     }
     MouseArea {
         id: area

@@ -28,6 +28,13 @@ Item {
     readonly property bool folded: root.choices.length > root.most || root.wanted > root.room
     readonly property int chosen: root.choices.findIndex(choice => PrismModel.same(choice.value, root.current))
 
+    function step(from: int, by: int): void {
+        const to = from + by
+        if (to < 0 || to >= root.choices.length) return
+        root.picked(root.choices[to].value)
+        names.itemAt(to)?.forceActiveFocus(Qt.TabFocusReason)
+    }
+
     implicitHeight: PrismTheme.dp(30)
     implicitWidth: root.folded ? foldRow.implicitWidth + PrismTheme.dp(24) : root.wanted
 
@@ -68,6 +75,7 @@ Item {
             Behavior on width { NumberAnimation { duration: PrismTheme.ms(240); easing.type: Easing.OutCubic } }
         }
         Repeater {
+            id: names
             model: root.folded ? [] : root.names
             delegate: Item {
                 required property int index
@@ -75,6 +83,22 @@ Item {
                 x: segments.starts[index] * segments.scaleX
                 width: segments.widths[index] * segments.scaleX
                 height: segments.height
+                activeFocusOnTab: index === root.chosen || (root.chosen < 0 && index === 0)
+                Accessible.role: Accessible.RadioButton
+                Accessible.name: modelData
+                Accessible.checked: index === root.chosen
+                Keys.onSpacePressed: root.picked(root.choices[index].value)
+                Keys.onReturnPressed: root.picked(root.choices[index].value)
+                Keys.onLeftPressed: root.step(index, -1)
+                Keys.onRightPressed: root.step(index, 1)
+                Rectangle {
+                    visible: parent.activeFocus
+                    anchors.fill: parent
+                    radius: height / 2
+                    color: "transparent"
+                    border.width: PrismTheme.dp(2)
+                    border.color: PrismTheme.accent
+                }
                 PrismText {
                     anchors.centerIn: parent
                     text: parent.modelData
@@ -100,6 +124,7 @@ Item {
         anchors.centerIn: parent
         spacing: PrismTheme.dp(6)
         PrismText {
+            id: foldName
             anchors.verticalCenter: parent.verticalCenter
             text: root.chosen >= 0 ? root.names[root.chosen] : String(root.current ?? "")
             font.pixelSize: PrismTheme.small
@@ -118,6 +143,19 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
+        activeFocusOnTab: root.folded && root.visible
+        Accessible.role: Accessible.ComboBox
+        Accessible.name: foldName.text
+        Keys.onSpacePressed: root.toggleOpen()
+        Keys.onReturnPressed: root.toggleOpen()
         onClicked: root.toggleOpen()
+        Rectangle {
+            visible: foldArea.activeFocus
+            anchors.fill: parent
+            radius: height / 2
+            color: "transparent"
+            border.width: PrismTheme.dp(2)
+            border.color: PrismTheme.accent
+        }
     }
 }

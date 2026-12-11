@@ -70,6 +70,7 @@ Item {
         font.family: PrismTheme.fontMain
         font.pixelSize: root.textSize
         clip: true
+        activeFocusOnTab: true
         text: root.text
         onAccepted: { root.entered(text); root.committed(text); focus = false }
         onActiveFocusChanged: if (!activeFocus && text !== root.text) root.committed(text)

@@ -166,6 +166,7 @@ Item {
     // warms with the accent a moment, so the eye lands on it.
     function markGroup(title: string): void {
         root.held = title
+        root.land(shelf.boxOf(title))
         root.showGroup(title)
         shelf.boxOf(title)?.flash()
         readLater.restart()
@@ -186,6 +187,18 @@ Item {
         glider.start()
     }
     NumberAnimation { id: glider; target: centre; property: "contentY"; duration: PrismTheme.ms(360); easing.type: Easing.OutCubic }
+    readonly property Item keyed: root.Window.activeFocusItem
+    onKeyedChanged: root.reveal(root.keyed)
+    function reveal(item: Item): void {
+        if (!item || !centre.visible || centre.moving) return
+        let up = item
+        while (up && up !== content) up = up.parent
+        if (!up) return
+        const y = item.mapToItem(content, 0, 0).y + content.y
+        const pad = PrismTheme.dp(24)
+        if (y - pad < centre.contentY + centreEdge.reach) root.glide(y - pad - centreEdge.reach)
+        else if (y + item.height + pad > centre.contentY + centre.height) root.glide(y + item.height + pad - centre.height)
+    }
     function cancelAim(): void {
         glider.stop()
         aimLater.stop()
@@ -238,9 +251,20 @@ Item {
     function takeFirstHit(): void {
         if (PrismState.query.trim().length === 0) return
         const places = PrismModel.places(PrismState.query)
+        root.keyLand = places.length === 0 || String(places[0].group ?? "").length > 0
         if (places.length > 0) { root.openPlace(places[0]); return }
         const hits = PrismModel.search(PrismState.query)
         if (hits.length > 0) root.reach(hits[0])
+    }
+    property bool keyLand: false
+    function land(item: Item): void {
+        if (!root.keyLand) return
+        root.keyLand = false
+        if (!item) return
+        const next = item.nextItemInFocusChain(true)
+        let up = next
+        while (up && up !== item) up = up.parent
+        if (up) next.forceActiveFocus(Qt.TabFocusReason)
     }
     // Reach a row: its page, the row scrolled into view and lit once.
     function reach(row: var): void {
@@ -263,6 +287,7 @@ Item {
         interval: 60
         onTriggered: {
             root.placeRow()
+            root.land(root.findRow(content, root.flashPath))
             flashOff.restart()
         }
     }
@@ -287,7 +312,10 @@ Item {
     Timer {
         id: groupLater
         interval: 40
-        onTriggered: if (root.flashPath.length === 0 && root.group.length > 0) root.markGroup(root.group)
+        onTriggered: {
+            if (root.flashPath.length === 0 && root.group.length > 0) root.markGroup(root.group)
+            root.keyLand = false
+        }
     }
 
     readonly property bool watching: root.active && root.visible
@@ -303,6 +331,7 @@ Item {
             reachLater.stop()
             flashOff.stop()
             root.flashPath = ""
+            root.keyLand = false
         }
     }
     Component.onCompleted: PrismModel.watching = root.watching
