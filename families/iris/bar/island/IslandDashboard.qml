@@ -357,7 +357,7 @@ Item {
                         Layout.preferredWidth: 1
                         Layout.minimumWidth: Math.round(44 * root.d)
                         Layout.maximumWidth: Infinity
-                        spacing: Math.round(3 * root.d)
+                        spacing: Math.round(4 * root.d)
                         ProgressRing {
                             Layout.alignment: Qt.AlignHCenter
                             Layout.preferredWidth: Math.round(44 * root.d)
