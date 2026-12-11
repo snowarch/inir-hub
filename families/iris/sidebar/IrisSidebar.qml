@@ -185,7 +185,7 @@ PanelWindow {
         }
         open: root.open
         hazed: !(root.notch && IrisFrame.framed) && height >= 160 * root.d
-        light: root.notch && IrisFrame.framed ? "transparent" : IrisStyle.surfaceLight("panels", IrisStyle.wallpaperLight)
+        light: root.notch ? "transparent" : IrisStyle.surfaceLight("panels", IrisStyle.wallpaperLight)
         lightFrom: root.left ? "left" : "right"
         contentScaleFrom: 1
         contentFadeStart: 0
