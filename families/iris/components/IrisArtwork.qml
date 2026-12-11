@@ -14,6 +14,7 @@ Item {
     property bool circular: false
     property real radius: circular ? width / 2 : Math.min(IrisStyle.tileRadius(width), IrisStyle.radiusTile)
     property real decodeSize: 0
+    property bool breaks: false
     implicitWidth: 64 * IrisStyle.density
     implicitHeight: implicitWidth
     IrisImage {
@@ -45,6 +46,19 @@ Item {
         maskThresholdMin: 0.5
         maskSpreadAtMin: 1
         visible: cover.painted
+    }
+    Loader {
+        anchors.fill: parent
+        active: root.breaks && cover.painted
+        sourceComponent: ImageDust {
+            id: dust
+            source: cover
+            motion: IrisStyle.motionEnabled
+            radius: root.radius
+            responding: hover.hovered
+            pointer: Qt.point(hover.point.position.x / Math.max(1, dust.width), hover.point.position.y / Math.max(1, dust.height))
+            HoverHandler { id: hover }
+        }
     }
     // No cover on screen shows the stand-in: a first cover loading (or never arriving) left an empty disc (11-02). A cover
     // being replaced keeps the old one until the new one is decoded.

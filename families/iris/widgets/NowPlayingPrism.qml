@@ -243,6 +243,7 @@ Item {
             source: view.cover
             circular: false
             radius: view.pick(7, 7, 8)
+            breaks: true
         }
         Rectangle {
             anchors.fill: parent
