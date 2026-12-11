@@ -1,0 +1,4 @@
+module qs.modules.arawato.state
+singleton ArawatoState 1.0 ArawatoState.qml
+singleton ArawatoMetrics 1.0 ArawatoMetrics.qml
+ArawatoVerbs 1.0 ArawatoVerbs.qml

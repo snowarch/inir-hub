@@ -1,0 +1,5 @@
+module qs.modules.arawato.wallpaper
+ArawatoWallpaperSelector 1.0 ArawatoWallpaperSelector.qml
+WallpaperReelView 1.0 WallpaperReelView.qml
+WallpaperGalleryView 1.0 WallpaperGalleryView.qml
+WallpaperGridView 1.0 WallpaperGridView.qml

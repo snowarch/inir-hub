@@ -1,0 +1,2 @@
+module qs.modules.arawato.style
+singleton ArawatoStyle 1.0 ArawatoStyle.qml

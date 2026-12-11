@@ -1,0 +1,11 @@
+module qs.modules.arawato.bar.segments
+AppsStuffSegment 1.0 AppsStuffSegment.qml
+BatSegment 1.0 BatSegment.qml
+DockSegment 1.0 DockSegment.qml
+HourSegment 1.0 HourSegment.qml
+MainMenuSegment 1.0 MainMenuSegment.qml
+MusicSegment 1.0 MusicSegment.qml
+NotesSegment 1.0 NotesSegment.qml
+PlaceholderSegment 1.0 PlaceholderSegment.qml
+RamSegment 1.0 RamSegment.qml
+WorkspacesSegment 1.0 WorkspacesSegment.qml

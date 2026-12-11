@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schema/hub.schema.json",
+  "version": "0.1.0",
+  "summary": "Chevron bars that fold open and a two-panel TUI core, in carbon and crimson",
+  "description": "Cyber-TUI chevron bars, a TUI launcher, and docked cards built on lightweight QML primitives for low-resource Wayland setups.",
+  "authors": [
+    "Imperiumjervi"
+  ],
+  "license": "MIT",
+  "tags": [
+    "family",
+    "tui",
+    "terminal",
+    "launcher",
+    "chevron"
+  ],
+  "permissions": [
+    "process"
+  ],
+  "hosts": [],
+  "minInir": "3.1.1",
+  "provides": "modules/arawato",
+  "preview": "preview.webp",
+  "changes": {
+    "0.1.0": [
+      "Modular chevron bars with collapsible segments and flexible geometry modes (Chevron, Round, Puzzle, Step, Node-link).",
+      "Docked popup cards (Media with live cava visualizer, Workspaces, Tray/Windows, Quick Toggles, Vitals, Clock, Notes).",
+      "Two-column TUI overview, bilingual interface support (en_US / es_ES), and multi-compositor support across Niri, Hyprland, and Umbriel."
+    ]
+  }
+}

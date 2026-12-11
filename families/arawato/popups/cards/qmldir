@@ -1,0 +1,14 @@
+module qs.modules.arawato.popups.cards
+AppsStuffCard 1.0 AppsStuffCard.qml
+BatCard 1.0 BatCard.qml
+DockCard 1.0 DockCard.qml
+HourCard 1.0 HourCard.qml
+MainMenuCard 1.0 MainMenuCard.qml
+MusicCard 1.0 MusicCard.qml
+NotesCard 1.0 NotesCard.qml
+RamCard 1.0 RamCard.qml
+WorkspacesCard 1.0 WorkspacesCard.qml
+MainMenuBtn 1.0 MainMenuBtn.qml
+MainMenuSlider 1.0 MainMenuSlider.qml
+MainMenuConnSection 1.0 MainMenuConnSection.qml
+MainMenuAudioSection 1.0 MainMenuAudioSection.qml
