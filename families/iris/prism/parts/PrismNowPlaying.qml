@@ -7,7 +7,6 @@ import qs.modules.shared.mediaControls.components
 import qs.modules.iris.components
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.controls
-import qs.modules.iris.prism.fx
 
 Item {
     id: root
@@ -42,23 +41,7 @@ Item {
                 source: art.visible ? media.displayedArtFilePath : ""
                 radius: 0
                 decodeSize: Math.max(width, height)
-            }
-            PrismEditorialImage {
-                id: editorial
-                anchors.fill: parent
-                visible: art.visible
-                textureSource: cover.texture
-                active: root.active && art.visible
-                overlayOnly: true
-                // The lower sheet samples this same artwork through MultiEffect, so the
-                // breakup continues beneath its blurred glass without touching controls.
-                responding: artworkHover.hovered
-                pointer: Qt.point(artworkHover.point.position.x / Math.max(1, width),
-                                  artworkHover.point.position.y / Math.max(1, height))
-            }
-            HoverHandler {
-                id: artworkHover
-                enabled: root.active && art.visible
+                breaks: root.active && art.visible
             }
         }
         // The sheet: the cover under it blurred, darkened, with the song on top.

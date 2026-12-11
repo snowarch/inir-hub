@@ -105,6 +105,7 @@ Item {
             active: root.visible
             textureSource: picture
             overlayOnly: true
+            chroma: Math.min(1, Number(root.scene.saturation ?? 15) / 100 * 1.35)
             responding: miniHit.containsMouse
             pointer: Qt.point(miniHit.mouseX / Math.max(1, width), miniHit.mouseY / Math.max(1, height))
         }
