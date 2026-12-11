@@ -844,7 +844,7 @@ Item {
     // Dashboard is a workspace, not a collection of independent popovers. Its canvas
     // is fixed for the entire open session; only the content inside it changes.
     property real dashboardNaturalHeight: 0
-    readonly property real dashboardRoom: {
+    readonly property real openRoom: {
         const name = root.targetScreen?.name ?? ""
         const screenH = root.Window.window?.height ?? root.targetScreen?.height ?? 1080
         const gap = Math.round(8 * root.d)
@@ -3436,9 +3436,13 @@ Item {
                         : root.cardPages.includes(root.effectivePage) ? cardPage.implicitHeight
                         : desktopPage.implicitHeight
                     readonly property real contentNatural: pageStack.naturalHeight + (root.effectivePage === "desktop" ? 0 : 2 * root.padding)
+                    readonly property real room: Math.max(140 * root.d, root.openRoom - 2 * root.padding - expandedContent.rowSpacing
+                        - (dashboardNav.visible ? dashboardNav.height : 0) - (designNav.visible ? designNav.height : 0)
+                        - (navFrame.visible ? navFrame.height : 0))
+                    readonly property bool capped: !root.dashboardMode && pageStack.naturalHeight > pageStack.room
                     implicitHeight: root.dashboardMode ? Math.max(140 * root.d, Math.min(
-                        root.dashboardNaturalHeight > 0 ? root.dashboardNaturalHeight : pageStack.contentNatural,
-                        root.dashboardRoom - 2 * root.padding - expandedContent.rowSpacing - dashboardNav.height)) : naturalHeight
+                        root.dashboardNaturalHeight > 0 ? root.dashboardNaturalHeight : pageStack.contentNatural, pageStack.room))
+                        : Math.min(pageStack.naturalHeight, pageStack.room)
                     Binding {
                         target: root
                         property: "dashboardNaturalHeight"
@@ -3451,11 +3455,19 @@ Item {
                         objectName: "islandDashboardViewport"
                         anchors.fill: parent
                         contentWidth: width
-                        contentHeight: root.dashboardMode ? Math.max(height, pageStack.contentNatural) : height
-                        interactive: root.dashboardMode && contentHeight > height
+                        contentHeight: root.dashboardMode ? Math.max(height, pageStack.contentNatural)
+                            : pageStack.capped ? pageStack.naturalHeight : height
+                        interactive: (root.dashboardMode || pageStack.capped) && contentHeight > height
                         boundsBehavior: Flickable.StopAtBounds
                         flickableDirection: Flickable.VerticalFlick
-                        clip: root.dashboardMode
+                        clip: root.dashboardMode || pageStack.capped
+                        layer.enabled: pageStack.capped && pageEdge.active
+                        layer.effect: MultiEffect {
+                            maskEnabled: true
+                            maskSource: pageEdge.mask
+                            maskThresholdMin: 0.5
+                            maskSpreadAtMin: 1
+                        }
                         IrisScrollFeel {}
                         ScrollBar.vertical: IrisScrollBar {
                             parent: pageStack
@@ -3465,7 +3477,7 @@ Item {
                             anchors.leftMargin: Math.round((root.padding - width) / 2)
                             showWhileActive: true
                             showAtRest: true
-                            visible: root.dashboardMode
+                            visible: root.dashboardMode || pageStack.capped
                         }
                         Connections {
                             target: root
@@ -3663,6 +3675,14 @@ Item {
                             }
                         }
                     }
+                    }
+                    IrisScrollEdge {
+                        id: pageEdge
+                        flick: pageViewport
+                        anchors.fill: pageViewport
+                        visible: pageStack.capped
+                        reach: Math.round(28 * root.d)
+                        blurs: false
                     }
                 }
 
