@@ -147,9 +147,23 @@ PillSurface {
 
     Process {
         id: ipProc
-        command: ["sh", "-c", "ip -4 -o addr show scope global up | awk '{for(i=1;i<=NF;i++) if($i==\"inet\"){print $(i+1); exit}}' | cut -d/ -f1"]
+        command: ["ip", "-j", "-4", "addr", "show", "scope", "global", "up"]
         running: false
-        stdout: StdioCollector { onStreamFinished: root.ethIp = this.text.trim() }
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const devices = JSON.parse(text)
+                    root.ethIp = ""
+                    for (const device of devices) {
+                        const address = (device.addr_info ?? []).find(addr => addr.family === "inet")
+                        if (address?.local) {
+                            root.ethIp = address.local
+                            break
+                        }
+                    }
+                } catch (e) { root.ethIp = "" }
+            }
+        }
     }
 
     Timer {

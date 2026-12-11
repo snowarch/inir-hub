@@ -43,7 +43,7 @@ PillSurface {
     function copyResult() {
         if (!root.calcActive)
             return;
-        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | wl-copy", "_", root.calc.display]);
+        Quickshell.execDetached([Directories.inir, "__clipboard-copy", "--", root.calc.display]);
         root.calcCopied = true;
     }
 

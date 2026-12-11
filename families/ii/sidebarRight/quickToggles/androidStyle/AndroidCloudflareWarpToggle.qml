@@ -95,7 +95,7 @@ AndroidQuickToggleButton {
     Process {
         id: fetchActiveState
         running: false
-        command: ["/bin/sh", "-c", root.warpCliPath + " status"]
+        command: [root.warpCliPath, "status"]
         onExited: (exitCode, exitStatus) => {
             if (exitCode !== 0) {
                 root.visible = true
