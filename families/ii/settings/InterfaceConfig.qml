@@ -1560,51 +1560,21 @@ ContentPage {
                         Config.setNestedValue("material.sidebar.widgets.worldClock_settings.timezones", sugg)
                 }
 
-                // ── Live time fetch for added timezones (chips/rows) ──────
-                property var liveTimes: ({})
-
-                function refreshLiveTimes() {
-                    const tzs = Config.options?.material?.sidebar?.widgets?.worldClock_settings?.timezones ?? []
-                    if (tzs.length === 0) { liveTimes = ({}); return }
-                    const fmt = (Config.options?.material?.sidebar?.widgets?.worldClock_settings?.use24Hour ?? true) ? "%H:%M" : "%I:%M %p"
-                    // Timezones (Config) and the format go in as arguments: $1 format, $2.. zones.
-                    liveTimeProc.command = ["bash", "-c",
-                        'fmt="$1"; shift; for tz do printf "%s|%s\\n" "$tz" "$(TZ="$tz" date "+$fmt|%:z")"; done',
-                        "_", fmt].concat(tzs)
-                    liveTimeProc.running = true
+                // The live preview uses the same zone offsets as the clock itself.
+                readonly property var previewZones: Config.options?.material?.sidebar?.widgets?.worldClock_settings?.timezones ?? []
+                readonly property bool previewActive: root.activeSection === "widgets" && worldClockSection.visible
+                property var heldZones: []
+                function syncZones(): void {
+                    const next = previewActive ? previewZones.slice() : []
+                    if (JSON.stringify(next) === JSON.stringify(heldZones)) return
+                    next.filter(tz => !heldZones.includes(tz)).forEach(tz => WorldClock.want(tz))
+                    heldZones.filter(tz => !next.includes(tz)).forEach(tz => WorldClock.release(tz))
+                    heldZones = next
                 }
-
-                Process {
-                    id: liveTimeProc
-                    stdout: SplitParser {
-                        splitMarker: "\n"
-                        onRead: data => {
-                            const sep = data.indexOf("|")
-                            if (sep < 0) return
-                            const tz = data.slice(0, sep)
-                            const rest = data.slice(sep + 1).split("|")
-                            const copy = Object.assign({}, worldClockSection.liveTimes)
-                            copy[tz] = { time: rest[0] ?? "", offset: rest[1] ?? "" }
-                            worldClockSection.liveTimes = copy
-                        }
-                    }
-                }
-
-                Timer {
-                    interval: 20000
-                    running: root.activeSection === "widgets" && worldClockSection.visible
-                    repeat: true
-                    triggeredOnStart: true
-                    onTriggered: worldClockSection.refreshLiveTimes()
-                }
-
-                Connections {
-                    target: Config
-                    function onConfigChanged() {
-                        if (root.activeSection === "widgets")
-                            worldClockSection.refreshLiveTimes()
-                    }
-                }
+                onPreviewZonesChanged: syncZones()
+                onPreviewActiveChanged: syncZones()
+                Component.onCompleted: syncZones()
+                Component.onDestruction: heldZones.forEach(tz => WorldClock.release(tz))
 
                 // ═══════════════════════════════════════════════════════
                 // DISPLAY OPTIONS
@@ -1800,7 +1770,20 @@ ContentPage {
                             id: tzRowItem
                             required property string modelData
                             required property int index
-                            readonly property var live: worldClockSection.liveTimes[modelData] ?? null
+                            readonly property var live: {
+                                const offset = WorldClock.offsetOf(tzRowItem.modelData)
+                                if (offset === undefined) return null
+                                const use24Hour = Config.options?.material?.sidebar?.widgets?.worldClock_settings?.use24Hour ?? true
+                                const city = new Date(DateTime.clock.date.getTime() + offset * 60000)
+                                const h = city.getUTCHours()
+                                const abs = Math.abs(offset)
+                                const locale = Qt.locale()
+                                return {
+                                    time: WorldClock.pad(use24Hour ? h : (h % 12 || 12)) + ":" + WorldClock.pad(city.getUTCMinutes())
+                                        + (use24Hour ? "" : " " + (h >= 12 ? (locale.pmText || "PM") : (locale.amText || "AM"))),
+                                    offset: (offset < 0 ? "-" : "+") + WorldClock.pad(Math.floor(abs / 60)) + ":" + WorldClock.pad(abs % 60)
+                                }
+                            }
                             readonly property int total: (Config.options?.material?.sidebar?.widgets?.worldClock_settings?.timezones ?? []).length
 
                             Layout.fillWidth: true
