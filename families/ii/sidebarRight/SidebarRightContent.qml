@@ -686,255 +686,303 @@ Item {
             }
         }
 
-        ColumnLayout {
-            id: contentColumn
+        StyledFlickable {
+            id: sectionsFlick
             z: 2
             anchors.fill: parent
             anchors.margins: sidebarPadding
-            spacing: sidebarPadding
+            readonly property real minimumContentHeight: {
+                let total = 0
+                let shown = 0
+                const sections = contentColumn.children
+                for (let i = 0; i < sections.length; i++) {
+                    const section = sections[i]
+                    if (section.minimumExtent === undefined || !section.visible) continue
+                    total += section.minimumExtent
+                    shown++
+                }
+                return total + Math.max(0, shown - 1) * contentColumn.spacing
+            }
+            contentWidth: width
+            contentHeight: contentColumn.height
+            interactive: contentHeight > height
+            clip: interactive
+            boundsBehavior: Flickable.StopAtBounds
 
-            // Sections render in the user-configured order. One delegate owns
-            // Layout hints, entrance cascade and dialog-signal routing for all
-            // section kinds so reordering never changes wiring.
-            Repeater {
-                id: sectionRepeater
-                model: root.sectionOrder
-                delegate: Loader {
-                    id: sectionLoader
-                    required property string modelData
-                    required property int index
-                    readonly property bool isCenter: modelData === "notifications"
-                    readonly property bool isElastic: modelData === "notifications" || modelData === "widgets"
-                    readonly property bool contentCollapsed: modelData === "widgets"
-                        && (item?.collapsed ?? false)
-                    readonly property bool usesElasticPool: isElastic
-                        && !root.notifsCollapsed && !contentCollapsed
-                    readonly property bool isBeingDragged: root.sectionDragIndex === index
-                    readonly property bool isBeingResized: root.sectionResizeId === modelData
-                    readonly property bool isDropTarget: root.sectionHoverIndex === index
-                        && root.sectionDragIndex !== index && root.sectionDragIndex >= 0
+            ColumnLayout {
+                id: contentColumn
+                width: sectionsFlick.width
+                height: Math.max(sectionsFlick.height, sectionsFlick.minimumContentHeight)
+                spacing: sidebarPadding
 
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.fillWidth: true
-                    Layout.fillHeight: usesElasticPool
-                    Layout.minimumHeight: !isElastic ? -1
-                        : contentCollapsed ? implicitHeight
-                        : modelData === "widgets" ? 250
-                        : root.notifsCollapsed ? implicitHeight : 96
-                    Layout.preferredHeight: usesElasticPool
-                        ? root.sectionWeight(modelData) * 180 : implicitHeight
-                    // The profile card is a full-bleed card that nests into the
-                    // panel's corner, so its gap must match the 10px side inset
-                    // exactly. The classic pill row keeps its extra breathing
-                    // room, which is what that 5 was for.
-                    Layout.topMargin: (modelData === "system" && root.headerStyle === "classic") ? 5 : 0
-                    visible: active
-                    active: {
-                        if (modelData !== "sliders") return true
-                        const configQuickSliders = Config.options?.material?.sidebar?.quickSliders
-                        if (!configQuickSliders?.enable) return false
-                        if (!configQuickSliders?.showMic && !configQuickSliders?.showVolume && !configQuickSliders?.showBrightness) return false
-                        return true
-                    }
-                    opacity: root._entranceCascade >= index
-                        ? (root.sectionEditMode && !isBeingDragged ? 0.8 : 1) : 0
-                    Behavior on opacity { enabled: Appearance.animationsEnabled; NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Easing.OutCubic } }
-                    scale: isBeingDragged ? 1.015 : isBeingResized ? 1.008 : 1
-                    Behavior on scale { enabled: Appearance.animationsEnabled; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-                    z: isBeingDragged ? 5 : 0
+                // Sections render in the user-configured order. One delegate owns
+                // Layout hints, entrance cascade and dialog-signal routing for all
+                // section kinds so reordering never changes wiring.
+                Repeater {
+                    id: sectionRepeater
+                    model: root.sectionOrder
+                    delegate: Loader {
+                        id: sectionLoader
+                        required property string modelData
+                        required property int index
+                        readonly property bool isCenter: modelData === "notifications"
+                        readonly property bool isElastic: modelData === "notifications" || modelData === "widgets"
+                        readonly property bool contentCollapsed: modelData === "widgets"
+                            && (item?.collapsed ?? false)
+                        readonly property bool usesElasticPool: isElastic
+                            && !root.notifsCollapsed && !contentCollapsed
+                        readonly property bool isBeingDragged: root.sectionDragIndex === index
+                        readonly property bool isBeingResized: root.sectionResizeId === modelData
+                        readonly property bool isDropTarget: root.sectionHoverIndex === index
+                            && root.sectionDragIndex !== index && root.sectionDragIndex >= 0
 
-                    // Live displacement while a sibling section is dragged over
-                    transform: Translate {
-                        y: sectionLoader.isBeingDragged
-                            ? root.getSectionDragFollowY()
-                            : root.getSectionDisplacementY(sectionLoader.index)
-                        Behavior on y {
-                            enabled: Appearance.animationsEnabled && !sectionLoader.isBeingDragged
-                            NumberAnimation { duration: 280; easing.type: Easing.OutCubic }
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.fillWidth: true
+                        Layout.fillHeight: usesElasticPool
+                        Layout.minimumHeight: !isElastic ? -1
+                            : modelData === "widgets" || root.notifsCollapsed ? implicitHeight : 96
+                        readonly property real minimumExtent: (isElastic ? Layout.minimumHeight : implicitHeight)
+                            + Layout.topMargin
+                        Layout.preferredHeight: usesElasticPool
+                            ? root.sectionWeight(modelData) * 180 : implicitHeight
+                        // The profile card is a full-bleed card that nests into the
+                        // panel's corner, so its gap must match the 10px side inset
+                        // exactly. The classic pill row keeps its extra breathing
+                        // room, which is what that 5 was for.
+                        Layout.topMargin: (modelData === "system" && root.headerStyle === "classic") ? 5 : 0
+                        visible: active
+                        active: {
+                            if (modelData !== "sliders") return true
+                            const configQuickSliders = Config.options?.material?.sidebar?.quickSliders
+                            if (!configQuickSliders?.enable) return false
+                            if (!configQuickSliders?.showMic && !configQuickSliders?.showVolume && !configQuickSliders?.showBrightness) return false
+                            return true
                         }
-                    }
+                        opacity: root._entranceCascade >= index
+                            ? (root.sectionEditMode && !isBeingDragged ? 0.8 : 1) : 0
+                        Behavior on opacity { enabled: Appearance.animationsEnabled; NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Easing.OutCubic } }
+                        scale: isBeingDragged ? 1.015 : isBeingResized ? 1.008 : 1
+                        Behavior on scale { enabled: Appearance.animationsEnabled; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                        z: isBeingDragged ? 5 : 0
 
-                    // Drop indicator bars (same language as widget reorder)
-                    Rectangle {
-                        anchors { left: parent.left; right: parent.right; top: parent.top }
-                        anchors.topMargin: -contentColumn.spacing / 2 - height / 2
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 12
-                        height: 3
-                        radius: 1.5
-                        color: Appearance.inirEverywhere ? Appearance.inir.colPrimary : Appearance.colors.colPrimary
-                        opacity: sectionLoader.isDropTarget && root.sectionHoverIndex < root.sectionDragIndex ? 0.85 : 0
-                        visible: opacity > 0
-                        z: 10
-                        Behavior on opacity { enabled: Appearance.animationsEnabled; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                    }
-                    Rectangle {
-                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                        anchors.bottomMargin: -contentColumn.spacing / 2 - height / 2
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 12
-                        height: 3
-                        radius: 1.5
-                        color: Appearance.inirEverywhere ? Appearance.inir.colPrimary : Appearance.colors.colPrimary
-                        opacity: sectionLoader.isDropTarget && root.sectionHoverIndex > root.sectionDragIndex ? 0.85 : 0
-                        visible: opacity > 0
-                        z: 10
-                        Behavior on opacity { enabled: Appearance.animationsEnabled; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                    }
-
-                    // Drag grip — only exists in edit mode, top-right of the section
-                    Rectangle {
-                        visible: root.sectionEditMode
-                        anchors.top: parent.top
-                        anchors.right: parent.right
-                        anchors.topMargin: 4
-                        anchors.rightMargin: 4
-                        width: 30
-                        height: 22
-                        z: 20
-                        radius: Appearance.inirEverywhere ? Appearance.inir.roundingSmall : Appearance.rounding.verysmall
-                        color: sectionHandleArea.containsMouse || sectionLoader.isBeingDragged
-                            ? (Appearance.inirEverywhere ? Appearance.inir.colLayer1Hover : Appearance.colLayer1Hover)
-                            : (Appearance.inirEverywhere ? Appearance.inir.colLayer1 : Appearance.colors.colLayer1)
-                        border.width: Appearance.inirEverywhere ? 1 : 0
-                        border.color: Appearance.inirEverywhere ? Appearance.inir.colBorder : "transparent"
-
-                        MaterialSymbol {
-                            anchors.centerIn: parent
-                            text: "drag_indicator"
-                            iconSize: 14
-                            color: Appearance.inirEverywhere ? Appearance.inir.colText : Appearance.colors.colOnLayer1
+                        // Live displacement while a sibling section is dragged over
+                        transform: Translate {
+                            y: sectionLoader.isBeingDragged
+                                ? root.getSectionDragFollowY()
+                                : root.getSectionDisplacementY(sectionLoader.index)
+                            Behavior on y {
+                                enabled: Appearance.animationsEnabled && !sectionLoader.isBeingDragged
+                                NumberAnimation { duration: 280; easing.type: Easing.OutCubic }
+                            }
                         }
 
-                        MouseArea {
-                            id: sectionHandleArea
-                            anchors.fill: parent
-                            anchors.margins: -4
-                            hoverEnabled: true
-                            cursorShape: sectionLoader.isBeingDragged ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                            acceptedButtons: Qt.LeftButton
-                            property bool dragStarted: false
-                            onPressed: (mouse) => {
-                                dragStarted = true
-                                root.startSectionDrag(sectionLoader.index, mapToItem(contentColumn, mouse.x, mouse.y).y)
-                            }
-                            onPositionChanged: (mouse) => {
-                                if (dragStarted)
-                                    root.updateSectionDrag(mapToItem(contentColumn, mouse.x, mouse.y).y)
-                            }
-                            onReleased: {
-                                if (dragStarted) root.endSectionDrag()
-                                dragStarted = false
-                            }
-                            onCanceled: {
-                                root.cancelSectionDrag()
-                                dragStarted = false
-                            }
+                        // Drop indicator bars (same language as widget reorder)
+                        Rectangle {
+                            anchors { left: parent.left; right: parent.right; top: parent.top }
+                            anchors.topMargin: -contentColumn.spacing / 2 - height / 2
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
+                            height: 3
+                            radius: 1.5
+                            color: Appearance.inirEverywhere ? Appearance.inir.colPrimary : Appearance.colors.colPrimary
+                            opacity: sectionLoader.isDropTarget && root.sectionHoverIndex < root.sectionDragIndex ? 0.85 : 0
+                            visible: opacity > 0
+                            z: 10
+                            Behavior on opacity { enabled: Appearance.animationsEnabled; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                         }
-                    }
+                        Rectangle {
+                            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                            anchors.bottomMargin: -contentColumn.spacing / 2 - height / 2
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
+                            height: 3
+                            radius: 1.5
+                            color: Appearance.inirEverywhere ? Appearance.inir.colPrimary : Appearance.colors.colPrimary
+                            opacity: sectionLoader.isDropTarget && root.sectionHoverIndex > root.sectionDragIndex ? 0.85 : 0
+                            visible: opacity > 0
+                            z: 10
+                            Behavior on opacity { enabled: Appearance.animationsEnabled; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                        }
 
-                    // Elastic-zone resize handle. Dragging the bottom edge of
-                    // either notifications or widgets reallocates the shared
-                    // vertical pool and persists both weights atomically.
-                    Rectangle {
-                        visible: root.sectionEditMode && sectionLoader.usesElasticPool
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: -height / 2
-                        width: 68
-                        height: 18
-                        z: 22
-                        radius: height / 2
-                        color: resizeHandleArea.containsMouse || sectionLoader.isBeingResized
-                            ? (Appearance.inirEverywhere ? Appearance.inir.colPrimary : Appearance.colors.colPrimaryContainer)
-                            : (Appearance.inirEverywhere ? Appearance.inir.colLayer1 : Appearance.colors.colLayer2)
-                        border.width: 1
-                        border.color: sectionLoader.isBeingResized
-                            ? (Appearance.inirEverywhere ? Appearance.inir.colBorderAccent : Appearance.colors.colPrimary)
-                            : (Appearance.inirEverywhere ? Appearance.inir.colBorder : Appearance.colors.colOutlineVariant)
+                        // Drag grip — only exists in edit mode, top-right of the section
+                        Rectangle {
+                            visible: root.sectionEditMode
+                            anchors.top: parent.top
+                            anchors.right: parent.right
+                            anchors.topMargin: 4
+                            anchors.rightMargin: 4
+                            width: 30
+                            height: 22
+                            z: 20
+                            radius: Appearance.inirEverywhere ? Appearance.inir.roundingSmall : Appearance.rounding.verysmall
+                            color: sectionHandleArea.containsMouse || sectionLoader.isBeingDragged
+                                ? (Appearance.inirEverywhere ? Appearance.inir.colLayer1Hover : Appearance.colLayer1Hover)
+                                : (Appearance.inirEverywhere ? Appearance.inir.colLayer1 : Appearance.colors.colLayer1)
+                            border.width: Appearance.inirEverywhere ? 1 : 0
+                            border.color: Appearance.inirEverywhere ? Appearance.inir.colBorder : "transparent"
 
-                        Row {
-                            anchors.centerIn: parent
-                            spacing: 4
                             MaterialSymbol {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: "height"
-                                iconSize: 12
-                                color: Appearance.inirEverywhere ? Appearance.inir.colText : Appearance.colors.colOnLayer2
+                                anchors.centerIn: parent
+                                text: "drag_indicator"
+                                iconSize: 14
+                                color: Appearance.inirEverywhere ? Appearance.inir.colText : Appearance.colors.colOnLayer1
                             }
-                            StyledText {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: Math.round(root.sectionWeight(sectionLoader.modelData) * 50) + "%"
-                                font.pixelSize: Appearance.font.pixelSize.smallest
-                                color: Appearance.inirEverywhere ? Appearance.inir.colText : Appearance.colors.colOnLayer2
+
+                            MouseArea {
+                                id: sectionHandleArea
+                                anchors.fill: parent
+                                anchors.margins: -4
+                                hoverEnabled: true
+                                cursorShape: sectionLoader.isBeingDragged ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                                acceptedButtons: Qt.LeftButton
+                                preventStealing: true
+                                property bool dragStarted: false
+                                onPressed: (mouse) => {
+                                    dragStarted = true
+                                    root.startSectionDrag(sectionLoader.index, mapToItem(contentColumn, mouse.x, mouse.y).y)
+                                }
+                                onPositionChanged: (mouse) => {
+                                    if (dragStarted)
+                                        root.updateSectionDrag(mapToItem(contentColumn, mouse.x, mouse.y).y)
+                                }
+                                onReleased: {
+                                    if (dragStarted) root.endSectionDrag()
+                                    dragStarted = false
+                                }
+                                onCanceled: {
+                                    root.cancelSectionDrag()
+                                    dragStarted = false
+                                }
                             }
                         }
 
-                        MouseArea {
-                            id: resizeHandleArea
-                            anchors.fill: parent
-                            anchors.margins: -5
-                            hoverEnabled: true
-                            cursorShape: sectionLoader.isBeingResized ? Qt.ClosedHandCursor : Qt.SizeVerCursor
-                            acceptedButtons: Qt.LeftButton
-                            property bool resizeStarted: false
-                            onPressed: (mouse) => {
-                                resizeStarted = true
-                                root.startSectionResize(sectionLoader.modelData,
-                                    mapToItem(contentColumn, mouse.x, mouse.y).y)
-                            }
-                            onPositionChanged: (mouse) => {
-                                if (resizeStarted)
-                                    root.updateSectionResize(mapToItem(contentColumn, mouse.x, mouse.y).y)
-                            }
-                            onReleased: {
-                                if (resizeStarted) root.endSectionResize()
-                                resizeStarted = false
-                            }
-                            onCanceled: {
-                                root.cancelSectionResize()
-                                resizeStarted = false
-                            }
-                        }
-                    }
+                        // Elastic-zone resize handle. Dragging the bottom edge of
+                        // either notifications or widgets reallocates the shared
+                        // vertical pool and persists both weights atomically.
+                        Rectangle {
+                            visible: root.sectionEditMode && sectionLoader.usesElasticPool
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: -height / 2
+                            width: 68
+                            height: 18
+                            z: 22
+                            radius: height / 2
+                            color: resizeHandleArea.containsMouse || sectionLoader.isBeingResized
+                                ? (Appearance.inirEverywhere ? Appearance.inir.colPrimary : Appearance.colors.colPrimaryContainer)
+                                : (Appearance.inirEverywhere ? Appearance.inir.colLayer1 : Appearance.colors.colLayer2)
+                            border.width: 1
+                            border.color: sectionLoader.isBeingResized
+                                ? (Appearance.inirEverywhere ? Appearance.inir.colBorderAccent : Appearance.colors.colPrimary)
+                                : (Appearance.inirEverywhere ? Appearance.inir.colBorder : Appearance.colors.colOutlineVariant)
 
-                    sourceComponent: {
-                        switch (modelData) {
-                            case "system":
-                                return root.headerStyle === "classic"
-                                    ? systemSectionComponent : profileHeaderComponent
-                            case "sliders": return slidersSectionComponent
-                            case "toggles":
-                                return (Config.options?.material?.sidebar?.quickToggles?.style ?? "classic") === "android"
-                                    ? androidTogglesComponent : classicTogglesComponent
-                            case "notifications": return centerSectionComponent
-                            case "widgets": return widgetsSectionComponent
-                            default: return null
-                        }
-                    }
-                    onLoaded: {
-                        if (modelData === "widgets") root.bottomWidgetGroupItem = item
-                    }
+                            Row {
+                                anchors.centerIn: parent
+                                spacing: 4
+                                MaterialSymbol {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: "height"
+                                    iconSize: 12
+                                    color: Appearance.inirEverywhere ? Appearance.inir.colText : Appearance.colors.colOnLayer2
+                                }
+                                StyledText {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: Math.round(root.sectionWeight(sectionLoader.modelData) * 50) + "%"
+                                    font.pixelSize: Appearance.font.pixelSize.smallest
+                                    color: Appearance.inirEverywhere ? Appearance.inir.colText : Appearance.colors.colOnLayer2
+                                }
+                            }
 
-                    Connections {
-                        target: sectionLoader.item
-                        ignoreUnknownSignals: true
-                        function onOpenAudioOutputDialog() { root.showAudioOutputDialog = true }
-                        function onOpenAudioInputDialog() { root.showAudioInputDialog = true }
-                        function onOpenBluetoothDialog() { root.showBluetoothDialog = true }
-                        function onOpenNightLightDialog() { root.showNightLightDialog = true }
-                        function onOpenHotspotDialog() { root.showHotspotDialog = true }
-                        function onOpenWifiDialog() { root.showWifiDialog = true }
-                        function onOpenEventsDialog(editEvent) {
-                            root.eventsDialogEditEvent = editEvent
-                            root.showEventsDialog = true
+                            MouseArea {
+                                id: resizeHandleArea
+                                anchors.fill: parent
+                                anchors.margins: -5
+                                hoverEnabled: true
+                                cursorShape: sectionLoader.isBeingResized ? Qt.ClosedHandCursor : Qt.SizeVerCursor
+                                acceptedButtons: Qt.LeftButton
+                                preventStealing: true
+                                property bool resizeStarted: false
+                                onPressed: (mouse) => {
+                                    resizeStarted = true
+                                    root.startSectionResize(sectionLoader.modelData,
+                                        mapToItem(contentColumn, mouse.x, mouse.y).y)
+                                }
+                                onPositionChanged: (mouse) => {
+                                    if (resizeStarted)
+                                        root.updateSectionResize(mapToItem(contentColumn, mouse.x, mouse.y).y)
+                                }
+                                onReleased: {
+                                    if (resizeStarted) root.endSectionResize()
+                                    resizeStarted = false
+                                }
+                                onCanceled: {
+                                    root.cancelSectionResize()
+                                    resizeStarted = false
+                                }
+                            }
                         }
-                        function onRequestExpand(widgetType) {
-                            root.openWidgetDetail(widgetType)
+
+                        sourceComponent: {
+                            switch (modelData) {
+                                case "system":
+                                    return root.headerStyle === "classic"
+                                        ? systemSectionComponent : profileHeaderComponent
+                                case "sliders": return slidersSectionComponent
+                                case "toggles":
+                                    return (Config.options?.material?.sidebar?.quickToggles?.style ?? "classic") === "android"
+                                        ? androidTogglesComponent : classicTogglesComponent
+                                case "notifications": return centerSectionComponent
+                                case "widgets": return widgetsSectionComponent
+                                default: return null
+                            }
+                        }
+                        onLoaded: {
+                            if (modelData === "widgets") root.bottomWidgetGroupItem = item
+                        }
+
+                        Connections {
+                            target: sectionLoader.item
+                            ignoreUnknownSignals: true
+                            function onOpenAudioOutputDialog() { root.showAudioOutputDialog = true }
+                            function onOpenAudioInputDialog() { root.showAudioInputDialog = true }
+                            function onOpenBluetoothDialog() { root.showBluetoothDialog = true }
+                            function onOpenNightLightDialog() { root.showNightLightDialog = true }
+                            function onOpenHotspotDialog() { root.showHotspotDialog = true }
+                            function onOpenWifiDialog() { root.showWifiDialog = true }
+                            function onOpenEventsDialog(editEvent) {
+                                root.eventsDialogEditEvent = editEvent
+                                root.showEventsDialog = true
+                            }
+                            function onRequestExpand(widgetType) {
+                                root.openWidgetDetail(widgetType)
+                            }
                         }
                     }
                 }
             }
+
+            MouseArea {
+                anchors.fill: contentColumn
+                enabled: wheelLatch.running
+                acceptedButtons: Qt.NoButton
+                onWheel: wheelEvent => {
+                    sectionsFlick.scrollByWheel(wheelEvent)
+                    wheelLatch.restart()
+                }
+            }
+
+            Timer {
+                id: wheelLatch
+                interval: 350
+            }
+
+            onContentYChanged: if (interactive) wheelLatch.restart()
+        }
+
+        ScrollEdgeFade {
+            z: 3
+            target: sectionsFlick
+            visible: sectionsFlick.interactive
         }
 
         Component { id: systemSectionComponent; SystemButtonRow {} }
