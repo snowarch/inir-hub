@@ -195,7 +195,7 @@ Singleton {
     // gradient (his 11-07).
     readonly property real keyLip: 0 // his 11-15: keys stand flat, no stepped side
     readonly property color keyQuiet: root.glass ? (IrisStyle.classicFills ? (root.light ? Qt.rgba(1, 1, 1, 0.7) : Qt.rgba(0.141, 0.141, 0.157, 0.72)) : IrisStyle.materialSheet(root.light ? root.step(root.shellSurface, "white", 0.70) : root.step(root.shellHigh, root.shellHighest, 0.6), root.light ? 0.70 : 0.56, root.fillMaterial)) // iris-literal: preserve the original Classic recipe
-        : root.light ? root.canvas : root.step(root.shellHigh, root.shellHighest, 0.6)
+        : root.light ? root.step(root.canvas, root.ink, 0.07) : root.step(root.shellHigh, root.shellHighest, 0.6)
     // A frosted face reads as what it lies on: the scheme's page under its share of white.
     function lum(c: color): real { return (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) * c.a + (root.light ? 0.95 : 0.05) * (1 - c.a) }
     function keyHover(face: color): color {
