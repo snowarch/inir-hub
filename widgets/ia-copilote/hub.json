@@ -1,0 +1,38 @@
+{
+    "$schema": "../../schema/hub.schema.json",
+    "version": "1.1.0",
+    "changes": {
+        "1.1.0": [
+            "Six styles: Bubbles, Console, Orb, Spotlight, Journal, Instrument",
+            "Wears the iRiS and Prism designs, with colours and fonts from the active iNiR family",
+            "Free size in family designs, with a Size section in its settings",
+            "Markdown export to the folder you pick, with a notification when it is written",
+            "Notifications when an answer is ready or a command waits for you; slash commands such as /clear",
+            "Turbo mode runs what you ask without asking back"
+        ]
+    },
+    "summary": "Chat with your own AI model and let it run commands on your computer",
+    "authors": [
+        "Thethys84"
+    ],
+    "license": "GPL-3.0",
+    "tags": [
+        "ai",
+        "llm",
+        "assistant",
+        "local",
+        "chat"
+    ],
+    "permissions": [
+        "process",
+        "network",
+        "files"
+    ],
+    "hosts": [
+        "duckduckgo.com",
+        "wikipedia.org",
+        "api.openai.com"
+    ],
+    "minInir": "3.2.0",
+    "preview": "preview.webp"
+}

@@ -1,0 +1,104 @@
+{
+    "name": "IA Copilote",
+    "icon": "psychology",
+    "version": "1.1.0",
+    "author": "Thethys",
+    "description": "Multi-backend AI copilot interface (LM Studio, Ollama, OpenAI-compatible) in six styles (Bubbles, Console, Orb, Spotlight, Journal, Instrument) that wear the active iNiR family and design, with visual context token selection, quick prompts and Markdown export. Supports three command execution modes: restricted (strict read-only whitelist), full (all commands require interactive user confirmation), and turbo (every command runs at once in a shell, sudo through the desktop password window; only commands suggested after a web search ask first).",
+    "category": "system",
+    "main": "AiAgentWidget.qml",
+    "sizes": ["medium"],
+    "freeShape": true,
+    "keyboardFocus": true,
+    "iris": {
+        "desktop": {
+            "iris": "faces/IrisFace.qml",
+            "prism": "faces/PrismFace.qml"
+        }
+    },
+    "nihil": {
+        "desktop": {
+            "nihil": "faces/NihilFace.qml",
+            "iris": "faces/IrisFace.qml",
+            "prism": "faces/PrismFace.qml"
+        }
+    },
+    "defaultConfig": {
+        "placementStrategy": "free",
+        "freeWidth": 440,
+        "freeHeight": 320,
+        "style": "bubbles",
+        "commandMode": "restricted",
+        "nodeCount": 36,
+        "widgetScale": 100,
+        "widgetOpacity": 100,
+        "colorMode": "auto",
+        "dim": 0,
+        "x": 60,
+        "y": 620,
+        "showBackground": true,
+        "useBlur": false,
+        "showBorder": true,
+        "backgroundOpacity": 0.10,
+        "borderWidth": 1,
+        "borderOpacity": 0.12,
+        "cornerRadius": -1
+    },
+    "resizableAxes": {
+        "width": "freeWidth",
+        "height": "freeHeight"
+    },
+    "defaultSize": {
+        "width": 440,
+        "height": 320
+    },
+    "options": [
+        {
+            "key": "style",
+            "label": "Style",
+            "type": "choice",
+            "default": "bubbles",
+            "choices": [
+                ["bubbles", "Bubbles", "chat"],
+                ["console", "Console", "terminal"],
+                ["orb", "Orb", "blur_on"],
+                ["spotlight", "Spotlight", "search"],
+                ["journal", "Journal", "newspaper"],
+                ["instrument", "Instrument", "avg_pace"]
+            ]
+        },
+        {
+            "key": "freeWidth",
+            "scope": "instance",
+            "label": "Width (px)",
+            "type": "range",
+            "default": 440,
+            "min": 340,
+            "max": 900,
+            "step": 10,
+            "unit": " px"
+        },
+        {
+            "key": "freeHeight",
+            "scope": "instance",
+            "label": "Height (px)",
+            "type": "range",
+            "default": 320,
+            "min": 240,
+            "max": 800,
+            "step": 10,
+            "unit": " px"
+        },
+        {
+            "key": "exportFolder",
+            "label": "Export folder",
+            "type": "folder",
+            "default": ""
+        },
+        {
+            "key": "notifications",
+            "label": "Notifications",
+            "type": "switch",
+            "default": true
+        }
+    ]
+}
