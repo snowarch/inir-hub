@@ -38,79 +38,92 @@ Item {
             centre: Qt.point(0.62, 0.4)
             thickness: 0.6
         }
-        Image {
+        PrismEditorialImage {
             id: picture
             anchors.fill: parent
             source: Wallpapers.stillUrlFor(root.worn)
-            sourceSize.width: Math.round(desk.width * 1.5)
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            scale: deskArea.containsMouse ? 1.015 : 1
-            Behavior on scale { NumberAnimation { duration: PrismTheme.ms(520); easing.type: Easing.OutCubic } }
+            reserveBottom: desk.height-rail.y
         }
-        // A step of smoke at the foot so the keys hold over a bright picture.
-        Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            height: Math.round(parent.height * 0.36)
-            gradient: Gradient {
-                GradientStop { position: 0; color: "transparent" }
-                GradientStop { position: 1; color: Qt.alpha(PrismTheme.night, 0.55) }
-            }
-        }
+        // The picture stays an actual wallpaper action. Only the optical art
+        // changes with the pointer; the controls stand still above it.
         MouseArea {
             id: deskArea
             anchors.fill: parent
             hoverEnabled: true
+            onPositionChanged: mouse => picture.track(mouse.x,mouse.y)
+            onExited: picture.rest()
             cursorShape: Qt.PointingHandCursor
             Accessible.role: Accessible.Button
             Accessible.name: Translation.tr("Change wallpaper")
             onClicked: PrismModel.openWallpaperGallery()
         }
-        // What it is: the picture's name, or the way to a first one.
-        Column {
-            x: PrismTheme.dp(22)
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: PrismTheme.dp(22)
-            width: parent.width * 0.5
-            spacing: PrismTheme.dp(2)
-            PrismText {
-                width: parent.width
-                text: root.worn.length > 0 ? PrismModel.wallpaperName(root.worn) : Translation.tr("No wallpaper yet")
-                color: PrismTheme.paper
-                font.pixelSize: PrismTheme.head
-                font.weight: Font.DemiBold
-            }
-            PrismText {
-                width: parent.width
-                visible: root.worn.length === 0
-                text: Translation.tr("Pick one and iRiS takes its colours.")
-                color: PrismTheme.paper
-                opacity: 0.72 // iris-literal: secondary words on the art, the same in every scheme
-                font.pixelSize: PrismTheme.small
-            }
-        }
-        Row {
-            anchors.right: parent.right
-            anchors.rightMargin: PrismTheme.dp(20)
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: PrismTheme.dp(20)
-            spacing: PrismTheme.dp(10)
-            PrismRound {
+        PrismArtRail {
+            id: rail
+            artwork: picture
+            x: PrismTheme.dp(10)
+            y: desk.height-height-PrismTheme.dp(10)
+            width: desk.width-2*x
+            height: PrismTheme.dp(56)
+            Column {
+                x: PrismTheme.dp(16)
                 anchors.verticalCenter: parent.verticalCenter
-                overArt: true
-                smoked: true
-                implicitWidth: PrismTheme.dp(36)
-                glyph: "shuffle"
-                Accessible.name: Translation.tr("Next wallpaper")
-                onClicked: Wallpapers.nextWallpaper(Appearance.m3colors.darkmode, NiriService.currentOutput)
+                width: Math.max(1,actions.x-x-PrismTheme.dp(10))
+                spacing: PrismTheme.dp(3)
+                PrismText {
+                    width: parent.width
+                    text: root.worn.length > 0 ? Translation.tr("Wallpaper") : Translation.tr("Pick one and iRiS takes its colours.")
+                    elide: Text.ElideRight
+                    color: PrismTheme.paper
+                    font.pixelSize: PrismTheme.small
+                    opacity: .82 // iris-literal: secondary label on the dark art rail
+                }
+                PrismText {
+                    width: parent.width
+                    text: root.worn.length > 0 ? PrismModel.wallpaperName(root.worn) : Translation.tr("No wallpaper yet")
+                    color: PrismTheme.paper
+                    font.pixelSize: PrismTheme.head
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                }
             }
-            PrismPill {
-                tone: "art"
-                glyph: "photo_library"
-                text: Translation.tr("Change wallpaper")
-                onClicked: PrismModel.openWallpaperGallery()
+            Row {
+                id: actions
+                anchors.right: parent.right
+                anchors.rightMargin: PrismTheme.dp(10)
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: PrismTheme.dp(8)
+                PrismRound {
+                    anchors.verticalCenter: parent.verticalCenter
+                    overArt: true
+                    smoked: true
+                    implicitWidth: PrismTheme.dp(34)
+                    glyph: "shuffle"
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.Button
+                    Accessible.name: Translation.tr("Next wallpaper")
+                    Keys.onReturnPressed: clicked()
+                    Keys.onSpacePressed: clicked()
+                    onClicked: Wallpapers.nextWallpaper(Appearance.m3colors.darkmode, NiriService.currentOutput)
+                }
+                PrismPill {
+                    visible: rail.width>=PrismTheme.dp(320)
+                    tone: "art"
+                    glyph: "photo_library"
+                    text: Translation.tr("Change wallpaper")
+                    onClicked: PrismModel.openWallpaperGallery()
+                }
+                PrismRound {
+                    visible: rail.width<PrismTheme.dp(320)
+                    overArt: true
+                    smoked: true
+                    glyph: "photo_library"
+                    activeFocusOnTab: visible
+                    Accessible.role: Accessible.Button
+                    Accessible.name: Translation.tr("Change wallpaper")
+                    Keys.onReturnPressed: clicked()
+                    Keys.onSpacePressed: clicked()
+                    onClicked: PrismModel.openWallpaperGallery()
+                }
             }
         }
     }

@@ -1,2 +1,4 @@
 module qs.modules.iris.prism.fx
 PrismFlow 1.0 PrismFlow.qml
+PrismEditorialImage 1.0 PrismEditorialImage.qml
+PrismArtRail 1.0 PrismArtRail.qml
