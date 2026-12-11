@@ -1013,14 +1013,30 @@ Loader {
                     pixelSize: IrisStyle.typeTitleLarge * 1.8
                     weight: IrisStyle.figureWeight
                 }
-                IrisText {
+                ColumnLayout {
                     Layout.fillWidth: true
-                    text: Weather.data.description
-                    color: IrisStyle.textSecondary
-                    font.pixelSize: IrisStyle.typeHeadline
-                    wrapMode: Text.WordWrap
-                    maximumLineCount: 2
-                    elide: Text.ElideRight
+                    Layout.alignment: Qt.AlignVCenter
+                    spacing: Math.round(2 * root.d)
+                    IrisText {
+                        Layout.fillWidth: true
+                        text: Weather.data.description
+                        color: IrisStyle.textSecondary
+                        font.pixelSize: IrisStyle.typeHeadline
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
+                    }
+                    IrisText {
+                        readonly property string high: String(Weather.data.tempMax ?? "").replace(/°[CF]$/, "°")
+                        readonly property string low: String(Weather.data.tempMin ?? "").replace(/°[CF]$/, "°")
+                        Layout.fillWidth: true
+                        visible: /[0-9]/.test(high) && /[0-9]/.test(low)
+                        text: Translation.tr("H:%1  L:%2").arg(high).arg(low)
+                        color: IrisStyle.textTertiary
+                        font.pixelSize: IrisStyle.typeMeta
+                        font.features: { "tnum": 1 }
+                        elide: Text.ElideRight
+                    }
                 }
                 MaterialSymbol {
                     Layout.alignment: Qt.AlignVCenter
@@ -1047,14 +1063,17 @@ Loader {
                         Column {
                             id: hour
                             required property var modelData
+                            required property int index
                             readonly property string glyph: Icons.getWeatherIcon(modelData.code, modelData.isNight) ?? "cloud"
                             width: Math.max(48 * root.d, forecast.width / Math.max(1, weatherHero.hours.length))
                             spacing: IrisStyle.spaceSmall
+                            Accessible.name: hour.modelData.label + ", " + hour.modelData.temp
                             IrisText {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: hour.modelData.label
-                                color: IrisStyle.textSecondary
+                                text: hour.index === 0 ? Translation.tr("Now") : hour.modelData.label
+                                color: hour.index === 0 ? IrisStyle.text : IrisStyle.textSecondary
                                 font.pixelSize: IrisStyle.typeFootnote
+                                font.weight: IrisStyle.weight(hour.index === 0 ? Font.DemiBold : Font.Normal)
                             }
                             MaterialSymbol {
                                 anchors.horizontalCenter: parent.horizontalCenter
