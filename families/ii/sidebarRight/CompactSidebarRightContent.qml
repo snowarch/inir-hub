@@ -1857,7 +1857,7 @@ Item {
             Quickshell.execDetached(["hyprctl", "reload"])
         else if (CompositorService.isNiri)
             Quickshell.execDetached(["niri", "msg", "action", "load-config-file"])
-        Quickshell.execDetached(["bash", Quickshell.shellPath("scripts/restart-shell.sh")])
+        Quickshell.execDetached([Directories.inir, "restart", "-c", Directories.shellRootPath])
     }
 
     function doSettings() {

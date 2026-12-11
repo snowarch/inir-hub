@@ -440,7 +440,7 @@ ContentPage {
     Process {
         id: recordingCapabilityProbe
         running: true
-        command: (Directories.recordCommand ?? [Directories.recordScriptPath]).concat(["--probe-capabilities"])
+        command: Directories.recordCommand.concat(["--probe-capabilities"])
         stdout: StdioCollector {
             id: recordingCapabilityCollector
             onStreamFinished: root.updateRecordingCapabilities(recordingCapabilityCollector.text)
