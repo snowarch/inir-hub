@@ -22,8 +22,51 @@ Item {
 
     // ── Runtime state ─────────────────────────────────────────────────
     property string systemTz: ""
-    // Map of tz -> { time, offset, date, doy, hour24, dayDelta }
-    property var clockData: ({})
+    // Share the DST-aware offsets with the other world-clock surfaces.
+    property var heldZones: []
+    property date clockNow: new Date()
+    readonly property bool clockActive: visible && GlobalStates.sidebarLeftOpen
+    readonly property var clockData: {
+        const data = {}
+        const localOffset = WorldClock.offsetOf(root.systemTz)
+        const localDay = localOffset === undefined || !root.effectiveTimezones.includes(root.systemTz)
+            ? null : Math.floor((root.clockNow.getTime() + localOffset * 60000) / 86400000)
+        const locale = Qt.locale()
+        for (const tz of root.effectiveTimezones) {
+            const offset = WorldClock.offsetOf(tz)
+            if (offset === undefined) continue
+            const ms = root.clockNow.getTime() + offset * 60000
+            const city = new Date(ms)
+            const h = city.getUTCHours()
+            const abs = Math.abs(offset)
+            data[tz] = {
+                time: WorldClock.pad(root.use24Hour ? h : (h % 12 || 12)) + ":" + WorldClock.pad(city.getUTCMinutes())
+                    + (root.showSeconds ? ":" + WorldClock.pad(city.getUTCSeconds()) : "")
+                    + (root.use24Hour ? "" : " " + (h >= 12 ? (locale.pmText || "PM") : (locale.amText || "AM"))),
+                offset: (offset < 0 ? "-" : "+") + WorldClock.pad(Math.floor(abs / 60)) + ":" + WorldClock.pad(abs % 60),
+                date: locale.dayName(city.getUTCDay(), Locale.ShortFormat) + " " + WorldClock.pad(city.getUTCDate())
+                    + " " + locale.monthName(city.getUTCMonth(), Locale.ShortFormat),
+                hour24: h,
+                dayDelta: localDay === null ? 0 : Math.floor(ms / 86400000) - localDay
+            }
+        }
+        return data
+    }
+
+    function syncZones(): void {
+        const next = root.clockActive ? root.effectiveTimezones.slice() : []
+        if (JSON.stringify(next) === JSON.stringify(root.heldZones)) return
+        next.filter(tz => !root.heldZones.includes(tz)).forEach(tz => WorldClock.want(tz))
+        root.heldZones.filter(tz => !next.includes(tz)).forEach(tz => WorldClock.release(tz))
+        root.heldZones = next
+    }
+    onClockActiveChanged: {
+        root.clockNow = new Date()
+        root.syncZones()
+    }
+    onEffectiveTimezonesChanged: root.syncZones()
+    Component.onCompleted: root.syncZones()
+    Component.onDestruction: root.heldZones.forEach(tz => WorldClock.release(tz))
 
     readonly property var effectiveTimezones: configTimezones.length > 0
         ? configTimezones
@@ -68,73 +111,16 @@ Item {
                 const raw = text.trim()
                 const parts = raw.split("/zoneinfo/")
                 root.systemTz = parts.length === 2 ? parts[1] : raw
-                root._refresh()
             }
         }
     }
 
-    // ── Periodic refresh (gated on sidebar visibility) ────────────────
     Timer {
-        id: refreshTimer
         interval: root.showSeconds ? 1000 : 30000
-        running: GlobalStates.sidebarLeftOpen
+        running: root.clockActive
         repeat: true
         triggeredOnStart: true
-        onTriggered: root._refresh()
-    }
-
-    onEffectiveTimezonesChanged: _refresh()
-    onShowSecondsChanged: _refresh()
-    onUse24HourChanged: _refresh()
-
-    function _refresh() {
-        const tzs = effectiveTimezones
-        if (tzs.length === 0) return
-        const timeFmt = use24Hour
-            ? (showSeconds ? "%H:%M:%S" : "%H:%M")
-            : (showSeconds ? "%I:%M:%S %p" : "%I:%M %p")
-        // One shell pass: emit "tz|time|offset|date|doy|hour24" per line.
-        // Timezones (Config) and the format go in as arguments: $1 format, $2.. zones.
-        clockProcess.command = ["bash", "-c",
-            'fmt="$1"; shift; for tz do printf "%s|%s\\n" "$tz" "$(TZ="$tz" date "+$fmt|%:z|%a %d %b|%j|%H")"; done',
-            "_", timeFmt].concat(tzs)
-        clockProcess.running = true
-    }
-
-    Process {
-        id: clockProcess
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const out = text.trim()
-                if (out.length === 0) return
-                const data = {}
-                let localDoy = -1
-                const lines = out.split("\n")
-                for (const line of lines) {
-                    const sep = line.indexOf("|")
-                    if (sep < 0) continue
-                    const tz = line.slice(0, sep)
-                    const rest = line.slice(sep + 1).split("|")
-                    if (rest.length < 5) continue
-                    const doy = parseInt(rest[3])
-                    if (tz === root.systemTz) localDoy = doy
-                    data[tz] = {
-                        time: rest[0],
-                        offset: rest[1],
-                        date: rest[2],
-                        doy: doy,
-                        hour24: parseInt(rest[4])
-                    }
-                }
-                if (localDoy >= 0) {
-                    for (const tz in data) {
-                        const diff = data[tz].doy - localDoy
-                        data[tz].dayDelta = (diff > 300) ? -1 : (diff < -300) ? 1 : diff
-                    }
-                }
-                root.clockData = data
-            }
-        }
+        onTriggered: root.clockNow = new Date()
     }
 
     // ── Smart default suggestions by region ───────────────────────────
