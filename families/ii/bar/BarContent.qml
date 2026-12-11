@@ -74,6 +74,7 @@ Item { // Bar content region
         popupAbove: Config.options?.material?.bar?.bottom ?? false
         closeOnFocusLost: true
         closeOnHoverLost: true
+        closeOnHoverLostAfterEntered: true
 
         model: [
             {

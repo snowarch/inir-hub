@@ -53,6 +53,7 @@ Item { // Bar content region
         popupSide: root.barOnRight ? Edges.Left : Edges.Right
         closeOnFocusLost: true
         closeOnHoverLost: true
+        closeOnHoverLostAfterEntered: true
 
         model: [
             {

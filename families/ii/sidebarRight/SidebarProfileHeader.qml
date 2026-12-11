@@ -510,7 +510,7 @@ Item {
                 buttonIcon: "more_horiz"
                 iconColor: root._colSubtext
                 toggled: overflowMenu.active
-                tooltipText: Translation.tr("More")
+                tooltipText: overflowMenu.active ? "" : Translation.tr("More")
                 onClicked: overflowMenu.active = !overflowMenu.active
             }
         }
@@ -518,6 +518,7 @@ Item {
         ContextMenu {
             id: overflowMenu
             anchorItem: overflowButton
+            anchorHovered: overflowButton.buttonHovered
             popupAbove: false
             model: [
                 {

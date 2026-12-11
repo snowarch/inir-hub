@@ -161,6 +161,7 @@ Item {
                 ContextMenu {
                     id: contextMenu
                     anchorItem: launchBtn
+                    anchorHovered: launchBtn.buttonHovered
                     popupAbove: true
                     model: [
                         { 

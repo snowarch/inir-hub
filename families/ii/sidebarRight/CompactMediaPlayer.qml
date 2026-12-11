@@ -710,6 +710,7 @@ Item {
     // ── Player switcher menu ──────────────────────────────────────
     ContextMenu {
         id: playerSwitcherMenu
+        closeOnHoverLostAfterEntered: true
 
         model: (MprisController.displayPlayers ?? []).map((player, index) => ({
             text: MprisController.playerDisplayName(player),
