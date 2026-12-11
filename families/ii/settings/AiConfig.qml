@@ -593,7 +593,7 @@ ContentPage {
                     ? ((KeyringStorage.keyringData?.apiKeys?.[_preset.keyId]?.length ?? 0) > 0)
                     : false
                 // Set from preset.keyId on quick-add so the keyring lookup key
-                // doesn't drift from what scripts like gemini-translate.sh expect
+                // doesn't drift from what native Gemini translation expect
                 // (e.g. "gemini") when the model text differs from the id/text slug.
                 property string _presetKeyId: ""
 

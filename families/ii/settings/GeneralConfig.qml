@@ -42,7 +42,7 @@ ContentPage {
     Process {
         id: translationProc
         property string locale: ""
-        command: [Directories.aiTranslationScriptPath, translationProc.locale]
+        command: [Directories.inir, "__gemini-translate", Directories.shellRootPath, translationProc.locale]
     }
 
     SettingsTaskLoader {
