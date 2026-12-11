@@ -658,8 +658,9 @@ Item {
                             anchors.rightMargin: root.atLeft ? -launcherSlot.outward : 0
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
+                            readonly property string label: window.spotlightHere ? Translation.tr("Close") : Translation.tr("Applications")
                             Accessible.role: Accessible.Button
-                            Accessible.name: Translation.tr("Applications")
+                            Accessible.name: launcherArea.label
                             onClicked: {
                                 if (IrisState.edit) {
                                     IrisState.editSelection = ""
@@ -668,7 +669,8 @@ Item {
                                 }
                                 GlobalStates.searchOpen = !GlobalStates.searchOpen
                             }
-                            onContainsMouseChanged: nameLabel.present(containsMouse ? launcherSlot : null, Translation.tr("Applications"))
+                            onContainsMouseChanged: nameLabel.present(containsMouse ? launcherSlot : null, launcherArea.label)
+                            onLabelChanged: if (launcherArea.containsMouse) nameLabel.label = launcherArea.label
                             readonly property var skinData: ({ box: Qt.rect(launcherGlyph.x, launcherGlyph.y, launcherGlyph.width, launcherGlyph.height) })
                             IrisSkin {
                                 id: launcherSkin
