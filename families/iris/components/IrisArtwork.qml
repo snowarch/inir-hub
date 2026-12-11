@@ -49,6 +49,8 @@ Item {
     // No cover on screen shows the stand-in: a first cover loading (or never arriving) left an empty disc (11-02). A cover
     // being replaced keeps the old one until the new one is decoded.
     readonly property bool bare: !cover.painted
+    // The decoded source can be sampled by a same-family material without opening a second decoder.
+    readonly property alias texture: cover
     IconImage {
         anchors.centerIn: parent
         visible: root.bare && root.appIcon.length > 0

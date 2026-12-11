@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.services
 import qs.modules.common
+import qs.modules.iris.components
 import qs.modules.iris.prism.core
 
 // Keep the original image visible throughout the interaction. The shader
@@ -9,9 +10,17 @@ import qs.modules.iris.prism.core
 Item {
     id: root
     property string wallpaperPath: ""
-    property int decodeWidth: Math.max(1, Math.round(width * 1.5))
-    readonly property bool ready: picture.status === Image.Ready
-    readonly property bool allowed: visible && PrismTheme.motion && Appearance.effectsEnabled && ready
+    property url source: ""
+    property Item textureSource: null
+    property bool active: true
+    property bool overlayOnly: false
+    property bool mipmap: true
+    property int fillMode: Image.PreserveAspectCrop
+    property real decodeWidth: Math.max(1, width * 1.5)
+    property real decodeHeight: Math.max(1, height * 1.5)
+    readonly property var sampledTexture: textureSource ?? picture
+    readonly property bool ready: textureSource ? Boolean(textureSource.painted ?? true) : picture.painted
+    readonly property bool allowed: active && visible && PrismTheme.motion && Appearance.effectsEnabled && ready
     property point pointer: Qt.point(.5, .5)
     property bool responding: false
     property real presence: allowed && responding ? 1 : 0
@@ -26,14 +35,15 @@ Item {
         }
     }
 
-    Image {
+    IrisImage {
         id: picture
         anchors.fill: parent
-        source: Wallpapers.stillUrlFor(root.wallpaperPath)
-        sourceSize.width: root.decodeWidth
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        mipmap: true
+        source: root.textureSource ? "" : root.wallpaperPath.length > 0 ? Wallpapers.stillUrlFor(root.wallpaperPath) : root.source
+        decodeWidth: root.decodeWidth
+        decodeHeight: root.decodeHeight
+        fillMode: root.fillMode
+        mipmap: root.mipmap
+        visible: !root.overlayOnly && root.textureSource === null
         onStatusChanged: {
             if (status === Image.Error && root.wallpaperPath.length > 0)
                 Wallpapers.pictureUnreadable(Wallpapers.stillPathFor(root.wallpaperPath))
@@ -47,12 +57,12 @@ Item {
             objectName: "prism-editorial-dissolve"
             // Use the same standalone texture sampling convention as LiquidGlass.
             supportsAtlasTextures: false
-            readonly property var picture: root.imageTexture
+            readonly property var picture: root.sampledTexture
             readonly property vector4d geometry: Qt.vector4d(width, height,
-                width / Math.max(width, root.imageTexture.paintedWidth, 1),
-                height / Math.max(height, root.imageTexture.paintedHeight, 1))
+                width / Math.max(width, root.sampledTexture.paintedWidth ?? width, 1),
+                height / Math.max(height, root.sampledTexture.paintedHeight ?? height, 1))
             readonly property vector4d interaction: Qt.vector4d(root.pointer.x, root.pointer.y,
-                root.presence, Math.min(PrismTheme.dp(180), Math.max(PrismTheme.dp(42), Math.min(width, height) * .68)))
+                root.presence, Math.min(PrismTheme.dp(140), Math.max(PrismTheme.dp(42), Math.min(width, height) * .42)))
             fragmentShader: Qt.resolvedUrl("PrismEditorialImage.frag.qsb")
         }
     }

@@ -13,6 +13,7 @@ import qs.modules.iris.components
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.model
 import qs.modules.iris.prism.controls
+import qs.modules.iris.prism.fx
 
 // Lock's head (his 11-18: nothing of the lock screen missing, and what opens it): the lock screen as it stands now, in
 // small, drawn from its own settings (picture, blur, colour left, dim, vignette, the clock's face, weight, size, tracking
@@ -86,7 +87,6 @@ Item {
             anchors.fill: parent
             source: root.source === "colour" || root.picture.length === 0 ? "" : Wallpapers.stillUrlFor(root.picture)
             fillMode: String(root.scene.fit ?? "cover") === "contain" ? Image.PreserveAspectFit : Image.PreserveAspectCrop
-            // An effect samples this texture without mipmaps.
             mipmap: false
         }
         MultiEffect {
@@ -97,6 +97,16 @@ Item {
             blurMax: 40
             blur: Math.min(1, Number(root.scene.blur ?? 100) / 100)
             saturation: Math.min(1, Number(root.scene.saturation ?? 15) / 100) - 1
+        }
+        PrismEditorialImage {
+            id: editorial
+            anchors.fill: parent
+            visible: root.source !== "colour" && root.picture.length > 0 && picture.painted && picture.fillMode === Image.PreserveAspectCrop
+            active: root.visible
+            textureSource: picture
+            overlayOnly: true
+            responding: miniHit.containsMouse
+            pointer: Qt.point(miniHit.mouseX / Math.max(1, width), miniHit.mouseY / Math.max(1, height))
         }
         // The vignette: the corners darkened round the middle.
         Shape {
