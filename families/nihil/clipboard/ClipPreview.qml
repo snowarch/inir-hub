@@ -25,10 +25,9 @@ Item {
     function load(): void {
         if (!root.live || root.entry.length === 0)
             return
-        const decode = Cliphist.decodeCommand(root.entry, 2)
         reader.command = root.image
-            ? ["bash", "-c", `mkdir -p "$(dirname "$1")" && { ${decode.script}; } > "$1"`, "clip", root.file].concat(decode.args)
-            : ["bash", "-c", `{ ${decode.script}; } | head -c 20000`, "clip", ""].concat(decode.args)
+            ? Cliphist.cacheArgs(root.entry, root.file)
+            : Cliphist.decodeArgs(root.entry).concat(["20000"])
         reader.running = true
     }
 
