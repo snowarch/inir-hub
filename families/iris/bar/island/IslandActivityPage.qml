@@ -23,7 +23,7 @@ ColumnLayout {
     // Jobs that just ended stay a moment (LiveActivities.retireMs) so the page does not jump when one finishes.
     readonly property var jobs: LiveActivities.list.slice().sort((a, b) => b.started - a.started)
     readonly property bool timing: page.island.timerKind.length > 0
-    readonly property bool privacy: Privacy.anyActive
+    readonly property bool privacy: page.island.privacyLive
     // Under Nothing: one signal, dots, Dot figures. Under Apple each block wears its colour and a capsule bar.
     readonly property bool nothing: page.island.nothingLook
 
@@ -438,7 +438,7 @@ ColumnLayout {
         IrisLabel { text: Translation.tr("In use") }
 
         Use {
-            active: Privacy.micActive
+            active: page.island.micTile
             tint: IrisStyle.identity.orange
             what: Translation.tr("Microphone")
             who: Privacy.micApps.join(", ")
@@ -449,7 +449,7 @@ ColumnLayout {
             }
         }
         Use {
-            active: Privacy.cameraActive
+            active: page.island.cameraTile
             tint: IrisStyle.identity.green
             what: Translation.tr("Camera")
             who: Privacy.cameraApps.join(", ")

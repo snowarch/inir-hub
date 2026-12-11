@@ -196,6 +196,7 @@ Item {
     // Live activities); the privacy dot shows either way. A video call with the camera tile off shows as a call.
     readonly property var acts: root.options?.activities ?? ({})
     readonly property bool cameraTile: Privacy.cameraActive && root.acts.camera !== false
+    readonly property bool micTile: Privacy.micActive && root.acts.call !== false
     readonly property var activityOrder: IrisStyle.islandActivityOrder(root.acts.order)
     readonly property var activities: {
         const list = []
@@ -205,7 +206,7 @@ Item {
             else if (kind === "timer" && root.timerKind.length > 0) list.push("timer")
             else if (kind === "task") for (const job of root.tasks.slice(0, 2)) list.push("task")
             else if (kind === "camera" && root.cameraTile) list.push("camera")
-            else if (kind === "call" && Privacy.micActive && !root.cameraTile) list.push("mic")
+            else if (kind === "call" && root.micTile && !root.cameraTile) list.push("mic")
             else if (kind === "media" && root.hasMedia) list.push("media")
         }
         return list
@@ -213,7 +214,7 @@ Item {
     readonly property string primary: root.activities[0] ?? "idle"
     readonly property string secondary: root.activities[1] ?? ""
     readonly property var secondaryTask: root.primary === "task" ? (root.tasks[1] ?? null) : root.task
-    readonly property bool privacyLive: Privacy.anyActive
+    readonly property bool privacyLive: root.micTile || root.cameraTile || Privacy.screenSharing
     // A Cluster Island is the clock with the song beside it; a live activity (recording, a timer, a job) takes the
     // Island itself, as on a phone, and what comes after it detaches into the left bubble.
     // The song never takes a Cluster Island: the first activity that is not it does, wherever the song stands.
@@ -237,7 +238,7 @@ Item {
     }
     // A call, as a phone shows one: since when something has been listening through the microphone.
     property real micSince: 0
-    readonly property bool micLive: Privacy.micActive
+    readonly property bool micLive: root.micTile
     onMicLiveChanged: root.micSince = root.micLive ? Date.now() : 0
     Timer {
         interval: 1000
@@ -293,7 +294,7 @@ Item {
     readonly property var navEntries: {
         const glyphs = { media: "music_note", activity: root.recording ? "radio_button_checked"
                 : root.timerKind.length > 0 ? root.timerGlyph : root.task ? String(root.task.glyph ?? "bolt")
-                : Privacy.micActive ? "mic" : Privacy.cameraActive ? "videocam" : Privacy.screenSharing ? "screen_share" : "bolt",
+                : root.micTile ? "mic" : root.cameraTile ? "videocam" : Privacy.screenSharing ? "screen_share" : "bolt",
             desktop: "space_dashboard", shelf: "inventory_2", weather: Icons.getWeatherIcon(Weather.data?.wCode, Weather.isNightNow()) ?? "partly_cloudy_day",
             calendar: "calendar_month", vitals: "monitor_heart", tray: "apps", tools: "timer", focus: "left_panel_open",
             today: "right_panel_open", controls: "tune", settings: "settings" }
@@ -2534,6 +2535,7 @@ Item {
                     tint: IrisStyle.identity.green
                     barHeight: 15 * root.d
                 }
+                PrivacyMarks { Layout.alignment: Qt.AlignVCenter; spelled: false; represented: "mic" }
             }
 
             // The camera on: FaceTime's green tile with the camera, the app, how long it has been on.
@@ -2566,6 +2568,7 @@ Item {
                     font.weight: IrisStyle.weight(Font.DemiBold)
                 }
                 RecordDot { Layout.alignment: Qt.AlignVCenter; color: IrisStyle.identity.green }
+                PrivacyMarks { Layout.alignment: Qt.AlignVCenter; spelled: false; represented: "camera" }
             }
 
             CompactRow {
