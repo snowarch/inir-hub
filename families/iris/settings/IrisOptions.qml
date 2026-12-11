@@ -1509,7 +1509,7 @@ QtObject {
             keywords: ["zones", "pieces", "order", "move", "drag", "start", "centre", "center", "end", "left", "right", "middle", "modules", "widgets", "zonas", "piezas", "orden", "mover"] },
         { section: "bar", group: "Bar", showIf: () => String(Config.options?.iris?.bar?.layout ?? "island") === "full",
             label: "Visualizer", path: "iris.bar.spectrum", kind: "choice", fallback: "off",
-            choices: [{label:"Off",value:"off"},{label:"Bars",value:"bars"},{label:"Wave",value:"wave"},{label:"Organic",value:"organic"}] },
+            choices: [{label:"Off",value:"off",glyph:"music_off"},{label:"Bars",value:"bars",glyph:"graphic_eq"},{label:"Wave",value:"wave",glyph:"airwave"},{label:"Organic",value:"organic",glyph:"blur_on"}] },
         { section: "bar", group: "Bar", showIf: () => String(Config.options?.iris?.bar?.layout ?? "island") === "full", label: "Plates", description: "What the pieces rest on.", path: "iris.bar.plates", kind: "choice", fallback: "zones",
             choices: [{label:"Zones",value:"zones",glyph:"view_column_2",detail:"One plate under each zone's pieces."},{label:"Pieces",value:"pieces",glyph:"view_week",detail:"A plate under each piece."},{label:"None",value:"none",glyph:"crop_free",detail:"The pieces stand bare on the bar."}],
             keywords: ["plates", "background", "groups", "containers", "pills", "m3", "fondo", "grupos"] },

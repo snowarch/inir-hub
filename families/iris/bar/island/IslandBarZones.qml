@@ -517,19 +517,33 @@ Item {
         height: zones.lane
         rotation: zones.vertical ? 90 : 0
         sourceComponent: AudioVisualizerLayer {
+            id: field
+            readonly property real pitch: Math.max(zones.d * 5, zones.length / 320)
             active: true
-            CavaProcess { id: samples; active: spectrum.active }
+            CavaProcess { id: samples; active: spectrum.active; sampleCount: Math.round(zones.length / field.pitch) }
             points: samples.points
             normalizationCeiling: samples.normalizationCeiling
             visualizerType: spectrum.mode
             spectrumColor: IrisStyle.visualizerTint(zones.island.artTint)
-            spectrumColors: [spectrumColor, IrisStyle.secondaryAccent]
+            spectrumColors: [spectrumColor]
             spectrumOpacity: 0.28
             organicOpacity: spectrumOpacity
-            barSpacing: zones.d * 2
-            barRadius: IrisStyle.radiusChip
-            pixelsPerBar: zones.d * 12
+            barsOrigin: "capsule"
+            barMinHeight: 0
+            barSpacing: field.pitch - zones.d * 3
+            barRadius: zones.d * 1.5
+            pixelsPerBar: field.pitch
             waveMode: "line"
+            lineWidth: Math.max(1.5, 1.6 * zones.d)
+            startTaper: zones.length * 0.12
+            endTaper: zones.length * 0.12
+            organicPresentationMode: 3
+            organicScreenEdge: ["bottom", "left"].includes(zones.island.edge) ? 2 : 0
+            organicStretchToHost: true
+            organicOverscan: 1
+            organicIdleMotion: 0
+            startOpacity: spectrum.mode === "organic" ? 0 : 1
+            endOpacity: startOpacity
         }
     }
 
