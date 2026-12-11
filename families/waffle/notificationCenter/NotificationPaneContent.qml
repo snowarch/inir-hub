@@ -12,6 +12,7 @@ BodyRectangle {
     anchors.fill: parent
     // as tall as what it holds, up to the room the center gives it
     property real maxHeight: Looks.dp(560)
+    readonly property real headerHeight: headerRow.implicitHeight + headerRow.Layout.topMargin + contentLayout.anchors.margins * 2
     implicitHeight: Math.min(root.maxHeight, Math.max(Looks.dp(230), contentLayout.implicitHeight + contentLayout.anchors.margins * 2))
 
     readonly property int notificationCount: Notifications.list.length
@@ -218,10 +219,11 @@ BodyRectangle {
 
             // Empty state — also covers "search matched nothing"
             Item {
-                visible: notificationListView.count === 0
+                visible: notificationListView.count === 0 && notificationListView.height >= emptyColumn.implicitHeight
                 anchors.fill: parent
 
                 ColumnLayout {
+                    id: emptyColumn
                     anchors.centerIn: parent
                     spacing: 12
 
@@ -230,6 +232,7 @@ BodyRectangle {
                         Layout.alignment: Qt.AlignHCenter
                         Layout.preferredWidth: 128
                         Layout.preferredHeight: 128
+                        visible: notificationListView.height >= Looks.dp(200)
                         surface: "notifications"
                         fallbackSurface: "emptyStates"
                         pose: "cleanup-sweep-loop"
@@ -237,7 +240,7 @@ BodyRectangle {
 
                     FluentIcon {
                         Layout.alignment: Qt.AlignHCenter
-                        visible: !emptyMascot.active
+                        visible: !emptyMascot.active && emptyMascot.visible
                         icon: "alert"
                         implicitSize: 48
                     }
