@@ -16,7 +16,7 @@ person's desktop and settings as they were. What lives on the desktop (a card, a
   `[]` for every family; `"ii"` for Material), and `version`.
 - `hub.json`: `provides` (`modules/<id>`), `permissions`, `hosts`, and `requires` when it needs another plugin.
 - `Panel.qml`: a `Scope` the shell loads while an active family is one that `families` names. Its window sits in a
-  `LazyLoader` that is active while `open`, so nothing runs while it is closed. Its `IpcHandler` target is exactly the id,
+  `LazyLoader` active while `open` so the window does no hidden work. An explicitly enabled background service follows its separate demand contract. Its `IpcHandler` target is exactly the id,
   with a `toggle` function. `inir hub check` refuses a panel without it.
 - `qmldir`: lists every type in its folder (`hub-qml.md`).
 
@@ -38,7 +38,7 @@ IPC calls, and a keybind in the compositor's config (`Mod+Shift+P { spawn "inir"
 
 - iRiS: `IrisStyle.*` and the parts of `qs.modules.iris.components` and `qs.modules.iris.frame`, built the way iRiS's own
   surfaces are. Read an iRiS surface to learn the shape; never copy it.
-- Material: `Appearance.*` and `qs.modules.ii.kit`. Waffle: `Looks.*` and the `W*` parts of `qs.modules.waffle.looks`.
+- Material: `Appearance.*` and `qs.modules.ii.kit`. Waffle: `Lattice` and the `L*` parts of `qs.modules.waffle.looks`; retain older exported controls for compatible existing items.
 - Every family: `FamilyStyle.*` (`qs.modules.common`) and the kit (`StyledText`, `MaterialSymbol`, `RippleButton`).
 - What must be a family's own (its plate and glass, its switches) is one file per family, loaded by a `Loader` only while
   that family is active. A family that is not installed then never breaks the component.

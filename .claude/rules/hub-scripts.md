@@ -21,5 +21,5 @@ iNiR supports, with whatever the person has.
   that start with the item's id. Never the person's other files, never another item's.
 - **Output for QML:** one JSON object (or one per line for a stream) on stdout, errors on stderr, exit code 0 only on
   success. QML reads stdout with `StdioCollector` or `SplitParser`, and shows stderr when it fails.
-- **Secrets:** a key the person enters comes in as an argument or from the item's own file.
+- **Secrets:** use the existing private item configuration or a private input stream; never put a secret in argv, logs, URLs in previews or the repository.
 - **Tests** for a parser live beside it (`test_*.py`, standard `unittest`) and need no network.

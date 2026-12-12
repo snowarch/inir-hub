@@ -11,8 +11,7 @@ paths:
 
 # Every hub item
 
-An item is one folder, `<kind-folder>/<id>/`, plus its page in `docs/<id>/`. Its pull request changes nothing else of
-the repository. The id is 3 to 48 characters of lowercase letters, digits and dashes, free across every kind, and never
+An ordinary external item submission is one folder, `<kind-folder>/<id>/`, plus its page in `docs/<id>/`. Maintainer changes to shared contracts follow their actual owners and release compatibility. The id is 3 to 48 characters of lowercase letters, digits and dashes, free across every kind, and never
 `common`, `shared` or `background`: a plugin installs to `modules/<id>` in the shell, and those are the base's own folders.
 
 The kind sets the native file and its rules: `widget.json` (`hub-widgets.md`), `plugin.json` of a component
@@ -79,7 +78,7 @@ reaches, a domain covering its subdomains, and nothing wider. The Hub shows both
 
 ## Never
 
-- Touch anything but its own folder and its `docs/<id>/` page: never `families/`, another item, `schema/`, `tools/`,
+- In an ordinary item contribution, touch anything but its own folder and its `docs/<id>/` page: never `families/`, another item, `schema/`, `tools/`,
   `templates/`, `.github/`, `dist/`, or the instruction files.
 - Copy a file of the hub and edit the copy. Import only what a family offers (`hub-qml.md › Imports`).
 - Write the person's settings or a family's state. Answer for someone else's IPC: every `IpcHandler` target starts with

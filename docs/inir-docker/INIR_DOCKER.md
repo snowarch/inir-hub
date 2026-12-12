@@ -138,9 +138,9 @@ The only optional external helper is `xdg-terminal-exec` for logs.
 ## Credits
 
 - devgtv — original Docker model, parser and command helpers. MIT notice kept
-  in [LICENSE](LICENSE).
+  in [LICENSE](https://github.com/snowarch/inir-hub/blob/main/widgets/inir-docker/LICENSE).
 - iNiR's widget SDK and Hub conventions.
 
 ## License
 
-MIT. The original copyright notice is preserved in [LICENSE](LICENSE).
+MIT. The original copyright notice is preserved in [LICENSE](https://github.com/snowarch/inir-hub/blob/main/widgets/inir-docker/LICENSE).

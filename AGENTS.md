@@ -3,51 +3,47 @@
 You are working in the hub of [iNiR](https://github.com/snowarch/iNiR), a desktop shell for the Niri and Umbriel compositors. Every
 item here (widget, component, Design, colour theme, iRiS theme, web app) is installed by people with `inir hub install` or
 reaches them through `inir update`. Whatever you write runs inside their desktop shell: an item that fails to load,
-loops, blocks or reaches into the rest of the shell does it on every desktop that installed it. Read this whole
-file before writing anything. Claude Code loads it through `CLAUDE.md`; any other agent reads it from here.
+loops, blocks or reaches into the rest of the shell does it on every desktop that installed it. Use this document for the public Hub contracts, independently of the coding client.
 
-## How you work
+## Maintainer or contributor
 
-1. **Pick the kind** from the table in `CONTRIBUTING.md › What to make`. A fix to Material (`ii`), iRiS or Waffle is
-   an issue, not a pull request; what people use is a widget (a face in each family: Material's desktop and sidebars, the iRiS
-   Island, Waffle's panel); a window of its own that people open from the app launcher is a component. Before the first file, write where a person
-   finds and opens it with the mouse in each family; if the kind gives it no such place, the kind is wrong.
-2. **New or existing item:** use `inir hub new <kind> <id> --author <github-handle>` only for a new item. For a published item, use the current upstream revision; keep its identity, authors, option keys and documented compatibility. Read the linked issue and the reported version first. The `hub-item` skill has the maintenance workflow.
-3. **Read before writing:** the template it gave you, the example of the kind (`widgets/countdown`,
-   `components/fastfetch`, `designs/airisu`, `themes/tidepool`, `iris-themes/moss-garden`, `webapps/excalidraw`), and the
-   rules for the files you touch in `.claude/rules/` (`hub-items.md` always; then `hub-qml.md`, `hub-components.md`,
-   `hub-designs.md`, `hub-widgets.md`, `hub-themes.md`, `hub-webapps.md`, `hub-scripts.md` as they apply). They are plain Markdown:
-   read them even if your tool does not load them by itself.
-4. **Loop on the check** until it prints `nothing to fix`: `inir hub check`. CI runs the same check on the pull
-   request, from inir-cli's main branch; if yours passes and CI does not, take the newest
-   (`go install github.com/snowarch/inir-cli/cmd/inir@main`). Each error says what to do instead: do that. Never
-   reshape code only to slip past a rule (a colour hidden in a variable, an import through another file); the rule
-   is what a reviewer reads for, and the pull request comes back.
-5. **Try it running**, the way people get it: `inir hub build && INIR_HUB_SOURCES=$PWD/dist inir hub install <id>`
-   (a component: `inir restart` once). Reproduce the changed behavior in the affected families and states, including
-   the actual entry point for a new item. Use an isolated profile for executable lifecycle or migration tests.
-   Reuse valid evidence for unchanged behavior; no exhaustive matrix for a routine fix.
-   `inir logs --issues` shows nothing new from it. Then
-   `INIR_HUB_SOURCES=$PWD/dist inir hub remove <id>`. If you cannot see the screen, tell the person exactly what to
-   open and look at; never claim it works from the check alone.
-6. **Send it:** `inir hub submit <kind-folder>/<id>` (with `gh` logged in), or a branch with only the item's folder
-   and `docs/<id>/`.
+These are the public Hub item and compatibility rules, for every coding client. In an Eco development
+workspace, the shared Eco AGENTS.md owns session workflow, local acceptance and publication authorization.
+Read the applicable family/part guide there; do not apply the external contributor restriction to authorized
+maintainer work on families, shared tooling, schema or coordinated fixes. Outside Eco, contributors work on
+one item and its documentation; family defects belong in issues unless maintainers authorize a family change.
 
-The full step-by-step is the skill in `.claude/skills/hub-item/SKILL.md`.
+## Working on a Hub item
 
-Authors handle functional support and follow-up fixes for their items. Do not change the established author list or another author's item without confirmation. Test upgrades with existing settings; never reset choices to make a migration pass. AI review is advisory for new executable items and expanded reach.
+1. Identify the real feature, its entry point and owning item. Use `CONTRIBUTING.md` and the applicable rules under
+   `.claude/rules/`. For a new item, use `inir hub new <kind> <id> --author <github-handle>`; for an existing one,
+   preserve its identity, authors, options, documented compatibility and working behavior.
+2. Inspect the current implementation, supported family APIs, template or relevant existing consumer. The
+   `hub-item` skill is for item work, not for maintaining the entire shell. Make the complete relevant correction.
+3. Run `inir hub check` against the actual target base after a coherent change. Maintainer family development uses
+   `inir hub check --maintainer --development --base HEAD`. Reuse unchanged evidence; repair the cause of a failing
+   check, or correct a demonstrably incorrect validator at its owner. Do not install a different CLI over the
+   user's active binary merely to run a check.
+4. Verify the installed behavior with the affected real family and content. Prefer an isolated profile or nest for
+   lifecycle, package and migration tests. Use `inir hub build` and the existing local catalogue when needed;
+   do not install/remove test items in the user's own profile, reset settings or restart an unrelated shell.
+   Keep the actual error and limitation visible if a behavior cannot be exercised.
+5. Preserve public versions during local maintainer iteration. For a submission, version the changed item once,
+   with an accurate user-facing change note. The author, permissions, hosts and source remain correct.
+   `inir hub submit` is a remote action, not a default completion step; use only with explicit current consent.
 
-**After a merge:** maintain the same item. Its Hub page links to the source, author profiles, item issues, bug reports and suggestions. Functional issues belong in this repository; platform defects belong to the base repository. Reproduce the reported version, test a populated old profile and clean installation, and explain the observable result and test limitations. Use the shared API instead of copying a family or adding a parallel implementation. A clean static check is not a running test.
+After a merge, maintain the same item and its author attribution. Functional reports belong with the item authors;
+platform defects belong with the base owner. New executable items and expanded permissions retain their existing
+review and isolated lifecycle requirements. A clean static check is not a running test.
 
 ## What an item never does
 
-Each of these is held by `inir hub check` and CI, or by review where no machine can see it:
+These restrictions apply to installed extension code and ordinary item submissions. Authorized maintainers may fix the owning family or shared infrastructure; they still preserve package compatibility, privacy and security.
 
 - **Touch anything but its own folder** and its page in `docs/<id>/`. Never `families/`, another item, `schema/`,
   `tools/`, `templates/`, `.github/`, `dist/` or these instruction files. One item per pull request.
 - **Copy a file of the hub** (a family's surface, another item's code) and edit the copy. The shell ends up with two
-  of one thing that drift apart. Import what a family offers items; if what you need is not offered, stop and tell
-  the person to ask for it in an issue.
+  of one thing that drift apart. Import what a family offers items; if the public API is insufficient, report the precise gap; authorized maintainers may extend its owner.
 - **Import a family's inside.** Items import the base (`qs`, `qs.services`, `qs.modules.common` and its `widgets`,
   `functions`) and only what a family offers: `qs.modules.iris.style`, `qs.modules.iris.components`,
   `qs.modules.iris.frame`, `qs.modules.waffle.looks`, `qs.modules.ii.kit` (a Design's Island face also
@@ -66,7 +62,7 @@ Each of these is held by `inir hub check` and CI, or by review where no machine 
   no `eval`, no `Qt.createQmlObject`, no QML from the internet, no `atob` or `base64 -d` on hidden content. Python
   helpers use the standard library only.
 - **Run while nobody looks.** No timer, process, fetch or animation while its window is closed or its face hidden.
-  A widget's `service` file (`guides/widgets.md`) only keeps its IPC answering; it starts nothing by itself.
+  A widget service keeps its IPC answering; background work requires the existing explicit demand or user-enabled service contract.
 - **Carry secrets or someone's content.** No API keys, tokens or client secrets in the repo (the person enters their
   own, kept in the plugin's file); nothing private in a preview. Sources are official APIs or sites whose terms allow
   the use: no scraping of sites that host films, shows, music or games without the rights to them, no DRM
@@ -76,11 +72,9 @@ Each of these is held by `inir hub check` and CI, or by review where no machine 
 
 ## When you are stuck
 
-If a rule can't be met without breaking another (the part you need is a family's inside, the source has no API that
-allows the use), stop and tell the person why, with the rule's name. Never work around it. The way forward is an
-issue on this repository, or another source.
+If a public contract prevents an item implementation, choose a supported design or identify the missing API at its owner. Do not evade security or permission checks. Maintain the same public contract in every client.
 
 ## Maintainers
 
-Material, iRiS and Waffle under `families/` change only from the hub's maintainers (CI knows who they are):
+Material, iRiS, Waffle and NiHiL under `families/` change only from the hub's maintainers (CI knows who they are):
 `CONTRIBUTING.md › Changing a family` holds them to more. Everyone else builds a component worn with a family.

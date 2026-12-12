@@ -8,13 +8,15 @@ paths:
   - "templates/**/*.qml"
 ---
 
-# QML that never breaks the shell
+# QML extension and shared runtime contracts
 
 Your file loads inside the person's running shell: on Qt 6.12, the version CI compiles with, and on Quickshell with the
 distro's Qt on installs that don't run iNiR's runtime. A file that fails to load shows nothing and logs errors on every
 desktop that installed it.
 
 ## Imports
+
+The public import boundary applies to extensions; family maintainers use their own internal APIs.
 
 - Import the base (`qs`, `qs.services`, `qs.modules.common` with its `widgets` and `functions`) and only what a family
   offers items: `qs.modules.iris.style`, `qs.modules.iris.components`, `qs.modules.iris.frame`,
@@ -37,7 +39,7 @@ desktop that installed it.
 ## Cost
 
 - A window exists only while it is open: `LazyLoader { active: root.open }` around it.
-- A `Timer`, `Process`, fetch or animation runs only while what it feeds is on screen (`running: root.open && …`, or a
+- Visual-only `Timer`, `Process`, fetch or animation runs only while what it feeds is on screen (`running: root.open && …`, or a
   widget's `visible`). A service that polls while closed (a feed checked on an interval, a watched file) is one the
   person turns on in Settings, and it runs at the longest interval that works.
 - Clocks tick by the minute when minutes are enough: `SystemClock.Minutes`.
@@ -91,7 +93,7 @@ desktop that installed it.
 
 ## Drawing
 
-- Colours, corners, spacing, type and motion come from the family's tokens: `IrisStyle.*`, `Looks.*`, `Appearance.*`,
+- Colours, corners, spacing, type and motion come from the family's tokens: `IrisStyle.*`, `Lattice.*` (legacy `Looks.*` where required), `Appearance.*`,
   and `FamilyStyle.*` in every family. No `"#rrggbb"`, no numeric `Qt.rgba`, no fixed `font.pixelSize`.
 - A literal that is the point ends its line with `// literal: <why>`; in iRiS, `// iris-literal: <why>`.
 - In a file that imports `qs.modules.iris.style`, no alpha of its own: `ColorUtils.applyAlpha(x, 0.4)` is refused. Use
