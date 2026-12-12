@@ -320,6 +320,17 @@ Singleton {
         return IrisStyle.accentTone(Math.max(0, order.indexOf(chapter)) / Math.max(1, order.length - 1))
     }
     function hueOf(id: string): color { return root.chapterTone(String(root.page(id)?.chapter ?? "")) }
+    // A chapter's mark: the glyph the Sections list shows for it.
+    function chapterGlyph(chapter: string): string {
+        return String(IrisOptions.navChoices.find(choice => String(choice.value) === chapter)?.glyph ?? "folder")
+    }
+    // Pages whose whole subject one switch turns off: the sidebar says "Off" beside them while it is off.
+    readonly property var switches: ({ dock: "iris.dock.enable", anime: "iris.bubbles.extras.anime.enable" })
+    function isOff(id: string): bool {
+        const _ = root.revision
+        const path = root.switches[id]
+        return path !== undefined && Config.getNestedValue(path, true) === false
+    }
     function inGroup(group: string): var { return root.pages.filter(page => page.group === group) }
     function shown(row: var): bool {
         const _ = root.revision
