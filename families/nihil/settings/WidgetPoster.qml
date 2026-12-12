@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import Quickshell.Widgets
 import qs.services
 import qs.modules.common.widgets
@@ -30,7 +29,7 @@ MouseArea {
     Rectangle {
         anchors.fill: parent
         radius: NihilStyle.radiusCard
-        color: root.pressed ? NihilStyle.fillPressed : root.containsMouse ? NihilStyle.fillHover : NihilStyle.fill
+        color: root.pressed ? "#1a1a20" : root.containsMouse ? "#101014" : "#050507"
         border.width: 1
         border.color: NihilStyle.border
         Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
@@ -45,29 +44,31 @@ MouseArea {
             id: art
             property real wake: root.awake ? 1 : 0
             anchors.fill: parent
-            layer.enabled: art.wake < 1
-            layer.effect: MultiEffect { saturation: art.wake - 1 }
             Behavior on wake { NumberAnimation { duration: NihilStyle.durationShort * 2; easing.type: Easing.OutCubic } }
 
             ClippingRectangle {
                 id: stage
                 visible: shot.status === Image.Ready
-                x: root.pad
-                y: NihilStyle.s(root.wide ? 60 : 50)
-                width: art.width - x
-                height: art.height - y
-                topLeftRadius: NihilStyle.r(16)
+                readonly property real head: NihilStyle.s(root.wide ? 58 : 46)
+                anchors.fill: parent
                 color: NihilStyle.inset
                 NWallpaperPreview { anchors.fill: parent }
-                Rectangle { anchors.fill: parent; color: Qt.alpha(NihilStyle.pictureShade, 0.3) }
+                Rectangle {
+                    anchors.fill: parent
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: Qt.rgba(0.02, 0.02, 0.028, 0.86) }
+                        GradientStop { position: 0.42; color: Qt.rgba(0.02, 0.02, 0.028, 0.5 - 0.22 * art.wake) }
+                        GradientStop { position: 1; color: Qt.rgba(0.02, 0.02, 0.028, 0.36 - 0.24 * art.wake) }
+                    }
+                }
                 Image {
                     id: shot
                     readonly property real ratio: implicitHeight > 0 ? implicitWidth / implicitHeight : 1
-                    readonly property real room: stage.height - NihilStyle.s(20)
+                    readonly property real room: stage.height - stage.head - NihilStyle.s(14)
                     width: Math.round(Math.min(stage.width - NihilStyle.s(24), shot.room * shot.ratio))
                     height: Math.round(width / shot.ratio)
                     x: Math.round((stage.width - width) / 2)
-                    y: Math.round((stage.height - height) / 2)
+                    y: stage.head + Math.round((stage.height - stage.head - NihilStyle.s(12) - height) / 2)
                     source: root.picture
                     asynchronous: true
                     mipmap: true
@@ -80,7 +81,7 @@ MouseArea {
                 y: Math.round(art.height - height * 0.8)
                 text: root.glyph
                 size: NihilStyle.s(108)
-                color: root.awake ? NihilStyle.accent : Qt.alpha(NihilStyle.text, 0.12)
+                color: Qt.alpha(NihilStyle.accent, root.awake ? 1 : 0.6)
                 Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
             }
         }
@@ -90,6 +91,7 @@ MouseArea {
         anchors.verticalCenter: keys.verticalCenter
         width: (root.wide ? root.width - root.pad : keys.x - NihilStyle.s(6)) - x
         text: root.title
+        color: "#f6f6f8"
         elide: Text.ElideRight
         font.pixelSize: root.wide ? NihilStyle.s(20) : NihilStyle.textSmall
         font.weight: Font.DemiBold
@@ -106,7 +108,7 @@ MouseArea {
         tone: "transparent"
         hoverBorder: "transparent"
         highlighted: root.on
-        ink: root.awake ? NihilStyle.text : NihilStyle.textTertiary
+        ink: "#f6f6f8"
         Accessible.name: Translation.tr("On the desktop") + ", " + root.title
         Accessible.checkable: true
         Accessible.checked: root.on

@@ -420,14 +420,14 @@ var pages = [
                        { from: 0, to: 120000, step: 5000, unit: "s", fit: 0, fitLabel: "No limit" })
             ] },
             { title: "Sound pack", rows: [
-                system("sounds.pack", "Sound pack", "choice", "auto", { source: "soundPacks" }),
+                system("sounds.pack", "Sound pack", "choice", "orbit", { source: "soundPacks" }),
                 action("previewSoundPack", "Preview", "", "Preview"),
-                system("sounds.session", "Startup and lock", "switch", true),
+                system("sounds.session", "Startup and lock", "switch", false),
                 system("sounds.ui", "Interface sounds", "switch", false),
                 system("sounds.uiVolume", "Interface volume", "level", 0.6, { from: 0, to: 1, step: 0.05, unit: "percent", when: "sounds.ui" })
             ] },
             { title: "Sounds", rows: [
-                system("sounds.notifications", "Play a sound for notifications", "switch", true),
+                system("sounds.notifications", "Play a sound for notifications", "switch", false),
                 system("sounds.volume", "Alert volume", "level", 0.5, { from: 0, to: 1, step: 0.05, unit: "percent" }),
                 system("sounds.timer", "Timers", "switch", false),
                 system("sounds.pomodoro", "Focus sessions", "switch", false),
