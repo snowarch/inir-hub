@@ -17,3 +17,4 @@ WidgetsView 1.0 WidgetsView.qml
 WidgetPoster 1.0 WidgetPoster.qml
 HubView 1.0 HubView.qml
 HubItemView 1.0 HubItemView.qml
+DrawnChoices 1.0 DrawnChoices.qml

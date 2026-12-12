@@ -20,9 +20,9 @@ MouseArea {
     hoverEnabled: root.enabled
     cursorShape: Qt.PointingHandCursor
     acceptedButtons: Qt.LeftButton | Qt.RightButton
-    activeFocusOnTab: true
-    Keys.onSpacePressed: root.clicked(null)
-    Keys.onReturnPressed: root.clicked(null)
+    activeFocusOnTab: activeFocus || root.enabled
+    Keys.onSpacePressed: if (root.enabled) root.clicked(null)
+    Keys.onReturnPressed: if (root.enabled) root.clicked(null)
     Accessible.role: Accessible.Button
     Accessible.name: root.label || root.glyph
 

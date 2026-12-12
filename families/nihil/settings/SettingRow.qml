@@ -84,6 +84,8 @@ Item {
     // A screen's own mode has no factory value to go back to.
     readonly property bool changed: root.kind !== "action" && root.kind !== "screens" && root.option.key !== "panelFamily" && root.spec?.comp !== "display"
         && root.factoryValue !== undefined && JSON.stringify(root.value) !== JSON.stringify(root.factoryValue)
+    // A look drawn as what it gives (`draw` names the drawing), across the row.
+    readonly property bool drawn: root.kind === "choice" && Boolean(root.option.draw)
     readonly property bool isFit: root.option.fit !== undefined && root.value === root.option.fit
 
     function write(value: var): void {
@@ -142,7 +144,7 @@ Item {
     }
 
     // A control wider than the room beside its name (three long choices) goes under the name, across the row.
-    readonly property bool stacked: control.item !== null && (root.kind === "pieces" || root.kind === "arrange" || (root.kind === "choice" || root.kind === "level" || root.kind === "text")
+    readonly property bool stacked: control.item !== null && (root.drawn || root.kind === "pieces" || root.kind === "arrange" || (root.kind === "choice" || root.kind === "level" || root.kind === "text")
         && labelMetrics.advanceWidth + NihilStyle.s(52) + control.item.implicitWidth > root.width)
     TextMetrics {
         id: labelMetrics
@@ -217,7 +219,7 @@ Item {
         y: root.stacked ? words.y + words.height + NihilStyle.s(10) : Math.round((root.height - height) / 2)
         width: root.stacked ? root.width : (item?.implicitWidth ?? 0)
         height: item?.implicitHeight ?? 0
-        sourceComponent: ({ switch: switchControl, level: levelControl, screens: screensControl, text: textControl,
+        sourceComponent: root.drawn ? drawnControl : ({ switch: switchControl, level: levelControl, screens: screensControl, text: textControl,
                             action: actionControl, pieces: piecesControl, color: colorControl, arrange: arrangeControl })[root.kind] ?? (root.choices.length <= 3 ? segmentControl : menuControl)
     }
 
@@ -258,6 +260,18 @@ Item {
             on: root.value === true
             name: root.label
             onToggled: root.write(root.value !== true)
+        }
+    }
+
+    Component {
+        id: drawnControl
+
+        DrawnChoices {
+            art: root.option.draw
+            options: root.choices
+            current: root.value
+            accessibleName: root.label
+            onPicked: value => root.write(value)
         }
     }
 
