@@ -130,9 +130,9 @@ var pages = [
                 level("look.motion", "Amount of movement", 0, 2, 0.05, "times", "At zero nothing animates"),
                 level("motion.speed", "Animation length", 0.25, 3, 0.05, "times", "Under one is faster")
             ] },
-            { title: "Glyphs", rows: [
+            { title: "Glyph effect", rows: [
                 system("appearance.imageDust", "Glyphs under the pointer", "switch", true, { note: "Pictures and covers come apart into glyphs where you point" }),
-                when(system("appearance.glyph.hand", "Made of", "choice", "auto", { options: [["auto", "Automatic"], ["type", "Letters"], ["dash", "Dashes"], ["coin", "Discs"], ["tile", "Tiles"], ["dust", "Dust"]] }), "appearance.imageDust"),
+                when(drawn("hand", system("appearance.glyph.hand", "Made of", "choice", "auto", { options: [["auto", "Automatic"], ["type", "Letters"], ["dash", "Dashes"], ["coin", "Discs"], ["tile", "Tiles"], ["dust", "Dust"]] })), "appearance.imageDust"),
                 when(system("appearance.glyph.reach", "Reach", "level", 1, { from: 0.4, to: 1.6, step: 0.1, unit: "times" }), "appearance.imageDust")
             ] }
         ]
