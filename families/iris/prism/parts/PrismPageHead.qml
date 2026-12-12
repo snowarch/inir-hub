@@ -30,6 +30,8 @@ Item {
     property bool plain: false
     // The page opens on a picture of its own thing: the name stands close over it and no light is drawn behind.
     property bool pictured: false
+    // The page's own switches stand right under the head: the light ends at its foot instead of running on behind them.
+    property bool footed: false
     readonly property bool lit: !root.plain && !root.pictured
     // [{ id, glyph, text }]: the page's own keys, white.
     property var actions: []
@@ -57,7 +59,7 @@ Item {
         // The column's centre where the drawing stands, as a share of the stage.
         readonly property real at: (root.stageX + root.width * (root.person ? 0.66 : name.implicitWidth < root.width * 0.46 ? 0.64 : 0.78)) / Math.max(1, art.width)
         width: root.stage?.width ?? 0
-        height: root.stageY + root.artHeight + PrismTheme.dp(110)
+        height: root.stageY + root.artHeight + (root.footed ? PrismTheme.dp(6) : PrismTheme.dp(110))
         Loader {
             anchors.fill: parent
             active: root.lit
