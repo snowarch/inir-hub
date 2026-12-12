@@ -305,66 +305,6 @@ Item {
             landingIn.restart()
     }
 
-    component PageTile: Rectangle {
-        id: tile
-        property int page: -1
-        Layout.fillWidth: true
-        Layout.preferredWidth: 1
-        implicitHeight: Lattice.s(68)
-        radius: Lattice.radiusCard
-        color: tileMouse.pressed ? Looks.settings.cardPressed : tileMouse.hovered ? Looks.settings.cardHover : Looks.settings.card
-        border.width: 1
-        border.color: Looks.settings.cardStroke
-        activeFocusOnTab: true
-        Keys.onReturnPressed: root.openPage(tile.page)
-        Keys.onEnterPressed: root.openPage(tile.page)
-        Keys.onSpacePressed: root.openPage(tile.page)
-        Accessible.role: Accessible.Link
-        Accessible.name: root.pages[tile.page]?.name ?? ""
-        Behavior on color {
-            animation: ColorAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.chromeHover : 0 }
-        }
-        WFocusVisual { shown: tile.activeFocus; radius: tile.radius }
-        RowLayout {
-            anchors.fill: parent
-            anchors.margins: Lattice.space5
-            spacing: Lattice.space5
-            FluentIcon {
-                icon: root.pages[tile.page]?.icon ?? ""
-                implicitSize: Lattice.s(22)
-                color: Lattice.accent
-            }
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: Lattice.space1
-                LText {
-                    Layout.fillWidth: true
-                    text: root.pages[tile.page]?.name ?? ""
-                    strong: true
-                }
-                LText {
-                    Layout.fillWidth: true
-                    text: root.pages[tile.page]?.desc ?? ""
-                    kind: "caption"
-                    color: Lattice.textSecondary
-                    wrapMode: Text.WordWrap
-                    maximumLineCount: 2
-                }
-            }
-            LIcon {
-                name: "chevron-right"
-                color: Lattice.textSecondary
-                size: Lattice.s(16)
-            }
-        }
-        LPointer {
-            id: tileMouse
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.openPage(tile.page)
-        }
-    }
-
     component ModeHalf: Item {
         id: modeHalf
         property bool dark: false
@@ -373,6 +313,13 @@ Item {
         readonly property bool chosen: Looks.dark === modeHalf.dark
         implicitWidth: modeLabel.implicitWidth + Looks.dp(42)
         implicitHeight: Looks.dp(26)
+        activeFocusOnTab: true
+        Keys.onReturnPressed: MaterialThemeLoader.setDarkMode(modeHalf.dark)
+        Keys.onSpacePressed: MaterialThemeLoader.setDarkMode(modeHalf.dark)
+        Accessible.role: Accessible.RadioButton
+        Accessible.name: modeHalf.label
+        Accessible.checked: modeHalf.chosen
+        WFocusVisual { shown: modeHalf.activeFocus; radius: modeHalf.height / 2; margin: 0 }
         RowLayout {
             anchors.centerIn: parent
             spacing: Looks.dp(6)
@@ -404,6 +351,12 @@ Item {
         implicitWidth: pbRow.implicitWidth + Looks.dp(28)
         implicitHeight: Looks.dp(34)
         radius: height / 2
+        activeFocusOnTab: true
+        Keys.onReturnPressed: pb.clicked()
+        Keys.onSpacePressed: pb.clicked()
+        Accessible.role: Accessible.Button
+        Accessible.name: pb.text
+        WFocusVisual { shown: pb.activeFocus; radius: pb.radius }
         color: pb.accent
             ? (pbMouse.pressed ? Looks.colors.accentActive : pbMouse.containsMouse ? Looks.colors.accentHover : Looks.colors.accent)
             : (pbMouse.pressed ? Looks.settings.tilePressed : pbMouse.containsMouse ? Looks.settings.tileHover : Looks.settings.tile)
@@ -701,6 +654,7 @@ Item {
                                                 anchors.leftMargin: Lattice.s(24)
                                                 radius: height / 2
                                                 color: child.selected ? Lattice.accentQuiet : childPointer.pressed ? Lattice.subtlePressed : "transparent"
+                                                WFocusVisual { shown: child.activeFocus; radius: parent.radius; margin: 0 }
                                             }
                                             LText {
                                                 anchors.left: parent.left
@@ -1385,15 +1339,20 @@ Item {
                     }
 
                     GridLayout {
+                        id: posters
+                        readonly property var list: root.landingCategory >= 0 ? root.categories[root.landingCategory].pages : []
                         Layout.fillWidth: true
-                        columns: 1
+                        columns: width < Looks.dp(560) || posters.list.length === 4 ? 2 : 3
+                        uniformCellWidths: true
                         columnSpacing: Looks.dp(8)
                         rowSpacing: Looks.dp(8)
                         Repeater {
-                            model: root.landingCategory >= 0 ? root.categories[root.landingCategory].pages : []
-                            PageTile {
+                            model: posters.list
+                            WPagePoster {
                                 required property int modelData
-                                page: modelData
+                                Layout.fillWidth: true
+                                page: root.pages[modelData] ?? {}
+                                onOpened: root.openPage(modelData)
                             }
                         }
                     }
