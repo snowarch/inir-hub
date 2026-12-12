@@ -56,7 +56,7 @@ PrismFolder {
         tileHover: IrisStyle.trackOf(root.ink)
         tileHere: IrisStyle.trackOf(root.ink)
         lit: root.ink
-        onLit: root.onFill(root.ink)
+        inkOnLit: root.onFill(root.ink)
         radius: root.pick(9, 10, 12)
     }
     FaceText {

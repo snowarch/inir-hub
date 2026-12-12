@@ -1718,7 +1718,7 @@ Item { // Bar content region
             property color colText: root.regaliaEverywhere
                 ? (toggled ? Appearance.regalia.primaryPlateInk : Appearance.regalia.onColor)
                 : root.zzzEverywhere
-                ? (toggled ? Appearance.zzz.onAccentSoft : Appearance.zzz.ink)
+                ? (toggled ? Appearance.zzz.inkOnAccentSoft : Appearance.zzz.ink)
                 : toggled ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer0
 
             Behavior on colText {

@@ -1354,7 +1354,7 @@ ContentPage {
                                     text: coinDelegate.modelData
                                     font.pixelSize: Appearance.font.pixelSize.small
                                     font.family: Appearance.font.family.monospace
-                                    color: coinDelegate.isCurrent && Appearance.zzzEverywhere ? Appearance.zzz.onSticker : Appearance.colors.colOnLayer1
+                                    color: coinDelegate.isCurrent && Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnLayer1
                                     leftPadding: 8
                                     verticalAlignment: Text.AlignVCenter
                                     Behavior on color {
@@ -1712,7 +1712,7 @@ ContentPage {
                                     MaterialSymbol {
                                         text: worldClockSection.regionIcon(tzDelegate.modelData.tz)
                                         iconSize: 16
-                                        color: tzDelegate.isCurrent && Appearance.zzzEverywhere ? Appearance.zzz.onSticker : Appearance.colors.colSubtext
+                                        color: tzDelegate.isCurrent && Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colSubtext
                                         Behavior on color {
                                             enabled: Appearance.animationsEnabled
                                             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
@@ -1724,7 +1724,7 @@ ContentPage {
                                         StyledText {
                                             text: worldClockSection.cityLabel(tzDelegate.modelData.tz)
                                             font.pixelSize: Appearance.font.pixelSize.small
-                                            color: tzDelegate.isCurrent && Appearance.zzzEverywhere ? Appearance.zzz.onSticker : Appearance.colors.colOnLayer1
+                                            color: tzDelegate.isCurrent && Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnLayer1
                                             Behavior on color {
                                                 enabled: Appearance.animationsEnabled
                                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
@@ -1733,7 +1733,7 @@ ContentPage {
                                         StyledText {
                                             text: tzDelegate.modelData.tz.split("/").slice(0, -1).join(" / ").replace(/_/g, " ")
                                             font.pixelSize: Appearance.font.pixelSize.smallest
-                                            color: tzDelegate.isCurrent && Appearance.zzzEverywhere ? Appearance.zzz.onSticker : Appearance.colors.colSubtext
+                                            color: tzDelegate.isCurrent && Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colSubtext
                                             Behavior on color {
                                                 enabled: Appearance.animationsEnabled
                                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
@@ -1744,7 +1744,7 @@ ContentPage {
                                         text: worldClockSection.offsetLabel(tzDelegate.modelData.off)
                                         font.pixelSize: Appearance.font.pixelSize.smallest
                                         font.family: Appearance.font.family.monospace
-                                        color: tzDelegate.isCurrent && Appearance.zzzEverywhere ? Appearance.zzz.onSticker : Appearance.colors.colSubtext
+                                        color: tzDelegate.isCurrent && Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colSubtext
                                         Behavior on color {
                                             enabled: Appearance.animationsEnabled
                                             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
@@ -1969,7 +1969,7 @@ ContentPage {
                                     MaterialSymbol {
                                         text: "playlist_add"
                                         iconSize: 16
-                                        color: Appearance.zzzEverywhere ? Appearance.zzz.onSticker : Appearance.colors.colOnPrimaryContainer
+                                        color: Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimaryContainer
                                         Behavior on color {
                                             enabled: Appearance.animationsEnabled
                                             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
@@ -1979,7 +1979,7 @@ ContentPage {
                                         text: Translation.tr("Add suggested timezones")
                                         font.pixelSize: Appearance.font.pixelSize.small
                                         font.weight: Font.Medium
-                                        color: Appearance.zzzEverywhere ? Appearance.zzz.onSticker : Appearance.colors.colOnPrimaryContainer
+                                        color: Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimaryContainer
                                         Behavior on color {
                                             enabled: Appearance.animationsEnabled
                                             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }

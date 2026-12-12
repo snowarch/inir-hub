@@ -161,7 +161,7 @@ Item {
                     text: "graphic_eq"
                     iconSize: 24
                     fill: 1
-                    color: Appearance.zzzEverywhere ? Appearance.zzz.onSticker
+                    color: Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker
                         : Appearance.regaliaEverywhere ? Appearance.regalia.primaryPlateInk
                         : root.accentColor
                 }
@@ -473,7 +473,7 @@ Item {
                                     text: "open_in_new"
                                     iconSize: 17
                                     color: Appearance.regaliaEverywhere ? Appearance.regalia.primaryPlateInk
-                                        : Appearance.zzzEverywhere ? Appearance.zzz.onSticker
+                                        : Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker
                                         : Appearance.inirEverywhere ? Appearance.inir.colOnPrimaryContainer
                                         : Appearance.colors.colOnPrimaryContainer
                                 }
@@ -484,7 +484,7 @@ Item {
                                     font.pixelSize: Appearance.font.pixelSize.smallie
                                     font.weight: Font.DemiBold
                                     color: Appearance.regaliaEverywhere ? Appearance.regalia.primaryPlateInk
-                                        : Appearance.zzzEverywhere ? Appearance.zzz.onSticker
+                                        : Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker
                                         : Appearance.inirEverywhere ? Appearance.inir.colOnPrimaryContainer
                                         : Appearance.colors.colOnPrimaryContainer
                                 }

@@ -16,7 +16,7 @@ Loader {
     property bool quiet: false
     property bool danger: false
     signal clicked()
-    readonly property color ink: root.primary ? InkSkin.onAccent : root.danger ? InkSkin.danger : root.toggled ? InkSkin.rowOnInk : InkSkin.text
+    readonly property color ink: root.primary ? InkSkin.inkOnAccent : root.danger ? InkSkin.danger : root.toggled ? InkSkin.rowOnInk : InkSkin.text
     active: visible
     sourceComponent: InkSkin.iris ? irisButton : InkSkin.waffle ? waffleButton : materialButton
 

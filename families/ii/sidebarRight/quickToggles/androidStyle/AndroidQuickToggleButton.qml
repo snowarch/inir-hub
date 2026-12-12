@@ -135,7 +135,7 @@ GroupButton {
     property color colText: Appearance.regaliaEverywhere
         ? (toggled ? Appearance.regalia.primaryPlateInk : Appearance.regalia.onMuted)
         : Appearance.zzzEverywhere
-        ? (toggled ? Appearance.zzz.onAccentSoft : Appearance.zzz.inkMuted)
+        ? (toggled ? Appearance.zzz.inkOnAccentSoft : Appearance.zzz.inkMuted)
         : Appearance.angelEverywhere
         ? (toggled ? Appearance.angel.colOnPrimary : Appearance.angel.colText)
         : Appearance.inirEverywhere
@@ -146,7 +146,7 @@ GroupButton {
     property color colIcon: Appearance.regaliaEverywhere
         ? (toggled ? Appearance.regalia.primaryPlateInk : Appearance.regalia.onColor)
         : Appearance.zzzEverywhere
-        ? (toggled ? Appearance.zzz.onAccentSoft : Appearance.zzz.ink)
+        ? (toggled ? Appearance.zzz.inkOnAccentSoft : Appearance.zzz.ink)
         : Appearance.angelEverywhere
         ? (toggled ? Appearance.angel.colOnPrimary : Appearance.angel.colText)
         : Appearance.inirEverywhere

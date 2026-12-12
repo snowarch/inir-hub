@@ -28,7 +28,7 @@ WidgetLook {
             : height / 2
     }
     function chipInk(selected: bool): color {
-        return Appearance.zzzEverywhere ? (selected ? Appearance.zzz.onSticker : Appearance.zzz.ink)
+        return Appearance.zzzEverywhere ? (selected ? Appearance.zzz.inkOnSticker : Appearance.zzz.ink)
             : Appearance.regaliaEverywhere ? (selected ? Appearance.regalia.primaryPlateInk : Appearance.regalia.onColor)
             : selected ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer2
     }
@@ -45,7 +45,7 @@ WidgetLook {
     tileDepth: !Appearance.zzzEverywhere && !Appearance.inirEverywhere && !Appearance.regaliaEverywhere
     flatFaces: Appearance.zzzEverywhere
     tagHover: Appearance.zzzEverywhere ? Appearance.colors.colLayer1Hover : Appearance.colors.colSecondaryContainerHover
-    onAccentContainer: Appearance.zzzEverywhere ? Appearance.zzz.onAccent : Appearance.colors.colOnPrimaryContainer
+    onAccentContainer: Appearance.zzzEverywhere ? Appearance.zzz.inkOnAccent : Appearance.colors.colOnPrimaryContainer
     ornaments: !look.editorial || Appearance.editorial.ornaments
     serifFamily: look.editorial ? Appearance.editorial.serifFamily : "serif"
     cardInset: look.editorial ? Appearance.editorial.inset : 20
@@ -101,7 +101,7 @@ WidgetLook {
         if (role === "signal") {
             if (Qt.colorEqual(set.color, c.colError))
                 set.color = Appearance.zzzEverywhere ? Appearance.zzz.signal : Appearance.inirEverywhere ? Appearance.inir.colError : c.colError
-            if (Appearance.zzzEverywhere) set.onColor = Appearance.zzz.onSignal
+            if (Appearance.zzzEverywhere) set.onColor = Appearance.zzz.inkOnSignal
         } else if (role === "surface") {
             set.container = Appearance.zzzEverywhere ? Appearance.zzz.chrome
                 : Appearance.cookieEverywhere ? c.colLayer2

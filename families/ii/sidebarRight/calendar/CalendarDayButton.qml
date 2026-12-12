@@ -52,7 +52,7 @@ RippleButton {
                     : Appearance.regalia.onMuted)
                 : Appearance.zzzEverywhere
                 ? (button.isHeader && (button.isToday == 1) ? Appearance.zzz.accent
-                    : (button.isToday == 1) ? Appearance.zzz.onSticker
+                    : (button.isToday == 1) ? Appearance.zzz.inkOnSticker
                     : (button.isToday == 0) ? Appearance.zzz.ink
                     : Appearance.zzz.inkMuted)
                 : button.isHeader && (button.isToday == 1)
@@ -96,7 +96,7 @@ RippleButton {
                         // Fallback: single dot in primary color (local events only)
                         if (button.eventCount > 0) {
                             const primary = Appearance.zzzEverywhere
-                                ? (button.isToday == 1 ? Appearance.zzz.onSticker : Appearance.zzz.accent)
+                                ? (button.isToday == 1 ? Appearance.zzz.inkOnSticker : Appearance.zzz.accent)
                                 : button.isToday == 1
                                 ? (Appearance.angelEverywhere ? Appearance.angel.colOnPrimary
                                     : Appearance.inirEverywhere ? Appearance.inir.colOnPrimary : Appearance.colors.colOnPrimary)

@@ -239,7 +239,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         text: TimerService.pomodoroRunning ? Translation.tr("Pause") : (TimerService.pomodoroSecondsLeft === TimerService.focusTime) ? Translation.tr("Start") : Translation.tr("Resume")
                         color: TimerService.pomodoroRunning
-                            ? (Appearance.zzzEverywhere ? Appearance.zzz.onSticker
+                            ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker
                                 : Appearance.inirEverywhere ? Appearance.inir.colText
                                 : Appearance.auroraEverywhere ? Appearance.colors.colOnLayer2 : Appearance.colors.colOnSecondaryContainer)
                             : Appearance.colors.colOnPrimary

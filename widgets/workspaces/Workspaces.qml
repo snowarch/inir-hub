@@ -99,7 +99,7 @@ AbstractBackgroundWidget {
         tileHover: ColorUtils.applyAlpha(root.widgetInk, 0.34)
         tileHere: ColorUtils.applyAlpha(root.widgetInk, 0.34)
         lit: root.widgetSemanticColor(root.widgetPrimaryRole)
-        onLit: root.widgetSemanticOnColor(root.widgetPrimaryRole)
+        inkOnLit: root.widgetSemanticOnColor(root.widgetPrimaryRole)
         radius: root.instrument ? 4 : 12
     }
     component Empty: StyledText {

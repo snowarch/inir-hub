@@ -21,7 +21,7 @@ Singleton {
     readonly property color text: Appearance.colors.colOnSurface
     readonly property color muted: Appearance.colors.colSubtext
     readonly property color accent: Appearance.colors.colPrimary
-    readonly property color onAccent: Appearance.colors.colOnPrimary
+    readonly property color inkOnAccent: Appearance.colors.colOnPrimary
     readonly property color danger: Appearance.colors.colError
     readonly property color rowOn: Appearance.colors.colSecondaryContainer
     readonly property color rowOnInk: Appearance.colors.colOnSecondaryContainer

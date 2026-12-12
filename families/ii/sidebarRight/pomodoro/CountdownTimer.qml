@@ -301,7 +301,7 @@ Item {
                 contentItem: StyledText {
                     horizontalAlignment: Text.AlignHCenter
                     color: TimerService.countdownRunning 
-                        ? (Appearance.zzzEverywhere ? Appearance.zzz.onSticker
+                        ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker
                             : Appearance.angelEverywhere ? Appearance.angel.colText
                             : Appearance.inirEverywhere ? Appearance.inir.colText
                             : Appearance.auroraEverywhere ? Appearance.colors.colOnLayer2 : Appearance.colors.colOnSecondaryContainer)

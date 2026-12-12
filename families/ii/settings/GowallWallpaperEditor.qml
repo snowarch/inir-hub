@@ -670,7 +670,7 @@ ColumnLayout {
                         MaterialSymbol {
                             text: "check_circle"
                             iconSize: 16
-                            color: Appearance.zzzEverywhere ? Appearance.zzz.onSticker : Appearance.colors.colOnPrimaryContainer
+                            color: Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimaryContainer
                             Behavior on color {
                                 enabled: Appearance.animationsEnabled
                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
@@ -679,7 +679,7 @@ ColumnLayout {
                         StyledText {
                             text: Translation.tr("Apply as wallpaper")
                             font.pixelSize: Appearance.font.pixelSize.small
-                            color: Appearance.zzzEverywhere ? Appearance.zzz.onSticker : Appearance.colors.colOnPrimaryContainer
+                            color: Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimaryContainer
                             Behavior on color {
                                 enabled: Appearance.animationsEnabled
                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }

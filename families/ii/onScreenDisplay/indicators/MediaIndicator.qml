@@ -460,7 +460,7 @@ Item {
                     playButtonColor: Appearance.zzzEverywhere
                         ? Appearance.zzz.sticker : Appearance.colors.colPrimaryContainer
                     playIconColor: Appearance.zzzEverywhere
-                        ? Appearance.zzz.onSticker : Appearance.colors.colOnPrimaryContainer
+                        ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimaryContainer
                     onPreviousClicked: root.invokeMediaAction("previous")
                     onPlayPauseClicked: root.invokeMediaAction("playPause")
                     onNextClicked: root.invokeMediaAction("next")

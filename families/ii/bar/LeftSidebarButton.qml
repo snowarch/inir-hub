@@ -120,7 +120,7 @@ RippleButton {
             : root.iconName === "distro" || root.iconName === "avatar" ? SystemInfo.distroIcon : `${root.iconName}-symbolic`
         colorize: true
         color: Appearance.zzzEverywhere
-            ? (root.toggled ? Appearance.zzz.onAccentSoft : Appearance.zzz.ink)
+            ? (root.toggled ? Appearance.zzz.inkOnAccentSoft : Appearance.zzz.ink)
             : Appearance.colors.colOnLayer0
 
         ClippingRectangle {

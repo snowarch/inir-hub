@@ -225,7 +225,7 @@ Item {
                 contentItem: StyledText {
                     horizontalAlignment: Text.AlignHCenter
                     color: (TimerService.stopwatchRunning && !TimerService.stopwatchPaused)
-                        ? (Appearance.zzzEverywhere ? Appearance.zzz.onSticker
+                        ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker
                             : Appearance.inirEverywhere ? Appearance.inir.colText
                             : Appearance.auroraEverywhere ? Appearance.colors.colOnLayer2 : Appearance.colors.colOnSecondaryContainer)
                         : Appearance.colors.colOnPrimary

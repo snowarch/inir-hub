@@ -753,7 +753,7 @@ Item { // Bar content region
                 toggled: GlobalStates.sidebarRightOpen
                     && GlobalStates.sidebarRightPresentationOutput === (root.screen?.name ?? "")
                 property color colText: toggled
-                    ? (Appearance.zzzEverywhere ? Appearance.zzz.onSticker : Appearance.colors.colOnSecondaryContainer)
+                    ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnSecondaryContainer)
                     : Appearance.colors.colOnLayer0
 
                 Behavior on colText {

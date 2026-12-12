@@ -93,7 +93,7 @@ Item {
         : inirStyle ? Appearance.inir.colPrimary : Appearance.colors.colPrimary
     readonly property color colOnPrimary: editorialStyle ? Appearance.editorial.accentInk
         : regaliaStyle ? Appearance.regalia.hardwarePrimaryInk
-        : zzzStyle ? Appearance.zzz.onSticker
+        : zzzStyle ? Appearance.zzz.inkOnSticker
         : cookieStyle ? Appearance.cookie.onFace
         : angelStyle ? Appearance.angel.colOnPrimary
         : inirStyle ? Appearance.inir.colOnPrimary : Appearance.colors.colOnPrimary
@@ -115,7 +115,7 @@ Item {
         && Appearance.globalStyle === "material"
     readonly property color accentColor: useAlbumAccent
         ? (effectiveColors?.colPrimary ?? colPrimary) : colPrimary
-    readonly property color onAccentColor: useAlbumAccent
+    readonly property color inkOnAccent: useAlbumAccent
         ? (effectiveColors?.colOnPrimary ?? colOnPrimary) : colOnPrimary
 
     readonly property real artBgOpacity: Appearance.editorialEverywhere ? 0 : zzzStyle ? 0.20
@@ -603,12 +603,12 @@ Item {
                     }
                     readonly property color glyphColor: root.zzzStyle
                         ? ((playerBase.effectiveIsPlaying || playMA.containsPress)
-                            ? Appearance.zzz.onSticker : Appearance.zzz.ink)
+                            ? Appearance.zzz.inkOnSticker : Appearance.zzz.ink)
                         : root.cookieStyle ? Appearance.cookie.onFace
                         : root.angelStyle ? Appearance.angel.colPrimary
                         : root.inirStyle ? Appearance.inir.colPrimary
                         : root.auroraStyle ? root.colText
-                        : playerBase.effectiveIsPlaying ? root.onAccentColor
+                        : playerBase.effectiveIsPlaying ? root.inkOnAccent
                         : (root.effectiveColors?.colOnSecondaryContainer
                             ?? Appearance.colors.colOnSecondaryContainer)
 
@@ -761,7 +761,7 @@ Item {
         }
         readonly property color glyphColor: root.zzzStyle
             && (tBtn.toggled || tBtnMA.containsPress)
-            ? Appearance.zzz.onSticker
+            ? Appearance.zzz.inkOnSticker
             : tBtn.toggled
                 ? (root.cookieStyle ? Appearance.cookie.onFace
                     : root.inirStyle ? Appearance.inir.colOnSecondaryContainer

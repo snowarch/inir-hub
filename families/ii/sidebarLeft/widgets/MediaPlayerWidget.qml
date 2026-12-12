@@ -445,7 +445,7 @@ Item {
                                 iconSize: 24
                                 fill: 1
                                 color: Appearance.zzzEverywhere
-                                    ? (root.effectiveIsPlaying ? Appearance.zzz.onSticker : Appearance.colors.colOnLayer1)
+                                    ? (root.effectiveIsPlaying ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnLayer1)
                                     : Appearance.angelEverywhere
                                     ? Appearance.angel.colPrimary
                                     : Appearance.inirEverywhere

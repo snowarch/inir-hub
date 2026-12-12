@@ -563,7 +563,7 @@ Inline w/ backslash and round brackets \\(e^{i\\pi} + 1 = 0\\)
                     contentItem: StyledText {
                         font.pixelSize: Appearance.font.pixelSize.smaller
                         color: Appearance.zzzEverywhere && suggestions.selectedIndex === index
-                            ? Appearance.zzz.onSticker : Appearance.colors.colOnSurface
+                            ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnSurface
                         horizontalAlignment: Text.AlignHCenter
                         text: modelData.displayName ?? modelData.name
                     }
@@ -974,7 +974,7 @@ Inline w/ backslash and round brackets \\(e^{i\\pi} + 1 = 0\\)
                         horizontalAlignment: Text.AlignHCenter
                         iconSize: 22
                         color: sendButton.enabled
-                            ? (Appearance.zzzEverywhere ? Appearance.zzz.onSticker : Appearance.colors.colOnPrimary)
+                            ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimary)
                             : Appearance.colors.colOnLayer2Disabled
                         text: (Ai.busy && messageInputField.text.length === 0) ? "stop" : "arrow_upward"
                     }

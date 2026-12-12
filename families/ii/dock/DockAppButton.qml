@@ -764,7 +764,7 @@ DockButton {
                           text: root.notificationCount > 99 ? "99+" : root.notificationCount
                           font.pixelSize: Appearance.font.pixelSize.smallest
                           font.weight: Font.Bold
-                          color: root.zzzStyle ? Appearance.zzz.onSignal
+                          color: root.zzzStyle ? Appearance.zzz.inkOnSignal
                               : root.inirStyle ? Appearance.inir.colOnError : Appearance.colors.colOnError
                       }
                   }

@@ -22,7 +22,7 @@ Singleton {
     readonly property color accent: Appearance.zzzEverywhere ? Appearance.zzz.accent
         : Appearance.angelEverywhere ? Appearance.angel.colPrimary
         : Appearance.inirEverywhere ? Appearance.inir.colPrimary : Appearance.colors.colPrimary
-    readonly property color accentInk: Appearance.zzzEverywhere ? Appearance.zzz.onAccent
+    readonly property color accentInk: Appearance.zzzEverywhere ? Appearance.zzz.inkOnAccent
         : Appearance.angelEverywhere ? Appearance.angel.colOnPrimary
         : Appearance.inirEverywhere ? Appearance.inir.colOnPrimary : Appearance.colors.colOnPrimary
     // A plate inside the card (a row, a chip, a filled shape); the card itself has none.

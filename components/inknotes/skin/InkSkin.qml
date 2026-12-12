@@ -24,7 +24,7 @@ Singleton {
     readonly property color text: iris ? IrisStyle.text : waffle ? Looks.colors.fg : Appearance.colors.colOnSurface
     readonly property color muted: iris ? IrisStyle.subtext : waffle ? Looks.colors.subfg : Appearance.colors.colSubtext
     readonly property color accent: iris ? IrisStyle.accentFill : waffle ? Looks.colors.accent : Appearance.colors.colPrimary
-    readonly property color onAccent: iris ? IrisStyle.inkOnAccent : waffle ? Looks.colors.accentFg : Appearance.colors.colOnPrimary
+    readonly property color inkOnAccent: iris ? IrisStyle.inkOnAccent : waffle ? Looks.colors.accentFg : Appearance.colors.colOnPrimary
     readonly property color rowOn: iris ? IrisStyle.fillActive : waffle ? Looks.settings.tilePressed : Appearance.colors.colSecondaryContainer
     readonly property color rowOnInk: iris ? IrisStyle.text : waffle ? Looks.colors.fg : Appearance.colors.colOnSecondaryContainer
     readonly property color danger: iris ? IrisStyle.danger : waffle ? Looks.colors.danger : Appearance.colors.colError

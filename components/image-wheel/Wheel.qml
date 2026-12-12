@@ -183,7 +183,7 @@ PanelWindow {
                             color: Appearance.regaliaEverywhere
                                 ? (button.toggled ? Appearance.regalia.primaryPlateInk : Appearance.regalia.onColor)
                                 : Appearance.zzzEverywhere
-                                    ? (button.toggled ? Appearance.zzz.onSticker : Appearance.zzz.onColor)
+                                    ? (button.toggled ? Appearance.zzz.inkOnSticker : Appearance.zzz.onColor)
                                     : (button.toggled ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer1)
                         }
                     }

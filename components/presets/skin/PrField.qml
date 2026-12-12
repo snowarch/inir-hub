@@ -38,7 +38,7 @@ Rectangle {
         placeholderText: root.placeholder
         placeholderTextColor: PrSkin.muted
         selectionColor: PrSkin.accent
-        selectedTextColor: PrSkin.onAccent
+        selectedTextColor: PrSkin.inkOnAccent
         font.pixelSize: PrSkin.body
         verticalAlignment: TextInput.AlignVCenter
         onAccepted: root.accepted()

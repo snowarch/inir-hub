@@ -165,7 +165,7 @@ Rectangle {
             ink: InkSkin.text
             muted: InkSkin.muted
             selection: InkSkin.accent
-            selectionInk: InkSkin.onAccent
+            selectionInk: InkSkin.inkOnAccent
             linkInk: InkSkin.accent
             fontFamily: root.font.family === "serif" ? "serif" : root.font.family === "mono" ? "monospace" : InkSkin.mainFont
             monoFamily: InkSkin.monoFont

@@ -73,7 +73,7 @@ RippleButton {
     readonly property color _textColor: Appearance.regaliaEverywhere
         ? (root.selected ? Appearance.regalia.primaryPlateInk : Appearance.regalia.onColor)
         : Appearance.zzzEverywhere
-            ? (root.selected ? Appearance.zzz.onSticker : Appearance.zzz.ink)
+            ? (root.selected ? Appearance.zzz.inkOnSticker : Appearance.zzz.ink)
         : editorial ? (root.selected ? Appearance.editorial.accentInk : Appearance.editorial.ink)
         : Appearance.angelEverywhere ? Appearance.angel.colText
         : Appearance.inirEverywhere
@@ -83,7 +83,7 @@ RippleButton {
         : root.selected ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnSurfaceVariant
 
     readonly property color _accentColor: Appearance.regaliaEverywhere ? Appearance.regalia.hardwarePrimary
-        : Appearance.zzzEverywhere ? (root.selected ? Appearance.zzz.onSticker : Appearance.zzz.accent)
+        : Appearance.zzzEverywhere ? (root.selected ? Appearance.zzz.inkOnSticker : Appearance.zzz.accent)
         : editorial ? Appearance.editorial.accent
         : Appearance.angelEverywhere ? Appearance.angel.colPrimary
         : Appearance.inirEverywhere ? Appearance.inir.colPrimary

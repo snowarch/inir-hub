@@ -14,7 +14,7 @@ Rectangle {
     property bool danger: false
     signal clicked()
 
-    readonly property color ink: primary ? PrSkin.onAccent : danger ? PrSkin.danger : toggled ? PrSkin.rowOnInk : PrSkin.text
+    readonly property color ink: primary ? PrSkin.inkOnAccent : danger ? PrSkin.danger : toggled ? PrSkin.rowOnInk : PrSkin.text
     readonly property color rest: primary ? PrSkin.accent : toggled ? PrSkin.rowOn : quiet ? "transparent" : PrSkin.plate
 
     implicitHeight: PrSkin.control

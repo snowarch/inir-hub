@@ -35,7 +35,7 @@ IrisWidgetFace {
         tileHover: IrisStyle.trackOf(root.ink)
         tileHere: IrisStyle.trackOf(root.ink)
         lit: root.live
-        onLit: root.onFill(root.live)
+        inkOnLit: root.onFill(root.live)
         radius: 12
     }
     component Words: FaceText {

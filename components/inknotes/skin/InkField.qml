@@ -40,7 +40,7 @@ Item {
         text: root.text
         color: InkSkin.text
         selectionColor: InkSkin.accent
-        selectedTextColor: InkSkin.onAccent
+        selectedTextColor: InkSkin.inkOnAccent
         font.family: InkSkin.mainFont
         font.pixelSize: InkSkin.body
         onTextChanged: if (root.text !== input.text) root.text = input.text

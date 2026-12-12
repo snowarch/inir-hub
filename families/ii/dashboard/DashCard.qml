@@ -147,7 +147,7 @@ Rectangle {
                 visible: root.showTitle && root.icon.length > 0 && root.zzzEverywhere
                 symbol: root.icon
                 accentColor: root.colAccent
-                inkColor: Appearance.zzz.onAccent
+                inkColor: Appearance.zzz.inkOnAccent
                 badgeSize: 26
             }
             StyledText {

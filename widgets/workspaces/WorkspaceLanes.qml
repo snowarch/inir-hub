@@ -41,7 +41,7 @@ Item {
     property color tileHover: "transparent"
     property color tileHere: "transparent"
     property color lit: "transparent"
-    property color onLit: root.ink
+    property color inkOnLit: root.ink
     // Laid over the lit window's fill (Prism breaks the light there); null wears `lit` as it is.
 
 
@@ -210,7 +210,7 @@ Item {
                                             anchors.verticalCenter: parent.verticalCenter
                                             visible: mark.named
                                             text: AppSearch.appName(tile.modelData.app)
-                                            color: tile.lit ? root.onLit : root.ink
+                                            color: tile.lit ? root.inkOnLit : root.ink
                                             font.family: root.fontMain
                                             font.pixelSize: Math.round(root.wordSize * root.t)
                                             font.weight: Font.DemiBold

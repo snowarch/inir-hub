@@ -320,7 +320,7 @@ Item {
                                 Layout.fillWidth: false
                                 font.pixelSize: Appearance.font.pixelSize.small
                                 color: Appearance.zzzEverywhere && tagSuggestions.selectedIndex === index
-                                    ? Appearance.zzz.onSticker : Appearance.colors.colOnSecondaryContainer
+                                    ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnSecondaryContainer
                                 horizontalAlignment: Text.AlignRight
                                 text: modelData.displayName ?? modelData.name
                             }
@@ -329,7 +329,7 @@ Item {
                                 visible: modelData.count !== undefined
                                 font.pixelSize: Appearance.font.pixelSize.smaller
                                 color: Appearance.zzzEverywhere && tagSuggestions.selectedIndex === index
-                                    ? Appearance.zzz.onSticker : Appearance.colors.colOnSecondaryContainer
+                                    ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnSecondaryContainer
                                 horizontalAlignment: Text.AlignLeft
                                 text: modelData.count ?? ""
                             }
@@ -517,7 +517,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         iconSize: 22
                         color: sendButton.enabled
-                            ? (Appearance.zzzEverywhere ? Appearance.zzz.onSticker : Appearance.colors.colOnPrimary)
+                            ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimary)
                             : Appearance.colors.colOnLayer2Disabled
                         text: "arrow_upward"
                     }

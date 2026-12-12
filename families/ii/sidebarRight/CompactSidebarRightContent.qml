@@ -2097,7 +2097,7 @@ Item {
                             text: Notifications.silent ? "notifications_active" : "notifications_off"
                             iconSize: 16
                             color: Notifications.silent
-                                ? (bg.zzzEverywhere ? Appearance.zzz.onSticker
+                                ? (bg.zzzEverywhere ? Appearance.zzz.inkOnSticker
                                     : bg.inirEverywhere ? Appearance.inir.colOnSecondaryContainer
                                     : bg.angelEverywhere ? Appearance.angel.colOnPrimary
                                     : Appearance.colors.colOnSecondaryContainer)
@@ -2113,7 +2113,7 @@ Item {
                                 : Translation.tr("Enable DND")
                             font.pixelSize: Appearance.font.pixelSize.smaller
                             color: Notifications.silent
-                                ? (bg.zzzEverywhere ? Appearance.zzz.onSticker
+                                ? (bg.zzzEverywhere ? Appearance.zzz.inkOnSticker
                                     : bg.inirEverywhere ? Appearance.inir.colOnSecondaryContainer
                                     : bg.angelEverywhere ? Appearance.angel.colOnPrimary
                                     : Appearance.colors.colOnSecondaryContainer)

@@ -1326,7 +1326,7 @@ Item {
                     contentItem: StyledText {
                         font.pixelSize: Appearance.font.pixelSize.small
                         color: Appearance.zzzEverywhere && commandSuggestions.selectedIndex === index
-                            ? Appearance.zzz.onSticker : Appearance.colors.colOnSecondaryContainer
+                            ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnSecondaryContainer
                         horizontalAlignment: Text.AlignHCenter
                         text: modelData.name
                     }
@@ -1396,7 +1396,7 @@ Item {
                                 Layout.fillWidth: false
                                 font.pixelSize: Appearance.font.pixelSize.small
                                 color: Appearance.zzzEverywhere && tagSuggestions.selectedIndex === index
-                                    ? Appearance.zzz.onSticker : Appearance.colors.colOnSecondaryContainer
+                                    ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnSecondaryContainer
                                 horizontalAlignment: Text.AlignRight
                                 text: (root.wallhavenControlsVisible ? "#" : "") + (modelData.name ?? "")
                             }
@@ -1405,7 +1405,7 @@ Item {
                                 visible: modelData.count !== undefined
                                 font.pixelSize: Appearance.font.pixelSize.smaller
                                 color: Appearance.zzzEverywhere && tagSuggestions.selectedIndex === index
-                                    ? Appearance.zzz.onSticker : Appearance.colors.colOnSecondaryContainer
+                                    ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnSecondaryContainer
                                 horizontalAlignment: Text.AlignLeft
                                 text: modelData.count ?? ""
                             }
@@ -1620,7 +1620,7 @@ Item {
                         anchors.centerIn: parent
                         iconSize: 20
                         color: Appearance.zzzEverywhere
-                            ? Appearance.zzz.onSticker : Appearance.colors.colOnPrimary
+                            ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimary
                         text: "arrow_upward"
                     }
 

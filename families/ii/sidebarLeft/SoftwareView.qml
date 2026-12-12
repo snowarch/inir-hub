@@ -101,12 +101,12 @@ Item {
                                     text: "apps"
                                     iconSize: Appearance.font.pixelSize.small
                                     color: Appearance.zzzEverywhere && allCategoryButton.toggled
-                                        ? Appearance.zzz.onSticker : root.colText
+                                        ? Appearance.zzz.inkOnSticker : root.colText
                                 }
                                 StyledText {
                                     text: Translation.tr("All")
                                     color: Appearance.zzzEverywhere && allCategoryButton.toggled
-                                        ? Appearance.zzz.onSticker : root.colText
+                                        ? Appearance.zzz.inkOnSticker : root.colText
                                 }
                             }
                             onClicked: {
@@ -147,12 +147,12 @@ Item {
                                         text: root._categoryIcon(modelData)
                                         iconSize: Appearance.font.pixelSize.small
                                         color: Appearance.zzzEverywhere && categoryButton.toggled
-                                            ? Appearance.zzz.onSticker : root.colText
+                                            ? Appearance.zzz.inkOnSticker : root.colText
                                     }
                                     StyledText {
                                         text: root._categoryLabel(modelData)
                                         color: Appearance.zzzEverywhere && categoryButton.toggled
-                                            ? Appearance.zzz.onSticker : root.colText
+                                            ? Appearance.zzz.inkOnSticker : root.colText
                                     }
                                 }
                                 onClicked: {

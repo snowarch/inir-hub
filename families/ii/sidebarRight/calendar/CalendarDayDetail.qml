@@ -28,7 +28,7 @@ Item {
     readonly property color colPrimary: Appearance.zzzEverywhere ? Appearance.zzz.accent
         : Appearance.angelEverywhere ? Appearance.angel.colPrimary
         : Appearance.inirEverywhere ? Appearance.inir.colPrimary : Appearance.colors.colPrimary
-    readonly property color colOnPrimary: Appearance.zzzEverywhere ? Appearance.zzz.onSticker
+    readonly property color colOnPrimary: Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker
         : Appearance.angelEverywhere ? Appearance.angel.colOnPrimary
         : Appearance.inirEverywhere ? Appearance.inir.colOnPrimary : Appearance.colors.colOnPrimary
     readonly property real cardRadius: Appearance.zzzEverywhere ? Appearance.zzz.controlRadius

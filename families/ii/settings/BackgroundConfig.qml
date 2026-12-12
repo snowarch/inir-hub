@@ -978,7 +978,7 @@ ContentPage {
                                         StyledText {
                                             text: Translation.tr("Change wallpaper")
                                             font.pixelSize: Appearance.font.pixelSize.small
-                                            color: Appearance.zzzEverywhere ? Appearance.zzz.onSticker : Appearance.colors.colOnPrimaryContainer
+                                            color: Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimaryContainer
                                             Behavior on color {
                                                 enabled: Appearance.animationsEnabled
                                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
