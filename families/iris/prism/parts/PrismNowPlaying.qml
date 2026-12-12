@@ -41,7 +41,6 @@ Item {
                 source: art.visible ? media.displayedArtFilePath : ""
                 radius: 0
                 decodeSize: Math.max(width, height)
-                breaks: root.active && art.visible
             }
         }
         // The sheet: the cover under it blurred, darkened, with the song on top.

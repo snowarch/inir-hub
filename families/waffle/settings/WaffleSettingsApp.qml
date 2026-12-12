@@ -32,21 +32,18 @@ ApplicationWindow {
             name: Translation.tr("Taskbar"),
             desc: Translation.tr("Alignment, icons, clock, tray"),
             icon: "pin",
-            art: "taskbar",
             component: Qt.resolvedUrl("pages/WBarPage.qml")
         },
         {
             name: Translation.tr("Background"),
             desc: Translation.tr("Wallpaper, slideshow, effects"),
             icon: "image",
-            art: "wallpaper",
             component: Qt.resolvedUrl("pages/WBackgroundPage.qml")
         },
         {
             name: Translation.tr("Themes"),
             desc: Translation.tr("Colors, light and dark, fonts"),
             icon: "dark-theme",
-            art: "palette",
             component: Qt.resolvedUrl("pages/WThemesPage.qml")
         },
         {
@@ -146,7 +143,6 @@ ApplicationWindow {
             name: Translation.tr("Windows"),
             desc: Translation.tr("Layout, app rules, borders, movement"),
             icon: "window-multiple",
-            glyph: "window",
             component: Qt.resolvedUrl("pages/WWindowsPage.qml")
         },
         {

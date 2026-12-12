@@ -255,15 +255,6 @@ Item {
         // MultiEffect's 0 leaves the colour as it is and -1 is grey: "colour left" 0 % is graphite, 100 % the picture.
         saturation: (root.colourLeft - 1) * root.presence
     }
-    ImageDust {
-        anchors.fill: parent
-        source: wallpaper
-        active: root.painted && !root.editing && !root.leaving && !root.graded && !root.playsVideo && !root.playsGif
-            && root.fillMode === Image.PreserveAspectCrop
-        motion: IrisStyle.motionEnabled
-        chroma: Math.min(1, root.colourLeft * 1.35)
-        reach: Math.round(Math.min(220, Math.max(120, Math.min(root.width, root.height) * 0.16)) * root.d)
-    }
     Item {
         anchors.fill: parent
         opacity: root.presence

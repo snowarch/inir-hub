@@ -62,15 +62,6 @@ DashCard {
                     layer.effect: GE.OpacityMask { maskSource: artMask }
                 }
 
-                Loader {
-                    anchors.fill: parent
-                    active: Appearance.editorialEverywhere && artImage.status === Image.Ready
-                    sourceComponent: ImageDust {
-                        source: artImage
-                        radius: artMask.radius
-                    }
-                }
-
                 MaterialShapeWrappedMaterialSymbol {
                     anchors.fill: parent
                     text: "music_note"

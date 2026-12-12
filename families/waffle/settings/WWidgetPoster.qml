@@ -34,9 +34,7 @@ ClippingRectangle {
 
     Item {
         id: stage
-        property real wake: tile.awake ? 1 : 0
         anchors.fill: parent
-        Behavior on wake { animation: NumberAnimation { duration: Lattice.slow; easing.type: Easing.OutCubic } }
 
         ClippingRectangle {
             id: desk
@@ -49,14 +47,7 @@ ClippingRectangle {
                 sourceSize.width: 512
                 asynchronous: true
             }
-            Rectangle {
-                anchors.fill: parent
-                gradient: Gradient {
-                    GradientStop { position: 0; color: Qt.rgba(0.02, 0.02, 0.028, 0.86) }
-                    GradientStop { position: 0.42; color: Qt.rgba(0.02, 0.02, 0.028, 0.5 - 0.22 * stage.wake) }
-                    GradientStop { position: 1; color: Qt.rgba(0.02, 0.02, 0.028, 0.36 - 0.24 * stage.wake) }
-                }
-            }
+            PosterShade { id: shade; anchors.fill: parent }
             Image {
                 id: shot
                 readonly property real ratio: shot.implicitHeight > 0 ? shot.implicitWidth / shot.implicitHeight : 1
@@ -79,7 +70,7 @@ ClippingRectangle {
             anchors { left: parent.left; leftMargin: tile.pad; right: mark.left; rightMargin: Lattice.space3; verticalCenter: parent.verticalCenter }
             text: tile.title
             strong: true
-            color: "#f6f6f8"
+            color: shade.words
             elide: Text.ElideRight
         }
         Rectangle {
@@ -92,7 +83,7 @@ ClippingRectangle {
             LIcon {
                 anchors.centerIn: parent
                 name: tile.on ? "checkmark" : "add"
-                color: tile.on ? Looks.colors.accentFg : "#f6f6f8"
+                color: tile.on ? Looks.colors.accentFg : shade.words
                 size: Lattice.s(14)
             }
         }

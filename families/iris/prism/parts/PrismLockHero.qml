@@ -98,17 +98,6 @@ Item {
             blur: Math.min(1, Number(root.scene.blur ?? 100) / 100)
             saturation: Math.min(1, Number(root.scene.saturation ?? 15) / 100) - 1
         }
-        PrismEditorialImage {
-            id: editorial
-            anchors.fill: parent
-            visible: root.source !== "colour" && root.picture.length > 0 && picture.painted && picture.fillMode === Image.PreserveAspectCrop
-            active: root.visible
-            textureSource: picture
-            overlayOnly: true
-            chroma: Math.min(1, Number(root.scene.saturation ?? 15) / 100 * 1.35)
-            responding: miniHit.containsMouse
-            pointer: Qt.point(miniHit.mouseX / Math.max(1, width), miniHit.mouseY / Math.max(1, height))
-        }
         // The vignette: the corners darkened round the middle.
         Shape {
             anchors.fill: parent

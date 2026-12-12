@@ -126,7 +126,6 @@ GridLayout {
             source: MediaArtwork.displaySource
             circular: Config.options?.iris?.player?.roundCover ?? false
             radius: circular ? width / 2 : Math.round(width * 0.17)
-            breaks: true
             // The cover brings its app forward; a swipe across it or the wheel sideways moves to another player.
             TapHandler {
                 onTapped: if (page.island.player?.canRaise) page.island.player.raise()

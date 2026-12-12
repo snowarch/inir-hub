@@ -59,16 +59,6 @@ Item {
             anchors.fill: parent
             color: Qt.alpha(PrismTheme.night, 0.5)
         }
-        PrismEditorialImage {
-            anchors.fill: parent
-            textureSource: wallpaper
-            overlayOnly: true
-            active: root.big
-            opacity: 0.68
-            responding: root.big && placementArea.containsMouse
-            pointer: Qt.point(placementArea.mouseX / Math.max(1, width),
-                              placementArea.mouseY / Math.max(1, height))
-        }
     }
     MouseArea {
         id: placementArea

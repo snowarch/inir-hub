@@ -723,16 +723,6 @@ ColumnLayout {
                 checked: Boolean(root.value("ornaments", true))
                 onToggledByUser: checked => Config.setNestedValue("material.style.editorial.ornaments", checked)
             }
-
-            ConfigSwitch {
-                setting: "appearance.imageDust"
-                Layout.fillWidth: true
-                buttonIcon: "grain"
-                text: Translation.tr("Dust under the pointer")
-                description: Translation.tr("Covers and pictures break into fine dust where you point.")
-                checked: Config.options?.appearance?.imageDust ?? true
-                onToggledByUser: checked => Config.setNestedValue("appearance.imageDust", checked)
-            }
         }
     }
 

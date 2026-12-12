@@ -305,6 +305,53 @@ Item {
             landingIn.restart()
     }
 
+    component PageTile: LButton {
+        id: tile
+        required property int page
+        Layout.fillWidth: true
+        Layout.preferredWidth: 1
+        implicitHeight: Math.max(Lattice.s(68), tileContent.implicitHeight + Lattice.space5 * 2)
+        radius: Lattice.radiusCard
+        Accessible.role: Accessible.Link
+        Accessible.name: root.pages[tile.page]?.name ?? ""
+        Accessible.description: root.pages[tile.page]?.desc ?? ""
+        onClicked: root.openPage(tile.page)
+
+        RowLayout {
+            id: tileContent
+            anchors.fill: parent
+            anchors.margins: Lattice.space5
+            spacing: Lattice.space5
+            LIcon {
+                name: root.pages[tile.page]?.icon ?? ""
+                size: Lattice.s(22)
+                color: Lattice.accent
+            }
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: Lattice.space1
+                LText {
+                    Layout.fillWidth: true
+                    text: root.pages[tile.page]?.name ?? ""
+                    strong: true
+                }
+                LText {
+                    Layout.fillWidth: true
+                    text: root.pages[tile.page]?.desc ?? ""
+                    kind: "caption"
+                    color: Lattice.textSecondary
+                    wrapMode: Text.WordWrap
+                    maximumLineCount: 2
+                }
+            }
+            LIcon {
+                name: "chevron-right"
+                color: Lattice.textSecondary
+                size: Lattice.s(16)
+            }
+        }
+    }
+
     component ModeHalf: Item {
         id: modeHalf
         property bool dark: false
@@ -1339,20 +1386,15 @@ Item {
                     }
 
                     GridLayout {
-                        id: posters
-                        readonly property var list: root.landingCategory >= 0 ? root.categories[root.landingCategory].pages : []
                         Layout.fillWidth: true
-                        columns: width < Looks.dp(560) || posters.list.length === 4 ? 2 : 3
-                        uniformCellWidths: true
+                        columns: 1
                         columnSpacing: Looks.dp(8)
                         rowSpacing: Looks.dp(8)
                         Repeater {
-                            model: posters.list
-                            WPagePoster {
+                            model: root.landingCategory >= 0 ? root.categories[root.landingCategory].pages : []
+                            PageTile {
                                 required property int modelData
-                                Layout.fillWidth: true
-                                page: root.pages[modelData] ?? {}
-                                onOpened: root.openPage(modelData)
+                                page: modelData
                             }
                         }
                     }

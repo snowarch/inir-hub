@@ -42,9 +42,7 @@ MouseArea {
 
         Item {
             id: art
-            property real wake: root.awake ? 1 : 0
             anchors.fill: parent
-            Behavior on wake { NumberAnimation { duration: NihilStyle.durationShort * 2; easing.type: Easing.OutCubic } }
 
             ClippingRectangle {
                 id: stage
@@ -53,14 +51,7 @@ MouseArea {
                 anchors.fill: parent
                 color: NihilStyle.inset
                 NWallpaperPreview { anchors.fill: parent }
-                Rectangle {
-                    anchors.fill: parent
-                    gradient: Gradient {
-                        GradientStop { position: 0; color: Qt.rgba(0.02, 0.02, 0.028, 0.86) }
-                        GradientStop { position: 0.42; color: Qt.rgba(0.02, 0.02, 0.028, 0.5 - 0.22 * art.wake) }
-                        GradientStop { position: 1; color: Qt.rgba(0.02, 0.02, 0.028, 0.36 - 0.24 * art.wake) }
-                    }
-                }
+                PosterShade { id: shade; anchors.fill: parent }
                 Image {
                     id: shot
                     readonly property real ratio: implicitHeight > 0 ? implicitWidth / implicitHeight : 1
@@ -91,7 +82,7 @@ MouseArea {
         anchors.verticalCenter: keys.verticalCenter
         width: (root.wide ? root.width - root.pad : keys.x - NihilStyle.s(6)) - x
         text: root.title
-        color: "#f6f6f8"
+        color: shade.words
         elide: Text.ElideRight
         font.pixelSize: root.wide ? NihilStyle.s(20) : NihilStyle.textSmall
         font.weight: Font.DemiBold
@@ -108,7 +99,7 @@ MouseArea {
         tone: "transparent"
         hoverBorder: "transparent"
         highlighted: root.on
-        ink: "#f6f6f8"
+        ink: shade.words
         Accessible.name: Translation.tr("On the desktop") + ", " + root.title
         Accessible.checkable: true
         Accessible.checked: root.on

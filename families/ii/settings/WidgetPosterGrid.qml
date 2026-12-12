@@ -41,7 +41,7 @@ Item {
                 required property var modelData
                 readonly property bool worn: DesktopWidgetLayout.effectiveEnabled(card.modelData.key, Boolean(card.modelData.defaultOn))
                 readonly property bool awake: card.worn || card.hovered || card.activeFocus
-                readonly property color ink: "#f6f6f8"
+                readonly property color ink: shade.words
                 width: root.cardWidth
                 height: 148
                 buttonRadius: Appearance.rounding.normal
@@ -71,14 +71,7 @@ Item {
                                 asynchronous: true
                                 retainWhileLoading: true
                             }
-                            Rectangle {
-                                anchors.fill: parent
-                                gradient: Gradient {
-                                    GradientStop { position: 0; color: ColorUtils.applyAlpha("#050507", 0.86) }
-                                    GradientStop { position: 0.42; color: ColorUtils.applyAlpha("#050507", card.awake ? 0.28 : 0.5) }
-                                    GradientStop { position: 1; color: ColorUtils.applyAlpha("#050507", card.awake ? 0.12 : 0.36) }
-                                }
-                            }
+                            PosterShade { id: shade; anchors.fill: parent }
                             Image {
                                 id: shot
                                 readonly property real ratio: shot.implicitHeight > 0 ? shot.implicitWidth / shot.implicitHeight : 1

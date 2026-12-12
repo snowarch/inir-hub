@@ -132,7 +132,6 @@ Item {
                 source: media.displayedArtFilePath
                 appIcon: root.emptyIcon
                 circular: root.portrait || (Config.options?.iris?.player?.roundCover ?? false)
-                breaks: root.hasPlayer
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredWidth: root.portrait ? Math.min(body.width, Math.round(132 * IrisStyle.density)) : Math.round(78 * IrisStyle.density)
                 Layout.preferredHeight: Layout.preferredWidth

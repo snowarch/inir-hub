@@ -25,7 +25,6 @@ MouseArea {
     readonly property real d: IrisStyle.density
     readonly property url backdrop: Wallpapers.stillUrlFor(String((card.calm === 0 ? Wallpapers.internalPreviewPath : "") || Wallpapers.effectiveWallpaperPath || ""))
     readonly property bool hot: card.containsMouse || card.activeFocus
-    readonly property bool awake: card.chosen || card.hot
     readonly property real pad: Math.round(10 * card.d)
     readonly property real head: Math.round(34 * card.d)
     readonly property real artWidth: card.width
@@ -53,23 +52,14 @@ MouseArea {
             smooth: true
             retainWhileLoading: true
         }
-        Rectangle {
-            anchors.fill: parent
-            gradient: Gradient {
-                GradientStop { position: 0; color: Qt.rgba(0.02, 0.02, 0.028, 0.88) }
-                GradientStop { position: 0.4; color: Qt.rgba(0.02, 0.02, 0.028, 0.42 - 0.3 * stage.wake) }
-                GradientStop { position: 1; color: Qt.rgba(0.02, 0.02, 0.028, 0.3 - 0.3 * stage.wake) }
-            }
-        }
+        PosterShade { id: shade; anchors.fill: parent }
 
         Item {
             id: stage
-            property real wake: card.awake ? 1 : 0
             y: card.head
             width: card.artWidth
             height: card.artHeight
             clip: true
-            Behavior on wake { enabled: IrisStyle.motionEnabled; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
             Item { id: pieces; anchors.fill: parent }
         }
     }
@@ -91,7 +81,7 @@ MouseArea {
         verticalAlignment: Text.AlignVCenter
         visible: !card.naming
         text: card.title
-        color: "#f6f6f8"
+        color: shade.words
         font.pixelSize: IrisStyle.typeLabel
         font.weight: IrisStyle.weight(Font.DemiBold)
         elide: Text.ElideRight
@@ -104,7 +94,7 @@ MouseArea {
         visible: card.restGlyph.length > 0 && !keys.visible && !card.naming
         text: card.restGlyph
         iconSize: Math.round(17 * card.d)
-        color: card.chosen ? IrisStyle.accent : "#f6f6f8"
+        color: card.chosen ? IrisStyle.accent : shade.words
     }
     Row {
         id: keys
@@ -124,7 +114,7 @@ MouseArea {
             property bool hadFocus: false
             verticalAlignment: TextInput.AlignVCenter
             text: card.title
-            color: "#f6f6f8"
+            color: shade.words
             selectionColor: IrisStyle.accent
             selectedTextColor: IrisStyle.inkOnAccent
             font.family: IrisStyle.fontMain

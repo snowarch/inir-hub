@@ -222,7 +222,6 @@ Item {
                     : (effectiveColors?.colLayer1 ?? Appearance.colors.colLayer1)
                 iconColor: root.mediaMetadata
                 iconSize: 32
-                breaks: Appearance.editorialEverywhere
             }
 
             // Info & controls column
