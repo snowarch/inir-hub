@@ -82,9 +82,11 @@ Column {
                 : plate.staged ? scene.y + scene.height + plate.gap : plate.pad
             width: plate.side ? root.width - grid.x - plate.pad : root.width - 2 * plate.pad
             spacing: PrismTheme.dp(8)
-            // At least three to a row: unboxed, one or two tiles keep a tile's width instead of stretching into a bar.
-            // Beside a scene they stand in one column, a list read down its side, never a ragged two-and-one.
-            readonly property int columns: plate.side ? 1 : Math.max(1, Math.min(Math.max(3, root.tiles.length), Math.floor((width + spacing) / (PrismTheme.dp(196) + spacing))))
+            // Keep short rows at tile width. Balance wrapped rows so four tiles sit in two pairs.
+            readonly property int capacity: plate.side ? 1 : Math.max(1, Math.floor((width + spacing) / (PrismTheme.dp(196) + spacing)))
+            readonly property int columns: root.tiles.length > capacity
+                ? Math.ceil(root.tiles.length / Math.ceil(root.tiles.length / capacity))
+                : Math.min(capacity, Math.max(3, root.tiles.length))
             readonly property real tileWidth: Math.floor((width - (columns - 1) * spacing) / columns)
             // Every tile as tall as the tallest, so a two-line name never leaves a ragged row.
             property real rowHeight: PrismTheme.dp(56)

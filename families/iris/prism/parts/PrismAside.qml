@@ -718,11 +718,10 @@ Item {
                     visible: !slot.held
                     width: stack.width
                     spacing: 0
-                    Rectangle {
+                    IrisHairline {
                         visible: slot.index > 0
                         width: slot.width
-                        height: 1
-                        color: PrismTheme.line
+                        tone: PrismTheme.line
                     }
                     Item {
                         visible: slot.index > 0

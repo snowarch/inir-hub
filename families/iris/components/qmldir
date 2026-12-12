@@ -9,6 +9,8 @@ IrisMark 1.0 IrisMark.qml
 IrisSlider 1.0 IrisSlider.qml
 IrisField 1.0 IrisField.qml
 IrisArtwork 1.0 IrisArtwork.qml
+IrisLight 1.0 IrisLight.qml
+IrisEmpty 1.0 IrisEmpty.qml
 IrisMarquee 1.0 IrisMarquee.qml
 IrisMediaCard 1.0 IrisMediaCard.qml
 IrisPlayerChips 1.0 IrisPlayerChips.qml

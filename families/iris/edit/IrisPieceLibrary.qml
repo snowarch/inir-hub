@@ -76,73 +76,61 @@ ColumnLayout {
             role: IrisText.Meta
         }
     }
-    IrisPlate {
+    ColumnLayout {
+        visible: root.barred || root.placed.length > 0
         Layout.fillWidth: true
-        implicitHeight: arrangement.implicitHeight + Math.round(20 * root.d)
-        radius: IrisStyle.radiusTile
-        color: IrisStyle.fillQuiet
-        ColumnLayout {
-            id: arrangement
-            anchors.fill: parent
-            anchors.margins: Math.round(10 * root.d)
-            spacing: Math.round(8 * root.d)
-            IrisText {
-                Layout.fillWidth: true
-                text: Translation.tr(root.barred ? "Placement" : "On screen")
-                role: IrisText.Name
-                font.weight: IrisStyle.weight(Font.DemiBold)
-            }
-            GridLayout {
-                Layout.fillWidth: true
-                columns: root.barred && width >= 360 * root.d ? 3 : 1
-                columnSpacing: Math.round(6 * root.d)
-                rowSpacing: Math.round(6 * root.d)
-                Repeater {
-                    model: root.barred ? root.zoneNames : ["On screen"]
-                    ColumnLayout {
-                        id: zone
-                        required property int index
-                        required property string modelData
-                        readonly property var instances: root.barred ? root.zones[zone.index].filter(id => id !== "|") : root.placed
+        spacing: Math.round(8 * root.d)
+        IrisText {
+            Layout.fillWidth: true
+            text: Translation.tr(root.barred ? "Placement" : "On screen")
+            role: IrisText.Name
+            font.weight: IrisStyle.weight(Font.DemiBold)
+        }
+        GridLayout {
+            Layout.fillWidth: true
+            columns: root.barred && width >= 360 * root.d ? 3 : 1
+            columnSpacing: Math.round(6 * root.d)
+            rowSpacing: Math.round(6 * root.d)
+            Repeater {
+                model: root.barred ? root.zoneNames : ["On screen"]
+                ColumnLayout {
+                    id: zone
+                    required property int index
+                    required property string modelData
+                    readonly property var instances: root.barred ? root.zones[zone.index].filter(id => id !== "|") : root.placed
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignTop
+                    spacing: Math.round(6 * root.d)
+                    IrisChip {
                         Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignTop
-                        spacing: Math.round(6 * root.d)
-                        IrisChip {
-                            Layout.fillWidth: true
-                            visible: root.barred
-                            label: Translation.tr(zone.modelData) + " · " + zone.instances.length
-                            selected: root.targetZone === zone.index
-                            quiet: !selected
-                            onClicked: root.targetZone = zone.index
-                        }
-                        Flow {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: Math.max(Math.round(30 * root.d), implicitHeight)
-                            spacing: Math.round(4 * root.d)
-                            Repeater {
-                                model: zone.instances
-                                IrisChip {
-                                    required property string modelData
-                                    glyph: IrisPieces.listGlyph(modelData)
-                                    label: Translation.tr(IrisPieces.barLabel(modelData))
-                                    labelCap: Math.round(146 * root.d)
-                                    width: Math.min(implicitWidth, Math.max(0, parent.width))
-                                    quiet: true
-                                    onClicked: root.inspect(modelData)
-                                }
-                            }
+                        visible: root.barred
+                        label: Translation.tr(zone.modelData) + " · " + zone.instances.length
+                        selected: root.targetZone === zone.index
+                        quiet: !selected
+                        onClicked: root.targetZone = zone.index
+                    }
+                    Flow {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: Math.max(Math.round(30 * root.d), implicitHeight)
+                        spacing: Math.round(4 * root.d)
+                        Repeater {
+                            model: zone.instances
                             IrisChip {
-                                visible: root.barred && zone.instances.length === 0
-                                glyph: "add"
-                                label: Translation.tr("Add")
+                                required property string modelData
+                                glyph: IrisPieces.listGlyph(modelData)
+                                label: Translation.tr(IrisPieces.barLabel(modelData))
+                                labelCap: Math.round(146 * root.d)
+                                width: Math.min(implicitWidth, Math.max(0, parent.width))
                                 quiet: true
-                                onClicked: { root.targetZone = zone.index; search.forceActiveFocus() }
+                                onClicked: root.inspect(modelData)
                             }
-                            IrisText {
-                                visible: !root.barred && zone.instances.length === 0
-                                text: Translation.tr("No results")
-                                role: IrisText.Meta
-                            }
+                        }
+                        IrisChip {
+                            visible: root.barred && zone.instances.length === 0
+                            glyph: "add"
+                            label: Translation.tr("Add")
+                            quiet: true
+                            onClicked: { root.targetZone = zone.index; search.forceActiveFocus() }
                         }
                     }
                 }
@@ -184,14 +172,17 @@ ColumnLayout {
     }
     GridLayout {
         id: catalog
+        visible: root.filtered.length > 0
+        Layout.maximumHeight: implicitHeight
         Layout.fillWidth: true
         columns: width >= 490 * root.d ? 2 : 1
-        columnSpacing: Math.round(8 * root.d)
-        rowSpacing: Math.round(8 * root.d)
+        columnSpacing: Math.round(24 * root.d)
+        rowSpacing: 0
         Repeater {
             model: root.filtered
             Item {
                 id: tile
+                required property int index
                 required property var modelData
                 readonly property var instances: root.placed.filter(id => IrisPieces.barKind(id) === tile.modelData.id)
                 readonly property bool on: tile.instances.length > 0
@@ -200,32 +191,29 @@ ColumnLayout {
                 readonly property var reason: root.barred || !tile.ready ? IrisOptions.barPieceWhy(tile.modelData.id) : { say: "", waits: false }
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
-                Layout.preferredHeight: Math.max(Math.round(84 * root.d), tileContent.implicitHeight + Math.round(20 * root.d))
-                IrisPlate {
-                    anchors.fill: parent
-                    color: IrisStyle.fillQuiet
-                    radius: IrisStyle.radiusTile
+                Layout.fillHeight: true
+                Layout.preferredHeight: Math.max(Math.round(72 * root.d), tileContent.implicitHeight + Math.round(20 * root.d))
+                IrisHairline {
+                    visible: tile.index >= catalog.columns
+                    x: words.x
+                    width: Math.max(0, tile.width - x)
                 }
                 RowLayout {
                     id: tileContent
                     anchors.fill: parent
-                    anchors.margins: Math.round(10 * root.d)
+                    anchors.topMargin: Math.round(10 * root.d)
+                    anchors.bottomMargin: anchors.topMargin
                     spacing: Math.round(10 * root.d)
-                    IrisPlate {
-                        Layout.preferredWidth: Math.round(46 * root.d)
-                        Layout.preferredHeight: width
-                        radius: IrisStyle.iconRadius(width)
-                        color: tile.on ? IrisStyle.tintFill(IrisStyle.accent) : IrisStyle.fillHover
-                        lit: tile.on
-                        MaterialSymbol {
-                            anchors.centerIn: parent
-                            text: IrisPieces.listGlyph(tile.modelData.id)
-                            iconSize: Math.round(25 * root.d)
-                            color: tile.on ? IrisStyle.accent : IrisStyle.text
-                            fill: tile.on ? 1 : 0
-                        }
+                    MaterialSymbol {
+                        Layout.preferredWidth: Math.round(30 * root.d)
+                        horizontalAlignment: Text.AlignHCenter
+                        text: IrisPieces.listGlyph(tile.modelData.id)
+                        iconSize: Math.round(22 * root.d)
+                        color: tile.on ? IrisStyle.accent : IrisStyle.subtext
+                        fill: tile.on ? 1 : 0
                     }
                     ColumnLayout {
+                        id: words
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
                         spacing: Math.round(4 * root.d)
@@ -277,11 +265,10 @@ ColumnLayout {
             }
         }
     }
-    IrisText {
+    IrisEmpty {
         Layout.fillWidth: true
+        Layout.topMargin: Math.round(14 * root.d)
         visible: root.filtered.length === 0
         text: Translation.tr("No results")
-        horizontalAlignment: Text.AlignHCenter
-        role: IrisText.Meta
     }
 }

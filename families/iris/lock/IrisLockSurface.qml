@@ -188,7 +188,7 @@ Item {
                 anchors.fill: parent
                 source: wallpaper
                 tracker: root
-                active: root.painted && !root.editing && !root.leaving && !root.graded && !root.playsVideo && !root.playsGif && root.fillMode === Image.PreserveAspectCrop
+                active: IrisStyle.motionEnabled && root.painted && !root.editing && !root.leaving && !root.graded && !root.playsVideo && !root.playsGif && root.fillMode === Image.PreserveAspectCrop
                 reach: Math.round(Math.min(220, Math.max(120, Math.min(root.width, root.height) * 0.16)) * root.d)
                 tint: IrisStyle.accent
                 warmth: IrisStyle.secondaryAccent

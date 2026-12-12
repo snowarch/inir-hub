@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import qs.modules.iris.components
 import Quickshell
 import qs.services
 import qs.modules.iris.prism.core
@@ -97,11 +98,10 @@ Column {
                 readonly property color hue: PrismModel.hueOf(hitPage.modelData.key)
                 width: root.width
                 spacing: 0
-                Rectangle {
+                IrisHairline {
                     visible: hitPage.index > 0 || root.places.length > 0
                     width: parent.width
-                    height: 1
-                    color: PrismTheme.line
+                    tone: PrismTheme.line
                 }
                 Item {
                     width: parent.width

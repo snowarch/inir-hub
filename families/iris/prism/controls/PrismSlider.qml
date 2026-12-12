@@ -122,7 +122,7 @@ Item {
         width: root.capWidth
         height: width
         radius: width / 2
-        color: PrismTheme.paper
+        color: PrismTheme.solid
         scale: root.held ? 1.12 : area.containsMouse ? 1.06 : 1
         Behavior on x { enabled: !root.held; NumberAnimation { duration: PrismTheme.ms(180); easing.type: Easing.OutCubic } }
         Behavior on scale { NumberAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }

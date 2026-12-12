@@ -102,7 +102,7 @@ Column {
                 Rectangle {
                     anchors.fill: parent
                     radius: PrismTheme.dp(15)
-                    color: area.pressed ? PrismTheme.fillPress : card.awake ? PrismTheme.fillHover : PrismTheme.fill
+                    color: area.pressed ? PrismTheme.fillPress : card.awake ? PrismTheme.fillHover : "transparent"
                     Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
                 }
                 // Chosen, the accent rises from the card's foot, where its name stands.
@@ -113,7 +113,7 @@ Column {
                     visible: opacity > 0
                     gradient: Gradient {
                         GradientStop { position: 0; color: PrismTheme.wash(PrismTheme.accent) }
-                        GradientStop { position: 1; color: Qt.alpha(PrismTheme.accent, 0.46) } // iris-literal: the chosen card's foot
+                        GradientStop { position: 1; color: PrismTheme.washNear(PrismTheme.accent) }
                     }
                     Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(200); easing.type: Easing.OutCubic } }
                 }

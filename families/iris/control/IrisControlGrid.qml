@@ -177,28 +177,15 @@ Item {
         else IrisControlOptions.move(id, modulesIndex)
     }
 
-    ColumnLayout {
+    IrisEmpty {
         id: empty
         anchors.centerIn: parent
         width: parent.width
         visible: root.layout.rows === 0
-        spacing: Math.round(6 * root.d)
-        MaterialSymbol {
-            Layout.alignment: Qt.AlignHCenter
-            text: "dashboard_customize"
-            iconSize: Math.round(26 * root.d)
-            color: IrisStyle.muted
-        }
-        IrisText {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.maximumWidth: parent.width
-            text: root.editing ? Translation.tr("Drag controls in from the side")
-                : Translation.tr("Nothing here yet. Arrange it from the header.")
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WordWrap
-            color: IrisStyle.muted
-            font.pixelSize: IrisStyle.typeMeta
-        }
+        extent: Math.round(64 * root.d)
+        glyph: "dashboard_customize"
+        text: root.editing ? Translation.tr("Drag controls in from the side")
+            : Translation.tr("Nothing here yet. Arrange it from the header.")
     }
 
     Rectangle {

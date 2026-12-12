@@ -13,6 +13,7 @@ MouseArea {
 
     property string title: ""
     property bool chosen: false
+    property bool stirBackdrop: true
     property bool naming: false
     property bool tooled: false
     property real calm: 0
@@ -42,7 +43,7 @@ MouseArea {
         id: plate
         anchors.fill: parent
         radius: IrisStyle.radiusTile
-        color: "#050507"
+        color: IrisStyle.posterGround
 
         Image {
             id: back
@@ -57,11 +58,12 @@ MouseArea {
         GlyphField {
             anchors.fill: parent
             source: back
+            active: card.stirBackdrop && IrisStyle.motionEnabled && back.status === Image.Ready
             tracker: card
             tint: IrisStyle.accent
             warmth: IrisStyle.secondaryAccent
         }
-        Rectangle { anchors.fill: parent; visible: card.calm > 0; color: Qt.rgba(0.02, 0.02, 0.028, card.calm) }
+        Rectangle { anchors.fill: parent; visible: card.calm > 0; color: Qt.alpha(IrisStyle.posterGround, card.calm) }
         PosterShade { id: shade; anchors.fill: parent }
 
         Item {
@@ -104,12 +106,12 @@ MouseArea {
         visible: card.restGlyph.length > 0 && !keys.visible && !card.naming
         text: card.restGlyph
         iconSize: Math.round(17 * card.d)
-        color: card.chosen ? IrisStyle.accent : shade.words
+        color: card.chosen ? IrisStyle.accentOnMedia : shade.words
     }
     Row {
         id: keys
         anchors.right: parent.right
-        anchors.rightMargin: Math.round(3 * card.d)
+        anchors.rightMargin: Math.round(4 * card.d)
         y: Math.round((card.head - height) / 2)
         visible: card.tooled && card.hot && !card.naming
     }

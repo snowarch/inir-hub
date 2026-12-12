@@ -127,7 +127,7 @@ Singleton {
     // Where a level or a switch's light begins: the accent sunk into its track.
     readonly property color accentDeep: ColorUtils.applyAlpha(root.accent, root.light ? 0.4 : 0.3) // iris-literal: the accent before it is lit
     readonly property color accentPlate: root.wash(root.accent)
-    function wash(hue: color): color { return ColorUtils.applyAlpha(hue, root.light ? 0.13 : 0.16) }
+    function wash(hue: color): color { return Qt.alpha(hue, root.light ? 0.13 : 0.16) }
     // The near end of a wash that fades along its line (PrismFade).
     function washNear(hue: color): color { return ColorUtils.applyAlpha(hue, root.light ? 0.2 : 0.34) } // iris-literal: a hue's quiet plate, Prism's own wash
     function thread(hue: color): color { return ColorUtils.applyAlpha(hue, 0.32) } // iris-literal: a hue's guide line, Prism's own
@@ -178,7 +178,7 @@ Singleton {
         const bb = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
         return Math.sqrt(a * a + bb * bb)
     }
-    readonly property var artSources: [IrisStyle.baseAccent, IrisStyle.secondaryAccent, IrisStyle.wallpaperLight].map(c => Qt.color(c))
+    readonly property var artSources: [IrisStyle.accent, IrisStyle.secondaryAccent, IrisStyle.wallpaperTone].map(c => Qt.color(c))
     readonly property var artOrders: ({ blue: [0, 1, 2], violet: [0, 2, 1], pink: [1, 0, 2], green: [2, 0, 1], amber: [1, 2, 0],
         red: [2, 1, 0], teal: [2, 0, 1], indigo: [0, 2, 1], orange: [1, 0, 2], grey: [0, 1, 2], holo: [0, 1, 2] })
     function palette(name: string): var { return root.paletteAt(name, 0) }

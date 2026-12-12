@@ -2,7 +2,7 @@ import QtQuick
 import qs.services
 import qs.modules.iris.prism.core
 
-// On and off (B · Carpeta, his 11-18 "tal cual a la imagen"): a short track, the person's accent with a white knob
+// On and off (B · Carpeta, his 11-18 "tal cual a la imagen"): a short track, the person's accent with its own ink
 // when on, a dark track with a grey knob when off. Nothing printed on it.
 Item {
     id: root
@@ -48,7 +48,7 @@ Item {
         width: root.height - 2 * root.pad
         height: width
         radius: width / 2
-        color: root.checked ? PrismTheme.paper : PrismTheme.knobOff
+        color: root.checked ? PrismTheme.inkAccent : PrismTheme.knobOff
         scale: area.pressed ? 0.9 : 1
         Behavior on x { NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic } }
         Behavior on color { ColorAnimation { duration: PrismTheme.ms(180); easing.type: Easing.OutCubic } }

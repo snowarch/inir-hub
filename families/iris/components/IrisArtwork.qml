@@ -13,6 +13,7 @@ Item {
     // With no cover: the icon of the app an empty player offers to open, instead of a generic note.
     property string appIcon: ""
     property bool circular: false
+    property bool paper: IrisStyle.light
     property real radius: circular ? width / 2 : Math.min(IrisStyle.tileRadius(width), IrisStyle.radiusTile)
     property real decodeSize: 0
     /// Comes apart into glyphs under the pointer; one the size of an icon never does.
@@ -77,7 +78,8 @@ Item {
         source: root.melting ? leaving.item : cover
         radius: root.radius
         tracker: root.tracker
-        active: root.breaks && cover.painted
+        active: root.breaks && cover.painted && IrisStyle.motionEnabled
+        paper: root.paper
         tint: IrisStyle.accent
         warmth: IrisStyle.secondaryAccent
     }
@@ -92,9 +94,19 @@ Item {
         implicitSize: Math.round(root.width * 0.62)
         source: root.appIcon.length > 0 ? Quickshell.iconPath(root.appIcon, "audio-x-generic") : ""
     }
+    readonly property bool missing: root.bare && root.appIcon.length === 0
+    readonly property bool fullMark: Math.min(width, height) >= 64 * IrisStyle.density
+    Loader {
+        anchors.fill: parent
+        active: root.visible && root.missing && root.fullMark
+        sourceComponent: IrisLight {
+            glyph: "music_note"
+            paper: root.paper
+        }
+    }
     MaterialSymbol {
         anchors.centerIn: parent
-        visible: root.bare && root.appIcon.length === 0
+        visible: root.missing && !root.fullMark
         text: "music_note"
         iconSize: root.width * 0.55
         color: IrisStyle.subtext

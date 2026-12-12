@@ -29,8 +29,10 @@ Item {
         property string role: ""
         property string face: ""
         default property alias body: well.data
-        radius: PrismTheme.dp(22)
-        color: hit.pressed ? PrismTheme.fillPress : hit.containsMouse ? PrismTheme.fillHover : PrismTheme.sunk
+        radius: PrismTheme.cardRadius
+        color: hit.pressed ? PrismTheme.fillPress : hit.containsMouse ? PrismTheme.fillHover : "transparent"
+        border.width: hit.activeFocus ? PrismTheme.dp(2) : 0
+        border.color: PrismTheme.accentInk
         Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
         Item {
             id: well
@@ -66,10 +68,14 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: Translation.tr(card.role) + ", " + card.face
+            Accessible.onPressAction: root.pickGroup("Faces")
+            Keys.onSpacePressed: root.pickGroup("Faces")
+            Keys.onReturnPressed: root.pickGroup("Faces")
             onClicked: root.pickGroup("Faces")
         }
-        Accessible.role: Accessible.Button
-        Accessible.name: Translation.tr(card.role) + ", " + card.face
     }
 
     Grid {
@@ -87,7 +93,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Aa"
                 font.family: root.titleFace
-                font.pixelSize: PrismTheme.dp(92)
+                font.pixelSize: Math.min(PrismTheme.dp(92), Math.max(1, Math.floor(parent.width / 1.6)))
                 font.weight: Font.Bold
                 font.letterSpacing: -2
             }
@@ -119,7 +125,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: Qt.formatTime(root.now, "hh:mm")
                 font.family: root.figureFace
-                font.pixelSize: PrismTheme.dp(58)
+                font.pixelSize: Math.min(PrismTheme.dp(58), Math.max(1, Math.floor(parent.width / 2.9)))
                 font.weight: IrisStyle.figureWeight
                 font.letterSpacing: -1.5
             }

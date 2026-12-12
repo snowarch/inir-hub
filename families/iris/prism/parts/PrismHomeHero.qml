@@ -61,10 +61,11 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            height: Math.round(parent.height * 0.5)
+            height: Math.max(PrismTheme.dp(88), Math.round(parent.height * 0.5))
             gradient: Gradient {
                 GradientStop { position: 0; color: "transparent" }
-                GradientStop { position: 1; color: PrismTheme.spotScrim }
+                GradientStop { position: 0.68; color: PrismTheme.spot }
+                GradientStop { position: 1; color: PrismTheme.spot }
             }
         }
         MouseArea {

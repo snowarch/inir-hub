@@ -15,6 +15,7 @@ Item {
     property string eyebrow: ""
     property string glyph: ""
     property int turn: 0
+    property color tone: PrismTheme.accent
     // The machine's own fact: { say, label }, or null.
     property var fact: null
     // Home: the person stands before their name.
@@ -55,23 +56,24 @@ Item {
         sourceComponent: PrismLight {
             glyph: root.person || root.glyph.length === 0 ? "circle" : root.glyph
             bare: true
+            tint: root.person ? PrismTheme.accent : root.tone
             seed: 0.13 + (root.turn * 0.618034) % 1
             reach: art.compact ? 0.94 : root.person ? 1.48 : 1.02
             centre: Qt.point(art.compact ? 0.52 : 0.44, root.person ? 0.78 : 0.47)
             turn: root.person ? 2.2 : [-0.12, 0.08, -0.05, 0.13][root.turn % 4]
             way: root.person ? -42 : [-28, -12, -36, 8][root.turn % 4]
             calmLeft: 0.32
-            calmFoot: 0.38
+            calmFoot: root.person ? 0.38 : 0.25
         }
     }
     PrismText {
         visible: !root.plain && root.eyebrow.length > 0 && root.eyebrow !== root.title
-        width: root.width * 0.5
+        width: words.width
         anchors.bottom: words.top
         anchors.bottomMargin: PrismTheme.dp(6)
         text: root.eyebrow
         elide: Text.ElideRight
-        color: PrismTheme.accentInk
+        color: PrismTheme.voiceOf(root.tone)
         font.pixelSize: PrismTheme.body
         font.weight: Font.DemiBold
     }
@@ -81,7 +83,7 @@ Item {
         visible: !root.plain
         anchors.bottom: root.bottom
         anchors.bottomMargin: PrismTheme.dp(8)
-        width: Math.min(root.width * (root.lit ? 0.67 : 1), root.width - (side.width > 0 ? side.width + PrismTheme.dp(24) : 0))
+        width: Math.min(root.width * (!root.lit ? 1 : art.compact ? 0.67 : 0.54), root.width - (side.width > 0 ? side.width + PrismTheme.dp(24) : 0))
         spacing: PrismTheme.dp(4)
         Row {
             width: parent.width

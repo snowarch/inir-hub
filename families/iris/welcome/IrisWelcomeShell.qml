@@ -25,6 +25,8 @@ Item {
         motionSurface: "settings"
     }
     GlyphField {
+        active: IrisStyle.motionEnabled
+        paper: IrisStyle.light
         anchors.fill: parent
         radius: IrisStyle.radiusPanel + 8
         tint: IrisStyle.accent
@@ -58,7 +60,7 @@ Item {
         height: 40
         width: islandRow.implicitWidth + 30
         radius: height / 2
-        color: "#000000"   // literal: the Island's body
+        color: IrisStyle.posterGround
         Behavior on width { enabled: IrisStyle.motionEnabled; SpringAnimation { spring: 4.2; damping: 0.36; epsilon: 0.2 } }
         Row {
             id: islandRow
@@ -68,7 +70,7 @@ Item {
             WelcomeText {
                 anchors.verticalCenter: parent.verticalCenter
                 text: shell.step.title
-                color: "#ffffff"   // literal: ink on the Island
+                color: IrisStyle.onMedia
                 font.pixelSize: shell.wizard.welcomeFontCaption
                 font.weight: Font.DemiBold
             }
@@ -84,7 +86,7 @@ Item {
                         width: pip.here ? 18 : 6
                         height: 6
                         radius: 3
-                        color: pip.here ? IrisStyle.accent : Qt.rgba(1, 1, 1, index < shell.wizard.currentStep ? 0.62 : 0.26)
+                        color: pip.here ? IrisStyle.accentOnMedia : index < shell.wizard.currentStep ? IrisStyle.onMediaSecondary : IrisStyle.onMediaFillHover
                         Behavior on width { enabled: IrisStyle.motionEnabled; NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
                         TapHandler { margin: 6; onTapped: shell.wizard.go(pip.index) }
                     }

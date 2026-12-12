@@ -870,7 +870,7 @@ Item {
                             }
                             return { rows: rows, height: y + Math.round(8 * stage.d) }
                         }
-                        implicitHeight: root.keyedResults.length ? rowMetrics.height : Math.round(60 * stage.d)
+                        implicitHeight: root.keyedResults.length ? rowMetrics.height : miss.implicitHeight + Math.round(30 * stage.d)
                         Layout.fillHeight: true
                         Layout.minimumHeight: Math.min(results.implicitHeight, Math.round(96 * stage.d))
                         function reveal(index: int): void {
@@ -928,17 +928,15 @@ Item {
                                 Behavior on height { NumberAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
                             }
 
-                            Item {
-                                y: 8 * stage.d
-                                width: parent.width
-                                height: 44 * stage.d
+                            IrisEmpty {
+                                id: miss
+                                x: Math.round(20 * stage.d)
+                                y: Math.round(10 * stage.d)
+                                width: Math.max(0, parent.width - 2 * x)
                                 visible: root.visibleResults.length === 0
-                                IrisText {
-                                    anchors.centerIn: parent
-                                    text: root.actionMode ? Translation.tr("Nothing by that name. Fewer letters find more.")
-                                        : Translation.tr("No results. Try fewer letters, or / for every action.")
-                                    color: IrisStyle.muted
-                                }
+                                extent: Math.round(74 * stage.d)
+                                text: root.actionMode ? Translation.tr("Nothing by that name. Fewer letters find more.")
+                                    : Translation.tr("No results. Try fewer letters, or / for every action.")
                             }
 
                             // Keep only the viewport and a small margin alive, with exact offsets.

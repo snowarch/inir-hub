@@ -3,6 +3,7 @@ import QtQuick
 import qs.modules.common.glyph
 import qs.services
 import qs.modules.iris.components
+import qs.modules.iris.style
 import qs.modules.iris.prism.core
 
 // A picture in the settings that comes apart where the pointer goes.
@@ -32,5 +33,7 @@ Item {
         tracker: root.tracker
         active: PrismTheme.motion && sourceImage.painted
         tint: PrismTheme.accent
+        warmth: IrisStyle.secondaryAccent
+        paper: PrismTheme.light
     }
 }

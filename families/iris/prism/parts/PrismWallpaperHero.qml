@@ -50,10 +50,11 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            height: Math.round(parent.height * 0.36)
+            height: Math.max(PrismTheme.dp(98), Math.round(parent.height * 0.42))
             gradient: Gradient {
                 GradientStop { position: 0; color: "transparent" }
-                GradientStop { position: 1; color: Qt.alpha(PrismTheme.night, 0.55) }
+                GradientStop { position: 0.68; color: PrismTheme.spot }
+                GradientStop { position: 1; color: PrismTheme.spot }
             }
         }
         MouseArea {

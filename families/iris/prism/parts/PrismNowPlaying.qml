@@ -185,25 +185,13 @@ Item {
     Item {
         anchors.fill: parent
         visible: !root.playing
-        Rectangle {
-            anchors.fill: parent
-            radius: PrismTheme.dp(18)
-            color: PrismTheme.fill
-        }
-        Rectangle {
+        // The idle player is a quiet line in the column, leaving the page's art alone.
+        PrismGlyph {
             id: rest
-            x: PrismTheme.dp(10)
             anchors.verticalCenter: parent.verticalCenter
-            width: PrismTheme.dp(40)
-            height: width
-            radius: PrismTheme.dp(12)
-            color: PrismTheme.accentPlate
-            PrismGlyph {
-                anchors.centerIn: parent
-                text: "music_note"
-                iconSize: PrismTheme.dp(20)
-                color: PrismTheme.accentInk
-            }
+            text: "music_note"
+            iconSize: PrismTheme.dp(20)
+            color: PrismTheme.ink2
         }
         PrismText {
             anchors.left: rest.right

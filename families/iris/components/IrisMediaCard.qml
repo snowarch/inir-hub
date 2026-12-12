@@ -121,6 +121,7 @@ Item {
     // The cover as the card's light: it enters from the corner and is gone where the words and the keys start.
     IrisArtwork {
         id: lead
+        paper: !root.overMedia && IrisStyle.light
         visible: root.coverLeads
         source: root.coverLeads ? media.displayedArtFilePath : ""
         readonly property real inner: root.compact ? root.height - 2 * root.contentPadding : Math.round(78 * IrisStyle.density)
@@ -157,6 +158,7 @@ Item {
             IrisArtwork {
                 visible: !root.coverLeads
                 source: media.displayedArtFilePath
+                paper: !root.overMedia && IrisStyle.light
                 appIcon: root.emptyIcon
                 circular: root.portrait || IrisStyle.coverRound
                 Layout.alignment: Qt.AlignHCenter
@@ -312,6 +314,7 @@ Item {
             visible: !root.coverLeads
             source: media.displayedArtFilePath
             appIcon: root.emptyIcon
+            paper: !root.overMedia && IrisStyle.light
             circular: IrisStyle.coverRound
             Layout.preferredWidth: 46 * IrisStyle.density
             Layout.preferredHeight: 46 * IrisStyle.density

@@ -405,14 +405,12 @@ PanelWindow {
                             width: flick.width
                             spacing: Math.round(14 * root.d)
 
-                            IrisText {
+                            IrisEmpty {
                                 visible: root.query.length > 0 && root.matches.length === 0
                                 Layout.fillWidth: true
                                 Layout.topMargin: Math.round(24 * root.d)
-                                horizontalAlignment: Text.AlignHCenter
+                                extent: Math.round(122 * root.d)
                                 text: Translation.tr("Nothing here matches “%1”. Try a shorter word, or look in All settings.").arg(root.query)
-                                color: IrisStyle.muted
-                                wrapMode: Text.WordWrap
                             }
 
                             GroupCard {

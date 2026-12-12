@@ -22,15 +22,13 @@ Item {
     // As tall as its words: a long name in a long language takes two lines, never an ellipsis mid-word.
     readonly property real need: Math.max(PrismTheme.dp(56), words.implicitHeight + PrismTheme.dp(18))
     implicitHeight: root.need
-    opacity: root.offer ? (press.containsMouse ? 0.9 : 0.55) : 1
-    Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
 
     Rectangle {
         anchors.fill: parent
         radius: PrismTheme.dp(16)
         border.width: press.activeFocus ? 1 : 0
         border.color: PrismTheme.accentInk
-        color: press.pressed ? PrismTheme.fillPress : press.containsMouse ? PrismTheme.fillHover : PrismTheme.fill
+        color: press.pressed ? PrismTheme.fillPress : press.containsMouse ? PrismTheme.fillHover : root.offer ? "transparent" : PrismTheme.fill
         scale: press.pressed ? 0.97 : 1
         Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
         Behavior on scale { NumberAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
@@ -53,7 +51,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: PrismTheme.dp(36); height: width; radius: width / 2
         // Off, a quiet disc a step over the tile; on, the accent.
-        color: root.on ? PrismTheme.accent : PrismTheme.fillPress
+        color: root.on ? PrismTheme.accent : root.offer ? PrismTheme.fill : PrismTheme.fillPress
         Behavior on color { ColorAnimation { duration: PrismTheme.ms(180); easing.type: Easing.OutCubic } }
         PrismGlyph {
             anchors.centerIn: parent
@@ -74,6 +72,7 @@ Item {
         PrismText {
             width: parent.width
             text: root.label
+            color: root.offer && !press.containsMouse ? PrismTheme.ink2 : PrismTheme.ink
             font.pixelSize: PrismTheme.body
             font.weight: Font.Medium
             wrapMode: Text.WordWrap

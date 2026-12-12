@@ -84,7 +84,8 @@ ClippingRectangle {
     GlyphField {
         anchors.fill: parent
         source: keen.status === Image.Ready ? keen : root.local ? cached : preview
-        active: root.entry !== null && !(root.playing && root.video)
+        active: IrisStyle.motionEnabled && root.entry !== null && !(root.playing && root.video)
+        paper: IrisStyle.light
         tint: IrisStyle.accent
         warmth: IrisStyle.secondaryAccent
     }

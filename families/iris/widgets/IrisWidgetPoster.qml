@@ -1,5 +1,4 @@
 import QtQuick
-import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
 
@@ -11,6 +10,8 @@ IrisPosterCard {
     property string picture: ""
 
     calm: 0.42
+    // The glyph already answers the hand. Only a real picture needs the wallpaper field.
+    stirBackdrop: shot.painted
     restGlyph: card.chosen ? "check" : "add"
     Accessible.name: card.title
 
@@ -30,15 +31,13 @@ IrisPosterCard {
     Loader {
         anchors.fill: parent
         active: !shot.painted
-        sourceComponent: LitGlyph {
+        sourceComponent: IrisLight {
             glyph: card.glyph
-            ground: "transparent"
-            tint: IrisStyle.accent
-            warmth: IrisStyle.secondaryAccent
+            paper: false
+            responsive: false
             centre: Qt.point(0.5, 0.46)
             reach: 0.92
             awake: card.hot || card.chosen
-            motion: IrisStyle.motionEnabled
         }
     }
 }

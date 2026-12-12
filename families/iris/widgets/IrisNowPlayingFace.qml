@@ -192,6 +192,7 @@ IrisWidgetFace {
 
     component Cover: Item {
         IrisArtwork {
+            paper: root.lightBackdrop
             anchors.fill: parent
             visible: rest.cover
             source: rest.coverArt
@@ -427,6 +428,7 @@ IrisWidgetFace {
                 anchors.margins: root.art.length > 0 ? root.dp(14) : 0
                 spacing: root.dp(1)
                 IrisArtwork {
+                    paper: root.lightBackdrop
                     visible: root.art.length === 0
                     circular: false
                     radius: root.innerRadius
@@ -488,6 +490,7 @@ IrisWidgetFace {
                 Layout.preferredWidth: root.height - root.padding * 2
                 Layout.preferredHeight: Layout.preferredWidth
                 IrisArtwork {
+                    paper: root.lightBackdrop
                     id: mediumCover
                     anchors.fill: parent
                     source: root.art
@@ -546,6 +549,7 @@ IrisWidgetFace {
                 Layout.fillWidth: true
                 spacing: root.dp(14)
                 IrisArtwork {
+                    paper: root.lightBackdrop
                     source: root.art
                     circular: false
                     radius: root.innerRadius

@@ -46,16 +46,11 @@ Item {
         opacity: root.glow
         visible: root.glow > 0
     }
-    Rectangle {
+    IrisHairline {
         visible: root.ruled
         width: root.width
-        height: 1
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: PrismTheme.line }
-            GradientStop { position: 0.4; color: PrismTheme.line }
-            GradientStop { position: 1; color: "transparent" }
-        }
+        tone: PrismTheme.line
+        hold: 0.4
     }
     IrisSquircle {
         visible: root.headed

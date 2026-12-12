@@ -370,6 +370,8 @@ ClippingRectangle {
                     GlyphField {
                         anchors.fill: parent
                         source: still
+                        active: IrisStyle.motionEnabled && still.painted
+                        paper: IrisStyle.light
                         tracker: tile
                         tint: IrisStyle.accent
                         warmth: IrisStyle.secondaryAccent

@@ -577,6 +577,7 @@ Item {
                     eyebrow: root.home ? root.machine : Translation.tr(String(root.page.group ?? ""))
                     glyph: String(root.page.glyph ?? "")
                     turn: PrismModel.index(root.pageId)
+                    tone: PrismModel.hueOf(root.pageId)
                     // Battery's lead says the charge itself: the head does not say it again.
                     fact: root.home || root.pageId === "battery" ? null : root.fact
                     title: PrismState.searching ? "“" + PrismState.asked.trim() + "”"
@@ -660,6 +661,7 @@ Item {
                 eyebrow: root.pageId === "system" ? Translation.tr("Made by people who use iNiR") : Translation.tr(String(root.page.group ?? ""))
                 glyph: String(root.page.glyph ?? "")
                 turn: PrismModel.index(root.pageId)
+                tone: PrismModel.hueOf(root.pageId)
                 pictured: root.pageId === "about"
                 title: Translation.tr(root.page.name)
                 line: Translation.tr(String(root.page.subtitle ?? ""))
