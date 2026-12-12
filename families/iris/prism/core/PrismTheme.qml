@@ -100,7 +100,7 @@ Singleton {
         }
         return root.ink
     }
-    readonly property color ink2: root.legible(0.68)
+    readonly property color ink2: root.legible(0.76)
     readonly property color ink3: root.legible(0.52)
     // A page's name in the sidebar, near the text (omusic-app).
     readonly property color inkNav: root.legible(0.86)

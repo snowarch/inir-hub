@@ -45,6 +45,7 @@ Singleton {
         wallpaper: { glyph: "wallpaper", tint: "teal" },
         motion: { glyph: "animation", tint: "pink" },
         bar: { name: "Island", glyph: "smart_button", tint: "indigo" },
+        islandLive: { subtitle: "The open Island's pages, live activities and the notices it shows", name: "Island activity", glyph: "stream", tint: "indigo" },
         dock: { glyph: "dock_to_bottom", tint: "blue" },
         bubbles: { name: "Bubbles", glyph: "bubble_chart", tint: "pink" },
         desktop: { glyph: "desktop_windows", tint: "amber" },
@@ -91,6 +92,12 @@ Singleton {
             { id: "layout", groups: ["Layout", "Room for iRiS"] },
             { id: "glass", groups: ["Glass behind apps", "Effects"] },
             { id: "movement", groups: ["Movement"] }
+        ],
+        // Island was sixteen groups on one page: how it looks and rests stays Island; what it opens on and what it
+        // tells you (pages, live activities, notices) is a page of its own after it.
+        bar: [
+            { id: "bar", groups: [] },
+            { id: "islandLive", groups: ["Pages", "Desktop page", "Player page", "Shelf", "Live activities", "Notices", "Connections"] }
         ],
         keyboard: [
             { id: "keyboard", groups: [], head: "Keyboard" },

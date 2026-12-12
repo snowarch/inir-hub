@@ -47,16 +47,17 @@ Column {
 
     Rectangle {
         id: plate
-        readonly property real pad: PrismTheme.dp(14)
         // A lead that names its scene shows it beside the tiles: what they switch, seen as it switches.
         readonly property bool staged: String(root.lead.scene ?? "").length > 0
+        // Tiles alone stand on the page, each its own wash (nothing boxed): a plate only holds a scene beside them.
+        readonly property real pad: plate.staged ? PrismTheme.dp(14) : 0
         readonly property bool side: plate.staged && root.width >= PrismTheme.dp(620)
         visible: root.tiles.length > 0
         width: root.width
         height: plate.side ? Math.max(scene.height, grid.implicitHeight) + 2 * plate.pad
             : (plate.staged ? scene.height + plate.pad : 0) + grid.implicitHeight + 2 * plate.pad
         radius: PrismTheme.cardRadius
-        color: PrismTheme.card
+        color: plate.staged ? PrismTheme.card : "transparent"
         IrisGroupPreview {
             id: scene
             visible: plate.staged
