@@ -460,7 +460,7 @@ Item {
                             color: entry.here ? NihilStyle.fillHover : Qt.alpha(NihilStyle.text, 0.055)
                             visible: entry.here || pageKey.containsMouse
                         }
-                        NFocusRing { shown: pageKey.activeFocus; round: pageKey.height / 2 }
+                        NFocusRing { shown: pageKey.activeFocus; gap: 0; round: pageKey.height / 2 }
                         NIcon {
                             id: glyph
                             x: NihilStyle.s(14)
@@ -523,7 +523,7 @@ Item {
                                 color: NihilStyle.fillHover
                                 visible: child.selected || child.containsMouse
                             }
-                            NFocusRing { shown: child.activeFocus; round: child.height / 2 }
+                            NFocusRing { anchors.leftMargin: NihilStyle.s(28); shown: child.activeFocus; gap: 0; round: child.height / 2 }
                             NText {
                                 anchors.left: parent.left
                                 anchors.leftMargin: NihilStyle.s(46)

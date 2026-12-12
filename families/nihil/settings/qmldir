@@ -13,5 +13,6 @@ NihilSettingsView 1.0 NihilSettingsView.qml
 NihilSettingsHost 1.0 NihilSettingsHost.qml
 WindowGrip 1.0 WindowGrip.qml
 WidgetsView 1.0 WidgetsView.qml
+WidgetPoster 1.0 WidgetPoster.qml
 HubView 1.0 HubView.qml
 HubItemView 1.0 HubItemView.qml
