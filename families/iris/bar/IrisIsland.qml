@@ -979,7 +979,7 @@ Item {
     readonly property var compactRows: ({ idle: idleRow, media: idleRow, record: recordRow,
         timer: timerRow, task: taskRow, mic: micRow, camera: cameraRow, clock: clockRow, event: eventRow, feedback: feedbackRow,
         drop: dropRow })
-    readonly property real compactContentWidth: root.vertical ? compactColumn.implicitHeight
+    readonly property real compactContentWidth: root.vertical ? (compactColumn.item?.implicitHeight ?? root.compactHeight * 2.1)
         : root.faceTakes ? (designFace.item?.contentWidth ?? 0) + 2 * root.sideSlot
         : (root.compactRows[root.compactMode]?.implicitWidth ?? 0) + 2 * root.sideSlot
     readonly property real compactFloor: root.compactHeight * 2.1
@@ -3080,19 +3080,22 @@ Item {
                 }
             }
 
-            IslandCompactColumn {
+            Loader {
                 id: compactColumn
+                active: root.vertical
                 opacity: root.heartUncovered
                 visible: root.vertical && root.heartShown && !root.heartPlaceholder
-                island: root
-                mode: root.compactMode
-                thickness: root.compactHeight
-                clockScale: root.clockScale
-                clockAccent: root.clockAccent
-                clockStyle: root.clockStyle
                 width: parent.width
                 height: root.zoned ? Math.round(root.heartLength) : parent.height - root.barPieceReserve
                 y: root.zoned ? Math.round(barZones.heartAlong) : root.piecesAtStart ? root.barPieceReserve : 0
+                sourceComponent: IslandCompactColumn {
+                    island: root
+                    mode: root.compactMode
+                    thickness: root.compactHeight
+                    clockScale: root.clockScale
+                    clockAccent: root.clockAccent
+                    clockStyle: root.clockStyle
+                }
             }
 
             IslandBarZones {
