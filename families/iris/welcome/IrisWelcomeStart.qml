@@ -46,7 +46,6 @@ Flickable {
                     art: Component {
                         IrisArrangementArt {
                             values: choice.modelData.values
-                            awake: choice.awake
                             radius: choice.buttonRadius
                             head: page.headRoom
                             screen: page.root.focusedScreen

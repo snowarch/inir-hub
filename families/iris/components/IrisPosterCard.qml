@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import Quickshell.Widgets
 import qs.services
 import qs.modules.common
@@ -43,8 +42,25 @@ MouseArea {
         id: plate
         anchors.fill: parent
         radius: IrisStyle.radiusTile
-        color: card.chosen ? IrisStyle.tintFill(IrisStyle.accent) : card.hot ? IrisStyle.fillHover : IrisStyle.fillQuiet
-        Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+        color: "#050507"
+
+        Image {
+            anchors.fill: parent
+            source: card.backdrop
+            sourceSize: card.calm > 0 ? Qt.size(2, 2) : Qt.size(Math.ceil(card.width / 64) * 128, 0)
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            smooth: true
+            retainWhileLoading: true
+        }
+        Rectangle {
+            anchors.fill: parent
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.rgba(0.02, 0.02, 0.028, 0.88) }
+                GradientStop { position: 0.4; color: Qt.rgba(0.02, 0.02, 0.028, 0.42 - 0.3 * stage.wake) }
+                GradientStop { position: 1; color: Qt.rgba(0.02, 0.02, 0.028, 0.3 - 0.3 * stage.wake) }
+            }
+        }
 
         Item {
             id: stage
@@ -53,28 +69,7 @@ MouseArea {
             width: card.artWidth
             height: card.artHeight
             clip: true
-            layer.enabled: stage.wake < 1
-            layer.effect: MultiEffect { saturation: stage.wake - 1 }
             Behavior on wake { enabled: IrisStyle.motionEnabled; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
-
-            Image {
-                anchors.fill: parent
-                visible: card.calm > 0
-                source: visible ? card.backdrop : ""
-                sourceSize: Qt.size(2, 2)
-                asynchronous: true
-                retainWhileLoading: true
-            }
-            Image {
-                anchors.fill: parent
-                opacity: 1 - card.calm
-                source: card.backdrop
-                sourceSize: Qt.size(Math.ceil(card.width / 64) * 128, 0)
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                smooth: true
-                retainWhileLoading: true
-            }
             Item { id: pieces; anchors.fill: parent }
         }
     }
@@ -96,6 +91,7 @@ MouseArea {
         verticalAlignment: Text.AlignVCenter
         visible: !card.naming
         text: card.title
+        color: "#f6f6f8"
         font.pixelSize: IrisStyle.typeLabel
         font.weight: IrisStyle.weight(Font.DemiBold)
         elide: Text.ElideRight
@@ -108,7 +104,7 @@ MouseArea {
         visible: card.restGlyph.length > 0 && !keys.visible && !card.naming
         text: card.restGlyph
         iconSize: Math.round(17 * card.d)
-        color: card.hot || card.chosen ? IrisStyle.text : IrisStyle.textSecondary
+        color: card.chosen ? IrisStyle.accent : "#f6f6f8"
     }
     Row {
         id: keys
@@ -128,7 +124,7 @@ MouseArea {
             property bool hadFocus: false
             verticalAlignment: TextInput.AlignVCenter
             text: card.title
-            color: IrisStyle.text
+            color: "#f6f6f8"
             selectionColor: IrisStyle.accent
             selectedTextColor: IrisStyle.inkOnAccent
             font.family: IrisStyle.fontMain

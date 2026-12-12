@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Shapes
 import Quickshell.Widgets
 import qs
@@ -12,7 +11,6 @@ ClippingRectangle {
     id: art
 
     required property var values
-    property bool awake: false
     property real head: 0
     property var screen: GlobalStates.focusedScreen
 
@@ -56,13 +54,6 @@ ClippingRectangle {
         id: desk
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         height: Math.max(0, art.height - art.head)
-        layer.enabled: true
-        layer.effect: MultiEffect {
-            saturation: art.awake ? 0 : -1
-            brightness: art.awake ? 0 : IrisStyle.light ? 0.05 : -0.03
-            Behavior on saturation { enabled: IrisStyle.motionEnabled; NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
-            Behavior on brightness { enabled: IrisStyle.motionEnabled; NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
-        }
 
         Iris.IrisWallpaperView {
             anchors.fill: parent

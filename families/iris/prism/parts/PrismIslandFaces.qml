@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Effects
 import Quickshell.Widgets
 import qs
 import qs.services
@@ -74,7 +73,7 @@ Item {
             width: root.cardWidth
             height: root.cardHeight
             readonly property bool awake: card.chosen || press.containsMouse || card.activeFocus
-            readonly property color ink: card.chosen ? PrismTheme.inkSolid : PrismTheme.ink
+            readonly property color ink: "#f6f6f8"
             function pick(): void { if (!card.chosen) root.picked(card.modelData.value) }
             activeFocusOnTab: true
             Accessible.role: Accessible.RadioButton
@@ -89,11 +88,11 @@ Item {
             Keys.onDownPressed: root.step(card.index, root.columns)
 
             // A strip of the person's screen running off the card, the Island hanging from its top edge as it does on
-            // theirs: the wallpaper rests in grey and takes its colour under the pointer or once worn.
+            // theirs.
             ClippingRectangle {
                 anchors.fill: parent
                 radius: PrismTheme.dp(18)
-                color: card.chosen ? PrismTheme.solid : press.pressed ? PrismTheme.fillPress : press.containsMouse ? PrismTheme.fillHover : PrismTheme.fill
+                color: press.pressed ? "#1a1a20" : press.containsMouse ? "#101014" : "#050507"
                 Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
                 Item {
                     id: screen
@@ -103,18 +102,11 @@ Item {
                     Image {
                         id: backdrop
                         anchors.fill: parent
-                        visible: false
                         source: root.wallpaper
                         sourceSize.width: PrismTheme.dp(360)
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                         cache: true
-                    }
-                    MultiEffect {
-                        anchors.fill: parent
-                        source: backdrop
-                        saturation: card.awake ? 0 : -1
-                        Behavior on saturation { NumberAnimation { duration: PrismTheme.ms(260); easing.type: Easing.OutCubic } }
                     }
                     // The wallpaper settles under the Island so its face reads as it does on a bright desktop.
                     Rectangle {
@@ -179,7 +171,7 @@ Item {
                 anchors.verticalCenter: label.verticalCenter
                 text: "check"
                 iconSize: PrismTheme.dp(17)
-                color: card.ink
+                color: PrismTheme.accent
             }
             PrismText {
                 anchors.top: label.bottom
@@ -187,7 +179,7 @@ Item {
                 x: label.x
                 width: card.width - 2 * x
                 text: Translation.tr(String(card.modelData.detail ?? ""))
-                color: card.chosen ? Qt.alpha(PrismTheme.inkSolid, 0.7) : PrismTheme.ink2
+                color: "#a3a3ad"
                 font.pixelSize: PrismTheme.caption
                 wrapMode: Text.WordWrap
                 maximumLineCount: 3
