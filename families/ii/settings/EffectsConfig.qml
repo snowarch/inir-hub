@@ -21,10 +21,12 @@ ContentPage {
         onSelected: value => root.activeSection = value
         searchAliases: ({
             "motion and power": "motion",
-            "blur and glass": "glass"
+            "blur and glass": "glass",
+            "glyph effect": "glyphs"
         })
         options: [
             { displayName: Translation.tr("Glass"), icon: "blur_on", value: "glass" },
+            { displayName: Translation.tr("Glyphs"), icon: "grain", value: "glyphs" },
             { displayName: Translation.tr("Areas"), icon: "tune", value: "areas" },
             { displayName: Translation.tr("Motion"), icon: "animation", value: "motion" }
         ]
@@ -217,13 +219,13 @@ ContentPage {
     }
 
     SettingsTaskLoader {
-        requested: root.activeSection === "motion"
+        requested: root.activeSection === "glyphs"
         sourceComponent: Component {
     SettingsCardSection {
-        settingsTaskSection: "motion"
+        settingsTaskSection: "glyphs"
         expanded: true
         icon: "grain"
-        title: Translation.tr("Glyphs")
+        title: Translation.tr("Glyph effect")
         SettingsGroup {
             SettingsSwitch {
                 setting: "appearance.imageDust"
@@ -236,12 +238,10 @@ ContentPage {
             ContentSubsection {
                 visible: Config.options?.appearance?.imageDust ?? true
                 title: Translation.tr("Made of")
-                ConfigSelectionArray {
+                GlyphHandPicker {
                     setting: "appearance.glyph.hand"
                     currentValue: Config.options?.appearance?.glyph?.hand ?? "auto"
-                    options: Glyph.choices.map(choice => ({ displayName: choice.name, value: choice.value,
-                        icon: ({ auto: "auto_awesome", type: "text_fields", dash: "drag_handle", coin: "circle", tile: "grid_view", dust: "grain" })[choice.value] }))
-                    onSelected: newValue => Config.setNestedValue("appearance.glyph.hand", newValue)
+                    onSelected: value => Config.setNestedValue("appearance.glyph.hand", value)
                 }
             }
             ConfigSpinBox {

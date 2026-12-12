@@ -289,7 +289,7 @@ ColumnLayout {
                 topRightRadius: 3
                 x: target ? target.x + 16 : 0
                 width: target ? target.width - 32 : 0
-                color: SettingsMaterialPreset.subheaderColor
+                color: SettingsMaterialPreset.accentColor
                 Behavior on x { enabled: Appearance.animationsEnabled; NumberAnimation { duration: Appearance.animation.elementMove.duration; easing.type: Appearance.animation.elementMove.type; easing.bezierCurve: Appearance.animation.elementMove.bezierCurve } }
                 Behavior on width { enabled: Appearance.animationsEnabled; NumberAnimation { duration: Appearance.animation.elementMove.duration; easing.type: Appearance.animation.elementMove.type; easing.bezierCurve: Appearance.animation.elementMove.bezierCurve } }
             }

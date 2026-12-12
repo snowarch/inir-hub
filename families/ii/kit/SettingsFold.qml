@@ -68,7 +68,7 @@ RippleButton {
             visible: root.glyph.length > 0
             text: root.glyph
             iconSize: SettingsMaterialPreset.iconSize
-            color: root.open ? SettingsMaterialPreset.subheaderColor : SettingsMaterialPreset.supportingColor
+            color: root.open ? SettingsMaterialPreset.accentColor : SettingsMaterialPreset.supportingColor
         }
         ColumnLayout {
             Layout.fillWidth: true
