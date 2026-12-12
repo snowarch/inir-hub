@@ -728,19 +728,6 @@ ContentPage {
         onClicked: if (wsc.toggleAction) wsc.toggleAction(!wsc.active)
     }
 
-    component WidgetEnableChip: SelectionGroupButton {
-        id: wec
-        required property string widgetKey
-        property bool defaultValue: false
-
-        Layout.fillWidth: false
-        leftmost: true; rightmost: true
-        toggled: DesktopWidgetLayout.effectiveEnabled(wec.widgetKey, wec.defaultValue)
-        onClicked: DesktopWidgetLayout.setGloballyEnabled(wec.widgetKey, !wec.toggled)
-    }
-
-
-
     component WidgetResetButton: RippleButton {
         id: wrb
         required property string configPath
@@ -1681,20 +1668,8 @@ ContentPage {
                 wrapMode: Text.Wrap
             }
 
-            Flow {
-                Layout.fillWidth: true
-                spacing: 6
-                Repeater {
-                    // every widget the registry knows that this family draws
-                    model: DesktopWidgetRegistry.entriesFor(Config.options?.panelFamily ?? "ii")
-                    delegate: WidgetEnableChip {
-                        required property var modelData
-                        widgetKey: modelData.key
-                        defaultValue: Boolean(modelData.defaultOn)
-                        buttonIcon: String(modelData.glyph ?? "")
-                        buttonText: Translation.tr(modelData.name)
-                    }
-                }
+            WidgetPosterGrid {
+                entries: DesktopWidgetRegistry.entriesFor(Config.options?.panelFamily ?? "ii")
             }
         }
     }

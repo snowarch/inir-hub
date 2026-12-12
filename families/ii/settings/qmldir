@@ -21,6 +21,7 @@ OrbitShelfEditor 1.0 OrbitShelfEditor.qml
 OrganicEdgeSettings 1.0 OrganicEdgeSettings.qml
 NiriAnimationPresetGrid 1.0 NiriAnimationPresetGrid.qml
 GlobalStylePicker 1.0 GlobalStylePicker.qml
+WidgetPosterGrid 1.0 WidgetPosterGrid.qml
 About 1.0 About.qml
 AdvancedConfig 1.0 AdvancedConfig.qml
 AiConfig 1.0 AiConfig.qml
