@@ -438,7 +438,7 @@ ContentPage {
                     setting: "sounds.session"
                     buttonIcon: "power_settings_new"
                     text: Translation.tr("Startup and lock")
-                    checked: Config.options?.sounds?.session ?? true
+                    checked: Config.options?.sounds?.session ?? false
                     onCheckedChanged: Config.setNestedValue("sounds.session", checked)
                     StyledToolTip {
                         text: Translation.tr("A chime when the desktop starts, locks and unlocks")
@@ -528,7 +528,7 @@ ContentPage {
                     setting: "sounds.notifications"
                     buttonIcon: "notifications"
                     text: Translation.tr("Notifications")
-                    checked: Config.options?.sounds?.notifications ?? true
+                    checked: Config.options?.sounds?.notifications ?? false
                     onCheckedChanged: {
                         Config.setNestedValue("sounds.notifications", checked);
                     }

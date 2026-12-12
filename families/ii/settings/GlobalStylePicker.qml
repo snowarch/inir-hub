@@ -59,16 +59,14 @@ Item {
                 required property int index
                 readonly property bool chosen: root.currentValue === card.modelData.value
                 readonly property bool broad: (root.columns === 3 || root.columns === 4) && (card.index === 0 || card.index === root.styles.length - 1)
-                readonly property color ink: card.chosen
-                    ? ColorUtils.ensureReadable(Appearance.colors.colOnLayer2, Appearance.m3colors.m3secondaryContainer, 4.5)
-                    : Appearance.colors.colOnLayer2
+                readonly property color ink: "#f6f6f8"
                 Layout.columnSpan: card.broad ? 2 : 1
                 Layout.preferredWidth: card.broad ? 2 * root.cardWidth + root.gap : root.cardWidth
                 Layout.preferredHeight: 180
                 buttonRadius: Appearance.rounding.normal
-                colBackground: card.chosen ? Appearance.colors.colSecondaryContainer : Appearance.colors.colLayer2
-                colBackgroundHover: card.chosen ? Appearance.colors.colSecondaryContainerHover : Appearance.colors.colLayer2Hover
-                colRipple: card.chosen ? Appearance.colors.colSecondaryContainerActive : Appearance.colors.colLayer2Active
+                colBackground: "#050507"
+                colBackgroundHover: "#101014"
+                colRipple: ColorUtils.applyAlpha(card.ink, 0.12)
                 Accessible.name: card.modelData.name
                 Accessible.description: card.modelData.line
                 onClicked: root.selected(card.modelData.value)
@@ -77,7 +75,6 @@ Item {
                     anchors.fill: parent
                     StyleArt {
                         style: card.modelData.value
-                        awake: card.chosen || card.hovered || card.activeFocus
                         radius: card.buttonRadius
                         inset: 14
                         head: 82
@@ -96,11 +93,18 @@ Item {
                                 font.weight: Font.DemiBold
                                 color: card.ink
                             }
-                            MaterialSymbol {
+                            Rectangle {
                                 visible: card.chosen
-                                text: "check"
-                                iconSize: 18
-                                color: card.ink
+                                implicitWidth: 24
+                                implicitHeight: 24
+                                radius: 12
+                                color: Appearance.colors.colPrimary
+                                MaterialSymbol {
+                                    anchors.centerIn: parent
+                                    text: "check"
+                                    iconSize: 16
+                                    color: Appearance.colors.colOnPrimary
+                                }
                             }
                         }
                         StyledText {
@@ -110,7 +114,7 @@ Item {
                             maximumLineCount: 2
                             elide: Text.ElideRight
                             font.pixelSize: Appearance.font.pixelSize.smaller
-                            color: card.chosen ? card.ink : Appearance.colors.colSubtext
+                            color: "#a3a3ad"
                         }
                     }
                 }

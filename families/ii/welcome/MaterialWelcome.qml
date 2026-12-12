@@ -39,7 +39,7 @@ Item {
     ]
 
     readonly property Component desktopArt: Component { MaterialDesktop {} }
-    readonly property Component styleArt: Component { StyleArt { style: parent?.look ?? ""; awake: parent?.awake ?? false; head: parent?.head ?? 0 } }
+    readonly property Component styleArt: Component { StyleArt { style: parent?.look ?? ""; head: parent?.head ?? 0 } }
 
     // Starting profiles: the wizard writes what `profileValues` answers for the one picked.
     readonly property var profileChoices: [
@@ -238,7 +238,7 @@ Item {
         "material.bar.modules.activeWindow": true,
         "material.bar.modules.leftSidebarButton": true,
         "material.bar.modules.rightSidebarButton": true,
-        "sounds.notifications": true,
+        "sounds.notifications": false,
         "gameMode.autoDetect": true,
         "audio.protection.enable": true,
         "material.sidebar.collapseEmptyNotifications": false,

@@ -13,7 +13,6 @@ ClippingRectangle {
     id: art
 
     property string style: "material"
-    property bool awake: false
     property real head: 0
     property real inset: 15
     readonly property var m: Appearance.m3colors
@@ -40,13 +39,6 @@ ClippingRectangle {
         id: stage
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         height: Math.max(0, art.height - art.head)
-        layer.enabled: true
-        layer.effect: MultiEffect {
-            saturation: art.awake ? 0 : -1
-            brightness: art.awake ? 0 : art.dark ? 0.03 : 0.04
-            Behavior on saturation { enabled: Appearance.animationsEnabled; NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
-            Behavior on brightness { enabled: Appearance.animationsEnabled; NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
-        }
 
         Loader {
             anchors.fill: parent

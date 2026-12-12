@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.services
@@ -42,9 +41,7 @@ Item {
                 required property var modelData
                 readonly property bool worn: DesktopWidgetLayout.effectiveEnabled(card.modelData.key, Boolean(card.modelData.defaultOn))
                 readonly property bool awake: card.worn || card.hovered || card.activeFocus
-                readonly property color ink: card.worn
-                    ? ColorUtils.ensureReadable(Appearance.colors.colOnLayer2, Appearance.m3colors.m3secondaryContainer, 4.5)
-                    : Appearance.colors.colOnLayer2
+                readonly property color ink: "#f6f6f8"
                 width: root.cardWidth
                 height: 148
                 buttonRadius: Appearance.rounding.normal
@@ -60,18 +57,12 @@ Item {
                     anchors.fill: parent
 
                     ClippingRectangle {
-                        anchors { fill: parent; topMargin: 42 }
-                        bottomLeftRadius: card.buttonRadius
-                        bottomRightRadius: card.buttonRadius
-                        color: "transparent"
+                        anchors.fill: parent
+                        radius: card.buttonRadius
+                        color: "#050507"
                         Item {
                             id: stage
                             anchors.fill: parent
-                            layer.enabled: true
-                            layer.effect: MultiEffect {
-                                saturation: card.awake ? 0 : -1
-                                Behavior on saturation { enabled: Appearance.animationsEnabled; NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
-                            }
                             Image {
                                 anchors.fill: parent
                                 source: Wallpapers.effectiveWallpaperUrl
@@ -80,14 +71,21 @@ Item {
                                 asynchronous: true
                                 retainWhileLoading: true
                             }
-                            Rectangle { anchors.fill: parent; color: ColorUtils.applyAlpha(Appearance.m3colors.m3scrim, 0.3) }
+                            Rectangle {
+                                anchors.fill: parent
+                                gradient: Gradient {
+                                    GradientStop { position: 0; color: ColorUtils.applyAlpha("#050507", 0.86) }
+                                    GradientStop { position: 0.42; color: ColorUtils.applyAlpha("#050507", card.awake ? 0.28 : 0.5) }
+                                    GradientStop { position: 1; color: ColorUtils.applyAlpha("#050507", card.awake ? 0.12 : 0.36) }
+                                }
+                            }
                             Image {
                                 id: shot
                                 readonly property real ratio: shot.implicitHeight > 0 ? shot.implicitWidth / shot.implicitHeight : 1
-                                width: Math.round(Math.min(stage.width - 24, stage.height * 1.2 * shot.ratio))
+                                width: Math.round(Math.min(stage.width - 24, (stage.height - 56) * shot.ratio))
                                 height: Math.round(width / shot.ratio)
                                 x: Math.round((stage.width - width) / 2)
-                                y: Math.max(12, Math.round((stage.height - height) / 2))
+                                y: 42 + Math.round((stage.height - 52 - height) / 2)
                                 source: portraits.url(card.modelData.key)
                                 asynchronous: true
                                 mipmap: true
@@ -115,10 +113,17 @@ Item {
                             font.weight: Font.DemiBold
                             color: card.ink
                         }
-                        MaterialSymbol {
-                            text: card.worn ? "check" : "add"
-                            iconSize: 18
-                            color: card.awake ? card.ink : Appearance.colors.colSubtext
+                        Rectangle {
+                            implicitWidth: 24
+                            implicitHeight: 24
+                            radius: 12
+                            color: card.worn ? Appearance.colors.colPrimary : ColorUtils.applyAlpha(card.ink, card.awake ? 0.22 : 0.12)
+                            MaterialSymbol {
+                                anchors.centerIn: parent
+                                text: card.worn ? "check" : "add"
+                                iconSize: 16
+                                color: card.worn ? Appearance.colors.colOnPrimary : card.ink
+                            }
                         }
                     }
                 }
