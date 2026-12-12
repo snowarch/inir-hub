@@ -601,6 +601,7 @@ Item {
                 id: hostedBox
                 PrismPageHead {
                     id: hostedHead
+                    keysOver: true
                     x: Math.round((hostedBox.width - root.measure) / 2)
                     y: PrismTheme.dp(24)
                     width: root.measure

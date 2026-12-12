@@ -18,6 +18,8 @@ Item {
     property string eyebrow: ""
     property string tint: "grey"
     property string glyph: ""
+    // The window's own keys stand over the right end: the drawing keeps clear of them.
+    property bool keysOver: false
     property int turn: 0
     // The machine's own fact: { say, label }, or null.
     property var fact: null
@@ -62,7 +64,7 @@ Item {
             seed: 0.13 + (root.turn * 0.618034) % 1
             // Large enough to run off the sheet's top and foot; a machine's fact at the right takes the light inward.
             reach: 1.46
-            centre: Qt.point(root.told ? 0.6 : 0.8, 0.58)
+            centre: Qt.point(root.told ? 0.6 : root.keysOver ? 0.7 : 0.8, 0.58)
             turn: [-0.12, 0.08, -0.05, 0.13][root.turn % 4]
             calmLeft: 0.5
             awake: over.hovered
