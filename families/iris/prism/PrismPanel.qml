@@ -562,7 +562,7 @@ Item {
                     stageY: content.y
                     plain: PrismState.searching
                     pictured: root.pictured
-                    footed: root.hero === leadHero
+                    footed: root.hero === leadHero || root.hero === homeHero
                     person: root.home
                     eyebrow: root.home ? root.machine : Translation.tr(String(root.page.group ?? ""))
                     glyph: String(root.page.glyph ?? "")

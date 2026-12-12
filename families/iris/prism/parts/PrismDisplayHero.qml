@@ -225,14 +225,6 @@ Rectangle {
 
         PrismText {
             width: parent.width
-            visible: CompositorConfig.screenName(root.screen) !== root.port
-            text: root.port
-            mono: true
-            color: PrismTheme.ink3
-            font.pixelSize: PrismTheme.caption
-        }
-        PrismText {
-            width: parent.width
             text: CompositorConfig.screenName(root.screen)
             color: PrismTheme.ink
             font.pixelSize: PrismTheme.head
@@ -243,7 +235,9 @@ Rectangle {
         PrismText {
             width: parent.width
             visible: text.length > 0
-            text: [root.inches > 0 ? `${Math.round(root.inches * 10) / 10}″` : "", root.shape].filter(part => part.length > 0).join("  ·  ")
+            // The port follows the size and shape in the same quiet line, in words like the rest, never a code over the name.
+            text: [root.inches > 0 ? `${Math.round(root.inches * 10) / 10}″` : "", root.shape,
+                CompositorConfig.screenName(root.screen) !== root.port ? String(root.port ?? "") : ""].filter(part => part.length > 0).join("  ·  ")
             figures: true
             color: PrismTheme.ink2
             font.pixelSize: PrismTheme.body
