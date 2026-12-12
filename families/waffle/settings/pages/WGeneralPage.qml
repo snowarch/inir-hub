@@ -276,7 +276,7 @@ WSettingsPage {
             label: Translation.tr("Startup and lock")
             icon: "power"
             description: Translation.tr("A chime when the desktop starts, locks and unlocks")
-            checked: Config.options?.sounds?.session ?? true
+            checked: Config.options?.sounds?.session ?? false
             onToggled: checked => Config.setNestedValue("sounds.session", checked)
         }
 
@@ -308,7 +308,7 @@ WSettingsPage {
         WSettingsSwitch {
             label: Translation.tr("Notification sounds")
             icon: "music-note-2"
-            checked: Config.options?.sounds?.notifications ?? true
+            checked: Config.options?.sounds?.notifications ?? false
             onToggled: checked => Config.setNestedValue("sounds.notifications", checked)
         }
 

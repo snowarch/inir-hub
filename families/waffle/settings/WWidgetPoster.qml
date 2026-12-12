@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import Quickshell.Widgets
 import qs.services
 import qs.modules.common.widgets
@@ -37,17 +36,11 @@ ClippingRectangle {
         id: stage
         property real wake: tile.awake ? 1 : 0
         anchors.fill: parent
-        layer.enabled: stage.wake < 1
-        layer.effect: MultiEffect { saturation: stage.wake - 1 }
         Behavior on wake { animation: NumberAnimation { duration: Lattice.slow; easing.type: Easing.OutCubic } }
 
         ClippingRectangle {
             id: desk
-            x: tile.pad
-            y: head.height
-            width: tile.width - x
-            height: tile.height - y
-            topLeftRadius: Lattice.radiusCard
+            anchors.fill: parent
             color: Looks.settings.wallpaperStandIn
             StyledImage {
                 anchors.fill: parent
@@ -56,13 +49,21 @@ ClippingRectangle {
                 sourceSize.width: 512
                 asynchronous: true
             }
+            Rectangle {
+                anchors.fill: parent
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.rgba(0.02, 0.02, 0.028, 0.86) }
+                    GradientStop { position: 0.42; color: Qt.rgba(0.02, 0.02, 0.028, 0.5 - 0.22 * stage.wake) }
+                    GradientStop { position: 1; color: Qt.rgba(0.02, 0.02, 0.028, 0.36 - 0.24 * stage.wake) }
+                }
+            }
             Image {
                 id: shot
                 readonly property real ratio: shot.implicitHeight > 0 ? shot.implicitWidth / shot.implicitHeight : 1
-                width: Math.round(Math.min(desk.width - Lattice.s(24), (desk.height - Lattice.s(20)) * shot.ratio))
+                width: Math.round(Math.min(desk.width - Lattice.s(24), (desk.height - head.height - Lattice.s(14)) * shot.ratio))
                 height: Math.round(width / shot.ratio)
                 x: Math.round((desk.width - width) / 2)
-                y: Math.round((desk.height - height) / 2)
+                y: head.height + Math.round((desk.height - head.height - Lattice.s(12) - height) / 2)
                 source: tile.picture
                 asynchronous: true
                 mipmap: true
@@ -78,14 +79,22 @@ ClippingRectangle {
             anchors { left: parent.left; leftMargin: tile.pad; right: mark.left; rightMargin: Lattice.space3; verticalCenter: parent.verticalCenter }
             text: tile.title
             strong: true
+            color: "#f6f6f8"
             elide: Text.ElideRight
         }
-        LIcon {
+        Rectangle {
             id: mark
-            anchors { right: parent.right; rightMargin: tile.pad; verticalCenter: parent.verticalCenter }
-            name: tile.on ? "checkmark" : "add"
-            color: tile.on ? Lattice.accent : tile.awake ? Lattice.text : Lattice.textTertiary
-            size: Lattice.s(16)
+            anchors { right: parent.right; rightMargin: Lattice.space3; verticalCenter: parent.verticalCenter }
+            width: Lattice.s(24)
+            height: width
+            radius: Lattice.radiusControl
+            color: tile.on ? Lattice.accent : Qt.rgba(1, 1, 1, tile.awake ? 0.22 : 0.12)
+            LIcon {
+                anchors.centerIn: parent
+                name: tile.on ? "checkmark" : "add"
+                color: tile.on ? Looks.colors.accentFg : "#f6f6f8"
+                size: Lattice.s(14)
+            }
         }
     }
 

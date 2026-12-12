@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.services
@@ -22,7 +21,7 @@ ClippingRectangle {
 
     implicitHeight: Lattice.s(176)
     radius: Lattice.radiusCard
-    color: pointer.pressed ? Looks.settings.cardPressed : tile.awake ? Looks.settings.cardHover : Looks.settings.card
+    color: pointer.pressed ? "#1a1a20" : tile.awake ? "#101014" : "#050507"
     border.width: 1
     border.color: Looks.settings.cardStroke
     activeFocusOnTab: true
@@ -39,15 +38,13 @@ ClippingRectangle {
         id: stage
         property real wake: tile.awake ? 1 : 0
         anchors.fill: parent
-        layer.enabled: tile.art.length > 0 && stage.wake < 1
-        layer.effect: MultiEffect { saturation: stage.wake - 1 }
         Behavior on wake { animation: NumberAnimation { duration: Lattice.slow; easing.type: Easing.OutCubic } }
 
         Loader {
-            x: tile.pad
-            y: tile.artTop
-            width: tile.width - tile.pad
-            height: tile.height - tile.artTop
+            x: tile.art === "palette" ? tile.pad : 0
+            y: tile.art === "palette" ? tile.artTop : 0
+            width: tile.width - x
+            height: tile.height - y
             sourceComponent: tile.art === "palette" ? paletteArt : tile.art.length > 0 ? desktopArt : null
         }
         FluentIcon {
@@ -59,18 +56,7 @@ ClippingRectangle {
             filled: true
             implicitSize: Lattice.s(136)
             roundToIconSize: false
-            opacity: 0.1 * (1 - stage.wake)
-            color: Lattice.text
-        }
-        FluentIcon {
-            visible: shade.visible && opacity > 0
-            x: shade.x
-            y: shade.y
-            icon: shade.icon
-            filled: true
-            implicitSize: shade.implicitSize
-            roundToIconSize: false
-            opacity: stage.wake
+            opacity: 0.55 + 0.45 * stage.wake
             color: Lattice.accent
         }
     }
@@ -78,14 +64,21 @@ ClippingRectangle {
     Component {
         id: desktopArt
         ClippingRectangle {
-            topLeftRadius: Lattice.radiusCard
-            color: Looks.settings.wallpaperStandIn
+            color: "#050507"
             StyledImage {
                 anchors.fill: parent
                 fillMode: Image.PreserveAspectCrop
                 source: Wallpapers.effectiveWallpaperUrl
                 sourceSize.width: 512
                 asynchronous: true
+            }
+            Rectangle {
+                anchors.fill: parent
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.rgba(0.02, 0.02, 0.028, 0.88) }
+                    GradientStop { position: 0.45; color: Qt.rgba(0.02, 0.02, 0.028, 0.62 - 0.2 * stage.wake) }
+                    GradientStop { position: 1; color: Qt.rgba(0.02, 0.02, 0.028, 0.16 - 0.16 * stage.wake) }
+                }
             }
             Loader {
                 anchors.fill: parent
@@ -127,10 +120,11 @@ ClippingRectangle {
                 Layout.fillWidth: true
                 text: tile.page?.name ?? ""
                 strong: true
+                color: "#f6f6f8"
             }
             LIcon {
                 name: "chevron-right"
-                color: tile.awake ? Lattice.text : Lattice.textTertiary
+                color: tile.awake ? "#f6f6f8" : "#a3a3ad"
                 size: Lattice.s(14)
             }
         }
@@ -138,7 +132,7 @@ ClippingRectangle {
             Layout.fillWidth: true
             text: tile.page?.desc ?? ""
             kind: "caption"
-            color: Lattice.textSecondary
+            color: "#c4c4cc"
             wrapMode: Text.WordWrap
             maximumLineCount: 2
         }
