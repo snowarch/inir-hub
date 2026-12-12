@@ -496,7 +496,6 @@
   "Return to the Island": "Revenir à l'Îlot",
   "Right-click the desktop to edit widgets.": "Clic droit sur le bureau pour modifier les widgets.",
   "Room around the content": "Espace autour du contenu",
-  "Round album cover": "Pochette ronde",
   "Say it again after": "Le redire après",
   "Scan for networks": "Rechercher des réseaux",
   "Screen edge": "Bord de l'écran",
@@ -2039,7 +2038,6 @@
   "Which edge of the screen the Island sits on.": "Le bord de l'écran où se trouve l'Îlot.",
   "Space between the Island and its screen edge.": "L'espace entre l'Îlot et son bord d'écran.",
   "How wide the Control Center opens.": "La largeur à laquelle s'ouvre le Centre de contrôle.",
-  "The Island's player shows the cover as a disc.": "Le lecteur de l'Îlot affiche la pochette en disque.",
   "How wide Spotlight opens.": "La largeur à laquelle s'ouvre Spotlight.",
   "How wide notification banners are.": "La largeur des bannières de notification.",
   "The volume or brightness number beside its bar.": "Le chiffre du volume ou de la luminosité à côté de sa barre.",
@@ -2241,7 +2239,6 @@
   "For panels, buttons and fields without their own.": "Pour les panneaux, boutons et champs sans rayon propre.",
   "Every radius in the family.": "Chaque rayon de la famille.",
   "The Island and the Dock take the bubbles' shape.": "L'Îlot et le Dock prennent la forme des bulles.",
-  "Auto gives each area its own colour.": "Auto donne à chaque zone sa couleur.",
   "Auto fills them; a line look outlines them.": "Auto les remplit ; un style au trait les contourne.",
   "How round the frame turns at the screen's corners.": "L'arrondi du cadre dans les coins de l'écran.",
   "One side of the frame holds your Dock's apps.": "Un côté du cadre porte les apps de votre Dock.",
@@ -2605,5 +2602,8 @@
   "With your changes": "Avec vos modifications",
   "Folded": "Replié",
   "Show every page": "Afficher toutes les pages",
-  "Fold to sections": "Replier en sections"
+  "Fold to sections": "Replier en sections",
+  "Melting": "Fondue",
+  "How the cover leads the player, in the Island, the Control Center and the cards.": "La place de la pochette dans le lecteur : l'Île, le Centre de contrôle et les cartes.",
+  "Auto goes from your accent to your highlight.": "Auto va de votre accent à votre couleur de mise en valeur."
 }

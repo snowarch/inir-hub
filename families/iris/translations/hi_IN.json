@@ -496,7 +496,6 @@
   "Return to the Island": "द्वीप में लौटाएँ",
   "Right-click the desktop to edit widgets.": "विजेट संपादित करने के लिए डेस्कटॉप पर राइट-क्लिक करें।",
   "Room around the content": "सामग्री के चारों ओर जगह",
-  "Round album cover": "गोल एल्बम कवर",
   "Say it again after": "इसके बाद फिर कहें",
   "Scan for networks": "नेटवर्क स्कैन करें",
   "Screen edge": "स्क्रीन का किनारा",
@@ -2039,7 +2038,6 @@
   "Which edge of the screen the Island sits on.": "स्क्रीन की कौन सी किनार पर द्वीप बैठता है।",
   "Space between the Island and its screen edge.": "द्वीप और उसकी स्क्रीन किनार के बीच की जगह।",
   "How wide the Control Center opens.": "कंट्रोल सेंटर कितना चौड़ा खुलता है।",
-  "The Island's player shows the cover as a disc.": "द्वीप का प्लेयर कवर को गोल डिस्क की तरह दिखाता है।",
   "How wide Spotlight opens.": "Spotlight कितना चौड़ा खुलता है।",
   "How wide notification banners are.": "सूचना बैनर कितने चौड़े हैं।",
   "The volume or brightness number beside its bar.": "अपनी पट्टी के बगल में वॉल्यूम या चमक का अंक।",
@@ -2241,7 +2239,6 @@
   "For panels, buttons and fields without their own.": "पैनल, बटनों और फ़ील्ड के लिए जिनके अपने कोने नहीं।",
   "Every radius in the family.": "परिवार का हर रेडियस।",
   "The Island and the Dock take the bubbles' shape.": "द्वीप और Dock बबल की आकृति लेते हैं।",
-  "Auto gives each area its own colour.": "ऑटो हर क्षेत्र को उसका अपना रंग देता है।",
   "Auto fills them; a line look outlines them.": "ऑटो उन्हें भरता है; लाइन स्टाइल उनकी रूपरेखा बनाती है।",
   "How round the frame turns at the screen's corners.": "स्क्रीन के कोनों पर फ़्रेम कितना गोल मुड़ता है।",
   "One side of the frame holds your Dock's apps.": "फ़्रेम का एक तरफ़ Dock के ऐप्स रखता है।",
@@ -2605,5 +2602,8 @@
   "With your changes": "आपके बदलावों के साथ",
   "Folded": "समेटा हुआ",
   "Show every page": "सभी पेज दिखाएँ",
-  "Fold to sections": "खंडों में समेटें"
+  "Fold to sections": "खंडों में समेटें",
+  "Melting": "घुलता हुआ",
+  "How the cover leads the player, in the Island, the Control Center and the cards.": "प्लेयर में कवर कैसा दिखे: आइलैंड, कंट्रोल सेंटर और कार्ड में।",
+  "Auto goes from your accent to your highlight.": "स्वतः आपके एक्सेंट से हाइलाइट रंग तक जाता है।"
 }

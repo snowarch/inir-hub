@@ -1245,6 +1245,7 @@ Item {
             }
             IrisMediaCard {
                 id: card
+                bleed: card.contentPadding + player.inset
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top

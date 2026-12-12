@@ -127,6 +127,21 @@ function scene(path, value) {
     return null
 }
 
+// A player card: its cover, whole, as a disc, or coming apart toward the words.
+function cover(value) {
+    const words = [{ x: 0.56, y: 0.36, w: 0.34, h: 0.08, r: 0.02, a: 0.85 }, { x: 0.56, y: 0.53, w: 0.22, h: 0.06, r: 0.02, a: 0.45 }]
+    const card = { x: 0.04, y: 0.12, w: 0.92, h: 0.76, r: 0.08, a: 0.1 }
+    if (value === "round") return [card, { x: 0.12, y: 0.25, w: 0.31, h: 0.5, r: 0.5, tone: "accent" }].concat(words)
+    if (value === "tile") return [card, { x: 0.12, y: 0.25, w: 0.31, h: 0.5, r: 0.05, tone: "accent" }].concat(words)
+    const out = [card, { x: 0.04, y: 0.12, w: 0.22, h: 0.76, r: 0.08, tone: "accent" }]
+    for (let col = 0; col < 7; col++) for (let row = 0; row < 9; row++) {
+        const left = 1 - col / 7, size = 0.034 * (0.35 + 0.65 * left)
+        if (col > 3 && (row * 5 + col * 3) % 7 > 7 * left + 1) continue
+        out.push({ x: 0.262 + col * 0.04, y: 0.15 + row * 0.079 + (0.052 - size * 1.5) / 2, w: size, h: size * 1.6, r: 0.5, tone: "accent", a: 0.35 + 0.65 * left })
+    }
+    return out.concat(words)
+}
+
 // A step in time as a path: 0..1 across, 0..1 up (a spring passes 1 and comes back).
 function bezierPath(c) {
     const out = []

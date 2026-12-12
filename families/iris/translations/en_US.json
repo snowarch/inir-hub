@@ -496,7 +496,6 @@
   "Return to the Island": "Return to the Island",
   "Right-click the desktop to edit widgets.": "Right-click the desktop to edit widgets.",
   "Room around the content": "Room around the content",
-  "Round album cover": "Round album cover",
   "Say it again after": "Say it again after",
   "Scan for networks": "Scan for networks",
   "Screen edge": "Screen edge",
@@ -2039,7 +2038,6 @@
   "Which edge of the screen the Island sits on.": "Which edge of the screen the Island sits on.",
   "Space between the Island and its screen edge.": "Space between the Island and its screen edge.",
   "How wide the Control Center opens.": "How wide the Control Center opens.",
-  "The Island's player shows the cover as a disc.": "The Island's player shows the cover as a disc.",
   "How wide Spotlight opens.": "How wide Spotlight opens.",
   "How wide notification banners are.": "How wide notification banners are.",
   "The volume or brightness number beside its bar.": "The volume or brightness number beside its bar.",
@@ -2241,7 +2239,6 @@
   "For panels, buttons and fields without their own.": "For panels, buttons and fields without their own.",
   "Every radius in the family.": "Every radius in the family.",
   "The Island and the Dock take the bubbles' shape.": "The Island and the Dock take the bubbles' shape.",
-  "Auto gives each area its own colour.": "Auto gives each area its own colour.",
   "Auto fills them; a line look outlines them.": "Auto fills them; a line look outlines them.",
   "How round the frame turns at the screen's corners.": "How round the frame turns at the screen's corners.",
   "One side of the frame holds your Dock's apps.": "One side of the frame holds your Dock's apps.",
@@ -2605,5 +2602,8 @@
   "With your changes": "With your changes",
   "Folded": "Folded",
   "Show every page": "Show every page",
-  "Fold to sections": "Fold to sections"
+  "Fold to sections": "Fold to sections",
+  "Melting": "Melting",
+  "How the cover leads the player, in the Island, the Control Center and the cards.": "How the cover leads the player, in the Island, the Control Center and the cards.",
+  "Auto goes from your accent to your highlight.": "Auto goes from your accent to your highlight."
 }

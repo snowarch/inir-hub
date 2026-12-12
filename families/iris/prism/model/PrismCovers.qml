@@ -69,7 +69,7 @@ Singleton {
         "iris.palette.clipboardResults": "content_paste", "iris.palette.maxResults": "format_list_numbered",
         "iris.palette.opens": "open_in_new", "iris.palette.showHints": "keyboard", "iris.palette.width": "width",
         "iris.player.artworkBackground": "blur_on", "iris.player.bubbleOpens": "open_in_new",
-        "iris.player.roundCover": "album", "iris.player.visualizer.bars": "equalizer",
+        "iris.player.cover": "album", "iris.player.visualizer.bars": "equalizer",
         "iris.player.visualizer.style": "graphic_eq", "iris.wallpaper.layout": "view_carousel",
         "iris.wallpaper.liveQuality": "high_quality", "iris.wallpaper.motion": "play_circle",
         "iris.wallpaper.ratio": "aspect_ratio", "iris.wallpaper.sort": "sort",

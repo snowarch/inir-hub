@@ -496,7 +496,6 @@
   "Return to the Island": "Повернути в Острів",
   "Right-click the desktop to edit widgets.": "Правий клік по робочому столу — змінити віджети.",
   "Room around the content": "Простір навколо вмісту",
-  "Round album cover": "Кругла обкладинка альбому",
   "Say it again after": "Нагадати знову через",
   "Scan for networks": "Шукати мережі",
   "Screen edge": "Край екрана",
@@ -2039,7 +2038,6 @@
   "Which edge of the screen the Island sits on.": "Біля якого краю екрана Острів.",
   "Space between the Island and its screen edge.": "Відстань між Островом і краєм екрана.",
   "How wide the Control Center opens.": "Наскільки широко відкривається Центр керування.",
-  "The Island's player shows the cover as a disc.": "Плеєр Острова показує обкладинку диском.",
   "How wide Spotlight opens.": "Наскільки широко відкривається Spotlight.",
   "How wide notification banners are.": "Ширина банерів сповіщень.",
   "The volume or brightness number beside its bar.": "Число гучності чи яскравості біля смуги.",
@@ -2241,7 +2239,6 @@
   "For panels, buttons and fields without their own.": "Для панелей, кнопок і полів без власних кутів.",
   "Every radius in the family.": "Усі радіуси родини.",
   "The Island and the Dock take the bubbles' shape.": "Острів і Док переймають форму бульбашок.",
-  "Auto gives each area its own colour.": "Авто дає кожній ділянці власний колір.",
   "Auto fills them; a line look outlines them.": "Авто заливає; лінійний стиль малює контур.",
   "How round the frame turns at the screen's corners.": "Наскільки рамка заокруглена в кутах екрана.",
   "One side of the frame holds your Dock's apps.": "Одна сторона рамки тримає застосунки Дока.",
@@ -2605,5 +2602,8 @@
   "With your changes": "З вашими змінами",
   "Folded": "Згорнуто",
   "Show every page": "Показати всі сторінки",
-  "Fold to sections": "Згорнути до розділів"
+  "Fold to sections": "Згорнути до розділів",
+  "Melting": "Розчиняється",
+  "How the cover leads the player, in the Island, the Control Center and the cards.": "Як обкладинку показано в програвачі: на Острові, у Центрі керування та на картках.",
+  "Auto goes from your accent to your highlight.": "Авто: від акцентного кольору до кольору виділення."
 }

@@ -496,7 +496,6 @@
   "Return to the Island": "Kembali ke Pulau",
   "Right-click the desktop to edit widgets.": "Klik kanan desktop untuk mengedit widget.",
   "Room around the content": "Ruang di sekitar konten",
-  "Round album cover": "Sampul album bulat",
   "Say it again after": "Ingatkan lagi setelah",
   "Scan for networks": "Pindai jaringan",
   "Screen edge": "Tepi layar",
@@ -2039,7 +2038,6 @@
   "Which edge of the screen the Island sits on.": "Di tepi layar mana Pulau berada.",
   "Space between the Island and its screen edge.": "Jarak antara Pulau dan tepi layarnya.",
   "How wide the Control Center opens.": "Seberapa lebar Pusat Kontrol terbuka.",
-  "The Island's player shows the cover as a disc.": "Pemutar Pulau menampilkan sampul sebagai cakram.",
   "How wide Spotlight opens.": "Seberapa lebar Spotlight terbuka.",
   "How wide notification banners are.": "Seberapa lebar spanduk notifikasi.",
   "The volume or brightness number beside its bar.": "Angka volume atau kecerahan di samping bilahnya.",
@@ -2241,7 +2239,6 @@
   "For panels, buttons and fields without their own.": "Untuk panel, tombol, dan kolom tanpa sudutnya sendiri.",
   "Every radius in the family.": "Setiap radius dalam keluarga.",
   "The Island and the Dock take the bubbles' shape.": "Pulau dan Dock memakai bentuk gelembung.",
-  "Auto gives each area its own colour.": "Otomatis memberi tiap area warnanya sendiri.",
   "Auto fills them; a line look outlines them.": "Otomatis mengisinya; gaya garis membuat garis tepi.",
   "How round the frame turns at the screen's corners.": "Seberapa bulat bingkai melengkung di sudut layar.",
   "One side of the frame holds your Dock's apps.": "Satu sisi bingkai memuat aplikasi Dock Anda.",
@@ -2605,5 +2602,8 @@
   "With your changes": "Dengan perubahan Anda",
   "Folded": "Dilipat",
   "Show every page": "Tampilkan semua halaman",
-  "Fold to sections": "Lipat ke bagian"
+  "Fold to sections": "Lipat ke bagian",
+  "Melting": "Melebur",
+  "How the cover leads the player, in the Island, the Control Center and the cards.": "Cara sampul tampil di pemutar: di Pulau, Pusat Kontrol, dan kartu.",
+  "Auto goes from your accent to your highlight.": "Otomatis bergerak dari warna aksen ke warna sorotan Anda."
 }

@@ -496,7 +496,6 @@
   "Return to the Island": "回到岛屿",
   "Right-click the desktop to edit widgets.": "右键点击桌面即可编辑小部件。",
   "Room around the content": "内容周围的留白",
-  "Round album cover": "圆形专辑封面",
   "Say it again after": "再次提醒间隔",
   "Scan for networks": "扫描网络",
   "Screen edge": "屏幕边缘",
@@ -2039,7 +2038,6 @@
   "Which edge of the screen the Island sits on.": "岛屿位于屏幕的哪条边。",
   "Space between the Island and its screen edge.": "岛屿与屏幕边缘的间距。",
   "How wide the Control Center opens.": "控制中心展开的宽度。",
-  "The Island's player shows the cover as a disc.": "岛屿的播放器把封面显示为圆盘。",
   "How wide Spotlight opens.": "Spotlight 展开的宽度。",
   "How wide notification banners are.": "通知横幅的宽度。",
   "The volume or brightness number beside its bar.": "音量或亮度条旁边的数值。",
@@ -2241,7 +2239,6 @@
   "For panels, buttons and fields without their own.": "用于没有自身圆角的面板、按钮和输入框。",
   "Every radius in the family.": "家族中的所有圆角。",
   "The Island and the Dock take the bubbles' shape.": "岛屿与 Dock 采用气泡的形状。",
-  "Auto gives each area its own colour.": "自动为每个区域赋予其自己的颜色。",
   "Auto fills them; a line look outlines them.": "自动填充；线条风格描边。",
   "How round the frame turns at the screen's corners.": "框架在屏幕四角的圆弧程度。",
   "One side of the frame holds your Dock's apps.": "框架的一侧容纳你的 Dock 应用。",
@@ -2605,5 +2602,8 @@
   "With your changes": "包含你的更改",
   "Folded": "已折叠",
   "Show every page": "显示所有页面",
-  "Fold to sections": "折叠为分区"
+  "Fold to sections": "折叠为分区",
+  "Melting": "消融",
+  "How the cover leads the player, in the Island, the Control Center and the cards.": "封面在播放器中的呈现方式：灵动岛、控制中心和卡片。",
+  "Auto goes from your accent to your highlight.": "自动：从强调色过渡到高亮色。"
 }

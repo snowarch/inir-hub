@@ -496,7 +496,6 @@
   "Return to the Island": "Volver a la Isla",
   "Right-click the desktop to edit widgets.": "Clic derecho en el escritorio para editar los widgets.",
   "Room around the content": "Espacio alrededor del contenido",
-  "Round album cover": "Carátula redonda",
   "Say it again after": "Volver a avisar después de",
   "Scan for networks": "Buscar redes",
   "Screen edge": "Borde de la pantalla",
@@ -2039,7 +2038,6 @@
   "Which edge of the screen the Island sits on.": "En qué borde de la pantalla está la Isla.",
   "Space between the Island and its screen edge.": "Espacio entre la Isla y su borde de la pantalla.",
   "How wide the Control Center opens.": "Qué tan ancho se abre el Centro de control.",
-  "The Island's player shows the cover as a disc.": "El reproductor de la Isla muestra la portada como un disco.",
   "How wide Spotlight opens.": "Qué tan ancho se abre Spotlight.",
   "How wide notification banners are.": "Qué tan anchos son los avisos de notificación.",
   "The volume or brightness number beside its bar.": "La cifra de volumen o brillo junto a su barra.",
@@ -2241,7 +2239,6 @@
   "For panels, buttons and fields without their own.": "Para paneles, botones y campos sin radio propio.",
   "Every radius in the family.": "Todos los radios de la familia.",
   "The Island and the Dock take the bubbles' shape.": "La Isla y el Dock toman la forma de las burbujas.",
-  "Auto gives each area its own colour.": "Auto da a cada área su propio color.",
   "Auto fills them; a line look outlines them.": "Auto los rellena; el estilo de línea los contornea.",
   "How round the frame turns at the screen's corners.": "Qué tan redondo gira el marco en las esquinas.",
   "One side of the frame holds your Dock's apps.": "Un lado del marco lleva las apps del Dock.",
@@ -2605,5 +2602,8 @@
   "With your changes": "Con tus cambios",
   "Folded": "Plegado",
   "Show every page": "Mostrar todas las páginas",
-  "Fold to sections": "Plegar en secciones"
+  "Fold to sections": "Plegar en secciones",
+  "Melting": "Se deshace",
+  "How the cover leads the player, in the Island, the Control Center and the cards.": "Cómo se ve la portada en el reproductor: la Isla, el Centro de control y las tarjetas.",
+  "Auto goes from your accent to your highlight.": "Automático va de tu acento a tu resaltado."
 }

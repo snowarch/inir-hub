@@ -526,7 +526,7 @@ JsonObject {
         property bool suggestive: false // swimsuits, lingerie, fan service in online results
     }
     property JsonObject player: JsonObject {
-        property bool roundCover: false
+        property string cover: "melt" // how a cover leads its card: melt (comes apart toward the words) | tile | round
         property bool artworkBackground: true
         // What the media bubble becomes: a card floating out of it, or the Island page.
         property string bubbleOpens: "card"

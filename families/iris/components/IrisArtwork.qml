@@ -18,6 +18,13 @@ Item {
     /// Comes apart into glyphs under the pointer; one the size of an icon never does.
     property bool breaks: Math.min(root.width, root.height) >= 44
     property Item tracker: root.parent
+    /// The cover comes apart toward `way` (0 right, 90 down, 45 by both sides of that corner) instead of ending in an edge: for a cover
+    /// that leads a card. What follows it starts where it is gone. 0 whole, 1 as far as it goes.
+    property real melt: 0
+    property real way: 0
+    property real start: 0.56
+    property real end: 1.02
+    readonly property bool melting: root.melt > 0 && !root.circular && cover.painted
     implicitWidth: 64 * IrisStyle.density
     implicitHeight: implicitWidth
     IrisImage {
@@ -48,11 +55,26 @@ Item {
         maskSource: roundMask
         maskThresholdMin: 0.5
         maskSpreadAtMin: 1
-        visible: cover.painted
+        visible: cover.painted && !root.melting
+    }
+    Loader {
+        id: leaving
+        anchors.fill: parent
+        active: root.melting
+        sourceComponent: GlyphDissolve {
+            source: cover
+            radius: root.radius
+            way: root.way
+            corner: root.way === 45
+            start: 1 + (root.start - 1) * root.melt
+            end: 1.4 + (root.end - 1.4) * root.melt
+            pitch: Math.max(3.5, Math.min(5, root.height / 26)) // iris-literal: points stay points on a small cover
+            ragged: 0.2
+        }
     }
     GlyphField {
         anchors.fill: parent
-        source: cover
+        source: root.melting ? leaving.item : cover
         radius: root.radius
         tracker: root.tracker
         active: root.breaks && cover.painted

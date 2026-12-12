@@ -496,7 +496,6 @@
   "Return to the Island": "חזרה לאיילנד",
   "Right-click the desktop to edit widgets.": "לחיצה ימנית על שולחן העבודה לעריכת ווידג'טים.",
   "Room around the content": "מרווח סביב התוכן",
-  "Round album cover": "עטיפת אלבום עגולה",
   "Say it again after": "להזכיר שוב אחרי",
   "Scan for networks": "סריקת רשתות",
   "Screen edge": "קצה המסך",
@@ -2039,7 +2038,6 @@
   "Which edge of the screen the Island sits on.": "באיזו שפה של המסך נמצא האיילנד.",
   "Space between the Island and its screen edge.": "המרווח בין האיילנד לשפת המסך.",
   "How wide the Control Center opens.": "כמה רחב נפתח מרכז הבקרה.",
-  "The Island's player shows the cover as a disc.": "הנגן של האיילנד מציג את העטיפה כדיסק.",
   "How wide Spotlight opens.": "כמה רחב נפתח Spotlight.",
   "How wide notification banners are.": "כמה רחבים באנרים של ההתראות.",
   "The volume or brightness number beside its bar.": "המספר של עוצמת השמע או הבהירות לצד הפס שלו.",
@@ -2241,7 +2239,6 @@
   "For panels, buttons and fields without their own.": "ללוחות, כפתורים ושדות בלי פינות משלהם.",
   "Every radius in the family.": "כל הרדיוסים של המשפחה.",
   "The Island and the Dock take the bubbles' shape.": "האיילנד וה-Dock לובשים את צורת הבועות.",
-  "Auto gives each area its own colour.": "אוטומטי נותן לכל אזור צבע משלו.",
   "Auto fills them; a line look outlines them.": "אוטומטי ממלא אותם; מראה קווי מתאר אותם.",
   "How round the frame turns at the screen's corners.": "כמה מתעגלת המסגרת בפינות המסך.",
   "One side of the frame holds your Dock's apps.": "צד אחד של המסגרת מחזיק את אפליקציות ה-Dock שלך.",
@@ -2605,5 +2602,8 @@
   "With your changes": "עם השינויים שלך",
   "Folded": "מקופל",
   "Show every page": "הצגת כל הדפים",
-  "Fold to sections": "קיפול למקטעים"
+  "Fold to sections": "קיפול למקטעים",
+  "Melting": "נמס",
+  "How the cover leads the player, in the Island, the Control Center and the cards.": "איך העטיפה מובילה את הנגן: באי, במרכז הבקרה ובכרטיסים.",
+  "Auto goes from your accent to your highlight.": "אוטומטי: מצבע ההדגשה אל צבע ההבלטה."
 }
