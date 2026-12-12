@@ -57,6 +57,7 @@ IrisGlassPlate 1.0 IrisGlassPlate.qml
 IrisControlPlate 1.0 IrisControlPlate.qml
 IrisHeaderScrim 1.0 IrisHeaderScrim.qml
 IrisHeaderFade 1.0 IrisHeaderFade.qml
+IrisPosterCard 1.0 IrisPosterCard.qml
 IrisBatteryMark 1.0 IrisBatteryMark.qml
 IrisSquircle 1.0 IrisSquircle.qml
 IrisSkin 1.0 IrisSkin.qml

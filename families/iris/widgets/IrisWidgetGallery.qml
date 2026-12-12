@@ -7,6 +7,7 @@ import qs
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.shared.background.edit
 import qs.modules.shared.background.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
@@ -52,16 +53,6 @@ ColumnLayout {
         else IrisFaceData.setWidgetOn(root.outputName, key, on)
     }
 
-    readonly property real longestWord: {
-        nameMetrics.font
-        let widest = 0
-        for (const entry of root.entries)
-            for (const word of String(entry.label ?? "").split(/\s+/))
-                widest = Math.max(widest, nameMetrics.advanceWidth(word))
-        return widest
-    }
-    FontMetrics { id: nameMetrics; font.family: IrisStyle.fontRead; font.pixelSize: IrisStyle.typeMeta; font.letterSpacing: IrisStyle.tracking(IrisStyle.typeMeta) }
-
     spacing: Math.round(12 * root.d)
 
     IrisSegmented {
@@ -73,96 +64,37 @@ ColumnLayout {
         onPicked: value => root.chosen = String(value)
     }
 
-    GridLayout {
+    Grid {
         id: grid
         Layout.fillWidth: true
-        // At least as wide as the longest word of any name: a name wraps between words, never inside one.
-        readonly property real tile: Math.max(Math.round(76 * root.d), Math.ceil(root.longestWord) + Math.round(8 * root.d))
-        columns: Math.max(3, Math.floor((width + columnSpacing) / (tile + columnSpacing)))
-        columnSpacing: Math.round(6 * root.d)
-        rowSpacing: Math.round(10 * root.d)
+        spacing: Math.round(8 * root.d)
+        columns: Math.max(2, Math.floor((width + spacing) / (Math.round(150 * root.d) + spacing)))
 
         Repeater {
             model: root.entries
 
-            Item {
+            IrisWidgetPoster {
                 id: entry
                 required property var modelData
-                readonly property bool on: { Config.revision; return root.isOn(entry.modelData.key) }
-                Layout.fillWidth: true
-                Layout.alignment: Qt.AlignTop
-                // The badge rises past the tile's corner: the tile sits that far down, so it never meets the row above.
-                readonly property int overhang: Math.round(5 * root.d)
-                Layout.preferredHeight: entry.overhang + icon.height + name.implicitHeight + Math.round(8 * root.d)
-
-                Rectangle {
-                    id: icon
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: entry.overhang
-                    width: Math.round(46 * root.d)
-                    height: width
-                    radius: IrisStyle.iconRadius(width)
-                    color: icon.skinned ? "transparent" : entry.on ? entry.modelData.tint : hover.hovered ? IrisStyle.fillHover : IrisStyle.fill
-                    scale: icon.skinned ? 1 : tap.pressed ? IrisStyle.pressScale(0.92) : hover.hovered ? 1.04 : 1
-                    // A Design's control key (IrisDesign part `controlTile`) draws it, on or off, as it draws the Control
-                    // Center's; its own mark of being on replaces the badge.
-                    readonly property bool skinned: iconSkin.active
-                    readonly property bool hovered: hover.hovered
-                    readonly property bool down: tap.pressed
-                    readonly property bool visualFocus: false
-                    readonly property var skinData: ({ shape: "disc", control: ({ lit: entry.on, ready: true, glyph: entry.modelData.glyph,
-                        label: entry.modelData.label, tint: entry.modelData.tint }) })
-                    IrisSkin { id: iconSkin; part: "controlTile"; host: icon }
-                    Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
-                    Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
-
-                    MaterialSymbol {
-                        visible: !icon.skinned
-                        anchors.centerIn: parent
-                        text: entry.modelData.glyph
-                        fill: 1
-                        iconSize: Math.round(22 * root.d)
-                        color: entry.on ? IrisStyle.onTint : IrisStyle.textSecondary
-                    }
-                    Rectangle {
-                        visible: !icon.skinned
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.margins: -entry.overhang
-                        width: Math.round(18 * root.d)
-                        height: width
-                        radius: IrisStyle.capsule(width)
-                        // Solid either way, as Apple's edit badges: add in the accent, remove in the ink over its tile.
-                        color: entry.on ? IrisStyle.text : IrisStyle.accent
-                        Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
-                        MaterialSymbol {
-                            anchors.centerIn: parent
-                            text: entry.on ? "remove" : "add"
-                            iconSize: Math.round(13 * root.d)
-                            font.weight: IrisStyle.weight(Font.Bold)
-                            color: entry.on ? IrisStyle.surface : IrisStyle.inkOnAccent
-                        }
-                    }
-                }
-                IrisText {
-                    id: name
-                    anchors.top: icon.bottom
-                    anchors.topMargin: Math.round(6 * root.d)
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    text: entry.modelData.label
-                    color: entry.on ? IrisStyle.text : IrisStyle.subtext
-                    font.pixelSize: IrisStyle.typeMeta
-                    wrapMode: Text.WordWrap
-                    maximumLineCount: 2
-                    elide: Text.ElideRight
-                }
-                HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-                TapHandler { id: tap; onTapped: root.toggle(entry.modelData.key, !entry.on) }
+                width: Math.floor((grid.width - grid.spacing * (grid.columns - 1)) / grid.columns)
+                height: Math.round(128 * root.d)
+                title: entry.modelData.label
+                glyph: entry.modelData.glyph
+                tint: entry.modelData.tint
+                picture: portraits.url(entry.modelData.key)
+                chosen: { Config.revision; return root.isOn(entry.modelData.key) }
                 Accessible.role: Accessible.CheckBox
-                Accessible.name: entry.modelData.label
-                Accessible.checked: entry.on
+                Accessible.checked: entry.chosen
+                Accessible.onPressAction: root.toggle(entry.modelData.key, !entry.chosen)
+                onClicked: root.toggle(entry.modelData.key, !entry.chosen)
             }
+        }
+        WidgetPortraits {
+            id: portraits
+            running: root.visible
+            keys: root.entries.map(entry => entry.key)
+            screenWidth: root.Screen.width
+            screenHeight: root.Screen.height
         }
     }
 

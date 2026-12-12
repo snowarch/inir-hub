@@ -7,7 +7,6 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.iris.style
-import qs.modules.iris.components
 
 MouseArea {
     id: card

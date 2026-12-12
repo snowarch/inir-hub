@@ -345,7 +345,7 @@ Item {
             anchors.left: parent.left
             // A gallery of faces or whole looks takes the row's whole width (twice the columns, half the scroll);
             // everything else sits under the row's name.
-            readonly property bool full: ["faces", "themes", "palettes", "typefaces"].includes(root.below)
+            readonly property bool full: ["faces", "themes", "palettes", "typefaces", "widgets"].includes(root.below)
             anchors.leftMargin: slot.full ? 0 : name.x
             width: slot.full ? parent.width : parent.width - name.x
             height: item ? item.implicitHeight : 0

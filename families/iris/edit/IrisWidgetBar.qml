@@ -500,16 +500,16 @@ Item {
                     Repeater {
                         id: galleryCards
                         model: ScriptModel { objectProp: "key"; values: root.filteredEntries }
-                        delegate: IrisPosterCard {
+                        delegate: IrisWidgetPoster {
                             id: card
                             required property var modelData
                             width: galleryGrid.cellW
                             height: root.cardHeight
-                            calm: 0.6
+                            glyph: card.modelData.glyph || "widgets"
+                            tint: IrisStyle.identityOf(card.modelData.tint || "gray")
+                            picture: portraits.url(card.modelData.key)
                             title: Translation.tr(card.modelData.name)
                             chosen: root.widgetEnabled(card.modelData.key)
-                            restGlyph: card.chosen ? "check" : "add"
-                            Accessible.name: card.title
                             Accessible.description: card.chosen ? Translation.tr("Quick controls") : Translation.tr("Add")
                             Accessible.onPressAction: root.toggleWidget(card.modelData.key, card)
                             onClicked: root.toggleWidget(card.modelData.key, card)
@@ -522,29 +522,6 @@ Item {
                                 Accessible.name: Translation.tr("Remove %1").arg(card.title)
                                 tooltip: Accessible.name
                                 onClicked: root.removeWidget(card.modelData.key, card)
-                            }
-
-                            IrisImage {
-                                id: shot
-                                readonly property real ratio: shot.implicitHeight > 0 ? shot.implicitWidth / shot.implicitHeight : 1
-                                width: Math.round(Math.min(card.artWidth - 2 * card.pad, card.artHeight * 1.2 * shot.ratio))
-                                height: Math.round(width / shot.ratio)
-                                x: Math.round((card.artWidth - width) / 2)
-                                y: Math.max(card.pad, Math.round((card.artHeight - height) / 2))
-                                decodeWidth: card.artWidth
-                                decodeHeight: card.artWidth
-                                source: portraits.url(card.modelData.key)
-                                fillMode: Image.PreserveAspectFit
-                                visible: shot.painted
-                            }
-                            MaterialSymbol {
-                                visible: !shot.painted
-                                x: Math.round(card.artWidth - width * 0.86)
-                                y: Math.round(card.artHeight - height * 0.84)
-                                text: card.modelData.glyph || "widgets"
-                                fill: 1
-                                iconSize: Math.round(84 * root.d)
-                                color: IrisStyle.identityOf(card.modelData.tint || "gray")
                             }
                         }
                     }
