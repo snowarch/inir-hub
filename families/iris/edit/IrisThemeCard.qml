@@ -18,13 +18,14 @@ MouseArea {
     property bool settingsHistory: false
     property var wearer: null
     property bool shareable: true
+    property bool lit: false
     signal shareRequested()
 
     readonly property real d: IrisStyle.density
     readonly property var look: IrisThemes.swatch(card.theme)
     readonly property bool current: IrisThemes.activeId === card.theme.id
     readonly property bool mine: Boolean(card.theme.user)
-    readonly property bool awake: card.current || card.containsMouse || card.activeFocus
+    readonly property bool awake: card.lit || card.current || card.containsMouse || card.activeFocus
     readonly property real s: Math.max(0.35, Math.min(1.45, card.look.shape))
     readonly property bool lightPlate: {
         const c = card.look.surface

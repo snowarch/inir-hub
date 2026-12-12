@@ -111,6 +111,7 @@ Singleton {
 
     readonly property color accent: IrisStyle.accent
     readonly property color inkAccent: IrisStyle.inkOnAccent
+    readonly property color accentSolid: ColorUtils.ensureReadable(root.accent, root.solid, 3)
     // The accent as text on the side column ("where you are", his 11-10): the person's hue, walked toward the ink
     // until it reads at 4.5:1 on the rail, so a deep or a pale accent still names the open page.
     readonly property color accentInk: {

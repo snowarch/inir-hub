@@ -3,46 +3,62 @@ import QtQuick
 import Quickshell
 import qs.services
 import qs.modules.iris.settings
+import qs.modules.iris.edit
 import qs.modules.iris.prism.core
 
-// Style's presets (his 11-20: a wall of cards, "full spammer", was the first thing on the page): each look a key with
-// its name set in the look's own type and one dot of its accent, the worn one solid. One line under them says what the
-// pointed look puts on, else the worn one's, with the worn one's share and, for one of the person's own, its removal.
+// Style's presets (his 11-20: a wall of cards was the first thing on the page): one poster of the pointed look, else
+// the worn one, and under it every look as a key with its name set in its own type and one dot of its accent.
 Column {
     id: root
     property var pointed: null
-    readonly property var shown: root.pointed ?? IrisThemes.active
+    readonly property var shown: root.pointed ?? IrisThemes.active ?? IrisThemes.all[0]
     spacing: PrismTheme.dp(10)
 
-    // What a look puts on, in words: the material, the corners, the type.
-    function traitsOf(theme: var): string {
-        if (!theme) return ""
-        const look = IrisThemes.swatch(theme)
-        const shape = Math.max(0.35, Math.min(1.45, look.shape))
-        return [look.glass ? Translation.tr("Glass") : Translation.tr("Solid"),
-            shape < 0.75 ? Translation.tr("Sharp") : shape > 1.15 ? Translation.tr("Round") : Translation.tr("Soft"),
-            // The family's name, not the patch it wears ("JetBrainsMono Nerd Font" reads JetBrainsMono).
-            String(look.titleFont).split(",")[0].replace(/ (Nerd Font( Mono| Propo)?|NF|NFM|NFP)$/, "")].join(" · ")
-            + (theme.user && theme.author ? " · " + Translation.tr("by %1").arg(theme.author) : "")
+    IrisThemeCard {
+        width: root.width
+        height: PrismTheme.dp(136)
+        theme: root.shown
+        settingsHistory: true
+        lit: true
+        onShareRequested: Quickshell.clipboardText = IrisThemes.exportText(root.shown)
     }
 
     Flow {
         width: root.width
         spacing: PrismTheme.dp(6)
         Repeater {
+            id: keys
             model: IrisThemes.all
             delegate: Item {
                 id: look
                 required property var modelData
+                required property int index
                 readonly property var swatch: IrisThemes.swatch(look.modelData)
                 readonly property bool worn: IrisThemes.activeId === look.modelData.id
                 implicitWidth: name.implicitWidth + PrismTheme.dp(45)
                 implicitHeight: PrismTheme.dp(38)
+                activeFocusOnTab: true
+                Keys.onReturnPressed: IrisOptions.wearTheme(look.modelData)
+                Keys.onSpacePressed: IrisOptions.wearTheme(look.modelData)
+                Keys.onLeftPressed: keys.itemAt(look.index - 1)?.forceActiveFocus()
+                Keys.onRightPressed: keys.itemAt(look.index + 1)?.forceActiveFocus()
+                onActiveFocusChanged: {
+                    if (look.activeFocus) root.pointed = look.modelData
+                    else if (root.pointed === look.modelData && !area.containsMouse) root.pointed = null
+                }
                 PrismKey {
                     anchors.fill: parent
                     face: look.worn ? PrismTheme.solid : PrismTheme.keyQuiet
-                    hovered: area.containsMouse
+                    hovered: area.containsMouse || look.activeFocus
                     down: area.pressed
+                }
+                Rectangle {
+                    visible: look.activeFocus
+                    anchors.fill: parent
+                    radius: height / 2
+                    color: "transparent"
+                    border.width: PrismTheme.dp(2)
+                    border.color: PrismTheme.accent
                 }
                 // Its accent, once.
                 Rectangle {
@@ -72,63 +88,13 @@ Column {
                     cursorShape: Qt.PointingHandCursor
                     onContainsMouseChanged: {
                         if (area.containsMouse) root.pointed = look.modelData
-                        else if (root.pointed === look.modelData) root.pointed = null
+                        else if (root.pointed === look.modelData && !look.activeFocus) root.pointed = null
                     }
                     // On Settings' history: Ctrl+Z takes it back.
                     onClicked: IrisOptions.wearTheme(look.modelData)
                 }
                 Accessible.role: Accessible.Button
                 Accessible.name: name.text
-            }
-        }
-    }
-
-    Item {
-        width: root.width
-        height: PrismTheme.dp(28)
-        visible: root.shown !== null && root.shown !== undefined
-        Row {
-            anchors.left: parent.left
-            anchors.right: tools.left
-            anchors.rightMargin: PrismTheme.dp(8)
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: PrismTheme.dp(8)
-            PrismText {
-                id: shownName
-                text: String(root.shown?.name ?? "")
-                font.pixelSize: PrismTheme.small
-                font.weight: Font.DemiBold
-            }
-            PrismText {
-                width: Math.max(0, parent.width - shownName.width - parent.spacing)
-                text: root.traitsOf(root.shown)
-                color: PrismTheme.ink2
-                font.pixelSize: PrismTheme.small
-            }
-        }
-        // The worn look's own keys, while no other is pointed.
-        Row {
-            id: tools
-            visible: root.pointed === null && IrisThemes.active !== null
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: PrismTheme.dp(2)
-            PrismRound {
-                ghost: true
-                implicitWidth: PrismTheme.dp(28)
-                glyph: "ios_share"
-                glyphSize: PrismTheme.dp(15)
-                Accessible.name: Translation.tr("Copy to share")
-                onClicked: Quickshell.clipboardText = IrisThemes.exportText(IrisThemes.active)
-            }
-            PrismRound {
-                visible: Boolean(IrisThemes.active?.user)
-                ghost: true
-                implicitWidth: PrismTheme.dp(28)
-                glyph: "delete"
-                glyphSize: PrismTheme.dp(15)
-                Accessible.name: Translation.tr("Delete")
-                onClicked: IrisOptions.dropTheme(IrisThemes.active)
             }
         }
     }

@@ -8,6 +8,7 @@ Item {
     id: root
     property var shapes: []
     property bool lit: false
+    property bool awake: true
     readonly property color ink: root.lit ? PrismTheme.inkSolid : PrismTheme.ink
 
     Repeater {
@@ -20,10 +21,12 @@ Item {
             width: Math.max(1, Math.round(block.modelData.w * root.width))
             height: Math.max(1, Math.round(block.modelData.h * root.height))
             radius: Math.min(Math.min(width, height) / 2, (block.modelData.r ?? 0) * root.width)
-            color: block.modelData.tone === "accent" ? PrismTheme.accent
-                : block.modelData.tone === "spectrum" ? "transparent"
-                : Qt.alpha(root.ink, block.modelData.a ?? 0.2)
-            gradient: block.modelData.tone === "spectrum" ? spectrum : null
+            readonly property string tone: String(block.modelData.tone ?? "")
+            color: root.awake && block.tone === "accent" ? (root.lit ? PrismTheme.accentSolid : PrismTheme.accent)
+                : root.awake && block.tone === "spectrum" ? "transparent"
+                : Qt.alpha(root.ink, block.tone.length > 0 ? 0.55 : block.modelData.a ?? 0.2)
+            gradient: root.awake && block.tone === "spectrum" ? spectrum : null
+            Behavior on color { ColorAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic } }
         }
     }
     // The beam broken into colour, as Prism's hero holds it.

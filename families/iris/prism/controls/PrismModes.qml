@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import Quickshell.Widgets
 import qs.services
 import qs.modules.iris.prism.core
 
@@ -14,6 +15,8 @@ Column {
 
     readonly property bool drawn: root.choices.some(choice => (choice.sketch?.length ?? 0) > 0)
     readonly property real gap: PrismTheme.dp(8)
+    readonly property real head: PrismTheme.dp(38)
+    property real named: 0
     readonly property real aspect: root.wide ? 0.34 : 0.6
     readonly property real least: root.wide ? PrismTheme.dp(176) : root.drawn ? PrismTheme.dp(104) : PrismTheme.dp(140)
     readonly property real most: root.wide ? PrismTheme.dp(250) : root.drawn ? PrismTheme.dp(150) : PrismTheme.dp(210)
@@ -43,8 +46,10 @@ Column {
                 readonly property bool chosen: card.index === root.chosen
                 readonly property bool sketched: (card.modelData.sketch?.length ?? 0) > 0
                 function pick(): void { if (!card.chosen) root.picked(card.modelData.value) }
+                readonly property bool awake: card.chosen || area.containsMouse || card.activeFocus
+                readonly property color ink: card.chosen ? PrismTheme.inkSolid : PrismTheme.ink
                 implicitWidth: root.cardWidth
-                implicitHeight: root.drawn ? picture.height + PrismTheme.dp(50) : Math.max(PrismTheme.dp(52), words.implicitHeight + PrismTheme.dp(18))
+                implicitHeight: root.drawn ? root.head + Math.round(card.width * root.aspect) : Math.max(PrismTheme.dp(82), root.named + PrismTheme.dp(54))
                 activeFocusOnTab: true
                 Accessible.role: Accessible.RadioButton
                 Accessible.name: words.text
@@ -61,66 +66,61 @@ Column {
                     else if (root.pointed === card.index && !area.containsMouse) root.pointed = -1
                 }
 
-                Rectangle {
+                ClippingRectangle {
                     anchors.fill: parent
                     radius: PrismTheme.dp(14)
                     color: card.chosen ? PrismTheme.solid : area.pressed ? PrismTheme.fillPress : area.containsMouse ? PrismTheme.fillHover : PrismTheme.fill
-                    border.width: card.activeFocus ? PrismTheme.dp(2) : 0
-                    border.color: PrismTheme.accent
                     Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
-                }
-                Item {
-                    id: picture
-                    visible: root.drawn
-                    x: PrismTheme.dp(10)
-                    y: PrismTheme.dp(10)
-                    width: card.width - PrismTheme.dp(20)
-                    height: root.drawn ? Math.round(width * root.aspect) : 0
                     PrismSketch {
-                        anchors.fill: parent
+                        visible: card.sketched
+                        y: root.head
+                        width: parent.width
+                        height: parent.height - y
                         shapes: card.sketched ? card.modelData.sketch : []
                         lit: card.chosen
-                        scale: area.pressed ? 0.96 : 1
-                        Behavior on scale { NumberAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
+                        awake: card.awake
                     }
                     PrismGlyph {
                         visible: !card.sketched
-                        anchors.centerIn: parent
-                        text: String(card.modelData.glyph ?? "tune")
-                        iconSize: PrismTheme.dp(26)
-                        color: card.chosen ? PrismTheme.inkSolid : PrismTheme.ink2
+                        x: Math.round(parent.width - iconSize * 0.84)
+                        y: Math.round(parent.height - iconSize * (root.drawn ? 0.9 : 0.8))
+                        text: String(card.modelData.glyph ?? "radio_button_unchecked")
+                        filled: true
+                        iconSize: PrismTheme.dp(64)
+                        color: card.chosen ? PrismTheme.accentSolid : card.awake ? PrismTheme.accent : Qt.alpha(card.ink, 0.16)
+                        Behavior on color { ColorAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic } }
                     }
                 }
                 Rectangle {
-                    id: disc
-                    visible: !root.drawn
-                    x: PrismTheme.dp(8)
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: PrismTheme.dp(36)
-                    height: width
-                    radius: width / 2
-                    color: card.chosen ? PrismTheme.accent : PrismTheme.fillPress
-                    Behavior on color { ColorAnimation { duration: PrismTheme.ms(180); easing.type: Easing.OutCubic } }
-                    PrismGlyph {
-                        anchors.centerIn: parent
-                        text: String(card.modelData.glyph ?? "radio_button_unchecked")
-                        filled: card.chosen
-                        iconSize: PrismTheme.dp(18)
-                        color: card.chosen ? PrismTheme.inkAccent : PrismTheme.ink2
-                    }
+                    visible: card.activeFocus
+                    anchors.fill: parent
+                    radius: PrismTheme.dp(14)
+                    color: "transparent"
+                    border.width: PrismTheme.dp(2)
+                    border.color: PrismTheme.accent
                 }
                 PrismText {
                     id: words
-                    x: root.drawn ? PrismTheme.dp(12) : disc.x + disc.width + PrismTheme.dp(10)
-                    width: card.width - x - PrismTheme.dp(12)
-                    y: root.drawn ? picture.y + picture.height + PrismTheme.dp(9) : Math.round((card.height - height) / 2)
+                    x: PrismTheme.dp(12)
+                    y: PrismTheme.dp(10)
+                    width: card.width - x - (tick.visible ? PrismTheme.dp(32) : PrismTheme.dp(12))
                     text: Translation.tr(String(card.modelData.label ?? ""))
-                    color: card.chosen ? PrismTheme.inkSolid : PrismTheme.ink
+                    color: card.ink
                     font.pixelSize: root.drawn ? PrismTheme.small : PrismTheme.body
-                    font.weight: root.drawn ? Font.DemiBold : Font.Medium
+                    font.weight: Font.DemiBold
                     wrapMode: root.drawn ? Text.NoWrap : Text.WordWrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
+                    onImplicitHeightChanged: root.named = Math.max(root.named, words.implicitHeight)
+                }
+                PrismGlyph {
+                    id: tick
+                    visible: card.chosen
+                    x: card.width - width - PrismTheme.dp(9)
+                    y: PrismTheme.dp(10)
+                    text: "check"
+                    iconSize: PrismTheme.dp(16)
+                    color: card.ink
                 }
                 MouseArea {
                     id: area
