@@ -51,7 +51,10 @@ Item {
     Timer {
         id: revealLater
         interval: PrismTheme.ms(240)
-        onTriggered: root.reveal(root.opened?.line ?? null, root.subsections.length > 1 ? PrismTheme.dp(28) : 0)
+        // The page and as much of its outline as fits in most of the list (Island's sixteen parts opened under the
+        // fold, out of sight): the outline is how a long page is found.
+        onTriggered: root.reveal(root.opened?.line ?? null, root.subsections.length > 1
+            ? Math.min(root.subsections.length * PrismTheme.dp(25) + PrismTheme.dp(8), flick.height * 0.6) : 0)
     }
     // Home has no line in the list: the list goes back to its top.
     Connections {
@@ -284,7 +287,8 @@ Item {
                                             readonly property bool here: root.reading.includes(part.modelData)
                                             readonly property bool changed: root.changedAt[PrismState.page + "|" + part.modelData] === true
                                             width: partList.width
-                                            height: Math.max(PrismTheme.dp(28), partName.implicitHeight + PrismTheme.dp(10))
+                                            // The page's outline reads as a quieter step under its page: a tighter row than a page's own.
+                                            height: Math.max(PrismTheme.dp(25), partName.implicitHeight + PrismTheme.dp(8))
                                             PrismFade {
                                                 x: PrismTheme.dp(32)
                                                 width: parent.width - x
@@ -311,7 +315,7 @@ Item {
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 text: Translation.tr(part.modelData)
                                                 color: part.here ? group.voice : partArea.containsMouse || partArea.activeFocus ? PrismTheme.ink : PrismTheme.ink2
-                                                font.pixelSize: part.here || partArea.containsMouse || partArea.activeFocus ? PrismTheme.row : PrismTheme.body
+                                                font.pixelSize: PrismTheme.body
                                                 font.weight: part.here ? Font.DemiBold : Font.Normal
                                                 Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
                                                 wrapMode: Text.WordWrap
