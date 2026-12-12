@@ -17,7 +17,9 @@ Item {
         volume_up: "speaker", volume_off: "speaker-mute"
     })[text] ?? ""
     readonly property string symbol: ({ sun: "sunny", moon: "dark_mode",
-        partly_cloudy: "partly_cloudy_day", rain: "rainy", snow: "weather_snowy" })[text] ?? text
+        partly_cloudy: "partly_cloudy_day", rain: "rainy", snow: "weather_snowy",
+        battery: "battery_full", bell: "notifications", image_add: "image-add", leaf: "eco",
+        music: "music_note", page: "article", restart: "restart_alt" })[text] ?? text
     FluentIcon {
         anchors.fill: parent
         visible: root.fluent !== ""
