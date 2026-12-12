@@ -1,4 +1,7 @@
 {
+  "Enable power saving": "启用省电",
+  "Pause on GameMode": "GameMode 时暂停 (手动)",
+  "Pause when windows present": "有窗口时暂停",
   "Essentials": "基础",
   "Custom layout": "自定义布局",
   "M3": "M3",

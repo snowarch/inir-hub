@@ -1,4 +1,7 @@
 {
+  "Enable power saving": "बिजली की बचत सक्षम करें",
+  "Pause on GameMode": "गेममोड पर रोकें (मैन्युअल)",
+  "Pause when windows present": "रोकें जब विंडोज़ मौजूद हो",
   "Essentials": "आवश्यक/*keep*/",
   "Custom layout": "मनचाहा लेआउट",
   "M3": "M3",

@@ -1,4 +1,7 @@
 {
+  "Enable power saving": "Включить энергосбережение",
+  "Pause on GameMode": "Пауза в GameMode (Вручную)",
+  "Pause when windows present": "Пауза, когда есть окна",
   "Essentials": "Основное",
   "Custom layout": "Своя раскладка",
   "M3": "M3",

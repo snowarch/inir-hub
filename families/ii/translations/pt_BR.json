@@ -1,4 +1,7 @@
 {
+  "Enable power saving": "Ativar a economia de energia",
+  "Pause on GameMode": "Pausar no GameMode (Manual)",
+  "Pause when windows present": "Pausar quando houver janelas",
   "Essentials": "Essenciais/*keep*/",
   "Custom layout": "Layout personalizado",
   "M3": "M3",

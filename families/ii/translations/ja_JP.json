@@ -1,4 +1,7 @@
 {
+  "Enable power saving": "省電力を有効にする",
+  "Pause on GameMode": "GameMode 中は一時停止 (手動)",
+  "Pause when windows present": "ウィンドウがあるときは一時停止",
   "Essentials": "基本",
   "Custom layout": "カスタムレイアウト",
   "M3": "M3",

@@ -1,4 +1,7 @@
 {
+  "Enable power saving": "절전 켜기",
+  "Pause on GameMode": "게임 모드 일시 중지 (수동)",
+  "Pause when windows present": "창이 있을 때 일시 중지",
   "Essentials": "필수사항/*keep*/",
   "Custom layout": "사용자 지정 배치",
   "M3": "M3",
