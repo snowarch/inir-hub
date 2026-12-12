@@ -336,10 +336,8 @@ GridLayout {
             Layout.fillWidth: true
             visible: page.anime
             spacing: 8 * IrisStyle.density
-            Rectangle {
+            IrisHairline {
                 Layout.fillWidth: true
-                implicitHeight: 1
-                color: IrisStyle.hairline
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -409,11 +407,9 @@ GridLayout {
         Layout.fillWidth: true
         visible: page.rowOf("players") >= 0 && page.otherPlayers.length > 0
         spacing: 10 * IrisStyle.density
-        Rectangle {
+        IrisHairline {
             Layout.fillWidth: true
             visible: page.firstExtra === "players"
-            implicitHeight: 1
-            color: IrisStyle.hairline
         }
         IrisPlayerChips {
             Layout.fillWidth: true
@@ -427,11 +423,9 @@ GridLayout {
         Layout.fillWidth: true
         visible: page.rowOf("levels") >= 0 && page.streams.length > 0
         spacing: 10 * IrisStyle.density
-        Rectangle {
+        IrisHairline {
             Layout.fillWidth: true
             visible: page.firstExtra === "levels"
-            implicitHeight: 1
-            color: IrisStyle.hairline
         }
         Repeater {
             model: page.streams.slice(0, 4)

@@ -1761,7 +1761,6 @@
   "Light streak": "Light streak",
   "Trails": "Trails",
   "Aurora colours": "Aurora colours",
-  "Pick a look": "Isikkivik toqqaruk",
   "Presets, colour, material, shape and type": "Piareersimasut, qalipaat, atortoq, ilusia allagaasiallu",
   "A preset sets the whole look in one tap; every tile under it fine-tunes one part.": "Piareersimasoq ataasiarlugu tooruinnarlugu isikkivik tamaat allanngortarpaa; ataani tamarmik ilaa aaqqissortarpaat.",
   "The glyph alone in its colour, as the widgets.": "Ilisarnaat kisimi qalipaammini, widgetit assigalugit.",
@@ -2595,5 +2594,14 @@
   "Surface finish": "Surface finish",
   "Chromatic": "Chromatic",
   "Choose the finish of groups, fields and cards.": "Choose the finish of groups, fields and cards.",
-  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "Auto hardware codec sunniuteqarluartoq toqqartarpoq; H.264 playback-imi tapersersorneqarpoq."
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "Auto hardware codec sunniuteqarluartoq toqqartarpoq; H.264 playback-imi tapersersorneqarpoq.",
+  "All %1 looks": "Isikkivik %1 tamarmik",
+  "Edit on the desktop": "Desktop-imi aaqqissoruk",
+  "Glyph effect": "Glyph effect",
+  "How it arrives": "Qanoq tikittarnera",
+  "How it leaves": "Qanoq aallartarnera",
+  "Press it to wear it": "Tooruk atorniarlugu",
+  "Save this look": "Isikkivik una toqqoruk",
+  "Show fewer": "Ikinnerusut takukkit",
+  "With your changes": "Allannguutitit ilanngullugit"
 }

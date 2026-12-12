@@ -610,11 +610,9 @@ Loader {
                             font: noteTitle.font
                         }
                     }
-                    Rectangle {
+                    IrisHairline {
                         Layout.fillWidth: true
                         Layout.leftMargin: 12 * root.d
-                        implicitHeight: 1
-                        color: IrisStyle.hairline
                     }
                     ScrollView {
                         Layout.fillWidth: true

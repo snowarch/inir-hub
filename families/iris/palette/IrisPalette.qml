@@ -763,14 +763,12 @@ Item {
                             }
                         }
 
-                        Rectangle {
+                        IrisHairline {
                             visible: hints.visible
                             Layout.fillWidth: true
                             Layout.leftMargin: 24 * stage.d
                             Layout.rightMargin: 24 * stage.d
                             Layout.topMargin: 12 * stage.d
-                            implicitHeight: 1
-                            color: IrisStyle.hairline
                         }
 
                         GridLayout {

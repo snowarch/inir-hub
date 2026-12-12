@@ -644,13 +644,11 @@ ColumnLayout {
                                         rotation: group.open ? 90 : 0
                                         Behavior on rotation { RotationAnimator { duration: IrisStyle.duration(180); easing.type: IrisStyle.feedbackEasing } }
                                     }
-                                    Rectangle {
+                                    IrisHairline {
                                         visible: group.index < groupGrid.groupCount - 1
                                         anchors.left: listTitle.left
                                         anchors.right: parent.right
                                         anchors.bottom: parent.bottom
-                                        height: 1
-                                        color: IrisStyle.hairline
                                     }
                                 }
                                 MouseArea {

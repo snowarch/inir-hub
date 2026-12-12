@@ -742,15 +742,13 @@ Flickable {
             }
         }
 
-        Rectangle {
+        IrisHairline {
             anchors.left: parent.left
             anchors.leftMargin: Math.round(10 * root.d) + rowThumb.width + Math.round(12 * root.d)
             anchors.right: parent.right
             anchors.rightMargin: Math.round(10 * root.d)
             anchors.bottom: parent.bottom
-            height: 1
             visible: !row.last && !rowHover.hovered
-            color: IrisStyle.hairline
         }
     }
 
@@ -1363,14 +1361,12 @@ Flickable {
                         font.pixelSize: IrisStyle.typeLabel
                         elide: Text.ElideMiddle
                     }
-                    Rectangle {
+                    IrisHairline {
                         anchors.left: parent.left
                         anchors.leftMargin: Math.round(16 * root.d)
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
-                        height: 1
                         visible: infoRow.index < infoCard.rows.length - 1
-                        color: IrisStyle.hairline
                     }
                 }
             }

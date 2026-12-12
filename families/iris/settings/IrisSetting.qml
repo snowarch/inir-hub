@@ -697,14 +697,12 @@ Item {
         }
     }
 
-    Rectangle {
+    IrisHairline {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.leftMargin: 16 * root.d
-        height: 1
         visible: !root.last
-        color: IrisStyle.hairline
     }
 
     Component {

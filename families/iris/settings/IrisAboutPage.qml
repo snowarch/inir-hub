@@ -153,14 +153,12 @@ Flickable {
                         font.pixelSize: IrisStyle.typeLabel
                         elide: Text.ElideMiddle
                     }
-                    Rectangle {
+                    IrisHairline {
                         anchors.left: parent.left
                         anchors.leftMargin: 16 * root.d
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
-                        height: 1
                         visible: infoRow.index < card.rows.length - 1
-                        color: IrisStyle.hairline
                     }
                 }
             }

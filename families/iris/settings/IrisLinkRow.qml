@@ -89,12 +89,10 @@ MouseArea {
         iconSize: Math.round(18 * IrisStyle.settingsDensity)
         color: IrisStyle.textTertiary
     }
-    Rectangle {
+    IrisHairline {
         anchors.left: label.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        height: 1
         visible: !root.last
-        color: IrisStyle.hairline
     }
 }

@@ -13,6 +13,8 @@ ClippingRectangle {
     id: root
     required property var look
     property var screen: GlobalStates.focusedScreen
+    /// Room kept free of the shell's parts at the left, for words laid over the wallpaper.
+    property real lead: 0
     readonly property real u: root.height / 100
     readonly property color body: root.look.glass ? Qt.alpha(root.look.surface, Math.max(0.42, Math.min(0.82, root.look.tint + 0.3))) : root.look.surface
     readonly property bool pale: 0.2126 * root.look.surface.r + 0.7152 * root.look.surface.g + 0.0722 * root.look.surface.b > 0.55
@@ -53,7 +55,7 @@ ClippingRectangle {
         readonly property bool hung: root.look.notch || root.look.framed
         width: clock.implicitWidth + 16 * root.u
         height: 13 * root.u
-        x: Math.round((root.width - width) / 2)
+        x: Math.round(root.lead + (root.width - root.lead - width) / 2)
         y: island.hung ? root.edge - radius * 0.2 : 4 * root.u
         topLeftRadius: island.hung ? 0 : radius
         topRightRadius: island.hung ? 0 : radius
@@ -71,7 +73,7 @@ ClippingRectangle {
     // A widget with what a look colours: a title, a level, a switch that is on.
     Body {
         id: card
-        x: Math.round(root.edge + 8 * root.u)
+        x: Math.round(root.lead + root.edge + 8 * root.u)
         y: Math.round(26 * root.u)
         width: Math.round(62 * root.u)
         height: Math.round(45 * root.u)
@@ -123,7 +125,7 @@ ClippingRectangle {
         readonly property real pad: 3 * root.u
         width: dock.side ? cell + 2 * pad : 5 * cell + 4 * pad + 2 * pad
         height: dock.side ? 5 * cell + 4 * pad + 2 * pad : cell + 2 * pad
-        x: dock.side ? (root.look.dockPosition === "left" ? root.edge + (dock.hung ? 0 : 4 * root.u) : root.width - width - root.edge - (dock.hung ? 0 : 4 * root.u)) : Math.round((root.width - width) / 2)
+        x: dock.side ? (root.look.dockPosition === "left" ? root.lead + root.edge + (dock.hung ? 0 : 4 * root.u) : root.width - width - root.edge - (dock.hung ? 0 : 4 * root.u)) : Math.round(root.lead + (root.width - root.lead - width) / 2)
         y: dock.side ? Math.round((root.height - height) / 2) : root.look.dockPosition === "top" ? root.edge + 18 * root.u : root.height - height - root.edge - (dock.hung ? 0 : 4 * root.u)
         radius: Math.max(2, 8 * root.u * root.look.shape)
         Repeater {

@@ -233,12 +233,10 @@ Item {
             color: line.containsMouse ? IrisStyle.fillHover : "transparent"
             Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
         }
-        Rectangle {
+        IrisHairline {
             visible: line.pinnedLine && !line.first
             x: tile.x
             width: parent.width - x - line.u(12)
-            height: 1
-            color: IrisStyle.hairline
         }
         Rectangle {
             id: tile

@@ -64,6 +64,8 @@ Column {
                 readonly property bool sketched: (card.modelData.sketch?.length ?? 0) > 0
                 readonly property var place: root.placeOf(card.modelData)
                 readonly property var course: root.pathOf(card.modelData)
+                // A material is shown as a sheet of itself over the person's wallpaper.
+                readonly property bool sheet: !card.sketched && card.modelData.swatch !== undefined && card.modelData.swatch !== null
                 function pick(): void { if (!card.chosen) root.picked(card.modelData.value) }
                 readonly property bool awake: area.containsMouse || card.activeFocus
                 implicitWidth: root.cardWidth
@@ -112,13 +114,44 @@ Column {
                     radius: PrismTheme.dp(10)
                     color: PrismTheme.night
                     Image {
-                        visible: card.place !== null
+                        visible: card.place !== null || card.sheet
                         anchors.fill: parent
-                        source: card.place !== null ? root.wallpaper : ""
+                        source: visible ? root.wallpaper : ""
                         sourceSize.width: PrismTheme.dp(240)
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
-                        opacity: 0.5
+                        opacity: card.sheet ? 1 : 0.5
+                    }
+                    Loader {
+                        active: card.sheet
+                        x: Math.round(well.width * 0.2)
+                        y: Math.round(well.height * 0.24)
+                        width: well.width
+                        height: well.height
+                        sourceComponent: Rectangle {
+                            id: body
+                            readonly property color words: PrismTheme.lum(body.color) > 0.5 ? PrismTheme.night : PrismTheme.paper
+                            radius: PrismTheme.dp(9)
+                            color: card.modelData.swatch
+                            border.width: 1
+                            border.color: Qt.alpha(body.words, 0.09)
+                            Column {
+                                x: Math.round(well.width * 0.12)
+                                y: Math.round(well.height * 0.17)
+                                spacing: PrismTheme.dp(5)
+                                Repeater {
+                                    model: [0.34, 0.5, 0.42]
+                                    Rectangle {
+                                        required property real modelData
+                                        required property int index
+                                        width: Math.round(well.width * modelData)
+                                        height: PrismTheme.dp(index === 0 ? 5 : 4)
+                                        radius: height / 2
+                                        color: index === 2 ? PrismTheme.glow : Qt.alpha(body.words, index === 0 ? 0.9 : 0.36)
+                                    }
+                                }
+                            }
+                        }
                     }
                     PrismSketch {
                         visible: card.sketched || card.place !== null
@@ -133,7 +166,7 @@ Column {
                     }
                     Loader {
                         anchors.fill: parent
-                        active: !card.sketched && card.place === null && card.course.length === 0
+                        active: !card.sketched && !card.sheet && card.place === null && card.course.length === 0
                         sourceComponent: PrismLight {
                             night: true
                             glyph: String(card.modelData.glyph ?? "radio_button_unchecked")

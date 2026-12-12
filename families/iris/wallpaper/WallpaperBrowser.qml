@@ -428,10 +428,8 @@ Item {
                     color: IrisStyle.muted
                     font.pixelSize: IrisStyle.typeMeta
                 }
-                Rectangle {
+                IrisHairline {
                     Layout.fillWidth: true
-                    implicitHeight: 1
-                    color: IrisStyle.hairline
                     visible: details.visible
                 }
                 WallpaperDetails {

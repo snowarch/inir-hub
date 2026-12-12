@@ -56,6 +56,11 @@ Item {
         } else if (event.key === Qt.Key_Right && (event.modifiers & Qt.AltModifier)) {
             PrismState.goForward()
             event.accepted = true
+        } else if (event.text.length === 1 && event.text > " " && event.text !== "\u007f" && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+            // Typing anywhere looks for it.
+            PrismState.query += event.text
+            root.focusSearch()
+            event.accepted = true
         }
     }
     // Every change made here is iRiS Settings' own: the same history, the island under the page tells it and takes it back.
@@ -94,6 +99,8 @@ Item {
     readonly property var sections: root.active ? root.sectionsForPage() : root.retained.sections
     function sectionsForPage(): var {
         const all = PrismState.searching || root.hosted ? [] : PrismModel.sectionsOf(root.pageId)
+        const shared = all.length > 0 ? PrismModel.essentialsOf(root.pageId) : []
+        if (shared.length > 0) all.splice(all.findIndex(group => group.title === PrismModel.essentials[root.pageId].after) + 1, 0, ...shared)
         const owned = Array.from(root.lead?.tiles ?? []).map(tile => tile[0])
         const gone = Array.from(root.lead?.groups ?? [])
         const next = all.filter(group => !gone.includes(group.title)).map(group => {
@@ -119,8 +126,10 @@ Item {
     readonly property bool deskShown: ["layout", "windows", "glass"].includes(root.pageId) && CompositorConfig.available && CompositorConfig.output !== null
     // What a page shows before its groups: the person's own thing, as it is now.
     readonly property Component hero: PrismState.searching ? null
-        : (({ general: homeHero, wallpaper: wallpaperHero, colour: colourHero, typeIcons: typeHero, lock: lockHero, login: loginHero })[root.pageId]
+        : (({ general: homeHero, appearance: studioHero, wallpaper: wallpaperHero, colour: colourHero, typeIcons: typeHero, lock: lockHero, login: loginHero })[root.pageId]
             ?? (root.keyboardShown ? keyboardHero : root.displayShown ? displayHero : root.deskShown ? deskHero : root.lead ? leadHero : null))
+    // The hero is a picture of the page's own thing: the head leaves it the light.
+    readonly property bool pictured: root.hero !== null && root.hero !== homeHero && root.hero !== leadHero
     // What acts on the page's own thing, at the head: arrange the Control Center, send a notice, take the screen.
     readonly property var pageActions: ({
         controlCenter: [{ id: "arrange", glyph: "dashboard_customize", text: "Arrange it" }],
@@ -188,7 +197,15 @@ Item {
     }
     NumberAnimation { id: glider; target: centre; property: "contentY"; duration: PrismTheme.ms(360); easing.type: Easing.OutCubic }
     readonly property Item keyed: root.Window.activeFocusItem
-    onKeyedChanged: root.reveal(root.keyed)
+    onKeyedChanged: {
+        root.reveal(root.keyed)
+        Qt.callLater(root.holdKeys)
+    }
+    // A control that leaves with its page drops the focus on the window: the panel takes it, so Escape and typing go on.
+    function holdKeys(): void {
+        const at = root.Window.activeFocusItem
+        if (root.active && (!at || at === root.Window.contentItem)) root.forceActiveFocus()
+    }
     function reveal(item: Item): void {
         if (!item || !centre.visible || centre.moving) return
         let up = item
@@ -347,7 +364,7 @@ Item {
     readonly property real asideBase: PrismTheme.dp(300)
     readonly property real asideRoom: root.width - root.sideWidth - root.asideBase
     readonly property bool asideFits: !root.hosted && root.asideRoom >= PrismTheme.dp(620)
-    readonly property bool asideAuto: root.asideRoom >= PrismTheme.dp(760)
+    readonly property bool asideAuto: root.asideRoom >= PrismTheme.dp(1180)
     readonly property bool asideOpen: root.asideFits && (root.asideMode === "open" || root.asideMode !== "closed" && root.asideAuto)
     readonly property real asideWidth: root.asideOpen ? root.asideBase : 0
     function toggleAside(): void {
@@ -544,6 +561,7 @@ Item {
                     stageX: content.x
                     stageY: content.y
                     plain: PrismState.searching
+                    pictured: root.pictured
                     person: root.home
                     eyebrow: root.home ? root.machine : Translation.tr(String(root.page.group ?? ""))
                     glyph: String(root.page.glyph ?? "")
@@ -680,7 +698,7 @@ Item {
             readonly property bool plain: PrismState.searching || root.asideOpen
             readonly property real artBottom: content.y + pageHead.y + pageHead.height - centre.contentY
             readonly property bool overRows: !chrome.plain && chrome.artBottom < chrome.y + chrome.height + PrismTheme.dp(8)
-            readonly property bool bare: chrome.plain || chrome.overRows
+            readonly property bool bare: chrome.plain || chrome.overRows || root.pictured
             anchors.right: parent.right
             anchors.rightMargin: PrismTheme.dp(14)
             y: PrismTheme.dp(14)
@@ -751,6 +769,7 @@ Item {
     }
 
     Component { id: homeHero; PrismHomeHero { onReach: row => root.reach(row) } }
+    Component { id: studioHero; PrismStudio { active: root.active; onCloseAsked: root.closeRequested() } }
     Component { id: wallpaperHero; PrismWallpaperHero {} }
     Component { id: colourHero; PrismColourHero { onPickGroup: title => root.showGroup(title) } }
     Component { id: typeHero; PrismTypeHero { onPickGroup: title => root.showGroup(title) } }

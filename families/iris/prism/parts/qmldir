@@ -15,6 +15,7 @@ PrismHome 1.0 PrismHome.qml
 PrismHomeHero 1.0 PrismHomeHero.qml
 PrismWallpaperHero 1.0 PrismWallpaperHero.qml
 PrismColourHero 1.0 PrismColourHero.qml
+PrismStudio 1.0 PrismStudio.qml
 PrismTypeHero 1.0 PrismTypeHero.qml
 PrismLockHero 1.0 PrismLockHero.qml
 PrismLoginHero 1.0 PrismLoginHero.qml

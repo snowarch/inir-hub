@@ -28,17 +28,21 @@ Item {
     property bool person: false
     // A search: words alone, no art.
     property bool plain: false
+    // The page opens on a picture of its own thing: the name stands close over it and no light is drawn behind.
+    property bool pictured: false
+    readonly property bool lit: !root.plain && !root.pictured
     // [{ id, glyph, text }]: the page's own keys, white.
     property var actions: []
     property bool restorable: false
     // Over the light the way back stands on smoke, so it reads whatever the drawing does behind it.
-    readonly property string wayBack: PrismTheme.light ? "accent" : "dark"
+    readonly property string wayBack: PrismTheme.light || root.pictured ? "accent" : "dark"
     signal action(string id)
     signal restore()
     signal pictureAsked()
 
     // Tall enough for the light to be read, no taller: the page's first setting stays in the first half.
-    readonly property real artHeight: root.plain ? 0 : Math.max(PrismTheme.dp(184), words.implicitHeight + PrismTheme.dp(64))
+    readonly property real artHeight: root.plain ? 0
+        : root.pictured ? words.implicitHeight + PrismTheme.dp(36) : Math.max(PrismTheme.dp(184), words.implicitHeight + PrismTheme.dp(64))
     readonly property bool told: root.fact !== null && String(root.fact?.say ?? "").length > 0
     // The page's keys stand at the right while they leave the name room; more of them go under what the page is for.
     readonly property bool keysUnder: keysProbe.implicitWidth > root.width * 0.4
@@ -47,19 +51,19 @@ Item {
     Item {
         id: art
         parent: root.stage
-        visible: !root.plain && root.visible
+        visible: root.lit && root.visible
         opacity: root.opacity
         // The column's centre where the drawing stands, as a share of the stage.
-        readonly property real at: (root.stageX + root.width * (root.person ? 0.66 : root.told ? 0.68 : 0.78)) / Math.max(1, art.width)
+        readonly property real at: (root.stageX + root.width * (root.person ? 0.66 : (root.told || side.width > 0) && name.implicitWidth < root.width * 0.46 ? 0.64 : 0.78)) / Math.max(1, art.width)
         width: root.stage?.width ?? 0
         height: root.stageY + root.artHeight + PrismTheme.dp(110)
         Loader {
             anchors.fill: parent
-            active: !root.plain
+            active: root.lit
             sourceComponent: lightArt
         }
     }
-    HoverHandler { id: over; enabled: !root.plain }
+    HoverHandler { id: over; enabled: root.lit }
     Component {
         id: lightArt
         PrismLight {
@@ -129,6 +133,7 @@ Item {
                 }
             }
             PrismText {
+                id: name
                 width: parent.width - (avatar.visible ? avatar.width + parent.spacing : 0)
                 height: Math.round(PrismTheme.poster * 1.16)
                 anchors.verticalCenter: parent.verticalCenter

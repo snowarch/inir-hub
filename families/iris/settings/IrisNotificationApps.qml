@@ -121,14 +121,12 @@ ColumnLayout {
                 accessibleName: appRow.modelData.name
                 onPicked: value => root.setMode(appRow.modelData.key, String(value))
             }
-            Rectangle {
+            IrisHairline {
                 visible: appRow.index < root.apps.length - 1
                 anchors.left: parent.left
                 anchors.leftMargin: mark.width + Math.round(12 * root.d)
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                height: 1
-                color: IrisStyle.hairline
             }
         }
     }

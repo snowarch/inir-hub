@@ -56,11 +56,15 @@ Item {
         return root.retained.on
     }
 
-    implicitHeight: Math.max(words.implicitHeight, root.masterSwitch ? toggle.height : 0)
+    // A group that shows part of another page leads to the whole of it.
+    readonly property var more: root.entry?.more ?? null
+    readonly property Item ending: root.masterSwitch ? toggle : root.more ? rest : null
+
+    implicitHeight: Math.max(words.implicitHeight, root.ending ? root.ending.height : 0)
 
     Column {
         id: words
-        width: parent.width - (root.masterSwitch ? toggle.width + PrismTheme.dp(16) : 0)
+        width: parent.width - (root.ending ? root.ending.width + PrismTheme.dp(16) : 0)
         spacing: PrismTheme.dp(3)
         PrismText {
             id: name
@@ -86,6 +90,22 @@ Item {
             text: root.note
             prose: true
             font.weight: Font.Medium
+        }
+    }
+    PrismPill {
+        id: rest
+        visible: root.more !== null && !root.masterSwitch
+        width: implicitWidth
+        height: implicitHeight
+        anchors.right: parent.right
+        y: Math.round((name.implicitHeight - height) / 2)
+        tone: "quiet"
+        text: Translation.tr("See all")
+        Accessible.name: root.title + ", " + rest.text
+        onClicked: {
+            const to = root.more
+            PrismState.go(to.page)
+            if (to.group.length > 0) PrismState.pickGroup(to.page, to.group)
         }
     }
     PrismSwitch {

@@ -1761,7 +1761,6 @@
   "Light streak": "Light streak",
   "Trails": "Trails",
   "Aurora colours": "Aurora colours",
-  "Pick a look": "Pick a look",
   "Presets, colour, material, shape and type": "Presets, colour, material, shape and type",
   "A preset sets the whole look in one tap; every tile under it fine-tunes one part.": "A preset sets the whole look in one tap; every tile under it fine-tunes one part.",
   "The glyph alone in its colour, as the widgets.": "The glyph alone in its colour, as the widgets.",
@@ -2595,5 +2594,14 @@
   "Surface finish": "Surface finish",
   "Chromatic": "Chromatic",
   "Choose the finish of groups, fields and cards.": "Choose the finish of groups, fields and cards.",
-  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "Auto chooses an efficient hardware codec; H.264 has broad playback support."
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "Auto chooses an efficient hardware codec; H.264 has broad playback support.",
+  "All %1 looks": "All %1 looks",
+  "Edit on the desktop": "Edit on the desktop",
+  "Glyph effect": "Glyph effect",
+  "How it arrives": "How it arrives",
+  "How it leaves": "How it leaves",
+  "Press it to wear it": "Press it to wear it",
+  "Save this look": "Save this look",
+  "Show fewer": "Show fewer",
+  "With your changes": "With your changes"
 }

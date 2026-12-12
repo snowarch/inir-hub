@@ -1761,7 +1761,6 @@
   "Light streak": "Світлова смуга",
   "Trails": "Сліди",
   "Aurora colours": "Кольори полярного сяйва",
-  "Pick a look": "Оберіть стиль",
   "Presets, colour, material, shape and type": "Пресети, колір, матеріал, форма й шрифт",
   "A preset sets the whole look in one tap; every tile under it fine-tunes one part.": "Пресет змінює весь стиль одним дотиком; кожна плитка нижче налаштовує одну частину.",
   "The glyph alone in its colour, as the widgets.": "Лише значок у своєму кольорі, як у віджетах.",
@@ -2595,5 +2594,14 @@
   "Surface finish": "Оздоблення поверхонь",
   "Chromatic": "Хроматичне",
   "Choose the finish of groups, fields and cards.": "Виберіть оздоблення груп, полів і карток.",
-  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "Автовибір використовує ефективний апаратний кодек; H.264 має широку сумісність відтворення."
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "Автовибір використовує ефективний апаратний кодек; H.264 має широку сумісність відтворення.",
+  "All %1 looks": "Усі стилі: %1",
+  "Edit on the desktop": "Редагувати на робочому столі",
+  "Glyph effect": "Ефект гліфів",
+  "How it arrives": "Як завершується",
+  "How it leaves": "Як починається",
+  "Press it to wear it": "Натисніть, щоб застосувати",
+  "Save this look": "Зберегти цей стиль",
+  "Show fewer": "Показати менше",
+  "With your changes": "З вашими змінами"
 }

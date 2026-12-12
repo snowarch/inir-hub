@@ -1761,7 +1761,6 @@
   "Light streak": "प्रकाश रेखा",
   "Trails": "निशान",
   "Aurora colours": "अरोरा रंग",
-  "Pick a look": "एक शैली चुनें",
   "Presets, colour, material, shape and type": "प्रीसेट, रंग, सामग्री, आकार और फ़ॉन्ट",
   "A preset sets the whole look in one tap; every tile under it fine-tunes one part.": "प्रीसेट एक टैप में पूरी शैली बदलता है; नीचे की हर टाइल एक हिस्सा सेट करती है।",
   "The glyph alone in its colour, as the widgets.": "केवल अपने रंग में ग्लिफ़, विजेट की तरह।",
@@ -2595,5 +2594,14 @@
   "Surface finish": "सतह की फिनिश",
   "Chromatic": "रंगीन",
   "Choose the finish of groups, fields and cards.": "समूहों, फ़ील्ड और कार्ड की फिनिश चुनें।",
-  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "ऑटो एक कुशल हार्डवेयर कोडेक चुनता है; H.264 को व्यापक प्लेबैक समर्थन प्राप्त है।"
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "ऑटो एक कुशल हार्डवेयर कोडेक चुनता है; H.264 को व्यापक प्लेबैक समर्थन प्राप्त है।",
+  "All %1 looks": "सभी %1 लुक",
+  "Edit on the desktop": "डेस्कटॉप पर संपादित करें",
+  "Glyph effect": "ग्लिफ़ प्रभाव",
+  "How it arrives": "यह कैसे पहुँचता है",
+  "How it leaves": "यह कैसे निकलता है",
+  "Press it to wear it": "लगाने के लिए दबाएँ",
+  "Save this look": "यह लुक सहेजें",
+  "Show fewer": "कम दिखाएँ",
+  "With your changes": "आपके बदलावों के साथ"
 }

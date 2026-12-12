@@ -1761,7 +1761,6 @@
   "Light streak": "Traînée lumineuse",
   "Trails": "Traînées",
   "Aurora colours": "Couleurs aurore",
-  "Pick a look": "Choisir un style",
   "Presets, colour, material, shape and type": "Préréglages, couleur, matière, forme et typographie",
   "A preset sets the whole look in one tap; every tile under it fine-tunes one part.": "Un préréglage change tout le style d'un geste ; chaque tuile ci-dessous en affine une partie.",
   "The glyph alone in its colour, as the widgets.": "Le glyphe seul dans sa couleur, comme les widgets.",
@@ -2595,5 +2594,14 @@
   "Surface finish": "Finition des surfaces",
   "Chromatic": "Chromatique",
   "Choose the finish of groups, fields and cards.": "Choisissez la finition des groupes, champs et cartes.",
-  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "Auto choisit un codec matériel efficace ; H.264 offre une large compatibilité de lecture."
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "Auto choisit un codec matériel efficace ; H.264 offre une large compatibilité de lecture.",
+  "All %1 looks": "Les %1 styles",
+  "Edit on the desktop": "Modifier sur le bureau",
+  "Glyph effect": "Effet de glyphes",
+  "How it arrives": "Comment il arrive",
+  "How it leaves": "Comment il part",
+  "Press it to wear it": "Appuyez pour l'appliquer",
+  "Save this look": "Enregistrer ce style",
+  "Show fewer": "Afficher moins",
+  "With your changes": "Avec vos modifications"
 }

@@ -23,6 +23,8 @@ Singleton {
     Timer { id: askLater; interval: 90; onTriggered: root.asked = root.query }
     // The green light: the panel takes the whole room instead of its resting size.
     property bool wide: false
+    // A look pointed in Style's gallery, worn by the page's stage alone while it is pointed.
+    property var triedLook: null
     // The group a long page shows, by page: a long page is read one group at a time.
     property var groupOf: ({})
 

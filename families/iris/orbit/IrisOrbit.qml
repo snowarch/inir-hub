@@ -566,12 +566,10 @@ Item {
                             }
                         }
                     }
-                    Rectangle {
+                    IrisHairline {
                         x: scene.pad
                         y: scene.fieldLast ? scene.headerY - 1 : scene.headerH
                         width: scene.width - scene.pad * 2
-                        height: 1
-                        color: IrisStyle.hairline
                     }
 
                     // ---- The stage: one strip per workspace, stacked the way Niri stacks them, the one you are on in the middle.

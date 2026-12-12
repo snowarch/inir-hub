@@ -1761,7 +1761,6 @@
   "Light streak": "פס אור",
   "Trails": "שבילים",
   "Aurora colours": "צבעי זוהר הצפון",
-  "Pick a look": "בחירת מראה",
   "Presets, colour, material, shape and type": "ערכות מוכנות, צבע, חומר, צורה וגופן",
   "A preset sets the whole look in one tap; every tile under it fine-tunes one part.": "ערכה מוכנה משנה את כל המראה בנגיעה; כל אריח למטה מכוונן חלק אחד.",
   "The glyph alone in its colour, as the widgets.": "רק הסמל בצבע שלו, כמו בווידג'טים.",
@@ -2595,5 +2594,14 @@
   "Surface finish": "גימור משטחים",
   "Chromatic": "כרומטי",
   "Choose the finish of groups, fields and cards.": "בחרו את הגימור של קבוצות, שדות וכרטיסים.",
-  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "בחירה אוטומטית בוחרת מקודד חומרה יעיל; H.264 נתמך בהתקנים רבים."
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "בחירה אוטומטית בוחרת מקודד חומרה יעיל; H.264 נתמך בהתקנים רבים.",
+  "All %1 looks": "כל %1 המראות",
+  "Edit on the desktop": "עריכה על שולחן העבודה",
+  "Glyph effect": "אפקט גליפים",
+  "How it arrives": "איך זה מגיע",
+  "How it leaves": "איך זה יוצא",
+  "Press it to wear it": "לחיצה כדי להחיל",
+  "Save this look": "שמירת המראה הזה",
+  "Show fewer": "הצגת פחות",
+  "With your changes": "עם השינויים שלך"
 }

@@ -1761,7 +1761,6 @@
   "Light streak": "خط الضوء",
   "Trails": "الآثار",
   "Aurora colours": "ألوان الشفق",
-  "Pick a look": "اختر مظهرًا",
   "Presets, colour, material, shape and type": "إعدادات جاهزة ولون ومادة وشكل وخط",
   "A preset sets the whole look in one tap; every tile under it fine-tunes one part.": "الإعداد الجاهز يغيّر المظهر كله بلمسة؛ وكل مربع أدناه يضبط جزءًا منه.",
   "The glyph alone in its colour, as the widgets.": "الرمز وحده بلونه، كما في الأدوات.",
@@ -2595,5 +2594,14 @@
   "Surface finish": "تشطيب الأسطح",
   "Chromatic": "لوني",
   "Choose the finish of groups, fields and cards.": "اختر تشطيب المجموعات والحقول والبطاقات.",
-  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "يختار الوضع التلقائي ترميزًا عتاديًا فعالًا؛ ويدعم H.264 التشغيل على نطاق واسع."
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "يختار الوضع التلقائي ترميزًا عتاديًا فعالًا؛ ويدعم H.264 التشغيل على نطاق واسع.",
+  "All %1 looks": "كل المظاهر (%1)",
+  "Edit on the desktop": "التحرير على سطح المكتب",
+  "Glyph effect": "تأثير الرموز",
+  "How it arrives": "كيف يصل",
+  "How it leaves": "كيف ينطلق",
+  "Press it to wear it": "اضغط لاستخدامه",
+  "Save this look": "حفظ هذا المظهر",
+  "Show fewer": "عرض أقل",
+  "With your changes": "مع تغييراتك"
 }

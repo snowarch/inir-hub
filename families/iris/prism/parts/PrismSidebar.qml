@@ -88,6 +88,11 @@ Item {
                 target: searchField.input
                 function onActiveFocusChanged() { if (searchField.input.activeFocus) PrismModel.searchIndex() }
             }
+            // A search ended from elsewhere (a page picked, an answer opened) empties the field though it holds the focus.
+            Connections {
+                target: PrismState
+                function onQueryChanged() { if (searchField.input.text !== PrismState.query) searchField.input.text = PrismState.query }
+            }
         }
         Item { width: 1; height: PrismTheme.dp(12) }
         // Home is the person's: their picture and name open it.

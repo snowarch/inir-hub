@@ -1761,7 +1761,6 @@
   "Light streak": "光の筋",
   "Trails": "残像",
   "Aurora colours": "オーロラカラー",
-  "Pick a look": "スタイルを選ぶ",
   "Presets, colour, material, shape and type": "プリセット、カラー、素材、形、書体",
   "A preset sets the whole look in one tap; every tile under it fine-tunes one part.": "プリセットはタップひとつでスタイル全体を変えます。下の各タイルで一部ずつ調整できます。",
   "The glyph alone in its colour, as the widgets.": "ウィジェットと同じく、アイコンだけをその色で表示。",
@@ -2595,5 +2594,14 @@
   "Surface finish": "サーフェスの仕上げ",
   "Chromatic": "クロマティック",
   "Choose the finish of groups, fields and cards.": "グループ、フィールド、カードの仕上げを選択します。",
-  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "自動では効率的なハードウェアコーデックを選択します。H.264 は幅広い再生互換性があります。"
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "自動では効率的なハードウェアコーデックを選択します。H.264 は幅広い再生互換性があります。",
+  "All %1 looks": "%1 個のルックをすべて表示",
+  "Edit on the desktop": "デスクトップで編集",
+  "Glyph effect": "グリフ効果",
+  "How it arrives": "到着のしかた",
+  "How it leaves": "動き出しかた",
+  "Press it to wear it": "押すと適用",
+  "Save this look": "このルックを保存",
+  "Show fewer": "表示を減らす",
+  "With your changes": "変更を反映"
 }

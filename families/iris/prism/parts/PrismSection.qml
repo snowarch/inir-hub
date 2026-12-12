@@ -52,7 +52,8 @@ Item {
         for (let i = 0; i < list.length; i++) {
             const row = list[i]
             const next = list[i + 1]
-            const shape = root.twoUp ? root.shapeOf(row) : ""
+            // The head's own row has no name over it: beside a named one the two controls would sit on different lines.
+            const shape = root.twoUp && String(row.key) !== root.headlessKey ? root.shapeOf(row) : ""
             if (shape.length > 0 && next && root.shapeOf(next) === shape && String(next.spec?.part ?? "") === String(row.spec?.part ?? "")) {
                 out.push({ key: row.key + "+" + next.key, rows: [row, next], shape: shape, first: i })
                 i++
@@ -110,6 +111,8 @@ Item {
                     readonly property bool stackedPair: paired && entry.modelData.shape === "field"
                     spacing: root.gap
                     PrismRow {
+                        id: first
+                        mate: parent.stackedPair ? second.item?.nameHeight ?? 0 : 0
                         width: parent.paired ? root.half : body.width
                         row: entry.modelData.rows[0]
                         editable: root.editable
@@ -133,6 +136,7 @@ Item {
                             row: entry.modelData.rows[1]
                             editable: root.editable
                             stacked: second.stackedPair
+                            mate: second.stackedPair ? first.nameHeight : 0
                             // The pair's two halves are one line: the same density, names and controls on one level.
                             paired: !second.stackedPair
                             compact: root.compact

@@ -1108,12 +1108,10 @@ Item {
                         }
                     }
 
-                    Rectangle {
+                    IrisHairline {
                         Layout.preferredWidth: sidebarLayout.width - 4 * root.d
                         Layout.topMargin: 4 * root.d
                         Layout.bottomMargin: 4 * root.d
-                        implicitHeight: 1
-                        color: IrisStyle.hairline
                     }
 
                     Column {

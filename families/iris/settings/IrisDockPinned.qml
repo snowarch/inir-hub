@@ -124,14 +124,12 @@ Item {
                 border.width: 1
                 border.color: IrisStyle.appleAccent
             }
-            Rectangle {
+            IrisHairline {
                 visible: !row.dragged && root.dragFrom < 0 && row.index < root.pinned.length - 1
                 anchors.left: mark.left
                 anchors.leftMargin: mark.width + Math.round(12 * root.d)
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                height: 1
-                color: IrisStyle.hairline
             }
 
             MaterialSymbol {

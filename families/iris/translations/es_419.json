@@ -1761,7 +1761,6 @@
   "Light streak": "Destello de luz",
   "Trails": "Estelas",
   "Aurora colours": "Colores de aurora",
-  "Pick a look": "Elige un estilo",
   "Presets, colour, material, shape and type": "Preajustes, color, material, forma y tipografía",
   "A preset sets the whole look in one tap; every tile under it fine-tunes one part.": "Un preajuste cambia todo el estilo de un toque; cada mosaico de abajo ajusta una parte.",
   "The glyph alone in its colour, as the widgets.": "Solo el glifo en su color, como los widgets.",
@@ -2595,5 +2594,14 @@
   "Surface finish": "Acabado de superficies",
   "Chromatic": "Cromático",
   "Choose the finish of groups, fields and cards.": "Elige el acabado de los grupos, campos y tarjetas.",
-  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "Auto elige un códec eficiente por hardware; H.264 tiene amplia compatibilidad de reproducción."
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "Auto elige un códec eficiente por hardware; H.264 tiene amplia compatibilidad de reproducción.",
+  "All %1 looks": "Los %1 estilos",
+  "Edit on the desktop": "Editar en el escritorio",
+  "Glyph effect": "Efecto de glifos",
+  "How it arrives": "Cómo llega",
+  "How it leaves": "Cómo sale",
+  "Press it to wear it": "Púlsalo para usarlo",
+  "Save this look": "Guardar este estilo",
+  "Show fewer": "Mostrar menos",
+  "With your changes": "Con tus cambios"
 }

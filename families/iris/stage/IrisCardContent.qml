@@ -613,11 +613,9 @@ Item {
                         readonly property color ink: meter.modelData.level >= meter.modelData.warn ? IrisStyle.danger : IrisStyle.accent
                         Layout.fillWidth: true
                         spacing: 0
-                        Rectangle {
+                        IrisHairline {
                             visible: meter.index > 0
                             Layout.fillWidth: true
-                            implicitHeight: 1
-                            color: IrisStyle.hairline
                         }
                         RowLayout {
                             Layout.fillWidth: true

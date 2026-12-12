@@ -1761,7 +1761,6 @@
   "Light streak": "Garis cahaya",
   "Trails": "Jejak",
   "Aurora colours": "Warna aurora",
-  "Pick a look": "Pilih gaya",
   "Presets, colour, material, shape and type": "Preset, warna, material, bentuk, dan huruf",
   "A preset sets the whole look in one tap; every tile under it fine-tunes one part.": "Preset mengubah seluruh gaya dengan satu ketukan; tiap ubin di bawah mengatur satu bagian.",
   "The glyph alone in its colour, as the widgets.": "Hanya glif dengan warnanya sendiri, seperti widget.",
@@ -2595,5 +2594,14 @@
   "Surface finish": "Finis permukaan",
   "Chromatic": "Kromatik",
   "Choose the finish of groups, fields and cards.": "Pilih finis grup, kolom, dan kartu.",
-  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "Otomatis memilih kodek perangkat keras yang efisien; H.264 memiliki kompatibilitas pemutaran luas."
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "Otomatis memilih kodek perangkat keras yang efisien; H.264 memiliki kompatibilitas pemutaran luas.",
+  "All %1 looks": "Semua %1 tampilan",
+  "Edit on the desktop": "Edit di desktop",
+  "Glyph effect": "Efek glif",
+  "How it arrives": "Cara tiba",
+  "How it leaves": "Cara berangkat",
+  "Press it to wear it": "Tekan untuk memakainya",
+  "Save this look": "Simpan tampilan ini",
+  "Show fewer": "Tampilkan lebih sedikit",
+  "With your changes": "Dengan perubahan Anda"
 }

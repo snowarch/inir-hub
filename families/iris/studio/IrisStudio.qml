@@ -275,14 +275,12 @@ PanelWindow {
                                 required property int index
                                 Layout.fillWidth: true
                                 spacing: Math.round(2 * root.d)
-                                Rectangle {
+                                IrisHairline {
                                     visible: railGroup.index > 0
                                     Layout.alignment: Qt.AlignHCenter
                                     Layout.topMargin: Math.round(4 * root.d)
                                     Layout.bottomMargin: Math.round(4 * root.d)
                                     implicitWidth: Math.round(24 * root.d)
-                                    implicitHeight: 1
-                                    color: IrisStyle.hairline
                                 }
                                 Repeater {
                                     model: railGroup.modelData

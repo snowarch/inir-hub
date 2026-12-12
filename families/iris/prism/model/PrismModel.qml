@@ -119,6 +119,27 @@ Singleton {
         player: { tiles: [["background.edgeWidgets.organic.enable", "graphic_eq"], ["background.edgeWidgets.organic.audioReactive", "equalizer"]] },
         anime: { scene: "anime", tiles: [["iris.bubbles.extras.anime.enable", "live_tv"], ["iris.bubbles.extras.watching.enable", "play_circle"], ["iris.appearance.anime.enabled", "palette"]] }
     })
+    // What a page shows of others: the few rows people come for, by group and name, each group with the page that
+    // holds the rest. The same rows, never copies: a change here is the change there.
+    readonly property var essentials: ({
+        appearance: { after: "Presets", groups: [
+            { title: "Colour", page: "colour", rows: ["Scheme/Scheme", "Accent/System accent", "Accent/Accent hue", "Highlight/Highlight", "Highlight/Highlight hue", "Intensity/Intensity"] },
+            { title: "Surfaces", page: "surfaces", rows: ["Material/Material", "Glass/Glass", "Glass/Tint", "Texture/Texture", "Light/Light"] },
+            { title: "Shape", page: "surfaces", group: "Shape", glyph: "rounded_corner", rows: ["Shape/Corners", "Shape/Spacing", "bar:Shape/All shapes", "Shape/Bubble shape", "bar:Shape/Island shape", "Shape/Dock shape", "Frame/Close the shell around the screen"] },
+            { title: "Type & icons", page: "typeIcons", rows: ["Faces/Pairing", "Text/Size", "Text/Weight", "Icons/Icon pack", "Icons/Shape"] }
+        ] }
+    })
+    function essentialsOf(id: string): var {
+        return Array.from(root.essentials[id]?.groups ?? []).map(entry => {
+            // "page:Group/Name" names a row that lives elsewhere than the group's own page.
+            const find = name => {
+                const at = name.indexOf(":")
+                return root.rowsOf(at < 0 ? entry.page : name.slice(0, at)).find(row => row.section + "/" + row.label === name.slice(at + 1))
+            }
+            return { title: entry.title, glyph: String(entry.glyph ?? root.page(entry.page).glyph), more: { page: entry.page, group: String(entry.group ?? "") },
+                rows: entry.rows.map(find).filter(row => row !== undefined) }
+        }).filter(group => group.rows.length > 0)
+    }
     // The page a row of IrisOptions' `section`, group `group` lives on.
     function pageOf(section: string, group: string): string {
         const list = root.chapters[section]

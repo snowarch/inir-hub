@@ -271,13 +271,11 @@ Flickable {
         width: parent ? parent.width : 0
         implicitHeight: categoryColumn.implicitHeight
 
-        Rectangle {
+        IrisHairline {
             visible: category.index > 0
             anchors.left: parent.left
             anchors.leftMargin: root.markInset
             anchors.right: parent.right
-            height: 1
-            color: IrisStyle.hairline
         }
         Column {
             id: categoryColumn
@@ -362,13 +360,11 @@ Flickable {
         implicitHeight: Math.round(40 * root.d) + (editorLoader.active ? editorLoader.implicitHeight : 0)
 
         HoverHandler { id: rowHover }
-        Rectangle {
+        IrisHairline {
             anchors.left: parent.left
             anchors.leftMargin: root.markInset
             anchors.right: parent.right
             anchors.top: parent.top
-            height: 1
-            color: IrisStyle.hairline
         }
         IrisText {
             anchors.left: parent.left

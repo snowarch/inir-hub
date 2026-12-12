@@ -61,7 +61,8 @@ Item {
     Timer { id: restoreLater; interval: 0; onTriggered: PrismModel.restoreRow(root.row) }
 
     // A colour pick: every choice (but at most one, a "custom") carries the colour it gives.
-    readonly property bool swatched: root.kind === "choice" && root.choices.length > 1
+    readonly property bool sheets: root.kind === "choice" && root.spec.cards === "material"
+    readonly property bool swatched: !root.sheets && root.kind === "choice" && root.choices.length > 1
         && root.choices.filter(choice => choice.swatch !== undefined && choice.swatch !== null).length >= root.choices.length - 1
         && root.told
     // Discs only say something when they differ: shades of one colour (a scheme's styles, a mode's blacks) are picked by name.
@@ -81,7 +82,7 @@ Item {
     // Past what the line's end holds they are laid out under it, each with its name.
     readonly property bool manySwatches: root.swatched && (root.choices.length - 1) * PrismTheme.dp(26) + PrismTheme.dp(96) > root.controlWidth
     readonly property bool listed: root.kind === "pieces" || Boolean(root.spec.flags)
-    readonly property bool moded: root.kind === "designs" || root.kind === "choice" && !root.swatched && IrisOptions.moded(root.spec, root.choices)
+    readonly property bool moded: root.kind === "designs" || root.sheets || root.kind === "choice" && !root.swatched && IrisOptions.moded(root.spec, root.choices)
     // A face's cards: only the faces this computer has (its own default always).
     readonly property var faces: {
         if (!root.spec.previewFont) return []
@@ -139,6 +140,10 @@ Item {
         enabled: root.foldTransition
         NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic }
     }
+    // Beside another stacked row: the taller of the two words, so both controls stand on one line.
+    property real mate: 0
+    readonly property real nameHeight: name.implicitHeight
+    readonly property real wordsHeight: Math.max(root.nameHeight, root.mate)
     implicitHeight: line.height + root.shownFoldHeight
     HoverHandler { id: hover }
     // Hover is a quiet rounded plate in Prism's own fill that stands a little past the row's sides, on the line alone (a
@@ -176,7 +181,7 @@ Item {
             : Math.max(line.base, name.implicitHeight + PrismTheme.dp(20))
         height: root.headless ? (control.height > 0 ? PrismTheme.dp(6) + control.height + PrismTheme.dp(10) : PrismTheme.dp(4))
             : root.tall
-            ? PrismTheme.dp(12) + name.implicitHeight + PrismTheme.dp(10) + control.height + PrismTheme.dp(14)
+            ? PrismTheme.dp(12) + root.wordsHeight + PrismTheme.dp(10) + control.height + PrismTheme.dp(14)
             : line.flat
         HoverHandler { id: lineHover }
 
@@ -250,7 +255,7 @@ Item {
             // Stacked: under the name, as wide as the row.
             // The control stands flush at the line's end (B · Carpeta); the pin waits after the name.
             x: root.tall ? 0 : parent.width - width
-            y: root.headless ? PrismTheme.dp(6) : root.tall ? name.y + name.height + PrismTheme.dp(10) : 0
+            y: root.headless ? PrismTheme.dp(6) : root.tall ? name.y + root.wordsHeight + PrismTheme.dp(10) : 0
             width: root.headless || root.tall ? parent.width : root.compact ? Math.max(PrismTheme.dp(40), kind.item ? kind.item.implicitWidth : 0) : root.controlWidth
             height: root.tall ? (kind.item ? kind.item.height : 0) : root.paired ? line.base : line.flat
             enabled: root.writable
@@ -639,6 +644,7 @@ Item {
             implicitHeight: curve.implicitHeight
             PrismCurve {
                 id: curve
+                width: Math.min(parent.width, implicitWidth)
                 value: root.value ?? [0.16, 1, 0.3, 1]
                 onCommitted: value => PrismModel.write(root.row, value)
             }

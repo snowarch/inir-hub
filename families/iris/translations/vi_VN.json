@@ -1761,7 +1761,6 @@
   "Light streak": "Vệt sáng",
   "Trails": "Vệt mờ",
   "Aurora colours": "Màu cực quang",
-  "Pick a look": "Chọn phong cách",
   "Presets, colour, material, shape and type": "Mẫu có sẵn, màu, chất liệu, hình dạng và kiểu chữ",
   "A preset sets the whole look in one tap; every tile under it fine-tunes one part.": "Một mẫu đổi toàn bộ phong cách chỉ với một chạm; mỗi ô bên dưới tinh chỉnh một phần.",
   "The glyph alone in its colour, as the widgets.": "Chỉ biểu tượng với màu riêng, như các widget.",
@@ -2595,5 +2594,14 @@
   "Surface finish": "Hoàn thiện bề mặt",
   "Chromatic": "Sắc màu",
   "Choose the finish of groups, fields and cards.": "Chọn kiểu bề mặt cho nhóm, trường và thẻ.",
-  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "Tự động chọn codec phần cứng hiệu quả; H.264 có khả năng tương thích phát lại rộng."
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "Tự động chọn codec phần cứng hiệu quả; H.264 có khả năng tương thích phát lại rộng.",
+  "All %1 looks": "Tất cả %1 giao diện",
+  "Edit on the desktop": "Chỉnh sửa trên màn hình",
+  "Glyph effect": "Hiệu ứng ký tự",
+  "How it arrives": "Cách kết thúc",
+  "How it leaves": "Cách bắt đầu",
+  "Press it to wear it": "Nhấn để dùng",
+  "Save this look": "Lưu giao diện này",
+  "Show fewer": "Hiện ít hơn",
+  "With your changes": "Với thay đổi của bạn"
 }

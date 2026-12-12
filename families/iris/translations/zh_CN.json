@@ -1761,7 +1761,6 @@
   "Light streak": "光痕",
   "Trails": "拖影",
   "Aurora colours": "极光色",
-  "Pick a look": "选择风格",
   "Presets, colour, material, shape and type": "预设、颜色、材质、形状和字体",
   "A preset sets the whole look in one tap; every tile under it fine-tunes one part.": "预设一键更换整体风格；下方每个磁贴微调其中一部分。",
   "The glyph alone in its colour, as the widgets.": "仅显示带有自身颜色的图标，与小组件一致。",
@@ -2595,5 +2594,14 @@
   "Surface finish": "表面效果",
   "Chromatic": "色彩",
   "Choose the finish of groups, fields and cards.": "选择分组、字段和卡片的表面效果。",
-  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "自动选择高效的硬件编解码器；H.264 具有广泛的播放兼容性。"
+  "Auto chooses an efficient hardware codec; H.264 has broad playback support.": "自动选择高效的硬件编解码器；H.264 具有广泛的播放兼容性。",
+  "All %1 looks": "全部 %1 种外观",
+  "Edit on the desktop": "在桌面上编辑",
+  "Glyph effect": "字形效果",
+  "How it arrives": "到达方式",
+  "How it leaves": "离开方式",
+  "Press it to wear it": "按下即可应用",
+  "Save this look": "保存此外观",
+  "Show fewer": "收起",
+  "With your changes": "包含你的更改"
 }

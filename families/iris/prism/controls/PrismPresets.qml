@@ -6,95 +6,79 @@ import qs.modules.iris.settings
 import qs.modules.iris.edit
 import qs.modules.iris.prism.core
 
-// Style's presets (his 11-20: a wall of cards was the first thing on the page): one poster of the pointed look, else
-// the worn one, and under it every look as a key with its name set in its own type and one dot of its accent.
+// Every look drawn as the desktop it gives, two lines of them at rest and all of them a press away. Pointing one tries it
+// on in the page's own stage (PrismStudio); a press wears it.
 Column {
     id: root
-    property var pointed: null
-    readonly property var shown: root.pointed ?? IrisThemes.active ?? IrisThemes.all[0]
-    spacing: PrismTheme.dp(10)
-
-    IrisThemeCard {
-        width: root.width
-        height: PrismTheme.dp(212)
-        theme: root.shown
-        settingsHistory: true
-        onShareRequested: Quickshell.clipboardText = IrisThemes.exportText(root.shown)
+    readonly property real gap: PrismTheme.dp(12)
+    readonly property int across: Math.max(2, Math.min(5, Math.floor((root.width + root.gap) / (PrismTheme.dp(196) + root.gap))))
+    readonly property real cardWidth: Math.floor((root.width - root.gap * (root.across - 1)) / root.across)
+    readonly property int few: root.across * 2
+    property bool open: false
+    // A look is tried once the pointer moves over it, not when the grid grows under a pointer at rest.
+    property bool pointed: false
+    property point restedAt
+    onOpenChanged: {
+        root.restedAt = pointer.point.scenePosition
+        root.pointed = false
     }
+    HoverHandler {
+        id: pointer
+        onPointChanged: {
+            const at = pointer.point.scenePosition
+            if (!root.pointed && Math.abs(at.x - root.restedAt.x) + Math.abs(at.y - root.restedAt.y) > 3) root.pointed = true
+        }
+    }
+    readonly property var shown: {
+        const all = IrisThemes.all
+        if (root.open || all.length <= root.few) return all
+        // The worn one is always in sight.
+        const first = all.slice(0, root.few)
+        return !IrisThemes.active || first.includes(IrisThemes.active) ? first : first.slice(0, -1).concat([IrisThemes.active])
+    }
+    spacing: PrismTheme.dp(14)
+    Component.onDestruction: PrismState.triedLook = null
 
-    Flow {
-        width: root.width
-        spacing: PrismTheme.dp(6)
+    Grid {
+        columns: root.across
+        spacing: root.gap
         Repeater {
-            id: keys
-            model: IrisThemes.all
-            delegate: Item {
-                id: look
+            id: cards
+            model: ScriptModel { objectProp: "id"; values: root.shown }
+            delegate: IrisThemeCard {
+                id: card
                 required property var modelData
                 required property int index
-                readonly property var swatch: IrisThemes.swatch(look.modelData)
-                readonly property bool worn: IrisThemes.activeId === look.modelData.id
-                implicitWidth: name.implicitWidth + PrismTheme.dp(45)
-                implicitHeight: PrismTheme.dp(38)
-                activeFocusOnTab: true
-                Keys.onReturnPressed: IrisOptions.wearTheme(look.modelData)
-                Keys.onSpacePressed: IrisOptions.wearTheme(look.modelData)
-                Keys.onLeftPressed: keys.itemAt(look.index - 1)?.forceActiveFocus()
-                Keys.onRightPressed: keys.itemAt(look.index + 1)?.forceActiveFocus()
-                onActiveFocusChanged: {
-                    if (look.activeFocus) root.pointed = look.modelData
-                    else if (root.pointed === look.modelData && !area.containsMouse) root.pointed = null
+                width: root.cardWidth
+                height: Math.round(root.cardWidth * 0.82)
+                theme: card.modelData
+                settingsHistory: true
+                readonly property bool tried: (root.pointed && card.containsMouse) || card.activeFocus
+                onTriedChanged: {
+                    if (card.tried) PrismState.triedLook = card.modelData
+                    else if (PrismState.triedLook === card.modelData) PrismState.triedLook = null
                 }
-                PrismKey {
-                    anchors.fill: parent
-                    face: look.worn ? PrismTheme.solid : PrismTheme.keyQuiet
-                    hovered: area.containsMouse || look.activeFocus
-                    down: area.pressed
+                onShareRequested: Quickshell.clipboardText = IrisThemes.exportText(card.modelData)
+                Keys.onLeftPressed: cards.itemAt(card.index - 1)?.forceActiveFocus()
+                Keys.onRightPressed: cards.itemAt(card.index + 1)?.forceActiveFocus()
+                Keys.onUpPressed: event => {
+                    const up = cards.itemAt(card.index - root.across)
+                    if (up) up.forceActiveFocus()
+                    else event.accepted = false
                 }
-                Rectangle {
-                    visible: look.activeFocus
-                    anchors.fill: parent
-                    radius: height / 2
-                    color: "transparent"
-                    border.width: PrismTheme.dp(2)
-                    border.color: PrismTheme.accent
+                Keys.onDownPressed: event => {
+                    const down = cards.itemAt(card.index + root.across)
+                    if (down) down.forceActiveFocus()
+                    else event.accepted = false
                 }
-                // Its accent, once.
-                Rectangle {
-                    id: dot
-                    x: PrismTheme.dp(14)
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: PrismTheme.dp(8)
-                    height: width
-                    radius: width / 2
-                    color: look.swatch.accent
-                }
-                PrismText {
-                    id: name
-                    anchors.left: dot.right
-                    anchors.leftMargin: PrismTheme.dp(9)
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: String(look.modelData.name ?? "")
-                    color: look.worn ? PrismTheme.inkSolid : PrismTheme.ink
-                    font.family: look.swatch.titleFont
-                    font.pixelSize: PrismTheme.dp(15)
-                    font.weight: Font.DemiBold
-                }
-                MouseArea {
-                    id: area
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onContainsMouseChanged: {
-                        if (area.containsMouse) root.pointed = look.modelData
-                        else if (root.pointed === look.modelData && !look.activeFocus) root.pointed = null
-                    }
-                    // On Settings' history: Ctrl+Z takes it back.
-                    onClicked: IrisOptions.wearTheme(look.modelData)
-                }
-                Accessible.role: Accessible.Button
-                Accessible.name: name.text
             }
         }
+    }
+    PrismPill {
+        visible: IrisThemes.all.length > root.few
+        tone: "quiet"
+        glyph: root.open ? "expand_less" : "expand_more"
+        text: root.open ? Translation.tr("Show fewer") : Translation.tr("All %1 looks").arg(IrisThemes.all.length)
+        onClicked: root.open = !root.open
     }
 }

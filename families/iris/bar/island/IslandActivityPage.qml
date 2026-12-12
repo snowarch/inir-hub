@@ -51,13 +51,11 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: Math.round(10 * page.d)
 
-        Rectangle {
+        IrisHairline {
             visible: !block.first
             Layout.fillWidth: true
             Layout.topMargin: Math.round(4 * page.d)
             Layout.bottomMargin: Math.round(4 * page.d)
-            implicitHeight: 1
-            color: IrisStyle.hairline
         }
         RowLayout {
             Layout.fillWidth: true
@@ -427,13 +425,11 @@ ColumnLayout {
         visible: page.privacy
         Layout.fillWidth: true
         spacing: Math.round(10 * page.d)
-        Rectangle {
+        IrisHairline {
             visible: page.island.recording || page.timing || page.jobs.length > 0
             Layout.fillWidth: true
             Layout.topMargin: Math.round(liveGrid.useful ? 12 : 4) * page.d
             Layout.bottomMargin: Math.round(4 * page.d)
-            implicitHeight: 1
-            color: IrisStyle.hairline
         }
         IrisLabel { text: Translation.tr("In use") }
 

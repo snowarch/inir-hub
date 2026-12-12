@@ -399,12 +399,10 @@ ColumnLayout {
                                 (groupRow.group?.notifications ?? []).slice().forEach(n => Notifications.discardNotification(n.notificationId))
                             }
                             IrisSkin { id: noticeSkin; part: "noticeRow"; host: groupRow; z: 1 }
-                            Rectangle {
+                            IrisHairline {
                                 visible: groupRow.index > 0 && !groupRow.skinned
                                 x: rowBody.x + icon.width + rowBody.spacing
                                 width: groupRow.width - x
-                                height: 1
-                                color: IrisStyle.hairline
                             }
                             Rectangle {
                                 anchors.fill: parent
