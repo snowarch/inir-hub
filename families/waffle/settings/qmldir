@@ -21,6 +21,7 @@ WMascotPoseGallery 1.0 WMascotPoseGallery.qml
 WNiriAnimationPresets 1.0 WNiriAnimationPresets.qml
 WaffleSettingsApp 1.0 WaffleSettingsApp.qml
 WTaskbarPreview 1.0 WTaskbarPreview.qml
+WThemeTile 1.0 WThemeTile.qml
 WCompositorRow 1.0 WCompositorRow.qml
 WDisplayArrangement 1.0 WDisplayArrangement.qml
 WScreenIdentify 1.0 WScreenIdentify.qml

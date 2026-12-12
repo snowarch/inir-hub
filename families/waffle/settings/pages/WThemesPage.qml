@@ -465,173 +465,40 @@ WSettingsPage {
             }
         }
 
-        // Theme grid, 3 columns, whole: the search and filters above narrow it. Capped at 300 with its own scroll it
-        // trapped the wheel inside the page and cut its next row to a 3 px sliver (10-29); Windows nests no scroll.
-        Item {
+        // Every theme as the desktop it makes, whole: the search and filters above narrow it, the page scrolls.
+        Grid {
+            id: themeGrid
             Layout.fillWidth: true
-            Layout.leftMargin: 0
-            Layout.rightMargin: 0
-            Layout.bottomMargin: 4
-            implicitHeight: themeGridContent.implicitHeight + 12
-
-            Rectangle {
-                anchors.fill: parent
-                color: Looks.colors.bg0
-                radius: Looks.radius.small
-                clip: true
-
-                Flickable {
-                    id: themeGridFlickable
-                    anchors.fill: parent
-                    anchors.margins: 6
-                    contentHeight: themeGridContent.implicitHeight
-                    interactive: false
-                    boundsBehavior: Flickable.StopAtBounds
-
-                    Grid {
-                        id: themeGridContent
-                        width: themeGridFlickable.width
-                        // Three across when a name like "Catppuccin Macchiato" fits beside its swatches, two in a
-                        // narrow window (a half-screen 1366 px laptop cut it to "Catppuccin Macc…").
-                        columns: width >= 3 * Looks.dp(200) + 2 * columnSpacing ? 3 : 2
-                        columnSpacing: 4
-                        rowSpacing: 4
-
-                        Repeater {
-                            model: colorThemeCard.filteredPresets
-
-                            Rectangle {
-                                id: themeCard
-                                required property var modelData
-                                required property int index
-
-                                readonly property bool isActive: ThemeService.currentTheme === modelData.id
-
-                                function getColor(key, fallback) {
-                                    if (!modelData.colors)
-                                        return Appearance.m3colors[key] ?? fallback;
-                                    if (modelData.colors === "custom")
-                                        return Config.options?.appearance?.customTheme?.[key] ?? fallback;
-                                    return modelData.colors[key] ?? fallback;
-                                }
-
-                                width: (themeGridContent.width - themeGridContent.columnSpacing * (themeGridContent.columns - 1)) / themeGridContent.columns
-                                height: 36
-                                radius: Looks.radius.small
-                                color: isActive ? Qt.alpha(Looks.colors.accent, 0.12) : cardMouseArea.containsMouse ? Looks.colors.bg2Hover : Looks.colors.bg2
-
-                                Behavior on color {
-                                    animation: ColorAnimation {
-                                        duration: Looks.transition.enabled ? 70 : 0
-                                        easing.type: Easing.BezierSpline
-                                        easing.bezierCurve: Looks.transition.easing.bezierCurve.standard
-                                    }
-                                }
-
-                                border.width: isActive ? 1 : 0
-                                border.color: Qt.alpha(Looks.colors.accent, 0.4)
-
-                                MouseArea {
-                                    id: cardMouseArea
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: ThemeService.setTheme(themeCard.modelData.id)
-                                }
-
-                                RowLayout {
-                                    anchors.fill: parent
-                                    anchors.leftMargin: 6
-                                    anchors.rightMargin: 6
-                                    spacing: 6
-
-                                    // Overlapping color circles
-                                    Row {
-                                        spacing: -4
-
-                                        Repeater {
-                                            model: [
-                                                {
-                                                    key: "m3primary",
-                                                    fallback: "#6366f1"
-                                                },
-                                                {
-                                                    key: "m3secondary",
-                                                    fallback: "#818cf8"
-                                                },
-                                                {
-                                                    key: "m3tertiary",
-                                                    fallback: "#a78bfa"
-                                                },
-                                                {
-                                                    key: "m3background",
-                                                    fallback: "#0f0f23"
-                                                }
-                                            ]
-
-                                            Rectangle {
-                                                required property var modelData
-                                                required property int index
-                                                width: 14
-                                                height: 14
-                                                radius: 7
-                                                color: themeCard.getColor(modelData.key, modelData.fallback)
-                                                border.width: 1
-                                                border.color: Qt.rgba(0, 0, 0, 0.2)
-                                                z: 4 - index
-                                            }
-                                        }
-                                    }
-
-                                    // Theme name
-                                    WText {
-                                        Layout.fillWidth: true
-                                        text: themeCard.modelData.name
-                                        font.pixelSize: Looks.font.pixelSize.small
-                                        font.weight: themeCard.isActive ? Looks.font.weight.regular : Looks.font.weight.thin
-                                        color: themeCard.isActive ? Looks.colors.accent : Looks.colors.fg
-                                        elide: Text.ElideRight
-                                    }
-
-                                    // Active checkmark
-                                    FluentIcon {
-                                        visible: themeCard.isActive
-                                        icon: "checkmark"
-                                        implicitSize: 12
-                                        color: Looks.colors.accent
-                                    }
-                                }
-
-                                WToolTip {
-                                    text: themeCard.modelData.description ?? ""
-                                    extraVisibleCondition: cardMouseArea.containsMouse
-                                }
-                            }
-                        }
-                    }
+            visible: colorThemeCard.filteredPresets.length > 0
+            columns: Math.max(2, Math.floor((width + columnSpacing) / (Lattice.s(172) + columnSpacing)))
+            columnSpacing: Lattice.space2
+            rowSpacing: Lattice.space2
+            Repeater {
+                model: colorThemeCard.filteredPresets
+                WThemeTile {
+                    required property var modelData
+                    preset: modelData
+                    width: Math.floor((themeGrid.width - themeGrid.columnSpacing * (themeGrid.columns - 1)) / themeGrid.columns)
                 }
-
-                // Empty state
-                ColumnLayout {
-                    visible: colorThemeCard.filteredPresets.length === 0
-                    anchors.centerIn: parent
-                    spacing: 8
-
-                    FluentIcon {
-                        Layout.alignment: Qt.AlignHCenter
-                        icon: "search"
-                        implicitSize: 32
-                        color: Looks.colors.subfg
-                        opacity: 0.5
-                    }
-
-                    WText {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: Voice.miss(Translation.tr("No themes found"), colorThemeCard.searchQuery)
-                        font.pixelSize: Looks.font.pixelSize.small
-                        color: Looks.colors.subfg
-                    }
-                }
+            }
+        }
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.topMargin: Lattice.space7
+            Layout.bottomMargin: Lattice.space7
+            visible: colorThemeCard.filteredPresets.length === 0
+            spacing: Lattice.space3
+            LIcon {
+                Layout.alignment: Qt.AlignHCenter
+                name: "search"
+                size: Lattice.s(32)
+                color: Lattice.textTertiary
+            }
+            LText {
+                Layout.alignment: Qt.AlignHCenter
+                text: Voice.miss(Translation.tr("No themes found"), colorThemeCard.searchQuery)
+                kind: "caption"
+                color: Lattice.textSecondary
             }
         }
     }
