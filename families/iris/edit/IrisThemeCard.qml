@@ -10,64 +10,55 @@ import qs.modules.iris.style
 import qs.modules.iris.components
 import qs.modules.iris.settings
 
-// One theme as a Small widget of iRiS wears it (his 11-02: the widgets are the look): its own plate and corners, its
-// name in its accent beside a glyph, a figure in its type, and its colours drawn as Screen Time's ribbon. Tapping it
-// applies the theme; Undo takes it back.
 MouseArea {
     id: card
 
     required property var theme
-    // Glass themes show this screen's wallpaper through their plate.
     property var screen: GlobalStates.focusedScreen
+    property bool settingsHistory: false
+    property var wearer: null
+    property bool shareable: true
+    signal shareRequested()
+
     readonly property real d: IrisStyle.density
     readonly property var look: IrisThemes.swatch(card.theme)
     readonly property bool current: IrisThemes.activeId === card.theme.id
     readonly property bool mine: Boolean(card.theme.user)
-    readonly property var tags: Array.from(card.theme.tags ?? [])
+    readonly property bool awake: card.current || card.containsMouse || card.activeFocus
     readonly property real s: Math.max(0.35, Math.min(1.45, card.look.shape))
-    // The plate's ink follows its own surface: a light theme's card reads dark on white.
     readonly property bool lightPlate: {
         const c = card.look.surface
         return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b > 0.55
     }
     readonly property color ink: card.lightPlate ? "#16161a" : "#f4f4f6" // iris-literal: ink over the theme this card shows, not the worn one
-    readonly property string glyph: card.tags.includes("glass") ? "water_drop"
-        : card.tags.includes("mono") || card.tags.includes("brutalist") ? "terminal"
-        : card.tags.includes("anime") ? "auto_awesome"
-        : card.tags.includes("film") || card.tags.includes("analog") ? "camera_roll"
-        : card.tags.includes("retro") ? "bolt"
-        : card.tags.includes("wallpaper") ? "wallpaper"
-        : card.tags.includes("organic") ? "eco"
-        : card.tags.includes("sharp") || card.tags.includes("hard") ? "diamond" : "palette"
-    readonly property real pad: Math.round(14 * card.d)
-
-    // Worn from Settings, the tap goes on Settings' history (its island says it, Ctrl+Z takes it back); in Customize, on
-    // the edit bar's.
-    property bool settingsHistory: false
-    signal shareRequested()
+    readonly property real pad: Math.round(Math.max(13 * card.d, Math.min(20, card.height * 0.1)))
 
     implicitHeight: Math.round(Math.max(132 * card.d, width * 0.66))
     hoverEnabled: true
+    activeFocusOnTab: true
     cursorShape: Qt.PointingHandCursor
     Accessible.role: Accessible.Button
     Accessible.name: card.theme.name
-    onClicked: card.settingsHistory ? IrisOptions.wearTheme(card.theme) : IrisEditHistory.applyTheme(card.theme)
+    onClicked: card.wear()
+    Keys.onReturnPressed: card.wear()
+    Keys.onSpacePressed: card.wear()
 
-    Rectangle {
+    function wear(): void {
+        if (card.wearer) card.wearer(card.theme)
+        else if (card.settingsHistory) IrisOptions.wearTheme(card.theme)
+        else IrisEditHistory.applyTheme(card.theme)
+    }
+
+    ClippingRectangle {
         id: plate
         anchors.fill: parent
         radius: Math.round(18 * card.d * Math.min(1.25, card.s))
         color: card.look.surface
-        scale: card.pressed ? IrisStyle.pressScale(0.97) : 1
-        Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
 
-        // Glass themes show the desktop through their plate, as their widgets do; only they pay for a clip.
         Loader {
             anchors.fill: parent
             active: card.look.glass
-            sourceComponent: ClippingRectangle {
-                radius: plate.radius
-                color: "transparent"
+            sourceComponent: Item {
                 IrisWallpaperView {
                     anchors.fill: parent
                     screen: card.screen
@@ -80,121 +71,99 @@ MouseArea {
                 }
             }
         }
-        // Lit from above as an iRiS body is (Ricelin): one lit top edge, brighter where the theme draws a rim; hover a quiet fill.
-        Rectangle {
-            x: Math.round(plate.radius * 0.7)
-            width: parent.width - 2 * x
-            height: 1
-            color: Qt.alpha(card.ink, card.look.rim ? Math.min(0.34, 0.14 * card.look.lines + 0.08) : 0.1)
+
+        Text {
+            id: letters
+            readonly property int size: Math.round(Math.min(plate.height * 0.86, plate.width * 0.5))
+            x: Math.round(plate.width - implicitWidth * 0.9)
+            y: Math.round(plate.height - baselineOffset + letters.size * 0.05)
+            text: "Aa"
+            color: card.awake ? card.look.accent : Qt.alpha(card.ink, 0.17)
+            font.family: card.look.titleFont
+            font.pixelSize: letters.size
+            font.weight: card.look.figureWeight
+            font.letterSpacing: -letters.size * 0.04
+            Behavior on color { enabled: IrisStyle.motionEnabled; ColorAnimation { duration: 320; easing.type: Easing.OutCubic } }
         }
+
         Rectangle {
             anchors.fill: parent
-            radius: plate.radius
-            color: Qt.alpha(card.ink, card.pressed ? 0.08 : 0.05)
-            visible: card.containsMouse
+            color: Qt.alpha(card.ink, 0.07)
+            visible: card.pressed
         }
+    }
 
-        Row {
-            id: head
-            x: card.pad
-            y: Math.round(12 * card.d)
-            width: parent.width - 2 * card.pad
-            spacing: Math.round(6 * card.d)
-            // Worn: its glyph turns to a check and its name to bold, never a ring (his 10-30).
-            MaterialSymbol {
-                id: headGlyph
-                anchors.verticalCenter: parent.verticalCenter
-                text: card.current ? "check_circle" : card.glyph
-                fill: 1
-                iconSize: Math.round(15 * card.d)
-                color: card.look.accent
-            }
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                width: head.width - headGlyph.width - head.spacing - (tools.visible ? tools.width : 0)
-                text: card.theme.name
-                color: card.look.accent
-                font.family: IrisStyle.fontMain
-                font.pixelSize: IrisStyle.typeMeta
-                font.weight: card.current ? Font.Bold : Font.DemiBold
-                elide: Text.ElideRight
-            }
-        }
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: -3
+        radius: plate.radius + 3
+        color: "transparent"
+        border.width: 2
+        border.color: IrisStyle.accent
+        visible: card.activeFocus
+    }
 
-        Text {
-            readonly property real size: Math.round(Math.min(40 * card.d, plate.height * 0.3))
-            x: card.pad - Math.round(1 * card.d)
-            anchors.top: head.bottom
-            anchors.topMargin: Math.round(2 * card.d)
-            text: "Aa"
-            color: card.ink
-            font.family: card.look.titleFont
-            font.pixelSize: size
-            font.weight: card.look.figureWeight
-            font.letterSpacing: -size * 0.03
-        }
+    Text {
+        id: name
+        x: card.pad
+        y: card.pad - Math.round(2 * card.d)
+        width: card.width - 2 * card.pad - (tools.visible ? tools.width : 24 * card.d)
+        text: card.theme.name
+        color: card.ink
+        font.family: card.look.titleFont
+        font.pixelSize: Math.round(Math.max(16 * card.d, Math.min(23, card.height * 0.115)))
+        font.weight: Font.DemiBold
+        elide: Text.ElideRight
+    }
+    Text {
+        anchors.left: name.left
+        anchors.top: name.bottom
+        anchors.topMargin: Math.round(2 * card.d)
+        width: card.width - 2 * card.pad
+        text: [card.look.glass ? Translation.tr("Glass") : Translation.tr("Solid"),
+            card.s < 0.75 ? Translation.tr("Sharp") : card.s > 1.15 ? Translation.tr("Round") : Translation.tr("Soft"),
+            String(card.look.titleFont).split(",")[0].replace(/ (Nerd Font( Mono| Propo)?|NF|NFM|NFP)$/, "")].join(" · ")
+            + (card.mine && card.theme.author ? " · " + Translation.tr("by %1").arg(card.theme.author) : "")
+        color: Qt.alpha(card.ink, 0.62)
+        font.family: IrisStyle.fontMain
+        font.pixelSize: IrisStyle.typeFootnote
+        elide: Text.ElideRight
+    }
 
-        // Its colours as Screen Time's ribbon: a quiet track, rounded segments in the theme's own hues.
-        Item {
-            id: ribbon
-            x: card.pad
-            width: parent.width - 2 * card.pad
-            height: Math.round(12 * card.d)
-            anchors.bottom: words.top
-            anchors.bottomMargin: Math.round(8 * card.d)
-            readonly property var parts: [
-                { share: 0.36, tone: card.look.accent },
-                { share: 0.2, tone: card.look.highlight },
-                { share: 0.14, tone: Qt.tint(card.look.accent, Qt.alpha(card.look.highlight, 0.5)) },
-                { share: 0.1, tone: Qt.alpha(card.ink, 0.42) }
-            ]
+    Row {
+        x: card.pad
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: card.pad
+        spacing: Math.round(4 * card.d)
+        Repeater {
+            model: [card.look.accent, card.look.highlight, Qt.alpha(card.ink, 0.42)]
             Rectangle {
-                anchors.fill: parent
-                radius: Math.round(6 * card.d * Math.min(1.2, card.s))
-                color: Qt.alpha(card.ink, 0.08)
-            }
-            Row {
-                spacing: Math.round(2 * card.d)
-                Repeater {
-                    model: ribbon.parts
-                    Rectangle {
-                        required property var modelData
-                        width: Math.round(ribbon.width * modelData.share)
-                        height: ribbon.height
-                        radius: Math.round(4 * card.d * Math.min(1.2, card.s))
-                        color: modelData.tone
-                    }
-                }
+                required property color modelData
+                width: Math.round(16 * card.d)
+                height: width
+                radius: Math.min(width / 2, Math.round(6 * card.d * card.s))
+                color: modelData
             }
         }
+    }
 
-        Text {
-            id: words
-            x: card.pad
-            width: parent.width - 2 * card.pad
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: Math.round(12 * card.d)
-            // What it puts on, in words: the material, the corners, the type (his 11-02: say what changes).
-            text: [card.look.glass ? Translation.tr("Glass") : Translation.tr("Solid"),
-                card.s < 0.75 ? Translation.tr("Sharp") : card.s > 1.15 ? Translation.tr("Round") : Translation.tr("Soft"),
-                // The family's name, not the patch it wears ("JetBrainsMono Nerd Font" reads JetBrainsMono).
-                String(card.look.titleFont).split(",")[0].replace(/ (Nerd Font( Mono| Propo)?|NF|NFM|NFP)$/, "")].join(" · ")
-                + (card.mine && card.theme.author ? " · " + Translation.tr("by %1").arg(card.theme.author) : "")
-            color: Qt.alpha(card.ink, 0.5)
-            font.family: IrisStyle.fontMain
-            font.pixelSize: IrisStyle.typeFootnote
-            elide: Text.ElideRight
-        }
-
-        Row {
-            id: tools
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: Math.round(6 * card.d)
-            spacing: Math.round(2 * card.d)
-            visible: card.containsMouse
-            IrisIconButton { materialIcon: "ios_share"; Accessible.name: Translation.tr("Copy to share"); onClicked: card.shareRequested() }
-            IrisIconButton { visible: card.mine; materialIcon: "delete"; Accessible.name: Translation.tr("Delete"); onClicked: card.settingsHistory ? IrisOptions.dropTheme(card.theme) : IrisThemes.remove(card.theme.id) }
-        }
+    MaterialSymbol {
+        anchors.right: parent.right
+        anchors.rightMargin: card.pad
+        anchors.verticalCenter: name.verticalCenter
+        visible: card.current && !tools.visible
+        text: "check"
+        iconSize: Math.round(18 * card.d)
+        color: card.ink
+    }
+    Row {
+        id: tools
+        anchors.right: parent.right
+        anchors.rightMargin: Math.round(6 * card.d)
+        anchors.verticalCenter: name.verticalCenter
+        spacing: Math.round(2 * card.d)
+        visible: card.shareable && card.containsMouse
+        IrisIconButton { materialIcon: "ios_share"; Accessible.name: Translation.tr("Copy to share"); onClicked: card.shareRequested() }
+        IrisIconButton { visible: card.mine; materialIcon: "delete"; Accessible.name: Translation.tr("Delete"); onClicked: card.settingsHistory ? IrisOptions.dropTheme(card.theme) : IrisThemes.remove(card.theme.id) }
     }
 }

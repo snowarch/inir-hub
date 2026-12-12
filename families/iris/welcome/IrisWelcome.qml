@@ -13,7 +13,6 @@ import qs.modules.common.functions
 import qs.modules.common.welcome
 import qs.modules.iris.style
 import qs.modules.iris.settings
-import qs.modules.iris.preview
 import qs.modules.iris.components as Iris
 
 // What the welcome wizard shows with iRiS: its look, its three steps and their presets.
@@ -60,8 +59,6 @@ Item {
     readonly property bool welcomeBorderless: true
     readonly property real welcomePlateRadius: IrisStyle.radiusPlate
     readonly property color welcomeQuietFill: IrisStyle.fillQuiet
-    readonly property bool welcomeChoiceMark: false
-    readonly property real welcomeIntroShare: 0.58
 
     readonly property var steps: [
         {
@@ -199,33 +196,5 @@ Item {
     }
     readonly property Component mark: Component {
         Iris.IrisMark { implicitSize: parent ? parent.width : 30 }
-    }
-    readonly property Component intro: Component {
-        ColumnLayout {
-            spacing: 10
-            Item {
-                Layout.fillWidth: true
-                Layout.preferredHeight: width / part.wizard.screenAspect
-                IrisScreenPreview {
-                    anchors.fill: parent
-                    screen: part.wizard.focusedScreen
-                    maxScale: 1
-                }
-            }
-            WelcomeText {
-                text: "iRiS"
-                font.family: part.wizard.welcomeFontTitle
-                font.pixelSize: 28 * IrisStyle.typeScale
-                font.weight: Font.Bold
-                color: part.wizard.welcomeOnSurface
-            }
-            WelcomeText {
-                Layout.fillWidth: true
-                text: Translation.tr("Your desktop, built around the Island.")
-                font.pixelSize: part.wizard.welcomeFontBody
-                color: part.wizard.welcomeSecondaryText
-                wrapMode: Text.WordWrap
-            }
-        }
     }
 }

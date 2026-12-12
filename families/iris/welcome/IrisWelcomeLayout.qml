@@ -116,14 +116,10 @@ Flickable {
                     font.pixelSize: root.welcomeFontCaption
                     color: root.welcomeOnSurface
                 }
-                WelcomeSegmentedControl {
-                    Layout.preferredWidth: 170
-                    currentValue: (Config.options?.iris?.bar?.notch ?? true) ? "on" : "off"
-                    options: [
-                        { displayName: Translation.tr("Off"), icon: "", value: "off" },
-                        { displayName: Translation.tr("On"), icon: "", value: "on" }
-                    ]
-                    onSelected: value => Config.setNestedValue("iris.bar.notch", value === "on")
+                Iris.IrisSwitch {
+                    on: Config.options?.iris?.bar?.notch ?? true
+                    name: Translation.tr("Attach Island to edge")
+                    onToggled: Config.setNestedValue("iris.bar.notch", !on)
                 }
             }
 
@@ -136,14 +132,10 @@ Flickable {
                     font.pixelSize: root.welcomeFontCaption
                     color: root.welcomeOnSurface
                 }
-                WelcomeSegmentedControl {
-                    Layout.preferredWidth: 170
-                    currentValue: (Config.options?.iris?.modules?.desktopWidgets ?? true) ? "on" : "off"
-                    options: [
-                        { displayName: Translation.tr("Off"), icon: "", value: "off" },
-                        { displayName: Translation.tr("On"), icon: "", value: "on" }
-                    ]
-                    onSelected: value => Config.setNestedValue("iris.modules.desktopWidgets", value === "on")
+                Iris.IrisSwitch {
+                    on: Config.options?.iris?.modules?.desktopWidgets ?? true
+                    name: Translation.tr("Desktop widgets")
+                    onToggled: Config.setNestedValue("iris.modules.desktopWidgets", !on)
                 }
             }
         }
