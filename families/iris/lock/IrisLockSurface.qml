@@ -185,6 +185,7 @@ Item {
                 cache: false
             }
             GlyphField {
+                surface: "lockScreen"
                 anchors.fill: parent
                 source: wallpaper
                 tracker: root

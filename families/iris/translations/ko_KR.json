@@ -1,4 +1,10 @@
 {
+  "Glyph wallpaper": "글리프 배경화면",
+  "Breeze": "산들바람",
+  "A slow current lifts glyphs from the wallpaper, even when the pointer rests.": "포인터가 멈춰 있어도 산들바람에 배경화면의 글리프가 떠오릅니다.",
+  "Use the pointer’s pattern.": "포인터의 패턴을 사용합니다.",
+  "Move the pointer over the picture to try it.": "이미지 위에서 포인터를 움직여 보세요.",
+  "Pointer surfaces": "포인터 효과 적용 영역",
   "Computer": "컴퓨터",
   "Customize dashboard": "대시보드 사용자 지정",
   "Set up weather": "날씨 설정",

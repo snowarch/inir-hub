@@ -368,6 +368,7 @@ ClippingRectangle {
                         source: Wallpapers.stillUrlFor(tile.modelData)
                     }
                     GlyphField {
+                        surface: "gallery"
                         anchors.fill: parent
                         source: still
                         active: IrisStyle.motionEnabled && still.painted

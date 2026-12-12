@@ -1,4 +1,10 @@
 {
+  "Glyph wallpaper": "字形壁纸",
+  "Breeze": "微风",
+  "A slow current lifts glyphs from the wallpaper, even when the pointer rests.": "即使指针静止，微风也会从壁纸上吹起字形。",
+  "Use the pointer’s pattern.": "使用指针的图案。",
+  "Move the pointer over the picture to try it.": "在图片上移动指针即可试用。",
+  "Pointer surfaces": "指针效果适用区域",
   "Computer": "计算机",
   "Customize dashboard": "自定义仪表盘",
   "Set up weather": "设置天气",

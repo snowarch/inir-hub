@@ -1411,14 +1411,48 @@ QtObject {
         return rows
     }
 
+    readonly property var glyphHands: [
+        {label:"Automatic",value:"auto",glyph:"auto_awesome",detail:"Each desktop keeps its own."},
+        {label:"Letters",value:"type",glyph:"text_fields",detail:"Fine type that swirls with the light."},
+        {label:"Dashes",value:"dash",glyph:"drag_handle",detail:"Short lines woven into the picture."},
+        {label:"Discs",value:"coin",glyph:"circle",detail:"Round dots that take the theme's tones."},
+        {label:"Tiles",value:"tile",glyph:"grid_view",detail:"Small squares sized by the light."},
+        {label:"Dust",value:"dust",glyph:"grain",detail:"Loose grains, the quietest of them."}
+    ]
+    readonly property var glyphSurfaces: [
+        { label: "Glyph wallpaper", key: "desktop" },
+        { label: "Wallpaper gallery", key: "gallery" },
+        { label: "Artwork", key: "artwork" },
+        { label: "Settings", key: "settings" },
+        { label: "Pictures", key: "pictures" },
+        { label: "Glyphs", key: "lights" },
+        { label: "Lock screen", key: "lockScreen" }
+    ].map(place => ({ section: "appearance", group: "Pointer surfaces", label: place.label, path: "appearance.glyph." + place.key,
+        visibleWhen: "appearance.imageDust", kind: "switch", fallback: place.key !== "desktop", restorable: true,
+        keywords: ["glyph", "surfaces", "pointer", "hover", "superficies", "puntero", "glifos", place.key] }))
+
     // The glyph wallpaper's rows, drawn from the one list of its options (GlyphArt.js): what it shows, its look
     // (choosing one writes everything a look decides), then each option, the fine ones behind tuning.
     readonly property var glyphRows: {
         const base = "background.effects.glyphs."
         const on = () => Boolean(Config.options?.background?.effects?.glyphs?.enable)
-        const row = spec => Object.assign({ section: "desktop", group: "Glyph art", showIf: on, restorable: true }, spec)
+        const breeze = () => on() && Config.options?.background?.effects?.glyphs?.mode === "breeze"
+        const classic = () => on() && !breeze()
+        const row = spec => Object.assign({ section: "desktop", group: "Glyph art", showIf: classic, restorable: true }, spec)
+        const flow = (label, key, fallback, min, max) => row({ label, path: base + key, showIf: breeze,
+            kind: "range", fallback, min, max, step: 5, unit: " %", keywords: ["glyph", "breeze", "brisa", "glifos"] })
         const plain = ["cell", "motion", "intro"]
         return [
+            row({ label: "Mode", path: base + "mode", kind: "choice", fallback: "classic", tiles: true, wide: true, showIf: on,
+                choices: [{ label: "Characters", value: "classic", glyph: "grid_on", detail: "Pictures, GIFs and videos are redrawn as glowing characters." },
+                    { label: "Breeze", value: "breeze", glyph: "air", detail: "A slow current lifts glyphs from the wallpaper, even when the pointer rests." }],
+                keywords: ["glyph", "breeze", "brisa", "premium", "live", "animated", "particles", "partículas", "continuous", "continuo"] }),
+            row({ label: "Made of", description: "What a picture comes apart into.", path: base + "pattern", kind: "choice", fallback: "auto", showIf: breeze,
+                choices: [{ label: "Automatic", value: "auto", glyph: "auto_awesome", detail: "Use the pointer’s pattern." }].concat(root.glyphHands.slice(1)) }),
+            flow("Intensity", "breezeStrength", 85, 10, 140),
+            flow("Spread", "breezeWidth", 45, 10, 100),
+            flow("Size", "breezeSize", 100, 60, 240),
+            flow("Speed", "breezeSpeed", 100, 25, 200),
             row({ label: "Shows", path: base + "source", kind: "choice", fallback: "wallpaper",
                 choices: [{ label: "Your wallpaper", value: "wallpaper", glyph: "image" }]
                     .concat(Glyphs.subjects()).concat([{ label: "A word", value: "word", glyph: "title" }]),
@@ -1428,6 +1462,7 @@ QtObject {
                 set: look => Config.setNestedValues(Glyphs.lookWrites(base, String(look))),
                 keywords: ["ascii", "glyph", "terminal", "matrix", "crt", "halftone", "newsprint", "typewriter", "colour", "color"] })
         ].concat(Glyphs.OPTIONS.map(spec => row({
+            showIf: ["frameRate", "smoothLoop"].includes(spec.key) ? on : classic,
             tune: plain.indexOf(spec.key) < 0,
             label: spec.label,
             path: base + spec.key,
@@ -1617,9 +1652,13 @@ QtObject {
         { section: "dock", group: "Apps", label: "Open apps", tune: true, description: "Where open apps sit in the dock.", path: "iris.dock.arrange", kind: "choice", fallback: "pinned", choices: [{label:"Keep pinned place",value:"pinned",glyph:"keep",detail:"Pinned apps keep their place while open."},{label:"In opening order",value:"opened",glyph:"schedule",detail:"Pinned apps join the other open apps, in the order you opened them."}], keywords: ["order", "sort", "arrange", "organize", "group", "opened", "running", "pinned", "first", "orden", "ordenar", "organizar", "abiertas", "fijadas", "apertura"] },
         { section: "dock", group: "Apps", label: "Drag to reorder", description: "Slide an icon along the Dock to move it.", path: "iris.dock.reorder", tune: true, kind: "switch", fallback: true, keywords: ["drag", "drop", "move", "reorder", "rearrange", "position", "arrastrar", "mover", "reordenar", "posición"] },
         { section: "motion", group: "Motion", label: "Reduce motion", description: "Surfaces appear in place.", path: "iris.appearance.motion", invert: true, kind: "switch", fallback: true, keywords: ["animations", "animation", "animate", "still", "accessibility", "vestibular", "animaciones", "movimiento", "reducir"] },
-        { section: "appearance", group: "Glyph effect", label: "Glyphs under the pointer", description: "Pictures and covers come apart into glyphs where you point.", path: "appearance.imageDust", visibleWhen: "iris.appearance.motion", kind: "switch", fallback: true, keywords: ["glyph", "mouse", "pointer", "cursor", "effect", "efecto", "ratón", "puntero", "disintegration", "dust", "dissolve", "disintegrate", "fragment", "particles", "grain", "hover", "cover", "artwork", "polvo", "desintegración", "desintegrar", "fragmentación", "partículas", "portada", "tapa"] },
-        { section: "appearance", group: "Glyph effect", label: "Made of", description: "What a picture comes apart into.", path: "appearance.glyph.hand", visibleWhen: "appearance.imageDust", kind: "choice", fallback: "auto", choices: [{label:"Automatic",value:"auto",glyph:"auto_awesome",detail:"Each desktop keeps its own."},{label:"Letters",value:"type",glyph:"text_fields",detail:"Fine type that swirls with the light."},{label:"Dashes",value:"dash",glyph:"drag_handle",detail:"Short lines woven into the picture."},{label:"Discs",value:"coin",glyph:"circle",detail:"Round dots that take the theme's tones."},{label:"Tiles",value:"tile",glyph:"grid_view",detail:"Small squares sized by the light."},{label:"Dust",value:"dust",glyph:"grain",detail:"Loose grains, the quietest of them."}], keywords: ["glyph", "letters", "dots", "dashes", "tiles", "dust", "letras", "puntos", "líneas", "polvo"] },
-        { section: "appearance", group: "Glyph effect", label: "Reach", description: "How far the glyphs spread from the pointer.", path: "appearance.glyph.reach", visibleWhen: "appearance.imageDust", kind: "range", fallback: 1, min: 0.4, max: 1.6, step: 0.1, scale: 100, unit: " %", tune: true },
+        { section: "appearance", group: "Glyph effect", label: "Glyphs under the pointer", description: "Pictures and covers come apart into glyphs where you point.", path: "appearance.imageDust", restorable: true, visibleWhen: "iris.appearance.motion", kind: "switch", fallback: true, keywords: ["glyph", "mouse", "pointer", "cursor", "effect", "efecto", "ratón", "puntero", "disintegration", "dust", "dissolve", "disintegrate", "fragment", "particles", "grain", "hover", "cover", "artwork", "polvo", "desintegración", "desintegrar", "fragmentación", "partículas", "portada", "tapa"] },
+        { section: "appearance", group: "Glyph effect", label: "Made of", description: "Move the pointer over the picture to try it.", path: "appearance.glyph.hand", restorable: true, visibleWhen: "appearance.imageDust", kind: "choice", fallback: "auto", choices: root.glyphHands, keywords: ["glyph", "letters", "dots", "dashes", "tiles", "dust", "letras", "puntos", "líneas", "polvo"] },
+        { section: "appearance", group: "Glyph effect", label: "Reach", path: "appearance.glyph.reach", visibleWhen: "appearance.imageDust", kind: "range", fallback: 1, min: 0.4, max: 1.6, step: 0.1, scale: 100, unit: " %", restorable: true },
+        { section: "appearance", group: "Glyph effect", label: "Intensity", path: "appearance.glyph.intensity", visibleWhen: "appearance.imageDust", kind: "range", fallback: 1, min: 0.2, max: 1.4, step: 0.05, scale: 100, unit: " %", restorable: true },
+        { section: "appearance", group: "Glyph effect", label: "Size", path: "appearance.glyph.size", visibleWhen: "appearance.imageDust", kind: "range", fallback: 1, min: 0.6, max: 2, step: 0.05, scale: 100, unit: " %", restorable: true },
+        { section: "appearance", group: "Glyph effect", label: "Trail", path: "appearance.glyph.trail", visibleWhen: "appearance.imageDust", kind: "range", fallback: 1, min: 0.35, max: 2, step: 0.05, scale: 100, unit: " %", restorable: true },
+        ...root.glyphSurfaces,
         { section: "desktop", group: "Widgets", label: "Desktop widgets", shelf: false, description: "Turning this off also unloads their data providers.", path: "iris.modules.desktopWidgets", kind: "switch", fallback:true },
         { section: "desktop", group: "Overview backdrop", label: "Wallpaper behind the overview", description: "Shown around workspaces when the overview is open.", path: "background.backdrop.enable", kind: "switch", fallback:true },
         { section: "desktop", group: "Overview backdrop", label: "Same wallpaper as the desktop", tune: true, description: "Off keeps a wallpaper of its own.", path: "background.backdrop.useMainWallpaper", kind: "switch", fallback: true },
@@ -1736,7 +1775,7 @@ QtObject {
         { section: "desktop", group: "Live wallpapers", label: "Pause", tune: true, description: "A hidden wallpaper stops decoding and keeps its frame.", path: "background.videoPause", kind: "choice", fallback: "covered", choices: [{label:"Never",value:"never",glyph:"play_arrow"},{label:"Behind fullscreen",value:"fullscreen",glyph:"fullscreen"},{label:"When covered",value:"covered",glyph:"view_column"}] },
         { tune: true, section: "desktop", group: "Live wallpapers", label: "Pause on battery", description: "Live wallpapers hold still while unplugged, to save charge.", path: "background.pauseAnimationOnBattery", kind: "switch", fallback: true },
         { tune: true, section: "desktop", group: "Live wallpapers", label: "Animate on the lock screen", description: "Plays on the lock screen too, blurred or not.", path: "lock.enableAnimation", kind: "switch", fallback: false },
-        { section: "desktop", group: "Glyph art", label: "Draw the wallpaper as glyphs", description: "Pictures, GIFs and videos are redrawn as glowing characters.", path: "background.effects.glyphs.enable", kind: "switch", fallback: false, keywords: ["ascii", "glyph", "afterglyph", "characters", "text art", "terminal", "retro", "crt", "matrix", "caracteres", "letras"] },
+        { section: "desktop", group: "Glyph art", label: "Glyph wallpaper", path: "background.effects.glyphs.enable", restorable: true, kind: "switch", fallback: false, keywords: ["ascii", "glyph", "breeze", "brisa", "premium", "particles", "partículas", "glifos", "afterglyph", "characters", "text art", "terminal", "retro", "crt", "matrix", "caracteres", "letras"] },
         { section: "notifications", group: "Banners", label: "Notification banners", description: "New notifications show for a moment on screen.", path: "iris.modules.notificationPopup", kind: "switch", fallback:true },
         { section: "notifications", group: "Banners", label: "Position", description: "From the Island, or floating in a corner.", path: "iris.notifications.position", visibleWhen: "iris.modules.notificationPopup", kind: "choice", fallback: "island",
             choices: [{label:"Island",value:"island",glyph:"pill",detail:"Out of the Island, on whichever edge it lives."},{label:"Top left",value:"topLeft",glyph:"north_west"},{label:"Top center",value:"topCenter",glyph:"north"},{label:"Top right",value:"topRight",glyph:"north_east"},{label:"Bottom left",value:"bottomLeft",glyph:"south_west"},{label:"Bottom center",value:"bottomCenter",glyph:"south"},{label:"Bottom right",value:"bottomRight",glyph:"south_east"}],
@@ -2321,7 +2360,7 @@ QtObject {
         "Faces": "font_download", "Feedback": "campaign", "Floating": "flight",
         "Focus": "dock_to_left", "Frame": "crop_free", "Frame response": "graphic_eq", "Frame music": "border_outer", "Edge wave": "waves", "Frame finish": "flare", "Prefixes": "keyboard_command_key", "Name song": "music_cast", "System readings": "monitor_heart", "Fullscreen": "fullscreen", "Game mode": "sports_esports",
         "Glass": "blur_on", "Highlight": "highlight", "Icons": "emoji_symbols", "Interaction": "ads_click", "Joining": "join_inner",
-        "Language": "language", "Layout": "view_quilt", "Tabs": "tab", "Title bars": "web_asset", "Effects": "auto_fix_high", "App rules": "app_registration", "Hot corners": "pip_exit", "Colour": "hdr_on", "Workspaces": "view_carousel", "Light": "light_mode", "Live wallpapers": "motion_photos_on", "Glyph art": "grid_on",
+        "Language": "language", "Layout": "view_quilt", "Tabs": "tab", "Title bars": "web_asset", "Effects": "auto_fix_high", "App rules": "app_registration", "Hot corners": "pip_exit", "Colour": "hdr_on", "Workspaces": "view_carousel", "Light": "light_mode", "Live wallpapers": "motion_photos_on", "Glyph art": "grid_on", "Glyph effect": "grain", "Pointer surfaces": "touch_app",
         "Desktop menu": "menu_open", "Look": "imagesearch_roller", "Design": "design_services", "Material": "layers", "Colour theme": "palette", "Signal": "radio_button_checked", "Day and night": "routine", "Scheme": "contrast", "Dark look": "dark_mode", "Ink look": "ink_pen", "Light look": "light_mode", "Menus": "menu", "Motion": "animation", "New iNiR": "rocket_launch",
         "Night Light": "nightlight", "Notifications": "notifications", "Now playing": "music_note", "On the contour": "border_outer",
         "Opening bodies": "open_in_full", "Overview backdrop": "grid_view", "Pages": "view_carousel", 
@@ -2565,7 +2604,7 @@ QtObject {
             ],
             appearance: [
                 // The three picks that change everything at once, one short row: a preset, the Design, the look's dialect.
-                { title: "Whole look", glyph: "auto_awesome_mosaic", groups: ["Presets", "Design", "Look", "Glyph effect"] },
+                { title: "Whole look", glyph: "auto_awesome_mosaic", groups: ["Presets", "Design", "Look", "Glyph effect", "Pointer surfaces"] },
                 { title: "Colour", glyph: "palette", groups: ["Scheme", "Accent", "Highlight", "Intensity", "Signal", "Colour theme", "Day and night", "App colours", "Wallpaper tint", "Dark look", "Ink look", "Light look"] },
                 { title: "Material", glyph: "layers", groups: ["Material", "Glass", "Texture", "Light", "Edges"] },
                 { title: "Shape and type", glyph: "rounded_corner", groups: ["Shape", "Frame", "Text", "Faces", "Icons"] },
@@ -2578,7 +2617,7 @@ QtObject {
         general: ["Every day", "Language & time", "Apps & login", "Shell", "Settings window"],
         appearance: ["Presets", "Scheme", "Accent", "Highlight", "Intensity", "Signal", "Look", "Colour theme", "Day and night", "App colours", "Wallpaper tint",
             "Dark look", "Ink look", "Light look", "Design", "Material", "Glass", "Texture", "Light", "Edges", "Shape",
-            "Frame", "Text", "Faces", "Icons", "Menus", "Badges", "Glyph effect", "Customize", "Previews", "Adaptive"],
+            "Frame", "Text", "Faces", "Icons", "Menus", "Badges", "Glyph effect", "Pointer surfaces", "Customize", "Previews", "Adaptive"],
         bar: ["Design and modes", "Face", "Notch", "Layout", "Shape", "At rest", "Resting Island", "Bar", "Pages", "Desktop page", "Player page", "Interaction", "Visibility", "Live activities", "Notices", "Connections"],
         // In the order of its bands: the bubbles beside the Island, what every bubble shares, each bubble, their cards.
         bubbles: [].concat(...root.groupBands.bubbles.map(band => band.groups)),

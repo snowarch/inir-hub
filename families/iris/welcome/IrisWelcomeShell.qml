@@ -25,6 +25,7 @@ Item {
         motionSurface: "settings"
     }
     GlyphField {
+        surface: "settings"
         active: IrisStyle.motionEnabled
         paper: IrisStyle.light
         anchors.fill: parent

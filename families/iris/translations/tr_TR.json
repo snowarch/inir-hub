@@ -1,4 +1,10 @@
 {
+  "Glyph wallpaper": "Glif duvar kâğıdı",
+  "Breeze": "Esinti",
+  "A slow current lifts glyphs from the wallpaper, even when the pointer rests.": "İşaretçi dururken bile hafif bir esinti glifleri duvar kâğıdından kaldırır.",
+  "Use the pointer’s pattern.": "İşaretçinin desenini kullan.",
+  "Move the pointer over the picture to try it.": "Denemek için işaretçiyi resmin üzerinde gezdir.",
+  "Pointer surfaces": "İşaretçi efektinin uygulandığı yüzeyler",
   "Computer": "Bilgisayar",
   "Customize dashboard": "Panoyu özelleştir",
   "Set up weather": "Hava durumunu ayarla",

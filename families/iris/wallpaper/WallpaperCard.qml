@@ -82,6 +82,7 @@ ClippingRectangle {
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(240); easing.type: IrisStyle.feedbackEasing } }
     }
     GlyphField {
+        surface: "gallery"
         anchors.fill: parent
         source: keen.status === Image.Ready ? keen : root.local ? cached : preview
         active: IrisStyle.motionEnabled && root.entry !== null && !(root.playing && root.video)

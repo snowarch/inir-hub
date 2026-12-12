@@ -74,6 +74,7 @@ Item {
         }
     }
     GlyphField {
+        surface: "artwork"
         anchors.fill: parent
         source: root.melting ? leaving.item : cover
         radius: root.radius
@@ -100,6 +101,7 @@ Item {
         anchors.fill: parent
         active: root.visible && root.missing && root.fullMark
         sourceComponent: IrisLight {
+            surface: "artwork"
             glyph: "music_note"
             paper: root.paper
         }

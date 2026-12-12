@@ -6,6 +6,7 @@ import qs.modules.iris.prism.core
 IrisLight {
     property bool night: false
     property bool bare: false
+    surface: "settings"
     paper: PrismTheme.light && !night
     responsive: bare
     apart: bare ? 0.76 : 0.8

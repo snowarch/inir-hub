@@ -28,6 +28,7 @@ Item {
         }
     }
     GlyphField {
+        surface: "settings"
         anchors.fill: parent
         source: sourceImage
         tracker: root.tracker

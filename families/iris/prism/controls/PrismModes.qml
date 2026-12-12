@@ -8,6 +8,7 @@ import qs.modules.iris.style
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.fx
 import "../../settings/IrisSketches.js" as Sketches
+import "root:modules/common/glyph/GlyphArt.js" as Glyphs
 
 // A few choices as cards: each shows what it does (the screen with the thing in its place, the path it moves along, the
 // design's panes) in its own dark well, its name under it. The chosen one takes the accent's wash and its check.
@@ -23,6 +24,9 @@ Column {
 
     // The key these choices set: a place, an edge or a movement is drawn as what it does.
     property string path: ""
+    readonly property bool pointer: root.path === "appearance.glyph.hand"
+    readonly property bool patterns: root.pointer || root.path === "background.effects.glyphs.pattern"
+    readonly property bool renderers: root.path === "background.effects.glyphs.mode"
     readonly property url wallpaper: Wallpapers.stillUrlFor(String(Wallpapers.effectiveWallpaperPath ?? ""))
     function placeOf(choice: var): var { return (choice.sketch?.length ?? 0) > 0 ? null : Sketches.scene(root.path, choice.value) }
     function pathOf(choice: var): var {
@@ -34,14 +38,14 @@ Column {
 
     readonly property real gap: PrismTheme.dp(10)
     readonly property real inset: PrismTheme.dp(5)
-    readonly property real aspect: root.wide ? 0.34 : 0.62
-    readonly property real least: root.wide ? PrismTheme.dp(176) : PrismTheme.dp(112)
+    readonly property real aspect: root.renderers ? 0.52 : root.patterns ? (root.across < 6 ? 0.36 : 0.52) : root.wide ? 0.34 : 0.62
+    readonly property real least: root.patterns ? PrismTheme.dp(108) * IrisStyle.typeScale : root.wide ? PrismTheme.dp(176) : PrismTheme.dp(112)
     readonly property real most: root.wide ? PrismTheme.dp(250) : PrismTheme.dp(168)
     property real named: PrismTheme.dp(16)
     readonly property int fit: Math.max(1, Math.floor((root.width + root.gap) / (root.least + root.gap)))
     readonly property int across: Math.max(1, Math.ceil(root.choices.length / Math.ceil(root.choices.length / root.fit)))
     readonly property real filled: Math.floor((root.width - root.gap * (root.across - 1)) / root.across)
-    readonly property real cardWidth: root.choices.length > root.across ? root.filled : Math.min(root.most, root.filled)
+    readonly property real cardWidth: root.renderers || root.patterns || root.choices.length > root.across ? root.filled : Math.min(root.most, root.filled)
     readonly property int chosen: root.choices.findIndex(choice => JSON.stringify(choice.value) === JSON.stringify(root.current))
     readonly property int shown: root.pointed >= 0 ? root.pointed : root.chosen
 
@@ -51,16 +55,49 @@ Column {
         cards.itemAt(to)?.forceActiveFocus()
     }
 
-    // All hands sample the same still. Keep the lit marks when there is no wallpaper.
+    // One still for all six swatches. A video uses its published poster, never another decoder.
     Image {
         id: sample
         visible: false
         width: Math.max(1, root.cardWidth - 2 * root.inset)
         height: Math.round(width * root.aspect)
-        source: root.path === "appearance.glyph.hand" && root.visible ? root.wallpaper : ""
-        sourceSize.width: PrismTheme.dp(420)
+        source: (root.patterns || root.renderers) && root.visible ? root.wallpaper : ""
+        sourceSize.width: PrismTheme.dp(root.pointer ? 960 : 480)
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
+    }
+
+    ShaderEffectSource {
+        id: swatch
+        visible: false
+        sourceItem: root.patterns && sample.status === Image.Ready ? sample : null
+        smooth: true
+        mipmap: true
+    }
+    Loader {
+        width: root.width
+        active: root.pointer && root.visible
+        visible: active
+        height: active ? Math.min(PrismTheme.dp(156), Math.round(width * 0.28)) : 0
+        sourceComponent: ClippingRectangle {
+            radius: PrismTheme.cardRadius
+            color: PrismTheme.night
+            Item {
+                id: scene
+                anchors.fill: parent
+                PrismFlow { anchors.fill: parent; visible: still.status !== Image.Ready; tint: "blue"; seed: 0.57 }
+                Image { id: still; anchors.fill: parent; source: sample.source; sourceSize: sample.sourceSize; asynchronous: true; fillMode: Image.PreserveAspectCrop }
+            }
+            GlyphField {
+                anchors.fill: parent
+                source: scene
+                surface: "preview"
+                active: PrismTheme.motion
+                tint: PrismTheme.accent
+                warmth: IrisStyle.secondaryAccent
+                hand: root.current === "auto" ? Glyph.familyHand : String(root.current ?? "")
+            }
+        }
     }
 
     Grid {
@@ -179,11 +216,31 @@ Column {
                     }
                     Loader {
                         anchors.fill: parent
-                        active: sample.status === Image.Ready
-                        sourceComponent: GlyphHand {
-                            source: sample
-                            value: card.modelData.value
-                            tint: PrismTheme.accent
+                        active: root.patterns && sample.status === Image.Ready
+                        sourceComponent: GlyphBreeze {
+                            picture: swatch
+                            specimen: true
+                            accent: PrismTheme.accent
+                            hand: card.modelData.value === "auto" ? (root.pointer ? Glyph.familyHand : Glyph.hand) : card.modelData.value
+                            scaleFactor: 1.48
+                            strength: 1.15
+                        }
+                    }
+                    Loader {
+                        anchors.fill: parent
+                        active: root.renderers && sample.status === Image.Ready
+                        sourceComponent: GlyphArt {
+                            readonly property var options: Config.options.background.effects.glyphs
+                            picture: sample
+                            live: card.awake && PrismTheme.motion
+                            cached: true
+                            frameLimit: 20
+                            defaultHand: Glyph.hand
+                            breeze: card.modelData.value === "breeze" ? options : null
+                            source: breeze || options.source === "wallpaper" ? "picture" : options.source
+                            word: options.word
+                            theme: [PrismTheme.night, PrismTheme.accent, PrismTheme.paper, IrisStyle.secondaryAccent]
+                            settings: Glyphs.settings(key => options[key] ?? Glyphs.wallpaperFallback(Glyphs.option(key)))
                         }
                     }
                     Loader {
@@ -211,12 +268,12 @@ Column {
                     id: words
                     x: PrismTheme.dp(11)
                     y: well.y + well.height + PrismTheme.dp(8)
-                    width: card.width - x - (tick.visible ? PrismTheme.dp(30) : PrismTheme.dp(9))
+                    width: card.width - x - (tick.visible && !root.patterns ? PrismTheme.dp(30) : PrismTheme.dp(9))
                     text: Translation.tr(String(card.modelData.label ?? ""))
                     color: card.chosen || card.awake ? PrismTheme.ink : PrismTheme.ink2
                     font.pixelSize: PrismTheme.small
                     font.weight: Font.DemiBold
-                    wrapMode: Text.WordWrap
+                    wrapMode: root.patterns ? Text.Wrap : Text.WordWrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
                     onImplicitHeightChanged: root.named = Math.max(root.named, words.implicitHeight)
@@ -225,7 +282,7 @@ Column {
                     id: tick
                     visible: card.chosen
                     x: card.width - width - PrismTheme.dp(9)
-                    y: words.y + Math.round((Math.min(words.height, PrismTheme.dp(16)) - height) / 2)
+                    y: root.patterns ? well.y + PrismTheme.dp(4) : words.y + Math.round((Math.min(words.height, PrismTheme.dp(16)) - height) / 2)
                     width: PrismTheme.dp(17)
                     height: width
                     radius: width / 2

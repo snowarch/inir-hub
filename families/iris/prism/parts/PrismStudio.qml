@@ -62,6 +62,7 @@ Item {
             ragged: 0.2
         }
         GlyphField {
+            surface: "settings"
             anchors.fill: desk
             source: leaving
             tracker: poster

@@ -1,4 +1,10 @@
 {
+  "Glyph wallpaper": "グリフの壁紙",
+  "Breeze": "そよ風",
+  "A slow current lifts glyphs from the wallpaper, even when the pointer rests.": "ポインターが静止していても、そよ風が壁紙からグリフを舞い上げます。",
+  "Use the pointer’s pattern.": "ポインターと同じ模様を使います。",
+  "Move the pointer over the picture to try it.": "画像の上でポインターを動かしてみてください。",
+  "Pointer surfaces": "ポインター効果の適用先",
   "Computer": "コンピューター",
   "Customize dashboard": "ダッシュボードをカスタマイズ",
   "Set up weather": "天気を設定",
