@@ -25,3 +25,12 @@ WDisplayPage 1.0 WDisplayPage.qml
 WWindowsPage 1.0 WWindowsPage.qml
 WDevicesPage 1.0 WDevicesPage.qml
 WTodayPage 1.0 WTodayPage.qml
+WAppColorsPage 1.0 WAppColorsPage.qml
+WColorsPage 1.0 WColorsPage.qml
+WFontsPage 1.0 WFontsPage.qml
+WNetworkPage 1.0 WNetworkPage.qml
+WNotificationsPage 1.0 WNotificationsPage.qml
+WPowerPage 1.0 WPowerPage.qml
+WSoundPage 1.0 WSoundPage.qml
+WStartPage 1.0 WStartPage.qml
+WTimePage 1.0 WTimePage.qml

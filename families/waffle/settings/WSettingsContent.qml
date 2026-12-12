@@ -964,6 +964,7 @@ Item {
                             spacing: Lattice.space3
                             LText { text: Translation.tr("Themes"); strong: true; Accessible.role: Accessible.Heading }
                             WThemeRow {}
+                            WLookCard { mode: false }
                         }
                     }
 

@@ -30,3 +30,8 @@ WAppRulesCard 1.0 WAppRulesCard.qml
 WCompositorGroup 1.0 WCompositorGroup.qml
 NavigationEntry 1.0 NavigationEntry.qml
 WHero 1.0 WHero.qml
+WSettingsDrawn 1.0 WSettingsDrawn.qml
+WDrawnChoices 1.0 WDrawnChoices.qml
+WDrawnPane 1.0 WDrawnPane.qml
+WDrawnWindows 1.0 WDrawnWindows.qml
+WLookCard 1.0 WLookCard.qml

@@ -3,10 +3,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import Quickshell.Widgets
+import qs.services
+import qs.modules.common.glyph
 import qs.modules.nihil.style
 
 // A choice of looks, each drawn as what it gives instead of named in a list: `art` "glass" lays a pane of every material
-// over the wallpaper, "pattern" paints every pattern. The arrows walk them, as in any of the family's choices.
+// over the wallpaper, "pattern" paints every pattern, "hand" takes the wallpaper apart with every glyph. The arrows walk them, as in any of the family's choices.
 Item {
     id: root
 
@@ -156,10 +158,31 @@ Item {
                     color: NihilStyle.inset
                     Loader {
                         anchors.fill: parent
-                        sourceComponent: root.art === "pattern" ? patternArt : glassArt
+                        sourceComponent: ({ pattern: patternArt, hand: handArt })[root.art] ?? glassArt
                     }
                     Component { id: glassArt; Glass { material: NihilStyle.indexFor(choice.modelData.value) } }
                     Component { id: patternArt; NPattern { pattern: Number(choice.modelData.value); glow: 1.2 } }
+                    Component {
+                        id: handArt
+                        Item {
+                            Image {
+                                id: whole
+                                anchors.fill: parent
+                                visible: false
+                                source: Wallpapers.effectiveWallpaperUrl
+                                sourceSize.width: 420
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                                retainWhileLoading: true
+                            }
+                            GlyphHand {
+                                anchors.fill: parent
+                                source: whole
+                                value: String(choice.modelData.value)
+                                tint: NihilStyle.accent
+                            }
+                        }
+                    }
                 }
                 // What is chosen wears the accent, as a segment does.
                 Rectangle {

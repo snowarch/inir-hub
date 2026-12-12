@@ -145,7 +145,7 @@ Item {
 
     implicitHeight: Math.max(root._item ? Looks.settings.cardItemMinHeight
         : root.description ? Lattice.s(69) : Looks.settings.cardMinHeight,
-        contentRow.implicitHeight + (root._item ? Lattice.space5 : Lattice.space7))
+        contentRow.implicitHeight + (root._item && !contentRow.stacked ? Lattice.space5 : Lattice.space7))
 
     Rectangle {
         id: background

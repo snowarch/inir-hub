@@ -31,6 +31,7 @@ AuroraStyleEditor 1.0 AuroraStyleEditor.qml
 LiquidStyleEditor 1.0 LiquidStyleEditor.qml
 BackgroundConfig 1.0 BackgroundConfig.qml
 GlyphArtSettings 1.0 GlyphArtSettings.qml
+GlyphHandPicker 1.0 GlyphHandPicker.qml
 BarConfig 1.0 BarConfig.qml
 CheatsheetConfig 1.0 CheatsheetConfig.qml
 CustomThemeEditor 1.0 CustomThemeEditor.qml

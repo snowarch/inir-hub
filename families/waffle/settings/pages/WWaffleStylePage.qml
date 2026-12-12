@@ -53,9 +53,9 @@ WSettingsPage {
             onSelected: newValue => NiriKeybinds.setAltTabSource(newValue)
         }
 
-        WSettingsDropdown {
+        WSettingsDrawn {
             label: Translation.tr("Style")
-            icon: "image"
+            art: "switcher"
             description: Translation.tr("Visual layout of the window switcher")
             currentValue: Config.options?.waffles?.altSwitcher?.preset ?? "thumbnails"
             options: [
@@ -183,9 +183,9 @@ WSettingsPage {
             description: root.disabledModuleDescription(Translation.tr("Task View"))
         }
         
-        WSettingsDropdown {
+        WSettingsDrawn {
             label: Translation.tr("View mode")
-            icon: "task-view-dark"
+            art: "desktops"
             description: Translation.tr("Carousel shows desktops equally. Centered highlights the active one.")
             currentValue: Config.options?.waffles?.taskView?.mode ?? "centered"
             options: [

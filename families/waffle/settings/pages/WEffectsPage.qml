@@ -27,6 +27,39 @@ WSettingsPage {
     ]
 
     WSettingsCard {
+        title: Translation.tr("Glyph effect")
+        icon: "sparkle"
+        WSettingsSwitch {
+            label: Translation.tr("Glyphs under the pointer")
+            description: Translation.tr("Pictures and covers come apart into glyphs where you point.")
+            icon: "sparkle"
+            checked: Config.options?.appearance?.imageDust ?? true
+            onToggled: checked => Config.setNestedValue("appearance.imageDust", checked)
+        }
+        WSettingsDrawn {
+            visible: Config.options?.appearance?.imageDust ?? true
+            label: Translation.tr("Made of")
+            description: Translation.tr("What a picture comes apart into.")
+            art: "glyph"
+            currentValue: Config.options?.appearance?.glyph?.hand ?? "auto"
+            options: Glyph.choices.map(choice => ({ displayName: choice.name, value: choice.value }))
+            onSelected: value => Config.setNestedValue("appearance.glyph.hand", value)
+        }
+        WSettingsSpinBox {
+            visible: Config.options?.appearance?.imageDust ?? true
+            label: Translation.tr("Reach")
+            description: Translation.tr("How far the glyphs spread from the pointer.")
+            icon: "options"
+            from: 40
+            to: 160
+            stepSize: 10
+            suffix: " %"
+            value: Math.round((Config.options?.appearance?.glyph?.reach ?? 1) * 100)
+            onValueChanged: if (value !== Math.round((Config.options?.appearance?.glyph?.reach ?? 1) * 100)) Config.setNestedValue("appearance.glyph.reach", value / 100)
+        }
+    }
+
+    WSettingsCard {
         title: Translation.tr("Blur and glass")
         icon: "options"
         WSettingsDropdown {
@@ -110,39 +143,6 @@ WSettingsPage {
             icon: "alert"
             checked: Config.options?.performance?.memoryWarningNotification ?? false
             onToggled: checked => Config.setNestedValue("performance.memoryWarningNotification", checked)
-        }
-    }
-
-    WSettingsCard {
-        title: Translation.tr("Glyphs")
-        icon: "sparkle"
-        WSettingsSwitch {
-            label: Translation.tr("Glyphs under the pointer")
-            description: Translation.tr("Pictures and covers come apart into glyphs where you point.")
-            icon: "sparkle"
-            checked: Config.options?.appearance?.imageDust ?? true
-            onToggled: checked => Config.setNestedValue("appearance.imageDust", checked)
-        }
-        WSettingsDropdown {
-            visible: Config.options?.appearance?.imageDust ?? true
-            label: Translation.tr("Made of")
-            description: Translation.tr("What a picture comes apart into.")
-            icon: "apps"
-            currentValue: Config.options?.appearance?.glyph?.hand ?? "auto"
-            options: Glyph.choices.map(choice => ({ displayName: choice.name, value: choice.value }))
-            onSelected: value => Config.setNestedValue("appearance.glyph.hand", value)
-        }
-        WSettingsSpinBox {
-            visible: Config.options?.appearance?.imageDust ?? true
-            label: Translation.tr("Reach")
-            description: Translation.tr("How far the glyphs spread from the pointer.")
-            icon: "options"
-            from: 40
-            to: 160
-            stepSize: 10
-            suffix: " %"
-            value: Math.round((Config.options?.appearance?.glyph?.reach ?? 1) * 100)
-            onValueChanged: if (value !== Math.round((Config.options?.appearance?.glyph?.reach ?? 1) * 100)) Config.setNestedValue("appearance.glyph.reach", value / 100)
         }
     }
 }

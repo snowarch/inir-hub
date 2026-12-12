@@ -53,47 +53,7 @@ WSettingsPage {
         }
     }
 
-    WSettingsCard {
-        title: Translation.tr("Material and accent")
-        icon: "paint-bucket"
-        WSettingsRow {
-            label: Translation.tr("Material")
-            description: Lattice.inheritedGlass ? Translation.tr("Take style from Material") : ""
-            control: Component {
-                LSegmented {
-                    options: [
-                        { value: "mica", label: "Mica" },
-                        { value: "acrylic", label: "Acrylic" },
-                        { value: "solid", label: Translation.tr("Solid") }
-                    ]
-                    current: Lattice.material
-                    enabled: !Lattice.inheritedGlass
-                    onPicked: value => Config.setNestedValue("waffles.theming.material", value)
-                }
-            }
-        }
-        WSettingsDropdown {
-            label: Translation.tr("Accent")
-            icon: "color"
-            currentValue: Lattice.accentSource
-            options: [
-                { value: "wallpaper", displayName: Translation.tr("Theme palette") },
-                { value: "syrup", displayName: "Syrup" },
-                { value: "custom", displayName: Translation.tr("Custom") }
-            ]
-            onSelected: value => Config.setNestedValue("waffles.theming.accent", value)
-        }
-        WSettingsTextField {
-            visible: Lattice.accentSource === "custom"
-            label: Translation.tr("Accent color")
-            icon: "eyedropper"
-            text: Config.options?.waffles?.theming?.customAccent ?? "#0078D4"
-            onEditingFinished: value => {
-                if (/^#[0-9a-fA-F]{6}$/.test(value.trim()))
-                    Config.setNestedValue("waffles.theming.customAccent", value.trim())
-            }
-        }
-    }
+    WLookCard {}
 
     // Global Style card
     WSettingsCard {
@@ -172,28 +132,8 @@ WSettingsPage {
 
     // Appearance card
     WSettingsCard {
-        title: Translation.tr("Appearance")
-        icon: "weather-moon"
-
-        WSettingsDropdown {
-            label: Translation.tr("Mode")
-            icon: "weather-moon"
-            description: Translation.tr("Light or dark color scheme")
-            currentValue: Appearance.m3colors.darkmode ? "dark" : "light"
-            options: [
-                {
-                    value: "light",
-                    displayName: Translation.tr("Light mode")
-                },
-                {
-                    value: "dark",
-                    displayName: Translation.tr("Dark mode")
-                }
-            ]
-            onSelected: newValue => {
-                MaterialThemeLoader.setDarkMode(newValue === "dark");
-            }
-        }
+        title: Translation.tr("Palette")
+        icon: "dark-theme"
 
         WSettingsDropdown {
             label: Translation.tr("Palette type")
