@@ -5,8 +5,8 @@ import qs.modules.iris.prism.core
 import qs.modules.iris.prism.fx
 import qs.modules.iris.prism.controls
 
-// A page's head (B · Carpeta's page card): the page's art across the top in the desktop's colours, turned per page so
-// neighbours never lead with one colour; on its calm floor the page's name, large, and at the right the machine's own
+// A page's head (B · Carpeta's page card): the page's own mark drawn large in light at the right, off the sheet's edge,
+// so each page opens on its own picture (Home keeps the painted flow); on its calm floor the page's name, large, and at the right the machine's own
 // fact when the page has one (the charge, what the screen can). Under the art what the page is for, and only what acts
 // on the whole page (Restore defaults while something differs from iNiR's, the page's own key). A long name in a long
 // language shrinks to the art's width; it is never cut. A search has no art: its words alone.
@@ -17,6 +17,7 @@ Item {
     // Where the page lives: its caption in the sidebar.
     property string eyebrow: ""
     property string tint: "grey"
+    property string glyph: ""
     property int turn: 0
     // The machine's own fact: { say, label }, or null.
     property var fact: null
@@ -27,6 +28,8 @@ Item {
     // [{ id, glyph, text }]: the page's own keys, white.
     property var actions: []
     property bool restorable: false
+    // Over the light the way back stands on smoke, so it reads whatever the drawing does behind it.
+    readonly property string wayBack: PrismTheme.light ? "accent" : "dark"
     signal action(string id)
     signal restore()
     signal pictureAsked()
@@ -39,11 +42,35 @@ Item {
     readonly property bool keysUnder: keysProbe.implicitWidth > root.width * 0.4
     implicitHeight: root.plain ? plainWords.implicitHeight : root.artHeight
 
-    PrismFlow {
+    Item {
         id: art
         visible: !root.plain
         width: root.width
         height: root.artHeight
+    }
+    Loader {
+        anchors.fill: art
+        active: !root.plain
+        sourceComponent: root.person || root.glyph.length === 0 ? flowArt : lightArt
+    }
+    HoverHandler { id: over; enabled: !root.plain && !root.person }
+    Component {
+        id: lightArt
+        PrismLight {
+            glyph: root.glyph
+            radius: PrismTheme.cardRadius
+            seed: 0.13 + (root.turn * 0.618034) % 1
+            // Large enough to run off the sheet's top and foot; a machine's fact at the right takes the light inward.
+            reach: 1.46
+            centre: Qt.point(root.told ? 0.6 : 0.8, 0.58)
+            turn: [-0.12, 0.08, -0.05, 0.13][root.turn % 4]
+            calmLeft: 0.5
+            awake: over.hovered
+            touched: over.hovered
+            pointer: Qt.point(over.point.position.x / Math.max(1, width), over.point.position.y / Math.max(1, height))
+        }
+    }
+    Component { id: flowArt; PrismFlow {
         radius: PrismTheme.cardRadius
         tint: root.tint
         turn: root.turn
@@ -51,13 +78,13 @@ Item {
         // The light gathers high at the right and dies before the words at the foot; where it gathers and how wide it
         // runs walk a little from page to page (golden steps), so each page opens on its own composition.
         readonly property real walk: (root.turn * 0.618034) % 1
-        centre: Qt.point(0.64 + 0.24 * art.walk, 0.08 + 0.3 * ((root.turn * 0.381966 + 0.4) % 1))
+        centre: Qt.point(0.64 + 0.24 * walk, 0.08 + 0.3 * ((root.turn * 0.381966 + 0.4) % 1))
         thickness: 0.4 + 0.2 * ((root.turn * 0.7548) % 1)
         fade: 0.5
         // The left third stays calm: where the page lives and its name read on the plain ground.
         side: 0.38
         strength: PrismTheme.light ? 0.8 : 1
-    }
+    } }
     PrismText {
         visible: !root.plain && root.eyebrow.length > 0
         x: root.pad
@@ -190,7 +217,7 @@ Item {
         enabled: false
         Accessible.ignored: true
         spacing: PrismTheme.dp(8)
-        PrismPill { visible: root.restorable; tone: "accent"; glyph: "restart_alt"; text: Translation.tr("Restore defaults") }
+        PrismPill { visible: root.restorable; tone: root.wayBack; glyph: "restart_alt"; text: Translation.tr("Restore defaults") }
         Repeater {
             model: root.actions
             delegate: PrismPill { required property var modelData; tone: "art"; glyph: String(modelData.glyph ?? ""); text: Translation.tr(String(modelData.text ?? "")) }
@@ -202,7 +229,7 @@ Item {
             spacing: PrismTheme.dp(8)
             PrismPill {
                 visible: root.restorable
-                tone: "accent"
+                tone: root.wayBack
                 glyph: "restart_alt"
                 text: Translation.tr("Restore defaults")
                 onClicked: root.restore()

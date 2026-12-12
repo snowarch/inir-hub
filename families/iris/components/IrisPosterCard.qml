@@ -46,12 +46,13 @@ MouseArea {
         Image {
             anchors.fill: parent
             source: card.backdrop
-            sourceSize: card.calm > 0 ? Qt.size(2, 2) : Qt.size(Math.ceil(card.width / 64) * 128, 0)
+            sourceSize: Qt.size(Math.ceil(card.width / 64) * 128, 0)
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             smooth: true
             retainWhileLoading: true
         }
+        Rectangle { anchors.fill: parent; visible: card.calm > 0; color: Qt.rgba(0.02, 0.02, 0.028, card.calm) }
         PosterShade { id: shade; anchors.fill: parent }
 
         Item {

@@ -155,6 +155,7 @@ ColumnLayout {
                             choices: IrisOptions.choicesOf(line.spec)
                             current: line.value
                             wide: line.spec.wide === true
+                            path: String(line.spec.path ?? "")
                             onPicked: value => root.commit(line.spec, value)
                         }
                     }

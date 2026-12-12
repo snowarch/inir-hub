@@ -138,6 +138,8 @@ Singleton {
     // Art stays dark in every scheme, like a record sleeve: the hero, the player, the glass card.
     readonly property color night: "#08080a" // iris-literal: the refraction's black, the same in every scheme
     readonly property color paper: "#ffffff" // iris-literal: light on the art, the same in every scheme
+    // The accent on the night: a light scheme's deep accent, lifted until it glows there.
+    readonly property color glow: root.light ? IrisStyle.oklch(0.74, Math.min(root.chromaOf(root.accent), 0.15), IrisStyle.oklchHue(root.accent)) : root.accent
     // The numbers on a scene's parts and their name chip: smoke over the art, the same in every scheme (Options+).
     readonly property color spot: Qt.rgba(0.03, 0.03, 0.04, 0.72) // iris-literal: a disc over the scene, readable on light and dark art
     // A sheet over a picture (the profile, the player): the picture blurred through black smoke that holds white words.

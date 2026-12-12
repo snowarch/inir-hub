@@ -171,7 +171,7 @@ Item {
                 anchors.verticalCenter: label.verticalCenter
                 text: "check"
                 iconSize: PrismTheme.dp(17)
-                color: PrismTheme.accent
+                color: PrismTheme.glow
             }
             PrismText {
                 anchors.top: label.bottom

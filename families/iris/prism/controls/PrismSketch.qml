@@ -3,13 +3,11 @@ import qs.modules.iris.prism.core
 import qs.modules.iris.style
 
 // A Settings design drawn small, as its panes stand: blocks in the box's own units (0..1), each a tone of ink, the
-// accent or the spectrum. `lit` draws it on the solid card of the chosen design.
+// accent or the spectrum. Cards draw it on the night, in paper ink; `on` marks a block that lies on an accent one.
 Item {
     id: root
     property var shapes: []
-    property bool lit: false
-    property bool awake: true
-    readonly property color ink: root.lit ? PrismTheme.inkSolid : PrismTheme.ink
+    property color ink: PrismTheme.paper
 
     Repeater {
         model: root.shapes
@@ -22,10 +20,10 @@ Item {
             height: Math.max(1, Math.round(block.modelData.h * root.height))
             radius: Math.min(Math.min(width, height) / 2, (block.modelData.r ?? 0) * root.width)
             readonly property string tone: String(block.modelData.tone ?? "")
-            color: root.awake && block.tone === "accent" ? (root.lit ? PrismTheme.accentSolid : PrismTheme.accent)
-                : root.awake && block.tone === "spectrum" ? "transparent"
-                : Qt.alpha(root.ink, block.tone.length > 0 ? 0.55 : block.modelData.a ?? 0.2)
-            gradient: root.awake && block.tone === "spectrum" ? spectrum : null
+            color: block.tone === "accent" ? Qt.alpha(PrismTheme.glow, block.modelData.a ?? 1)
+                : block.tone === "spectrum" ? "transparent"
+                : Qt.alpha(block.modelData.on ? PrismTheme.night : root.ink, block.modelData.a ?? 0.2)
+            gradient: block.tone === "spectrum" ? spectrum : null
             Behavior on color { ColorAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic } }
         }
     }

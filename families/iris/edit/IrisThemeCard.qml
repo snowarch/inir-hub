@@ -32,6 +32,9 @@ MouseArea {
         return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b > 0.55
     }
     readonly property color ink: card.lightPlate ? "#16161a" : "#f4f4f6" // iris-literal: ink over the theme this card shows, not the worn one
+    // Wide enough, the look stands on its own desktop beside its name; a small card keeps the two letters.
+    readonly property bool staged: card.width > card.height * 2.4
+    readonly property real words: card.width - 2 * card.pad - (card.staged ? stage.width + Math.round(8 * card.d) : 0)
     readonly property real pad: Math.round(Math.max(13 * card.d, Math.min(20, card.height * 0.1)))
 
     implicitHeight: Math.round(Math.max(132 * card.d, width * 0.66))
@@ -57,6 +60,19 @@ MouseArea {
         color: card.look.surface
 
         Loader {
+            id: stage
+            active: card.staged
+            anchors { top: parent.top; right: parent.right; bottom: parent.bottom; margins: Math.round(8 * card.d) }
+            width: Math.round(Math.min(height * 1.78, plate.width * 0.6))
+            sourceComponent: IrisThemeStage {
+                look: card.look
+                screen: card.screen
+                radius: Math.max(0, plate.radius - Math.round(8 * card.d))
+            }
+        }
+
+        Loader {
+            z: -1
             anchors.fill: parent
             active: card.look.glass
             sourceComponent: Item {
@@ -75,6 +91,7 @@ MouseArea {
 
         Text {
             id: letters
+            visible: !card.staged
             readonly property int size: Math.round(Math.min(plate.height * 0.86, plate.width * 0.5))
             x: Math.round(plate.width - implicitWidth * 0.9)
             y: Math.round(plate.height - baselineOffset + letters.size * 0.05)
@@ -108,11 +125,11 @@ MouseArea {
         id: name
         x: card.pad
         y: card.pad - Math.round(2 * card.d)
-        width: card.width - 2 * card.pad - (tools.visible ? tools.width : 24 * card.d)
+        width: card.words - (card.staged ? 0 : tools.visible ? tools.width : 24 * card.d)
         text: card.theme.name
         color: card.ink
         font.family: card.look.titleFont
-        font.pixelSize: Math.round(Math.max(16 * card.d, Math.min(23, card.height * 0.115)))
+        font.pixelSize: Math.round(card.staged ? Math.min(32, card.height * 0.16) : Math.max(16 * card.d, Math.min(23, card.height * 0.115)))
         font.weight: Font.DemiBold
         elide: Text.ElideRight
     }
@@ -120,7 +137,7 @@ MouseArea {
         anchors.left: name.left
         anchors.top: name.bottom
         anchors.topMargin: Math.round(2 * card.d)
-        width: card.width - 2 * card.pad
+        width: card.words
         text: [card.look.glass ? Translation.tr("Glass") : Translation.tr("Solid"),
             card.s < 0.75 ? Translation.tr("Sharp") : card.s > 1.15 ? Translation.tr("Round") : Translation.tr("Soft"),
             String(card.look.titleFont).split(",")[0].replace(/ (Nerd Font( Mono| Propo)?|NF|NFM|NFP)$/, "")].join(" · ")
@@ -149,8 +166,7 @@ MouseArea {
     }
 
     MaterialSymbol {
-        anchors.right: parent.right
-        anchors.rightMargin: card.pad
+        x: card.staged ? card.pad + card.words - width : parent.width - width - card.pad
         anchors.verticalCenter: name.verticalCenter
         visible: card.current && !tools.visible
         text: "check"
@@ -159,9 +175,8 @@ MouseArea {
     }
     Row {
         id: tools
-        anchors.right: parent.right
-        anchors.rightMargin: Math.round(6 * card.d)
-        anchors.verticalCenter: name.verticalCenter
+        x: card.staged ? card.pad + card.words - width : parent.width - width - Math.round(6 * card.d)
+        y: card.staged ? parent.height - height - card.pad + Math.round(6 * card.d) : Math.round(name.y + (name.height - height) / 2)
         spacing: Math.round(2 * card.d)
         visible: card.shareable && card.containsMouse
         IrisIconButton { materialIcon: "ios_share"; Accessible.name: Translation.tr("Copy to share"); onClicked: card.shareRequested() }

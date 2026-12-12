@@ -16,7 +16,7 @@ Column {
 
     IrisThemeCard {
         width: root.width
-        height: PrismTheme.dp(136)
+        height: PrismTheme.dp(212)
         theme: root.shown
         settingsHistory: true
         lit: true

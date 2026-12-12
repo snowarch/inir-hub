@@ -533,6 +533,7 @@ Item {
                     person: root.home
                     eyebrow: root.home ? root.machine : Translation.tr(String(root.page.group ?? ""))
                     tint: String(root.page.tint ?? "grey")
+                    glyph: String(root.page.glyph ?? "")
                     turn: PrismModel.index(root.pageId)
                     // Battery's lead says the charge itself: the head does not say it again.
                     fact: root.home || root.pageId === "battery" ? null : root.fact
@@ -605,6 +606,7 @@ Item {
                     width: root.measure
                     eyebrow: Translation.tr(String(root.page.group ?? ""))
                     tint: String(root.page.tint ?? "grey")
+                    glyph: String(root.page.glyph ?? "")
                     turn: PrismModel.index(root.pageId)
                     title: Translation.tr(root.page.name)
                     line: Translation.tr(String(root.page.subtitle ?? ""))

@@ -533,6 +533,7 @@ Item {
             choices: root.choices
             current: root.value
             wide: root.spec.wide === true
+            path: String(root.spec.path ?? "")
             onPicked: value => PrismModel.write(root.row, value)
         }
     }

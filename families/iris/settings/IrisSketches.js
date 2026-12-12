@@ -76,3 +76,77 @@ function barArrangement(zones) {
         { x: 0, y: 0, w: 1, h: 0.34, a: 0.2 }
     ].concat(zone(zones[0] ?? [], 0.025, 1), zone(centre, 0.5 - span / 2, 1), zone(zones[2] ?? [], 0.975, -1))
 }
+
+// Where a thing lands on the screen, drawn on it: the Dock or the Island on an edge, a notice in a corner, how a picture
+// fills. Null when the choice is not a place.
+const spot = {
+    top: [0.5, 0], topCenter: [0.5, 0], bottom: [0.5, 1], bottomCenter: [0.5, 1], left: [0, 0.5], right: [1, 0.5],
+    topLeft: [0, 0], topRight: [1, 0], bottomLeft: [0, 1], bottomRight: [1, 1], island: [0.5, 0]
+}
+function at(where, w, h, edge) {
+    const p = spot[where]
+    return { x: edge + p[0] * (1 - w - 2 * edge), y: edge * 1.6 + p[1] * (1 - h - 3.2 * edge), w: w, h: h }
+}
+function along(where, long, thick, edge) {
+    return where === "left" || where === "right" ? at(where, thick * 0.62, long * 1.15, edge) : at(where, long, thick, edge)
+}
+function rounded(shape, r, rest) { return Object.assign(shape, { r: r }, rest) }
+
+function scene(path, value) {
+    value = String(value)
+    const pill = rounded(along("top", 0.2, 0.09, 0.035), 0.5, { a: 0.5 })
+    if (path === "iris.dock.position") {
+        const where = value === "auto" ? "bottom" : value
+        if (!spot[where]) return null
+        const dock = rounded(along(where, 0.46, 0.15, 0.035), 0.06, { tone: "accent" })
+        const upright = where === "left" || where === "right"
+        const apps = [0, 1, 2, 3].map(i => upright
+            ? { x: dock.x + dock.w * 0.24, y: dock.y + dock.h * (0.1 + i * 0.215), w: dock.w * 0.52, h: dock.h * 0.14, r: 0.02, a: 0.9, on: true }
+            : { x: dock.x + dock.w * (0.08 + i * 0.225), y: dock.y + dock.h * 0.24, w: dock.w * 0.14, h: dock.h * 0.52, r: 0.02, a: 0.9, on: true })
+        return (value === "auto" ? [pill] : []).concat([dock], apps)
+    }
+    if (path === "iris.bar.position" && spot[value]) return [rounded(along(value, 0.34, 0.13, 0.035), 0.5, { tone: "accent" })]
+    if (path === "iris.notifications.position" && spot[value]) {
+        if (value === "island") return [rounded({ x: 0.27, y: 0.056, w: 0.46, h: 0.3 }, 0.06, { tone: "accent" }),
+            { x: 0.32, y: 0.12, w: 0.09, h: 0.17, r: 0.03, a: 0.9, on: true }, { x: 0.45, y: 0.14, w: 0.2, h: 0.045, r: 0.02, a: 0.9, on: true }, { x: 0.45, y: 0.225, w: 0.14, h: 0.04, r: 0.02, a: 0.55, on: true }]
+        const card = rounded(at(value, 0.38, 0.26, 0.045), 0.04, { tone: "accent" })
+        return [pill, card, { x: card.x + 0.035, y: card.y + 0.055, w: 0.07, h: 0.14, r: 0.02, a: 0.9, on: true },
+            { x: card.x + 0.13, y: card.y + 0.07, w: 0.18, h: 0.045, r: 0.02, a: 0.9, on: true }, { x: card.x + 0.13, y: card.y + 0.15, w: 0.12, h: 0.04, r: 0.02, a: 0.55, on: true }]
+    }
+    if (path === "iris.orbit.hotCornerAt") {
+        const where = value === "auto" ? "topLeft" : value
+        if (!spot[where]) return null
+        const p = spot[where]
+        return [0.44, 0.22].map((w, i) => ({ x: p[0] - w / 2, y: p[1] - w * 0.83, w: w, h: w * 1.66, r: 0.5, tone: "accent", a: i ? 1 : 0.4 }))
+    }
+    if (path === "background.transition.direction" && spot[value]) {
+        const side = value === "left" ? { x: 0, y: 0, w: 0.44, h: 1 } : value === "right" ? { x: 0.56, y: 0, w: 0.44, h: 1 }
+            : value === "top" ? { x: 0, y: 0, w: 1, h: 0.44 } : { x: 0, y: 0.56, w: 1, h: 0.44 }
+        return [Object.assign(side, { tone: "accent", a: 0.86 })]
+    }
+    return null
+}
+
+// A step in time as a path: 0..1 across, 0..1 up (a spring passes 1 and comes back).
+function bezierPath(c) {
+    const out = []
+    for (let i = 0; i <= 40; i++) {
+        const t = i / 40, u = 1 - t
+        out.push({ x: 3 * u * u * t * c[0] + 3 * u * t * t * c[2] + t * t * t, y: 3 * u * u * t * c[1] + 3 * u * t * t * c[3] + t * t * t })
+    }
+    return out
+}
+function springPath(response, bounce, longest) {
+    const zeta = Math.max(0.2, 1 - bounce), omega = 2 * Math.PI / (response * 0.62)
+    const out = []
+    for (let i = 0; i <= 60; i++) {
+        const t = i / 60 * longest
+        let y
+        if (zeta < 1) {
+            const damped = omega * Math.sqrt(1 - zeta * zeta)
+            y = 1 - Math.exp(-zeta * omega * t) * (Math.cos(damped * t) + zeta * omega / damped * Math.sin(damped * t))
+        } else y = 1 - Math.exp(-omega * t) * (1 + omega * t)
+        out.push({ x: t / longest, y: y })
+    }
+    return out
+}

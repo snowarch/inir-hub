@@ -10,30 +10,35 @@ IrisPosterCard {
     property color tint: IrisStyle.identityOf("gray")
     property string picture: ""
 
-    calm: 0.6
+    calm: 0.42
     restGlyph: card.chosen ? "check" : "add"
     Accessible.name: card.title
 
     IrisImage {
         id: shot
         readonly property real ratio: shot.implicitHeight > 0 ? shot.implicitWidth / shot.implicitHeight : 1
-        width: Math.round(Math.min(card.artWidth - 2 * card.pad, card.artHeight * 1.2 * shot.ratio))
+        width: Math.round(Math.min(card.artWidth - 2.4 * card.pad, (card.artHeight - 1.2 * card.pad) * shot.ratio))
         height: Math.round(width / shot.ratio)
         x: Math.round((card.artWidth - width) / 2)
-        y: Math.max(card.pad, Math.round((card.artHeight - height) / 2))
+        y: Math.round((card.artHeight - 1.2 * card.pad - height) / 2)
         decodeWidth: card.artWidth
         decodeHeight: card.artWidth
         source: card.picture
         fillMode: Image.PreserveAspectFit
         visible: shot.painted
     }
-    MaterialSymbol {
-        visible: !shot.painted
-        x: Math.round(card.artWidth - width * 0.86)
-        y: Math.round(card.artHeight - height * 0.84)
-        text: card.glyph
-        fill: 1
-        iconSize: Math.round(84 * card.d)
-        color: card.tint
+    Loader {
+        anchors.fill: parent
+        active: !shot.painted
+        sourceComponent: LitGlyph {
+            glyph: card.glyph
+            ground: "transparent"
+            tint: IrisStyle.accent
+            warmth: IrisStyle.secondaryAccent
+            centre: Qt.point(0.5, 0.46)
+            reach: 0.92
+            awake: card.hot || card.chosen
+            motion: IrisStyle.motionEnabled
+        }
     }
 }

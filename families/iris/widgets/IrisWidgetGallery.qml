@@ -67,8 +67,8 @@ ColumnLayout {
     Grid {
         id: grid
         Layout.fillWidth: true
-        spacing: Math.round(8 * root.d)
-        columns: Math.max(2, Math.floor((width + spacing) / (Math.round(150 * root.d) + spacing)))
+        spacing: Math.round(10 * root.d)
+        columns: Math.max(2, Math.floor((width + spacing) / (Math.round(200 * root.d) + spacing)))
 
         Repeater {
             model: root.entries
@@ -77,7 +77,7 @@ ColumnLayout {
                 id: entry
                 required property var modelData
                 width: Math.floor((grid.width - grid.spacing * (grid.columns - 1)) / grid.columns)
-                height: Math.round(128 * root.d)
+                height: Math.round(width * 0.74)
                 title: entry.modelData.label
                 glyph: entry.modelData.glyph
                 tint: entry.modelData.tint
