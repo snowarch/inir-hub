@@ -25,8 +25,21 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: root.checked ? PrismTheme.accent : area.containsMouse ? PrismTheme.keyHover(PrismTheme.track) : PrismTheme.track
+        color: area.containsMouse ? PrismTheme.keyHover(PrismTheme.track) : PrismTheme.track
         Behavior on color { ColorAnimation { duration: PrismTheme.ms(180); easing.type: Easing.OutCubic } }
+    }
+    // On, the accent comes up out of the track toward the knob.
+    Rectangle {
+        anchors.fill: parent
+        radius: height / 2
+        opacity: root.checked ? 1 : 0
+        visible: opacity > 0
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: PrismTheme.accentDeep }
+            GradientStop { position: 0.72; color: PrismTheme.accent }
+        }
+        Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic } }
     }
     Rectangle {
         id: knob

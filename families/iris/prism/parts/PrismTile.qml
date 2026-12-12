@@ -28,10 +28,21 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: PrismTheme.dp(16)
-        // On, the tile lifts a little under its accent disc; no outline, its fill alone sets it off.
-        color: press.pressed ? PrismTheme.fillPress : press.containsMouse || root.on ? PrismTheme.fillHover : PrismTheme.fill
+        color: press.pressed ? PrismTheme.fillPress : press.containsMouse ? PrismTheme.fillHover : PrismTheme.fill
         scale: press.pressed ? 0.97 : 1
         Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
+    }
+    // On, its disc lights the tile round it.
+    PrismFade {
+        anchors.fill: parent
+        radius: PrismTheme.dp(16)
+        tone: PrismTheme.washNear(PrismTheme.accent)
+        far: 0
+        opacity: root.on ? 1 : 0
+        visible: opacity > 0
+        scale: press.pressed ? 0.97 : 1
+        Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic } }
         Behavior on scale { NumberAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
     }
     Rectangle {

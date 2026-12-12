@@ -98,7 +98,12 @@ Item {
         width: Math.max(track.height, cap.x - track.x + cap.width / 2)
         height: track.height
         radius: height / 2
-        color: PrismTheme.accent
+        // The light gathers toward the knob.
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: PrismTheme.accentDeep }
+            GradientStop { position: 1; color: PrismTheme.accent }
+        }
     }
     Rectangle {
         readonly property real share: root.to > root.from ? (root.home - root.from) / (root.to - root.from) : 0

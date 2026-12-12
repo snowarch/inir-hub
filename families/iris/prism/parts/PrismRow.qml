@@ -144,7 +144,7 @@ Item {
     // Hover is a quiet rounded plate in Prism's own fill that stands a little past the row's sides, on the line alone (a
     // gallery or chips under it stay clear); the card's padding holds it. A row just found flashes the plate in the
     // accent. The row never clips: only what is laid out under the line does (`fold`).
-    Rectangle {
+    PrismFade {
         id: plate
         x: -PrismTheme.dp(10)
         y: PrismTheme.dp(3)
@@ -153,14 +153,14 @@ Item {
         radius: PrismTheme.dp(14)
         border.width: placeArea.activeFocus ? 1 : 0
         border.color: PrismTheme.navVoice
-        color: root.flash ? Qt.alpha(PrismTheme.accent, 0.16) : PrismTheme.fill // iris-literal: the found row's flash
+        tone: root.flash ? PrismTheme.washNear(PrismTheme.accent) : PrismTheme.fillHover
+        far: 0
         // A view drawn under its name (the keyboard) is the thing itself: a plate over the name alone read as a stray bar.
         // A group's own control under its head is the thing itself too: no plate over it.
         // Only the line lights it: a pointer resting on the gallery under the name is on the gallery, not the row.
         opacity: root.flash || placeArea.activeFocus || (lineHover.hovered && root.below !== "view" && !root.headless) ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(root.flash ? 120 : root.hovered ? 140 : 420); easing.type: Easing.OutCubic } }
-        Behavior on color { ColorAnimation { duration: PrismTheme.ms(420); easing.type: Easing.OutCubic } }
     }
 
     Item {

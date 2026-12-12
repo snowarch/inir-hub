@@ -96,13 +96,13 @@ Item {
             readonly property bool current: !PrismState.searching && PrismState.page === "general"
             width: head.width
             height: PrismTheme.dp(52)
-            Rectangle {
+            PrismFade {
                 anchors.fill: parent
                 radius: PrismTheme.dp(12)
-                color: youArea.pressed ? PrismTheme.fillPress : you.current ? PrismTheme.navPlate : youArea.containsMouse ? PrismTheme.fillHover : "transparent"
+                tone: youArea.pressed ? PrismTheme.fillPress : you.current ? PrismTheme.washNear(PrismTheme.navHue)
+                    : youArea.containsMouse ? PrismTheme.fillHover : Qt.alpha(PrismTheme.fillHover, 0)
                 border.width: youArea.activeFocus ? 1 : 0
                 border.color: PrismTheme.navVoice
-                Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
             }
             PrismAvatar {
                 id: face
@@ -169,7 +169,7 @@ Item {
 
         // The open page's plate, one for the list: it slides from the page left to the page opened and follows its line
         // while the parts above it fold, instead of one plate fading out as another fades in.
-        Rectangle {
+        PrismFade {
             id: selection
             readonly property Item at: root.opened && root.opened.current ? root.opened : null
             property Item held: null
@@ -184,7 +184,7 @@ Item {
             width: column.width
             height: selection.held?.line?.height ?? 0
             radius: PrismTheme.dp(10)
-            color: PrismTheme.wash(selection.held?.line?.tone ?? PrismTheme.accent)
+            tone: PrismTheme.washNear(selection.held?.line?.tone ?? PrismTheme.accent)
             opacity: selection.shown ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
             Behavior on y {
@@ -280,15 +280,14 @@ Item {
                                             readonly property bool changed: root.changedAt[PrismState.page + "|" + part.modelData] === true
                                             width: partList.width
                                             height: Math.max(PrismTheme.dp(28), partName.implicitHeight + PrismTheme.dp(10))
-                                            Rectangle {
+                                            PrismFade {
                                                 x: PrismTheme.dp(32)
                                                 width: parent.width - x
                                                 height: parent.height
                                                 radius: PrismTheme.dp(8)
-                                                color: partArea.pressed ? PrismTheme.fillPress : partArea.containsMouse ? PrismTheme.fillHover : "transparent"
+                                                tone: partArea.pressed ? PrismTheme.fillPress : partArea.containsMouse ? PrismTheme.fillHover : Qt.alpha(PrismTheme.fillHover, 0)
                                                 border.width: partArea.activeFocus ? 1 : 0
                                                 border.color: PrismTheme.navVoice
-                                                Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
                                             }
                                             Rectangle {
                                                 x: PrismTheme.dp(18)

@@ -465,6 +465,17 @@ Item {
             onPickGroup: title => root.markGroup(title)
         }
 
+        // The page head's light, behind the page and the side column; it rides up with the page.
+        Item {
+            id: stage
+            visible: centre.visible
+            anchors.left: sidebar.right
+            anchors.right: parent.right
+            y: -centre.contentY
+            height: parent.height
+            opacity: root.enter
+        }
+
         Loader {
             id: aside
             x: body.width - root.asideBase
@@ -529,10 +540,12 @@ Item {
                 PrismPageHead {
                     id: pageHead
                     width: content.width
+                    stage: stage
+                    stageX: content.x
+                    stageY: content.y
                     plain: PrismState.searching
                     person: root.home
                     eyebrow: root.home ? root.machine : Translation.tr(String(root.page.group ?? ""))
-                    tint: String(root.page.tint ?? "grey")
                     glyph: String(root.page.glyph ?? "")
                     turn: PrismModel.index(root.pageId)
                     // Battery's lead says the charge itself: the head does not say it again.
@@ -601,12 +614,13 @@ Item {
                 id: hostedBox
                 PrismPageHead {
                     id: hostedHead
-                    keysOver: true
+                    stage: hostedBox
+                    stageX: x
+                    stageY: y
                     x: Math.round((hostedBox.width - root.measure) / 2)
                     y: PrismTheme.dp(24)
                     width: root.measure
                     eyebrow: Translation.tr(String(root.page.group ?? ""))
-                    tint: String(root.page.tint ?? "grey")
                     glyph: String(root.page.glyph ?? "")
                     turn: PrismModel.index(root.pageId)
                     title: Translation.tr(root.page.name)
@@ -668,10 +682,8 @@ Item {
             readonly property bool overRows: !chrome.plain && chrome.artBottom < chrome.y + chrome.height + PrismTheme.dp(8)
             readonly property bool bare: chrome.plain || chrome.overRows
             anchors.right: parent.right
-            anchors.rightMargin: chrome.bare ? PrismTheme.dp(14)
-                : Math.round((centre.width - root.measure) / 2) + PrismTheme.dp(14)
-            Behavior on anchors.rightMargin { enabled: !chrome.plain; NumberAnimation { duration: PrismTheme.ms(200); easing.type: Easing.OutCubic } }
-            y: chrome.plain ? PrismTheme.dp(14) : Math.max(PrismTheme.dp(14), content.y + PrismTheme.dp(14) - centre.contentY)
+            anchors.rightMargin: PrismTheme.dp(14)
+            y: PrismTheme.dp(14)
             z: 5
             spacing: PrismTheme.dp(2)
             PrismRound {

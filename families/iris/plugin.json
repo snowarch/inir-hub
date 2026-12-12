@@ -6,7 +6,7 @@
   "tagline": "Island, pieces and a Dock on any edge.",
   "icon": "visibility",
   "art": "iris",
-  "glyph": "type",
+  "glyph": "dust",
   "version": "2.33.172",
   "provides": "modules/iris",
   "wears": ["iris.appearance.design"],

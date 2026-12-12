@@ -24,3 +24,4 @@ PrismPresets 1.0 PrismPresets.qml
 PrismFonts 1.0 PrismFonts.qml
 PrismModes 1.0 PrismModes.qml
 PrismPath 1.0 PrismPath.qml
+PrismFade 1.0 PrismFade.qml

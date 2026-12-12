@@ -87,8 +87,20 @@ Column {
                 Rectangle {
                     anchors.fill: parent
                     radius: PrismTheme.dp(15)
-                    color: card.chosen ? PrismTheme.thread(PrismTheme.accent) : area.pressed ? PrismTheme.fillPress : card.awake ? PrismTheme.fillHover : PrismTheme.fill
+                    color: area.pressed ? PrismTheme.fillPress : card.awake ? PrismTheme.fillHover : PrismTheme.fill
                     Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+                }
+                // Chosen, the accent rises from the card's foot, where its name stands.
+                Rectangle {
+                    anchors.fill: parent
+                    radius: PrismTheme.dp(15)
+                    opacity: card.chosen ? 1 : 0
+                    visible: opacity > 0
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: PrismTheme.wash(PrismTheme.accent) }
+                        GradientStop { position: 1; color: Qt.alpha(PrismTheme.accent, 0.46) } // iris-literal: the chosen card's foot
+                    }
+                    Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(200); easing.type: Easing.OutCubic } }
                 }
                 // The picture's own well, the night in every scheme as the screen it stands for.
                 ClippingRectangle {

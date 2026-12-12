@@ -22,13 +22,11 @@ Item {
     readonly property bool pointed: area.containsMouse || (tail.item?.pointed ?? false)
     readonly property bool engaged: root.pointed || area.activeFocus || (tail.item?.focused ?? false)
 
-    Rectangle {
+    PrismFade {
         anchors.fill: parent
-        radius: PrismTheme.dp(10)
-        color: area.pressed ? PrismTheme.fillPress : root.engaged && !root.current ? PrismTheme.fillHover : "transparent"
+        tone: area.pressed ? PrismTheme.fillPress : root.engaged && !root.current ? PrismTheme.fillHover : Qt.alpha(PrismTheme.fillHover, 0)
         border.width: area.activeFocus ? 1 : 0
         border.color: root.voice
-        Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
     }
     onCurrentChanged: if (root.current && PrismTheme.motion) pop.restart()
     IrisSquircle {

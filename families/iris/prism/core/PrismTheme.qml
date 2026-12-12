@@ -122,8 +122,12 @@ Singleton {
         }
         return root.ink
     }
+    // Where a level or a switch's light begins: the accent sunk into its track.
+    readonly property color accentDeep: ColorUtils.applyAlpha(root.accent, root.light ? 0.4 : 0.3) // iris-literal: the accent before it is lit
     readonly property color accentPlate: root.wash(root.accent)
-    function wash(hue: color): color { return ColorUtils.applyAlpha(hue, root.light ? 0.13 : 0.16) } // iris-literal: a hue's quiet plate, Prism's own wash
+    function wash(hue: color): color { return ColorUtils.applyAlpha(hue, root.light ? 0.13 : 0.16) }
+    // The near end of a wash that fades along its line (PrismFade).
+    function washNear(hue: color): color { return ColorUtils.applyAlpha(hue, root.light ? 0.2 : 0.34) } // iris-literal: a hue's quiet plate, Prism's own wash
     function thread(hue: color): color { return ColorUtils.applyAlpha(hue, 0.32) } // iris-literal: a hue's guide line, Prism's own
     function inkOf(hue: color): color {
         const c = Qt.color(hue)

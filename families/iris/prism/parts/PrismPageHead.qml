@@ -5,21 +5,22 @@ import qs.modules.iris.prism.core
 import qs.modules.iris.prism.fx
 import qs.modules.iris.prism.controls
 
-// A page's head (B · Carpeta's page card): the page's own mark drawn large in light at the right, off the sheet's edge,
-// so each page opens on its own picture (Home keeps the painted flow); on its calm floor the page's name, large, and at the right the machine's own
-// fact when the page has one (the charge, what the screen can). Under the art what the page is for, and only what acts
-// on the whole page (Restore defaults while something differs from iNiR's, the page's own key). A long name in a long
-// language shrinks to the art's width; it is never cut. A search has no art: its words alone.
+// A page's head: the page's own mark as a body of light over the page itself, no sheet round it. It stands at the
+// right, runs past the head's foot and dies there, and its far side comes apart in points (Home is the iris itself). On the calm left the page's name, large, and what the page is for; at the right the machine's own fact when
+// the page has one, and what acts on the whole page. A long name in a long language shrinks to the width; it is never
+// cut. A search has no art: its words alone.
 Item {
     id: root
     property string title: ""
     property string line: ""
     // Where the page lives: its caption in the sidebar.
     property string eyebrow: ""
-    property string tint: "grey"
     property string glyph: ""
-    // The window's own keys stand over the right end: the drawing keeps clear of them.
-    property bool keysOver: false
+    // The room behind the page the light is drawn in, wider than the column: it runs on under the window's keys and the
+    // side column instead of ending at an edge. `stageX`, `stageY`: where this head stands in it.
+    property Item stage: root
+    property real stageX: 0
+    property real stageY: 0
     property int turn: 0
     // The machine's own fact: { say, label }, or null.
     property var fact: null
@@ -36,9 +37,8 @@ Item {
     signal restore()
     signal pictureAsked()
 
-    readonly property real pad: PrismTheme.dp(24)
-    // Tall enough for the name to stand on the art's floor, no taller: the page's first setting stays in the first half.
-    readonly property real artHeight: root.plain ? 0 : Math.max(PrismTheme.dp(168), words.implicitHeight + PrismTheme.dp(72))
+    // Tall enough for the light to be read, no taller: the page's first setting stays in the first half.
+    readonly property real artHeight: root.plain ? 0 : Math.max(PrismTheme.dp(184), words.implicitHeight + PrismTheme.dp(64))
     readonly property bool told: root.fact !== null && String(root.fact?.say ?? "").length > 0
     // The page's keys stand at the right while they leave the name room; more of them go under what the page is for.
     readonly property bool keysUnder: keysProbe.implicitWidth > root.width * 0.4
@@ -46,65 +46,55 @@ Item {
 
     Item {
         id: art
-        visible: !root.plain
-        width: root.width
-        height: root.artHeight
+        parent: root.stage
+        visible: !root.plain && root.visible
+        opacity: root.opacity
+        // The column's centre where the drawing stands, as a share of the stage.
+        readonly property real at: (root.stageX + root.width * (root.person ? 0.66 : root.told ? 0.68 : 0.78)) / Math.max(1, art.width)
+        width: root.stage?.width ?? 0
+        height: root.stageY + root.artHeight + PrismTheme.dp(110)
+        Loader {
+            anchors.fill: parent
+            active: !root.plain
+            sourceComponent: lightArt
+        }
     }
-    Loader {
-        anchors.fill: art
-        active: !root.plain
-        sourceComponent: root.person || root.glyph.length === 0 ? flowArt : lightArt
-    }
-    HoverHandler { id: over; enabled: !root.plain && !root.person }
+    HoverHandler { id: over; enabled: !root.plain }
     Component {
         id: lightArt
         PrismLight {
-            glyph: root.glyph
-            radius: PrismTheme.cardRadius
+            // Home is the iris itself: a whole ring, larger than the head, rising behind what the person has.
+            tracker: root
+            glyph: root.person || root.glyph.length === 0 ? "circle" : root.glyph
+            bare: true
             seed: 0.13 + (root.turn * 0.618034) % 1
-            // Large enough to run off the sheet's top and foot; a machine's fact at the right takes the light inward.
-            reach: 1.46
-            centre: Qt.point(root.told ? 0.6 : root.keysOver ? 0.7 : 0.8, 0.58)
-            turn: [-0.12, 0.08, -0.05, 0.13][root.turn % 4]
-            calmLeft: 0.5
+            reach: root.person ? 1.5 : 0.96
+            centre: Qt.point(art.at, root.person ? 0.8 : 0.46)
+            turn: root.person ? 2.2 : [-0.12, 0.08, -0.05, 0.13][root.turn % 4]
+            way: root.person ? -42 : [-28, -12, -36, 8][root.turn % 4]
+            calmLeft: 0.34
+            calmFoot: 0.5
             awake: over.hovered
         }
     }
-    Component { id: flowArt; PrismFlow {
-        radius: PrismTheme.cardRadius
-        tint: root.tint
-        turn: root.turn
-        seed: 0.11 + root.turn * 0.37
-        // The light gathers high at the right and dies before the words at the foot; where it gathers and how wide it
-        // runs walk a little from page to page (golden steps), so each page opens on its own composition.
-        readonly property real walk: (root.turn * 0.618034) % 1
-        centre: Qt.point(0.64 + 0.24 * walk, 0.08 + 0.3 * ((root.turn * 0.381966 + 0.4) % 1))
-        thickness: 0.4 + 0.2 * ((root.turn * 0.7548) % 1)
-        fade: 0.5
-        // The left third stays calm: where the page lives and its name read on the plain ground.
-        side: 0.38
-        strength: PrismTheme.light ? 0.8 : 1
-    } }
     PrismText {
         visible: !root.plain && root.eyebrow.length > 0
-        x: root.pad
-        y: PrismTheme.dp(20)
-        width: root.width * 0.38 - root.pad
+        width: root.width * 0.5
+        anchors.bottom: words.top
+        anchors.bottomMargin: PrismTheme.dp(6)
         text: root.eyebrow
         elide: Text.ElideRight
-        color: PrismTheme.ink
-        font.pixelSize: PrismTheme.small
+        color: PrismTheme.accentInk
+        font.pixelSize: PrismTheme.body
         font.weight: Font.DemiBold
-        font.letterSpacing: PrismTheme.small * 0.04
     }
     // On the art's calm floor: the name, large, and what the page is for under it.
     Column {
         id: words
         visible: !root.plain
-        x: root.pad
-        anchors.bottom: art.bottom
-        anchors.bottomMargin: PrismTheme.dp(20)
-        width: root.width - 2 * root.pad - (side.width > 0 ? side.width + PrismTheme.dp(24) : 0)
+        anchors.bottom: root.bottom
+        anchors.bottomMargin: PrismTheme.dp(8)
+        width: root.width - (side.width > 0 ? side.width + PrismTheme.dp(24) : 0)
         spacing: PrismTheme.dp(4)
         Row {
             width: parent.width
@@ -140,15 +130,15 @@ Item {
             }
             PrismText {
                 width: parent.width - (avatar.visible ? avatar.width + parent.spacing : 0)
-                height: Math.round(PrismTheme.display * 1.2)
+                height: Math.round(PrismTheme.poster * 1.16)
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.title
-                font.pixelSize: PrismTheme.display
+                font.pixelSize: PrismTheme.poster
                 font.weight: Font.Bold
-                font.letterSpacing: -PrismTheme.display * 0.02
+                font.letterSpacing: -PrismTheme.poster * 0.028
                 // A long word in a long language takes a smaller size, never an ellipsis.
                 fontSizeMode: Text.HorizontalFit
-                minimumPixelSize: Math.round(PrismTheme.display * 0.55)
+                minimumPixelSize: Math.round(PrismTheme.poster * 0.5)
                 elide: Text.ElideNone
             }
         }
@@ -169,10 +159,9 @@ Item {
     Column {
         id: side
         visible: !root.plain && (root.told || !root.keysUnder && keysProbe.implicitWidth > 0)
-        anchors.right: art.right
-        anchors.rightMargin: root.pad
-        anchors.bottom: art.bottom
-        anchors.bottomMargin: PrismTheme.dp(20)
+        anchors.right: root.right
+        anchors.bottom: root.bottom
+        anchors.bottomMargin: PrismTheme.dp(8)
         // The fact's words measured apart from the lines that show them: those take this column's width, so their own
         // implicit width looped back into it.
         width: visible ? Math.min(root.width * 0.4, Math.max(root.keysUnder ? 0 : keysProbe.implicitWidth,
