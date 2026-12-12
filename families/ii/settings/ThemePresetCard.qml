@@ -4,6 +4,7 @@ import Quickshell.Widgets
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.common.glyph
 
 Item {
     id: root
@@ -48,7 +49,7 @@ Item {
     }
 
     implicitHeight: 36 + (root.pictured ? root.pictureHeight + 6 : 0)
-    activeFocusOnTab: root.pictured
+    activeFocusOnTab: activeFocus || root.pictured
     Accessible.role: Accessible.RadioButton
     Accessible.name: root.preset.name
     Accessible.checked: root.isActive
@@ -93,12 +94,19 @@ Item {
 
             // Auto takes its colours from the wallpaper: it stands on it.
             Image {
+                id: ground
                 visible: !scene.own
                 anchors.fill: parent
                 source: scene.own ? "" : Wallpapers.effectiveWallpaperUrl
                 sourceSize.width: 360
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
+            }
+            GlyphField {
+                anchors.fill: parent
+                source: ground
+                tracker: root
+                active: !scene.own
             }
             Rectangle {
                 x: 6 * scene.u

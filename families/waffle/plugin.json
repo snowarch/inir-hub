@@ -6,6 +6,7 @@
   "tagline": "Taskbar, Start menu, Action Center and notification center.",
   "icon": "grid_view",
   "art": "panes",
+  "glyph": "tile",
   "version": "2.34.48",
   "provides": "modules/waffle",
   "parts": {

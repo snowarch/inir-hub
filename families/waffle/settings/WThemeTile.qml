@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell.Widgets
 import qs.services
 import qs.modules.common
+import qs.modules.common.glyph
 import qs.modules.waffle.looks
 
 // A colour theme as the desktop it makes: a window, the taskbar and its accent in that theme's own colours, over the
@@ -58,12 +59,20 @@ Item {
         color: tile.ground
 
         Image {
+            id: back
             visible: tile.fromWallpaper
             anchors.fill: parent
             source: tile.fromWallpaper ? Wallpapers.effectiveWallpaperUrl : ""
             sourceSize.width: 360
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
+        }
+        GlyphField {
+            anchors.fill: parent
+            source: back
+            tracker: tile
+            active: tile.fromWallpaper
+            tint: Lattice.accent
         }
         // A theme with colours of its own lights its ground with them.
         Rectangle {

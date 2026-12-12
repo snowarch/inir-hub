@@ -11,6 +11,7 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
 import qs.modules.common.models
+import qs.modules.common.glyph
 import qs.modules.shared.mediaControls.components
 import "root:"
 
@@ -205,6 +206,12 @@ Item {
                     mipmap: true
                     sourceSize.width: root.coverArtSize * 2
                     sourceSize.height: root.coverArtSize * 2
+                }
+
+                GlyphField {
+                    anchors.fill: parent
+                    source: coverArt
+                    active: coverArt.status === Image.Ready
                 }
 
                 Rectangle {

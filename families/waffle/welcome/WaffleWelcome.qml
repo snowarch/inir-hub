@@ -32,7 +32,39 @@ Item {
     readonly property real welcomeChoiceRadius: Looks.settings.radiusLarge
     readonly property real welcomeCardRadius: Looks.settings.radiusLarge
 
+    readonly property real welcomePlateRadius: Lattice.radiusCard
+    readonly property color welcomeQuietFill: Lattice.layer
+    readonly property real welcomeKeyRadius: Lattice.radiusSmall
+    readonly property bool chosenFrame: true
+
     readonly property Component desktopArt: Component { WaffleDesktop {} }
+    readonly property Component shell: Component { WaffleWelcomeShell {} }
+    readonly property Component mark: Component { LEmblem { size: parent ? parent.width : 30; lit: true } }
+    readonly property Component icon: Component {
+        LGlyph {
+            readonly property var spec: parent?.spec ?? null
+            text: ({ speed: "top-speed", energy_savings_leaf: "leaf-two", rocket_launch: "sparkle", menu_book: "library", bug_report: "warning", wallpaper: "image", dark_mode: "weather-moon", light_mode: "weather-sunny", arrow_forward: "chevron-right" })[spec?.text] ?? spec?.text ?? ""
+            size: spec?.iconSize ?? 16
+            color: spec?.color ?? Lattice.text
+        }
+    }
+    readonly property Component button: Component {
+        LButton {
+            readonly property var spec: parent?.spec ?? null
+            kind: spec?.primary ? "accent" : "standard"
+            text: spec?.label ?? ""
+            onClicked: spec.clicked()
+        }
+    }
+    readonly property Component segmented: Component {
+        LSegmented {
+            readonly property var spec: parent?.spec ?? null
+            options: (spec?.choices ?? []).map(choice => ({ value: choice.value, label: choice.label }))
+            current: spec?.currentValue
+            onPicked: value => spec.selected(value)
+        }
+    }
+    readonly property Component plate: Component { LSurface { level: "layer" } }
     readonly property var placementRows: [
         { label: Translation.tr("Taskbar"), key: "waffles.bar.bottom", fallback: true, options: [
             { displayName: Translation.tr("Bottom"), icon: "vertical_align_bottom", value: true },

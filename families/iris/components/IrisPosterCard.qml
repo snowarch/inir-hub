@@ -5,6 +5,7 @@ import Quickshell.Widgets
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.common.glyph
 import qs.modules.iris.style
 
 MouseArea {
@@ -44,6 +45,7 @@ MouseArea {
         color: "#050507"
 
         Image {
+            id: back
             anchors.fill: parent
             source: card.backdrop
             sourceSize: Qt.size(Math.ceil(card.width / 64) * 128, 0)
@@ -51,6 +53,13 @@ MouseArea {
             asynchronous: true
             smooth: true
             retainWhileLoading: true
+        }
+        GlyphField {
+            anchors.fill: parent
+            source: back
+            tracker: card
+            tint: IrisStyle.accent
+            warmth: IrisStyle.secondaryAccent
         }
         Rectangle { anchors.fill: parent; visible: card.calm > 0; color: Qt.rgba(0.02, 0.02, 0.028, card.calm) }
         PosterShade { id: shade; anchors.fill: parent }

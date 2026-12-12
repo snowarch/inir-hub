@@ -6,6 +6,7 @@ import qs
 import qs.services
 import qs.modules.common
 import qs.modules.common.functions
+import qs.modules.common.glyph
 import qs.modules.shared.lock
 import qs.modules.nihil.style
 
@@ -100,6 +101,14 @@ MouseArea {
         cache: false
         sourceSize.width: root.width
         visible: !root.blur
+    }
+    GlyphField {
+        anchors.fill: parent
+        source: wallpaper
+        tracker: root
+        active: !root.blur
+        reach: NihilStyle.s(150)
+        tint: NihilStyle.accent
     }
     MultiEffect {
         anchors.fill: wallpaper

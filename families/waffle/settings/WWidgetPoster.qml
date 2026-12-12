@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell.Widgets
 import qs.services
 import qs.modules.common.widgets
+import qs.modules.common.glyph
 import qs.modules.waffle.looks
 
 ClippingRectangle {
@@ -41,11 +42,18 @@ ClippingRectangle {
             anchors.fill: parent
             color: Looks.settings.wallpaperStandIn
             StyledImage {
+                id: back
                 anchors.fill: parent
                 fillMode: Image.PreserveAspectCrop
                 source: Wallpapers.effectiveWallpaperUrl
                 sourceSize.width: 512
                 asynchronous: true
+            }
+            GlyphField {
+                anchors.fill: parent
+                source: back
+                tracker: tile
+                tint: Lattice.accent
             }
             PosterShade { id: shade; anchors.fill: parent }
             Image {

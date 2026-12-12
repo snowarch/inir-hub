@@ -7,6 +7,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
+import qs.modules.common.glyph
 import Quickshell
 
 PanelSurface {
@@ -121,6 +122,11 @@ PanelSurface {
                 layer.effect: GE.OpacityMask {
                     maskSource: previewMask
                 }
+            }
+            GlyphField {
+                anchors.fill: parent
+                source: wallpaperPreview
+                radius: previewMask.radius
             }
 
             // Dark fade at bottom (masked to match preview corners)

@@ -7,6 +7,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
+import qs.modules.common.glyph
 import qs.modules.shared.background.edit
 import qs.modules.shared.background.widgets
 
@@ -64,12 +65,18 @@ Item {
                             id: stage
                             anchors.fill: parent
                             Image {
+                                id: back
                                 anchors.fill: parent
                                 source: Wallpapers.effectiveWallpaperUrl
                                 sourceSize.width: 480
                                 fillMode: Image.PreserveAspectCrop
                                 asynchronous: true
                                 retainWhileLoading: true
+                            }
+                            GlyphField {
+                                anchors.fill: parent
+                                source: back
+                                tracker: card
                             }
                             PosterShade { id: shade; anchors.fill: parent }
                             Image {

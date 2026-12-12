@@ -43,9 +43,7 @@ Item {
             anchors.fill: parent
             wallpaperPath: root.worn
             decodeWidth: Math.round(desk.width * 1.5)
-            responding: deskArea.containsMouse || next.hovered
-            pointer: Qt.point((next.hovered ? actions.x + next.x + next.width / 2 : deskArea.mouseX) / Math.max(1, width),
-                              (next.hovered ? actions.y + next.y + next.height / 2 : deskArea.mouseY) / Math.max(1, height))
+            tracker: desk
         }
         // A step of smoke at the foot so the keys hold over a bright picture.
         Rectangle {
@@ -148,8 +146,7 @@ Item {
                         anchors.fill: parent
                         wallpaperPath: tile.modelData
                         decodeWidth: PrismTheme.dp(340)
-                        responding: tile.containsMouse
-                        pointer: Qt.point(tile.mouseX / Math.max(1, width), tile.mouseY / Math.max(1, height))
+                        tracker: tile
                         opacity: tile.containsMouse ? 1 : 0.88
                         Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
                     }

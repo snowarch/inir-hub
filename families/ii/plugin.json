@@ -43,6 +43,7 @@
   "tagline": "Modular bars, sidebars and Material controls.",
   "icon": "dashboard",
   "art": "bloom",
+  "glyph": "coin",
   "version": "2.36.33",
   "provides": "modules/ii",
   "parts": {

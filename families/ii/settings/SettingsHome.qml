@@ -10,6 +10,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
+import qs.modules.common.glyph
 import qs.modules.ii.kit
 
 // The head of Settings' first page (Home): what people change most, each one look away. The wallpaper as it is now, the
@@ -77,6 +78,10 @@ ColumnLayout {
                 layer.effect: OpacityMask {
                     maskSource: wallMask
                 }
+            }
+            GlyphField {
+                anchors.fill: parent
+                source: wallImage
             }
             // the buttons sit on the picture: a soft fade under them keeps them readable on any wallpaper
             Rectangle {

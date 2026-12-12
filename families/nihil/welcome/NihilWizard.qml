@@ -36,15 +36,34 @@ Item {
     readonly property color welcomeQuietFill: NihilStyle.fill
 
     readonly property Component desktopArt: Component { NihilDesktop {} }
-    readonly property Component frame: Component {
-        NGlass {
-            anchors.fill: parent
-            radius: NihilStyle.radiusPanel
-            tint: NihilStyle.dark ? Qt.alpha(NihilStyle.glassBase, 1) : NihilStyle.surface
-            blurred: false
-            followPointer: true
+    readonly property Component shell: Component { NihilWelcomeShell {} }
+    readonly property Component mark: Component { NLogo { size: parent ? parent.width : 30 } }
+    readonly property Component icon: Component {
+        NIcon {
+            readonly property var spec: parent?.spec ?? null
+            text: ({ speed: "gear", energy_savings_leaf: "leaf", rocket_launch: "bolt", menu_book: "page", open_in_new: "open", bug_report: "warning", wallpaper: "image", dark_mode: "moon", light_mode: "sun" })[spec?.text] ?? spec?.text ?? ""
+            size: spec?.iconSize ?? 18
+            color: spec?.color ?? NihilStyle.text
         }
     }
+    readonly property Component button: Component {
+        NButton {
+            readonly property var spec: parent?.spec ?? null
+            implicitHeight: NihilStyle.s(38)
+            highlighted: spec?.primary ?? false
+            label: spec?.label ?? ""
+            onClicked: spec.clicked()
+        }
+    }
+    readonly property Component segmented: Component {
+        NSegmented {
+            readonly property var spec: parent?.spec ?? null
+            options: (spec?.choices ?? []).map(choice => ({ value: choice.value, label: choice.label }))
+            current: spec?.currentValue
+            onPicked: value => spec.selected(value)
+        }
+    }
+    readonly property Component plate: Component { NInset { radius: NihilStyle.radiusCard } }
     readonly property var placementRows: [
         { label: Translation.tr("Bar"), key: "nihil.panel.position", fallback: "left", options: [
             { displayName: Translation.tr("Left"), icon: "align_horizontal_left", value: "left" },

@@ -9,7 +9,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.ii.kit
-import "root:modules/common/widgets/GlyphArt.js" as Glyphs
+import "root:modules/common/glyph/GlyphArt.js" as Glyphs
 
 ColumnLayout {
     id: root

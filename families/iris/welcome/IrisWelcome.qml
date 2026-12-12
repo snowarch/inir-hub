@@ -52,9 +52,6 @@ Item {
     readonly property real welcomeControlRadius: IrisStyle.radiusRow
     readonly property real welcomeChoiceRadius: IrisStyle.radiusTile
     readonly property real welcomeCardRadius: IrisStyle.radiusPlate
-    readonly property real welcomeFrameInset: IrisStyle.concentricPad(IrisStyle.radiusPanel, 10)
-    readonly property real welcomeHeadlineSize: 26 * IrisStyle.typeScale
-    readonly property color welcomeSegmentFill: IrisStyle.fill
     readonly property real welcomeKeyRadius: IrisStyle.radiusChip
     readonly property bool welcomeBorderless: true
     readonly property real welcomePlateRadius: IrisStyle.radiusPlate
@@ -184,14 +181,24 @@ Item {
         }
     }
 
-    readonly property Component frame: Component {
-        Iris.IrisMorphSurface {
-            anchors.fill: parent
-            open: part.wizard._contentReady
-            radius: IrisStyle.radiusPanel
-            color: IrisStyle.surfaceHigh
-            light: IrisStyle.wallpaperLight
-            motionSurface: "settings"
+    readonly property bool centred: true
+    readonly property Component shell: Component { IrisWelcomeShell {} }
+    readonly property Component button: Component {
+        Iris.IrisButton {
+            readonly property var spec: parent?.spec ?? null
+            implicitHeight: 38
+            buttonRadius: height / 2
+            emphasized: spec?.primary ?? false
+            text: spec?.label ?? ""
+            onClicked: spec.clicked()
+        }
+    }
+    readonly property Component segmented: Component {
+        Iris.IrisSegmented {
+            readonly property var spec: parent?.spec ?? null
+            options: spec?.choices ?? []
+            current: spec?.currentValue
+            onPicked: value => spec.selected(value)
         }
     }
     readonly property Component mark: Component {

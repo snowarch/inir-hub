@@ -9,6 +9,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.functions as CF
+import qs.modules.common.glyph
 import qs.modules.waffle.looks
 import qs.modules.waffle.settings
 
@@ -331,6 +332,13 @@ WSettingsPage {
                                 }
                             }
                         }
+                    }
+                    GlyphField {
+                        anchors.fill: mainThumbImg
+                        source: mainThumbImg
+                        tracker: mainWpThumb
+                        active: mainThumbImg.visible
+                        tint: Lattice.accent
                     }
                     Image {
                         visible: !mainWpThumb.fileIsDir && WallpaperListener.isVideoPath(mainWpThumb.filePath)

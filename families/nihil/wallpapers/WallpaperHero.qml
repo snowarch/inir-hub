@@ -6,6 +6,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
+import qs.modules.common.glyph
 import qs.modules.nihil.style
 
 // The marked wallpaper, large and moving as it moves on the desktop, or the marked folder as the first picture it holds,
@@ -56,6 +57,12 @@ ClippingRectangle {
         opacity: root.revealed ? 1 : 0
         onStatusChanged: if (still.status === Image.Ready) root.revealed = true
         Behavior on opacity { NumberAnimation { duration: NihilStyle.durationMedium } }
+    }
+    GlyphField {
+        anchors.fill: parent
+        source: still
+        active: still.visible && still.status === Image.Ready
+        tint: NihilStyle.accent
     }
     AnimatedImage {
         id: moving

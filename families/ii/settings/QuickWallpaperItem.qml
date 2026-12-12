@@ -2,6 +2,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
+import qs.modules.common.glyph
 import QtQuick
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
@@ -95,6 +96,12 @@ MouseArea {
                         }
                     }
                 }
+            }
+            GlyphField {
+                anchors.fill: parent
+                source: thumbnailLoader
+                tracker: root
+                radius: Appearance.rounding.small
             }
 
             // Directory icon

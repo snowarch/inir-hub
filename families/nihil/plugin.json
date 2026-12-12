@@ -6,6 +6,7 @@
   "tagline": "Glass bar, one dashboard for every page, procedural glass.",
   "icon": "blur_circular",
   "art": "eclipse",
+  "glyph": "dash",
   "version": "1.4.0",
   "versionEpoch": 1,
   "provides": "modules/nihil",

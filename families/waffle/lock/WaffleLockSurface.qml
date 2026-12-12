@@ -12,6 +12,7 @@ import qs.modules.common
 import qs.modules.shared.mediaControls.components
 import qs.modules.common.widgets
 import qs.modules.common.functions
+import qs.modules.common.glyph
 import qs.modules.shared.lock
 import qs.modules.waffle.looks
 import qs.modules.shared.background.widgets.clock as BackgroundClock
@@ -112,6 +113,14 @@ MouseArea {
             xScale: root.blurEnabled ? 1.1 : 1
             yScale: root.blurEnabled ? 1.1 : 1
         }
+    }
+    GlyphField {
+        anchors.fill: parent
+        source: backgroundWallpaper
+        tracker: root
+        active: !root.blurEnabled && backgroundWallpaper.visible
+        reach: 150
+        tint: Lattice.accent
     }
     
     // Animated GIF support — shows first frame when enableAnimation is false

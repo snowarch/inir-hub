@@ -7,6 +7,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
+import qs.modules.common.glyph
 import qs.modules.iris.style
 import qs.modules.iris.components
 
@@ -35,6 +36,7 @@ ClippingRectangle {
     color: IrisStyle.surfaceHigh
 
     Loader {
+        id: cached
         anchors.fill: parent
         active: root.local
         sourceComponent: ThumbnailImage {
@@ -51,6 +53,7 @@ ClippingRectangle {
     }
     // A card handed another wallpaper drops what it showed at once: no picture is retained while the next one loads.
     IrisImage {
+        id: preview
         anchors.fill: parent
         visible: !root.local && source.toString().length > 0
         retainWhileLoading: false
@@ -61,6 +64,7 @@ ClippingRectangle {
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(180); easing.type: IrisStyle.feedbackEasing } }
     }
     IrisImage {
+        id: keen
         anchors.fill: parent
         retainWhileLoading: false
         source: !root.sharp || !root.entry ? ""
@@ -76,6 +80,13 @@ ClippingRectangle {
         source: root.sharp && root.full && !root.local && !root.video && root.entry ? String(root.entry.file ?? "") : ""
         opacity: status === Image.Ready ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(240); easing.type: IrisStyle.feedbackEasing } }
+    }
+    GlyphField {
+        anchors.fill: parent
+        source: keen.status === Image.Ready ? keen : root.local ? cached : preview
+        active: root.entry !== null && !(root.playing && root.video)
+        tint: IrisStyle.accent
+        warmth: IrisStyle.secondaryAccent
     }
     Loader {
         anchors.fill: parent

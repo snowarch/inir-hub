@@ -5,6 +5,7 @@ import Quickshell.Services.Mpris
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.common.glyph
 
 /**
  * Media card: cover art, track info and transport controls. Shows a playful
@@ -60,6 +61,12 @@ DashCard {
                     }
                     layer.enabled: status === Image.Ready
                     layer.effect: GE.OpacityMask { maskSource: artMask }
+                }
+                GlyphField {
+                    anchors.fill: parent
+                    source: artImage
+                    radius: artMask.radius
+                    active: artImage.status === Image.Ready
                 }
 
                 MaterialShapeWrappedMaterialSymbol {

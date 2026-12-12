@@ -4,6 +4,7 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
 import qs.modules.common.widgets
+import qs.modules.common.glyph
 import qs.modules.iris.style
 
 Item {
@@ -14,6 +15,9 @@ Item {
     property bool circular: false
     property real radius: circular ? width / 2 : Math.min(IrisStyle.tileRadius(width), IrisStyle.radiusTile)
     property real decodeSize: 0
+    /// Comes apart into glyphs under the pointer; one the size of an icon never does.
+    property bool breaks: Math.min(root.width, root.height) >= 44
+    property Item tracker: root.parent
     implicitWidth: 64 * IrisStyle.density
     implicitHeight: implicitWidth
     IrisImage {
@@ -45,6 +49,15 @@ Item {
         maskThresholdMin: 0.5
         maskSpreadAtMin: 1
         visible: cover.painted
+    }
+    GlyphField {
+        anchors.fill: parent
+        source: cover
+        radius: root.radius
+        tracker: root.tracker
+        active: root.breaks && cover.painted
+        tint: IrisStyle.accent
+        warmth: IrisStyle.secondaryAccent
     }
     // No cover on screen shows the stand-in: a first cover loading (or never arriving) left an empty disc (11-02). A cover
     // being replaced keeps the old one until the new one is decoded.

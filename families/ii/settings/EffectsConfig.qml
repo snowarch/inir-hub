@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.common.glyph
 import qs.modules.ii.kit
 
 ContentPage {
@@ -209,6 +210,49 @@ ContentPage {
                 text: Translation.tr("Notify when a restart would free memory")
                 checked: Config.options?.performance?.memoryWarningNotification ?? false
                 onCheckedChanged: Config.setNestedValue("performance.memoryWarningNotification", checked)
+            }
+        }
+    }
+        }
+    }
+
+    SettingsTaskLoader {
+        requested: root.activeSection === "motion"
+        sourceComponent: Component {
+    SettingsCardSection {
+        settingsTaskSection: "motion"
+        expanded: true
+        icon: "grain"
+        title: Translation.tr("Glyphs")
+        SettingsGroup {
+            SettingsSwitch {
+                setting: "appearance.imageDust"
+                buttonIcon: "grain"
+                text: Translation.tr("Glyphs under the pointer")
+                description: Translation.tr("Pictures and covers come apart into glyphs where you point.")
+                checked: Config.options?.appearance?.imageDust ?? true
+                onCheckedChanged: Config.setNestedValue("appearance.imageDust", checked)
+            }
+            ContentSubsection {
+                visible: Config.options?.appearance?.imageDust ?? true
+                title: Translation.tr("Made of")
+                ConfigSelectionArray {
+                    setting: "appearance.glyph.hand"
+                    currentValue: Config.options?.appearance?.glyph?.hand ?? "auto"
+                    options: Glyph.choices.map(choice => ({ displayName: choice.name, value: choice.value,
+                        icon: ({ auto: "auto_awesome", type: "text_fields", dash: "drag_handle", coin: "circle", tile: "grid_view", dust: "grain" })[choice.value] }))
+                    onSelected: newValue => Config.setNestedValue("appearance.glyph.hand", newValue)
+                }
+            }
+            ConfigSpinBox {
+                visible: Config.options?.appearance?.imageDust ?? true
+                setting: "appearance.glyph.reach"
+                icon: "open_in_full"
+                text: Translation.tr("Reach") + " (%)"
+                description: Translation.tr("How far the glyphs spread from the pointer.")
+                from: 40; to: 160; stepSize: 10
+                value: Math.round((Config.options?.appearance?.glyph?.reach ?? 1) * 100)
+                onValueModified: Config.setNestedValue("appearance.glyph.reach", value / 100)
             }
         }
     }

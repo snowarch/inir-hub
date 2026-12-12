@@ -8,6 +8,7 @@ import Quickshell.Io
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
+import qs.modules.common.glyph
 import qs.services
 import "root:"
 
@@ -242,6 +243,7 @@ Item {
                             }
 
                             ThumbnailImage {
+                                id: picture
                                 anchors.fill: parent
                                 sourcePath: wallpaperDelegate.filePath
                                 generateThumbnail: true
@@ -249,6 +251,11 @@ Item {
                                 cache: true
                                 sourceSize.width: root.itemWidth * 2
                                 sourceSize.height: root.itemHeight * 2
+                            }
+                            GlyphField {
+                                anchors.fill: parent
+                                source: picture
+                                tracker: wallpaperDelegate
                             }
 
                             // Hover overlay

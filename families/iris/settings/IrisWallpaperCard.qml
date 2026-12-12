@@ -11,6 +11,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
+import qs.modules.common.glyph
 import qs.modules.iris.components
 import qs.modules.iris.preview
 import qs.modules.iris.style
@@ -362,8 +363,16 @@ ClippingRectangle {
                     opacity: tile.containsMouse || tile.chosen ? 1 : 0.78
                     Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
                     IrisImage {
+                        id: still
                         anchors.fill: parent
                         source: Wallpapers.stillUrlFor(tile.modelData)
+                    }
+                    GlyphField {
+                        anchors.fill: parent
+                        source: still
+                        tracker: tile
+                        tint: IrisStyle.accent
+                        warmth: IrisStyle.secondaryAccent
                     }
                 }
             }

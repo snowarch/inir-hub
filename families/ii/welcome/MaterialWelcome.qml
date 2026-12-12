@@ -38,6 +38,8 @@ Item {
             { displayName: Translation.tr("Right"), icon: "arrow_forward", value: "right" }] }
     ]
 
+    readonly property Component shell: Component { MaterialWelcomeShell {} }
+    readonly property real welcomePlateRadius: 24
     readonly property Component desktopArt: Component { MaterialDesktop {} }
     readonly property Component styleArt: Component { StyleArt { style: parent?.look ?? ""; head: parent?.head ?? 0 } }
 

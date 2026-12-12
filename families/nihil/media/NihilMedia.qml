@@ -5,6 +5,7 @@ import QtQuick.Effects
 import Quickshell.Services.Mpris
 import qs
 import qs.modules.common
+import qs.modules.common.glyph
 import qs.services
 import qs.modules.nihil.style
 
@@ -125,6 +126,13 @@ FocusScope {
                 maskSource: coverMask
                 maskThresholdMin: 0.5
                 maskSpreadAtMin: 1
+            }
+            GlyphField {
+                anchors.fill: parent
+                source: artImage
+                active: artImage.status === Image.Ready
+                radius: cover.radius
+                tint: NihilStyle.accent
             }
             Rectangle {
                 id: coverMask

@@ -6,6 +6,7 @@ import Quickshell.Services.Mpris
 import Quickshell.Widgets
 import qs.services
 import qs.modules.common
+import qs.modules.common.glyph
 import qs.modules.waffle.looks
 import qs.modules.shared.mediaControls.components
 
@@ -132,6 +133,13 @@ WaffleWidgetFace {
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             opacity: root.player ? 1 : 0.72
+        }
+        GlyphField {
+            anchors.fill: parent
+            source: art
+            active: art.status === Image.Ready
+            radius: cover.radius
+            tint: Lattice.accent
         }
         Rectangle {
             anchors.fill: parent

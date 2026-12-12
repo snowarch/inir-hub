@@ -9,6 +9,7 @@ import Quickshell.Widgets
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
+import qs.modules.common.glyph
 import qs.modules.waffle.looks
 import qs.services
 import qs.modules.waffle.settings
@@ -241,6 +242,7 @@ WSettingsPage {
                 Keys.onReturnPressed: root.openWallpaperBrowser()
                 Keys.onSpacePressed: root.openWallpaperBrowser()
                 Image {
+                    id: deskPicture
                     anchors.fill: parent
                     source: root.wpIsVideo
                         ? FileUtils.fileUrl(Wallpapers.videoFirstFrames[root.displayWallpaperPath] ?? "")
@@ -249,6 +251,11 @@ WSettingsPage {
                     asynchronous: true
                     sourceSize.width: Math.round(parent.width * root._dpr)
                     sourceSize.height: Math.round(parent.height * root._dpr)
+                }
+                GlyphField {
+                    anchors.fill: parent
+                    source: deskPicture
+                    tint: Lattice.accent
                 }
                 Loader {
                     readonly property var look: ({})
@@ -528,6 +535,7 @@ WSettingsPage {
                     }
 
                     ThumbnailImage {
+                        id: stillPicture
                         visible: !WallpaperListener.isVideoPath(wpDelegateItem.filePath) && !WallpaperListener.isGifPath(wpDelegateItem.filePath) && !wpDelegateItem.fileIsDir
                         anchors.fill: parent
                         anchors.margins: parent.border.width
@@ -539,6 +547,13 @@ WSettingsPage {
                         mipmap: true
                         sourceSize.width: root.gridThumbnailDecodeWidth
                         sourceSize.height: root.gridThumbnailDecodeHeight
+                    }
+                    GlyphField {
+                        anchors.fill: stillPicture
+                        source: stillPicture
+                        tracker: wpDelegateItem
+                        active: stillPicture.visible
+                        tint: Lattice.accent
                     }
 
                     AnimatedImage {

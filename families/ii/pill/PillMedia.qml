@@ -6,6 +6,7 @@ import Quickshell.Widgets
 import qs.services
 import qs.modules.common
 import qs.modules.common.pill
+import qs.modules.common.glyph
 
 /**
  * Now-playing card. Album art bleeds edge-to-edge on the left, faded into the
@@ -239,6 +240,11 @@ PillSurface {
                 retainWhileLoading: true
                 cache: String(source).indexOf("file:") !== 0
                 onStatusChanged: if (status === Image.Ready) root.everReady = true
+            }
+            GlyphField {
+                anchors.fill: parent
+                source: cover
+                active: root.everReady
             }
 
             GlyphIcon {

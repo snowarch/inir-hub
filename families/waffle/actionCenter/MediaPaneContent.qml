@@ -8,6 +8,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
+import qs.modules.common.glyph
 import qs.modules.waffle.looks
 import qs.modules.shared.mediaControls.components
 
@@ -131,6 +132,12 @@ Rectangle {
                 fillMode: Image.PreserveAspectCrop
                 cache: false
                 sourceSize: Qt.size(width * 2, height * 2)
+            }
+            GlyphField {
+                anchors.fill: parent
+                source: artImage
+                active: artImage.status === Image.Ready
+                tint: Lattice.accent
             }
 
             FluentIcon {

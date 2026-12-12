@@ -6,6 +6,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
+import qs.modules.common.glyph
 import qs.modules.nihil.style
 import qs.modules.nihil.state
 
@@ -54,6 +55,7 @@ Item {
         color: NihilStyle.fill
 
         Loader {
+            id: still
             anchors.fill: parent
             active: root.live && root.picture.length > 0
             sourceComponent: ThumbnailImage {
@@ -67,6 +69,14 @@ Item {
                 mipmap: true
                 retainWhileLoading: false
             }
+        }
+
+        GlyphField {
+            anchors.fill: parent
+            source: still
+            tracker: root
+            active: still.active && !root.plays
+            tint: NihilStyle.accent
         }
 
         Loader {

@@ -68,8 +68,6 @@ Item {
             turn: [-0.12, 0.08, -0.05, 0.13][root.turn % 4]
             calmLeft: 0.5
             awake: over.hovered
-            touched: over.hovered
-            pointer: Qt.point(over.point.position.x / Math.max(1, width), over.point.position.y / Math.max(1, height))
         }
     }
     Component { id: flowArt; PrismFlow {

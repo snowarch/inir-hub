@@ -9,6 +9,7 @@ import qs
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.common.glyph
 import qs.modules.iris.style
 import qs.modules.iris.background
 
@@ -182,6 +183,15 @@ Item {
                 fillMode: root.fillMode
                 asynchronous: false
                 cache: false
+            }
+            GlyphField {
+                anchors.fill: parent
+                source: wallpaper
+                tracker: root
+                active: root.painted && !root.editing && !root.leaving && !root.graded && !root.playsVideo && !root.playsGif && root.fillMode === Image.PreserveAspectCrop
+                reach: Math.round(Math.min(220, Math.max(120, Math.min(root.width, root.height) * 0.16)) * root.d)
+                tint: IrisStyle.accent
+                warmth: IrisStyle.secondaryAccent
             }
             Loader {
                 anchors.fill: parent

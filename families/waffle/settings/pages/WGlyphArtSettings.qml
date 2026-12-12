@@ -10,7 +10,7 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.waffle.looks
 import qs.modules.waffle.settings
-import "root:modules/common/widgets/GlyphArt.js" as Glyphs
+import "root:modules/common/glyph/GlyphArt.js" as Glyphs
 
 Column {
     id: root

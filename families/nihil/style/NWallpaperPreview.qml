@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import qs.services
 import qs.modules.common.widgets
+import qs.modules.common.glyph
 
 // The picture a settings preview actually represents. Glyph previews borrow the window's
 // effective wallpaper texture, and crop it to their own frame without a separate renderer.
@@ -14,6 +15,7 @@ Item {
     readonly property real aspect: (root.screen?.width ?? 1920) / Math.max(1, root.screen?.height ?? 1080)
 
     Image {
+        id: still
         anchors.fill: parent
         visible: !Wallpapers.glyphs
         source: root.visible && visible ? Wallpapers.effectiveWallpaperUrl : ""
@@ -21,6 +23,12 @@ Item {
         retainWhileLoading: true
         sourceSize.width: Math.max(1, Math.ceil(root.width))
         fillMode: Image.PreserveAspectCrop
+    }
+    GlyphField {
+        anchors.fill: parent
+        source: still
+        active: still.visible
+        tint: NihilStyle.accent
     }
     WallpaperMaterialSource {
         id: picture

@@ -54,9 +54,7 @@ Item {
             anchors.fill: parent
             wallpaperPath: String(Wallpapers.effectiveWallpaperPath ?? "")
             decodeWidth: Math.round(desk.width * 2)
-            responding: deskArea.containsMouse || next.hovered
-            pointer: Qt.point((next.hovered ? next.x + next.width / 2 : deskArea.mouseX) / Math.max(1, width),
-                              (next.hovered ? next.y + next.height / 2 : deskArea.mouseY) / Math.max(1, height))
+            tracker: desk
         }
         // The foot darkens just enough for white words, whatever the picture.
         Rectangle {
