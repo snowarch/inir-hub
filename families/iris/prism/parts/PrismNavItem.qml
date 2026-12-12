@@ -50,7 +50,9 @@ Item {
         anchors.rightMargin: PrismTheme.dp(root.trailing.length > 0 ? 36 : root.changed ? 24 : 8)
         anchors.verticalCenter: parent.verticalCenter
         text: root.text
-        font.pixelSize: root.current || root.engaged ? PrismTheme.row : PrismTheme.body
+        // One size at rest, pointed and chosen (macOS sidebars): the name never jumps under the pointer; weight and
+        // colour say where you are.
+        font.pixelSize: PrismTheme.row
         fontSizeMode: Text.HorizontalFit
         minimumPixelSize: PrismTheme.small
         font.weight: root.current ? Font.DemiBold : Font.Medium

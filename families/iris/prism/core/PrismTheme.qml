@@ -49,7 +49,10 @@ Singleton {
     readonly property bool glass: root.glassBlur || root.glassWallpaper
     readonly property bool liquid: root.glassWallpaper && IrisStyle.liquidGlass
     readonly property string fillMaterial: !root.glass ? "solid" : root.liquid || IrisStyle.rinLiquid ? "liquid" : root.glassBlur ? "blur" : "glass"
-    readonly property real veil: root.glass ? IrisStyle.glassTint : 1
+    // Settings is read, not glanced at (macOS keeps System Settings near opaque): over glass its body never goes
+    // thinner than a reading floor, so a bright patch of wallpaper cannot sit under a description. The shell's own
+    // tint still rules above it.
+    readonly property real veil: root.glass ? Math.max(IrisStyle.glassTint, root.light ? 0.7 : 0.76) : 1
 
     // The three columns, each a step apart as in the reference. Dark, the steps climb from the shell's surface toward
     // its raised one: the side rails a touch lighter than the middle. Light (Ink too), the ground sinks toward the
