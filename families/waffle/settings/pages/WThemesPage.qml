@@ -140,7 +140,7 @@ WSettingsPage {
                                 width: Lattice.s(16)
                                 height: width
                                 radius: width / 2
-                                color: Lattice.onAccent
+                                color: Lattice.accentInk
                             }
                         }
                     }

@@ -30,7 +30,7 @@ QtObject {
     readonly property color hairlineStrong: Lattice.strong
     readonly property color danger: Lattice.critical
     readonly property color success: Lattice.success
-    readonly property color inkOnAccent: Lattice.onAccent
+    readonly property color inkOnAccent: Lattice.accentInk
     readonly property color onTint: "#FFFFFF"
     readonly property color inkOnLight: "#141414"
     readonly property color inkOnDark: "#FFFFFF"

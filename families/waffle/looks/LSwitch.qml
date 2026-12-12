@@ -40,7 +40,7 @@ Item {
         radius: height / 2
         y: Math.round((root.height - height) / 2)
         x: root.on ? root.width - width - Math.max(Lattice.s(3), reach) : Math.max(Lattice.s(3), reach)
-        color: !root.enabled ? Lattice.textDisabled : root.on ? Lattice.onAccent : Lattice.textSecondary
+        color: !root.enabled ? Lattice.textDisabled : root.on ? Lattice.accentInk : Lattice.textSecondary
         Behavior on x { NumberAnimation { duration: Lattice.brisk; easing.type: Easing.BezierSpline; easing.bezierCurve: Lattice.glide } }
         Behavior on width { NumberAnimation { duration: Lattice.quick } }
         Behavior on height { NumberAnimation { duration: Lattice.quick } }

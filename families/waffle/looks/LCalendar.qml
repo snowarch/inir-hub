@@ -145,7 +145,7 @@ FocusScope {
                         radius: width / 2
                         color: "transparent"
                         border.width: 1
-                        border.color: Lattice.onAccent
+                        border.color: Lattice.accentInk
                     }
                 }
                 LText {
@@ -153,7 +153,7 @@ FocusScope {
                     text: day.date.getDate()
                     tabular: true
                     strong: day.isToday
-                    color: day.isToday ? Lattice.onAccent : day.inMonth ? Lattice.text : Lattice.textTertiary
+                    color: day.isToday ? Lattice.accentInk : day.inMonth ? Lattice.text : Lattice.textTertiary
                 }
                 LPointer {
                     id: hand

@@ -38,7 +38,7 @@ Item {
             name: "checkmark"
             filled: true
             size: Lattice.s(14)
-            color: Lattice.onAccent
+            color: Lattice.accentInk
         }
         Rectangle {
             anchors.centerIn: parent
@@ -46,7 +46,7 @@ Item {
             width: root.held ? Lattice.s(8) : root.hovered ? Lattice.s(12) : Lattice.s(10)
             height: width
             radius: width / 2
-            color: Lattice.onAccent
+            color: Lattice.accentInk
             Behavior on width { NumberAnimation { duration: Lattice.quick } }
         }
         LFocusRing { round: box.radius; shown: root.activeFocus }

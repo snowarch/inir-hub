@@ -310,7 +310,7 @@ Singleton {
         property color accentUnfocused: root.useMaterial 
             ? (root.glassActive ? colors.subfg : Appearance.colors.colOutline)
             : (root.dark ? root.darkColors.accentUnfocused : root.lightColors.accentUnfocused)
-        property color accentFg: Lattice.onAccent
+        property color accentFg: Lattice.accentInk
         property color selection: Lattice.accentQuiet
         property color selectionFg: Lattice.text
         property color rim: ColorUtils.applyAlpha("#FFFFFF", root.dark ? 0.09 : 0.75) // literal: light caught by the glass edge

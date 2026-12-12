@@ -68,7 +68,7 @@ Item {
         text: root.value
         color: Lattice.text
         selectionColor: Lattice.accent
-        selectedTextColor: Lattice.onAccent
+        selectedTextColor: Lattice.accentInk
         font.family: root.monospace ? Lattice.mono : Lattice.font
         font.pixelSize: Lattice.body
         renderType: Text.NativeRendering

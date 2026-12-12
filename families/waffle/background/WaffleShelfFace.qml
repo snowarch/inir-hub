@@ -13,7 +13,7 @@ QtObject {
     readonly property color subtext: Lattice.textSecondary
     readonly property color muted: Lattice.textTertiary
     readonly property color accent: Lattice.accent
-    readonly property color inkOnAccent: Lattice.onAccent
+    readonly property color inkOnAccent: Lattice.accentInk
     readonly property color fillQuiet: Lattice.fill
     readonly property color fillActive: Lattice.fillHover
     readonly property color fillOn: Lattice.selected

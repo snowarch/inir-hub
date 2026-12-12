@@ -54,7 +54,7 @@ Singleton {
     readonly property color accentPressed: root.tone(root.seed, root.dark ? 0.6 : 0.52)
     readonly property color accentQuiet: root.veil(root.accent, root.dark ? 0.16 : 0.12)
     readonly property color accentQuietHover: root.veil(root.accent, root.dark ? 0.22 : 0.17)
-    readonly property color onAccent: root.on(root.accent)
+    readonly property color accentInk: root.on(root.accent)
     readonly property color accentText: root.tone(root.seed, root.dark ? 0.78 : 0.36)
 
     readonly property real paneAlpha: root.blurs ? (root.dark ? 0.8 : 0.78) : 1

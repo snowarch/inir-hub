@@ -159,7 +159,7 @@ Item {
         durationFor: value => Lattice.ms(value)
         palette: ({
             accent: Lattice.accent,
-            inkOnAccent: Lattice.onAccent,
+            inkOnAccent: Lattice.accentInk,
             onMedia: Lattice.text,
             onMediaFill: Lattice.strokeSurface,
             onMediaTertiary: Lattice.strong,

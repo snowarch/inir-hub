@@ -93,7 +93,7 @@ Item {
                         implicitSize: Looks.dp(17)
                         monochrome: true
                         filled: root.toggled
-                        color: root.toggled ? Lattice.onAccent : Lattice.textSecondary
+                        color: root.toggled ? Lattice.accentInk : Lattice.textSecondary
                     }
                 }
 
