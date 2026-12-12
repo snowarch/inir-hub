@@ -2581,6 +2581,8 @@ QtObject {
         // In the order of its bands: the bubbles beside the Island, what every bubble shares, each bubble, their cards.
         bubbles: [].concat(...root.groupBands.bubbles.map(band => band.groups)),
         dock: ["Notch", "Look", "Icons", "Visibility"],
+        // What every window wears first; an app's own rules (typed by its id) last, for when one app needs them.
+        windows: ["Borders", "Shape", "Title bars", "Tabs", "Snap", "Overview", "Closing", "App rules"],
         desktop: ["Widgets", "Design", "Accents", "Material", "Legibility", "Desktop menu"],
         // The screen itself comes first: its picture, then what it runs at, then its colour.
         display: ["Screen", "Workspaces", "Colour", "Screens"],

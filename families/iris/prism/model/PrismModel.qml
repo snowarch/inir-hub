@@ -48,12 +48,13 @@ Singleton {
         islandLive: { subtitle: "The open Island's pages, live activities and the notices it shows", name: "Island activity", glyph: "stream", tint: "indigo" },
         dock: { glyph: "dock_to_bottom", tint: "blue" },
         bubbles: { name: "Bubbles", glyph: "bubble_chart", tint: "pink" },
+        bubbleKinds: { subtitle: "What each bubble shows and does", name: "Each bubble", glyph: "category", tint: "pink" },
         desktop: { glyph: "desktop_windows", tint: "amber" },
         widgets: { glyph: "widgets", tint: "amber" },
         // The compositor's pages (cluster 5), in the order of `order`. A lead with a colon names a compositor row.
         display: { name: "Displays", glyph: "desktop_windows", tint: "amber", cluster: 5, order: 0 },
         layout: { subtitle: "Gaps, columns and the room iRiS keeps", name: "Layout", glyph: "view_column_2", tint: "teal", cluster: 5, order: 1 },
-        windows: { subtitle: "App rules, borders and corners", glyph: "select_window", tint: "blue", cluster: 5, order: 2 },
+        windows: { subtitle: "Borders, corners and app rules", glyph: "select_window", tint: "blue", cluster: 5, order: 2 },
         glass: { subtitle: "Blur behind windows and the compositor's effects", name: "Glass & effects", glyph: "blur_on", tint: "violet", cluster: 5, order: 3 },
         movement: { subtitle: "How windows open, close and slide", name: "Movement", glyph: "animation", tint: "pink", cluster: 5, order: 4 },
         keyboard: { subtitle: "Layouts, repeat and how keys type", name: "Keyboard", glyph: "keyboard", tint: "indigo", cluster: 5, order: 5 },
@@ -98,6 +99,13 @@ Singleton {
         bar: [
             { id: "bar", groups: [] },
             { id: "islandLive", groups: ["Pages", "Desktop page", "Player page", "Shelf", "Live activities", "Notices", "Connections"] }
+        ],
+        // Bubbles listed every bubble under the shared ones (some thirty groups): where they sit and what they share
+        // stays Bubbles; each bubble's own groups, band by band, are Each bubble.
+        bubbles: [
+            { id: "bubbles", groups: [] },
+            { id: "bubbleKinds", groups: [].concat(...Array.from(IrisOptions.groupBands.bubbles ?? [])
+                .filter(band => ["Status", "Quick actions", "Sound and media", "Time and apps"].includes(String(band.title))).map(band => band.groups)) }
         ],
         keyboard: [
             { id: "keyboard", groups: [], head: "Keyboard" },

@@ -27,7 +27,8 @@ Column {
         const rows = Array.from(group?.rows ?? [])
         return rows.length === 1 && root.same(rows[0].label, group.title) && !root.laysOut(rows[0])
     }
-    readonly property var bands: IrisOptions.groupBands[root.page] ?? []
+    // A chapter page (Each bubble) reads its area's bands.
+    readonly property var bands: IrisOptions.groupBands[root.page] ?? IrisOptions.groupBands[PrismModel.page(root.page)?.area ?? ""] ?? []
     function bandOf(title: string): var {
         return root.bands.find(band => band.groups.includes(title)) ?? null
     }
