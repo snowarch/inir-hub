@@ -2,8 +2,6 @@ import QtQuick
 import qs.services
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.controls
-import qs.modules.iris.components
-import qs.modules.iris.style
 
 Item {
     id: root
@@ -30,14 +28,19 @@ Item {
         border.color: root.voice
     }
     onCurrentChanged: if (root.current && PrismTheme.motion) pop.restart()
-    IrisSquircle {
+    // The page's mark in ink, quiet at rest (a tinted mark on every line read as one blue column, and a plate per line
+    // as a grid of boxes): only the page you are on lights its mark, in its chapter's tone.
+    PrismGlyph {
         id: icon
-        x: PrismTheme.dp(8)
+        x: PrismTheme.dp(9)
         anchors.verticalCenter: parent.verticalCenter
-        width: PrismTheme.dp(22)
-        height: width
-        tint: root.tone
-        glyph: root.glyph
+        width: PrismTheme.dp(20)
+        horizontalAlignment: Text.AlignHCenter
+        text: root.glyph
+        iconSize: PrismTheme.dp(18)
+        filled: root.current
+        color: root.current ? root.voice : root.engaged ? PrismTheme.ink : PrismTheme.ink2
+        Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
         SequentialAnimation {
             id: pop
             NumberAnimation { target: icon; property: "scale"; to: 0.84; duration: PrismTheme.ms(70); easing.type: Easing.OutQuad }
@@ -52,10 +55,9 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: root.text
         // One size at rest, pointed and chosen (macOS sidebars): the name never jumps under the pointer; weight and
-        // colour say where you are.
+        // colour say where you are. A long name in a long language is cut at its end, never shrunk.
         font.pixelSize: PrismTheme.row
-        fontSizeMode: Text.HorizontalFit
-        minimumPixelSize: PrismTheme.small
+        elide: Text.ElideRight
         font.weight: root.current ? Font.DemiBold : Font.Medium
         color: root.current ? root.voice : root.engaged ? PrismTheme.ink : PrismTheme.inkNav
         Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
