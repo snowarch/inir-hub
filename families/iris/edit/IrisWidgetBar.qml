@@ -44,7 +44,7 @@ Item {
     property string category: ""
     property bool activeOnly: false
     readonly property string searchQuery: searchBox.text
-    readonly property real cardHeight: Math.round(58 * root.d)
+    readonly property real cardHeight: Math.round(108 * root.d)
     property bool confirmingClear: false
 
     readonly property var pages: [
@@ -500,89 +500,51 @@ Item {
                     Repeater {
                         id: galleryCards
                         model: ScriptModel { objectProp: "key"; values: root.filteredEntries }
-                        delegate: Rectangle {
+                        delegate: IrisPosterCard {
                             id: card
                             required property var modelData
-                            readonly property bool active: root.widgetEnabled(card.modelData.key)
-                            readonly property string shotUrl: portraits.url(card.modelData.key)
                             width: galleryGrid.cellW
                             height: root.cardHeight
-                            radius: IrisStyle.radiusTile
-                            color: cardMouse.containsMouse || cardMouse.activeFocus ? IrisStyle.fillHover
-                                : card.active ? IrisStyle.tintFill(IrisStyle.accent) : IrisStyle.fillQuiet
-                            border.width: cardMouse.activeFocus ? 1 : 0
-                            border.color: IrisStyle.accent
-
-                            MouseArea {
-                                id: cardMouse
-                                anchors.fill: parent
-                                anchors.rightMargin: removeKey.visible ? removeKey.width : 0
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                activeFocusOnTab: true
-                                Accessible.role: Accessible.Button
-                                Accessible.name: title.text
-                                Accessible.description: card.active ? Translation.tr("Quick controls") : Translation.tr("Add")
-                                Accessible.onPressAction: root.toggleWidget(card.modelData.key, card)
-                                Keys.onReturnPressed: root.toggleWidget(card.modelData.key, card)
-                                Keys.onSpacePressed: root.toggleWidget(card.modelData.key, card)
-                                onClicked: root.toggleWidget(card.modelData.key, card)
+                            calm: 0.6
+                            title: Translation.tr(card.modelData.name)
+                            chosen: root.widgetEnabled(card.modelData.key)
+                            restGlyph: card.chosen ? "check" : "add"
+                            Accessible.name: card.title
+                            Accessible.description: card.chosen ? Translation.tr("Quick controls") : Translation.tr("Add")
+                            Accessible.onPressAction: root.toggleWidget(card.modelData.key, card)
+                            onClicked: root.toggleWidget(card.modelData.key, card)
+                            tooled: card.chosen
+                            tools: IrisIconButton {
+                                implicitWidth: Math.round(28 * root.d)
+                                implicitHeight: implicitWidth
+                                materialIcon: "remove_circle_outline"
+                                iconSize: Math.round(16 * root.d)
+                                Accessible.name: Translation.tr("Remove %1").arg(card.title)
+                                tooltip: Accessible.name
+                                onClicked: root.removeWidget(card.modelData.key, card)
                             }
 
-                            RowLayout {
-                                anchors.fill: parent
-                                anchors.leftMargin: Math.round(8 * root.d)
-                                anchors.rightMargin: Math.round(4 * root.d)
-                                spacing: Math.round(6 * root.d)
-
-                                Item {
-                                    Layout.preferredWidth: Math.round(34 * root.d)
-                                    Layout.preferredHeight: width
-                                    IrisImage {
-                                        id: shot
-                                        anchors.fill: parent
-                                        source: card.shotUrl
-                                        fillMode: Image.PreserveAspectFit
-                                        visible: painted
-                                    }
-                                    IrisSquircle {
-                                        anchors.centerIn: parent
-                                        width: Math.round(30 * root.d)
-                                        height: width
-                                        visible: !shot.painted
-                                        glyph: card.modelData.glyph || "widgets"
-                                        tint: IrisStyle.identityOf(card.modelData.tint || "gray")
-                                    }
-                                }
-                                IrisText {
-                                    id: title
-                                    Layout.fillWidth: true
-                                    text: Translation.tr(card.modelData.name)
-                                    font.pixelSize: IrisStyle.typeLabel
-                                    font.weight: IrisStyle.weight(card.active ? Font.DemiBold : Font.Medium)
-                                    wrapMode: Text.WordWrap
-                                    maximumLineCount: 2
-                                    elide: Text.ElideRight
-                                }
-                                IrisIconButton {
-                                    id: removeKey
-                                    visible: card.active
-                                    implicitWidth: Math.round(28 * root.d)
-                                    implicitHeight: implicitWidth
-                                    materialIcon: "remove_circle_outline"
-                                    iconSize: Math.round(16 * root.d)
-                                    Accessible.name: Translation.tr("Remove %1").arg(title.text)
-                                    tooltip: Accessible.name
-                                    onClicked: root.removeWidget(card.modelData.key, card)
-                                }
-                                MaterialSymbol {
-                                    visible: !card.active
-                                    Layout.preferredWidth: Math.round(24 * root.d)
-                                    horizontalAlignment: Text.AlignHCenter
-                                    text: "add"
-                                    iconSize: Math.round(17 * root.d)
-                                    color: cardMouse.containsMouse ? IrisStyle.accent : IrisStyle.textSecondary
-                                }
+                            IrisImage {
+                                id: shot
+                                readonly property real ratio: shot.implicitHeight > 0 ? shot.implicitWidth / shot.implicitHeight : 1
+                                width: Math.round(Math.min(card.artWidth - 2 * card.pad, card.artHeight * 1.2 * shot.ratio))
+                                height: Math.round(width / shot.ratio)
+                                x: Math.round((card.artWidth - width) / 2)
+                                y: Math.max(card.pad, Math.round((card.artHeight - height) / 2))
+                                decodeWidth: card.artWidth
+                                decodeHeight: card.artWidth
+                                source: portraits.url(card.modelData.key)
+                                fillMode: Image.PreserveAspectFit
+                                visible: shot.painted
+                            }
+                            MaterialSymbol {
+                                visible: !shot.painted
+                                x: Math.round(card.artWidth - width * 0.86)
+                                y: Math.round(card.artHeight - height * 0.84)
+                                text: card.modelData.glyph || "widgets"
+                                fill: 1
+                                iconSize: Math.round(84 * root.d)
+                                color: IrisStyle.identityOf(card.modelData.tint || "gray")
                             }
                         }
                     }
