@@ -1,4 +1,6 @@
 import QtQuick
+import QtQuick.Effects
+import qs.modules.shared.background.edit
 
 // A column that scrolls. A thin pill shows where it stands while it moves and for a moment after, or while the pointer
 // rests at its edge; at rest it is gone. `reveal` brings a row into view.
@@ -63,6 +65,15 @@ Item {
         onContentHeightChanged: root.resume()
         onHeightChanged: root.resume()
         onMovementStarted: root.resumeAt = -1
+        // Rows cut by an edge leave into the glass there: no band can cover them, the sheet under them shows through.
+        layer.enabled: root.visible && edge.active
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: edge.mask
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1
+            autoPaddingEnabled: false
+        }
         NumberAnimation { id: jump; target: flick; property: "contentY"; duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic }
         Column {
             id: holder
@@ -71,6 +82,14 @@ Item {
             width: flick.width - root.sidePad * 2
             spacing: root.spacing
         }
+    }
+
+    ScrollEdgeFade {
+        id: edge
+        anchors.fill: flick
+        flick: flick
+        reach: NihilStyle.s(26)
+        blurs: false
     }
 
     // Any movement, by wheel, keys, a drag or `reveal`, wakes the pill.

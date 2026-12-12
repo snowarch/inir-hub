@@ -23,6 +23,12 @@ function level(key, label, from, to, step, unit, note, extra) {
     return row
 }
 
+// A choice of looks drawn as what each one gives (DrawnChoices' `art`).
+function drawn(draw, row) {
+    row.draw = draw
+    return row
+}
+
 // A setting of the compositor itself (a row of CompositorSettingRows), written to Niri's or Umbriel's own config.
 function compositor(comp, key, label, kind, note, range) {
     var row = { type: "compositor", comp: comp, key: key, label: label, note: note || "", kind: kind, options: [] }
@@ -95,7 +101,7 @@ var pages = [
                 { type: "color", key: "look.customAccent", label: "Custom", note: "" }
             ] },
             { title: "Glass", rows: [
-                choice("look.material", "Material", [["smoke", "Smoked"], ["frost", "Frosted"], ["fluted", "Fluted"], ["prism", "Prism"], ["glass", "Glass"], ["liquid", "Liquid"], ["blur", "Compositor blur"]]),
+                drawn("glass", choice("look.material", "Material", [["smoke", "Smoked"], ["frost", "Frosted"], ["fluted", "Fluted"], ["prism", "Prism"], ["glass", "Glass"], ["liquid", "Liquid"], ["blur", "Compositor blur"]])),
                 when(level("look.ribWidth", "Rib width", 6, 32, 1, "px"), "nihil.look.material=fluted"),
                 when(level("look.wallpaperFrost", "Frost", 0, 1, 0.01, "percent"), "nihil.look.material=glass"),
                 when(system("appearance.liquid.blur", "Blur", "level", 13, { from: 0, to: 64, step: 1, unit: "px" }), "nihil.look.material=liquid"),
@@ -118,11 +124,6 @@ var pages = [
                 level("look.scale", "Interface size", 0.75, 1.5, 0.01, "times"),
                 choice("look.titleFont", "Titles", [["geist", "Geist"], ["system", "System"]]),
                 choice("look.font", "Text", [["geist", "Geist"], ["system", "System"]])
-            ] },
-            { title: "Pattern", rows: [
-                choice("backdrop.pattern", "Pattern", [[0, "Beam"], [1, "Streaks"], [2, "Haze"], [3, "Plain"]]),
-                level("backdrop.variation", "Variation", 0, 1, 0.01),
-                level("backdrop.glow", "Glow", 0, 2, 0.05, "times")
             ] },
             { title: "Motion", rows: [
                 choice("motion.open", "How panes open", [["rise", "Rise"], ["unfold", "Unfold"], ["fade", "Fade"], ["none", "At once"]], "The dashboard, menus and popups"),
@@ -171,6 +172,9 @@ var pages = [
             { title: "Behind the overview", rows: [
                 choice("overview.backdrop", "Background", [["wallpaper", "Blurred wallpaper"], ["pattern", "Pattern"], ["off", "Plain"]]),
                 when(level("overview.backdropWallpaper", "Wallpaper strength", 0, 1, 0.01, "percent"), "nihil.overview.backdrop=wallpaper"),
+                when(drawn("pattern", choice("backdrop.pattern", "Pattern", [[0, "Beam"], [1, "Streaks"], [2, "Haze"], [3, "Plain"]])), "nihil.overview.backdrop=pattern"),
+                when(level("backdrop.variation", "Variation", 0, 1, 0.01), "nihil.overview.backdrop=pattern"),
+                when(level("backdrop.glow", "Glow", 0, 2, 0.05, "times"), "nihil.overview.backdrop=pattern"),
                 compositor("layout", "overview.zoom", "Workspace size", "range", "How big the compositor draws each workspace", [0.2, 0.75, 0.05, "percent"]),
                 compositor("glass", "overview", "Blur behind the overview", "switch")
             ] },
