@@ -32,6 +32,7 @@ Item {
     readonly property real welcomeChoiceRadius: Looks.settings.radiusLarge
     readonly property real welcomeCardRadius: Looks.settings.radiusLarge
 
+    readonly property Component desktopArt: Component { WaffleDesktop {} }
     readonly property var placementRows: [
         { label: Translation.tr("Taskbar"), key: "waffles.bar.bottom", fallback: true, options: [
             { displayName: Translation.tr("Bottom"), icon: "vertical_align_bottom", value: true },
