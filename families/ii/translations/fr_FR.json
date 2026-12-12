@@ -579,7 +579,6 @@
   "Font sync": "Synchronisation des polices",
   "Font weight (100=thin, 400=normal, 700=bold)": "Épaisseur de la police (100=fin, 400=normal, 700=gras)",
   "Font width (75=condensed, 100=normal, 125=expanded)": "Largeur de police (75=condensé, 100=normal, 125=développé)",
-  "Fonts": "Polices",
   "Force 2-character day of week": "Forcer le jour de la semaine à 2 caractères",
   "Force dark mode in terminal": "Forcer le mode sombre dans le terminal",
   "Force hover open at absolute corner": "Forcer le survol ouvert dans un coin absolu",

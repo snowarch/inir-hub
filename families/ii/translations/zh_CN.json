@@ -579,7 +579,6 @@
   "Font sync": "字体同步",
   "Font weight (100=thin, 400=normal, 700=bold)": "字体粗细（100=细，400=正常，700=粗体）",
   "Font width (75=condensed, 100=normal, 125=expanded)": "字体宽度（75=压缩，100=正常，125=扩展）",
-  "Fonts": "字体",
   "Force 2-character day of week": "强制使用 2 个字符的星期几",
   "Force dark mode in terminal": "终端强制使用深色模式",
   "Force hover open at absolute corner": "强制悬停在绝对角处打开",

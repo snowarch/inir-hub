@@ -579,7 +579,6 @@
   "Font sync": "글꼴 동기화",
   "Font weight (100=thin, 400=normal, 700=bold)": "글꼴 두께(100=얇음, 400=보통, 700=굵게)",
   "Font width (75=condensed, 100=normal, 125=expanded)": "글꼴 너비(75=축소, 100=보통, 125=확장)",
-  "Fonts": "글꼴",
   "Force 2-character day of week": "강제 2자리 요일",
   "Force dark mode in terminal": "터미널에서 다크 모드 강제 적용",
   "Force hover open at absolute corner": "절대 모서리에서 강제로 호버 열기",

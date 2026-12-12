@@ -579,7 +579,6 @@
   "Font sync": "フォントの同期",
   "Font weight (100=thin, 400=normal, 700=bold)": "フォントの太さ (100=細、400=標準、700=太字)",
   "Font width (75=condensed, 100=normal, 125=expanded)": "フォント幅 (75=圧縮、100=標準、125=拡張)",
-  "Fonts": "フォント",
   "Force 2-character day of week": "2 文字の曜日を強制する",
   "Force dark mode in terminal": "端末でダークモードを強制する",
   "Force hover open at absolute corner": "絶対コーナーでホバーを強制的に開く",

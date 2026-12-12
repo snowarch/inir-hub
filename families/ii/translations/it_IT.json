@@ -579,7 +579,6 @@
   "Font sync": "Sincronizzazione carattere",
   "Font weight (100=thin, 400=normal, 700=bold)": "Peso del carattere (100=sottile, 400=normale, 700=grassetto)",
   "Font width (75=condensed, 100=normal, 125=expanded)": "Larghezza del carattere (75=condensato, 100=normale, 125=espanso)",
-  "Fonts": "Caratteri",
   "Force 2-character day of week": "Forza giorno della settimana a 2 caratteri",
   "Force dark mode in terminal": "Forza modalità scura nel terminale",
   "Force hover open at absolute corner": "Forza apertura al passaggio del mouse nell'angolo assoluto",

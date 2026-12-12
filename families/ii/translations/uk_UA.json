@@ -579,7 +579,6 @@
   "Font sync": "Синхронізація шрифтів",
   "Font weight (100=thin, 400=normal, 700=bold)": "Щільність шрифту (100=тонкий, 400=звичайний, 700=жирний)",
   "Font width (75=condensed, 100=normal, 125=expanded)": "Ширина шрифту (75=згорнутий, 100=звичайний, 125=розширений)",
-  "Fonts": "Шрифти",
   "Force 2-character day of week": "Примусовий 2-символьний день тижня",
   "Force dark mode in terminal": "Примусово ввімкнути темний режим у терміналі",
   "Force hover open at absolute corner": "Примусово відкрити абсолютний кут",

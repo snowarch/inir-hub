@@ -579,7 +579,6 @@
   "Font sync": "Schriftartensynchronisierung",
   "Font weight (100=thin, 400=normal, 700=bold)": "Schriftstärke (100=dünn, 400=normal, 700=fett)",
   "Font width (75=condensed, 100=normal, 125=expanded)": "Schriftbreite (75=komprimiert, 100=normal, 125=erweitert)",
-  "Fonts": "Schriftarten",
   "Force 2-character day of week": "2-stelligen Wochentag erzwingen",
   "Force dark mode in terminal": "Erzwinge den Dunkelmodus im Terminal",
   "Force hover open at absolute corner": "Erzwinge das offene Schweben an der absoluten Ecke",

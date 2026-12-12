@@ -16,6 +16,7 @@ WSettingsRow {
 
     control: Component {
         LField {
+            id: field
             implicitWidth: Lattice.s(220)
             value: root.text
             placeholder: root.placeholderText
@@ -23,8 +24,8 @@ WSettingsRow {
             Accessible.name: root.label
             onEdited: value => root.textEdited(value)
             Connections {
-                target: parent.input
-                function onEditingFinished() { root.editingFinished(target.text) }
+                target: field.input
+                function onEditingFinished() { root.editingFinished(field.input.text) }
             }
         }
     }

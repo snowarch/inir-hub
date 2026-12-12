@@ -352,8 +352,10 @@ WSettingsPage {
             from: 0; to: 100; stepSize: 5
             value: Math.round(root.gamePerformanceBackgroundOpacity() * 100)
             enabled: !(Config.options?.overlay?.gamePerformance?.transparentBackground ?? false)
-            onValueChanged: Config.setNestedValue(
-                "overlay.gamePerformance.backgroundOpacity", value / 100)
+            onValueChanged: {
+                if (value !== Math.round(root.gamePerformanceBackgroundOpacity() * 100))
+                    Config.setNestedValue("overlay.gamePerformance.backgroundOpacity", value / 100)
+            }
         }
 
         WSettingsSwitch {
