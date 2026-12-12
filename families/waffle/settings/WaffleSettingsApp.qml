@@ -159,7 +159,7 @@ ApplicationWindow {
         {
             key: "widgets",
             name: Translation.tr("Desktop widgets"),
-            desc: Translation.tr("Edit widgets"),
+            desc: Translation.tr("Show on desktop"),
             icon: "board",
             component: Qt.resolvedUrl("pages/WWidgetsPage.qml")
         },

@@ -28,6 +28,17 @@ Flickable {
     pressDelay: 50
     
     ScrollBar.vertical: WScrollBar {}
+
+    readonly property Item focused: root.Window.activeFocusItem
+    onFocusedChanged: {
+        let owner = root.focused
+        while (owner && owner !== contentColumn) owner = owner.parent
+        if (!owner || root.focused.height > root.height) return
+        const top = root.focused.mapToItem(root.contentItem, 0, 0).y - Lattice.space5
+        const bottom = top + root.focused.height + 2 * Lattice.space5
+        if (top < root.contentY) root.contentY = Math.max(0, top)
+        else if (bottom > root.contentY + root.height) root.contentY = Math.min(root.contentHeight, bottom) - root.height
+    }
     
     ColumnLayout {
         id: contentColumn

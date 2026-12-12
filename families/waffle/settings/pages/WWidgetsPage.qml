@@ -7,6 +7,7 @@ import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.waffle.looks
 import qs.modules.waffle.settings
+import qs.modules.shared.background.edit
 import qs.modules.shared.background.widgets
 
 WSettingsPage {
@@ -15,63 +16,69 @@ WSettingsPage {
     pageTitle: Translation.tr("Desktop widgets")
     pageIcon: "board"
 
-    Rectangle {
-        Layout.fillWidth: true
-        implicitHeight: heroContent.implicitHeight + Looks.dp(26)
-        radius: Looks.settings.radiusLarge
-        color: Looks.settings.card
-        border.width: 1
-        border.color: Looks.settings.cardStroke
+    readonly property var legacy: ({ clock: "waffle.clock", monthCalendar: "waffle.calendar", weather: "waffle.weather" })
+    readonly property var entries: DesktopWidgetRegistry.entriesFor("waffle")
+    function ownOn(key: string): bool {
+        return root.legacy[key] ? DesktopWidgetLayout.effectiveEnabled(root.legacy[key], false) : false
+    }
+    function toggle(key: string, on: bool): void {
+        if (on && root.ownOn(key)) DesktopWidgetLayout.setGloballyEnabled(root.legacy[key], false)
+        DesktopWidgetLayout.setGloballyEnabled(key, !on)
+    }
 
-        RowLayout {
-            id: heroContent
-            anchors.fill: parent
-            anchors.margins: Looks.dp(13)
-            spacing: Looks.dp(12)
-            Rectangle {
-                Layout.preferredWidth: Looks.dp(44)
-                Layout.preferredHeight: width
-                radius: Looks.radius.medium
-                color: Qt.alpha(Looks.colors.accent, 0.14)
-                FluentIcon {
-                    anchors.centerIn: parent
-                    icon: "board"
-                    color: Looks.colors.accent
-                    implicitSize: Looks.dp(23)
-                }
-            }
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: Looks.dp(4)
-                WText {
-                    Layout.fillWidth: true
-                    text: Translation.tr("Desktop widgets")
-                    font.weight: Font.DemiBold
-                    font.pixelSize: Looks.dp(16)
-                    elide: Text.ElideRight
-                }
-                WText {
-                    Layout.fillWidth: true
-                    text: Translation.tr("Available") + "  ·  " + DesktopWidgetRegistry.entriesFor("waffle").length
-                    color: Qt.alpha(Looks.colors.fg, 0.68)
-                    elide: Text.ElideRight
-                }
-            }
-            WButton {
-                text: Translation.tr("Edit widgets")
-                icon.name: "pen"
-                colBackground: Looks.colors.accent
-                colBackgroundHover: Looks.colors.accentHover
-                colBackgroundActive: Looks.colors.accentActive
-                colForeground: Looks.colors.accentFg
-                onClicked: {
-                    ShellExec.ipc("waffleDesktop", "arrange")
-                    Qt.quit()
-                }
+    WidgetPortraits {
+        id: portraits
+        running: root.visible
+        keys: root.entries.map(entry => entry.key)
+        screenWidth: root.Screen.width
+        screenHeight: root.Screen.height
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        Layout.bottomMargin: Lattice.space2
+        spacing: Lattice.space4
+        WText {
+            Layout.fillWidth: true
+            text: Translation.tr("Available") + "  ·  " + root.entries.length
+            font.pixelSize: Lattice.bodyLarge
+            font.weight: Looks.font.weight.strong
+            elide: Text.ElideRight
+            Accessible.role: Accessible.Heading
+        }
+        WButton {
+            text: Translation.tr("Edit widgets")
+            icon.name: "pen"
+            colBackground: Looks.colors.accent
+            colBackgroundHover: Looks.colors.accentHover
+            colBackgroundActive: Looks.colors.accentActive
+            colForeground: Looks.colors.accentFg
+            onClicked: {
+                ShellExec.ipc("waffleDesktop", "arrange")
+                Qt.quit()
             }
         }
     }
-    WSettingsSection { title: Translation.tr("Desktop"); icon: "desktop" }
+    GridLayout {
+        id: gallery
+        Layout.fillWidth: true
+        columns: Math.max(2, Math.floor((width + columnSpacing) / (Lattice.s(200) + columnSpacing)))
+        uniformCellWidths: true
+        columnSpacing: Looks.dp(8)
+        rowSpacing: Looks.dp(8)
+        Repeater {
+            model: root.entries
+            WWidgetPoster {
+                required property var modelData
+                Layout.fillWidth: true
+                title: Translation.tr(modelData.name)
+                picture: portraits.url(modelData.key)
+                on: root.ownOn(modelData.key) || DesktopWidgetLayout.effectiveEnabled(modelData.key, modelData.defaultOn ?? false)
+                onToggled: root.toggle(modelData.key, on)
+            }
+        }
+    }
+    WSettingsSection { title: Translation.tr("Windows 11"); icon: "desktop" }
     WSettingsCard {
         WSettingsSwitch {
             label: Translation.tr("Desktop Clock")
