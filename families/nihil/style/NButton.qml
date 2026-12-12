@@ -23,9 +23,10 @@ MouseArea {
     hoverEnabled: root.enabled
     cursorShape: Qt.PointingHandCursor
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-    activeFocusOnTab: true
-    Keys.onSpacePressed: root.clicked(null)
-    Keys.onReturnPressed: root.clicked(null)
+    // A MouseArea's own `enabled` still lets the keys in: a key that is off neither stops Tab nor answers.
+    activeFocusOnTab: activeFocus || root.enabled
+    Keys.onSpacePressed: if (root.enabled) root.clicked(null)
+    Keys.onReturnPressed: if (root.enabled) root.clicked(null)
     Accessible.role: Accessible.Button
     Accessible.name: root.label || root.icon
 

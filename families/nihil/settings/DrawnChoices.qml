@@ -7,7 +7,7 @@ import qs.modules.nihil.style
 
 // A choice of looks, each drawn as what it gives instead of named in a list: `art` "glass" lays a pane of every material
 // over the wallpaper, "pattern" paints every pattern. The arrows walk them, as in any of the family's choices.
-Grid {
+Item {
     id: root
 
     property string art: "glass"
@@ -27,9 +27,7 @@ Grid {
         if (next && String(next.value) !== String(root.current)) root.picked(next.value)
     }
 
-    columns: root.across
-    columnSpacing: root.gap
-    rowSpacing: NihilStyle.s(12)
+    implicitHeight: tiles.implicitHeight
     activeFocusOnTab: true
     Keys.onLeftPressed: root.step(-1)
     Keys.onRightPressed: root.step(1)
@@ -130,54 +128,60 @@ Grid {
         }
     }
 
-    Repeater {
-        model: root.options
-        MouseArea {
-            id: choice
-            required property var modelData
-            readonly property bool here: String(choice.modelData.value) === String(root.current)
-            width: root.tile
-            height: art.height + name.height + NihilStyle.s(6)
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            Accessible.role: Accessible.RadioButton
-            Accessible.name: choice.modelData.label
-            Accessible.checked: choice.here
-            onClicked: if (!choice.here) root.picked(choice.modelData.value)
+    Grid {
+        id: tiles
+        columns: root.across
+        columnSpacing: root.gap
+        rowSpacing: NihilStyle.s(12)
+        Repeater {
+            model: root.options
+            MouseArea {
+                id: choice
+                required property var modelData
+                readonly property bool here: String(choice.modelData.value) === String(root.current)
+                width: root.tile
+                height: art.height + name.height + NihilStyle.s(6)
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                Accessible.role: Accessible.RadioButton
+                Accessible.name: choice.modelData.label
+                Accessible.checked: choice.here
+                onClicked: if (!choice.here) root.picked(choice.modelData.value)
 
-            ClippingRectangle {
-                id: art
-                width: parent.width
-                height: Math.round(width * 0.68)
-                radius: NihilStyle.r(14)
-                color: NihilStyle.inset
-                Loader {
-                    anchors.fill: parent
-                    sourceComponent: root.art === "pattern" ? patternArt : glassArt
+                ClippingRectangle {
+                    id: art
+                    width: parent.width
+                    height: Math.round(width * 0.68)
+                    radius: NihilStyle.r(14)
+                    color: NihilStyle.inset
+                    Loader {
+                        anchors.fill: parent
+                        sourceComponent: root.art === "pattern" ? patternArt : glassArt
+                    }
+                    Component { id: glassArt; Glass { material: NihilStyle.indexFor(choice.modelData.value) } }
+                    Component { id: patternArt; NPattern { pattern: Number(choice.modelData.value); glow: 1.2 } }
                 }
-                Component { id: glassArt; Glass { material: NihilStyle.indexFor(choice.modelData.value) } }
-                Component { id: patternArt; NPattern { pattern: Number(choice.modelData.value); glow: 1.2 } }
-            }
-            // What is chosen wears the accent, as a segment does.
-            Rectangle {
-                id: name
-                y: art.height + NihilStyle.s(6)
-                width: parent.width
-                height: NihilStyle.s(26)
-                radius: height / 2
-                color: choice.here ? NihilStyle.accent : choice.containsMouse ? NihilStyle.fillHover : Qt.alpha(NihilStyle.fillHover, 0)
-                Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
-                NText {
-                    anchors.centerIn: parent
-                    width: Math.min(implicitWidth, parent.width - NihilStyle.s(12))
-                    text: choice.modelData.label
-                    elide: Text.ElideRight
-                    font.pixelSize: NihilStyle.textSmall
-                    font.weight: Font.Medium
-                    color: choice.here ? NihilStyle.accentText : choice.containsMouse ? NihilStyle.text : NihilStyle.textSecondary
+                // What is chosen wears the accent, as a segment does.
+                Rectangle {
+                    id: name
+                    y: art.height + NihilStyle.s(6)
+                    width: parent.width
+                    height: NihilStyle.s(26)
+                    radius: height / 2
+                    color: choice.here ? NihilStyle.accent : choice.containsMouse ? NihilStyle.fillHover : Qt.alpha(NihilStyle.fillHover, 0)
+                    Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
+                    NText {
+                        anchors.centerIn: parent
+                        width: Math.min(implicitWidth, parent.width - NihilStyle.s(12))
+                        text: choice.modelData.label
+                        elide: Text.ElideRight
+                        font.pixelSize: NihilStyle.textSmall
+                        font.weight: Font.Medium
+                        color: choice.here ? NihilStyle.accentText : choice.containsMouse ? NihilStyle.text : NihilStyle.textSecondary
+                    }
                 }
             }
         }
     }
-    NFocusRing { gap: NihilStyle.s(6); round: NihilStyle.r(18) }
+    NFocusRing { round: NihilStyle.r(14) }
 }
