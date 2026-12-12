@@ -97,7 +97,7 @@ Item {
                                 visible: shot.status !== Image.Ready
                                 x: Math.round(stage.width - width * 0.86)
                                 y: Math.round(stage.height - height * 0.84)
-                                text: String(card.modelData.glyph || "widgets")
+                                text: DesktopWidgetRegistry.glyph(card.modelData.key)
                                 fill: 1
                                 iconSize: 88
                                 color: Appearance.colors.colPrimary
