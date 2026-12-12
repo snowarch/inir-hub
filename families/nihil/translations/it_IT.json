@@ -304,5 +304,14 @@
   "Unmute %1": "Riattiva l'audio di %1",
   "Widgets with their own surface": "Widget con una superficie propria",
   "Other designs": "Altri design",
-  "Dependencies": "Dipendenze"
+  "Dependencies": "Dipendenze",
+  "Workspace list": "Elenco degli spazi",
+  "Workspace list in the overview": "Mostra l’elenco nella panoramica",
+  "What lives on each workspace, opposite the dash": "Finestre di ogni spazio, di fronte alla dash",
+  "The list beside the overview and the switcher": "Elenco nella panoramica e selettore degli spazi",
+  "Search line": "Barra di ricerca",
+  "Search line over the workspaces": "Barra di ricerca sopra gli spazi",
+  "Tab walks the windows": "Ordine delle finestre con Tab",
+  "On the dock's own edge the dock stays and the dash steps aside": "Sullo stesso bordo il dock resta fermo e la dash si sposta",
+  "A page of the dashboard": "Apri una pagina della dashboard"
 }

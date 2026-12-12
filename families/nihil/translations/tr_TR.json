@@ -304,5 +304,14 @@
   "Unmute %1": "%1 sesini aç",
   "Widgets with their own surface": "Kendi yüzeyi olan widget'lar",
   "Other designs": "Diğer tasarımlar",
-  "Dependencies": "Bağımlılıklar"
+  "Dependencies": "Bağımlılıklar",
+  "Workspace list": "Çalışma alanı listesi",
+  "Workspace list in the overview": "Listeyi genel görünümde göster",
+  "What lives on each workspace, opposite the dash": "Dash karşısında her alanın pencereleri",
+  "The list beside the overview and the switcher": "Genel görünüm listesi ve çalışma alanı değiştiricisi",
+  "Search line": "Arama çubuğu",
+  "Search line over the workspaces": "Çalışma alanlarının üstündeki arama çubuğu",
+  "Tab walks the windows": "Tab ile pencere sırası",
+  "On the dock's own edge the dock stays and the dash steps aside": "Aynı kenarda dock yerinde kalır ve dash yana kayar",
+  "A page of the dashboard": "Panelde bir sayfa aç"
 }

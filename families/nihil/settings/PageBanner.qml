@@ -23,14 +23,14 @@ Item {
 
     NPicture {
         anchors.right: parent.right
-        width: Math.round(parent.width * 0.64)
+        width: Math.round(parent.width * 0.46)
         height: parent.height
     }
     Column {
         anchors.left: parent.left
         anchors.leftMargin: NihilStyle.s(4)
         anchors.right: parent.right
-        anchors.rightMargin: root.widgets ? editButton.width + NihilStyle.s(40) : Math.round(root.width * 0.34)
+        anchors.rightMargin: Math.max(root.widgets ? editButton.width + NihilStyle.s(40) : 0, Math.round(root.width * 0.47))
         anchors.bottom: parent.bottom
         anchors.bottomMargin: NihilStyle.s(8)
         spacing: NihilStyle.s(6)
@@ -46,6 +46,8 @@ Item {
             width: parent.width
             text: root.about ? "NiHiL" : root.title
             size: NihilStyle.s(38)
+            wrapMode: Text.Wrap
+            maximumLineCount: 2
             color: NihilStyle.text
             font.weight: Font.DemiBold
         }
@@ -81,6 +83,7 @@ Item {
             }
         }
         Loader {
+            width: parent.width
             active: root.appearance
             visible: active
             sourceComponent: Column {

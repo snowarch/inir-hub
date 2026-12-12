@@ -31,18 +31,18 @@ NScroller {
         { glyph: "bolt", word: "Hot corner", key: "modules.hotCorner" },
         { glyph: "layers", word: "Workspace list", key: "modules.thumbnails" },
         { glyph: "search", word: "Search line", key: "search.showEntry" },
-        { glyph: "volume_up", word: "Volume popup", key: "modules.osd" },
+        { glyph: "volume_up", word: "Volume and brightness popup", key: "modules.osd" },
         { glyph: "notifications", word: "Notifications", key: "modules.notifications" }
     ]
     // NiHiL's own keys, inside its surfaces; the compositor's keys are its own.
     readonly property bool escapeCloses: (root.nihil?.overview?.escapeKey ?? "default") === "close"
     readonly property var keys: [
         { caps: ["Alt", "1–9"], word: "A page of the dashboard" },
-        { caps: ["Ctrl", "Tab"], word: "The next page, here and in the dashboard" },
-        { caps: ["Ctrl", "F"], word: "Search the page" },
+        { caps: ["Ctrl", "Tab"], word: "Next page" },
+        { caps: ["Ctrl", "F"], word: "Search settings" },
         { caps: ["Esc"], word: root.escapeCloses ? "Close at once" : "One view back" },
-        { caps: ["A–Z"], word: "Search, typed over the overview" },
-        { caps: ["Page Up", "Page Down"], word: "Another workspace, in the overview", off: !(root.nihil?.overview?.pageShortcuts ?? true) }
+        { caps: ["A–Z"], word: "Search apps, windows and files" },
+        { caps: ["Page Up", "Page Down"], word: "Switch workspace", off: !(root.nihil?.overview?.pageShortcuts ?? true) }
     ].filter(item => !item.off)
     readonly property real gap: NihilStyle.s(10)
 
@@ -51,21 +51,23 @@ NScroller {
 
     // The desktop as it stands: the wallpaper, the greeting, the profile worn and the accent over it.
     Item {
+        id: hero
         width: root.innerWidth
-        height: NihilStyle.s(268)
+        height: Math.max(NihilStyle.s(268), worn.y + worn.height + words.implicitHeight + NihilStyle.s(48))
 
         NPicture {
             anchors.right: parent.right
-            width: Math.round(parent.width * 0.7)
+            width: Math.round(parent.width * 0.46)
             height: parent.height
             way: 168
         }
 
         Column {
+            id: words
             x: NihilStyle.s(4)
             anchors.bottom: parent.bottom
             anchors.bottomMargin: NihilStyle.s(22)
-            width: parent.width - NihilStyle.s(52) - shuffle.width
+            width: Math.round(hero.width * 0.53) - x
             spacing: NihilStyle.s(6)
 
             NText {
@@ -78,12 +80,14 @@ NScroller {
                 width: parent.width
                 text: root.greeting
                 size: NihilStyle.s(48)
+                wrapMode: Text.Wrap
+                elide: Text.ElideNone
                 rightPadding: NihilStyle.s(4)
             }
             Item { width: 1; height: NihilStyle.s(8) }
             AccentSwatches {
                 host: root.host
-                availableWidth: parent.width
+                availableWidth: Math.min(parent.width, shuffle.x - words.x - NihilStyle.s(12))
             }
         }
         // The profile worn, and the way to the others.
@@ -155,7 +159,8 @@ NScroller {
                 delegate: MouseArea {
                     id: key
                     required property var modelData
-                    width: key.modelData.wide ? Math.ceil(keyRow.implicitWidth + NihilStyle.s(28)) : height
+                    readonly property bool named: key.modelData.wide && hero.width >= NihilStyle.s(480)
+                    width: key.named ? Math.ceil(keyRow.implicitWidth + NihilStyle.s(28)) : height
                     height: NihilStyle.s(36)
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
@@ -184,7 +189,7 @@ NScroller {
                             color: NihilStyle.pictureInk
                         }
                         NText {
-                            visible: key.modelData.wide
+                            visible: key.named
                             anchors.verticalCenter: parent.verticalCenter
                             text: key.modelData.word
                             font.pixelSize: NihilStyle.textSmall
@@ -277,6 +282,8 @@ NScroller {
                         anchors.rightMargin: NihilStyle.s(10)
                         anchors.verticalCenter: parent.verticalCenter
                         text: Translation.tr(tile.modelData.word)
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 2
                         elide: Text.ElideRight
                         font.pixelSize: NihilStyle.textBody
                         font.weight: Font.Medium
@@ -362,6 +369,8 @@ NScroller {
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
                             text: Translation.tr(line.modelData.word)
+                            wrapMode: Text.Wrap
+                            maximumLineCount: 2
                             elide: Text.ElideRight
                             font.pixelSize: NihilStyle.textSmall
                             color: NihilStyle.textSecondary

@@ -304,5 +304,14 @@
   "Unmute %1": "Bật tiếng %1",
   "Widgets with their own surface": "Widget có bề mặt riêng",
   "Other designs": "Thiết kế khác",
-  "Dependencies": "Phụ thuộc"
+  "Dependencies": "Phụ thuộc",
+  "Workspace list": "Danh sách không gian làm việc",
+  "Workspace list in the overview": "Hiện danh sách trong tổng quan",
+  "What lives on each workspace, opposite the dash": "Cửa sổ của từng không gian, đối diện thanh ứng dụng",
+  "The list beside the overview and the switcher": "Danh sách trong tổng quan và bộ chuyển không gian",
+  "Search line": "Thanh tìm kiếm",
+  "Search line over the workspaces": "Thanh tìm kiếm phía trên các không gian",
+  "Tab walks the windows": "Thứ tự chuyển cửa sổ bằng Tab",
+  "On the dock's own edge the dock stays and the dash steps aside": "Ở cùng một cạnh, dock giữ nguyên vị trí và thanh ứng dụng dịch sang bên",
+  "A page of the dashboard": "Mở một trang bảng điều khiển"
 }

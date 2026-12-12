@@ -189,13 +189,17 @@ Item {
                     id: name
                     y: art.height + NihilStyle.s(6)
                     width: parent.width
-                    height: NihilStyle.s(26)
+                    height: Math.max(NihilStyle.s(26), caption.implicitHeight + NihilStyle.s(8))
                     radius: height / 2
                     color: choice.here ? NihilStyle.accent : choice.containsMouse ? NihilStyle.fillHover : Qt.alpha(NihilStyle.fillHover, 0)
                     Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
                     NText {
+                        id: caption
                         anchors.centerIn: parent
-                        width: Math.min(implicitWidth, parent.width - NihilStyle.s(12))
+                        width: parent.width - NihilStyle.s(12)
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 2
                         text: choice.modelData.label
                         elide: Text.ElideRight
                         font.pixelSize: NihilStyle.textSmall

@@ -304,5 +304,14 @@
   "Unmute %1": "Unmute %1",
   "Widgets with their own surface": "Widgets with their own surface",
   "Other designs": "Other designs",
-  "Dependencies": "Dependencies"
+  "Dependencies": "Dependencies",
+  "Workspace list": "Workspace list",
+  "Workspace list in the overview": "Workspace list in the overview",
+  "What lives on each workspace, opposite the dash": "What lives on each workspace, opposite the dash",
+  "The list beside the overview and the switcher": "The list beside the overview and the switcher",
+  "Search line": "Search line",
+  "Search line over the workspaces": "Search line over the workspaces",
+  "Tab walks the windows": "Tab walks the windows",
+  "On the dock's own edge the dock stays and the dash steps aside": "On the dock's own edge the dock stays and the dash steps aside",
+  "A page of the dashboard": "A page of the dashboard"
 }

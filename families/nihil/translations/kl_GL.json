@@ -304,5 +304,14 @@
   "Unmute %1": "%1 nipi ikiguk",
   "Widgets with their own surface": "Widget-it qaavilinnik nammineq",
   "Other designs": "Design-it allat",
-  "Dependencies": "Atortussat pisariaqartinneqartut"
+  "Dependencies": "Atortussat pisariaqartinneqartut",
+  "Workspace list": "Sulisarfiit allattorsimaffiat",
+  "Workspace list in the overview": "Takussutissiami allattorsimaffik takutiguk",
+  "What lives on each workspace, opposite the dash": "Sulisarfinni ataasiakkaani igalaat, dash-ip akiani",
+  "The list beside the overview and the switcher": "Takussutissiami allattorsimaffik sulisarfinnillu taarsiissut",
+  "Search line": "Ujaasiffik",
+  "Search line over the workspaces": "Sulisarfiit qulaanni ujaasiffik",
+  "Tab walks the windows": "Tab atorlugu igalaat tulleriinnerat",
+  "On the dock's own edge the dock stays and the dash steps aside": "Sinaanni ataatsimi dock inissaminiiginnarpoq dash-ilu sanimut nuuppoq",
+  "A page of the dashboard": "Dashboard-imi qupperneq ammaruk"
 }

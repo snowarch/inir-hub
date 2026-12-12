@@ -304,5 +304,14 @@
   "Unmute %1": "تشغيل صوت %1",
   "Widgets with their own surface": "أدوات بسطح خاص",
   "Other designs": "تصاميم أخرى",
-  "Dependencies": "التبعيات"
+  "Dependencies": "التبعيات",
+  "Workspace list": "قائمة مساحات العمل",
+  "Workspace list in the overview": "عرض القائمة في النظرة العامة",
+  "What lives on each workspace, opposite the dash": "نوافذ كل مساحة عمل مقابل شريط التطبيقات",
+  "The list beside the overview and the switcher": "القائمة في النظرة العامة ومبدّل مساحات العمل",
+  "Search line": "شريط البحث",
+  "Search line over the workspaces": "شريط البحث فوق مساحات العمل",
+  "Tab walks the windows": "ترتيب النوافذ بمفتاح Tab",
+  "On the dock's own edge the dock stays and the dash steps aside": "عند استخدام الحافة نفسها يبقى شريط الإرساء في مكانه وينزاح شريط التطبيقات",
+  "A page of the dashboard": "فتح صفحة من لوحة التحكم"
 }

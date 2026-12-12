@@ -304,5 +304,14 @@
   "Unmute %1": "取消静音 %1",
   "Widgets with their own surface": "有独立表面的小组件",
   "Other designs": "其他设计",
-  "Dependencies": "依赖项"
+  "Dependencies": "依赖项",
+  "Workspace list": "工作区列表",
+  "Workspace list in the overview": "在概览中显示列表",
+  "What lives on each workspace, opposite the dash": "在快捷栏对面显示各工作区的窗口",
+  "The list beside the overview and the switcher": "概览中的列表与工作区切换器",
+  "Search line": "搜索栏",
+  "Search line over the workspaces": "在工作区上方显示搜索栏",
+  "Tab walks the windows": "按 Tab 切换窗口的顺序",
+  "On the dock's own edge the dock stays and the dash steps aside": "两栏位于同一侧时，程序坞保持原位，快捷栏移开",
+  "A page of the dashboard": "打开仪表板页面"
 }

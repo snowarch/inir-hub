@@ -304,5 +304,14 @@
   "Unmute %1": "Activer le son de %1",
   "Widgets with their own surface": "Widgets avec une surface à eux",
   "Other designs": "Autres designs",
-  "Dependencies": "Dépendances"
+  "Dependencies": "Dépendances",
+  "Workspace list": "Liste des espaces",
+  "Workspace list in the overview": "Afficher la liste dans la vue d’ensemble",
+  "What lives on each workspace, opposite the dash": "Fenêtres de chaque espace, face au dash",
+  "The list beside the overview and the switcher": "Liste dans la vue d’ensemble et sélecteur d’espaces",
+  "Search line": "Barre de recherche",
+  "Search line over the workspaces": "Barre de recherche au-dessus des espaces",
+  "Tab walks the windows": "Ordre des fenêtres avec Tab",
+  "On the dock's own edge the dock stays and the dash steps aside": "Sur le même bord, le dock reste en place et le dash se décale",
+  "A page of the dashboard": "Ouvrir une page du tableau de bord"
 }

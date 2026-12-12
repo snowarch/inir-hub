@@ -304,5 +304,14 @@
   "Unmute %1": "Nyalakan suara %1",
   "Widgets with their own surface": "Widget dengan permukaan sendiri",
   "Other designs": "Desain lain",
-  "Dependencies": "Dependensi"
+  "Dependencies": "Dependensi",
+  "Workspace list": "Daftar ruang kerja",
+  "Workspace list in the overview": "Tampilkan daftar di ikhtisar",
+  "What lives on each workspace, opposite the dash": "Jendela tiap ruang kerja di seberang dasbor aplikasi",
+  "The list beside the overview and the switcher": "Daftar di ikhtisar dan pengalih ruang kerja",
+  "Search line": "Bilah pencarian",
+  "Search line over the workspaces": "Bilah pencarian di atas ruang kerja",
+  "Tab walks the windows": "Urutan jendela dengan Tab",
+  "On the dock's own edge the dock stays and the dash steps aside": "Di tepi yang sama, dok tetap di tempat dan dasbor aplikasi bergeser",
+  "A page of the dashboard": "Buka halaman dasbor"
 }

@@ -304,5 +304,14 @@
   "Unmute %1": "הפעלת שמע של %1",
   "Widgets with their own surface": "ווידג׳טים עם משטח משלהם",
   "Other designs": "עיצובים אחרים",
-  "Dependencies": "תלויות"
+  "Dependencies": "תלויות",
+  "Workspace list": "רשימת מרחבי עבודה",
+  "Workspace list in the overview": "הצגת הרשימה בסקירה",
+  "What lives on each workspace, opposite the dash": "החלונות בכל מרחב עבודה מול סרגל היישומים",
+  "The list beside the overview and the switcher": "הרשימה בסקירה ומחליף מרחבי העבודה",
+  "Search line": "שורת חיפוש",
+  "Search line over the workspaces": "שורת חיפוש מעל מרחבי העבודה",
+  "Tab walks the windows": "סדר החלונות במעבר עם Tab",
+  "On the dock's own edge the dock stays and the dash steps aside": "באותו קצה, המזח נשאר במקומו וסרגל היישומים זז הצידה",
+  "A page of the dashboard": "פתיחת עמוד בלוח הבקרה"
 }

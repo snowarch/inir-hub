@@ -304,5 +304,14 @@
   "Unmute %1": "Увімкнути звук %1",
   "Widgets with their own surface": "Віджети з власною поверхнею",
   "Other designs": "Інші дизайни",
-  "Dependencies": "Залежності"
+  "Dependencies": "Залежності",
+  "Workspace list": "Список стільниць",
+  "Workspace list in the overview": "Показати список в огляді",
+  "What lives on each workspace, opposite the dash": "Вікна кожної стільниці навпроти панелі запуску",
+  "The list beside the overview and the switcher": "Список в огляді та перемикач стільниць",
+  "Search line": "Рядок пошуку",
+  "Search line over the workspaces": "Рядок пошуку над стільницями",
+  "Tab walks the windows": "Порядок вікон за клавішею Tab",
+  "On the dock's own edge the dock stays and the dash steps aside": "На спільному краю док залишається на місці, а панель запуску зміщується",
+  "A page of the dashboard": "Відкрити сторінку панелі"
 }

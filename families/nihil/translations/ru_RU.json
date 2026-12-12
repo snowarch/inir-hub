@@ -304,5 +304,14 @@
   "Unmute %1": "Включить звук %1",
   "Widgets with their own surface": "Виджеты со своей поверхностью",
   "Other designs": "Другие дизайны",
-  "Dependencies": "Зависимости"
+  "Dependencies": "Зависимости",
+  "Workspace list": "Список рабочих столов",
+  "Workspace list in the overview": "Показать список в обзоре",
+  "What lives on each workspace, opposite the dash": "Окна каждого рабочего стола напротив панели запуска",
+  "The list beside the overview and the switcher": "Список в обзоре и переключатель рабочих столов",
+  "Search line": "Строка поиска",
+  "Search line over the workspaces": "Строка поиска над рабочими столами",
+  "Tab walks the windows": "Порядок окон при нажатии Tab",
+  "On the dock's own edge the dock stays and the dash steps aside": "На общем краю док остаётся на месте, а панель запуска сдвигается",
+  "A page of the dashboard": "Открыть страницу панели"
 }

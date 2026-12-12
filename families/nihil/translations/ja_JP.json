@@ -304,5 +304,14 @@
   "Unmute %1": "%1 のミュートを解除",
   "Widgets with their own surface": "独自のサーフェスのウィジェット",
   "Other designs": "その他のデザイン",
-  "Dependencies": "依存関係"
+  "Dependencies": "依存関係",
+  "Workspace list": "ワークスペース一覧",
+  "Workspace list in the overview": "概要に一覧を表示",
+  "What lives on each workspace, opposite the dash": "ダッシュの向かい側に各ワークスペースのウィンドウを表示",
+  "The list beside the overview and the switcher": "概要の一覧とワークスペース切り替え",
+  "Search line": "検索バー",
+  "Search line over the workspaces": "ワークスペースの上に検索バーを表示",
+  "Tab walks the windows": "Tab キーで切り替えるウィンドウの順序",
+  "On the dock's own edge the dock stays and the dash steps aside": "同じ辺に配置するとドックはそのままでダッシュが移動します",
+  "A page of the dashboard": "ダッシュボードのページを開く"
 }
