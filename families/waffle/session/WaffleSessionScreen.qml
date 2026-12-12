@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import qs
@@ -11,8 +10,7 @@ import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.waffle.looks
 
-// Waffle's power screen: the desktop sinks behind frosted glass, you sit on it, and one row of big tiles says what
-// happens next. Arrows or Tab move, Enter chooses, Esc or a click on the glass goes back.
+// A keyboard-driven power dialog. The panel owns the material and all action states.
 Scope {
     id: root
 
@@ -85,103 +83,22 @@ Scope {
         onTriggered: root.closing = false
     }
 
-    component Tile: Item {
-        id: tile
+    component Action: LButton {
+        id: button
         required property var modelData
         required property int index
-        readonly property bool current: root.currentIndex === tile.index
-
-        implicitWidth: Math.max(Looks.dp(116), tileLabel.implicitWidth + Looks.dp(28))
-        implicitHeight: Looks.dp(116)
-        scale: tileMouse.pressed ? 0.97 : tile.current ? 1.04 : 1
-        Behavior on scale {
-            NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.arrive }
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: Looks.radius.xLarge
-            color: tile.current ? Looks.colors.accent : Qt.alpha(Looks.colors.bg0Opaque, Looks.dark ? 0.5 : 0.62)
-            border.width: 1
-            border.color: tile.current ? Qt.alpha(Looks.colors.accentFg, 0.18) : Qt.alpha(Looks.colors.fg, 0.1)
-            Behavior on color {
-                ColorAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.fast : 0 }
-            }
-        }
-
-        ColumnLayout {
-            anchors.centerIn: parent
-            spacing: Looks.dp(12)
-            FluentIcon {
-                Layout.alignment: Qt.AlignHCenter
-                icon: tile.modelData.icon
-                filled: tile.current
-                implicitSize: Looks.dp(30)
-                color: tile.current ? Looks.colors.accentFg : Looks.colors.fg
-            }
-            WText {
-                id: tileLabel
-                Layout.alignment: Qt.AlignHCenter
-                text: tile.modelData.label
-                font.pixelSize: Looks.font.pixelSize.large
-                font.weight: Looks.font.weight.strong
-                color: tile.current ? Looks.colors.accentFg : Looks.colors.fg
-            }
-        }
-
-        MouseArea {
-            id: tileMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onEntered: root.currentIndex = tile.index
-            onClicked: root.choose(tile.index)
-        }
-    }
-
-    component Pill: Item {
-        id: pill
-        required property var modelData
-        required property int index
-        readonly property int slot: root.mainActions.length + pill.index
-        readonly property bool current: root.currentIndex === pill.slot
-
-        implicitWidth: pillRow.implicitWidth + Looks.dp(28)
-        implicitHeight: Looks.dp(38)
-
-        Rectangle {
-            anchors.fill: parent
-            radius: height / 2
-            color: pill.current ? Looks.colors.accent : Qt.alpha(Looks.colors.bg0Opaque, Looks.dark ? 0.42 : 0.55)
-            border.width: 1
-            border.color: pill.current ? Qt.alpha(Looks.colors.accentFg, 0.18) : Qt.alpha(Looks.colors.fg, 0.08)
-            Behavior on color {
-                ColorAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.fast : 0 }
-            }
-        }
-
-        RowLayout {
-            id: pillRow
-            anchors.centerIn: parent
-            spacing: Looks.dp(8)
-            FluentIcon {
-                icon: pill.modelData.icon
-                implicitSize: Looks.dp(16)
-                color: pill.current ? Looks.colors.accentFg : Looks.colors.fg
-            }
-            WText {
-                text: pill.modelData.label
-                color: pill.current ? Looks.colors.accentFg : Looks.colors.fg
-            }
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onEntered: root.currentIndex = pill.slot
-            onClicked: root.choose(pill.slot)
-        }
+        property int offset: 0
+        readonly property int slot: offset + index
+        Layout.fillWidth: true
+        Layout.minimumWidth: 0
+        Layout.preferredWidth: 1
+        implicitHeight: Lattice.rowHeight
+        activeFocusOnTab: false
+        text: modelData.label
+        icon: modelData.icon
+        kind: root.currentIndex === slot ? "accent" : offset ? "subtle" : "standard"
+        onHoveredChanged: if (hovered) root.currentIndex = slot
+        onClicked: root.choose(slot)
     }
 
     component Hint: RowLayout {
@@ -233,37 +150,9 @@ Scope {
                     NumberAnimation { duration: !Looks.transition.enabled ? 0 : root.shown ? Looks.transition.duration.normal : Looks.transition.duration.leave; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.decelerate }
                 }
 
-                Image {
-                    id: wallpaper
-                    anchors.fill: parent
-                    source: {
-                        const wBg = Config.options?.waffles?.background ?? {}
-                        const path = (wBg.useMainWallpaper ?? true)
-                            ? Config.options?.background?.wallpaperPath ?? ""
-                            : wBg.wallpaperPath ?? Config.options?.background?.wallpaperPath ?? ""
-                        return Wallpapers.stillUrlFor(path)
-                    }
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    sourceSize: Qt.size(
-                        Math.ceil((win.screen?.width ?? 1920) * Math.max(1, win.devicePixelRatio ?? 1)),
-                        Math.ceil((win.screen?.height ?? 1080) * Math.max(1, win.devicePixelRatio ?? 1)))
-                    visible: false
-                }
-
-                MultiEffect {
-                    anchors.fill: parent
-                    source: wallpaper
-                    blurEnabled: Appearance.effectsEnabled
-                    blur: 0.85
-                    blurMax: 72
-                    saturation: 0.4
-                }
-
-                // the scheme's own surface with a touch of accent, a little deeper than Task View: the session is ending
                 Rectangle {
                     anchors.fill: parent
-                    color: Qt.alpha(ColorUtils.mix(Looks.colors.bg0Opaque, Looks.colors.accent, 0.88), Looks.dark ? 0.7 : 0.58)
+                    color: Lattice.smoke
                 }
 
                 MouseArea {
@@ -277,7 +166,7 @@ Scope {
                 anchors.fill: parent
                 focus: true
                 opacity: root.shown ? 1 : 0
-                scale: root.shown ? 1 : 0.96
+                scale: root.shown ? 1 : 1.05
                 Behavior on opacity {
                     NumberAnimation { duration: !Looks.transition.enabled ? 0 : root.shown ? Looks.transition.duration.medium : Looks.transition.duration.leave; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.decelerate }
                 }
@@ -306,60 +195,73 @@ Scope {
                     event.accepted = true
                 }
 
-                ColumnLayout {
+                LSurface {
+                    id: panel
                     anchors.centerIn: parent
-                    spacing: 0
+                    width: Math.min(content.width - Lattice.space8, Lattice.s(760))
+                    height: actions.implicitHeight + 2 * Lattice.space7
+                    color: Lattice.dialog
+                    MouseArea { anchors.fill: parent }
+                }
 
-                    Item {
-                        Layout.alignment: Qt.AlignHCenter
-                        implicitWidth: Looks.dp(104)
-                        implicitHeight: Looks.dp(104)
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: width / 2
-                            color: "transparent"
-                            border.width: Looks.dp(2)
-                            border.color: Qt.alpha(Looks.colors.accent, 0.75)
-                        }
-                        WUserAvatar {
-                            anchors.centerIn: parent
-                            sourceSize: Qt.size(Looks.dp(92), Looks.dp(92))
-                        }
-                    }
-
-                    WText {
-                        Layout.alignment: Qt.AlignHCenter
-                        Layout.topMargin: Looks.dp(14)
-                        text: SystemInfo.displayName || SystemInfo.username
-                        font.pixelSize: Math.round(26 * Looks.fontScale)
-                        font.weight: Looks.font.weight.strong
-                    }
-
-                    WText {
-                        Layout.alignment: Qt.AlignHCenter
-                        Layout.topMargin: Looks.dp(2)
-                        // `hostname` is "" until /etc/hostname resolves
-                        text: [SystemInfo.hostname, Translation.tr("Up for %1").arg(DateTime.uptime)].filter(part => part).join("  ·  ")
-                        color: Looks.colors.subfg
-                    }
-
+                ColumnLayout {
+                    id: actions
+                    anchors.centerIn: panel
+                    width: panel.width - 2 * Lattice.space7
+                    spacing: Lattice.space4
                     RowLayout {
-                        Layout.alignment: Qt.AlignHCenter
-                        Layout.topMargin: Looks.dp(36)
-                        spacing: Looks.dp(12)
+                        Layout.fillWidth: true
+                        Layout.bottomMargin: Lattice.space4
+                        spacing: Lattice.space5
+                        LAvatar {
+                            size: Lattice.s(64)
+                            accountName: SystemInfo.displayName || SystemInfo.username
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: Lattice.space1
+                            LText {
+                                Layout.fillWidth: true
+                                text: SystemInfo.displayName || SystemInfo.username
+                                kind: "subtitle"
+                            }
+                            LText {
+                                Layout.fillWidth: true
+                                text: [SystemInfo.hostname, Translation.tr("Up for %1").arg(DateTime.uptime)].filter(Boolean).join("  ·  ")
+                                color: Lattice.textSecondary
+                            }
+                        }
+                        LButton {
+                            activeFocusOnTab: false
+                            icon: "dismiss"
+                            kind: "subtle"
+                            tip: Translation.tr("Cancel")
+                            onClicked: root.hide()
+                        }
+                    }
+                    GridLayout {
+                        Layout.fillWidth: true
+                        columns: actions.width >= Lattice.s(630) ? root.mainActions.length : 2
+                        columnSpacing: Lattice.space3
+                        rowSpacing: Lattice.space3
                         Repeater {
                             model: root.mainActions
-                            delegate: Tile {}
+                            delegate: Action {}
                         }
                     }
-
-                    RowLayout {
-                        Layout.alignment: Qt.AlignHCenter
-                        Layout.topMargin: Looks.dp(18)
-                        spacing: Looks.dp(8)
-                        Repeater {
-                            model: root.moreActions
-                            delegate: Pill {}
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: Lattice.space2
+                        LDivider { Layout.fillWidth: true }
+                        GridLayout {
+                            Layout.fillWidth: true
+                            columns: actions.width >= Lattice.s(480) ? root.moreActions.length : 1
+                            columnSpacing: Lattice.space3
+                            rowSpacing: Lattice.space2
+                            Repeater {
+                                model: root.moreActions
+                                delegate: Action { offset: root.mainActions.length }
+                            }
                         }
                     }
 
@@ -369,7 +271,7 @@ Scope {
                         visible: root.warning.length > 0
                         implicitWidth: warningRow.implicitWidth + Looks.dp(28)
                         implicitHeight: Looks.dp(36)
-                        radius: height / 2
+                        radius: Lattice.radiusCard
                         color: Qt.alpha(Looks.colors.danger, 0.2)
                         border.width: 1
                         border.color: Qt.alpha(Looks.colors.danger, 0.45)
@@ -392,11 +294,12 @@ Scope {
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
-                    anchors.bottomMargin: Looks.dp(40)
+                    anchors.bottomMargin: (Lattice.barBottom ? Lattice.barReach : 0) + Lattice.space7
+                    visible: panel.y > implicitHeight + Lattice.space8
                     implicitWidth: hintsRow.implicitWidth + Looks.dp(20)
                     implicitHeight: Looks.dp(36)
-                    radius: height / 2
-                    color: Qt.alpha(Looks.colors.bg0Opaque, 0.55)
+                    radius: Lattice.radiusCard
+                    color: Lattice.flyout
                     RowLayout {
                         id: hintsRow
                         anchors.centerIn: parent

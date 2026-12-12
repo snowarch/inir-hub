@@ -10,6 +10,7 @@ Item {
     property bool checked: false
     property bool filledIcon: root.checked
     property string tip: ""
+    property bool showTip: true
     property real iconSize: Lattice.iconSize
     property bool square: root.text.length === 0
     property int alignment: Qt.AlignHCenter
@@ -114,6 +115,6 @@ Item {
 
     LToolTip {
         text: root.tip
-        extraVisibleCondition: root.hovered && !root.held
+        extraVisibleCondition: root.showTip && root.hovered && !root.held
     }
 }

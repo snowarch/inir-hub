@@ -16,7 +16,7 @@ BarButton {
 
     LEmblem {
         anchors.centerIn: parent
-        size: Lattice.barIcon
+        size: sail ? Math.round(Lattice.barIcon * 22 / 26) : Lattice.barIcon
         lit: root.checked || root.hovered
         held: root.held
     }

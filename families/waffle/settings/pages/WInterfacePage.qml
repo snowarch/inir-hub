@@ -723,8 +723,9 @@ WSettingsPage {
             label: Translation.tr("Clock position")
             icon: "pin"
             description: Translation.tr("Where the clock appears on the lock screen")
-            currentValue: Config.options?.waffles?.lock?.clock?.position ?? "center"
+            currentValue: Config.options?.waffles?.lock?.clock?.position ?? "topCenter"
             options: [
+                { value: "topCenter", displayName: Translation.tr("Top center") },
                 { value: "center", displayName: Translation.tr("Center") },
                 { value: "topLeft", displayName: Translation.tr("Top Left") },
                 { value: "bottomLeft", displayName: Translation.tr("Bottom Left") }

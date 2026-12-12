@@ -18,10 +18,10 @@ ColumnLayout {
     LDivider { Layout.fillWidth: true }
     RowLayout {
         Layout.fillWidth: true
-        Layout.leftMargin: Lattice.space5
-        Layout.rightMargin: Lattice.space5
-        Layout.topMargin: Lattice.space3
-        Layout.bottomMargin: Lattice.space3
+        Layout.leftMargin: Lattice.s(28)
+        Layout.rightMargin: Lattice.space7
+        Layout.topMargin: Lattice.s(10)
+        Layout.bottomMargin: Lattice.s(10)
         spacing: Lattice.space2
         LButton {
             id: account
@@ -34,22 +34,28 @@ ColumnLayout {
             RowLayout {
                 anchors.fill: parent
                 anchors.margins: Lattice.space2
-                spacing: Lattice.space3
+                spacing: Lattice.space4
                 LAvatar { size: Lattice.s(32); accountName: account.tip }
                 LText { Layout.fillWidth: true; text: account.tip }
             }
         }
         Item { Layout.fillWidth: true }
         LButton {
+            implicitHeight: Lattice.rowHeight
+            iconSize: Lattice.s(20)
             icon: "folder"; kind: "subtle"; tip: Translation.tr("Files")
             onClicked: { Qt.openUrlExternally(Directories.home); root.close() }
         }
         LButton {
+            implicitHeight: Lattice.rowHeight
+            iconSize: Lattice.s(20)
             icon: "settings"; kind: "subtle"; tip: Translation.tr("Settings")
             onClicked: { GlobalStates.openSettings(); root.close() }
         }
         LButton {
             id: power
+            implicitHeight: Lattice.rowHeight
+            iconSize: Lattice.s(20)
             icon: "power"; kind: "subtle"; tip: Translation.tr("Power")
             onClicked: powerMenu.popupFrom(power)
         }

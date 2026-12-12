@@ -23,7 +23,7 @@ Item {
         width: Math.min(176, desk.width * 0.46)
         height: Math.max(0, Math.min(230, desk.height - desk.band - 18))
         radius: Looks.settings.radiusLarge
-        color: Looks.colors.bg0Opaque
+        color: Lattice.panel
         x: desk.leftAligned ? 8 : Math.round((desk.width - width) / 2)
         y: desk.low ? desk.height - desk.band - height - 8 : desk.band + 8
         clip: true
@@ -60,20 +60,13 @@ Item {
         y: desk.low ? desk.height - height : 0
         width: desk.width
         height: desk.band
-        color: Looks.colors.bg0Opaque
+        color: Lattice.taskbar
 
         Row {
             x: desk.leftAligned ? 10 : Math.round((desk.width - width) / 2)
             anchors.verticalCenter: parent.verticalCenter
             spacing: 8
-            Grid {
-                columns: 2
-                spacing: 1.5
-                Repeater {
-                    model: 4
-                    Rectangle { width: 6.5; height: 6.5; radius: 1; color: Looks.colors.accent }
-                }
-            }
+            LEmblem { size: 15 }
             Repeater {
                 model: 4
                 Item {

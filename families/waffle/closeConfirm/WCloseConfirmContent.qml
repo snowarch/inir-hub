@@ -38,7 +38,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: ColorUtils.transparentize(Looks.colors.bg0Opaque, 0.4)
+        color: Lattice.smoke
         opacity: 0
         Component.onCompleted: opacity = 1
         Behavior on opacity {
@@ -71,9 +71,10 @@ Item {
         followWindow: true
         anchors.centerIn: parent
         radius: Looks.cookieEverywhere ? Looks.radius.xLarge : Looks.radius.large
-        borderColor: Looks.glassActive ? Looks.colors.tooltipBorder : Looks.colors.bg2Border
+        fill: Lattice.dialog
+        borderColor: Lattice.strokeSurface
 
-        scale: 0.96
+        scale: 1.05
         opacity: 0
         Component.onCompleted: {
             scale = 1
@@ -95,7 +96,7 @@ Item {
         }
 
         contentItem: Item {
-            implicitWidth: Looks.dp(360)
+            implicitWidth: Math.min(Lattice.s(418), root.width - Lattice.space8)
             implicitHeight: dialogColumn.implicitHeight
             width: implicitWidth
             height: implicitHeight
@@ -107,12 +108,12 @@ Item {
 
                 Item {
                     Layout.fillWidth: true
-                    implicitHeight: contentColumn.implicitHeight + Looks.dp(32)
+                    implicitHeight: contentColumn.implicitHeight + Lattice.space7 * 2
 
                     ColumnLayout {
                         id: contentColumn
                         anchors.fill: parent
-                        anchors.margins: Looks.dp(16)
+                        anchors.margins: Lattice.space7
                         spacing: Looks.dp(10)
 
                         RowLayout {
@@ -144,7 +145,7 @@ Item {
                                 WText {
                                     Layout.fillWidth: true
                                     text: Translation.tr("Close this window?")
-                                    font.pixelSize: Looks.font.pixelSize.xlarger
+                                    font.pixelSize: Lattice.subtitle
                                     font.weight: Looks.font.weight.strongest
                                     color: Looks.colors.fg
                                     wrapMode: Text.WordWrap
@@ -177,18 +178,21 @@ Item {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 1
-                    color: Looks.colors.bg0Border
+                    color: Lattice.divider
                 }
 
-                Item {
+                Rectangle {
                     Layout.fillWidth: true
+                    color: Lattice.glass ? Lattice.footer : Lattice.dialogFooter
+                    bottomLeftRadius: dialog.radius - 1
+                    bottomRightRadius: bottomLeftRadius
                     implicitHeight: actionRow.implicitHeight + Looks.dp(24)
 
                     RowLayout {
                         id: actionRow
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        anchors.rightMargin: Looks.dp(16)
+                        anchors.rightMargin: Lattice.space7
                         spacing: Looks.dp(8)
 
                         WBorderedButton {

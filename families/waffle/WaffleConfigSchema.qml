@@ -130,10 +130,11 @@ JsonObject {
     }
     property JsonObject bar: JsonObject {
         property bool bottom: true
-        property bool floating: true // a rounded pane a gap off its edge; false docks it flat on the edge
+        property bool floating: false // a rounded pane a gap off its edge; false docks it flat on the edge
         property bool leftAlignApps: false
         property bool monochromeIcons: false
         property bool tintTrayIcons: false
+        property string startIcon: "vela"
         property int iconSize: 26
         property int searchIconSize: 24
         property list<string> screenList: [] // Waffle taskbar output filter. Empty = all screens.
@@ -171,7 +172,7 @@ JsonObject {
         }
         property JsonObject clock: JsonObject {
             property string style: "default" // "default", "minimal", "analog"
-            property string position: "center" // "center", "topLeft", "bottomLeft"
+            property string position: "topCenter" // "topCenter", "center", "topLeft", "bottomLeft"
         }
         property JsonObject notifications: JsonObject {
             property bool enable: false

@@ -12,6 +12,8 @@ import qs.modules.waffle.looks
 Item {
     id: tile
     required property var preset
+    property bool previewOnly: false
+    readonly property int rim: tile.previewOnly ? Lattice.s(6) : Lattice.space2
     readonly property bool worn: ThemeService.currentTheme === tile.preset.id
     readonly property bool fromWallpaper: !tile.preset.colors
     readonly property real u: Math.max(1, stage.height / 100)
@@ -31,13 +33,14 @@ Item {
 
     function wear(): void { ThemeService.setTheme(tile.preset.id) }
 
-    implicitHeight: stage.height + name.implicitHeight + description.implicitHeight + Lattice.space6 + Lattice.space2
-    activeFocusOnTab: true
+    implicitHeight: tile.previewOnly ? Lattice.s(196) : stage.height + name.implicitHeight + description.implicitHeight + Lattice.space6 + Lattice.space2
+    activeFocusOnTab: activeFocus || !tile.previewOnly
+    Accessible.ignored: tile.previewOnly
     Keys.onReturnPressed: tile.wear()
     Keys.onEnterPressed: tile.wear()
     Keys.onSpacePressed: tile.wear()
     Accessible.role: Accessible.RadioButton
-    Accessible.name: tile.preset.name
+    Accessible.name: tile.preset.name ?? ""
     Accessible.description: tile.preset.description ?? ""
     Accessible.checked: tile.worn
     Accessible.onPressAction: tile.wear()
@@ -45,27 +48,27 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Lattice.radiusCard
-        color: pointer.pressed ? Looks.settings.cardPressed : pointer.hovered ? Looks.settings.cardHover : Looks.settings.card
-        border.width: tile.worn ? 2 : 1
-        border.color: tile.worn ? Lattice.accent : Lattice.strokeCard
+        color: tile.previewOnly ? "#101010" : pointer.pressed ? Looks.settings.cardPressed : pointer.hovered ? Looks.settings.cardHover : Looks.settings.card
+        border.width: !tile.previewOnly && tile.worn ? 2 : 1
+        border.color: !tile.previewOnly && tile.worn ? Lattice.accent : Lattice.strokeCard
         Behavior on color { animation: ColorAnimation { duration: Lattice.brisk } }
     }
 
     ClippingRectangle {
         id: stage
-        x: Lattice.space2
-        y: Lattice.space2
-        width: tile.width - 2 * Lattice.space2
-        height: Math.round(width * 9 / 16)
+        x: tile.rim
+        y: tile.rim
+        width: Math.max(0, tile.width - 2 * tile.rim)
+        height: tile.previewOnly ? Math.max(0, tile.height - 2 * tile.rim) : Math.round(width * 9 / 16)
         radius: Lattice.radiusControl
         color: tile.ground
 
         Image {
             id: back
-            visible: tile.fromWallpaper
+            visible: tile.previewOnly || tile.fromWallpaper
             anchors.fill: parent
-            source: tile.fromWallpaper ? Wallpapers.effectiveWallpaperUrl : ""
-            sourceSize.width: 360
+            source: visible ? Wallpapers.effectiveWallpaperUrl : ""
+            sourceSize.width: tile.previewOnly ? 616 : 360
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
         }
@@ -73,12 +76,12 @@ Item {
             anchors.fill: parent
             source: back
             tracker: tile
-            active: tile.fromWallpaper
+            active: back.visible
             tint: Lattice.accent
         }
         // A theme with colours of its own lights its ground with them.
         Rectangle {
-            visible: !tile.fromWallpaper
+            visible: !tile.previewOnly && !tile.fromWallpaper
             anchors.fill: parent
             gradient: Gradient {
                 orientation: Gradient.Horizontal
@@ -135,14 +138,24 @@ Item {
         }
 
         Rectangle {
-            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            readonly property real inset: Lattice.barFloating ? 2 * tile.u : 0
+            anchors {
+                left: parent.left
+                right: parent.right
+                bottom: Lattice.barBottom ? parent.bottom : undefined
+                top: Lattice.barBottom ? undefined : parent.top
+                margins: inset
+            }
+            radius: inset
             height: 15 * tile.u
-            color: Qt.alpha(tile.paneHigh, 0.94)
+            color: tile.previewOnly ? Lattice.taskbar : Qt.alpha(tile.paneHigh, 0.94)
             Row {
-                anchors.centerIn: parent
+                anchors.verticalCenter: parent.verticalCenter
+                x: Lattice.bar.leftAlignApps ? 4 * tile.u : Math.round((parent.width - width) / 2)
                 spacing: 4.5 * tile.u
+                LEmblem { size: 7.5 * tile.u; tone: tile.primary }
                 Repeater {
-                    model: [tile.primary, Qt.alpha(tile.words, 0.5), tile.secondary, tile.tertiary]
+                    model: [Qt.alpha(tile.words, 0.5), tile.secondary, tile.tertiary]
                     Rectangle { required property color modelData; width: 7.5 * tile.u; height: width; radius: 2 * tile.u; color: modelData }
                 }
             }
@@ -152,14 +165,16 @@ Item {
 
     LText {
         id: name
+        visible: !tile.previewOnly
         x: Lattice.space4
         y: stage.y + stage.height + Lattice.space3
         width: tile.width - 2 * x - (tile.worn ? Lattice.space7 : 0)
-        text: tile.preset.name
+        text: tile.preset.name ?? ""
         elide: Text.ElideRight
     }
     LText {
         id: description
+        visible: !tile.previewOnly
         x: name.x
         y: name.y + name.height + Lattice.space1
         width: tile.width - 2 * x
@@ -169,7 +184,7 @@ Item {
         elide: Text.ElideRight
     }
     Rectangle {
-        visible: tile.worn
+        visible: !tile.previewOnly && tile.worn
         anchors.right: parent.right
         anchors.rightMargin: name.x
         anchors.verticalCenter: name.verticalCenter
@@ -187,6 +202,7 @@ Item {
     WFocusVisual { shown: tile.activeFocus; radius: Lattice.radiusCard; margin: 0 }
     LPointer {
         id: pointer
+        enabled: !tile.previewOnly
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
         onClicked: tile.wear()

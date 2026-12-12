@@ -29,7 +29,7 @@ WBorderlessButton {
     signal deleteRequested()
     signal pinToggleRequested()
 
-    implicitHeight: contentLayout.implicitHeight + Looks.dp(20)
+    implicitHeight: Math.max(Lattice.s(56), contentLayout.implicitHeight + Lattice.space7)
 
     checked: isSelected
 
@@ -59,8 +59,12 @@ WBorderlessButton {
         : "text-font"
 
     // each entry is a soft card of its own
-    radius: Looks.radius.large
-    colBackground: Qt.alpha(Looks.colors.fg, Looks.dark ? 0.04 : 0.03)
+    radius: Lattice.radiusControl
+    colBackground: Lattice.fill
+    colBackgroundHover: Lattice.subtleHover
+    colBackgroundActive: Lattice.subtlePressed
+    outline.color: Lattice.strokeSurface
+    outline.width: 1
 
     contentItem: RowLayout {
         id: contentLayout

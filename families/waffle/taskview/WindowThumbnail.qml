@@ -165,15 +165,25 @@ Item {
             anchors.fill: parent
             level: "sheet"
             elevation: root.hovered || root.isKeyboardFocused || root.Drag.active ? 28 : 12
-            radius: Lattice.radiusCard
+            radius: Lattice.radiusPanel
+            color: root.hovered || root.Drag.active ? Lattice.taskCardHover : Lattice.taskCard
+            outline: root.hovered ? Lattice.accent : Lattice.strokeSurface
+        }
+        Rectangle {
+            visible: root.hovered
+            anchors.fill: parent
+            radius: Lattice.radiusPanel
+            color: "transparent"
+            border.width: 2
+            border.color: Lattice.accent
         }
 
         ClippingRectangle {
             id: windowRect
             anchors.fill: parent
             anchors.margins: 1
-            radius: Lattice.radiusCard - 1
-            color: Lattice.sheet
+            radius: Lattice.radiusPanel - 1
+            color: "transparent"
 
             // Title bar
             Item {
@@ -218,6 +228,9 @@ Item {
             Item {
                 id: previewArea
                 anchors.top: titleBar.bottom
+                anchors.leftMargin: Lattice.space3 - 1
+                anchors.rightMargin: Lattice.space3 - 1
+                anchors.bottomMargin: Lattice.space3 - 1
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
@@ -345,7 +358,7 @@ Item {
             }
         }
 
-        LFocusRing { round: Lattice.radiusCard; shown: root.isKeyboardFocused }
+        LFocusRing { round: Lattice.radiusPanel; shown: root.isKeyboardFocused }
 
         Item {
             anchors.fill: parent
@@ -472,9 +485,10 @@ Item {
                 id: closeBtn
                 anchors.right: parent.right
                 anchors.top: parent.top
-                width: root.titleBarHeight
-                height: root.titleBarHeight
-                topRightRadius: Lattice.radiusCard
+                anchors.margins: Lattice.s(5)
+                width: Lattice.s(28)
+                height: Lattice.space7
+                radius: Lattice.radiusControl
                 color: closeBtnArea.containsMouse ? Lattice.critical : "transparent"
                 visible: root.canControl && root.hovered && !root.Drag.active
                 z: 20

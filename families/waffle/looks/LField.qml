@@ -35,8 +35,8 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: root.rounded ? height / 2 : Lattice.radiusControl
-        color: !root.enabled ? Lattice.fillDisabled : input.activeFocus ? Lattice.input : root.hovered ? Lattice.fillHover : Lattice.fill
-        border.width: 1
+        color: !root.enabled ? Lattice.fillDisabled : input.activeFocus && !root.rounded ? Lattice.input : root.hovered ? Lattice.fillHover : Lattice.fill
+        border.width: root.rounded && !input.activeFocus ? 0 : 1
         border.color: root.rounded && input.activeFocus ? Lattice.accent : Lattice.strokeControl
         clip: true
 

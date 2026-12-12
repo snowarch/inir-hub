@@ -27,19 +27,18 @@ Item {
         radius: height / 2
         color: !root.enabled ? (root.on ? Lattice.track : "transparent")
             : root.on ? (root.held ? Lattice.accentPressed : root.hovered ? Lattice.accentHover : Lattice.accent)
-            : root.held ? Lattice.subtlePressed : root.hovered ? Lattice.subtleHover : Lattice.input
+            : root.held ? Lattice.fillPressed : root.hovered ? Lattice.fillHover : Lattice.switchOff
         border.width: root.on && root.enabled ? 0 : 1
         border.color: root.enabled ? Lattice.strong : Lattice.textDisabled
         Behavior on color { ColorAnimation { duration: Lattice.quick } }
     }
 
     Rectangle {
-        readonly property real reach: (root.height - root.knob) / 2
         width: root.held ? root.knob + Lattice.s(3) : root.knob
         height: root.knob
         radius: height / 2
         y: Math.round((root.height - height) / 2)
-        x: root.on ? root.width - width - Math.max(Lattice.s(3), reach) : Math.max(Lattice.s(3), reach)
+        x: root.on ? root.width - width - Lattice.space2 : Lattice.space2
         color: !root.enabled ? Lattice.textDisabled : root.on ? Lattice.accentInk : Lattice.textSecondary
         Behavior on x { NumberAnimation { duration: Lattice.brisk; easing.type: Easing.BezierSpline; easing.bezierCurve: Lattice.glide } }
         Behavior on width { NumberAnimation { duration: Lattice.quick } }

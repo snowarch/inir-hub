@@ -32,17 +32,13 @@ Item {
         id: plate
         anchors.fill: parent
         radius: Lattice.radiusPanel
-        color: root.selected ? Qt.alpha(Looks.colors.fg, Looks.dark ? 0.1 : 0.07)
-            : mouseArea.containsMouse ? Qt.alpha(Looks.colors.fg, Looks.dark ? 0.06 : 0.04) : "transparent"
+        color: mouseArea.pressed ? Lattice.subtlePressed
+            : root.selected || mouseArea.containsMouse ? Lattice.subtleHover : "transparent"
         border.width: root.selected ? 2 : 0
         border.color: Lattice.accent
-        scale: mouseArea.pressed ? 0.97 : 1
 
         Behavior on color {
             ColorAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.fast : 0 }
-        }
-        Behavior on scale {
-            NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.fast : 0; easing.type: Easing.OutCubic }
         }
 
         RowLayout {
@@ -59,13 +55,13 @@ Item {
             spacing: Looks.dp(8)
 
             IconImage {
-                implicitSize: Looks.dp(18)
+                implicitSize: Lattice.iconSize
                 source: root.item?.icon ?? ""
             }
             WText {
                 Layout.fillWidth: true
                 text: root.item?.title || root.item?.appName || ""
-                font.pixelSize: Looks.font.pixelSize.normal
+                font.pixelSize: Lattice.caption
                 font.weight: root.selected ? Looks.font.weight.strong : Looks.font.weight.regular
                 elide: Text.ElideRight
             }

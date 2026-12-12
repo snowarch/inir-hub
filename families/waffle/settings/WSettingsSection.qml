@@ -13,15 +13,15 @@ ColumnLayout {
     property string description: ""
 
     Layout.fillWidth: true
-    Layout.topMargin: Lattice.space7
-    Layout.bottomMargin: Lattice.space2
+    Layout.topMargin: Lattice.space6
+    Layout.bottomMargin: Lattice.space3
     Layout.leftMargin: Looks.dp(1)
     spacing: Lattice.space2
 
     WText {
         Layout.fillWidth: true
         text: root.title
-        font.pixelSize: Lattice.bodyLarge
+        font.pixelSize: Lattice.body
         font.weight: Looks.font.weight.strong
         Accessible.role: Accessible.Heading
     }

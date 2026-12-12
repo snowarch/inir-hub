@@ -62,8 +62,9 @@ Scope {
 
             WaffleClipboardContent {
                 id: content
-                anchors.centerIn: parent
-                anchors.verticalCenterOffset: (Config.options.waffles?.bar?.bottom ?? true) ? -30 : 30
+                anchors.right: parent.right
+                anchors.top: Lattice.barBottom ? undefined : parent.top
+                anchors.bottom: Lattice.barBottom ? parent.bottom : undefined
                 onClosed: {
                     WaffleState.clipboardOpen = false
                     panelLoader.active = false

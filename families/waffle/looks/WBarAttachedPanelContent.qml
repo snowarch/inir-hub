@@ -17,7 +17,7 @@ Item {
     property bool presented: true
     property bool closing: false
     property bool panelRightAligned: false
-    property real visualMargin: Looks.dp(16)
+    property real visualMargin: Lattice.space4
     // The bar exclusive zone already offsets attached windows.
     property int closeAnimDuration: Looks.transition.duration.leave
     property bool revealFromSides: false

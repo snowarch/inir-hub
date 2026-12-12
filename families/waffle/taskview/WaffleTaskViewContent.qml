@@ -449,7 +449,7 @@ Item {
         width: parent.width
         height: Math.max(Lattice.s(196), root.thumbnailHeight + root.labelHeight + Lattice.space8)
         anchors.bottom: parent.bottom
-        color: Lattice.sheet
+        color: Lattice.footer
     }
 
     Item {

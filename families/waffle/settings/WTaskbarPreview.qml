@@ -13,7 +13,7 @@ Rectangle {
 
     readonly property var bar: Config.options?.waffles?.bar ?? ({})
     readonly property bool atBottom: root.bar.bottom ?? true
-    readonly property bool floating: root.bar.floating ?? true
+    readonly property bool floating: Lattice.barFloating
     readonly property bool leftAlign: root.bar.leftAlignApps ?? false
     readonly property bool tintApps: root.bar.monochromeIcons ?? false
     readonly property bool tintTray: root.bar.tintTrayIcons ?? false
@@ -60,9 +60,9 @@ Rectangle {
             y: root.atBottom ? parent.height - height - strip.inset : strip.inset
             height: Looks.dp(36)
             radius: strip.inset * 1.5
-            color: Qt.alpha(Looks.colors.bg1Base, Looks.dark ? 0.86 : 0.9)
+            color: Lattice.taskbar
             border.width: root.floating ? 1 : 0
-            border.color: Looks.colors.ring
+            border.color: Lattice.strokeSurface
             Behavior on y {
                 animation: NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
             }
@@ -84,11 +84,9 @@ Rectangle {
                     animation: NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
                 }
 
-                FluentIcon {
+                LEmblem {
                     anchors.verticalCenter: parent.verticalCenter
-                    icon: "start-here"
-                    implicitSize: Looks.dp(20)
-                    isMask: false
+                    size: Lattice.s(20)
                 }
                 FluentIcon {
                     anchors.verticalCenter: parent.verticalCenter

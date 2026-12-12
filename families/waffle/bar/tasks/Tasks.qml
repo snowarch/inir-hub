@@ -6,8 +6,29 @@ import Quickshell
 import qs.services
 import qs.modules.waffle.looks
 
-Item {
+Flickable {
     id: root
+    contentWidth: row.implicitWidth
+    contentHeight: height
+    clip: contentWidth > width
+    interactive: clip
+    flickableDirection: Flickable.HorizontalFlick
+    boundsBehavior: Flickable.StopAtBounds
+    onContentWidthChanged: if (contentX + width > contentWidth) returnToBounds()
+    onWidthChanged: if (contentX + width > contentWidth) returnToBounds()
+
+    MouseArea {
+        anchors.fill: parent
+        z: 1
+        acceptedButtons: Qt.NoButton
+        enabled: root.interactive
+        onWheel: event => {
+            const angle = event.angleDelta.x || event.angleDelta.y
+            const delta = Math.abs(angle) >= 120 ? angle * Lattice.barHeight / 120
+                : event.pixelDelta.x || event.pixelDelta.y || angle * Lattice.barHeight / 120
+            root.contentX = Lattice.clamp(root.contentX - delta, 0, root.contentWidth - root.width)
+        }
+    }
 
     readonly property var pinned: TaskbarApps.apps.filter(app => app.pinned && app.toplevels.length === 0)
     readonly property var running: TaskbarApps.apps.filter(app => app.toplevels.length > 0)
@@ -23,7 +44,7 @@ Item {
         id: row
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        spacing: Lattice.space1
+        spacing: Lattice.space2
 
         Repeater {
             model: ScriptModel {

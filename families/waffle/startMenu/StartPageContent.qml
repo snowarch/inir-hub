@@ -19,7 +19,7 @@ ColumnLayout {
     readonly property bool showLabels: root.options.showLabels ?? true
     readonly property real textScale: Math.max(0.8, Math.min(1.5, root.options.scale ?? 1))
     readonly property bool showRunning: (root.options.layout ?? "balanced") === "balanced" && height >= Lattice.s(300)
-    readonly property bool inlineApps: root.showRunning && height >= Lattice.s(460)
+    readonly property bool inlineApps: root.showRunning && height >= Lattice.s(320)
     readonly property var openApps: TaskbarApps.apps.filter(app => (app?.toplevels?.length ?? 0) > 0)
         .slice(0, root.height >= Lattice.s(480) ? 4 : root.height >= Lattice.s(400) ? 2 : 1)
 
@@ -39,14 +39,14 @@ ColumnLayout {
     ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        Layout.leftMargin: Lattice.space7
-        Layout.rightMargin: Lattice.space7
-        Layout.bottomMargin: Lattice.space5
-        spacing: Lattice.space4
+        Layout.leftMargin: Lattice.space6
+        Layout.rightMargin: root.inlineApps ? Lattice.space4 : Lattice.space6
+        Layout.bottomMargin: Lattice.space3
+        spacing: Lattice.s(10)
 
         RowLayout {
             Layout.fillWidth: true
-            LText { text: appList.item?.pastPins || !root.pinnedApps.length && root.inlineApps ? Translation.tr("All apps") : Translation.tr("Pinned"); strong: true; Layout.fillWidth: true }
+            LText { Layout.leftMargin: Lattice.space4; text: appList.item?.pastPins || !root.pinnedApps.length && root.inlineApps ? Translation.tr("All apps") : Translation.tr("Pinned"); strong: true; Layout.fillWidth: true }
             LButton {
                 visible: !root.inlineApps
                 text: Translation.tr("All apps")
@@ -89,6 +89,7 @@ ColumnLayout {
                     kind: "subtle"
                     radius: Lattice.radiusCard
                     tip: tile.entry?.name ?? tile.modelData
+                    showTip: !root.showLabels || pinName.truncated
                     activeFocusOnTab: activeFocus || tile.index === pins.currentIndex
                     onClicked: { pins.currentIndex = tile.index; root.launch(tile.modelData) }
                     onContextRequested: { appMenu.appId = tile.modelData; appMenu.popupFrom(tile) }
@@ -108,6 +109,7 @@ ColumnLayout {
                         spacing: Lattice.space3
                         LAppIcon { appId: tile.modelData; size: Lattice.s(36); Layout.alignment: Qt.AlignHCenter }
                         LText {
+                            id: pinName
                             visible: root.showLabels
                             Layout.fillWidth: true
                             text: tile.tip

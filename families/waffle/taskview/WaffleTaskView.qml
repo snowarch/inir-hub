@@ -161,10 +161,9 @@ Scope {
                     saturation: 0.5
                 }
 
-                // tint in the scheme's own surface, a touch of accent so it reads as Waffle
                 Rectangle {
                     anchors.fill: parent
-                    color: Qt.alpha(Lattice.sheet, Lattice.dark ? 0.62 : 0.5)
+                    color: Lattice.glass && wallpaperSource.status === Image.Ready ? Qt.alpha(Lattice.backdropTint, 0.55) : Lattice.backdropTint
                 }
             }
 

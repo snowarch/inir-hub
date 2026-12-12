@@ -305,137 +305,18 @@ Item {
             landingIn.restart()
     }
 
-    component PageTile: LButton {
+    component PageTile: WSettingsRow {
         id: tile
         required property int page
-        Layout.fillWidth: true
-        Layout.preferredWidth: 1
-        implicitHeight: Math.max(Lattice.s(68), tileContent.implicitHeight + Lattice.space5 * 2)
-        radius: Lattice.radiusCard
+        enableSettingsSearch: false
+        label: root.pages[tile.page]?.name ?? ""
+        description: root.pages[tile.page]?.desc ?? ""
+        icon: root.pages[tile.page]?.icon ?? ""
+        clickable: true
+        showChevron: true
         Accessible.role: Accessible.Link
-        Accessible.name: root.pages[tile.page]?.name ?? ""
-        Accessible.description: root.pages[tile.page]?.desc ?? ""
+        Accessible.description: description
         onClicked: root.openPage(tile.page)
-
-        RowLayout {
-            id: tileContent
-            anchors.fill: parent
-            anchors.margins: Lattice.space5
-            spacing: Lattice.space5
-            LIcon {
-                name: root.pages[tile.page]?.icon ?? ""
-                size: Lattice.s(22)
-                color: Lattice.accent
-            }
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: Lattice.space1
-                LText {
-                    Layout.fillWidth: true
-                    text: root.pages[tile.page]?.name ?? ""
-                    strong: true
-                }
-                LText {
-                    Layout.fillWidth: true
-                    text: root.pages[tile.page]?.desc ?? ""
-                    kind: "caption"
-                    color: Lattice.textSecondary
-                    wrapMode: Text.WordWrap
-                    maximumLineCount: 2
-                }
-            }
-            LIcon {
-                name: "chevron-right"
-                color: Lattice.textSecondary
-                size: Lattice.s(16)
-            }
-        }
-    }
-
-    component ModeHalf: Item {
-        id: modeHalf
-        property bool dark: false
-        property string icon: ""
-        property string label: ""
-        readonly property bool chosen: Looks.dark === modeHalf.dark
-        implicitWidth: modeLabel.implicitWidth + Looks.dp(42)
-        implicitHeight: Looks.dp(26)
-        activeFocusOnTab: true
-        Keys.onReturnPressed: MaterialThemeLoader.setDarkMode(modeHalf.dark)
-        Keys.onSpacePressed: MaterialThemeLoader.setDarkMode(modeHalf.dark)
-        Accessible.role: Accessible.RadioButton
-        Accessible.name: modeHalf.label
-        Accessible.checked: modeHalf.chosen
-        WFocusVisual { shown: modeHalf.activeFocus; radius: modeHalf.height / 2; margin: 0 }
-        RowLayout {
-            anchors.centerIn: parent
-            spacing: Looks.dp(6)
-            FluentIcon {
-                icon: modeHalf.icon
-                implicitSize: Looks.dp(16)
-                color: modeHalf.chosen ? Looks.colors.accentFg : Looks.colors.fg
-            }
-            WText {
-                id: modeLabel
-                text: modeHalf.label
-                font.pixelSize: Looks.settings.body
-                color: modeHalf.chosen ? Looks.colors.accentFg : Looks.colors.fg
-            }
-        }
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: MaterialThemeLoader.setDarkMode(modeHalf.dark)
-        }
-    }
-
-    component PillButton: Rectangle {
-        id: pb
-        property string text: ""
-        property string icon: ""
-        property bool accent: false
-        signal clicked()
-        implicitWidth: pbRow.implicitWidth + Looks.dp(28)
-        implicitHeight: Looks.dp(34)
-        radius: height / 2
-        activeFocusOnTab: true
-        Keys.onReturnPressed: pb.clicked()
-        Keys.onSpacePressed: pb.clicked()
-        Accessible.role: Accessible.Button
-        Accessible.name: pb.text
-        WFocusVisual { shown: pb.activeFocus; radius: pb.radius }
-        color: pb.accent
-            ? (pbMouse.pressed ? Looks.colors.accentActive : pbMouse.containsMouse ? Looks.colors.accentHover : Looks.colors.accent)
-            : (pbMouse.pressed ? Looks.settings.tilePressed : pbMouse.containsMouse ? Looks.settings.tileHover : Looks.settings.tile)
-        border.width: pb.accent ? 0 : 1
-        border.color: Looks.settings.cardStroke
-        Behavior on color {
-            animation: ColorAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.chromeHover : 0 }
-        }
-        RowLayout {
-            id: pbRow
-            anchors.centerIn: parent
-            spacing: Looks.dp(8)
-            FluentIcon {
-                visible: pb.icon !== ""
-                icon: pb.icon
-                implicitSize: Looks.dp(16)
-                color: pb.accent ? Looks.colors.accentFg : Looks.colors.fg
-            }
-            WText {
-                text: pb.text
-                font.pixelSize: Looks.settings.body
-                font.weight: pb.accent ? Looks.font.weight.strong : Looks.font.weight.regular
-                color: pb.accent ? Looks.colors.accentFg : Looks.colors.fg
-            }
-        }
-        MouseArea {
-            id: pbMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: pb.clicked()
-        }
     }
 
     component Crumb: Item {
@@ -621,7 +502,7 @@ Item {
         height: Math.min(root.searchResults.length > 0 ? searchResultsList.contentHeight + Looks.dp(12) : noResultsCol.implicitHeight + Looks.dp(32),
             root.height - y - Looks.dp(24))
         radius: Looks.settings.radiusLarge
-        color: Lattice.sheet
+        color: Lattice.flyout
         border.width: 1
         border.color: Lattice.strokeSurface
         visible: opacity > 0
@@ -924,7 +805,7 @@ Item {
 
                     ParallelAnimation {
                         id: titleIn
-                        NumberAnimation { target: titleColumn; property: "opacity"; from: 0.2; to: 1; duration: Looks.transition.enabled ? Looks.transition.duration.page - 160 : 0; easing.type: Easing.OutCubic }
+                        NumberAnimation { target: titleColumn; property: "opacity"; from: 0.2; to: 1; duration: Lattice.quick; easing.type: Easing.OutCubic }
                         NumberAnimation { target: titleShift; property: "x"; from: Looks.dp(-10); to: 0; duration: Looks.transition.enabled ? Looks.transition.duration.page : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.arrive }
                     }
 
@@ -1008,51 +889,32 @@ Item {
 
                     ParallelAnimation {
                         id: landingIn
-                        NumberAnimation { target: landingColumn; property: "opacity"; from: 0; to: 1; duration: Looks.transition.enabled ? Looks.transition.duration.page - 160 : 0; easing.type: Easing.OutCubic }
+                        NumberAnimation { target: landingColumn; property: "opacity"; from: 0; to: 1; duration: Lattice.quick; easing.type: Easing.OutCubic }
                         NumberAnimation { target: landingShift; property: "y"; from: Looks.dp(18); to: 0; duration: Looks.transition.enabled ? Looks.transition.duration.page : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.arrive }
                     }
 
-                    Rectangle {
+                    Item {
                         id: hero
                         readonly property string kind: root.landingCategory >= 0 ? (root.categories[root.landingCategory].hero ?? "") : ""
                         visible: hero.kind !== ""
                         Layout.fillWidth: true
-                        implicitHeight: heroRow.implicitHeight + Looks.settings.cardPadding * 2
-                        radius: Looks.settings.radiusXLarge
-                        color: Looks.settings.card
-                        border.width: 1
-                        border.color: Looks.settings.cardStroke
+                        implicitHeight: heroRow.implicitHeight
 
-                        RowLayout {
+                        GridLayout {
                             id: heroRow
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            anchors.margins: Looks.settings.cardPadding
-                            spacing: Looks.dp(24)
+                            width: parent.width
+                            columns: width < Lattice.s(580) ? 1 : 2
+                            columnSpacing: Lattice.space6
+                            rowSpacing: Lattice.space4
 
-                            Rectangle {
-                                readonly property real span: landingColumn.width > Looks.dp(820) ? Looks.dp(256) : Looks.dp(192)
-                                visible: hero.kind === "desktop"
-                                Layout.preferredWidth: span
-                                Layout.preferredHeight: Math.round(span * 9 / 16)
-                                radius: Looks.settings.radiusMedium
-                                color: String(Wallpapers.effectiveWallpaperUrl) === "" ? Looks.settings.wallpaperStandIn : Looks.colors.bg0Opaque
-                                clip: true
-                                StyledImage {
-                                    anchors.fill: parent
-                                    fillMode: Image.PreserveAspectCrop
-                                    source: hero.visible && hero.kind === "desktop" ? Wallpapers.effectiveWallpaperUrl : ""
-                                    sourceSize.width: 512
-                                    asynchronous: true
-                                    cache: false
-                                }
-                                Rectangle {
-                                    anchors.fill: parent
-                                    radius: parent.radius
-                                    color: "transparent"
-                                    border.width: 1
-                                    border.color: Looks.settings.cardStroke
+                            Loader {
+                                active: hero.kind === "desktop"
+                                visible: active
+                                Layout.preferredWidth: Math.min(heroRow.width, Lattice.s(320))
+                                Layout.preferredHeight: Math.round(Layout.preferredWidth * 196 / 320)
+                                sourceComponent: WThemeTile {
+                                    previewOnly: true
+                                    preset: ThemePresets.getPreset(ThemeService.currentTheme) ?? ({})
                                 }
                             }
 
@@ -1106,54 +968,38 @@ Item {
                                         }
                                     }
                                 }
-                                Flow {
+                                LSegmented {
                                     visible: hero.kind === "desktop"
                                     Layout.fillWidth: true
-                                    Layout.topMargin: Looks.dp(12)
-                                    spacing: Looks.dp(8)
-                                    PillButton {
-                                        accent: true
-                                        icon: "image"
-                                        text: Translation.tr("Change wallpaper")
-                                        onClicked: ShellExec.ipc("wallpaperSelector", "toggle")
-                                    }
-                                    Rectangle {
-                                        implicitWidth: modeRow.implicitWidth + Looks.dp(8)
-                                        implicitHeight: Looks.dp(34)
-                                        radius: height / 2
-                                        color: Looks.settings.tile
-                                        border.width: 1
-                                        border.color: Looks.settings.cardStroke
-                                        Rectangle {
-                                            x: Looks.dp(4) + (Looks.dark ? lightHalf.width : 0)
-                                            y: Looks.dp(4)
-                                            width: Looks.dark ? darkHalf.width : lightHalf.width
-                                            height: parent.height - Looks.dp(8)
-                                            radius: height / 2
-                                            color: Looks.colors.accent
-                                            Behavior on x {
-                                                animation: NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.slow : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.arrive }
-                                            }
-                                        }
-                                        Row {
-                                            id: modeRow
-                                            anchors.centerIn: parent
-                                            ModeHalf {
-                                                id: lightHalf
-                                                dark: false
-                                                icon: "weather-sunny"
-                                                label: Translation.tr("Light mode")
-                                            }
-                                            ModeHalf {
-                                                id: darkHalf
-                                                dark: true
-                                                icon: "weather-moon"
-                                                label: Translation.tr("Dark mode")
-                                            }
-                                        }
-                                    }
+                                    Layout.maximumWidth: Lattice.s(320)
+                                    Layout.topMargin: Lattice.space4
+                                    options: [
+                                        { value: "light", label: "Light mode" },
+                                        { value: "dark", label: "Dark mode" }
+                                    ]
+                                    current: Lattice.dark ? "dark" : "light"
+                                    onPicked: value => MaterialThemeLoader.setDarkMode(value === "dark")
+                                }
+                                LButton {
+                                    visible: hero.kind === "desktop"
+                                    Layout.topMargin: Lattice.space2
+                                    kind: "accent"
+                                    icon: "image"
+                                    text: Translation.tr("Change wallpaper")
+                                    onClicked: ShellExec.ipc("wallpaperSelector", "toggle")
                                 }
                             }
+                        }
+                    }
+
+                    Loader {
+                        Layout.fillWidth: true
+                        active: hero.kind === "desktop"
+                        visible: active
+                        sourceComponent: ColumnLayout {
+                            spacing: Lattice.space3
+                            LText { text: Translation.tr("Themes"); strong: true; Accessible.role: Accessible.Heading }
+                            WThemeRow {}
                         }
                     }
 
@@ -1161,7 +1007,7 @@ Item {
                         Layout.fillWidth: true
                         columns: 1
                         columnSpacing: Looks.dp(8)
-                        rowSpacing: Looks.dp(8)
+                        rowSpacing: Looks.settings.cardSpacing
                         Repeater {
                             model: root.landingCategory >= 0 ? root.categories[root.landingCategory].pages : []
                             PageTile {

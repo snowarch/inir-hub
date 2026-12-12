@@ -100,7 +100,7 @@ FocusScope {
                     anchors.topMargin: 1
                     anchors.bottomMargin: 1
                     radius: Math.min(height / 2, Lattice.radiusControl)
-                    color: !entry.usable ? "transparent" : hand.held ? Lattice.subtlePressed : entry.lit ? Lattice.accentQuiet : "transparent"
+                    color: !entry.usable ? "transparent" : hand.held ? Lattice.subtlePressed : entry.lit ? Lattice.subtleHover : "transparent"
 
                     Rectangle {
                         visible: entry.checkable && entry.checked && !root.glyphs

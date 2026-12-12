@@ -19,9 +19,9 @@ WBarAttachedPanelContent {
     property bool showAllApps: false
     readonly property string sizePreset: Config.options?.waffles?.startMenu?.sizePreset ?? "normal"
     readonly property int bodyWidth: Math.min(Math.max(240, root._screenW - Lattice.s(48)),
-        Lattice.s(({ mini: 360, compact: 460, normal: 640, large: 680, wide: 780 })[root.sizePreset] ?? 600))
+        Lattice.s(({ mini: 360, compact: 460, normal: 660, large: 680, wide: 780 })[root.sizePreset] ?? 600))
     readonly property int bodyHeight: Math.min(Math.max(180, root._screenH - Lattice.s(180)),
-        Lattice.s(({ mini: 340, compact: 420, normal: 616, large: 684, wide: 520 })[root.sizePreset] ?? 520))
+        Lattice.s(({ mini: 340, compact: 420, normal: 646, large: 684, wide: 520 })[root.sizePreset] ?? 520))
 
     function applyDevDestination(): void {
         const view = DevNavigation.requestedView || "start"
@@ -90,6 +90,7 @@ WBarAttachedPanelContent {
     contentItem: LSurface {
         id: startPane
         level: "canvas"
+        color: Lattice.panel
         implicitWidth: column.implicitWidth
         implicitHeight: column.implicitHeight
 

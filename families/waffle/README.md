@@ -1,6 +1,10 @@
 ## Waffle
 
-A recreation of Windoes. It's WIP!
+Waffle brings the [Vela desktop](https://github.com/vela-desktop/vela) layout to iNiR. The panels, controls and Settings use Waffle's native Lattice kit, iNiR services and the active desktop palette.
+
+- **Settings → Personalization → Taskbar** changes the Start symbol (Vela or Waffle), alignment, edge and floating mode.
+- **Settings → Personalization → Themes** controls accents and materials. Solid uses a neutral palette, Mica follows the accent, and Acrylic uses the available blur backend. Inherited effects can also use iNiR's Liquid style.
+- The design reference is Vela revision `c010b92`, including its shell, controls, Settings and lock screen. The existing iNiR layouts, widgets and extra actions remain available.
 
 - If you install illogical-impulse fully, you can press Super+Alt+W to switch to this style.
 - If you're just copying the Quickshell config, run the shell as usual (`inir start`) then run `inir panelFamily cycle`

@@ -41,7 +41,7 @@ Item {
 
     RectangularShadow {
         anchors.fill: plate
-        visible: root.elevation > 0 && root.width > 0
+        visible: Appearance.effectsEnabled && root.elevation > 0 && root.width > 0
         radius: root.fit
         blur: root.elevation
         spread: -root.elevation / 8

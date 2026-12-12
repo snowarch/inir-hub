@@ -32,8 +32,8 @@ MouseArea {
     // the lock always sits on a photo under a veil: white reads on every wallpaper in light and dark
     readonly property color textColor: "#FFFFFF"
     readonly property color textShadowColor: Looks.colors.shadow
-    readonly property real clockFontSize: 96 * Looks.fontScale
-    readonly property real dateFontSize: 20 * Looks.fontScale
+    readonly property real clockFontSize: Lattice.s(120)
+    readonly property real dateFontSize: Lattice.s(26)
 
     readonly property bool blurEnabled: Config.options?.waffles?.lock?.blur?.enable ?? true
     readonly property real blurAmount: 0.8
@@ -408,7 +408,7 @@ MouseArea {
 
         // Config-driven clock properties
         readonly property string clockStyle: Config.options?.waffles?.lock?.clock?.style ?? "default"
-        readonly property string clockPosition: Config.options?.waffles?.lock?.clock?.position ?? "center"
+        readonly property string clockPosition: Config.options?.waffles?.lock?.clock?.position ?? "topCenter"
         readonly property bool statusEnabled: Config.options?.waffles?.lock?.status?.enable ?? true
 
         // Status row
@@ -516,6 +516,15 @@ MouseArea {
 
             states: [
                 State {
+                    name: "topCenter"; when: lockView.clockPosition === "topCenter"
+                    AnchorChanges {
+                        target: sClockContainer
+                        anchors.horizontalCenter: lockView.horizontalCenter
+                        anchors.top: lockView.top
+                    }
+                    PropertyChanges { target: sClockContainer; anchors.topMargin: Math.round(lockView.height * 0.12) }
+                },
+                State {
                     name: "center"; when: lockView.clockPosition === "center"
                     AnchorChanges {
                         target: sClockContainer
@@ -551,7 +560,10 @@ MouseArea {
 
                 Text {
                     id: clockText
-                    Layout.alignment: lockView.clockPosition === "center" ? Qt.AlignHCenter : Qt.AlignLeft
+                    Layout.alignment: lockView.clockPosition.endsWith("Left") ? Qt.AlignLeft : Qt.AlignHCenter
+                    Layout.maximumWidth: Math.max(0, lockView.width - Lattice.s(96))
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: Lattice.caption
                     text: DateTime.time
                     font.pixelSize: lockView.clockStyle === "minimal" ? Math.round(72 * Looks.fontScale) : root.clockFontSize
                     font.weight: Looks.font.weight.strong
@@ -561,10 +573,13 @@ MouseArea {
 
                 Text {
                     id: dateText
-                    Layout.alignment: lockView.clockPosition === "center" ? Qt.AlignHCenter : Qt.AlignLeft
+                    Layout.alignment: lockView.clockPosition.endsWith("Left") ? Qt.AlignLeft : Qt.AlignHCenter
+                    Layout.maximumWidth: Math.max(0, lockView.width - Lattice.s(96))
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: Lattice.caption
                     text: Translation.locale.toString(new Date(), "dddd, MMMM d")
                     font.pixelSize: lockView.clockStyle === "minimal" ? Math.round(14 * Looks.fontScale) : root.dateFontSize
-                    font.weight: Looks.font.weight.strong
+                    font.weight: Font.Medium
                     font.family: Looks.font.family.ui
                     color: root.textColor
 

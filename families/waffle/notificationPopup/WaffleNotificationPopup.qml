@@ -17,6 +17,7 @@ Scope {
     
     // Position from shared notifications config
     readonly property string position: Config.options?.waffles?.notifications?.position ?? "topRight"
+    readonly property int inset: Lattice.space3 + Lattice.s(Math.max(0, Config.options?.waffles?.notifications?.edgeMargin ?? 4))
     readonly property bool isTop: position.startsWith("top")
     readonly property bool isLeft: position.endsWith("Left")
     readonly property var targetScreens: {
@@ -82,14 +83,14 @@ Scope {
 
                 color: "transparent"
 
-                implicitWidth: 380
-                implicitHeight: Math.min(listview.contentHeight + 16, (screen?.height ?? 800) * 0.7)
+                implicitWidth: Math.min(screen?.width ?? 800, Lattice.s(356) + 2 * root.inset)
+                implicitHeight: Math.min(listview.contentHeight + 2 * root.inset, (screen?.height ?? 800) * 0.7)
 
                 WNotificationListView {
                     id: listview
                     anchors {
                         fill: parent
-                        margins: 8
+                        margins: root.inset
                     }
                 }
             }

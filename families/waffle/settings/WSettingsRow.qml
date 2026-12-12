@@ -143,8 +143,9 @@ Item {
     readonly property string settingsCardRole: "row"
     readonly property bool _item: root.cardStyle === "item"
 
-    implicitHeight: Math.max(root._item ? Looks.settings.cardItemMinHeight : Looks.settings.cardMinHeight,
-        contentRow.implicitHeight + (root._item ? Lattice.space4 : Lattice.space5))
+    implicitHeight: Math.max(root._item ? Looks.settings.cardItemMinHeight
+        : root.description ? Lattice.s(69) : Looks.settings.cardMinHeight,
+        contentRow.implicitHeight + (root._item ? Lattice.space4 : Lattice.space7))
 
     Rectangle {
         id: background
@@ -249,8 +250,8 @@ Item {
             Item {
                 visible: root.icon !== ""
                 Layout.alignment: Qt.AlignVCenter
-                implicitWidth: Lattice.s(28)
-                implicitHeight: Lattice.s(28)
+                implicitWidth: Looks.settings.cardIconSize
+                implicitHeight: Looks.settings.cardIconSize
                 FluentIcon {
                     anchors.centerIn: parent
                     icon: root.icon
@@ -269,7 +270,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
                     text: root.label
-                    strong: root.clickable
+                    strong: false
                     wrapMode: Text.Wrap
                     elide: Text.ElideNone
                 }
@@ -283,7 +284,7 @@ Item {
                     color: Lattice.textSecondary
                     wrapMode: Text.Wrap
                     elide: Text.ElideNone
-                    lineHeight: 1.15
+                    lineHeight: 1
                 }
             }
         }

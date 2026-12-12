@@ -21,8 +21,8 @@ Item {
     property string lastCopiedEntry: ""
     property bool showClearConfirmation: false
 
-    implicitWidth: pane.implicitWidth + 24
-    implicitHeight: pane.implicitHeight + 24
+    implicitWidth: pane.implicitWidth + 2 * Lattice.space4
+    implicitHeight: pane.implicitHeight + 2 * Lattice.space4
 
     function close() {
         root.closed()
@@ -181,10 +181,10 @@ Item {
         id: pane
         anchors.centerIn: parent
         radius: Lattice.radiusPanel
-        screenX: (Quickshell.screens[0]?.width ?? 1920) / 2 - pane.width / 2
-        screenY: (Quickshell.screens[0]?.height ?? 1080) / 2 - pane.height / 2
-        screenWidth: Quickshell.screens[0]?.width ?? 1920
-        screenHeight: Quickshell.screens[0]?.height ?? 1080
+        screenX: screenWidth - width - Lattice.space4
+        screenY: Lattice.barBottom ? screenHeight - Lattice.barReach - height - Lattice.space4 : Lattice.barReach + Lattice.space4
+        screenWidth: root.QsWindow.window?.screen?.width ?? 1920
+        screenHeight: root.QsWindow.window?.screen?.height ?? 1080
 
         contentItem: ColumnLayout {
             spacing: 0
@@ -362,19 +362,20 @@ Item {
                 ListView {
                     id: clipboardList
                     anchors.fill: parent
-                    anchors.margins: 16
+                    anchors.margins: Lattice.space5
                     clip: true
-                    spacing: Looks.dp(6)
-                    highlightMoveDuration: 100
+                    spacing: Lattice.space3
+                    highlightMoveDuration: Lattice.quick
                     currentIndex: 0
 
                     model: filteredClipboardModel
 
                     highlight: Rectangle {
                         color: "transparent"
-                        radius: Lattice.radiusPanel
-                        border.width: 1
-                        border.color: Qt.alpha(Looks.colors.accent, 0.6)
+                        radius: Lattice.radiusControl
+                        border.width: 2
+                        border.color: Lattice.accent
+                        z: 2
                     }
 
                     delegate: WaffleClipboardItem {

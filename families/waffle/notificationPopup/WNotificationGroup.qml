@@ -28,16 +28,6 @@ Item {
     
     implicitHeight: background.height
     
-    // Smooth height changes - disabled for performance
-    Behavior on implicitHeight {
-        enabled: false
-        NumberAnimation {
-            duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Looks.transition.easing.bezierCurve.standard
-        }
-    }
-
     function dismissAll() {
         for (let i = 0; i < notifications.length; i++) {
             Notifications.discardNotification(notifications[i].notificationId)
@@ -88,26 +78,6 @@ Item {
         }
     }
 
-    // Swipe progress indicator - hidden for cleaner look
-    Rectangle {
-        visible: false
-        anchors.right: dragManager.dragDiffX < 0 ? parent.right : undefined
-        anchors.left: dragManager.dragDiffX > 0 ? parent.left : undefined
-        anchors.verticalCenter: parent.verticalCenter
-        width: 40
-        height: 40
-        radius: 20
-        color: Looks.colors.danger
-        opacity: Math.min(Math.abs(dragManager.dragDiffX) / 80, 1) * 0.8
-
-        FluentIcon {
-            anchors.centerIn: parent
-            icon: "dismiss"
-            implicitSize: 16
-            color: Looks.colors.fg
-        }
-    }
-
     // Shadow behind the card
     WRectangularShadow {
         visible: Appearance.effectsEnabled
@@ -117,194 +87,75 @@ Item {
     Rectangle {
         id: background
         width: parent.width
-        height: content.height + 24
+        height: content.implicitHeight + 2 * Lattice.body
         x: root.expanded ? 0 : dragManager.dragDiffX
-        color: root.hasCritical 
-            ? ColorUtils.mix(Looks.colors.bgPanelFooterBase, Looks.colors.danger, 0.92)
-            : Looks.colors.bgPanelFooterBase
-        radius: Looks.radius.large
-        border.color: root.hasCritical ? Looks.colors.danger : Looks.colors.ring
+        color: Lattice.flyout
+        radius: Lattice.radiusPanel
+        border.color: root.hasCritical ? Lattice.critical : Lattice.strokeSurface
         border.width: 1
-
-        // the lit hairline the panes wear
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: 1
-            radius: parent.radius - 1
-            color: "transparent"
-            border.width: 1
-            border.color: Looks.colors.rim
-        }
-
-        // Waffle Next toasts lead with the app, on a tile of its own; a critical one turns it red
-        Rectangle {
-            id: appTile
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.margins: 12
-            width: Looks.dp(40)
-            height: Looks.dp(40)
-            radius: Looks.radius.large
-            color: root.hasCritical ? Qt.alpha(Looks.colors.danger, 0.22) : Qt.alpha(Looks.colors.fg, Looks.dark ? 0.07 : 0.05)
-
-            WNotificationAppIcon {
-                anchors.centerIn: parent
-                icon: root.notificationGroup?.appIcon ?? ""
-                implicitSize: Looks.dp(24)
-            }
-        }
-        
-        Behavior on x {
-            enabled: false
-            NumberAnimation {
-                duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Looks.transition.easing.bezierCurve.standard
-            }
-        }
-
-        Behavior on height {
-            enabled: false
-            NumberAnimation {
-                duration: Looks.transition.enabled ? Looks.transition.duration.panel : 0
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Looks.transition.easing.bezierCurve.standard
-            }
-        }
-        
-        Behavior on color {
-            enabled: false
-            ColorAnimation {
-                duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Looks.transition.easing.bezierCurve.standard
-            }
-        }
 
         ColumnLayout {
             id: content
-            anchors.left: appTile.right
+            anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: 12
-            anchors.leftMargin: Looks.dp(12)
-            spacing: 6
+            anchors.margins: Lattice.body
+            spacing: Lattice.s(6)
 
-            // Header row
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
-
-                WText {
-                    Layout.fillWidth: true
-                    text: root.multipleNotifications 
-                        ? (root.notificationGroup?.appName ?? "")
-                        : (root.notifications[0]?.summary ?? "")
-                    font.pixelSize: root.multipleNotifications 
-                        ? Looks.font.pixelSize.small 
-                        : Looks.font.pixelSize.large
-                    font.weight: root.multipleNotifications 
-                        ? Looks.font.weight.regular 
-                        : Looks.font.weight.strong
-                    color: root.multipleNotifications ? Looks.colors.subfg : Looks.colors.fg
-                    elide: Text.ElideRight
+                spacing: Lattice.space3
+                WNotificationAppIcon {
+                    icon: root.notificationGroup?.appIcon ?? ""
+                    implicitSize: Lattice.iconSize
                 }
-
+                LText {
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    text: root.notificationGroup?.appName || root.notifications[0]?.appName || ""
+                    kind: "caption"
+                    color: Lattice.textSecondary
+                }
                 WText {
                     text: NotificationUtils.getFriendlyNotifTimeString(root.notificationGroup?.time)
-                    font.pixelSize: Looks.font.pixelSize.small
-                    color: Looks.colors.subfg
+                    font.pixelSize: Lattice.caption
+                    color: Lattice.textSecondary
                 }
 
-                // Count badge
-                Rectangle {
-                    visible: root.multipleNotifications
-                    implicitWidth: Math.max(countText.implicitWidth + 10, 20)
-                    implicitHeight: 18
-                    radius: 9
-                    color: Looks.colors.accent
-
-                    WText {
-                        id: countText
-                        anchors.centerIn: parent
-                        text: root.notificationCount.toString()
-                        font.pixelSize: Looks.font.pixelSize.small
-                        font.weight: Looks.font.weight.strong
-                        color: Looks.colors.accentFg
-                    }
-                }
-
-                Rectangle {
+                LBadge { visible: root.multipleNotifications; count: root.notificationCount }
+                LButton {
                     visible: root.multipleNotifications || (root.notifications[0]?.actions ?? []).some(action => action.identifier !== "default")
-                    implicitWidth: 24
-                    implicitHeight: 24
-                    radius: height / 2
-                    color: expandMA.containsMouse ? Qt.alpha(Looks.colors.fg, 0.09) : "transparent"
-
-                    Behavior on color {
-                        animation: ColorAnimation { duration: Looks.transition.enabled ? 70 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
-                    }
-
-                    MouseArea {
-                        id: expandMA
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: root.expanded = !root.expanded
-                    }
-
-                    WToolTip {
-                        text: root.expanded ? Translation.tr("Collapse") : Translation.tr("Expand")
-                        visible: expandMA.containsMouse
-                    }
-
-                    FluentIcon {
-                        anchors.centerIn: parent
-                        icon: "chevron-down"
-                        implicitSize: 12
-                        color: expandMA.containsMouse ? Looks.colors.fg : Looks.colors.subfg
-                        rotation: root.expanded ? 180 : 0
-
-                        Behavior on rotation {
-                            animation: NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
-                        }
-                    }
+                    implicitHeight: Lattice.space7
+                    iconSize: Lattice.caption
+                    kind: "subtle"
+                    icon: root.expanded ? "chevron-up" : "chevron-down"
+                    tip: root.expanded ? Translation.tr("Collapse") : Translation.tr("Expand")
+                    onClicked: root.expanded = !root.expanded
                 }
-
-                // Close all button
-                Rectangle {
-                    implicitWidth: 24
-                    implicitHeight: 24
-                    radius: height / 2
-                    color: closeMA.containsMouse ? Qt.alpha(Looks.colors.fg, 0.09) : "transparent"
-
-                    Behavior on color {
-                        animation: ColorAnimation { duration: Looks.transition.enabled ? 70 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
-                    }
-
-                    MouseArea {
-                        id: closeMA
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: root.dismissAll()
-                    }
-
-                    WToolTip {
-                        text: root.multipleNotifications ? Translation.tr("Dismiss all") : Translation.tr("Dismiss")
-                        visible: closeMA.containsMouse
-                    }
-
-                    FluentIcon {
-                        anchors.centerIn: parent
-                        icon: "dismiss"
-                        implicitSize: 12
-                        color: closeMA.containsMouse ? Looks.colors.fg : Looks.colors.subfg
-                    }
+                LButton {
+                    implicitHeight: Lattice.space7
+                    iconSize: Lattice.caption
+                    kind: "subtle"
+                    icon: "dismiss"
+                    tip: root.multipleNotifications ? Translation.tr("Dismiss all") : Translation.tr("Dismiss")
+                    onClicked: root.dismissAll()
                 }
+            }
+
+            LText {
+                Layout.fillWidth: true
+                visible: !root.multipleNotifications && text !== ""
+                text: root.notifications[0]?.summary ?? ""
+                textFormat: Text.PlainText
+                strong: true
+                wrapMode: Text.Wrap
+                maximumLineCount: 2
+                elide: Text.ElideRight
             }
 
             // Collapsed: show first notification body
             WText {
-                visible: !root.expanded && !root.multipleNotifications
+                visible: !root.expanded && !root.multipleNotifications && text !== ""
                 opacity: visible ? 1 : 0
                 Layout.fillWidth: true
                 text: {
@@ -312,10 +163,10 @@ Item {
                     const appName = root.notifications[0]?.appName ?? root.notifications[0]?.summary ?? ""
                     return NotificationUtils.processNotificationBody(body, appName).replace(/\n/g, " ")
                 }
-                font.pixelSize: Looks.font.pixelSize.normal
-                color: Looks.colors.subfg
+                font.pixelSize: Lattice.body
+                color: Lattice.textSecondary
                 elide: Text.ElideRight
-                maximumLineCount: 2
+                maximumLineCount: 4
                 wrapMode: Text.Wrap
                 
                 Behavior on opacity {
@@ -341,8 +192,8 @@ Item {
                         required property int index
                         width: parent.width
                         text: root.notifications[index]?.summary ?? ""
-                        font.pixelSize: Looks.font.pixelSize.normal
-                        color: Looks.colors.subfg
+                        font.pixelSize: Lattice.body
+                        color: Lattice.textSecondary
                         elide: Text.ElideRight
                         opacity: index === 2 ? 0.5 : 1
                     }

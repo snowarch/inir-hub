@@ -28,8 +28,8 @@ Singleton {
     readonly property bool glassActive: Lattice.glass
 
     readonly property bool effectsEnabled: Appearance.effectsEnabled
-    readonly property bool barFloating: Config.options?.waffles?.bar?.floating ?? true
-    readonly property int barGap: root.barFloating ? root.dp(8) : 0
+    readonly property bool barFloating: Lattice.barFloating
+    readonly property int barGap: Lattice.barGap
     function barReach() {
         return Lattice.barReach
     }
@@ -341,17 +341,17 @@ Singleton {
         readonly property color tile: Lattice.subtleHover
         readonly property color tileHover: Lattice.selected
         readonly property color tilePressed: Lattice.subtlePressed
-        readonly property color card: Lattice.neutral(Lattice.dark ? 0.178 : 0.99, Lattice.liquid ? 0.78 : 1)
-        readonly property color cardHover: Lattice.neutral(Lattice.dark ? 0.205 : 0.977, Lattice.liquid ? 0.88 : 1)
-        readonly property color cardPressed: Lattice.neutral(Lattice.dark ? 0.15 : 0.958, 1)
+        readonly property color card: Lattice.layer
+        readonly property color cardHover: Lattice.layerHover
+        readonly property color cardPressed: Lattice.layerPressed
         readonly property color wallpaperStandIn: Lattice.tone(Lattice.seed, 0.36)
         readonly property color cardStroke: Lattice.strokeCard
         readonly property color canvas: Lattice.neutral(Lattice.dark ? 0.118 : 0.952, 1)
         readonly property color pane: canvas
         readonly property int addressBar: Lattice.s(36)
         readonly property int navItemHeight: Lattice.s(36)
-        readonly property int cardMinHeight: Lattice.s(64)
-        readonly property int cardItemMinHeight: Lattice.s(52)
+        readonly property int cardMinHeight: Lattice.s(48)
+        readonly property int cardItemMinHeight: Lattice.s(48)
         readonly property int cardPadding: Lattice.space5
         readonly property int cardSpacing: Lattice.space2
         readonly property int cardIconSize: Lattice.s(20)
@@ -382,11 +382,11 @@ Singleton {
         }
         property QtObject pixelSize: QtObject {
             property real tiny: Math.round(9 * root.fontScale)
-            property real small: Math.round(10 * root.fontScale)
-            property real normal: Math.round(11 * root.fontScale)
-            property real large: Math.round(13 * root.fontScale)
-            property real larger: Math.round(15 * root.fontScale)
-            property real xlarger: Math.round(17 * root.fontScale)
+            property real small: Lattice.caption
+            property real normal: Lattice.body
+            property real large: Lattice.s(15)
+            property real larger: Lattice.s(16)
+            property real xlarger: Lattice.bodyLarge
         }
     }
 
@@ -422,14 +422,14 @@ Singleton {
         property QtObject duration: QtObject {
             readonly property int instant: 0
             readonly property int ultraFast: 67      // ~4 frames at 60fps
-            readonly property int fast: 100
-            readonly property int normal: 150
-            readonly property int medium: 200
+            readonly property int fast: Lattice.quick
+            readonly property int normal: Lattice.brisk
+            readonly property int medium: Lattice.brisk
             readonly property int slow: 300
-            readonly property int panel: 380         // a panel lands softly
-            readonly property int leave: 170         // and leaves at once
+            readonly property int panel: Lattice.calm
+            readonly property int leave: Lattice.brisk
             readonly property int overlay: 300
-            readonly property int page: 420          // Page transitions
+            readonly property int page: Lattice.brisk
             readonly property int chromeHover: 90
             readonly property int chromePress: 120
             readonly property int chromeRelease: 170

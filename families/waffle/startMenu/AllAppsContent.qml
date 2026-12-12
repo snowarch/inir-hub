@@ -139,6 +139,7 @@ ColumnLayout {
                 height: Lattice.s(48)
                 kind: "subtle"
                 tip: row.modelData.name
+                showTip: appName.truncated
                 activeFocusOnTab: activeFocus || row.index === compact.currentIndex
                 onActiveFocusChanged: if (activeFocus) compact.currentIndex = row.index
                 onClicked: root.launch(row.modelData)
@@ -153,8 +154,7 @@ ColumnLayout {
                         Layout.preferredWidth: Lattice.s(28)
                         text: row.index === 0 || row.letter !== root.letterOf(compact.model[row.index - 1]?.name) ? row.letter : ""
                         horizontalAlignment: Text.AlignHCenter
-                        color: Lattice.textSecondary
-                        kind: "caption"
+                        strong: true
                     }
                     LAppIcon {
                         appId: row.modelData.id ?? ""
@@ -162,7 +162,7 @@ ColumnLayout {
                         label: row.tip
                         size: Lattice.s(32)
                     }
-                    LText { Layout.fillWidth: true; text: row.tip }
+                    LText { id: appName; Layout.fillWidth: true; text: row.tip; font.pixelSize: Lattice.s(15) }
                 }
             }
         }

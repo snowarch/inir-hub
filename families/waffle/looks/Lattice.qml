@@ -58,21 +58,36 @@ Singleton {
     readonly property color accentText: root.tone(root.seed, root.dark ? 0.78 : 0.36)
 
     readonly property real paneAlpha: root.blurs ? (root.dark ? 0.8 : 0.78) : 1
-    readonly property color canvas: root.neutral(root.dark ? 0.118 : 0.952, root.paneAlpha)
-    readonly property color flyout: root.neutral(root.dark ? 0.16 : 0.975, root.blurs ? (root.dark ? 0.86 : 0.84) : 1)
+    readonly property color canvas: root.material === "solid" ? root.panel : root.neutral(root.dark ? 0.125 : 0.952, root.paneAlpha)
+    // Vela's shell surfaces are distinct from its window canvas and popup menus.
+    // Keep mica tinted and let GlassBackground own acrylic and inherited effects.
+    readonly property color panel: root.material === "mica" ? root.neutral(root.dark ? 0.145 : 0.955, 1)
+        : root.dark ? "#242429" : "#f2f2f5"
+    readonly property color taskbar: root.material === "mica" ? root.neutral(root.dark ? 0.105 : 0.945, 1)
+        : root.dark ? "#1a1a1f" : "#f0f0f2"
+    readonly property color dialog: root.dark ? "#2b2b2b" : "#fbfbfb"
+    readonly property color dialogFooter: root.dark ? "#202020" : "#f3f3f3"
+    readonly property color smoke: Qt.rgba(0, 0, 0, 0.3)
+    readonly property color backdropTint: root.dark ? Qt.rgba(0.07, 0.07, 0.09, 0.96) : Qt.rgba(0.92, 0.92, 0.94, 0.96)
+    readonly property color taskCard: root.dark ? Qt.rgba(0.15, 0.15, 0.17, 0.92) : Qt.rgba(0.98, 0.98, 0.99, 0.92)
+    readonly property color taskCardHover: root.dark ? Qt.rgba(0.20, 0.20, 0.23, 0.95) : Qt.rgba(1, 1, 1, 0.97)
+    readonly property color switchOff: Qt.rgba(0, 0, 0, 0.1)
+    readonly property color footer: Qt.rgba(0, 0, 0, root.dark ? 0.18 : 0.035)
+    readonly property color flyout: root.material === "mica" ? root.neutral(root.dark ? 0.17 : 0.975, 1)
+        : root.dark ? "#2a2a2f" : "#f9f9f9"
     readonly property color sheet: root.neutral(root.dark ? 0.135 : 0.962, 1)
-    readonly property color smoke: Qt.rgba(0, 0, 0, root.dark ? 0.42 : 0.28)
 
-    readonly property color layer: root.dark ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.72)
-    readonly property color layerHover: root.dark ? Qt.rgba(1, 1, 1, 0.075) : Qt.rgba(1, 1, 1, 0.9)
+    readonly property color layer: root.dark ? Qt.rgba(1, 1, 1, 0.051) : Qt.rgba(1, 1, 1, 0.7)
+    readonly property color layerHover: root.dark ? Qt.rgba(1, 1, 1, 0.083) : Qt.rgba(0.976, 0.976, 0.976, 0.5)
+    readonly property color layerPressed: root.dark ? Qt.rgba(1, 1, 1, 0.035) : Qt.rgba(0.976, 0.976, 0.976, 0.3)
     readonly property color layerQuiet: root.dark ? Qt.rgba(1, 1, 1, 0.025) : Qt.rgba(0, 0, 0, 0.022)
-    readonly property color fill: root.dark ? Qt.rgba(1, 1, 1, 0.065) : Qt.rgba(1, 1, 1, 0.74)
-    readonly property color fillHover: root.dark ? Qt.rgba(1, 1, 1, 0.095) : Qt.rgba(0.975, 0.975, 0.975, 0.55)
-    readonly property color fillPressed: root.dark ? Qt.rgba(1, 1, 1, 0.04) : Qt.rgba(0.975, 0.975, 0.975, 0.32)
+    readonly property color fill: root.dark ? Qt.rgba(1, 1, 1, 0.061) : Qt.rgba(1, 1, 1, 0.7)
+    readonly property color fillHover: root.dark ? Qt.rgba(1, 1, 1, 0.084) : Qt.rgba(0.976, 0.976, 0.976, 0.5)
+    readonly property color fillPressed: root.dark ? Qt.rgba(1, 1, 1, 0.033) : Qt.rgba(0.976, 0.976, 0.976, 0.3)
     readonly property color fillDisabled: root.dark ? Qt.rgba(1, 1, 1, 0.04) : Qt.rgba(0.975, 0.975, 0.975, 0.3)
-    readonly property color subtleHover: root.ink(root.dark ? 0.065 : 0.042)
-    readonly property color subtlePressed: root.ink(root.dark ? 0.04 : 0.026)
-    readonly property color selected: root.ink(root.dark ? 0.085 : 0.055)
+    readonly property color subtleHover: root.ink(root.dark ? 0.061 : 0.037)
+    readonly property color subtlePressed: root.ink(root.dark ? 0.042 : 0.024)
+    readonly property color selected: root.ink(root.dark ? 0.10 : 0.06)
     readonly property color strong: root.ink(root.dark ? 0.56 : 0.46)
     readonly property color track: root.ink(root.dark ? 0.2 : 0.16)
     readonly property color input: root.dark ? Qt.rgba(0, 0, 0, 0.22) : Qt.rgba(1, 1, 1, 0.86)
@@ -80,8 +95,8 @@ Singleton {
     readonly property color stroke: root.ink(root.dark ? 0.08 : 0.075)
     readonly property color strokeControl: root.dark ? Qt.rgba(1, 1, 1, 0.075) : Qt.rgba(0, 0, 0, 0.07)
     readonly property color strokeEdge: root.dark ? Qt.rgba(0, 0, 0, 0.26) : Qt.rgba(0, 0, 0, 0.16)
-    readonly property color strokeCard: root.dark ? Qt.rgba(0, 0, 0, 0.22) : Qt.rgba(0, 0, 0, 0.06)
-    readonly property color strokeSurface: root.dark ? Qt.rgba(1, 1, 1, 0.1) : Qt.rgba(0, 0, 0, 0.09)
+    readonly property color strokeCard: root.dark ? Qt.rgba(0, 0, 0, 0.18) : Qt.rgba(0, 0, 0, 0.06)
+    readonly property color strokeSurface: root.ink(0.09)
     readonly property color divider: root.ink(root.dark ? 0.085 : 0.08)
     readonly property color focus: root.dark ? "#FFFFFF" : "#141414"
     readonly property color focusInner: root.dark ? "#141414" : "#FFFFFF"
@@ -132,10 +147,10 @@ Singleton {
     readonly property int rowHeight: root.s(40)
     readonly property int iconSize: root.s(16)
 
-    readonly property bool barFloating: root.bar.floating ?? true
+    readonly property bool barFloating: root.bar.floating ?? false
     readonly property bool barBottom: root.bar.bottom ?? true
     readonly property int barHeight: root.s(48)
-    readonly property int barGap: root.barFloating ? root.s(6) : 0
+    readonly property int barGap: root.barFloating ? root.s(8) : 0
     readonly property int barReach: root.barHeight + root.barGap
     readonly property int barIcon: root.clamp(root.s(root.bar.iconSize ?? 26), 16, 48)
     readonly property bool monochromeApps: root.bar.monochromeIcons ?? false
@@ -152,10 +167,10 @@ Singleton {
         return Qt.point(left + p.x, top + p.y)
     }
     function ms(value: real): int { return root.motion ? Appearance.calcEffectiveDuration(value) : 0 }
-    readonly property int quick: root.ms(83)
-    readonly property int brisk: root.ms(167)
+    readonly property int quick: root.ms(120)
+    readonly property int brisk: root.ms(200)
     readonly property int calm: root.ms(250)
-    readonly property int slow: root.ms(333)
+    readonly property int slow: root.ms(300)
     readonly property int lingering: root.ms(500)
     readonly property var decelerate: [0, 0, 0, 1, 1, 1]
     readonly property var accelerate: [1, 0, 1, 1, 1, 1]

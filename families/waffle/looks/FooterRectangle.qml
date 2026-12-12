@@ -10,8 +10,10 @@ import qs.modules.waffle.looks
 Rectangle {
     Layout.fillHeight: false
     Layout.fillWidth: true
-    color: "transparent"
+    color: Lattice.footer
+    bottomLeftRadius: Math.max(0, Lattice.radiusPanel - 1)
+    bottomRightRadius: bottomLeftRadius
 
-    implicitWidth: 358
-    implicitHeight: 47
+    implicitWidth: Lattice.s(358)
+    implicitHeight: Lattice.s(47)
 }

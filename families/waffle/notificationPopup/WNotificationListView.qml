@@ -12,7 +12,7 @@ import qs.services
 ListView {
     id: root
 
-    spacing: 8
+    spacing: Lattice.space3
     cacheBuffer: 300
 
     property int dragIndex: -1

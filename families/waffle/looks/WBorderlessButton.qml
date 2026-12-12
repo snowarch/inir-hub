@@ -27,6 +27,7 @@ Button {
         }
     }
     property alias radius: background.radius
+    property alias outline: background.border
 
     background: Rectangle {
         id: background

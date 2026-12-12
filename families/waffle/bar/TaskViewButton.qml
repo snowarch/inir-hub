@@ -15,10 +15,25 @@ BarButton {
         else WaffleState.openTaskView(root.outputName)
     }
 
-    LIcon {
+    Item {
         anchors.centerIn: parent
-        name: "window-multiple"
-        filled: root.checked
-        size: Lattice.s(20)
+        width: Lattice.s(20)
+        height: Lattice.s(18)
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: Lattice.s(13)
+            height: width
+            radius: Lattice.radiusIndicator
+            color: "transparent"
+            border.width: 1
+            border.color: Lattice.text
+        }
+        Rectangle {
+            anchors.right: parent.right
+            width: Lattice.s(13)
+            height: width
+            radius: Lattice.radiusIndicator
+            color: Lattice.accent
+        }
     }
 }

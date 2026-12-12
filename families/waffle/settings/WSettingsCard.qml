@@ -61,9 +61,8 @@ Item {
         for (let i = 0; i < kids.length; ++i) {
             const c = kids[i]
             if (c.settingsCardRole === "row") {
-                // Waffle Next: a group is one plate, its settings rows on it a hairline apart
-                c.cardStyle = "item"
-                c.hairline = root.expander || c !== first
+                c.cardStyle = root.expander ? "item" : "card"
+                c.hairline = root.expander
                 c.itemIndent = root.expander ? Looks.dp(58) : Looks.settings.cardPadding
                 c.endInset = root.expander ? Looks.dp(44) : Looks.settings.cardPadding
                 if (root.toggle)
@@ -107,16 +106,16 @@ Item {
         ColumnLayout {
             visible: root.expander ? root.section !== "" : root.title !== ""
             Layout.fillWidth: true
-            Layout.topMargin: Looks.dp(22)
+            Layout.topMargin: Lattice.space6
             Layout.bottomMargin: Looks.dp(8)
-            Layout.leftMargin: Looks.dp(4)
+            Layout.leftMargin: 0
             spacing: Looks.dp(2)
 
             WText {
                 Layout.fillWidth: true
                 text: root.expander ? root.section : root.title
-                font.pixelSize: Looks.settings.body + Looks.dp(1)
-                font.weight: Looks.font.weight.stronger
+                font.pixelSize: Lattice.body
+                font.weight: Font.DemiBold
                 elide: Text.ElideRight
                 Accessible.role: Accessible.Heading
             }
@@ -192,14 +191,10 @@ Item {
                 animation: NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.slow : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.arrive }
             }
 
-            // an expander's body is one plate under its header; an open group is one plate whole
             Rectangle {
-                visible: root.expander || contentColumn.visibleChildren.length > 0
+                visible: root.expander
                 anchors.fill: parent
-                anchors.topMargin: root.expander ? -1 : 0
-                radius: root.expander ? 0 : Looks.settings.radiusLarge
-                topLeftRadius: root.expander ? 0 : Looks.settings.radiusLarge
-                topRightRadius: root.expander ? 0 : Looks.settings.radiusLarge
+                anchors.topMargin: -1
                 bottomLeftRadius: Looks.settings.radiusLarge
                 bottomRightRadius: Looks.settings.radiusLarge
                 color: Looks.settings.card
@@ -218,9 +213,12 @@ Item {
                     y: plate.block ? plate.block.y - Looks.settings.cardPadding : 0
                     width: body.width
                     height: plate.block ? plate.block.height + Looks.settings.cardPadding * 2 : 0
-                    color: "transparent"
+                    radius: root.expander ? 0 : Looks.settings.radiusLarge
+                    color: root.expander ? "transparent" : Looks.settings.card
+                    border.width: root.expander ? 0 : 1
+                    border.color: Looks.settings.cardStroke
                     Rectangle {
-                        visible: plate.y > 1
+                        visible: root.expander && plate.y > 1
                         anchors.top: parent.top
                         anchors.left: parent.left
                         anchors.right: parent.right
@@ -234,7 +232,7 @@ Item {
                 id: contentColumn
                 anchors.left: parent.left
                 anchors.right: parent.right
-                spacing: 0
+                spacing: root.expander ? 0 : Looks.settings.cardSpacing
                 opacity: root.expanded ? 1 : 0
                 onImplicitHeightChanged: Qt.callLater(root.relayout)
 
