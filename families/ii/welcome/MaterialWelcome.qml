@@ -2,9 +2,9 @@ import QtQuick
 import qs.services
 import qs.modules.common
 import qs.modules.common.welcome
+import qs.modules.ii.kit
 
-// Material's part of the first-run wizard: its starting profiles, style presets, where its bar and dock go and how
-// its sidebars open. The wizard draws the steps and writes what a profile or preset answers.
+// Material's part of the first-run wizard: its starting profiles, style presets and where its bar and dock go. The wizard draws the steps and writes what a profile or preset answers.
 Item {
     id: root
 
@@ -38,7 +38,8 @@ Item {
             { displayName: Translation.tr("Right"), icon: "arrow_forward", value: "right" }] }
     ]
 
-    readonly property Component layoutExtra: Component { MaterialWelcomeSidebars {} }
+    readonly property Component desktopArt: Component { MaterialDesktop {} }
+    readonly property Component styleArt: Component { StyleArt { style: parent?.look ?? ""; awake: parent?.awake ?? false; head: parent?.head ?? 0 } }
 
     // Starting profiles: the wizard writes what `profileValues` answers for the one picked.
     readonly property var profileChoices: [
@@ -200,6 +201,10 @@ Item {
             }
         }
     ]
+
+    function styleLine(id: string): string {
+        return StyleChoices.styles.find(style => style.value === id)?.line ?? ""
+    }
 
     function flowM3Layout(profile: string): var {
         if (profile === "minimum")

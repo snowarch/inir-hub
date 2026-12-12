@@ -42,6 +42,7 @@
   "summary": "Material 3 Expressive panels, bars, docks and widgets in nine global styles.",
   "tagline": "Modular bars, sidebars and Material controls.",
   "icon": "dashboard",
+  "art": "bloom",
   "version": "2.36.33",
   "provides": "modules/ii",
   "parts": {
