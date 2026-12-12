@@ -1,4 +1,7 @@
 {
+  "Enable power saving": "Enable power saving",
+  "Pause on GameMode": "Pause on GameMode (Manual)",
+  "Pause when windows present": "Pause when windows present",
   "Essentials": "Essentials/*keep*/",
   "Custom layout": "Custom layout",
   "M3": "M3",

@@ -45,14 +45,16 @@ Singleton {
         wallpaper: { glyph: "wallpaper", tint: "teal" },
         motion: { glyph: "animation", tint: "pink" },
         bar: { name: "Island", glyph: "smart_button", tint: "indigo" },
+        islandLive: { subtitle: "The open Island's pages, live activities and the notices it shows", name: "Island activity", glyph: "stream", tint: "indigo" },
         dock: { glyph: "dock_to_bottom", tint: "blue" },
         bubbles: { name: "Bubbles", glyph: "bubble_chart", tint: "pink" },
+        bubbleKinds: { subtitle: "What each bubble shows and does", name: "Each bubble", glyph: "category", tint: "pink" },
         desktop: { glyph: "desktop_windows", tint: "amber" },
         widgets: { glyph: "widgets", tint: "amber" },
         // The compositor's pages (cluster 5), in the order of `order`. A lead with a colon names a compositor row.
         display: { name: "Displays", glyph: "desktop_windows", tint: "amber", cluster: 5, order: 0 },
         layout: { subtitle: "Gaps, columns and the room iRiS keeps", name: "Layout", glyph: "view_column_2", tint: "teal", cluster: 5, order: 1 },
-        windows: { subtitle: "App rules, borders and corners", glyph: "select_window", tint: "blue", cluster: 5, order: 2 },
+        windows: { subtitle: "Borders, corners and app rules", glyph: "select_window", tint: "blue", cluster: 5, order: 2 },
         glass: { subtitle: "Blur behind windows and the compositor's effects", name: "Glass & effects", glyph: "blur_on", tint: "violet", cluster: 5, order: 3 },
         movement: { subtitle: "How windows open, close and slide", name: "Movement", glyph: "animation", tint: "pink", cluster: 5, order: 4 },
         keyboard: { subtitle: "Layouts, repeat and how keys type", name: "Keyboard", glyph: "keyboard", tint: "indigo", cluster: 5, order: 5 },
@@ -61,7 +63,7 @@ Singleton {
         controlCenter: { glyph: "toggle_on", tint: "green" },
         spotlight: { glyph: "search", tint: "orange" },
         orbit: { glyph: "grid_view", tint: "violet" },
-        capture: { name: "Screenshots & Recording", glyph: "screenshot_region", tint: "orange" },
+        capture: { name: "Screenshots", glyph: "screenshot_region", tint: "orange" },
         player: { name: "Now Playing", glyph: "music_note", tint: "red" },
         anime: { glyph: "live_tv", tint: "pink" },
         notifications: { glyph: "notifications", tint: "red" },
@@ -91,6 +93,19 @@ Singleton {
             { id: "layout", groups: ["Layout", "Room for iRiS"] },
             { id: "glass", groups: ["Glass behind apps", "Effects"] },
             { id: "movement", groups: ["Movement"] }
+        ],
+        // Island was sixteen groups on one page: how it looks and rests stays Island; what it opens on and what it
+        // tells you (pages, live activities, notices) is a page of its own after it.
+        bar: [
+            { id: "bar", groups: [] },
+            { id: "islandLive", groups: ["Pages", "Desktop page", "Player page", "Shelf", "Live activities", "Notices", "Connections"] }
+        ],
+        // Bubbles listed every bubble under the shared ones (some thirty groups): where they sit and what they share
+        // stays Bubbles; each bubble's own groups, band by band, are Each bubble.
+        bubbles: [
+            { id: "bubbles", groups: [] },
+            { id: "bubbleKinds", groups: [].concat(...Array.from(IrisOptions.groupBands.bubbles ?? [])
+                .filter(band => ["Status", "Quick actions", "Sound and media", "Time and apps"].includes(String(band.title))).map(band => band.groups)) }
         ],
         keyboard: [
             { id: "keyboard", groups: [], head: "Keyboard" },
@@ -305,6 +320,17 @@ Singleton {
         return IrisStyle.accentTone(Math.max(0, order.indexOf(chapter)) / Math.max(1, order.length - 1))
     }
     function hueOf(id: string): color { return root.chapterTone(String(root.page(id)?.chapter ?? "")) }
+    // A chapter's mark: the glyph the Sections list shows for it.
+    function chapterGlyph(chapter: string): string {
+        return String(IrisOptions.navChoices.find(choice => String(choice.value) === chapter)?.glyph ?? "folder")
+    }
+    // Pages whose whole subject one switch turns off: the sidebar says "Off" beside them while it is off.
+    readonly property var switches: ({ dock: "iris.dock.enable", anime: "iris.bubbles.extras.anime.enable" })
+    function isOff(id: string): bool {
+        const _ = root.revision
+        const path = root.switches[id]
+        return path !== undefined && Config.getNestedValue(path, true) === false
+    }
     function inGroup(group: string): var { return root.pages.filter(page => page.group === group) }
     function shown(row: var): bool {
         const _ = root.revision

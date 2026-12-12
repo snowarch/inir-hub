@@ -2499,7 +2499,7 @@
   "Layouts, repeat and how keys type": "Dispositions, répétition et saisie des touches",
   "Speed, scrolling, the cursor and hot corners": "Vitesse, défilement, curseur et coins actifs",
   "Every key and what it does": "Chaque touche et ce qu'elle fait",
-  "App rules, borders and corners": "Règles des applis, bordures et coins",
+  "Borders, corners and app rules": "Bordures, coins et règles des applis",
   "Close the window": "Fermer la fenêtre",
   "Float or tile the window": "Basculer la fenêtre entre flottante et en mosaïque",
   "Fill the screen's width": "Remplir la largeur de l'écran",
@@ -2600,6 +2600,9 @@
   "Save this look": "Enregistrer ce style",
   "Show fewer": "Afficher moins",
   "With your changes": "Avec vos modifications",
+  "Folded": "Replié",
+  "Show every page": "Afficher toutes les pages",
+  "Fold to sections": "Replier en sections",
   "Melting": "Fondue",
   "How the cover leads the player, in the Island, the Control Center and the cards.": "La place de la pochette dans le lecteur : l'Île, le Centre de contrôle et les cartes.",
   "Auto goes from your accent to your highlight.": "Auto va de votre accent à votre couleur de mise en valeur."

@@ -44,7 +44,8 @@ Item {
 
     Keys.onPressed: event => {
         if (event.key === Qt.Key_Escape) {
-            if (PrismState.query.length > 0) PrismState.query = ""
+            if (sidebar.peeking) { sidebar.peeking = false; PrismState.query = "" }
+            else if (PrismState.query.length > 0) PrismState.query = ""
             else root.closeRequested()
             event.accepted = true
         } else if (event.key === Qt.Key_F && (event.modifiers & Qt.ControlModifier)) {
@@ -257,7 +258,10 @@ Item {
         onExited: exitCode => { if (exitCode === 0) Directories.userAvatarRevision++ }
     }
 
-    function focusSearch(): void { sidebar.search.input.forceActiveFocus() }
+    function focusSearch(): void {
+        if (sidebar.compact) sidebar.peeking = true
+        sidebar.search.input.forceActiveFocus()
+    }
     // A place a search found: its page, and its group when it names one.
     function openPlace(place: var): void {
         PrismState.query = ""
@@ -354,7 +358,9 @@ Item {
     Component.onCompleted: PrismModel.watching = root.watching
     Component.onDestruction: PrismModel.watching = false
 
-    readonly property real sideWidth: PrismTheme.dp(244)
+    // Narrow room keeps the sidebar to a column of chapter marks; the whole map opens over the page from it.
+    readonly property bool sideCompact: root.width < PrismTheme.room(840)
+    readonly property real sideWidth: root.sideCompact ? PrismTheme.dp(64) : PrismTheme.dp(260)
     // The page's measure: its cards run between two even margins, never wider than a comfortable read.
     readonly property real measure: Math.min(centre.width - 2 * PrismTheme.dp(32), PrismTheme.dp(1040))
 
@@ -470,9 +476,24 @@ Item {
         color: PrismTheme.liquid && root.backdrop !== null ? "transparent" : PrismTheme.glass ? ColorUtils.applyAlpha(PrismTheme.canvas, PrismTheme.veil) : PrismTheme.canvas
         clip: true
 
+        // The room the sidebar keeps beside the page; opened over the page, the sidebar is wider than its room.
+        Item {
+            id: sideRoom
+            width: root.sideWidth
+            height: parent.height
+        }
+        // A press beside the map opened over the page closes it.
+        MouseArea {
+            anchors.fill: parent
+            z: 1
+            visible: sidebar.peeking
+            onClicked: sidebar.peeking = false
+        }
         PrismSidebar {
             id: sidebar
-            width: root.sideWidth
+            z: 2
+            compact: root.sideCompact
+            width: sidebar.peeking ? sidebar.fullWidth : root.sideWidth
             height: parent.height
             corner: body.radius
             subsections: root.subsections
@@ -486,7 +507,7 @@ Item {
         Item {
             id: stage
             visible: centre.visible
-            anchors.left: sidebar.right
+            anchors.left: sideRoom.right
             anchors.right: parent.right
             y: -centre.contentY
             height: parent.height
@@ -515,7 +536,7 @@ Item {
         Flickable {
             id: centre
             visible: !root.hosted
-            anchors.left: sidebar.right
+            anchors.left: sideRoom.right
             anchors.right: parent.right
             anchors.rightMargin: root.asideWidth
             height: parent.height
@@ -562,6 +583,7 @@ Item {
                     stageY: content.y
                     plain: PrismState.searching
                     pictured: root.pictured
+                    footed: root.hero === leadHero || root.hero === homeHero
                     person: root.home
                     eyebrow: root.home ? root.machine : Translation.tr(String(root.page.group ?? ""))
                     glyph: String(root.page.glyph ?? "")
@@ -625,7 +647,7 @@ Item {
             visible: active
             opacity: root.enter
             transform: Translate { y: Math.round((1 - root.enter) * PrismTheme.dp(14)) }
-            anchors.left: sidebar.right
+            anchors.left: sideRoom.right
             anchors.right: parent.right
             height: parent.height
             sourceComponent: Item {
@@ -641,6 +663,10 @@ Item {
                     eyebrow: Translation.tr(String(root.page.group ?? ""))
                     glyph: String(root.page.glyph ?? "")
                     turn: PrismModel.index(root.pageId)
+                    // About's subject is iNiR's own mark under the head: a second light beside it would compete.
+                    pictured: root.pageId === "about"
+                    // Shortcuts opens on its keyboard and its key rows: the light ends at the head's foot, above them.
+                    footed: root.pageId === "shortcuts"
                     title: Translation.tr(root.page.name)
                     line: Translation.tr(String(root.page.subtitle ?? ""))
                 }
@@ -656,6 +682,7 @@ Item {
                     onLoaded: {
                         if (item && item.markDelegate !== undefined) item.markDelegate = hostedMark
                         if (item && item.plainMarks !== undefined) item.plainMarks = true
+                        if (item && item.bare !== undefined) item.bare = true
                         if (item && item.measure !== undefined) item.measure = Qt.binding(() => root.measure)
                     }
                 }
@@ -797,15 +824,13 @@ Item {
     // Keyboard: the keyboard itself, live; Super, Ctrl, Alt or Shift held shows what each key does.
     Component {
         id: keyboardHero
-        Rectangle {
-            implicitHeight: map.implicitHeight + 2 * PrismTheme.dp(20)
-            radius: PrismTheme.cardRadius
-            color: PrismTheme.card
+        // The keys stand on the page, nothing boxed round them.
+        Item {
+            implicitHeight: map.implicitHeight
             IrisKeyboardMap {
                 id: map
-                x: PrismTheme.dp(20)
-                y: PrismTheme.dp(20)
-                width: parent.width - 2 * PrismTheme.dp(20)
+                width: parent.width
+                bare: true
             }
         }
     }

@@ -2499,7 +2499,7 @@
   "Layouts, repeat and how keys type": "Bố cục, lặp lại và cách gõ phím",
   "Speed, scrolling, the cursor and hot corners": "Tốc độ, cuộn, con trỏ và góc nóng",
   "Every key and what it does": "Mọi phím và chức năng của nó",
-  "App rules, borders and corners": "Quy tắc ứng dụng, viền và góc",
+  "Borders, corners and app rules": "Viền, góc và quy tắc ứng dụng",
   "Close the window": "Đóng cửa sổ",
   "Float or tile the window": "Chuyển cửa sổ giữa nổi và xếp ô",
   "Fill the screen's width": "Lấp đầy chiều rộng màn hình",
@@ -2600,6 +2600,9 @@
   "Save this look": "Lưu giao diện này",
   "Show fewer": "Hiện ít hơn",
   "With your changes": "Với thay đổi của bạn",
+  "Folded": "Đã thu gọn",
+  "Show every page": "Hiện mọi trang",
+  "Fold to sections": "Thu gọn thành mục",
   "Melting": "Tan dần",
   "How the cover leads the player, in the Island, the Control Center and the cards.": "Ảnh bìa dẫn dắt trình phát thế nào: trên Đảo, Trung tâm điều khiển và các thẻ.",
   "Auto goes from your accent to your highlight.": "Tự động đi từ màu nhấn đến màu nổi bật của bạn."

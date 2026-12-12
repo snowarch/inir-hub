@@ -2499,7 +2499,7 @@
   "Layouts, repeat and how keys type": "Layout, ripetizione e come si digitano i tasti",
   "Speed, scrolling, the cursor and hot corners": "Velocità, scorrimento, cursore e angoli attivi",
   "Every key and what it does": "Ogni tasto e cosa fa",
-  "App rules, borders and corners": "Regole delle app, bordi e angoli",
+  "Borders, corners and app rules": "Bordi, angoli e regole delle app",
   "Close the window": "Chiudi la finestra",
   "Float or tile the window": "Alterna la finestra tra fluttuante e in mosaico",
   "Fill the screen's width": "Riempi la larghezza dello schermo",
@@ -2600,6 +2600,9 @@
   "Save this look": "Salva questo stile",
   "Show fewer": "Mostra meno",
   "With your changes": "Con le tue modifiche",
+  "Folded": "Compresso",
+  "Show every page": "Mostra tutte le pagine",
+  "Fold to sections": "Comprimi in sezioni",
   "Melting": "Sfumata",
   "How the cover leads the player, in the Island, the Control Center and the cards.": "Come la copertina guida il lettore: nell'Isola, nel Centro di controllo e nelle schede.",
   "Auto goes from your accent to your highlight.": "Automatico va dal tuo accento al tuo colore di risalto."

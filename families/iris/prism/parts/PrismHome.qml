@@ -20,6 +20,9 @@ Column {
     Component.onCompleted: root.ready = true
     signal reach(var row)
     property bool editing: false
+    // Rows the day's card has room for: with few tiles and nothing under them, the next daily ones stand faint in
+    // the room left, a press away from being pinned, instead of a card half empty.
+    property int fillRows: 0
     spacing: 0
 
     readonly property var retained: ({ ids: [] })
@@ -107,7 +110,8 @@ Column {
             // Keyed by id (an offer apart): a write rebuilds the tile list, the tiles stay.
             model: ScriptModel {
                 objectProp: "key"
-                values: root.tiles.map(tile => Object.assign({ key: tile.id }, tile)).concat(root.editing ? root.offered.map(tile => Object.assign({ offer: true, key: "+" + tile.id }, tile)) : [])
+                values: root.tiles.map(tile => Object.assign({ key: tile.id }, tile)).concat((root.editing ? root.offered
+                    : root.offered.slice(0, Math.max(0, grid.columns * root.fillRows - root.tiles.length))).map(tile => Object.assign({ offer: true, key: "+" + tile.id }, tile)))
             }
             delegate: PrismTile {
                 id: tile

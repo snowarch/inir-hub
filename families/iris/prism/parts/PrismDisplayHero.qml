@@ -41,6 +41,7 @@ Rectangle {
     // Beside the drawing where the card has the room, under it where it does not.
     readonly property bool wide: root.width >= PrismTheme.dp(560)
     readonly property real pad: PrismTheme.dp(20)
+    readonly property real edge: 0
 
     readonly property var facts: CompositorConfig.displayFacts(root.screen)
 
@@ -52,9 +53,10 @@ Rectangle {
         onTriggered: CompositorConfig.watchDisplays()
     }
 
-    implicitHeight: root.wide ? Math.max(stage.height, plate.implicitHeight) + 2 * root.pad : stage.height + plate.implicitHeight + 3 * root.pad
+    implicitHeight: root.wide ? Math.max(stage.height, plate.implicitHeight) + 2 * root.edge : stage.height + plate.implicitHeight + 2 * root.edge + root.pad
     radius: PrismTheme.cardRadius
-    color: PrismTheme.card
+    // Nothing boxed (the language): the thing itself stands on the page, aligned with the rows under it.
+    color: "transparent"
 
     Accessible.role: Accessible.Graphic
     Accessible.name: [CompositorConfig.screenName(root.screen), root.inches > 0 ? Math.round(root.inches) + "″" : "", root.shape,
@@ -62,9 +64,9 @@ Rectangle {
 
     Item {
         id: stage
-        x: root.pad
-        y: root.wide ? Math.round((root.height - stage.height) / 2) : root.pad
-        width: root.wide ? Math.round((root.width - 3 * root.pad) * 0.54) : root.width - 2 * root.pad
+        x: root.edge
+        y: root.wide ? Math.round((root.height - stage.height) / 2) : root.edge
+        width: root.wide ? Math.round((root.width - 2 * root.edge - root.pad) * 0.54) : root.width - 2 * root.edge
         height: Math.round(Math.max(PrismTheme.dp(170), Math.min(PrismTheme.dp(270), stage.width * 0.56)))
 
         // What stands under the screen: a laptop's deck, or a monitor's neck and foot.
@@ -216,19 +218,11 @@ Rectangle {
     // What the screen is, and what its numbers mean for the person.
     Column {
         id: plate
-        x: root.wide ? stage.x + stage.width + root.pad : root.pad
+        x: root.wide ? stage.x + stage.width + root.pad : root.edge
         y: root.wide ? Math.round((root.height - plate.implicitHeight) / 2) : stage.y + stage.height + root.pad
-        width: root.wide ? root.width - plate.x - root.pad : root.width - 2 * root.pad
+        width: root.wide ? root.width - plate.x - root.edge : root.width - 2 * root.edge
         spacing: PrismTheme.dp(3)
 
-        PrismText {
-            width: parent.width
-            visible: CompositorConfig.screenName(root.screen) !== root.port
-            text: root.port
-            mono: true
-            color: PrismTheme.ink3
-            font.pixelSize: PrismTheme.caption
-        }
         PrismText {
             width: parent.width
             text: CompositorConfig.screenName(root.screen)
@@ -241,7 +235,9 @@ Rectangle {
         PrismText {
             width: parent.width
             visible: text.length > 0
-            text: [root.inches > 0 ? `${Math.round(root.inches * 10) / 10}″` : "", root.shape].filter(part => part.length > 0).join("  ·  ")
+            // The port follows the size and shape in the same quiet line, in words like the rest, never a code over the name.
+            text: [root.inches > 0 ? `${Math.round(root.inches * 10) / 10}″` : "", root.shape,
+                CompositorConfig.screenName(root.screen) !== root.port ? String(root.port ?? "") : ""].filter(part => part.length > 0).join("  ·  ")
             figures: true
             color: PrismTheme.ink2
             font.pixelSize: PrismTheme.body

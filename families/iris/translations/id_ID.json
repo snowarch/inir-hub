@@ -2499,7 +2499,7 @@
   "Layouts, repeat and how keys type": "Tata letak, pengulangan, dan cara tombol diketik",
   "Speed, scrolling, the cursor and hot corners": "Kecepatan, gulir, kursor, dan sudut panas",
   "Every key and what it does": "Setiap tombol dan fungsinya",
-  "App rules, borders and corners": "Aturan aplikasi, batas, dan sudut",
+  "Borders, corners and app rules": "Batas, sudut, dan aturan aplikasi",
   "Close the window": "Tutup jendela",
   "Float or tile the window": "Ubah jendela antara mengambang dan ubin",
   "Fill the screen's width": "Penuhi lebar layar",
@@ -2600,6 +2600,9 @@
   "Save this look": "Simpan tampilan ini",
   "Show fewer": "Tampilkan lebih sedikit",
   "With your changes": "Dengan perubahan Anda",
+  "Folded": "Dilipat",
+  "Show every page": "Tampilkan semua halaman",
+  "Fold to sections": "Lipat ke bagian",
   "Melting": "Melebur",
   "How the cover leads the player, in the Island, the Control Center and the cards.": "Cara sampul tampil di pemutar: di Pulau, Pusat Kontrol, dan kartu.",
   "Auto goes from your accent to your highlight.": "Otomatis bergerak dari warna aksen ke warna sorotan Anda."

@@ -2499,7 +2499,7 @@
   "Layouts, repeat and how keys type": "פריסות, חזרה ואופן הקלדת מקשים",
   "Speed, scrolling, the cursor and hot corners": "מהירות, גלילה, סמן ופינות חמות",
   "Every key and what it does": "כל מקש ומה הוא עושה",
-  "App rules, borders and corners": "כללי אפליקציות, מסגרות ופינות",
+  "Borders, corners and app rules": "מסגרות, פינות וכללי אפליקציות",
   "Close the window": "סגירת החלון",
   "Float or tile the window": "החלפה בין חלון צף לחלון מרוצף",
   "Fill the screen's width": "מילוי רוחב המסך",
@@ -2600,6 +2600,9 @@
   "Save this look": "שמירת המראה הזה",
   "Show fewer": "הצגת פחות",
   "With your changes": "עם השינויים שלך",
+  "Folded": "מקופל",
+  "Show every page": "הצגת כל הדפים",
+  "Fold to sections": "קיפול למקטעים",
   "Melting": "נמס",
   "How the cover leads the player, in the Island, the Control Center and the cards.": "איך העטיפה מובילה את הנגן: באי, במרכז הבקרה ובכרטיסים.",
   "Auto goes from your accent to your highlight.": "אוטומטי: מצבע ההדגשה אל צבע ההבלטה."

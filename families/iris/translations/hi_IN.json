@@ -2499,7 +2499,7 @@
   "Layouts, repeat and how keys type": "लेआउट, दोहराव और कुंजियाँ कैसे टाइप होती हैं",
   "Speed, scrolling, the cursor and hot corners": "गति, स्क्रॉलिंग, कर्सर और हॉट कॉर्नर",
   "Every key and what it does": "हर कुंजी और उसका काम",
-  "App rules, borders and corners": "ऐप नियम, बॉर्डर और कोने",
+  "Borders, corners and app rules": "बॉर्डर, कोने और ऐप नियम",
   "Close the window": "विंडो बंद करें",
   "Float or tile the window": "विंडो को फ़्लोट या टाइल करें",
   "Fill the screen's width": "स्क्रीन की चौड़ाई भरें",
@@ -2600,6 +2600,9 @@
   "Save this look": "यह लुक सहेजें",
   "Show fewer": "कम दिखाएँ",
   "With your changes": "आपके बदलावों के साथ",
+  "Folded": "समेटा हुआ",
+  "Show every page": "सभी पेज दिखाएँ",
+  "Fold to sections": "खंडों में समेटें",
   "Melting": "घुलता हुआ",
   "How the cover leads the player, in the Island, the Control Center and the cards.": "प्लेयर में कवर कैसा दिखे: आइलैंड, कंट्रोल सेंटर और कार्ड में।",
   "Auto goes from your accent to your highlight.": "स्वतः आपके एक्सेंट से हाइलाइट रंग तक जाता है।"

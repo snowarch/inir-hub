@@ -1,4 +1,7 @@
 {
+  "Enable power saving": "Aktifkan penghemat daya",
+  "Pause on GameMode": "Jeda pada GameMode (Manual)",
+  "Pause when windows present": "Jeda saat jendela ada",
   "Essentials": "Essentials/*keep*/",
   "Custom layout": "Tata letak kustom",
   "M3": "M3",

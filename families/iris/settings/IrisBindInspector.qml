@@ -110,7 +110,7 @@ Column {
         width: root.width
         height: Math.round(64 * root.d)
         radius: IrisStyle.radiusTile
-        color: IrisStyle.fill
+        color: root.map?.bare ? "transparent" : IrisStyle.fill
 
         Item {
         id: face

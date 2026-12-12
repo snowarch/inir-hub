@@ -2499,7 +2499,7 @@
   "Layouts, repeat and how keys type": "レイアウト、リピート、キー入力の方法",
   "Speed, scrolling, the cursor and hot corners": "速度、スクロール、カーソル、ホットコーナー",
   "Every key and what it does": "すべてのキーとその動作",
-  "App rules, borders and corners": "アプリのルール、境界線、角",
+  "Borders, corners and app rules": "境界線、角、アプリのルール",
   "Close the window": "ウィンドウを閉じる",
   "Float or tile the window": "ウィンドウを浮動またはタイル表示にする",
   "Fill the screen's width": "画面の幅いっぱいに広げる",
@@ -2600,6 +2600,9 @@
   "Save this look": "このルックを保存",
   "Show fewer": "表示を減らす",
   "With your changes": "変更を反映",
+  "Folded": "折りたたみ",
+  "Show every page": "すべてのページを表示",
+  "Fold to sections": "セクションに折りたたむ",
   "Melting": "溶ける",
   "How the cover leads the player, in the Island, the Control Center and the cards.": "プレーヤーでのジャケットの見せ方（アイランド、コントロールセンター、カード）。",
   "Auto goes from your accent to your highlight.": "自動はアクセントからハイライトの色へ移ります。"

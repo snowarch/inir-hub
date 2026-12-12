@@ -23,10 +23,17 @@ Item {
 
     readonly property string title: String(root.entry?.title ?? "")
     readonly property var rows: Array.from(root.entry?.rows ?? [])
+    // Two names built of the same words, in any order or number: "Shuffle wallpapers" and "Wallpaper shuffle".
+    function echoes(a: string, b: string): bool {
+        const words = text => String(text ?? "").toLowerCase().split(/[^a-z0-9]+/).filter(word => word.length > 2).map(word => word.replace(/s$/, "")).sort().join(" ")
+        return words(a).length > 0 && words(a) === words(b)
+    }
+    // A group that opens on "Enable panel" is turned on by it: that switch is the group's, so it stands in the head.
+    function enabler(row: var): bool { return String(row?.kind) === "switch" && /^enable\b/i.test(String(row?.label ?? "")) }
     function same(a: string, b: string): bool { return String(a ?? "").trim().toLowerCase() === String(b ?? "").trim().toLowerCase() }
     // A group whose master went to the page's lead (PrismLead) promotes no other row to its head.
     readonly property var master: root.leadMaster !== null || root.rows.length === 0 ? null
-        : root.same(root.rows[0].label, root.title) || root.rows.length === 1 ? root.rows[0] : null
+        : root.same(root.rows[0].label, root.title) || root.enabler(root.rows[0]) || root.rows.length === 1 ? root.rows[0] : null
     readonly property bool masterSwitch: root.master !== null && String(root.master.kind) === "switch"
     // The rows under the head: a master switch lives in the head; another master stays, without its name.
     readonly property var bodyRows: root.masterSwitch ? root.rows.slice(1) : root.rows
@@ -35,8 +42,12 @@ Item {
         const said = root.master ?? root.leadMaster
         if (!said) return ""
         const about = String(said.spec?.description ?? said.detail ?? "")
+        // Said once: a line the page's own head already says (Login › Login screen) is not said again under it.
+        const bare = text => String(text ?? "").trim().replace(/[.]$/, "").toLowerCase()
+        if (bare(about) === bare(PrismModel.page(String(said.page ?? ""))?.subtitle)) return ""
         // A master named otherwise than its group says its own name first: Badges › "Unread counts: the colour of…".
-        return root.same(said.label, root.title) || about.length === 0 ? Translation.tr(about)
+        // A name that only turns the group's round (Wallpaper shuffle › Shuffle wallpapers) adds nothing, so it goes.
+        return root.same(said.label, root.title) || root.echoes(said.label, root.title) || root.enabler(said) || about.length === 0 ? Translation.tr(about)
             : Translation.tr(String(said.label)) + " · " + Translation.tr(about)
     }
     readonly property var retained: ({ note: "", on: true })

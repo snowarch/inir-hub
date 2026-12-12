@@ -2499,7 +2499,7 @@
   "Layouts, repeat and how keys type": "Layouts, repeat and how keys type",
   "Speed, scrolling, the cursor and hot corners": "Speed, scrolling, the cursor and hot corners",
   "Every key and what it does": "Every key and what it does",
-  "App rules, borders and corners": "App rules, borders and corners",
+  "Borders, corners and app rules": "Borders, corners and app rules",
   "Close the window": "Close the window",
   "Float or tile the window": "Float or tile the window",
   "Fill the screen's width": "Fill the screen's width",
@@ -2600,6 +2600,9 @@
   "Save this look": "Save this look",
   "Show fewer": "Show fewer",
   "With your changes": "With your changes",
+  "Folded": "Folded",
+  "Show every page": "Show every page",
+  "Fold to sections": "Fold to sections",
   "Melting": "Melting",
   "How the cover leads the player, in the Island, the Control Center and the cards.": "How the cover leads the player, in the Island, the Control Center and the cards.",
   "Auto goes from your accent to your highlight.": "Auto goes from your accent to your highlight."

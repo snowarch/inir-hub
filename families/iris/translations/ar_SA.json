@@ -2499,7 +2499,7 @@
   "Layouts, repeat and how keys type": "التخطيطات والتكرار وكيفية كتابة المفاتيح",
   "Speed, scrolling, the cursor and hot corners": "السرعة والتمرير والمؤشر والزوايا النشطة",
   "Every key and what it does": "كل مفتاح وما يفعله",
-  "App rules, borders and corners": "قواعد التطبيقات والحدود والزوايا",
+  "Borders, corners and app rules": "الحدود والزوايا وقواعد التطبيقات",
   "Close the window": "إغلاق النافذة",
   "Float or tile the window": "تبديل النافذة بين العائمة والمرتبة",
   "Fill the screen's width": "ملء عرض الشاشة",
@@ -2600,6 +2600,9 @@
   "Save this look": "حفظ هذا المظهر",
   "Show fewer": "عرض أقل",
   "With your changes": "مع تغييراتك",
+  "Folded": "مطوي",
+  "Show every page": "عرض كل الصفحات",
+  "Fold to sections": "طي إلى الأقسام",
   "Melting": "متلاشٍ",
   "How the cover leads the player, in the Island, the Control Center and the cards.": "كيف يظهر الغلاف في المشغّل: في الجزيرة ومركز التحكم والبطاقات.",
   "Auto goes from your accent to your highlight.": "تلقائي: من لون التمييز إلى لون الإبراز."

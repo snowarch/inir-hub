@@ -2499,7 +2499,7 @@
   "Layouts, repeat and how keys type": "Розкладки, повтор і введення клавіш",
   "Speed, scrolling, the cursor and hot corners": "Швидкість, прокручування, курсор і гарячі кути",
   "Every key and what it does": "Кожна клавіша і що вона робить",
-  "App rules, borders and corners": "Правила застосунків, рамки і кути",
+  "Borders, corners and app rules": "Рамки, кути і правила застосунків",
   "Close the window": "Закрити вікно",
   "Float or tile the window": "Перемкнути вікно між плаваючим і мозаїчним",
   "Fill the screen's width": "Розтягнути на ширину екрана",
@@ -2600,6 +2600,9 @@
   "Save this look": "Зберегти цей стиль",
   "Show fewer": "Показати менше",
   "With your changes": "З вашими змінами",
+  "Folded": "Згорнуто",
+  "Show every page": "Показати всі сторінки",
+  "Fold to sections": "Згорнути до розділів",
   "Melting": "Розчиняється",
   "How the cover leads the player, in the Island, the Control Center and the cards.": "Як обкладинку показано в програвачі: на Острові, у Центрі керування та на картках.",
   "Auto goes from your accent to your highlight.": "Авто: від акцентного кольору до кольору виділення."

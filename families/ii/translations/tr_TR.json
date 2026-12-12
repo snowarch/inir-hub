@@ -1,4 +1,7 @@
 {
+  "Enable power saving": "Güç tasarrufunu etkinleştir",
+  "Pause on GameMode": "GameMode sırasında duraklat (Elle)",
+  "Pause when windows present": "Pencereler varken duraklat",
   "Essentials": "Temel öğeler/*keep*/",
   "Custom layout": "Özel düzen",
   "M3": "M3",

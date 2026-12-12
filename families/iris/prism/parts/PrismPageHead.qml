@@ -30,6 +30,8 @@ Item {
     property bool plain: false
     // The page opens on a picture of its own thing: the name stands close over it and no light is drawn behind.
     property bool pictured: false
+    // The page's own switches stand right under the head: the light ends at its foot instead of running on behind them.
+    property bool footed: false
     readonly property bool lit: !root.plain && !root.pictured
     // [{ id, glyph, text }]: the page's own keys, white.
     property var actions: []
@@ -44,8 +46,9 @@ Item {
     readonly property real artHeight: root.plain ? 0
         : root.pictured ? words.implicitHeight + PrismTheme.dp(36) : Math.max(PrismTheme.dp(184), words.implicitHeight + PrismTheme.dp(64))
     readonly property bool told: root.fact !== null && String(root.fact?.say ?? "").length > 0
-    // The page's keys stand at the right while they leave the name room; more of them go under what the page is for.
-    readonly property bool keysUnder: keysProbe.implicitWidth > root.width * 0.4
+    // The page's keys stand under what the page is for, on the calm left: at the right they sat on the light's body
+    // (Restore defaults over the art of every page), and the light moves out to the right when nothing stands there.
+    readonly property bool keysUnder: keysProbe.implicitWidth > 0
     implicitHeight: root.plain ? plainWords.implicitHeight : root.artHeight
 
     Item {
@@ -54,9 +57,9 @@ Item {
         visible: root.lit && root.visible
         opacity: root.opacity
         // The column's centre where the drawing stands, as a share of the stage.
-        readonly property real at: (root.stageX + root.width * (root.person ? 0.66 : (root.told || side.width > 0) && name.implicitWidth < root.width * 0.46 ? 0.64 : 0.78)) / Math.max(1, art.width)
+        readonly property real at: (root.stageX + root.width * (root.person ? 0.66 : name.implicitWidth < root.width * 0.46 ? 0.64 : 0.78)) / Math.max(1, art.width)
         width: root.stage?.width ?? 0
-        height: root.stageY + root.artHeight + PrismTheme.dp(110)
+        height: root.stageY + root.artHeight + (root.footed ? PrismTheme.dp(6) : PrismTheme.dp(110))
         Loader {
             anchors.fill: parent
             active: root.lit

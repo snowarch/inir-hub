@@ -2499,7 +2499,7 @@
   "Layouts, repeat and how keys type": "Düzenler, tekrar ve tuşların yazılma biçimi",
   "Speed, scrolling, the cursor and hot corners": "Hız, kaydırma, imleç ve sıcak köşeler",
   "Every key and what it does": "Her tuş ve ne yaptığı",
-  "App rules, borders and corners": "Uygulama kuralları, kenarlıklar ve köşeler",
+  "Borders, corners and app rules": "Kenarlıklar, köşeler ve uygulama kuralları",
   "Close the window": "Pencereyi kapat",
   "Float or tile the window": "Pencereyi kayan veya döşeli arasında değiştir",
   "Fill the screen's width": "Ekran genişliğini doldur",
@@ -2600,6 +2600,9 @@
   "Save this look": "Bu görünümü kaydet",
   "Show fewer": "Daha az göster",
   "With your changes": "Değişikliklerinle",
+  "Folded": "Daraltıldı",
+  "Show every page": "Tüm sayfaları göster",
+  "Fold to sections": "Bölümlere daralt",
   "Melting": "Çözülen",
   "How the cover leads the player, in the Island, the Control Center and the cards.": "Kapağın oynatıcıda nasıl göründüğü: Ada, Denetim Merkezi ve kartlar.",
   "Auto goes from your accent to your highlight.": "Otomatik, vurgu renginden öne çıkarma rengine gider."
