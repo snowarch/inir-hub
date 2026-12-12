@@ -6,6 +6,7 @@ import qs.modules.nihil.style
 Item {
     visible: false
 
+    readonly property bool welcomeDark: NihilStyle.dark
     readonly property color welcomeSurfaceRaised: NihilStyle.surface
     readonly property color welcomeSurfaceHigh: ColorUtils.mix(NihilStyle.surface, NihilStyle.text, 0.92)
     readonly property color welcomeSurfaceHighest: ColorUtils.mix(NihilStyle.surface, NihilStyle.text, 0.86)
@@ -30,8 +31,20 @@ Item {
     readonly property real welcomeControlRadius: NihilStyle.radiusSmall
     readonly property real welcomeChoiceRadius: NihilStyle.radiusCard
     readonly property real welcomeCardRadius: NihilStyle.radiusCard
+    readonly property real welcomePlateRadius: NihilStyle.radiusCard
+    readonly property bool welcomeBorderless: true
+    readonly property color welcomeQuietFill: NihilStyle.fill
 
     readonly property Component desktopArt: Component { NihilDesktop {} }
+    readonly property Component frame: Component {
+        NGlass {
+            anchors.fill: parent
+            radius: NihilStyle.radiusPanel
+            tint: NihilStyle.dark ? Qt.alpha(NihilStyle.glassBase, 1) : NihilStyle.surface
+            blurred: false
+            followPointer: true
+        }
+    }
     readonly property var placementRows: [
         { label: Translation.tr("Bar"), key: "nihil.panel.position", fallback: "left", options: [
             { displayName: Translation.tr("Left"), icon: "align_horizontal_left", value: "left" },
