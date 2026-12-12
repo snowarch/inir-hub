@@ -1,11 +1,11 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell.Widgets
 import qs.services
 import qs.modules.nihil.style
 
-ClippingRectangle {
+// The one head of a category: its name and real controls on the sheet, the wallpaper coming apart beside them.
+Item {
     id: root
 
     required property var host
@@ -21,40 +21,32 @@ ClippingRectangle {
     readonly property bool showFacts: root.facts.length > 0 && root.width >= NihilStyle.s(640)
     readonly property bool appearance: root.pageId === "appearance"
 
-    radius: NihilStyle.r(26)
-    color: NihilStyle.inset
-
-    NWallpaperPreview {
-        anchors.fill: parent
-    }
-    Rectangle {
-        anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0; color: Qt.alpha(NihilStyle.pictureShade, 0.32) }
-            GradientStop { position: 1; color: Qt.alpha(NihilStyle.pictureShade, 0.86) }
-        }
+    NPicture {
+        anchors.right: parent.right
+        width: Math.round(parent.width * 0.64)
+        height: parent.height
     }
     Column {
         anchors.left: parent.left
-        anchors.leftMargin: NihilStyle.s(24)
+        anchors.leftMargin: NihilStyle.s(4)
         anchors.right: parent.right
-        anchors.rightMargin: root.showFacts ? Math.round(root.width * 0.34) : root.widgets ? editButton.width + NihilStyle.s(40) : NihilStyle.s(24)
+        anchors.rightMargin: root.widgets ? editButton.width + NihilStyle.s(40) : Math.round(root.width * 0.34)
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: NihilStyle.s(20)
+        anchors.bottomMargin: NihilStyle.s(8)
         spacing: NihilStyle.s(6)
 
         NIcon {
             visible: !root.about
             text: root.glyph
             size: NihilStyle.s(20)
-            color: NihilStyle.pictureInk
+            color: NihilStyle.accent
         }
         NLogo { visible: root.about; size: NihilStyle.s(24) }
         NDisplay {
             width: parent.width
             text: root.about ? "NiHiL" : root.title
-            size: NihilStyle.s(32)
-            color: NihilStyle.pictureInk
+            size: NihilStyle.s(38)
+            color: NihilStyle.text
             font.weight: Font.DemiBold
         }
         NText {
@@ -63,7 +55,30 @@ ClippingRectangle {
             wrapMode: Text.Wrap
             maximumLineCount: 2
             font.pixelSize: NihilStyle.textSmall
-            color: Qt.alpha(NihilStyle.pictureInk, 0.86)
+            color: NihilStyle.textSecondary
+        }
+        // What the page is set to now, in one line.
+        Row {
+            visible: root.showFacts
+            spacing: NihilStyle.s(18)
+            Repeater {
+                model: root.showFacts ? root.facts.slice(0, 2) : []
+                delegate: Row {
+                    id: fact
+                    required property var modelData
+                    spacing: NihilStyle.s(6)
+                    NText {
+                        text: fact.modelData.label
+                        color: NihilStyle.textTertiary
+                        font.pixelSize: NihilStyle.textSmall
+                    }
+                    NText {
+                        text: fact.modelData.value
+                        font.pixelSize: NihilStyle.textSmall
+                        font.weight: Font.DemiBold
+                    }
+                }
+            }
         }
         Loader {
             active: root.appearance
@@ -73,42 +88,10 @@ ClippingRectangle {
                 NText {
                     topPadding: NihilStyle.s(6)
                     text: Translation.tr("Accent")
-                    color: NihilStyle.pictureInk
+                    color: NihilStyle.text
                     font.weight: Font.Medium
                 }
                 AccentSwatches { host: root.host; availableWidth: parent.parent.width }
-            }
-        }
-    }
-    Column {
-        anchors.right: parent.right
-        anchors.rightMargin: NihilStyle.s(24)
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: NihilStyle.s(20)
-        width: Math.round(parent.width * 0.29)
-        visible: root.showFacts
-        spacing: NihilStyle.s(4)
-        Repeater {
-            model: root.showFacts ? root.facts.slice(0, 2) : []
-            delegate: Row {
-                id: fact
-                required property var modelData
-                width: parent.width
-                spacing: NihilStyle.s(8)
-                NText {
-                    width: Math.floor(parent.width * 0.42)
-                    text: fact.modelData.label
-                    color: Qt.alpha(NihilStyle.pictureInk, 0.68)
-                    font.pixelSize: NihilStyle.textCaption
-                }
-                NText {
-                    width: Math.max(0, parent.width - parent.children[0].width - parent.spacing)
-                    horizontalAlignment: Text.AlignRight
-                    text: fact.modelData.value
-                    font.pixelSize: NihilStyle.textSmall
-                    font.weight: Font.DemiBold
-                    color: NihilStyle.pictureInk
-                }
             }
         }
     }

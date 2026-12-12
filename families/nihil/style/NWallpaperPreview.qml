@@ -11,7 +11,11 @@ import qs.modules.common.glyph
 Item {
     id: root
     clip: true
+    // Which part a wide crop keeps: 0 the top, 0.5 the middle.
+    property real keep: 0.5
     readonly property var screen: root.QsWindow.window?.screen ?? Quickshell.screens[0] ?? null
+    // The glyphs over the wallpaper move by themselves; a still picture does not.
+    readonly property bool moving: picture.ready
     readonly property real aspect: (root.screen?.width ?? 1920) / Math.max(1, root.screen?.height ?? 1080)
 
     Image {
@@ -23,6 +27,7 @@ Item {
         retainWhileLoading: true
         sourceSize.width: Math.max(1, Math.ceil(root.width))
         fillMode: Image.PreserveAspectCrop
+        verticalAlignment: root.keep < 0.4 ? Image.AlignTop : Image.AlignVCenter
     }
     GlyphField {
         anchors.fill: parent
@@ -36,7 +41,8 @@ Item {
         active: root.visible && Wallpapers.glyphs && root.width > 0 && root.height > 0
     }
     ShaderEffect {
-        anchors.centerIn: parent
+        x: Math.round((root.width - width) / 2)
+        y: Math.round((root.height - height) * root.keep)
         width: Math.max(root.width, root.height * root.aspect)
         height: width / root.aspect
         visible: picture.ready

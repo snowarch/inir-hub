@@ -16,7 +16,7 @@ FocusScope {
     signal selected(string page)
     signal step(int by)
 
-    Rectangle { anchors.fill: parent; radius: NihilStyle.radiusCard; color: NihilStyle.fill }
+    NRule { width: parent.width; anchors.bottom: parent.bottom }
     RowLayout {
         anchors.fill: parent
         anchors.margins: NihilStyle.s(6)

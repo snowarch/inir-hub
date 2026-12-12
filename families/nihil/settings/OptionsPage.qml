@@ -5,7 +5,7 @@ import Quickshell
 import qs.services
 import qs.modules.nihil.style
 
-// A page of options: each section's name over a place pressed into the sheet. A section may be a whole group of the compositor's
+// A page of options: each section's name over its rows, on the sheet itself. A section may be a whole group of the compositor's
 // settings, as Niri or Umbriel can do them now; the screen's section also picks which screen it sets.
 NScroller {
     id: root
@@ -16,7 +16,7 @@ NScroller {
     property bool leadsWithLight: false
 
 
-    spacing: NihilStyle.s(24)
+    spacing: NihilStyle.s(34)
     bottomPad: NihilStyle.s(32)
 
     property int selectedSection: -1
@@ -25,7 +25,7 @@ NScroller {
         id: sections
         model: root.selectedSection >= 0 ? [root.selectedSection] : root.sections.map((section, index) => index)
 
-        // A section: its name, then its rows pressed into the sheet together.
+        // A section: its name, then its rows.
         delegate: Column {
             id: section
             required property int modelData
@@ -120,41 +120,9 @@ NScroller {
                 }
             }
 
-            Rectangle {
-                width: section.width
-                height: rows.implicitHeight + NihilStyle.s(12)
-                radius: NihilStyle.r(18)
-                color: NihilStyle.fill
-                border.width: 1
-                border.color: NihilStyle.border
-
-                Column {
-                    id: rows
-                    y: NihilStyle.s(6)
-                    x: NihilStyle.s(20)
-                    width: parent.width - NihilStyle.s(40)
-
-                    Repeater {
-                        model: section.rows.length
-
-                        delegate: Column {
-                            id: optionRow
-                            required property int index
-                            width: rows.width
-                            SettingRow {
-                                width: parent.width
-                                option: section.rows[optionRow.index]
-                                host: root.host
-                            }
-                            Rectangle {
-                                width: parent.width
-                                height: 1
-                                visible: optionRow.index + 1 < section.rows.length
-                                color: NihilStyle.border
-                            }
-                        }
-                    }
-                }
+            RowSheet {
+                rows: section.rows
+                host: root.host
             }
         }
     }

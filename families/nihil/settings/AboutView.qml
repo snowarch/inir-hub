@@ -61,7 +61,8 @@ NScroller {
     }
 
     NText {
-        width: root.innerWidth
+        x: NihilStyle.s(4)
+        width: root.innerWidth - NihilStyle.s(8)
         text: Translation.tr("Panes of glass in front of your wallpaper: a bar on any edge, one dashboard for every page and the compositor's own overview.")
         color: NihilStyle.textSecondary
         wrapMode: Text.Wrap
@@ -72,25 +73,20 @@ NScroller {
         width: root.innerWidth
         spacing: NihilStyle.s(10)
 
-        NText {
-            x: NihilStyle.s(18)
+        NDisplay {
+            x: NihilStyle.s(4)
             text: Translation.tr("Changed from how NiHiL came")
-            font.pixelSize: NihilStyle.textSmall
+            size: NihilStyle.s(20)
             font.weight: Font.DemiBold
-            color: NihilStyle.textSecondary
         }
 
-        Rectangle {
+        Item {
             visible: root.groups.length === 0
             width: parent.width
-            height: NihilStyle.s(56)
-            radius: NihilStyle.r(22)
-            color: NihilStyle.fill
-            border.width: 1
-            border.color: NihilStyle.border
+            height: NihilStyle.s(40)
 
             Row {
-                x: NihilStyle.s(20)
+                x: NihilStyle.s(4)
                 y: Math.round((parent.height - height) / 2)
                 spacing: NihilStyle.s(10)
                 NIcon {
@@ -118,7 +114,7 @@ NScroller {
 
                 MouseArea {
                     id: opener
-                    x: NihilStyle.s(10)
+                    x: -NihilStyle.s(4)
                     width: Math.ceil(pageRow.implicitWidth + NihilStyle.s(16))
                     height: NihilStyle.s(28)
                     hoverEnabled: true
@@ -159,44 +155,20 @@ NScroller {
                     NFocusRing { round: height / 2 }
                 }
 
-                Rectangle {
-                    width: group.width
-                    height: rows.implicitHeight
-                    radius: NihilStyle.r(22)
-                    color: NihilStyle.fill
-                    border.width: 1
-                    border.color: NihilStyle.border
-
-                    Column {
-                        id: rows
-                        x: NihilStyle.s(20)
-                        width: parent.width - NihilStyle.s(40)
-
-                        Repeater {
-                            model: group.modelData.rows
-
-                            delegate: SettingRow {
-                                required property var modelData
-                                width: rows.width
-                                option: modelData
-                                host: root.host
-                            }
-                        }
-                    }
+                RowSheet {
+                    rows: group.modelData.rows
+                    host: root.host
                 }
             }
         }
     }
 
     // Everything back to how NiHiL came, at the second press.
-    Rectangle {
+    NInset {
         width: root.innerWidth
         height: Math.max(NihilStyle.s(64), restoreWords.implicitHeight + NihilStyle.s(28))
         radius: NihilStyle.r(22)
-        color: root.armed ? Qt.alpha(NihilStyle.accent, 0.12) : NihilStyle.fill
-        border.width: 1
-        border.color: root.armed ? Qt.alpha(NihilStyle.accent, 0.4) : NihilStyle.border
-        Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
+        highlighted: root.armed ? 1 : 0
 
         NText {
             id: restoreWords

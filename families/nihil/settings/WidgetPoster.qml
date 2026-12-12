@@ -69,10 +69,8 @@ MouseArea {
             Loader {
                 anchors.fill: parent
                 active: !stage.visible
-                sourceComponent: LitGlyph {
+                sourceComponent: NLight {
                     glyph: root.glyph
-                    ground: "transparent"
-                    tint: NihilStyle.accent
                     centre: Qt.point(root.wide ? 0.78 : 0.5, 0.64)
                     reach: root.wide ? 0.8 : 0.62
                     awake: root.awake

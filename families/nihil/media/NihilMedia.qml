@@ -51,16 +51,16 @@ FocusScope {
     Keys.onLeftPressed: if (root.player?.canSeek) MprisController.seek(root.player, root.position - 5)
     Keys.onRightPressed: if (root.player?.canSeek) MprisController.seek(root.player, root.position + 5)
 
-    // The cover's own colours, blurred far behind everything.
+    // The cover's own colours, spilt over the glass behind it: no edge, so no pane inside the pane.
     Item {
         anchors.fill: parent
-        clip: true
         visible: root.art.length > 0
         Image {
             id: haze
-            anchors.centerIn: parent
-            width: parent.width * 1.2
-            height: parent.height * 1.2
+            x: Math.round(parent.width * 0.1)
+            y: Math.round(parent.height * 0.2)
+            width: Math.round(parent.width * 0.62)
+            height: Math.round(parent.height * 0.6)
             source: root.art
             sourceSize: Qt.size(96, 96)
             fillMode: Image.PreserveAspectCrop
@@ -73,8 +73,9 @@ FocusScope {
             blurEnabled: true
             blur: 1
             blurMax: 64
-            saturation: 0.2
-            opacity: root.open ? (NihilStyle.dark ? 0.32 : 0.4) : 0
+            blurMultiplier: 1
+            saturation: 0.35
+            opacity: root.open ? (NihilStyle.dark ? 0.32 : 0.16) : 0
             Behavior on opacity { NumberAnimation { duration: NihilStyle.durationLong } }
         }
     }
@@ -101,7 +102,7 @@ FocusScope {
             height: width
             y: root.narrow ? 0 : Math.round((parent.height - height) / 2)
             radius: root.narrow ? NihilStyle.radiusSmall : NihilStyle.radiusCard
-            color: NihilStyle.fillHover
+            color: artImage.status === Image.Ready ? "transparent" : NihilStyle.fillHover
             NIcon {
                 anchors.centerIn: parent
                 visible: artImage.status !== Image.Ready
@@ -118,14 +119,16 @@ FocusScope {
                 asynchronous: true
                 visible: false
             }
-            MultiEffect {
+            // It has no edge toward the words: it comes apart over the sheet.
+            GlyphDissolve {
                 anchors.fill: parent
                 source: artImage
                 visible: artImage.status === Image.Ready
-                maskEnabled: true
-                maskSource: coverMask
-                maskThresholdMin: 0.5
-                maskSpreadAtMin: 1
+                radius: cover.radius
+                way: 0
+                start: root.narrow ? 0.62 : 0.5
+                end: root.narrow ? 1.1 : 1
+                pitch: NihilStyle.s(root.narrow ? 3 : 5)
             }
             GlyphField {
                 anchors.fill: parent
@@ -133,22 +136,6 @@ FocusScope {
                 active: artImage.status === Image.Ready
                 radius: cover.radius
                 tint: NihilStyle.accent
-            }
-            Rectangle {
-                id: coverMask
-                anchors.fill: parent
-                radius: parent.radius
-                visible: false
-                layer.enabled: true
-                layer.smooth: true
-            }
-            // The edge of the glass the cover sits under.
-            Rectangle {
-                anchors.fill: parent
-                radius: parent.radius
-                color: "transparent"
-                border.width: 1
-                border.color: Qt.alpha("#FFFFFF", 0.14)
             }
         }
 

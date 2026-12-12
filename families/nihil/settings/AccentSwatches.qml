@@ -5,7 +5,7 @@ import Quickshell.Widgets
 import qs.services
 import qs.modules.nihil.style
 
-// The accents as swatches, drawn to stand over a picture: white is the text colour, the wallpaper accent shows the
+// The accents as swatches, drawn on the sheet or over a picture: white is the text colour, the wallpaper accent shows the
 // picture it comes from. With the keys, Left and Right move the choice.
 Item {
     id: root
@@ -69,7 +69,7 @@ Item {
                     radius: width / 2
                     color: "transparent"
                     border.width: swatch.here ? 2 : 0
-                    border.color: NihilStyle.pictureInk
+                    border.color: NihilStyle.text
                 }
                 ClippingRectangle {
                     anchors.fill: parent

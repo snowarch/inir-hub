@@ -169,10 +169,11 @@ FocusScope {
                 width: Math.max(0, dashboard.sideWidth - dashboard.pad)
                 height: parent.height - dashboard.pad * 2
 
-                Rectangle {
-                    anchors.fill: parent
-                    radius: dashboard.radius - dashboard.pad
-                    color: NihilStyle.fill
+                NRule {
+                    upright: true
+                    anchors.right: parent.right
+                    y: NihilStyle.s(18)
+                    height: parent.height - y * 2
                 }
 
                 Column {
@@ -205,7 +206,7 @@ FocusScope {
                             required property var modelData
                             required property int index
                             readonly property bool chosen: dashboard.page === row.modelData.id
-                            readonly property color foreground: row.chosen ? NihilStyle.accentText : NihilStyle.text
+                            readonly property color foreground: row.chosen ? NihilStyle.accent : row.containsMouse ? NihilStyle.text : NihilStyle.textSecondary
                             width: nav.width
                             height: NihilStyle.s(dashboard.compact ? 42 : 38)
                             hoverEnabled: true
@@ -213,11 +214,10 @@ FocusScope {
                             Accessible.role: Accessible.PageTab
                             Accessible.name: row.modelData.name
                             onClicked: NihilState.show(row.modelData.id)
-                            Rectangle {
+                            NWash {
                                 anchors.fill: parent
-                                radius: height / 2
-                                color: row.chosen ? NihilStyle.accent : row.containsMouse ? NihilStyle.fillHover : "transparent"
-                                Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
+                                visible: row.chosen || row.containsMouse
+                                tone: row.chosen ? Qt.alpha(NihilStyle.accent, 0.22) : NihilStyle.fill
                             }
                             NIcon {
                                 x: dashboard.compact ? Math.round((parent.width - width) / 2) : NihilStyle.s(12)

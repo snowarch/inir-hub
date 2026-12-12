@@ -100,27 +100,16 @@ NScroller {
         width: root.innerWidth
         visible: !root.selected.length && (root.selectedSection < 0 || root.selectedSection === 1)
         spacing: NihilStyle.s(10)
-        NText {
-            x: NihilStyle.s(18)
+        NDisplay {
+            x: NihilStyle.s(4)
             text: Translation.tr("Look")
+            size: NihilStyle.s(20)
             font.weight: Font.DemiBold
-            color: NihilStyle.text
-            font.pixelSize: NihilStyle.s(20)
         }
-        Rectangle {
-            width: parent.width
-            height: lookRows.implicitHeight + NihilStyle.s(20)
-            radius: NihilStyle.radiusCard
-            color: NihilStyle.fill
-            border.width: 1
-            border.color: NihilStyle.border
-            NihilWidgetStyle {
-                id: lookRows
-                width: parent.width - NihilStyle.s(40)
-                x: NihilStyle.s(20)
-                y: NihilStyle.s(10)
-                arrange: false
-            }
+        NihilWidgetStyle {
+            x: NihilStyle.s(4)
+            width: parent.width - NihilStyle.s(8)
+            arrange: false
         }
     }
     Repeater {
@@ -130,34 +119,15 @@ NScroller {
             required property var modelData
             width: root.innerWidth
             spacing: NihilStyle.s(10)
-            NText {
-                x: NihilStyle.s(18)
+            NDisplay {
+                x: NihilStyle.s(4)
                 text: Translation.tr(section.modelData.title)
+                size: NihilStyle.s(20)
                 font.weight: Font.DemiBold
-                color: NihilStyle.text
-                font.pixelSize: NihilStyle.s(20)
             }
-            Rectangle {
-                width: parent.width
-                height: rows.implicitHeight
-                radius: NihilStyle.radiusCard
-                color: NihilStyle.fill
-                border.width: 1
-                border.color: NihilStyle.border
-                Column {
-                    id: rows
-                    x: NihilStyle.s(20)
-                    width: parent.width - 2 * x
-                    Repeater {
-                        model: section.modelData.rows
-                        delegate: SettingRow {
-                            required property var modelData
-                            width: rows.width
-                            option: modelData
-                            host: root.host
-                        }
-                    }
-                }
+            RowSheet {
+                rows: section.modelData.rows
+                host: root.host
             }
         }
     }

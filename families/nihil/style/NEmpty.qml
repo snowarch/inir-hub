@@ -1,6 +1,7 @@
 import QtQuick
 
-// What a page shows while it has nothing: an icon, a line that says so and one that says what will appear.
+// What a page shows while it has nothing: its glyph as a body of light coming apart, a line that says so and one that
+// says what will appear.
 Column {
     id: root
 
@@ -11,14 +12,16 @@ Column {
     width: NihilStyle.s(340)
     spacing: NihilStyle.s(6)
 
-    NIcon {
+    NLight {
         anchors.horizontalCenter: parent.horizontalCenter
         visible: root.icon.length > 0
-        text: root.icon
-        size: NihilStyle.s(30)
-        color: NihilStyle.textTertiary
+        width: NihilStyle.s(210)
+        height: NihilStyle.s(150)
+        centre: Qt.point(0.44, 0.54)
+        reach: 0.95
+        paper: !NihilStyle.dark
+        icon: root.icon
     }
-    Item { width: 1; height: NihilStyle.s(4); visible: root.icon.length > 0 }
     NText {
         width: parent.width
         horizontalAlignment: Text.AlignHCenter

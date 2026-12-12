@@ -32,3 +32,7 @@ NihilShared 1.0 NihilShared.qml
 
 NPieces 1.0 NPieces.qml
 NWallpaperPreview 1.0 NWallpaperPreview.qml
+NWash 1.0 NWash.qml
+NRule 1.0 NRule.qml
+NPicture 1.0 NPicture.qml
+NLight 1.0 NLight.qml
