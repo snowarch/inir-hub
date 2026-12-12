@@ -27,6 +27,8 @@ Column {
     property var startHeld: []
     // The layouts under the drawing (Keyboard); the shortcuts page draws the keys and the bind under them alone.
     property bool choosing: true
+    // A host that boxes nothing (Prism): the line under the keys stands without its plate.
+    property bool bare: false
     readonly property real d: IrisStyle.settingsDensity
 
     readonly property string layout: { CompositorConfig.revision; return String(CompositorConfig.value({ comp: "input", key: "keyboard.layout", fallback: "" }) ?? "") }

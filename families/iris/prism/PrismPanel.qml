@@ -644,6 +644,8 @@ Item {
                     turn: PrismModel.index(root.pageId)
                     // About's subject is iNiR's own mark under the head: a second light beside it would compete.
                     pictured: root.pageId === "about"
+                    // Shortcuts opens on its keyboard and its key rows: the light ends at the head's foot, above them.
+                    footed: root.pageId === "shortcuts"
                     title: Translation.tr(root.page.name)
                     line: Translation.tr(String(root.page.subtitle ?? ""))
                 }
@@ -807,6 +809,7 @@ Item {
             IrisKeyboardMap {
                 id: map
                 width: parent.width
+                bare: true
             }
         }
     }

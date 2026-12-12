@@ -40,6 +40,8 @@ Flickable {
     property Component markDelegate: null
     // How wide the column reads; a host with its own measure (Prism) sets it, so the page runs under its head.
     property real measure: 820 * root.d
+    // A host that boxes nothing (Prism) sets it: the list and the inspector stand on its page, ruled by hairlines alone.
+    property bool bare: false
     function categoryTint(name: string): color { return IrisStyle.identityColor(IrisBinds.tintOf(name)) }
     function parseCombo(combo: string): var {
         if (!combo || combo.length === 0) return { mods: [], key: "" }
@@ -129,6 +131,7 @@ Flickable {
             visible: root.hasEnriched
             startHeld: ["Mod"]
             choosing: false
+            bare: root.bare
         }
 
         Rectangle {
@@ -192,7 +195,7 @@ Flickable {
             Layout.fillWidth: true
             implicitHeight: categoryList.implicitHeight
             radius: IrisStyle.radiusTile
-            color: IrisStyle.readingCard
+            color: root.bare ? "transparent" : IrisStyle.readingCard
             visible: root.shownCategories.length > 0
             Column {
                 id: categoryList
@@ -217,7 +220,7 @@ Flickable {
             Layout.fillWidth: true
             implicitHeight: addColumn.implicitHeight
             radius: IrisStyle.radiusTile
-            color: IrisStyle.readingCard
+            color: root.bare ? "transparent" : IrisStyle.readingCard
             Column {
                 id: addColumn
                 width: parent.width
