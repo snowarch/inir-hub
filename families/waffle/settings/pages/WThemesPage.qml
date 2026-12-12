@@ -102,49 +102,17 @@ WSettingsPage {
                     }
                 }
             }
-            Rectangle {
+            LSegmented {
                 Layout.fillWidth: true
                 Layout.preferredWidth: Lattice.s(220)
-                Layout.preferredHeight: Lattice.s(104)
-                radius: Lattice.radiusCard
-                color: Lattice.neutral(Lattice.dark ? 0.19 : 0.985, 1)
-                border.width: 1
-                border.color: Lattice.strokeSurface
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: Lattice.space4
-                    spacing: Lattice.space3
-                    RowLayout {
-                        Layout.fillWidth: true
-                        LIcon { name: "paint-bucket"; color: Lattice.accent; size: Lattice.s(20) }
-                        LText { Layout.fillWidth: true; kind: "bodyStrong"; text: Translation.tr("Appearance") }
-                        LText { kind: "caption"; color: Lattice.textSecondary; text: Lattice.inheritedGlass ? (Lattice.liquid ? "Liquid" : Looks.materialStyle) : Lattice.material.charAt(0).toUpperCase() + Lattice.material.slice(1) }
-                    }
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: Lattice.space3
-                        LSlider {
-                            Layout.fillWidth: true
-                            value: 0.64
-                            enabled: false
-                        }
-                        Rectangle {
-                            Layout.preferredWidth: Lattice.s(36)
-                            Layout.preferredHeight: Lattice.s(20)
-                            radius: height / 2
-                            color: Lattice.accent
-                            Rectangle {
-                                anchors.right: parent.right
-                                anchors.rightMargin: Lattice.space1
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: Lattice.s(16)
-                                height: width
-                                radius: width / 2
-                                color: Lattice.accentInk
-                            }
-                        }
-                    }
-                }
+                Layout.maximumWidth: Lattice.s(320)
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                options: [
+                    { value: "light", label: "Light mode" },
+                    { value: "dark", label: "Dark mode" }
+                ]
+                current: Lattice.dark ? "dark" : "light"
+                onPicked: value => MaterialThemeLoader.setDarkMode(value === "dark")
             }
         }
     }

@@ -598,10 +598,10 @@ ContentPage {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.topMargin: 10
-                Layout.preferredHeight: Math.min(300,
-                    Math.max(48, Math.ceil(themesGroup.filteredBuiltInPresets.length / 3) * 40 + 12))
+                Layout.preferredHeight: Math.min(3.5 * themeGridView.cellHeight + 12,
+                    Math.max(themeGridView.count > 0 ? 48 : 200, Math.ceil(themesGroup.filteredBuiltInPresets.length / themeGridView.across) * themeGridView.cellHeight + 12))
                 color: Appearance.colors.colLayer1
-                radius: Appearance.rounding.small
+                radius: Appearance.rounding.normal
                 clip: true
 
                 Behavior on Layout.preferredHeight {
@@ -618,8 +618,9 @@ ContentPage {
                     anchors.fill: parent
                     anchors.margins: 6
                     model: themesGroup.filteredBuiltInPresets
-                    cellWidth: width / 3
-                    cellHeight: 40
+                    readonly property int across: Math.max(2, Math.floor(width / 210))
+                    cellWidth: width / across
+                    cellHeight: Math.round((cellWidth - 18) * 0.5) + 48
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
                     ScrollBar.vertical: ScrollBar {
@@ -634,7 +635,8 @@ ContentPage {
 
                         ThemePresetCard {
                             anchors.fill: parent
-                            anchors.margins: 2
+                            anchors.margins: 3
+                            pictured: true
                             preset: modelData
                             forceActive: modelData.saved === true && root.activeSavedTheme === modelData.id
                             onClicked: root.applyThemeChoice(modelData)

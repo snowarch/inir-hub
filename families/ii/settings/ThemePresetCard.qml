@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Widgets
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
@@ -11,6 +12,10 @@ Item {
     property bool isActive: forceActive || preset.id === ThemeService.currentTheme
     readonly property bool favoriteEnabled: preset.saved !== true
     readonly property bool isFavorite: favoriteEnabled && (Config.options?.appearance?.favoriteThemes ?? []).includes(preset.id)
+
+    // With `pictured` the card shows the desktop this theme makes over its name; without, the name and its swatches.
+    property bool pictured: false
+    readonly property real pictureHeight: root.pictured ? Math.round((root.width - 12) * 0.5) : 0
 
     signal clicked()
 
@@ -42,13 +47,22 @@ Item {
         Config.setNestedValue("appearance.favoriteThemes", favs)
     }
 
-    implicitHeight: 36
+    implicitHeight: 36 + (root.pictured ? root.pictureHeight + 6 : 0)
+    activeFocusOnTab: root.pictured
+    Accessible.role: Accessible.RadioButton
+    Accessible.name: root.preset.name
+    Accessible.checked: root.isActive
+    Accessible.onPressAction: root.clicked()
+    Keys.onReturnPressed: root.clicked()
+    Keys.onSpacePressed: root.clicked()
 
     // Card background
     Rectangle {
         id: cardBg
         anchors.fill: parent
-        radius: Appearance.rounding.small
+        radius: root.pictured ? Appearance.rounding.normal : Appearance.rounding.small
+        border.width: root.activeFocus ? 2 : 0
+        border.color: Appearance.colors.colPrimary
 
         // Get primary color from THIS preset (not current theme)
         readonly property color presetPrimary: root.getColor("m3primary", "#6366f1")
@@ -61,15 +75,113 @@ Item {
         Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: 100 } }
     }
 
+    Loader {
+        x: 6
+        y: 6
+        width: root.width - 12
+        height: root.pictureHeight
+        active: root.pictured
+        sourceComponent: ClippingRectangle {
+            id: scene
+            readonly property real u: height / 100
+            readonly property bool own: Boolean(root.preset.colors)
+            readonly property color words: root.getColor("m3onSurface", "#e6e1e9")
+            readonly property color low: root.getColor("m3surfaceContainer", "#211f26")
+            readonly property color high: root.getColor("m3surfaceContainerHigh", "#2b2930")
+            radius: Math.max(2, Appearance.rounding.normal - 6)
+            color: root.getColor("m3background", "#141218")
+
+            // Auto takes its colours from the wallpaper: it stands on it.
+            Image {
+                visible: !scene.own
+                anchors.fill: parent
+                source: scene.own ? "" : Wallpapers.effectiveWallpaperUrl
+                sourceSize.width: 360
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+            }
+            Rectangle {
+                x: 6 * scene.u
+                y: 6 * scene.u
+                width: parent.width - 2 * x
+                height: 15 * scene.u
+                radius: height / 2
+                color: scene.low
+                Rectangle { x: 3 * scene.u; y: 3 * scene.u; width: 9 * scene.u; height: width; radius: width / 2; color: root.getColor("m3primary", "#6366f1") }
+                Rectangle { anchors.centerIn: parent; width: 30 * scene.u; height: 4 * scene.u; radius: height / 2; color: Qt.alpha(scene.words, 0.5) }
+                Rectangle { anchors { right: parent.right; rightMargin: 3 * scene.u; verticalCenter: parent.verticalCenter } width: 24 * scene.u; height: 9 * scene.u; radius: height / 2; color: root.getColor("m3secondaryContainer", "#4a4458") }
+            }
+            Rectangle {
+                id: lead
+                x: 6 * scene.u
+                y: 27 * scene.u
+                width: parent.width * 0.5
+                height: parent.height - y - 6 * scene.u
+                radius: 13 * scene.u
+                color: root.getColor("m3primaryContainer", "#4f378b")
+                Rectangle { x: 9 * scene.u; y: 10 * scene.u; width: parent.width * 0.42; height: 13 * scene.u; radius: 4 * scene.u; color: root.getColor("m3onPrimaryContainer", "#eaddff") }
+                Rectangle { x: 9 * scene.u; y: 30 * scene.u; width: parent.width * 0.6; height: 4.5 * scene.u; radius: height / 2; color: Qt.alpha(root.getColor("m3onPrimaryContainer", "#eaddff"), 0.6) }
+                Rectangle {
+                    x: 9 * scene.u
+                    anchors { bottom: parent.bottom; bottomMargin: 10 * scene.u }
+                    width: parent.width - 2 * x
+                    height: 6 * scene.u
+                    radius: height / 2
+                    color: Qt.alpha(root.getColor("m3onPrimaryContainer", "#eaddff"), 0.24)
+                    Rectangle { width: parent.width * 0.64; height: parent.height; radius: height / 2; color: root.getColor("m3primary", "#d0bcff") }
+                }
+            }
+            Rectangle {
+                id: side
+                x: lead.x + lead.width + 5 * scene.u
+                y: lead.y
+                width: parent.width - x - 6 * scene.u
+                height: 34 * scene.u
+                radius: 13 * scene.u
+                color: scene.high
+                Rectangle { x: 8 * scene.u; y: 9 * scene.u; width: parent.width * 0.55; height: 5 * scene.u; radius: height / 2; color: Qt.alpha(scene.words, 0.8) }
+                Rectangle { x: 8 * scene.u; y: 19 * scene.u; width: parent.width * 0.38; height: 4 * scene.u; radius: height / 2; color: Qt.alpha(scene.words, 0.4) }
+            }
+            Row {
+                x: side.x
+                y: side.y + side.height + 5 * scene.u
+                spacing: 5 * scene.u
+                readonly property real cell: (side.width - 2 * spacing) / 3
+                readonly property real room: scene.height - y - 6 * scene.u
+                Repeater {
+                    model: [root.getColor("m3primary", "#d0bcff"), root.getColor("m3tertiaryContainer", "#633b48"), root.getColor("m3secondaryContainer", "#4a4458")]
+                    Rectangle {
+                        required property color modelData
+                        required property int index
+                        width: parent.cell
+                        height: parent.room
+                        radius: index === 0 ? Math.min(width, height) / 2 : 9 * scene.u
+                        color: modelData
+                    }
+                }
+            }
+        }
+    }
+
+    MouseArea {
+        id: cardMouseArea
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.clicked()
+    }
+
     // Content row
     RowLayout {
-        anchors.fill: parent
-        anchors.leftMargin: 8
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        height: 36
+        anchors.leftMargin: root.pictured ? 12 : 8
         anchors.rightMargin: 4
         spacing: 6
 
         // Color swatches - simple overlapping circles
         Row {
+            visible: !root.pictured
             spacing: -4
 
             Repeater {
@@ -120,13 +232,6 @@ Item {
                 elide: Text.ElideRight
             }
 
-            MouseArea {
-                id: cardMouseArea
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.clicked()
-            }
         }
 
         // Favorite button - separate clickable area

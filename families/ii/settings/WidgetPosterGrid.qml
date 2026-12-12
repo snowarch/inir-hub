@@ -84,14 +84,16 @@ Item {
                                 mipmap: true
                                 retainWhileLoading: true
                             }
-                            MaterialSymbol {
-                                visible: shot.status !== Image.Ready
-                                x: Math.round(stage.width - width * 0.86)
-                                y: Math.round(stage.height - height * 0.84)
-                                text: DesktopWidgetRegistry.glyph(card.modelData.key)
-                                fill: 1
-                                iconSize: 88
-                                color: Appearance.colors.colPrimary
+                            Loader {
+                                anchors.fill: parent
+                                active: shot.status !== Image.Ready
+                                sourceComponent: LitGlyph {
+                                    glyph: DesktopWidgetRegistry.glyph(card.modelData.key)
+                                    ground: "transparent"
+                                    centre: Qt.point(0.5, 0.64)
+                                    reach: 0.62
+                                    awake: card.awake
+                                }
                             }
                         }
                     }

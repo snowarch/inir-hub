@@ -66,14 +66,17 @@ MouseArea {
                     retainWhileLoading: true
                 }
             }
-            NIcon {
-                visible: !stage.visible
-                x: Math.round(art.width - width * 0.84)
-                y: Math.round(art.height - height * 0.8)
-                text: root.glyph
-                size: NihilStyle.s(108)
-                color: Qt.alpha(NihilStyle.accent, root.awake ? 1 : 0.6)
-                Behavior on color { ColorAnimation { duration: NihilStyle.durationShort } }
+            Loader {
+                anchors.fill: parent
+                active: !stage.visible
+                sourceComponent: LitGlyph {
+                    glyph: root.glyph
+                    ground: "transparent"
+                    tint: NihilStyle.accent
+                    centre: Qt.point(root.wide ? 0.78 : 0.5, 0.64)
+                    reach: root.wide ? 0.8 : 0.62
+                    awake: root.awake
+                }
             }
         }
     }
