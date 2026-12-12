@@ -19,6 +19,9 @@ Item {
     property real screenWidth: Quickshell.screens[0]?.width ?? 1920
     property real screenHeight: Quickshell.screens[0]?.height ?? 1080
     property bool nativeBackdrop: false
+    /// The light it holds (LBloom).
+    property bool lit: true
+    property point lightFrom: Qt.point(0.92, -0.06)
     readonly property bool glassActive: Lattice.glass
     readonly property bool nativeBlur: nativeBackdrop && Lattice.blurs
     readonly property SurfaceBlurRegion blurRegion: SurfaceBlurRegion {
@@ -59,6 +62,11 @@ Item {
             screenY: root.screenY
             screenWidth: root.screenWidth
             screenHeight: root.screenHeight
+        }
+        LBloom {
+            visible: root.lit && root.width > Lattice.s(160) && root.height > Lattice.s(70)
+            from: root.lightFrom
+            radius: borderRect.radius
         }
         Item {
             id: body

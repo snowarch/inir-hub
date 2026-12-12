@@ -32,12 +32,6 @@ WSettingsPage {
         message: Translation.tr("These settings only apply when using the Windows 11 (Waffle) panel style. Go to Modules to enable it.")
     }
 
-    WSettingsSection {
-        visible: root.isWaffleActive
-        title: Translation.tr("Window Management")
-        icon: "apps"
-    }
-
     WSettingsCard {
         visible: root.isWaffleActive
         title: Translation.tr("Alt+Tab Switcher")
@@ -210,12 +204,6 @@ WSettingsPage {
         }
     }
 
-    WSettingsSection {
-        visible: root.isWaffleActive
-        title: Translation.tr("Behavior")
-        icon: "settings"
-    }
-
     WSettingsCard {
         visible: root.isWaffleActive
         title: Translation.tr("Behavior")
@@ -246,12 +234,6 @@ WSettingsPage {
         }
     }
 
-    WSettingsSection {
-        visible: root.isWaffleActive
-        title: Translation.tr("Panels")
-        icon: "panel-left-expand"
-    }
-
     WSettingsCard {
         visible: root.isWaffleActive
         title: Translation.tr("Settings UI")
@@ -280,11 +262,6 @@ WSettingsPage {
             checked: Config.options?.familyTransitionAnimation ?? true
             onToggled: checked => Config.setNestedValue("familyTransitionAnimation", checked)
         }
-    }
-    
-    WSettingsSection {
-        title: Translation.tr("Weather")
-        icon: "weather-sunny"
     }
     
     // Weather configuration - shared with ii family

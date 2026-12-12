@@ -31,6 +31,11 @@ Item {
         border.width: root.on && root.enabled ? 0 : 1
         border.color: root.enabled ? Lattice.strong : Lattice.textDisabled
         Behavior on color { ColorAnimation { duration: Lattice.quick } }
+        LDepth {
+            visible: opacity > 0
+            opacity: root.on && root.enabled ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Lattice.quick } }
+        }
     }
 
     Rectangle {

@@ -8,7 +8,6 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
-import qs.modules.common.glyph
 import qs.modules.waffle.looks
 import qs.modules.shared.mediaControls.components
 
@@ -112,41 +111,19 @@ Rectangle {
         }
     }
 
+    LCover {
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: Lattice.s(158)
+    }
+
     RowLayout {
         anchors.fill: parent
         anchors.margins: Looks.dp(16)
         spacing: Looks.dp(14)
 
-        // Album art
-        Rectangle {
-            Layout.preferredWidth: Looks.dp(104)
-            Layout.preferredHeight: Looks.dp(104)
-            radius: Looks.radius.medium
-            color: Looks.colors.bg1Base
-            clip: true
-
-            StyledImage {
-                id: artImage
-                anchors.fill: parent
-                source: MediaArtwork.displaySource
-                fillMode: Image.PreserveAspectCrop
-                cache: false
-                sourceSize: Qt.size(width * 2, height * 2)
-            }
-            GlyphField {
-                anchors.fill: parent
-                source: artImage
-                active: artImage.status === Image.Ready
-                tint: Lattice.accent
-            }
-
-            FluentIcon {
-                anchors.centerIn: parent
-                icon: "music-note-2"
-                implicitSize: 32
-                visible: !MediaArtwork.ready || artImage.status !== Image.Ready
-            }
-        }
+        Item { Layout.preferredWidth: Lattice.s(122) }
 
         // Info + controls
         ColumnLayout {

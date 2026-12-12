@@ -64,13 +64,12 @@ Item {
         radius: height / 2
         color: Lattice.track
     }
-    Rectangle {
+    LFill {
         x: root.lead
         width: Math.max(0, root.at - root.lead)
         anchors.verticalCenter: parent.verticalCenter
         height: Lattice.s(4)
-        radius: height / 2
-        color: root.enabled ? root.fillColor : Lattice.textDisabled
+        tone: root.enabled ? root.fillColor : Lattice.textDisabled
     }
     Rectangle {
         visible: root.knob

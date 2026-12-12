@@ -55,6 +55,10 @@ Singleton {
     readonly property color accentQuiet: root.veil(root.accent, root.dark ? 0.16 : 0.12)
     readonly property color accentQuietHover: root.veil(root.accent, root.dark ? 0.22 : 0.17)
     readonly property color accentInk: root.on(root.accent)
+    /// The light the surfaces hold (LBloom): its strength, its colour and the one it thins into.
+    readonly property real bloom: root.material === "solid" && !root.inheritedGlass ? 0 : (root.dark ? 0.34 : 0.3) * (root.glass ? 0.6 : 1)
+    readonly property color bloomNear: root.tone(root.seed, root.dark ? 0.6 : 0.68)
+    readonly property color bloomFar: root.tone(Appearance.colors.colTertiary, root.dark ? 0.5 : 0.74)
     readonly property color accentText: root.tone(root.seed, root.dark ? 0.78 : 0.36)
 
     readonly property real paneAlpha: root.blurs ? (root.dark ? 0.8 : 0.78) : 1

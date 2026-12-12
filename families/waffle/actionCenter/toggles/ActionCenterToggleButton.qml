@@ -77,6 +77,7 @@ Item {
             color: half.on ? (half.shownDown ? Lattice.accentPressed
                               : half.shownHovered ? Lattice.accentHover : Lattice.accent)
                  : (half.shownDown ? Lattice.fillPressed : half.shownHovered ? Lattice.fillHover : Lattice.fill)
+            LDepth { visible: half.on && half.roundLeft }
             LFocusRing { shown: half.visualFocus }
         }
     }

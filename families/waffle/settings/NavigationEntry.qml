@@ -6,7 +6,7 @@ import QtQuick
 import qs.modules.waffle.looks
 import qs.services
 
-Rectangle {
+Item {
     id: entry
     property string title
     property string icon
@@ -15,10 +15,14 @@ Rectangle {
     signal activated()
 
     implicitHeight: Lattice.s(36)
-    radius: Lattice.liquid ? height / 2 : Lattice.radiusControl
-    color: entryMouse.pressed ? Lattice.subtlePressed
-        : selected || entryMouse.containsMouse ? Lattice.subtleHover : "transparent"
-    Behavior on color { ColorAnimation { duration: Lattice.quick } }
+    property bool pointed: false
+    LWash {
+        anchors.fill: parent
+        radius: Lattice.liquid ? height / 2 : Lattice.radiusControl
+        tone: entry.selected ? (entryMouse.pressed ? Lattice.accentQuiet : Lattice.accentQuietHover)
+            : entryMouse.pressed ? Lattice.subtlePressed
+            : entry.pointed ? Lattice.subtleHover : Lattice.veil(Lattice.subtleHover, 0)
+    }
     activeFocusOnTab: true
     Accessible.role: Accessible.Link
     Accessible.name: title
@@ -51,11 +55,14 @@ Rectangle {
         width: Math.max(0, entry.width - x - Lattice.space3)
         visible: entry.expanded
         text: entry.title
+        strong: entry.selected
     }
     MouseArea {
         id: entryMouse
         anchors.fill: parent
         hoverEnabled: true
+        onPositionChanged: entry.pointed = true
+        onExited: entry.pointed = false
         onClicked: entry.activated()
     }
     LToolTip {

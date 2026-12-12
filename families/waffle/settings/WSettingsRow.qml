@@ -145,7 +145,7 @@ Item {
 
     implicitHeight: Math.max(root._item ? Looks.settings.cardItemMinHeight
         : root.description ? Lattice.s(69) : Looks.settings.cardMinHeight,
-        contentRow.implicitHeight + (root._item ? Lattice.space4 : Lattice.space7))
+        contentRow.implicitHeight + (root._item ? Lattice.space5 : Lattice.space7))
 
     Rectangle {
         id: background
@@ -167,21 +167,18 @@ Item {
         Behavior on color {
             animation: ColorAnimation { duration: Looks.transition.enabled ? 83 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
         }
-        Rectangle {
+        LDivider {
             visible: root._item && root.hairline
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.leftMargin: root.itemIndent
-            height: 1
-            color: Looks.settings.cardStroke
+            anchors.leftMargin: root.icon !== "" ? Math.max(root.itemIndent, Looks.settings.cardPadding + Looks.settings.cardIconSize + Lattice.space4) : root.itemIndent
         }
-        Rectangle {
+        LWash {
             visible: root._item && root.clickable
             anchors.fill: parent
             anchors.margins: Lattice.space2
-            radius: Math.min(height / 2, Lattice.radiusControl)
-            color: mouseArea.pressed ? Lattice.subtlePressed : Lattice.accentQuiet
+            tone: mouseArea.pressed ? Lattice.subtlePressed : Lattice.accentQuiet
             opacity: rowHoverHandler.hovered && root.pointerMoved || mouseArea.pressed ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Lattice.quick } }
         }
@@ -190,7 +187,8 @@ Item {
     Rectangle {
         id: highlightOverlay
         anchors.fill: parent
-        radius: background.radius
+        anchors.margins: root._item ? Lattice.space2 : 0
+        radius: root._item ? Lattice.radiusControl : background.radius
         color: Looks.colors.accent
         opacity: 0
     }

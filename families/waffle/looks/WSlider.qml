@@ -52,12 +52,11 @@ Slider {
             height: root.trackWidth
             radius: height / 2
             color: Lattice.track
-            Rectangle {
+            LFill {
                 anchors.left: parent.left
                 width: parent.width * root.visualPosition
                 height: parent.height
-                radius: height / 2
-                color: root.enabled ? Lattice.accent : Lattice.textDisabled
+                tone: root.enabled ? Lattice.accent : Lattice.textDisabled
             }
         }
     }

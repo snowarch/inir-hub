@@ -262,16 +262,10 @@ WSettingsPage {
         visible: !Hub.loaded || (root.opened === null && root.shown.length === 0
             && !(Hub.items.length === 0 && (!Hub.online || Hub.error.length > 0)))
         spacing: Looks.dp(8)
-        FluentIcon {
+        LEmpty {
             Layout.alignment: Qt.AlignHCenter
             icon: !Hub.loaded ? "arrow-sync" : root.query.length > 0 ? "search" : "store-microsoft"
-            implicitSize: Looks.dp(36)
-            color: Looks.colors.subfg
-        }
-        WText {
-            Layout.alignment: Qt.AlignHCenter
-            color: Looks.colors.subfg
-            text: !Hub.loaded ? Translation.tr("Reading the hub…")
+            title: !Hub.loaded ? Translation.tr("Reading the hub…")
                 : root.query.length > 0 ? Voice.miss(Translation.tr("Nothing matches “%1”").arg(root.query), root.query)
                 : root.filter === "installed" ? Translation.tr("Nothing installed from the hub yet")
                 : Translation.tr("Nothing here yet")

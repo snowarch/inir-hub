@@ -17,110 +17,35 @@ WSettingsPage {
     pageIcon: "info"
     pageDescription: Translation.tr("Project information and links")
     
-    // Hero card — project identity
-    WSettingsCard {
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.leftMargin: 4
-            Layout.rightMargin: 4
-            Layout.topMargin: 8
-            Layout.bottomMargin: 4
-            spacing: 18
-            
-            MascotImage {
-                id: aboutMascot
-                Layout.preferredWidth: 116
-                Layout.preferredHeight: 116
-                surface: "about"
-                pose: "about-confident"
-            }
+    Item {
+        Layout.fillWidth: true
+        implicitHeight: hero.implicitHeight
+        readonly property Component mark: Component { InirMark { ink: "white"; accent: "white" } } // literal: the mask's coverage
 
-            Rectangle {
-                Layout.preferredWidth: 72
-                Layout.preferredHeight: 72
-                Layout.alignment: Qt.AlignVCenter
-                visible: !aboutMascot.active
-                radius: Looks.radius.medium
-                color: Looks.colors.bg2
+        WHero {
+            id: hero
+            width: parent.width
+            height: implicitHeight
+            title: "iNiR"
+            facts: Translation.tr("Quickshell desktop shell for Niri")
+            art: mascot.active ? null : parent.mark
 
-                InirMark {
-                    anchors.centerIn: parent
-                    implicitSize: 42
-                    ink: Looks.colors.fg
-                    accent: Looks.colors.accent
-                }
-            }
-            
-            ColumnLayout {
+            LText {
                 Layout.fillWidth: true
-                spacing: 4
-                
-                WText {
-                    text: "iNiR"
-                    font.pixelSize: Looks.font.pixelSize.xlarger * 1.4
-                    font.weight: Looks.font.weight.stronger
-                }
-                
-                WText {
-                    text: Translation.tr("Quickshell desktop shell for Niri")
-                    font.pixelSize: Looks.font.pixelSize.normal
-                    color: Looks.colors.subfg
-                }
-                
-                RowLayout {
-                    spacing: 8
-                    Layout.topMargin: 4
-                    
-                    // Version badge
-                    Rectangle {
-                        implicitWidth: versionLabel.implicitWidth + 16
-                        implicitHeight: 24
-                        radius: Looks.radius.small
-                        color: Looks.colors.accent
-                        
-                        WText {
-                            id: versionLabel
-                            anchors.centerIn: parent
-                            text: "v" + (ShellUpdates.localVersion || "?")
-                            font.pixelSize: Looks.font.pixelSize.small
-                            font.weight: Looks.font.weight.strong
-                            color: Looks.colors.accentFg
-                        }
-                    }
-                    
-                    // Compositor badge
-                    Rectangle {
-                        implicitWidth: compLabel.implicitWidth + 16
-                        implicitHeight: 24
-                        radius: Looks.radius.small
-                        color: Looks.colors.bg2
-                        
-                        WText {
-                            id: compLabel
-                            anchors.centerIn: parent
-                            text: CompositorService.isNiri ? "Niri" : (CompositorService.isHyprland ? "Hyprland" : "Unknown")
-                            font.pixelSize: Looks.font.pixelSize.small
-                            color: Looks.colors.subfg
-                        }
-                    }
-                    
-                    // Framework badge
-                    Rectangle {
-                        implicitWidth: fwLabel.implicitWidth + 16
-                        implicitHeight: 24
-                        radius: Looks.radius.small
-                        color: Looks.colors.bg2
-                        
-                        WText {
-                            id: fwLabel
-                            anchors.centerIn: parent
-                            text: "Qt 6"
-                            font.pixelSize: Looks.font.pixelSize.small
-                            color: Looks.colors.subfg
-                        }
-                    }
-                }
+                text: [ShellUpdates.localVersion ? "v" + ShellUpdates.localVersion : "",
+                    CompositorService.isNiri ? "Niri" : CompositorService.isHyprland ? "Hyprland" : "",
+                    "Qt 6"].filter(fact => fact.length > 0).join(" · ")
+                kind: "caption"
+                color: Lattice.textTertiary
             }
+        }
+        MascotImage {
+            id: mascot
+            anchors { right: parent.right; rightMargin: Lattice.space8; verticalCenter: parent.verticalCenter }
+            width: Math.min(Lattice.s(180), hero.height)
+            height: width
+            surface: "about"
+            pose: "about-confident"
         }
     }
 

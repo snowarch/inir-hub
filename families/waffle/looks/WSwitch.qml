@@ -23,6 +23,12 @@ Switch {
         border.width: root.checked ? 0 : 1
         border.color: root.borderColor
         Behavior on color { ColorAnimation { duration: Lattice.quick } }
+        LDepth {
+            fill: root.checkedColor
+            visible: opacity > 0
+            opacity: root.checked && root.enabled ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Lattice.quick } }
+        }
     }
 
     indicator: Rectangle {

@@ -16,6 +16,8 @@ Item {
     property int alignment: Qt.AlignHCenter
     property color tint: Lattice.accent
     property real radius: Lattice.radiusControl
+    /// A row rather than a button: what is under the pointer fades along it instead of boxing it.
+    property bool washed: root.kind === "subtle" && !root.lit && root.width > root.height * 4
     readonly property bool hovered: pointer.hovered
     readonly property bool held: pointer.held
     readonly property bool lit: root.kind === "accent" || (root.checkable && root.checked)
@@ -52,12 +54,20 @@ Item {
         radius: root.radius
         color: !root.enabled ? (root.kind === "subtle" ? "transparent" : root.lit ? Lattice.track : Lattice.fillDisabled)
             : root.lit ? (root.held ? Qt.darker(root.tint, Lattice.dark ? 1.18 : 0.86) : root.hovered ? Qt.lighter(root.tint, Lattice.dark ? 0.92 : 1.1) : root.tint)
+            : root.washed ? "transparent"
             : root.kind === "subtle" ? (root.held ? Lattice.subtlePressed : root.hovered ? Lattice.subtleHover : "transparent")
             : root.held ? Lattice.fillPressed : root.hovered ? Lattice.fillHover : Lattice.fill
         border.width: root.kind === "subtle" && !root.lit ? 0 : 1
         border.color: root.lit ? Lattice.veil(Lattice.on(root.tint), 0.08) : Lattice.strokeControl
         Behavior on color { ColorAnimation { duration: Lattice.quick } }
 
+        LWash {
+            anchors.fill: parent
+            visible: root.washed && root.enabled
+            radius: root.radius
+            tone: root.held ? Lattice.subtlePressed : root.hovered ? Lattice.accentQuiet : Lattice.veil(Lattice.accentQuiet, 0)
+        }
+        LDepth { visible: root.lit && root.enabled; fill: root.tint; radius: plate.radius }
         Rectangle {
             visible: root.enabled && !root.held && (root.kind === "standard" || root.lit)
             anchors.left: parent.left

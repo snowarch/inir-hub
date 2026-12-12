@@ -212,112 +212,39 @@ WSettingsPage {
     }
 
     // The desktop this page is about: what it looks like now, and the two things people change first.
-    Rectangle {
-        id: hero
-        readonly property bool wide: width >= Lattice.s(540)
-        Layout.fillWidth: true
-        implicitHeight: Math.max(Lattice.s(140), heroGrid.implicitHeight)
-        radius: Lattice.radiusPanel
-        color: "transparent"
+    WHero {
+        title: SystemInfo.hostname
+        facts: root.activeThemeName + " · Waffle"
+        picture: root.wpIsVideo ? FileUtils.fileUrl(Wallpapers.videoFirstFrames[root.displayWallpaperPath] ?? "") : root.currentWpUrl
+        glyph: "image"
+        pressName: Translation.tr("Background")
+        onPressed: root.openWallpaperBrowser()
 
-        GridLayout {
-            id: heroGrid
-            width: parent.width
-            columns: hero.wide ? 2 : 1
-            columnSpacing: Lattice.space6
-            rowSpacing: Lattice.space5
-
-            ClippingRectangle {
-                id: desk
-                Layout.preferredWidth: hero.wide ? Lattice.s(186) : Math.min(heroGrid.width, Lattice.s(300))
-                Layout.preferredHeight: hero.wide ? Lattice.s(116) : Math.round(Layout.preferredWidth * 0.58)
-                radius: Lattice.radiusCard
-                color: Lattice.layerHover
-                activeFocusOnTab: true
-                Accessible.role: Accessible.Link
-                Accessible.name: Translation.tr("Background")
-                Keys.onReturnPressed: root.openWallpaperBrowser()
-                Keys.onSpacePressed: root.openWallpaperBrowser()
-                Image {
-                    id: deskPicture
-                    anchors.fill: parent
-                    source: root.wpIsVideo
-                        ? FileUtils.fileUrl(Wallpapers.videoFirstFrames[root.displayWallpaperPath] ?? "")
-                        : root.currentWpUrl
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    sourceSize.width: Math.round(parent.width * root._dpr)
-                    sourceSize.height: Math.round(parent.height * root._dpr)
-                }
-                GlyphField {
-                    anchors.fill: parent
-                    source: deskPicture
-                    tint: Lattice.accent
-                }
-                Loader {
-                    active: deskPicture.status !== Image.Ready
-                    readonly property var look: ({})
-                    anchors.fill: parent
-                    source: Qt.resolvedUrl("../../welcome/WaffleDesktop.qml")
-                }
-                Rectangle {
-                    anchors.fill: parent
-                    color: Qt.rgba(0, 0, 0, deskPointer.held ? 0.28 : 0.18)
-                    opacity: deskPointer.hovered ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: Lattice.brisk; easing.type: Easing.OutCubic } }
-                }
-                WFocusVisual { shown: desk.activeFocus; radius: desk.radius; margin: 0 }
-                LPointer {
-                    id: deskPointer
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.openWallpaperBrowser()
-                }
+        LSegmented {
+            Layout.fillWidth: true
+            Layout.topMargin: Lattice.space4
+            Layout.maximumWidth: Lattice.s(320)
+            options: [
+                { value: "light", label: "Light mode" },
+                { value: "dark", label: "Dark mode" }
+            ]
+            current: Lattice.dark ? "dark" : "light"
+            onPicked: value => MaterialThemeLoader.setDarkMode(value === "dark")
+        }
+        Flow {
+            Layout.fillWidth: true
+            Layout.topMargin: Lattice.space2
+            spacing: Lattice.space2
+            LButton {
+                kind: "accent"
+                text: Translation.tr("Change wallpaper")
+                icon: "image"
+                onClicked: root.openWallpaperBrowser()
             }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.alignment: Qt.AlignVCenter
-                spacing: Lattice.space2
-                LText {
-                    Layout.fillWidth: true
-                    text: SystemInfo.hostname
-                    kind: "subtitle"
-                    elide: Text.ElideRight
-                }
-                LText {
-                    Layout.fillWidth: true
-                    text: root.activeThemeName + " · Waffle"
-                    color: Lattice.textSecondary
-                    elide: Text.ElideRight
-                }
-                LSegmented {
-                    Layout.fillWidth: true
-                    Layout.topMargin: Lattice.space4
-                    Layout.maximumWidth: Lattice.s(320)
-                    options: [
-                        { value: "light", label: "Light mode" },
-                        { value: "dark", label: "Dark mode" }
-                    ]
-                    current: Lattice.dark ? "dark" : "light"
-                    onPicked: value => MaterialThemeLoader.setDarkMode(value === "dark")
-                }
-                Flow {
-                    Layout.fillWidth: true
-                    Layout.topMargin: Lattice.space2
-                    spacing: Lattice.space2
-                    LButton {
-                        kind: "accent"
-                        text: Translation.tr("Change wallpaper")
-                        icon: "image"
-                        onClicked: root.openWallpaperBrowser()
-                    }
-                    LButton {
-                        text: Translation.tr("Display")
-                        icon: "desktop"
-                        onClicked: root.navigateRequested(19)
-                    }
-                }
+            LButton {
+                text: Translation.tr("Display")
+                icon: "desktop"
+                onClicked: root.navigateRequested(19)
             }
         }
     }

@@ -141,11 +141,12 @@ RowLayout {
             actions.close()
             root.focusFirstItem()
         }
-        LText {
+        LEmpty {
             anchors.centerIn: parent
+            width: Math.min(Lattice.s(300), parent.width)
             visible: resultList.count === 0
-            text: Translation.tr("No results")
-            color: Lattice.textSecondary
+            icon: visible ? "search" : ""
+            title: Translation.tr("No results")
         }
 
         delegate: SearchResultRow {

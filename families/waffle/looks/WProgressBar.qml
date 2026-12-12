@@ -34,14 +34,14 @@ ProgressBar {
             implicitHeight: root.implicitHeight
         }
 
-        Rectangle {
+        LFill {
             id: trackHighlight
             anchors {
                 left: parent.left
                 verticalCenter: parent.verticalCenter
             }
             radius: root.implicitHeight / 2
-            color: Looks.colors.accent
+            tone: Looks.colors.accent
             implicitHeight: root.implicitHeight
             width: background.width * root.value
         }

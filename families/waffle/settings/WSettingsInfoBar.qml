@@ -3,7 +3,8 @@ import QtQuick
 import QtQuick.Layouts
 import qs.modules.waffle.looks
 
-Rectangle {
+// A note above the rows it speaks of: its tone enters from the left and leaves before the text ends.
+LWash {
     id: root
 
     enum Severity { Info, Warning, Error, Success }
@@ -17,26 +18,10 @@ Rectangle {
     Layout.fillWidth: true
     implicitHeight: visible ? barRow.implicitHeight + Looks.settings.panelPadding : 0
     visible: root.message !== ""
-    radius: Looks.settings.radiusLarge
-
-    color: {
-        switch (root.severity) {
-            case WSettingsInfoBar.Severity.Warning: return Qt.rgba(Looks.colors.warning.r, Looks.colors.warning.g, Looks.colors.warning.b, 0.08)
-            case WSettingsInfoBar.Severity.Error: return Qt.rgba(Looks.colors.danger.r, Looks.colors.danger.g, Looks.colors.danger.b, 0.08)
-            case WSettingsInfoBar.Severity.Success: return Qt.rgba(Looks.colors.accent.r, Looks.colors.accent.g, Looks.colors.accent.b, 0.08)
-            default: return Looks.settings.tile
-        }
-    }
-
-    border.width: 1
-    border.color: {
-        switch (root.severity) {
-            case WSettingsInfoBar.Severity.Warning: return Qt.rgba(Looks.colors.warning.r, Looks.colors.warning.g, Looks.colors.warning.b, 0.2)
-            case WSettingsInfoBar.Severity.Error: return Qt.rgba(Looks.colors.danger.r, Looks.colors.danger.g, Looks.colors.danger.b, 0.2)
-            case WSettingsInfoBar.Severity.Success: return Qt.rgba(Looks.colors.accent.r, Looks.colors.accent.g, Looks.colors.accent.b, 0.2)
-            default: return Looks.settings.strokeStrong
-        }
-    }
+    readonly property color voice: root.severity === WSettingsInfoBar.Severity.Warning ? Lattice.caution
+        : root.severity === WSettingsInfoBar.Severity.Error ? Lattice.critical : Lattice.accent
+    tone: Lattice.veil(root.voice, 0.14)
+    far: 0.15
 
     Rectangle {
         anchors {
@@ -48,14 +33,7 @@ Rectangle {
         }
         width: Looks.dp(3)
         radius: width / 2
-        color: {
-            switch (root.severity) {
-                case WSettingsInfoBar.Severity.Warning: return Looks.colors.warning
-                case WSettingsInfoBar.Severity.Error: return Looks.colors.danger
-                case WSettingsInfoBar.Severity.Success: return Looks.colors.accent
-                default: return Looks.colors.accent
-            }
-        }
+        color: root.voice
     }
 
     RowLayout {
@@ -79,14 +57,7 @@ Rectangle {
                 }
             }
             implicitSize: Looks.dp(16)
-            color: {
-                switch (root.severity) {
-                    case WSettingsInfoBar.Severity.Warning: return Looks.colors.warning
-                    case WSettingsInfoBar.Severity.Error: return Looks.colors.danger
-                    case WSettingsInfoBar.Severity.Success: return Looks.colors.accent
-                    default: return Looks.colors.accent
-                }
-            }
+            color: root.voice
         }
 
         WText {

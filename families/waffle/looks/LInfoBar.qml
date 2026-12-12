@@ -1,7 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 
-Rectangle {
+// A note the surface puts above its content: its tone enters from the left and leaves before the text ends.
+LWash {
     id: root
 
     property string severity: "info"
@@ -12,18 +13,15 @@ Rectangle {
     signal action()
     signal closed()
 
-    readonly property color tone: root.severity === "success" ? Lattice.success
+    readonly property color voice: root.severity === "success" ? Lattice.success
         : root.severity === "caution" ? Lattice.caution
         : root.severity === "critical" ? Lattice.critical : Lattice.accent
 
     implicitWidth: Lattice.s(400)
     implicitHeight: lines.implicitHeight + Lattice.space4 * 2
     radius: Lattice.radiusControl
-    color: root.severity === "success" ? Lattice.successQuiet
-        : root.severity === "caution" ? Lattice.cautionQuiet
-        : root.severity === "critical" ? Lattice.criticalQuiet : Lattice.accentQuiet
-    border.width: 1
-    border.color: Lattice.veil(root.tone, 0.24)
+    tone: Lattice.veil(root.voice, 0.16)
+    far: 0.2
 
     RowLayout {
         id: lines
@@ -37,7 +35,7 @@ Rectangle {
             Layout.topMargin: Lattice.space4 + 1
             name: root.severity === "success" ? "checkmark-circle" : root.severity === "info" ? "info" : "important"
             filled: true
-            color: root.tone
+            color: root.voice
         }
         ColumnLayout {
             Layout.fillWidth: true

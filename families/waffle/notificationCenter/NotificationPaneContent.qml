@@ -177,7 +177,7 @@ BodyRectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
             // the empty state's mascot and words need their room
-            implicitHeight: count > 0 ? contentHeight : (emptyMascot.active ? Lattice.s(180) : Lattice.s(76))
+            implicitHeight: count > 0 ? contentHeight : Lattice.s(172)
             clip: true
             spacing: Lattice.space2
             Layout.leftMargin: Lattice.space2
@@ -221,21 +221,22 @@ BodyRectangle {
 
                 Item {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: Lattice.s(100)
-                    height: width
+                    width: Lattice.s(150)
+                    height: Lattice.s(100)
                     visible: notificationListView.height >= height + emptyTitle.height + emptyHint.height + 2 * parent.spacing
                     MascotImage {
                         id: emptyMascot
-                        anchors.fill: parent
+                        anchors.centerIn: parent
+                        width: Lattice.s(100)
+                        height: width
                         surface: "notifications"
                         fallbackSurface: "emptyStates"
                         pose: "cleanup-sweep-loop"
                     }
-                    LIcon {
-                        anchors.centerIn: parent
+                    LLight {
+                        anchors.fill: parent
                         visible: !emptyMascot.active
-                        name: "alert"
-                        size: Lattice.s(32)
+                        icon: emptyMascot.active ? "" : "alert"
                     }
                 }
                 LText {

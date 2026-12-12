@@ -20,12 +20,11 @@ Item {
         color: Lattice.strong
         opacity: root.indeterminate ? 0 : 0.6
     }
-    Rectangle {
+    LFill {
         visible: !root.indeterminate
         height: parent.height
         width: Math.round(parent.width * Lattice.clamp(root.value, 0, 1))
-        radius: height / 2
-        color: root.paused ? Lattice.caution : root.color
+        tone: root.paused ? Lattice.caution : root.color
         Behavior on width { NumberAnimation { duration: Lattice.brisk; easing.type: Easing.OutCubic } }
     }
     Rectangle {

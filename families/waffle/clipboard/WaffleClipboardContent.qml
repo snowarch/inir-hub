@@ -429,19 +429,12 @@ Item {
                             pose: root.searchText.length > 0 ? "fisheye-inspect" : "box-hideout"
                         }
 
-                        Rectangle {
+                        LLight {
                             visible: !emptyMascot.active
                             Layout.alignment: Qt.AlignHCenter
-                            implicitWidth: Looks.dp(64)
-                            implicitHeight: Looks.dp(64)
-                            radius: Looks.radius.xLarge
-                            color: Qt.alpha(Looks.colors.accent, Looks.dark ? 0.18 : 0.12)
-                            FluentIcon {
-                                anchors.centerIn: parent
-                                icon: root.searchText.length > 0 ? "search" : "copy"
-                                implicitSize: Looks.dp(28)
-                                color: Looks.colors.accent
-                            }
+                            implicitWidth: Lattice.s(150)
+                            implicitHeight: Lattice.s(104)
+                            icon: root.searchText.length > 0 ? "search" : "copy"
                         }
 
                         WText {

@@ -372,6 +372,11 @@ Item {
         anchors.fill: parent
         color: Looks.settings.canvas
     }
+    LBloom {
+        from: Qt.point(0.86, -0.12)
+        reach: Math.min(root.height * 0.44, Lattice.s(380))
+        across: 1.7
+    }
 
     MouseArea {
         anchors.fill: parent
@@ -599,7 +604,16 @@ Item {
             anchors.centerIn: parent
             width: parent.width - Looks.dp(24)
             spacing: Looks.dp(6)
+            LLight {
+                visible: !missMascot.active
+                Layout.alignment: Qt.AlignHCenter
+                implicitWidth: Lattice.s(150)
+                implicitHeight: Lattice.s(104)
+                icon: "search"
+            }
             MascotImage {
+                id: missMascot
+                visible: active
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredWidth: Looks.dp(84)
                 Layout.preferredHeight: Looks.dp(84)
@@ -893,102 +907,52 @@ Item {
                         NumberAnimation { target: landingShift; property: "y"; from: Looks.dp(18); to: 0; duration: Looks.transition.enabled ? Looks.transition.duration.page : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.arrive }
                     }
 
-                    Item {
+                    WHero {
                         id: hero
                         readonly property string kind: root.landingCategory >= 0 ? (root.categories[root.landingCategory].hero ?? "") : ""
                         visible: hero.kind !== ""
-                        Layout.fillWidth: true
-                        implicitHeight: heroRow.implicitHeight
+                        title: hero.kind === "system" ? (SystemInfo.hostname || SystemInfo.distroName) : Translation.tr("Your desktop")
+                        facts: hero.kind === "system"
+                            ? [SystemInfo.distroName, SystemInfo.windowingSystem].filter(t => t && t !== "Unknown").join(" · ")
+                            : decodeURIComponent(String(Wallpapers.effectiveWallpaperUrl).split("/").pop() || "")
+                        picture: hero.kind === "desktop" ? Wallpapers.effectiveWallpaperUrl : ""
+                        glyph: hero.kind === "system" ? "desktop" : ""
 
-                        GridLayout {
-                            id: heroRow
-                            width: parent.width
-                            columns: width < Lattice.s(472) ? 1 : 2
-                            columnSpacing: Lattice.space6
-                            rowSpacing: Lattice.space4
-
-                            Loader {
-                                active: hero.kind === "desktop" || hero.kind === "system"
-                                visible: active
-                                Layout.preferredWidth: Math.min(heroRow.columns === 1 ? heroRow.width : heroRow.width * 0.46, Lattice.s(320))
-                                Layout.preferredHeight: Math.round(Layout.preferredWidth * 196 / 320)
-                                sourceComponent: WThemeTile {
-                                    previewOnly: true
-                                    preset: ThemePresets.getPreset(ThemeService.currentTheme) ?? ({})
+                        Flow {
+                            visible: hero.kind === "system"
+                            Layout.fillWidth: true
+                            Layout.topMargin: Lattice.space3
+                            spacing: Lattice.space5
+                            Repeater {
+                                model: hero.kind === "system" ? Array.from(Quickshell.screens) : []
+                                Row {
+                                    id: screenFact
+                                    required property var modelData
+                                    spacing: Lattice.space3
+                                    LIcon { anchors.verticalCenter: parent.verticalCenter; name: "desktop"; color: Lattice.textSecondary }
+                                    LText { text: `${screenFact.modelData?.name ?? ""}  ${screenFact.modelData?.width ?? 0}×${screenFact.modelData?.height ?? 0}` }
                                 }
                             }
-
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                Layout.alignment: Qt.AlignVCenter
-                                spacing: Looks.dp(4)
-
-                                WText {
-                                    Layout.fillWidth: true
-                                    text: hero.kind === "system" ? (SystemInfo.hostname || SystemInfo.distroName) : Translation.tr("Your desktop")
-                                    font.pixelSize: Looks.settings.subtitle
-                                    font.weight: Looks.font.weight.strong
-                                    elide: Text.ElideRight
-                                }
-                                WText {
-                                    Layout.fillWidth: true
-                                    text: hero.kind === "system"
-                                        ? [SystemInfo.distroName, SystemInfo.windowingSystem].filter(t => t && t !== "Unknown").join(" · ")
-                                        : decodeURIComponent(String(Wallpapers.effectiveWallpaperUrl).split("/").pop() || "")
-                                    font.pixelSize: Looks.settings.body
-                                    color: Looks.colors.subfg
-                                    elide: Text.ElideMiddle
-                                }
-                                Flow {
-                                    visible: hero.kind === "system"
-                                    Layout.fillWidth: true
-                                    Layout.topMargin: Looks.dp(8)
-                                    spacing: Looks.dp(6)
-                                    Repeater {
-                                        model: hero.kind === "system" ? Array.from(Quickshell.screens) : []
-                                        Rectangle {
-                                            id: screenChip
-                                            required property var modelData
-                                            implicitWidth: chipRow.implicitWidth + Looks.dp(20)
-                                            implicitHeight: Looks.dp(28)
-                                            radius: height / 2
-                                            color: Looks.settings.tile
-                                            border.width: 1
-                                            border.color: Looks.settings.cardStroke
-                                            RowLayout {
-                                                id: chipRow
-                                                anchors.centerIn: parent
-                                                spacing: Looks.dp(6)
-                                                FluentIcon { icon: "desktop"; implicitSize: Looks.dp(16); color: Looks.colors.subfg }
-                                                WText {
-                                                    text: (screenChip.modelData?.name ?? "") + "  " + (screenChip.modelData?.width ?? 0) + "×" + (screenChip.modelData?.height ?? 0)
-                                                    font.pixelSize: Looks.settings.caption
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                                LSegmented {
-                                    visible: hero.kind === "desktop"
-                                    Layout.fillWidth: true
-                                    Layout.maximumWidth: Lattice.s(320)
-                                    Layout.topMargin: Lattice.space4
-                                    options: [
-                                        { value: "light", label: "Light mode" },
-                                        { value: "dark", label: "Dark mode" }
-                                    ]
-                                    current: Lattice.dark ? "dark" : "light"
-                                    onPicked: value => MaterialThemeLoader.setDarkMode(value === "dark")
-                                }
-                                LButton {
-                                    visible: hero.kind === "desktop"
-                                    Layout.topMargin: Lattice.space2
-                                    kind: "accent"
-                                    icon: "image"
-                                    text: Translation.tr("Change wallpaper")
-                                    onClicked: ShellExec.ipc("wallpaperSelector", "toggle")
-                                }
-                            }
+                        }
+                        LSegmented {
+                            visible: hero.kind === "desktop"
+                            Layout.fillWidth: true
+                            Layout.maximumWidth: Lattice.s(320)
+                            Layout.topMargin: Lattice.space4
+                            options: [
+                                { value: "light", label: "Light mode" },
+                                { value: "dark", label: "Dark mode" }
+                            ]
+                            current: Lattice.dark ? "dark" : "light"
+                            onPicked: value => MaterialThemeLoader.setDarkMode(value === "dark")
+                        }
+                        LButton {
+                            visible: hero.kind === "desktop"
+                            Layout.topMargin: Lattice.space2
+                            kind: "accent"
+                            icon: "image"
+                            text: Translation.tr("Change wallpaper")
+                            onClicked: ShellExec.ipc("wallpaperSelector", "toggle")
                         }
                     }
 
@@ -1003,11 +967,7 @@ Item {
                         }
                     }
 
-                    GridLayout {
-                        Layout.fillWidth: true
-                        columns: 1
-                        columnSpacing: Looks.dp(8)
-                        rowSpacing: Looks.settings.cardSpacing
+                    WSettingsCard {
                         Repeater {
                             model: root.landingCategory >= 0 ? root.categories[root.landingCategory].pages : []
                             PageTile {

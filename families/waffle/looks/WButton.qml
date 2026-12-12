@@ -128,6 +128,11 @@ Button {
             }
         }
         
+        LDepth {
+            fill: root.colBackgroundToggled
+            visible: root.checked && root.enabled && root.color.a > 0.9 && !(Looks.cookieEverywhere && root.cookieMorphing)
+        }
+
         // The pressed state changes the fill, not the bounds of the focus or pointer target.
         Behavior on color {
             enabled: root.animateStateChanges
