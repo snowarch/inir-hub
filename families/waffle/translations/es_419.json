@@ -176,7 +176,6 @@
   "Layout, tray, clock, and peek options": "Opciones de diseño, bandeja, reloj y vista",
   "Leave empty to auto-detect from IP": "Déjalo vacío para detectar automáticamente la IP",
   "Leave empty to use the Videos folder": "Déjalo vacío para usar la carpeta Videos",
-  "Light or dark color scheme": "Combinación de colores claros u oscuros",
   "Lightness of terminal foreground colors": "Luminosidad de los colores de primer plano del terminal",
   "Limit volume to prevent hearing damage": "Limite el volumen para evitar daños auditivos",
   "Links": "Enlaces",
@@ -592,11 +591,13 @@
   "Generate colors from wallpaper": "Generar colores a partir del fondo de pantalla",
   "Keyboard indicators, welcome screen and game mode": "Indicadores de teclado, bienvenida y modo de juego",
   "Layout, columns, labels and size": "Diseño, columnas, etiquetas y tamaño",
-  "Material and accent": "Material y acento",
   "Mode, accent and wallpaper palette": "Modo, acento y paleta del fondo de pantalla",
   "Network & internet": "Red e Internet",
   "Time & language": "Hora e idioma",
   "Turn on Auto to use wallpaper colors for the shell and supported apps.": "Activa el modo automático para usar los colores del fondo en el escritorio y las aplicaciones compatibles.",
   "Use the palette’s original surface colors without a neutral tint": "Usa los colores originales de la paleta sin añadir un tono neutro",
-  "Volume, sound pack and event sounds": "Volumen, paquete de sonidos y sonidos de eventos"
+  "Volume, sound pack and event sounds": "Volumen, paquete de sonidos y sonidos de eventos",
+  "Recommended settings": "Configuración recomendada",
+  "View all devices": "Ver todos los dispositivos",
+  "Resolution, scale, refresh rate": "Resolución, escala, frecuencia de actualización"
 }

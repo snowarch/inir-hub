@@ -176,7 +176,6 @@
   "Layout, tray, clock, and peek options": "Layout, tray, clock, and peek options",
   "Leave empty to auto-detect from IP": "Leave empty to auto-detect from IP",
   "Leave empty to use the Videos folder": "Leave empty to use the Videos folder",
-  "Light or dark color scheme": "Light or dark color scheme",
   "Lightness of terminal foreground colors": "Lightness of terminal foreground colors",
   "Limit volume to prevent hearing damage": "Limit volume to prevent hearing damage",
   "Links": "Links",
@@ -592,11 +591,13 @@
   "Generate colors from wallpaper": "Generate colors from wallpaper",
   "Keyboard indicators, welcome screen and game mode": "Keyboard indicators, welcome screen and game mode",
   "Layout, columns, labels and size": "Layout, columns, labels and size",
-  "Material and accent": "Material and accent",
   "Mode, accent and wallpaper palette": "Mode, accent and wallpaper palette",
   "Network & internet": "Network & internet",
   "Time & language": "Time & language",
   "Turn on Auto to use wallpaper colors for the shell and supported apps.": "Turn on Auto to use wallpaper colors for the shell and supported apps.",
   "Use the palette’s original surface colors without a neutral tint": "Use the palette’s original surface colors without a neutral tint",
-  "Volume, sound pack and event sounds": "Volume, sound pack and event sounds"
+  "Volume, sound pack and event sounds": "Volume, sound pack and event sounds",
+  "Recommended settings": "Recommended settings",
+  "View all devices": "View all devices",
+  "Resolution, scale, refresh rate": "Resolution, scale, refresh rate"
 }
