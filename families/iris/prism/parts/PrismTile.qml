@@ -28,6 +28,8 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: PrismTheme.dp(16)
+        border.width: press.activeFocus ? 1 : 0
+        border.color: PrismTheme.accentInk
         color: press.pressed ? PrismTheme.fillPress : press.containsMouse ? PrismTheme.fillHover : PrismTheme.fill
         scale: press.pressed ? 0.97 : 1
         Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
@@ -92,9 +94,16 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        Accessible.role: root.isSwitch ? Accessible.CheckBox : Accessible.Button
-        Accessible.name: root.label
+        activeFocusOnTab: true
+        Accessible.role: root.isSwitch && !root.offer && !root.removable ? Accessible.CheckBox : Accessible.Button
+        Accessible.name: root.removable ? Translation.tr("Remove %1").arg(root.label)
+            : root.offer ? Translation.tr("Add %1").arg(root.label) : root.label
+        Accessible.description: root.says
         Accessible.checked: root.on
+        Accessible.onPressAction: press.activate()
+        Keys.onReturnPressed: press.activate()
+        Keys.onSpacePressed: press.activate()
+        function activate(): void { if (root.removable) root.removeClicked(); else root.clicked() }
         onClicked: root.clicked()
     }
     Loader {

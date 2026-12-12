@@ -31,12 +31,31 @@ Item {
     property bool compact: false
     property bool peeking: false
     readonly property bool full: !root.compact || root.peeking
-    readonly property real fullWidth: PrismTheme.dp(260)
+    FontMetrics { id: titles; font.family: PrismTheme.fontMain; font.pixelSize: PrismTheme.row; font.weight: Font.DemiBold }
+    FontMetrics { id: captions; font.family: PrismTheme.fontMain; font.pixelSize: PrismTheme.small }
+    // Leave room for the disclosure even at rest. Longer translations can borrow a little of the page.
+    readonly property real fullWidth: {
+        const font = titles.font
+        const widest = Math.max(0, ...PrismModel.groups.map(name => titles.advanceWidth(Translation.tr(name))))
+        return Math.min(PrismTheme.dp(306), Math.max(PrismTheme.dp(260), Math.ceil(widest) + 2 * root.side + root.step + PrismTheme.dp(34)))
+    }
+    function visit(page: string): void {
+        root.peeking = false
+        PrismState.go(page)
+    }
     readonly property real thinWidth: PrismTheme.dp(64)
     onCompactChanged: if (!root.compact) root.peeking = false
     function peekAt(caption: string): void {
-        if (caption.length > 0) PrismState.fold(caption, true)
         root.peeking = true
+        if (caption.length === 0) return
+        PrismState.fold(caption, true)
+        // The narrow rail and the open map scroll independently. Bring the requested chapter into view.
+        const chapter = chapters.itemAt(chapters.model.indexOf(caption))
+        if (chapter) {
+            revealLater.stop()
+            slide.stop()
+            flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, chapter.y - PrismTheme.dp(12)))
+        }
     }
     // Where something differs from iNiR's: every page holding a change, and under the open page each group holding one.
     // Read from PrismModel.changes, which settles once a burst of writes ends; a row this machine hides is no place to go.
@@ -51,9 +70,8 @@ Item {
     }
     // A chapter stands open when the person opened it, or while it holds the page on screen and they have not shut it.
     function chapterOpen(caption: string, here: bool): bool {
-        if (PrismState.everyPage) return true
         const said = PrismState.unfolded[caption]
-        return said === undefined ? here : said === true
+        return said === undefined ? PrismState.everyPage || here : said === true
     }
     // The open page's place in the map (its `line` is what the list scrolls to).
     property var opened: null
@@ -199,11 +217,11 @@ Item {
                 Accessible.role: Accessible.PageTab
                 Accessible.name: Translation.tr("Home")
                 Accessible.selected: you.current
-                Accessible.onPressAction: PrismState.go("general")
+                Accessible.onPressAction: root.visit("general")
                 activeFocusOnTab: true
-                Keys.onReturnPressed: PrismState.go("general")
-                Keys.onSpacePressed: PrismState.go("general")
-                onClicked: PrismState.go("general")
+                Keys.onReturnPressed: root.visit("general")
+                Keys.onSpacePressed: root.visit("general")
+                onClicked: root.visit("general")
             }
         }
         Item { width: 1; height: PrismTheme.dp(4) }
@@ -272,7 +290,7 @@ Item {
                         text: Translation.tr(modelData.label)
                         trailing: "close"
                         onFocused: { revealLater.stop(); root.reveal(pinLine, 0) }
-                        onClicked: root.reach(modelData)
+                        onClicked: { root.peeking = false; root.reach(modelData) }
                         onTrailingClicked: PrismModel.togglePin(modelData)
                     }
                 }
@@ -341,6 +359,7 @@ Item {
             }
 
             Repeater {
+                id: chapters
                 // Home has its own place above; every other chapter with its pages.
                 model: PrismModel.groups.filter(group => group.length > 0)
                 delegate: Column {
@@ -383,7 +402,7 @@ Item {
                         changed: group.changed
                         onCurrentChanged: if (leafLine.current) { root.opened = leafPlace; revealLater.restart() }
                         onFocused: { revealLater.stop(); root.reveal(leafLine, 0) }
-                        onClicked: PrismState.go(String(group.pages[0]?.pageId ?? ""))
+                        onClicked: root.visit(String(group.pages[0]?.pageId ?? ""))
                         QtObject { id: leafPlace; readonly property Item line: leafLine }
                     }
 
@@ -450,15 +469,20 @@ Item {
                             verticalAlignment: Text.AlignTop
                             opacity: group.open ? 0 : 1
                             Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
-                            textFormat: Text.StyledText
+                            textFormat: Text.PlainText
                             text: {
+                                const font = captions.font
                                 const on = page => group.here && page.pageId === PrismState.page
-                                return group.pages.filter(on).concat(group.pages.filter(page => !on(page))).map(page => {
-                                    const name = Translation.tr(page.name)
-                                    return on(page) ? "<font color=\"" + group.voice + "\">" + name + "</font>" : name
-                                }).join(" · ")
+                                const names = group.pages.filter(on).concat(group.pages.filter(page => !on(page)))
+                                    .map(page => Translation.tr(page.name))
+                                // End at a page boundary. A single very long name can still elide.
+                                for (let n = names.length; n > 1; --n) {
+                                    const line = names.slice(0, n).join(" · ")
+                                    if (captions.advanceWidth(line) <= summary.width - 2) return line
+                                }
+                                return names[0] ?? ""
                             }
-                            color: PrismTheme.ink2
+                            color: chapterLine.holds ? group.voice : PrismTheme.ink2
                             font.pixelSize: PrismTheme.small
                             elide: Text.ElideRight
                             maximumLineCount: 1
@@ -551,7 +575,7 @@ Item {
                                         changed: root.changedAt[place.modelData.pageId] === true
                                         off: PrismModel.isOff(place.modelData.pageId)
                                         onFocused: { revealLater.stop(); root.reveal(navLine, 0) }
-                                        onClicked: PrismState.go(place.modelData.pageId)
+                                        onClicked: root.visit(place.modelData.pageId)
                                     }
                                     // The open page's outline: its groups, the ones on screen marked.
                                     Item {
@@ -633,13 +657,14 @@ Item {
                                                         hoverEnabled: true
                                                         cursorShape: Qt.PointingHandCursor
                                                         Accessible.role: Accessible.Link
+                                                        function visit(): void { root.peeking = false; root.pickGroup(part.modelData) }
                                                         Accessible.name: Translation.tr(part.modelData)
-                                                        Accessible.onPressAction: root.pickGroup(part.modelData)
+                                                        Accessible.onPressAction: partArea.visit()
                                                         activeFocusOnTab: activeFocus || parts.open
                                                         onActiveFocusChanged: if (activeFocus) { revealLater.stop(); root.reveal(part, 0) }
-                                                        Keys.onReturnPressed: root.pickGroup(part.modelData)
-                                                        Keys.onSpacePressed: root.pickGroup(part.modelData)
-                                                        onClicked: root.pickGroup(part.modelData)
+                                                        Keys.onReturnPressed: partArea.visit()
+                                                        Keys.onSpacePressed: partArea.visit()
+                                                        onClicked: partArea.visit()
                                                     }
                                                 }
                                             }
@@ -673,7 +698,9 @@ Item {
         flick: flick
         anchors.fill: flick
         blurs: false
-        reach: PrismTheme.dp(24)
+        // A Rectangle clamps each corner to half its height.
+        reach: Math.max(PrismTheme.dp(24), 2 * root.corner)
+        headReach: PrismTheme.dp(24)
         veil: PrismTheme.glass && !root.peeking ? "transparent" : PrismTheme.canvas
         bottomLeftRadius: root.corner
     }
@@ -786,9 +813,9 @@ Item {
                     Accessible.role: Accessible.PageTab
                     Accessible.name: Translation.tr("Home")
                     activeFocusOnTab: true
-                    Keys.onReturnPressed: PrismState.go("general")
-                    Keys.onSpacePressed: PrismState.go("general")
-                    onClicked: PrismState.go("general")
+                    Keys.onReturnPressed: root.visit("general")
+                    Keys.onSpacePressed: root.visit("general")
+                    onClicked: root.visit("general")
                 }
                 StyledToolTip {
                     text: Translation.tr("Home")
@@ -840,7 +867,9 @@ Item {
             flick: thinFlick
             anchors.fill: thinFlick
             blurs: false
-            reach: PrismTheme.dp(20)
+            reach: Math.max(PrismTheme.dp(20), 2 * root.corner)
+            headReach: PrismTheme.dp(20)
+            bottomLeftRadius: root.corner
             veil: PrismTheme.glass ? "transparent" : PrismTheme.canvas
         }
     }

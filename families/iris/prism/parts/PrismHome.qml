@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 import qs
 import qs.services
@@ -82,7 +83,7 @@ Column {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             text: root.editing ? Translation.tr("Done") : Translation.tr("Edit")
-            color: editArea.containsMouse ? PrismTheme.ink : PrismTheme.accentInk
+            color: editArea.containsMouse || editArea.activeFocus ? PrismTheme.ink : PrismTheme.accentInk
             font.pixelSize: PrismTheme.small
             font.weight: Font.DemiBold
             MouseArea {
@@ -93,31 +94,52 @@ Column {
                 cursorShape: Qt.PointingHandCursor
                 Accessible.role: Accessible.Button
                 Accessible.name: root.editing ? Translation.tr("Done") : Translation.tr("Edit")
-                onClicked: root.editing = !root.editing
+                activeFocusOnTab: true
+                Accessible.onPressAction: editArea.toggle()
+                Keys.onReturnPressed: editArea.toggle()
+                Keys.onSpacePressed: editArea.toggle()
+                onClicked: editArea.toggle()
+                function toggle(): void { root.editing = !root.editing }
             }
         }
     }
     Item { width: 1; height: PrismTheme.dp(12) }
 
-    Flow {
+    GridLayout {
         id: grid
         width: root.width
-        spacing: PrismTheme.dp(8)
-        readonly property int columns: Math.max(2, Math.floor((width + spacing) / (PrismTheme.dp(176) + spacing)))
-        readonly property real tileWidth: Math.floor((width - (columns - 1) * spacing) / columns)
+        columnSpacing: PrismTheme.dp(8)
+        rowSpacing: columnSpacing
+        readonly property int across: Math.max(1, Math.min(3, Math.floor((width + columnSpacing)
+            / (PrismTheme.dp(root.editing ? 220 : 176) + columnSpacing))))
+        readonly property int slotsToFill: Math.max(0, grid.across * root.fillRows - root.tiles.length)
+        // Seven daily settings read as 3 + 2 + 2. A final pair gets the full row, never a lone key beside a gap.
+        columns: across === 3 ? 6 : across
+        function span(index: int): int {
+            const left = entries.count - index
+            if (across === 2) return left === 1 && entries.count % 2 ? 2 : 1
+            if (across === 1) return 1
+            if (entries.count === 1) return 6
+            const tail = [0, 4, 2][entries.count % 3]
+            return left <= tail ? 3 : 2
+        }
 
         Repeater {
+            id: entries
             // Keyed by id (an offer apart): a write rebuilds the tile list, the tiles stay.
             model: ScriptModel {
                 objectProp: "key"
                 values: root.tiles.map(tile => Object.assign({ key: tile.id }, tile)).concat((root.editing ? root.offered
-                    : root.offered.slice(0, Math.max(0, grid.columns * root.fillRows - root.tiles.length))).map(tile => Object.assign({ offer: true, key: "+" + tile.id }, tile)))
+                    : root.offered.slice(0, grid.slotsToFill)).map(tile => Object.assign({ offer: true, key: "+" + tile.id }, tile)))
             }
             delegate: PrismTile {
                 id: tile
                 required property var modelData
                 readonly property var retained: ({ on: false, says: "" })
-                width: grid.tileWidth
+                required property int index
+                Layout.columnSpan: grid.span(tile.index)
+                Layout.preferredWidth: Math.floor((grid.width + grid.columnSpacing) * Layout.columnSpan / grid.columns - grid.columnSpacing)
+                Layout.fillHeight: true
                 offer: Boolean(tile.modelData.offer)
                 on: {
                     if (tile.visible || !root.ready) tile.retained.on = !tile.offer && root.isOn(tile.modelData)

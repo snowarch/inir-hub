@@ -360,7 +360,7 @@ Item {
 
     // Narrow room keeps the sidebar to a column of chapter marks; the whole map opens over the page from it.
     readonly property bool sideCompact: root.width < PrismTheme.room(840)
-    readonly property real sideWidth: root.sideCompact ? PrismTheme.dp(64) : PrismTheme.dp(260)
+    readonly property real sideWidth: root.sideCompact ? sidebar.thinWidth : sidebar.fullWidth
     // The page's measure: its cards run between two even margins, never wider than a comfortable read.
     readonly property real measure: Math.min(centre.width - 2 * PrismTheme.dp(32), PrismTheme.dp(1040))
 
@@ -704,9 +704,9 @@ Item {
             visible: centre.visible
             flick: centre
             anchors.fill: centre
-            reach: PrismTheme.dp(36)
+            reach: Math.max(PrismTheme.dp(36), 2 * bottomRightRadius)
             // Rows that run under the window's keys are gone before they reach them.
-            headReach: chrome.overRows ? chrome.y + chrome.height + PrismTheme.dp(12) : PrismTheme.dp(36)
+            headReach: Math.max(2 * topRightRadius, chrome.overRows ? chrome.y + chrome.height + PrismTheme.dp(12) : PrismTheme.dp(36))
             Behavior on headReach { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
             veil: PrismTheme.glass ? "transparent" : PrismTheme.canvas
             // The veil alone: a blurred band read the page into a texture on every scrolled frame (11-11).

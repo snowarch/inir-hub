@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell.Widgets
 import qs.services
 import qs.modules.common
+import qs.modules.common.glyph
 import qs.modules.iris.style
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.fx
@@ -48,6 +49,18 @@ Column {
         const to = from + by
         if (to < 0 || to >= root.choices.length) return
         cards.itemAt(to)?.forceActiveFocus()
+    }
+
+    // All hands sample the same still. Keep the lit marks when there is no wallpaper.
+    Image {
+        id: sample
+        visible: false
+        width: Math.max(1, root.cardWidth - 2 * root.inset)
+        height: Math.round(width * root.aspect)
+        source: root.path === "appearance.glyph.hand" && root.visible ? root.wallpaper : ""
+        sourceSize.width: PrismTheme.dp(420)
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
     }
 
     Grid {
@@ -166,7 +179,16 @@ Column {
                     }
                     Loader {
                         anchors.fill: parent
-                        active: !card.sketched && !card.sheet && card.place === null && card.course.length === 0
+                        active: sample.status === Image.Ready
+                        sourceComponent: GlyphHand {
+                            source: sample
+                            value: card.modelData.value
+                            tint: PrismTheme.accent
+                        }
+                    }
+                    Loader {
+                        anchors.fill: parent
+                        active: sample.status !== Image.Ready && !card.sketched && !card.sheet && card.place === null && card.course.length === 0
                         sourceComponent: PrismLight {
                             night: true
                             glyph: String(card.modelData.glyph ?? "radio_button_unchecked")
