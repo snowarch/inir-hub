@@ -496,7 +496,6 @@
   "Return to the Island": "Về Đảo",
   "Right-click the desktop to edit widgets.": "Chuột phải vào màn hình nền để sửa tiện ích.",
   "Room around the content": "Khoảng quanh nội dung",
-  "Round album cover": "Bìa album tròn",
   "Say it again after": "Nhắc lại sau",
   "Scan for networks": "Quét mạng",
   "Screen edge": "Cạnh màn hình",
@@ -2039,7 +2038,6 @@
   "Which edge of the screen the Island sits on.": "Đảo nằm ở cạnh nào của màn hình.",
   "Space between the Island and its screen edge.": "Khoảng cách giữa Đảo và cạnh màn hình.",
   "How wide the Control Center opens.": "Trung tâm điều khiển mở rộng bao nhiêu.",
-  "The Island's player shows the cover as a disc.": "Trình phát của Đảo hiện bìa dạng đĩa.",
   "How wide Spotlight opens.": "Spotlight mở rộng bao nhiêu.",
   "How wide notification banners are.": "Độ rộng của biểu ngữ thông báo.",
   "The volume or brightness number beside its bar.": "Con số âm lượng hoặc độ sáng cạnh thanh của nó.",
@@ -2241,7 +2239,6 @@
   "For panels, buttons and fields without their own.": "Cho bảng, nút và ô nhập không có góc riêng.",
   "Every radius in the family.": "Mọi bán kính trong họ.",
   "The Island and the Dock take the bubbles' shape.": "Đảo và Dock lấy hình dạng của bong bóng.",
-  "Auto gives each area its own colour.": "Tự động cho mỗi khu vực một màu riêng.",
   "Auto fills them; a line look outlines them.": "Tự động tô đầy; kiểu nét chỉ vẽ viền.",
   "How round the frame turns at the screen's corners.": "Khung bo tròn vào trong đến đâu ở góc màn hình.",
   "One side of the frame holds your Dock's apps.": "Một bên khung giữ các ứng dụng trong Dock.",
@@ -2602,5 +2599,8 @@
   "Press it to wear it": "Nhấn để dùng",
   "Save this look": "Lưu giao diện này",
   "Show fewer": "Hiện ít hơn",
-  "With your changes": "Với thay đổi của bạn"
+  "With your changes": "Với thay đổi của bạn",
+  "Melting": "Tan dần",
+  "How the cover leads the player, in the Island, the Control Center and the cards.": "Ảnh bìa dẫn dắt trình phát thế nào: trên Đảo, Trung tâm điều khiển và các thẻ.",
+  "Auto goes from your accent to your highlight.": "Tự động đi từ màu nhấn đến màu nổi bật của bạn."
 }

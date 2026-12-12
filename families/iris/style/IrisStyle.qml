@@ -771,14 +771,24 @@ QtObject {
             stops: [at(-0.07, 0.9, 0.58), at(0, 0.9, 0.7), at(0.04, 0.6, 0.88), at(0.45, 0.8, 0.62), at(0.6, 0.7, 0.5)] }
     }
     readonly property var leakPalette: root.leakColours(root.leakGrade)
-    function accentTone(t: real): color {
+    // How far round the wheel the accent's tones go, toward the highlight.
+    readonly property real accentSpan: {
         const a = Qt.color(root.accent)
         const h = Qt.color(root.secondaryAccent)
-        if (a.hslHue < 0 || a.hslSaturation < 0.1) return a
         const toward = h.hslHue < 0 || h.hslSaturation < 0.1 ? a.hslHue + 0.12 : h.hslHue
         const arc = ((toward - a.hslHue + 1.5) % 1) - 0.5
-        const span = (arc < 0 ? -1 : 1) * Math.max(0.08, Math.min(0.18, Math.abs(arc)))
-        return Qt.hsla((a.hslHue + span * Math.max(0, Math.min(1, t)) + 1) % 1, a.hslSaturation, a.hslLightness, 1)
+        return (arc < 0 ? -1 : 1) * Math.max(0.08, Math.min(0.14, Math.abs(arc)))
+    }
+    function isAccentTone(c: color): bool {
+        const from = (((c.hslHue - Qt.color(root.accent).hslHue) * Math.sign(root.accentSpan) + 1.5) % 1) - 0.5
+        return from > -0.015 && from < Math.abs(root.accentSpan) + 0.015
+    }
+    function accentTone(t: real): color {
+        const a = Qt.color(root.accent)
+        if (a.hslHue < 0 || a.hslSaturation < 0.1) return a
+        const span = root.accentSpan
+        // As light to the eye as the accent: at one HSL lightness a blue's neighbour is a glaring cyan.
+        return ColorUtils.atTone(Qt.hsla((a.hslHue + span * Math.max(0, Math.min(1, t)) + 1) % 1, a.hslSaturation, a.hslLightness, 1), ColorUtils.toneOf(a))
     }
     // iris-literal: where the light falls, as three soft shapes: centre in the output's uv and radii in output heights
     // (`at`), rotation, intensity, a ring's width (0: filled) and how much brighter its top is (`form`), and where on the
@@ -1624,24 +1634,27 @@ QtObject {
     readonly property color readingSidebar: root.glassy
         ? ColorUtils.applyAlpha(root.surfaceOpaque, Math.max(root.wallpaperVeil, root.placePlate)) : root.readingCard
 
-    // Fixed meanings (a category, a section, today): one band of lightness and chroma for every hue, solved per scheme.
+    // What a place or a thing is. Categories walk tones of the person's own colours (iconColour "tones"); green, orange and
+    // red keep their hue, they say a state: connected, live, stop. One band of lightness and chroma, solved per scheme.
+    function category(hue: color): color { return root.iconColour === "tones" ? root.accentTone(hue.hslHue) : hue }
     readonly property var identitySet: root.washi?.identity ?? ({})
     readonly property QtObject identity: QtObject {
-        readonly property color blue: Qt.color(root.identitySet.blue ?? "#0a84ff")
-        readonly property color sky: Qt.color(root.identitySet.sky ?? "#64d2ff")
-        readonly property color teal: Qt.color(root.identitySet.teal ?? "#30b0c7")
+        readonly property color blue: root.category(root.identitySet.blue ?? "#0a84ff")
+        readonly property color sky: root.category(root.identitySet.sky ?? "#64d2ff")
+        readonly property color teal: root.category(root.identitySet.teal ?? "#30b0c7")
         readonly property color green: Qt.color(root.identitySet.green ?? "#34c759")
-        readonly property color yellow: Qt.color(root.identitySet.yellow ?? "#e0a800")
+        readonly property color yellow: root.category(root.identitySet.yellow ?? "#e0a800")
         readonly property color orange: Qt.color(root.identitySet.orange ?? "#ff9f0a")
         readonly property color red: Qt.color(root.identitySet.red ?? "#ff453a")
-        readonly property color pink: Qt.color(root.identitySet.pink ?? "#ff375f")
-        readonly property color indigo: Qt.color(root.identitySet.indigo ?? "#5e5ce6")
-        readonly property color purple: Qt.color(root.identitySet.purple ?? "#bf5af2")
-        readonly property color lavender: Qt.color(root.identitySet.lavender ?? "#b4a0ff")
+        readonly property color pink: root.category(root.identitySet.pink ?? "#ff375f")
+        readonly property color indigo: root.category(root.identitySet.indigo ?? "#5e5ce6")
+        readonly property color purple: root.category(root.identitySet.purple ?? "#bf5af2")
+        readonly property color lavender: root.category(root.identitySet.lavender ?? "#b4a0ff")
         readonly property color gray: Qt.color(root.identitySet.gray ?? "#8e8e93")
     }
 
-    function identityColor(name: string): color { return root.identity[name] ?? root.identity.lavender }
+    // By name, always its own hue: where many kinds lie side by side and only the colour tells them apart (the keyboard).
+    function identityColor(name: string): color { return root.identitySet[name] ?? root.identity[name] ?? root.identity.lavender }
     // A category's tint washed over a plate (a bound key, its combo's caps): enough to tell categories apart at a
     // glance, never louder than the sign printed on it.
     readonly property real tintWash: root.light ? 0.2 : 0.26
@@ -1753,13 +1766,16 @@ QtObject {
     readonly property bool settingsOriginal: root.appearance?.settingsOriginal === true && IrisDesign.skin("settingsPage").length === 0
     // Settings' marks: in Original a plate whatever the icon pack, unless a line voice draws glyphs.
     readonly property bool settingsPlainMarks: root.settingsOriginal ? root.lineMarks : root.plainMarks
-    // Auto: each area's colour, and the ink in a line voice.
+    // Auto: the ink in a line voice, else tones between the accent and the highlight; a hue
+    // per area is the person's choice ("area"), never the start.
     readonly property string iconColour: {
         const wanted = String(root.iconOptions.colour ?? "auto")
-        return ["area", "accent", "highlight", "wallpaper", "mono"].includes(wanted) ? wanted : root.lineMarks ? "mono" : "area"
+        return ["area", "accent", "highlight", "wallpaper", "mono"].includes(wanted) ? wanted : root.lineMarks ? "mono" : "tones"
     }
     // The colour an icon of an area wears: its own, one of the person's colours for every area, or a grey plate (mono).
     function iconHue(area: color): color {
+        if (root.iconColour === "tones")
+            return area.hslSaturation < 0.15 || root.isAccentTone(area) ? area : root.accentTone(area.hslHue)
         return root.iconColour === "mono" ? root.identity.gray : root.iconColour === "area" ? area : root.partColour(root.iconColour, area)
     }
     // The glyph set every glyph of the shell is drawn from while iRiS is worn (FamilyStyle.glyphFont).
@@ -1822,6 +1838,10 @@ QtObject {
         if (root.islandOpenCorners > 0) return root.islandOpenCorners
         return shape === "square" ? base * 0.45 : shape === "squircle" ? base * 0.75 : base
     }
+    // How a cover that leads a card is shown: "melt" (it fills its side and comes apart toward the words), "tile", "round".
+    readonly property string coverShape: String(Config.options?.iris?.player?.cover ?? "melt")
+    readonly property bool coverRound: root.coverShape === "round"
+    readonly property bool coverMelts: root.coverShape === "melt"
     // A small piece's own corner (a cover, a poster, a workspace tile, the Dock's hover plate): the family's shape.
     function tileRadius(size: real): int { return Math.round(size * (root.look === "synth" ? 0.14 : root.look === "gel" ? 0.32 : IrisDesign.tileShare) * Math.min(1.2, root.shapeScale)) }
     // An icon plate's corner: the icon shape when one is chosen, else the tile's.

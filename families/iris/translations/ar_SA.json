@@ -496,7 +496,6 @@
   "Return to the Island": "العودة إلى الجزيرة",
   "Right-click the desktop to edit widgets.": "انقر بالزر الأيمن على سطح المكتب لتحرير الأدوات.",
   "Room around the content": "المساحة حول المحتوى",
-  "Round album cover": "غلاف ألبوم مستدير",
   "Say it again after": "التذكير مجددًا بعد",
   "Scan for networks": "البحث عن شبكات",
   "Screen edge": "حافة الشاشة",
@@ -2039,7 +2038,6 @@
   "Which edge of the screen the Island sits on.": "على أي حافة من الشاشة تقع الجزيرة.",
   "Space between the Island and its screen edge.": "المسافة بين الجزيرة وحافة الشاشة.",
   "How wide the Control Center opens.": "مدى اتساع فتح مركز التحكم.",
-  "The Island's player shows the cover as a disc.": "مشغّل الجزيرة يعرض الغلاف كقرص.",
   "How wide Spotlight opens.": "مدى اتساع فتح Spotlight.",
   "How wide notification banners are.": "مدى عرض شرائط الإشعارات.",
   "The volume or brightness number beside its bar.": "رقم الصوت أو السطوع بجانب شريطه.",
@@ -2241,7 +2239,6 @@
   "For panels, buttons and fields without their own.": "للوحات والأزرار والحقول التي بلا زوايا خاصة.",
   "Every radius in the family.": "كل نصف قطر في العائلة.",
   "The Island and the Dock take the bubbles' shape.": "الجزيرة وDock يأخذان شكل الفقاعات.",
-  "Auto gives each area its own colour.": "التلقائي يمنح كل منطقة لونها.",
   "Auto fills them; a line look outlines them.": "التلقائي يملؤها؛ والمظهر الخطي يحدّها.",
   "How round the frame turns at the screen's corners.": "مدى استدارة الإطار عند زوايا الشاشة.",
   "One side of the frame holds your Dock's apps.": "جانب من الإطار يحمل تطبيقات الـDock.",
@@ -2602,5 +2599,8 @@
   "Press it to wear it": "اضغط لاستخدامه",
   "Save this look": "حفظ هذا المظهر",
   "Show fewer": "عرض أقل",
-  "With your changes": "مع تغييراتك"
+  "With your changes": "مع تغييراتك",
+  "Melting": "متلاشٍ",
+  "How the cover leads the player, in the Island, the Control Center and the cards.": "كيف يظهر الغلاف في المشغّل: في الجزيرة ومركز التحكم والبطاقات.",
+  "Auto goes from your accent to your highlight.": "تلقائي: من لون التمييز إلى لون الإبراز."
 }

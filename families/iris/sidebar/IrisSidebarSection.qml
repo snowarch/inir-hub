@@ -448,7 +448,7 @@ Loader {
                             radius: IrisStyle.capsule(width)
                             color: "transparent"
                             border.width: Math.max(1, Math.round(1.5 * root.d))
-                            border.color: IrisStyle.identity.orange
+                            border.color: IrisStyle.iconHue(IrisStyle.identity.orange)
                         }
                         IrisText { Layout.fillWidth: true; text: pendingRow.modelData.task.content; textFormat: Text.PlainText; elide: Text.ElideRight; font.pixelSize: IrisStyle.typeLabel }
                     }
@@ -705,7 +705,7 @@ Loader {
                             IrisText {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: Translation.locale.dayName(stripDay.date.getDay(), Locale.ShortFormat).slice(0, 2)
-                                color: stripDay.today ? IrisStyle.identity.red : IrisStyle.muted
+                                color: stripDay.today ? IrisStyle.iconHue(IrisStyle.identity.red) : IrisStyle.muted
                                 font.pixelSize: IrisStyle.typeFootnote
                                 font.weight: stripDay.today ? IrisStyle.weight(Font.DemiBold) : IrisStyle.weight(Font.Normal)
                             }
@@ -714,7 +714,7 @@ Loader {
                                 width: Math.round(28 * root.d)
                                 height: width
                                 radius: IrisStyle.capsule(width)
-                                color: stripDay.today ? IrisStyle.identity.red : "transparent"
+                                color: stripDay.today ? IrisStyle.iconHue(IrisStyle.identity.red) : "transparent"
                                 IrisText {
                                     anchors.centerIn: parent
                                     text: String(stripDay.date.getDate())

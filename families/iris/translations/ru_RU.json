@@ -496,7 +496,6 @@
   "Return to the Island": "Вернуть в Остров",
   "Right-click the desktop to edit widgets.": "Правый клик по рабочему столу — изменить виджеты.",
   "Room around the content": "Пространство вокруг содержимого",
-  "Round album cover": "Круглая обложка альбома",
   "Say it again after": "Напомнить снова через",
   "Scan for networks": "Искать сети",
   "Screen edge": "Край экрана",
@@ -2039,7 +2038,6 @@
   "Which edge of the screen the Island sits on.": "У какого края экрана находится Остров.",
   "Space between the Island and its screen edge.": "Расстояние между Островом и краем экрана.",
   "How wide the Control Center opens.": "Насколько широко открывается Пункт управления.",
-  "The Island's player shows the cover as a disc.": "Плеер Острова показывает обложку диском.",
   "How wide Spotlight opens.": "Насколько широко открывается Spotlight.",
   "How wide notification banners are.": "Ширина баннеров уведомлений.",
   "The volume or brightness number beside its bar.": "Число громкости или яркости рядом с полосой.",
@@ -2241,7 +2239,6 @@
   "For panels, buttons and fields without their own.": "Для панелей, кнопок и полей без своих углов.",
   "Every radius in the family.": "Все радиусы семейства.",
   "The Island and the Dock take the bubbles' shape.": "Остров и Док перенимают форму пузырей.",
-  "Auto gives each area its own colour.": "Авто даёт каждой области свой цвет.",
   "Auto fills them; a line look outlines them.": "Авто заливает; линейный стиль рисует контур.",
   "How round the frame turns at the screen's corners.": "Насколько рамка скруглена в углах экрана.",
   "One side of the frame holds your Dock's apps.": "Одна сторона рамки держит приложения Дока.",
@@ -2602,5 +2599,8 @@
   "Press it to wear it": "Нажмите, чтобы применить",
   "Save this look": "Сохранить этот стиль",
   "Show fewer": "Показать меньше",
-  "With your changes": "С вашими изменениями"
+  "With your changes": "С вашими изменениями",
+  "Melting": "Растворяется",
+  "How the cover leads the player, in the Island, the Control Center and the cards.": "Как обложка показана в плеере: на Острове, в Центре управления и на карточках.",
+  "Auto goes from your accent to your highlight.": "Авто: от акцентного цвета к цвету выделения."
 }

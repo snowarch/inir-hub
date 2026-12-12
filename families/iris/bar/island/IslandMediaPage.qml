@@ -96,7 +96,9 @@ GridLayout {
     // near a quarter of the page, the song large over its artist, the app's mark in the corner; the time on one line
     // round a bar with its knob; five controls on soft discs, the pause the largest, the two at the ends the player's
     // shuffle and repeat or, where it has none, ten seconds back and ahead.
-    readonly property real coverSide: Math.round(Math.min(page.island.pageWidth * 0.23, 104 * IrisStyle.density))
+    // A cover that melts leads the page: larger, gone by the time the words start.
+    readonly property real coverSide: IrisStyle.coverMelts ? Math.round(Math.min(page.island.pageWidth * 0.36, 158 * IrisStyle.density))
+        : Math.round(Math.min(page.island.pageWidth * 0.23, 104 * IrisStyle.density))
     readonly property bool soundOutputAvailable: Audio.defaultSink !== null && Audio.defaultSink !== undefined && page.cardKinds.includes("sound")
     Loader {
         Layout.row: Math.max(0, page.rowOf("player"))
@@ -115,17 +117,18 @@ GridLayout {
         Layout.row: Math.max(0, page.rowOf("player"))
         Layout.fillWidth: true
         visible: page.rowOf("player") >= 0 && page.island.hasMedia
-        spacing: Math.round(16 * IrisStyle.density)
+        spacing: IrisStyle.coverMelts ? 0 : Math.round(16 * IrisStyle.density)
         IrisArtwork {
             id: pageCover
+            melt: IrisStyle.coverMelts ? 1 : 0
             opacity: page.island.coverFlightItem.hides(pageCover) ? 0 : 1
             Component.onCompleted: page.island.pageCover = pageCover
             Layout.preferredWidth: page.coverSide
             Layout.preferredHeight: page.coverSide
             Layout.alignment: Qt.AlignVCenter
             source: MediaArtwork.displaySource
-            circular: Config.options?.iris?.player?.roundCover ?? false
-            radius: circular ? width / 2 : Math.round(width * 0.17)
+            circular: IrisStyle.coverRound
+            radius: circular ? width / 2 : Math.round(width * (IrisStyle.coverMelts ? 0.11 : 0.17))
             // The cover brings its app forward; a swipe across it or the wheel sideways moves to another player.
             TapHandler {
                 onTapped: if (page.island.player?.canRaise) page.island.player.raise()

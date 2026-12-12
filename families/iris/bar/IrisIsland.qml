@@ -1983,6 +1983,7 @@ Item {
             source: MediaArtwork.displaySource
             decodeSize: Math.ceil(68 * root.d * 2)
             circular: false
+            melt: (coverFlight.to?.melt ?? 0) * coverFlight.t
             radius: coverFlight.fromRadius + ((coverFlight.to?.radius ?? coverFlight.fromRadius) - coverFlight.fromRadius) * coverFlight.t
         }
     }
@@ -2928,7 +2929,7 @@ Item {
                 width: root.wingCoverSize
                 height: root.wingCoverSize
                 source: root.songWings ? MediaArtwork.displaySource : ""
-                circular: Config.options?.iris?.player?.roundCover ?? false
+                circular: IrisStyle.coverRound
                 radius: circular ? width / 2 : Math.round(width * 0.2)
                 opacity: (root.songWings && root.heartShown ? (root.playing ? 1 : 0.6) : 0) * root.heartUncovered * (coverFlight.hides(wingCover) ? 0 : 1)
                 visible: opacity > 0

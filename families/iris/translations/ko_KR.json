@@ -496,7 +496,6 @@
   "Return to the Island": "아일랜드로 돌아가기",
   "Right-click the desktop to edit widgets.": "데스크톱을 오른쪽 클릭해 위젯을 편집하세요.",
   "Room around the content": "내용 주변 여백",
-  "Round album cover": "둥근 앨범 표지",
   "Say it again after": "다시 알릴 간격",
   "Scan for networks": "네트워크 검색",
   "Screen edge": "화면 가장자리",
@@ -2039,7 +2038,6 @@
   "Which edge of the screen the Island sits on.": "아일랜드가 놓이는 화면 가장자리.",
   "Space between the Island and its screen edge.": "아일랜드와 화면 가장자리 사이의 간격.",
   "How wide the Control Center opens.": "제어 센터가 열리는 너비.",
-  "The Island's player shows the cover as a disc.": "아일랜드의 플레이어가 커버를 원반으로 보여 줍니다.",
   "How wide Spotlight opens.": "Spotlight가 열리는 너비.",
   "How wide notification banners are.": "알림 배너의 너비.",
   "The volume or brightness number beside its bar.": "막대 옆에 표시되는 볼륨 또는 밝기 값.",
@@ -2241,7 +2239,6 @@
   "For panels, buttons and fields without their own.": "자체 모서리가 없는 패널, 버튼, 입력란용.",
   "Every radius in the family.": "패밀리의 모든 반경.",
   "The Island and the Dock take the bubbles' shape.": "아일랜드와 독이 버블의 모양을 따릅니다.",
-  "Auto gives each area its own colour.": "자동은 각 영역에 고유한 색을 줍니다.",
   "Auto fills them; a line look outlines them.": "자동은 채우고, 선 스타일은 윤곽을 그립니다.",
   "How round the frame turns at the screen's corners.": "화면 모서리에서 프레임이 얼마나 둥글게 꺾이는지.",
   "One side of the frame holds your Dock's apps.": "프레임 한쪽에 독의 앱이 들어갑니다.",
@@ -2602,5 +2599,8 @@
   "Press it to wear it": "눌러서 적용",
   "Save this look": "이 룩 저장",
   "Show fewer": "간단히 보기",
-  "With your changes": "내 변경 사항 포함"
+  "With your changes": "내 변경 사항 포함",
+  "Melting": "녹아듦",
+  "How the cover leads the player, in the Island, the Control Center and the cards.": "플레이어에서 앨범 커버가 보이는 방식: 아일랜드, 제어 센터, 카드.",
+  "Auto goes from your accent to your highlight.": "자동은 강조색에서 하이라이트 색으로 이어집니다."
 }

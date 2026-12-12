@@ -496,7 +496,6 @@
   "Return to the Island": "Torna all'Isola",
   "Right-click the desktop to edit widgets.": "Clic destro sul desktop per modificare i widget.",
   "Room around the content": "Spazio attorno al contenuto",
-  "Round album cover": "Copertina rotonda",
   "Say it again after": "Ripetilo dopo",
   "Scan for networks": "Cerca reti",
   "Screen edge": "Bordo dello schermo",
@@ -2039,7 +2038,6 @@
   "Which edge of the screen the Island sits on.": "Su quale bordo dello schermo sta l'Isola.",
   "Space between the Island and its screen edge.": "Spazio tra l'Isola e il suo bordo dello schermo.",
   "How wide the Control Center opens.": "Quanto si apre largo il Centro di controllo.",
-  "The Island's player shows the cover as a disc.": "Il lettore dell'Isola mostra la copertina come un disco.",
   "How wide Spotlight opens.": "Quanto si apre largo Spotlight.",
   "How wide notification banners are.": "Quanto sono larghi i banner delle notifiche.",
   "The volume or brightness number beside its bar.": "Il numero di volume o luminosità accanto alla sua barra.",
@@ -2241,7 +2239,6 @@
   "For panels, buttons and fields without their own.": "Per pannelli, pulsanti e campi senza un raggio proprio.",
   "Every radius in the family.": "Ogni raggio della famiglia.",
   "The Island and the Dock take the bubbles' shape.": "L'Isola e il Dock prendono la forma delle bolle.",
-  "Auto gives each area its own colour.": "Auto dà a ogni area il suo colore.",
   "Auto fills them; a line look outlines them.": "Auto le riempie; uno stile a linea le contorna.",
   "How round the frame turns at the screen's corners.": "Quanto il bordo si arrotonda verso l'interno agli angoli dello schermo.",
   "One side of the frame holds your Dock's apps.": "Un lato della cornice porta le app del tuo Dock.",
@@ -2602,5 +2599,8 @@
   "Press it to wear it": "Premi per applicarlo",
   "Save this look": "Salva questo stile",
   "Show fewer": "Mostra meno",
-  "With your changes": "Con le tue modifiche"
+  "With your changes": "Con le tue modifiche",
+  "Melting": "Sfumata",
+  "How the cover leads the player, in the Island, the Control Center and the cards.": "Come la copertina guida il lettore: nell'Isola, nel Centro di controllo e nelle schede.",
+  "Auto goes from your accent to your highlight.": "Automatico va dal tuo accento al tuo colore di risalto."
 }

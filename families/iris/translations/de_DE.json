@@ -496,7 +496,6 @@
   "Return to the Island": "Zurück zur Insel",
   "Right-click the desktop to edit widgets.": "Rechtsklick auf den Desktop, um Widgets zu bearbeiten.",
   "Room around the content": "Raum um den Inhalt",
-  "Round album cover": "Rundes Albumcover",
   "Say it again after": "Erneut erinnern nach",
   "Scan for networks": "Nach Netzwerken suchen",
   "Screen edge": "Bildschirmrand",
@@ -2039,7 +2038,6 @@
   "Which edge of the screen the Island sits on.": "An welchem Bildschirmrand die Insel sitzt.",
   "Space between the Island and its screen edge.": "Abstand zwischen der Insel und ihrem Bildschirmrand.",
   "How wide the Control Center opens.": "Wie breit sich das Kontrollzentrum öffnet.",
-  "The Island's player shows the cover as a disc.": "Der Player der Insel zeigt das Cover als Scheibe.",
   "How wide Spotlight opens.": "Wie breit sich Spotlight öffnet.",
   "How wide notification banners are.": "Wie breit Benachrichtigungsbanner sind.",
   "The volume or brightness number beside its bar.": "Die Zahl für Lautstärke oder Helligkeit neben ihrem Balken.",
@@ -2241,7 +2239,6 @@
   "For panels, buttons and fields without their own.": "Für Panels, Knöpfe und Felder ohne eigene.",
   "Every radius in the family.": "Jeder Radius der Familie.",
   "The Island and the Dock take the bubbles' shape.": "Insel und Dock übernehmen die Form der Blasen.",
-  "Auto gives each area its own colour.": "Auto gibt jedem Bereich seine eigene Farbe.",
   "Auto fills them; a line look outlines them.": "Auto füllt sie; ein Linienstil umrandet sie.",
   "How round the frame turns at the screen's corners.": "Wie rund der Rahmen in den Bildschirmecken nach innen biegt.",
   "One side of the frame holds your Dock's apps.": "Eine Seite des Rahmens trägt die Apps deines Docks.",
@@ -2602,5 +2599,8 @@
   "Press it to wear it": "Zum Anwenden drücken",
   "Save this look": "Diesen Look speichern",
   "Show fewer": "Weniger anzeigen",
-  "With your changes": "Mit deinen Änderungen"
+  "With your changes": "Mit deinen Änderungen",
+  "Melting": "Zerfließend",
+  "How the cover leads the player, in the Island, the Control Center and the cards.": "Wie das Cover den Player anführt: in der Insel, im Kontrollzentrum und in den Karten.",
+  "Auto goes from your accent to your highlight.": "Automatisch geht von deiner Akzent- zu deiner Highlight-Farbe."
 }

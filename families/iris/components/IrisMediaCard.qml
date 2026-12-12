@@ -22,6 +22,10 @@ Item {
     // The plate's corner; a side panel sets it concentric with its own.
     property real plateRadius: IrisStyle.radiusSmall
     property bool showPlayers: true
+    /// How far past the content a melting cover reaches, to the edge of what holds the card: the card's own plate, or the
+    /// body it sits in (which clips it).
+    property real bleed: root.showBackground ? root.contentPadding : 0
+    readonly property bool coverLeads: IrisStyle.coverMelts && !root.portrait && !root.skinned && root.hasPlayer && media.displayedArtFilePath.length > 0
     // On a veil over imagery (the lock), which stays dark in every scheme: media ink instead of the scheme's.
     property bool overMedia: false
     readonly property color ink: root.overMedia ? IrisStyle.onMedia : IrisStyle.text
@@ -114,6 +118,22 @@ Item {
             sourceComponent: IrisMediaBackdrop { source: media.displayedArtFilePath; radius: root.plateRadius; strength: 0.72 }
         }
     }
+    // The cover as the card's light: it enters from the corner and is gone where the words and the keys start.
+    IrisArtwork {
+        id: lead
+        visible: root.coverLeads
+        source: root.coverLeads ? media.displayedArtFilePath : ""
+        readonly property real inner: root.compact ? root.height - 2 * root.contentPadding : Math.round(78 * IrisStyle.density)
+        x: root.contentPadding - root.bleed
+        y: x
+        height: lead.inner + (root.compact ? 2 : 1) * root.bleed + (root.compact ? 0 : Math.round(14 * IrisStyle.density))
+        width: Math.round(lead.height * (root.compact ? 1.3 : 1.15))
+        radius: root.showBackground ? root.plateRadius : root.bleed > 0 ? 0 : IrisStyle.tileRadius(lead.height)
+        melt: 1
+        way: root.compact ? 0 : 45
+        start: root.compact ? 0.5 : 0.52
+        end: root.compact ? 1 : 0.98
+    }
     ColumnLayout {
         id: body
         visible: !root.compact && !root.skinned
@@ -128,10 +148,17 @@ Item {
             columns: root.portrait ? 1 : 3
             columnSpacing: Math.round(14 * IrisStyle.density)
             rowSpacing: Math.round(12 * IrisStyle.density)
+            // The melting cover's place in the row.
+            Item {
+                visible: root.coverLeads
+                Layout.preferredWidth: lead.x + lead.width - root.contentPadding - parent.columnSpacing
+                Layout.preferredHeight: lead.inner
+            }
             IrisArtwork {
+                visible: !root.coverLeads
                 source: media.displayedArtFilePath
                 appIcon: root.emptyIcon
-                circular: root.portrait || (Config.options?.iris?.player?.roundCover ?? false)
+                circular: root.portrait || IrisStyle.coverRound
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredWidth: root.portrait ? Math.min(body.width, Math.round(132 * IrisStyle.density)) : Math.round(78 * IrisStyle.density)
                 Layout.preferredHeight: Layout.preferredWidth
@@ -276,10 +303,16 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         anchors.margins: root.contentPadding
         spacing: 12 * IrisStyle.density
+        Item {
+            visible: root.coverLeads
+            Layout.preferredWidth: lead.x + lead.width - root.contentPadding - compactBody.spacing
+            Layout.preferredHeight: 46 * IrisStyle.density
+        }
         IrisArtwork {
+            visible: !root.coverLeads
             source: media.displayedArtFilePath
             appIcon: root.emptyIcon
-            circular: Config.options?.iris?.player?.roundCover ?? false
+            circular: IrisStyle.coverRound
             Layout.preferredWidth: 46 * IrisStyle.density
             Layout.preferredHeight: 46 * IrisStyle.density
         }

@@ -496,7 +496,6 @@
   "Return to the Island": "Ada'ya dön",
   "Right-click the desktop to edit widgets.": "Widget'ları düzenlemek için masaüstüne sağ tıklayın.",
   "Room around the content": "İçeriğin çevresindeki boşluk",
-  "Round album cover": "Yuvarlak albüm kapağı",
   "Say it again after": "Şundan sonra yeniden söyle",
   "Scan for networks": "Ağları tara",
   "Screen edge": "Ekran kenarı",
@@ -2039,7 +2038,6 @@
   "Which edge of the screen the Island sits on.": "Ada'nın ekranın hangi kenarında durduğu.",
   "Space between the Island and its screen edge.": "Ada ile ekran kenarı arasındaki boşluk.",
   "How wide the Control Center opens.": "Denetim Merkezi'nin ne kadar geniş açıldığı.",
-  "The Island's player shows the cover as a disc.": "Ada'nın oynatıcısı kapağı bir disk olarak gösterir.",
   "How wide Spotlight opens.": "Spotlight'ın ne kadar geniş açıldığı.",
   "How wide notification banners are.": "Bildirim afişlerinin genişliği.",
   "The volume or brightness number beside its bar.": "Ses ya da parlaklık değeri, çubuğunun yanında.",
@@ -2241,7 +2239,6 @@
   "For panels, buttons and fields without their own.": "Kendi köşesi olmayan paneller, düğmeler ve alanlar için.",
   "Every radius in the family.": "Ailedeki tüm yarıçaplar.",
   "The Island and the Dock take the bubbles' shape.": "Ada ve Dock, baloncukların şeklini alır.",
-  "Auto gives each area its own colour.": "Otomatik her alana kendi rengini verir.",
   "Auto fills them; a line look outlines them.": "Otomatik doldurur; çizgi görünümü dış hat çizer.",
   "How round the frame turns at the screen's corners.": "Çerçevenin ekran köşelerinde ne kadar yuvarlandığı.",
   "One side of the frame holds your Dock's apps.": "Çerçevenin bir yanı Dock'unuzun uygulamalarını tutar.",
@@ -2602,5 +2599,8 @@
   "Press it to wear it": "Kullanmak için bas",
   "Save this look": "Bu görünümü kaydet",
   "Show fewer": "Daha az göster",
-  "With your changes": "Değişikliklerinle"
+  "With your changes": "Değişikliklerinle",
+  "Melting": "Çözülen",
+  "How the cover leads the player, in the Island, the Control Center and the cards.": "Kapağın oynatıcıda nasıl göründüğü: Ada, Denetim Merkezi ve kartlar.",
+  "Auto goes from your accent to your highlight.": "Otomatik, vurgu renginden öne çıkarma rengine gider."
 }

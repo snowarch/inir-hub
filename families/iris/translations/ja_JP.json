@@ -496,7 +496,6 @@
   "Return to the Island": "アイランドに戻す",
   "Right-click the desktop to edit widgets.": "デスクトップを右クリックしてウィジェットを編集。",
   "Room around the content": "内容の周りの余白",
-  "Round album cover": "丸いアルバムカバー",
   "Say it again after": "再通知までの間隔",
   "Scan for networks": "ネットワークをスキャン",
   "Screen edge": "画面の端",
@@ -2039,7 +2038,6 @@
   "Which edge of the screen the Island sits on.": "アイランドを置く画面の端。",
   "Space between the Island and its screen edge.": "アイランドと画面の端のすき間。",
   "How wide the Control Center opens.": "コントロールセンターが開く幅。",
-  "The Island's player shows the cover as a disc.": "アイランドのプレーヤーがジャケットを円盤で表示します。",
   "How wide Spotlight opens.": "Spotlight が開く幅。",
   "How wide notification banners are.": "通知バナーの幅。",
   "The volume or brightness number beside its bar.": "バーの横に出る音量や明るさの数値。",
@@ -2241,7 +2239,6 @@
   "For panels, buttons and fields without their own.": "独自の角を持たないパネル、ボタン、欄。",
   "Every radius in the family.": "ファミリーのすべての角丸。",
   "The Island and the Dock take the bubbles' shape.": "アイランドとDockはバブルの形を共有します。",
-  "Auto gives each area its own colour.": "自動では各エリアに固有の色を使います。",
   "Auto fills them; a line look outlines them.": "自動で塗りつぶし、線のスタイルは輪郭だけ。",
   "How round the frame turns at the screen's corners.": "画面の角でフレームが内側へ丸まる度合い。",
   "One side of the frame holds your Dock's apps.": "フレームの片側がDockのアプリを収めます。",
@@ -2602,5 +2599,8 @@
   "Press it to wear it": "押すと適用",
   "Save this look": "このルックを保存",
   "Show fewer": "表示を減らす",
-  "With your changes": "変更を反映"
+  "With your changes": "変更を反映",
+  "Melting": "溶ける",
+  "How the cover leads the player, in the Island, the Control Center and the cards.": "プレーヤーでのジャケットの見せ方（アイランド、コントロールセンター、カード）。",
+  "Auto goes from your accent to your highlight.": "自動はアクセントからハイライトの色へ移ります。"
 }

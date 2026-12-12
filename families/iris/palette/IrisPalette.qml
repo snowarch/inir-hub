@@ -1010,9 +1010,7 @@ Item {
                                             verticalAlignment: Text.AlignBottom
                                             bottomPadding: 5 * stage.d
                                             text: stage.sectionAt(result.resultIndex)
-                                            // In "/" a header names an area and wears its colour; elsewhere headers stay quiet.
-                                            color: root.actionMode && result.resultIndex > 0 && result.modelData?.areaTint
-                                                ? result.modelData.areaTint : IrisStyle.muted
+                                            color: IrisStyle.muted
                                             font.pixelSize: IrisStyle.typeMeta
                                             font.weight: IrisStyle.weight(Font.DemiBold)
                                         }
