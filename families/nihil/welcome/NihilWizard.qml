@@ -31,6 +31,7 @@ Item {
     readonly property real welcomeChoiceRadius: NihilStyle.radiusCard
     readonly property real welcomeCardRadius: NihilStyle.radiusCard
 
+    readonly property Component desktopArt: Component { NihilDesktop {} }
     readonly property var placementRows: [
         { label: Translation.tr("Bar"), key: "nihil.panel.position", fallback: "left", options: [
             { displayName: Translation.tr("Left"), icon: "align_horizontal_left", value: "left" },
