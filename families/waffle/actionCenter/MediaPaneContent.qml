@@ -181,23 +181,11 @@ Rectangle {
                             const de = root.activePlayer?.desktopEntry ?? "";
                             const identity = (root.activePlayer?.identity ?? "").toLowerCase();
                             
-                            // Special cases for common players
-                            if (identity.includes("spotify")) return Quickshell.iconPath("spotify", "");
-                            if (identity.includes("firefox")) return Quickshell.iconPath("firefox", "");
-                            if (identity.includes("chrome")) return Quickshell.iconPath("google-chrome", "");
-                            if (identity.includes("chromium")) return Quickshell.iconPath("chromium", "");
-                            if (identity.includes("vlc")) return Quickshell.iconPath("vlc", "");
-                            if (identity.includes("mpv")) return Quickshell.iconPath("mpv", "");
-                            if (identity.includes("youtube")) return Quickshell.iconPath("youtube", "");
-                            
-                            // Try desktop entry icon
-                            const entry = DesktopEntries.byId(de) ?? DesktopEntries.heuristicLookup(de);
-                            if (entry?.icon) return AppSearch.resolveIcon(entry.icon, "");
-                            
-                            // Fallback to identity as icon name
-                            if (identity) return Quickshell.iconPath(identity, "");
-                            
-                            return "";
+                            const entry = de ? DesktopEntries.byId(de) ?? DesktopEntries.heuristicLookup(de) : null
+                            const aliases = { spotify: "spotify", firefox: "firefox", chrome: "google-chrome",
+                                chromium: "chromium", vlc: "vlc", mpv: "mpv", youtube: "youtube", "yt music": "youtube-music" }
+                            const match = Object.keys(aliases).find(key => identity.includes(key))
+                            return AppSearch.iconSource([entry?.icon, aliases[match], de, identity], "audio-x-generic")
                         }
                         // Only show if loaded successfully
                         visible: status === Image.Ready

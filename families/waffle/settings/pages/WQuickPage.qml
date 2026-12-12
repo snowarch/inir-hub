@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Bluetooth
 import Quickshell.Io
 import Quickshell.Widgets
 import qs.modules.common
@@ -213,27 +214,23 @@ WSettingsPage {
     // The desktop this page is about: what it looks like now, and the two things people change first.
     Rectangle {
         id: hero
-        readonly property bool wide: width >= Lattice.s(620)
+        readonly property bool wide: width >= Lattice.s(540)
         Layout.fillWidth: true
-        implicitHeight: heroGrid.implicitHeight + 2 * Lattice.space5
+        implicitHeight: Math.max(Lattice.s(140), heroGrid.implicitHeight)
         radius: Lattice.radiusPanel
-        color: Looks.settings.card
-        border.width: 1
-        border.color: Lattice.strokeCard
+        color: "transparent"
 
         GridLayout {
             id: heroGrid
-            x: Lattice.space5
-            y: Lattice.space5
-            width: parent.width - 2 * Lattice.space5
+            width: parent.width
             columns: hero.wide ? 2 : 1
             columnSpacing: Lattice.space6
             rowSpacing: Lattice.space5
 
             ClippingRectangle {
                 id: desk
-                Layout.preferredWidth: hero.wide ? Math.round(heroGrid.width * 0.5) : heroGrid.width
-                Layout.preferredHeight: Math.round(Layout.preferredWidth * 0.58)
+                Layout.preferredWidth: hero.wide ? Lattice.s(186) : Math.min(heroGrid.width, Lattice.s(300))
+                Layout.preferredHeight: hero.wide ? Lattice.s(116) : Math.round(Layout.preferredWidth * 0.58)
                 radius: Lattice.radiusCard
                 color: Lattice.layerHover
                 activeFocusOnTab: true
@@ -258,6 +255,7 @@ WSettingsPage {
                     tint: Lattice.accent
                 }
                 Loader {
+                    active: deskPicture.status !== Image.Ready
                     readonly property var look: ({})
                     anchors.fill: parent
                     source: Qt.resolvedUrl("../../welcome/WaffleDesktop.qml")
@@ -284,7 +282,7 @@ WSettingsPage {
                 LText {
                     Layout.fillWidth: true
                     text: SystemInfo.hostname
-                    kind: "title"
+                    kind: "subtitle"
                     elide: Text.ElideRight
                 }
                 LText {
@@ -321,6 +319,72 @@ WSettingsPage {
                     }
                 }
             }
+        }
+    }
+
+    WSettingsSection { title: Translation.tr("Recommended settings") }
+    WSettingsCard {
+        WSettingsRow {
+            label: Translation.tr("Background")
+            icon: "image"
+            description: root.backgroundShortcutSummary
+            clickable: true
+            showChevron: true
+            onClicked: root.navigateRequested(3)
+        }
+
+        WSettingsRow {
+            label: Translation.tr("Colors")
+            icon: "dark-theme"
+            description: root.activeThemeName + " · " + root.activeThemeDescription
+            clickable: true
+            showChevron: true
+            onClicked: root.navigateRequested(4)
+        }
+
+        WSettingsRow {
+            label: Translation.tr("Display")
+            icon: "desktop"
+            description: Translation.tr("Resolution, scale, refresh rate")
+            clickable: true
+            showChevron: true
+            onClicked: root.navigateRequested(19)
+        }
+    }
+
+    WSettingsSection {
+        visible: !!Bluetooth.defaultAdapter
+        title: Translation.tr("Bluetooth devices")
+    }
+    WSettingsCard {
+        visible: !!Bluetooth.defaultAdapter
+        WSettingsSwitch {
+            label: Translation.tr("Bluetooth")
+            icon: "bluetooth"
+            checked: Bluetooth.defaultAdapter?.enabled ?? false
+            onToggled: enabled => {
+                if (Bluetooth.defaultAdapter)
+                    Bluetooth.defaultAdapter.enabled = enabled
+            }
+        }
+        WSettingsRow {
+            label: Translation.tr("View all devices")
+            icon: "add"
+            clickable: true
+            showChevron: true
+            onClicked: AppLauncher.launch("bluetooth")
+        }
+    }
+
+    WSettingsSection { title: Translation.tr("Network") }
+    WSettingsCard {
+        WSettingsRow {
+            label: Network.networkName || (Network.ethernet ? Translation.tr("Ethernet") : Translation.tr("Not connected"))
+            icon: Network.ethernet ? "ethernet" : "wifi-1"
+            description: Network.ethernet ? Translation.tr("Ethernet") : Translation.tr("Wi-Fi")
+            clickable: true
+            showChevron: true
+            onClicked: AppLauncher.launchNetworkSettings(Network.ethernet)
         }
     }
 
@@ -677,24 +741,6 @@ WSettingsPage {
     }
 
     WSettingsCard {
-        WSettingsRow {
-            label: Translation.tr("Themes")
-            icon: "dark-theme"
-            description: root.activeThemeName + " · " + root.activeThemeDescription
-            clickable: true
-            showChevron: true
-            onClicked: root.navigateRequested(4)
-        }
-
-        WSettingsRow {
-            label: Translation.tr("Background")
-            icon: "image"
-            description: root.backgroundShortcutSummary
-            clickable: true
-            showChevron: true
-            onClicked: root.navigateRequested(3)
-        }
-
         WSettingsRow {
             label: Translation.tr("Taskbar")
             icon: "panel-left-expand"

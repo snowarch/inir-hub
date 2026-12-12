@@ -20,9 +20,7 @@ Item {
     required property real thumbnailWidth
     required property real thumbnailHeight
     required property real workspaceSpacing
-    property int steps: 0
-    readonly property real depth: root.Drag.active ? 1 : Math.max(0.7, 1 - root.steps * 0.15)
-    readonly property real dim: root.Drag.active ? 1 : Math.max(0.4, 1 - root.steps * 0.3)
+    property var placement: null
     required property real screenWidth
 
     property real proportion: 1.0
@@ -68,29 +66,20 @@ Item {
     readonly property real availableWidth: thumbnailWidth - padding * 2 - totalGaps
     readonly property real cellWidth: availableWidth * proportion
     readonly property real cellHeight: thumbnailHeight - padding * 2
-    readonly property real titleBarHeight: Lattice.s(28)
+    readonly property real titleBarHeight: placement ? Lattice.s(36) : Lattice.s(28)
 
     readonly property real wsOffsetX: workspaceSlot * (thumbnailWidth + workspaceSpacing)
-    readonly property real baseX: wsOffsetX + padding + (availableWidth * proportionOffset) + (gap * indexInWorkspace)
-    readonly property real baseY: padding
+    readonly property real baseX: placement ? placement.x : wsOffsetX + padding + (availableWidth * proportionOffset) + (gap * indexInWorkspace)
+    readonly property real baseY: placement ? placement.y : padding
 
     x: baseX
     y: baseY
-    width: cellWidth
-    height: cellHeight
+    width: placement?.width ?? cellWidth
+    height: placement?.height ?? cellHeight
 
     Drag.keys: ["windowId"]
     Drag.mimeData: ({ "windowId": (windowData?.id ?? 0).toString() })
     z: Drag.active ? 1000 : 0
-
-    transform: Scale {
-        origin.x: root.wsOffsetX + root.thumbnailWidth / 2 - root.x
-        origin.y: root.thumbnailHeight / 2 - root.y
-        xScale: root.depth
-        yScale: root.depth
-        Behavior on xScale { NumberAnimation { duration: Lattice.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Lattice.decelerate } }
-        Behavior on yScale { NumberAnimation { duration: Lattice.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Lattice.decelerate } }
-    }
 
     property bool hovered: false
     property bool closeHovered: false
@@ -167,7 +156,6 @@ Item {
     Item {
         id: windowContainer
         anchors.fill: parent
-        opacity: root.dim
 
         Behavior on opacity {
             NumberAnimation { duration: Lattice.brisk }

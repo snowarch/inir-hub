@@ -14,9 +14,9 @@ Item {
     property bool monochrome: Lattice.monochromeApps
 
     readonly property string name: root.iconName.length > 0 ? root.iconName : root.appId.length > 0 ? AppSearch.guessIcon(root.appId) : ""
-    readonly property bool given: root.name.startsWith("/") || root.name.includes("://")
-    readonly property string source: root.given ? root.name
-        : (root.name.length > 0 ? Quickshell.iconPath(root.name, true) : "") || Quickshell.iconPath("application-x-executable", true)
+    readonly property string source: root.name.startsWith("/")
+        ? Quickshell.iconPath(root.name, "application-x-executable")
+        : root.name.includes("://") ? root.name : AppSearch.resolveIcon(root.name)
     readonly property string initial: {
         const word = root.label.replace(/\.desktop$/, "").split(/[./\s-]/).filter(part => part.length > 0).pop() ?? ""
         return word.charAt(0).toUpperCase()
@@ -36,7 +36,7 @@ Item {
     }
     MultiEffect {
         anchors.fill: picture
-        visible: root.monochrome && root.source.length > 0
+        visible: root.monochrome && picture.status === Image.Ready
         source: picture
         saturation: -1
         colorization: 0.18

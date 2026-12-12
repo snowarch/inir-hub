@@ -21,7 +21,7 @@ Item {
     signal middleClicked()
 
     Layout.fillHeight: true
-    implicitWidth: Math.max(Lattice.barHeight - Lattice.space3, root.contentWidth + root.padding * 2)
+    implicitWidth: Math.max(Lattice.s(44), root.contentWidth + root.padding * 2)
     implicitHeight: Lattice.barHeight
     Accessible.role: Accessible.Button
     Accessible.name: root.tip
@@ -51,7 +51,7 @@ Item {
         id: face
         anchors.fill: parent
         opacity: root.held ? 0.72 : 1
-        scale: root.squeeze && root.held ? 0.86 : 1
+        scale: root.squeeze && root.held && Lattice.motion ? 0.84 : 1
         Behavior on opacity { NumberAnimation { duration: Lattice.quick } }
         Behavior on scale { NumberAnimation { duration: Lattice.quick; easing.type: Easing.OutCubic } }
     }

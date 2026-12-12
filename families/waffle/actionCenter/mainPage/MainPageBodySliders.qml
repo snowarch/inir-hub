@@ -12,7 +12,6 @@ import qs.modules.waffle.looks
 import qs.modules.waffle.actionCenter
 import qs.modules.waffle.actionCenter.volumeControl
 
-// Waffle Next sliders: thick rounded bars that fill with the accent, the icon riding inside and the value at the end.
 ColumnLayout {
     id: root
     property var screen: root.QsWindow.window?.screen
@@ -87,7 +86,7 @@ ColumnLayout {
                 id: volumeControlComp
                 VolumeControl {}
             }
-            iconName: "options"
+            iconName: "chevron-right"
             tip: Translation.tr("Volume mixer")
             onClicked: if (ActionCenterContext.stackView) ActionCenterContext.stackView.push(volumeControlComp)
         }
@@ -112,23 +111,6 @@ ColumnLayout {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: Lattice.space2
-            LText {
-                Layout.fillWidth: true
-                text: fill.label
-                strong: true
-                kind: "caption"
-                color: Lattice.textSecondary
-            }
-            LText {
-                kind: "caption"
-                tabular: true
-                text: String(Math.round(fill.value * 100)) + "%"
-                color: Lattice.textSecondary
-            }
-        }
-        RowLayout {
-            Layout.fillWidth: true
             spacing: Lattice.space3
 
             LButton {
@@ -148,6 +130,7 @@ ColumnLayout {
             WSlider {
                 id: slider
                 Layout.fillWidth: true
+                trackWidth: Lattice.s(4)
                 scrollable: true
                 stepSize: 0.01
                 Accessible.name: fill.label
@@ -161,11 +144,12 @@ ColumnLayout {
         id: round
         property string iconName
         property string tip
-        implicitWidth: Looks.dp(40)
-        implicitHeight: Looks.dp(40)
+        implicitWidth: Lattice.s(36)
+        implicitHeight: Lattice.s(36)
         padding: 0
         radius: Lattice.radiusControl
-        colBackground: Qt.alpha(Looks.colors.fg, Looks.dark ? 0.08 : 0.06)
+        colBackground: "transparent"
+        Accessible.name: tip
         colBackgroundHover: Qt.alpha(Looks.colors.fg, Looks.dark ? 0.12 : 0.1)
         colBackgroundActive: Qt.alpha(Looks.colors.fg, Looks.dark ? 0.16 : 0.14)
         contentItem: Item {

@@ -9,11 +9,12 @@ import qs.modules.waffle.looks
 
 BodyRectangle {
     id: root
+    color: "transparent"
     anchors.fill: parent
     // as tall as what it holds, up to the room the center gives it
     property real maxHeight: Looks.dp(560)
     readonly property real headerHeight: headerRow.implicitHeight + headerRow.Layout.topMargin + contentLayout.anchors.margins * 2
-    implicitHeight: Math.min(root.maxHeight, Math.max(Looks.dp(230), contentLayout.implicitHeight + contentLayout.anchors.margins * 2))
+    implicitHeight: Math.min(root.maxHeight, Math.max(Lattice.s(124), contentLayout.implicitHeight + contentLayout.anchors.margins * 2))
 
     readonly property int notificationCount: Notifications.list.length
     readonly property bool hasNotifications: notificationCount > 0
@@ -65,24 +66,15 @@ BodyRectangle {
                 Layout.fillWidth: true
             }
 
-            // Do Not Disturb toggle
-            SmallBorderedIconButton {
-                icon.name: Notifications.silent ? "alert-off" : "alert-snooze"
-                checked: Notifications.silent
+            LButton {
+                kind: "subtle"
+                icon: Notifications.silent ? "alert-off" : "alert"
+                tip: Notifications.silent ? Translation.tr("Do Not Disturb is on") : Translation.tr("Enable Do Not Disturb")
                 onClicked: Notifications.silent = !Notifications.silent
-
-                WToolTip {
-                    text: Notifications.silent 
-                        ? Translation.tr("Do Not Disturb is on") 
-                        : Translation.tr("Enable Do Not Disturb")
-                    visible: parent.hovered
-                }
             }
-
-            // Mark all as read / Clear all
-            SmallBorderedIconAndTextButton {
+            LButton {
                 visible: root.hasNotifications
-                iconVisible: false
+                kind: "subtle"
                 text: Translation.tr("Clear all")
                 onClicked: Notifications.discardAllNotifications()
             }
@@ -185,9 +177,12 @@ BodyRectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
             // the empty state's mascot and words need their room
-            implicitHeight: count > 0 ? contentHeight : Looks.dp(200)
+            implicitHeight: count > 0 ? contentHeight : (emptyMascot.active ? Lattice.s(180) : Lattice.s(76))
             clip: true
-            spacing: 4
+            spacing: Lattice.space2
+            Layout.leftMargin: Lattice.space2
+            Layout.rightMargin: Lattice.space2
+            Layout.bottomMargin: Lattice.space2
             cacheBuffer: 200
 
             // Smooth transitions
@@ -217,47 +212,44 @@ BodyRectangle {
                 notificationGroup: Notifications.groupsByAppName[modelData]
             }
 
-            // Empty state — also covers "search matched nothing"
-            Item {
-                visible: notificationListView.count === 0 && notificationListView.height >= emptyColumn.implicitHeight
-                anchors.fill: parent
+            // Reserve the illustration slot independently of image readiness. The
+            // parent's visibility must never depend on a hidden layout's size.
+            Column {
+                anchors.centerIn: parent
+                visible: notificationListView.count === 0
+                spacing: Lattice.space3
 
-                ColumnLayout {
-                    id: emptyColumn
-                    anchors.centerIn: parent
-                    spacing: 12
-
+                Item {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: Lattice.s(100)
+                    height: width
+                    visible: notificationListView.height >= height + emptyTitle.height + emptyHint.height + 2 * parent.spacing
                     MascotImage {
                         id: emptyMascot
-                        Layout.alignment: Qt.AlignHCenter
-                        Layout.preferredWidth: 128
-                        Layout.preferredHeight: 128
-                        visible: notificationListView.height >= Looks.dp(200)
+                        anchors.fill: parent
                         surface: "notifications"
                         fallbackSurface: "emptyStates"
                         pose: "cleanup-sweep-loop"
                     }
-
-                    FluentIcon {
-                        Layout.alignment: Qt.AlignHCenter
-                        visible: !emptyMascot.active && emptyMascot.visible
-                        icon: "alert"
-                        implicitSize: 48
+                    LIcon {
+                        anchors.centerIn: parent
+                        visible: !emptyMascot.active
+                        name: "alert"
+                        size: Lattice.s(32)
                     }
-
-                    WText {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: Translation.tr("No new notifications")
-                        font.pixelSize: Looks.font.pixelSize.large
-                        color: Looks.colors.subfg
-                    }
-
-                    WText {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: Translation.tr("You're all caught up!")
-                        font.pixelSize: Looks.font.pixelSize.normal
-                        color: Looks.colors.inactiveIcon
-                    }
+                }
+                LText {
+                    id: emptyTitle
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: Translation.tr("No new notifications")
+                    strong: true
+                    color: Lattice.textSecondary
+                }
+                LText {
+                    id: emptyHint
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: Translation.tr("You're all caught up!")
+                    color: Lattice.textTertiary
                 }
             }
         }

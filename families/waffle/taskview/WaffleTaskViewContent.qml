@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Brando Giuffrida
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Window placement adapted from vela-desktop/vela shell/qml/TaskView.qml (c010b92).
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
@@ -27,11 +30,11 @@ Item {
     readonly property real screenHeight: outputScreen?.height ?? 1080
 
     // Thumbnail sizing
-    readonly property real workspaceSpacing: Lattice.space9
-    readonly property real thumbnailWidth: Math.round(Math.min(screenWidth * 0.38, 600))
-    readonly property real thumbnailHeight: Math.round(thumbnailWidth * (screenHeight / screenWidth))
+    readonly property real workspaceSpacing: isCenteredMode ? Lattice.space5 : Lattice.space9
+    readonly property real thumbnailWidth: isCenteredMode ? Math.min(Lattice.s(208), Math.round(screenWidth * 0.3)) : Math.round(Math.min(screenWidth * 0.38, 600))
+    readonly property real thumbnailHeight: Math.round(thumbnailWidth * Math.min(isCenteredMode ? 0.75 : 2, screenHeight / screenWidth))
     readonly property real labelHeight: Lattice.controlHeight
-    readonly property real labelSpacing: Lattice.space4
+    readonly property real labelSpacing: isCenteredMode ? Lattice.space3 : Lattice.space4
     readonly property real hintsSpacing: Lattice.space9
     readonly property real dotsHeight: Lattice.space5
     readonly property real hintsHeight: Lattice.rowHeight
@@ -110,7 +113,7 @@ Item {
     }
 
     width: screenWidth
-    height: totalHeight
+    height: isCenteredMode ? Math.min(parent?.height ?? screenHeight, screenHeight) : totalHeight
 
     function switchToWorkspace(idx: int): void {
         const selected = cachedWorkspaces.find(w => w.idx === idx)
@@ -440,6 +443,15 @@ Item {
         }
     }
 
+    Rectangle {
+        id: strip
+        visible: root.isCenteredMode
+        width: parent.width
+        height: Math.max(Lattice.s(196), root.thumbnailHeight + root.labelHeight + Lattice.space8)
+        anchors.bottom: parent.bottom
+        color: Lattice.sheet
+    }
+
     Item {
         id: carouselContainer
         anchors.fill: parent
@@ -449,8 +461,11 @@ Item {
             id: contentContainer
             width: workspaceRow.width
             height: workspaceRow.height
-            y: 0
-            x: Math.round((root.screenWidth / 2) - (root.selectedSlot * (root.thumbnailWidth + root.workspaceSpacing)) - (root.thumbnailWidth / 2))
+            y: root.isCenteredMode ? strip.y + Math.round((strip.height - height) / 2) : 0
+            readonly property real centered: Math.round((root.screenWidth - root.thumbnailWidth) / 2
+                - root.selectedSlot * (root.thumbnailWidth + root.workspaceSpacing))
+            x: !root.isCenteredMode ? centered : width <= root.width ? Math.round((root.width - width) / 2)
+                : Math.max(root.width - width - Lattice.space5, Math.min(Lattice.space5, centered))
             
             Behavior on x {
                 NumberAnimation { 
@@ -491,12 +506,17 @@ Item {
                         
                         // Centered mode properties
                         viewMode: root.viewMode
-                        distanceFromSelected: Math.abs(index - root.selectedSlot)
-                        relativePosition: index - root.selectedSlot
+                        windowCount: root.previewCounts[index] ?? 0
 
                         onClicked: {
-                            if (index !== root.selectedSlot) {
-                                root.selectedSlot = index
+                            if (root.isCenteredMode) root.switchToWorkspace(modelData.idx)
+                            else root.selectedSlot = index
+                        }
+                        HoverHandler {
+                            enabled: root.isCenteredMode && !root.isDragging && !root.searchQuery.length
+                            onHoveredChanged: if (hovered) {
+                                root.selectedSlot = parent.workspaceIndex
+                                root.focusedWindowIndex = -1
                             }
                         }
                         onDragEntered: root.dragTargetWorkspace = modelData.idx
@@ -512,7 +532,7 @@ Item {
             // New workspace drop zone (appears at right edge when dragging)
             Item {
                 id: newWorkspaceZone
-                visible: root.isDragging
+                visible: root.isDragging && !root.isCenteredMode
                 anchors.left: workspaceRow.right
                 anchors.leftMargin: root.workspaceSpacing / 2
                 anchors.top: workspaceRow.top
@@ -569,18 +589,65 @@ Item {
 
             Item {
                 id: windowSpace
-                anchors.left: workspaceRow.left
-                anchors.top: workspaceRow.top
-                anchors.topMargin: root.labelHeight + root.labelSpacing
-                width: workspaceRow.width
-                height: root.thumbnailHeight
+                x: root.isCenteredMode ? Lattice.s(48) - contentContainer.x : 0
+                y: root.isCenteredMode ? Lattice.s(48) - contentContainer.y : root.labelHeight + root.labelSpacing
+                width: root.isCenteredMode ? root.width - Lattice.s(96) : workspaceRow.width
+                height: root.isCenteredMode ? strip.y - Lattice.s(72) : root.thumbnailHeight
                 z: 10
+                readonly property var items: root.searchQuery.length ? root.filteredWindowItems
+                    : root.isCenteredMode ? root.cachedWindowItems.filter(win => win.workspaceSlot === root.selectedSlot)
+                    : root.cachedWindowItems
+                readonly property int titleHeight: Lattice.s(36)
+                readonly property int gap: Lattice.space7
+                readonly property var placement: {
+                    if (!root.isCenteredMode) return []
+                    const items = windowSpace.items
+                    const aspect = items.map(w => Math.max(0.5, Math.min(2.6, w.tileWidth / Math.max(1, w.tileHeight))))
+                    const maxHeight = Lattice.s(340)
+                    for (let rows = 1; rows <= Math.max(1, items.length); ++rows) {
+                        const room = (height - gap * (rows - 1)) / rows - titleHeight
+                        let h = Math.max(1, Math.min(maxHeight, room))
+                        const lines = [[]]
+                        let w = 0
+                        for (let i = 0; i < items.length; ++i) {
+                            const iw = h * aspect[i]
+                            if (w > 0 && w + gap + iw > width) {
+                                lines.push([])
+                                w = 0
+                            }
+                            lines[lines.length - 1].push(i)
+                            w += (w > 0 ? gap : 0) + iw
+                        }
+                        if (lines.length <= rows || rows === items.length) {
+                            // A row too wide (a very wide window): it shrinks.
+                            let widest = 0
+                            for (const line of lines) {
+                                widest = Math.max(widest, line.reduce((s, i) => s + h * aspect[i], 0) + gap * (line.length - 1))
+                            }
+                            if (widest > width) h *= width / widest
+                            const totalHeight = lines.length * (h + titleHeight) + (lines.length - 1) * gap
+                            const out = []
+                            let y = (height - totalHeight) / 2
+                            for (const line of lines) {
+                                const lineWidth = line.reduce((s, i) => s + h * aspect[i], 0) + gap * (line.length - 1)
+                                let x = (width - lineWidth) / 2
+                                for (const i of line) {
+                                    out[i] = { x: x, y: y, width: h * aspect[i], height: h + titleHeight }
+                                    x += h * aspect[i] + gap
+                                }
+                                y += h + titleHeight + gap
+                            }
+                            return out
+                        }
+                    }
+                    return []
+                }
 
                 // Keyed by window: a refresh moves thumbnails instead of rebuilding them, so their live pictures keep
                 // their compositor sessions.
                 Repeater {
                     model: ScriptModel {
-                        values: root.searchQuery.length > 0 ? root.filteredWindowItems : root.cachedWindowItems
+                        values: windowSpace.items
                         objectProp: "id"
                     }
 
@@ -595,7 +662,7 @@ Item {
                         thumbnailWidth: root.thumbnailWidth
                         thumbnailHeight: root.thumbnailHeight
                         workspaceSpacing: root.workspaceSpacing
-                        steps: root.isCenteredMode ? Math.abs(modelData.workspaceSlot - root.selectedSlot) : 0
+                        placement: root.isCenteredMode ? windowSpace.placement[index] ?? null : null
                         screenWidth: root.screenWidth
                         
                         proportion: modelData.proportion ?? 1
@@ -668,9 +735,10 @@ Item {
     
     LSurface {
         id: searchBar
+        visible: !root.isCenteredMode || root.searchQuery.length > 0
         anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.topMargin: -Lattice.s(72)
+        anchors.topMargin: root.isCenteredMode ? Lattice.space2 : -Lattice.s(72)
         width: Lattice.s(360)
         height: Lattice.rowHeight
         level: "sheet"
@@ -714,7 +782,8 @@ Item {
 
     LSurface {
         id: hintsBar
-        anchors.bottom: dotsRow.top
+        visible: !root.isCenteredMode || (root.focusedWindowIndex >= 0 && !root.searchQuery.length)
+        anchors.bottom: root.isCenteredMode ? strip.top : dotsRow.top
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottomMargin: Lattice.space4
         width: hints.width + 2 * Lattice.space5
@@ -767,6 +836,7 @@ Item {
 
     Row {
         id: dotsRow
+        visible: !root.isCenteredMode
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: Lattice.space2

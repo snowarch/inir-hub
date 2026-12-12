@@ -14,8 +14,8 @@ import qs.modules.waffle.actionCenter.toggles
 Item {
     id: root
 
-    property int columns: 2
-    property int rows: 4
+    property int columns: 3
+    property int rows: 2
     property int currentPage: 0
     readonly property int itemsPerPage: columns * rows
     readonly property int pages: Math.ceil(toggles.length / itemsPerPage)
@@ -24,8 +24,8 @@ Item {
     property real padding: Looks.dp(16)
     property real reducedBottomPadding: Looks.dp(4)
     readonly property int shownRows: Math.max(1, Math.min(root.rows, Math.ceil(root.toggles.length / root.columns)))
-    readonly property real rowGap: Looks.dp(8)
-    readonly property real pageHeight: root.shownRows * Looks.dp(56) + (root.shownRows - 1) * root.rowGap
+    readonly property real rowGap: Lattice.space2
+    readonly property real pageHeight: root.shownRows * Lattice.s(82) + (root.shownRows - 1) * root.rowGap
     implicitHeight: root.pageHeight + root.padding * 2 - root.reducedBottomPadding
 
     function togglesInPage(index) {
@@ -46,6 +46,7 @@ Item {
         }
     }
 
+    onPagesChanged: if (currentPage >= pages) currentPage = Math.max(0, pages - 1)
     clip: true
     SwipeView {
         id: swipeView
@@ -77,7 +78,7 @@ Item {
                     anchors.top: parent.top
                     columns: root.columns
                     rowSpacing: root.rowGap
-                    columnSpacing: root.rowGap
+                    columnSpacing: Lattice.space3
 
                     Repeater {
                         model: ScriptModel {

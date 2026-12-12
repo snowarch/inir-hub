@@ -438,9 +438,9 @@ WSettingsPage {
             id: themeGrid
             Layout.fillWidth: true
             visible: colorThemeCard.filteredPresets.length > 0
-            columns: Math.max(2, Math.floor((width + columnSpacing) / (Lattice.s(172) + columnSpacing)))
-            columnSpacing: Lattice.space2
-            rowSpacing: Lattice.space2
+            columns: Math.max(1, Math.floor((width + columnSpacing) / (Lattice.s(208) + columnSpacing)))
+            columnSpacing: Lattice.space3
+            rowSpacing: Lattice.space3
             Repeater {
                 model: colorThemeCard.filteredPresets
                 WThemeTile {

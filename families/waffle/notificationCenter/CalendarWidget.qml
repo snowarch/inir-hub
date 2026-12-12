@@ -34,7 +34,8 @@ BodyRectangle {
 
     implicitHeight: collapsed ? 0 : calendarContent.implicitHeight
     Layout.preferredHeight: implicitHeight
-    implicitWidth: calendarContent.implicitWidth
+    implicitWidth: Lattice.s(358)
+    color: "transparent"
 
     clip: true
 
@@ -52,29 +53,42 @@ BodyRectangle {
         function onEventsUpdated() { root._externalTrigger++ }
     }
 
-    // Get merged event count for a specific date
-    function getEventCountForDate(date: var): int {
+    // Index the local calendar days once per data change. Limit long all-day
+    // spans to the visible six weeks, including the final day as CalendarSync does.
+    readonly property var dates: {
         root._eventsTrigger
         root._externalTrigger
-        if (!date) return 0
-        const localCount = Events.getEventsForDate(date).length
-        const externalCount = (CalendarSync.getEventsForDate(date) || []).length
-        return localCount + externalCount
-    }
-
-    // Get source colors for a date (for multi-dots)
-    function getSourceColorsForDate(date: var): var {
-        root._eventsTrigger
-        root._externalTrigger
-        if (!date) return []
-        const colors = []
-        const localEvents = Events.getEventsForDate(date)
-        if (localEvents.length > 0) colors.push(Looks.colors.accent)
-        const externalColors = CalendarSync.getSourceColorsForDate(date) || []
-        for (const c of externalColors) {
-            if (colors.indexOf(c) === -1) colors.push(c)
+        const result = []
+        for (const event of Events.list) {
+            if (!event.notified)
+                result.push({ first: midnight(event.dateTime), color: Lattice.accent })
         }
-        return colors
+        for (const event of CalendarSync.events)
+            result.push({ first: midnight(event.startDate), last: event.allDay && event.endDate ? midnight(event.endDate) : null,
+                color: event.sourceColor || Lattice.accent })
+        return result
+    }
+    function midnight(value: var): real {
+        const date = new Date(value)
+        return date.setHours(0, 0, 0, 0)
+    }
+    readonly property var markers: {
+        const first = calendarView.start
+        const last = new Date(first.getFullYear(), first.getMonth(), first.getDate() + 41).getTime()
+        const days = {}
+        for (const event of root.dates) {
+            const end = Math.min(last, event.last ?? event.first)
+            if (event.first > last || end < first.getTime()) continue
+            const cursor = new Date(Math.max(event.first, first.getTime()))
+            while (cursor.getTime() <= end) {
+                const key = cursor.getTime()
+                const colors = days[key] ?? []
+                if (colors.length < 3 && !colors.includes(event.color)) colors.push(event.color)
+                days[key] = colors
+                cursor.setDate(cursor.getDate() + 1)
+            }
+        }
+        return days
     }
 
     // Get events for the selected day
@@ -147,50 +161,15 @@ BodyRectangle {
             opacity: 1
             scale: 1
 
-            CalendarHeader {
-                Layout.topMargin: 10
+            LCalendar {
+                id: calendarView
                 Layout.fillWidth: true
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.leftMargin: 5
-                Layout.rightMargin: 5
-                spacing: 1
-
-                DayOfWeekRow {
-                    Layout.fillWidth: true
-                    locale: root.locale
-                    spacing: calendarView.buttonSpacing
-                    implicitHeight: calendarView.buttonSize
-                    delegate: Item {
-                        id: dayOfWeekItem
-                        required property var model
-                        implicitHeight: calendarView.buttonSize
-                        implicitWidth: calendarView.buttonSize
-
-                        WText {
-                            anchors.centerIn: parent
-                            text: {
-                                var result = dayOfWeekItem.model.shortName;
-                                if (Config.options?.waffles?.calendar?.force2CharDayOfWeek ?? false) result = result.substring(0,2);
-                                return result;
-                            }
-                            color: Looks.colors.subfg
-                            font.pixelSize: Looks.font.pixelSize.normal
-                        }
-                    }
-                }
-
-                CalendarView {
-                    id: calendarView
-                    locale: root.locale
-                    verticalPadding: 2
-                    buttonSize: 41
-                    buttonSpacing: 1
-                    Layout.fillWidth: true
-                    delegate: DayButton {}
-                }
+                Layout.leftMargin: Lattice.space5
+                Layout.rightMargin: Lattice.space5
+                locale: root.locale
+                markers: root.markers
+                pickedDay: root.selectedDate
+                onPicked: day => root.selectedDate = root.selectedDate && same(day, root.selectedDate) ? null : day
             }
 
             // Day detail — opacity + scale crossfade (WPageLoader pattern)
@@ -432,129 +411,6 @@ BodyRectangle {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-            }
-        }
-    }
-
-    component DayButton: WButton {
-        id: dayButton
-        required property var model
-        animateStateChanges: false
-        // today wears the accent; a day you pick wears a ring, so today stays findable
-        readonly property bool picked: root.selectedDate !== null && root.selectedDate.toDateString() === dayButton.buttonDate?.toDateString()
-        checked: model.today
-        enabled: hovered || calendarView.scrolling || checked || picked || model.month === calendarView.focusedMonth
-        implicitWidth: calendarView.buttonSize
-        implicitHeight: calendarView.buttonSize
-        radius: Looks.radius.large
-        border.width: dayButton.picked && !dayButton.checked ? 2 : 0
-        border.color: Looks.colors.accent
-
-        required property int index
-
-        // Calculate the actual date this button represents
-        readonly property var buttonDate: {
-            const focused = calendarView.focusedDate
-            if (!focused) return null
-            const year = focused.getFullYear()
-            const month = focused.getMonth()
-            // model.month is relative to focused month
-            let targetMonth = month + (model.month - calendarView.focusedMonth)
-            let targetYear = year
-            if (targetMonth < 0) { targetMonth += 12; targetYear-- }
-            if (targetMonth > 11) { targetMonth -= 12; targetYear++ }
-            return new Date(targetYear, targetMonth, model.day)
-        }
-        readonly property int eventCount: root.getEventCountForDate(buttonDate)
-        readonly property var sourceColors: root.getSourceColorsForDate(buttonDate)
-
-        onClicked: {
-            if (model.month !== calendarView.focusedMonth) return
-            // Toggle selection: click same day again to deselect
-            if (root.selectedDate !== null && root.selectedDate.toDateString() === dayButton.buttonDate?.toDateString()) {
-                root.selectedDate = null
-            } else {
-                root.selectedDate = dayButton.buttonDate
-            }
-        }
-
-        contentItem: Item {
-            WText {
-                anchors.centerIn: parent
-                anchors.verticalCenterOffset: dayButton.eventCount > 0 ? -2 : 0
-                text: dayButton.model.day
-                color: dayButton.fgColor
-                font.pixelSize: Looks.font.pixelSize.large
-                font.weight: dayButton.checked ? Looks.font.weight.strong : Looks.font.weight.regular
-            }
-
-            // Multi-colored event dots
-            Row {
-                visible: dayButton.eventCount > 0
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 4
-                spacing: 2
-
-                Repeater {
-                    model: dayButton.sourceColors.length > 0 ? dayButton.sourceColors.slice(0, 3) : (dayButton.eventCount > 0 ? [dayButton.checked ? Looks.colors.accentFg : Looks.colors.accent] : [])
-
-                    delegate: Rectangle {
-                        required property var modelData
-                        width: 4
-                        height: 4
-                        radius: 2
-                        color: modelData
-                    }
-                }
-            }
-        }
-    }
-
-    component CalendarHeader: RowLayout {
-        Layout.leftMargin: 8
-        Layout.rightMargin: 8
-        spacing: 8
-
-        WBorderlessButton {
-            Layout.fillWidth: true
-            implicitHeight: 34
-            contentItem: Item {
-                WText {
-                    anchors.fill: parent
-                    horizontalAlignment: Text.AlignLeft
-                    text: root.locale.toString(calendarView.focusedDate, "MMMM yyyy")
-                    font.pixelSize: Looks.font.pixelSize.large
-                    font.weight: Looks.font.weight.strong
-                }
-            }
-        }
-        ScrollMonthButton {
-            scrollDown: false
-        }
-        ScrollMonthButton {
-            scrollDown: true
-        }
-    }
-
-    component ScrollMonthButton: WBorderlessButton {
-        id: scrollMonthButton
-        required property bool scrollDown
-        Layout.alignment: Qt.AlignVCenter
-
-        onClicked: {
-            calendarView.scrollMonthsAndSnap(scrollDown ? 1 : -1);
-        }
-        implicitWidth: Looks.dp(30)
-        implicitHeight: Looks.dp(30)
-        radius: height / 2
-        padding: 0
-
-        contentItem: Item {
-            FluentIcon {
-                anchors.centerIn: parent
-                implicitSize: Looks.dp(12)
-                icon: scrollMonthButton.scrollDown ? "chevron-down" : "chevron-up"
             }
         }
     }

@@ -54,6 +54,7 @@ WSettingsRow {
                 WText {
                     anchors.fill: parent
                     verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
                     text: root.placeholderText
                     color: Looks.colors.subfg
                     font.pixelSize: fieldInput.font.pixelSize

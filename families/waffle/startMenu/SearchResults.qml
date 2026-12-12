@@ -13,6 +13,7 @@ RowLayout {
 
     property int maxResultsPerCategory: 4
     property int resultLimit: 20
+    readonly property int resultCount: resultList.count
     property StartMenuContext context
     property int currentIndex: context.currentIndex
     readonly property int searchIconSize: Config.options?.waffles?.bar?.searchIconSize ?? 24
@@ -30,6 +31,24 @@ RowLayout {
         target: root.context
         function onAccepted() {
             resultList.currentItem?.execute();
+        }
+    }
+
+    LContextMenu {
+        id: actions
+        namespace: "waffle-search-actions"
+        function showFor(row: Item): void {
+            const entry = row.entry
+            const options = [{ label: entry.verb || Translation.tr("Open"), run: () => row.execute() }]
+            if (entry.type === Translation.tr("App") && entry.id) {
+                const pinned = Config.options?.apps?.pinned?.includes(entry.id)
+                options.push({ label: pinned ? Translation.tr("Unpin from taskbar") : Translation.tr("Pin to taskbar"),
+                    icon: pinned ? "pin-off" : "pin", run: () => TaskbarApps.togglePin(entry.id) })
+            }
+            for (const action of entry.actions ?? [])
+                options.push({ label: action.name, run: () => action.execute() })
+            rows = options
+            popupFrom(row)
         }
     }
 
@@ -118,13 +137,24 @@ RowLayout {
             }
             return categorizedResults;
         }
-        onModelChanged: root.focusFirstItem()
+        onModelChanged: {
+            actions.close()
+            root.focusFirstItem()
+        }
+        LText {
+            anchors.centerIn: parent
+            visible: resultList.count === 0
+            text: Translation.tr("No results")
+            color: Lattice.textSecondary
+        }
 
         delegate: SearchResultRow {
+            id: resultRow
             required property int index
             required property var modelData
             entry: modelData
-            firstEntry: index === 0
+            onContextRequested: actions.showFor(resultRow)
+            Accessible.selected: ListView.isCurrentItem
             width: (ListView.view?.width ?? 0) - Lattice.space3
         }
     }
@@ -136,7 +166,7 @@ RowLayout {
         readonly property string appId: preview.app ? (preview.entry?.id ?? "") : ""
         readonly property bool pinned: preview.app && (Config.options?.apps?.pinned?.includes(preview.appId) ?? false)
         level: "layer"
-        visible: root.width >= Lattice.s(480)
+        visible: root.width >= Lattice.s(640) && !!entry
         Layout.fillHeight: true
         Layout.preferredWidth: Lattice.s(260)
 

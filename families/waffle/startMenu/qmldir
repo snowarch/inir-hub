@@ -10,3 +10,5 @@ SearchResults 1.0 SearchResults.qml
 AllAppsContent 1.0 AllAppsContent.qml
 TagStrip 1.0 TagStrip.qml
 SearchResultRow 1.0 SearchResultRow.qml
+Alphabet 1.0 Alphabet.qml
+StartFooter 1.0 StartFooter.qml

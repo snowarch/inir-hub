@@ -7,6 +7,7 @@ Item {
     property string value: ""
     property string placeholder: ""
     property string glyph: ""
+    property bool rounded: false
     property bool clearable: false
     property bool secret: false
     property bool monospace: false
@@ -33,13 +34,14 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: Lattice.radiusControl
+        radius: root.rounded ? height / 2 : Lattice.radiusControl
         color: !root.enabled ? Lattice.fillDisabled : input.activeFocus ? Lattice.input : root.hovered ? Lattice.fillHover : Lattice.fill
         border.width: 1
-        border.color: Lattice.strokeControl
+        border.color: root.rounded && input.activeFocus ? Lattice.accent : Lattice.strokeControl
         clip: true
 
         Rectangle {
+            visible: !root.rounded
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
@@ -61,9 +63,9 @@ Item {
     TextInput {
         id: input
         anchors.left: lead.visible ? lead.right : parent.left
-        anchors.leftMargin: lead.visible ? Lattice.space3 : Lattice.space4
+        anchors.leftMargin: lead.visible ? Lattice.space3 : root.rounded ? Lattice.s(18) : Lattice.space4
         anchors.right: wipe.visible ? wipe.left : parent.right
-        anchors.rightMargin: wipe.visible ? Lattice.space2 : Lattice.space4
+        anchors.rightMargin: wipe.visible ? Lattice.space2 : root.rounded ? Lattice.s(18) : Lattice.space4
         anchors.verticalCenter: parent.verticalCenter
         text: root.value
         color: Lattice.text

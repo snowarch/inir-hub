@@ -124,9 +124,9 @@ Singleton {
 
     readonly property int radiusIndicator: root.s(2)
     readonly property int radiusSmall: root.s(4)
-    readonly property int radiusControl: root.s(root.liquid ? 12 : 6)
-    readonly property int radiusCard: root.s(root.liquid ? 16 : 8)
-    readonly property int radiusPanel: root.s(root.liquid ? 22 : 12)
+    readonly property int radiusControl: root.s(root.liquid ? 12 : 4)
+    readonly property int radiusCard: root.s(root.liquid ? 16 : 6)
+    readonly property int radiusPanel: root.s(root.liquid ? 22 : 8)
 
     readonly property int controlHeight: root.s(32)
     readonly property int rowHeight: root.s(40)

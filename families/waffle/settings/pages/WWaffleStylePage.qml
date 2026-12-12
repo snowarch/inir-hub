@@ -301,7 +301,7 @@ WSettingsPage {
 
         WSettingsSwitch {
             label: Translation.tr("Show labels")
-            icon: "text"
+            icon: "text-font"
             checked: Config.options?.waffles?.startMenu?.showLabels ?? true
             onToggled: value => Config.setNestedValue("waffles.startMenu.showLabels", value)
         }

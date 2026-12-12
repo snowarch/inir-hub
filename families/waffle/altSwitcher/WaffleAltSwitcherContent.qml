@@ -49,7 +49,8 @@ Item {
     property int thumbnailWidth: getThumbnailWidth()
     property int thumbnailHeight: getThumbnailHeight()
 
-    property int columns: Math.min(5, Math.max(1, itemSnapshot?.length ?? 1))
+    property int columns: Math.max(1, Math.min(5, itemSnapshot?.length ?? 1,
+        Math.floor((_effectiveAvailableWidth - Lattice.s(88)) / (thumbnailWidth + Lattice.space8))))
 
     // Update properties when config changes
     Connections {
@@ -149,11 +150,11 @@ Item {
         id: thumbnailsPreset
         WPane {
             followWindow: true
-            radius: Looks.radius.xLarge
+            radius: Lattice.radiusPanel
             contentItem: Grid {
                 columns: root.columns
-                spacing: Looks.dp(6)
-                padding: Looks.dp(10)
+                spacing: Lattice.space3
+                padding: Lattice.space5
                 Repeater {
                     model: ScriptModel { values: root.itemSnapshot }
                     WaffleAltSwitcherThumbnail {

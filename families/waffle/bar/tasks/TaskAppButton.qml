@@ -136,8 +136,9 @@ BarButton {
 
     Row {
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: Lattice.space2 + 1
+        anchors.bottom: Lattice.barBottom ? parent.bottom : undefined
+        anchors.top: Lattice.barBottom ? undefined : parent.top
+        anchors.margins: Lattice.s(6)
         spacing: Lattice.space1
         visible: root.hasWindows || root.minimizedCount > 0
 

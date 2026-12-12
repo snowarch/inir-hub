@@ -6,6 +6,7 @@ Item {
     id: root
 
     property real size: Lattice.s(32)
+    property string accountName: ""
     property int index: 0
     readonly property bool hasPicture: picture.status === Image.Ready
     readonly property string primary: Directories.userAvatarSourcePrimary
@@ -17,7 +18,7 @@ Item {
     ClippingRectangle {
         anchors.fill: parent
         radius: width / 2
-        color: Lattice.layer
+        color: root.accountName && !root.hasPicture ? Lattice.accent : Lattice.layer
         border.width: 1
         border.color: Lattice.strokeCard
 
@@ -37,9 +38,17 @@ Item {
                     root.index += 1
             }
         }
+        LText {
+            anchors.centerIn: parent
+            visible: !root.hasPicture && root.accountName.length > 0
+            text: root.accountName.charAt(0).toUpperCase()
+            color: Lattice.accentInk
+            font.pixelSize: Math.round(root.size * 26 / 64)
+            strong: true
+        }
         LIcon {
             anchors.centerIn: parent
-            visible: !root.hasPicture
+            visible: !root.hasPicture && !root.accountName
             name: "person"
             filled: true
             size: Math.round(root.size * 0.5)

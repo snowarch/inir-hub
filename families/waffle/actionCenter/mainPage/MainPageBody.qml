@@ -11,7 +11,8 @@ import qs.modules.waffle.actionCenter
 // One sheet: the quick settings, then the bars. Screen Time moved to the footer, by the battery.
 BodyRectangle {
     id: root
-    implicitWidth: Looks.dp(388)
+    implicitWidth: Lattice.s(358)
+    color: "transparent"
     implicitHeight: contentLayout.implicitHeight
 
     ColumnLayout {

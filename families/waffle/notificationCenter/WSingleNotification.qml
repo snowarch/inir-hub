@@ -17,6 +17,7 @@ MouseArea {
 
     required property var notification
     property bool expanded: false
+    property string appIcon: ""
     property string groupExpandControlMessage: ""
     readonly property bool isPopup: root.notification
         ? (root.notification.popup ?? false)
@@ -73,8 +74,8 @@ MouseArea {
         width: parent.width
         // a soft card on the sheet in the center; a popup keeps its own surface
         color: root.isPopup ? Looks.colors.bg0 : Qt.alpha(Looks.colors.fg, Looks.dark ? 0.05 : 0.035)
-        radius: Looks.radius.large
-        property real padding: Looks.dp(12)
+        radius: root.isPopup ? Lattice.radiusPanel : Lattice.radiusControl
+        property real padding: root.isPopup ? Lattice.s(14) : Lattice.space3
         implicitHeight: notificationContent.implicitHeight + padding * 2
         implicitWidth: notificationContent.implicitWidth + padding * 2
         border.width: 1
@@ -105,20 +106,22 @@ MouseArea {
             anchors.margins: contentItem.padding
             spacing: Looks.dp(12)
 
-            // Header
-            SingleNotificationHeader {
-                Layout.fillWidth: true
-            }
-
             // Content
             Item {
                 id: actualContent
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                property real spacing: Looks.dp(16)
-                implicitHeight: Math.max(contentColumn.implicitHeight, imageLoader.height)
+                property real spacing: Lattice.space4
+                implicitHeight: Math.max(contentColumn.implicitHeight, imageLoader.height, appPicture.height)
                 implicitWidth: contentColumn.implicitWidth
 
+                WNotificationAppIcon {
+                    id: appPicture
+                    visible: !imageLoader.active
+                    implicitSize: Lattice.s(28)
+                    anchors.verticalCenter: parent.verticalCenter
+                    icon: root.appIcon
+                }
                 Loader {
                     id: imageLoader
                     anchors {
@@ -144,15 +147,16 @@ MouseArea {
                         left: parent.left
                         right: parent.right
                     }
-                    spacing: 3
+                    anchors.leftMargin: (imageLoader.active ? imageLoader.width : appPicture.width) + actualContent.spacing
+                    spacing: Lattice.space1
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Lattice.space2
+                        SummaryText { id: summaryText; Layout.minimumWidth: 0 }
+                        SingleNotificationHeader {}
+                    }
+                    BodyText {}
 
-                    SummaryText {
-                        id: summaryText
-                        Layout.leftMargin: imageLoader.active ? imageLoader.width + actualContent.spacing : 0
-                    }
-                    BodyText {
-                        Layout.leftMargin: imageLoader.active ? imageLoader.width + actualContent.spacing : 0
-                    }
                 }
             }
 
@@ -175,15 +179,11 @@ MouseArea {
             Layout.topMargin: -2
         }
 
-        Item {
-            Layout.fillWidth: true
-        }
-
         // Copy button
         NotificationHeaderButton {
             id: copyHeaderBtn
             Layout.rightMargin: 2
-            opacity: root.containsMouse ? 1 : 0
+            visible: root.containsMouse
             icon.name: copyHeaderBtn.copied ? "checkmark" : "copy"
             implicitSize: 12
             property bool copied: false
@@ -225,7 +225,7 @@ MouseArea {
         NotificationHeaderButton {
             id: dismissHeaderBtn
             Layout.rightMargin: 4
-            opacity: (root.containsMouse || root.isPopup) ? 1 : 0
+            visible: root.containsMouse || root.isPopup
             icon.name: "dismiss"
             implicitSize: root.isPopup ? 14 : 12
             onClicked: root.dismiss()

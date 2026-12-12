@@ -34,7 +34,6 @@ WaffleShared 1.0 WaffleShared.qml
 AcrylicButton 1.0 AcrylicButton.qml
 AcrylicRectangle 1.0 AcrylicRectangle.qml
 BodyRectangle 1.0 BodyRectangle.qml
-CalendarView 1.0 CalendarView.qml
 CloseButton 1.0 CloseButton.qml
 FluentIcon 1.0 FluentIcon.qml
 FooterMoreButton 1.0 FooterMoreButton.qml
@@ -49,7 +48,6 @@ WBorderlessButton 1.0 WBorderlessButton.qml
 WButton 1.0 WButton.qml
 WChoiceButton 1.0 WChoiceButton.qml
 WComboBox 1.0 WComboBox.qml
-WeekRow 1.0 WeekRow.qml
 WFocusVisual 1.0 WFocusVisual.qml
 WIndeterminateProgressBar 1.0 WIndeterminateProgressBar.qml
 WListView 1.0 WListView.qml

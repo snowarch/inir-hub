@@ -20,14 +20,10 @@ Item {
 
     property bool isEmpty: false  // True if workspace has no windows (but not the "new desktop" placeholder)
     
-    // Centered mode properties
     property string viewMode: "carousel"
-    property int distanceFromSelected: 0
-    property int relativePosition: 0
+    property int windowCount: 0
     readonly property bool isCenteredMode: viewMode === "centered"
-    readonly property real coverflowScale: isCenteredMode ? Math.max(0.7, 1 - distanceFromSelected * 0.15) : 1
-    readonly property real coverflowOpacity: isCenteredMode ? Math.max(0.4, 1 - distanceFromSelected * 0.3) : 1
-    
+
     signal clicked()
     signal dragEntered()
     signal closeRequested()
@@ -44,33 +40,7 @@ Item {
     implicitWidth: thumbnailWidth
     implicitHeight: thumbnailHeight + labelHeight + labelSpacing
     
-    // Z-index: selected on top in centered mode
-    z: isCenteredMode ? (100 - distanceFromSelected) : 0
-    
-    // Scale transform for centered mode
-    transform: [
-        Translate { id: entryTranslate; y: 20 },
-        Scale {
-            origin.x: root.thumbnailWidth / 2
-            origin.y: root.labelHeight + root.labelSpacing + root.thumbnailHeight / 2
-            xScale: root.coverflowScale
-            yScale: root.coverflowScale
-            Behavior on xScale {
-                NumberAnimation {
-                    duration: Lattice.slow
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Lattice.decelerate
-                }
-            }
-            Behavior on yScale {
-                NumberAnimation {
-                    duration: Lattice.slow
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Lattice.decelerate
-                }
-            }
-        }
-    ]
+    transform: Translate { id: entryTranslate; y: 20 }
 
     // Entry animation - respects GameMode
     opacity: 0
@@ -127,18 +97,17 @@ Item {
     signal workspaceRenamed(int wsIdx, string newName)
 
     Item {
-        anchors.bottom: desk.top
-        anchors.bottomMargin: root.labelSpacing
+        anchors.bottom: root.isCenteredMode ? parent.bottom : desk.top
+        anchors.bottomMargin: root.isCenteredMode ? 0 : root.labelSpacing
         anchors.horizontalCenter: parent.horizontalCenter
         width: root.isEditing ? Lattice.s(220) : Math.min(root.thumbnailWidth, name.implicitWidth + 2 * Lattice.space4)
         height: root.labelHeight
-        opacity: !root.isCenteredMode ? root.coverflowOpacity : root.isSelected ? 1 : 0
-        visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: Lattice.brisk; easing.type: Easing.OutCubic } }
 
         LSurface {
             anchors.fill: parent
             level: "sheet"
+            visible: !root.isCenteredMode
             elevation: 0
             radius: Lattice.radiusControl
         }
@@ -152,7 +121,7 @@ Item {
             elide: Text.ElideRight
         }
         Rectangle {
-            visible: root.isActive && !root.isEditing
+            visible: !root.isCenteredMode && root.isActive && !root.isEditing
             anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom }
             width: Lattice.s(16)
             height: Lattice.s(3)
@@ -189,10 +158,10 @@ Item {
     Item {
         id: desk
         anchors.bottom: parent.bottom
+        anchors.bottomMargin: root.isCenteredMode ? root.labelHeight + root.labelSpacing : 0
         anchors.horizontalCenter: parent.horizontalCenter
         width: root.thumbnailWidth
         height: root.thumbnailHeight
-        opacity: root.coverflowOpacity
         Behavior on opacity { NumberAnimation { duration: Lattice.brisk; easing.type: Easing.OutCubic } }
 
         HoverHandler { id: over }
@@ -205,7 +174,7 @@ Item {
         }
         ClippingRectangle {
             anchors.fill: parent
-            anchors.margins: 1
+            anchors.margins: root.isCenteredMode ? Lattice.s(3) : 1
             radius: Lattice.radiusPanel - 1
             color: "transparent"
 
@@ -227,6 +196,22 @@ Item {
                 Behavior on color { ColorAnimation { duration: Lattice.brisk } }
             }
         }
+        Row {
+            visible: root.isCenteredMode && !root.isLastEmpty
+            anchors.left: parent.left
+            anchors.bottom: parent.bottom
+            anchors.margins: Lattice.space3
+            spacing: Lattice.space2
+            Repeater {
+                model: Math.min(6, root.windowCount)
+                Rectangle {
+                    width: Lattice.s(14)
+                    height: Lattice.s(10)
+                    radius: Lattice.radiusIndicator
+                    color: Lattice.textSecondary
+                }
+            }
+        }
         Column {
             visible: root.isLastEmpty
             anchors.centerIn: parent
@@ -237,12 +222,14 @@ Item {
                 size: Lattice.s(28)
                 color: over.hovered ? Lattice.accentText : Lattice.textSecondary
             }
-            LText {
-                visible: root.isCenteredMode && !root.isSelected
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: root.workspaceName
-                color: Lattice.textSecondary
-            }
+        }
+        Rectangle {
+            anchors.fill: parent
+            visible: root.isCenteredMode && (root.isSelected || root.isDragTarget || over.hovered)
+            color: "transparent"
+            radius: Lattice.radiusPanel
+            border.color: root.isSelected || root.isDragTarget ? Lattice.accent : Lattice.strokeSurface
+            border.width: root.isSelected || root.isDragTarget ? 2 : 1
         }
         MouseArea {
             anchors.fill: parent

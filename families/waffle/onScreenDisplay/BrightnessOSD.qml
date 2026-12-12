@@ -13,6 +13,9 @@ OSDValue {
     value: brightnessMonitor?.brightness ?? 0
     showNumber: true
 
+    adjustable: brightnessMonitor?.ready ?? false
+    onSetLevel: level => brightnessMonitor?.setBrightness(level)
+
     Connections {
         target: Brightness
         function onBrightnessChanged() {

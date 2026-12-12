@@ -8,13 +8,18 @@ LButton {
     id: root
 
     property var entry
-    property bool firstEntry: false
     readonly property int iconSize: Config.options?.waffles?.bar?.searchIconSize ?? 24
-    readonly property int glyphSize: root.firstEntry ? Math.round(root.iconSize * 1.5) : root.iconSize
+    readonly property int glyphSize: Lattice.s(Math.round(root.iconSize * 4 / 3))
 
     kind: "subtle"
     square: false
-    implicitHeight: Math.max(Lattice.rowHeight, Math.max(root.glyphSize, words.implicitHeight) + (root.firstEntry ? Lattice.space4 : Lattice.space3) * 2)
+    readonly property string subtitle: {
+        const detail = root.entry?.comment || root.entry?.genericName || ""
+        return detail === root.entry?.name ? "" : detail
+    }
+    implicitHeight: Math.max(Lattice.s(root.subtitle ? 56 : 48), Math.max(root.glyphSize, words.implicitHeight) + Lattice.space3)
+    Accessible.role: Accessible.ListItem
+    Accessible.description: root.subtitle
     Accessible.name: root.entry?.name ?? ""
     onClicked: root.execute()
 
@@ -42,14 +47,14 @@ LButton {
             LText {
                 Layout.fillWidth: true
                 text: root.entry?.name ?? ""
-                kind: root.firstEntry ? "bodyLarge" : "body"
+                kind: "body"
                 wrapMode: Text.Wrap
                 maximumLineCount: 2
             }
             LText {
                 Layout.fillWidth: true
-                visible: root.firstEntry
-                text: root.entry?.type ?? ""
+                visible: root.subtitle.length > 0
+                text: root.subtitle
                 kind: "caption"
                 color: Lattice.textSecondary
             }

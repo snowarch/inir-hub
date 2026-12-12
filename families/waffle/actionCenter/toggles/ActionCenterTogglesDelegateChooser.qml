@@ -44,7 +44,6 @@ DelegateChooser {
         roleValue: "bluetooth"
         ActionCenterToggleButton {
             toggleModel: BluetoothToggle {}
-            name: toggleModel.statusText
             icon: WIcons.bluetoothIcon ?? "bluetooth"
             menu: Component {
                 BluetoothControl {}
@@ -133,7 +132,7 @@ DelegateChooser {
         roleValue: "network"
         ActionCenterToggleButton {
             toggleModel: NetworkToggle {}
-            name: toggleModel.statusText
+            name: toggleModel.statusText.length < 15 ? toggleModel.statusText : toggleModel.name
             icon: WIcons.internetIcon ?? "wifi-1"
             menu: Component {
                 WifiControl {}

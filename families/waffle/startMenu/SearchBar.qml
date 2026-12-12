@@ -32,10 +32,10 @@ Item {
         id: field
         x: root.horizontalPadding
         width: root.width - root.horizontalPadding * 2
-        height: Lattice.rowHeight
+        height: Lattice.s(38)
         anchors.verticalCenter: parent.verticalCenter
         focus: true
-        glyph: "search"
+        rounded: true
         placeholder: Translation.tr("Search for apps")
         value: LauncherSearch.query
         onEdited: text => LauncherSearch.query = text

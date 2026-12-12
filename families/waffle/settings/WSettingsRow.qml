@@ -107,7 +107,7 @@ Item {
         highlightAnim.start();
     }
     
-    Component.onCompleted: Qt.callLater(root._registerForSearch)
+    Component.onCompleted: root._registerForSearch()
 
     function _registerForSearch(): void {
         if (!enableSettingsSearch) return;

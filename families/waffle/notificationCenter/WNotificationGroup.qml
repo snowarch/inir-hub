@@ -87,8 +87,8 @@ Item {
             Layout.fillWidth: true
             Layout.leftMargin: Looks.dp(11)
             Layout.rightMargin: Looks.dp(11)
-            Layout.topMargin: Looks.dp(11)
-            Layout.bottomMargin: Looks.dp(11)
+            Layout.topMargin: Lattice.space2
+            Layout.bottomMargin: 0
         }
 
         ListView {
@@ -127,6 +127,7 @@ Item {
                 required property var modelData
                 width: ListView.view.width
                 notification: modelData
+                appIcon: root.notificationGroup?.appIcon ?? ""
                 groupExpandControlMessage: {
                     if (root.notificationCount <= 1) return "";
                     const displayedCount = Math.min(root.notificationCount, 5);
@@ -160,10 +161,6 @@ Item {
             anchors.fill: parent
             spacing: 8
 
-            WNotificationAppIcon {
-                Layout.alignment: Qt.AlignVCenter
-                icon: root.notificationGroup?.appIcon ?? ""
-            }
 
             // Critical indicator
             Rectangle {

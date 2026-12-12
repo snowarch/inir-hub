@@ -180,7 +180,7 @@ Item {
     WPane {
         id: pane
         anchors.centerIn: parent
-        radius: Looks.radius.large
+        radius: Lattice.radiusPanel
         screenX: (Quickshell.screens[0]?.width ?? 1920) / 2 - pane.width / 2
         screenY: (Quickshell.screens[0]?.height ?? 1080) / 2 - pane.height / 2
         screenWidth: Quickshell.screens[0]?.width ?? 1920
@@ -192,8 +192,8 @@ Item {
             // Header with search
             FooterRectangle {
                 Layout.fillWidth: true
-                implicitHeight: Looks.dp(60)
-                color: Looks.colors.bgPanelFooter
+                implicitHeight: Lattice.s(52)
+                color: "transparent"
 
                 RowLayout {
                     anchors.fill: parent
@@ -201,21 +201,9 @@ Item {
                     anchors.rightMargin: 12
                     spacing: 12
 
-                    // the clipboard on an accent tile, as each Waffle panel leads with its own
-                    Rectangle {
-                        implicitWidth: Looks.dp(32)
-                        implicitHeight: Looks.dp(32)
-                        radius: Looks.radius.medium
-                        color: Looks.colors.accent
-                        FluentIcon {
-                            anchors.centerIn: parent
-                            icon: "copy"
-                            implicitSize: Looks.dp(17)
-                            color: Looks.colors.accentFg
-                        }
-                    }
-
                     WText {
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
                         text: Translation.tr("Clipboard history")
                         font.pixelSize: Looks.font.pixelSize.larger
                         font.weight: Looks.font.weight.strong
@@ -237,8 +225,6 @@ Item {
                             font.weight: Looks.font.weight.strong
                         }
                     }
-
-                    Item { Layout.fillWidth: true }
 
                     WPanelIconButton {
                         visible: !root.showClearConfirmation && root.totalCount > 0
@@ -289,7 +275,7 @@ Item {
             FooterRectangle {
                 Layout.fillWidth: true
                 implicitHeight: 48
-                color: Looks.colors.bgPanelFooter
+                color: "transparent"
 
                 Rectangle {
                     anchors.fill: parent
@@ -368,8 +354,10 @@ Item {
             // Clipboard list
             BodyRectangle {
                 Layout.fillWidth: true
-                implicitWidth: 450
-                implicitHeight: 450
+                color: "transparent"
+                implicitWidth: Lattice.s(358)
+                implicitHeight: Math.max(Lattice.s(128), Math.min(Lattice.s(420), pane.screenHeight - Lattice.s(260),
+                    root.totalCount ? clipboardList.contentHeight + Lattice.space8 : Lattice.s(200)))
 
                 ListView {
                     id: clipboardList
@@ -384,7 +372,7 @@ Item {
 
                     highlight: Rectangle {
                         color: "transparent"
-                        radius: Looks.radius.large
+                        radius: Lattice.radiusPanel
                         border.width: 1
                         border.color: Qt.alpha(Looks.colors.accent, 0.6)
                     }
@@ -483,19 +471,20 @@ Item {
             // Footer with keyboard hints
             FooterRectangle {
                 Layout.fillWidth: true
-                implicitHeight: 36
+                implicitHeight: Lattice.s(60)
 
-                RowLayout {
+                GridLayout {
+                    columns: 3
+                    rowSpacing: 0
+                    columnSpacing: Lattice.space2
                     anchors.fill: parent
                     anchors.leftMargin: Looks.dp(16)
                     anchors.rightMargin: Looks.dp(16)
-                    spacing: Looks.dp(14)
 
                     Hint { keyLabel: "↑↓"; label: Translation.tr("Navigate") }
                     Hint { keyLabel: "Enter"; label: Translation.tr("Paste") }
                     Hint { keyLabel: "Del"; label: Translation.tr("Delete") }
                     Hint { keyLabel: "Ctrl+P"; label: Translation.tr("Pin") }
-                    Item { Layout.fillWidth: true }
                     Hint { keyLabel: "Esc"; label: Translation.tr("Close") }
                 }
             }

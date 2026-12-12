@@ -13,6 +13,9 @@ ColumnLayout {
     id: root
     signal back()
 
+    property bool embedded: false
+    property Component pinnedHeader: null
+    readonly property bool pastPins: compact.headerItem && compact.contentY >= compact.headerItem.y + compact.headerItem.height - Lattice.s(40)
     property bool jumping: false
     property var menuEntry: null
 
@@ -78,6 +81,7 @@ ColumnLayout {
     spacing: Lattice.space4
 
     RowLayout {
+        visible: !root.embedded
         Layout.fillWidth: true
         Layout.leftMargin: Lattice.space7
         Layout.rightMargin: Lattice.space7
@@ -104,12 +108,88 @@ ColumnLayout {
     Item {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        Layout.leftMargin: Lattice.space5
-        Layout.rightMargin: Lattice.space3
-        Layout.bottomMargin: Lattice.space5
+        Layout.leftMargin: root.embedded ? 0 : Lattice.space5
+        Layout.rightMargin: root.embedded ? 0 : Lattice.space3
+        Layout.bottomMargin: root.embedded ? 0 : Lattice.space5
+
+        ListView {
+            id: compact
+            header: root.pinnedHeader
+            highlightFollowsCurrentItem: false
+            Connections {
+                target: compact.headerItem
+                function onHeightChanged() {
+                    if (!compact.moving && compact.currentIndex <= 0) compact.positionViewAtBeginning()
+                }
+            }
+            anchors.fill: parent
+            anchors.rightMargin: Lattice.space7
+            visible: root.embedded
+            clip: true
+            reuseItems: true
+            boundsBehavior: Flickable.StopAtBounds
+            model: root.embedded ? root.groupedApps.reduce((apps, group) => apps.concat(group.apps), []) : []
+            ScrollBar.vertical: LScrollBar {}
+            delegate: LButton {
+                id: row
+                required property var modelData
+                required property int index
+                readonly property string letter: root.letterOf(row.modelData.name)
+                width: compact.width - Lattice.space3
+                height: Lattice.s(48)
+                kind: "subtle"
+                tip: row.modelData.name
+                activeFocusOnTab: activeFocus || row.index === compact.currentIndex
+                onActiveFocusChanged: if (activeFocus) compact.currentIndex = row.index
+                onClicked: root.launch(row.modelData)
+                onContextRequested: {
+                    root.menuEntry = row.modelData
+                    appMenu.popupFrom(row)
+                }
+                RowLayout {
+                    anchors.fill: parent
+                    spacing: Lattice.space4
+                    LText {
+                        Layout.preferredWidth: Lattice.s(28)
+                        text: row.index === 0 || row.letter !== root.letterOf(compact.model[row.index - 1]?.name) ? row.letter : ""
+                        horizontalAlignment: Text.AlignHCenter
+                        color: Lattice.textSecondary
+                        kind: "caption"
+                    }
+                    LAppIcon {
+                        appId: row.modelData.id ?? ""
+                        iconName: row.modelData.icon ?? ""
+                        label: row.tip
+                        size: Lattice.s(32)
+                    }
+                    LText { Layout.fillWidth: true; text: row.tip }
+                }
+            }
+        }
+        Alphabet {
+            id: letters
+            visible: root.embedded
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: Lattice.space7
+            letters: root.embedded ? root.usedLetters.map(letter => ({ letter })) : []
+            clickAgain: false
+            current: compact.currentItem?.letter ?? ""
+            onChosen: letter => {
+                const index = compact.model.findIndex(app => root.letterOf(app.name) === letter)
+                if (index < 0) return
+                compact.currentIndex = index
+                compact.positionViewAtIndex(index, ListView.Beginning)
+                compact.currentItem?.forceActiveFocus()
+            }
+            onScrollRequested: delta => compact.contentY = Math.max(compact.originY - (compact.headerItem?.height ?? 0),
+                Math.min(compact.originY + compact.contentHeight - compact.height, compact.contentY - delta))
+        }
 
         Flickable {
             id: appsFlickable
+            visible: !root.embedded
             anchors.fill: parent
             contentHeight: appsColumn.implicitHeight
             clip: true
@@ -136,7 +216,7 @@ ColumnLayout {
                 spacing: Lattice.space2
 
                 Repeater {
-                    model: root.groupedApps
+                    model: root.embedded ? [] : root.groupedApps
 
                     delegate: Column {
                         id: section
@@ -292,7 +372,7 @@ ColumnLayout {
                 Behavior on scale { NumberAnimation { duration: Lattice.brisk; easing.type: Easing.BezierSpline; easing.bezierCurve: Lattice.decelerate } }
 
                 Repeater {
-                    model: root.alphabet
+                    model: root.embedded ? [] : root.alphabet
                     delegate: LButton {
                         id: letter
                         required property string modelData

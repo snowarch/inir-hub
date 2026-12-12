@@ -10,6 +10,11 @@ OSDValue {
     value: Audio.sink?.audio.volume ?? 0
     muted: Audio.sink?.audio.muted ?? false
 
+    canMute: true
+    adjustable: !!Audio.sink?.audio
+    onMuteRequested: Audio.toggleMute()
+    onSetLevel: level => Audio.setSinkVolume(level)
+
     Connections {
         // Listen to volume changes
         target: Audio.sink?.audio ?? null

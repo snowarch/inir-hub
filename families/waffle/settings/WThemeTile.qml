@@ -8,7 +8,7 @@ import qs.modules.common.glyph
 import qs.modules.waffle.looks
 
 // A colour theme as the desktop it makes: a window, the taskbar and its accent in that theme's own colours, over the
-// wallpaper when the theme takes its colours from it. The worn one takes the accent's quiet fill and its check.
+// wallpaper when the theme takes its colours from it. The worn one takes an accent stroke and a check beside its name.
 Item {
     id: tile
     required property var preset
@@ -31,7 +31,7 @@ Item {
 
     function wear(): void { ThemeService.setTheme(tile.preset.id) }
 
-    implicitHeight: stage.height + name.implicitHeight + Lattice.space5 + Lattice.space2
+    implicitHeight: stage.height + name.implicitHeight + description.implicitHeight + Lattice.space6 + Lattice.space2
     activeFocusOnTab: true
     Keys.onReturnPressed: tile.wear()
     Keys.onEnterPressed: tile.wear()
@@ -45,7 +45,9 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Lattice.radiusCard
-        color: tile.worn ? Lattice.accentQuiet : pointer.pressed ? Lattice.subtlePressed : pointer.hovered ? Lattice.subtleHover : "transparent"
+        color: pointer.pressed ? Looks.settings.cardPressed : pointer.hovered ? Looks.settings.cardHover : Looks.settings.card
+        border.width: tile.worn ? 2 : 1
+        border.color: tile.worn ? Lattice.accent : Lattice.strokeCard
         Behavior on color { animation: ColorAnimation { duration: Lattice.brisk } }
     }
 
@@ -54,7 +56,7 @@ Item {
         x: Lattice.space2
         y: Lattice.space2
         width: tile.width - 2 * Lattice.space2
-        height: Math.round(width * 0.6)
+        height: Math.round(width * 9 / 16)
         radius: Lattice.radiusControl
         color: tile.ground
 
@@ -97,6 +99,7 @@ Item {
             border.width: 1
             border.color: Qt.alpha(tile.words, 0.1)
             Rectangle {
+                id: miniSidebar
                 width: parent.width * 0.27
                 height: parent.height
                 radius: parent.radius
@@ -107,7 +110,7 @@ Item {
                         required property int index
                         x: 5 * tile.u
                         y: (9 + index * 10) * tile.u
-                        width: parent.width - 2 * x
+                        width: miniSidebar.width - 2 * x
                         height: 5 * tile.u
                         radius: height / 2
                         color: index === 1 ? tile.primary : Qt.alpha(tile.words, 0.2)
@@ -145,27 +148,36 @@ Item {
             }
         }
 
-        Rectangle {
-            visible: tile.worn
-            anchors { top: parent.top; right: parent.right; margins: Lattice.space2 }
-            width: Lattice.s(20)
-            height: width
-            radius: width / 2
-            color: Lattice.accent
-            LIcon { anchors.centerIn: parent; name: "checkmark"; size: Lattice.s(12); color: Lattice.accentInk }
-        }
     }
 
     LText {
         id: name
-        x: Lattice.space2 + Lattice.space1
-        y: stage.y + stage.height + Lattice.space2
-        width: tile.width - 2 * x
+        x: Lattice.space4
+        y: stage.y + stage.height + Lattice.space3
+        width: tile.width - 2 * x - (tile.worn ? Lattice.space7 : 0)
         text: tile.preset.name
-        kind: "caption"
-        strong: tile.worn
-        color: tile.worn ? Lattice.accentText : Lattice.text
         elide: Text.ElideRight
+    }
+    LText {
+        id: description
+        x: name.x
+        y: name.y + name.height + Lattice.space1
+        width: tile.width - 2 * x
+        text: tile.preset.description ?? ""
+        kind: "caption"
+        color: Lattice.textSecondary
+        elide: Text.ElideRight
+    }
+    Rectangle {
+        visible: tile.worn
+        anchors.right: parent.right
+        anchors.rightMargin: name.x
+        anchors.verticalCenter: name.verticalCenter
+        width: Lattice.s(20)
+        height: width
+        radius: width / 2
+        color: Lattice.accent
+        LIcon { anchors.centerIn: parent; name: "checkmark"; size: Lattice.s(12); color: Lattice.accentInk }
     }
 
     LToolTip {
