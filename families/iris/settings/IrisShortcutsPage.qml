@@ -39,6 +39,7 @@ Flickable {
     // delegate reads `glyph` and `name` from its Loader.
     property Component markDelegate: null
     // How wide the column reads; a host with its own measure (Prism) sets it, so the page runs under its head.
+    property Component pageHeading: null
     property real measure: 820 * root.d
     // A host that boxes nothing (Prism) sets it: the list and the inspector stand on its page, ruled by hairlines alone.
     property bool bare: false
@@ -123,6 +124,12 @@ Flickable {
         x: Math.round((root.width - width) / 2)
         y: Math.round(6 * root.d)
         spacing: 14 * root.d
+        Loader {
+            Layout.fillWidth: true
+            active: root.pageHeading !== null
+            visible: active
+            sourceComponent: root.pageHeading
+        }
 
         // The keyboard first, on what Mod does: every key's bind at a glance, changed where it sits.
         IrisKeyboardMap {

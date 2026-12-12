@@ -11,6 +11,8 @@ LitGlyph {
     property bool bare: false
     readonly property var colours: PrismTheme.artSources
     paper: PrismTheme.light && !night
+    interactive: true
+    apart: bare ? 0.64 : 0.8
     ground: bare ? "transparent" : paper ? PrismTheme.paperLight : PrismTheme.night
     tint: colours[0]
     warmth: colours[1]

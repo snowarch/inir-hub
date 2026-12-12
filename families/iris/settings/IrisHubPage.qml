@@ -36,6 +36,7 @@ Flickable {
     readonly property bool hasStats: Hub.items.some(item => item.downloads !== undefined || Hub.votes(item) > 0)
 
     // How wide the column reads; a host with its own measure (Prism) sets it, so the page runs under its head.
+    property Component pageHeading: null
     property real measure: Math.round(900 * root.d)
     readonly property real columnWidth: Math.min(root.width - Math.round(32 * root.d), root.measure)
     readonly property bool wide: root.columnWidth >= Math.round(600 * root.d)
@@ -142,6 +143,12 @@ Flickable {
         x: Math.round((root.width - width) / 2)
         y: Math.round(18 * root.d)
         spacing: Math.round(14 * root.d)
+        Loader {
+            Layout.fillWidth: true
+            active: root.pageHeading !== null
+            visible: active
+            sourceComponent: root.pageHeading
+        }
 
         // ── Identity ──────────────────────────────────────────────────
         RowLayout {
@@ -149,6 +156,7 @@ Flickable {
             visible: root.opened === null
             spacing: Math.round(12 * root.d)
             Rectangle {
+                visible: root.pageHeading === null
                 implicitWidth: Math.round(40 * root.d)
                 implicitHeight: implicitWidth
                 radius: IrisStyle.iconRadius(width)
@@ -168,6 +176,7 @@ Flickable {
                 Layout.fillWidth: true
                 spacing: 0
                 IrisText {
+                    visible: root.pageHeading === null
                     Layout.fillWidth: true
                     font.weight: IrisStyle.weight(Font.DemiBold)
                     elide: Text.ElideRight

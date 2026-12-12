@@ -28,6 +28,7 @@ Flickable {
     // A host that boxes nothing (Prism) sets it: the facts and the links stand on its page, ruled by hairlines alone.
     property bool bare: false
     // How wide the column reads; a host with its own measure (Prism) sets it, so the page runs under its head.
+    property Component pageHeading: null
     property real measure: 640 * root.d
 
     FileView {
@@ -41,6 +42,12 @@ Flickable {
         x: Math.round((root.width - width) / 2)
         y: Math.round(18 * root.d)
         spacing: 18 * root.d
+        Loader {
+            Layout.fillWidth: true
+            active: root.pageHeading !== null
+            visible: active
+            sourceComponent: root.pageHeading
+        }
 
         ColumnLayout {
             Layout.fillWidth: true

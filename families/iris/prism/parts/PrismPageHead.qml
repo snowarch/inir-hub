@@ -5,10 +5,8 @@ import qs.modules.iris.prism.core
 import qs.modules.iris.prism.fx
 import qs.modules.iris.prism.controls
 
-// A page's head: the page's own mark as a body of light over the page itself, no sheet round it. It stands at the
-// right, runs past the head's foot and dies there, and its far side comes apart in points (Home is the iris itself). On the calm left the page's name, large, and what the page is for; at the right the machine's own fact when
-// the page has one, and what acts on the whole page. A long name in a long language shrinks to the width; it is never
-// cut. A search has no art: its words alone.
+// The drawing belongs to the heading. It shares the column's scroll and fades before the
+// first control. A long title or a narrow column leaves a smaller mark on the right.
 Item {
     id: root
     property string title: ""
@@ -16,11 +14,6 @@ Item {
     // Where the page lives: its caption in the sidebar.
     property string eyebrow: ""
     property string glyph: ""
-    // The room behind the page the light is drawn in, wider than the column: it runs on under the window's keys and the
-    // side column instead of ending at an edge. `stageX`, `stageY`: where this head stands in it.
-    property Item stage: root
-    property real stageX: 0
-    property real stageY: 0
     property int turn: 0
     // The machine's own fact: { say, label }, or null.
     property var fact: null
@@ -30,8 +23,6 @@ Item {
     property bool plain: false
     // The page opens on a picture of its own thing: the name stands close over it and no light is drawn behind.
     property bool pictured: false
-    // The page's own switches stand right under the head: the light ends at its foot instead of running on behind them.
-    property bool footed: false
     readonly property bool lit: !root.plain && !root.pictured
     // [{ id, glyph, text }]: the page's own keys, white.
     property var actions: []
@@ -51,43 +42,30 @@ Item {
     readonly property bool keysUnder: root.restorable || root.actions.length > 0
     implicitHeight: root.plain ? plainWords.implicitHeight : root.artHeight
 
-    Item {
+    Loader {
         id: art
-        parent: root.stage
-        visible: root.lit && root.visible
-        opacity: root.opacity
-        // The column's centre where the drawing stands, as a share of the stage.
-        // Long names and narrow hosts leave less room for light. Keep the lit edge clear of the letters.
+        active: root.lit
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        // Leave the text and the optional right-aligned fact outside the pointer effect.
         readonly property bool compact: root.width < PrismTheme.dp(760) || name.implicitWidth > root.width * 0.46
-        readonly property real at: (root.stageX + root.width * (compact ? 0.84 : root.person ? 0.66 : 0.64)) / Math.max(1, art.width)
-        width: root.stage?.width ?? 0
-        height: root.stageY + root.artHeight + (root.footed ? PrismTheme.dp(6) : PrismTheme.dp(110))
-        Loader {
-            anchors.fill: parent
-            active: root.lit
-            sourceComponent: lightArt
-        }
-    }
-    HoverHandler { id: over; enabled: root.lit }
-    Component {
-        id: lightArt
-        PrismLight {
-            // Home is the iris itself: a whole ring, larger than the head, rising behind what the person has.
-            tracker: root
+        width: Math.max(0, Math.round(root.width * (compact ? 0.39 : 0.56)) - side.width)
+        anchors.rightMargin: side.width
+        height: root.height - (art.compact ? PrismTheme.dp(32) : 0)
+        sourceComponent: PrismLight {
             glyph: root.person || root.glyph.length === 0 ? "circle" : root.glyph
             bare: true
             seed: 0.13 + (root.turn * 0.618034) % 1
-            reach: art.compact ? Math.min(1, root.width * 0.32 / Math.max(1, art.height)) : root.person ? 1.5 : 0.96
-            centre: Qt.point(art.at, root.person ? 0.8 : 0.46)
+            reach: art.compact ? 0.94 : root.person ? 1.48 : 1.02
+            centre: Qt.point(art.compact ? 0.52 : 0.44, root.person ? 0.78 : 0.47)
             turn: root.person ? 2.2 : [-0.12, 0.08, -0.05, 0.13][root.turn % 4]
             way: root.person ? -42 : [-28, -12, -36, 8][root.turn % 4]
-            calmLeft: 0.34
-            calmFoot: 0.5
-            awake: over.hovered
+            calmLeft: 0.32
+            calmFoot: 0.38
         }
     }
     PrismText {
-        visible: !root.plain && root.eyebrow.length > 0
+        visible: !root.plain && root.eyebrow.length > 0 && root.eyebrow !== root.title
         width: root.width * 0.5
         anchors.bottom: words.top
         anchors.bottomMargin: PrismTheme.dp(6)

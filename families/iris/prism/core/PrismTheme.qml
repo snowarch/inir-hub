@@ -52,7 +52,7 @@ Singleton {
     // Settings is read, not glanced at (macOS keeps System Settings near opaque): over glass its body never goes
     // thinner than a reading floor, so a bright patch of wallpaper cannot sit under a description. The shell's own
     // tint still rules above it.
-    readonly property real veil: root.glass ? Math.max(IrisStyle.glassTint, root.light ? 0.7 : 0.76) : 1
+    readonly property real veil: root.glass ? Math.max(IrisStyle.glassTint, root.light ? 0.82 : 0.76) : 1
 
     // The three columns, each a step apart as in the reference. Dark, the steps climb from the shell's surface toward
     // its raised one: the side rails a touch lighter than the middle. Light (Ink too), the ground sinks toward the
@@ -91,12 +91,18 @@ Singleton {
         : root.light ? Qt.rgba(0, 0, 0, 0.11) : Qt.rgba(1, 1, 1, 0.13) // iris-literal: Prism's own fills and scrims, scheme-aware above
 
     readonly property color ink: IrisStyle.text
+    // Test glass over the least favourable wallpaper. Comparing the uncomposited RGB
+    // of a translucent card misses both the wallpaper and the alpha of the text.
+    readonly property color readingGround: root.glass ? root.step(root.light ? root.night : root.paper, root.canvas, root.veil) : root.canvas
+    function reads(c: color): bool {
+        return ColorUtils.contrastRatio(c, root.rail) >= 4.5 && ColorUtils.contrastRatio(c, root.readingGround) >= 4.5
+    }
     // Each step still reads at 4.5:1 on the card and the rail (his 11-19: legibility): what a row does, then captions
     // and numbers. A share of the ink over the card, moved toward the ink only as far as that needs.
     function legible(share: real): color {
         for (let at = share; at < 1; at += 0.04) {
-            const c = root.step(root.card, root.ink, at)
-            if (ColorUtils.contrastRatio(c, root.card) >= 4.5 && ColorUtils.contrastRatio(c, root.rail) >= 4.5) return c
+            const c = Qt.alpha(root.step(root.card, root.ink, at), 1)
+            if (root.reads(c) && ColorUtils.contrastRatio(c, root.card) >= 4.5) return c
         }
         return root.ink
     }
@@ -117,14 +123,7 @@ Singleton {
     readonly property color accentSolid: ColorUtils.ensureReadable(root.accent, root.solid, 3)
     // The accent as text on the side column ("where you are", his 11-10): the person's hue, walked toward the ink
     // until it reads at 4.5:1 on the rail, so a deep or a pale accent still names the open page.
-    readonly property color accentInk: {
-        const hue = Qt.color(root.accent)
-        for (let step = 0; step <= 10; step++) {
-            const ink = ColorUtils.mix(root.ink, hue, step / 10)
-            if (ColorUtils.contrastRatio(ink, root.rail) >= 4.5) return ink
-        }
-        return root.ink
-    }
+    readonly property color accentInk: root.inkOf(root.accent)
     // Where a level or a switch's light begins: the accent sunk into its track.
     readonly property color accentDeep: ColorUtils.applyAlpha(root.accent, root.light ? 0.4 : 0.3) // iris-literal: the accent before it is lit
     readonly property color accentPlate: root.wash(root.accent)
@@ -136,7 +135,7 @@ Singleton {
         const c = Qt.color(hue)
         for (let step = 0; step <= 10; step++) {
             const ink = ColorUtils.mix(root.ink, c, step / 10)
-            if (ColorUtils.contrastRatio(ink, root.rail) >= 4.5 && ColorUtils.contrastRatio(ink, root.canvas) >= 4.5) return ink
+            if (root.reads(ink)) return ink
         }
         return root.ink
     }

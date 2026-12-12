@@ -93,7 +93,7 @@ Item {
         }
     }
     readonly property bool home: !PrismState.searching && root.pageId === "general"
-    // A page iRiS draws as a view of its own (Community Hub, Keyboard shortcuts, About) fills the room under its head.
+    // A page iRiS draws as a view of its own (Community Hub, Keyboard shortcuts, About) scrolls its own column.
     readonly property bool hosted: !PrismState.searching && String(root.page.view ?? "").length > 0
     // The page's lead (PrismLead) says some rows itself: they leave the groups, and a group it stands for whole goes.
     readonly property var lead: PrismModel.leads[root.pageId] ?? null
@@ -361,8 +361,9 @@ Item {
     // Narrow room keeps the sidebar to a column of chapter marks; the whole map opens over the page from it.
     readonly property bool sideCompact: root.width < PrismTheme.room(840)
     readonly property real sideWidth: root.sideCompact ? sidebar.thinWidth : sidebar.fullWidth
-    // The page's measure: its cards run between two even margins, never wider than a comfortable read.
-    readonly property real measure: Math.min(centre.width - 2 * PrismTheme.dp(32), PrismTheme.dp(1040))
+    // Keep the resting measure. Expanding either host gives the page itself more room, up to a readable line length.
+    readonly property real measure: Math.min(centre.width - 2 * PrismTheme.dp(32),
+        Math.max(PrismTheme.dp(1040), Math.min(Math.round(centre.width * 0.9), PrismTheme.dp(1280))))
 
     // The right column (PrismAside): open where the page keeps a comfortable measure beside it; the person may open or
     // close it (iris.appearance.settingsRail: auto | open | closed). A page iRiS draws itself takes the whole room.
@@ -473,7 +474,10 @@ Item {
         id: body
         anchors.fill: parent
         radius: root.windowed ? 0 : PrismTheme.corner
-        color: PrismTheme.liquid && root.backdrop !== null ? "transparent" : PrismTheme.glass ? ColorUtils.applyAlpha(PrismTheme.canvas, PrismTheme.veil) : PrismTheme.canvas
+        // Until wallpaper glass has a texture there is no blur to separate text from the desktop.
+        color: PrismTheme.liquid && root.backdrop !== null ? "transparent"
+            : PrismTheme.glassBlur || (PrismTheme.glassWallpaper && root.backdrop !== null)
+                ? ColorUtils.applyAlpha(PrismTheme.canvas, PrismTheme.veil) : PrismTheme.canvas
         clip: true
 
         // The room the sidebar keeps beside the page; opened over the page, the sidebar is wider than its room.
@@ -501,17 +505,6 @@ Item {
             onReach: row => root.reach(row)
             onSearchEntered: root.takeFirstHit()
             onPickGroup: title => root.markGroup(title)
-        }
-
-        // The page head's light, behind the page and the side column; it rides up with the page.
-        Item {
-            id: stage
-            visible: centre.visible
-            anchors.left: sideRoom.right
-            anchors.right: parent.right
-            y: -centre.contentY
-            height: parent.height
-            opacity: root.enter
         }
 
         Loader {
@@ -558,7 +551,7 @@ Item {
             onContentYChanged: if (root.watching && root.subsections.length > 1) readLater.restart()
             // Over glass the rows fade out through a mask, as the sidebar's do: a band of the fill would stand darker
             // than the glass, and rows cut square at the edge read as a fault (his 11-21).
-            layer.enabled: PrismTheme.glass && centreEdge.active
+            layer.enabled: visible && PrismTheme.glass && centreEdge.active
             layer.effect: MultiEffect {
                 maskEnabled: true
                 maskSource: centreEdge.mask
@@ -578,12 +571,8 @@ Item {
                 PrismPageHead {
                     id: pageHead
                     width: content.width
-                    stage: stage
-                    stageX: content.x
-                    stageY: content.y
-                    plain: PrismState.searching
+                    plain: root.hosted || PrismState.searching
                     pictured: root.pictured
-                    footed: root.hero === leadHero || root.hero === homeHero
                     person: root.home
                     eyebrow: root.home ? root.machine : Translation.tr(String(root.page.group ?? ""))
                     glyph: String(root.page.glyph ?? "")
@@ -640,60 +629,48 @@ Item {
             }
         }
 
-        // A page iRiS draws itself: Prism gives it its head and the room; the view scrolls on its own.
+        // Hosted views own their Flickable. Give them the same heading as a first row, so it
+        // scrolls away with their content and the full viewport is available to the catalogue.
         Loader {
             id: hostedLoader
             active: root.hosted
             visible: active
             opacity: root.enter
             transform: Translate { y: Math.round((1 - root.enter) * PrismTheme.dp(14)) }
-            anchors.left: sideRoom.right
-            anchors.right: parent.right
-            height: parent.height
-            sourceComponent: Item {
-                id: hostedBox
-                PrismPageHead {
-                    id: hostedHead
-                    stage: hostedBox
-                    stageX: x
-                    stageY: y
-                    x: Math.round((hostedBox.width - root.measure) / 2)
-                    y: PrismTheme.dp(24)
-                    width: root.measure
-                    eyebrow: Translation.tr(String(root.page.group ?? ""))
-                    glyph: String(root.page.glyph ?? "")
-                    turn: PrismModel.index(root.pageId)
-                    // About's subject is iNiR's own mark under the head: a second light beside it would compete.
-                    pictured: root.pageId === "about"
-                    // Shortcuts opens on its keyboard and its key rows: the light ends at the head's foot, above them.
-                    footed: root.pageId === "shortcuts"
-                    title: Translation.tr(root.page.name)
-                    line: Translation.tr(String(root.page.subtitle ?? ""))
-                }
-                Loader {
-                    anchors.top: hostedHead.bottom
-                    anchors.topMargin: PrismTheme.dp(12)
-                    anchors.bottom: parent.bottom
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    active: root.hosted
-                    source: root.hosted ? root.page.view : ""
-                    // Prism's marks are ink alone (only the chosen wears colour): the page's own tinted marks give way.
-                    onLoaded: {
-                        if (item && item.markDelegate !== undefined) item.markDelegate = hostedMark
-                        if (item && item.plainMarks !== undefined) item.plainMarks = true
-                        if (item && item.bare !== undefined) item.bare = true
-                        if (item && item.measure !== undefined) item.measure = Qt.binding(() => root.measure)
-                    }
-                }
-                Component {
-                    id: hostedMark
-                    PrismGlyph {
-                        text: parent ? String(parent.glyph ?? "") : ""
-                        iconSize: PrismTheme.dp(18)
-                        color: PrismTheme.ink2
-                    }
-                }
+            anchors.fill: centre
+            source: root.hosted ? root.page.view : ""
+            onLoaded: {
+                item.pageHeading = hostedHeading
+                item.measure = Qt.binding(() => root.measure)
+                if (item.markDelegate !== undefined) item.markDelegate = hostedMark
+                if (item.plainMarks !== undefined) item.plainMarks = true
+                if (item.bare !== undefined) item.bare = true
+            }
+            layer.enabled: visible && PrismTheme.glass && centreEdge.active
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: centreEdge.mask
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1
+            }
+        }
+        Component {
+            id: hostedHeading
+            PrismPageHead {
+                eyebrow: root.pageId === "system" ? Translation.tr("Made by people who use iNiR") : Translation.tr(String(root.page.group ?? ""))
+                glyph: String(root.page.glyph ?? "")
+                turn: PrismModel.index(root.pageId)
+                pictured: root.pageId === "about"
+                title: Translation.tr(root.page.name)
+                line: Translation.tr(String(root.page.subtitle ?? ""))
+            }
+        }
+        Component {
+            id: hostedMark
+            PrismGlyph {
+                text: parent ? String(parent.glyph ?? "") : ""
+                iconSize: PrismTheme.dp(18)
+                color: PrismTheme.ink2
             }
         }
 
@@ -701,13 +678,12 @@ Item {
         // solid body, through the page's mask over glass (a band drawn again would darken the glass).
         IrisScrollEdge {
             id: centreEdge
-            visible: centre.visible
-            flick: centre
+            flick: hostedLoader.item ?? centre
             anchors.fill: centre
             reach: Math.max(PrismTheme.dp(36), 2 * bottomRightRadius)
             // Rows that run under the window's keys are gone before they reach them.
-            headReach: Math.max(2 * topRightRadius, chrome.overRows ? chrome.y + chrome.height + PrismTheme.dp(12) : PrismTheme.dp(36))
-            Behavior on headReach { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+            headInset: root.asideOpen ? 0 : chrome.y + chrome.height
+            headReach: Math.max(2 * topRightRadius, headInset + PrismTheme.dp(36))
             veil: PrismTheme.glass ? "transparent" : PrismTheme.canvas
             // The veil alone: a blurred band read the page into a texture on every scrolled frame (11-11).
             blurs: false
@@ -715,17 +691,9 @@ Item {
             bottomRightRadius: root.asideOpen ? 0 : body.radius
         }
 
-        // The window's own keys, where every window keeps them: as a window or over the desktop, the whole room, close.
-        // With the side column open they head it, plain on its ground, so a scrolled card never runs under them; without
-        // it they stand inside the page art's top corner, smoked, so they never hang half off its edge. As the page
-        // scrolls they ride the art up and, once it has gone from under them, turn plain in the window's corner, as with the
-        // side column, and the rows fade out before they reach them (centreEdge's head).
+        // The heading and the scroll fade leave the keys on the canvas in every scheme.
         Row {
             id: chrome
-            readonly property bool plain: PrismState.searching || root.asideOpen
-            readonly property real artBottom: content.y + pageHead.y + pageHead.height - centre.contentY
-            readonly property bool overRows: !chrome.plain && chrome.artBottom < chrome.y + chrome.height + PrismTheme.dp(8)
-            readonly property bool bare: chrome.plain || chrome.overRows || root.pictured
             anchors.right: parent.right
             anchors.rightMargin: PrismTheme.dp(14)
             y: PrismTheme.dp(14)
@@ -733,9 +701,7 @@ Item {
             spacing: PrismTheme.dp(2)
             PrismRound {
                 visible: root.asideFits
-                ghost: chrome.bare
-                overArt: !chrome.bare
-                smoked: !chrome.bare
+                ghost: true
                 glyph: root.asideOpen ? "right_panel_close" : "right_panel_open"
                 glyphSize: PrismTheme.dp(17)
                 Accessible.role: Accessible.Button
@@ -743,9 +709,7 @@ Item {
                 onClicked: root.toggleAside()
             }
             PrismRound {
-                ghost: chrome.bare
-                overArt: !chrome.bare
-                smoked: !chrome.bare
+                ghost: true
                 glyph: root.windowed ? "picture_in_picture_center" : "open_in_new"
                 glyphSize: PrismTheme.dp(17)
                 Accessible.role: Accessible.Button
@@ -754,9 +718,7 @@ Item {
             }
             PrismRound {
                 visible: root.windowed
-                ghost: chrome.bare
-                overArt: !chrome.bare
-                smoked: !chrome.bare
+                ghost: true
                 glyph: "remove"
                 glyphSize: PrismTheme.dp(17)
                 Accessible.role: Accessible.Button
@@ -764,9 +726,7 @@ Item {
                 onClicked: root.minimizeRequested()
             }
             PrismRound {
-                ghost: chrome.bare
-                overArt: !chrome.bare
-                smoked: !chrome.bare
+                ghost: true
                 glyph: root.windowed || !PrismState.wide ? "open_in_full" : "close_fullscreen"
                 glyphSize: PrismTheme.dp(16)
                 Accessible.role: Accessible.Button
@@ -774,9 +734,7 @@ Item {
                 onClicked: root.windowed ? root.growRequested() : (PrismState.wide = !PrismState.wide)
             }
             PrismRound {
-                ghost: chrome.bare
-                overArt: !chrome.bare
-                smoked: !chrome.bare
+                ghost: true
                 glyph: "close"
                 glyphSize: PrismTheme.dp(18)
                 Accessible.role: Accessible.Button
