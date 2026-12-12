@@ -50,10 +50,12 @@ ClippingRectangle {
         }
     }
 
-    Item {
+    ClippingRectangle {
         id: desk
-        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-        height: Math.max(0, art.height - art.head)
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 8 }
+        height: Math.max(0, art.height - art.head - 8)
+        radius: Math.max(4, art.radius - 8)
+        color: "transparent"
 
         Iris.IrisWallpaperView {
             anchors.fill: parent

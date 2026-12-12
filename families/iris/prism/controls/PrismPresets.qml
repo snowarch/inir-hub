@@ -19,7 +19,6 @@ Column {
         height: PrismTheme.dp(212)
         theme: root.shown
         settingsHistory: true
-        lit: true
         onShareRequested: Quickshell.clipboardText = IrisThemes.exportText(root.shown)
     }
 
