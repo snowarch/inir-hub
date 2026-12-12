@@ -1,0 +1,32 @@
+{
+    "$schema": "../../schema/hub.schema.json",
+    "version": "1.0.0",
+    "changes": {
+        "1.0.0": [
+            "The whole shell lit from behind: near-black ink, warm white print, hairline edges and Afterglow's light over the wallpaper",
+            "The Island at rest: the hour beside a small sphere of light whose corona opens under the pointer",
+            "Its mark is the sphere: an eclipse over a body of blue, lilac and pink in a warm corona",
+            "Its picture is its poster: the sphere behind a wire frame where matter falls apart as dust"
+        ]
+    },
+    "summary": "iRiS lit from behind: an eclipse, a spectral corona and falling matter",
+    "description": "A Design for iRiS taken from a poster: a sphere of light seen from behind, an eclipse over its top and a warm corona round it, and in front of it a wire frame where matter twists down, flares into points and falls apart as dust into the light. Near-black ink surfaces with warm white print, Afterglow's light over the wallpaper, hairline edges and mono captions. At rest the Island shows the hour beside the small sphere; under the pointer its corona opens. Desktop widgets wear their Prism faces, their light split into the spectrum.",
+    "authors": [
+        "snowarch"
+    ],
+    "license": "GPL-3.0-only",
+    "tags": [
+        "design",
+        "dark",
+        "light",
+        "particles",
+        "editorial"
+    ],
+    "permissions": [],
+    "minInir": "3.0.2",
+    "provides": "modules/umbra",
+    "requires": [
+        "iris"
+    ],
+    "preview": "preview.webp"
+}

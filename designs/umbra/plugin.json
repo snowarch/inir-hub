@@ -1,0 +1,17 @@
+{
+    "id": "umbra",
+    "kind": "design",
+    "name": "Umbra",
+    "summary": "iRiS lit from behind: an eclipse, a spectral corona and falling matter",
+    "icon": "brightness_7",
+    "version": "1.0.0",
+    "families": [
+        "iris"
+    ],
+    "provides": "modules/umbra",
+    "parts": {
+        "islandFace": "island/Face.qml",
+        "insignia": "parts/Insignia.qml",
+        "preview": "parts/Preview.qml"
+    }
+}
