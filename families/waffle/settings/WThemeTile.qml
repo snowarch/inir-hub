@@ -19,7 +19,7 @@ Item {
     readonly property real u: Math.max(1, stage.height / 100)
 
     function tone(key: string, fallback: string): color {
-        if (tile.fromWallpaper) return Appearance.m3colors[key] ?? fallback
+        if (tile.worn || tile.fromWallpaper) return Appearance.m3colors[key] ?? fallback
         if (tile.preset.colors === "custom") return Config.options?.appearance?.customTheme?.[key] ?? fallback
         return tile.preset.colors[key] ?? fallback
     }

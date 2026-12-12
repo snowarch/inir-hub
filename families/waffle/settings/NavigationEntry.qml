@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Brando Giuffrida
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Adapted for Waffle from vela-desktop/vela settings/qml/NavigationEntry.qml (c010b92).
+// Adapted for Waffle from upstream settings/qml/NavigationEntry.qml (c010b92).
 
 import QtQuick
 import qs.modules.waffle.looks

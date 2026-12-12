@@ -903,14 +903,14 @@ Item {
                         GridLayout {
                             id: heroRow
                             width: parent.width
-                            columns: width < Lattice.s(580) ? 1 : 2
+                            columns: width < Lattice.s(472) ? 1 : 2
                             columnSpacing: Lattice.space6
                             rowSpacing: Lattice.space4
 
                             Loader {
-                                active: hero.kind === "desktop"
+                                active: hero.kind === "desktop" || hero.kind === "system"
                                 visible: active
-                                Layout.preferredWidth: Math.min(heroRow.width, Lattice.s(320))
+                                Layout.preferredWidth: Math.min(heroRow.columns === 1 ? heroRow.width : heroRow.width * 0.46, Lattice.s(320))
                                 Layout.preferredHeight: Math.round(Layout.preferredWidth * 196 / 320)
                                 sourceComponent: WThemeTile {
                                     previewOnly: true

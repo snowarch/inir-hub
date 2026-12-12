@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import qs.services
 import qs.modules.common
@@ -17,23 +16,14 @@ WSettingsRow {
     clickable: true
     onClicked: root.toggled(!root.checked)
 
-    // Windows puts the state in words left of the toggle (ToggleSwitch OnContent / OffContent)
     control: Component {
         RowLayout {
-            spacing: Looks.dp(12)
-            WText {
-                text: root.checked ? Translation.tr("On") : Translation.tr("Off")
-                font.pixelSize: Looks.settings.body
-                font.weight: Looks.font.weight.thin
-            }
-            WSwitch {
-                id: flip
-                checked: root.checked
-                // The switch flips itself on a click; it takes the row's state back once the page has answered.
-                onClicked: {
-                    root.toggled(!root.checked)
-                    flip.checked = Qt.binding(() => root.checked)
-                }
+            spacing: Lattice.space4
+            LText { text: root.checked ? Translation.tr("On") : Translation.tr("Off") }
+            LSwitch {
+                name: root.label
+                on: root.checked
+                onToggled: root.toggled(!root.checked)
             }
         }
     }

@@ -69,7 +69,7 @@ Item {
             compositorBacked: Lattice.blurs
             forceBackdrop: !Lattice.blurs && Lattice.backdrop !== "off"
             wallpaperBackdropEnabled: Lattice.backdrop !== "off"
-            fallbackColor: Lattice.neutral(Lattice.dark ? 0.17 : 0.975, 1)
+            fallbackColor: Qt.alpha(root.color, 1)
             overlayColor: fallbackColor
             auroraTransparency: Lattice.veilStrength
         }

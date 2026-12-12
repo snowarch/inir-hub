@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Brando Giuffrida
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Window placement adapted from vela-desktop/vela shell/qml/TaskView.qml (c010b92).
+// Window placement adapted from upstream shell/qml/TaskView.qml (c010b92).
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell

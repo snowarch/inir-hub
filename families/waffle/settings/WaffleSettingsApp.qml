@@ -24,7 +24,7 @@ ApplicationWindow {
         },
         {
             name: Translation.tr("General"),
-            desc: Translation.tr("Sound, power, time, input, idle"),
+            desc: Translation.tr("Keyboard indicators, welcome screen and game mode"),
             icon: "settings",
             component: Qt.resolvedUrl("pages/WGeneralPage.qml")
         },
@@ -42,7 +42,7 @@ ApplicationWindow {
         },
         {
             name: Translation.tr("Themes"),
-            desc: Translation.tr("Colors, light and dark, fonts"),
+            desc: Translation.tr("Browse and apply themes"),
             icon: "dark-theme",
             component: Qt.resolvedUrl("pages/WThemesPage.qml")
         },
@@ -54,7 +54,7 @@ ApplicationWindow {
         },
         {
             name: Translation.tr("Interface"),
-            desc: Translation.tr("Start, Action Center, notifications"),
+            desc: Translation.tr("Action Center, recording and overlays"),
             icon: "board",
             component: Qt.resolvedUrl("pages/WInterfacePage.qml")
         },
@@ -165,17 +165,82 @@ ApplicationWindow {
             desc: Translation.tr("Weather, media and quick actions"),
             icon: "schedule",
             component: Qt.resolvedUrl("pages/WTodayPage.qml")
+        },
+        {
+            key: "colors",
+            name: Translation.tr("Colors"),
+            desc: Translation.tr("Mode, accent and wallpaper palette"),
+            icon: "color",
+            component: Qt.resolvedUrl("pages/WColorsPage.qml")
+        },
+        {
+            key: "appcolors",
+            name: Translation.tr("App colors"),
+            desc: Translation.tr("Apps, terminal and visualizer"),
+            icon: "apps",
+            component: Qt.resolvedUrl("pages/WAppColorsPage.qml")
+        },
+        {
+            key: "fonts",
+            name: Translation.tr("Fonts"),
+            desc: Translation.tr("Font family and scale"),
+            icon: "text-font",
+            component: Qt.resolvedUrl("pages/WFontsPage.qml")
+        },
+        {
+            key: "sound",
+            name: Translation.tr("Sound"),
+            desc: Translation.tr("Volume, sound pack and event sounds"),
+            icon: "speaker-2",
+            component: Qt.resolvedUrl("pages/WSoundPage.qml")
+        },
+        {
+            key: "power",
+            name: Translation.tr("Power"),
+            desc: Translation.tr("Battery, idle and sleep"),
+            icon: "battery-charge",
+            component: Qt.resolvedUrl("pages/WPowerPage.qml")
+        },
+        {
+            key: "time",
+            name: Translation.tr("Time & language"),
+            desc: Translation.tr("Clock, language and calendar"),
+            icon: "clock",
+            component: Qt.resolvedUrl("pages/WTimePage.qml")
+        },
+        {
+            key: "network",
+            name: Translation.tr("Network & internet"),
+            desc: Translation.tr("Connections and hotspot"),
+            icon: "wifi-1",
+            component: Qt.resolvedUrl("pages/WNetworkPage.qml")
+        },
+        {
+            key: "notifications",
+            name: Translation.tr("Notifications"),
+            desc: Translation.tr("Banners, history and quiet hours"),
+            icon: "alert",
+            component: Qt.resolvedUrl("pages/WNotificationsPage.qml")
+        },
+        {
+            key: "start",
+            name: Translation.tr("Start"),
+            desc: Translation.tr("Layout, columns, labels and size"),
+            icon: "start-here",
+            component: Qt.resolvedUrl("pages/WStartPage.qml")
         }
     ]
-    
+
     readonly property var categories: [
         { name: Translation.tr("Home"), icon: "home", pages: [0] },
-        { name: Translation.tr("System"), desc: Translation.tr("Sound, power, displays and what starts with you"), icon: "desktop", pages: [1, 19, 11, 12], hero: "system" },
-        { name: Translation.tr("Personalization"), desc: Translation.tr("Wallpaper, colours, the taskbar and its style"), icon: "paint-bucket", pages: [3, 4, 2, 8, 5, 14], hero: "desktop" },
+        { name: Translation.tr("System"), desc: Translation.tr("Sound, power, displays and what starts with you"), icon: "desktop", pages: [19, 27, 31, 28, 11, 12, 1], hero: "system" },
+        { name: Translation.tr("Devices"), icon: "phone-desktop", pages: [21] },
+        { name: Translation.tr("Network & internet"), icon: "wifi-1", pages: [30] },
+        { name: Translation.tr("Personalization"), desc: Translation.tr("Wallpaper, colours, the taskbar and its style"), icon: "paint-bucket", pages: [3, 24, 4, 32, 2, 26, 16, 8, 25, 5, 14], hero: "desktop" },
         { name: Translation.tr("Desktop widgets"), icon: "board", pages: [22] },
         { name: Translation.tr("Today"), icon: "schedule", pages: [23] },
-        { name: Translation.tr("Windows & layout"), desc: Translation.tr("How windows open, move and look"), icon: "apps", pages: [20, 6, 7, 17, 13, 16] },
-        { name: Translation.tr("Devices"), icon: "phone-desktop", pages: [21] },
+        { name: Translation.tr("Windows & layout"), desc: Translation.tr("How windows open, move and look"), icon: "apps", pages: [20, 6, 7, 17, 13] },
+        { name: Translation.tr("Time & language"), icon: "clock", pages: [29] },
         { name: Translation.tr("Keyboard & shortcuts"), icon: "keyboard", pages: [9] },
         { name: Translation.tr("AI"), icon: "wand", pages: [15] },
         { name: Translation.tr("Hub"), icon: "store-microsoft", pages: [18] },

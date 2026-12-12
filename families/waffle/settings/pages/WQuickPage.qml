@@ -339,7 +339,7 @@ WSettingsPage {
             description: root.activeThemeName + " · " + root.activeThemeDescription
             clickable: true
             showChevron: true
-            onClicked: root.navigateRequested(4)
+            onClicked: root.navigateRequested(24)
         }
 
         WSettingsRow {

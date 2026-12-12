@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import qs.modules.common
 import qs.modules.waffle.looks
@@ -13,15 +12,14 @@ WSettingsRow {
     property var currentValue
     
     signal selected(var newValue)
-    
+
     control: Component {
-        WComboBox {
-            model: root.options
-            currentIndex: Math.max(0, root.options.findIndex(option => option.value === root.currentValue))
-            onActivated: index => {
-                if (index >= 0 && index < root.options.length)
-                    root.selected(root.options[index].value)
-            }
+        LCombo {
+            accessibleName: root.label
+            current: root.currentValue
+            options: root.options.map(option => ({ value: option.value, label: option.displayName, icon: option.icon }))
+            placeholder: root.options[0]?.displayName ?? ""
+            onPicked: value => root.selected(value)
         }
     }
 }

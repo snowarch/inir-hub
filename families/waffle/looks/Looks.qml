@@ -24,7 +24,7 @@ Singleton {
     readonly property bool inirEverywhere: root.materialStyle === "inir"
     readonly property bool cookieEverywhere: root.materialStyle === "cookie"
     readonly property bool editorialEverywhere: root.materialStyle === "editorial"
-    property bool useMaterial: root.editorialEverywhere || (Config.options?.waffles?.theming?.useMaterialColors ?? false)
+    property bool useMaterial: Lattice.materialColors
     readonly property bool glassActive: Lattice.glass
 
     readonly property bool effectsEnabled: Appearance.effectsEnabled
@@ -100,9 +100,6 @@ Singleton {
             return col
         return Qt.rgba(c.r, c.g, c.b, Math.max(c.a, minAlpha))
     }
-    function mica(col: color): color {
-        return ColorUtils.mix(Appearance.colors.colPrimary, col, root.dark ? 0.07 : 0.05)
-    }
     lightColors: QtObject {
         id: lightColors
         property color bgPanelFooter: "#ECEDF1"
@@ -168,16 +165,16 @@ Singleton {
         
         property color bgPanelFooterBase: root.useMaterial
             ? Appearance.colors.colLayer0
-            : ColorUtils.transparentize(root.mica(root.dark ? root.darkColors.bgPanelFooter : root.lightColors.bgPanelFooter), root.panelBackgroundTransparency)
+            : ColorUtils.transparentize(Lattice.taskbar, root.panelBackgroundTransparency)
         property color bgPanelFooter: root.useMaterial
             ? Appearance.colors.colLayer1
-            : ColorUtils.transparentize(root.mica(root.dark ? root.darkColors.bgPanelFooter : root.lightColors.bgPanelFooter), root.panelLayerTransparency)
+            : ColorUtils.transparentize(Lattice.taskbar, root.panelLayerTransparency)
         property color bgPanelBody: root.glassActive && root.useMaterial
             ? "transparent"
             : root.useMaterial
                 ? Appearance.colors.colLayer2
                 : ColorUtils.transparentize(
-                    root.glassActive && root.dark ? root.darkColors.bg2Base : (root.dark ? root.darkColors.bgPanelBody : root.lightColors.bgPanelBody),
+                    Lattice.panel,
                     root.panelLayerTransparency)
         property color bgPanelSeparator: root.glassActive && root.useMaterial
             ? (root.angelEverywhere ? Appearance.angel.colBorderSubtle ?? "transparent" : Appearance.colors.colBorderSubtle ?? "transparent")
@@ -188,7 +185,7 @@ Singleton {
                     root.backgroundTransparency)
         property color bg0Opaque: root.editorialEverywhere ? Appearance.editorial.paper : root.useMaterial
             ? Appearance.m3colors.m3background
-            : root.mica(root.dark ? root.darkColors.bg0 : root.lightColors.bg0)
+            : Qt.alpha(Lattice.canvas, 1)
         property color bg0: root.useMaterial
             ? Appearance.colors.colLayer0 
             : ColorUtils.transparentize(bg0Opaque, root.backgroundTransparency)
@@ -199,21 +196,21 @@ Singleton {
                 : ColorUtils.transparentize(root.dark ? root.darkColors.bg0Border : root.lightColors.bg0Border, root.backgroundTransparency)
         property color bg1Base: root.useMaterial 
             ? Appearance.colors.colLayer1 
-            : ColorUtils.transparentize(root.mica(root.dark ? root.darkColors.bg1Base : root.lightColors.bg1Base), root.backgroundTransparency)
+            : ColorUtils.transparentize(Lattice.panel, root.backgroundTransparency)
         property color bg1: root.useMaterial 
             ? Appearance.colors.colLayer1 
             : ColorUtils.transparentize(
-                root.glassActive && root.dark ? root.darkColors.bg1Base : (root.dark ? root.darkColors.bg1 : root.lightColors.bg1),
+                Lattice.panel,
                 root.glassActive ? root.backgroundTransparency : root.contentTransparency)
         property color bg1Hover: root.useMaterial 
             ? Appearance.colors.colLayer1Hover 
             : ColorUtils.transparentize(
-                root.glassActive && root.dark ? Qt.lighter(root.darkColors.bg1Base, 1.3) : (root.dark ? root.darkColors.bg1Hover : root.lightColors.bg1Hover),
+                Qt.tint(Lattice.panel, Lattice.subtleHover),
                 root.glassActive ? root.backgroundTransparency : root.contentTransparency)
         property color bg1Active: root.useMaterial 
             ? Appearance.colors.colLayer1Active 
             : ColorUtils.transparentize(
-                root.glassActive && root.dark ? Qt.darker(root.darkColors.bg1Base, 1.15) : (root.dark ? root.darkColors.bg1Active : root.lightColors.bg1Active),
+                Qt.tint(Lattice.panel, Lattice.subtlePressed),
                 root.glassActive ? root.backgroundTransparency : root.contentTransparency)
         property color bg1Border: root.glassActive && root.useMaterial
             ? (root.angelEverywhere ? Appearance.angel.colBorderSubtle ?? "transparent" : Appearance.colors.colBorderSubtle ?? "transparent")
@@ -224,21 +221,21 @@ Singleton {
                     root.glassActive ? root.backgroundTransparency : root.contentTransparency)
         property color bg2Base: root.useMaterial 
             ? Appearance.colors.colLayer2 
-            : ColorUtils.transparentize(root.mica(root.dark ? root.darkColors.bg2Base : root.lightColors.bg2Base), root.backgroundTransparency)
+            : ColorUtils.transparentize(Lattice.dialog, root.backgroundTransparency)
         property color bg2: root.useMaterial 
             ? Appearance.colors.colLayer2 
             : ColorUtils.transparentize(
-                root.glassActive && root.dark ? root.darkColors.bg2Base : (root.dark ? root.darkColors.bg2 : root.lightColors.bg2),
+                Lattice.dialog,
                 root.glassActive ? root.backgroundTransparency : root.contentTransparency)
         property color bg2Hover: root.useMaterial 
             ? Appearance.colors.colLayer2Hover 
             : ColorUtils.transparentize(
-                root.glassActive && root.dark ? Qt.lighter(root.darkColors.bg2Base, 1.3) : (root.dark ? root.darkColors.bg2Hover : root.lightColors.bg2Hover),
+                Qt.tint(Lattice.dialog, Lattice.subtleHover),
                 root.glassActive ? root.backgroundTransparency : root.contentTransparency)
         property color bg2Active: root.useMaterial 
             ? Appearance.colors.colLayer2Active 
             : ColorUtils.transparentize(
-                root.glassActive && root.dark ? Qt.darker(root.darkColors.bg2Base, 1.15) : (root.dark ? root.darkColors.bg2Active : root.lightColors.bg2Active),
+                Qt.tint(Lattice.dialog, Lattice.subtlePressed),
                 root.glassActive ? root.backgroundTransparency : root.contentTransparency)
         property color bg2Border: root.glassActive && root.useMaterial
             ? (root.angelEverywhere ? Appearance.angel.colBorderSubtle ?? "transparent" : Appearance.colors.colBorderSubtle ?? "transparent")
@@ -273,13 +270,13 @@ Singleton {
             : bg2Border
         property color subfg: root.useMaterial 
             ? Appearance.colors.colSubtext 
-            : (root.dark ? root.darkColors.subfg : root.lightColors.subfg)
+            : Lattice.textSecondary
         property color fg: root.useMaterial 
             ? Appearance.colors.colOnLayer0 
-            : (root.dark ? root.darkColors.fg : root.lightColors.fg)
+            : Lattice.text
         property color fg1: root.useMaterial 
             ? Appearance.colors.colOnLayer1 
-            : (root.dark ? root.darkColors.fg1 : root.lightColors.fg1)
+            : Lattice.textSecondary
         property color inactiveIcon: root.useMaterial 
             ? Appearance.colors.colOnLayer1Inactive 
             : (root.dark ? root.darkColors.inactiveIcon : root.lightColors.inactiveIcon)
@@ -297,10 +294,10 @@ Singleton {
             : (root.dark ? root.darkColors.controlFg : root.lightColors.controlFg)
         property color inputBg: root.useMaterial 
             ? Appearance.colors.colLayer1 
-            : (root.dark ? root.darkColors.inputBg : root.lightColors.inputBg)
+            : Lattice.input
         property color link: root.useMaterial 
             ? Appearance.colors.colPrimary 
-            : (root.dark ? root.darkColors.link : root.lightColors.link)
+            : Lattice.accentText
         property color danger: Appearance.m3colors.m3error ?? "#C42B1C"
         property color dangerActive: Qt.darker(danger, 1.1)
         property color warning: Appearance.m3colors.m3tertiary ?? "#FF9900"
@@ -346,7 +343,7 @@ Singleton {
         readonly property color cardPressed: Lattice.layerPressed
         readonly property color wallpaperStandIn: Lattice.tone(Lattice.seed, 0.36)
         readonly property color cardStroke: Lattice.strokeCard
-        readonly property color canvas: Lattice.neutral(Lattice.dark ? 0.118 : 0.952, 1)
+        readonly property color canvas: Qt.alpha(Lattice.canvas, 1)
         readonly property color pane: canvas
         readonly property int addressBar: Lattice.s(36)
         readonly property int navItemHeight: Lattice.s(36)

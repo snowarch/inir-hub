@@ -134,7 +134,6 @@ JsonObject {
         property bool leftAlignApps: false
         property bool monochromeIcons: false
         property bool tintTrayIcons: false
-        property string startIcon: "vela"
         property int iconSize: 26
         property int searchIconSize: 24
         property list<string> screenList: [] // Waffle taskbar output filter. Empty = all screens.

@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import qs.modules.common
 import qs.modules.waffle.looks
@@ -10,56 +9,22 @@ WSettingsRow {
 
     property string placeholderText: ""
     property string text: ""
+    property bool secret: false
 
     signal textEdited(string newText)
     signal editingFinished(string newText)
 
     control: Component {
-        Rectangle {
-            implicitWidth: Looks.dp(220)
-            implicitHeight: Looks.dp(36)
-            radius: Looks.settings.radiusMedium
-            color: Looks.colors.inputBg
-            border.width: fieldInput.activeFocus ? 2 : 1
-            border.color: fieldInput.activeFocus
-                ? Looks.colors.accent
-                : Looks.settings.strokeStrong
-
-            Behavior on border.color {
-                animation: ColorAnimation { duration: Looks.transition.enabled ? 70 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
-            }
-            Behavior on border.width {
-                animation: NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.ultraFast : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
-            }
-
-            Item {
-                anchors {
-                    fill: parent
-                    leftMargin: Looks.dp(12)
-                    rightMargin: Looks.dp(12)
-                }
-
-                WTextInput {
-                    id: fieldInput
-                    anchors.fill: parent
-                    font.pixelSize: Looks.settings.body
-                    color: Looks.colors.fg
-                    selectByMouse: true
-                    clip: true
-                    text: root.text
-                    onTextEdited: root.textEdited(text)
-                    onEditingFinished: root.editingFinished(text)
-                }
-
-                WText {
-                    anchors.fill: parent
-                    verticalAlignment: Text.AlignVCenter
-                    elide: Text.ElideRight
-                    text: root.placeholderText
-                    color: Looks.colors.subfg
-                    font.pixelSize: fieldInput.font.pixelSize
-                    visible: !fieldInput.text && !fieldInput.activeFocus
-                }
+        LField {
+            implicitWidth: Lattice.s(220)
+            value: root.text
+            placeholder: root.placeholderText
+            secret: root.secret
+            Accessible.name: root.label
+            onEdited: value => root.textEdited(value)
+            Connections {
+                target: parent.input
+                function onEditingFinished() { root.editingFinished(target.text) }
             }
         }
     }

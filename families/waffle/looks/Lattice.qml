@@ -34,7 +34,7 @@ Singleton {
     readonly property color customAccent: /^#[0-9a-fA-F]{6}$/.test(String(root.theming.customAccent ?? "")) ? root.theming.customAccent : "#0078D4"
     readonly property color seed: root.accentSource === "custom" ? root.customAccent
         : root.accentSource === "syrup" ? "#D08A2E"
-        : Appearance.glyphPaletteColours.length > 0 ? Appearance.wallpaperAccent : Appearance.colors.colPrimary
+        : ThemeService.isAutoTheme && Appearance.glyphPaletteColours.length > 0 ? Appearance.wallpaperAccent : Appearance.colors.colPrimary
     readonly property real hue: Math.max(0, root.seed.hslHue)
     readonly property real tint: !root.inheritedGlass && root.material === "solid" ? 0 : Math.min(root.seed.hslSaturation, root.dark ? 0.14 : 0.22)
 
@@ -49,33 +49,36 @@ Singleton {
     }
     function veil(c: color, alpha: real): color { return Qt.rgba(c.r, c.g, c.b, alpha) }
 
-    readonly property color accent: root.tone(root.seed, root.dark ? 0.72 : 0.42)
-    readonly property color accentHover: root.tone(root.seed, root.dark ? 0.66 : 0.47)
-    readonly property color accentPressed: root.tone(root.seed, root.dark ? 0.6 : 0.52)
+    readonly property color accent: root.seed
+    readonly property color accentHover: Qt.tint(root.accent, root.veil(root.accentInk, 0.08))
+    readonly property color accentPressed: Qt.tint(root.accent, root.veil(root.accentInk, 0.16))
     readonly property color accentQuiet: root.veil(root.accent, root.dark ? 0.16 : 0.12)
     readonly property color accentQuietHover: root.veil(root.accent, root.dark ? 0.22 : 0.17)
     readonly property color accentInk: root.on(root.accent)
     readonly property color accentText: root.tone(root.seed, root.dark ? 0.78 : 0.36)
 
     readonly property real paneAlpha: root.blurs ? (root.dark ? 0.8 : 0.78) : 1
-    readonly property color canvas: root.material === "solid" ? root.panel : root.neutral(root.dark ? 0.125 : 0.952, root.paneAlpha)
-    // Vela's shell surfaces are distinct from its window canvas and popup menus.
-    // Keep mica tinted and let GlassBackground own acrylic and inherited effects.
-    readonly property color panel: root.material === "mica" ? root.neutral(root.dark ? 0.145 : 0.955, 1)
-        : root.dark ? "#242429" : "#f2f2f5"
-    readonly property color taskbar: root.material === "mica" ? root.neutral(root.dark ? 0.105 : 0.945, 1)
-        : root.dark ? "#1a1a1f" : "#f0f0f2"
-    readonly property color dialog: root.dark ? "#2b2b2b" : "#fbfbfb"
-    readonly property color dialogFooter: root.dark ? "#202020" : "#f3f3f3"
+    // Both presets and generated schemes publish the same live colour roles.
+    // Native chrome keeps its neutral bias. Material uses the scheme unmodified.
+    readonly property bool materialColors: (root.followsGlobal && Appearance.globalStyle === "editorial") || (root.theming.useMaterialColors ?? true)
+    function surface(role: color, level: real): color {
+        if (root.materialColors) return role
+        const base = root.neutral(level, 1)
+        return Qt.tint(base, root.veil(role, root.material === "mica" ? 0.82 : 0.65))
+    }
+    readonly property color canvas: root.veil(root.surface(Appearance.m3colors.m3background, root.dark ? 0.125 : 0.952), root.paneAlpha)
+    readonly property color panel: root.surface(Appearance.m3colors.m3surfaceContainer, root.dark ? 0.145 : 0.955)
+    readonly property color taskbar: root.surface(Appearance.m3colors.m3surfaceContainerLow, root.dark ? 0.105 : 0.945)
+    readonly property color dialog: root.surface(Appearance.m3colors.m3surfaceContainerHigh, root.dark ? 0.17 : 0.985)
+    readonly property color dialogFooter: root.taskbar
     readonly property color smoke: Qt.rgba(0, 0, 0, 0.3)
     readonly property color backdropTint: root.dark ? Qt.rgba(0.07, 0.07, 0.09, 0.96) : Qt.rgba(0.92, 0.92, 0.94, 0.96)
     readonly property color taskCard: root.dark ? Qt.rgba(0.15, 0.15, 0.17, 0.92) : Qt.rgba(0.98, 0.98, 0.99, 0.92)
     readonly property color taskCardHover: root.dark ? Qt.rgba(0.20, 0.20, 0.23, 0.95) : Qt.rgba(1, 1, 1, 0.97)
     readonly property color switchOff: Qt.rgba(0, 0, 0, 0.1)
     readonly property color footer: Qt.rgba(0, 0, 0, root.dark ? 0.18 : 0.035)
-    readonly property color flyout: root.material === "mica" ? root.neutral(root.dark ? 0.17 : 0.975, 1)
-        : root.dark ? "#2a2a2f" : "#f9f9f9"
-    readonly property color sheet: root.neutral(root.dark ? 0.135 : 0.962, 1)
+    readonly property color flyout: root.surface(Appearance.m3colors.m3surfaceContainerHigh, root.dark ? 0.17 : 0.975)
+    readonly property color sheet: root.surface(Appearance.m3colors.m3surface, root.dark ? 0.135 : 0.962)
 
     readonly property color layer: root.dark ? Qt.rgba(1, 1, 1, 0.051) : Qt.rgba(1, 1, 1, 0.7)
     readonly property color layerHover: root.dark ? Qt.rgba(1, 1, 1, 0.083) : Qt.rgba(0.976, 0.976, 0.976, 0.5)
@@ -102,8 +105,8 @@ Singleton {
     readonly property color focusInner: root.dark ? "#141414" : "#FFFFFF"
     readonly property color shadow: Qt.rgba(0, 0, 0, root.dark ? 0.46 : 0.18)
 
-    readonly property color text: root.dark ? "#FFFFFF" : Qt.rgba(0, 0, 0, 0.9)
-    readonly property color textSecondary: root.dark ? Qt.rgba(1, 1, 1, 0.78) : Qt.rgba(0, 0, 0, 0.62)
+    readonly property color text: Appearance.m3colors.m3onSurface
+    readonly property color textSecondary: Appearance.m3colors.m3onSurfaceVariant
     readonly property color textTertiary: root.dark ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(0, 0, 0, 0.46)
     readonly property color textDisabled: root.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.36)
 

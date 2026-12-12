@@ -62,17 +62,6 @@ WSettingsPage {
         title: Translation.tr("Icons")
         icon: "apps"
         
-        WSettingsDropdown {
-            label: Translation.tr("Start")
-            icon: "apps"
-            currentValue: Lattice.bar.startIcon ?? "vela"
-            options: [
-                { value: "vela", displayName: "Vela" },
-                { value: "waffle", displayName: "Waffle" }
-            ]
-            onSelected: newValue => Config.setNestedValue("waffles.bar.startIcon", newValue)
-        }
-
         WSettingsSwitch {
             label: Translation.tr("Tint app icons")
             icon: "dark-theme"

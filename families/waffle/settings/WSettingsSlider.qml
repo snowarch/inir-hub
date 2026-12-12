@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls
 import qs.modules.common
 import qs.modules.waffle.looks
 import qs.modules.waffle.settings
@@ -33,20 +34,22 @@ WSettingsRow {
                 color: Looks.colors.subfg
             }
 
-            WSlider {
+            LSlider {
                 id: slider
-                implicitWidth: root.sliderWidth
+                implicitWidth: Lattice.s(root.sliderWidth)
+                name: root.label
                 from: root.from
                 to: root.to
                 value: root.value
                 stepSize: root.stepSize
-                scrollable: true
-                tooltipContent: root.tooltipContent || (root.displayDecimals > 0
-                    ? `${value.toFixed(root.displayDecimals)}${root.suffix}`
-                    : `${Math.round(value)}${root.suffix}`)
-
-                onMoved: {
-                    root.value = value
+                ToolTip.visible: sliderHover.hovered && root.tooltipContent.length > 0
+                ToolTip.text: root.tooltipContent
+                HoverHandler { id: sliderHover }
+                WheelHandler {
+                    onWheel: event => slider.nudge(event.angleDelta.y > 0 ? 1 : -1)
+                }
+                onMoved: next => {
+                    root.value = next
                     root.moved()
                 }
             }

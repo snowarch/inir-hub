@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Shapes
 
 Item {
     id: root
@@ -17,29 +16,8 @@ Item {
     scale: root.held ? 0.88 : 1
     Behavior on scale { NumberAnimation { duration: Lattice.quick; easing.type: Easing.OutCubic } }
 
-    readonly property bool sail: Lattice.bar.startIcon !== "waffle"
-
-    // Scalable two-tone sail. Geometry is expressed in a single 24-unit viewbox.
-    Shape {
-        visible: root.sail
-        width: 24
-        height: 24
-        transform: Scale { xScale: root.size / 24; yScale: root.size / 24 }
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-            strokeWidth: -1
-            fillColor: root.tone
-            PathSvg { path: "M 13 0 L 23 17 H 13 Z M 0 19 H 24 L 20 23 H 4 Z" }
-        }
-        ShapePath {
-            strokeWidth: -1
-            fillColor: Qt.tint(root.tone, Lattice.ink(root.lit ? 0.34 : 0.2))
-            PathSvg { path: "M 11 5 V 17 H 3 Z" }
-        }
-    }
-
     Repeater {
-        model: root.sail ? 0 : 4
+        model: 4
         Rectangle {
             required property int index
             readonly property bool key: index === 1

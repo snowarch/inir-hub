@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import qs.modules.common
 import qs.modules.waffle.looks
@@ -14,21 +13,12 @@ WSettingsRow {
     property bool accent: false
     
     signal buttonClicked()
-    
+
     control: Component {
-        WButton {
+        LButton {
             text: root.buttonText
-            icon.name: root.buttonIcon
-            
-            colBackground: root.accent
-                ? Looks.colors.accent : Looks.colors.interactiveSurface
-            colBackgroundHover: root.accent
-                ? Looks.colors.accentHover : Looks.colors.interactiveSurfaceHover
-            colBackgroundActive: root.accent
-                ? Looks.colors.accentActive : Looks.colors.interactiveSurfaceActive
-            colForeground: root.accent ? Looks.colors.accentFg : Looks.colors.fg
-            
-            // pages wire either signal (onClicked reads as the row's own)
+            icon: root.buttonIcon
+            kind: root.accent ? "accent" : "standard"
             onClicked: { root.buttonClicked(); root.clicked() }
         }
     }

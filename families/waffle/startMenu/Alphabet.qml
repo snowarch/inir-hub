@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Brando Giuffrida
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Adapted for Waffle from vela-desktop/vela shell/qml/Alphabet.qml (c010b92).
+// Adapted for Waffle from upstream shell/qml/Alphabet.qml (c010b92).
 
 pragma ComponentBehavior: Bound
 
