@@ -562,6 +562,7 @@ Item {
                     stageY: content.y
                     plain: PrismState.searching
                     pictured: root.pictured
+                    footed: root.hero === leadHero
                     person: root.home
                     eyebrow: root.home ? root.machine : Translation.tr(String(root.page.group ?? ""))
                     glyph: String(root.page.glyph ?? "")
@@ -641,6 +642,8 @@ Item {
                     eyebrow: Translation.tr(String(root.page.group ?? ""))
                     glyph: String(root.page.glyph ?? "")
                     turn: PrismModel.index(root.pageId)
+                    // About's subject is iNiR's own mark under the head: a second light beside it would compete.
+                    pictured: root.pageId === "about"
                     title: Translation.tr(root.page.name)
                     line: Translation.tr(String(root.page.subtitle ?? ""))
                 }
@@ -656,6 +659,7 @@ Item {
                     onLoaded: {
                         if (item && item.markDelegate !== undefined) item.markDelegate = hostedMark
                         if (item && item.plainMarks !== undefined) item.plainMarks = true
+                        if (item && item.bare !== undefined) item.bare = true
                         if (item && item.measure !== undefined) item.measure = Qt.binding(() => root.measure)
                     }
                 }
@@ -797,15 +801,12 @@ Item {
     // Keyboard: the keyboard itself, live; Super, Ctrl, Alt or Shift held shows what each key does.
     Component {
         id: keyboardHero
-        Rectangle {
-            implicitHeight: map.implicitHeight + 2 * PrismTheme.dp(20)
-            radius: PrismTheme.cardRadius
-            color: PrismTheme.card
+        // The keys stand on the page, nothing boxed round them.
+        Item {
+            implicitHeight: map.implicitHeight
             IrisKeyboardMap {
                 id: map
-                x: PrismTheme.dp(20)
-                y: PrismTheme.dp(20)
-                width: parent.width - 2 * PrismTheme.dp(20)
+                width: parent.width
             }
         }
     }

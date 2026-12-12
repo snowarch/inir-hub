@@ -150,12 +150,14 @@ Rectangle {
     // Beside the screen where the card has the room, under it where it does not. Up close the picture takes the card.
     readonly property bool wide: root.width >= PrismTheme.dp(560)
     readonly property real pad: PrismTheme.dp(20)
+    readonly property real edge: 0
     readonly property bool plated: root.whole
 
-    implicitHeight: !root.plated ? stage.height + 2 * root.pad
-        : root.wide ? stage.height + 2 * root.pad : stage.height + plate.implicitHeight + 3 * root.pad
+    implicitHeight: !root.plated ? stage.height + 2 * root.edge
+        : root.wide ? stage.height + 2 * root.edge : stage.height + plate.implicitHeight + 2 * root.edge + root.pad
     radius: PrismTheme.cardRadius
-    color: PrismTheme.card
+    // Nothing boxed (the language): the thing itself stands on the page, aligned with the rows under it.
+    color: "transparent"
 
     Accessible.role: Accessible.Graphic
     Accessible.name: root.whole ? [root.way[0], Translation.tr("Room for windows") + " " + Math.round(root.area.w) + " × " + Math.round(root.area.h)].filter(part => part.length > 0).join(", ")
@@ -163,9 +165,9 @@ Rectangle {
 
     Item {
         id: stage
-        x: root.pad
-        y: root.pad
-        width: root.plated && root.wide ? Math.round((root.width - 3 * root.pad) * 0.6) : root.width - 2 * root.pad
+        x: root.edge
+        y: root.edge
+        width: root.plated && root.wide ? Math.round((root.width - 2 * root.edge - root.pad) * 0.6) : root.width - 2 * root.edge
         height: root.whole ? Math.round(Math.max(PrismTheme.dp(170), Math.min(PrismTheme.dp(270), stage.width * 0.56)))
             : Math.round(Math.max(PrismTheme.dp(200), Math.min(PrismTheme.dp(300), stage.width * 0.4)))
         readonly property real bezel: Math.max(3, PrismTheme.dp(6))
@@ -300,9 +302,9 @@ Rectangle {
     Column {
         id: plate
         visible: root.plated
-        x: root.wide ? stage.x + stage.width + root.pad : root.pad
+        x: root.wide ? stage.x + stage.width + root.pad : root.edge
         y: root.wide ? Math.round((root.height - plate.implicitHeight) / 2) : stage.y + stage.height + root.pad
-        width: root.wide ? root.width - plate.x - root.pad : root.width - 2 * root.pad
+        width: root.wide ? root.width - plate.x - root.edge : root.width - 2 * root.edge
         spacing: PrismTheme.dp(3)
 
         PrismText {

@@ -155,18 +155,24 @@ Item {
         }
         MouseArea {
             id: all
-            // With few to go back to, the way to all of them takes the rest of the line.
-            width: root.width - (root.tileW + root.gap) * root.choices.length
+            // One tile's room whatever the count: stretched over the rest of a short line it read as an empty box.
+            width: root.tileW
             height: root.tileH
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             Accessible.role: Accessible.Button
             Accessible.name: Translation.tr("All wallpapers")
+            activeFocusOnTab: true
+            Keys.onReturnPressed: PrismModel.openWallpaperGallery()
+            Keys.onSpacePressed: PrismModel.openWallpaperGallery()
             onClicked: PrismModel.openWallpaperGallery()
             Rectangle {
                 anchors.fill: parent
                 radius: PrismTheme.dp(16)
-                color: all.pressed ? PrismTheme.fillPress : all.containsMouse ? PrismTheme.fillHover : PrismTheme.card
+                // A way on, not a picture: no plate at rest, the wash only under the pointer or the keys.
+                color: all.pressed ? PrismTheme.fillPress : all.containsMouse || all.activeFocus ? PrismTheme.fillHover : Qt.alpha(PrismTheme.fillHover, 0)
+                border.width: all.activeFocus ? 1 : 0
+                border.color: PrismTheme.navVoice
                 Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
             }
             Column {
@@ -181,7 +187,7 @@ Item {
                 PrismText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: Translation.tr("All wallpapers")
-                    color: PrismTheme.ink2
+                    color: all.containsMouse || all.activeFocus ? PrismTheme.ink : PrismTheme.ink2
                     font.pixelSize: PrismTheme.small
                     font.weight: Font.Medium
                 }
