@@ -1,14 +1,10 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Widgets
 import qs
 import qs.services
 import qs.modules.common
-import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.waffle.looks
 import qs.modules.waffle.bar
@@ -24,7 +20,9 @@ Item {
     required property real thumbnailWidth
     required property real thumbnailHeight
     required property real workspaceSpacing
-    required property bool isCurrentWorkspace
+    property int steps: 0
+    readonly property real depth: root.Drag.active ? 1 : Math.max(0.7, 1 - root.steps * 0.15)
+    readonly property real dim: root.Drag.active ? 1 : Math.max(0.4, 1 - root.steps * 0.3)
     required property real screenWidth
 
     property real proportion: 1.0
@@ -50,15 +48,11 @@ Item {
     readonly property bool isMaximized: tileWidth > 0 && tileWidth >= (screenWidth - 60)
 
     function highlightText(text: string): string {
-        if (!searchQuery || searchQuery.length === 0) return text
-        const query = searchQuery.toLowerCase()
-        const lowerText = text.toLowerCase()
-        const idx = lowerText.indexOf(query)
-        if (idx === -1) return text
-        const before = text.substring(0, idx)
-        const match = text.substring(idx, idx + query.length)
-        const after = text.substring(idx + query.length)
-        return before + "<span style='background-color:" + Looks.colors.accent + ";color:" + Looks.colors.fg + "'>" + match + "</span>" + after
+        const plain = part => part.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        const at = searchQuery.length > 0 ? text.toLowerCase().indexOf(searchQuery.toLowerCase()) : -1
+        if (at < 0) return plain(text)
+        const end = at + searchQuery.length
+        return plain(text.slice(0, at)) + "<font color='" + Lattice.accentText + "'><b>" + plain(text.slice(at, end)) + "</b></font>" + plain(text.slice(end))
     }
 
     signal dragStarted(int workspaceIdx, int windowId)
@@ -67,14 +61,14 @@ Item {
     signal focusRequested(int workspaceSlot)  // Request to center this workspace
 
     // Layout calculations - uniform padding for centered content
-    readonly property real padding: 12  // Same padding all around
-    readonly property real gap: 8
+    readonly property real padding: Lattice.space4
+    readonly property real gap: Lattice.space3
     readonly property int effectiveTotal: isBeingDragged ? totalInWorkspace : previewTotalInWorkspace
     readonly property real totalGaps: gap * Math.max(0, effectiveTotal - 1)
     readonly property real availableWidth: thumbnailWidth - padding * 2 - totalGaps
     readonly property real cellWidth: availableWidth * proportion
     readonly property real cellHeight: thumbnailHeight - padding * 2
-    readonly property real titleBarHeight: 26
+    readonly property real titleBarHeight: Lattice.s(28)
 
     readonly property real wsOffsetX: workspaceSlot * (thumbnailWidth + workspaceSpacing)
     readonly property real baseX: wsOffsetX + padding + (availableWidth * proportionOffset) + (gap * indexInWorkspace)
@@ -89,6 +83,15 @@ Item {
     Drag.mimeData: ({ "windowId": (windowData?.id ?? 0).toString() })
     z: Drag.active ? 1000 : 0
 
+    transform: Scale {
+        origin.x: root.wsOffsetX + root.thumbnailWidth / 2 - root.x
+        origin.y: root.thumbnailHeight / 2 - root.y
+        xScale: root.depth
+        yScale: root.depth
+        Behavior on xScale { NumberAnimation { duration: Lattice.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Lattice.decelerate } }
+        Behavior on yScale { NumberAnimation { duration: Lattice.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Lattice.decelerate } }
+    }
+
     property bool hovered: false
     property bool closeHovered: false
 
@@ -97,7 +100,7 @@ Item {
     scale: 0.9
 
     Component.onCompleted: {
-        if (Looks.transition.enabled) {
+        if (Lattice.motion) {
             windowEntryAnim.start()
         } else {
             opacity = 1
@@ -107,23 +110,23 @@ Item {
 
     SequentialAnimation {
         id: windowEntryAnim
-        PauseAnimation { duration: Looks.transition.staggerDelay(root.workspaceSlot * 3 + root.indexInWorkspace, 30) }
+        PauseAnimation { duration: Lattice.ms(Math.min(8, root.workspaceSlot * 3 + root.indexInWorkspace) * 30) }
         ParallelAnimation {
             NumberAnimation {
                 target: root
                 property: "opacity"
                 to: 1
-                duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0
+                duration: Lattice.calm
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Looks.transition.easing.bezierCurve.decelerate
+                easing.bezierCurve: Lattice.decelerate
             }
             NumberAnimation {
                 target: root
                 property: "scale"
                 to: 1
-                duration: Looks.transition.enabled ? Looks.transition.duration.panel : 0
+                duration: Lattice.slow
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Looks.transition.easing.bezierCurve.spring
+                easing.bezierCurve: Lattice.decelerate
             }
         }
     }
@@ -131,58 +134,58 @@ Item {
     Behavior on x {
         enabled: !root.Drag.active
         NumberAnimation {
-            duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0
+            duration: Lattice.calm
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Looks.transition.easing.bezierCurve.standard
+            easing.bezierCurve: Lattice.glide
         }
     }
     Behavior on y {
         enabled: !root.Drag.active
         NumberAnimation {
-            duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0
+            duration: Lattice.calm
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Looks.transition.easing.bezierCurve.standard
+            easing.bezierCurve: Lattice.glide
         }
     }
     Behavior on width {
         enabled: !root.Drag.active
         NumberAnimation {
-            duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0
+            duration: Lattice.calm
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Looks.transition.easing.bezierCurve.standard
+            easing.bezierCurve: Lattice.glide
         }
     }
     Behavior on height {
         enabled: !root.Drag.active
         NumberAnimation {
-            duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0
+            duration: Lattice.calm
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Looks.transition.easing.bezierCurve.standard
+            easing.bezierCurve: Lattice.glide
         }
     }
 
     Item {
         id: windowContainer
         anchors.fill: parent
-        opacity: root.isFocused || root.hovered ? 1.0 : 0.7
+        opacity: root.dim
 
         Behavior on opacity {
-            NumberAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0 }
+            NumberAnimation { duration: Lattice.brisk }
         }
 
-        WRectangularShadow {
-            target: windowRect
-            visible: Looks.effectsEnabled
-                && (root.hovered || root.isFocused || root.Drag.active)
+        LSurface {
+            anchors.fill: parent
+            level: "sheet"
+            elevation: root.hovered || root.isKeyboardFocused || root.Drag.active ? 28 : 12
+            radius: Lattice.radiusCard
         }
 
-        // Content container (title bar + preview)
-        Rectangle {
+        ClippingRectangle {
             id: windowRect
             anchors.fill: parent
-            radius: Looks.radius.medium
-            color: Looks.colors.bg1Base
-            clip: true
+            anchors.margins: 1
+            radius: Lattice.radiusCard - 1
+            color: Lattice.sheet
 
             // Title bar
             Item {
@@ -193,34 +196,33 @@ Item {
                 height: root.titleBarHeight
                 z: 1
 
-                Rectangle {
-                    anchors.fill: parent
-                    color: ColorUtils.transparentize(Looks.colors.bg0Opaque, 0.2)
+                LAppIcon {
+                    id: appMark
+                    x: Lattice.space3
+                    anchors.verticalCenter: parent.verticalCenter
+                    appId: root.windowData?.app_id ?? ""
+                    size: Lattice.s(16)
                 }
-
-                Row {
-                    anchors.fill: parent
-                    anchors.leftMargin: 8
-                    anchors.rightMargin: 28
-                    spacing: 6
-
-                    IconImage {
-                        anchors.verticalCenter: parent.verticalCenter
-                        source: Quickshell.iconPath(root.windowData?.app_id ?? "", "application-x-executable")
-                        implicitWidth: 16
-                        implicitHeight: 16
-                    }
-
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - 28
-                        text: root.highlightText(root.windowData?.title ?? "")
-                        textFormat: Text.StyledText
-                        font.pixelSize: Looks.font.pixelSize.small
-                        font.family: Looks.font.family.ui
-                        color: Looks.colors.fg
-                        elide: Text.ElideRight
-                    }
+                LText {
+                    id: caption
+                    anchors.left: appMark.right
+                    anchors.leftMargin: Lattice.space3
+                    anchors.right: parent.right
+                    anchors.rightMargin: root.canControl ? root.titleBarHeight : Lattice.space3
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.highlightText(root.windowData?.title ?? "")
+                    textFormat: Text.StyledText
+                    kind: "caption"
+                    strong: root.isFocused
+                    elide: Text.ElideRight
+                }
+                Rectangle {
+                    visible: root.isFocused
+                    anchors { horizontalCenter: appMark.horizontalCenter; bottom: parent.bottom }
+                    width: Lattice.s(12)
+                    height: Lattice.s(2)
+                    radius: Lattice.radiusIndicator
+                    color: Lattice.accent
                 }
             }
 
@@ -239,7 +241,7 @@ Item {
                 Rectangle {
                     id: shimmerBg
                     anchors.fill: parent
-                    color: Looks.colors.bg2Base
+                    color: Lattice.layerQuiet
                     visible: windowPreview.status !== Image.Ready && !liveShot.streaming
 
                     Rectangle {
@@ -250,12 +252,12 @@ Item {
                         gradient: Gradient {
                             orientation: Gradient.Horizontal
                             GradientStop { position: 0.0; color: "transparent" }
-                            GradientStop { position: 0.5; color: ColorUtils.transparentize(Looks.colors.fg, 0.92) }
+                            GradientStop { position: 0.5; color: Lattice.subtleHover }
                             GradientStop { position: 1.0; color: "transparent" }
                         }
 
                         SequentialAnimation on x {
-                            running: shimmerBg.visible && previewArea.previewUrl !== "" && Looks.transition.enabled
+                            running: shimmerBg.visible && previewArea.previewUrl !== "" && Lattice.motion
                             loops: Animation.Infinite
                             NumberAnimation {
                                 from: -shimmer.width
@@ -269,17 +271,16 @@ Item {
                 }
 
                 // Always visible icon - shown until preview loads
-                IconImage {
+                LAppIcon {
                     id: fallbackIcon
                     anchors.centerIn: parent
-                    source: Quickshell.iconPath(root.windowData?.app_id ?? "", "application-x-executable")
-                    implicitWidth: Math.min(64, parent.width * 0.5)
-                    implicitHeight: implicitWidth
+                    appId: root.windowData?.app_id ?? ""
+                    size: Math.round(Math.min(Lattice.s(56), parent.width * 0.5))
                     opacity: windowPreview.status === Image.Ready || liveShot.streaming ? 0 : 0.8
 
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0
+                            duration: Lattice.calm
                             easing.type: Easing.OutQuad
                         }
                     }
@@ -294,12 +295,11 @@ Item {
                     smooth: true
                     mipmap: true
                     anchors.fill: parent
-                    anchors.margins: 2
                     opacity: status === Image.Ready && !liveShot.streaming ? 1 : 0
 
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0
+                            duration: Lattice.calm
                             easing.type: Easing.OutQuad
                         }
                     }
@@ -357,25 +357,11 @@ Item {
             }
         }
 
-        // Border overlay - on top of everything including title bar
-        Rectangle {
-            id: borderOverlay
-            anchors.fill: parent
-            radius: Looks.radius.medium
-            color: "transparent"
-            // Only show focus highlight if this window is focused AND in the currently selected workspace
-            readonly property bool showFocusHighlight: root.isFocused && root.isCurrentWorkspace
-            border.width: root.Drag.active || showFocusHighlight || root.isKeyboardFocused || root.hovered ? 2 : 1
-            border.color: root.Drag.active || showFocusHighlight || root.isKeyboardFocused ? Looks.colors.accent :
-                          root.hovered ? ColorUtils.transparentize(Looks.colors.accent, 0.5) : Looks.colors.bg2Border
-            z: 10
+        LFocusRing { round: Lattice.radiusCard; shown: root.isKeyboardFocused }
 
-            Behavior on border.color {
-                ColorAnimation {
-                    duration: Looks.transition.enabled ? Looks.transition.duration.fast : 0
-                    easing.type: Easing.OutQuad
-                }
-            }
+        Item {
+            anchors.fill: parent
+            z: 10
 
             DragEscape {
                 id: thumbEscape
@@ -487,10 +473,10 @@ Item {
                 }
             }
 
-            // Tooltip with app name
-            WToolTip {
-                visible: root.hovered && !root.Drag.active && !root.closeHovered
-                text: (root.windowData?.app_id ?? "Unknown") + (root.isMaximized ? " (Maximized)" : "")
+            LToolTip {
+                text: root.windowData?.title ?? ""
+                extraVisibleCondition: false
+                alternativeVisibleCondition: root.hovered && caption.truncated && !root.Drag.active && !root.closeHovered
             }
 
             // Close button in titleBar corner
@@ -500,21 +486,20 @@ Item {
                 anchors.top: parent.top
                 width: root.titleBarHeight
                 height: root.titleBarHeight
-                radius: 0
-                topRightRadius: Looks.radius.medium
-                color: closeBtnArea.containsMouse ? Looks.colors.danger : "transparent"
+                topRightRadius: Lattice.radiusCard
+                color: closeBtnArea.containsMouse ? Lattice.critical : "transparent"
                 visible: root.canControl && root.hovered && !root.Drag.active
                 z: 20
 
                 Behavior on color {
-                    animation: ColorAnimation { duration: Looks.transition.enabled ? 70 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.standard }
+                    animation: ColorAnimation { duration: Lattice.quick; easing.type: Easing.BezierSpline; easing.bezierCurve: Lattice.glide }
                 }
 
-                WText {
+                LIcon {
                     anchors.centerIn: parent
-                    text: "✕"
-                    font.pixelSize: 10
-                    color: closeBtnArea.containsMouse ? "white" : Looks.colors.fg
+                    name: "dismiss"
+                    size: Lattice.s(12)
+                    color: closeBtnArea.containsMouse ? Lattice.on(Lattice.critical) : Lattice.text
                 }
 
                 MouseArea {

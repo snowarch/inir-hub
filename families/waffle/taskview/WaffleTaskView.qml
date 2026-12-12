@@ -1,14 +1,11 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
 import qs
 import qs.services
 import qs.modules.common
-import qs.modules.common.functions
 import qs.modules.waffle.looks
 import qs.modules.waffle.state
 
@@ -91,7 +88,7 @@ Scope {
                 opacity: 0
 
                 Component.onCompleted: {
-                    if (Looks.transition.enabled) {
+                    if (Lattice.motion) {
                         stripEntryAnim.start()
                     } else {
                         opacity = 1
@@ -104,14 +101,14 @@ Scope {
                     function onTaskViewOpenChanged(): void {
                         if (WaffleState.taskViewOpen) {
                             stripExitAnim.stop()
-                            if (Looks.transition.enabled) stripEntryAnim.restart()
+                            if (Lattice.motion) stripEntryAnim.restart()
                             else {
                                 blurStrip.opacity = 1
                                 contentScale.xScale = contentScale.yScale = 1
                             }
                         } else {
                             stripEntryAnim.stop()
-                            if (Looks.transition.enabled) stripExitAnim.restart()
+                            if (Lattice.motion) stripExitAnim.restart()
                             else root.lingering = false
                         }
                     }
@@ -121,9 +118,9 @@ Scope {
                     target: blurStrip
                     property: "opacity"
                     to: 0
-                    duration: Looks.transition.duration.medium
+                    duration: Lattice.calm
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Looks.transition.easing.bezierCurve.decelerate
+                    easing.bezierCurve: Lattice.decelerate
                     onFinished: if (!WaffleState.taskViewOpen) root.lingering = false
                 }
 
@@ -133,17 +130,17 @@ Scope {
                         target: blurStrip
                         property: "opacity"
                         to: 1
-                        duration: Looks.transition.duration.normal
+                        duration: Lattice.brisk
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Looks.transition.easing.bezierCurve.decelerate
+                        easing.bezierCurve: Lattice.decelerate
                     }
                     NumberAnimation {
                         target: contentScale
                         properties: "xScale,yScale"
                         to: 1
-                        duration: Looks.transition.duration.panel
+                        duration: Lattice.slow
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Looks.transition.easing.bezierCurve.arrive
+                        easing.bezierCurve: Lattice.decelerate
                     }
                 }
 
@@ -167,7 +164,7 @@ Scope {
                 // tint in the scheme's own surface, a touch of accent so it reads as Waffle
                 Rectangle {
                     anchors.fill: parent
-                    color: Qt.alpha(ColorUtils.mix(Looks.colors.bg0Opaque, Looks.colors.accent, 0.9), Looks.dark ? 0.62 : 0.5)
+                    color: Qt.alpha(Lattice.sheet, Lattice.dark ? 0.62 : 0.5)
                 }
             }
 
@@ -179,8 +176,6 @@ Scope {
                 enabled: WaffleState.taskViewOpen
                 focus: WaffleState.taskViewOpen
                 onClosed: WaffleState.taskViewOpen = false
-                
-                Keys.onEscapePressed: WaffleState.taskViewOpen = false
             }
         }
     }

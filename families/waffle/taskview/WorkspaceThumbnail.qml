@@ -1,14 +1,9 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Layouts
-import QtQuick.Effects
-import Qt5Compat.GraphicalEffects
 import Quickshell
-import qs
+import Quickshell.Widgets
 import qs.services
 import qs.modules.common
-import qs.modules.common.widgets
-import qs.modules.common.functions
 import qs.modules.waffle.looks
 
 Item {
@@ -37,8 +32,14 @@ Item {
     signal dragEntered()
     signal closeRequested()
 
-    readonly property real labelHeight: 24
-    readonly property real labelSpacing: 8
+    signal namingLeft()
+
+    required property real labelHeight
+    required property real labelSpacing
+
+    function rename(): void {
+        if (!CompositorService.isJay && !root.isLastEmpty) root.isEditing = true
+    }
     
     implicitWidth: thumbnailWidth
     implicitHeight: thumbnailHeight + labelHeight + labelSpacing
@@ -51,21 +52,21 @@ Item {
         Translate { id: entryTranslate; y: 20 },
         Scale {
             origin.x: root.thumbnailWidth / 2
-            origin.y: root.thumbnailHeight / 2
+            origin.y: root.labelHeight + root.labelSpacing + root.thumbnailHeight / 2
             xScale: root.coverflowScale
             yScale: root.coverflowScale
             Behavior on xScale {
                 NumberAnimation {
-                    duration: Looks.transition.enabled ? Looks.transition.duration.panel : 0
+                    duration: Lattice.slow
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Looks.transition.easing.bezierCurve.spring
+                    easing.bezierCurve: Lattice.decelerate
                 }
             }
             Behavior on yScale {
                 NumberAnimation {
-                    duration: Looks.transition.enabled ? Looks.transition.duration.panel : 0
+                    duration: Lattice.slow
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Looks.transition.easing.bezierCurve.spring
+                    easing.bezierCurve: Lattice.decelerate
                 }
             }
         }
@@ -75,7 +76,7 @@ Item {
     opacity: 0
     
     Component.onCompleted: {
-        if (Looks.transition.enabled) {
+        if (Lattice.motion) {
             entryAnim.start()
         } else {
             opacity = 1
@@ -85,23 +86,23 @@ Item {
     
     SequentialAnimation {
         id: entryAnim
-        PauseAnimation { duration: Looks.transition.staggerDelay(root.workspaceIndex, 35) }
+        PauseAnimation { duration: Lattice.ms(Math.min(8, root.workspaceIndex) * 35) }
         ParallelAnimation {
             NumberAnimation { 
                 target: root
                 property: "opacity"
                 to: 1
-                duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0
+                duration: Lattice.calm
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Looks.transition.easing.bezierCurve.decelerate
+                easing.bezierCurve: Lattice.decelerate
             }
             NumberAnimation { 
                 target: entryTranslate
                 property: "y"
                 to: 0
-                duration: Looks.transition.enabled ? Looks.transition.duration.panel : 0
+                duration: Lattice.slow
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Looks.transition.easing.bezierCurve.spring
+                easing.bezierCurve: Lattice.decelerate
             }
         }
     }
@@ -125,317 +126,138 @@ Item {
     
     signal workspaceRenamed(int wsIdx, string newName)
 
-    // Label above thumbnail - in centered mode, only show for selected
-    Column {
-        id: labelColumn
-        anchors.bottom: thumbnailContainer.top
-        anchors.bottomMargin: root.labelSpacing + Looks.dp(4)
+    Item {
+        anchors.bottom: desk.top
+        anchors.bottomMargin: root.labelSpacing
         anchors.horizontalCenter: parent.horizontalCenter
-        spacing: 2
-        opacity: root.isCenteredMode ? (root.isSelected ? 1 : 0) : root.coverflowOpacity
-        visible: !root.isCenteredMode || root.isSelected
-        
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0
-                easing.type: Easing.OutQuad
+        width: root.isEditing ? Lattice.s(220) : Math.min(root.thumbnailWidth, name.implicitWidth + 2 * Lattice.space4)
+        height: root.labelHeight
+        opacity: !root.isCenteredMode ? root.coverflowOpacity : root.isSelected ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: Lattice.brisk; easing.type: Easing.OutCubic } }
+
+        LSurface {
+            anchors.fill: parent
+            level: "sheet"
+            elevation: 0
+            radius: Lattice.radiusControl
+        }
+        LText {
+            id: name
+            visible: !root.isEditing
+            anchors.centerIn: parent
+            width: Math.min(implicitWidth, root.thumbnailWidth - 2 * Lattice.space4)
+            text: root.workspaceName
+            strong: true
+            elide: Text.ElideRight
+        }
+        Rectangle {
+            visible: root.isActive && !root.isEditing
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom }
+            width: Lattice.s(16)
+            height: Lattice.s(3)
+            radius: Lattice.radiusIndicator
+            color: Lattice.accent
+        }
+        MouseArea {
+            anchors.fill: parent
+            enabled: !root.isEditing
+            onClicked: root.clicked()
+            onDoubleClicked: root.rename()
+        }
+        Loader {
+            anchors.fill: parent
+            active: root.isEditing
+            sourceComponent: LField {
+                id: field
+                navigates: true
+                value: root.workspaceName
+                placeholder: Translation.tr("Rename")
+                Component.onCompleted: { field.take(); field.input.selectAll() }
+                onEntered: {
+                    const typed = field.input.text.trim()
+                    if (typed.length > 0) root.workspaceRenamed(root.workspace?.idx ?? (root.workspaceIndex + 1), typed)
+                    root.isEditing = false
+                    root.namingLeft()
+                }
+                onEscaped: { root.isEditing = false; root.namingLeft() }
+                onTypingChanged: if (!field.typing) root.isEditing = false
             }
         }
-
-        Item {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.max(nameLabel.width, nameEditor.width)
-            height: nameLabel.height
-            
-            // Waffle Next names a desktop on a chip; the one you are on wears the accent
-            Rectangle {
-                anchors.centerIn: nameLabel
-                visible: !root.isEditing
-                width: nameLabel.width + Looks.dp(24)
-                height: nameLabel.height + Looks.dp(10)
-                radius: height / 2
-                color: root.isActive ? Looks.colors.accent : Qt.alpha(Looks.colors.bg0Opaque, 0.6)
-
-                Behavior on color {
-                    ColorAnimation { duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0 }
-                }
-            }
-
-            WText {
-                id: nameLabel
-                anchors.centerIn: parent
-                visible: !root.isEditing
-                text: root.workspaceName
-                font.pixelSize: Looks.font.pixelSize.normal
-                font.weight: Looks.font.weight.strong
-                color: root.isActive ? Looks.colors.accentFg : Looks.colors.fg
-                
-                Behavior on color { 
-                    ColorAnimation { 
-                        duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0
-                        easing.type: Easing.OutQuad
-                    } 
-                }
-                
-                MouseArea {
-                    anchors.fill: parent
-                    onDoubleClicked: {
-                        if (!CompositorService.isJay && !root.isLastEmpty) {
-                            root.isEditing = true
-                            nameEditor.text = root.workspaceName
-                            nameEditor.forceActiveFocus()
-                            nameEditor.selectAll()
-                        }
-                    }
-                }
-            }
-            
-            Rectangle {
-                anchors.centerIn: parent
-                visible: root.isEditing
-                width: nameEditor.width + 16
-                height: nameEditor.height + 8
-                radius: Looks.radius.small
-                color: Looks.colors.bg2Base
-                border.width: 1
-                border.color: Looks.colors.accent
-                
-                TextInput {
-                    cursorDelegate: TextCursor { accent: Looks.colors.accent }
-                    id: nameEditor
-                    anchors.centerIn: parent
-                    width: Math.max(80, contentWidth + 4)
-                    font.pixelSize: Looks.font.pixelSize.normal
-                    font.weight: Font.DemiBold
-                    color: Looks.colors.fg
-                    selectionColor: Looks.colors.accent
-                    selectedTextColor: Looks.colors.fg
-                    horizontalAlignment: Text.AlignHCenter
-                    
-                    onAccepted: {
-                        if (text.trim() !== "") {
-                            const idx = root.workspace?.idx ?? (root.workspaceIndex + 1)
-                            root.workspaceRenamed(idx, text.trim())
-                        }
-                        root.isEditing = false
-                    }
-                    
-                    Keys.onEscapePressed: {
-                        root.isEditing = false
-                    }
-                    
-                    onFocusChanged: {
-                        if (!focus && root.isEditing) {
-                            root.isEditing = false
-                        }
-                    }
-                }
-            }
-        }
-        
     }
 
     Item {
-        id: thumbnailContainer
+        id: desk
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         width: root.thumbnailWidth
         height: root.thumbnailHeight
+        opacity: root.coverflowOpacity
+        Behavior on opacity { NumberAnimation { duration: Lattice.brisk; easing.type: Easing.OutCubic } }
 
-        WRectangularShadow {
-            target: thumbnailRect
-            visible: Looks.effectsEnabled
-                && (root.isCenteredMode
-                    ? (root.isSelected || root.isLastEmpty)
-                    : (root.isActive || root.isDragTarget || thumbnailArea.containsMouse))
-        }
+        HoverHandler { id: over }
 
-        Rectangle {
-            id: thumbnailRect
+        LSurface {
             anchors.fill: parent
-            radius: Looks.radius.large
-            // In centered mode: hide background for non-selected (except New desktop), no borders
-            color: (root.isCenteredMode && !root.isSelected && !root.isLastEmpty) ? "transparent" : (root.isLastEmpty ? ColorUtils.transparentize(Looks.colors.bg1Base, 0.4) : Looks.colors.bg0Opaque)
-            border.width: root.isCenteredMode
-                ? 0
-                : ((root.isActive || root.isDragTarget
-                    || (root.isLastEmpty && thumbnailArea.containsMouse)) ? 2 : 1)
-            border.color: (root.isActive || root.isDragTarget || (root.isLastEmpty && thumbnailArea.containsMouse)) ? Looks.colors.accent : Looks.colors.bg2Border
-            clip: true
-
-            // Opacity for centered mode
-            readonly property real baseOpacity: root.isSelected
-                ? 1 : (thumbnailArea.containsMouse ? 0.92 : 0.7)
-            opacity: baseOpacity * root.coverflowOpacity
-            
-            Behavior on opacity { 
-                NumberAnimation { 
-                    duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0
-                    easing.type: Easing.OutQuad
-                } 
-            }
-            Behavior on color { 
-                ColorAnimation { 
-                    duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0
-                    easing.type: Easing.OutQuad
-                } 
-            }
-            Behavior on border.color { 
-                ColorAnimation { 
-                    duration: Looks.transition.enabled ? Looks.transition.duration.fast : 0
-                    easing.type: Easing.OutQuad
-                } 
-            }
+            level: "sheet"
+            elevation: root.isSelected ? 40 : 18
+            radius: Lattice.radiusPanel
+        }
+        ClippingRectangle {
+            anchors.fill: parent
+            anchors.margins: 1
+            radius: Lattice.radiusPanel - 1
+            color: "transparent"
 
             Image {
-                id: wallpaperSource
                 anchors.fill: parent
-                anchors.margins: 1
-                source: Wallpapers.stillUrlFor(root.wallpaperPath)
+                visible: !root.isLastEmpty
+                source: visible ? Wallpapers.stillUrlFor(root.wallpaperPath) : ""
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 sourceSize: Qt.size(
                     Math.ceil(root.thumbnailWidth * Math.max(1, root.QsWindow.window?.devicePixelRatio ?? 1)),
                     Math.ceil(root.thumbnailHeight * Math.max(1, root.QsWindow.window?.devicePixelRatio ?? 1)))
-                visible: false
             }
-
-            MultiEffect {
-                // In centered mode, only show for selected or New desktop
-                visible: !root.isCenteredMode || root.isSelected || root.isLastEmpty
-                anchors.fill: parent
-                anchors.margins: 1
-                source: wallpaperSource
-                blurEnabled: Looks.effectsEnabled
-                blur: Looks.effectsEnabled ? 0.4 : 0
-                blurMax: 32
-                saturation: 0.6
-                
-                layer.enabled: Looks.effectsEnabled
-                layer.effect: OpacityMask {
-                    maskSource: Rectangle {
-                        width: thumbnailRect.width - 2
-                        height: thumbnailRect.height - 2
-                        radius: Looks.radius.large - 1
-                    }
-                }
-            }
-
             Rectangle {
-                // Dark overlay - in centered mode, only show for selected or New desktop
-                visible: !root.isCenteredMode || root.isSelected || root.isLastEmpty
                 anchors.fill: parent
-                anchors.margins: 1
-                radius: Looks.radius.large - 1
-                color: Qt.rgba(0, 0, 0, thumbnailArea.containsMouse ? 0.15 : (root.isActive ? 0.2 : 0.3))
-                Behavior on color { 
-                    ColorAnimation { 
-                        duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0
-                        easing.type: Easing.OutQuad
-                    } 
-                }
+                color: root.isDragTarget ? Lattice.veil(Lattice.accent, 0.4)
+                    : root.isLastEmpty ? (over.hovered ? Lattice.subtleHover : "transparent")
+                    : Qt.rgba(0, 0, 0, root.isSelected || over.hovered ? 0.08 : 0.24)
+                Behavior on color { ColorAnimation { duration: Lattice.brisk } }
             }
-            
-            // "New desktop" plus icon
-            Item {
-                anchors.centerIn: parent
-                width: 64
-                height: 64
-                visible: root.isLastEmpty
-                opacity: thumbnailArea.containsMouse ? 1 : 0.6
-                Behavior on opacity { 
-                    NumberAnimation { 
-                        duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0
-                        easing.type: Easing.OutQuad
-                    } 
-                }
-                
-                Rectangle {
-                    anchors.centerIn: parent
-                    width: 48
-                    height: 48
-                    radius: Looks.radius.large
-                    color: thumbnailArea.containsMouse ? ColorUtils.transparentize(Looks.colors.accent, 0.7) : ColorUtils.transparentize(Looks.colors.fg, 0.85)
-                    border.width: 2
-                    border.color: thumbnailArea.containsMouse ? Looks.colors.accent : ColorUtils.transparentize(Looks.colors.fg, 0.6)
-                    Behavior on color { 
-                        ColorAnimation { 
-                            duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0
-                            easing.type: Easing.OutQuad
-                        } 
-                    }
-                    Behavior on border.color { 
-                        ColorAnimation { 
-                            duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0
-                            easing.type: Easing.OutQuad
-                        } 
-                    }
-                    
-                    WText {
-                        anchors.centerIn: parent
-                        text: "+"
-                        font.pixelSize: 28
-                        font.weight: Font.Light
-                        color: thumbnailArea.containsMouse ? Looks.colors.accent : Looks.colors.fg
-                        Behavior on color { 
-                            ColorAnimation { 
-                                duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0
-                                easing.type: Easing.OutQuad
-                            } 
-                        }
-                    }
-                }
+        }
+        Column {
+            visible: root.isLastEmpty
+            anchors.centerIn: parent
+            spacing: Lattice.space3
+            LIcon {
+                anchors.horizontalCenter: parent.horizontalCenter
+                name: "add"
+                size: Lattice.s(28)
+                color: over.hovered ? Lattice.accentText : Lattice.textSecondary
             }
-
-            MouseArea {
-                id: thumbnailArea
-                anchors.fill: parent
-                hoverEnabled: true
-                onClicked: root.clicked()
+            LText {
+                visible: root.isCenteredMode && !root.isSelected
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: root.workspaceName
+                color: Lattice.textSecondary
             }
-
-            DropArea {
-                anchors.fill: parent
-                z: 100
-                onEntered: root.dragEntered()
-            }
-            
-            // Close button for empty workspaces
-            Rectangle {
-                id: closeBtn
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.rightMargin: 8
-                anchors.topMargin: 8
-                width: 24
-                height: 24
-                radius: 12
-                visible: root.isEmpty && !root.isLastEmpty && thumbnailArea.containsMouse
-                color: closeBtnArea.containsMouse ? Looks.colors.danger : ColorUtils.transparentize(Looks.colors.bg0Opaque, 0.3)
-                z: 10
-                
-                Behavior on color { 
-                    ColorAnimation { 
-                        duration: Looks.transition.enabled ? Looks.transition.duration.fast : 0
-                        easing.type: Easing.OutQuad
-                    } 
-                }
-                
-                WText {
-                    anchors.centerIn: parent
-                    text: "✕"
-                    font.pixelSize: 12
-                    font.weight: Font.Medium
-                    color: closeBtnArea.containsMouse ? "white" : Looks.colors.fg
-                }
-                
-                MouseArea {
-                    id: closeBtnArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked: root.closeRequested()
-                }
-            }
+        }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.clicked()
+        }
+        DropArea {
+            anchors.fill: parent
+            onEntered: root.dragEntered()
+        }
+        LButton {
+            visible: root.isEmpty && !root.isLastEmpty && over.hovered
+            anchors { right: parent.right; top: parent.top; margins: Lattice.space3 }
+            icon: "dismiss"
+            Accessible.name: Translation.tr("Close")
+            onClicked: root.closeRequested()
         }
     }
 }

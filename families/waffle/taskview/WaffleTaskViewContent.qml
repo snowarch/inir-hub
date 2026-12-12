@@ -1,12 +1,9 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
 import Quickshell
 import qs
 import qs.services
 import qs.modules.common
-import qs.modules.common.functions
 import qs.modules.waffle.looks
 import qs.modules.waffle.state
 
@@ -30,14 +27,14 @@ Item {
     readonly property real screenHeight: outputScreen?.height ?? 1080
 
     // Thumbnail sizing
-    readonly property real workspaceSpacing: 48
+    readonly property real workspaceSpacing: Lattice.space9
     readonly property real thumbnailWidth: Math.round(Math.min(screenWidth * 0.38, 600))
     readonly property real thumbnailHeight: Math.round(thumbnailWidth * (screenHeight / screenWidth))
-    readonly property real labelHeight: 28
-    readonly property real labelSpacing: 10
-    readonly property real hintsSpacing: 55  // Space between workspace and hints
-    readonly property real dotsHeight: 18
-    readonly property real hintsHeight: 18
+    readonly property real labelHeight: Lattice.controlHeight
+    readonly property real labelSpacing: Lattice.space4
+    readonly property real hintsSpacing: Lattice.space9
+    readonly property real dotsHeight: Lattice.space5
+    readonly property real hintsHeight: Lattice.rowHeight
     readonly property real totalHeight: thumbnailHeight + labelHeight + labelSpacing + hintsSpacing + hintsHeight + dotsHeight
     
     // View mode: "carousel" or "centered"
@@ -330,16 +327,16 @@ Item {
     
     Behavior on opacity { 
         NumberAnimation { 
-            duration: Looks.transition.enabled ? Looks.transition.duration.medium : 0
+            duration: Lattice.calm
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Looks.transition.easing.bezierCurve.decelerate
+            easing.bezierCurve: Lattice.decelerate
         } 
     }
     Behavior on scale { 
         NumberAnimation { 
-            duration: Looks.transition.enabled ? Looks.transition.duration.panel : 0
+            duration: Lattice.slow
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Looks.transition.easing.bezierCurve.spring
+            easing.bezierCurve: Lattice.decelerate
         } 
     }
 
@@ -419,6 +416,12 @@ Item {
             return
         }
         
+        if (event.key === Qt.Key_F2) {
+            desks.itemAt(selectedSlot)?.rename()
+            event.accepted = true
+            return
+        }
+
         // Delete to close focused window
         if (event.key === Qt.Key_Delete && !event.modifiers) {
             const focusedWin = getFocusedWindow()
@@ -451,9 +454,9 @@ Item {
             
             Behavior on x {
                 NumberAnimation { 
-                    duration: Looks.transition.enabled ? Looks.transition.duration.panel : 0
+                    duration: Lattice.slow
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Looks.transition.easing.bezierCurve.decelerate
+                    easing.bezierCurve: Lattice.decelerate
                 }
             }
 
@@ -462,6 +465,7 @@ Item {
                 spacing: root.workspaceSpacing
 
                 Repeater {
+                    id: desks
                     model: root.cachedWorkspaces
 
                     WorkspaceThumbnail {
@@ -472,6 +476,8 @@ Item {
                         workspaceIndex: index
                         thumbnailWidth: root.thumbnailWidth
                         thumbnailHeight: root.thumbnailHeight
+                        labelHeight: root.labelHeight
+                        labelSpacing: root.labelSpacing
                         isActive: modelData.is_active || modelData.is_focused
                         isSelected: index === root.selectedSlot
                         isDragTarget: root.dragTargetWorkspace === modelData.idx
@@ -498,6 +504,7 @@ Item {
                             root.renameWorkspace(wsIdx, newName)
                         }
                         onCloseRequested: root.closeEmptyWorkspace(modelData.idx)
+                        onNamingLeft: root.forceActiveFocus()
                     }
                 }
             }
@@ -516,64 +523,40 @@ Item {
                 
                 Behavior on opacity { 
                     NumberAnimation { 
-                        duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0
+                        duration: Lattice.brisk
                         easing.type: Easing.OutQuad
                     } 
                 }
                 
+                LSurface {
+                    anchors.fill: parent
+                    level: "sheet"
+                    elevation: 0
+                    radius: Lattice.radiusPanel
+                }
                 Rectangle {
                     anchors.fill: parent
-                    radius: Looks.radius.large
-                    color: newWsDropArea.containsDrag ? 
-                        ColorUtils.transparentize(Looks.colors.accent, 0.7) : 
-                        ColorUtils.transparentize(Looks.colors.bg1Base, 0.5)
-                    border.width: 2
-                    border.color: newWsDropArea.containsDrag ? Looks.colors.accent : Looks.colors.bg2Border
-                    
-                    Behavior on color { 
-                        ColorAnimation { 
-                            duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0
-                            easing.type: Easing.OutQuad
-                        } 
+                    anchors.margins: 1
+                    radius: Lattice.radiusPanel - 1
+                    color: newWsDropArea.containsDrag ? Lattice.accentQuietHover : "transparent"
+                    Behavior on color { ColorAnimation { duration: Lattice.quick } }
+                }
+                Column {
+                    anchors.centerIn: parent
+                    spacing: Lattice.space3
+                    LIcon {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        name: "add"
+                        size: Lattice.s(24)
+                        color: newWsDropArea.containsDrag ? Lattice.accentText : Lattice.textSecondary
                     }
-                    Behavior on border.color { 
-                        ColorAnimation { 
-                            duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0
-                            easing.type: Easing.OutQuad
-                        } 
-                    }
-                    
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: 8
-                        
-                        Rectangle {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            width: 40
-                            height: 40
-                            radius: Looks.radius.medium
-                            color: newWsDropArea.containsDrag ? 
-                                ColorUtils.transparentize(Looks.colors.accent, 0.5) : 
-                                ColorUtils.transparentize(Looks.colors.fg, 0.85)
-                            
-                            WText {
-                                anchors.centerIn: parent
-                                text: "+"
-                                font.pixelSize: 24
-                                font.weight: Font.Light
-                                color: newWsDropArea.containsDrag ? Looks.colors.accent : Looks.colors.fg
-                            }
-                        }
-                        
-                        WText {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: Translation.tr("New desktop")
-                            font.pixelSize: Looks.font.pixelSize.small
-                            color: newWsDropArea.containsDrag ? Looks.colors.accent : Looks.colors.subfg
-                        }
+                    LText {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: Translation.tr("New desktop")
+                        color: newWsDropArea.containsDrag ? Lattice.accentText : Lattice.textSecondary
                     }
                 }
-                
+
                 DropArea {
                     id: newWsDropArea
                     anchors.fill: parent
@@ -612,7 +595,7 @@ Item {
                         thumbnailWidth: root.thumbnailWidth
                         thumbnailHeight: root.thumbnailHeight
                         workspaceSpacing: root.workspaceSpacing
-                        isCurrentWorkspace: modelData.workspaceIdx === root.currentWorkspaceIdx
+                        steps: root.isCenteredMode ? Math.abs(modelData.workspaceSlot - root.selectedSlot) : 0
                         screenWidth: root.screenWidth
                         
                         proportion: modelData.proportion ?? 1
@@ -683,206 +666,139 @@ Item {
         }
     }
     
-    // Search bar - Windows 11 style
-    Rectangle {
+    LSurface {
         id: searchBar
         anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.topMargin: -Looks.dp(76)
-        width: Looks.dp(320)
-        height: Looks.dp(44)
-        radius: height / 2
-        color: Looks.colors.bg0Opaque
-        border.width: 1
-        border.color: searchBar.activeFocus || root.searchQuery.length > 0 ? Looks.colors.accent : Looks.colors.bg2Border
-        visible: true
-        
-        Behavior on border.color { 
-            ColorAnimation { 
-                duration: Looks.transition.enabled ? Looks.transition.duration.normal : 0
-                easing.type: Easing.OutQuad
-            } 
+        anchors.topMargin: -Lattice.s(72)
+        width: Lattice.s(360)
+        height: Lattice.rowHeight
+        level: "sheet"
+        elevation: 18
+        radius: Lattice.radiusCard
+
+        LIcon {
+            id: searchGlyph
+            x: Lattice.space4
+            anchors.verticalCenter: parent.verticalCenter
+            name: "search"
+            color: root.searchQuery.length > 0 ? Lattice.accentText : Lattice.textSecondary
         }
-        
-        Row {
-            anchors.fill: parent
-            anchors.leftMargin: 14
-            anchors.rightMargin: 14
-            spacing: 10
-            
-            FluentIcon {
-                anchors.verticalCenter: parent.verticalCenter
-                icon: "search"
-                implicitSize: 18
-                color: root.searchQuery.length > 0 ? Looks.colors.accent : Looks.colors.subfg
-            }
-            
-            Item {
-                anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - 80
-                height: 24
-                
-                WText {
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: root.searchQuery.length === 0
-                    text: Translation.tr("Type to search")
-                    font.pixelSize: Looks.font.pixelSize.normal
-                    color: Looks.colors.subfg
-                }
-                
-                WText {
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: root.searchQuery.length > 0
-                    text: root.searchQuery
-                    font.pixelSize: Looks.font.pixelSize.normal
-                    color: Looks.colors.fg
-                }
-            }
-            
-            // Results count
-            WText {
-                id: resultsText
-                anchors.verticalCenter: parent.verticalCenter
-                visible: root.searchQuery.length > 0
-                text: root.filteredWindowItems.length.toString()
-                font.pixelSize: Looks.font.pixelSize.small
-                font.weight: Font.Medium
-                color: Looks.colors.subfg
-            }
+        LText {
+            anchors.left: searchGlyph.right
+            anchors.leftMargin: Lattice.space3
+            anchors.right: searchCount.visible ? searchCount.left : parent.right
+            anchors.rightMargin: Lattice.space4
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.searchQuery.length > 0 ? root.searchQuery : Translation.tr("Type to search")
+            color: root.searchQuery.length > 0 ? Lattice.text : Lattice.textTertiary
+            elide: Text.ElideLeft
         }
-    }
-    
-    // Keyboard hints bar - minimal, only essential shortcuts
-    // Keyboard hints bar - more visible
-    // the hints sit on one soft pill
-    Rectangle {
-        anchors.fill: hintsBar
-        anchors.margins: -Looks.dp(8)
-        anchors.leftMargin: -Looks.dp(16)
-        anchors.rightMargin: -Looks.dp(16)
-        radius: height / 2
-        color: Qt.alpha(Looks.colors.bg0Opaque, 0.55)
+        LBadge {
+            id: searchCount
+            visible: root.searchQuery.length > 0
+            anchors.right: parent.right
+            anchors.rightMargin: Lattice.space4
+            anchors.verticalCenter: parent.verticalCenter
+            count: root.filteredWindowItems.length
+            tone: root.filteredWindowItems.length > 0 ? Lattice.accent : Lattice.critical
+        }
+        Rectangle {
+            visible: root.searchQuery.length > 0
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: Lattice.radiusCard; rightMargin: Lattice.radiusCard }
+            height: 2
+            radius: 1
+            color: Lattice.accent
+        }
     }
 
-    Row {
+    LSurface {
         id: hintsBar
         anchors.bottom: dotsRow.top
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottomMargin: Looks.dp(14)
-        spacing: Looks.dp(20)
-        
-        KeyHint { keyLabel: "←→"; actionLabel: Translation.tr("Desktops") }
-        KeyHint { keyLabel: "Tab"; actionLabel: Translation.tr("Windows") }
-        KeyHint { keyLabel: "Enter"; actionLabel: Translation.tr("Open") }
-        KeyHint { keyLabel: "Del"; actionLabel: Translation.tr("Close") }
+        anchors.bottomMargin: Lattice.space4
+        width: hints.width + 2 * Lattice.space5
+        height: root.hintsHeight
+        level: "sheet"
+        elevation: 0
+        radius: Lattice.radiusCard
+
+        Row {
+            id: hints
+            anchors.centerIn: parent
+            spacing: Lattice.space6
+            KeyHint { keyLabel: "←→"; actionLabel: Translation.tr("Desktops") }
+            KeyHint { keyLabel: "Tab"; actionLabel: Translation.tr("Windows") }
+            KeyHint { keyLabel: "Enter"; actionLabel: Translation.tr("Open") }
+            KeyHint { keyLabel: "Del"; actionLabel: Translation.tr("Close") }
+            KeyHint { visible: !root.isJay; keyLabel: "F2"; actionLabel: Translation.tr("Rename") }
+        }
     }
-    
+
     component KeyHint: Row {
+        id: hint
         property string keyLabel: ""
         property string actionLabel: ""
-        spacing: 6
-        
+        spacing: Lattice.space3
+
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
-            width: keyText.width + 14
-            height: 24
-            radius: Looks.radius.medium
-            color: Qt.alpha(Looks.colors.fg, 0.08)
+            width: Math.max(height, keyText.implicitWidth + Lattice.space4)
+            height: Lattice.s(22)
+            radius: Lattice.radiusSmall
+            color: Lattice.fill
             border.width: 1
-            border.color: ColorUtils.transparentize(Looks.colors.fg, 0.8)
-            
-            WText {
+            border.color: Lattice.strokeControl
+            LText {
                 id: keyText
                 anchors.centerIn: parent
-                text: keyLabel
-                font.pixelSize: 12
-                font.weight: Font.Medium
-                color: Looks.colors.fg
+                text: hint.keyLabel
+                kind: "caption"
+                strong: true
             }
         }
-        
-        WText {
+        LText {
             anchors.verticalCenter: parent.verticalCenter
-            text: actionLabel
-            font.pixelSize: Looks.font.pixelSize.normal
-            color: Looks.colors.fg
-            opacity: 0.85
+            text: hint.actionLabel
+            kind: "caption"
+            color: Lattice.textSecondary
         }
     }
-    
-    // Workspace dots indicator
+
     Row {
         id: dotsRow
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottomMargin: 8
-        spacing: 8
-        
+        spacing: Lattice.space2
+
         Repeater {
             model: root.cachedWorkspaces
-            
+
             Item {
+                id: dot
                 required property var modelData
                 required property int index
-                
-                width: dotContent.width
+                readonly property bool isSelected: dot.index === root.selectedSlot
+                readonly property bool isActive: dot.modelData.is_active || dot.modelData.is_focused
+
+                width: mark.width + Lattice.space2
                 height: root.dotsHeight
-                
-                readonly property int windowCount: root.cachedWindowItems.filter(w => w.workspaceSlot === index).length
-                readonly property bool isSelected: index === root.selectedSlot
-                readonly property bool isActive: modelData.is_active || modelData.is_focused
-                
-                Row {
-                    id: dotContent
+
+                Rectangle {
+                    id: mark
                     anchors.centerIn: parent
-                    spacing: 4
-                    
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: isSelected ? 24 : 8
-                        height: 8
-                        radius: 4
-                        color: isActive ? Looks.colors.accent : 
-                               isSelected ? ColorUtils.transparentize(Looks.colors.fg, 0.3) :
-                               ColorUtils.transparentize(Looks.colors.fg, 0.7)
-                        
-                        Behavior on width { 
-                            NumberAnimation { 
-                                duration: Looks.transition.enabled ? 150 : 0
-                                easing.type: Easing.OutCubic 
-                            } 
-                        }
-                        Behavior on color { 
-                            ColorAnimation { 
-                                duration: Looks.transition.enabled ? 120 : 0 
-                            } 
-                        }
-                    }
-                    
-                    // Window count badge
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: windowCount > 0 && isSelected
-                        width: countText.width + 8
-                        height: 16
-                        radius: 8
-                        color: ColorUtils.transparentize(Looks.colors.fg, 0.85)
-                        
-                        WText {
-                            id: countText
-                            anchors.centerIn: parent
-                            text: windowCount.toString()
-                            font.pixelSize: 10
-                            font.weight: Font.Medium
-                            color: Looks.colors.fg
-                        }
-                    }
+                    width: dot.isSelected ? Lattice.s(24) : Lattice.s(8)
+                    height: Lattice.s(4)
+                    radius: Lattice.radiusIndicator
+                    color: dot.isActive ? Lattice.accent : dot.isSelected ? Lattice.text : Lattice.strong
+                    Behavior on width { NumberAnimation { duration: Lattice.brisk; easing.type: Easing.OutCubic } }
+                    Behavior on color { ColorAnimation { duration: Lattice.quick } }
                 }
-                
+
                 MouseArea {
                     anchors.fill: parent
                     anchors.margins: -4
-                    onClicked: root.selectedSlot = index
+                    onClicked: root.selectedSlot = dot.index
                 }
             }
         }
