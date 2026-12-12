@@ -18,7 +18,8 @@ Item {
     signal trailingClicked()
     signal focused()
 
-    implicitHeight: PrismTheme.dp(36)
+    // macOS's sidebar rhythm: a page a little more than its name's height, so the whole list is seen in fewer screens.
+    implicitHeight: PrismTheme.dp(32)
     readonly property bool pointed: area.containsMouse || (tail.item?.pointed ?? false)
     readonly property bool engaged: root.pointed || area.activeFocus || (tail.item?.focused ?? false)
 

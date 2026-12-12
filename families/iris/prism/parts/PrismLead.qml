@@ -79,7 +79,8 @@ Column {
                 : plate.staged ? scene.y + scene.height + plate.pad : plate.pad
             width: plate.side ? root.width - grid.x - plate.pad : root.width - 2 * plate.pad
             spacing: PrismTheme.dp(8)
-            readonly property int columns: Math.max(1, Math.min(root.tiles.length, Math.floor((width + spacing) / (PrismTheme.dp(196) + spacing))))
+            // At least three to a row: unboxed, one or two tiles keep a tile's width instead of stretching into a bar.
+            readonly property int columns: Math.max(1, Math.min(Math.max(3, root.tiles.length), Math.floor((width + spacing) / (PrismTheme.dp(196) + spacing))))
             readonly property real tileWidth: Math.floor((width - (columns - 1) * spacing) / columns)
             // Every tile as tall as the tallest, so a two-line name never leaves a ragged row.
             property real rowHeight: PrismTheme.dp(56)

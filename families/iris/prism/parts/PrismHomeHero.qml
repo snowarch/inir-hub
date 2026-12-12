@@ -127,6 +127,7 @@ Item {
             x: root.pad
             y: root.pad
             width: parent.width - 2 * root.pad
+            fillRows: root.levels ? 0 : 2
             onReach: row => root.reach(row)
         }
         Column {

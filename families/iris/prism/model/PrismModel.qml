@@ -63,7 +63,7 @@ Singleton {
         controlCenter: { glyph: "toggle_on", tint: "green" },
         spotlight: { glyph: "search", tint: "orange" },
         orbit: { glyph: "grid_view", tint: "violet" },
-        capture: { name: "Screenshots & Recording", glyph: "screenshot_region", tint: "orange" },
+        capture: { name: "Screenshots", glyph: "screenshot_region", tint: "orange" },
         player: { name: "Now Playing", glyph: "music_note", tint: "red" },
         anime: { glyph: "live_tv", tint: "pink" },
         notifications: { glyph: "notifications", tint: "red" },

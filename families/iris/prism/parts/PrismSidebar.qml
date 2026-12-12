@@ -230,10 +230,12 @@ Item {
                             y: PrismTheme.dp(16)
                             width: parent.width - x - PrismTheme.dp(8)
                             text: Translation.tr(group.modelData)
-                            color: PrismTheme.ink2
+                            // A chapter's name in ink (the design's rule: categories in primary ink), a step under
+                            // its pages in size and weight; the chapter holding the open page wears its tone.
+                            color: group.here ? group.voice : PrismTheme.ink
                             font.pixelSize: PrismTheme.small
-                            font.weight: Font.Bold
-                            font.letterSpacing: PrismTheme.small * 0.02
+                            font.weight: Font.DemiBold
+                            font.letterSpacing: PrismTheme.small * 0.01
                             wrapMode: Text.Wrap
                             elide: Text.ElideRight
                             maximumLineCount: 2
@@ -355,6 +357,18 @@ Item {
                 }
             }
 
+            // What the dots say, once, where the list ends.
+            PrismText {
+                visible: Object.keys(root.changedAt).length > 0
+                width: column.width
+                topPadding: PrismTheme.dp(18)
+                leftPadding: PrismTheme.dp(10)
+                rightPadding: PrismTheme.dp(10)
+                text: "\u2022  " + Translation.tr("Changed from iNiR's defaults")
+                color: PrismTheme.ink2
+                font.pixelSize: PrismTheme.small
+                wrapMode: Text.WordWrap
+            }
             Column {
                 id: pinned
                 width: column.width
