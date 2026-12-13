@@ -14,7 +14,7 @@ import qs.modules.shared.background.widgets
 Singleton {
     id: root
     readonly property bool worn: IrisStyle.worn
-    onWornChanged: if (root.worn) root.reload()
+    onWornChanged: if (root.worn) { root.reload(); if (Config.ready) root.migrateSaved() }
 
     readonly property string folder: FileUtils.trimFileProtocol(`${Directories.shellConfig}/iris/themes`)
     readonly property var excludedPaths: ["iris.bar.position", "iris.dock.launcher", "iris.appearance.surfaces.cards.header",
@@ -158,17 +158,35 @@ Singleton {
     }
     function remove(id: string): void {
         if (!root.user.some(theme => theme.id === id)) return
-        writer.exec(["rm", "-f", `${root.folder}/${id}.json`])
+        root.writeQueue = root.writeQueue.concat([{ command: ["rm", "-f", "--", `${root.folder}/${id}.json`], input: null, batch: null }])
+        root.writeNext()
     }
     function reveal(): void {
         ShellExec.execDetachedArgs(["bash", "-c", 'mkdir -p "$1" && exec xdg-open "$1"', "reveal", root.folder], "Open themes folder")
     }
     function write(theme: var): void { root.writeAll([theme]) }
-    function writeAll(themes: var): void {
-        const args = []
-        for (const theme of themes) args.push(theme.id, root.exportText(theme))
-        writer.exec(["python3", "-c", "import os,sys\nd=sys.argv[1]\nos.makedirs(d,exist_ok=True)\na=sys.argv[2:]\nfor i in range(0,len(a),2): open(os.path.join(d,a[i]+'.json'),'w',encoding='utf-8').write(a[i+1]+'\\n')",
-            root.folder].concat(args))
+    function writeAll(themes: var): void { root.queueThemes(themes, "") }
+
+    // Keep rapid saves and imports in order. The published CLI writes each complete
+    // document beside its destination and renames it, so an interrupted save keeps the old theme.
+    property var writeQueue: []
+    property bool migrationPending: false
+    function queueThemes(themes: var, migration: string): void {
+        if (themes.length === 0) return
+        const batch = { remaining: themes.length, failed: false, migration: migration }
+        const jobs = themes.map(theme => ({
+            command: [Directories.inir, "__private-file", "write", `${root.folder}/${theme.id}.json`],
+            input: root.exportText(theme) + "\n", batch: batch
+        }))
+        root.writeQueue = root.writeQueue.concat(jobs)
+        root.writeNext()
+    }
+    function writeNext(): void {
+        if (writer.running || root.writeQueue.length === 0) return
+        const job = root.writeQueue[0]
+        writer.command = job.command
+        writer.stdinEnabled = job.input !== null
+        writer.running = true
     }
     signal imported(var theme)
     Process {
@@ -183,7 +201,36 @@ Singleton {
     }
     Process {
         id: writer
-        onExited: root.reload()
+        onStarted: {
+            const input = root.writeQueue[0]?.input
+            if (input !== null && input !== undefined) {
+                writer.write(input)
+                writer.stdinEnabled = false
+            }
+        }
+        onExited: code => {
+            const job = root.writeQueue[0]
+            root.writeQueue = root.writeQueue.slice(1)
+            if (code !== 0) console.warn("[IrisThemes] Could not save theme; previous files and saved configuration were retained")
+            const batch = job?.batch
+            if (batch) {
+                batch.failed = batch.failed || code !== 0
+                batch.remaining--
+                if (batch.remaining === 0 && batch.migration.length > 0) {
+                    root.migrationPending = false
+                    // Do not discard an old theme until every file was saved, or a newer edit to this list.
+                    if (!batch.failed && JSON.stringify(Array.from(Config.options?.iris?.appearance?.saved ?? [])) === batch.migration)
+                        Config.setNestedValue("iris.appearance.saved", [])
+                }
+            }
+            if (root.writeQueue.length === 0) root.reload()
+            else nextWrite.restart()
+        }
+    }
+    Timer {
+        id: nextWrite
+        interval: 0
+        onTriggered: root.writeNext()
     }
 
     // A theme installed or removed from the community hub is one more user theme.
@@ -221,22 +268,33 @@ Singleton {
         showDirs: false
         onCountChanged: root.reload()
     }
+    Connections {
+        target: Config
+        function onReadyChanged(): void {
+            if (Config.ready && root.worn) root.migrateSaved()
+        }
+    }
     Component.onCompleted: {
         root.reload()
-        root.migrateSaved()
+        if (Config.ready && root.worn) root.migrateSaved()
     }
     function migrateSaved(): void {
         const saved = Array.from(Config.options?.iris?.appearance?.saved ?? [])
-        if (saved.length === 0) return
+        if (saved.length === 0 || root.migrationPending) return
         const themes = []
         for (const entry of saved) {
             const theme = root.parse(JSON.stringify({ iris: "look", name: entry?.name, values: entry?.values ?? {} }), "")
             if (!theme) continue
-            theme.id = root.uniqueId(theme.id)
-            if (!themes.some(other => other.id === theme.id)) themes.push(theme)
+            const base = root.uniqueId(theme.id)
+            theme.id = base
+            let suffix = 2
+            while (themes.some(other => other.id === theme.id)) theme.id = `${base}-${suffix++}`
+            themes.push(theme)
         }
-        if (themes.length > 0) root.writeAll(themes)
-        Config.setNestedValue("iris.appearance.saved", [])
+        if (themes.length > 0) {
+            root.migrationPending = true
+            root.queueThemes(themes, JSON.stringify(saved))
+        }
     }
 
     // A look worn over a Design (its values name one) is offered while that Design is installed.
