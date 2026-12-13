@@ -7,7 +7,7 @@
   "icon": "visibility",
   "art": "iris",
   "glyph": "dust",
-  "version": "2.33.173",
+  "version": "2.33.174",
   "provides": "modules/iris",
   "wears": ["iris.appearance.design"],
   "parts": {
