@@ -1,7 +1,8 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.6.0",
+    "version": "1.6.1",
     "changes": {
+        "1.6.1": ["The setup guide now uses inir theme apply to generate the player theme."],
         "1.6.0": [
             "Album cover colour mode adapts the theme to the playing track cover with WCAG contrast checks and iNiR fallback",
             "Added wide and mini layouts, Repeat/Random/Consume/Single status indicators and modal backdrop dimming",

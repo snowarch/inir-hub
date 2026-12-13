@@ -4,7 +4,7 @@
     "name": "Rmpc",
     "summary": "rmpc theme in iNiR or album cover colours, with cover, lyrics and cava layout",
     "icon": "music_note",
-    "version": "1.6.0",
+    "version": "1.6.1",
     "choices": {
         "title": "Appearance",
         "run": "choices.sh"

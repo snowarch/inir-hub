@@ -35,7 +35,7 @@ inir hub install rmpc
 It writes `~/.config/inir/plugins/rmpc/theme.ron` on the next theme change. To get it now, change the wallpaper, or run:
 
 ```
-bash ~/.config/quickshell/inir/scripts/colors/apply-targets.sh rmpc
+inir theme apply rmpc
 ```
 
 ## Set it up (once)
