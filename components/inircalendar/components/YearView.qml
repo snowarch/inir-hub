@@ -33,7 +33,7 @@ Flickable {
             delegate: CalPlate {
                 id: monthCard
                 required property int index
-                readonly property var cells: DateUtils.buildMonthGrid(root.year, index, CalendarState.weekStartsMonday)
+                readonly property var cells: DateUtils.buildMonthGrid(root.year, index, CalendarState.weekStartsMonday, CalendarState.todayKey)
 
                 Layout.fillWidth: true
                 implicitHeight: cardCol.implicitHeight + Math.round(18 * root.d)

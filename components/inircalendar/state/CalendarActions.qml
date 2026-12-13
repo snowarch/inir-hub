@@ -14,7 +14,47 @@ Item {
     property var _queue: []
     property var _currentJob: null
     property var _notifiedKeys: ({})
+    property string _notifiedDay: ""
     readonly property bool busy: runner.running
+
+    function _msUntilMidnight(): int {
+        const now = new Date()
+        const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1)
+        return Math.max(1000, next.getTime() - now.getTime())
+    }
+
+    function scheduleSearch(query: string): void {
+        if (String(query || "").trim().length === 0) {
+            searchDebounceTimer.stop()
+            root.calState.activeSearchQuery = ""
+        } else {
+            searchDebounceTimer.restart()
+        }
+    }
+
+    function flushSearch(): void {
+        searchDebounceTimer.stop()
+        root.calState.activeSearchQuery = root.calState.searchQuery
+    }
+
+    Timer {
+        id: searchDebounceTimer
+        interval: 180
+        repeat: false
+        onTriggered: root.calState.activeSearchQuery = root.calState.searchQuery
+    }
+
+    Timer {
+        id: midnightTimer
+        interval: root._msUntilMidnight()
+        repeat: false
+        running: root.calState.open
+        onTriggered: {
+            root.calState.refreshTodayKey()
+            midnightTimer.interval = root._msUntilMidnight()
+            if (root.calState.open) midnightTimer.start()
+        }
+    }
 
     // Preload cached events quietly at startup so background reminders fire even before opening the window
     Timer {
@@ -30,7 +70,7 @@ Item {
         id: autoSyncTimer
         interval: 15 * 60 * 1000
         repeat: true
-        running: root.calState.loadedOnce && root.calState.totalCloudAccounts > 0
+        running: root.calState.loadedOnce && root.calState.hasSyncableSources
         onTriggered: {
             if (!root.busy) {
                 root.enqueue("sync", Object.assign({ provider: "all" }, root.calState.rangeArgs()), "", null)
@@ -74,10 +114,25 @@ Item {
         return true
     }
 
+    function _pruneNotified(today: string): void {
+        if (root._notifiedDay === today) return
+        root._notifiedDay = today
+        const suffix = "@" + today
+        const next = {}
+        const cur = root._notifiedKeys
+        for (const k in cur) {
+            if (k.endsWith(suffix)) next[k] = true
+        }
+        root._notifiedKeys = next
+    }
+
     function _checkReminders(nowDt: var): void {
-        if (!nowDt || !root.calState.desktopReminders) return
-        const nowMs = nowDt.getTime()
+        if (!nowDt) return
         const today = DateUtils.dateKey(nowDt)
+        if (root.calState.todayKey !== today) root.calState.todayKey = today
+        if (!root.calState.desktopReminders) return
+        root._pruneNotified(today)
+        const nowMs = nowDt.getTime()
 
         // 1. Upcoming timed events (Local, Google, Microsoft, CalDAV, ICS)
         const list = root.calState.rawEvents ?? []

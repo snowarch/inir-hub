@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import qs
 import qs.services
 import qs.modules.common
 import qs.modules.nihil.style
@@ -12,21 +13,25 @@ import "../components"
 Item {
     id: host
 
-    property bool windowed: false
-    property bool open: false
+    property bool windowed: CalendarState.windowed
+    property bool open: CalendarState.open
 
     readonly property alias frame: panelFrame
-    readonly property Region blurRegion: pane.region
-    readonly property bool blurActive: NihilStyle.nativeBlurAvailable && (host.windowed ? host.open : foldAnim.blurs)
+    readonly property Region blurRegion: pane.region ?? null
+    readonly property bool blurActive: Boolean(NihilStyle.nativeBlurAvailable) && (host.windowed ? host.open : foldAnim.blurs)
     readonly property real pad: Math.round(14 * CalendarStyle.density)
+    readonly property real gap: typeof NihilStyle.s === "function" ? NihilStyle.s(12) : Math.round(12 * CalendarStyle.density)
+    readonly property real marginFallback: NihilStyle.screenMargin ?? Math.round(14 * CalendarStyle.density)
 
     readonly property real viewW: host.width > 0 ? host.width : (host.QsWindow.window?.screen?.width ?? 1920)
     readonly property real viewH: host.height > 0 ? host.height : (host.QsWindow.window?.screen?.height ?? 1080)
-    readonly property var safeBox: FamilyStyle.insets ? FamilyStyle.insets(host.QsWindow.window?.screen ?? GlobalStates.focusedScreen) : ({ left: 0, top: 0, right: 0, bottom: 0 })
-    readonly property real padL: (host.safeBox?.left ?? 0) > 0 ? host.safeBox.left + NihilStyle.s(12) : NihilStyle.screenMargin
-    readonly property real padR: (host.safeBox?.right ?? 0) > 0 ? host.safeBox.right + NihilStyle.s(12) : NihilStyle.screenMargin
-    readonly property real padT: (host.safeBox?.top ?? 0) > 0 ? host.safeBox.top + NihilStyle.s(12) : NihilStyle.screenMargin
-    readonly property real padB: (host.safeBox?.bottom ?? 0) > 0 ? host.safeBox.bottom + NihilStyle.s(12) : NihilStyle.screenMargin
+    readonly property var safeBox: typeof FamilyStyle.insets === "function"
+        ? FamilyStyle.insets(host.QsWindow.window?.screen ?? GlobalStates.focusedScreen)
+        : ({ left: 0, top: 0, right: 0, bottom: 0 })
+    readonly property real padL: (host.safeBox?.left ?? 0) > 0 ? host.safeBox.left + host.gap : host.marginFallback
+    readonly property real padR: (host.safeBox?.right ?? 0) > 0 ? host.safeBox.right + host.gap : host.marginFallback
+    readonly property real padT: (host.safeBox?.top ?? 0) > 0 ? host.safeBox.top + host.gap : host.marginFallback
+    readonly property real padB: (host.safeBox?.bottom ?? 0) > 0 ? host.safeBox.bottom + host.gap : host.marginFallback
     readonly property real freeW: Math.max(0, host.viewW - host.padL - host.padR)
     readonly property real freeH: Math.max(0, host.viewH - host.padT - host.padB)
 
@@ -38,7 +43,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: NihilStyle.scrim
+        color: NihilStyle.scrim ?? FamilyStyle.scrim
         opacity: host.windowed || CalendarState.pinned ? 0 : foldAnim.value * 0.24
         visible: opacity > 0.002
     }
@@ -66,7 +71,7 @@ Item {
             id: pane
             anchors.fill: parent
             visible: host.windowed ? host.open : foldAnim.shown
-            radius: host.windowed ? 0 : NihilStyle.radiusPanel
+            radius: host.windowed ? 0 : (NihilStyle.radiusPanel ?? CalendarStyle.radiusPanel)
             shadow: host.windowed ? 0 : 1
             followPointer: true
             blurArea: host.windowed ? "widgets" : "panels"

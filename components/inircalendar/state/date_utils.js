@@ -63,10 +63,10 @@ function startOfWeek(date, weekStartsMonday) {
     return addDays(date, -offset)
 }
 
-function buildMonthGrid(year, monthIndex, weekStartsMonday) {
+function buildMonthGrid(year, monthIndex, weekStartsMonday, todayKeyOverride) {
     var first = new Date(year, monthIndex, 1)
     var start = startOfWeek(first, weekStartsMonday)
-    var todayStr = dateKey(todayDate())
+    var todayStr = (todayKeyOverride && todayKeyOverride.length >= 10) ? todayKeyOverride : dateKey(todayDate())
     var cells = []
     for (var i = 0; i < 42; i++) {
         var cur = addDays(start, i)
@@ -84,9 +84,9 @@ function buildMonthGrid(year, monthIndex, weekStartsMonday) {
     return cells
 }
 
-function buildWeekDays(anchorDate, weekStartsMonday) {
+function buildWeekDays(anchorDate, weekStartsMonday, todayKeyOverride) {
     var start = startOfWeek(anchorDate, weekStartsMonday)
-    var todayStr = dateKey(todayDate())
+    var todayStr = (todayKeyOverride && todayKeyOverride.length >= 10) ? todayKeyOverride : dateKey(todayDate())
     var out = []
     for (var i = 0; i < 7; i++) {
         var cur = addDays(start, i)
@@ -468,4 +468,39 @@ function formatDayAgendaText(dayKeyStr, dayEvents, dayTasks, use24Hour, locale) 
         lines.push("—")
     }
     return lines.join("\n")
+}
+
+function taskToCalendarEvent(tk, index, defaultListName, defaultTitle) {
+    var due = String(tk.dueDate || "")
+    if (due.length < 10) return null
+    var dTime = String(tk.dueTime || "")
+    var hasTime = dTime.length >= 4
+    var endTime = dTime
+    if (hasTime) {
+        var tp = dTime.split(":")
+        var hh = Math.min(23, (parseInt(tp[0], 10) || 9) + 1)
+        endTime = pad2(hh) + ":" + (tp[1] || "00")
+    }
+    return {
+        id: "task:" + String(tk.id || index),
+        masterId: String(tk.id || ""),
+        isTask: true,
+        taskObj: tk,
+        completed: Boolean(tk.completed),
+        priority: String(tk.priority || "normal"),
+        calendarId: String(tk.listId || "tlist_local"),
+        calendarName: String(tk.listName || defaultListName),
+        provider: String(tk.provider || "local"),
+        writable: Boolean(tk.writable),
+        title: String(tk.title || defaultTitle),
+        description: String(tk.notes || ""),
+        location: "",
+        start: hasTime ? (due + "T" + dTime + ":00") : due,
+        end: hasTime ? (due + "T" + endTime + ":00") : due,
+        allDay: !hasTime,
+        color: String(tk.color || ""),
+        recurrence: "none",
+        recurrenceUntil: "",
+        reminderMinutes: 0
+    }
 }

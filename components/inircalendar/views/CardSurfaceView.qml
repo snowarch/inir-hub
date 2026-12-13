@@ -10,8 +10,8 @@ import "../components"
 Item {
     id: root
 
-    property bool windowed: false
-    property bool open: false
+    property bool windowed: CalendarState.windowed
+    property bool open: CalendarState.open
     property bool anchorBottom: false
     property int cardRadius: CalendarStyle.radiusPanel
     property int edgeOffset: 48

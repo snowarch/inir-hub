@@ -23,7 +23,7 @@ CalPlate {
 
     readonly property var monthLabels: DateUtils.monthNames(CalendarState.uiLocale)
     readonly property var weekHeaders: DateUtils.weekdayNarrowNames(CalendarState.weekStartsMonday, CalendarState.uiLocale)
-    readonly property var cells: DateUtils.buildMonthGrid(root.displayYear, root.displayMonth, CalendarState.weekStartsMonday)
+    readonly property var cells: DateUtils.buildMonthGrid(root.displayYear, root.displayMonth, CalendarState.weekStartsMonday, CalendarState.todayKey)
 
     radius: CalendarStyle.radiusCard
     color: CalendarStyle.fill

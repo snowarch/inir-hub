@@ -14,7 +14,7 @@ ColumnLayout {
     readonly property real d: CalendarStyle.density
     readonly property real hourHeight: Math.round(52 * root.d)
     readonly property real gutterWidth: Math.round(56 * root.d)
-    readonly property var weekDays: DateUtils.buildWeekDays(CalendarState.selectedDate, CalendarState.weekStartsMonday)
+    readonly property var weekDays: DateUtils.buildWeekDays(CalendarState.selectedDate, CalendarState.weekStartsMonday, CalendarState.todayKey)
     readonly property var weekHeaders: DateUtils.weekdayShortNames(CalendarState.weekStartsMonday, CalendarState.uiLocale)
 
     // Drag-to-move & drag-to-resize state for existing events
