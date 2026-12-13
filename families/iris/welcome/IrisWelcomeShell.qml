@@ -6,6 +6,8 @@ import qs.modules.common
 import qs.modules.common.glyph
 import qs.modules.common.welcome
 import qs.modules.iris.style
+import qs.modules.iris.prism.core
+import qs.modules.iris.prism.controls
 import qs.modules.iris.components as Iris
 
 // The wizard in iRiS: one sheet of glass, the Island at its head carrying the steps, the words centred, one key.
@@ -20,7 +22,7 @@ Item {
         anchors.fill: parent
         open: shell.wizard._contentReady
         radius: IrisStyle.radiusPanel + 8
-        color: IrisStyle.surfaceHigh
+        color: PrismTheme.canvas
         light: IrisStyle.wallpaperLight
         motionSurface: "settings"
     }
@@ -125,13 +127,13 @@ Item {
         id: stage
         anchors { top: words.bottom; topMargin: 8; bottom: act.top; bottomMargin: 14; left: parent.left; right: parent.right; leftMargin: shell.side; rightMargin: shell.side }
     }
-    Iris.IrisButton {
+    // Prism's one act: the white key, standing on its lip
+    PrismPill {
         id: act
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: shell.wizard.compact ? 18 : 24 }
-        width: 300
-        height: 46
-        buttonRadius: 23
-        emphasized: true
+        width: Math.max(implicitWidth, 240)
+        height: PrismTheme.dp(40)
+        tone: "solid"
         text: shell.wizard.lastStep ? Translation.tr("Get Started") : Translation.tr("Continue")
         onClicked: shell.wizard.next()
     }

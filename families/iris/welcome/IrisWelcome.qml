@@ -75,6 +75,13 @@ Item {
         }
     ]
     readonly property var pages: [startPage, appearancePage, layoutPage]
+    // the last step, in Prism's voice instead of the base's plates
+    readonly property Component readyPage: Component {
+        Item {
+            IrisWelcomeReady { id: page; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom; layer.enabled: readyEdge.active; layer.effect: PageMask { maskSource: readyEdge.mask } }
+            Iris.IrisScrollEdge { id: readyEdge; flick: page; anchors.fill: page; blurs: false }
+        }
+    }
     readonly property string startSummary: part.effectiveIrisArrangement === "custom"
         ? Translation.tr("Custom") : part.currentIrisArrangement.name
     readonly property string styleSummary: part.themeAsWorn ? (IrisThemes.active?.name ?? Translation.tr("Custom")) : Translation.tr("Custom")
@@ -156,10 +163,12 @@ Item {
     // The arrangement was chosen a step before: a theme worn here keeps it, and each card is drawn on it.
     function applyIrisTheme(id: string): void {
         const theme = IrisThemes.find(id)
-        if (theme) IrisThemes.apply(theme, IrisThemes.arrangementPaths)
+        if (theme) IrisThemes.apply(theme, part.keptPaths)
     }
+    // the scheme is picked on the same page, above the themes: a theme worn after it keeps it too
+    readonly property var keptPaths: IrisThemes.arrangementPaths.concat(["iris.appearance.scheme"])
     readonly property var keptArrangement: { void Config.revision; return IrisThemes.arrangement() }
-    readonly property bool themeAsWorn: !IrisThemes.modifiedBesides(IrisThemes.arrangementPaths)
+    readonly property bool themeAsWorn: !IrisThemes.modifiedBesides(part.keptPaths)
 
     // each page brings its own edge fade: the wizard can't anchor one to an item inside a Loader
     Component {
