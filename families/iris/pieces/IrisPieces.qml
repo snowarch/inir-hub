@@ -319,7 +319,7 @@ QtObject {
         "awake", "nightLight", "capture", "power"]
     readonly property var icons: Config.options?.iris?.pieces?.icons ?? []
     function defaultGlyph(kind: string): string {
-        if (kind === "controls") return Network.wifiEnabled ? "wifi" : "tune"
+        if (kind === "controls") return "tune"
         if (kind === "tools") return "timer"
         if (kind === "focus") return "bedtime"
         if (kind === "notifications") return "notifications"
