@@ -1,6 +1,8 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell.Widgets
+import qs
 import qs.services
 import qs.modules.common
 import qs.modules.common.functions
@@ -11,6 +13,7 @@ import qs.modules.iris.style
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.controls
 import qs.modules.iris.components as Iris
+import qs.modules.iris.wallpaper
 
 Flickable {
     id: page
@@ -37,6 +40,34 @@ Flickable {
     }
     // picked here, kept by every theme worn after it (IrisWelcome.keptPaths)
     readonly property string scheme: { void Config.revision; return String(Config.getNestedValue("iris.appearance.scheme", "auto")) }
+
+    // Welcome holds exclusive input. Open the real picker in this window, above
+    // the step mask, and give the key back its focus after applying or cancelling.
+    Popup {
+        id: gallery
+        parent: Overlay.overlay
+        width: parent?.width ?? 0
+        height: parent?.height ?? 0
+        padding: 0
+        modal: true
+        focus: true
+        dim: false
+        closePolicy: Popup.CloseOnEscape
+        background: Rectangle { color: page.root.welcomeScrim; opacity: 0.74 }
+        onAboutToShow: GlobalStates.wallpaperSelectorOpen = true
+        onClosed: {
+            GlobalStates.wallpaperSelectorOpen = false
+            more.forceActiveFocus()
+        }
+        contentItem: Loader {
+            active: gallery.visible
+            sourceComponent: IrisWallpaperPicker {
+                embedded: true
+                screen: page.root.focusedScreen
+                onPresentChanged: if (!present && gallery.opened) gallery.close()
+            }
+        }
+    }
 
     ColumnLayout {
         id: column
@@ -95,7 +126,6 @@ Flickable {
                         }
                     }
                 }
-                // every other wallpaper: the shell's own picker
                 MouseArea {
                     id: more
                     width: strip.tileW
@@ -105,8 +135,9 @@ Flickable {
                     cursorShape: Qt.PointingHandCursor
                     Accessible.role: Accessible.Button
                     Accessible.name: Translation.tr("More wallpapers")
-                    onClicked: ShellExec.inir(["wallpaperSelector", "toggle"])
-                    Keys.onReturnPressed: more.clicked(null)
+                    onClicked: gallery.open()
+                    Keys.onReturnPressed: gallery.open()
+                    Keys.onSpacePressed: gallery.open()
                     PrismKey {
                         anchors.fill: parent
                         radius: IrisStyle.radiusRow
