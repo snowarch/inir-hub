@@ -1,7 +1,8 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "changes": {
+    "1.1.1": ["Restore the faceted Applications mark and Prism visual identity."],
         "1.1.0": [
             "The spectrum comes back to the desktop widgets: their Prism light splits into its colours",
             "A cleaner mark: one solid prism lit by the spectrum, in the Dock and wherever iRiS shows its mark",
