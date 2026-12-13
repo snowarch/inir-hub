@@ -1,7 +1,7 @@
 {
     "name": "Storage",
     "icon": "hard_drive",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "author": "snowarch",
     "description": "Every drive this computer has mounted: what is left on each and a bar of what it holds. A drive past nine tenths turns to the warning colour, and the card leads with it. Under iRiS it wears the iRiS, Prism or Material design.",
     "category": "system",
