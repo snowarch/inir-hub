@@ -705,7 +705,10 @@ Item {
     function schedulePreview(): void {
         previewDelay.stop()
         if (!root.open || root.committing) return
-        if (root.previewEligible) previewDelay.restart()
+        // Crossing a video or the current selection should not flash the saved desktop
+        // between two still previews. Restore it only if the selection settles there.
+        if (root.previewEligible || (root.livePreview && root.previewArmed && root.local
+                && !root.targetsOverview && Wallpapers.internalPreviewActive)) previewDelay.restart()
         else Wallpapers.cancelWallpaperPreview()
     }
     onPreviewArmedChanged: root.schedulePreview()
@@ -721,7 +724,8 @@ Item {
         // selection should start a desktop transition/decode.
         interval: Wallpapers.pickerPreviewDelay ?? 900
         onTriggered: {
-            if (!root.open || !root.previewEligible || root.committing) return
+            if (!root.open || root.committing) return
+            if (!root.previewEligible) { Wallpapers.cancelWallpaperPreview(); return }
             const path = String(root.selected?.path ?? "")
             if (!path || Wallpapers.isVideoFile(path) || path === FileUtils.trimFileProtocol(String(root.currentPath ?? ""))) Wallpapers.cancelWallpaperPreview()
             else Wallpapers.previewWallpaper(path, root.targetMonitor)

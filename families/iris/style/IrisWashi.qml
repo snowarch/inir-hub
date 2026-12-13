@@ -42,7 +42,7 @@ Singleton {
     readonly property string requestJson: JSON.stringify({
         language: IrisDesign.palette.length > 0 ? IrisDesign.palette : String(root.appearance?.language ?? "iris"),
         variant: String(root.appearance?.variant ?? "tonalSpot"),
-        material: root.followsTheme ? "theme" : String(root.appearance?.theme?.surface ?? "black"),
+        material: root.followsTheme ? "theme" : String(root.appearance?.theme?.surface ?? "wallpaper"),
         glass: !IrisDesign.refusesGlass && ["wallpaper", "compositor"].includes(String(root.appearance?.glass?.mode ?? "off")),
         inkStyle: String(root.appearance?.inkStyle ?? "washi"),
         darkStyle: String(root.appearance?.darkStyle ?? "style"),

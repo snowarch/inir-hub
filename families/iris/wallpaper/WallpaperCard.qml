@@ -92,19 +92,24 @@ ClippingRectangle {
     }
     Loader {
         anchors.fill: parent
-        active: root.playing && root.video && String(root.entry?.motion ?? "").length > 0
+        id: playback
+        readonly property string path: root.video ? String(root.entry?.motion ?? "") : ""
+        readonly property bool wanted: root.playing && path.length > 0
+        // Fade back to the still on focus loss, but never carry a frame into a recycled card.
+        active: wanted || opacity > 0
+        opacity: wanted && item?.shown ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(playback.wanted ? 240 : 140); easing.type: IrisStyle.feedbackEasing } }
         sourceComponent: Video {
             id: motion
             property bool shown: false
-            readonly property string path: String(root.entry?.motion ?? "")
-            source: FileUtils.fileUrl(motion.path)
+            source: playback.path ? FileUtils.fileUrl(playback.path) : ""
+            visible: motion.shown
+            onSourceChanged: motion.shown = false
             fillMode: VideoOutput.PreserveAspectCrop
             loops: MediaPlayer.Infinite
             muted: true
             autoPlay: true
-            opacity: motion.shown ? 1 : 0
             onPositionChanged: if (motion.position > 0) motion.shown = true
-            Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(280); easing.type: IrisStyle.feedbackEasing } }
         }
     }
 

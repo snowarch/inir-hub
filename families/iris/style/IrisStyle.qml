@@ -532,7 +532,7 @@ QtObject {
         const c = Qt.color(root.washi?.materials?.[name] ?? "#000000")
         return root.mono && ["black", "graphite"].includes(name) ? root.neutral(c) : c
     }
-    readonly property string materialName: root.followsTheme ? "theme" : String(root.theme?.surface ?? "black")
+    readonly property string materialName: root.followsTheme ? "theme" : String(root.theme?.surface ?? "wallpaper")
     // What each scheme calls its materials (Settings, the previews): the three stored names stay black, graphite, midnight.
     readonly property var materialLabels: root.ink ? ({ black: "Washi", graphite: "Kraft", midnight: "Mist" })
         : root.light ? ({ black: "Snow", graphite: "Silver", midnight: "Sky" }) : ({ black: "Black", graphite: "Graphite", midnight: "Midnight" })
@@ -552,7 +552,7 @@ QtObject {
     readonly property color bodySurface: root.surfaceOpaque
 
     readonly property var glassOptions: root.appearance?.glass ?? ({})
-    // Off is the flat plate, the factory's (his 11-07: flat and black, or Niri's blur; Niri's cost 7-8x its CPU in motion).
+    // The flat plate follows the selected material without requiring compositor blur.
     // Liquid is the shell's own lens over the wallpaper; on Rin it is the compositor's, which bends the windows too.
     readonly property string glassMode: String(root.glassOptions?.mode ?? "")
     readonly property string glassRequested: root.glassMode === "liquid" && CompositorService.isRin ? "compositor"

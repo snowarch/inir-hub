@@ -206,7 +206,7 @@ JsonObject {
         // the tweaks.
         property JsonObject theme: JsonObject {
             // The material itself: "black", "graphite", "midnight" or "wallpaper".
-            property string surface: "black"
+            property string surface: "wallpaper"
             property int fill: 100      // neutral fills: groups, hover, pressed
             property int lines: 100     // hairlines and borders
             property int contrast: 100  // secondary and tertiary text

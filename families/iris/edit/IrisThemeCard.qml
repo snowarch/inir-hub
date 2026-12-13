@@ -26,9 +26,11 @@ MouseArea {
     readonly property bool current: IrisThemes.activeId === card.theme.id
     readonly property bool mine: Boolean(card.theme.user)
     readonly property real s: Math.max(0.35, Math.min(1.45, card.look.shape))
-    // A poster, black in every scheme: the look itself stands on it as a small desktop (IrisThemeStage), beside its name
-    // on a wide card, under it otherwise.
-    readonly property color ink: "#f4f4f6" // iris-literal: words on the poster's black, the same in every scheme
+    // The miniature wears the proposed look. Its caption stays on the current material.
+    readonly property color ink: IrisStyle.text
+    readonly property color ground: IrisStyle.light
+        ? ColorUtils.mix(IrisStyle.frost, IrisStyle.surfaceOpaque, 0.7) : IrisStyle.surfaceHighOpaque
+    readonly property color mark: ColorUtils.ensureReadable(IrisStyle.accent, card.ground, 3)
     readonly property bool wide: card.width > card.height * 2.4
     readonly property real inset: Math.round(7 * card.d)
     readonly property real words: card.width - 2 * card.pad - (card.wide ? stage.width + card.inset : 0)
@@ -54,7 +56,8 @@ MouseArea {
         id: plate
         anchors.fill: parent
         radius: Math.round(18 * card.d)
-        color: card.pressed ? "#1a1a20" : card.containsMouse ? "#121217" : "#050507" // iris-literal: the posters' night
+        color: ColorUtils.mix(card.current ? card.mark : card.ink, card.ground,
+            card.pressed ? 0.15 : card.containsMouse ? 0.10 : card.current ? 0.06 : 0)
         Behavior on color { enabled: IrisStyle.motionEnabled; ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
         IrisThemeStage {
@@ -100,7 +103,7 @@ MouseArea {
             card.s < 0.75 ? Translation.tr("Sharp") : card.s > 1.15 ? Translation.tr("Round") : Translation.tr("Soft"),
             String(card.look.titleFont).split(",")[0].replace(/ (Nerd Font( Mono| Propo)?|NF|NFM|NFP)$/, "")].join(" · ")
             + (card.mine && card.theme.author ? " · " + Translation.tr("by %1").arg(card.theme.author) : "")
-        color: Qt.alpha(card.ink, 0.62)
+        color: IrisStyle.textSecondary
         font.family: IrisStyle.fontMain
         font.pixelSize: IrisStyle.typeFootnote
         elide: Text.ElideRight
@@ -130,7 +133,7 @@ MouseArea {
         visible: card.current && !tools.visible
         text: "check"
         iconSize: Math.round(18 * card.d)
-        color: ColorUtils.glow(IrisStyle.accent)
+        color: card.mark
     }
     Row {
         id: tools
