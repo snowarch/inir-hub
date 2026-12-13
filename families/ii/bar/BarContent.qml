@@ -20,11 +20,8 @@ Item { // Bar content region
     layer.enabled: Appearance.shouldDesaturate("bar") && root.visible
     layer.effect: ShellDesaturationEffect {}
 
-    PaletteFade {
-        anchors.fill: parent
-        target: root
-        active: root.visible
-    }
+    // Recolour the live surface in place. A frozen image of its modules can
+    // overlap their new geometry/content during a palette change (#372).
 
     property var screen: root.QsWindow.window?.screen
     property alias backgroundItem: barBackground

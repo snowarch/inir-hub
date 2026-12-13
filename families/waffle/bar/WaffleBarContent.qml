@@ -34,14 +34,10 @@ Rectangle {
     radius: root.floating ? Looks.radius.large : 0
     implicitHeight: Looks.scaledBar(48, panelScreen)
 
-    PaletteFade {
-        anchors.fill: parent
-        target: root
-        active: root.visible && Looks.transition.enabled
-        topLeftRadius: root.topLeftRadius
-        topRightRadius: root.topRightRadius
-        bottomLeftRadius: root.bottomLeftRadius
-        bottomRightRadius: root.bottomRightRadius
+    // Animate the material, not a frozen copy of live tasks and status text.
+    Behavior on color {
+        enabled: Appearance.animationsEnabled && Looks.transition.enabled
+        ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
     }
 
     // Right-click context menu anchor (invisible, positioned at click)

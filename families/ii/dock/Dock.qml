@@ -354,11 +354,7 @@ Scope {
                         Item {
                             id: dockBackground
 
-                            PaletteFade {
-                                anchors.fill: parent
-                                target: dockBackground
-                                active: dockRoot.visible && dockRoot.reveal
-                            }
+                            // Keep live icons and indicators single-rendered during recolouring.
 
                             // Shell desaturation effect
                             layer.enabled: Appearance.shouldDesaturate("dock") && dockBackground.visible
