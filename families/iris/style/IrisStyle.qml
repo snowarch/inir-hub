@@ -532,12 +532,12 @@ QtObject {
         const c = Qt.color(root.washi?.materials?.[name] ?? "#000000")
         return root.mono && ["black", "graphite"].includes(name) ? root.neutral(c) : c
     }
-    readonly property string materialName: root.followsTheme ? "theme" : String(root.theme?.surface ?? "wallpaper")
+    readonly property string materialName: IrisDesign.chosenSurface || (root.followsTheme ? "theme" : String(root.theme?.surface ?? "wallpaper"))
     // What each scheme calls its materials (Settings, the previews): the three stored names stay black, graphite, midnight.
     readonly property var materialLabels: root.ink ? ({ black: "Washi", graphite: "Kraft", midnight: "Mist" })
         : root.light ? ({ black: "Snow", graphite: "Silver", midnight: "Sky" }) : ({ black: "Black", graphite: "Graphite", midnight: "Midnight" })
     function materialLabel(name: string): string {
-        return root.materialLabels[name] ?? (name === "wallpaper" ? "Wallpaper" : name === "theme" ? "Theme" : name)
+        return name === "design" ? IrisDesign.name : root.materialLabels[name] ?? (name === "wallpaper" ? "Wallpaper" : name === "theme" ? "Theme" : name)
     }
     readonly property color surfaceOpaque: root.role("surface", "#000000")
     readonly property color darkSurfaceOpaque: Qt.color(root.washiDark?.materials?.[root.materialName] ?? "#000000")

@@ -99,7 +99,23 @@ Singleton {
     }
     readonly property string preset: String(root.ownToken("colour.preset") ?? "")
     readonly property var schemes: Array.from(root.token("colour.schemes") ?? ["dark", "ink", "light"])
-    function roles(scheme: string): var { return root.ownToken(`colour.roles.${scheme}`) ?? null }
+    // A Design may keep its original surface as a choice rather than enforce it.
+    // Existing fixed Designs still own their colours unless they explicitly opt in.
+    readonly property bool surfaceChoice: root.ownToken("material.surfaceChoice") === true && root.fixedRole("surface")
+    readonly property string chosenSurface: {
+        const value = String(Config.options?.iris?.appearance?.theme?.designSurface ?? "design")
+        return root.surfaceChoice ? (["design", "black", "graphite", "midnight", "wallpaper", "theme"].includes(value) ? value : "design") : ""
+    }
+    function roles(scheme: string): var {
+        const own = root.ownToken(`colour.roles.${scheme}`) ?? null
+        if (!own || !root.surfaceChoice || root.chosenSurface === "design") return own
+        // The alternative material needs its own solved surface ladder and legible
+        // reading inks. Keep the Design's selection and identity pigments.
+        const roles = Object.assign({}, own)
+        for (const key of ["surface", "surfaceHigh", "surfaceHighest", "text", "textSecondary", "textTertiary"])
+            delete roles[key]
+        return roles
+    }
     readonly property bool fixesColour: ["dark", "ink", "light"].some(scheme => root.roles(scheme) !== null)
     function font(role: string): string { return String(root.ownToken(`type.${role}`) ?? "") }
     function baseFont(role: string): string { return String(root.at(root.base, `type.${role}`) ?? "") }

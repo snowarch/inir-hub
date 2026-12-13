@@ -601,6 +601,7 @@ QtObject {
     function fits(spec: var): bool {
         // What the worn Design decides for itself is not offered while it is worn: a locked row was one more thing to read.
         const paths = spec.bundle ?? (spec.path ? [String(spec.path)] : [])
+        if (spec.path === "iris.appearance.theme.designSurface" && !IrisDesign.surfaceChoice) return false
         if (paths.length > 0 && paths.every(path => IrisDesign.owns(path))) return false
         // A compositor row shows only where the compositor in use can do it (CompositorConfig.has).
         return !spec.comp || CompositorConfig.has(String(spec.comp), String(spec.key))
@@ -894,6 +895,9 @@ QtObject {
         { target: "material", group: "Light look", part: "Fine-tune", showIf: () => root.schemeShown("light"), label: "Colour strength", description: "How strong accents and colours read in this mode.", path: "iris.appearance.tune.light.colour", kind: "range", fallback: 85, min: 0, max: 100, step: 5, unit: " %", keywords: ["saturation", "vivid", "muted", "pastel", "strong", "blue", "accent", "colour", "color"] },
         { target: "material", group: "Light look", part: "Fine-tune", showIf: () => root.schemeShown("light"), label: "Widget colour", description: "How colourful desktop widgets look in this mode.", path: "iris.appearance.tune.light.widgetColour", kind: "range", fallback: 60, min: 40, max: 160, step: 5, unit: " %", keywords: ["widgets", "desktop", "dull", "faded", "muted", "washed", "vivid", "bright", "colourful", "colorful", "saturation", "colour", "color", "light"] },
         { target: "material", group: "Material", label: "Material", description: "What every surface is made of.", path: "iris.appearance.theme.surface", kind: "choice", cards: "material", fallback: "wallpaper", choices: root.materialChoices, locked: () => IrisStyle.followsTheme, note: () => root.followNote() || (IrisStyle.glassy ? Translation.tr("Glass is on: every surface lays this colour over what is behind it.") : "") },
+        { target: "material", group: "Material", label: "Material", description: "What every surface is made of.", path: "iris.appearance.theme.designSurface", kind: "choice", cards: "material", fallback: "design", showIf: () => IrisDesign.surfaceChoice,
+            get choices() { return [{ label: IrisDesign.name, value: "design", detail: "Default", get swatch() { return IrisStyle.materialSwatch("design") } }].concat(root.materialChoices) },
+            note: () => IrisStyle.glassy ? Translation.tr("Glass is on: every surface lays this colour over what is behind it.") : "" },
         { target: "material", group: "Adaptive", label: "Adapt to the wallpaper", description: "Calm wallpapers round iRiS, busy ones sharpen it.", path: "iris.appearance.adaptive", kind: "range", fallback: 0, min: 0, max: 100, step: 5, unit: " %" , note: () => root.adaptiveNote() },
         { target: "material", group: "Material", part: "Depth and detail", label: "Fills", description: "Groups, tracks, hovered and pressed controls.", path: "iris.appearance.theme.fill", kind: "range", fallback: 100, min: 30, max: 200, step: 5, unit: " %" },
         { target: "material", group: "Material", part: "Depth and detail", label: "Lines", description: "Hairlines and borders.", path: "iris.appearance.theme.lines", kind: "range", fallback: 100, min: 0, max: 200, step: 5, unit: " %" },

@@ -26,6 +26,7 @@
         },
         "material": {
             "glass": "allow",
+            "surfaceChoice": false,
             "texture": "flat",
             "edge": "",
             "edgeWidth": 0,

@@ -42,7 +42,8 @@ Singleton {
     readonly property string requestJson: JSON.stringify({
         language: IrisDesign.palette.length > 0 ? IrisDesign.palette : String(root.appearance?.language ?? "iris"),
         variant: String(root.appearance?.variant ?? "tonalSpot"),
-        material: root.followsTheme ? "theme" : String(root.appearance?.theme?.surface ?? "wallpaper"),
+        material: IrisDesign.surfaceChoice && IrisDesign.chosenSurface !== "design" ? IrisDesign.chosenSurface
+            : root.followsTheme ? "theme" : String(root.appearance?.theme?.surface ?? "wallpaper"),
         glass: !IrisDesign.refusesGlass && ["wallpaper", "compositor"].includes(String(root.appearance?.glass?.mode ?? "off")),
         inkStyle: String(root.appearance?.inkStyle ?? "washi"),
         darkStyle: String(root.appearance?.darkStyle ?? "style"),
@@ -92,10 +93,17 @@ Singleton {
     }
     // The last answer, or a fresh install's palette until the first one lands.
     property var data: root.parse(root.cache.text()) ?? root.parse(root.fallback.text())
+    function solvedPalette(scheme: string): var {
+        return root.data?.schemes?.[scheme] ?? root.data?.schemes?.dark ?? ({})
+    }
     function palette(scheme: string): var {
-        const solved = root.data?.schemes?.[scheme] ?? root.data?.schemes?.dark ?? ({})
+        const solved = root.solvedPalette(scheme)
         const fixed = IrisDesign.roles(scheme)
-        return fixed ? root.wear(solved, fixed) : solved
+        const worn = fixed ? root.wear(solved, fixed) : solved
+        if (!IrisDesign.surfaceChoice) return worn
+        const designSurface = IrisDesign.ownToken(`colour.roles.${scheme}.surface`) ?? solved.surface
+        // Keep all previews honest even while the original fixed surface is worn.
+        return Object.assign({}, worn, { materials: Object.assign({}, solved.materials, { design: designSurface }) })
     }
     // A Design's fixed meaning colours over the solve: its paper is every material's, its accent and highlight every
     // choice's, so no row of the person's reaches past them.

@@ -75,6 +75,7 @@
                     "type": "object",
                     "additionalProperties": false,
                     "properties": {
+                        "surfaceChoice": { "description": "Allow a person to replace the fixed surface ladder and its reading inks with the solved material. The Design remains the default.", "type": "boolean" },
                         "glass": { "description": "refuse: every body is opaque and Settings says the Design is made that way.", "type": "string", "enum": ["allow", "refuse"] },
                         "texture": { "type": "string", "enum": ["", "solid", "aurora", "angel", "regalia", "flat", "streak", "afterglow", "leak"] },
                         "edge": { "type": "string", "enum": ["", "light", "line", "none"] },

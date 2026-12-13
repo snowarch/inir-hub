@@ -78,7 +78,7 @@ Singleton {
     }
     // A theme's palette alone: what it colours, never how anything is shaped, laid out or moves.
     readonly property var colourPaths: ["iris.appearance.accent", "iris.appearance.highlight", "iris.appearance.theme.accentHue",
-        "iris.appearance.theme.highlightHue", "iris.appearance.theme.surface", "iris.appearance.theme.badge", "iris.appearance.aura",
+        "iris.appearance.theme.highlightHue", "iris.appearance.theme.surface", "iris.appearance.theme.designSurface", "iris.appearance.theme.badge", "iris.appearance.aura",
         "iris.appearance.theme.lightReach", "iris.appearance.theme.glow", "iris.appearance.tint", "iris.appearance.theme.rimTint",
         "iris.appearance.glass.edgeColour", "iris.bar.clockAccent", "iris.controlCenter.accent", "iris.controlCenter.sliders",
         "iris.lock.type.accent", "iris.appearance.anime.enabled", "iris.appearance.anime.palette", "iris.appearance.anime.strength",
@@ -316,7 +316,8 @@ Singleton {
         // swapped as IrisStyle swaps them: each takes the other's colour, solved again for its role
         const swapped = Boolean(v["iris.appearance.swapAccents"] ?? false) && String(v["iris.appearance.highlight"] ?? "orange") !== "accent"
         return {
-            surface: IrisStyle.materialSwatch(String(v["iris.appearance.theme.surface"])),
+            surface: IrisStyle.materialSwatch(String(IrisDesign.surfaceChoice && v["iris.appearance.design"] === IrisDesign.current
+                ? v["iris.appearance.theme.designSurface"] : v["iris.appearance.theme.surface"])),
             accent: swapped ? IrisStyle.vivid(IrisStyle.readableAccent(highlight), false) : accent,
             highlight: swapped ? IrisStyle.readableHighlight(accent) : highlight,
             glass: v["iris.appearance.glass.mode"] !== "off",
