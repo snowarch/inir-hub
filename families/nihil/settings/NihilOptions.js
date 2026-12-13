@@ -131,7 +131,7 @@ var pages = [
                 level("motion.speed", "Animation length", 0.25, 3, 0.05, "times", "Under one is faster")
             ] },
             { title: "Glyph effect", rows: [
-                system("appearance.imageDust", "Glyphs under the pointer", "switch", true, { note: "Pictures and covers come apart into glyphs where you point." }),
+                system("appearance.imageDust", "Glyphs under the pointer", "switch", false, { note: "Pictures and covers come apart into glyphs where you point." }),
                 when(drawn("hand", system("appearance.glyph.hand", "Made of", "choice", "auto", { options: [["auto", "Automatic"], ["type", "Letters"], ["dash", "Dashes"], ["coin", "Discs"], ["tile", "Tiles"], ["dust", "Dust"]] })), "appearance.imageDust"),
                 when(system("appearance.glyph.reach", "Reach", "level", 1, { from: 0.4, to: 1.6, step: 0.1, unit: "times" }), "appearance.imageDust")
             ] }
@@ -509,7 +509,7 @@ var pages = [
             ] },
             { title: "Change", rows: [
                 system("background.transition.enable", "Animate the change", "switch", true),
-                system("background.transition.type", "Style", "choice", "random", { when: "background.transition.enable", options: [
+                system("background.transition.type", "Style", "choice", "crossfade", { when: "background.transition.enable", options: [
                     ["none", "None"], ["crossfade", "Fade"], ["simple", "Simple"], ["left", "From left"], ["right", "From right"],
                     ["top", "From top"], ["bottom", "From bottom"], ["wipe", "Wipe"], ["wave", "Wave"], ["grow", "Grow"],
                     ["center", "Center"], ["any", "Any"], ["outer", "Outer"], ["random", "Random"], ["circleSelect", "Circle shader"],
