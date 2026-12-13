@@ -65,9 +65,22 @@ Singleton {
             if (!IrisOptions.same(values[entry.path], entry.fallback)) out[entry.path] = values[entry.path]
         return out
     }
-    function apply(theme: var): void {
+    // How the Island and the Dock stand: the welcome's arrangement. A person who chose it first keeps it while trying
+    // themes (`keep` of apply, `over` of swatch): a theme then brings its material, shape, type and motion only.
+    readonly property var arrangementPaths: ["iris.bar.layout", "iris.bar.notch", "iris.bar.composition",
+        "iris.surround.enable", "iris.dock.enable", "iris.dock.position", "iris.dock.notch"]
+    function arrangement(): var {
+        const out = {}
+        for (const path of root.arrangementPaths) {
+            const fallback = root.paths.find(entry => entry.path === path)?.fallback
+            out[path] = IrisOptions.plain(Config.getNestedValue(path, fallback))
+        }
+        return out
+    }
+    function apply(theme: var, keep: var): void {
         if (!theme) return
         const updates = root.resolved(theme.values)
+        for (const path of keep ?? []) delete updates[path]
         // The widget design goes through its owner so every widget follows the theme and the looks
         // it replaces can be undone.
         const design = String(updates["iris.widgets.design"] ?? "iris")
@@ -101,12 +114,14 @@ Singleton {
     }
     readonly property string activeId: String(Config.options?.iris?.appearance?.themeId ?? "iris")
     readonly property var active: root.find(root.activeId)
-    readonly property bool modified: {
+    readonly property bool modified: root.modifiedBesides([])
+    // The worn theme differs from its own values outside `skip` (paths the person set apart, as the arrangement).
+    function modifiedBesides(skip: var): bool {
         void Config.revision
         if (!root.active) return true
         const wanted = root.resolved(root.active.values)
         for (const entry of root.paths)
-            if (!IrisOptions.same(Config.getNestedValue(entry.path, entry.fallback), wanted[entry.path])) return true
+            if (!skip.includes(entry.path) && !IrisOptions.same(Config.getNestedValue(entry.path, entry.fallback), wanted[entry.path])) return true
         return false
     }
 
@@ -301,8 +316,8 @@ Singleton {
     readonly property var all: root.curated.concat(root.user)
         .filter(theme => IrisDesign.known.includes(String(theme?.values?.["iris.appearance.design"] ?? "iris")))
 
-    function swatch(theme: var): var {
-        const v = root.resolved(theme?.values ?? {})
+    function swatch(theme: var, over: var): var {
+        const v = Object.assign(root.resolved(theme?.values ?? {}), over ?? {})
         // the accent the shell will wear: vivid, like IrisStyle.baseAccent, or the swatch shows a pastel nothing uses
         const baseAccent = IrisStyle.vivid(IrisStyle.accentFrom(String(v["iris.appearance.accent"] ?? "blue"), v["iris.appearance.theme.accentHue"]), false)
         const animeOn = Boolean(v["iris.appearance.anime.enabled"] ?? false)

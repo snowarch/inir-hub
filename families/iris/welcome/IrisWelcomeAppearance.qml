@@ -43,6 +43,7 @@ Flickable {
                     theme: modelData
                     screen: root.focusedScreen
                     shareable: false
+                    over: root.familyWelcome?.keptArrangement ?? null
                     wearer: theme => root.familyWelcome.applyIrisTheme(theme.id)
                 }
             }
@@ -51,7 +52,7 @@ Flickable {
         WelcomeText {
             id: note
             Layout.fillWidth: true
-            text: IrisThemes.modified ? Translation.tr("Custom theme")
+            text: !(root.familyWelcome?.themeAsWorn ?? true) ? Translation.tr("Custom theme")
                 : Translation.tr("Material, shape and motion. More themes in Studio.")
             font.pixelSize: root.welcomeFontCaption
             color: root.welcomeSecondaryText

@@ -77,7 +77,7 @@ Item {
     readonly property var pages: [startPage, appearancePage, layoutPage]
     readonly property string startSummary: part.effectiveIrisArrangement === "custom"
         ? Translation.tr("Custom") : part.currentIrisArrangement.name
-    readonly property string styleSummary: IrisThemes.active?.name ?? Translation.tr("Custom")
+    readonly property string styleSummary: part.themeAsWorn ? (IrisThemes.active?.name ?? Translation.tr("Custom")) : Translation.tr("Custom")
 
     // the wizard calls this once per step in a run
     function entered(step: int): void {
@@ -153,10 +153,13 @@ Item {
         Config.setNestedValues(part.wizard.presetById(part.irisArrangements, id).values)
     }
 
+    // The arrangement was chosen a step before: a theme worn here keeps it, and each card is drawn on it.
     function applyIrisTheme(id: string): void {
         const theme = IrisThemes.find(id)
-        if (theme) IrisThemes.apply(theme)
+        if (theme) IrisThemes.apply(theme, IrisThemes.arrangementPaths)
     }
+    readonly property var keptArrangement: { void Config.revision; return IrisThemes.arrangement() }
+    readonly property bool themeAsWorn: !IrisThemes.modifiedBesides(IrisThemes.arrangementPaths)
 
     // each page brings its own edge fade: the wizard can't anchor one to an item inside a Loader
     Component {

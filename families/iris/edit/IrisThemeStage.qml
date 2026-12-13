@@ -49,14 +49,16 @@ ClippingRectangle {
         }
     }
 
-    // The Island, hanging from the edge when the look melts it there.
+    // The Island, hanging from the edge when the look melts it there; a full bar or menu bar spans the edge.
     Body {
         id: island
         readonly property bool hung: root.look.notch || root.look.framed
-        width: clock.implicitWidth + 16 * root.u
-        height: 13 * root.u
-        x: Math.round(root.lead + (root.width - root.lead - width) / 2)
-        y: island.hung ? root.edge - radius * 0.2 : 4 * root.u
+        readonly property bool spans: root.look.layout === "full" || root.look.layout === "menubar"
+        readonly property real margin: island.hung ? root.edge : root.edge + 4 * root.u
+        width: island.spans ? root.width - root.lead - 2 * island.margin : clock.implicitWidth + 16 * root.u
+        height: island.spans ? 11 * root.u : 13 * root.u
+        x: Math.round(island.spans ? root.lead + island.margin : root.lead + (root.width - root.lead - width) / 2)
+        y: island.hung ? root.edge - (island.spans ? 0 : radius * 0.2) : 4 * root.u
         topLeftRadius: island.hung ? 0 : radius
         topRightRadius: island.hung ? 0 : radius
         radius: Math.max(2, Math.min(height / 2, height * 0.5 * root.look.shape))

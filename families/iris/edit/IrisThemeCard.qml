@@ -19,10 +19,12 @@ MouseArea {
     property bool settingsHistory: false
     property var wearer: null
     property bool shareable: true
+    /// Values drawn over the theme's own (IrisThemes.swatch): the welcome draws every theme on the arrangement chosen.
+    property var over: null
     signal shareRequested()
 
     readonly property real d: IrisStyle.density
-    readonly property var look: IrisThemes.swatch(card.theme)
+    readonly property var look: IrisThemes.swatch(card.theme, card.over)
     readonly property bool current: IrisThemes.activeId === card.theme.id
     readonly property bool mine: Boolean(card.theme.user)
     readonly property real s: Math.max(0.35, Math.min(1.45, card.look.shape))
