@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-12T18:57:03Z",
+ "generated": "2026-12-13T09:19:41Z",
  "items": {
   "afterglyph": {
-   "downloads": 190,
-   "installs": 205,
+   "downloads": 193,
+   "installs": 207,
    "up": 5,
    "down": 0,
    "reactions": {
@@ -11,7 +11,7 @@
    }
   },
   "airisu": {
-   "downloads": 2065,
+   "downloads": 2068,
    "installs": 1444,
    "up": 19,
    "down": 0,
@@ -22,14 +22,14 @@
    }
   },
   "bt-devices": {
-   "downloads": 23,
-   "installs": 15,
+   "downloads": 24,
+   "installs": 16,
    "up": 0,
    "down": 0
   },
   "countdown": {
-   "downloads": 148,
-   "installs": 132,
+   "downloads": 150,
+   "installs": 133,
    "up": 5,
    "down": 0,
    "reactions": {
@@ -37,14 +37,14 @@
    }
   },
   "dev-stats": {
-   "downloads": 105,
-   "installs": 90,
+   "downloads": 107,
+   "installs": 91,
    "up": 1,
    "down": 0
   },
   "display-projection": {
-   "downloads": 1494,
-   "installs": 621,
+   "downloads": 1499,
+   "installs": 620,
    "up": 7,
    "down": 0,
    "reactions": {
@@ -54,13 +54,13 @@
   },
   "excalidraw": {
    "downloads": 84,
-   "installs": 126,
+   "installs": 127,
    "up": 3,
    "down": 0
   },
   "fastfetch": {
-   "downloads": 2418,
-   "installs": 1539,
+   "downloads": 2424,
+   "installs": 1540,
    "up": 9,
    "down": 1,
    "reactions": {
@@ -68,26 +68,26 @@
    }
   },
   "ii": {
-   "downloads": 5331,
-   "installs": 2270,
+   "downloads": 5422,
+   "installs": 2314,
    "up": 10,
    "down": 0
   },
   "image-wheel": {
-   "downloads": 588,
-   "installs": 224,
+   "downloads": 593,
+   "installs": 225,
    "up": 0,
    "down": 0
   },
   "inir-docker": {
-   "downloads": 221,
-   "installs": 152,
+   "downloads": 223,
+   "installs": 154,
    "up": 3,
    "down": 0
   },
   "inircalendar": {
-   "downloads": 52,
-   "installs": 19,
+   "downloads": 56,
+   "installs": 20,
    "up": 1,
    "down": 0,
    "reactions": {
@@ -95,20 +95,20 @@
    }
   },
   "inircam": {
-   "downloads": 2747,
-   "installs": 896,
+   "downloads": 2752,
+   "installs": 895,
    "up": 6,
    "down": 0
   },
   "inircam-widget": {
-   "downloads": 418,
-   "installs": 82,
+   "downloads": 419,
+   "installs": 83,
    "up": 0,
    "down": 0
   },
   "inirconnect": {
-   "downloads": 2414,
-   "installs": 842,
+   "downloads": 2421,
+   "installs": 844,
    "up": 11,
    "down": 2,
    "reactions": {
@@ -116,8 +116,8 @@
    }
   },
   "inirprint": {
-   "downloads": 61,
-   "installs": 35,
+   "downloads": 65,
+   "installs": 36,
    "up": 2,
    "down": 0,
    "reactions": {
@@ -126,14 +126,14 @@
    }
   },
   "inknotes": {
-   "downloads": 1251,
-   "installs": 506,
+   "downloads": 1255,
+   "installs": 507,
    "up": 2,
    "down": 0
   },
   "iris": {
-   "downloads": 5369,
-   "installs": 2237,
+   "downloads": 5461,
+   "installs": 2281,
    "up": 21,
    "down": 0,
    "reactions": {
@@ -143,7 +143,7 @@
    }
   },
   "media-corner": {
-   "downloads": 3408,
+   "downloads": 3413,
    "installs": 1085,
    "up": 6,
    "down": 3,
@@ -152,20 +152,20 @@
    }
   },
   "moss-garden": {
-   "downloads": 134,
-   "installs": 170,
+   "downloads": 135,
+   "installs": 172,
    "up": 2,
    "down": 0
   },
   "net-traffic": {
-   "downloads": 64,
-   "installs": 55,
+   "downloads": 66,
+   "installs": 57,
    "up": 3,
    "down": 0
   },
   "nihil": {
-   "downloads": 2275,
-   "installs": 811,
+   "downloads": 2367,
+   "installs": 860,
    "up": 1,
    "down": 0,
    "reactions": {
@@ -173,8 +173,8 @@
    }
   },
   "paper-lantern": {
-   "downloads": 112,
-   "installs": 128,
+   "downloads": 114,
+   "installs": 129,
    "up": 4,
    "down": 0,
    "reactions": {
@@ -182,20 +182,20 @@
    }
   },
   "presets": {
-   "downloads": 1247,
-   "installs": 501,
+   "downloads": 1251,
+   "installs": 500,
    "up": 2,
    "down": 0
   },
   "prism": {
-   "downloads": 2513,
-   "installs": 1207,
+   "downloads": 2517,
+   "installs": 1204,
    "up": 4,
    "down": 0
   },
   "radio": {
-   "downloads": 170,
-   "installs": 122,
+   "downloads": 172,
+   "installs": 124,
    "up": 2,
    "down": 0,
    "reactions": {
@@ -203,7 +203,7 @@
    }
   },
   "rmpc": {
-   "downloads": 1599,
+   "downloads": 1605,
    "installs": 594,
    "up": 2,
    "down": 0,
@@ -212,44 +212,44 @@
    }
   },
   "shell-line": {
-   "downloads": 102,
-   "installs": 136,
+   "downloads": 103,
+   "installs": 138,
    "up": 1,
    "down": 0
   },
   "storage": {
-   "downloads": 48,
-   "installs": 44,
+   "downloads": 49,
+   "installs": 45,
    "up": 3,
    "down": 0
   },
   "tidepool": {
-   "downloads": 160,
-   "installs": 205,
+   "downloads": 162,
+   "installs": 208,
    "up": 0,
    "down": 0
   },
   "video-editor": {
-   "downloads": 1977,
-   "installs": 733,
+   "downloads": 1981,
+   "installs": 734,
    "up": 3,
    "down": 0
   },
   "vinyl-player": {
-   "downloads": 694,
-   "installs": 278,
-   "up": 3,
+   "downloads": 700,
+   "installs": 281,
+   "up": 4,
    "down": 0
   },
   "waffle": {
-   "downloads": 5160,
-   "installs": 2172,
+   "downloads": 5252,
+   "installs": 2216,
    "up": 1,
    "down": 0
   },
   "workspaces": {
-   "downloads": 47,
-   "installs": 43,
+   "downloads": 48,
+   "installs": 44,
    "up": 1,
    "down": 0
   }
