@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
 import qs.modules.common.widgets
@@ -19,8 +18,8 @@ Item {
     /// Comes apart into glyphs under the pointer; one the size of an icon never does.
     property bool breaks: Math.min(root.width, root.height) >= 44
     property Item tracker: root.parent
-    /// The cover comes apart toward `way` (0 right, 90 down, 45 by both sides of that corner) instead of ending in an edge: for a cover
-    /// that leads a card. What follows it starts where it is gone. 0 whole, 1 as far as it goes.
+    /// Blend toward `way` (0 right, 90 down, 45 by both sides of that corner) for a cover that leads a card.
+    /// Glyph may fragment that edge; the chosen blend remains when Glyph is off. 0 whole, 1 fully blended.
     property real melt: 0
     property real way: 0
     property real start: 0.56
@@ -38,41 +37,24 @@ Item {
         // An effect samples this texture without mipmaps; a mipmapped one makes Qt rebuild its filtering.
         mipmap: false
     }
-    Item {
-        id: roundMask
-        anchors.fill: parent
-        visible: false
-        // A widget may sample this whole artwork while its source is hidden. Its texture must remain complete.
-        layer.enabled: cover.painted && !root.melting
-        Rectangle {
-            anchors.fill: parent
-            radius: root.radius
-        }
-    }
-    MultiEffect {
-        anchors.fill: parent
-        source: cover
-        autoPaddingEnabled: false
-        maskEnabled: true
-        maskSource: roundMask
-        maskThresholdMin: 0.5
-        maskSpreadAtMin: 1
-        visible: cover.painted && !root.melting
-    }
+    // One sampler rounds and blends the image. It also handles covers arriving after a hidden source was created,
+    // without a second mask texture whose late activation can leave MultiEffect empty.
     Loader {
         id: leaving
         anchors.fill: parent
-        active: root.melting
+        active: cover.painted
         sourceComponent: GlyphDissolve {
             surface: "artwork"
             source: cover
             radius: root.radius
-            way: root.way
-            corner: root.way === 45
-            start: 1 + (root.start - 1) * root.melt
-            end: 1.4 + (root.end - 1.4) * root.melt
+            way: root.melting ? root.way : 0
+            corner: root.melting && root.way === 45
+            start: root.melting ? 1 + (root.start - 1) * root.melt : 1
+            end: root.melting ? 1.4 + (root.end - 1.4) * root.melt : 1.4
+            grain: root.melting ? 0.5 : 0
+            points: root.melting ? 1 : 0
             pitch: Math.max(3.5, Math.min(5, root.height / 26)) // iris-literal: points stay points on a small cover
-            ragged: 0.2
+            ragged: root.melting ? 0.2 : 0
         }
     }
     GlyphField {
