@@ -1,7 +1,7 @@
 {
     "name": "Workspaces",
     "icon": "view_week",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "author": "snowarch",
     "description": "Your workspaces on the desktop as Niri lays them: one lane per workspace of the screen, its windows as wide as they are, the one in focus lit. Press a window to go to it, a lane to go to that workspace. Works on Niri and Umbriel; under iRiS it wears the iRiS, Prism or Material design.",
     "category": "system",
