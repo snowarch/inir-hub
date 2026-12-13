@@ -4,7 +4,7 @@
 
 > **Native CUPS / IPP printer manager & SANE scanner dashboard for [iNiR Shell](https://github.com/snowarch/inir) on Niri & Wayland.**
 
-**Version:** `1.0.0` · **License:** MIT · **Backend:** Pure Python stdlib (zero `pip` packages, zero root elevation in plugin) · **Families:** NiHiL, iRiS, Material (`ii`), Waffle · **Languages:** English (`en_US`), Spanish (`es_419`)
+**Version:** `1.0.2` · **License:** MIT · **Backend:** Pure Python stdlib (zero `pip` packages, zero root elevation in plugin) · **Families:** NiHiL, iRiS, Material (`ii`), Waffle · **Languages:** English (`en_US`), Spanish (`es_419`)
 
 ---
 
@@ -415,7 +415,7 @@ Prints any document directly to a PDF file:
 
 ## Localization
 
-- Ships with complete (`365/365` keys) **English (`en_US`)** and **Spanish (`es_419`)** catalogs under `translations/`.
+- Ships with complete (`369/369` keys) **English (`en_US`)** and **Spanish (`es_419`)** catalogs under `translations/`.
 - The backend speaks binary IPP and runs `scanimage` with `LC_ALL=C`, making it completely immune to OS locale differences.
 - **Adding a language**: Copy `translations/en_US.json` to `translations/<locale>.json` (e.g. `pt_BR.json`, `fr_FR.json`, `de_DE.json`, `ja_JP.json`, `zh_CN.json`, `ru_RU.json`) and translate every key. iNiR loads it automatically based on the user's locale.
 

@@ -12,7 +12,6 @@ Singleton {
 
     property bool open: false
     property alias windowed: adapter.windowed
-    property alias verticalLayout: adapter.verticalLayout
     property alias pinned: adapter.pinned
     property alias ippHost: adapter.ippHost
     property alias ippPort: adapter.ippPort
@@ -132,7 +131,6 @@ Singleton {
         defaultShared: false
     })
 
-    readonly property bool effectiveVertical: false
     readonly property int panelTargetWidth: Math.round(880 * PrinterStyle.baseDensity)
     readonly property string backendScript: Plugins.path("inirprint", "scripts/cups_backend.py")
 
@@ -147,7 +145,6 @@ Singleton {
         JsonAdapter {
             id: adapter
             property bool windowed: false
-            property bool verticalLayout: false
             property bool pinned: false
             property string ippHost: ""
             property int ippPort: 631
@@ -307,7 +304,9 @@ Singleton {
             edit: "admin",
             server: "admin"
         })
-        const page = aliasMap[name] ?? name
+        const validPages = ["overview", "queue", "print", "options", "scan", "admin", "connect"]
+        const mapped = aliasMap[name] ?? name
+        const page = validPages.indexOf(mapped) >= 0 ? mapped : "overview"
         root.activePage = page
         if (page === "options" && root.selectedPrinter) {
             root.loadOptions(root.selectedPrinter.name)
