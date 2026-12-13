@@ -130,7 +130,7 @@ Scope {
         FloatingWindow {
             id: floatWin
             title: "iNiRCalendar"
-            visible: CalendarState.open
+            Binding { target: floatWin; property: "visible"; value: CalendarState.open }
             surfaceFormat: ({ opaque: false })
             color: (root.activeFamily === "nihil" && !root.useFallback && windowLoader.status === Loader.Ready) ? "transparent" : CalendarStyle.surface
             BackgroundEffect.blurRegion: CompositorService.blurRegions && (floatWin.viewItem?.blurActive ?? false)
@@ -149,7 +149,14 @@ Scope {
                 floatWin.focusedOnce = true
                 NiriService.focusWindow(floatWin.niriWindow.id)
             }
-            onVisibleChanged: if (!floatWin.visible) floatWin.focusedOnce = false
+            onVisibleChanged: {
+                if (!floatWin.visible) {
+                    floatWin.focusedOnce = false
+                } else if (floatWin.niriWindow && !floatWin.focusedOnce) {
+                    floatWin.focusedOnce = true
+                    NiriService.focusWindow(floatWin.niriWindow.id)
+                }
+            }
 
             Loader {
                 id: windowLoader
