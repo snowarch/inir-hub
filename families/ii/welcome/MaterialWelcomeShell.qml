@@ -15,7 +15,8 @@ Item {
     readonly property var wizard: WelcomeHost.wizard
     readonly property var step: shell.wizard.steps[shell.wizard.currentStep]
     readonly property alias stage: stage
-    readonly property bool narrow: shell.width < 900
+    readonly property bool narrow: shell.width < 1020 || shell.height < 620
+    readonly property string progress: Translation.tr("Step %1 of %2").arg(shell.wizard.currentStep + 1).arg(shell.wizard.totalSteps)
     readonly property var shapes: [MaterialShape.Shape.Flower, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Clover8Leaf,
         MaterialShape.Shape.Puffy, MaterialShape.Shape.SoftBurst]
 
@@ -73,7 +74,7 @@ Item {
             anchors { bottom: parent.bottom; left: parent.left; right: parent.right }
             spacing: 14
             WelcomeText {
-                text: Translation.tr("Step %1 of %2").arg(shell.wizard.currentStep + 1).arg(shell.wizard.totalSteps)
+                text: shell.progress
                 font.pixelSize: shell.wizard.welcomeFontCaption
                 font.weight: Font.DemiBold
                 color: Appearance.m3colors.m3onSurfaceVariant
@@ -98,9 +99,29 @@ Item {
         radius: 28
         color: Appearance.m3colors.m3surfaceContainerHigh
 
+        RowLayout {
+            id: compactHeading
+            visible: shell.narrow
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 20; topMargin: 14 }
+            spacing: 12
+            WelcomeText {
+                Layout.fillWidth: true
+                text: shell.step.headline
+                font.family: shell.wizard.welcomeFontTitle
+                font.pixelSize: Appearance.font.pixelSize.title
+                font.weight: Font.Bold
+                wrapMode: Text.Wrap
+            }
+            WelcomeText {
+                text: shell.progress
+                font.pixelSize: shell.wizard.welcomeFontCaption
+                color: Appearance.m3colors.m3primary
+                font.weight: Font.DemiBold
+            }
+        }
         Item {
             id: stage
-            anchors { fill: parent; leftMargin: 20; rightMargin: 20; topMargin: 8; bottomMargin: 84 }
+            anchors { fill: parent; leftMargin: 20; rightMargin: 20; topMargin: shell.narrow ? compactHeading.height + 20 : 8; bottomMargin: 84 }
         }
         RowLayout {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 18 }
