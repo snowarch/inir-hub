@@ -41,6 +41,7 @@
         },
         "material": {
             "texture": "flat",
+            "surfaceChoice": true,
             "edge": "none",
             "edgeWidth": 0,
             "tint": 0.84,

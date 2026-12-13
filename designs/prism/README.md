@@ -9,6 +9,8 @@ wallpaper. At rest the Island shows the hour over a short line of the spectrum, 
   controls and today's date, Prism's corners and round pieces, a smoked tint under glass, quick motion, and the Prism
   faces of the desktop widgets with their light split into the spectrum. Your accent, highlight, fonts, glass and
   wallpaper stay yours; your accent still marks where you are.
+- Surfaces › Material keeps Prism’s original neutrals as the default. Choose another material to use its solved surface
+  colours and reading inks without taking off Prism. This choice is separate from your iRiS material.
 - The Applications mark is a compact grid of four optical tiles, with faceted light from the same Prism spectrum. It stays still and legible at Dock size.
 - A widget you gave a design of its own keeps it. Taking Prism off gives every widget your own design back.
 - Remove it with `inir hub remove prism`: iRiS shows its own look again, and your settings are untouched.
