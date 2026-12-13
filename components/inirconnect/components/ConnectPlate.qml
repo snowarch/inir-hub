@@ -25,7 +25,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        visible: !ConnectStyle.isIris
+        visible: !ConnectStyle.isIris || irisLoader.status !== Loader.Ready
         radius: root.radius
         color: root.color
         border.width: root.color.a > 0 && !(ConnectStyle.isNihil && root.lit) ? 1 : 0

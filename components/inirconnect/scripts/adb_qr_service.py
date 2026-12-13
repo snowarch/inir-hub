@@ -4,30 +4,68 @@ ADB Wireless QR Code Pairing Service for iNiR inirconnect
 Generates Android 11+ Wireless Debugging QR code and monitors mDNS to pair/connect automatically.
 """
 
-import sys
-import os
-import re
 import json
-import time
+import os
 import random
+import re
+import select
+import signal
 import string
 import subprocess
-import threading
-import signal
+import sys
+import time
 
-QR_PNG = "/tmp/inir_adb_qr.png"
-STATE_FILE = "/tmp/inir_adb_qr_state.json"
+
+def _private_cache_dir() -> str:
+    base = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
+    path = os.path.join(base, "inirconnect")
+    os.makedirs(path, mode=0o700, exist_ok=True)
+    try:
+        os.chmod(path, 0o700)
+    except OSError:
+        pass
+    return path
+
+
+CACHE_DIR = _private_cache_dir()
+QR_PNG = os.path.join(CACHE_DIR, "inirconnect_adb_qr.png")
+STATE_FILE = os.path.join(CACHE_DIR, "inirconnect_adb_qr_state.json")
+
+_active_avahi = None
+
+
+def _cleanup_files():
+    for path in (STATE_FILE, STATE_FILE + ".tmp"):
+        try:
+            if os.path.exists(path):
+                os.remove(path)
+        except OSError:
+            pass
+
+
+def _handle_signal(_signum, _frame):
+    global _active_avahi
+    if _active_avahi is not None:
+        try:
+            _active_avahi.terminate()
+        except Exception:
+            pass
+    _cleanup_files()
+    sys.exit(0)
+
 
 def update_state(data: dict):
     data["updated"] = int(time.time() * 1000)
     print(f"JSON:{json.dumps(data)}", flush=True)
     try:
         tmp = STATE_FILE + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(data, f)
         os.replace(tmp, STATE_FILE)
     except Exception as e:
         print(f"Error writing state: {e}", file=sys.stderr)
+
 
 def generate_pairing_info():
     code = "".join(random.choices(string.digits, k=6))
@@ -36,6 +74,7 @@ def generate_pairing_info():
     payload = f"WIFI:T:ADB;S:{service_name};P:{code};;"
     return service_name, code, payload
 
+
 def create_qr_image(payload: str):
     try:
         subprocess.run(
@@ -43,16 +82,20 @@ def create_qr_image(payload: str):
             check=True,
             timeout=5
         )
+        try:
+            os.chmod(QR_PNG, 0o600)
+        except OSError:
+            pass
         return True
     except Exception as e:
         print(f"qrencode error: {e}", file=sys.stderr)
         return False
 
+
 def find_connect_port(target_ip: str, timeout: float = 6.0) -> int:
     """Finds the _adb-tls-connect._tcp port for target_ip using avahi or adb mdns."""
     start = time.time()
     while time.time() - start < timeout:
-        # 1. Try avahi-browse
         try:
             res = subprocess.run(
                 ["avahi-browse", "-rtp", "-t", "_adb-tls-connect._tcp"],
@@ -69,7 +112,6 @@ def find_connect_port(target_ip: str, timeout: float = 6.0) -> int:
         except Exception:
             pass
 
-        # 2. Try adb mdns services
         try:
             res = subprocess.run(
                 ["adb", "mdns", "services"],
@@ -87,88 +129,88 @@ def find_connect_port(target_ip: str, timeout: float = 6.0) -> int:
 
     return 5555
 
+
 def run_pairing_listener(service_name: str, password: str):
+    global _active_avahi
     update_state({
         "service": service_name,
         "password": password,
         "status": "waiting",
-        "message": "Esperando que el teléfono escanee el código QR...",
+        "message": "Waiting for phone to scan QR code...",
         "qr_path": QR_PNG
     })
 
     found_ip = None
     found_port = None
 
-    # Listen via avahi-browse streaming
     avahi_proc = None
     try:
         avahi_proc = subprocess.Popen(
             ["avahi-browse", "-rtp", "_adb-tls-pairing._tcp"],
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True
         )
+        _active_avahi = avahi_proc
     except Exception as e:
         print(f"Could not start avahi-browse: {e}", file=sys.stderr)
 
     start_time = time.time()
     max_duration = 180  # 3 minutes
 
-    while time.time() - start_time < max_duration:
-        # Check avahi output if available
-        if avahi_proc and avahi_proc.stdout:
-            import select
-            rlist, _, _ = select.select([avahi_proc.stdout], [], [], 0.5)
-            if rlist:
-                line = avahi_proc.stdout.readline()
-                if line and line.startswith("="):
-                    parts = line.split(";")
-                    if len(parts) >= 9:
-                        srv = parts[3].strip()
-                        ip = parts[7].strip()
-                        port_str = parts[8].strip()
-                        if (srv == service_name or service_name in srv) and port_str.isdigit():
-                            found_ip = ip
-                            found_port = int(port_str)
+    try:
+        while time.time() - start_time < max_duration:
+            if avahi_proc and avahi_proc.stdout:
+                rlist, _, _ = select.select([avahi_proc.stdout], [], [], 0.5)
+                if rlist:
+                    line = avahi_proc.stdout.readline()
+                    if line and line.startswith("="):
+                        parts = line.split(";")
+                        if len(parts) >= 9:
+                            srv = parts[3].strip()
+                            ip = parts[7].strip()
+                            port_str = parts[8].strip()
+                            if (srv == service_name or service_name in srv) and port_str.isdigit():
+                                found_ip = ip
+                                found_port = int(port_str)
+                                break
+
+            try:
+                res = subprocess.run(["adb", "mdns", "services"], capture_output=True, text=True, timeout=2)
+                for line in res.stdout.splitlines():
+                    if "_adb-tls-pairing._tcp" in line and (service_name in line or "inir" in line):
+                        match = re.search(r"(\d{1,3}(?:\.\d{1,3}){3}):(\d+)", line)
+                        if match:
+                            found_ip = match.group(1)
+                            found_port = int(match.group(2))
                             break
+            except Exception:
+                pass
 
-        # Also check adb mdns services
-        try:
-            res = subprocess.run(["adb", "mdns", "services"], capture_output=True, text=True, timeout=2)
-            for line in res.stdout.splitlines():
-                if "_adb-tls-pairing._tcp" in line and (service_name in line or "inir" in line):
-                    match = re.search(r"(\d{1,3}(?:\.\d{1,3}){3}):(\d+)", line)
-                    if match:
-                        found_ip = match.group(1)
-                        found_port = int(match.group(2))
-                        break
-        except Exception:
-            pass
-
-        if found_ip and found_port:
-            break
-
-    if avahi_proc:
-        try:
-            avahi_proc.terminate()
-        except Exception:
-            pass
+            if found_ip and found_port:
+                break
+    finally:
+        if avahi_proc:
+            try:
+                avahi_proc.terminate()
+            except Exception:
+                pass
+            _active_avahi = None
 
     if not found_ip or not found_port:
         update_state({
             "service": service_name,
             "password": password,
             "status": "timeout",
-            "message": "Tiempo de espera agotado. Vuelve a generar el código.",
+            "message": "Timed out. Press regenerate.",
             "qr_path": QR_PNG
         })
         return
 
-    # Detected phone! Attempt pairing
     pair_target = f"{found_ip}:{found_port}"
     update_state({
         "service": service_name,
         "password": password,
         "status": "pairing",
-        "message": f"Dispositivo detectado. Vinculando con {pair_target}...",
+        "message": f"Pairing with {pair_target}...",
         "qr_path": QR_PNG
     })
 
@@ -178,14 +220,13 @@ def run_pairing_listener(service_name: str, password: str):
             capture_output=True, text=True, timeout=10
         )
         pair_out = (pair_res.stdout + " " + pair_res.stderr).strip()
-        print(f"adb pair output: {pair_out}")
 
         if pair_res.returncode != 0 or "failed" in pair_out.lower():
             update_state({
                 "service": service_name,
                 "password": password,
                 "status": "error",
-                "message": f"Error al vincular: {pair_out}",
+                "message": f"Pairing failed: {pair_out}",
                 "qr_path": QR_PNG
             })
             return
@@ -194,17 +235,16 @@ def run_pairing_listener(service_name: str, password: str):
             "service": service_name,
             "password": password,
             "status": "error",
-            "message": f"Excepción al vincular: {e}",
+            "message": f"Pairing failed: {e}",
             "qr_path": QR_PNG
         })
         return
 
-    # Paired! Now connect
     update_state({
         "service": service_name,
         "password": password,
         "status": "paired",
-        "message": "Vinculado con éxito. Buscando puerto de conexión...",
+        "message": "Paired. Searching for connection port...",
         "qr_path": QR_PNG
     })
 
@@ -215,7 +255,7 @@ def run_pairing_listener(service_name: str, password: str):
         "service": service_name,
         "password": password,
         "status": "connecting",
-        "message": f"Conectando a {connect_target}...",
+        "message": f"Connecting to {connect_target}...",
         "qr_path": QR_PNG
     })
 
@@ -225,14 +265,13 @@ def run_pairing_listener(service_name: str, password: str):
             capture_output=True, text=True, timeout=10
         )
         conn_out = (conn_res.stdout + " " + conn_res.stderr).strip()
-        print(f"adb connect output: {conn_out}")
 
         if "connected" in conn_out.lower():
             update_state({
                 "service": service_name,
                 "password": password,
                 "status": "connected",
-                "message": f"¡Conectado exitosamente a {connect_target}!",
+                "message": f"Connected to {connect_target}",
                 "qr_path": QR_PNG
             })
         else:
@@ -240,7 +279,7 @@ def run_pairing_listener(service_name: str, password: str):
                 "service": service_name,
                 "password": password,
                 "status": "warning",
-                "message": f"Vinculado. Si no conectó automáticamente, usa conectar a {found_ip}: {conn_out}",
+                "message": f"Paired. Connect manually to {found_ip}: {conn_out}",
                 "qr_path": QR_PNG
             })
     except Exception as e:
@@ -248,18 +287,17 @@ def run_pairing_listener(service_name: str, password: str):
             "service": service_name,
             "password": password,
             "status": "error",
-            "message": f"Excepción al conectar: {e}",
+            "message": f"Connection failed: {e}",
             "qr_path": QR_PNG
         })
 
+
 def main():
+    signal.signal(signal.SIGTERM, _handle_signal)
+    signal.signal(signal.SIGINT, _handle_signal)
+
     if len(sys.argv) > 1 and sys.argv[1] == "stop":
-        # Clear state
-        if os.path.exists(STATE_FILE):
-            try:
-                os.remove(STATE_FILE)
-            except Exception:
-                pass
+        _cleanup_files()
         sys.exit(0)
 
     service_name, password, payload = generate_pairing_info()
@@ -267,7 +305,11 @@ def main():
         print("Failed to generate QR image", file=sys.stderr)
         sys.exit(1)
 
-    run_pairing_listener(service_name, password)
+    try:
+        run_pairing_listener(service_name, password)
+    finally:
+        _cleanup_files()
+
 
 if __name__ == "__main__":
     main()
