@@ -110,11 +110,10 @@ Singleton {
     signal mediaSynced()
 
     readonly property bool isLightTheme: !ConnectStyle.dark
-    readonly property string iconInk: Qt.color(ConnectStyle.text).toString()
+    property bool _updatingAppMap: false
 
-    Component.onCompleted: iconWriter.syncIcon()
-    onIconInkChanged: iconWriter.syncIcon()
-    onIsLightThemeChanged: iconWriter.syncIcon()
+    Component.onCompleted: root.registerAppEntry()
+    onIsLightThemeChanged: root.registerAppEntry()
     onScrcpyWindowIdChanged: mirrorCtrl.onWindowDetected()
     onMirrorFloatingChanged: if (root.mirrorRunning && !root.mirrorEmbeddedActive) mirrorCtrl.applyPlacement()
     onMirrorInPanelChanged: {
@@ -126,7 +125,25 @@ Singleton {
 
     Connections {
         target: AppSearch
-        function on_StartupClassMapChanged(): void { iconWriter.registerAppEntry() }
+        function on_StartupClassMapChanged(): void { root.registerAppEntry() }
+    }
+
+    function registerAppEntry(): void {
+        if (root._updatingAppMap) return
+        const variantFile = Plugins.path("inirconnect", root.isLightTheme ? "assets/icon-light.svg" : "assets/icon-dark.svg")
+        const cur = AppSearch._startupClassMap?.["inirconnect"]
+        if (cur && cur.icon === variantFile) return
+        root._updatingAppMap = true
+        const nextMap = Object.assign({}, AppSearch._startupClassMap ?? {})
+        nextMap["inirconnect"] = {
+            id: "",
+            name: "iNiRConnect",
+            icon: variantFile,
+            command: [],
+            execute: () => { root.open = !root.open }
+        }
+        AppSearch._startupClassMap = nextMap
+        root._updatingAppMap = false
     }
 
     MirrorController {
@@ -137,36 +154,6 @@ Singleton {
     DeviceActions {
         id: devActions
         state: root
-    }
-
-    FileView {
-        id: iconWriter
-        path: Plugins.path("inirconnect", "icon.svg")
-        printErrors: false
-        property bool _updatingMap: false
-        function registerAppEntry(): void {
-            if (iconWriter._updatingMap) return
-            const variantFile = Plugins.path("inirconnect", root.isLightTheme ? "assets/icon-light.svg" : "assets/icon-dark.svg")
-            const cur = AppSearch._startupClassMap?.["inirconnect"]
-            if (cur && cur.icon === variantFile) return
-            iconWriter._updatingMap = true
-            const nextMap = Object.assign({}, AppSearch._startupClassMap ?? {})
-            nextMap["inirconnect"] = {
-                id: "",
-                name: "iNiRConnect",
-                icon: variantFile,
-                command: [],
-                execute: () => { root.open = !root.open }
-            }
-            AppSearch._startupClassMap = nextMap
-            iconWriter._updatingMap = false
-        }
-        function syncIcon(): void {
-            if (!iconWriter.path || iconWriter.path.length === 0) return
-            const c = root.isLightTheme ? "#221F1B" : "#F5F2EB" // literal: adaptive light/dark SVG stroke
-            iconWriter.setText(`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 24 24" fill="none">\n  <rect x="5.5" y="2.5" width="13" height="19" rx="3" stroke="${c}" stroke-width="2"/>\n  <line x1="10" y1="5.5" x2="14" y2="5.5" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>\n  <circle cx="12" cy="18.3" r="1.15" fill="${c}"/>\n</svg>\n`)
-            iconWriter.registerAppEntry()
-        }
     }
 
     FileView {
@@ -213,7 +200,7 @@ Singleton {
     property string signalQuality: "Offline"
     property string statusMessage: ""
 
-    property string qrImagePath: "/tmp/inir_adb_qr.png"
+    property string qrImagePath: ""
     property string qrStatus: "idle"
     property string qrMessage: ""
     property string qrCode: ""
@@ -409,7 +396,7 @@ Singleton {
     }
 
     function rescanNetwork(): void {
-        Quickshell.execDetached(["sh", "-c", "kdeconnect-cli --refresh >/dev/null 2>&1 || true"])
+        Quickshell.execDetached(["kdeconnect-cli", "--refresh"])
         Qt.callLater(root.refresh)
     }
 
@@ -474,12 +461,12 @@ Singleton {
             return true
         root.toggleSheet("wireless")
         root.wirelessOpen = true
-        const ipHint = root.deviceIp.length > 0 ? `${root.deviceIp}:puerto` : "IP:puerto"
-        root.statusMessage = `${featureName} requiere Depuración inalámbrica (ADB). Actívala en Opciones de desarrollador y conecta en ${ipHint}.`
+        const ipHint = root.deviceIp.length > 0 ? `${root.deviceIp}:${Translation.tr("port")}` : Translation.tr("IP:port")
+        root.statusMessage = Translation.tr("%1 requires Wireless Debugging (ADB). Enable it in Developer Options and connect at %2.").arg(featureName).arg(ipHint)
         Quickshell.execDetached([
             "notify-send", "-a", "AndroidConnect",
             featureName,
-            `Activa Depuración inalámbrica (ADB) en tu teléfono y conecta en ${ipHint}`
+            Translation.tr("Enable Wireless Debugging (ADB) on your phone and connect at %1").arg(ipHint)
         ])
         return false
     }

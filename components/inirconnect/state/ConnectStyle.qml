@@ -51,9 +51,9 @@ Singleton {
     readonly property color inkOnAccentFill: root._iris ? root._iris.inkOnAccentFill : root.isNihil ? root._f.inkOnAccent : root._c.colOnPrimary
     readonly property color success: root._iris ? root._iris.success : root.isNihil ? root._f.success : root._c.colSuccess
     readonly property color danger: root._iris ? root._iris.danger : root.isNihil ? root._f.danger : root._c.colError
-    readonly property color gray: root._iris ? root._iris.identity.gray : root.isNihil ? root._f.textSecondary : root._c.colOutline
-    readonly property color green: root._iris ? root._iris.identity.green : root.isNihil ? root._f.success : root._c.colSuccess
-    readonly property color red: root._iris ? root._iris.identity.red : root.isNihil ? root._f.danger : root._c.colError
+    readonly property color gray: root._iris ? (root._iris.identity?.gray ?? root._c.colOutline) : root.isNihil ? root._f.textSecondary : root._c.colOutline
+    readonly property color green: root._iris ? (root._iris.identity?.green ?? root._c.colSuccess) : root.isNihil ? root._f.success : root._c.colSuccess
+    readonly property color red: root._iris ? (root._iris.identity?.red ?? root._c.colError) : root.isNihil ? root._f.danger : root._c.colError
 
     // Typography
     readonly property string fontMain: root._iris ? root._iris.fontRead : root.isNihil ? root._f.fontMain : Appearance.font.family.main

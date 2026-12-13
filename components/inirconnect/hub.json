@@ -1,7 +1,13 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.0.2",
+    "version": "2.0.3",
     "changes": {
+        "2.0.3": [
+            "Fix iRiS and NiHiL views failing to load (missing qs import, obsolete IrisFrame.islandGeometry, and safe family API fallbacks)",
+            "Add MaterialView fallback on Loader.Error, resident lifecycle, Polkit focus guard, and safe ConnectPlate/Squircle fallbacks",
+            "Harden ADB/scrcpy shell commands, avoid actionProc races, bound Niri sync retries, and keep icon.svg read-only",
+            "Speed up probe.py with stdlib busctl GetAll, move QR cache to private $XDG_CACHE_HOME, and complete i18n translations"
+        ],
         "2.0.2": [
             "Keep NiHiL native glass and compositor blur active in FloatingWindow mode",
             "Guard iRiS token lookup in ConnectStyle during family switches"

@@ -25,6 +25,10 @@ QtObject {
                 ctrl.state.mirrorKeyboardOpen = false
             }
         }
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode === 127)
+                ctrl.state.statusMessage = Translation.tr("scrcpy is not installed")
+        }
     }
 
     property var placementTimer: Timer {
@@ -150,20 +154,27 @@ QtObject {
         const aspect = st.phoneScreenW / Math.max(1, st.phoneScreenH)
         const targetH = 820
         const targetW = Math.max(240, Math.round(targetH * aspect))
-        let cmd = `command -v scrcpy >/dev/null 2>&1 && SDL_RENDER_VSYNC=0 exec scrcpy -s "${serial}" --window-title="${title}" --window-width=${targetW} --window-height=${targetH} --max-fps=60`
+        const args = [
+            "env", "SDL_RENDER_VSYNC=0", "scrcpy",
+            "-s", serial,
+            "--window-title=" + title,
+            "--window-width=" + String(targetW),
+            "--window-height=" + String(targetH),
+            "--max-fps=60"
+        ]
         if (screenOff)
-            cmd += " --turn-screen-off --stay-awake"
+            args.push("--turn-screen-off", "--stay-awake")
         if (st.mirrorInPanel)
-            cmd += " --window-borderless --max-size=960 --video-bit-rate=6M --no-clipboard-autosync --no-mouse-hover"
+            args.push("--window-borderless", "--max-size=960", "--video-bit-rate=6M", "--no-clipboard-autosync", "--no-mouse-hover")
         else
-            cmd += " --video-bit-rate=12M"
+            args.push("--video-bit-rate=12M")
         if (!screenOff && !st.audioEnabled)
-            cmd += " --no-audio"
+            args.push("--no-audio")
         if (!screenOff && st.keepAwake)
-            cmd += " --stay-awake"
+            args.push("--stay-awake")
         if (!st.mirrorInPanel && !st.windowed && !st.pinned)
             st.open = false
-        scrcpyProc.command = ["sh", "-c", cmd]
+        scrcpyProc.command = args
         scrcpyProc.running = true
     }
 
@@ -172,12 +183,12 @@ QtObject {
             scrcpyProc.running = false
             return
         }
-        if (!ctrl.state.requireAdbOrGuide("Espejo de pantalla (scrcpy)")) return
+        if (!ctrl.state.requireAdbOrGuide(Translation.tr("Screen mirror (scrcpy)"))) return
         ctrl._launch(false)
     }
 
     function turnScreenOff(): void {
-        if (!ctrl.state.requireAdbOrGuide("Pantalla apagada")) return
+        if (!ctrl.state.requireAdbOrGuide(Translation.tr("Screen off"))) return
         ctrl._launch(true)
     }
 

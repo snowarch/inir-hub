@@ -13,15 +13,40 @@ Scope {
 
     readonly property string activeFamily: Plugins.active
     readonly property bool windowed: AndroidState.windowed
+    readonly property url fallbackViewUrl: Qt.resolvedUrl("views/MaterialView.qml")
     readonly property url viewUrl: {
         if (root.activeFamily === "iris") return Qt.resolvedUrl("views/IrisView.qml")
         if (root.activeFamily === "nihil") return Qt.resolvedUrl("views/NihilView.qml")
         if (root.activeFamily === "waffle") return Qt.resolvedUrl("views/WaffleView.qml")
         return Qt.resolvedUrl("views/MaterialView.qml")
     }
+    property bool fallbackActive: false
+    onActiveFamilyChanged: root.fallbackActive = false
+
+    // Instantiate window surfaces only while open, unloading after exit animations settle.
+    property bool resident: AndroidState.open
+
+    Timer {
+        id: closeGraceTimer
+        interval: Math.max(300, ConnectStyle.morphDuration + 140)
+        repeat: false
+        onTriggered: root.resident = AndroidState.open
+    }
+
+    Connections {
+        target: AndroidState
+        function onOpenChanged(): void {
+            if (AndroidState.open) {
+                closeGraceTimer.stop()
+                root.resident = true
+            } else {
+                closeGraceTimer.restart()
+            }
+        }
+    }
 
     LazyLoader {
-        active: !root.windowed
+        active: root.resident && !root.windowed
 
         PanelWindow {
             id: overlayWin
@@ -47,7 +72,9 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.namespace: "quickshell:inirconnect"
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: AndroidState.open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: AndroidState.open
+                ? (PolkitService.active ? WlrKeyboardFocus.None : WlrKeyboardFocus.OnDemand)
+                : WlrKeyboardFocus.None
             BackgroundEffect.blurRegion: CompositorService.blurRegions && (overlayWin.viewItem?.blurActive ?? false)
                 ? (overlayWin.viewItem?.blurRegion ?? null)
                 : null
@@ -57,7 +84,13 @@ Scope {
             Loader {
                 id: overlayLoader
                 anchors.fill: parent
-                source: root.viewUrl
+                source: root.fallbackActive ? root.fallbackViewUrl : root.viewUrl
+                onStatusChanged: {
+                    if (status === Loader.Error && !root.fallbackActive && root.viewUrl !== root.fallbackViewUrl) {
+                        console.warn("[iNiRConnect] Overlay view failed to load for family:", root.activeFamily)
+                        root.fallbackActive = true
+                    }
+                }
                 onLoaded: {
                     item.open = Qt.binding(() => AndroidState.open)
                     item.windowed = false
@@ -67,14 +100,15 @@ Scope {
     }
 
     LazyLoader {
-        active: root.windowed
+        active: root.resident && root.windowed
 
         FloatingWindow {
             id: floatWin
             title: "iNiR AndroidConnect"
             Binding { target: floatWin; property: "visible"; value: AndroidState.open }
             surfaceFormat: ({ opaque: false })
-            color: root.activeFamily === "nihil" || (floatWin.viewItem?.windowTransparent ?? false)
+            color: windowLoader.status === Loader.Ready && !root.fallbackActive
+                    && (root.activeFamily === "nihil" || (floatWin.viewItem?.windowTransparent ?? false))
                 ? "transparent"
                 : ConnectStyle.surface
             BackgroundEffect.blurRegion: CompositorService.blurRegions && (floatWin.viewItem?.blurActive ?? false)
@@ -97,6 +131,7 @@ Scope {
 
             readonly property var niriWindow: (NiriService.windows ?? []).find(w => w.title === floatWin.title && w.pid === Quickshell.processId) ?? null
             property bool configuredOnce: false
+            property int syncAttempts: 0
 
             Timer {
                 id: syncTimer
@@ -106,15 +141,24 @@ Scope {
             }
 
             function syncNiri(): void {
+                floatWin.syncAttempts = 0
                 syncTimer.restart()
             }
 
             function doSyncNiri(): void {
-                const win = floatWin.niriWindow ?? (NiriService.windows ?? []).find(w => w.title === floatWin.title)
-                if (!win) {
-                    syncTimer.restart()
+                if (!AndroidState.open || !floatWin.visible) {
+                    floatWin.syncAttempts = 0
                     return
                 }
+                const win = floatWin.niriWindow ?? (NiriService.windows ?? []).find(w => w.title === floatWin.title)
+                if (!win) {
+                    if (floatWin.syncAttempts < 25) {
+                        floatWin.syncAttempts++
+                        syncTimer.restart()
+                    }
+                    return
+                }
+                floatWin.syncAttempts = 0
                 const wid = String(win.id)
                 const w = String(Math.round(floatWin.contentW))
                 const h = String(Math.round(floatWin.contentH))
@@ -133,12 +177,22 @@ Scope {
                 NiriService.focusWindow(floatWin.niriWindow.id)
                 floatWin.syncNiri()
             }
-            onVisibleChanged: if (!floatWin.visible) floatWin.configuredOnce = false
+            onVisibleChanged: if (!floatWin.visible) {
+                floatWin.configuredOnce = false
+                floatWin.syncAttempts = 0
+                syncTimer.stop()
+            }
 
             Loader {
                 id: windowLoader
                 anchors.fill: parent
-                source: root.viewUrl
+                source: root.fallbackActive ? root.fallbackViewUrl : root.viewUrl
+                onStatusChanged: {
+                    if (status === Loader.Error && !root.fallbackActive && root.viewUrl !== root.fallbackViewUrl) {
+                        console.warn("[iNiRConnect] Window view failed to load for family:", root.activeFamily)
+                        root.fallbackActive = true
+                    }
+                }
                 onLoaded: {
                     item.open = Qt.binding(() => AndroidState.open)
                     item.windowed = true
