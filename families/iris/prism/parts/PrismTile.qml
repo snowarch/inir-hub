@@ -114,6 +114,7 @@ Item {
             implicitWidth: PrismTheme.dp(24)
             glyphSize: PrismTheme.dp(15)
             glyph: "remove"
+            Accessible.name: Translation.tr("Remove %1").arg(root.label)
             onClicked: root.removeClicked()
         }
     }

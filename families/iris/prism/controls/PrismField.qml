@@ -1,6 +1,6 @@
 import QtQuick
+import qs.services
 import qs.modules.iris.prism.core
-import qs.modules.iris.style
 
 // Words typed into a well; Enter or leaving it writes them.
 Item {
@@ -10,7 +10,8 @@ Item {
     property string glyph: ""
     property int textSize: PrismTheme.small
     property bool outlined: false
-    property bool commitOnEdit: false
+    property bool searchMode: false
+    property bool secret: false
     property alias input: input
     signal committed(string text)
     signal edited(string text)
@@ -19,34 +20,24 @@ Item {
 
     implicitWidth: PrismTheme.dp(200)
     implicitHeight: PrismTheme.dp(32)
-    onTextChanged: if (!input.activeFocus) input.text = root.text
+    onTextChanged: if (!input.activeFocus) { input.text = root.text; input.cursorPosition = 0 }
+    Accessible.name: root.placeholder
+    // A long value reads from its beginning at rest. Editing keeps Qt's cursor scrolling; passwords never enter a label.
+    readonly property bool elided: !input.activeFocus && !root.secret && input.text.length > 0 && input.contentWidth > input.width
 
-    // Words typed into a well cut into the card (`.claude/ref/language`); focus draws the spectrum along its foot, light
-    // bending at an edge (glass-spectral), never a fill.
+    function clearSearch(): void {
+        input.text = ""
+        root.edited("")
+        input.forceActiveFocus(Qt.ShortcutFocusReason)
+    }
+
+    // One focus treatment in the active palette. The well keeps its geometry and its words stay native-rendered.
     PrismWell {
         id: pill
         anchors.fill: parent
         hovered: area.containsMouse || input.activeFocus
-        border.width: root.outlined ? 1 : 0
-        border.color: PrismTheme.fillHover
-    }
-    Rectangle {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        width: (parent.width - parent.height) * (0.35 + 0.65 * (input.activeFocus ? 1 : 0))
-        height: 1
-        opacity: input.activeFocus ? 0.9 : 0
-        Behavior on width { NumberAnimation { duration: PrismTheme.ms(260); easing.type: Easing.OutCubic } }
-        Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(200); easing.type: Easing.OutCubic } }
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: "transparent" }
-            GradientStop { position: 0.2; color: IrisStyle.prismStops[6] }
-            GradientStop { position: 0.4; color: IrisStyle.prismStops[5] }
-            GradientStop { position: 0.6; color: IrisStyle.prismStops[3] }
-            GradientStop { position: 0.8; color: IrisStyle.prismStops[1] }
-            GradientStop { position: 1; color: "transparent" }
-        }
+        border.width: input.activeFocus || root.outlined ? 1 : 0
+        border.color: input.activeFocus ? PrismTheme.navVoice : PrismTheme.fillHover
     }
     PrismGlyph {
         id: icon
@@ -61,34 +52,54 @@ Item {
         id: input
         anchors.fill: parent
         anchors.leftMargin: root.glyph.length > 0 ? PrismTheme.dp(32) : PrismTheme.dp(14)
-        anchors.rightMargin: PrismTheme.dp(14)
+        anchors.rightMargin: root.searchMode ? root.height : PrismTheme.dp(14)
         verticalAlignment: TextInput.AlignVCenter
         renderType: TextInput.NativeRendering
-        color: PrismTheme.ink
+        color: root.elided ? "transparent" : PrismTheme.ink
+        echoMode: root.secret ? TextInput.Password : TextInput.Normal
+        passwordMaskDelay: 0
+        selectByMouse: true
+        Accessible.name: root.Accessible.name
+        Accessible.searchEdit: root.searchMode
         selectionColor: PrismTheme.accent
         selectedTextColor: PrismTheme.inkAccent
         font.family: PrismTheme.fontMain
         font.pixelSize: root.textSize
         clip: true
-        activeFocusOnTab: true
+        activeFocusOnTab: root.enabled && root.visible
         text: root.text
-        onAccepted: { root.entered(text); root.committed(text); focus = false }
-        onActiveFocusChanged: if (!activeFocus && text !== root.text) root.committed(text)
+        onAccepted: {
+            const value = text
+            // Commit through focus loss once, before a search result can unload this field.
+            focus = false
+            root.entered(value)
+        }
+        onActiveFocusChanged: if (!activeFocus) {
+            if (!root.searchMode && text !== root.text) root.committed(text)
+            cursorPosition = 0
+        }
         onTextEdited: root.edited(text)
-        // Escape empties the words first (a search ends); with nothing typed it lets go, and the panel hears it.
         Keys.onEscapePressed: event => {
-            if (text.length === 0) { event.accepted = false; return }
-            text = ""
-            root.edited("")
-            root.committed("")
+            if (root.searchMode) {
+                if (text.length === 0) { event.accepted = false; return }
+                root.clearSearch()
+            } else {
+                // Escape cancels an edit. It must never erase and persist an existing setting.
+                text = root.text
+                focus = false
+            }
         }
-        PrismText {
-            visible: input.text.length === 0
-            anchors.verticalCenter: parent.verticalCenter
-            text: root.placeholder
-            color: PrismTheme.ink2
-            font.pixelSize: root.textSize
-        }
+    }
+    PrismText {
+        anchors.left: input.left
+        anchors.right: input.right
+        anchors.verticalCenter: parent.verticalCenter
+        visible: input.text.length === 0 || root.elided
+        text: root.elided ? input.text : root.placeholder
+        color: root.elided ? PrismTheme.ink : PrismTheme.ink2
+        font.pixelSize: root.textSize
+        elide: root.elided && /^~?\//.test(text) ? Text.ElideMiddle : Text.ElideRight
+        Accessible.ignored: true
     }
     MouseArea {
         id: area
@@ -96,5 +107,18 @@ Item {
         hoverEnabled: true
         acceptedButtons: Qt.NoButton
         cursorShape: Qt.IBeamCursor
+    }
+    PrismRound {
+        visible: root.searchMode && input.text.length > 0
+        anchors.right: parent.right
+        anchors.rightMargin: PrismTheme.dp(3)
+        anchors.verticalCenter: parent.verticalCenter
+        width: root.height - PrismTheme.dp(6)
+        height: width
+        ghost: true
+        glyph: "close"
+        glyphSize: PrismTheme.dp(14)
+        Accessible.name: Translation.tr("Clear search")
+        onClicked: root.clearSearch()
     }
 }

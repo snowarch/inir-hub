@@ -36,7 +36,8 @@ Item {
     }
 
     implicitHeight: PrismTheme.dp(30)
-    implicitWidth: root.folded ? foldRow.implicitWidth + PrismTheme.dp(24) : root.wanted
+    readonly property string chosenName: root.chosen >= 0 ? root.names[root.chosen] : String(root.current ?? "")
+    implicitWidth: root.folded ? Math.min(root.room, metrics.advanceWidth(root.chosenName) + PrismTheme.dp(46)) : root.wanted
 
     FontMetrics { id: metrics; font.family: PrismTheme.fontMain; font.pixelSize: PrismTheme.small; font.weight: Font.DemiBold }
 
@@ -85,8 +86,10 @@ Item {
                 height: segments.height
                 activeFocusOnTab: activeFocus || index === root.chosen || (root.chosen < 0 && index === 0)
                 Accessible.role: Accessible.RadioButton
-                Accessible.name: modelData
+                Accessible.name: root.Accessible.name.length > 0 ? root.Accessible.name + ", " + modelData : modelData
+                Accessible.checkable: true
                 Accessible.checked: index === root.chosen
+                Accessible.onPressAction: if (root.enabled) root.picked(root.choices[index].value)
                 Keys.onSpacePressed: root.picked(root.choices[index].value)
                 Keys.onReturnPressed: root.picked(root.choices[index].value)
                 Keys.onLeftPressed: root.step(index, -1)
@@ -122,15 +125,19 @@ Item {
         id: foldRow
         visible: root.folded
         anchors.centerIn: parent
+        width: Math.max(0, root.width - PrismTheme.dp(24))
         spacing: PrismTheme.dp(6)
         PrismText {
             id: foldName
+            width: Math.max(0, foldRow.width - foldGlyph.width - foldRow.spacing)
             anchors.verticalCenter: parent.verticalCenter
-            text: root.chosen >= 0 ? root.names[root.chosen] : String(root.current ?? "")
+            text: root.chosenName
+            elide: Text.ElideRight
             font.pixelSize: PrismTheme.small
             font.weight: Font.DemiBold
         }
         PrismGlyph {
+            id: foldGlyph
             anchors.verticalCenter: parent.verticalCenter
             text: root.open ? "unfold_less" : "unfold_more"
             iconSize: PrismTheme.dp(16)
@@ -145,7 +152,9 @@ Item {
         cursorShape: Qt.PointingHandCursor
         activeFocusOnTab: activeFocus || root.folded && root.visible
         Accessible.role: Accessible.ComboBox
-        Accessible.name: foldName.text
+        Accessible.name: root.Accessible.name.length > 0 ? root.Accessible.name : foldName.text
+        Accessible.description: foldName.text
+        Accessible.onPressAction: if (root.enabled) root.toggleOpen()
         Keys.onSpacePressed: root.toggleOpen()
         Keys.onReturnPressed: root.toggleOpen()
         onClicked: root.toggleOpen()

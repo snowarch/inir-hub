@@ -146,9 +146,8 @@ Item {
     readonly property real wordsHeight: Math.max(root.nameHeight, root.mate)
     implicitHeight: line.height + root.shownFoldHeight
     HoverHandler { id: hover }
-    // Hover is a quiet rounded plate in Prism's own fill that stands a little past the row's sides, on the line alone (a
-    // gallery or chips under it stay clear); the card's padding holds it. A row just found flashes the plate in the
-    // accent. The row never clips: only what is laid out under the line does (`fold`).
+    // Only a search result's label acts as a link. Ordinary rows stay quiet under the pointer;
+    // the control and its pin/reset own feedback. Search arrival still marks the whole row once.
     PrismFade {
         id: plate
         x: -PrismTheme.dp(10)
@@ -163,7 +162,7 @@ Item {
         // A view drawn under its name (the keyboard) is the thing itself: a plate over the name alone read as a stray bar.
         // A group's own control under its head is the thing itself too: no plate over it.
         // Only the line lights it: a pointer resting on the gallery under the name is on the gallery, not the row.
-        opacity: root.flash || placeArea.activeFocus || (lineHover.hovered && root.below !== "view" && !root.headless) ? 1 : 0
+        opacity: root.flash || placeArea.activeFocus || (root.searchResults && lineHover.hovered && !root.headless) ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(root.flash ? 120 : root.hovered ? 140 : 420); easing.type: Easing.OutCubic } }
     }
@@ -259,7 +258,8 @@ Item {
             width: root.headless || root.tall ? parent.width : root.compact ? Math.max(PrismTheme.dp(40), kind.item ? kind.item.implicitWidth : 0) : root.controlWidth
             height: root.tall ? (kind.item ? kind.item.height : 0) : root.paired ? line.base : line.flat
             enabled: root.writable
-            opacity: enabled ? 1 : 0.55
+            // The switch already owns its disabled appearance; don't attenuate it a second time.
+            opacity: enabled || root.inline === "switch" ? 1 : 0.55
             Loader {
                 id: kind
                 // Placed by x, never by anchors that flip with `tall`: a card first laid out narrow (tall) and then wide
@@ -277,7 +277,8 @@ Item {
         // opens into the way back.
         Row {
             id: tail
-            readonly property real room: (pin.visible ? PrismTheme.dp(24) : 0) + (back.visible ? PrismTheme.dp(24) : 0) + PrismTheme.dp(4)
+            // Reserve the reset slot before a change so neither the label nor the control moves after writing.
+            readonly property real room: (pin.visible ? PrismTheme.dp(24) : 0) + PrismTheme.dp(28)
             visible: !root.headless
             x: name.x + Math.min(label.implicitWidth, label.width) + PrismTheme.dp(2)
             y: name.y + Math.round((Math.min(label.height, PrismTheme.dp(20)) - PrismTheme.dp(24)) / 2)
@@ -286,10 +287,9 @@ Item {
                 id: back
                 width: PrismTheme.dp(24); height: PrismTheme.dp(24)
                 active: root.restorable && root.writable
-                visible: active
                 sourceComponent: Item {
                     id: reset
-                    readonly property bool open: root.hovered || resetArea.containsMouse
+                    readonly property bool open: root.hovered || resetArea.containsMouse || resetArea.activeFocus
                     Rectangle {
                         anchors.centerIn: parent
                         width: reset.open ? parent.width : PrismTheme.dp(6)
@@ -313,8 +313,20 @@ Item {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         Accessible.role: Accessible.Button
+                        activeFocusOnTab: enabled && visible
                         Accessible.name: Translation.tr("Reset %1").arg(Translation.tr(root.row.label))
+                        Accessible.onPressAction: restoreLater.restart()
+                        Keys.onSpacePressed: restoreLater.restart()
+                        Keys.onReturnPressed: restoreLater.restart()
                         onClicked: restoreLater.restart()
+                        Rectangle {
+                            visible: resetArea.activeFocus
+                            anchors.fill: parent
+                            radius: width / 2
+                            color: "transparent"
+                            border.width: Math.max(1, PrismTheme.dp(2))
+                            border.color: PrismTheme.navVoice
+                        }
                     }
                 }
             }
@@ -327,8 +339,30 @@ Item {
                 filled: pinned
                 iconSize: PrismTheme.dp(16)
                 color: pinned ? PrismTheme.accent : pinArea.containsMouse ? PrismTheme.ink : PrismTheme.ink3
-                opacity: pinned || root.hovered ? 1 : 0
-                MouseArea { id: pinArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: PrismModel.togglePin(root.row) }
+                opacity: pinned || root.hovered || pinArea.activeFocus ? 1 : 0
+                MouseArea {
+                    id: pinArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    activeFocusOnTab: enabled && visible
+                    Accessible.role: Accessible.Button
+                    Accessible.name: (pin.pinned ? Translation.tr("Unpin") : Translation.tr("Pin")) + " · " + Translation.tr(root.row.label)
+                    Accessible.checkable: true
+                    Accessible.checked: pin.pinned
+                    Accessible.onPressAction: PrismModel.togglePin(root.row)
+                    Keys.onSpacePressed: PrismModel.togglePin(root.row)
+                    Keys.onReturnPressed: PrismModel.togglePin(root.row)
+                    onClicked: PrismModel.togglePin(root.row)
+                    Rectangle {
+                        visible: pinArea.activeFocus
+                        anchors.fill: parent
+                        radius: width / 2
+                        color: "transparent"
+                        border.width: Math.max(1, PrismTheme.dp(2))
+                        border.color: PrismTheme.navVoice
+                    }
+                }
             }
         }
     }
@@ -373,6 +407,7 @@ Item {
     Component {
         id: switchKind
         PrismSwitch {
+            Accessible.name: Translation.tr(root.row.label)
             checked: Boolean(root.value)
             onToggled: value => PrismModel.write(root.row, value)
         }
@@ -410,6 +445,7 @@ Item {
             }
             PrismSlider {
                 id: slider
+                Accessible.name: Translation.tr(root.row.label)
                 width: parent.figured ? parent.width : root.tall ? root.controlWidth : Math.min(PrismTheme.dp(240), root.controlWidth)
                 from: Number(root.spec.min ?? 0)
                 to: Number(root.spec.max ?? 100)
@@ -426,6 +462,7 @@ Item {
     Component {
         id: hueKind
         PrismHue {
+            Accessible.name: Translation.tr(root.row.label)
             width: root.headless ? control.width : root.tall ? root.controlWidth : Math.min(PrismTheme.dp(240), root.controlWidth)
             value: Number(root.value ?? 0)
             onMoved: value => PrismModel.preview(root.row, value)
@@ -436,6 +473,7 @@ Item {
         id: choiceKind
         PrismChoice {
             id: choice
+            Accessible.name: Translation.tr(root.row.label)
             // Segments may run the row's width; a folded pill keeps its own.
             width: root.tall && !choice.folded ? root.controlWidth : implicitWidth
             choices: root.choices
@@ -459,6 +497,8 @@ Item {
     Component {
         id: textKind
         PrismField {
+            Accessible.name: Translation.tr(root.row.label)
+            secret: root.spec.secret === true
             width: root.tall ? root.controlWidth : Math.min(PrismTheme.dp(220), root.controlWidth)
             text: String(root.value ?? "")
             placeholder: Translation.tr(String(root.spec.placeholder ?? ""))

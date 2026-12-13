@@ -150,6 +150,7 @@ Item {
             width: head.width
             height: PrismTheme.dp(36)
             glyph: "search"
+            searchMode: true
             placeholder: Translation.tr("Search settings")
             text: PrismState.query
             onEdited: text => PrismState.query = text

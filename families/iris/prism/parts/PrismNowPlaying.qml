@@ -18,7 +18,7 @@ Item {
     readonly property real share: media.effectiveIsLive ? 1 : media.effectiveLength > 0 ? Math.min(1, media.effectivePosition / media.effectiveLength) : 0
     implicitHeight: !root.playing ? PrismTheme.dp(60) : root.bar ? PrismTheme.dp(68) : width
 
-    PlayerBase { id: media; player: root.player; positionUpdatesActive: root.active && root.playing }
+    PlayerBase { id: media; player: root.player; positionUpdatesActive: root.active && root.visible && root.playing }
 
     Item {
         id: art
@@ -50,7 +50,7 @@ Item {
             sourceItem: art.visible ? artwork : null
             sourceRect: Qt.rect(sheet.x, sheet.y, sheet.width, sheet.height)
             visible: false
-            live: root.active
+            live: root.active && art.visible
         }
         MultiEffect {
             x: sheet.x; y: sheet.y; width: sheet.width; height: sheet.height
@@ -116,7 +116,7 @@ Item {
             sourceItem: strip.visible ? ground : null
             hideSource: true
             visible: false
-            live: root.active
+            live: root.active && strip.visible
         }
         MultiEffect {
             anchors.fill: parent
@@ -169,8 +169,8 @@ Item {
             anchors.rightMargin: PrismTheme.dp(10)
             anchors.verticalCenter: parent.verticalCenter
             spacing: PrismTheme.dp(4)
-            PrismRound { overArt: true; solid: true; implicitWidth: PrismTheme.dp(38); glyph: media.effectiveIsPlaying ? "pause" : "play_arrow"; glyphSize: PrismTheme.dp(22); anchors.verticalCenter: parent.verticalCenter; onClicked: media.togglePlaying() }
-            PrismRound { overArt: true; implicitWidth: PrismTheme.dp(32); glyph: "skip_next"; enabled_: media.effectiveCanGoNext; anchors.verticalCenter: parent.verticalCenter; onClicked: media.next() }
+            PrismRound { Accessible.name: media.effectiveIsPlaying ? Translation.tr("Pause") : Translation.tr("Play"); overArt: true; solid: true; implicitWidth: PrismTheme.dp(38); glyph: media.effectiveIsPlaying ? "pause" : "play_arrow"; glyphSize: PrismTheme.dp(22); anchors.verticalCenter: parent.verticalCenter; onClicked: media.togglePlaying() }
+            PrismRound { Accessible.name: Translation.tr("Next track"); overArt: true; implicitWidth: PrismTheme.dp(32); glyph: "skip_next"; enabled_: media.effectiveCanGoNext; anchors.verticalCenter: parent.verticalCenter; onClicked: media.next() }
         }
         Rectangle {
             anchors.bottom: parent.bottom
@@ -180,7 +180,7 @@ Item {
         }
     }
 
-    Rectangle { id: shape; anchors.fill: parent; radius: root.bar ? PrismTheme.dp(18) : PrismTheme.dp(24); visible: false; layer.enabled: true }
+    Rectangle { id: shape; anchors.fill: parent; radius: root.bar ? PrismTheme.dp(18) : PrismTheme.dp(24); visible: false; layer.enabled: art.visible || strip.visible }
 
     Item {
         anchors.fill: parent
@@ -206,7 +206,7 @@ Item {
             elide: Text.ElideRight
         }
     }
-    Rectangle { id: sheetShape; width: sheet.width; height: sheet.height; radius: sheet.radius; visible: false; layer.enabled: true }
+    Rectangle { id: sheetShape; width: sheet.width; height: sheet.height; radius: sheet.radius; visible: false; layer.enabled: art.visible }
 
     Column {
         id: song
@@ -263,9 +263,9 @@ Item {
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: PrismTheme.dp(20)
-            PrismRound { overArt: true; implicitWidth: PrismTheme.dp(38); glyph: "skip_previous"; glyphSize: PrismTheme.dp(22); enabled_: media.effectiveCanGoPrevious; anchors.verticalCenter: parent.verticalCenter; onClicked: media.previous() }
-            PrismRound { overArt: true; solid: true; implicitWidth: PrismTheme.dp(48); glyph: media.effectiveIsPlaying ? "pause" : "play_arrow"; glyphSize: PrismTheme.dp(28); onClicked: media.togglePlaying() }
-            PrismRound { overArt: true; implicitWidth: PrismTheme.dp(38); glyph: "skip_next"; glyphSize: PrismTheme.dp(22); enabled_: media.effectiveCanGoNext; anchors.verticalCenter: parent.verticalCenter; onClicked: media.next() }
+            PrismRound { Accessible.name: Translation.tr("Previous track"); overArt: true; implicitWidth: PrismTheme.dp(38); glyph: "skip_previous"; glyphSize: PrismTheme.dp(22); enabled_: media.effectiveCanGoPrevious; anchors.verticalCenter: parent.verticalCenter; onClicked: media.previous() }
+            PrismRound { Accessible.name: media.effectiveIsPlaying ? Translation.tr("Pause") : Translation.tr("Play"); overArt: true; solid: true; implicitWidth: PrismTheme.dp(48); glyph: media.effectiveIsPlaying ? "pause" : "play_arrow"; glyphSize: PrismTheme.dp(28); onClicked: media.togglePlaying() }
+            PrismRound { Accessible.name: Translation.tr("Next track"); overArt: true; implicitWidth: PrismTheme.dp(38); glyph: "skip_next"; glyphSize: PrismTheme.dp(22); enabled_: media.effectiveCanGoNext; anchors.verticalCenter: parent.verticalCenter; onClicked: media.next() }
         }
     }
 }

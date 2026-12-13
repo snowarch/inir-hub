@@ -121,6 +121,7 @@ Item {
     }
     PrismSwitch {
         id: toggle
+        Accessible.name: Translation.tr(root.title)
         visible: root.masterSwitch
         anchors.right: parent.right
         y: Math.max(0, Math.round((name.implicitHeight - height) / 2))

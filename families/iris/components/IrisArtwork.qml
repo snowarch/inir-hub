@@ -42,7 +42,7 @@ Item {
         id: roundMask
         anchors.fill: parent
         visible: false
-        layer.enabled: true
+        layer.enabled: root.visible && cover.painted && !root.melting
         Rectangle {
             anchors.fill: parent
             radius: root.radius
@@ -61,7 +61,7 @@ Item {
     Loader {
         id: leaving
         anchors.fill: parent
-        active: root.melting
+        active: root.visible && root.melting
         sourceComponent: GlyphDissolve {
             source: cover
             radius: root.radius

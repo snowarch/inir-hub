@@ -24,6 +24,7 @@ Column {
         id: search
         width: Math.min(root.width, PrismTheme.dp(320))
         glyph: "search"
+        searchMode: true
         placeholder: Translation.tr("Search installed fonts")
         onEdited: text => root.query = text
         onEntered: if (root.matches.length > 0) root.picked(root.matches[0])

@@ -73,7 +73,7 @@ Item {
         anchors.bottomMargin: PrismTheme.dp(6)
         text: root.eyebrow
         elide: Text.ElideRight
-        color: PrismTheme.voiceOf(root.tone)
+        color: PrismTheme.ink2
         font.pixelSize: PrismTheme.body
         font.weight: Font.DemiBold
     }
@@ -120,15 +120,14 @@ Item {
             PrismText {
                 id: name
                 width: parent.width - (avatar.visible ? avatar.width + parent.spacing : 0)
-                height: Math.round(PrismTheme.poster * 1.16)
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.title
                 font.pixelSize: PrismTheme.poster
                 font.weight: Font.Bold
                 font.letterSpacing: -PrismTheme.poster * 0.028
-                // A long word in a long language takes a smaller size, never an ellipsis.
-                fontSizeMode: Text.HorizontalFit
-                minimumPixelSize: Math.round(PrismTheme.poster * 0.5)
+                // A narrow window or a long translation gets another line, preserving the page's type hierarchy.
+                wrapMode: Text.Wrap
+                maximumLineCount: undefined
                 elide: Text.ElideNone
             }
         }

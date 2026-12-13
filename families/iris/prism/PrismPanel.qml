@@ -74,15 +74,16 @@ Item {
         return root.retained.page
     }
     readonly property string pageId: String(root.page.pageId ?? "")
-    // A page comes in rising a step from under where it rests, so a press in the sidebar reads as going there (his 11-21:
-    // interactions without motion). A search's answers stay put: they change with every key.
+    // Navigation acknowledges the new page with a short fade. Controls already occupy their final
+    // coordinates, so quick navigation never puts a moving target under the pointer or keyboard.
     property real enter: 1
-    NumberAnimation { id: pageIn; target: root; property: "enter"; from: 0; to: 1; duration: PrismTheme.ms(260); easing.type: Easing.OutCubic }
-    // The new page builds in this turn; its rise starts on the next, so a slow build never eats the motion.
+    NumberAnimation { id: pageIn; target: root; property: "enter"; from: 0; to: 1; duration: PrismTheme.ms(180); easing.type: Easing.OutCubic }
+    // Start after layout; reduced motion keeps the first frame fully visible.
     onPageIdChanged: if (root.watching && !PrismState.searching) {
         pageIn.stop()
-        root.enter = 0
-        pageReady.restart()
+        pageReady.stop()
+        root.enter = PrismTheme.motion ? 0 : 1
+        if (PrismTheme.motion) pageReady.restart()
     }
     Timer {
         id: pageReady
@@ -200,8 +201,9 @@ Item {
     readonly property Item keyed: root.Window.activeFocusItem
     onKeyedChanged: {
         root.reveal(root.keyed)
-        Qt.callLater(root.holdKeys)
+        focusLater.restart()
     }
+    Timer { id: focusLater; interval: 0; onTriggered: root.holdKeys() }
     // A control that leaves with its page drops the focus on the window: the panel takes it, so Escape and typing go on.
     function holdKeys(): void {
         const at = root.Window.activeFocusItem
@@ -345,6 +347,7 @@ Item {
         if (!root.watching) {
             pageIn.stop()
             pageReady.stop()
+            focusLater.stop()
             root.enter = 1
             root.cancelAim()
             readLater.stop()
@@ -566,7 +569,6 @@ Item {
                 width: root.measure
                 spacing: 0
                 opacity: root.enter
-                transform: Translate { y: Math.round((1 - root.enter) * PrismTheme.dp(14)) }
 
                 PrismPageHead {
                     id: pageHead
@@ -637,7 +639,6 @@ Item {
             active: root.hosted
             visible: active
             opacity: root.enter
-            transform: Translate { y: Math.round((1 - root.enter) * PrismTheme.dp(14)) }
             anchors.fill: centre
             source: root.hosted ? root.page.view : ""
             onLoaded: {

@@ -38,8 +38,15 @@ Item {
 
     activeFocusOnTab: root.enabled && root.visible
     Accessible.role: Accessible.Slider
-    function nudge(by: int): void {
-        const next = root.snap(root.live + by * root.stepSize * Math.max(1, Math.round((root.to - root.from) / root.stepSize / 20)))
+    Accessible.description: root.label.length > 0 ? root.label : String(root.live)
+    Accessible.onIncreaseAction: if (root.enabled) root.nudge(1)
+    Accessible.onDecreaseAction: if (root.enabled) root.nudge(-1)
+    onActiveFocusChanged: if (!root.activeFocus) root.settle()
+    onVisibleChanged: if (!root.visible) root.settle()
+    onEnabledChanged: if (!root.enabled) root.settle()
+    function nudge(by: int): void { root.preview(root.live + by * root.stepSize) }
+    function preview(value: real): void {
+        const next = root.snap(value)
         if (next === root.live) return
         root.wheeling = true
         wheelRest.restart()
@@ -51,8 +58,13 @@ Item {
     Keys.onDownPressed: root.nudge(-1)
     Keys.onRightPressed: root.nudge(1)
     Keys.onUpPressed: root.nudge(1)
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Home) { root.preview(root.from); event.accepted = true }
+        else if (event.key === Qt.Key_End) { root.preview(root.to); event.accepted = true }
+    }
 
     function snap(v: real): real {
+        if (root.stepSize <= 0) return Math.max(root.from, Math.min(root.to, v))
         const stepped = Math.round((v - root.from) / root.stepSize) * root.stepSize + root.from
         return Math.max(root.from, Math.min(root.to, Number(stepped.toFixed(6))))
     }

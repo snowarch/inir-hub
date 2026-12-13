@@ -22,7 +22,13 @@ Item {
     readonly property bool hovered: area.containsMouse
     implicitWidth: PrismTheme.dp(32)
     implicitHeight: implicitWidth
-    opacity: root.enabled_ ? 1 : 0.32
+    enabled: root.enabled_
+    opacity: root.enabled ? 1 : 0.32
+    activeFocusOnTab: root.enabled && root.visible
+    Accessible.role: Accessible.Button
+    Accessible.onPressAction: if (root.enabled) root.clicked()
+    Keys.onSpacePressed: root.clicked()
+    Keys.onReturnPressed: root.clicked()
     readonly property bool glass: root.overArt && !root.solid && !root.lit
 
     Rectangle {
@@ -55,6 +61,14 @@ Item {
         color: root.solid ? (root.overArt ? "#000000" : PrismTheme.inkSolid) // iris-literal: ink on the white disc over art
             : root.lit ? PrismTheme.inkAccent : root.overArt ? PrismTheme.paper : root.accented ? PrismTheme.accentInk
             : root.ghost && !root.hovered ? PrismTheme.ink2 : PrismTheme.ink
+    }
+    Rectangle {
+        visible: root.activeFocus
+        anchors.fill: parent
+        radius: width / 2
+        color: "transparent"
+        border.width: Math.max(1, PrismTheme.dp(2))
+        border.color: root.overArt ? PrismTheme.paper : PrismTheme.navVoice
     }
     MouseArea {
         id: area

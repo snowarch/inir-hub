@@ -18,6 +18,8 @@ Item {
     Accessible.checkable: true
     Accessible.checked: root.checked
     Accessible.name: root.checked ? Translation.tr("On") : Translation.tr("Off")
+    Accessible.onToggleAction: if (root.enabled) root.toggled(!root.checked)
+    Accessible.onPressAction: if (root.enabled) root.toggled(!root.checked)
     activeFocusOnTab: root.enabled && root.visible
     Keys.onSpacePressed: root.toggled(!root.checked)
     Keys.onReturnPressed: root.toggled(!root.checked)
@@ -55,7 +57,7 @@ Item {
         Behavior on scale { NumberAnimation { duration: PrismTheme.ms(90); easing.type: Easing.OutCubic } }
     }
     Rectangle {
-        visible: root.activeFocus
+        visible: root.activeFocus && root.enabled
         anchors.fill: parent
         anchors.margins: -PrismTheme.dp(3)
         radius: height / 2
