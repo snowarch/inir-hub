@@ -4,7 +4,7 @@
 
 > **Native GNOME Calendar & Tasks suite for [iNiR Shell](https://github.com/snowarch/inir) on Niri & Wayland, styled after Media Corner.**
 
-**Version:** `1.0.0` · **License:** MIT · **Backend:** Pure Python stdlib (zero `pip` packages, incremental cache patching) · **Families:** NiHiL, iRiS, Material (`ii`), Waffle · **Languages:** English (`en_US`), Spanish (`es_419`)
+**Version:** `1.0.4` · **License:** MIT · **Backend:** Pure Python stdlib (zero `pip` packages, incremental cache patching) · **Families:** NiHiL, iRiS, Material (`ii`), Waffle · **Languages:** English (`en_US`), Spanish (`es_419`)
 
 ---
 

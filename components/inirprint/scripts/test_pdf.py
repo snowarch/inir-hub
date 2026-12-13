@@ -355,6 +355,11 @@ def write_diagnostic_pdf(out_path: str, info: dict | None = None) -> str:
 if __name__ == "__main__":
     import sys
 
-    dest = sys.argv[1] if len(sys.argv) > 1 else "/home/ltar/Proyectos/inirprint/assets/inir-test-page.pdf"
+    default_dest = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "assets",
+        "inir-test-page.pdf",
+    )
+    dest = sys.argv[1] if len(sys.argv) > 1 else default_dest
     write_diagnostic_pdf(dest)
     print(dest)

@@ -1,7 +1,16 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.0.2",
+    "version": "1.0.4",
     "changes": {
+        "1.0.4": [
+            "Use declarative Binding for FloatingWindow.visible so reopening from app launcher works after compositor close while warm",
+            "Enable all families (empty families array) so custom families also load and launch iNiRCalendar"
+        ],
+        "1.0.3": [
+            "Fix iRiS and NiHiL views missing qs import, bool-to-color fallback, windowed race and safe CardSurfaceView fallback",
+            "Refresh todayKey across midnight, sync CalDAV before snapshot on add, and include ICS/CalDAV in auto-sync",
+            "Reduce JSGCHeap churn with KeepWarm lifecycle, zero-Loader CalPlate, debounced search, and daily reminder key pruning"
+        ],
         "1.0.2": [
             "Republish so a fresh install replaces copies left without Panel.qml; no QML changes"
         ],

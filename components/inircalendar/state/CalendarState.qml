@@ -31,10 +31,17 @@ Singleton {
     readonly property var selectedDate: DateUtils.parseDateKey(root.selectedDateKey)
     readonly property int currentYear: root.selectedDate.getFullYear()
     readonly property int currentMonth: root.selectedDate.getMonth()
-    readonly property string todayKey: DateUtils.dateKey(DateUtils.todayDate())
+    property string todayKey: DateUtils.dateKey(DateUtils.todayDate())
+    function refreshTodayKey(): void {
+        const k = DateUtils.dateKey(DateUtils.todayDate())
+        if (root.todayKey !== k) root.todayKey = k
+    }
 
     // Search & sheets
     property string searchQuery: ""
+    property string activeSearchQuery: ""
+    onSearchQueryChanged: actions.scheduleSearch(root.searchQuery)
+    function flushSearch(): void { actions.flushSearch() }
     property bool editorOpen: false
     property var editingEvent: null
     property bool previewOpen: false
@@ -62,7 +69,6 @@ Singleton {
     property var rawEvents: []
     property var taskLists: []
     property var tasks: []
-    property var _notifiedKeys: ({})
     readonly property int pendingTaskCount: (root.tasks ?? []).filter(t => !t.completed).length
     property bool goaAvailable: false
     property var broker: ({ url: "", googleReady: false, microsoftReady: false })
@@ -70,6 +76,8 @@ Singleton {
     property var microsoftAccounts: []
     property var goaCaldavAccounts: []
     readonly property int totalCloudAccounts: (root.googleAccounts ?? []).length + (root.microsoftAccounts ?? []).length + (root.goaCaldavAccounts ?? []).length
+    readonly property bool hasSyncableSources: root.totalCloudAccounts > 0
+        || (root.calendars ?? []).some(c => c.provider === "ics" || c.provider === "caldav" || c.provider === "owncloud" || c.provider === "webdav")
     property var googleAccount: ({ connected: false, email: "", count: 0, clientId: "", hasClientSecret: false, lastSync: "", error: "" })
     property var microsoftAccount: ({ connected: false, email: "", count: 0, clientId: "", lastSync: "", error: "" })
     property double _lastAutoSyncMs: 0
@@ -133,47 +141,18 @@ Singleton {
         }
         if (root.showTasksInCalendar) {
             const tList = root.tasks ?? []
+            const defList = Translation.tr("Tasks")
+            const defTitle = Translation.tr("(No title)")
             for (let m = 0; m < tList.length; m++) {
-                const tk = tList[m]
-                const due = String(tk.dueDate || "")
-                if (due.length < 10) continue
-                const dTime = String(tk.dueTime || "")
-                const hasTime = dTime.length >= 4
-                let endTime = dTime
-                if (hasTime) {
-                    const tp = dTime.split(":")
-                    const hh = Math.min(23, (parseInt(tp[0], 10) || 9) + 1)
-                    endTime = DateUtils.pad2(hh) + ":" + (tp[1] || "00")
-                }
-                out.push({
-                    id: "task:" + String(tk.id || m),
-                    masterId: String(tk.id || ""),
-                    isTask: true,
-                    taskObj: tk,
-                    completed: Boolean(tk.completed),
-                    priority: String(tk.priority || "normal"),
-                    calendarId: String(tk.listId || "tlist_local"),
-                    calendarName: String(tk.listName || Translation.tr("Tasks")),
-                    provider: String(tk.provider || "local"),
-                    writable: Boolean(tk.writable),
-                    title: String(tk.title || Translation.tr("(No title)")),
-                    description: String(tk.notes || ""),
-                    location: "",
-                    start: hasTime ? (due + "T" + dTime + ":00") : due,
-                    end: hasTime ? (due + "T" + endTime + ":00") : due,
-                    allDay: !hasTime,
-                    color: String(tk.color || ""),
-                    recurrence: "none",
-                    recurrenceUntil: "",
-                    reminderMinutes: 0
-                })
+                const mapped = DateUtils.taskToCalendarEvent(tList[m], m, defList, defTitle)
+                if (mapped) out.push(mapped)
             }
         }
         return out
     }
 
     readonly property var filteredEvents: {
-        const q = String(root.searchQuery || "").trim().toLowerCase()
+        const q = String(root.activeSearchQuery || "").trim().toLowerCase()
         if (q.length === 0) return root.visibleEvents
         return root.visibleEvents.filter(ev => {
             return String(ev.title || "").toLowerCase().indexOf(q) !== -1
@@ -215,7 +194,7 @@ Singleton {
         const mConn = snap ? Boolean(snap.microsoft?.connected) : Boolean(root.microsoftAccount?.connected)
         const hasFeeds = snap
             ? (Number(snap.icsCount || 0) > 0 || Number(snap.caldavCount || 0) > 0 || (snap.goaCaldavAccounts ?? []).length > 0)
-            : (root.totalCloudAccounts > 0 || (root.calendars ?? []).some(c => c.provider === "ics" || c.provider === "caldav" || c.provider === "owncloud" || c.provider === "webdav"))
+            : root.hasSyncableSources
         if (gConn || mConn || hasFeeds) {
             root._lastAutoSyncMs = nowMs
             actions.enqueue("sync", Object.assign({ provider: "all" }, root.rangeArgs()), "", null)
@@ -224,6 +203,7 @@ Singleton {
 
     onOpenChanged: {
         if (root.open) {
+            root.refreshTodayKey()
             root.ensureLoaded()
         }
     }
@@ -264,7 +244,7 @@ Singleton {
     }
 
     // Navigation
-    function goToday(): void { root.selectedDateKey = DateUtils.dateKey(DateUtils.todayDate()); root.todayJumpTick += 1 }
+    function goToday(): void { root.refreshTodayKey(); root.selectedDateKey = root.todayKey; root.todayJumpTick += 1 }
     function selectDate(key: string): void { root.selectedDateKey = key }
     function setView(viewName: string): void { if (["year", "month", "week", "day", "agenda", "tasks"].indexOf(viewName) !== -1) root.activeView = viewName }
 

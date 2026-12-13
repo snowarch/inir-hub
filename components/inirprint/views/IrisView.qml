@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import qs
 import qs.services
 import qs.modules.common
 import qs.modules.iris.frame
@@ -10,14 +11,21 @@ import qs.modules.iris.components
 import "../state"
 import "../components"
 
+// iRiS adaptive surface for iNiRPrint (IrisMorphSurface overlay + clean standalone window).
 Item {
     id: root
+
     property bool windowed: false
     property bool open: false
-    readonly property alias frame: surfaceFrame
-    readonly property real d: IrisStyle.density
-    readonly property real baseRadius: IrisStyle.surfaceRadius("controlCenter", IrisStyle.radiusPanel)
-    readonly property int pad: IrisStyle.concentricPad(root.baseRadius, Math.round(16 * root.d))
+
+    readonly property Item frame: root.windowed ? winLoader.item : overlayLoader.item
+    readonly property real d: IrisStyle.density ?? 1.0
+    readonly property real baseRadius: typeof IrisStyle.surfaceRadius === "function"
+        ? IrisStyle.surfaceRadius("controlCenter", IrisStyle.radiusPanel)
+        : (IrisStyle.radiusPanel ?? PrinterStyle.radiusPanel)
+    readonly property int pad: typeof FamilyStyle.concentricPad === "function"
+        ? FamilyStyle.concentricPad(root.baseRadius, Math.round(16 * root.d))
+        : Math.round(16 * root.d)
 
     readonly property string screenName: root.QsWindow.window?.screen?.name ?? (GlobalStates.focusedScreen?.name ?? "")
     readonly property real screenW: root.QsWindow.window?.screen?.width ?? 1920
@@ -25,60 +33,20 @@ Item {
     readonly property real availW: root.width > 0 ? root.width : root.screenW
     readonly property real availH: root.height > 0 ? root.height : root.screenH
 
+    readonly property real leftInset: (typeof IrisFrame.safeInset === "function" ? IrisFrame.safeInset("left", root.screenName) : FamilyStyle.frameInset("left")) + Math.round(14 * root.d)
+    readonly property real rightInset: (typeof IrisFrame.safeInset === "function" ? IrisFrame.safeInset("right", root.screenName) : FamilyStyle.frameInset("right")) + Math.round(14 * root.d)
+    readonly property real topInset: (typeof IrisFrame.safeInset === "function" ? IrisFrame.safeInset("top", root.screenName) : FamilyStyle.frameInset("top")) + Math.round(14 * root.d)
+    readonly property real bottomInset: (typeof IrisFrame.safeInset === "function" ? IrisFrame.safeInset("bottom", root.screenName) : FamilyStyle.frameInset("bottom")) + Math.round(14 * root.d)
+
+    readonly property var room: ({
+        x: root.leftInset,
+        y: root.topInset,
+        width: Math.max(320, root.availW - root.leftInset - root.rightInset),
+        height: Math.max(240, root.availH - root.topInset - root.bottomInset)
+    })
+
     implicitWidth: PrinterState.panelTargetWidth
-    implicitHeight: Math.round(body.naturalHeight + 2 * root.pad)
-
-    readonly property var appBubble: (Config.options?.iris?.bubbles?.apps ?? []).find(a => a?.appId === "inirprint") ?? null
-    readonly property string bubbleZone: String(root.appBubble?.place ?? "top-right")
-    readonly property bool clustered: Boolean(Config.options?.iris?.bubbles?.cluster ?? true)
-    readonly property string targetFieldId: root.appBubble
-        ? (root.clustered && root.bubbleZone !== "free" && !root.bubbleZone.startsWith("edge:") ? "plate:" + root.bubbleZone : "piece:app:inirprint")
-        : "island"
-
-    readonly property var bubbleOrigin: {
-        const isl = IrisFrame.islandGeometry?.[root.screenName] ?? null
-        if (!root.appBubble && isl && isl.width > 0) {
-            return { x: isl.x, y: isl.y, width: isl.width, height: isl.height, radius: isl.height / 2, obstacle: isl, fuse: IrisStyle.fuseDeep }
-        }
-        const list = IrisFrame.surfaces[root.screenName] ?? []
-        const z = root.bubbleZone
-        for (const s of list) {
-            const c = s.core ?? null
-            if (!c) continue
-            const cx = c.x + c.width / 2
-            const cy = c.y + c.height / 2
-            if (z === "top-right" && cy < root.availH * 0.25 && cx > root.availW * 0.5)
-                return { x: c.x, y: c.y, width: c.width, height: c.height, radius: IrisStyle.pieceRadius(Math.min(c.width, c.height)), obstacle: s, fuse: s.fuse }
-            if (z === "top-left" && cy < root.availH * 0.25 && cx <= root.availW * 0.5)
-                return { x: c.x, y: c.y, width: c.width, height: c.height, radius: IrisStyle.pieceRadius(Math.min(c.width, c.height)), obstacle: s, fuse: s.fuse }
-            if (z === "bottom-right" && cy > root.availH * 0.75 && cx > root.availW * 0.5)
-                return { x: c.x, y: c.y, width: c.width, height: c.height, radius: IrisStyle.pieceRadius(Math.min(c.width, c.height)), obstacle: s, fuse: s.fuse }
-            if (z === "bottom-left" && cy > root.availH * 0.75 && cx <= root.availW * 0.5)
-                return { x: c.x, y: c.y, width: c.width, height: c.height, radius: IrisStyle.pieceRadius(Math.min(c.width, c.height)), obstacle: s, fuse: s.fuse }
-        }
-        if (isl && isl.width > 0)
-            return { x: isl.x, y: isl.y, width: isl.width, height: isl.height, radius: isl.height / 2, obstacle: isl, fuse: IrisStyle.fuseDeep }
-        return null
-    }
-
-    readonly property var besides: root.bubbleOrigin ? IrisFrame.besides(root.screenName, root.bubbleOrigin, false) : []
-    readonly property var placement: !root.windowed && root.bubbleOrigin
-        ? IrisFrame.place(root.bubbleOrigin, surfaceFrame.width, surfaceFrame.height, root.availW, root.availH,
-            root.baseRadius, root.besides, IrisStyle.cardJoins ? -IrisStyle.weld : Math.max(IrisFrame.bodyAir, IrisStyle.cardGap), root.screenName)
-        : null
-
-    readonly property var room: {
-        const gap = Math.round(14 * root.d)
-        const side = edge => IrisFrame.safeInset(edge, root.screenName) + gap
-        const leftEdge = side("left")
-        const topEdge = side("top")
-        return {
-            x: leftEdge,
-            y: topEdge,
-            width: Math.max(0, root.availW - leftEdge - side("right")),
-            height: Math.max(0, root.availH - topEdge - side("bottom"))
-        }
-    }
+    implicitHeight: Math.round(600 * root.d + 2 * root.pad)
 
     Shortcut {
         sequence: "Escape"
@@ -92,98 +60,87 @@ Item {
         onClicked: PrinterState.open = false
     }
 
-    IrisBodyShadow {
-        visible: !root.windowed
-        readonly property var bodyRect: surfaceFrame.bodyRect
-        x: bodyRect?.x ?? 0
-        y: (bodyRect?.y ?? 0) + 6 * root.d * surfaceFrame.progress
-        width: bodyRect?.width ?? 0
-        height: bodyRect?.height ?? 0
-        radius: bodyRect?.radius ?? surfaceFrame.radius
-        blur: 28 * root.d
-        spread: -4 * root.d
-        color: IrisStyle.shadow
-        opacity: IrisStyle.shadowAt(surfaceFrame.progress)
-    }
+    // Standalone OS window mode: clean IrisStyle surface without morph/chassis dependency.
+    Loader {
+        id: winLoader
+        anchors.fill: parent
+        active: root.windowed
+        sourceComponent: Rectangle {
+            property real progress: root.open ? 1.0 : 0.0
+            color: IrisStyle.surface ?? PrinterStyle.surface
 
-    IrisMorphSurface {
-        id: surfaceFrame
-        open: root.open
-        motionSurface: "controlCenter"
-        settles: true
-        compositorBlurred: !root.windowed
-        ownField: !root.windowed
-        overlay: !root.windowed
-        leasesOnAnyRuntime: !root.windowed
-        fieldBacked: !root.windowed && surfaceFrame.chassisLeases
-        chassisKey: "inirprint"
-        chassisJoin: {
-            if (root.windowed || !IrisStyle.cardJoins || root.targetFieldId.length === 0 || String(PrinterState.panelPosition || "auto") !== "auto")
-                return { id: "inirprint" }
-            const joinRise = IrisStyle.ramp(surfaceFrame.progress, 0.08, 0.3)
-            return {
-                id: "inirprint",
-                joins: joinRise > 0 ? root.targetFieldId : "",
-                fuse: Math.round(IrisStyle.fuseDeep * joinRise)
+            PrintBody {
+                anchors.fill: parent
+                anchors.margins: Math.round(12 * root.d)
+                open: root.open
+                scrollColor: IrisStyle.subtext ?? PrinterStyle.subtext
             }
         }
-        glass: !root.windowed
-        color: root.windowed ? IrisStyle.surface : IrisStyle.bodySurface
-        light: IrisStyle.surfaceLight("controlCenter", IrisStyle.wallpaperLight)
-        lightFrom: root.placement
-            ? (root.placement.sideways ? (root.placement.towardsLeft ? "right" : "left") : (root.placement.towardsUp ? "bottom" : "top"))
-            : "top"
-        radius: root.windowed ? 0 : root.baseRadius
-        corners: !root.windowed && root.placement && !IrisStyle.cardJoins
-            ? IrisFrame.nestRadius({ x: root.placement.x, y: root.placement.y, width: surfaceFrame.width, height: surfaceFrame.height },
-                root.baseRadius, root.bubbleOrigin?.obstacle ?? root.bubbleOrigin, Number(root.bubbleOrigin?.fuse ?? IrisStyle.fuse), root.availW, root.availH, root.besides)
-            : null
-        origin: !root.windowed ? root.bubbleOrigin : null
-        width: root.windowed ? root.availW : Math.round(Math.min(root.room.width, PrinterState.panelTargetWidth))
-        readonly property real naturalHeight: body.naturalHeight + 2 * root.pad
-        readonly property real minTargetHeight: Math.round(180 * root.d)
-        height: root.windowed ? root.availH : Math.min(root.room.height, Math.max(surfaceFrame.minTargetHeight, surfaceFrame.naturalHeight))
-        readonly property string posMode: String(PrinterState.panelPosition || "auto")
-        x: root.windowed ? 0
-            : posMode === "left" ? Math.round(root.room.x)
-            : posMode === "right" ? Math.round(root.room.x + root.room.width - width)
-            : (posMode === "center" || posMode === "top" || posMode === "bottom")
-                ? Math.round(root.room.x + (root.room.width - width) / 2)
-                : (root.placement ? Math.round(root.placement.x) : Math.round(root.room.x + (root.room.width - width) / 2))
-        y: root.windowed ? 0
-            : posMode === "top" ? Math.round(root.room.y)
-            : posMode === "bottom" ? Math.round(root.room.y + root.room.height - height)
-            : (posMode === "center" || posMode === "left" || posMode === "right")
-                ? Math.round(root.room.y + (root.room.height - height) / 2)
-                : (root.placement ? Math.round(root.placement.y) : Math.round(root.room.y + (root.room.height - height) / 2))
+    }
 
-        Behavior on x {
-            enabled: !root.windowed && surfaceFrame.settled && IrisStyle.motionEnabled
-            NumberAnimation { duration: IrisStyle.morphDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.morphCurve }
-        }
-        Behavior on y {
-            enabled: !root.windowed && surfaceFrame.settled && IrisStyle.motionEnabled
-            NumberAnimation { duration: IrisStyle.morphDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.morphCurve }
-        }
-        Behavior on width {
-            enabled: !root.windowed && surfaceFrame.settled && IrisStyle.motionEnabled
-            NumberAnimation { duration: IrisStyle.morphDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.morphCurve }
-        }
-        Behavior on height {
-            enabled: !root.windowed && surfaceFrame.settled && IrisStyle.motionEnabled
-            NumberAnimation { duration: IrisStyle.morphDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.morphCurve }
-        }
+    // Overlay mode: IrisMorphSurface glass & chassis integration with safe fallbacks.
+    Loader {
+        id: overlayLoader
+        anchors.fill: parent
+        active: !root.windowed
+        sourceComponent: IrisMorphSurface {
+            id: surfaceFrame
 
-        MouseArea { anchors.fill: parent }
-
-        PrintBody {
-            id: body
             open: root.open
-            scrollColor: IrisStyle.subtext
-            x: root.pad
-            y: root.pad
-            width: surfaceFrame.width - 2 * root.pad
-            height: surfaceFrame.height - 2 * root.pad
+            motionSurface: "controlCenter"
+            settles: true
+            compositorBlurred: true
+            ownField: true
+            overlay: true
+            leasesOnAnyRuntime: true
+            fieldBacked: surfaceFrame.chassisLeases
+            chassisKey: "inirprint"
+            glass: true
+            color: IrisStyle.bodySurface ?? PrinterStyle.surface
+            light: typeof IrisStyle.surfaceLight === "function"
+                ? IrisStyle.surfaceLight("controlCenter", IrisStyle.wallpaperLight)
+                : (IrisStyle.light ?? !PrinterStyle.dark)
+            radius: root.baseRadius
+
+            readonly property real naturalHeight: body.naturalHeight + 2 * root.pad
+            readonly property real minTargetHeight: Math.round(180 * root.d)
+            readonly property string posMode: String(PrinterState.panelPosition || "auto")
+
+            width: Math.round(Math.min(root.room.width, PrinterState.panelTargetWidth))
+            height: Math.round(Math.min(root.room.height, Math.max(surfaceFrame.minTargetHeight, surfaceFrame.naturalHeight)))
+
+            x: posMode === "left"
+                ? Math.round(root.room.x)
+                : posMode === "right"
+                    ? Math.round(root.room.x + root.room.width - width)
+                    : Math.round(root.room.x + (root.room.width - width) / 2)
+            y: posMode === "top"
+                ? Math.round(root.room.y)
+                : posMode === "bottom"
+                    ? Math.round(root.room.y + root.room.height - height)
+                    : Math.round(root.room.y + (root.room.height - height) / 2)
+
+            Behavior on x {
+                enabled: surfaceFrame.settled && (IrisStyle.motionEnabled ?? PrinterStyle.motionEnabled)
+                NumberAnimation { duration: IrisStyle.morphDuration ?? PrinterStyle.revealDuration; easing.type: Easing.OutCubic }
+            }
+            Behavior on y {
+                enabled: surfaceFrame.settled && (IrisStyle.motionEnabled ?? PrinterStyle.motionEnabled)
+                NumberAnimation { duration: IrisStyle.morphDuration ?? PrinterStyle.revealDuration; easing.type: Easing.OutCubic }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.AllButtons
+            }
+
+            PrintBody {
+                id: body
+                open: root.open
+                scrollColor: IrisStyle.subtext ?? PrinterStyle.subtext
+                anchors.fill: parent
+                anchors.margins: root.pad
+            }
         }
     }
 }

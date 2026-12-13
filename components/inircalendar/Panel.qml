@@ -13,6 +13,9 @@ Scope {
 
     readonly property string activeFamily: Plugins.active
     readonly property bool windowed: CalendarState.windowed
+    property bool useFallback: false
+    onActiveFamilyChanged: root.useFallback = false
+
     readonly property url fallbackViewUrl: Qt.resolvedUrl("views/CardSurfaceView.qml")
     readonly property url viewUrl: {
         if (root.activeFamily === "iris") return Qt.resolvedUrl("views/IrisView.qml")
@@ -20,13 +23,18 @@ Scope {
         if (root.activeFamily === "waffle") return Qt.resolvedUrl("views/WaffleView.qml")
         return Qt.resolvedUrl("views/MaterialView.qml")
     }
+    readonly property url effectiveViewUrl: root.useFallback ? root.fallbackViewUrl : root.viewUrl
 
-    // Media-corner lifecycle: instantiate only while open, unload after exit animation settles.
+    // KeepWarm lifecycle: instantiate on first open, stay warm briefly to avoid Qt V4 JSGCHeap
+    // teardown churn, and unload right after exit animation under MemoryPressureService.over.
+    readonly property bool underMemoryPressure: typeof MemoryPressureService !== "undefined" && Boolean(MemoryPressureService.over)
+    readonly property int settleReleaseMs: CalendarStyle.settleDuration + 140
+    readonly property int keepWarmMs: 120000
     property bool resident: CalendarState.open
 
     Timer {
         id: closeGraceTimer
-        interval: CalendarStyle.settleDuration + 140
+        interval: root.underMemoryPressure ? root.settleReleaseMs : root.keepWarmMs
         repeat: false
         onTriggered: root.resident = CalendarState.open
     }
@@ -38,6 +46,17 @@ Scope {
                 closeGraceTimer.stop()
                 root.resident = true
             } else {
+                closeGraceTimer.interval = root.underMemoryPressure ? root.settleReleaseMs : root.keepWarmMs
+                closeGraceTimer.restart()
+            }
+        }
+    }
+
+    Connections {
+        target: typeof MemoryPressureService !== "undefined" ? MemoryPressureService : null
+        function onOverChanged(): void {
+            if (root.underMemoryPressure && !CalendarState.open && root.resident) {
+                closeGraceTimer.interval = root.settleReleaseMs
                 closeGraceTimer.restart()
             }
         }
@@ -82,17 +101,25 @@ Scope {
             Loader {
                 id: overlayLoader
                 anchors.fill: parent
-                source: root.viewUrl
+                source: root.effectiveViewUrl
                 onStatusChanged: {
-                    if (status === Loader.Error && source !== root.fallbackViewUrl) {
+                    if (status === Loader.Error && !root.useFallback) {
                         console.warn("[iNiRCalendar] Overlay view failed to load for family:", root.activeFamily)
-                        source = root.fallbackViewUrl
+                        root.useFallback = true
                     }
                 }
-                onLoaded: {
-                    item.open = Qt.binding(() => CalendarState.open)
-                    item.windowed = false
-                }
+            }
+            Binding {
+                target: overlayLoader.item
+                property: "open"
+                value: CalendarState.open
+                when: overlayLoader.status === Loader.Ready
+            }
+            Binding {
+                target: overlayLoader.item
+                property: "windowed"
+                value: false
+                when: overlayLoader.status === Loader.Ready
             }
         }
     }
@@ -103,9 +130,9 @@ Scope {
         FloatingWindow {
             id: floatWin
             title: "iNiRCalendar"
-            visible: CalendarState.open
+            Binding { target: floatWin; property: "visible"; value: CalendarState.open }
             surfaceFormat: ({ opaque: false })
-            color: (root.activeFamily === "nihil" && windowLoader.source !== root.fallbackViewUrl && windowLoader.status === Loader.Ready) ? "transparent" : CalendarStyle.surface
+            color: (root.activeFamily === "nihil" && !root.useFallback && windowLoader.status === Loader.Ready) ? "transparent" : CalendarStyle.surface
             BackgroundEffect.blurRegion: CompositorService.blurRegions && (floatWin.viewItem?.blurActive ?? false)
                 ? (floatWin.viewItem?.blurRegion ?? null)
                 : null
@@ -122,22 +149,37 @@ Scope {
                 floatWin.focusedOnce = true
                 NiriService.focusWindow(floatWin.niriWindow.id)
             }
-            onVisibleChanged: if (!floatWin.visible) floatWin.focusedOnce = false
+            onVisibleChanged: {
+                if (!floatWin.visible) {
+                    floatWin.focusedOnce = false
+                } else if (floatWin.niriWindow && !floatWin.focusedOnce) {
+                    floatWin.focusedOnce = true
+                    NiriService.focusWindow(floatWin.niriWindow.id)
+                }
+            }
 
             Loader {
                 id: windowLoader
                 anchors.fill: parent
-                source: root.viewUrl
+                source: root.effectiveViewUrl
                 onStatusChanged: {
-                    if (status === Loader.Error && source !== root.fallbackViewUrl) {
+                    if (status === Loader.Error && !root.useFallback) {
                         console.warn("[iNiRCalendar] Window view failed to load for family:", root.activeFamily)
-                        source = root.fallbackViewUrl
+                        root.useFallback = true
                     }
                 }
-                onLoaded: {
-                    item.open = Qt.binding(() => CalendarState.open)
-                    item.windowed = true
-                }
+            }
+            Binding {
+                target: windowLoader.item
+                property: "open"
+                value: CalendarState.open
+                when: windowLoader.status === Loader.Ready
+            }
+            Binding {
+                target: windowLoader.item
+                property: "windowed"
+                value: true
+                when: windowLoader.status === Loader.Ready
             }
         }
     }
@@ -190,6 +232,7 @@ Scope {
         /// Search events and show matching results in Agenda view
         function search(query: string): void {
             CalendarState.searchQuery = query
+            CalendarState.flushSearch()
             CalendarState.setView("agenda")
             CalendarState.open = true
         }

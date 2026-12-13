@@ -516,8 +516,9 @@ def _cmd_ms_connect(args: dict[str, Any]) -> dict[str, Any]:
 def _cmd_caldav_add(args: dict[str, Any]) -> dict[str, Any]:
     add_caldav_account(str(args.get("name") or "CalDAV"), str(args.get("url") or ""), str(args.get("username") or ""), str(args.get("password") or ""), str(args.get("color") or PRESET_COLORS[4]["hex"]))
     win_start, win_end = _window_bounds(args)
+    errors = sync_caldav_accounts(win_start, win_end)
     snap = _build_snapshot(args)
-    snap["syncErrors"] = sync_caldav_accounts(win_start, win_end)
+    snap["syncErrors"] = errors
     return snap
 
 def _cmd_caldav_remove(args: dict[str, Any]) -> dict[str, Any]:

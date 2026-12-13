@@ -49,12 +49,17 @@ Item {
     onWindowedChanged: root.syncOpenState()
 
     Connections {
-        target: root.Window.window
-        enabled: root.armed && !root.launched
+        target: (root.armed && !root.launched) ? root.Window.window : null
         function onFrameSwapped(): void {
             if (++root.launchFrames >= 1)
                 root.launched = true
         }
+    }
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: root.open
+        onActivated: AndroidState.open = false
     }
 
     Timer {

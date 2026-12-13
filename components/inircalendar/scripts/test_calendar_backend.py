@@ -271,6 +271,7 @@ class CalendarBackendTests(unittest.TestCase):
             }
             with mock.patch.object(google_calendar, "ensure_access_token", return_value="tok"), \
                  mock.patch.object(google_calendar, "_http_json", return_value=g_remote), \
+                 mock.patch.object(calendar_backend, "list_google_accounts", return_value=[{"accountId": "account_1", "email": "u@gmail.com", "source": "goa", "path": "/goa/1"}]), \
                  mock.patch.object(calendar_backend, "sync_google_calendars") as sync_mock:
                 snap = calendar_backend._cmd_event_save({
                     "event": {"calendarId": g_cal_id, "title": "Fast Meeting", "start": "2026-12-10T10:00:00", "end": "2026-12-10T11:00:00"},
@@ -353,6 +354,29 @@ class CalendarBackendTests(unittest.TestCase):
                 self.assertTrue(load_cloud_tasks_cache()["googleTasks"][0]["completed"])
                 tasks_backend.delete_task(glist_id, f"{glist_id}:T1", "T1")
                 self.assertEqual(load_cloud_tasks_cache()["googleTasks"], [])
+
+    def test_caldav_add_syncs_before_building_snapshot(self) -> None:
+        dav_xml = (
+            b'<?xml version="1.0" encoding="utf-8"?>'
+            b'<D:multistatus xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav">'
+            b"<D:response><D:href>/dav/ev1.ics</D:href><D:propstat><D:prop>"
+            b"<C:calendar-data>BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:caldav-sync-1\n"
+            b"DTSTART:20261210T090000\nDTEND:20261210T100000\nSUMMARY:Synced DAV\n"
+            b"END:VEVENT\nEND:VCALENDAR</C:calendar-data>"
+            b"</D:prop></D:propstat></D:response></D:multistatus>"
+        )
+        with mock.patch.dict(os.environ, self.env), \
+             mock.patch("caldav_client._dav_request", return_value=(207, dav_xml)):
+            snap = calendar_backend._cmd_caldav_add({
+                "name": "Nextcloud",
+                "url": "https://dav.example/cal/",
+                "username": "u",
+                "password": "p",
+                "start": "2026-12-01",
+                "end": "2026-12-31",
+            })
+            self.assertEqual(snap["syncErrors"], [])
+            self.assertEqual([e["title"] for e in snap["events"]], ["Synced DAV"])
 
 
 if __name__ == "__main__":

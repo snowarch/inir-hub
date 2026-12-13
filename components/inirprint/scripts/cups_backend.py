@@ -546,6 +546,9 @@ def main() -> int:
         print(json.dumps({"ok": False, "error": "Missing subcommand"}))
         return 1
 
+    if host or port != 631:
+        os.environ["CUPS_SERVER"] = f"{host or 'localhost'}:{port}"
+
     cmd, rest = filtered[0], filtered[1:]
     if cmd == "probe":
         out = cmd_probe(host, port)

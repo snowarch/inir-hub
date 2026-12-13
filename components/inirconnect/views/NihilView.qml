@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import qs
 import qs.services
 import qs.modules.common
 import qs.modules.nihil.style
@@ -16,22 +17,25 @@ Item {
     readonly property alias frame: surfaceFrame
     readonly property bool windowTransparent: true
     readonly property Region blurRegion: glassPane.region
-    readonly property bool blurActive: NihilStyle.nativeBlurAvailable && (root.windowed ? root.open : fold.blurs)
+    readonly property bool blurActive: (NihilStyle.nativeBlurAvailable ?? false) && (root.windowed ? root.open : fold.blurs)
 
     readonly property real d: ConnectStyle.density
     readonly property real availW: root.width > 0 ? root.width : (root.QsWindow.window?.screen?.width ?? 1920)
     readonly property real availH: root.height > 0 ? root.height : (root.QsWindow.window?.screen?.height ?? 1080)
-    readonly property string barEdge: NihilStyle.barEdge
-    readonly property bool barVertical: NihilStyle.barVertical
-    readonly property var screenInsets: FamilyStyle.insets(root.QsWindow.window?.screen ?? GlobalStates.focusedScreen)
-    readonly property real gap: NihilStyle.s(10)
+    readonly property string barEdge: NihilStyle.barEdge ?? "top"
+    readonly property bool barVertical: NihilStyle.barVertical ?? false
+    readonly property var screenInsets: typeof FamilyStyle.insets === "function"
+        ? FamilyStyle.insets(root.QsWindow.window?.screen ?? GlobalStates.focusedScreen)
+        : ({ left: 0, top: 0, right: 0, bottom: 0 })
+    readonly property real gap: typeof NihilStyle.s === "function" ? NihilStyle.s(10) : Math.round(10 * root.d)
     readonly property real pad: Math.round(16 * root.d)
+    readonly property real edgeMargin: NihilStyle.screenMargin ?? Math.round(12 * root.d)
     readonly property string alignment: String(Config.options?.nihil?.dashboard?.alignment ?? "center")
 
-    readonly property real leftInset: (root.screenInsets?.left ?? 0) > 0 ? root.screenInsets.left + root.gap : NihilStyle.screenMargin
-    readonly property real rightInset: (root.screenInsets?.right ?? 0) > 0 ? root.screenInsets.right + root.gap : NihilStyle.screenMargin
-    readonly property real topInset: (root.screenInsets?.top ?? 0) > 0 ? root.screenInsets.top + root.gap : NihilStyle.screenMargin
-    readonly property real bottomInset: (root.screenInsets?.bottom ?? 0) > 0 ? root.screenInsets.bottom + root.gap : NihilStyle.screenMargin
+    readonly property real leftInset: (root.screenInsets?.left ?? 0) > 0 ? root.screenInsets.left + root.gap : root.edgeMargin
+    readonly property real rightInset: (root.screenInsets?.right ?? 0) > 0 ? root.screenInsets.right + root.gap : root.edgeMargin
+    readonly property real topInset: (root.screenInsets?.top ?? 0) > 0 ? root.screenInsets.top + root.gap : root.edgeMargin
+    readonly property real bottomInset: (root.screenInsets?.bottom ?? 0) > 0 ? root.screenInsets.bottom + root.gap : root.edgeMargin
 
     readonly property real roomW: Math.max(0, root.availW - root.leftInset - root.rightInset)
     readonly property real roomH: Math.max(0, root.availH - root.topInset - root.bottomInset)
@@ -53,7 +57,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: NihilStyle.scrim
+        color: NihilStyle.scrim ?? FamilyStyle.scrim
         opacity: root.windowed || AndroidState.pinned ? 0 : fold.value * Math.min(0.28, Number(Config.options?.nihil?.dashboard?.dim ?? 0.22))
         visible: opacity > 0.002
     }
@@ -112,20 +116,20 @@ Item {
         }
 
         Behavior on x {
-            enabled: !root.windowed && fold.value > 0.98 && NihilStyle.motion > 0
-            NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic }
+            enabled: !root.windowed && fold.value > 0.98 && (NihilStyle.motion ?? 1) > 0
+            NumberAnimation { duration: NihilStyle.durationMedium ?? ConnectStyle.morphDuration; easing.type: Easing.OutCubic }
         }
         Behavior on y {
-            enabled: !root.windowed && fold.value > 0.98 && NihilStyle.motion > 0
-            NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic }
+            enabled: !root.windowed && fold.value > 0.98 && (NihilStyle.motion ?? 1) > 0
+            NumberAnimation { duration: NihilStyle.durationMedium ?? ConnectStyle.morphDuration; easing.type: Easing.OutCubic }
         }
         Behavior on width {
-            enabled: !root.windowed && fold.value > 0.98 && NihilStyle.motion > 0
-            NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic }
+            enabled: !root.windowed && fold.value > 0.98 && (NihilStyle.motion ?? 1) > 0
+            NumberAnimation { duration: NihilStyle.durationMedium ?? ConnectStyle.morphDuration; easing.type: Easing.OutCubic }
         }
         Behavior on height {
-            enabled: !root.windowed && fold.value > 0.98 && NihilStyle.motion > 0
-            NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic }
+            enabled: !root.windowed && fold.value > 0.98 && (NihilStyle.motion ?? 1) > 0
+            NumberAnimation { duration: NihilStyle.durationMedium ?? ConnectStyle.morphDuration; easing.type: Easing.OutCubic }
         }
 
         NGlass {
@@ -135,7 +139,7 @@ Item {
             height: root.windowed ? surfaceFrame.height : (surfaceFrame.across ? surfaceFrame.height : Math.round(surfaceFrame.height * surfaceFrame.reach))
             x: root.windowed ? 0 : (root.barEdge === "right" ? surfaceFrame.width - width : 0)
             y: root.windowed ? 0 : (root.barEdge === "bottom" ? surfaceFrame.height - height : 0)
-            radius: root.windowed ? 0 : NihilStyle.radiusPanel
+            radius: root.windowed ? 0 : (NihilStyle.radiusPanel ?? ConnectStyle.radiusCard)
             shadow: root.windowed ? 0 : 1
             followPointer: true
             blurArea: "panels"
@@ -158,7 +162,7 @@ Item {
             ConnectBody {
                 id: body
                 open: root.open
-                readonly property real lag: root.windowed ? 0 : (1 - surfaceFrame.arrive) * NihilStyle.s(8)
+                readonly property real lag: root.windowed ? 0 : (1 - surfaceFrame.arrive) * (typeof NihilStyle.s === "function" ? NihilStyle.s(8) : Math.round(8 * root.d))
                 x: -reveal.x + root.pad + (root.barEdge === "left" ? -lag : root.barEdge === "right" ? lag : 0)
                 y: -reveal.y + root.pad + (root.barEdge === "top" ? -lag : root.barEdge === "bottom" ? lag : 0)
                 width: surfaceFrame.width - 2 * root.pad
