@@ -19,6 +19,8 @@ ColumnLayout {
     readonly property string themesDir: Directories.shellConfig + "/themes"
     property var savedThemesList: []
     property string saveStatus: "" // "", "saving", "saved", "error"
+    property var pendingSaves: []
+    property bool saveFailed: false
     property bool detailedColorsExpanded: false
     property string _harmonyScheme: "complementary"
 
@@ -55,11 +57,20 @@ ColumnLayout {
     function saveTheme(name) {
         name = normalizedThemeName(name)
         if (!name) return
+        if (root.pendingSaves.length === 0) root.saveFailed = false
+        saveStatusTimer.stop()
         root.saveStatus = "saving"
-        const jsonStr = JSON.stringify(Config.options.appearance.customTheme, null, 2)
-        const escaped = jsonStr.replace(/'/g, "'\\''")
-        const filePath = `${root.themesDir}/${name}.json`
-        saveThemeProcess.command = ["bash", "-c", `printf '%s' '${escaped}' > "${filePath}"`]
+        root.pendingSaves = root.pendingSaves.concat([{
+            path: `${root.themesDir}/${name}.json`,
+            text: JSON.stringify(Config.options.appearance.customTheme, null, 2) + "\n"
+        }])
+        root.saveNext()
+    }
+
+    function saveNext() {
+        if (saveThemeProcess.running || root.pendingSaves.length === 0) return
+        saveThemeProcess.command = [Directories.inir, "__private-file", "write", root.pendingSaves[0].path]
+        saveThemeProcess.stdinEnabled = true
         saveThemeProcess.running = true
     }
 
@@ -70,16 +81,27 @@ ColumnLayout {
 
     Process {
         id: saveThemeProcess
-        onExited: (exitCode) => {
-            if (exitCode === 0) {
-                root.saveStatus = "saved"
-                loadThemesList()
-                saveStatusTimer.restart()
+        onStarted: {
+            saveThemeProcess.write(root.pendingSaves[0].text)
+            saveThemeProcess.stdinEnabled = false
+        }
+        onExited: exitCode => {
+            root.saveFailed = root.saveFailed || exitCode !== 0
+            root.pendingSaves = root.pendingSaves.slice(1)
+            if (root.pendingSaves.length > 0) {
+                nextSave.restart()
             } else {
-                root.saveStatus = "error"
+                root.saveStatus = root.saveFailed ? "error" : "saved"
+                loadThemesList()
                 saveStatusTimer.restart()
             }
         }
+    }
+
+    Timer {
+        id: nextSave
+        interval: 0
+        onTriggered: root.saveNext()
     }
 
     Timer {

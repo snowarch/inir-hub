@@ -34,11 +34,13 @@ StyledPopup {
         running: false
         command: [
             "bash", "-c",
-            "iface=$(ip route show default | awk 'NR==1 {print $5}'); "
+            "if [ \"$(\"$1\" __network-details --probe 2>/dev/null)\" = inir-network-details-v1 ]; then exec \"$1\" __network-details; fi; "
+                + "iface=$(ip route show default | awk 'NR==1 {print $5}'); "
                 + "gateway=$(ip route show default | awk 'NR==1 {print $3}'); "
                 + "local_ip=$(ip -4 addr show dev \"$iface\" 2>/dev/null | awk '/inet / {sub(/\\/.*/,\"\",$2); print $2; exit}'); "
                 + "mac=$(cat /sys/class/net/$iface/address 2>/dev/null); "
-                + "printf 'interface=%s\\nlocal=%s\\ngateway=%s\\nmac=%s\\n' \"$iface\" \"$local_ip\" \"$gateway\" \"$mac\""
+                + "printf 'interface=%s\\nlocal=%s\\ngateway=%s\\nmac=%s\\n' \"$iface\" \"$local_ip\" \"$gateway\" \"$mac\"",
+            "_", Directories.inir
         ]
         stdout: StdioCollector {
             onStreamFinished: {
