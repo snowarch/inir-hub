@@ -12,6 +12,7 @@ import qs.modules.common.widgets
 import qs.modules.common.functions
 import qs.modules.common.welcome
 import qs.modules.iris.style
+import qs.modules.iris.preview
 import qs.modules.iris.settings
 import qs.modules.iris.components as Iris
 
@@ -75,6 +76,18 @@ Item {
         }
     ]
     readonly property var pages: [startPage, appearancePage, layoutPage]
+    readonly property Component screenPreview: Component {
+        Item {
+            IrisScreenPreview {
+                anchors.centerIn: parent
+                width: Math.min(parent.width, parent.height * part.wizard.screenAspect)
+                height: width / part.wizard.screenAspect
+                screen: part.wizard.focusedScreen
+                maxScale: 1
+                radius: IrisStyle.radiusPlate
+            }
+        }
+    }
     // the last step, in Prism's voice instead of the base's plates
     readonly property Component readyPage: Component {
         Item {
