@@ -2,7 +2,7 @@
   "$schema": "../../schema/hub.schema.json",
   "version": "2.33.176",
   "changes": {
-    "2.33.176": ["Choose pure black or soft Black app backgrounds independently of the shell.", "Browse wallpapers inside Welcome, including at high display scales.", "Refresh widget backgrounds when changing glass materials.", "Give Control Center a distinct default icon while keeping custom icons (#365).", "Preserve saved themes and layout and refine the Design material selector."],
+    "2.33.176": ["Choose pure black or soft Black app backgrounds independently of the shell.", "Preview the first iRiS desktop, personalize its layout and browse wallpapers inside Welcome, including at high display scales.", "Refresh widget backgrounds when changing glass materials.", "Give Control Center a distinct default icon while keeping custom icons (#365).", "Preserve saved themes and layout and refine the Design material selector."],
     "2.33.175": ["Refine Prism settings controls and restore artwork across cover shapes, including late-loading images; synchronize Do Not Disturb."],
     "2.33.174": ["Smoother visual feedback when selecting a login screen style in Prism settings."],
     "2.33.173": ["Prism settings adapt to the wallpaper, with refreshed presets and clearer material previews.", "Smoother live wallpaper browsing. Breeze animates Glyph wallpapers independently of optional pointer effects."],

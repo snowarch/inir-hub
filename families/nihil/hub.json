@@ -2,7 +2,7 @@
   "$schema": "../../schema/hub.schema.json",
   "version": "1.4.3",
   "changes": {
-    "1.4.3": ["Open the NiHiL dashboard from the shared quick settings command."],
+    "1.4.3": ["Open the NiHiL dashboard from the shared quick settings command.", "Choose NiHiL in the improved first-run wizard, with a live desktop preview and initial preferences."],
     "1.4.2": ["Preserve media artwork and wallpaper previews when Glyph is disabled."],
     "1.4.1": ["Preview materials and patterns in Settings. Improved text contrast and keyboard navigation. Pointer glyphs start off."],
     "1.4.0": [
