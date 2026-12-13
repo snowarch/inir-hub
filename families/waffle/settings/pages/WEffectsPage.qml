@@ -33,11 +33,11 @@ WSettingsPage {
             label: Translation.tr("Glyphs under the pointer")
             description: Translation.tr("Pictures and covers come apart into glyphs where you point.")
             icon: "sparkle"
-            checked: Config.options?.appearance?.imageDust ?? true
+            checked: Config.options?.appearance?.imageDust ?? false
             onToggled: checked => Config.setNestedValue("appearance.imageDust", checked)
         }
         WSettingsDrawn {
-            visible: Config.options?.appearance?.imageDust ?? true
+            visible: Config.options?.appearance?.imageDust ?? false
             label: Translation.tr("Made of")
             description: Translation.tr("What a picture comes apart into.")
             art: "glyph"
@@ -46,7 +46,7 @@ WSettingsPage {
             onSelected: value => Config.setNestedValue("appearance.glyph.hand", value)
         }
         WSettingsSpinBox {
-            visible: Config.options?.appearance?.imageDust ?? true
+            visible: Config.options?.appearance?.imageDust ?? false
             label: Translation.tr("Reach")
             description: Translation.tr("How far the glyphs spread from the pointer.")
             icon: "options"
