@@ -612,7 +612,10 @@ QtObject {
     // changes with every window behind it; an app window is opaque, so it wears the paper the frost is held to.
     readonly property string appsOutput: String(Quickshell.screens[0]?.name ?? "")
     readonly property bool appsSurfaceReady: true
-    readonly property color appsSurface: root.surfaceOpaque
+    // Black keeps its true shell paper; opaque app windows keep the solver's readable night floor.
+    // A fixed Design still owns its paper and must not inherit a different solver surface.
+    readonly property color appsSurface: root.scheme === "dark" && root.materialName === "black"
+        && !IrisDesign.roles(root.scheme)?.surface ? Qt.color(root.washi?.apps?.background ?? root.surfaceOpaque.toString()) : root.surfaceOpaque
     readonly property color bodyTint: root.glassy ? ColorUtils.applyAlpha(root.surfaceOpaque, root.glassTint) : root.bodySurface
     readonly property color bodyScrim: root.bodyTint
     // iris-literal: the field paints every body with its own soft edge; an opaque chassis on top drew a harder, stair-stepped one. Not 0: a transparent ClippingRectangle stops painting.
