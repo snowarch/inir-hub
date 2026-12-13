@@ -10,8 +10,6 @@ Item {
     property color tone: PrismTheme.accent
     readonly property color voice: PrismTheme.inkOf(root.tone)
     property bool current: false
-    // How many lines it stands from the page you are on (-1: no page near): its mark keeps a fading share of the tone.
-    property real distance: -1
     property string trailing: ""
     property bool changed: false
     // Its subject is switched off (the Dock taken off the screen): the name steps back and says so.
@@ -47,8 +45,7 @@ Item {
     }
     onCurrentChanged: if (root.current && PrismTheme.motion) pop.restart()
     // The page's mark in ink, quiet at rest (a tinted mark on every line read as one blue column, and a plate per line
-    // as a grid of boxes): the page you are on lights its mark in its chapter's tone, and its neighbours keep a share
-    // that fades with each line away (PrismTheme.nearness), so the light reads as coming from one place.
+    // as a grid of boxes): only the page you are on lights its mark, in its chapter's tone.
     PrismGlyph {
         id: icon
         x: root.inset
@@ -58,7 +55,7 @@ Item {
         text: root.glyph
         iconSize: PrismTheme.dp(18)
         filled: root.current
-        color: root.current ? root.voice : root.engaged ? PrismTheme.ink : PrismTheme.litMark(root.voice, root.distance)
+        color: root.current ? root.voice : root.engaged ? PrismTheme.ink : PrismTheme.ink2
         Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
         SequentialAnimation {
             id: pop

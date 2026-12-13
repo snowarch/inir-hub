@@ -363,9 +363,6 @@ Item {
                 id: chapters
                 // Home has its own place above; every other chapter with its pages.
                 model: PrismModel.groups.filter(group => group.length > 0)
-                // The chapter holding the page you are on: the map's light spreads from it (PrismTheme.nearness).
-                readonly property int here: PrismState.searching ? -1
-                    : chapters.model.findIndex(name => PrismModel.inGroup(name).some(page => page.pageId === PrismState.page))
                 delegate: Column {
                     id: group
                     required property string modelData
@@ -379,10 +376,6 @@ Item {
                     readonly property bool leaf: group.pages.length === 1 && group.pages[0].name === group.modelData
                     readonly property bool open: !group.leaf && root.chapterOpen(group.modelData, group.here)
                     readonly property bool changed: group.pages.some(page => root.changedAt[page.pageId] === true)
-                    // Chapters between this one and the one you are in (-1: none is).
-                    readonly property int away: chapters.here < 0 ? -1 : Math.abs(group.index - chapters.here)
-                    // The page you are on among this chapter's pages (-1: another chapter's).
-                    readonly property int at: group.here ? group.pages.findIndex(page => page.pageId === PrismState.page) : -1
                     function flip(): void { PrismState.fold(group.modelData, !group.open) }
                     width: column.width
                     visible: group.pages.length > 0
@@ -392,13 +385,10 @@ Item {
                         visible: group.index > 0
                         width: group.width
                         height: PrismTheme.dp(9)
-                        // The line nearest the chapter you are in carries a breath of its tone; farther ones stay hairline.
                         IrisHairline {
                             x: root.step
                             y: PrismTheme.dp(4)
                             width: parent.width - x
-                            tone: PrismTheme.litLine(group.tone, chapters.here < 0 ? -1
-                                : Math.min(Math.abs(group.index - 1 - chapters.here), group.away) + 1)
                         }
                     }
 
@@ -410,7 +400,6 @@ Item {
                         tone: group.tone
                         text: Translation.tr(group.modelData)
                         current: group.here
-                        distance: group.away
                         changed: group.changed
                         onCurrentChanged: if (leafLine.current) { root.opened = leafPlace; revealLater.restart() }
                         onFocused: { revealLater.stop(); root.reveal(leafLine, 0) }
@@ -453,7 +442,7 @@ Item {
                             text: PrismModel.chapterGlyph(group.chapter)
                             iconSize: PrismTheme.dp(18)
                             filled: group.here
-                            color: group.here ? group.voice : chapterLine.engaged ? PrismTheme.ink : PrismTheme.litMark(group.voice, group.away)
+                            color: group.here ? group.voice : chapterLine.engaged ? PrismTheme.ink : PrismTheme.ink2
                             Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
                         }
                         PrismText {
@@ -555,19 +544,12 @@ Item {
                             enabled: PrismTheme.motion
                             NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic }
                         }
-                        // The thread is brightest beside the page you are on and fades toward its ends, a step at a time.
                         Rectangle {
-                            id: thread
                             x: PrismTheme.dp(19)
                             width: 1
                             height: Math.max(0, pageList.implicitHeight - PrismTheme.dp(18))
-                            readonly property real peak: group.at < 0 || thread.height <= 0 ? 0
-                                : Math.max(0, Math.min(1, (group.at + 0.5) * PrismTheme.dp(32) / thread.height))
-                            gradient: Gradient {
-                                GradientStop { position: 0; color: PrismTheme.threadNear(group.tone, group.at) }
-                                GradientStop { position: thread.peak; color: PrismTheme.threadNear(group.tone, group.at < 0 ? -1 : 0) }
-                                GradientStop { position: 1; color: PrismTheme.threadNear(group.tone, group.at < 0 ? -1 : group.pages.length - 1 - group.at) }
-                            }
+                            color: PrismTheme.thread(group.tone)
+                            opacity: group.here ? 1 : 0.6
                         }
                         Column {
                             id: pageList
@@ -578,7 +560,6 @@ Item {
                                 delegate: Column {
                                     id: place
                                     required property var modelData
-                                    required property int index
                                     readonly property bool current: !PrismState.searching && PrismState.page === place.modelData.pageId
                                     onCurrentChanged: if (place.current) { root.opened = place; revealLater.restart() }
                                     Component.onCompleted: if (place.current) { root.opened = place; revealLater.restart() }
@@ -590,7 +571,6 @@ Item {
                                         inset: root.step
                                         glyph: place.modelData.glyph
                                         tone: group.tone
-                                        distance: group.at >= 0 ? Math.abs(place.index - group.at) : group.away < 0 ? -1 : group.away + 1
                                         text: Translation.tr(place.modelData.name)
                                         current: place.current
                                         changed: root.changedAt[place.modelData.pageId] === true
@@ -607,19 +587,12 @@ Item {
                                         height: parts.open ? partList.implicitHeight : 0
                                         clip: true
                                         Behavior on height { NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic } }
-                                        // The outline's thread, lit beside the part on screen and fading away from it.
                                         Rectangle {
-                                            id: partThread
                                             x: parts.at
                                             y: PrismTheme.dp(4)
                                             width: 1
                                             height: Math.max(0, partList.implicitHeight - PrismTheme.dp(12))
-                                            readonly property int on: root.subsections.findIndex(name => root.reading.includes(name))
-                                            gradient: Gradient {
-                                                GradientStop { position: 0; color: PrismTheme.threadNear(group.tone, Math.max(0, partThread.on)) }
-                                                GradientStop { position: partThread.on < 0 ? 0.5 : Math.max(0, Math.min(1, (partThread.on + 0.5) / Math.max(1, root.subsections.length))); color: PrismTheme.threadNear(group.tone, 0) }
-                                                GradientStop { position: 1; color: PrismTheme.threadNear(group.tone, partThread.on < 0 ? 0 : root.subsections.length - 1 - partThread.on) }
-                                            }
+                                            color: PrismTheme.thread(group.tone)
                                         }
                                         Column {
                                             id: partList

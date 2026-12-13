@@ -131,16 +131,6 @@ Singleton {
     // The near end of a wash that fades along its line (PrismFade).
     function washNear(hue: color): color { return ColorUtils.applyAlpha(hue, root.light ? 0.2 : 0.34) } // iris-literal: a hue's quiet plate, Prism's own wash
     function thread(hue: color): color { return ColorUtils.applyAlpha(hue, 0.32) } // iris-literal: a hue's guide line, Prism's own
-    // Light from where you are (the sidebar's map): the place itself wears its tone whole, one step away keeps most of it,
-    // and each further step gives it back to the quiet ink until five steps away nothing is left. Negative: no place.
-    function nearness(steps: real): real { return steps < 0 ? 0 : steps === 0 ? 1 : Math.max(0, 0.7 * (1 - (steps - 1) / 4)) }
-    function litMark(voice: color, steps: real): color { return ColorUtils.mix(voice, root.ink2, root.nearness(steps)) }
-    // A guide line: lit beside the place (twice the thread's strength), the plain thread's third far from it.
-    function threadNear(hue: color, steps: real): color {
-        const rest = root.thread(hue)
-        return steps < 0 ? Qt.alpha(rest, rest.a * 0.6) : ColorUtils.mix(Qt.alpha(rest, Math.min(1, rest.a * 2)), Qt.alpha(rest, rest.a * 0.35), root.nearness(steps))
-    }
-    function litLine(hue: color, steps: real): color { return ColorUtils.mix(root.thread(hue), IrisStyle.hairline, root.nearness(steps)) }
     function inkOf(hue: color): color {
         const c = Qt.color(hue)
         for (let step = 0; step <= 10; step++) {
