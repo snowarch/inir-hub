@@ -73,6 +73,7 @@ Item {
             WelcomeText {
                 anchors.verticalCenter: parent.verticalCenter
                 text: shell.step.title
+                visible: shell.width >= 500
                 color: IrisStyle.onMedia
                 font.pixelSize: shell.wizard.welcomeFontCaption
                 font.weight: Font.DemiBold
@@ -111,7 +112,7 @@ Item {
             font.weight: Font.Bold
             font.letterSpacing: -0.8
             color: IrisStyle.textStrong
-            elide: Text.ElideRight
+            wrapMode: Text.WordWrap
         }
         WelcomeText {
             width: parent.width
@@ -120,7 +121,7 @@ Item {
             text: shell.step.subtitle
             font.pixelSize: 16
             color: IrisStyle.textSecondary
-            elide: Text.ElideRight
+            wrapMode: Text.WordWrap
         }
     }
     Item {

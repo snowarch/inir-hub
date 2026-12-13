@@ -405,6 +405,14 @@ Item {
                 sourceItem: glassPane.needsCrop ? (glassPane.desktopLayer ?? wallpaper) : null
                 live: glassPane.needsCrop && glassPane.moving
                 sourceRect: glassPane.cut
+                // A settled crop is a snapshot. Switching Glass/Liquid changes its bounds,
+                // resolution and mipmaps without moving the widget or the wallpaper.
+                // Retake that snapshot when its inputs change, as when the widget moves.
+                function refreshCopy(): void { if (sourceItem && !live) scheduleUpdate() }
+                onSourceRectChanged: refreshCopy()
+                onTextureSizeChanged: refreshCopy()
+                onSourceItemChanged: refreshCopy()
+                onMipmapChanged: refreshCopy()
                 readonly property int grain: root.lensed && glassPane.blur < 8 ? 1 : 2
                 textureSize: Qt.size(Math.max(1, Math.round(crop.width / crop.grain)), Math.max(1, Math.round(crop.height / crop.grain)))
                 smooth: true

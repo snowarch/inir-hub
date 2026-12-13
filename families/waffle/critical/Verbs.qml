@@ -23,6 +23,11 @@ QtObject {
             open: () => Panes.open("tasks"),
             close: () => Panes.close("tasks")
         },
+        controlPanel: {
+            toggle: () => Panes.toggle("quick"),
+            open: () => Panes.open("quick"),
+            close: () => Panes.close("quick")
+        },
         overview: {
             toggle: () => Panes.toggle("start"),
             open: () => Panes.open("start"),

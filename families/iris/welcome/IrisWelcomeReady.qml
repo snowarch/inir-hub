@@ -20,7 +20,7 @@ Flickable {
     readonly property bool narrow: width < 820
     readonly property real gap: root.compact ? 24 : 34
     readonly property real sideWidth: page.narrow ? page.width : Math.min(460, Math.max(340, page.width * 0.42))
-    readonly property real previewWidth: page.narrow ? page.width
+    readonly property real previewWidth: page.narrow ? Math.min(page.width, Math.max(140, Math.min(240, page.height * 0.38)) * root.screenAspect)
         : Math.min(page.width - page.sideWidth - page.gap,
             (page.height - page.topMargin - page.bottomMargin - facts.implicitHeight - 18) * root.screenAspect)
     width: root.stepWidth
@@ -38,11 +38,11 @@ Flickable {
     ].filter(row => String(row.value).length > 0)
 
     readonly property var tries: [
-        { glyph: "search", name: Translation.tr("App launcher"), line: Translation.tr("Apps, files and actions"), keys: ["Super", "Space"], verb: ["overview", "toggle"] },
-        { glyph: "content_paste", name: Translation.tr("Clipboard history"), line: Translation.tr("Everything you copied"), keys: ["Super", "V"], verb: ["clipboard", "toggle"] },
-        { glyph: "wallpaper", name: Translation.tr("Wallpapers"), line: Translation.tr("Choose a background"), keys: ["Ctrl", "Alt", "T"], verb: ["wallpaperSelector", "toggle"] },
-        { glyph: "tune", name: Translation.tr("Settings"), line: Translation.tr("Every option, searchable"), keys: ["Super", ","], verb: ["settings"] },
-        { glyph: "keyboard", name: Translation.tr("All shortcuts"), line: Translation.tr("Open the full shortcut list"), keys: ["Super", "/"], verb: ["cheatsheet", "toggle"] }
+        { glyph: "search", name: Translation.tr("App launcher"), line: Translation.tr("Apps, files and actions"), keys: ["Super", "Space"], verb: ["ipc", "overview", "open"] },
+        { glyph: "content_paste", name: Translation.tr("Clipboard history"), line: Translation.tr("Everything you copied"), keys: ["Super", "V"], verb: ["ipc", "clipboard", "open"] },
+        { glyph: "wallpaper", name: Translation.tr("Wallpapers"), line: Translation.tr("Choose a background"), keys: CompositorService.isJay ? [] : ["Ctrl", "Alt", "T"], verb: ["ipc", "wallpaperSelector", "open"] },
+        { glyph: "tune", name: Translation.tr("Settings"), line: Translation.tr("Every option, searchable"), keys: CompositorService.isJay ? ["Super", "S"] : ["Super", ","], verb: ["ipc", "settings", "open"] },
+        { glyph: "keyboard", name: Translation.tr("All shortcuts"), line: Translation.tr("Open the full shortcut list"), keys: ["Super", "/"], verb: ["ipc", "cheatsheet", "open"] }
     ]
 
     GridLayout {
@@ -52,23 +52,28 @@ Flickable {
         columnSpacing: page.gap
         rowSpacing: 22
 
-        ColumnLayout {
-            Layout.preferredWidth: page.previewWidth
+        GridLayout {
+            Layout.preferredWidth: page.narrow ? page.width : page.previewWidth
             Layout.alignment: Qt.AlignTop
-            spacing: 18
+            columns: page.narrow ? 2 : 1
+            rowSpacing: 18
+            columnSpacing: 18
 
             // The subject: the person's own desktop, with the arrangement and theme just chosen.
             IrisScreenPreview {
                 Layout.preferredWidth: page.previewWidth
-                Layout.preferredHeight: Math.max(180, page.previewWidth / page.root.screenAspect)
+                Layout.preferredHeight: page.previewWidth / page.root.screenAspect
+                Layout.alignment: Qt.AlignHCenter
                 screen: page.root.focusedScreen
                 maxScale: 1
                 radius: IrisStyle.radiusPlate
             }
-            RowLayout {
+            GridLayout {
                 id: facts
                 Layout.fillWidth: true
-                spacing: 26
+                columns: page.narrow ? 1 : page.summary.length
+                columnSpacing: 26
+                rowSpacing: 8
                 Repeater {
                     model: page.summary
                     ColumnLayout {
@@ -105,11 +110,13 @@ Flickable {
                     required property var modelData
                     required property int index
                     Layout.fillWidth: true
-                    implicitHeight: Math.max(PrismTheme.dp(56), words.implicitHeight + PrismTheme.dp(18))
+                    readonly property bool keysBelow: width < PrismTheme.dp(390) && keys.implicitWidth > 0
+                    implicitHeight: Math.max(PrismTheme.dp(56), words.implicitHeight + PrismTheme.dp(18)
+                        + (keysBelow ? keys.height + PrismTheme.dp(6) : 0))
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
                     Accessible.name: row.modelData.name
-                    function act(): void { ShellExec.inir(row.modelData.verb) }
+                    function act(): void { page.root.finishWith(row.modelData.verb) }
                     Keys.onReturnPressed: row.act()
                     Keys.onSpacePressed: row.act()
 
@@ -134,14 +141,17 @@ Flickable {
                     }
                     Column {
                         id: words
-                        anchors { left: parent.left; leftMargin: 32; right: keys.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                        x: 32
+                        width: Math.max(0, row.width - x - (row.keysBelow || keys.implicitWidth === 0 ? 0 : keys.width + 12))
+                        y: row.keysBelow ? PrismTheme.dp(9) : (row.height - height) / 2
                         spacing: 1
                         PrismText { width: parent.width; text: row.modelData.name; font.weight: Font.Medium }
                         PrismText { width: parent.width; text: row.modelData.line; color: PrismTheme.ink2; font.pixelSize: PrismTheme.small }
                     }
                     Row {
                         id: keys
-                        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                        x: row.keysBelow ? words.x : row.width - width
+                        y: row.keysBelow ? words.y + words.height + PrismTheme.dp(6) : (row.height - height) / 2
                         spacing: 4
                         Repeater {
                             model: row.modelData.keys

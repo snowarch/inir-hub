@@ -13,6 +13,11 @@ QtObject {
         dev: {
             close: () => NihilState.closeAll()
         },
+        controlPanel: {
+            toggle: () => NihilState.toggle("control"),
+            open: () => NihilState.show("control"),
+            close: () => { NihilState.controlOpen = false }
+        },
         overview: {
             toggle: () => NihilState.toggleLauncher(),
             open: () => NihilState.openLauncher(),

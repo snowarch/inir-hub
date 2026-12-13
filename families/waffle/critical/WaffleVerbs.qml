@@ -26,6 +26,11 @@ QtObject {
             open: () => { WaffleState.openTaskView("") },
             close: () => { WaffleState.taskViewOpen = false }
         },
+        controlPanel: {
+            toggle: () => { WaffleState.actionCenterOpen = !WaffleState.actionCenterOpen },
+            open: () => { WaffleState.actionCenterOpen = true },
+            close: () => { WaffleState.actionCenterOpen = false }
+        },
         overview: {
             toggle: () => { GlobalStates.searchOpen = !GlobalStates.searchOpen },
             open: () => { GlobalStates.searchOpen = true },
