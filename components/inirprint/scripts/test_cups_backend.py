@@ -289,6 +289,22 @@ device `epsonscan2:L3150 Series:583545383136353822:esci2:usb:ES016E:4419' is a E
         self.assertEqual(ctl["_share_printers"], "1")
         self.assertEqual(ctl["WebInterface"], "Yes")
 
+    def test_remote_cups_server_env_propagation(self):
+        import io
+        import os
+        import sys
+        from unittest import mock
+        import cups_backend
+
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("CUPS_SERVER", None)
+            with mock.patch.object(sys, "argv", ["cups_backend.py", "--host", "192.168.1.50", "--port", "6310", "options", "TestPrinter"]), \
+                 mock.patch.object(cups_backend, "cmd_options", return_value={"ok": True, "options": []}), \
+                 mock.patch("sys.stdout", new_callable=io.StringIO):
+                rc = cups_backend.main()
+            self.assertEqual(rc, 0)
+            self.assertEqual(os.environ.get("CUPS_SERVER"), "192.168.1.50:6310")
+
 
 if __name__ == "__main__":
     unittest.main()

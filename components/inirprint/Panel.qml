@@ -14,11 +14,34 @@ Scope {
 
     readonly property string activeFamily: Plugins.active
     readonly property bool windowed: PrinterState.windowed
+    readonly property url fallbackViewUrl: Qt.resolvedUrl("views/CardSurfaceView.qml")
     readonly property url viewUrl: {
         if (root.activeFamily === "iris") return Qt.resolvedUrl("views/IrisView.qml")
         if (root.activeFamily === "nihil") return Qt.resolvedUrl("views/NihilView.qml")
         if (root.activeFamily === "waffle") return Qt.resolvedUrl("views/WaffleView.qml")
         return Qt.resolvedUrl("views/MaterialView.qml")
+    }
+
+    // Instantiate surface only while open; unload after exit animation settles.
+    property bool resident: PrinterState.open
+
+    Timer {
+        id: closeGraceTimer
+        interval: PrinterStyle.settleDuration + 140
+        repeat: false
+        onTriggered: root.resident = PrinterState.open
+    }
+
+    Connections {
+        target: PrinterState
+        function onOpenChanged(): void {
+            if (PrinterState.open) {
+                closeGraceTimer.stop()
+                root.resident = true
+            } else {
+                closeGraceTimer.restart()
+            }
+        }
     }
 
     property bool indicatorReloading: false
@@ -42,7 +65,7 @@ Scope {
     }
 
     LazyLoader {
-        active: !root.windowed
+        active: root.resident && !root.windowed
 
         PanelWindow {
             id: overlayWin
@@ -81,6 +104,12 @@ Scope {
                 id: overlayLoader
                 anchors.fill: parent
                 source: root.viewUrl
+                onStatusChanged: {
+                    if (status === Loader.Error && source !== root.fallbackViewUrl) {
+                        console.warn("[iNiRPrint] Overlay view failed to load for family:", root.activeFamily)
+                        source = root.fallbackViewUrl
+                    }
+                }
                 onLoaded: {
                     item.open = Qt.binding(() => PrinterState.open)
                     item.windowed = false
@@ -90,14 +119,16 @@ Scope {
     }
 
     LazyLoader {
-        active: root.windowed
+        active: root.resident && root.windowed
 
         FloatingWindow {
             id: floatWin
             title: "iNiRPrint"
             Binding { target: floatWin; property: "visible"; value: PrinterState.open }
             surfaceFormat: ({ opaque: false })
-            color: root.activeFamily === "nihil" ? "transparent" : PrinterStyle.surface
+            color: (root.activeFamily === "nihil" && windowLoader.source !== root.fallbackViewUrl && windowLoader.status === Loader.Ready)
+                ? "transparent"
+                : PrinterStyle.surface
             BackgroundEffect.blurRegion: CompositorService.blurRegions && (floatWin.viewItem?.blurActive ?? false)
                 ? (floatWin.viewItem?.blurRegion ?? null)
                 : null
@@ -105,10 +136,9 @@ Scope {
             readonly property Item viewItem: windowLoader.item
             readonly property real contentW: PrinterState.panelTargetWidth
             readonly property real contentH: {
-                const baseH = PrinterState.effectiveVertical ? 540 : 460
                 const natural = Math.round(viewItem?.implicitHeight ?? 0)
                 const minH = Math.round(220 * PrinterStyle.density)
-                return Math.max(minH, natural > 0 ? natural : Math.round(baseH * PrinterStyle.density))
+                return Math.max(minH, natural > 0 ? natural : Math.round(460 * PrinterStyle.density))
             }
 
             implicitWidth: floatWin.contentW
@@ -167,6 +197,12 @@ Scope {
                 id: windowLoader
                 anchors.fill: parent
                 source: root.viewUrl
+                onStatusChanged: {
+                    if (status === Loader.Error && source !== root.fallbackViewUrl) {
+                        console.warn("[iNiRPrint] Window view failed to load for family:", root.activeFamily)
+                        source = root.fallbackViewUrl
+                    }
+                }
                 onLoaded: {
                     item.open = Qt.binding(() => PrinterState.open)
                     item.windowed = true
@@ -192,13 +228,11 @@ Scope {
         function refresh(): void { PrinterState.refresh() }
         /// Toggle between overlay surface and floating window mode
         function windowed(): void { PrinterState.windowed = !PrinterState.windowed }
-        /// Toggle between two-column and single-column layouts
-        function layout(): void { PrinterState.verticalLayout = !PrinterState.verticalLayout }
         /// Toggle keeping the overlay panel pinned
         function pin(): void { PrinterState.pinned = !PrinterState.pinned }
         /// Toggle the optional floating status indicator pill
         function indicator(): void { PrinterState.barIndicatorEnabled = !PrinterState.barIndicatorEnabled }
-        /// Open a specific inline sheet (add, options, printFile, server)
+        /// Open a specific dashboard page (overview, queue, print, options, scan, admin, connect)
         function sheet(name: string): void {
             PrinterState.open = true
             PrinterState.toggleSheet(name)

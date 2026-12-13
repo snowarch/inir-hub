@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import qs
 import qs.services
 import qs.modules.common
 import qs.modules.nihil.style
@@ -17,17 +18,21 @@ Item {
 
     readonly property alias frame: panelFrame
     readonly property Region blurRegion: pane.region
-    readonly property bool blurActive: !host.windowed && NihilStyle.nativeBlurAvailable && foldAnim.blurs
+    readonly property bool blurActive: (NihilStyle.nativeBlurAvailable ?? false) && (host.windowed ? host.open : foldAnim.blurs)
     readonly property real pad: Math.round(16 * PrinterStyle.density)
     readonly property string placement: String(PrinterState.panelPosition || "auto")
 
     readonly property real viewW: host.width > 0 ? host.width : (host.QsWindow.window?.screen?.width ?? 1920)
     readonly property real viewH: host.height > 0 ? host.height : (host.QsWindow.window?.screen?.height ?? 1080)
-    readonly property var safeBox: FamilyStyle.insets(host.QsWindow.window?.screen ?? GlobalStates.focusedScreen)
-    readonly property real padL: (host.safeBox?.left ?? 0) > 0 ? host.safeBox.left + NihilStyle.s(10) : NihilStyle.screenMargin
-    readonly property real padR: (host.safeBox?.right ?? 0) > 0 ? host.safeBox.right + NihilStyle.s(10) : NihilStyle.screenMargin
-    readonly property real padT: (host.safeBox?.top ?? 0) > 0 ? host.safeBox.top + NihilStyle.s(10) : NihilStyle.screenMargin
-    readonly property real padB: (host.safeBox?.bottom ?? 0) > 0 ? host.safeBox.bottom + NihilStyle.s(10) : NihilStyle.screenMargin
+    readonly property var safeBox: typeof FamilyStyle.insets === "function"
+        ? FamilyStyle.insets(host.QsWindow.window?.screen ?? GlobalStates.focusedScreen)
+        : ({ left: 0, top: 0, right: 0, bottom: 0 })
+    readonly property real edgeGap: typeof NihilStyle.s === "function" ? NihilStyle.s(10) : Math.round(10 * PrinterStyle.density)
+    readonly property real outerMargin: NihilStyle.screenMargin ?? Math.round(14 * PrinterStyle.density)
+    readonly property real padL: (host.safeBox?.left ?? 0) > 0 ? host.safeBox.left + host.edgeGap : host.outerMargin
+    readonly property real padR: (host.safeBox?.right ?? 0) > 0 ? host.safeBox.right + host.edgeGap : host.outerMargin
+    readonly property real padT: (host.safeBox?.top ?? 0) > 0 ? host.safeBox.top + host.edgeGap : host.outerMargin
+    readonly property real padB: (host.safeBox?.bottom ?? 0) > 0 ? host.safeBox.bottom + host.edgeGap : host.outerMargin
     readonly property real freeW: Math.max(0, host.viewW - host.padL - host.padR)
     readonly property real freeH: Math.max(0, host.viewH - host.padT - host.padB)
 
@@ -96,22 +101,23 @@ Item {
         scale: host.windowed ? 1.0 : foldAnim.grow
 
         Behavior on x {
-            enabled: !host.windowed && foldAnim.value > 0.98 && NihilStyle.motion > 0
-            NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic }
+            enabled: !host.windowed && foldAnim.value > 0.98 && (NihilStyle.motion ?? 1) > 0
+            NumberAnimation { duration: NihilStyle.durationMedium ?? 220; easing.type: Easing.OutCubic }
         }
         Behavior on y {
-            enabled: !host.windowed && foldAnim.value > 0.98 && NihilStyle.motion > 0
-            NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic }
+            enabled: !host.windowed && foldAnim.value > 0.98 && (NihilStyle.motion ?? 1) > 0
+            NumberAnimation { duration: NihilStyle.durationMedium ?? 220; easing.type: Easing.OutCubic }
         }
 
         NGlass {
             id: pane
             anchors.fill: parent
             visible: host.windowed ? host.open : foldAnim.shown
-            radius: host.windowed ? 0 : NihilStyle.radiusPanel
+            radius: host.windowed ? 0 : (NihilStyle.radiusPanel ?? PrinterStyle.radiusPanel)
+            shadow: host.windowed ? 0 : 1
             followPointer: true
             blurArea: host.windowed ? "widgets" : "panels"
-            blurred: host.windowed ? true : foldAnim.blurs
+            blurred: host.windowed ? host.open : foldAnim.blurs
         }
 
         MouseArea {
