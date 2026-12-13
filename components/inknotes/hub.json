@@ -1,6 +1,6 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "summary": "Markdown notes in plain files, with folders and a trash",
     "description": "Write notes in a rich editor that saves plain Markdown files in a folder you can open anywhere. Folders, search, pins, a trash that empties itself, and per-note font and size. Native Material, iRiS and Waffle styling.",
     "authors": [
@@ -21,6 +21,7 @@
     "provides": "modules/inknotes",
     "preview": "preview.webp",
     "changes": {
+        "1.0.1": ["Selected text and primary buttons use the active family’s contrast colour."],
         "1.0.0": [
             "Initial release: rich Markdown editor, folders, search, pins, trash, and settings for the notes location."
         ]

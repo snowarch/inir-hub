@@ -3,7 +3,7 @@
     "kind": "component",
     "name": "Ink Notes",
     "summary": "Markdown notes in plain files, with folders and a trash",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "icon": "ink_pen",
     "parts": {
         "panel": "Panel.qml"
