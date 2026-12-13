@@ -12,7 +12,7 @@ ColumnLayout {
 
     readonly property real d: CalendarStyle.density
     readonly property var weekHeaders: DateUtils.weekdayShortNames(CalendarState.weekStartsMonday, CalendarState.uiLocale)
-    readonly property var cells: DateUtils.buildMonthGrid(CalendarState.currentYear, CalendarState.currentMonth, CalendarState.weekStartsMonday)
+    readonly property var cells: DateUtils.buildMonthGrid(CalendarState.currentYear, CalendarState.currentMonth, CalendarState.weekStartsMonday, CalendarState.todayKey)
     readonly property int maxChips: root.height >= Math.round(620 * root.d) ? 3 : 2
 
     // Drag-to-create multi-day range state

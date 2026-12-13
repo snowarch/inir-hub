@@ -31,7 +31,7 @@ RowLayout {
     readonly property var filteredTasks: {
         const all = CalendarState.tasks ?? []
         const today = CalendarState.todayKey
-        const q = String(CalendarState.searchQuery || "").trim().toLowerCase()
+        const q = String(CalendarState.activeSearchQuery || "").trim().toLowerCase()
         const filtered = all.filter(t => {
             if (root.activeListId.length > 0 && t.listId !== root.activeListId) return false
             if (q.length > 0 && String(t.title || "").toLowerCase().indexOf(q) === -1 && String(t.notes || "").toLowerCase().indexOf(q) === -1) return false
@@ -317,9 +317,9 @@ RowLayout {
 
                     CalButton {
                         compact: true
-                        active: root.quickDue === DateUtils.dateKey(DateUtils.addDays(DateUtils.todayDate(), 1))
+                        active: root.quickDue === DateUtils.dateKey(DateUtils.addDays(DateUtils.parseDateKey(CalendarState.todayKey), 1))
                         text: Translation.tr("Tomorrow")
-                        onClicked: root.quickDue = DateUtils.dateKey(DateUtils.addDays(DateUtils.todayDate(), 1))
+                        onClicked: root.quickDue = DateUtils.dateKey(DateUtils.addDays(DateUtils.parseDateKey(CalendarState.todayKey), 1))
                     }
 
                     CalButton {

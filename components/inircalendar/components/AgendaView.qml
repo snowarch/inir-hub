@@ -11,7 +11,7 @@ Item {
     id: root
 
     readonly property real d: CalendarStyle.density
-    readonly property bool searching: String(CalendarState.searchQuery || "").trim().length > 0
+    readonly property bool searching: String(CalendarState.activeSearchQuery || "").trim().length > 0
 
     readonly property var groupedDays: {
         const list = CalendarState.filteredEvents ?? []
@@ -63,7 +63,7 @@ Item {
         StyledText {
             Layout.alignment: Qt.AlignHCenter
             text: root.searching
-                ? Translation.tr("No events match \"%1\"").arg(CalendarState.searchQuery)
+                ? Translation.tr("No events match \"%1\"").arg(CalendarState.activeSearchQuery)
                 : Translation.tr("No upcoming events in the next 90 days")
             color: CalendarStyle.text
             font.family: CalendarStyle.fontTitle

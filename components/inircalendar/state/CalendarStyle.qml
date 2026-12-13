@@ -66,7 +66,7 @@ Singleton {
     readonly property color success: tok.pickColor(tok.irisPalette?.success ?? Appearance.colors.colSuccess, FamilyStyle.success, Appearance.colors.colSuccess)
     readonly property color warning: tok.pickColor(
         tok.irisPalette?.warning ?? tok.irisPalette?.accent ?? Appearance.colors.colPrimary,
-        FamilyStyle.warning ?? FamilyStyle.accent,
+        FamilyStyle.accent,
         Appearance.colors.colTertiary ?? Appearance.colors.colPrimary
     )
     readonly property color danger: tok.pickColor(tok.irisPalette?.danger ?? Appearance.colors.colError, FamilyStyle.danger, Appearance.colors.colError)

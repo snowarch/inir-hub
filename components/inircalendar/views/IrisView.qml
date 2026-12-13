@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import qs
 import qs.services
 import qs.modules.common
 import qs.modules.iris.frame
@@ -14,14 +15,17 @@ import "../components"
 Item {
     id: root
 
-    property bool windowed: false
-    property bool open: false
+    property bool windowed: CalendarState.windowed
+    property bool open: CalendarState.open
+    property bool overlayFailed: false
 
-    readonly property Item frame: root.windowed ? winLoader.item : overlayLoader.item
+    readonly property Item frame: root.windowed
+        ? winLoader.item
+        : (root.overlayFailed ? fallbackOverlayLoader.item?.frame ?? null : overlayLoader.item)
     readonly property real d: IrisStyle.density ?? 1.0
     readonly property string outName: root.QsWindow.window?.screen?.name ?? (GlobalStates.focusedScreen?.name ?? "")
     readonly property real surfaceR: typeof IrisStyle.surfaceRadius === "function"
-        ? IrisStyle.surfaceRadius("controlCenter", IrisStyle.radiusPanel)
+        ? IrisStyle.surfaceRadius("controlCenter", IrisStyle.radiusPanel ?? CalendarStyle.radiusPanel)
         : (IrisStyle.radiusPanel ?? CalendarStyle.radiusPanel)
     readonly property real leftInset: (typeof IrisFrame.safeInset === "function" ? IrisFrame.safeInset("left", root.outName) : FamilyStyle.frameInset("left")) + Math.round(16 * root.d)
     readonly property real rightInset: (typeof IrisFrame.safeInset === "function" ? IrisFrame.safeInset("right", root.outName) : FamilyStyle.frameInset("right")) + Math.round(16 * root.d)
@@ -41,7 +45,7 @@ Item {
         active: root.windowed
         sourceComponent: Rectangle {
             property real progress: root.open ? 1.0 : 0.0
-            color: IrisStyle.surface
+            color: IrisStyle.surface ?? CalendarStyle.surface
             CalendarBody {
                 anchors.fill: parent
                 anchors.margins: Math.round(10 * root.d)
@@ -55,7 +59,13 @@ Item {
     Loader {
         id: overlayLoader
         anchors.fill: parent
-        active: !root.windowed
+        active: !root.windowed && !root.overlayFailed
+        onStatusChanged: {
+            if (status === Loader.Error) {
+                console.warn("[iNiRCalendar] IrisMorphSurface failed to load; falling back to CardSurfaceView")
+                root.overlayFailed = true
+            }
+        }
         sourceComponent: IrisMorphSurface {
             id: surfaceFrame
 
@@ -70,10 +80,10 @@ Item {
             fieldBacked: surfaceFrame.chassisLeases
             glass: true
             radius: root.surfaceR
-            color: IrisStyle.bodySurface
+            color: IrisStyle.bodySurface ?? IrisStyle.surface ?? CalendarStyle.surface
             light: typeof IrisStyle.surfaceLight === "function"
-                ? IrisStyle.surfaceLight("controlCenter", IrisStyle.wallpaperLight)
-                : IrisStyle.light
+                ? IrisStyle.surfaceLight("controlCenter", IrisStyle.wallpaperLight ?? CalendarStyle.accent)
+                : Qt.color("transparent")
 
             readonly property real hostW: root.width > 0 ? root.width : (root.QsWindow.window?.screen?.width ?? 1920)
             readonly property real hostH: root.height > 0 ? root.height : (root.QsWindow.window?.screen?.height ?? 1080)
@@ -93,6 +103,18 @@ Item {
                 anchors.fill: parent
                 anchors.margins: FamilyStyle.concentricPad(root.surfaceR, Math.round(14 * root.d))
             }
+        }
+    }
+
+    // Safe fallback if the installed iRiS version lacks newer IrisMorphSurface properties
+    Loader {
+        id: fallbackOverlayLoader
+        anchors.fill: parent
+        active: !root.windowed && root.overlayFailed
+        sourceComponent: CardSurfaceView {
+            open: root.open
+            windowed: false
+            cardRadius: Math.round(root.surfaceR)
         }
     }
 }

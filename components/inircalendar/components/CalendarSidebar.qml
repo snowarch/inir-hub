@@ -59,7 +59,10 @@ Item {
                     font.pixelSize: CalendarStyle.typeMeta
                     clip: true
                     onTextChanged: if (CalendarState.searchQuery !== text) CalendarState.searchQuery = text
-                    onAccepted: if (text.trim().length > 0) CalendarState.setView("agenda")
+                    onAccepted: {
+                        CalendarState.flushSearch()
+                        if (text.trim().length > 0) CalendarState.setView("agenda")
+                    }
 
                     StyledText {
                         anchors.fill: parent
