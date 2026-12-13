@@ -1139,6 +1139,8 @@
   "Terminals stay dark: Terminals always dark is on under App colours.": "Термінали лишаються темними: у «Кольорах застосунків» увімкнено «Термінали завжди темні».",
   "Material You": "Material You",
   "The shell's accent": "Акцент оболонки",
+  "Pure black in apps": "Чистий чорний у застосунках",
+  "Use the exact Black material instead of a softer dark background.": "Використовувати точний колір матеріалу «Чорний» замість м’якшого темного тла.",
   "The shell's material": "Матеріал оболонки",
   "The shell's font": "Шрифт оболонки",
   "Apps and terminals sit on the same paper as the shell.": "Застосунки й термінали лежать на тому ж папері, що й оболонка.",

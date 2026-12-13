@@ -1139,6 +1139,8 @@
   "Terminals stay dark: Terminals always dark is on under App colours.": "터미널이 어둡게 유지됩니다: 앱 색상에서 '터미널 항상 어둡게'가 켜져 있습니다.",
   "Material You": "Material You",
   "The shell's accent": "셸의 강조색",
+  "Pure black in apps": "앱에서 순수한 검정 사용",
+  "Use the exact Black material instead of a softer dark background.": "부드러운 어두운 배경 대신 Black 소재의 색상을 그대로 사용합니다.",
   "The shell's material": "셸의 재질",
   "The shell's font": "셸의 글꼴",
   "Apps and terminals sit on the same paper as the shell.": "앱과 터미널이 셸과 같은 종이 위에 놓입니다.",

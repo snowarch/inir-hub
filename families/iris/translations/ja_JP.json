@@ -1139,6 +1139,8 @@
   "Terminals stay dark: Terminals always dark is on under App colours.": "ターミナルはダークのままです：アプリの色で「ターミナルは常にダーク」がオンです。",
   "Material You": "Material You",
   "The shell's accent": "シェルのアクセント",
+  "Pure black in apps": "アプリで純粋な黒を使用",
+  "Use the exact Black material instead of a softer dark background.": "柔らかい暗色の背景ではなく、Black マテリアルそのものを使用します。",
   "The shell's material": "シェルの素材",
   "The shell's font": "シェルのフォント",
   "Apps and terminals sit on the same paper as the shell.": "アプリとターミナルはシェルと同じ紙の上に置かれます。",

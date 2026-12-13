@@ -1139,6 +1139,8 @@
   "Terminals stay dark: Terminals always dark is on under App colours.": "تبقى الطرفيات داكنة: خيار «الطرفيات داكنة دائمًا» مفعّل في ألوان التطبيقات.",
   "Material You": "Material You",
   "The shell's accent": "اللون المميز للواجهة",
+  "Pure black in apps": "أسود خالص في التطبيقات",
+  "Use the exact Black material instead of a softer dark background.": "استخدم المادة السوداء نفسها بدلاً من خلفية داكنة أكثر نعومة.",
   "The shell's material": "مادة الواجهة",
   "The shell's font": "خط الواجهة",
   "Apps and terminals sit on the same paper as the shell.": "تقع التطبيقات والطرفيات على نفس ورق الواجهة.",

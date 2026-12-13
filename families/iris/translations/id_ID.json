@@ -1139,6 +1139,8 @@
   "Terminals stay dark: Terminals always dark is on under App colours.": "Terminal tetap gelap: Terminal selalu gelap aktif di Warna aplikasi.",
   "Material You": "Material You",
   "The shell's accent": "Aksen shell",
+  "Pure black in apps": "Hitam murni di aplikasi",
+  "Use the exact Black material instead of a softer dark background.": "Gunakan material Hitam yang sama alih-alih latar gelap yang lebih lembut.",
   "The shell's material": "Material shell",
   "The shell's font": "Font shell",
   "Apps and terminals sit on the same paper as the shell.": "Aplikasi dan terminal berada di atas kertas yang sama dengan shell.",

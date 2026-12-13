@@ -1151,6 +1151,8 @@
   "Terminals stay dark: Terminals always dark is on under App colours.": "Las terminales quedan oscuras: Terminales siempre oscuras está activado en Colores de apps.",
   "Material You": "Material You",
   "The shell's accent": "El acento del shell",
+  "Pure black in apps": "Negro puro en aplicaciones",
+  "Use the exact Black material instead of a softer dark background.": "Usa el material Negro exacto en lugar de un fondo oscuro más suave.",
   "The shell's material": "El material del shell",
   "The shell's font": "La fuente del shell",
   "Apps and terminals sit on the same paper as the shell.": "Las apps y terminales se apoyan en el mismo papel que el shell.",

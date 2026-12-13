@@ -1139,6 +1139,8 @@
   "Terminals stay dark: Terminals always dark is on under App colours.": "Terminal vẫn tối: Terminal luôn tối đang bật trong Màu ứng dụng.",
   "Material You": "Material You",
   "The shell's accent": "Màu nhấn của shell",
+  "Pure black in apps": "Đen thuần trong ứng dụng",
+  "Use the exact Black material instead of a softer dark background.": "Dùng đúng chất liệu Đen thay vì nền tối dịu hơn.",
   "The shell's material": "Chất liệu của shell",
   "The shell's font": "Phông chữ của shell",
   "Apps and terminals sit on the same paper as the shell.": "Ứng dụng và terminal nằm trên cùng lớp giấy với shell.",

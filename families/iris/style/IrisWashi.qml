@@ -15,7 +15,7 @@ Singleton {
     id: root
 
     // The solver's version (inir-accel's washi VERSION): a newer solver answers the same request again.
-    readonly property int version: 35
+    readonly property int version: 36
     readonly property string cachePath: `${Directories.stateUserPath}/generated/iris-washi.json`
     readonly property var appearance: Config.options?.iris?.appearance ?? ({})
     readonly property bool followsTheme: String(ThemeService.currentTheme ?? "auto") !== "auto" && Boolean(root.appearance?.followTheme ?? true)
@@ -44,6 +44,7 @@ Singleton {
         variant: String(root.appearance?.variant ?? "tonalSpot"),
         material: IrisDesign.surfaceChoice && IrisDesign.chosenSurface !== "design" ? IrisDesign.chosenSurface
             : root.followsTheme ? "theme" : String(root.appearance?.theme?.surface ?? "wallpaper"),
+        pureBlackApps: Boolean(root.appearance?.pureBlackApps ?? false) ? true : undefined,
         glass: !IrisDesign.refusesGlass && ["wallpaper", "compositor"].includes(String(root.appearance?.glass?.mode ?? "off")),
         inkStyle: String(root.appearance?.inkStyle ?? "washi"),
         darkStyle: String(root.appearance?.darkStyle ?? "style"),

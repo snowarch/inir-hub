@@ -1139,6 +1139,8 @@
   "Terminals stay dark: Terminals always dark is on under App colours.": "Terminaller koyu kalır: Uygulama renklerinde Terminaller her zaman koyu açık.",
   "Material You": "Material You",
   "The shell's accent": "Kabuğun vurgusu",
+  "Pure black in apps": "Uygulamalarda saf siyah",
+  "Use the exact Black material instead of a softer dark background.": "Daha yumuşak koyu arka plan yerine Siyah malzemeyi aynen kullan.",
   "The shell's material": "Kabuğun malzemesi",
   "The shell's font": "Kabuğun yazı tipi",
   "Apps and terminals sit on the same paper as the shell.": "Uygulamalar ve terminaller kabukla aynı kâğıdın üzerinde durur.",

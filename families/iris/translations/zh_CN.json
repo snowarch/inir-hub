@@ -1139,6 +1139,8 @@
   "Terminals stay dark: Terminals always dark is on under App colours.": "终端保持深色：应用颜色中开启了“终端始终深色”。",
   "Material You": "Material You",
   "The shell's accent": "Shell 的强调色",
+  "Pure black in apps": "应用中使用纯黑",
+  "Use the exact Black material instead of a softer dark background.": "使用原始黑色材质，而不是更柔和的深色背景。",
   "The shell's material": "Shell 的材质",
   "The shell's font": "Shell 的字体",
   "Apps and terminals sit on the same paper as the shell.": "应用和终端与Shell 使用同一张纸。",

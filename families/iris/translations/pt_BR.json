@@ -1139,6 +1139,8 @@
   "Terminals stay dark: Terminals always dark is on under App colours.": "Os terminais ficam escuros: Terminais sempre escuros está ativado em Cores dos apps.",
   "Material You": "Material You",
   "The shell's accent": "O destaque do shell",
+  "Pure black in apps": "Preto puro nos aplicativos",
+  "Use the exact Black material instead of a softer dark background.": "Use o material Preto exato em vez de um fundo escuro mais suave.",
   "The shell's material": "O material do shell",
   "The shell's font": "A fonte do shell",
   "Apps and terminals sit on the same paper as the shell.": "Apps e terminais ficam sobre o mesmo papel do shell.",

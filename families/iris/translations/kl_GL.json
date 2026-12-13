@@ -1139,6 +1139,8 @@
   "Terminals stay dark: Terminals always dark is on under App colours.": "Terminal-it taartuaannartarput: App colours-ip ataani Terminals always dark ikitaavoq.",
   "Material You": "Material You",
   "The shell's accent": "Shell-ip qalipaataa",
+  "Pure black in apps": "Appini qernertoq",
+  "Use the exact Black material instead of a softer dark background.": "Tunuliaqutaq taartumik sakkukinnerusoq pinnagu qernertoq atorlugu.",
   "The shell's material": "Shell-ip atortussiaa",
   "The shell's font": "Shell-ip allannera",
   "Apps and terminals sit on the same paper as the shell.": "Atortorissaarutit terminalillu shell-itut pappiaramut ataatsimut inissinneqarput.",

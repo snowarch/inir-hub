@@ -1139,6 +1139,8 @@
   "Terminals stay dark: Terminals always dark is on under App colours.": "המסופים נשארים כהים: ‏'מסופים תמיד כהים' מופעל בצבעי היישומים.",
   "Material You": "Material You",
   "The shell's accent": "צבע ההדגשה של המעטפת",
+  "Pure black in apps": "שחור טהור באפליקציות",
+  "Use the exact Black material instead of a softer dark background.": "שימוש בחומר השחור המדויק במקום ברקע כהה ורך יותר.",
   "The shell's material": "החומר של המעטפת",
   "The shell's font": "הגופן של המעטפת",
   "Apps and terminals sit on the same paper as the shell.": "יישומים ומסופים מונחים על אותו נייר כמו המעטפת.",

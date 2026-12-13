@@ -80,6 +80,7 @@ JsonObject {
         property string darkStyle: "style" // Dark's: "style" (the style's own night) or "ink" (washi, a sumi night paper)
         property bool followTheme: true // with a colour theme chosen, the shell wears its accent, highlight and material
         property bool materialForApps: true // with the wallpaper colour theme, terminals and apps sit on the shell's material
+        property bool pureBlackApps: false // Black dark material: opt in to exact black app paper instead of the soft night floor
         property bool accentForApps: true // with the wallpaper colour theme, apps take the shell's own accent when it has one
         property string controlPlate: "none" // rows of round controls: "none", "veil", "glass" or "solid" (IrisControlPlate)
         // What the material is drawn as: "solid" (Ricelin's card), "aurora", "angel", "regalia", "flat", "afterglow", "leak" or "streak".
