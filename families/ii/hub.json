@@ -109,7 +109,7 @@
         "yande.re",
         "youtube.com"
     ],
-    "minInir": "3.1.2",
+    "minInir": "3.2.1",
     "provides": "modules/ii",
     "preview": "preview.webp"
 }

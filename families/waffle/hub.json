@@ -85,7 +85,7 @@
         "api.openai.com",
         "quickshell.outfoxxed.me"
     ],
-    "minInir": "3.1.2",
+    "minInir": "3.2.1",
     "provides": "modules/waffle",
     "requires": [
         "ii"
