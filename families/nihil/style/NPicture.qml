@@ -11,6 +11,7 @@ Item {
 
     NWallpaperPreview { id: shown; anchors.fill: parent; keep: 0 }
     GlyphDissolve {
+        surface: "settings"
         anchors.fill: parent
         source: shown
         moving: shown.moving

@@ -22,9 +22,10 @@ Item {
         sourceSize: Qt.size(Math.max(1, root.width * 2), Math.max(1, root.width * 2))
     }
     GlyphDissolve {
+        surface: "artwork"
         anchors.fill: parent
         source: art
-        visible: root.ready && art.status === Image.Ready
+        visible: root.ready && art.painted
         way: 0
         start: root.start
         end: 1
@@ -34,7 +35,7 @@ Item {
     }
     LLight {
         anchors.fill: parent
-        visible: !root.ready || art.status !== Image.Ready
+        visible: !root.ready || !art.painted
         icon: visible ? "music-note-2" : ""
         way: 0
     }

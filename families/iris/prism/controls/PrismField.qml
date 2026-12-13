@@ -1,6 +1,7 @@
 import QtQuick
 import qs.services
 import qs.modules.iris.prism.core
+import qs.modules.iris.style
 
 // Words typed into a well; Enter or leaving it writes them.
 Item {
@@ -31,13 +32,32 @@ Item {
         input.forceActiveFocus(Qt.ShortcutFocusReason)
     }
 
-    // One focus treatment in the active palette. The well keeps its geometry and its words stay native-rendered.
+    // Prism's spectrum is light caught at the well's lower edge, not an outline around the words.
+    // It also identifies focus with Glyph off: this belongs to the control's material, not the picture effect.
     PrismWell {
         id: pill
         anchors.fill: parent
         hovered: area.containsMouse || input.activeFocus
-        border.width: input.activeFocus || root.outlined ? 1 : 0
-        border.color: input.activeFocus ? PrismTheme.navVoice : PrismTheme.fillHover
+        border.width: root.outlined ? 1 : 0
+        border.color: PrismTheme.fillHover
+    }
+    Rectangle {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        width: (parent.width - parent.height) * (input.activeFocus ? 1 : area.containsMouse ? 0.72 : 0.35)
+        height: Math.max(1, PrismTheme.dp(2))
+        opacity: input.activeFocus ? 0.95 : area.containsMouse ? 0.45 : root.searchMode ? 0.22 : 0
+        Behavior on width { NumberAnimation { duration: PrismTheme.ms(200); easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: "transparent" }
+            GradientStop { position: 0.2; color: IrisStyle.prismStops[6] }
+            GradientStop { position: 0.4; color: IrisStyle.prismStops[5] }
+            GradientStop { position: 0.6; color: IrisStyle.prismStops[3] }
+            GradientStop { position: 0.8; color: IrisStyle.prismStops[1] }
+            GradientStop { position: 1; color: "transparent" }
+        }
     }
     PrismGlyph {
         id: icon

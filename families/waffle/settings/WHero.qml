@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.modules.common.glyph
+import qs.modules.common.widgets
 import qs.modules.waffle.looks
 
 // The head of a page about the desktop: its picture stands at the far side and loses focus toward the words, with no
@@ -38,7 +39,7 @@ Item {
         Keys.onEnterPressed: root.pressed()
         Keys.onSpacePressed: root.pressed()
 
-        Image {
+        StyledImage {
             id: photo
             anchors.fill: parent
             source: root.picture
@@ -49,10 +50,11 @@ Item {
             sourceSize.width: 1000
         }
         GlyphDissolve {
+            surface: "settings"
             anchors.fill: parent
             source: photo
             visible: root.pictured
-            opacity: photo.status === Image.Ready ? 1 : 0
+            opacity: photo.painted ? 1 : 0
             way: root.wide ? 180 : 90
             start: root.wide ? 0.42 : 0.4
             end: 1

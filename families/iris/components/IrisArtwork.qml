@@ -42,7 +42,8 @@ Item {
         id: roundMask
         anchors.fill: parent
         visible: false
-        layer.enabled: root.visible && cover.painted && !root.melting
+        // A widget may sample this whole artwork while its source is hidden. Its texture must remain complete.
+        layer.enabled: cover.painted && !root.melting
         Rectangle {
             anchors.fill: parent
             radius: root.radius
@@ -61,8 +62,9 @@ Item {
     Loader {
         id: leaving
         anchors.fill: parent
-        active: root.visible && root.melting
+        active: root.melting
         sourceComponent: GlyphDissolve {
+            surface: "artwork"
             source: cover
             radius: root.radius
             way: root.way

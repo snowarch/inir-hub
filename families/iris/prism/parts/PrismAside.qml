@@ -220,8 +220,11 @@ Item {
                 PrismText {
                     width: parent.width
                     readonly property string temp: Weather.enabled ? String(Weather.data?.temp ?? "") : ""
-                    text: Translation.locale.toString(DateTime.clock.date, "dddd d MMM")
-                        + (temp.length > 0 && !temp.startsWith("--") ? "  ·  " + temp : "")
+                    text: Notifications.manualDndActive ? Translation.tr("Do Not Disturb")
+                        : Notifications.quietHoursActive ? Translation.tr("Quiet hours")
+                        : Notifications.gameModeSuppressionActive ? Translation.tr("Game mode")
+                        : Translation.locale.toString(DateTime.clock.date, "dddd d MMM")
+                            + (temp.length > 0 && !temp.startsWith("--") ? "  ·  " + temp : "")
                     color: PrismTheme.ink2
                     font.pixelSize: PrismTheme.small
                 }
@@ -236,7 +239,10 @@ Item {
                 glyph: Notifications.silent ? "notifications_off" : "notifications"
                 glyphSize: PrismTheme.dp(17)
                 Accessible.name: Translation.tr("Do Not Disturb")
-                onClicked: Config.setNestedValue("notifications.silent", !Notifications.silent)
+                Accessible.checkable: true
+                Accessible.checked: Notifications.silent
+                Accessible.description: Notifications.silent ? Translation.tr("On") : Translation.tr("Off")
+                onClicked: Notifications.toggleSilent()
             }
         }
     }

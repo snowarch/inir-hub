@@ -30,6 +30,7 @@ Item {
         verticalAlignment: root.keep < 0.4 ? Image.AlignTop : Image.AlignVCenter
     }
     GlyphField {
+        surface: "settings"
         anchors.fill: parent
         source: still
         active: still.visible

@@ -6,6 +6,7 @@ import Quickshell.Services.Mpris
 import qs
 import qs.modules.common
 import qs.modules.common.glyph
+import qs.modules.common.widgets
 import qs.services
 import qs.modules.nihil.style
 
@@ -102,15 +103,15 @@ FocusScope {
             height: width
             y: root.narrow ? 0 : Math.round((parent.height - height) / 2)
             radius: root.narrow ? NihilStyle.radiusSmall : NihilStyle.radiusCard
-            color: artImage.status === Image.Ready ? "transparent" : NihilStyle.fillHover
+            color: artImage.painted ? "transparent" : NihilStyle.fillHover
             NIcon {
                 anchors.centerIn: parent
-                visible: artImage.status !== Image.Ready
+                visible: !artImage.painted
                 text: "music"
                 size: Math.round(cover.width * 0.32)
                 color: NihilStyle.textTertiary
             }
-            Image {
+            StyledImage {
                 id: artImage
                 anchors.fill: parent
                 source: root.art
@@ -121,9 +122,10 @@ FocusScope {
             }
             // It has no edge toward the words: it comes apart over the sheet.
             GlyphDissolve {
+                surface: "artwork"
                 anchors.fill: parent
                 source: artImage
-                visible: artImage.status === Image.Ready
+                visible: artImage.painted
                 radius: cover.radius
                 way: 0
                 start: root.narrow ? 0.62 : 0.5
@@ -131,9 +133,10 @@ FocusScope {
                 pitch: NihilStyle.s(root.narrow ? 3 : 5)
             }
             GlyphField {
+                surface: "artwork"
                 anchors.fill: parent
                 source: artImage
-                active: artImage.status === Image.Ready
+                active: artImage.painted
                 radius: cover.radius
                 tint: NihilStyle.accent
             }

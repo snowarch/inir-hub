@@ -53,6 +53,7 @@ Item {
             }
         }
         GlyphDissolve {
+            surface: "settings"
             id: leaving
             anchors.fill: desk
             source: desk
