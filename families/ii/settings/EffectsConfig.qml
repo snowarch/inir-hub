@@ -232,11 +232,11 @@ ContentPage {
                 buttonIcon: "grain"
                 text: Translation.tr("Glyphs under the pointer")
                 description: Translation.tr("Pictures and covers come apart into glyphs where you point.")
-                checked: Config.options?.appearance?.imageDust ?? true
+                checked: Config.options?.appearance?.imageDust ?? false
                 onCheckedChanged: Config.setNestedValue("appearance.imageDust", checked)
             }
             ContentSubsection {
-                visible: Config.options?.appearance?.imageDust ?? true
+                visible: Config.options?.appearance?.imageDust ?? false
                 title: Translation.tr("Made of")
                 GlyphHandPicker {
                     setting: "appearance.glyph.hand"
@@ -245,7 +245,7 @@ ContentPage {
                 }
             }
             ConfigSpinBox {
-                visible: Config.options?.appearance?.imageDust ?? true
+                visible: Config.options?.appearance?.imageDust ?? false
                 setting: "appearance.glyph.reach"
                 icon: "open_in_full"
                 text: Translation.tr("Reach") + " (%)"
