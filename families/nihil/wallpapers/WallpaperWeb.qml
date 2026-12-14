@@ -7,7 +7,8 @@ import qs.modules.common
 import qs.modules.nihil.style
 import qs.modules.nihil.state
 
-// The web beside the folder: Wallhaven's pictures or live wallpapers, found by words or, with none, the month's best.
+// The web beside the folder: pictures (Wallhaven, Commons, Konachan, yande.re) or live wallpapers (MotionBGs, MoeWalls,
+// LiveWallpapers4Free), found by words or, with none, each catalog's best or newest.
 // Only what anyone can have on screen shows (Wallhaven.safeImages). The field keeps the keys: the arrows mark, Enter or a
 // double click brings the marked one into the wallpapers folder and wears it, Tab and Shift+Tab change the source, and
 // Esc folds the web away. Near the end of what came, the next page comes.
@@ -23,13 +24,22 @@ FocusScope {
     signal closed()
     signal worn()
 
-    readonly property var sources: [
-        { value: "wallhaven", label: "Wallhaven" },
-        { value: "motionbgs", label: Translation.tr("Live") }
+    // Two kinds, each with its catalogs: the kind is the first choice, the catalog the second.
+    readonly property var kinds: [
+        { value: "pictures", label: Translation.tr("Pictures") },
+        { value: "live", label: Translation.tr("Live") }
     ]
+    readonly property var pictureSources: Wallhaven.pictureProviderIds.map(id => ({ value: id, label: Wallhaven.providerName(id) }))
+    readonly property var liveSources: Wallhaven.liveProviderIds.map(id => ({ value: id, label: Wallhaven.providerName(id) }))
+    readonly property var sources: root.pictureSources.concat(root.liveSources)
     property string provider: "wallhaven"
+    property string lastPictures: "wallhaven"
+    property string lastLive: "motionbgs"
     property string query: ""
-    readonly property bool live: root.provider === "motionbgs"
+    readonly property bool live: Wallhaven.isLive(root.provider)
+    function pickKind(kind: string): void {
+        root.provider = kind === "live" ? root.lastLive : root.lastPictures
+    }
     readonly property var responses: (Wallhaven.responses ?? []).filter(response => response && response.provider === root.provider)
     readonly property var images: Wallhaven.safeImages(root.provider, false)
     readonly property int page: root.responses.reduce((top, response) => Math.max(top, Number(response.page) || 1), 0)
@@ -60,10 +70,10 @@ FocusScope {
     function search(page: int, replace: bool): void {
         if (!root.open || !Network.online)
             return
-        const live = root.provider === "motionbgs"
+        const live = root.live
         const words = root.query.trim()
         const tags = words.length === 0 ? [] : live ? [words] : words.split(/\s+/)
-        const asked = live ? tags : tags.concat(Wallhaven.wallhavenExclusions)
+        const asked = root.provider === "wallhaven" ? tags.concat(Wallhaven.wallhavenExclusions) : tags
         if (replace) {
             Wallhaven.beginSearch()
             root.marked = 0
@@ -103,13 +113,25 @@ FocusScope {
     }
     function focusField(): void { field.resume() }
 
-    function begin(): void {
-        root.query = root.seed
-        root.search(1, true)
+    // A source someone asked for by name (`inir wallpaperSelector browse moewalls rain`), with its search.
+    property string ask: ""
+    function browse(id: string, text: string): void {
+        root.query = text
+        if (id.length > 0 && id !== root.provider)
+            root.provider = id
+        else
+            root.search(1, true)
         field.resume()
+    }
+    function begin(): void {
+        root.browse(root.ask, root.seed)
         arrive.restart()
     }
-    onProviderChanged: root.search(1, true)
+    onProviderChanged: {
+        if (root.live) root.lastLive = root.provider
+        else root.lastPictures = root.provider
+        root.search(1, true)
+    }
     onOpenChanged: {
         if (root.open)
             root.begin()
@@ -164,11 +186,11 @@ FocusScope {
         NSegmented {
             width: top.width - fold.width - top.spacing
             height: NihilStyle.s(34)
-            options: root.sources
-            current: root.provider
-            accessibleName: Translation.tr("Source")
+            options: root.kinds
+            current: root.live ? "live" : "pictures"
+            accessibleName: Translation.tr("Kind")
             onPicked: value => {
-                root.provider = value
+                root.pickKind(String(value))
                 field.resume()
             }
         }
@@ -182,15 +204,29 @@ FocusScope {
         }
     }
 
+    NSegmented {
+        id: catalog
+        y: top.height + NihilStyle.s(6)
+        width: root.width
+        height: NihilStyle.s(30)
+        options: root.live ? root.liveSources : root.pictureSources
+        current: root.provider
+        accessibleName: Translation.tr("Source")
+        onPicked: value => {
+            root.provider = String(value)
+            field.resume()
+        }
+    }
+
     NField {
         id: field
-        y: top.height + NihilStyle.s(6)
+        y: catalog.y + catalog.height + NihilStyle.s(6)
         width: root.width
         height: NihilStyle.s(40)
         glyph: "travel_explore"
         value: root.query
         clearable: true
-        placeholder: root.live ? Translation.tr("Search live wallpapers") : Translation.tr("Search %1").arg("Wallhaven")
+        placeholder: Translation.tr("Search %1").arg(Wallhaven.providerName(root.provider))
         onEdited: text => {
             NihilState.keysChose()
             root.query = text

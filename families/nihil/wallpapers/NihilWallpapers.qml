@@ -150,6 +150,7 @@ FocusScope {
         Wallpapers.checkPlaces()
         Wallpapers.scanFolders()
         root.settle()
+        root.takeRequest()
     }
     onFolderPathChanged: {
         if (!root.open)
@@ -224,10 +225,35 @@ FocusScope {
             return
         }
         web.seed = root.pathMode ? "" : root.query.trim()
+        web.ask = ""
         if (shown) root.clearPreview()
         root.webShown = shown
         if (!shown)
             search.take()
+    }
+    // `inir wallpaperSelector browse <source> <search>` opens the web beside the folder on that source.
+    function takeRequest(): void {
+        const requested = GlobalStates.wallpaperSelectorSource
+        if (requested.length === 0 || !root.webOffered)
+            return
+        const id = requested === "live" ? "motionbgs" : requested
+        if (!Wallhaven.wallpaperProviderIds.includes(id))
+            return
+        const text = GlobalStates.wallpaperSelectorQuery
+        GlobalStates.wallpaperSelectorSource = ""
+        GlobalStates.wallpaperSelectorQuery = ""
+        root.placesShown = false
+        root.clearPreview()
+        web.ask = id
+        web.seed = text
+        if (root.webShown && web.item)
+            web.item.browse(id, text)
+        root.webShown = true
+    }
+    Connections {
+        target: GlobalStates
+        enabled: root.open
+        function onWallpaperSelectorSourceChanged() { root.takeRequest() }
     }
     function showPlaces(shown: bool): void {
         root.placesShown = shown
@@ -585,6 +611,7 @@ FocusScope {
         id: web
 
         property string seed: ""
+        property string ask: ""
 
         x: sheet.x + sheet.width + NihilStyle.s(14)
         y: sheet.y
@@ -597,6 +624,7 @@ FocusScope {
             screen: root.screen
             dark: root.dark
             seed: web.seed
+            ask: web.ask
             onClosed: root.showWeb(false)
             onWorn: root.close()
         }
