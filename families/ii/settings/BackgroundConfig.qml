@@ -1250,6 +1250,28 @@ ContentPage {
                     onEditingFinished: Config.setNestedValue("wallpapers.directory", text)
                 }
             }
+
+            // The catalogs the wallpaper picker lists beside the folders (`wallhaven.sources`); live ones are videos.
+            ContentSubsection {
+                visible: Config.options?.wallhaven?.enable ?? true
+                title: Translation.tr("Online sources")
+                tooltip: Translation.tr("The picker lists only these. Live ones are videos.")
+
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Repeater {
+                        model: Wallhaven.wallpaperProviderIds
+                        FilterChip {
+                            required property string modelData
+                            text: Wallhaven.providerName(modelData)
+                            chipIcon: Wallhaven.isLive(modelData) ? "motion_photos_on" : "image"
+                            selected: Wallhaven.pickedProviderIds.includes(modelData)
+                            onClicked: Wallhaven.setPicked(modelData, !selected)
+                        }
+                    }
+                }
+            }
         }
     }
         }
