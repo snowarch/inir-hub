@@ -4,7 +4,7 @@
     "name": "Prism",
     "summary": "iRiS in Prism's language: smoked near-black, white solids and the spectrum",
     "icon": "flare",
-    "version": "1.1.2",
+    "version": "1.1.3",
     "families": ["iris"],
     "provides": "modules/prism",
     "parts": {

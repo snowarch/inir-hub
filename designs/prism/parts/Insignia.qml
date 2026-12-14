@@ -1,56 +1,67 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
 import qs.modules.iris.style
+import qs.modules.iris.components
 
-// Four optical tiles: a recognisable app grid, cut from Prism's one spectrum.
-// The narrow lit facet gives each tile depth at Dock size, without a surrounding badge or a moving effect.
+// The Applications constellation wears the same eclipse light as Settings,
+// with the compact relief of an optical mark rather than an editorial illustration.
 Item {
     id: root
     property Item host: null
-    readonly property bool mono: !!root.host && !Qt.colorEqual(root.host.color, IrisStyle.accent)
-    property color ink: !root.host || Qt.colorEqual(root.host.color, IrisStyle.accent) ? IrisStyle.text : root.host.color
-    readonly property var stops: IrisStyle.prismStops
-    readonly property var bands: [1, 3, 0, 5]
-    readonly property real side: Math.round(Math.min(width, height) * 0.84)
-    readonly property real gap: Math.max(2, Math.round(root.side * 0.12))
-    function tone(index: int): color { return root.mono ? root.ink : root.stops[root.bands[index]] }
+    readonly property bool mono: !root.host || !Qt.colorEqual(root.host.color, IrisStyle.accent)
+    property color ink: root.host ? root.host.color : IrisStyle.text
+    readonly property real side: Math.min(width, height)
+    readonly property bool lit: root.visible && !root.mono && root.side >= 20
     Accessible.ignored: true
 
-    Grid {
-        anchors.centerIn: parent
-        columns: 2
-        spacing: root.gap
-        Repeater {
-            model: 4
-            delegate: Rectangle {
-                id: tile
-                required property int index
-                width: Math.floor((root.side - root.gap) / 2)
-                height: width
-                radius: Math.max(1, Math.round(width * 0.24))
-                readonly property color tone: root.tone(index)
-                gradient: Gradient {
-                    GradientStop { position: 0; color: root.mono ? tile.tone : Qt.lighter(tile.tone, 1.28) }
-                    GradientStop { position: 0.46; color: tile.tone }
-                    GradientStop { position: 1; color: root.mono ? tile.tone : Qt.darker(tile.tone, 1.28) }
-                }
-                Shape {
-                    anchors.fill: parent
-                    visible: !root.mono
-                    preferredRendererType: Shape.CurveRenderer
-                    ShapePath {
-                        strokeWidth: -1
-                        fillColor: Qt.lighter(tile.tone, 1.5)
-                        startX: tile.radius; startY: 1
-                        PathLine { x: tile.width - tile.radius; y: 1 }
-                        PathQuad { x: tile.width - 1; y: tile.radius; controlX: tile.width - 1; controlY: 1 }
-                        PathLine { x: tile.radius; y: tile.height * 0.52 }
-                        PathLine { x: 1; y: tile.height * 0.52 }
-                        PathLine { x: 1; y: tile.radius }
-                        PathQuad { x: tile.radius; y: 1; controlX: 1; controlY: 1 }
-                    }
+    component Constellation: Item {
+        id: face
+        Shape {
+            width: 100
+            height: 100
+            anchors.centerIn: parent
+            scale: Math.min(face.width, face.height) / 100
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeWidth: -1
+                fillColor: root.ink
+                PathSvg {
+                    path: "M 38 50 A 12 12 0 1 0 62 50 A 12 12 0 1 0 38 50 Z"
+                        + " M 40 21 A 10 10 0 1 0 60 21 A 10 10 0 1 0 40 21 Z"
+                        + " M 65.11 35.5 A 10 10 0 1 0 85.11 35.5 A 10 10 0 1 0 65.11 35.5 Z"
+                        + " M 65.11 64.5 A 10 10 0 1 0 85.11 64.5 A 10 10 0 1 0 65.11 64.5 Z"
+                        + " M 40 79 A 10 10 0 1 0 60 79 A 10 10 0 1 0 40 79 Z"
+                        + " M 14.89 64.5 A 10 10 0 1 0 34.89 64.5 A 10 10 0 1 0 14.89 64.5 Z"
+                        + " M 14.89 35.5 A 10 10 0 1 0 34.89 35.5 A 10 10 0 1 0 14.89 35.5 Z"
                 }
             }
         }
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: root.lit
+        sourceComponent: IrisLight {
+            id: light
+            // A Hub update may reach an older shell before its glyph renderer.
+            Component.onCompleted: if ("compact" in light) light.compact = true
+            surface: "lights"
+            centre: Qt.point(0.5, 0.5)
+            reach: 1.08
+            apart: 0.82
+            way: -38
+            seed: 0.27
+            // Follow the icon's pointer with the native IrisLight wake; the dock owns clicks.
+            // GlyphField gates the effect and releases its texture when the hand settles.
+            tracker: root.host ?? root
+            art: Component { Constellation {} }
+        }
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: root.visible && !root.lit
+        sourceComponent: Constellation {}
     }
 }
