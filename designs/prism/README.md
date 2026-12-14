@@ -11,6 +11,6 @@ wallpaper. At rest the Island shows the hour over a short line of the spectrum, 
   wallpaper stay yours; your accent still marks where you are.
 - Surfaces › Material keeps Prism’s original neutrals as the default. Choose another material to use its solved surface
   colours and reading inks without taking off Prism. This choice is separate from your iRiS material.
-- The Applications mark uses a compact constellation in the same native eclipse light as Prism Settings. Its tinted shadow, bright rim and optional fine scatter follow the current palette; small and monochrome marks retain their vector ink. The shared Glyph pointer wake answers movement over the mark and settles at rest; the dock keeps its own actions.
+- The Applications mark is a compact grid of four optical tiles, with faceted light from the same Prism spectrum. It stays still and legible at Dock size.
 - A widget you gave a design of its own keeps it. Taking Prism off gives every widget your own design back.
 - Remove it with `inir hub remove prism`: iRiS shows its own look again, and your settings are untouched.
