@@ -119,6 +119,18 @@
     "taskbarSorting": true
   },
   "settings": {
+    "loginClock": {
+      "key": "waffles.lock.clock"
+    },
+    "loginBlur": {
+      "key": "waffles.lock.blur"
+    },
+    "loginDim": {
+      "key": "waffles.lock.dim"
+    },
+    "loginFontScale": {
+      "key": "waffles.theming.font.scale"
+    },
     "wallpaper": {
       "key": "waffles.background"
     },

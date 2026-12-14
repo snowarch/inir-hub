@@ -125,6 +125,21 @@
     "irisPolkit"
   ],
   "settings": {
+    "loginType": {
+      "key": "iris.lock.type"
+    },
+    "loginScene": {
+      "key": "iris.lock.scene"
+    },
+    "loginSession": {
+      "key": "iris.lock.blocks.session"
+    },
+    "loginNumbersFont": {
+      "key": "iris.appearance.numbersFontFamily"
+    },
+    "loginTitleFont": {
+      "key": "iris.appearance.titleFontFamily"
+    },
     "edgeMusic": {
       "key": "iris.surround.music",
       "when": "iris.surround.enable",
