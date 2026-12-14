@@ -39,8 +39,13 @@ Item {
         wallhaven: { id: "wallhaven", label: "Wallhaven", glyph: "travel_explore", web: true },
         konachan: { id: "konachan", label: "Konachan", glyph: "landscape", web: true },
         yandere: { id: "yandere", label: "yande.re", glyph: "photo_library", web: true },
-        live: { id: "live", label: Translation.tr("Live"), glyph: "motion_photos_on", web: true }
+        commons: { id: "commons", label: "Commons", glyph: "public", web: true },
+        live: { id: "live", label: Translation.tr("Live"), glyph: "motion_photos_on", web: true },
+        moewalls: { id: "moewalls", label: "MoeWalls", glyph: "animation", web: true },
+        lw4f: { id: "lw4f", label: "LiveWallpapers4Free", glyph: "animation", web: true }
     })
+    // Every live catalog (MotionBGs as "live", MoeWalls, LiveWallpapers4Free) searches and applies the same way.
+    readonly property bool liveSource: Wallhaven.isLive(root.provider)
     readonly property var onlineSources: !root.onlineEnabled ? []
         : Array.from(root.options?.sources ?? ["wallhaven", "live"]).map(id => root.sourceCatalog[String(id)]).filter(Boolean)
     readonly property var sources: [
@@ -301,7 +306,7 @@ Item {
         const offered = root.orderChoices.map(entry => entry.value)
         return offered.includes(wanted) ? wanted : (offered[0] ?? "top")
     }
-    readonly property var orderChoices: root.provider === "motionbgs" ? []
+    readonly property var orderChoices: root.liveSource ? []
         : root.provider === "wallhaven"
         ? [{ value: "top", label: Translation.tr("Top rated"), glyph: "trending_up" }, { value: "hot", label: Translation.tr("Trending"), glyph: "local_fire_department" },
             { value: "newest", label: Translation.tr("Newest"), glyph: "schedule" }, { value: "views", label: Translation.tr("Most viewed"), glyph: "visibility" },
@@ -367,7 +372,7 @@ Item {
     readonly property bool narrowed: root.series !== null || root.pivotLabel.length > 0 || root.query.length > 0 || root.colour.length > 0
         || ((root.discoveries[root.discovery] ?? root.discoveries[0])?.tags ?? []).length > 0
     readonly property bool topNarrowed: root.provider === "wallhaven" && root.narrowed
-    readonly property bool ranged: root.online && root.onlineOrder === "top" && root.provider !== "motionbgs" && !root.topNarrowed
+    readonly property bool ranged: root.online && root.onlineOrder === "top" && !root.liveSource && !root.topNarrowed
     readonly property bool filtersShaped: root.provider === "wallhaven" || root.provider === "konachan" || root.provider === "yandere"
     readonly property int filtersOn: (root.ratio !== "screen" ? 1 : 0) + (root.colour.length > 0 ? 1 : 0)
     function setOrder(value: string): void {
@@ -440,7 +445,7 @@ Item {
         { label: Translation.tr("Sakura"), tags: ["tag:sakura"] },
         { label: Translation.tr("Night"), tags: ["tag:night"] }
     ]
-    readonly property var discoveries: root.source === "live" ? root.liveDiscoveries
+    readonly property var discoveries: root.liveSource ? root.liveDiscoveries
         : root.source === "wallhaven" ? root.wallhavenDiscoveries
         : root.source === "yandere" ? root.yandereDiscoveries
         : root.source === "konachan" ? root.konachanDiscoveries : []
@@ -477,7 +482,7 @@ Item {
         const romaji = root.seriesLabel({ title: anime.titleRomaji ?? "" })
         const slug = english.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
         const booru = root.source === "konachan" || root.source === "yandere"
-        const queries = root.source === "live"
+        const queries = root.liveSource
             ? [["tag:" + slug], [english], [romaji]]
             : booru ? [[slug.replace(/-/g, "_")], [romaji.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "")]]
             : [[english], [romaji]]
@@ -512,7 +517,7 @@ Item {
     }
     function searchTag(tag: string): void {
         if (!root.online) return
-        root.pivot("#" + tag, root.provider === "motionbgs" ? [tag] : [root.provider === "wallhaven" ? tag : tag.replace(/\s+/g, "_")])
+        root.pivot("#" + tag, root.liveSource ? [tag] : [root.provider === "wallhaven" ? tag : tag.replace(/\s+/g, "_")])
     }
     function searchUploader(name: string): void { if (root.provider === "wallhaven" && name) root.pivot("@" + name, ["@" + name]) }
     function similar(entry: var): void {
@@ -543,7 +548,7 @@ Item {
     function searchOnline(page: int, replace: bool): void {
         if (!root.online || !Network.online) return
         const option = root.discoveries[root.discovery] ?? root.discoveries[0] ?? { tags: [], category: "111" }
-        const live = root.provider === "motionbgs"
+        const live = root.liveSource
         const booru = root.provider === "konachan" || root.provider === "yandere"
         const tags = root.series !== null ? (root.seriesQueries[root.seriesAttempt] ?? [])
             : root.pivotLabel.length > 0 ? root.pivotTags
@@ -833,7 +838,7 @@ Item {
         return out
     }
     function providerName(id: string): string {
-        return id === "motionbgs" ? "MotionBGs" : (root.sourceCatalog[id]?.label ?? id)
+        return Wallhaven.isLive(id) ? Wallhaven.providerName(id) : (root.sourceCatalog[id]?.label ?? id)
     }
     readonly property var categoryNames: ({ general: Translation.tr("General"), anime: Translation.tr("Anime"), people: Translation.tr("People") })
     function titleOf(entry: var): string {

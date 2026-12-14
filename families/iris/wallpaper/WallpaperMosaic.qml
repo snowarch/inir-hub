@@ -72,6 +72,8 @@ Flickable {
                 id: sources
                 Layout.preferredHeight: Math.round(36 * root.d)
                 Layout.preferredWidth: Math.max(Math.round(84 * root.d) * options.length + 2 * inset, fitWidth)
+                // Many sources share the row instead of pushing the tools and Apply past the edge.
+                Layout.maximumWidth: column.width
                 accessibleName: Translation.tr("Source")
                 options: root.engine.sources.map(entry => ({ value: entry.id, label: entry.label }))
                 current: root.engine.source
