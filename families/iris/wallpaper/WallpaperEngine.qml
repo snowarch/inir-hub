@@ -732,7 +732,7 @@ Item {
         id: previewDelay
         // Keep navigation and thumbnail feedback immediate; only a settled
         // selection should start a desktop transition/decode.
-        interval: Wallpapers.pickerPreviewDelay
+        interval: Wallpapers.pickerDelayFor(String(root.selected?.path ?? ""))
         onTriggered: {
             if (!root.open || root.committing) return
             if (!root.previewEligible) { Wallpapers.cancelWallpaperPreview(); return }

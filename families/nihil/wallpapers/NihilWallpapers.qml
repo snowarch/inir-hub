@@ -101,7 +101,7 @@ FocusScope {
 
     Timer {
         id: previewDelay
-        interval: Wallpapers.pickerPreviewDelay
+        interval: Wallpapers.pickerDelayFor(path)
         property string path: ""
         onTriggered: {
             if (!root.open || !root.livePreview || root.landing || root.marked !== path || !root.shownFiles.includes(path)
