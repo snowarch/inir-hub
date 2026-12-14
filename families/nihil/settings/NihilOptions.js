@@ -516,6 +516,14 @@ var pages = [
                 system("background.parallax.enable", "Parallax", "switch", false, { when: "background.fillMode=fill", note: "It drifts a little as you change workspace" }),
                 system("background.multiMonitor.enable", "A wallpaper per screen", "switch", false, { when: "#screens" })
             ] },
+            { title: "From the web", rows: [
+                system("wallhaven.enable", "Wallpapers from the web", "switch", true, { keywords: ["online", "download", "live", "wallhaven"] }),
+                system("wallhaven.sources", "Sources", "pieces", ["wallhaven", "live"], { when: "wallhaven.enable",
+                    note: "The catalogs beside your wallpapers. Live ones are videos.",
+                    options: [["wallhaven", "Wallhaven"], ["commons", "Wikimedia Commons"], ["konachan", "Konachan"], ["yandere", "yande.re"],
+                              ["live", "MotionBGs"], ["moewalls", "MoeWalls"], ["lw4f", "LiveWallpapers4Free"]],
+                    keywords: ["online", "provider", "catalog", "motionbgs", "moewalls", "livewallpapers4free", "commons", "konachan", "yandere", "live"] })
+            ] },
             { title: "Shuffle", rows: [
                 system("background.autoWallpaper.enable", "Shuffle wallpapers", "switch", false),
                 system("background.autoWallpaper.intervalMinutes", "Every", "level", 30, { from: 1, to: 240, step: 1, unit: "min", when: "background.autoWallpaper.enable" }),

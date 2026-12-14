@@ -24,13 +24,18 @@ FocusScope {
     signal closed()
     signal worn()
 
-    // Two kinds, each with its catalogs: the kind is the first choice, the catalog the second.
+    // Two kinds, each with the catalogs picked in Settings (`wallhaven.sources`, plus one `browse` asked for): the kind
+    // is the first choice, the catalog the second. A kind with no catalog leaves; a kind of one shows no catalog row.
+    function offered(ids: var): var {
+        return ids.filter(id => Wallhaven.pickedProviderIds.includes(id) || id === root.provider)
+            .map(id => ({ value: id, label: Wallhaven.providerName(id) }))
+    }
+    readonly property var pictureSources: root.offered(Wallhaven.pictureProviderIds)
+    readonly property var liveSources: root.offered(Wallhaven.liveProviderIds)
     readonly property var kinds: [
-        { value: "pictures", label: Translation.tr("Pictures") },
-        { value: "live", label: Translation.tr("Live") }
-    ]
-    readonly property var pictureSources: Wallhaven.pictureProviderIds.map(id => ({ value: id, label: Wallhaven.providerName(id) }))
-    readonly property var liveSources: Wallhaven.liveProviderIds.map(id => ({ value: id, label: Wallhaven.providerName(id) }))
+        { value: "pictures", label: Translation.tr("Pictures"), count: root.pictureSources.length },
+        { value: "live", label: Translation.tr("Live"), count: root.liveSources.length }
+    ].filter(kind => kind.count > 0)
     readonly property var sources: root.pictureSources.concat(root.liveSources)
     property string provider: "wallhaven"
     property string lastPictures: "wallhaven"
@@ -38,7 +43,9 @@ FocusScope {
     property string query: ""
     readonly property bool live: Wallhaven.isLive(root.provider)
     function pickKind(kind: string): void {
-        root.provider = kind === "live" ? root.lastLive : root.lastPictures
+        const list = kind === "live" ? root.liveSources : root.pictureSources
+        const last = kind === "live" ? root.lastLive : root.lastPictures
+        root.provider = list.some(source => source.value === last) ? last : (list[0]?.value ?? root.provider)
     }
     readonly property var responses: (Wallhaven.responses ?? []).filter(response => response && response.provider === root.provider)
     readonly property var images: Wallhaven.safeImages(root.provider, false)
@@ -124,7 +131,8 @@ FocusScope {
         field.resume()
     }
     function begin(): void {
-        root.browse(root.ask, root.seed)
+        const picked = Wallhaven.pickedProviderIds
+        root.browse(root.ask.length > 0 ? root.ask : (picked.includes(root.provider) ? root.provider : (picked[0] ?? root.provider)), root.seed)
         arrive.restart()
     }
     onProviderChanged: {
@@ -208,7 +216,8 @@ FocusScope {
         id: catalog
         y: top.height + NihilStyle.s(6)
         width: root.width
-        height: NihilStyle.s(30)
+        height: visible ? NihilStyle.s(30) : -NihilStyle.s(6)
+        visible: options.length > 1
         options: root.live ? root.liveSources : root.pictureSources
         current: root.provider
         accessibleName: Translation.tr("Source")
