@@ -429,11 +429,11 @@ Item {
                             pose: root.searchText.length > 0 ? "fisheye-inspect" : "box-hideout"
                         }
 
-                        LLight {
+                        LEmptyIcon {
                             visible: !emptyMascot.active
                             Layout.alignment: Qt.AlignHCenter
-                            implicitWidth: Lattice.s(150)
-                            implicitHeight: Lattice.s(104)
+                            Layout.preferredWidth: Lattice.s(150)
+                            Layout.preferredHeight: Lattice.s(illustrated ? 104 : 44)
                             icon: root.searchText.length > 0 ? "search" : "copy"
                         }
 

@@ -5,6 +5,27 @@ import qs.modules.common.functions
 // NiHiL's tokens under the names shared surfaces read (the base's FamilyStyle), so a surface no family draws for itself,
 // and a widget without a face of its own, still wears the sheet: black glass, one light, no bounce.
 QtObject {
+    // Opaque counterparts of the sheet, raised panels and their ink. The
+    // shared app exporter derives hover, selection and toolkit roles from them.
+    readonly property var appPalette: NihilStyle.opt("materialForApps", true) ? ({
+        colLayer0Base: NihilStyle.glassBase,
+        colLayer1Base: NihilStyle.surface,
+        colLayer2Base: ColorUtils.mix(NihilStyle.surface, NihilStyle.text, 0.96),
+        colLayer3Base: ColorUtils.mix(NihilStyle.surface, NihilStyle.text, 0.92),
+        colLayer4Base: ColorUtils.mix(NihilStyle.surface, NihilStyle.text, 0.88),
+        colOnLayer0: NihilStyle.text,
+        colOnLayer1: NihilStyle.text,
+        colOnLayer2: NihilStyle.text,
+        colOnLayer3: NihilStyle.text,
+        colOnLayer4: NihilStyle.text,
+        colOutline: Qt.alpha(NihilStyle.text, 0.42),
+        colOutlineVariant: NihilStyle.border,
+        colPrimary: NihilStyle.accent,
+        colOnPrimary: NihilStyle.accentText,
+        colPrimaryContainer: ColorUtils.mix(NihilStyle.surface, NihilStyle.accent, 0.78),
+        colOnPrimaryContainer: NihilStyle.text
+    }) : null
+
     readonly property bool light: !NihilStyle.dark
     readonly property bool glassy: true
     readonly property bool motionEnabled: NihilStyle.ms(100) > 0

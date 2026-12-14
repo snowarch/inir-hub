@@ -98,7 +98,7 @@ Item {
             color: "transparent"
             Row {
                 Repeater {
-                    model: glass.material === 2 ? Math.ceil(pane.width / NihilStyle.s(13)) : 0
+                    model: glass.material === 2 ? Math.max(0, Math.ceil(pane.width / NihilStyle.s(13))) : 0
                     Rectangle {
                         width: NihilStyle.s(13)
                         height: pane.height

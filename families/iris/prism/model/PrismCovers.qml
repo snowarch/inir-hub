@@ -33,7 +33,7 @@ Singleton {
         "iris.appearance.theme.melt": "join", "iris.appearance.theme.moveTime": "tune",
         "iris.appearance.theme.openTime": "open_in_full", "iris.appearance.theme.pieceShape": "category",
         "iris.appearance.theme.press": "touch_app", "iris.appearance.theme.shadow": "shadow",
-        "iris.appearance.theme.shape": "rounded_corner", "iris.appearance.theme.surface": "layers",
+        "iris.appearance.theme.shape": "rounded_corner", "iris.appearance.theme.surface": "layers", "iris.appearance.theme.designSurface": "layers",
         "iris.appearance.theme.text": "format_size", "iris.appearance.theme.weight": "format_bold",
         "iris.bar.autoHide": "visibility", "iris.bar.auxiliary": "apps", "iris.bar.clockAccent": "format_color_fill",
         "iris.bar.clockScale": "text_fields", "iris.bar.clockStyle": "schedule", "iris.bar.composition": "view_week",

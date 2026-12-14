@@ -17,6 +17,9 @@ JsonObject {
         // "smoke", "frost", "fluted" or "prism".
         property string material: "smoke"
         property real wallpaperFrost: 0.16
+        property bool illustratedEmptyStates: false
+        property bool materialForApps: true
+        property bool livePreview: true
         // Width of each rib of fluted glass.
         property int ribWidth: 14
         property real glass: 0.62
@@ -306,6 +309,9 @@ JsonObject {
     }
     property JsonObject lock: JsonObject {
         property bool blur: true
+        property int blurRadius: 64
+        property real dim: 0.26
+        property bool showDate: true
         property bool showBattery: true
     }
     property JsonObject osd: JsonObject {

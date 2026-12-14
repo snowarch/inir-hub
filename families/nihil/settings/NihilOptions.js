@@ -131,6 +131,7 @@ var pages = [
                 level("motion.speed", "Animation length", 0.25, 3, 0.05, "times", "Under one is faster")
             ] },
             { title: "Glyph effect", rows: [
+                toggle("look.illustratedEmptyStates", "Illustrated empty states"),
                 system("appearance.imageDust", "Glyphs under the pointer", "switch", false, { note: "Pictures and covers come apart into glyphs where you point." }),
                 when(drawn("hand", system("appearance.glyph.hand", "Made of", "choice", "auto", { options: [["auto", "Automatic"], ["type", "Letters"], ["dash", "Dashes"], ["coin", "Discs"], ["tile", "Tiles"], ["dust", "Dust"]] })), "appearance.imageDust"),
                 when(system("appearance.glyph.reach", "Reach", "level", 1, { from: 0.4, to: 1.6, step: 0.1, unit: "times" }), "appearance.imageDust")
@@ -350,10 +351,6 @@ var pages = [
                 choice("notifications.position", "Position", corners),
                 level("notifications.maxVisible", "Shown at once", 1, 8, 1)
             ] },
-            { title: "Lock screen", rows: [
-                toggle("lock.blur", "Blur the wallpaper"),
-                toggle("lock.showBattery", "Show the battery")
-            ] },
             { title: "Windows asking for attention", rows: [
                 choice("attention.mode", "When one asks", [["show", "Notify"], ["focus", "Go to it"], ["hide", "Ignore it"]]),
                 when(toggle("attention.favoritesNotify", "Notify only for pinned apps"), "nihil.attention.mode=show")
@@ -453,6 +450,29 @@ var pages = [
     {
         id: "power", summary: "Battery, sleep, lock and game mode", title: "Power and lock", glyph: "power",
         sections: [
+            { title: "Login screen", rows: [
+                system("lock.loginScreen", "Login screen", "choice", "auto", {
+                    options: [["auto", "Automatic"], ["classic", "Classic"], ["iris", "iRiS"], ["waffle", "Waffle"]],
+                    keywords: ["SDDM", "greeter", "login", "boot"],
+                    note: "Where you sign in after starting the computer. Automatic wears the look of the family you use."
+                }),
+                system("lock.loginStyle", "Login style", "choice", "lens", {
+                    options: [["cover", "Cover"], ["frame", "Frame"], ["lens", "Lens"]],
+                    when: "lock.loginScreen=iris", keywords: ["SDDM", "greeter"]
+                })
+            ] },
+            { title: "Lock screen", rows: [
+                system("lock.launchOnStartup", "Lock when the session starts", "switch", false),
+                system("lock.security.requirePasswordToPower", "Require password to power off/restart", "switch", false),
+                system("lock.security.unlockKeyring", "Unlock the keyring", "switch", true, { note: "Your password also opens the keyring" }),
+                system("lock.useHyprlock", "Lock with Hyprlock", "switch", false),
+                when(toggle("lock.blur", "Blur the wallpaper"), "!lock.useHyprlock"),
+                when(level("lock.blurRadius", "Blur radius", 4, 96, 2, "px"), "!lock.useHyprlock & nihil.lock.blur"),
+                when(level("lock.dim", "Dim wallpaper", 0, 1, 0.01, "percent"), "!lock.useHyprlock"),
+                when(toggle("lock.showDate", "Show date"), "!lock.useHyprlock"),
+                when(toggle("lock.showBattery", "Show the battery"), "!lock.useHyprlock"),
+                system("lock.enableAnimation", "Play live wallpapers on the lock screen", "switch", false, { when: "!lock.useHyprlock" })
+            ] },
             { title: "Battery", rows: [
                 system("battery.low", "Low battery", "level", 20, { from: 5, to: 50, step: 5, unit: "share" }),
                 system("battery.critical", "Critical battery", "level", 5, { from: 1, to: 20, step: 1, unit: "share" }),
@@ -473,12 +493,6 @@ var pages = [
                 system("idle.onBattery.lockTimeout", "On battery, lock after", "choice", 300, { options: idleTimes, when: "idle.onBattery.enable" }),
                 system("idle.onBattery.suspendTimeout", "On battery, suspend after", "choice", 600, { options: idleTimes, when: "idle.onBattery.enable" })
             ] },
-            { title: "Lock", rows: [
-                system("lock.launchOnStartup", "Lock when the session starts", "switch", false),
-                system("lock.security.unlockKeyring", "Unlock the keyring", "switch", true, { note: "Your password also opens the keyring" }),
-                system("lock.enableAnimation", "Play live wallpapers on the lock screen", "switch", false),
-                system("lock.useHyprlock", "Lock with Hyprlock", "switch", false)
-            ] },
             { title: "Game mode", rows: [
                 system("gameMode.autoDetect", "Turn on for fullscreen apps", "switch", true),
                 system("gameMode.disableAnimations", "Stop shell animations", "switch", false),
@@ -495,6 +509,7 @@ var pages = [
         sections: [
             { title: "Wallpaper", rows: [
                 action("wallpapers", "Choose a wallpaper", "", "Open"),
+                toggle("look.livePreview", "Preview on the desktop"),
                 action("nextWallpaper", "Next wallpaper", "From the same folder", "Next"),
                 system("wallpapers.directory", "Wallpapers folder", "text", "", { placeholder: "~/Pictures/Wallpapers" }),
                 system("background.fillMode", "Scaling", "choice", "fill", { options: [["fill", "Fill"], ["fit", "Fit"], ["stretch", "Stretch"], ["tile", "Tile"]] }),
@@ -532,6 +547,7 @@ var pages = [
                 system("background.pauseAnimationOnBattery", "Pause on battery", "switch", true)
             ] },
             { title: "Apps take the colours", rows: [
+                when(toggle("look.materialForApps", "The shell's material"), "appearance.theme=auto"),
                 system("appearance.wallpaperTheming.enableAppsAndShell", "GTK and KDE apps", "switch", true),
                 system("appearance.wallpaperTheming.enableQtApps", "Qt apps", "switch", true, { when: "appearance.wallpaperTheming.enableAppsAndShell" }),
                 system("appearance.wallpaperTheming.enableTerminal", "Terminals", "switch", true),

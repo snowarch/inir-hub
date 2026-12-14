@@ -337,11 +337,11 @@ ColumnLayout {
             visible: root.groupedApps.length === 0
             spacing: Lattice.space3
 
-            LLight {
+            LEmptyIcon {
                 visible: !missingMascot.active
                 Layout.alignment: Qt.AlignHCenter
-                implicitWidth: Lattice.s(150)
-                implicitHeight: Lattice.s(104)
+                Layout.preferredWidth: Lattice.s(150)
+                Layout.preferredHeight: Lattice.s(illustrated ? 104 : 44)
                 icon: "search"
             }
             MascotImage {

@@ -28,7 +28,10 @@ ContentPage {
             "sounds": "audio",
             "time": "locale",
             "work safety": "safety",
-            "lock screen": "safety"
+            "lock screen": "safety",
+            "login screen": "safety",
+            "login style": "safety",
+            "sddm": "safety"
         })
         options: [
             { displayName: Translation.tr("Audio"), icon: "volume_up", value: "audio" },
@@ -1289,11 +1292,19 @@ ContentPage {
             }
 
             ContentSubsection {
-                visible: MaterialThemeLoader.loginScreenInstalled
-                title: Translation.tr("Login screen")
+                title: Translation.tr("Login screen") + " · SDDM"
                 tooltip: Translation.tr("Where you sign in after starting the computer. Automatic wears the look of the family you use.")
 
+                StyledText {
+                    Layout.fillWidth: true
+                    visible: !MaterialThemeLoader.loginScreenInstalled
+                    wrapMode: Text.Wrap
+                    color: Appearance.colors.colSubtext
+                    text: Translation.tr("Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.")
+                }
+
                 ConfigSelectionArray {
+                    enabled: MaterialThemeLoader.loginScreenInstalled
                     setting: "lock.loginScreen"
                     currentValue: Config.options?.lock?.loginScreen ?? "auto"
                     options: [

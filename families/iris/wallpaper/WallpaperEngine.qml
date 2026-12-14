@@ -697,7 +697,7 @@ Item {
 
     readonly property bool livePreview: root.options?.livePreview ?? true
     readonly property bool previewEligible: root.livePreview && root.previewArmed && root.local && !root.targetsOverview
-        && String(root.selected?.path ?? "").length > 0 && !(root.selected?.video ?? false) && !root.isCurrent(root.selected)
+        && String(root.selected?.path ?? "").length > 0 && !root.isCurrent(root.selected)
     readonly property bool previewing: root.previewEligible
         && Wallpapers.internalPreviewPath === FileUtils.trimFileProtocol(String(root.selected?.path ?? ""))
         && Wallpapers.internalPreviewMonitor === root.targetMonitor
@@ -705,10 +705,10 @@ Item {
     function schedulePreview(): void {
         previewDelay.stop()
         if (!root.open || root.committing) return
-        // Crossing a video or the current selection should not flash the saved desktop
-        // between two still previews. Restore it only if the selection settles there.
-        if (root.previewEligible || (root.livePreview && root.previewArmed && root.local
-                && !root.targetsOverview && Wallpapers.internalPreviewActive)) previewDelay.restart()
+        // selectedKey and previewEligible both depend on selected. The first
+        // change can arrive before eligibility has caught up. Test the path
+        // only once the selection settles, including a return to the original.
+        if (root.livePreview && root.previewArmed && root.local && !root.targetsOverview) previewDelay.restart()
         else Wallpapers.cancelWallpaperPreview()
     }
     onPreviewArmedChanged: root.schedulePreview()
@@ -722,13 +722,12 @@ Item {
         id: previewDelay
         // Keep navigation and thumbnail feedback immediate; only a settled
         // selection should start a desktop transition/decode.
-        interval: Wallpapers.pickerPreviewDelay ?? 900
+        interval: Wallpapers.pickerPreviewDelay
         onTriggered: {
             if (!root.open || root.committing) return
             if (!root.previewEligible) { Wallpapers.cancelWallpaperPreview(); return }
             const path = String(root.selected?.path ?? "")
-            if (!path || Wallpapers.isVideoFile(path) || path === FileUtils.trimFileProtocol(String(root.currentPath ?? ""))) Wallpapers.cancelWallpaperPreview()
-            else Wallpapers.previewWallpaper(path, root.targetMonitor)
+            Wallpapers.previewWallpaper(path, root.targetMonitor)
         }
     }
 

@@ -17,6 +17,7 @@ JsonObject {
         property bool widgets: true
     }
     property JsonObject tweaks: JsonObject {
+        property bool illustratedEmptyStates: false
         property bool smootherMenuAnimations: true
         property bool switchHandlePositionFix: true
     }

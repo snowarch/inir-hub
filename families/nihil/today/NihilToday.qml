@@ -81,10 +81,12 @@ Item {
 
             Item {
                 width: parent.width
-                height: root.narrow ? NihilStyle.s(96)
-                    : Math.max(NihilStyle.s(96), stream.height - stream.topPad - stream.bottomPad - head.height - stack.spacing)
+                height: Math.max(emptyState.implicitHeight + NihilStyle.s(8), root.narrow ? NihilStyle.s(88)
+                    : stream.height - stream.topPad - stream.bottomPad - head.height - stack.spacing)
                 visible: root.notices.length === 0
                 NEmpty {
+                    id: emptyState
+                    compact: true
                     anchors.centerIn: parent
                     width: parent.width
                     icon: Notifications.silent ? "notifications_paused" : "notifications"

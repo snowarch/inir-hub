@@ -604,11 +604,11 @@ Item {
             anchors.centerIn: parent
             width: parent.width - Looks.dp(24)
             spacing: Looks.dp(6)
-            LLight {
+            LEmptyIcon {
                 visible: !missMascot.active
                 Layout.alignment: Qt.AlignHCenter
-                implicitWidth: Lattice.s(150)
-                implicitHeight: Lattice.s(104)
+                Layout.preferredWidth: Lattice.s(150)
+                Layout.preferredHeight: Lattice.s(illustrated ? 104 : 44)
                 icon: "search"
             }
             MascotImage {

@@ -12,11 +12,11 @@ Column {
     width: Lattice.s(300)
     spacing: Lattice.space1
 
-    LLight {
+    LEmptyIcon {
         anchors.horizontalCenter: parent.horizontalCenter
         visible: root.icon.length > 0 && root.art > 0
         width: Math.round(root.art * 1.5)
-        height: root.art
+        height: illustrated ? root.art : Math.min(root.art, Lattice.s(44))
         icon: root.icon
     }
     LText {

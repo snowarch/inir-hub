@@ -13,6 +13,7 @@ LDepth 1.0 LDepth.qml
 LDivider 1.0 LDivider.qml
 LEmblem 1.0 LEmblem.qml
 LEmpty 1.0 LEmpty.qml
+LEmptyIcon 1.0 LEmptyIcon.qml
 LField 1.0 LField.qml
 LFill 1.0 LFill.qml
 LFlyoutWindow 1.0 LFlyoutWindow.qml

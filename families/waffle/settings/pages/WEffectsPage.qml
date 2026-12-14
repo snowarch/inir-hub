@@ -30,6 +30,12 @@ WSettingsPage {
         title: Translation.tr("Glyph effect")
         icon: "sparkle"
         WSettingsSwitch {
+            label: Translation.tr("Illustrated empty states")
+            icon: "image"
+            checked: Config.options?.waffles?.tweaks?.illustratedEmptyStates ?? false
+            onToggled: checked => Config.setNestedValue("waffles.tweaks.illustratedEmptyStates", checked)
+        }
+        WSettingsSwitch {
             label: Translation.tr("Glyphs under the pointer")
             description: Translation.tr("Pictures and covers come apart into glyphs where you point.")
             icon: "sparkle"

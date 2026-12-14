@@ -233,7 +233,7 @@ BodyRectangle {
                         fallbackSurface: "emptyStates"
                         pose: "cleanup-sweep-loop"
                     }
-                    LLight {
+                    LEmptyIcon {
                         anchors.fill: parent
                         visible: !emptyMascot.active
                         icon: emptyMascot.active ? "" : "alert"

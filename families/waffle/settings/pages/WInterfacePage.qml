@@ -487,6 +487,31 @@ WSettingsPage {
     WSettingsCard {
         title: Translation.tr("Lock Screen")
         icon: "lock-closed"
+
+        WSettingsSwitch {
+            label: Translation.tr("Play live wallpapers on the lock screen")
+            icon: "image"
+            checked: Config.options?.lock?.enableAnimation ?? false
+            onToggled: checked => Config.setNestedValue("lock.enableAnimation", checked)
+        }
+        WSettingsSwitch {
+            label: Translation.tr("Lock when the session starts")
+            icon: "lock-closed"
+            checked: Config.options?.lock?.launchOnStartup ?? false
+            onToggled: checked => Config.setNestedValue("lock.launchOnStartup", checked)
+        }
+        WSettingsSwitch {
+            label: Translation.tr("Require password to power off/restart")
+            icon: "power"
+            checked: Config.options?.lock?.security?.requirePasswordToPower ?? false
+            onToggled: checked => Config.setNestedValue("lock.security.requirePasswordToPower", checked)
+        }
+        WSettingsSwitch {
+            label: Translation.tr("Unlock the keyring")
+            icon: "key"
+            checked: Config.options?.lock?.security?.unlockKeyring ?? true
+            onToggled: checked => Config.setNestedValue("lock.security.unlockKeyring", checked)
+        }
         
         WSettingsSwitch {
             label: Translation.tr("Enable blur")
@@ -646,12 +671,20 @@ WSettingsPage {
             onMoved: Config.setNestedValue("waffles.lock.dim.opacity", value / 100)
             suffix: "%"
         }
+    }
 
+    WSettingsCard {
+        id: loginCard
+        title: Translation.tr("Login screen")
+        icon: "key"
+        readonly property string missingTheme: Translation.tr("Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.")
         WSettingsDropdown {
-            visible: MaterialThemeLoader.loginScreenInstalled
+            enabled: MaterialThemeLoader.loginScreenInstalled
             label: Translation.tr("Login screen")
             icon: "key"
-            description: Translation.tr("Where you sign in after starting the computer. Automatic wears the look of the family you use.")
+            description: MaterialThemeLoader.loginScreenInstalled
+                ? "SDDM · " + Translation.tr("Where you sign in after starting the computer. Automatic wears the look of the family you use.")
+                : loginCard.missingTheme
             currentValue: Config.options?.lock?.loginScreen ?? "auto"
             options: [
                 { value: "auto", displayName: Translation.tr("Automatic") },

@@ -24,8 +24,12 @@ Item {
     // The control this row draws: switch, level, choice, text, screens or action.
     readonly property string kind: root.spec ? (root.spec.kind === "range" ? "level" : root.spec.kind) : root.option.type === "range" ? "level" : root.option.type
     // A spec's words come translated from the base; NiHiL's own are translated here.
-    readonly property string label: root.spec && !root.option.label ? String(root.spec.label) : Translation.tr(root.option.label)
-    readonly property string note: root.spec && !root.option.label ? String(root.spec.description ?? "") : Translation.tr(root.widgetSpec?.picks ? DesktopWidgetOptions.captionOf(root.widgetSpec) : root.option.note ?? "")
+    readonly property bool login: root.option.key === "lock.loginScreen"
+    readonly property bool missingLogin: (root.login || root.option.key === "lock.loginStyle") && !MaterialThemeLoader.loginScreenInstalled
+    readonly property string label: root.spec && !root.option.label ? String(root.spec.label)
+        : Translation.tr(root.option.label) + (root.login ? " · SDDM" : "")
+    readonly property string note: root.missingLogin ? Translation.tr("Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.")
+        : root.spec && !root.option.label ? String(root.spec.description ?? "") : Translation.tr(root.widgetSpec?.picks ? DesktopWidgetOptions.captionOf(root.widgetSpec) : root.option.note ?? "")
     // A fraction of the compositor's is shown as a percentage.
     readonly property real factor: root.widgetSpec ? Number(root.widgetSpec.scale ?? 1) : root.spec ? Number(root.spec.scale ?? (Number(root.spec.step ?? 1) < 1 ? 100 : 1)) : 1
     readonly property real from: root.widgetSpec?.min ?? root.spec?.min ?? root.option.from ?? 0
@@ -208,13 +212,15 @@ Item {
         icon: "undo"
         iconSize: NihilStyle.s(15)
         opacity: root.changed ? 1 : 0
-        enabled: root.changed
+        enabled: root.changed && !root.missingLogin
         Accessible.name: Translation.tr("Restore the original value")
         onClicked: root.write(root.factoryValue)
     }
 
     Loader {
         id: control
+        enabled: !root.missingLogin
+        opacity: enabled ? 1 : 0.5
         x: root.stacked ? 0 : Math.round(root.width - width)
         y: root.stacked ? words.y + words.height + NihilStyle.s(10) : Math.round((root.height - height) / 2)
         width: root.stacked ? root.width : (item?.implicitWidth ?? 0)

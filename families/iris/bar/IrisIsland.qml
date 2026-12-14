@@ -363,6 +363,12 @@ Item {
     }
 
     function openPage(nextPage: string, pin: bool, origin): void {
+        // The gallery owns the space below the Island. Only an explicit
+        // activation may hand that space back, never a passing pointer.
+        if (GlobalStates.wallpaperSelectorOpen) {
+            if (!pin) return
+            GlobalStates.wallpaperSelectorOpen = false
+        }
         root.page = nextPage
         root.pageOrigin = origin ?? null
         if (origin) { root.pageOriginX = -1; root.pageOriginY = -1 }
@@ -1190,7 +1196,7 @@ Item {
     property point pointerScene: Qt.point(-1000, -1000)
     function trackDwell(position: point): void {
         root.pointerScene = position
-        if (root.feedback || root.editingDesktop || wheelQuiet.running) { hoverDelay.stop(); return }
+        if (GlobalStates.wallpaperSelectorOpen || root.feedback || root.editingDesktop || wheelQuiet.running) { hoverDelay.stop(); return }
         if (Math.abs(position.x - root.dwellAnchor.x) + Math.abs(position.y - root.dwellAnchor.y) < 4) return
         root.dwellAnchor = position
         if ((root.options?.hoverExpand ?? true) && root.hoverArmed && !root.fullWidth && !root.expanded
@@ -1493,7 +1499,10 @@ Item {
         }
         function onWallpaperSelectorOpenChanged(): void {
             root.publishRestOrigin()
-            if (GlobalStates.wallpaperSelectorOpen) root.expanded = false
+            if (GlobalStates.wallpaperSelectorOpen) {
+                hoverDelay.stop()
+                root.expanded = false
+            }
         }
         function onSearchOpenChanged(): void {
             root.publishRestOrigin()

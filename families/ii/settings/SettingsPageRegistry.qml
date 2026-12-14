@@ -1214,6 +1214,13 @@ Singleton {
         {
             pageIndex: 1, pageName: root.pages[1].name,
             section: Translation.tr("Lock screen"),
+            label: Translation.tr("Login screen"),
+            description: Translation.tr("Where you sign in after starting the computer. Automatic wears the look of the family you use."),
+            keywords: ["sddm", "login", "greeter", "sign in", "boot", "login style", "classic", "iris", "waffle"]
+        },
+        {
+            pageIndex: 1, pageName: root.pages[1].name,
+            section: Translation.tr("Lock screen"),
             label: Translation.tr("Lock screen"),
             description: Translation.tr("Lock screen behaviour and style"),
             keywords: ["lock", "screen", "hyprlock", "blur", "password", "security"]

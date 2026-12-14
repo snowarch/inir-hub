@@ -2,6 +2,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Effects
+import QtMultimedia
+import qs.modules.common.widgets
 import qs
 import qs.services
 import qs.modules.common
@@ -17,6 +19,11 @@ MouseArea {
 
     required property LockContext context
 
+    readonly property string backgroundPath: Wallpapers.effectiveWallpaperPath
+    readonly property bool animate: root.visible && (Config.options?.lock?.enableAnimation ?? false)
+        && !Wallpapers.batteryPauseActive
+    readonly property bool playVideo: root.animate && Wallpapers.isVideoFile(root.backgroundPath)
+    readonly property bool playGif: root.animate && /\.gif$/i.test(root.backgroundPath)
     readonly property bool blur: Config.options?.nihil?.lock?.blur ?? true
     readonly property bool showBattery: Config.options?.nihil?.lock?.showBattery ?? true
     readonly property bool requirePasswordToPower: Config.options?.lock?.security?.requirePasswordToPower ?? true
@@ -92,39 +99,60 @@ MouseArea {
         color: NihilStyle.background
     }
 
-    Image {
-        id: wallpaper
+    Item {
         anchors.fill: parent
-        source: Wallpapers.effectiveWallpaperUrl
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        cache: false
-        sourceSize.width: root.width
-        visible: !root.blur
-    }
-    GlyphField {
-        anchors.fill: parent
-        source: wallpaper
-        tracker: root
-        active: !root.blur
-        reach: NihilStyle.s(150)
-        tint: NihilStyle.accent
-    }
-    MultiEffect {
-        anchors.fill: wallpaper
-        source: wallpaper
-        visible: root.blur
-        autoPaddingEnabled: false
-        blurEnabled: true
-        blur: 1
-        blurMax: 64
-        saturation: -0.1
-        brightness: NihilStyle.dark ? -0.2 : 0.08
+        layer.enabled: root.blur
+        layer.effect: MultiEffect {
+            autoPaddingEnabled: false
+            blurEnabled: true
+            blur: 1
+            blurMax: NihilStyle.clamp(Config.options?.nihil?.lock?.blurRadius ?? 64, 4, 96)
+            saturation: -0.1
+            brightness: NihilStyle.dark ? -0.2 : 0.08
+        }
+
+        // Keep the still behind the player while its first frame decodes.
+        Image {
+            id: wallpaper
+            anchors.fill: parent
+            source: Wallpapers.effectiveWallpaperUrl
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            cache: false
+            sourceSize.width: root.width
+        }
+        GlyphField {
+            anchors.fill: parent
+            source: wallpaper
+            tracker: root
+            active: !root.blur && !root.playVideo && !root.playGif
+            reach: NihilStyle.s(150)
+            tint: NihilStyle.accent
+        }
+        Loader {
+            anchors.fill: parent
+            active: root.playGif
+            sourceComponent: AnimatedImage {
+                source: FileUtils.fileUrl(root.backgroundPath)
+                fillMode: Image.PreserveAspectCrop
+                cache: false
+                playing: true
+            }
+        }
+        Loader {
+            anchors.fill: parent
+            active: root.playVideo
+            sourceComponent: VideoCrossfader {
+                source: root.backgroundPath
+                fillMode: VideoOutput.PreserveAspectCrop
+                enableTransitions: false
+            }
+        }
     }
 
     Rectangle {
         anchors.fill: parent
-        color: Qt.alpha(NihilStyle.background, NihilStyle.dark ? 0.26 : 0.24)
+        color: Qt.alpha(NihilStyle.background, NihilStyle.clamp(Config.options?.nihil?.lock?.dim ?? 0.26, 0, 1))
     }
 
     // The ring tells the minute at rest and counts the password while it is typed.
@@ -157,6 +185,7 @@ MouseArea {
         NText {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
+            visible: Config.options?.nihil?.lock?.showDate ?? true
             text: Translation.locale.toString(DateTime.clock.date, "dddd d MMMM")
             font.pixelSize: NihilStyle.s(18)
             font.weight: Font.Light
