@@ -57,7 +57,8 @@ ClippingRectangle {
         anchors.fill: parent
         visible: !root.local && source.toString().length > 0
         retainWhileLoading: false
-        source: root.local ? "" : String(root.entry?.preview ?? "")
+        CatalogImageSource { id: catalogThumb; remote: root.local ? "" : String(root.entry?.preview ?? "") }
+        source: catalogThumb.resolved
         decodeWidth: Math.min(root.width, 320)
         decodeHeight: Math.min(root.height, 200)
         opacity: status === Image.Ready ? 1 : 0
@@ -67,9 +68,12 @@ ClippingRectangle {
         id: keen
         anchors.fill: parent
         retainWhileLoading: false
-        source: !root.sharp || !root.entry ? ""
-            : root.local ? Wallpapers.stillUrlFor(root.entry.path)
-            : String(root.entry.sample ?? "")
+        CatalogImageSource {
+            id: catalogSample
+            remote: !root.sharp || !root.entry ? ""
+                : root.local ? Wallpapers.stillUrlFor(root.entry.path) : String(root.entry.sample ?? "")
+        }
+        source: catalogSample.resolved
         opacity: status === Image.Ready ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(240); easing.type: IrisStyle.feedbackEasing } }
     }
@@ -77,7 +81,8 @@ ClippingRectangle {
     IrisImage {
         anchors.fill: parent
         retainWhileLoading: false
-        source: root.sharp && root.full && !root.local && !root.video && root.entry ? String(root.entry.file ?? "") : ""
+        CatalogImageSource { id: catalogOriginal; remote: root.sharp && root.full && !root.local && !root.video && root.entry ? String(root.entry.file ?? "") : "" }
+        source: catalogOriginal.resolved
         opacity: status === Image.Ready ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(240); easing.type: IrisStyle.feedbackEasing } }
     }

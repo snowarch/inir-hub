@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell.Widgets
 import qs.services
 import qs.modules.common
+import qs.modules.common.widgets
 import qs.modules.nihil.style
 import qs.modules.nihil.state
 
@@ -297,7 +298,8 @@ FocusScope {
 
                     Image {
                         anchors.fill: parent
-                        source: String(tile.modelData.preview_url ?? tile.modelData.sample_url ?? "")
+                        CatalogImageSource { id: catalogThumb; remote: String(tile.modelData.preview_url ?? tile.modelData.sample_url ?? "") }
+                        source: catalogThumb.resolved
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                         sourceSize.width: 320
