@@ -1143,6 +1143,35 @@ WSettingsPage {
     }
 
     WSettingsCard {
+        title: Translation.tr("Wallpapers from the web")
+        icon: "globe-search"
+
+        WSettingsSwitch {
+            label: Translation.tr("Search online in the wallpaper picker")
+            icon: "globe-search"
+            description: Translation.tr("Pictures and live wallpapers beside your folders")
+            checked: Config.options?.wallhaven?.enable ?? true
+            onToggled: checked => root.setNestedValueWhenReady("wallhaven.enable", checked)
+        }
+
+        // One switch per catalog (`wallhaven.sources`): the picker lists only the ones that are on.
+        Repeater {
+            model: (Config.options?.wallhaven?.enable ?? true) ? Wallhaven.wallpaperProviderIds : []
+            delegate: WSettingsSwitch {
+                required property string modelData
+                label: Wallhaven.providerName(modelData)
+                icon: Wallhaven.isLive(modelData) ? "video" : "image"
+                description: Wallhaven.isLive(modelData) ? Translation.tr("Live wallpapers") : Translation.tr("Pictures")
+                checked: Wallhaven.pickedProviderIds.includes(modelData)
+                onToggled: checked => {
+                    if (root.settingsHandlersReady && checked !== Wallhaven.pickedProviderIds.includes(modelData))
+                        Wallhaven.setPicked(modelData, checked)
+                }
+            }
+        }
+    }
+
+    WSettingsCard {
         title: Translation.tr("Wallpaper transitions")
         icon: "arrow-sync"
 
