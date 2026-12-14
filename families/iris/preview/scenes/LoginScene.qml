@@ -24,7 +24,12 @@ PreviewScene {
         look: login.screen
         style: login.style
         miniature: true
-        draft: login.opt("lock.loginDesigns",{})?.[look] ?? ({})
+        draft: {
+            const designs = login.opt("lock.loginDesigns",{}) ?? ({})
+            if (look !== "iris") return designs[look] ?? ({})
+            const scoped = ["cover","frame","lens"].some(id => designs["iris:"+id] !== undefined)
+            return scoped ? designs["iris:"+style] ?? ({}) : designs.iris ?? ({})
+        }
     }
 
     Caption {
