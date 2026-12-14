@@ -679,7 +679,8 @@ WSettingsPage {
         icon: "key"
         readonly property string missingTheme: Translation.tr("Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.")
         WSettingsButton {
-            label: Translation.tr("Edit login screen")
+            label: Translation.tr("Edit login screen (experimental)")
+            description: Translation.tr("Early experimental feature. Changes may affect sign-in. Keep your working SDDM theme and a recovery method; not recommended for everyday use.")
             icon: "edit"
             buttonText: Translation.tr("Edit")
             onButtonClicked: MaterialThemeLoader.editLogin()

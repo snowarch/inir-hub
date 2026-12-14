@@ -1303,8 +1303,14 @@ ContentPage {
                     text: Translation.tr("Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.")
                 }
 
+                StyledText {
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
+                    color: Appearance.colors.colSubtext
+                    text: Translation.tr("Early experimental feature. Changes may affect sign-in. Keep your working SDDM theme and a recovery method; not recommended for everyday use.")
+                }
                 RippleButtonWithIcon {
-                    mainText: Translation.tr("Edit login screen")
+                    mainText: Translation.tr("Edit login screen (experimental)")
                     materialIcon: "edit"
                     onClicked: MaterialThemeLoader.editLogin()
                 }
