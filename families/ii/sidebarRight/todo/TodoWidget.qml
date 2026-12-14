@@ -18,6 +18,10 @@ Item {
     property int dialogMargins: 20
     property int fabSize: 48
     property int fabMargins: 14
+    // The dashboard has a short viewport. Keep the actions outside its
+    // scrollable task list rather than covering task check/delete controls.
+    property bool compactActions: false
+    readonly property int compactFooterHeight: compactActions ? 48 : 0
 
     Keys.onPressed: (event) => {
         if ((event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp) && event.modifiers === Qt.NoModifier) {
@@ -42,6 +46,7 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
+        anchors.bottomMargin: root.compactFooterHeight
         spacing: 0
 
         Item {
@@ -167,7 +172,7 @@ Item {
 
             // To Do tab
             TaskList {
-                listBottomPadding: root.fabSize + root.fabMargins * 2
+                listBottomPadding: root.compactActions ? 0 : fabButton.height + editButton.height + 8 + root.fabMargins * 2
                 emptyPlaceholderIcon: "check_circle"
                 emptyPlaceholderText: Translation.tr("Nothing here!")
                 emptyMascotPose: "todo-done"
@@ -176,7 +181,7 @@ Item {
                     .filter(function(item) { return !item.done; })
             }
             TaskList {
-                listBottomPadding: root.fabSize + root.fabMargins * 2
+                listBottomPadding: root.compactActions ? 0 : fabButton.height + editButton.height + 8 + root.fabMargins * 2
                 emptyPlaceholderIcon: "checklist"
                 emptyPlaceholderText: Translation.tr("Finished tasks will go here")
                 emptyMascotPose: "success-celebrate"
@@ -196,9 +201,11 @@ Item {
     }
     FloatingActionButton {
         id: editButton
-        anchors.horizontalCenter: fabButton.horizontalCenter
-        anchors.bottom: fabButton.top
-        anchors.bottomMargin: 8
+        anchors.horizontalCenter: root.compactActions ? undefined : fabButton.horizontalCenter
+        anchors.right: root.compactActions ? fabButton.left : undefined
+        anchors.rightMargin: root.compactActions ? 8 : 0
+        anchors.bottom: root.compactActions ? parent.bottom : fabButton.top
+        anchors.bottomMargin: root.compactActions ? 0 : 8
         baseSize: 40
         onClicked: ShellExec.execDetachedArgs(["xdg-open", Directories.todoTxtPath], "Open todo file")
         iconText: "edit_note"
@@ -214,8 +221,9 @@ Item {
         id: fabButton
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.rightMargin: root.fabMargins
-        anchors.bottomMargin: root.fabMargins
+        anchors.rightMargin: root.compactActions ? 0 : root.fabMargins
+        anchors.bottomMargin: root.compactActions ? 0 : root.fabMargins
+        baseSize: root.compactActions ? 40 : 56
 
         onClicked: root.showAddDialog = true
         iconText: "add"

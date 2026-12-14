@@ -23,6 +23,7 @@ DashCard {
         showExpandButton: false
         Layout.fillWidth: true
         Layout.fillHeight: true
-        Layout.minimumHeight: 180
+        compactActions: true
+        Layout.minimumHeight: 256
     }
 }
