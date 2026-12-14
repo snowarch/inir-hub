@@ -7,9 +7,10 @@
   "icon": "blur_circular",
   "art": "eclipse",
   "glyph": "dash",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "versionEpoch": 1,
   "provides": "modules/nihil",
+  "loginScreen": { "look": "nihil", "reads": [] },
   "parts": {
     "critical": "critical/ShellNihilCriticalPanels.qml",
     "panels": "ShellNihilPanelsImpl.qml",

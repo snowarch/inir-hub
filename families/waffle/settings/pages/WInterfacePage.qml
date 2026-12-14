@@ -678,6 +678,12 @@ WSettingsPage {
         title: Translation.tr("Login screen")
         icon: "key"
         readonly property string missingTheme: Translation.tr("Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.")
+        WSettingsButton {
+            label: Translation.tr("Edit login screen")
+            icon: "edit"
+            buttonText: Translation.tr("Edit")
+            onButtonClicked: MaterialThemeLoader.editLogin()
+        }
         WSettingsDropdown {
             enabled: MaterialThemeLoader.loginScreenInstalled
             label: Translation.tr("Login screen")
@@ -690,7 +696,8 @@ WSettingsPage {
                 { value: "auto", displayName: Translation.tr("Automatic") },
                 { value: "classic", displayName: Translation.tr("Classic") },
                 { value: "iris", displayName: Translation.tr("iRiS") },
-                { value: "waffle", displayName: Translation.tr("Waffle") }
+                { value: "waffle", displayName: Translation.tr("Waffle") },
+                { value: "nihil", displayName: Translation.tr("NiHiL") }
             ]
             onSelected: newValue => Config.setNestedValue("lock.loginScreen", newValue)
         }

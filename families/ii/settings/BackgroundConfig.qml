@@ -1471,7 +1471,11 @@ ContentPage {
                             { displayName: Translation.tr("Sumi Wash"), icon: "ink_highlighter", value: "inirInk" },
                             { displayName: Translation.tr("Photo Cutout"), icon: "photo_filter", value: "photoCutout" },
                             { displayName: Translation.tr("Crop Relay"), icon: "crop", value: "cropRelay" },
-                            { displayName: Translation.tr("Soft Warp"), icon: "water", value: "softWarp" }
+                            { displayName: Translation.tr("Soft Warp"), icon: "water", value: "softWarp" },
+                            { displayName: Translation.tr("Film Gate"), icon: "movie", value: "filmGate" },
+                            { displayName: Translation.tr("Silk Fold"), icon: "layers", value: "silkFold" },
+                            { displayName: Translation.tr("Glass Tide"), icon: "water", value: "glassTide" },
+                            { displayName: Translation.tr("Orbit Print"), icon: "donut_large", value: "orbitPrint" }
                         ] },
                         { name: Translation.tr("Random"), options: [
                             { displayName: Translation.tr("Random"), icon: "casino", value: "random" },

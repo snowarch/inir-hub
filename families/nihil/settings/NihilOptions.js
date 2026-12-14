@@ -451,8 +451,9 @@ var pages = [
         id: "power", summary: "Battery, sleep, lock and game mode", title: "Power and lock", glyph: "power",
         sections: [
             { title: "Login screen", rows: [
+                action("editLogin", "Edit login screen", "Arrange the clock and account", "Edit"),
                 system("lock.loginScreen", "Login screen", "choice", "auto", {
-                    options: [["auto", "Automatic"], ["classic", "Classic"], ["iris", "iRiS"], ["waffle", "Waffle"]],
+                    options: [["auto", "Automatic"], ["classic", "Classic"], ["iris", "iRiS"], ["waffle", "Waffle"], ["nihil", "NiHiL"]],
                     keywords: ["SDDM", "greeter", "login", "boot"],
                     note: "Where you sign in after starting the computer. Automatic wears the look of the family you use."
                 }),
@@ -521,7 +522,7 @@ var pages = [
                 system("wallhaven.sources", "Sources", "pieces", ["wallhaven", "live"], { when: "wallhaven.enable",
                     note: "The catalogs beside your wallpapers. Live ones are videos.",
                     options: [["wallhaven", "Wallhaven"], ["commons", "Wikimedia Commons"], ["konachan", "Konachan"], ["yandere", "yande.re"],
-                              ["live", "MotionBGs"], ["moewalls", "MoeWalls"], ["lw4f", "LiveWallpapers4Free"]],
+                              ["live", "MotionBGs"], ["moewalls", "MoeWalls"], ["lw4f", "LiveWallpapers4Free"], ["safebooru", "Safebooru"], ["danbooru", "Danbooru"], ["desktophut", "DesktopHut"], ["sakuga", "Sakugabooru"], ["commonsvideo", "Commons Video"]],
                     keywords: ["online", "provider", "catalog", "motionbgs", "moewalls", "livewallpapers4free", "commons", "konachan", "yandere", "live"] })
             ] },
             { title: "Shuffle", rows: [
@@ -541,6 +542,7 @@ var pages = [
                     ["ripple", "Ripple"], ["shatter", "Shatter"], ["inirMelt", "iNiR Melt"], ["inirVeil", "Chromatic Veil"],
                     ["inirFracture", "Glass Fracture"], ["inirInk", "Sumi Wash"], ["inirPrism", "Prism Slices"],
                     ["photoCutout", "Photo Cutout"], ["cropRelay", "Crop Relay"], ["softWarp", "Soft Warp"],
+                    ["filmGate", "Film Gate"], ["silkFold", "Silk Fold"], ["glassTide", "Glass Tide"], ["orbitPrint", "Orbit Print"],
                     ["shaderRandom", "Random shader"]] }),
                 system("background.transition.duration", "Duration", "level", 0, { from: 0, to: 6000, step: 100, unit: "ms", fit: 0, fitLabel: "Automatic", when: "background.transition.enable" })
             ] },

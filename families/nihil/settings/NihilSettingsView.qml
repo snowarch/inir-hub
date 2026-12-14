@@ -201,6 +201,7 @@ Item {
         const inir = Quickshell.shellPath("scripts/inir")
         if (name === "wallpapers") Quickshell.execDetached([inir, "wallpaperSelector", "open"])
         else if (name === "nextWallpaper") Quickshell.execDetached([inir, "wallpaperSelector", "next"])
+        else if (name === "editLogin") MaterialThemeLoader.editLogin()
         else if (name === "editWidgets") root.editWidgets()
         else if (name === "previewSoundPack") Audio.previewEvent("notification", Audio.soundPack)
     }

@@ -1303,6 +1303,11 @@ ContentPage {
                     text: Translation.tr("Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.")
                 }
 
+                RippleButtonWithIcon {
+                    mainText: Translation.tr("Edit login screen")
+                    materialIcon: "edit"
+                    onClicked: MaterialThemeLoader.editLogin()
+                }
                 ConfigSelectionArray {
                     enabled: MaterialThemeLoader.loginScreenInstalled
                     setting: "lock.loginScreen"
@@ -1311,7 +1316,8 @@ ContentPage {
                         { displayName: Translation.tr("Automatic"), icon: "auto_awesome", value: "auto" },
                         { displayName: Translation.tr("Classic"), icon: "lock", value: "classic" },
                         { displayName: Translation.tr("iRiS"), icon: "blur_on", value: "iris" },
-                        { displayName: Translation.tr("Waffle"), icon: "grid_view", value: "waffle" }
+                        { displayName: Translation.tr("Waffle"), icon: "grid_view", value: "waffle" },
+                        { displayName: Translation.tr("NiHiL"), icon: "blur_circular", value: "nihil" }
                     ]
                     onSelected: (newValue) => Config.setNestedValue("lock.loginScreen", newValue)
                 }

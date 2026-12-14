@@ -1227,6 +1227,10 @@ WSettingsPage {
                 { value: "photoCutout", displayName: Translation.tr("Photo Cutout") },
                 { value: "cropRelay", displayName: Translation.tr("Crop Relay") },
                 { value: "softWarp", displayName: Translation.tr("Soft Warp") },
+                { value: "filmGate", displayName: Translation.tr("Film Gate") },
+                { value: "silkFold", displayName: Translation.tr("Silk Fold") },
+                { value: "glassTide", displayName: Translation.tr("Glass Tide") },
+                { value: "orbitPrint", displayName: Translation.tr("Orbit Print") },
                 { value: "shaderRandom", displayName: Translation.tr("Random shader") }
             ]
             onSelected: value => root.setNestedValueWhenReady("background.transition.type", value)

@@ -408,10 +408,10 @@ Scope {
             IrisState.spotlightQuery = query
             GlobalStates.searchOpen = true
         }
-        /// Show or hide an online source in the wallpaper gallery: `wallhaven`, `live`, `konachan` or `yandere`, then
+        /// Show or hide an online source in the wallpaper gallery: `wallhaven`, `live`, `moewalls`, `lw4f`, `konachan`, `yandere`, `commons`, `safebooru`, `danbooru`, `desktophut`, `sakuga`, `commonsvideo`, then
         /// `on`, `off` or `toggle`; returns the sources shown, in order
         function gallerySource(source: string, state: string): string {
-            const known = ["wallhaven", "live", "konachan", "yandere"]
+            const known = Wallhaven.wallpaperProviderIds.map(id => id === "motionbgs" ? "live" : id)
             if (!known.includes(source)) return "Unknown source: " + known.join(", ")
             const list = Array.from(Config.options?.iris?.wallpaper?.sources ?? ["wallhaven", "live"]).map(String)
             const on = state === "on" || (state === "toggle" && !list.includes(source))

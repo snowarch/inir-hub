@@ -42,7 +42,12 @@ Item {
         commons: { id: "commons", label: "Commons", glyph: "public", web: true },
         live: { id: "live", label: Translation.tr("Live"), glyph: "motion_photos_on", web: true },
         moewalls: { id: "moewalls", label: "MoeWalls", glyph: "animation", web: true },
-        lw4f: { id: "lw4f", label: "LiveWallpapers4Free", glyph: "animation", web: true }
+        lw4f: { id: "lw4f", label: "LiveWallpapers4Free", glyph: "animation", web: true },
+        safebooru: { id: "safebooru", label: "Safebooru", glyph: "landscape", web: true },
+        danbooru: { id: "danbooru", label: "Danbooru", glyph: "photo_library", web: true },
+        desktophut: { id: "desktophut", label: "DesktopHut", glyph: "animation", web: true },
+        sakuga: { id: "sakuga", label: "Sakugabooru", glyph: "movie", web: true },
+        commonsvideo: { id: "commonsvideo", label: "Commons Video", glyph: "public", web: true }
     })
     // Every live catalog (MotionBGs as "live", MoeWalls, LiveWallpapers4Free) searches and applies the same way.
     readonly property bool liveSource: Wallhaven.isLive(root.provider)
