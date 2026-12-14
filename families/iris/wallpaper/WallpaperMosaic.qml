@@ -92,6 +92,13 @@ Flickable {
                 }
                 WallpaperOrder { engine: root.engine }
                 WallpaperGlyphButton {
+                    visible: root.engine.onlineEnabled
+                    glyph: "travel_explore"
+                    Accessible.name: Translation.tr("Online wallpapers")
+                    onClicked: Wallhaven.openBrowser(root.engine.online ? root.engine.provider : "wallhaven",
+                        root.engine.online ? root.engine.query : "", root.engine.targetMonitor, root.engine.selectionTarget)
+                }
+                WallpaperGlyphButton {
                     glyph: root.engine.online ? "refresh" : "shuffle"
                     implicitWidth: Math.round(36 * root.d)
                     enabled: root.engine.online || root.engine.count > 0

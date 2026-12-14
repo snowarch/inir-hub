@@ -241,6 +241,13 @@ Item {
             }
             WallpaperOrder { engine: root.engine }
             WallpaperGlyphButton {
+                visible: root.engine.onlineEnabled
+                glyph: "travel_explore"
+                Accessible.name: Translation.tr("Online wallpapers")
+                onClicked: Wallhaven.openBrowser(root.engine.online ? root.engine.provider : "wallhaven",
+                    root.engine.online ? root.engine.query : "", root.engine.targetMonitor, root.engine.selectionTarget)
+            }
+            WallpaperGlyphButton {
                 glyph: "grid_on"
                 implicitWidth: Math.round(36 * root.d)
                 selected: Wallpapers.glyphs
