@@ -192,7 +192,7 @@ FocusScope {
         spacing: NihilStyle.s(6)
 
         NSegmented {
-            width: top.width - fold.width - top.spacing
+            width: top.width - fold.width - wider.width - 2 * top.spacing
             height: NihilStyle.s(34)
             options: root.kinds
             current: root.live ? "live" : "pictures"
@@ -201,6 +201,15 @@ FocusScope {
                 root.pickKind(String(value))
                 field.resume()
             }
+        }
+        // The wider gallery: every catalog, a larger grid and a preview.
+        NButton {
+            id: wider
+            width: NihilStyle.s(34)
+            height: NihilStyle.s(34)
+            icon: "travel_explore"
+            Accessible.name: Translation.tr("Online wallpapers")
+            onClicked: Wallhaven.openBrowser(root.provider, "")
         }
         NButton {
             id: fold
