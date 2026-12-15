@@ -98,7 +98,7 @@ Item {
         if (words.length === 0)
             return []
         return root.everyRow.filter(row => {
-            const text = [Translation.tr(row.label), Translation.tr(row.note), Translation.tr(row.section), Translation.tr(row.page), row.label, row.page ?? "", row.key ?? "", ...((row.widgetSpec?.keywords ?? []).concat(row.keywords ?? []).flatMap(word => [word, Translation.tr(word.charAt(0).toUpperCase() + word.slice(1))])), ...(row.options ?? []).map(option => Translation.tr(option.label))].join(" ").toLowerCase()
+            const text = [Translation.tr(row.label), Translation.tr(row.note), Translation.tr(row.section), Translation.tr(row.page), row.label, row.page ?? "", row.key ?? "", ...((row.widgetSpec?.keywords ?? []).concat(row.keywords ?? []).reduce((all, word) => all.concat([word, Translation.tr(word.charAt(0).toUpperCase() + word.slice(1))]), [])), ...(row.options ?? []).map(option => Translation.tr(option.label))].join(" ").toLowerCase()
             return words.every(word => text.includes(word))
         })
     }
