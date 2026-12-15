@@ -28,7 +28,8 @@ live. All 18 Hub languages are supported.
   files and folders, `libnotify` (`notify-send`) for notifications, and LosslessCut for the external editor option.
 
 Automatic recording prompts use iNiR's recorder notifications and `RecorderStatus`. The fallback
-path capture requires Linux `/proc` and gpu-screen-recorder, supplied by iNiR's recording setup.
+path capture requires Linux `/proc` and gpu-screen-recorder (iNiR setup requires GSR 5.13.8 or newer
+and a physical display), supplied by iNiR's recording setup.
 
 On NixOS, add the programs to your own configuration and rebuild normally:
 
@@ -113,6 +114,11 @@ argument once when `RecorderStatus` reports a recording, then probes that path a
 It reads only a current-user recorder's `/proc` command line, cwd and process identity; it does not
 scan video folders or poll while idle. Duplicate completion events show one prompt. Only files with
 a playable video track produce a prompt. Completion while locked waits until unlock.
+
+The probe tolerates MP4/MKV and HEVC/H.264 output with or without audio, VFR timing and missing container
+duration fields. It briefly retries a file that is still being finalized. Timeline thumbnails are optional:
+if a frame cannot be extracted, the editor keeps the available previews and metadata and shows a non-blocking
+warning instead of failing the clip.
 
 Very short recordings can finish before `RecorderStatus` exposes their PID. Keep recorder
 notifications enabled for those clips; the `prompt` IPC remains available for other recorders.

@@ -86,6 +86,7 @@ class FilterTests(unittest.TestCase):
             ([b'gpu-screen-recorder', b'-o', "clip ' ação #.mp4".encode()], proc / "clip ' ação #.mp4"),
             ([b'gpu-screen-recorder', b'-o', b'/tmp/absolute.mp4'], Path('/tmp/absolute.mp4')),
             ([b'gpu-screen-recorder', b'-o', b'relative.mp4'], proc / 'relative.mp4'),
+            ([b'gpu-screen-recorder', b'-o', b'~/Videos/clip.mp4'], Path.home() / 'Videos/clip.mp4'),
         ]:
             (process / 'cmdline').write_bytes(b'\0'.join(arguments) + b'\0')
             stat = (process / 'stat').read_text()

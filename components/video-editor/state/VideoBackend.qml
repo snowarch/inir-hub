@@ -13,11 +13,14 @@ Scope {
     property bool copied: false
     property var pendingExport: null
     property bool returningToEditor: false
+    property int probeRetries: 0
     readonly property bool busy: probe.busy || thumbnails.busy || estimate.busy || snapshot.busy || render.busy || action.busy
     readonly property bool actionBusy: action.busy
     readonly property var estimateSpec: root.session.ready && root.session.compressOpen && !root.session.renderOpen ? root.session.exportSpec(false, root.session.compressFormat) : null
     onEstimateSpecChanged: {
         root.estimateDelay.stop();
+        root.probeRetry.stop();
+        root.probeRetries = 0;
         estimate.cancel();
         root.session.estimating = !!root.estimateSpec && !root.stopping;
         if (root.session.estimating) {
@@ -46,6 +49,7 @@ Scope {
     function loadVideo(): void {
         if (root.stopping) return;
         root.cancelWork();
+        root.probeRetries = 0;
         if (root.session.inputPath) probe.request("probe", { input: root.session.inputPath });
     }
     function beginExport(): void {
@@ -95,6 +99,10 @@ Scope {
         onTriggered: if (!root.stopping && root.estimateSpec) estimate.request("estimate", root.estimateSpec)
     }
     property Timer exportLater: Timer { interval: 0; onTriggered: root.beginExport() }
+    property Timer probeRetry: Timer {
+        interval: 500
+        onTriggered: if (!root.stopping && root.session.inputPath) probe.request("probe", { input: root.session.inputPath })
+    }
     property Timer cancelLater: Timer { interval: 0; onTriggered: root.finishCancel() }
     property Timer copiedReset: Timer { interval: 2200; onTriggered: root.copied = false }
     property Timer checkStopped: Timer { interval: 0; onTriggered: if (root.stopping && !root.busy) root.stopped() }
@@ -103,10 +111,16 @@ Scope {
     RenderJob {
         id: probe
         onMessage: data => {
+            root.probeRetries = 0;
             Object.assign(root.session, { metadata: data, inputPath: data.path, status: "ready", thumbnailsLoading: true });
-            thumbnails.request("thumbnails", { input: data.path });
+            thumbnails.request("thumbnails", { input: data.path, metadata: data });
         }
-        onFailed: data => root.session.fail(data)
+        onFailed: data => {
+            if (data.code === "video_not_ready" && root.probeRetries < 5) {
+                root.probeRetries++;
+                root.probeRetry.restart();
+            } else root.session.fail(data);
+        }
     }
     RenderJob {
         id: thumbnails
@@ -115,9 +129,19 @@ Scope {
                 const images = root.session.thumbnails.slice();
                 images[data.index] = data.url;
                 root.session.thumbnails = images;
-            } else root.session.thumbnailsLoading = false;
+            } else {
+                root.session.thumbnailsLoading = false;
+                if ((data.failed || 0) > 0) {
+                    root.session.auxiliaryWarning = true;
+                    root.session.auxiliaryError = Translation.tr("Preview thumbnails could not be generated. Editing still works.");
+                }
+            }
         }
-        onFailed: data => { root.session.thumbnailsLoading = false; root.session.auxiliaryError = root.session.describeError(data); }
+        onFailed: data => {
+            root.session.thumbnailsLoading = false;
+            root.session.auxiliaryWarning = true;
+            root.session.auxiliaryError = Translation.tr("Preview thumbnails could not be generated. Editing still works.");
+        }
     }
     RenderJob {
         id: estimate
@@ -126,8 +150,8 @@ Scope {
     }
     RenderJob {
         id: snapshot
-        onMessage: data => { root.session.snapshotPath = data.path; root.session.auxiliaryError = ""; Notifications.send(Translation.tr("Snapshot saved"), data.path, "normal", 5000); }
-        onFailed: data => root.session.auxiliaryError = root.session.describeError(data)
+        onMessage: data => { root.session.snapshotPath = data.path; root.session.auxiliaryError = ""; root.session.auxiliaryWarning = false; Notifications.send(Translation.tr("Snapshot saved"), data.path, "normal", 5000); }
+        onFailed: data => { root.session.auxiliaryWarning = false; root.session.auxiliaryError = root.session.describeError(data) }
     }
     RenderJob {
         id: render

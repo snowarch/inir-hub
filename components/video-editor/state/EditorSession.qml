@@ -11,6 +11,7 @@ QtObject {
     property string errorMessage: ""
     property string errorDetail: ""
     property string auxiliaryError: ""
+    property bool auxiliaryWarning: false
     property string snapshotPath: ""
     property bool infoOpen: false
     property bool compressOpen: false
@@ -67,7 +68,7 @@ QtObject {
     function load(path): void {
         Object.assign(root, {
             inputPath: String(path || ""), status: path ? "loading" : "empty", metadata: {},
-            errorMessage: "", errorDetail: "", auxiliaryError: "", snapshotPath: "",
+            errorMessage: "", errorDetail: "", auxiliaryError: "", auxiliaryWarning: false, snapshotPath: "",
             infoOpen: false, compressOpen: false, renderOpen: false, renderState: "idle",
             startMs: 0, endMs: -1, cropEnabled: false, cropX: 0, cropY: 0, cropW: 1, cropH: 1,
             compressionPercent: 100, compressFormat: "mp4",
@@ -122,6 +123,7 @@ QtObject {
         case "invalid_input": case "local_files_only": return Translation.tr("Choose a local video file.");
         case "input_missing": return Translation.tr("The input video could not be found.");
         case "invalid_video": return Translation.tr("This file has no playable video track.");
+        case "video_not_ready": return Translation.tr("The recording is still being finalized. Wait a moment and try again.");
         case "invalid_trim": return Translation.tr("The end point must come after the start point.");
         case "invalid_crop": return Translation.tr("The crop area is invalid.");
         case "no_audio": return Translation.tr("This video has no audio track to extract.");

@@ -21,7 +21,7 @@ def recording_path(pid, proc=Path('/proc')):
                     else:
                         continue
                     if value:
-                        output = Path(value)
+                        output = Path(value).expanduser()
                         if not output.is_absolute():
                             output = (process / 'cwd').resolve() / output
                         path = str(output.resolve())
