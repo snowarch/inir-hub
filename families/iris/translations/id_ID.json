@@ -427,7 +427,6 @@
   "All shapes": "Semua bentuk",
   "Note title": "Judul catatan",
   "Nothing here yet. Arrange it from the header.": "Belum ada apa-apa di sini. Atur dari bagian kepala.",
-  "Nothing scheduled for this day.": "Tidak ada jadwal untuk hari ini.",
   "Nothing scheduled today": "Tidak ada jadwal hari ini",
   "Nothing scheduled yet": "Belum ada jadwal",
   "Off shows a name in the header while you point at it.": "Mati menampilkan nama di kepala saat Anda menunjuknya.",
@@ -1570,7 +1569,6 @@
   "Very high": "Sangat tinggi",
   "UV %1 · %2": "UV %1 · %2",
   "Daylight": "Siang hari",
-  "Moon": "Bulan",
   "Until midnight": "Hingga tengah malam",
   "Days getting longer": "Siang makin panjang",
   "Days getting shorter": "Siang makin pendek",
@@ -2607,5 +2605,8 @@
   "What each bubble shows and does": "Tampilan dan fungsi tiap gelembung",
   "Changed from iNiR's defaults": "Berbeda dari pengaturan bawaan iNiR",
   "Try it now": "Coba sekarang",
-  "More wallpapers": "Wallpaper lainnya"
+  "More wallpapers": "Wallpaper lainnya",
+  "Battery icon": "Ikon baterai",
+  "Battery in menus": "Baterai di menu",
+  "Detailed": "Terperinci"
 }

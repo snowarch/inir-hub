@@ -427,7 +427,6 @@
   "All shapes": "Alle Formen",
   "Note title": "Notiztitel",
   "Nothing here yet. Arrange it from the header.": "Noch nichts hier. Ordne es über die Kopfzeile an.",
-  "Nothing scheduled for this day.": "Für diesen Tag ist nichts geplant.",
   "Nothing scheduled today": "Heute ist nichts geplant",
   "Nothing scheduled yet": "Noch nichts geplant",
   "Off shows a name in the header while you point at it.": "Aus zeigt einen Namen in der Kopfzeile, während du darauf zeigst.",
@@ -1570,7 +1569,6 @@
   "Very high": "Sehr hoch",
   "UV %1 · %2": "UV %1 · %2",
   "Daylight": "Tageslicht",
-  "Moon": "Mond",
   "Until midnight": "Bis Mitternacht",
   "Days getting longer": "Die Tage werden länger",
   "Days getting shorter": "Die Tage werden kürzer",
@@ -2607,5 +2605,8 @@
   "What each bubble shows and does": "Was jede Blase anzeigt und macht",
   "Changed from iNiR's defaults": "Geändert gegenüber den iNiR-Standardwerten",
   "Try it now": "Gleich ausprobieren",
-  "More wallpapers": "Weitere Hintergründe"
+  "More wallpapers": "Weitere Hintergründe",
+  "Battery icon": "Akkusymbol",
+  "Battery in menus": "Akku in Menüs",
+  "Detailed": "Detailliert"
 }

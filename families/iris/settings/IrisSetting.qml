@@ -2037,7 +2037,7 @@ Item {
                     hoverEnabled: true
                     activeFocusOnTab: true
                     Accessible.role: Accessible.RadioButton
-                    Accessible.name: iconTile.isDefault ? Translation.tr("Default") : iconTile.modelData
+                    Accessible.name: iconTile.isDefault ? Translation.tr("Default") : iconTile.modelData === "distro" ? Translation.tr("Distribution logo") : iconTile.modelData
                     Accessible.checked: iconTile.selected
                     Keys.onSpacePressed: root.commit(iconTile.modelData)
                     Keys.onReturnPressed: root.commit(iconTile.modelData)
@@ -2051,7 +2051,16 @@ Item {
                         border.color: IrisStyle.accent
                         Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                     }
+                    Loader {
+                        anchors.centerIn: parent
+                        active: iconTile.glyph === "distro"
+                        sourceComponent: DistributionMark {
+                            size: Math.round(20 * root.d)
+                            ink: iconTile.selected ? IrisStyle.accent : IrisStyle.subtext
+                        }
+                    }
                     MaterialSymbol {
+                        visible: iconTile.glyph !== "distro"
                         anchors.centerIn: parent
                         text: iconTile.glyph
                         iconSize: Math.round(20 * root.d)

@@ -9,6 +9,7 @@ import qs
 import qs.services
 import qs.services.deferred
 import qs.modules.common
+import qs.modules.common.widgets
 import qs.modules.iris.background
 import qs.modules.iris.control
 import qs.modules.iris.field
@@ -314,11 +315,12 @@ Scope {
             Config.setNestedValue("iris.dock.position", name)
             return IrisFrame.dockEdge
         }
-        /// What a full-width Island carries in a zone: `start`, `center` or `end`, then kinds joined by `+`
+        /// What a full-width Island carries in a zone: `start`, `centerLeft`, `center`, `centerRight` or `end`, then kinds joined by `+`
         /// (`island`, `workspaces`, `window`, `time` or a piece kind), or `none`
         function zone(name: string, kinds: string): string {
-            const path = ({ start: "iris.bar.fullStart", center: "iris.bar.fullCenter", end: "iris.bar.fullEnd" })[name]
-            if (!path) return "Unknown zone: start, center or end"
+            const index = ["start", "centerLeft", "center", "centerRight", "end"].indexOf(name)
+            const path = IrisOptions.barZonePaths[index]
+            if (!path) return "Unknown zone: start, centerLeft, center, centerRight or end"
             const list = String(kinds).split(/[+\s]+/).filter(kind => kind.length > 0 && kind !== "none")
             Config.setNestedValue(path, list)
             return JSON.stringify(list)
@@ -921,6 +923,7 @@ Scope {
             }
             PanelWindow {
                 id: barWindow
+                readonly property bool bareShell: root.options?.transparent ?? false
                 readonly property bool expanded: islandLoader.item?.expanded ?? false
                 readonly property bool pinned: islandLoader.item?.pinned ?? false
                 screen: windowLoader.modelData
@@ -1035,7 +1038,7 @@ Scope {
                     return canvasHover.hovered && area !== null
                         && p.x >= area.x && p.x < area.x + area.width && p.y >= area.y && p.y < area.y + area.height
                 }
-                readonly property bool pointerOnIslandBody: [islandInput, menuStartInput, menuEndInput].some(area => barWindow.pointerWithin(area))
+                readonly property bool pointerOnIslandBody: [islandInput, menuStartInput, menuMidStartInput, menuMidEndInput, menuEndInput].some(area => barWindow.pointerWithin(area))
                 readonly property bool pointerNearIsland: (islandEdgeStrip.armed && barWindow.pointerWithin(islandEdgeStrip))
                     || (islandReach.armed && barWindow.pointerWithin(islandReach)) || barWindow.pointerOnIslandBody
                 onPointerNearIslandChanged: {
@@ -1089,7 +1092,7 @@ Scope {
                     }
                     onPressed: mouse => {
                         if (onIsland(mouse.x, mouse.y)) return
-                        if ([extensionInput, menuStartInput, menuEndInput].some(item => inside(item, mouse.x, mouse.y))) return
+                        if ([extensionInput, menuStartInput, menuMidStartInput, menuMidEndInput, menuEndInput].some(item => inside(item, mouse.x, mouse.y))) return
                         islandLoader.item.expanded = false
                     }
                 }
@@ -1098,6 +1101,8 @@ Scope {
                     item: islandInput
                     Region { item: extensionInput }
                     Region { item: menuStartInput }
+                    Region { item: menuMidStartInput }
+                    Region { item: menuMidEndInput }
                     Region { item: menuEndInput }
                     Region {
                         readonly property rect area: islandLoader.item?.notchArea ?? Qt.rect(0, 0, 0, 0)
@@ -1182,7 +1187,7 @@ Scope {
                     // The compositor's blur is all or nothing: a body joins it once half frosted, its tint carries the rest.
                     : (barWindow.fieldShapes ?? []).filter(shape => chassisField.glassOf(shape) === 2 && !(shape.frost < 0.5))
                 readonly property bool frameBlurred: !barWindow.canvasSuppressed && !IrisStyle.arriving && !barWindow.carded
-                    && IrisFrame.framed && chassisField.frameGlass === 2
+                    && !barWindow.bareShell && IrisFrame.framed && chassisField.frameGlass === 2
                 // The family grows inward: everything the chassis draws comes in from just past the
                 // screen edges and settles; the transform is dropped at rest so nothing is resampled.
                 Scale {
@@ -1247,22 +1252,17 @@ Scope {
                     width: extensionInput.area.width
                     height: extensionInput.area.height
                 }
-                Item {
-                    id: menuStartInput
-                    readonly property rect area: islandLoader.item?.menuStartArea ?? Qt.rect(0, 0, 0, 0)
+                component MenuInput: Item {
+                    required property rect area
                     x: islandLoader.x + area.x
                     y: islandLoader.y + area.y
                     width: area.width
                     height: area.height
                 }
-                Item {
-                    id: menuEndInput
-                    readonly property rect area: islandLoader.item?.menuEndArea ?? Qt.rect(0, 0, 0, 0)
-                    x: islandLoader.x + area.x
-                    y: islandLoader.y + area.y
-                    width: area.width
-                    height: area.height
-                }
+                MenuInput { id: menuStartInput; area: islandLoader.item?.menuStartArea ?? Qt.rect(0, 0, 0, 0) }
+                MenuInput { id: menuMidStartInput; area: islandLoader.item?.menuMidStartArea ?? Qt.rect(0, 0, 0, 0) }
+                MenuInput { id: menuMidEndInput; area: islandLoader.item?.menuMidEndArea ?? Qt.rect(0, 0, 0, 0) }
+                MenuInput { id: menuEndInput; area: islandLoader.item?.menuEndArea ?? Qt.rect(0, 0, 0, 0) }
                 // The Island itself is off the edge while hidden, so its own input area cannot catch the pointer that is
                 // supposed to bring it back: the whole edge it lives on does, as a hidden menu bar's (hub #12). The Dock
                 // never shares that edge (IrisFrame.dockEdge).
@@ -1329,16 +1329,30 @@ Scope {
                 // so a table that lands a turn later draws the rim and the shadow of
                 // the shape the chassis had on the previous frame. Measured at 3 ms
                 // per open/close for the whole chain — cheaper than one frame of lag.
+                Repeater {
+                    model: barWindow.pinned && !barWindow.editHere && !stage.cardOpen && !GlobalStates.screenLocked
+                        && !PolkitService.active && !controlCentreLoader.externalOpen
+                        ? Math.min(9, islandLoader.item?.pageCycle?.length ?? 0) : 0
+                    Item {
+                        id: pageKey
+                        required property int index
+                        Shortcut {
+                            sequence: "Alt+" + (pageKey.index + 1)
+                            onActivated: islandLoader.item?.selectPageAt(pageKey.index)
+                        }
+                    }
+                }
+
                 readonly property var fieldShapes: {
                     const dockBody = dockLoader.item?.bodyShape ?? null
                     const hung = (controlCentreLoader.item?.fieldShapes ?? [])
-                        .concat(stage.fieldShapes)
+                        .concat(barWindow.bareShell ? stage.fieldShapes.filter(shape => shape.id === "card") : stage.fieldShapes)
                         .concat(editLoader.item?.fieldShapes ?? [])
                         .concat(Array.isArray(dockBody) ? dockBody : [])
                         .concat(banners.fieldShapes)
                         .concat(IrisFrame.placeShapesOn(barWindow.screen?.name ?? ""))
                         // One source that fails gives a hole, never the whole field: its own error is already in the log.
-                        .filter(shape => shape)
+                        .filter(shape => shape && !(barWindow.bareShell && (shape.id === "dock" || shape.id === "dockEdge")))
                     const bodies = hung.filter(shape => shape.joins === "island")
                     const island = barWindow.islandTucked ? [] : (islandLoader.item?.fieldShapes ?? []).map(shape => {
                         if (!shape.satellite) return shape
@@ -1370,8 +1384,15 @@ Scope {
                         .slice(0, chassisField.capacity)
                 }
 
+                Loader {
+                    anchors.fill: parent
+                    active: (root.options?.vignette ?? 0) > 0 && !barWindow.fullscreenHere
+                        && !GlobalStates.screenLocked && !barWindow.canvasSuppressed
+                    sourceComponent: ScreenVignette { strength: (root.options?.vignette ?? 0) / 100 }
+                }
                 IrisField {
                     id: chassisField
+                    framed: !barWindow.bareShell && IrisFrame.framed
                     anchors.fill: parent
                     compositorAllowed: !barWindow.carded
                     renderScale: barWindow.carded ? (barWindow.editCard.rest ?? 1) : 1
@@ -1389,7 +1410,7 @@ Scope {
 
                 IrisFramePulse {
                     id: framePulse
-                    active: IrisFrame.musicActive && !barWindow.canvasSuppressed
+                    active: !barWindow.bareShell && IrisFrame.musicActive && !barWindow.canvasSuppressed
                 }
 
                 IrisParts.IrisSpring {

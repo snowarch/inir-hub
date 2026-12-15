@@ -22,13 +22,12 @@ PreviewScene {
     readonly property string plates: opt("iris.bar.plates", "zones")
     readonly property bool shelf: layoutMode === "full"
     readonly property bool tonal: opt("iris.bar.tonal", false) && (shelf && plates !== "none" || layoutMode === "pods" && !upright)
-    readonly property var sides: upright ? [Translation.tr("Top"), Translation.tr("Middle"), Translation.tr("Bottom")]
-        : [Translation.tr("Left"), Translation.tr("Centre"), Translation.tr("Right")]
+    readonly property var sides: (upright ? ["Top", "Upper centre", "Middle", "Lower centre", "Bottom"] : ["Left", "Centre left", "Centre", "Centre right", "Right"]).map(label => Translation.tr(label))
     readonly property var zones: { zonesRoot.rev; return IrisOptions.barZones() }
     readonly property real thick: IrisFrame.islandBand
     property real t: 0
-    NumberAnimation on t { running: zonesRoot.playing && IrisStyle.motionEnabled; alwaysRunToEnd: true; from: 0; to: 3; duration: IrisStyle.duration(5400); loops: Animation.Infinite }
-    readonly property int lit: Math.min(2, Math.floor(zonesRoot.t))
+    NumberAnimation on t { running: zonesRoot.playing && IrisStyle.motionEnabled; alwaysRunToEnd: true; from: 0; to: 5; duration: IrisStyle.duration(9000); loops: Animation.Infinite }
+    readonly property int lit: Math.min(4, Math.floor(zonesRoot.t))
     Rectangle {
         id: bar
         anchors.centerIn: parent
@@ -40,17 +39,15 @@ PreviewScene {
         border.color: IrisStyle.rim
         IrisGlassEdge { anchors.fill: parent; z: 10; visible: IrisStyle.edgeLit && shown; radius: parent.radius }
         Repeater {
-            model: 3
+            model: 5
             Item {
                 id: zone
                 required property int index
                 readonly property var kinds: zonesRoot.zones[zone.index]
-                readonly property real slot: Math.min(26 * zonesRoot.d, ((zonesRoot.upright ? bar.height : bar.width) / 3 - 8 * zonesRoot.d) / Math.max(1, kinds.length))
+                readonly property real slot: Math.min(26 * zonesRoot.d, ((zonesRoot.upright ? bar.height : bar.width) / 5 - 8 * zonesRoot.d) / Math.max(1, kinds.length))
                 readonly property real across: zonesRoot.thick - 8 * zonesRoot.d
                 readonly property real along: kinds.length * slot
-                readonly property real offset: index === 0 ? 4 * zonesRoot.d : index === 1
-                    ? ((zonesRoot.upright ? bar.height : bar.width) - along) / 2
-                    : (zonesRoot.upright ? bar.height : bar.width) - along - 4 * zonesRoot.d
+                readonly property real offset: 4 * zonesRoot.d + ((zonesRoot.upright ? bar.height : bar.width) - along - 8 * zonesRoot.d) * index / 4
                 width: zonesRoot.upright ? across : along
                 height: zonesRoot.upright ? along : across
                 x: zonesRoot.upright ? (bar.width - width) / 2 : offset
@@ -58,7 +55,7 @@ PreviewScene {
                 Rectangle {
                     anchors.fill: parent
                     radius: Math.min(width, height) / 2
-                    visible: zonesRoot.shelf && zonesRoot.plates === "zones" && zone.index !== 1
+                    visible: zonesRoot.shelf && zonesRoot.plates === "zones" && zone.index !== 2
                     color: IrisStyle.fillQuiet
                 }
                 Repeater {
@@ -86,7 +83,7 @@ PreviewScene {
         }
     }
     Caption {
-        glyph: zonesRoot.upright ? ["vertical_align_top", "vertical_align_center", "vertical_align_bottom"][zonesRoot.lit] : ["align_horizontal_left", "align_horizontal_center", "align_horizontal_right"][zonesRoot.lit]
+        glyph: zonesRoot.upright ? ["vertical_align_top", "north", "vertical_align_center", "south", "vertical_align_bottom"][zonesRoot.lit] : ["align_horizontal_left", "west", "align_horizontal_center", "east", "align_horizontal_right"][zonesRoot.lit]
         text: zonesRoot.sides[zonesRoot.lit] + ": "
             + (zonesRoot.zones[zonesRoot.lit].length > 0 ? zonesRoot.zones[zonesRoot.lit].map(kind => kind === "|" ? "·" : Translation.tr(IrisPieces.barLabel(kind))).join(", ") : Translation.tr("empty"))
     }

@@ -81,6 +81,7 @@ IrisWidgetFace {
                 face: root
                 Layout.fillWidth: true
                 text: IrisFaceData.eventTitle(row.event)
+                CalendarEventTip { entry: row.event ?? null }
                 size: 13
                 weight: Font.DemiBold
             }

@@ -181,6 +181,7 @@ IrisWidgetFace {
                 face: root
                 width: lineText.width
                 text: IrisFaceData.eventTitle(line.event)
+                CalendarEventTip { entry: line.event ?? null }
                 size: 12.5
                 weight: Font.DemiBold
             }
@@ -233,6 +234,7 @@ IrisWidgetFace {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignRight
                 text: root.nextEvent ? IrisFaceData.eventTitle(root.nextEvent) + " · " + IrisFaceData.eventWhen(root.nextEvent, root.today) : root.emptyLine
+                CalendarEventTip { entry: root.nextEvent ?? null }
                 color: root.nextEvent ? root.inkSecondary : root.inkTertiary
                 size: 12
             }

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs.modules.common.widgets
 import QtQuick.Layouts
 import Quickshell
 import qs.modules.common
@@ -343,6 +344,7 @@ IrisWidgetFace {
                 face: root
                 width: parent.width
                 text: IrisFaceData.eventTitle(stack.next)
+                CalendarEventTip { entry: stack.next ?? null }
                 size: 13.5
                 weight: Font.DemiBold
             }

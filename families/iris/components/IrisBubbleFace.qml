@@ -35,11 +35,16 @@ Item {
     property bool lightBackdrop: false
     property var backdrop: null
     readonly property bool bare: root.backdrop !== null
+    readonly property bool bareShell: Config.options?.iris?.bar?.transparent ?? false
+    readonly property string chosenMark: IrisPieces.chosenGlyph(root.kind)
+    // Stateful glyph faces already apply their own override alongside counts and colours.
+    readonly property bool overrideMark: root.chosenMark === "distro" || (root.chosenMark.length > 0
+        && ["weather", "calendar", "network", "mic", "sound", "clock", "vpn", "keyboard", "vitals", "wallpaper", "shellUpdate", "anime"].includes(root.kind))
     // Dots are Nothing's way to count; Apple (and AIRISU's edge rings) draw the ring.
     readonly property bool dotted: IrisStyle.wearsNothing(root)
     // Three designs of a bubble (10-25): Glass (the body alone), Tinted (its kind's colour as a disc, its marks white)
     // and Outline (a ring of that colour inside the edge). Pictures (covers, apps, the wallpaper) stay as they are.
-    readonly property string design: root.bare || ["", "app", "trayApp", "media", "visualizer", "anime", "watching", "wallpaper"].includes(root.kind)
+    readonly property string design: root.bareShell || root.bare || ["", "app", "trayApp", "media", "visualizer", "anime", "watching", "wallpaper"].includes(root.kind)
         ? "glass" : String(Config.options?.iris?.bubbles?.design ?? "glass")
     readonly property bool tinted: root.design === "tint"
     readonly property color kindTint: IrisPieces.tintOf(root.kind)
@@ -74,7 +79,7 @@ Item {
     // The plate it lights keeps the bar's seat (above and below, and at its sides), which may differ from the marks' box.
     property real plateInset: root.contentInset
     property real plateSide: root.plateInset
-    readonly property bool inline: root.lane && (["notifications", "weather", "calendar", "updates", "vitals"].includes(root.kind) || root.kind === "visualizer" && !root.radialVisualizer)
+    readonly property bool inline: !root.overrideMark && root.lane && (["notifications", "weather", "calendar", "updates", "vitals"].includes(root.kind) || root.kind === "visualizer" && !root.radialVisualizer)
     readonly property real laneWidth: root.inline ? Math.max(root.height, (faceLoader.item?.implicitWidth ?? 0) + 2 * Math.round(8 * root.d)) : root.height
     // What this piece opened (its card, its page, the Control Center) is showing: the plate stays lit, as a menu bar item does.
     property bool open: false
@@ -235,7 +240,7 @@ Item {
         anchors.fill: parent
         radius: IrisStyle.pieceRadius(width)
         color: IrisStyle.bodySurface
-        opacity: root.bodyless ? 0 : 1 - root.absorb
+        opacity: root.bodyless || root.bareShell ? 0 : 1 - root.absorb
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
     }
@@ -271,7 +276,7 @@ Item {
         Loader {
             id: faceLoader
             anchors.fill: parent
-            sourceComponent: root.inline && root.kind !== "visualizer" ? inlineBody : ({
+            sourceComponent: root.overrideMark ? customBody : root.inline && root.kind !== "visualizer" ? inlineBody : ({
                 media: mediaBody, timer: timerBody, task: taskBody, record: recordBody, trayApp: trayAppBody,
                 app: appBody, controls: controlsBody, tools: toolsBody, tray: trayBody, sound: soundBody, mic: soundBody,
                 weather: weatherBody, calendar: calendarBody, clock: clockBody, battery: batteryBody, focus: focusBody,
@@ -281,6 +286,31 @@ Item {
                 awake: switchBody, nightLight: switchBody, capture: switchBody, power: switchBody,
                 keyboard: keyboardBody, wallpaper: wallpaperBody
             })[root.kind] ?? null
+        }
+        Component {
+            id: customBody
+            Item {
+                Loader {
+                    anchors.centerIn: parent
+                    active: root.chosenMark === "distro"
+                    sourceComponent: DistributionMark { size: Math.round(19 * root.d); ink: root.ink }
+                }
+                Glyph {
+                    anchors.centerIn: parent
+                    visible: root.chosenMark !== "distro"
+                    text: root.chosenMark
+                    iconSize: Math.round(19 * root.d)
+                    color: root.ink
+                }
+                Rectangle {
+                    visible: root.kind === "notifications" && Notifications.unread
+                    anchors { right: parent.right; top: parent.top }
+                    width: Math.round(6 * root.d)
+                    height: width
+                    radius: width / 2
+                    color: root.alertInk
+                }
+            }
         }
         // Stay awake and Night light fill with their colour while on; Screenshot and Power are a glyph.
         Component {
@@ -721,6 +751,7 @@ Item {
             Item {
                 Column {
                     id: batteryFace
+                    readonly property string mode: Config.options?.iris?.bar?.batteryStyle ?? "detail"
                     visible: root.kind === "battery"
                     anchors.centerIn: parent
                     spacing: Math.round(2 * root.d)
@@ -732,20 +763,22 @@ Item {
                         : Battery.isLow ? root.legible(IrisStyle.warning, 3) : root.ink
                     IrisBatteryMark {
                         id: batteryMark
+                        visible: batteryFace.mode !== "percent"
                         anchors.horizontalCenter: parent.horizontalCenter
                         // The body sits on the centre line the figure shares; the terminal hangs outside it.
                         anchors.horizontalCenterOffset: Math.round((batteryMark.terminal + batteryMark.line) / 2)
-                        markHeight: Math.round((root.compactCell ? 7 : 9) * root.d)
+                        markHeight: Math.round((batteryFace.mode === "icon" ? 10 : root.compactCell ? 7 : 9) * root.d)
                         level: batteryFace.level
                         tint: batteryFace.state
                         frame: root.inkFaint
                         Behavior on level { enabled: batteryFace.visible; NumberAnimation { duration: IrisStyle.duration(220); easing.type: IrisStyle.feedbackEasing } }
                     }
                     Row {
+                        visible: batteryFace.mode !== "icon"
                         anchors.horizontalCenter: parent.horizontalCenter
                         spacing: 0
                         Glyph {
-                            visible: Battery.isCharging || batteryFace.held
+                            visible: batteryFace.mode === "detail" && (Battery.isCharging || batteryFace.held)
                             anchors.verticalCenter: parent.verticalCenter
                             text: Battery.isCharging ? "bolt" : "power"
                             iconSize: Math.round((root.compactCell ? 9 : 10) * root.d)
@@ -753,7 +786,7 @@ Item {
                         }
                         FaceText {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: Math.round(batteryFace.level * 100)
+                            text: Math.round(batteryFace.level * 100) + (batteryFace.mode === "percent" ? "%" : "")
                             font.family: IrisStyle.fontNumbers
                             font.features: ({ "tnum": 1 })
                             font.pixelSize: root.figureSize

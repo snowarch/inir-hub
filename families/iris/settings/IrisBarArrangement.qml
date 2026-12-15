@@ -27,22 +27,21 @@ Item {
     readonly property var zones: {
         Config.revision
         const read = Array.from(root.spec.current?.() ?? [])
-        return [0, 1, 2].map(i => Array.from(read[i] ?? []).map(String))
+        return IrisOptions.normalizeBarZones(read)
     }
     readonly property var choices: Array.from(root.spec.choices ?? [])
-    readonly property var placed: root.zones[0].concat(root.zones[1], root.zones[2])
+    readonly property var placed: [].concat(...root.zones)
     readonly property var rest: root.choices.filter(choice => IrisPieces.repeatable(String(choice.value)) || !root.placed.includes(String(choice.value)))
     readonly property var fixed: Array.from(root.spec.fixed ?? [])
     readonly property bool upright: { Config.revision; return ["left", "right"].includes(String(Config.options?.iris?.bar?.position ?? "top")) }
-    readonly property var names: root.upright ? ["Top", "Middle", "Bottom"] : ["Left", "Centre", "Right"]
-    readonly property var addNames: root.upright ? ["Add to the top", "Add to the middle", "Add to the bottom"]
-        : ["Add to the left", "Add to the centre", "Add to the right"]
-    readonly property var marks: root.upright ? ["align_vertical_top", "align_vertical_center", "align_vertical_bottom"]
-        : ["align_horizontal_left", "align_horizontal_center", "align_horizontal_right"]
+    readonly property var names: root.upright ? ["Top", "Upper centre", "Middle", "Lower centre", "Bottom"] : ["Left", "Centre left", "Centre", "Centre right", "Right"]
+    readonly property var addNames: root.names.map(label => Translation.tr("Add") + " · " + Translation.tr(label))
+    readonly property var marks: root.upright ? ["align_vertical_top", "north", "align_vertical_center", "south", "align_vertical_bottom"]
+        : ["align_horizontal_left", "west", "align_horizontal_center", "east", "align_horizontal_right"]
     readonly property bool tonal: { Config.revision; return Boolean(root.spec.tonal?.() ?? false) }
     readonly property real rowHeight: Math.round(44 * root.d)
     readonly property real pad: Math.round(6 * root.d)
-    readonly property int across: root.width >= Math.round(540 * root.d) ? 3 : 1
+    readonly property int across: root.width >= Math.round(910 * root.d) ? 5 : root.width >= Math.round(390 * root.d) ? 2 : 1
     property int addingTo: -1
     // A drag: the piece lifted (from), where it would land (to), and the pointer in this item's space.
     property int fromZone: -1
@@ -60,7 +59,7 @@ Item {
     }
     function write(next: var): void { IrisOptions.commit(root.spec, next) }
     function moveTo(fz: int, fi: int, tz: int, ti: int): void {
-        if (fz < 0 || fz > 2 || tz < 0 || tz > 2 || fi < 0 || fi >= root.zones[fz].length) return
+        if (fz < 0 || fz >= root.zones.length || tz < 0 || tz >= root.zones.length || fi < 0 || fi >= root.zones[fz].length) return
         const next = root.zones.map(list => list.slice())
         const moved = next[fz].splice(fi, 1)[0]
         const at = Math.max(0, Math.min(ti, next[tz].length))
@@ -126,7 +125,7 @@ Item {
     function aim(at: point): void {
         root.pointer = at
         let best = -1, nearest = Infinity
-        for (let z = 0; z < 3; z++) {
+        for (let z = 0; z < root.zones.length; z++) {
             const card = cards.itemAt(z)
             if (!card) continue
             const corner = card.mapToItem(root, 0, 0)
@@ -177,7 +176,7 @@ Item {
 
             Repeater {
                 id: cards
-                model: 3
+                model: root.zones.length
                 IrisBarZone {}
             }
         }
@@ -310,7 +309,7 @@ Item {
                 quiet: true
                 selected: card.adding
                 buttonRadius: IrisStyle.radiusTile
-                Accessible.name: Translation.tr(root.addNames[card.index])
+                Accessible.name: root.addNames[card.index]
                 onClicked: root.addingTo = card.adding ? -1 : card.index
                 Row {
                     anchors.left: parent.left
@@ -369,7 +368,7 @@ Item {
                 event.accepted = true
             } else if (alt && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
                 const to = row.zone + (event.key === Qt.Key_Left ? -1 : 1)
-                if (to >= 0 && to <= 2) root.moveTo(row.zone, row.index, to, Math.min(row.index, root.zones[to].length))
+                if (to >= 0 && to < root.zones.length) root.moveTo(row.zone, row.index, to, Math.min(row.index, root.zones[to].length))
                 event.accepted = true
             } else if (event.key === Qt.Key_Delete && !row.fixed) {
                 root.remove(row.zone, row.index)
@@ -486,7 +485,7 @@ Item {
 
         IrisText {
             Layout.leftMargin: Math.round(8 * root.d)
-            text: Translation.tr(root.addNames[Math.max(0, root.addingTo)])
+            text: root.addNames[Math.max(0, root.addingTo)]
             color: IrisStyle.subtext
             font.pixelSize: IrisStyle.typeMeta
             font.weight: IrisStyle.weight(Font.DemiBold)

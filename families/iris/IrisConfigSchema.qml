@@ -316,12 +316,22 @@ JsonObject {
         // A full-width Island is a bar: what rests at its start, centre and end, in order.
         // "island" (the live Island), "workspaces", "window", "time" and piece kinds.
         property list<string> fullStart: ["workspaces", "window"]
+        property list<string> fullCenterLeft: []
         property list<string> fullCenter: ["island"]
+        property list<string> fullCenterRight: []
+        property bool transparent: false
+        property int vignette: 0
+        property string clickAction: "default"
+        property bool unread: true
+        property string batteryStyle: "detail"
+        property string batteryMenus: "off"
         property list<string> fullEnd: ["tray", "notifications", "sound", "controls"]
         // The arrangement a preset replaced, so Custom brings it back.
         property JsonObject custom: JsonObject {
             property list<string> start: []
+            property list<string> centerLeft: []
             property list<string> center: []
+            property list<string> centerRight: []
             property list<string> end: []
         }
         property string spectrum: "off" // Audio behind the shelf: off, bars, wave or organic

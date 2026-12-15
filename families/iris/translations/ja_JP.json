@@ -427,7 +427,6 @@
   "All shapes": "すべての形状",
   "Note title": "メモのタイトル",
   "Nothing here yet. Arrange it from the header.": "まだ何もありません。ヘッダーから配置してください。",
-  "Nothing scheduled for this day.": "この日の予定はありません。",
   "Nothing scheduled today": "今日の予定はありません",
   "Nothing scheduled yet": "まだ予定はありません",
   "Off shows a name in the header while you point at it.": "オフでは、ポイントしている間ヘッダーに名前を表示します。",
@@ -1570,7 +1569,6 @@
   "Very high": "非常に高い",
   "UV %1 · %2": "UV %1 · %2",
   "Daylight": "日照時間",
-  "Moon": "月",
   "Until midnight": "深夜0時まで",
   "Days getting longer": "日が長くなっています",
   "Days getting shorter": "日が短くなっています",
@@ -2607,5 +2605,8 @@
   "What each bubble shows and does": "各バブルの表示内容と動作",
   "Changed from iNiR's defaults": "iNiR の既定値から変更済み",
   "Try it now": "試してみる",
-  "More wallpapers": "ほかの壁紙"
+  "More wallpapers": "ほかの壁紙",
+  "Battery icon": "バッテリーアイコン",
+  "Battery in menus": "メニューのバッテリー表示",
+  "Detailed": "詳細"
 }

@@ -427,7 +427,6 @@
   "All shapes": "Tüm şekiller",
   "Note title": "Not başlığı",
   "Nothing here yet. Arrange it from the header.": "Burada henüz bir şey yok. Başlıktan düzenleyin.",
-  "Nothing scheduled for this day.": "Bu gün için planlanmış bir şey yok.",
   "Nothing scheduled today": "Bugün planlanmış bir şey yok",
   "Nothing scheduled yet": "Henüz planlanmış bir şey yok",
   "Off shows a name in the header while you point at it.": "Kapalı, siz üzerine gelince başlıkta bir ad gösterir.",
@@ -1570,7 +1569,6 @@
   "Very high": "Çok yüksek",
   "UV %1 · %2": "UV %1 · %2",
   "Daylight": "Gün ışığı",
-  "Moon": "Ay",
   "Until midnight": "Gece yarısına kadar",
   "Days getting longer": "Günler uzuyor",
   "Days getting shorter": "Günler kısalıyor",
@@ -2607,5 +2605,8 @@
   "What each bubble shows and does": "Her baloncuğun gösterdikleri ve işlevleri",
   "Changed from iNiR's defaults": "iNiR varsayılanlarından farklı",
   "Try it now": "Şimdi deneyin",
-  "More wallpapers": "Daha fazla duvar kâğıdı"
+  "More wallpapers": "Daha fazla duvar kâğıdı",
+  "Battery icon": "Pil simgesi",
+  "Battery in menus": "Menülerde pil",
+  "Detailed": "Ayrıntılı"
 }

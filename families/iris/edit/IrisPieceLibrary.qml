@@ -21,13 +21,13 @@ ColumnLayout {
     readonly property bool barred: { Config.revision; return IrisOptions.islandZoned() }
     readonly property var extras: root.barred ? IrisPieces.barOwn.filter(piece => piece.id !== "island").concat(IrisPieces.extras)
         : IrisPieces.extras.filter(extra => !IrisFrame.announcements.includes(extra.id))
-    property int targetZone: 2
+    property int targetZone: 4
     property string category: "all"
     readonly property bool upright: ["left", "right"].includes(String(Config.options?.iris?.bar?.position ?? "top"))
-    readonly property var zones: root.barred ? IrisOptions.barZonesFor(root.screenName) : [[], [], []]
+    readonly property var zones: root.barred ? IrisOptions.barZonesFor(root.screenName) : [[], [], [], [], []]
     readonly property var placed: root.barred ? [].concat(...root.zones).filter(id => id !== "|")
         : root.extras.filter(piece => root.isOn(piece.id)).map(piece => piece.id)
-    readonly property var zoneNames: root.upright ? ["Top", "Middle", "Bottom"] : ["Left", "Centre", "Right"]
+    readonly property var zoneNames: root.upright ? ["Top", "Upper centre", "Middle", "Lower centre", "Bottom"] : ["Left", "Centre left", "Centre", "Centre right", "Right"]
     readonly property var filtered: {
         const query = search.text.trim().toLowerCase()
         return root.extras.filter(piece => (root.category === "all" || IrisPieces.barGroupOf(piece.id).id === root.category)

@@ -432,7 +432,7 @@ QtObject {
         return root.islandLayouts.map(choice => Object.assign({ sketch: Sketches.islandLayout(choice.value, edge) }, choice))
     }
     function barArrangementChoices(): var {
-        const own = ["start", "center", "end"].map(key => Array.from(Config.options?.iris?.bar?.custom?.[key] ?? []).map(String))
+        const own = ["start", "centerLeft", "center", "centerRight", "end"].map(key => Array.from(Config.options?.iris?.bar?.custom?.[key] ?? []).map(String))
         const custom = own.some(list => list.length > 0) ? own : root.barZones()
         return root.barArrangements.map(choice => Object.assign({ sketch: Sketches.barArrangement(choice.zones ?? custom) }, choice))
     }
@@ -444,19 +444,20 @@ QtObject {
         return layout === "full" || !upright && (layout === "menubar" || layout === "pods")
     }
     // The zones as the bar reads them, the Island in one of them (the bar puts it back in the middle when none has it).
-    readonly property var barZonePaths: ["iris.bar.fullStart", "iris.bar.fullCenter", "iris.bar.fullEnd"]
-    readonly property var barZoneFactory: [["workspaces", "window"], ["island"], ["tray", "notifications", "sound", "controls"]]
+    readonly property var barZonePaths: ["iris.bar.fullStart", "iris.bar.fullCenterLeft", "iris.bar.fullCenter", "iris.bar.fullCenterRight", "iris.bar.fullEnd"]
+    readonly property var barZoneFactory: [["workspaces", "window"], [], ["island"], [], ["tray", "notifications", "sound", "controls"]]
     function configuredBarZones(): var {
         return root.normalizeBarZones(root.barZonePaths.map((path, i) => Config.getNestedValue(path, root.barZoneFactory[i])))
     }
     function normalizeBarZones(value: var): var {
         const seen = []
-        const out = [0, 1, 2].map(i => Array.from(value?.[i] ?? []).map(String).filter(id => {
+        const lists = value?.length === 3 ? [value[0], [], value[1], [], value[2]] : value
+        const out = root.barZonePaths.map((path, i) => Array.from(lists?.[i] ?? []).map(String).filter(id => {
             if (!id.length || id !== "|" && seen.includes(id)) return false
             seen.push(id)
             return true
         }))
-        if (!seen.includes("island")) out[1].unshift("island")
+        if (!seen.includes("island")) out[2].unshift("island")
         return out
     }
     function barZonesFor(screen: string): var {
@@ -469,7 +470,7 @@ QtObject {
         const carried = IrisPieces.carriedBy(Config.options?.iris?.bubbles, Config.options?.iris?.bar?.pieces ?? []).filter(id => id !== "media")
         const explicit = [].concat(...out)
         out[0] = out[0].concat(start.filter(id => !explicit.includes(id)))
-        out[2] = out[2].concat(carried.concat(end).filter(id => !explicit.includes(id)))
+        out[4] = out[4].concat(carried.concat(end).filter(id => !explicit.includes(id)))
         return root.normalizeBarZones(out)
     }
     function barZones(): var { return root.barZonesFor(GlobalStates.focusedScreen?.name ?? "") }
@@ -493,7 +494,7 @@ QtObject {
     }
     function setBarZones(next: var): void { root.setBarZonesFor(next, GlobalStates.focusedScreen?.name ?? "") }
     function moveBarPiece(kind: string, zone: int, before: string, screen: string): void {
-        if (!kind.length || kind === "|" || zone < -1 || zone > 2 || kind === "island" && zone < 0) return
+        if (!kind.length || kind === "|" || zone < -1 || zone >= root.barZonePaths.length || kind === "island" && zone < 0) return
         const previous = root.barZonesFor(screen)
         const next = previous.map(list => list.filter(id => id !== kind))
         if (zone >= 0) {
@@ -503,7 +504,7 @@ QtObject {
         root.setBarZonesFor(next, screen)
     }
     readonly property var barTransactionPaths: root.barZonePaths.concat(
-        ["iris.bar.position", "iris.bar.layout", "iris.bar.pieces", "iris.bar.custom.start", "iris.bar.custom.center", "iris.bar.custom.end", "iris.bubbles.order"],
+        ["iris.bar.position", "iris.bar.layout", "iris.bar.pieces", "iris.bar.custom.start", "iris.bar.custom.centerLeft", "iris.bar.custom.center", "iris.bar.custom.centerRight", "iris.bar.custom.end", "iris.bubbles.order"],
         IrisPieces.extraIds.reduce((all, id) => all.concat(["enable", "place", "fx", "fy"].map(key => "iris.bubbles.extras." + id + "." + key)), []))
     function barFallback(path: string): var {
         const zone = root.barZonePaths.indexOf(path)
@@ -524,11 +525,11 @@ QtObject {
     readonly property var barArrangements: [
         { label: "Compact", value: "compact", glyph: "view_compact", detail: "Workspaces and the window first; tray, sound and controls at the end.", zones: root.barZoneFactory },
         { label: "Showcase", value: "showcase", glyph: "graphic_eq", detail: "What plays first; weather and the date at the end.",
-            zones: [["workspaces", "media", "visualizer"], ["island"], ["weather", "calendar", "tray", "sound", "controls"]] },
+            zones: [["workspaces", "media", "visualizer"], [], ["island"], [], ["weather", "calendar", "tray", "sound", "controls"]] },
         { label: "Information", value: "information", glyph: "monitoring", detail: "Load, network, battery and updates at a glance.",
-            zones: [["workspaces", "window"], ["island"], ["tray", "vitals", "network", "battery", "updates", "notifications", "controls"]] },
+            zones: [["workspaces", "window"], [], ["island"], [], ["tray", "vitals", "network", "battery", "updates", "notifications", "controls"]] },
         { label: "Minimal", value: "minimal", glyph: "horizontal_rule", detail: "Workspaces, the Island and the controls.",
-            zones: [["workspaces"], ["island"], ["controls"]] },
+            zones: [["workspaces"], [], ["island"], [], ["controls"]] },
         { label: "Custom", value: "custom", glyph: "tune", detail: "Your own arrangement, kept while you try the others." }
     ]
     function barArrangement(): string {
@@ -539,11 +540,11 @@ QtObject {
         const choice = root.barArrangements.find(candidate => candidate.value === value)
         if (!choice) return
         const current = root.barZones()
-        const saved = ["start", "center", "end"].map(key => Array.from(Config.options?.iris?.bar?.custom?.[key] ?? []).map(String))
+        const saved = ["start", "centerLeft", "center", "centerRight", "end"].map(key => Array.from(Config.options?.iris?.bar?.custom?.[key] ?? []).map(String))
         if (!choice.zones && !saved.some(list => list.length > 0)) return
         const updates = root.barZoneWrites(choice.zones ?? saved, current)
         if (choice.zones && root.barArrangement() === "custom")
-            ["start", "center", "end"].forEach((key, i) => updates["iris.bar.custom." + key] = current[i])
+            ["start", "centerLeft", "center", "centerRight", "end"].forEach((key, i) => updates["iris.bar.custom." + key] = current[i])
         Config.setNestedValues(updates)
     }
     // Why a piece placed in a zone is not on the bar now, so its row says it instead of leaving a gap. `waits`: it
@@ -1118,6 +1119,8 @@ QtObject {
         { target: "island", group: "Face", label: "Second city", description: "Another city after the first.", showIf: () => root.islandFace("world"), path: "iris.bar.faces.world.second", kind: "choice", fallback: "none", choices: [{label:"None",value:"none"}].concat(IrisFaceData.cities), keywords: ["world", "clock", "city", "timezone", "second"] },
         { target: "island", group: "Face", label: "Time apart", description: "How many hours ahead or behind each city is.", showIf: () => root.islandFace("world"), path: "iris.bar.faces.world.apart", kind: "switch", fallback: true, keywords: ["world", "clock", "offset", "difference", "hours"] },
         { target: "island", group: "Face", label: "Watch", description: "A small watch for each city, lit by day and dim by night.", showIf: () => root.islandFace("world"), path: "iris.bar.faces.world.watch", kind: "switch", fallback: true, keywords: ["world", "clock", "watch", "dial", "analog"] },
+        { target: "material", group: "Frame", label: "Transparent shell", path: "iris.bar.transparent", kind: "switch", fallback: false, keywords: ["dock", "island", "bar", "frame", "transparent", "transparente", "borderless"] },
+        { target: "material", group: "Frame", label: "Screen vignette", path: "iris.bar.vignette", kind: "range", fallback: 0, min: 0, max: 85, step: 5, unit: "%", keywords: ["edges", "vignette", "viñeta", "bordes"] },
         { target: "island", group: "Design and modes", label: "Island layout", description: "Where the Island sits on its edge.", path: "iris.bar.layout", kind: "choice", fallback: "island", get choices() { return root.islandLayoutChoices() }, keywords: ["menu bar", "notch", "macbook", "mac", "strip", "bar"] },
         { target: "island", group: "Layout", label: "Screen edge", description: "Which edge of the screen the Island sits on.", path: "iris.bar.position", kind: "choice", fallback: "top", choices: [{label:"Top",value:"top",glyph:"vertical_align_top"},{label:"Bottom",value:"bottom",glyph:"vertical_align_bottom"},{label:"Left",value:"left",glyph:"align_horizontal_left"},{label:"Right",value:"right",glyph:"align_horizontal_right"}] },
         { target: "island", group: "Layout", label: "Size", description: "Height, clock and room, set together.", kind: "choice",
@@ -1361,8 +1364,8 @@ QtObject {
     // away): whether it shows, where it sits, its icon and its own options, one group each. Bubbles beside a Cluster
     // Island first, then each extra in the order of IrisPieces.extras; the anime pair lives with the rest of anime.
     function iconRow(kind: string, spec: var): var {
-        const icon = root.pieceIcons[kind]
-        return Object.assign({ label: "Icon", description: icon.description, piece: kind, glyphs: icon.glyphs,
+        const icon = root.pieceIcons[kind] ?? { description: "", glyphs: ["apps", "home", "star", "favorite", "circle", "bolt", "tune"] }
+        return Object.assign({ label: "Icon", description: icon.description, piece: kind, glyphs: ["distro"].concat(icon.glyphs),
             path: "iris.pieces.icons", kind: "icon", fallback: "",
             keywords: ["icon", "icono", "glyph", "face", IrisPieces.labelOf(kind).toLowerCase()].concat(root.bubbleWords[kind] ?? []) }, spec)
     }
@@ -1532,6 +1535,10 @@ QtObject {
         { section: "bar", group: "Notices", label: "Caps Lock badge", description: "A pill drops out of the Island on Caps Lock.", path: "keyboardIndicators.popup.caps", visibleWhen: "iris.bar.events", tune: true, kind: "switch", fallback: true },
         { section: "bar", group: "Interaction", label: "Expand on hover", description: "Opens when the pointer rests on the Island.", path: "iris.bar.hoverExpand", kind: "switch", fallback:true },
         { section: "bar", group: "Interaction", label: "Hover delay", description: "How long the pointer rests on the Island before it opens.", path: "iris.bar.hoverDelay", kind: "range", fallback:300,min:120,max:800,step:20,unit:" ms" },
+        { section: "bar", group: "Interaction", label: "Bar click", path: "iris.bar.clickAction", kind: "choice", fallback: "default", choices: [{label:"Default",value:"default"},{label:"Focus panel",value:"focus"},{label:"Today panel",value:"today"},{label:"Both sides",value:"split"}], keywords: ["click", "sidebar", "lateral", "today", "focus"] },
+        { section: "bar", group: "Interaction", label: "Unread indicator", path: "iris.bar.unread", kind: "switch", fallback: true, keywords: ["notifications", "unread", "notificaciones", "sin leer"] },
+        { section: "bar", group: "Battery", label: "Battery icon", path: "iris.bar.batteryStyle", kind: "choice", fallback: "detail", choices: [{label:"Detailed",value:"detail",glyph:"battery_charging_full"},{label:"Icon only",value:"icon",glyph:"battery_full"},{label:"Percentage",value:"percent",glyph:"percent"}] },
+        { section: "bar", group: "Battery", label: "Battery in menus", path: "iris.bar.batteryMenus", kind: "choice", fallback: "off", choices: [{label:"Off",value:"off"},{label:"Control Center",value:"control"},{label:"Side Panels",value:"panels"},{label:"Both",value:"both"}] },
         { section: "bar", group: "Interaction", label: "Scroll on the Island", description: "Shift swaps volume for brightness; Ctrl, the mic.", path: "iris.bar.scrollAction", kind: "choice", tune: true, fallback: "volume", choices: [{label:"Volume",value:"volume"},{label:"Brightness",value:"brightness"},{label:"Off",value:"none"}] },
         { section: "bar", group: "Interaction", label: "Scroll on bubbles", description: "Also adjust over the media, controls and tray bubbles.", path: "iris.bar.scrollBubbles", tune: true, kind: "switch", fallback: true },
         { section: "bar", group: "Resting Island", label: "Trailing bubble", description: "The bubble beside a Cluster Island.", visibleWhen: "iris.bar.composition=cluster", path: "iris.bar.trailing", kind: "choice", fallback: "controls", choices: [{label:"Controls",value:"controls"},{label:"Notifications",value:"notifications"},{label:"Weather",value:"weather"},{label:"Sound",value:"sound"},{label:"Microphone",value:"mic"},{label:"None",value:"none"}] },
@@ -1559,7 +1566,11 @@ QtObject {
             keywords: ["tonal", "colour", "color", "tone", "accent", "groups", "m3", "color", "tono", "grupos"] },
         { section: "player", group: "Bubble", label: "Media bubble opens", description: "A card out of the bubble, or the Island's player.", path: "iris.player.bubbleOpens", kind: "choice", fallback: "card", choices: [{label:"Card",value:"card",glyph:"web_asset"},{label:"Island",value:"island",glyph:"pill"}] },
         { section: "player", group: "Bubble", label: "Keep the card open", description: "The card stays beside the Island while a player is active.", path: "iris.player.cardPinned", kind: "switch", fallback: false },
-    ].concat(root.bubbleRows, [
+    ].concat(IrisPieces.iconKinds.map(id => root.iconRow(id, {
+        section: "bar", group: "Module icons", label: IrisPieces.barLabel(id),
+        showIf: () => root.islandZoned() && root.barZones().some(zone => zone.includes(id)),
+        keywords: ["icon", "icono", "logo", "distribution", "distro", "zone", "zona", id]
+    })), root.bubbleRows, [
         { section: "sources", group: "Weather", label: "Weather", description: "The forecast every weather piece and widget shows.", path: "weather.enable", kind: "switch", fallback: true, keywords: ["weather", "forecast", "temperature", "clima", "tiempo"] },
         { section: "sources", group: "Weather", label: "Latitude", description: "With longitude, overrides the place.", path: "weather.manualLat", visibleWhen: "weather.enable", kind: "text", numeric: true, placeholder: "-34.6037", fallback: 0, tune: true, keywords: ["coordinates", "latitude", "location", "coordenadas"] },
         { section: "sources", group: "Weather", label: "Longitude", description: "With latitude, overrides the place.", path: "weather.manualLon", visibleWhen: "weather.enable", kind: "text", numeric: true, placeholder: "-58.3816", fallback: 0, tune: true, keywords: ["coordinates", "longitude", "location", "coordenadas"] },

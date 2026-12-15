@@ -56,6 +56,27 @@ Item {
 
     readonly property real d: IrisStyle.density
     readonly property var options: Config.options?.iris?.bar ?? ({})
+    readonly property bool bareShell: root.options?.transparent ?? false
+    readonly property string clickAction: root.options?.clickAction ?? "default"
+    function sidebarClick(first: bool): bool {
+        const action = root.clickAction === "split" ? (first ? "focus" : "today") : root.clickAction
+        if (!["focus", "today"].includes(action) || !root.navAvailable(action)) return false
+        hoverDelay.stop()
+        root.hoverArmed = false
+        if (root.expanded) root.expanded = false
+        if (action === "focus") GlobalStates.toggleSidebarLeft(root.targetScreen?.name ?? "")
+        else GlobalStates.toggleSidebarRight(root.targetScreen?.name ?? "")
+        return true
+    }
+    readonly property bool unread: {
+        if (!(root.options?.unread ?? true) || !Notifications.unread || root.expanded || root.editingBar) return false
+        if (root.zoned ? barZones.order.includes("notifications") : root.barPieces.includes("notifications")) return false
+        if ((root.rightSatelliteRest && root.trailingKind === "notifications")
+            || (root.auxiliaryRest && root.auxiliary === "notifications")) return false
+        const sides = Config.options?.iris?.sidebars
+        return ((sides?.left?.enable ?? true) && (sides?.left?.sections ?? []).includes("notifications") && !GlobalStates.sidebarLeftOpen)
+            || ((sides?.right?.enable ?? true) && (sides?.right?.sections ?? []).includes("notifications") && !GlobalStates.sidebarRightOpen)
+    }
     readonly property bool dashboardMode: String(root.options?.expandedLayout ?? "pages") === "dashboard"
     readonly property real clockScale: Math.max(0.8, Math.min(1.5, Number(root.options?.clockScale ?? 100) / 100))
     readonly property real breathing: Math.max(0.5, Math.min(2.5, Number(root.options?.padding ?? 100) / 100))
@@ -110,7 +131,8 @@ Item {
     function skinOf(own: string, file: string): string {
         return own.length > 0 || !(root.designParts[root.design] ?? []).includes(file) ? own : Qt.resolvedUrl("island/designs/" + root.design + "/" + file)
     }
-    readonly property string faceUrl: root.vertical ? "" : root.skinOf(IrisDesign.skin("islandFace"), "Face.qml")
+    // Edge-only designs fall back to the live clock when their rim is turned off.
+    readonly property string faceUrl: root.vertical || (root.bareShell && ["aura", "comet", "lumen", "glyph", "tide"].includes(root.design)) ? "" : root.skinOf(IrisDesign.skin("islandFace"), "Face.qml")
     readonly property string navUrl: root.skinOf(IrisDesign.skin("islandNav"), "Nav.qml")
     // A face may take only some modes (`modes`); the engine draws the others. A song is the one activity that does not
     // take the Island's face (Unified, Corner, Shelf, Pods, Menu bar): it rides at the face's sides as Apple's compact
@@ -315,6 +337,13 @@ Item {
     readonly property var pageCycle: root.dashboardMode ? [...new Set(["desktop", "calendar", "media", "vitals", "weather"].concat(
         root.navEntries.filter(entry => (entry.page ?? "").length > 0).map(entry => entry.page)))]
         : root.navEntries.filter(entry => (entry.page ?? "").length > 0).map(entry => entry.page)
+    function selectPageAt(index: int): void {
+        const target = root.pageCycle[index]
+        if (!root.pinned || !target) return
+        root.pageIntent = ""
+        pageIntentExpiry.stop()
+        root.activateNav(target)
+    }
     function activateNav(kind: string): void {
         const page = root.navPageOf(kind)
         if (kind === "controls") {
@@ -962,6 +991,8 @@ Item {
         return Qt.rect(at.x, at.y, rect.width, rect.height)
     }
     readonly property rect menuStartArea: root.zoneArea(barZones.startArea)
+    readonly property rect menuMidStartArea: root.zoneArea(barZones.midStartArea)
+    readonly property rect menuMidEndArea: root.zoneArea(barZones.midEndArea)
     readonly property rect menuEndArea: root.zoneArea(barZones.endArea)
     readonly property bool zoned: root.fullWidth
     readonly property bool heartPlaceholder: root.editingBar && root.zoned && root.compactMode === "idle" && barZones.hasTime
@@ -1199,7 +1230,7 @@ Item {
         if (GlobalStates.wallpaperSelectorOpen || root.feedback || root.editingDesktop || wheelQuiet.running) { hoverDelay.stop(); return }
         if (Math.abs(position.x - root.dwellAnchor.x) + Math.abs(position.y - root.dwellAnchor.y) < 4) return
         root.dwellAnchor = position
-        if ((root.options?.hoverExpand ?? true) && root.hoverArmed && !root.fullWidth && !root.expanded
+        if (root.clickAction === "default" && (root.options?.hoverExpand ?? true) && root.hoverArmed && !root.fullWidth && !root.expanded
                 && root.pointerOnIsland && !root.pieceHovered)
             hoverDelay.restart()
     }
@@ -1850,6 +1881,12 @@ Item {
                     corners: melt > 0.01 ? corners(start ? "right" : "left") : null,
                     paints: true, fuse: fuse, id: id, joins: welded.concat(["island"]) })
             }
+            for (const [id, area] of [["podMidStart", barZones.midStartArea], ["podMidEnd", barZones.midEndArea]]) {
+                if (area.width < 1) continue
+                const at = barZones.mapToItem(root.QsWindow.window?.contentItem, area.x, 0)
+                out.push({ x: at.x - air, y: body.y, width: area.width + air * 2, height: body.height,
+                    radius: r, paints: true, fuse: fuse, id, joins: welded.concat(["island"]) })
+            }
             if (root.heartShown && root.heartLength > 1) {
                 const at = chassis.mapToItem(root.QsWindow.window?.contentItem, barZones.heartAlong, 0)
                 out.push({ x: at.x, y: body.y, width: root.heartLength, height: body.height, radius: r,
@@ -1904,6 +1941,9 @@ Item {
                 radius: IrisStyle.pieceRadius(size), paints: true, fuse: joined, satellite: true, id: "satellite:" + satellite.slot,
                 joins: "island" })
         }
+        // Preserve the expanded utility and transient feedback while removing every resting body.
+        if (root.bareShell) return out.filter(shape => shape.id === "islandPage" || shape.id === "badge"
+            || (shape.id === "island" && (root.inlineExpanded || root.noticeLarge)))
         return out
     }
     readonly property var islandGeometry: {
@@ -2213,7 +2253,7 @@ Item {
             // iris-literal: the low sun's amber, tinted into the clock colour toward the ends of the day.
             readonly property color lamp: Qt.tint(Qt.tint(root.clockAccent, Qt.rgba(1, 1, 1, 0.38 * sunLight.height_)), // iris-literal: sunlight itself, not a surface of the look
                 Qt.rgba(1, 0.66, 0.35, 0.5 * (1 - sunLight.height_))) // iris-literal: the low sun is amber on every look
-            visible: root.design === "halo" && (Config.options?.iris?.bar?.sunLight ?? true) && Weather.sunState === "day" && !root.vertical && !root.zoned
+            visible: !root.bareShell && root.design === "halo" && (Config.options?.iris?.bar?.sunLight ?? true) && Weather.sunState === "day" && !root.vertical && !root.zoned
                 && clusterClock.width > 0 && opacity > 0.01
             opacity: compactLayer.opacity * clockRow.opacity
             // A small core under a wide blur: a bloom with no flat top, so no end of it can be read as a shape.
@@ -3046,7 +3086,7 @@ Item {
                             anchors.fill: parent
                             screenName: root.targetScreen?.name ?? ""
                             kind: barPiece.modelData
-                            plated: true
+                            plated: !root.bareShell
                             hovered: pieceHover.hovered
                             pressed: pieceGrip.pressed
                         }
@@ -3108,6 +3148,12 @@ Item {
                 }
             }
 
+            MouseArea {
+                anchors.fill: parent
+                enabled: root.zoned && root.clickAction !== "default" && !IrisState.edit
+                cursorShape: Qt.PointingHandCursor
+                onClicked: mouse => root.sidebarClick(root.vertical ? mouse.y < height / 2 : mouse.x < width / 2)
+            }
             IslandBarZones {
                 id: barZones
                 anchors.fill: parent
@@ -3119,7 +3165,7 @@ Item {
                 // A clear strip has no body of its own: its items share the notch's line, as a status bar shares the island's.
                 laneTop: root.menubar && root.bottomEdge && !root.clearStrip ? root.compactHeight - root.stripHeight : 0
                 lane: root.clearStrip ? root.compactHeight : root.stripHeight
-                clear: root.clearStrip
+                clear: root.clearStrip || root.bareShell
                 shelf: root.layout === "full"
                 menuBar: root.menubar || root.pods
                 plating: String(root.options?.plates ?? "zones")
@@ -3127,10 +3173,12 @@ Item {
                 bottomEdge: root.bottomEdge
                 lift: root.bandLift
                 heartLength: root.heartLength
-                readonly property var layoutZones: root.zoned ? IrisOptions.barZonesFor(root.targetScreen?.name ?? "") : [[], [], []]
+                readonly property var layoutZones: root.zoned ? IrisOptions.barZonesFor(root.targetScreen?.name ?? "") : [[], [], [], [], []]
                 start: layoutZones[0]
-                center: layoutZones[1]
-                end: layoutZones[2]
+                centerLeft: layoutZones[1]
+                center: layoutZones[2]
+                centerRight: layoutZones[3]
+                end: layoutZones[4]
                 absorbed: root.absorbedPieces
                 screenName: root.targetScreen?.name ?? ""
                 clockStyle: root.clockStyle
@@ -3138,6 +3186,17 @@ Item {
                 clockAccent: root.clockAccent
             }
 
+            Rectangle {
+                visible: root.unread
+                width: Math.round(6 * root.d)
+                height: width
+                radius: width / 2
+                color: IrisStyle.accent
+                x: root.vertical ? parent.width - width - IrisStyle.spaceSmall
+                    : (root.zoned && !root.heartShown ? parent.width / 2 : compactPress.x + compactPress.width) - width - IrisStyle.spaceSmall
+                y: root.vertical ? (root.zoned && !root.heartShown ? parent.height / 2 : compactPress.y) + IrisStyle.spaceSmall
+                    : root.bottomEdge ? parent.height - height - IrisStyle.spaceSmall : IrisStyle.spaceSmall
+            }
             MouseArea {
                 id: compactPress
                 // A large notice is taller than the resting line: the whole card answers a tap.
@@ -3246,6 +3305,7 @@ Item {
                         Qt.openUrlExternally(root.event.image)
                         return
                     }
+                    if (!root.pinned && root.sidebarClick(root.vertical ? mouse.y < height / 2 : mouse.x < width / 2)) return
                     if (root.pinned) root.expanded = false
                     else compactPress.openAt(root.tapPage, mouse)
                 }

@@ -427,7 +427,6 @@
   "All shapes": "सभी आकृतियाँ",
   "Note title": "नोट का शीर्षक",
   "Nothing here yet. Arrange it from the header.": "यहाँ अभी कुछ नहीं। हेडर से व्यवस्थित करें।",
-  "Nothing scheduled for this day.": "इस दिन के लिए कुछ तय नहीं।",
   "Nothing scheduled today": "आज कुछ तय नहीं",
   "Nothing scheduled yet": "अभी कुछ तय नहीं",
   "Off shows a name in the header while you point at it.": "बंद होने पर, इशारा करते समय हेडर में नाम दिखता है।",
@@ -1570,7 +1569,6 @@
   "Very high": "बहुत अधिक",
   "UV %1 · %2": "UV %1 · %2",
   "Daylight": "दिन का उजाला",
-  "Moon": "चंद्रमा",
   "Until midnight": "आधी रात तक",
   "Days getting longer": "दिन लंबे हो रहे हैं",
   "Days getting shorter": "दिन छोटे हो रहे हैं",
@@ -2607,5 +2605,8 @@
   "What each bubble shows and does": "हर बबल क्या दिखाता है और क्या करता है",
   "Changed from iNiR's defaults": "iNiR के डिफ़ॉल्ट से अलग",
   "Try it now": "अभी आज़माएँ",
-  "More wallpapers": "और वॉलपेपर"
+  "More wallpapers": "और वॉलपेपर",
+  "Battery icon": "बैटरी आइकन",
+  "Battery in menus": "मेन्यू में बैटरी",
+  "Detailed": "विस्तृत"
 }

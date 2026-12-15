@@ -427,7 +427,6 @@
   "All shapes": "Todas las formas",
   "Note title": "Título de la nota",
   "Nothing here yet. Arrange it from the header.": "Todavía no hay nada. Ordénalo desde el encabezado.",
-  "Nothing scheduled for this day.": "No hay nada programado para este día.",
   "Nothing scheduled today": "No hay nada programado hoy",
   "Nothing scheduled yet": "Todavía no hay nada programado",
   "Off shows a name in the header while you point at it.": "Apagado muestra el nombre en el encabezado mientras lo señalas.",
@@ -1570,7 +1569,6 @@
   "Very high": "Muy alto",
   "UV %1 · %2": "UV %1 · %2",
   "Daylight": "Luz del día",
-  "Moon": "Luna",
   "Until midnight": "Hasta medianoche",
   "Days getting longer": "Los días se alargan",
   "Days getting shorter": "Los días se acortan",
@@ -2607,5 +2605,8 @@
   "What each bubble shows and does": "Qué muestra y qué hace cada burbuja",
   "Changed from iNiR's defaults": "Valor distinto al predeterminado de iNiR",
   "Try it now": "Pruébalo ahora",
-  "More wallpapers": "Más fondos de pantalla"
+  "More wallpapers": "Más fondos de pantalla",
+  "Battery icon": "Icono de batería",
+  "Battery in menus": "Batería en los menús",
+  "Detailed": "Detallado"
 }
