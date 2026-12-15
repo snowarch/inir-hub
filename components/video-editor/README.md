@@ -108,6 +108,19 @@ LosslessCut instead of the built-in editor. `windowed` switches between a floati
 desktop overlay (`false`). `style` selects the editor skin (`"classic"`, `"folio"`, `"prism"`; empty defaults to Folio).
 The options file is watched for changes and re-read when opening the editor or prompt.
 
+## iRiS Live Activities
+
+Video, GIF and MP3 exports publish a best-effort activity through `inir iris activity` while ffmpeg runs.
+The activity uses a unique `video-editor-…` ID, a localized title, a format glyph and tint, and the real
+`out_time` progress reported by ffmpeg. Updates are throttled to roughly every 5–6% or 500 ms. A successful
+export ends the activity; cancelling, closing the editor or an export error dismisses it so nothing is left
+behind. No external script is required.
+
+This surface belongs to iRiS. On other families the IPC is ignored and exports continue normally. The shell
+must be running and provide the `iris` handler. IPC values are sanitized because commas are separators in
+the command format. Progress remains approximate for VFR or unusual codecs, and the activity is only a
+complement to the editor's own progress screen.
+
 When iNiR's recorder finishes successfully, its “Recording saved” notification supplies the exact
 path. The prompt appears on the screen focused at completion, and **Edit Video** opens that clip.
 With recorder notifications disabled or suppressed, the plugin captures gpu-screen-recorder's actual output

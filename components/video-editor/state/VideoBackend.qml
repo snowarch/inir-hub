@@ -30,7 +30,10 @@ Scope {
     }
     signal stopped()
 
+    IrisActivity { id: liveActivity }
+
     function cancelWork(): void {
+        if (liveActivity.live) liveActivity.dismiss();
         root.estimateDelay.stop();
         root.exportLater.stop();
         root.pendingExport = null;
@@ -65,12 +68,16 @@ Scope {
             renderOutputSize: 0, renderProgress: 0, renderDuration: 0,
             renderReplaced: false, renderElapsed: 0, renderOpen: true
         });
+        const title = format === "gif" ? Translation.tr("Generating GIF Animation…")
+            : format === "mp3" ? Translation.tr("Extracting Audio (MP3)…") : Translation.tr("Rendering Video (MP4)…");
+        liveActivity.start(format, title, root.session.fileName);
         root.playback.pause();
         render.request("export", root.session.exportSpec(replace, format));
     }
     function finishCancel(): void {
         if (root.stopping) return;
         if (render.busy) {
+            liveActivity.dismiss();
             root.returningToEditor = true;
             root.session.renderState = "cancelling";
             render.cancel();
@@ -160,19 +167,27 @@ Scope {
             if (data.event === "started") {
                 Notifications.send(Translation.tr("Exporting…"), root.session.fileName, "normal", 5000);
                 Object.assign(root.session, { renderOutputPath: data.outputPath, renderDuration: data.duration, renderWidth: data.width, renderHeight: data.height });
+                liveActivity.note(data.outputPath.split("/").pop());
             } else if (data.event === "progress") {
                 root.session.renderProgress = Math.max(root.session.renderProgress, data.value || 0);
                 root.session.renderElapsed = data.elapsed || 0;
+                liveActivity.progress(root.session.renderProgress);
             } else if (data.event === "finished") {
                 Object.assign(root.session, { renderState: "done", renderProgress: 1, renderOutputPath: data.outputPath, renderOutputSize: data.size, renderReplaced: data.replacedSource === true });
+                liveActivity.finish(Translation.tr("Export Complete!"));
                 Notifications.send(Translation.tr("Export Complete"), Translation.tr("Saved to %1").arg(data.outputPath), "normal", 5000);
             }
         }
-        onFailed: data => { root.session.renderState = "error"; root.session.renderError = root.session.describeError(data) + (data.detail ? "\n" + data.detail : ""); Notifications.send(Translation.tr("Export Failed"), root.session.describeError(data), "normal", 5000); }
+        onFailed: data => {
+            liveActivity.dismiss();
+            root.session.renderState = "error";
+            root.session.renderError = root.session.describeError(data) + (data.detail ? "\n" + data.detail : "");
+            Notifications.send(Translation.tr("Export Failed"), root.session.describeError(data), "normal", 5000);
+        }
     }
     RenderJob {
         id: action
-        onFailed: data => root.session.auxiliaryError = root.session.describeError(data) + (data.detail ? "\n" + data.detail : "")
+        onFailed: data => { root.session.auxiliaryWarning = false; root.session.auxiliaryError = root.session.describeError(data) + (data.detail ? "\n" + data.detail : "") }
         onCompleted: {
             if (action.command[0] === "wl-copy") { root.copied = true; root.copiedReset.restart(); }
         }
