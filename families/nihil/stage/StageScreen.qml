@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs
 import qs.modules.common
+import qs.modules.common.widgets
 import qs.services
 import qs.modules.nihil.style
 import qs.modules.nihil.state
@@ -48,11 +49,13 @@ Scope {
     readonly property string asked: NihilState.page
     property string page: ""
     property bool individual: false
+    property string sidebar: ""
     property real barAnchor: -1
     property string section: ""
     function followPresentation(): void {
         if (!stage.page.length || !NihilState.page.length) return
         stage.individual = NihilState.individual
+        stage.sidebar = NihilState.sidebar
         stage.barAnchor = NihilState.barAnchor
         stage.section = NihilState.controlSection
     }
@@ -64,6 +67,7 @@ Scope {
     Connections {
         target: NihilState
         function onAskedOnChanged(): void { stage.followPage() }
+        function onSidebarChanged(): void { stage.followPresentation() }
         function onIndividualChanged(): void { stage.followPresentation() }
         function onBarAnchorChanged(): void { stage.followPresentation() }
         function onControlSectionChanged(): void { stage.followPresentation() }
@@ -124,10 +128,12 @@ Scope {
         // Only what is on show takes the pointer: a tag that folded away keeps its last size, and held the windows under
         // it (the banner's last card at the top, the level at the bottom) until a page opened and closed again.
         readonly property Region rest: Region {
-            Region { item: barBox.visible && !bar.islands ? barBox : null }
+            Region { item: barBox.visible && (!bar.islands || bar.clickable) ? barBox : null }
             Region { item: barBox.visible && bar.islandItems[0].visible ? bar.islandItems[0] : null }
             Region { item: barBox.visible && bar.islandItems[1].visible ? bar.islandItems[1] : null }
             Region { item: barBox.visible && bar.islandItems[2].visible ? bar.islandItems[2] : null }
+            Region { item: barBox.visible && bar.islandItems[3].visible ? bar.islandItems[3] : null }
+            Region { item: barBox.visible && bar.islandItems[4].visible ? bar.islandItems[4] : null }
             Region { item: osdTag.visible ? osdTag : null }
             Region { item: bannerTag.visible ? bannerTag : null }
         }
@@ -145,6 +151,11 @@ Scope {
         }
 
         // The bar slides out of its edge and back.
+        Loader {
+            anchors.fill: parent
+            active: (stage.panel?.vignette ?? 0) > 0 && !stage.fullscreen && !GlobalStates.screenLocked
+            sourceComponent: ScreenVignette { strength: (stage.panel?.vignette ?? 0) / 100 }
+        }
         NSpring { id: barShown; to: stage.barWanted ? 1 : 0; pace: 16 }
         readonly property real barSpace: NihilStyle.barSpace * barShown.value
 
@@ -208,16 +219,17 @@ Scope {
             readonly property real roomWidth: dashboardBox.roomRight - dashboardBox.roomLeft
             readonly property real roomHeight: dashboardBox.roomBottom - dashboardBox.roomTop
             width: Math.min(dashboardLoader.item?.implicitWidth ?? 0, dashboardBox.roomWidth)
-            height: Math.min(dashboardLoader.item?.implicitHeight ?? 0, dashboardBox.roomHeight)
+            height: stage.sidebar.length ? dashboardBox.roomHeight : Math.min(dashboardLoader.item?.implicitHeight ?? 0, dashboardBox.roomHeight)
             readonly property real span: stage.vertical ? chassis.height : chassis.width
             readonly property string alignment: stage.nihil?.dashboard?.alignment ?? "center"
             readonly property real target: stage.individual && stage.barAnchor >= 0 ? stage.barAnchor
                 : stage.individual || dashboardBox.alignment === "center" ? dashboardBox.span / 2
                 : dashboardBox.alignment === "start" ? 0 : dashboardBox.span
             property real along: dashboardBox.target
-            x: stage.edge === "left" ? dashboardBox.roomLeft : stage.edge === "right" ? dashboardBox.roomRight - width
+            x: stage.sidebar === "focus" ? dashboardBox.roomLeft : stage.sidebar === "today" ? dashboardBox.roomRight - width
+                : stage.edge === "left" ? dashboardBox.roomLeft : stage.edge === "right" ? dashboardBox.roomRight - width
                 : Math.round(Math.max(dashboardBox.roomLeft, Math.min(dashboardBox.roomRight - width, along - width / 2)))
-            y: stage.edge === "top" ? dashboardBox.roomTop : stage.edge === "bottom" ? dashboardBox.roomBottom - height
+            y: stage.sidebar.length || stage.edge === "top" ? dashboardBox.roomTop : stage.edge === "bottom" ? dashboardBox.roomBottom - height
                 : Math.round(Math.max(dashboardBox.roomTop, Math.min(dashboardBox.roomBottom - height, along - height / 2)))
             visible: dashboardShown.value > 0.01
             // A rising pane grows out of the bar's side and comes the last few pixels from it.

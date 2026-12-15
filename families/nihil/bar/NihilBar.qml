@@ -8,12 +8,13 @@ import Quickshell.Bluetooth
 import Quickshell.Widgets
 import qs
 import qs.modules.common
+import qs.modules.common.widgets
 import qs.services
 import qs.modules.nihil.style
 import qs.modules.nihil.state
 import "BarParts.js" as Parts
 
-// The bar: a strip of glass along one edge in three zones (start, centre, end). Each part (NiHiL's key, the
+// The bar: a strip of glass along one edge in five zones. Each part (NiHiL's key, the
 // workspaces, the windows, what plays, the tray, the status, the clock and the power key) stands in the zone Settings
 // gives it, or nowhere. The zones never overlap: the windows give up room first, and the tray keeps a few icons out
 // and shows the rest behind one key.
@@ -43,8 +44,8 @@ Item {
     property bool clear: false
     // "islands": each zone on a pane of its own, as long as what it holds, the screen showing between them.
     readonly property bool islands: String(bar.panel?.style ?? "float") === "islands"
-    readonly property var islandRegions: [startIsland.region, centerIsland.region, endIsland.region]
-    readonly property var islandItems: [startIsland, centerIsland, endIsland]
+    readonly property var islandRegions: bar.islandItems.map(island => island.region)
+    readonly property var islandItems: [startIsland, midStartIsland, centerIsland, midEndIsland, endIsland]
 
     readonly property var order: Parts.arranged(bar.panel?.order)
     function placeOf(part: string): string {
@@ -53,6 +54,32 @@ Item {
     function partsIn(zone: string): var { return bar.order.filter(part => bar.placeOf(part) === zone) }
     readonly property var startParts: bar.partsIn("start")
     readonly property var centerParts: bar.partsIn("center")
+    readonly property string clickAction: bar.panel?.clickAction ?? "none"
+    readonly property bool clickable: bar.clickAction !== "none"
+    readonly property bool unread: (bar.panel?.unread ?? true) && Notifications.unread > 0
+        && NihilState.availablePage("today") && !NihilState.todayOpen
+    readonly property string unreadHost: ["notifications", "clock", "logo", "power"].find(part => bar.placeOf(part) !== "off") ?? ""
+    Rectangle {
+        visible: bar.unread && !bar.unreadHost
+        anchors { top: parent.top; right: parent.right; margins: NihilStyle.s(4) }
+        width: NihilStyle.s(6)
+        height: width
+        radius: width / 2
+        color: NihilStyle.accent
+    }
+    function sidebar(side: string): void {
+        if (side === "focus" && NihilState.availablePage("focus")) GlobalStates.toggleSidebarLeft(bar.output)
+        if (side === "today" && NihilState.availablePage("today")) GlobalStates.toggleSidebarRight(bar.output)
+    }
+    MouseArea {
+        anchors.fill: parent
+        enabled: bar.clickable
+        cursorShape: Qt.PointingHandCursor
+        onClicked: mouse => {
+            const first = bar.vertical ? mouse.y < height / 2 : mouse.x < width / 2
+            bar.sidebar(bar.clickAction === "split" ? (first ? "focus" : "today") : bar.clickAction)
+        }
+    }
     readonly property var endParts: bar.partsIn("end")
 
     function openPart(which: string, item: Item, section: string): void {
@@ -87,12 +114,10 @@ Item {
         blurArea: "bar"
         id: island
         required property Item zone
-        property bool atEnd: false
         readonly property real inset: NihilStyle.s(6)
         readonly property real room: bar.vertical ? island.zone.height : island.zone.width
-        readonly property real span: island.zone.parts.length === 0 ? 0
-            : Math.max(0, Math.min((bar.vertical ? island.zone.implicitHeight : island.zone.implicitWidth) - NihilStyle.s(4), island.room))
-        readonly property real from: (bar.vertical ? island.zone.y : island.zone.x) + (island.atEnd ? island.room - island.span : 0)
+        readonly property real span: island.zone.parts.length === 0 ? 0 : island.room
+        readonly property real from: bar.vertical ? island.zone.y : island.zone.x
         x: bar.vertical ? 0 : track.x + island.from - island.inset
         y: bar.vertical ? track.y + island.from - island.inset : 0
         width: bar.vertical ? bar.width : island.span + island.inset * 2
@@ -108,13 +133,18 @@ Item {
         Behavior on height { enabled: island.visible; NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
     }
     Island { id: startIsland; zone: start }
+    Island { id: midStartIsland; zone: midStart }
     Island { id: centerIsland; zone: center }
-    Island { id: endIsland; zone: end; atEnd: true }
+    Island { id: midEndIsland; zone: midEnd }
+    Island { id: endIsland; zone: end }
 
     // A round key: quiet glass, a brighter plate under the pointer, solid accent when on.
     component BarKey: MouseArea {
         id: k
         property string glyph: ""
+        property string part: ""
+        readonly property string chosen: k.part ? String(bar.panel?.icons?.[k.part] ?? "") : ""
+        readonly property bool custom: k.chosen.length > 0
         property string name: ""
         property bool highlighted: false
         readonly property color foreground: k.highlighted ? NihilStyle.accentText : NihilStyle.text
@@ -137,12 +167,27 @@ Item {
         }
         NIcon {
             anchors.centerIn: parent
-            visible: k.glyph.length > 0
-            text: k.glyph
+            visible: k.chosen !== "distro" && (k.custom || k.glyph.length > 0)
+            text: k.chosen || k.glyph
             size: NihilStyle.s(19)
             color: k.foreground
         }
-        Item { id: holder; anchors.fill: parent }
+        Loader {
+            anchors.centerIn: parent
+            active: k.chosen === "distro"
+            sourceComponent: DistributionMark { size: NihilStyle.s(21); ink: k.foreground }
+        }
+        Item { id: holder; anchors.fill: parent; visible: !k.custom }
+        Rectangle {
+            visible: bar.unread && k.part.length > 0 && k.part === bar.unreadHost
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: NihilStyle.s(3)
+            width: NihilStyle.s(6)
+            height: width
+            radius: width / 2
+            color: k.highlighted ? NihilStyle.accentText : NihilStyle.accent
+        }
     }
 
     // A hairline that parts two groups.
@@ -156,36 +201,45 @@ Item {
     component Zone: GridLayout {
         id: zone
         property var parts: []
-        property bool packEnd: false
+        required property int slotIndex
+        readonly property int springs: zone.parts.filter(id => id.startsWith("spacer")).length
+        readonly property real natural: bar.vertical ? implicitHeight : implicitWidth
+        readonly property var placement: track.runs[slotIndex]
+        x: bar.vertical ? 0 : zone.placement.pos
+        y: bar.vertical ? zone.placement.pos : 0
+        width: bar.vertical ? track.width : zone.placement.size
+        height: bar.vertical ? zone.placement.size : track.height
+        clip: zone.placement.size < zone.natural
         flow: bar.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
         rows: bar.vertical ? -1 : 1
         columns: bar.vertical ? 1 : -1
         rowSpacing: NihilStyle.s(4)
         columnSpacing: NihilStyle.s(4)
-        Item { visible: zone.packEnd; Layout.fillWidth: !bar.vertical; Layout.fillHeight: bar.vertical }
         Repeater {
             model: zone.parts
             Loader {
                 id: slot
                 required property string modelData
+                readonly property bool spring: slot.modelData.startsWith("spacer")
                 readonly property bool windowsPart: slot.modelData === "windows"
                 Layout.alignment: Qt.AlignCenter
                 // The windows take what room is left and no more than they need.
-                Layout.fillWidth: slot.windowsPart && !bar.vertical
-                Layout.fillHeight: slot.windowsPart && bar.vertical
+                Layout.fillWidth: (slot.windowsPart || slot.spring) && !bar.vertical
+                Layout.fillHeight: (slot.windowsPart || slot.spring) && bar.vertical
                 Layout.minimumWidth: slot.windowsPart && !bar.vertical ? 0 : -1
                 Layout.minimumHeight: slot.windowsPart && bar.vertical ? 0 : -1
                 Layout.maximumWidth: slot.windowsPart && !bar.vertical ? slot.implicitWidth : Number.POSITIVE_INFINITY
                 Layout.maximumHeight: slot.windowsPart && bar.vertical ? slot.implicitHeight : Number.POSITIVE_INFINITY
-                visible: slot.modelData === "media" ? (!!MprisController.activePlayer || NihilState.separatePanels) && (Config.options?.nihil?.modules?.media ?? true)
+                visible: slot.modelData === "weather" ? Weather.enabled
+                    : slot.modelData === "notifications" ? NihilState.availablePage("today")
+                    : slot.modelData === "media" ? (!!MprisController.activePlayer || NihilState.separatePanels) && (Config.options?.nihil?.modules?.media ?? true)
                     : slot.modelData === "focus" ? (Config.options?.nihil?.modules?.focus ?? true)
                     : slot.modelData === "clipboard" ? (Config.options?.enabledPanels ?? []).includes("nClipboard")
                     : slot.modelData === "wallpapers" ? (Config.options?.enabledPanels ?? []).includes("nWallpapers") : true
-                sourceComponent: ({ logo: logoPart, workspaces: workspacesPart, windows: windowsPart, media: mediaPart,
+                sourceComponent: slot.spring ? spacerPart : ({ weather: weatherPart, notifications: notificationsPart, logo: logoPart, workspaces: workspacesPart, windows: windowsPart, media: mediaPart,
                                     tray: trayPart, status: statusPart, clock: clockPart, power: powerPart, focus: focusPart, clipboard: clipboardPart, wallpapers: wallpapersPart })[slot.modelData] ?? null
             }
         }
-        Item { visible: !zone.packEnd; Layout.fillWidth: !bar.vertical; Layout.fillHeight: bar.vertical }
     }
 
     Item {
@@ -193,40 +247,39 @@ Item {
         anchors.fill: parent
         anchors.margins: NihilStyle.s(6)
         readonly property real length: bar.vertical ? track.height : track.width
-        readonly property real centerLength: bar.centerParts.length === 0 ? 0
-            : bar.vertical ? center.implicitHeight : center.implicitWidth
-        // Each side zone keeps clear of the centre; without one, the zone holding the windows takes what the other leaves.
-        readonly property real half: (track.length - track.centerLength) / 2 - bar.gap
-        readonly property bool windowsAtEnd: bar.placeOf("windows") === "end"
-        readonly property real startLength: bar.centerParts.length > 0 ? track.half
-            : track.windowsAtEnd ? (bar.vertical ? start.implicitHeight : start.implicitWidth)
-            : track.length - (bar.vertical ? end.implicitHeight : end.implicitWidth) - bar.gap
-        readonly property real endLength: bar.centerParts.length > 0 ? track.half
-            : track.windowsAtEnd ? track.length - track.startLength - bar.gap
-            : (bar.vertical ? end.implicitHeight : end.implicitWidth)
+        readonly property var zones: [start, midStart, center, midEnd, end]
+        readonly property var runs: BarGeometry.arrange(track.length, track.zones.map(zone => zone.natural),
+            track.zones.map(zone => zone.springs), bar.islands ? NihilStyle.s(18) : bar.gap)
+        Zone { id: start; slotIndex: 0; parts: bar.startParts }
+        Zone { id: midStart; slotIndex: 1; parts: bar.partsIn("centerLeft") }
+        Zone { id: center; slotIndex: 2; parts: bar.centerParts }
+        Zone { id: midEnd; slotIndex: 3; parts: bar.partsIn("centerRight") }
+        Zone { id: end; slotIndex: 4; parts: bar.endParts }
+    }
 
-        Zone {
-            id: start
-            parts: bar.startParts
-            width: bar.vertical ? track.width : Math.max(0, track.startLength)
-            height: bar.vertical ? Math.max(0, track.startLength) : track.height
+    Component {
+        id: spacerPart
+        Item { implicitWidth: NihilStyle.s(4); implicitHeight: implicitWidth }
+    }
+    Component {
+        id: weatherPart
+        BarKey {
+            id: weatherKey
+            part: "weather"
+            name: [Weather.showVisibleCity ? Weather.visibleCity : "", Weather.data?.temp, Weather.data?.description].filter(Boolean).join(" · ") || Translation.tr("Weather")
+            glyph: Icons.getWeatherIcon(Weather.data?.wCode ?? "113", Weather.isNightNow()) || "cloud"
+            highlighted: bar.selected("weather", "")
+            onClicked: bar.openPart("weather", weatherKey, "")
         }
-        Zone {
-            id: center
-            parts: bar.centerParts
-            visible: bar.centerParts.length > 0
-            anchors.centerIn: parent
-            width: bar.vertical ? track.width : implicitWidth
-            height: bar.vertical ? implicitHeight : track.height
-        }
-        Zone {
-            id: end
-            parts: bar.endParts
-            packEnd: true
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            width: bar.vertical ? track.width : Math.max(0, track.endLength)
-            height: bar.vertical ? Math.max(0, track.endLength) : track.height
+    }
+    Component {
+        id: notificationsPart
+        BarKey {
+            part: "notifications"
+            name: Translation.tr("Notifications")
+            glyph: Notifications.silent ? "bell_off" : "bell"
+            highlighted: bar.selected("today", "")
+            onClicked: bar.sidebar("today")
         }
     }
 
@@ -234,6 +287,7 @@ Item {
         id: logoPart
         BarKey {
             id: logoKey
+            part: "logo"
             name: Translation.tr("Dashboard")
             highlighted: NihilState.dashboardOpen && !NihilState.individual && NihilState.askedOn === bar.output
             onClicked: mouse => {
@@ -384,13 +438,14 @@ Item {
         id: mediaPart
         BarKey {
             id: media
+            part: "media"
             readonly property var player: MprisController.activePlayer
             readonly property string title: MprisController.titleOf(media.player) || (media.player?.identity ?? "")
             readonly property string artist: MprisController.artistOf(media.player)
             readonly property string art: MprisController.artUrlOf(media.player) || (media.player?.trackArtUrl ?? "")
             name: media.artist.length > 0 ? media.title + " · " + media.artist : media.title || Translation.tr("Media")
             highlighted: bar.selected("media", "")
-            implicitWidth: bar.vertical ? bar.key : Math.min(NihilStyle.s(300), line.implicitWidth + NihilStyle.s(16))
+            implicitWidth: bar.vertical || media.custom ? bar.key : Math.min(NihilStyle.s(300), line.implicitWidth + NihilStyle.s(16))
             onClicked: mouse => {
                 if (mouse.button === Qt.MiddleButton) media.player?.togglePlaying()
                 else if (mouse.button === Qt.RightButton) media.player?.next()
@@ -521,12 +576,13 @@ Item {
             implicitHeight: bar.vertical ? NihilState.separatePanels ? individualKeys.implicitHeight : status.implicitHeight : bar.key
             BarKey {
                 id: status
+            part: "status"
                 anchors.fill: parent
                 visible: !NihilState.separatePanels
                 name: Translation.tr("Control")
                 highlighted: bar.selected("control", "")
-                implicitWidth: bar.vertical ? bar.key : machine.implicitWidth + NihilStyle.s(20)
-                implicitHeight: bar.vertical ? machine.implicitHeight + NihilStyle.s(20) : bar.key
+                implicitWidth: bar.vertical || status.custom ? bar.key : machine.implicitWidth + NihilStyle.s(20)
+                implicitHeight: bar.vertical && !status.custom ? machine.implicitHeight + NihilStyle.s(20) : bar.key
                 onClicked: bar.openPart("control", status, "")
                 onWheel: wheel => {
                     const sink = Audio.sink?.audio
@@ -576,6 +632,7 @@ Item {
                     model: ["network", "bluetooth", "output", "battery", "control"]
                     BarKey {
                         id: direct
+                        part: modelData === "control" ? "status" : ""
                         required property string modelData
                         readonly property string section: modelData === "network" ? (Network.ethernet && !Network.wifiDevice ? "ethernet" : "wifi")
                             : modelData === "control" ? "" : modelData
@@ -613,6 +670,7 @@ Item {
         id: focusPart
         BarKey {
             id: focusKey
+            part: "focus"
             glyph: "timer"
             name: Translation.tr("Focus")
             highlighted: bar.selected("focus", "")
@@ -623,6 +681,7 @@ Item {
         id: clipboardPart
         BarKey {
             id: clipKey
+            part: "clipboard"
             glyph: "clipboard"
             name: Translation.tr("Clipboard")
             highlighted: bar.selected("clipboard", "")
@@ -633,6 +692,7 @@ Item {
         id: wallpapersPart
         BarKey {
             id: wallKey
+            part: "wallpapers"
             glyph: "image"
             name: Translation.tr("Wallpapers")
             highlighted: bar.selected("wallpapers", "")
@@ -646,11 +706,12 @@ Item {
         id: clockPart
         BarKey {
             id: clock
+            part: "clock"
             name: DateTime.date
             highlighted: bar.selected("today", "")
             readonly property var parts: String(DateTime.time).split(":")
-            implicitWidth: bar.vertical ? bar.key : wide.implicitWidth + NihilStyle.s(24)
-            implicitHeight: bar.vertical ? tall.implicitHeight + NihilStyle.s(18) : bar.key
+            implicitWidth: bar.vertical || clock.custom ? bar.key : wide.implicitWidth + NihilStyle.s(24)
+            implicitHeight: bar.vertical && !clock.custom ? tall.implicitHeight + NihilStyle.s(18) : bar.key
             onClicked: bar.openPart("today", clock, "")
             Column {
                 id: tall
@@ -694,22 +755,13 @@ Item {
                     color: clock.foreground
                 }
             }
-            Rectangle {
-                visible: Notifications.list.length > 0
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.margins: NihilStyle.s(3)
-                width: NihilStyle.s(6)
-                height: width
-                radius: width / 2
-                color: clock.highlighted ? NihilStyle.accentText : NihilStyle.accent
-            }
         }
     }
 
     Component {
         id: powerPart
         BarKey {
+            part: "power"
             glyph: "power"
             name: Translation.tr("Power")
             highlighted: NihilState.powerOpen

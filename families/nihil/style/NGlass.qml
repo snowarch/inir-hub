@@ -25,9 +25,11 @@ Item {
     property bool frosted: false
     // Where the compositor draws no blur behind the pane (its overview), the pane takes the body it needs.
     property string blurArea: "panels"
+    readonly property bool bareShell: (root.blurArea === "bar" || root.blurArea === "dock")
+        && (NihilStyle.panel?.transparent ?? false)
     property real frostAmount: root.material === 4 ? NihilStyle.wallpaperFrost : 1
     property real lensAmount: 1
-    readonly property string backend: root.blurred && !root.frosted ? NihilStyle.materialBackend(root.blurArea, root.material) : "off"
+    readonly property string backend: !root.bareShell && root.blurred && !root.frosted ? NihilStyle.materialBackend(root.blurArea, root.material) : "off"
     readonly property bool lensed: root.material === 5 && root.backend === "wallpaper"
     readonly property real unblurred: root.frosted || !root.blurred ? 0
         : root.backend === "off" ? 1 : root.backend === "compositor" ? NihilStyle.bare : 0
@@ -51,7 +53,7 @@ Item {
     Behavior on activeGlow { NumberAnimation { duration: NihilStyle.durationMedium; easing.type: Easing.OutCubic } }
 
     HoverHandler {
-        enabled: root.followPointer && root.visible && root.edgeGlow > 0
+        enabled: !root.bareShell && root.followPointer && root.visible && root.edgeGlow > 0
         onPointChanged: if (hovered) root.lightPosition = point.position
     }
 
@@ -85,7 +87,7 @@ Item {
         y: -root.pad
         width: root.width + root.pad * 2
         height: root.height + root.pad * 2
-        visible: root.width > 0 && root.height > 0 && root.opacity > 0
+        visible: !root.bareShell && root.width > 0 && root.height > 0 && root.opacity > 0
         fragmentShader: Qt.resolvedUrl("glass.frag.qsb")
 
         readonly property size box: Qt.size(root.width, root.height)

@@ -73,6 +73,9 @@ Item {
     IdleInhibitorToggle { id: awake }
     PowerProfilesToggle { id: profile }
     ScreenSnipToggle { id: snip }
+    ColorPickerToggle { id: picker }
+    OnScreenKeyboardToggle { id: keyboard }
+    GameModeToggle { id: game }
 
     function span(seconds: real): string {
         const minutes = Math.round(seconds / 60)
@@ -395,6 +398,24 @@ Item {
                     on: profile.toggled
                     usable: profile.available
                     onTapped: profile.mainAction()
+                }
+                Key {
+                    glyph: "palette"
+                    word: picker.name
+                    onTapped: { NihilState.dismiss(); picker.mainAction() }
+                }
+                Key {
+                    glyph: "keyboard"
+                    word: Translation.tr("Keyboard")
+                    on: keyboard.toggled
+                    usable: (Config.options?.enabledPanels ?? []).includes("iiOnScreenKeyboard")
+                    onTapped: { NihilState.dismiss(); keyboard.mainAction() }
+                }
+                Key {
+                    glyph: "gamepad"
+                    word: game.name
+                    on: game.toggled
+                    onTapped: game.mainAction()
                 }
                 Key {
                     glyph: "screenshot"

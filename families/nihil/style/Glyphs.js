@@ -3,6 +3,7 @@
 // NiHiL's own glyphs, drawn on a 24 grid out of lines, circles and dots. Segments are split by "|": "M..." a stroked
 // path, "*M..." a filled one, "o x y r" a ring, "O x y r" a disc. A name with "_off" or "_disabled" is its glyph struck.
 var set = {
+    expand: "M3 12h18|M7 8l-4 4 4 4|M17 8l4 4-4 4",
     music_note: "M9.5 18V6l10-2v12|o 7 18 2.5|o 17 16 2.5",
     notifications: "M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z|M10 21h4",
     battery_full: "M9.5 3.5h5|*M8 5.5h8a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1z",
@@ -108,6 +109,11 @@ var set = {
     rain: "M7 15a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.5-1 4.5 4.5 0 0 1 0 9z|M8 18l-1 2|M12 18l-1 2|M16 18l-1 2",
     snow: "M12 3v18|M4.2 7.5l15.6 9|M4.2 16.5l15.6-9|M9 5l3 3 3-3|M9 19l3-3 3 3",
     partly_cloudy: "M5 10a4 4 0 1 1 7.5-2|M5 3v1|M2 6l1 1|M9 2v1|M7 20a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.5-1 4.5 4.5 0 0 1 0 9z",
+    partly_cloudy_night: "M10.5 3.5a5.5 5.5 0 1 0-6 7.5a5.5 5.5 0 0 1 6-7.5z|M7 20a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.5-1 4.5 4.5 0 0 1 0 9z",
+    fog: "M7 13a3.5 3.5 0 0 1-.5-7 5.5 5.5 0 0 1 10.5-1 4 4 0 0 1 0 8|M4 16h16|M6 19h12|M9 22h6",
+    storm: "M7 14a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.5-1 4.5 4.5 0 0 1 0 9h-2|M12.5 12l-4 6h4l-2 4.5 6-6.5h-4z",
+    sleet: "M7 14a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.5-1 4.5 4.5 0 0 1 0 9z|M8 17l-1 2|M16 17l-1 2|M12 17v5|M9.8 18.2l4.4 2.6|M9.8 20.8l4.4-2.6",
+    hail: "M7 14a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.5-1 4.5 4.5 0 0 1 0 9z|O 7.5 18 1.1|O 12 21 1.1|O 16.5 18 1.1",
     album: "o 12 12 8.5|o 12 12 2.5|M12 6a6 6 0 0 1 6 6",
     checklist: "M4 6.5l1.5 1.5 3-3|M11 7h9|M4 12l1.5 1.5 3-3|M11 12.5h9|M4 18l1.5 1.5 3-3|M11 18.5h9",
     news: "M4 4h13v16H6a2 2 0 0 1-2-2z|M17 8h3v10a2 2 0 0 1-2 2h-1|M7 7h7v4H7z|M7 14h7|M7 17h7",
@@ -136,7 +142,8 @@ var alias = {
     schedule: "clock", access_time: "clock", timelapse: "clock", routine: "clock", avg_pace: "pulse",
     text_fields: "type", monitor_heart: "pulse", sticky_note_2: "note", newspaper: "news", hourglass_bottom: "hourglass",
     event_available: "calendar", event_note: "calendar", calendar_today: "calendar", alarm: "timer", cloud_queue: "cloud",
-    cloudy: "cloud", rainy: "rain", weather_snowy: "snow", partly_cloudy_day: "partly_cloudy", partly_cloudy_night: "partly_cloudy",
+    cloudy: "cloud", rainy: "rain", weather_snowy: "snow", partly_cloudy_day: "partly_cloudy",
+    clear_day: "sun", foggy: "fog", thunderstorm: "storm", cloudy_snowing: "sleet", weather_hail: "hail",
     photo_library: "photo_library", collections: "photo_library", select_all: "select", crop_free: "select",
     volume_off: "volume_mute", volume_mute: "volume_mute", headphones: "headphones", mic_none: "mic",
     settings: "gear", settings_applications: "gear", page_info: "tune",

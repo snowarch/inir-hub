@@ -73,10 +73,30 @@ JsonObject {
         property string visibility: "always"
         // In the overview: "same" keeps the glass, "transparent" drops it.
         property string overviewStyle: "same"
+        property bool transparent: false
+        property int vignette: 0
+        property string clickAction: "none"
+        property bool unread: true
+        property JsonObject icons: JsonObject {
+            property string logo: ""
+            property string media: ""
+            property string focus: ""
+            property string clipboard: ""
+            property string wallpapers: ""
+            property string weather: ""
+            property string notifications: ""
+            property string status: ""
+            property string clock: ""
+            property string power: ""
+        }
         property list<string> screenList: []
-        // Where each part stands: "start", "center", "end" or "off".
+        // Where each part stands: "start", "centerLeft", "center", "centerRight", "end" or "off".
         property JsonObject parts: JsonObject {
             property string logo: "start"
+            property string weather: "off"
+            property string notifications: "off"
+            property string spacer: "off"
+            property string spacer2: "off"
             property string focus: "off"
             property string clipboard: "off"
             property string wallpapers: "off"
@@ -88,7 +108,7 @@ JsonObject {
             property string clock: "end"
             property string power: "end"
         }
-        property list<string> order: ["logo", "workspaces", "windows", "media", "focus", "clipboard", "wallpapers", "tray", "status", "clock", "power"]
+        property list<string> order: ["logo", "workspaces", "windows", "media", "focus", "clipboard", "wallpapers", "tray", "status", "clock", "power", "weather", "notifications", "spacer", "spacer2"]
         // "dots" or "numbers".
         property string workspaceStyle: "dots"
         // The open windows of the workspace, at most this many; fewer when the bar has no room.

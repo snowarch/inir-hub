@@ -3,31 +3,50 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.services
 import qs.modules.common
+import qs.modules.common.widgets
 import qs.modules.nihil.style
 
-// The month: today's number large beside its weekday and month, the weeks under them, a dot on a day with something
-// written on it, and what comes next at the foot. The wheel, the arrows or the chevrons walk the months; a tap on the
-// number, Enter or Home comes back to today.
+// Keep a civil date across month boundaries, including short months and DST changes.
 Item {
     id: root
 
-    activeFocusOnTab: true
-    Keys.onLeftPressed: root.shift -= 1
-    Keys.onUpPressed: root.shift -= 1
-    Keys.onRightPressed: root.shift += 1
-    Keys.onDownPressed: root.shift += 1
-    Keys.onReturnPressed: root.shift = 0
-    Keys.onSpacePressed: root.shift = 0
-    Keys.onPressed: event => { if (event.key === Qt.Key_Home) root.shift = 0 }
-    Accessible.role: Accessible.Grouping
-    Accessible.name: Translation.locale.standaloneMonthName(root.first.getMonth(), Locale.LongFormat) + " " + root.first.getFullYear()
-
     property bool live: true
-    property int shift: 0
     property real cell: NihilStyle.s(34)
-
     readonly property date now: DateTime.clock.date
-    readonly property date first: new Date(root.now.getFullYear(), root.now.getMonth() + root.shift, 1)
+    property var picked: null
+    readonly property date selected: root.picked ?? new Date(root.now.getFullYear(), root.now.getMonth(), root.now.getDate())
+    readonly property date first: new Date(root.selected.getFullYear(), root.selected.getMonth(), 1)
+    readonly property bool isToday: root.selected.toDateString() === root.now.toDateString()
+
+    function choose(day: date): void {
+        root.picked = day.toDateString() === root.now.toDateString() ? null : day
+        root.forceActiveFocus()
+    }
+    function walk(days: int): void {
+        root.choose(new Date(root.first.getFullYear(), root.first.getMonth(), root.selected.getDate() + days))
+    }
+    function month(by: int): void {
+        const last = new Date(root.first.getFullYear(), root.first.getMonth() + by + 1, 0)
+        root.choose(new Date(last.getFullYear(), last.getMonth(), Math.min(root.selected.getDate(), last.getDate())))
+    }
+
+    activeFocusOnTab: true
+    Keys.onLeftPressed: root.walk(-1)
+    Keys.onRightPressed: root.walk(1)
+    Keys.onUpPressed: root.walk(-7)
+    Keys.onDownPressed: root.walk(7)
+    Keys.onReturnPressed: root.choose(root.now)
+    Keys.onSpacePressed: root.choose(root.now)
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Home) root.choose(root.now)
+        else if (event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp)
+            root.month(event.key === Qt.Key_PageDown ? 1 : -1)
+        else return
+        event.accepted = true
+    }
+    Accessible.role: Accessible.Grouping
+    Accessible.name: root.selected.toLocaleDateString(Translation.locale, "dddd d MMMM yyyy")
+
     // The week starts where the desktop calendar's does.
     readonly property int startDay: Number(Config.options?.background?.widgets?.monthCalendar?.weekStart ?? 1) % 7
     readonly property int lead: (root.first.getDay() - root.startDay + 7) % 7
@@ -35,46 +54,47 @@ Item {
     readonly property int daysBefore: new Date(root.first.getFullYear(), root.first.getMonth(), 0).getDate()
     readonly property real cellWidth: Math.floor(root.width / 7)
 
-    // Everything written down or synced, as times.
-    readonly property var happenings: {
-        const own = (Events.list ?? []).map(event => ({ title: event.title, at: new Date(event.dateTime).getTime() }))
-        const synced = CalendarSync.enabled ? (CalendarSync.events ?? []).filter(event => !event.allDay)
-            .map(event => ({ title: event.title ?? event.summary ?? "", at: new Date(event.startDate).getTime() })) : []
-        return [...own, ...synced].filter(event => Number.isFinite(event.at))
-    }
-    // The days of the month on show that hold something.
+    readonly property var happenings: root.live ? Array.from(Events.list ?? [])
+        .concat(CalendarSync.enabled ? Array.from(CalendarSync.events ?? []) : []) : []
+    function timeOf(entry: var): real { return new Date(entry.dateTime ?? entry.startDate).getTime() }
+    readonly property var entries: !root.live ? [] : Events.getAllEventsForDate(root.selected)
+        .concat(CalendarSync.enabled ? CalendarSync.getEventsForDate(root.selected) : [])
+        .sort((a, b) => Number(!!b.allDay) - Number(!!a.allDay) || root.timeOf(a) - root.timeOf(b))
     readonly property var marked: {
-        const year = root.first.getFullYear(), month = root.first.getMonth()
-        const days = {}
-        for (const event of root.happenings) {
-            const at = new Date(event.at)
-            if (at.getFullYear() === year && at.getMonth() === month) days[at.getDate()] = true
+        const marks = {}
+        const from = root.first.getTime()
+        const until = new Date(root.first.getFullYear(), root.first.getMonth() + 1, 1).getTime()
+        for (const entry of root.happenings) {
+            const start = root.timeOf(entry)
+            const end = CalendarSync.lastInstant(entry)
+            if (!Number.isFinite(start) || start >= until || end < from) continue
+            const last = new Date(Math.min(until - 1, end)).getDate()
+            for (let d = new Date(Math.max(from, start)).getDate(); d <= last; d++) marks[d] = true
         }
-        return days
+        return marks
     }
-    // The next thing on the calendar.
-    readonly property var next: {
-        const from = root.now.getTime()
-        return root.happenings.filter(event => event.at >= from).sort((a, b) => a.at - b.at)[0] ?? null
-    }
+    readonly property var next: !root.isToday ? null : root.happenings.reduce((best, entry) => {
+        const at = root.timeOf(entry)
+        return !entry.allDay && at >= root.now.getTime() && (!best || at < best.at) ? { entry, at } : best
+    }, null)
     function whenNext(at: real): string {
         const then = new Date(at)
         const time = Qt.formatTime(then, Config.options?.time?.format ?? "hh:mm")
         const start = new Date(root.now.getFullYear(), root.now.getMonth(), root.now.getDate()).getTime()
-        const away = Math.floor((at - start) / 86400000)
+        const away = Math.round((new Date(then.getFullYear(), then.getMonth(), then.getDate()).getTime() - start) / 86400000)
         if (away === 0) return Translation.tr("Today at %1").arg(time)
         if (away === 1) return Translation.tr("Tomorrow at %1").arg(time)
         return then.toLocaleDateString(Translation.locale, "ddd d MMM") + ", " + time
     }
 
-    onLiveChanged: if (!root.live) root.shift = 0
+    onLiveChanged: if (!root.live) root.picked = null
 
     implicitHeight: head.height + NihilStyle.s(10) + initials.height + NihilStyle.s(4) + root.cell * 6
         + (root.next ? NihilStyle.s(10) + coming.height : 0)
 
     WheelHandler {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-        onWheel: event => root.shift += event.angleDelta.y > 0 ? -1 : 1
+        onWheel: event => { if (event.angleDelta.y) root.month(event.angleDelta.y > 0 ? -1 : 1) }
     }
 
     // The number, the weekday and the month, and the ways to other months.
@@ -87,11 +107,11 @@ Item {
             id: hero
             width: figure.width + names.width + NihilStyle.s(10)
             height: parent.height
-            enabled: root.shift !== 0
-            cursorShape: root.shift !== 0 ? Qt.PointingHandCursor : Qt.ArrowCursor
+            enabled: !root.isToday
+            cursorShape: !root.isToday ? Qt.PointingHandCursor : Qt.ArrowCursor
             Accessible.role: Accessible.Button
             Accessible.name: Translation.tr("Back to today")
-            onClicked: root.shift = 0
+            onClicked: root.choose(root.now)
             NFocusRing { shown: root.activeFocus; gap: NihilStyle.s(4); round: NihilStyle.radiusSmall }
 
             NDisplay {
@@ -100,7 +120,7 @@ Item {
                 width: Math.ceil(implicitWidth)
                 size: NihilStyle.s(46)
                 font.weight: Font.ExtraLight
-                text: root.shift === 0 ? root.now.getDate() : Translation.locale.standaloneMonthName(root.first.getMonth(), Locale.ShortFormat)
+                text: root.selected.getDate()
             }
             Column {
                 id: names
@@ -108,14 +128,13 @@ Item {
                 anchors.leftMargin: NihilStyle.s(10)
                 anchors.verticalCenter: parent.verticalCenter
                 NText {
-                    text: root.shift === 0 ? Translation.locale.dayName(root.now.getDay(), Locale.LongFormat) : Translation.tr("Back to today")
+                    text: root.isToday ? Translation.locale.dayName(root.selected.getDay(), Locale.LongFormat) : Translation.tr("Back to today")
                     font.pixelSize: NihilStyle.textSmall
                     font.weight: Font.Medium
-                    color: root.shift === 0 ? NihilStyle.text : NihilStyle.accent
+                    color: root.isToday ? NihilStyle.text : NihilStyle.accent
                 }
                 NText {
-                    text: root.shift === 0 ? Translation.locale.standaloneMonthName(root.now.getMonth(), Locale.LongFormat) + " " + root.now.getFullYear()
-                        : root.first.getFullYear()
+                    text: root.first.toLocaleDateString(Translation.locale, "MMMM yyyy")
                     font.pixelSize: NihilStyle.textSmall
                     color: NihilStyle.textSecondary
                 }
@@ -133,7 +152,7 @@ Item {
                 iconSize: NihilStyle.s(16)
                 activeFocusOnTab: false
                 Accessible.name: Translation.tr("Previous")
-                onClicked: root.shift -= 1
+                onClicked: root.month(-1)
             }
             NButton {
                 width: NihilStyle.s(30)
@@ -143,7 +162,7 @@ Item {
                 iconSize: NihilStyle.s(16)
                 activeFocusOnTab: false
                 Accessible.name: Translation.tr("Next")
-                onClicked: root.shift += 1
+                onClicked: root.month(1)
             }
         }
     }
@@ -174,14 +193,22 @@ Item {
         columns: 7
         Repeater {
             model: 42
-            Item {
+            MouseArea {
                 id: step
+                readonly property date day: new Date(root.first.getFullYear(), root.first.getMonth(), step.number)
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                Accessible.role: Accessible.Button
+                Accessible.name: step.day.toLocaleDateString(Translation.locale, "dddd d MMMM yyyy")
+                Accessible.onPressAction: root.choose(step.day)
+                onClicked: root.choose(step.day)
 
                 required property int index
                 readonly property int number: step.index - root.lead + 1
                 readonly property bool inMonth: step.number >= 1 && step.number <= root.days
                 readonly property int shown: step.number < 1 ? root.daysBefore + step.number : step.number > root.days ? step.number - root.days : step.number
-                readonly property bool today: root.shift === 0 && step.number === root.now.getDate()
+                readonly property bool today: step.day.toDateString() === root.now.toDateString()
+                readonly property bool chosen: step.inMonth && step.number === root.selected.getDate()
                 readonly property bool rest: !Qt.locale().weekDays.includes((root.startDay + step.index) % 7)
 
                 width: root.cellWidth
@@ -189,11 +216,11 @@ Item {
 
                 Rectangle {
                     anchors.centerIn: parent
-                    visible: step.today
+                    visible: step.chosen || step.containsMouse
                     width: Math.min(root.cell, root.cellWidth) - NihilStyle.s(4)
                     height: width
                     radius: width / 2
-                    color: NihilStyle.accent
+                    color: step.chosen ? NihilStyle.accent : NihilStyle.fillHover
                 }
                 NText {
                     anchors.centerIn: parent
@@ -201,18 +228,18 @@ Item {
                     text: step.shown
                     font.pixelSize: NihilStyle.textSmall
                     font.weight: step.today ? Font.DemiBold : Font.Normal
-                    color: step.today ? NihilStyle.accentText : !step.inMonth ? Qt.alpha(NihilStyle.textTertiary, 0.55)
+                    color: step.chosen ? NihilStyle.accentText : step.today ? NihilStyle.accent : !step.inMonth ? Qt.alpha(NihilStyle.textTertiary, 0.55)
                         : step.rest ? NihilStyle.textSecondary : NihilStyle.text
                 }
                 Rectangle {
-                    visible: step.inMonth && !step.today && root.marked[step.number] === true
+                    visible: step.inMonth && root.marked[step.number] === true
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: NihilStyle.s(3)
                     width: NihilStyle.s(4)
                     height: width
                     radius: width / 2
-                    color: NihilStyle.accent
+                    color: step.chosen ? NihilStyle.accentText : NihilStyle.accent
                 }
             }
         }
@@ -241,7 +268,9 @@ Item {
             width: parent.width - x - NihilStyle.s(12)
             NText {
                 width: parent.width
-                text: root.next?.title ?? ""
+                text: root.next?.entry?.title || root.next?.entry?.summary || ""
+                textFormat: Text.PlainText
+                CalendarEventTip { entry: root.next?.entry ?? null }
                 font.pixelSize: NihilStyle.textSmall
                 font.weight: Font.Medium
             }
