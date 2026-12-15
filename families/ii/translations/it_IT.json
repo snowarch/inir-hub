@@ -2675,7 +2675,7 @@
   "Reveals the next wallpaper through animated stripes.": "Rivela lo sfondo successivo con strisce animate.",
   "Right-drag canvas scrub": "Scorrimento della tela con trascinamento destro",
   "Rules": "Regole",
-  "SETTINGS": "SETTINGS",
+  "SETTINGS": "IMPOSTAZIONI",
   "Safety": "Sicurezza",
   "Satellite content inset": "Rientro del contenuto del satellite",
   "Satellite window previews": "Anteprime delle finestre satellite",
@@ -3161,5 +3161,6 @@
   "Background fill opacity. Widgets stay fully opaque.": "Opacità del riempimento di sfondo. I widget restano completamente opachi.",
   "Editorial cutout with layered colour and a photographic reveal.": "Ritaglio editoriale con strati di colore e rivelazione fotografica.",
   "Moving photographic crops carry the new image across the screen.": "Inquadrature fotografiche in movimento portano la nuova immagine sullo schermo.",
-  "A subtle fluid distortion blends both wallpapers.": "Una sottile distorsione fluida fonde entrambi gli sfondi."
+  "A subtle fluid distortion blends both wallpapers.": "Una sottile distorsione fluida fonde entrambi gli sfondi.",
+  "Movable": "Spostabile"
 }

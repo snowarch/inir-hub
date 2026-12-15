@@ -186,7 +186,7 @@ WBarAttachedPanelContent {
                             font.weight: Font.Medium
                         }
                         WText {
-                            text: DateTime.uptime || "--"
+                            text: (DateTime.uptimeDisplay ?? DateTime.uptime) || "--"
                             font.pixelSize: Looks.font.pixelSize.large
                             font.weight: Font.DemiBold
                         }

@@ -541,7 +541,7 @@ ColumnLayout {
                     readonly property string distro: String(SystemInfo.distroId ?? "").trim()
                     text: (SystemInfo.username || "user")
                         + (distro.length > 0 && distro !== "unknown" ? "@" + distro : "")
-                        + " · " + Translation.tr("Up %1").arg(DateTime.uptime)
+                        + " · " + Translation.tr("Up %1").arg((DateTime.uptimeDisplay ?? DateTime.uptime))
                     color: IrisStyle.textSecondary
                     font.pixelSize: IrisStyle.typeMeta
                     elide: Text.ElideRight

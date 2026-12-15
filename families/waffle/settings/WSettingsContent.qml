@@ -22,6 +22,7 @@ Item {
     property bool navigationReady: false
     property string searchText: ""
     property var searchResults: []
+    onSearchIndexChanged: if (root.searchText.length > 0) root.recomputeSearchResults()
     readonly property string navigation: Config.options?.waffles?.settings?.navigation ?? "auto"
     readonly property bool navExpanded: navigation === "expanded" || (navigation === "auto" && width > Lattice.s(760))
 
@@ -57,7 +58,7 @@ Item {
                 sectionSource: e.section || "",
                 labelSource: e.label,
                 english: [e.label, e.section || "", e.description || ""].join(" ").toLowerCase(),
-                keywords: e.keywords ?? []
+                keywords: (e.keywords ?? []).concat((e.keywords ?? []).map(k => Translation.tr(k.charAt(0).toUpperCase() + k.slice(1))))
             }
         })
     }

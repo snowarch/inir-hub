@@ -227,7 +227,7 @@ Scope {
                             }
                             LText {
                                 Layout.fillWidth: true
-                                text: [SystemInfo.hostname, Translation.tr("Up for %1").arg(DateTime.uptime)].filter(Boolean).join("  ·  ")
+                                text: [SystemInfo.hostname, Translation.tr("Up for %1").arg((DateTime.uptimeDisplay ?? DateTime.uptime))].filter(Boolean).join("  ·  ")
                                 color: Lattice.textSecondary
                             }
                         }

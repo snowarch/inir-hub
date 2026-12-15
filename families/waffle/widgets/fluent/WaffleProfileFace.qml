@@ -98,7 +98,7 @@ WaffleWidgetFace {
 
         Repeater {
             model: root.large ? [
-                { glyph: "bolt", name: Translation.tr("Uptime"), value: String(DateTime.uptime ?? "") },
+                { glyph: "bolt", name: Translation.tr("Uptime"), value: String((DateTime.uptimeDisplay ?? DateTime.uptime) ?? "") },
                 { glyph: "keyboard", name: Translation.tr("Shell"), value: String(Quickshell.env("SHELL") ?? "").split("/").pop() },
                 { glyph: "desktop", name: Translation.tr("Desktop"), value: String(SystemInfo.desktopEnvironment || SystemInfo.windowingSystem) },
                 ...(root.weather ? [{ glyph: "sun", name: String(Weather.visibleCity || Translation.tr("Weather")), value: String(Weather.data?.temp ?? "") }] : [])

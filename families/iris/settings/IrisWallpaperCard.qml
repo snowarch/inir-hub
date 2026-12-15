@@ -54,7 +54,7 @@ ClippingRectangle {
         : card.hour >= 12 && card.hour < 19 ? Translation.tr("Good afternoon")
         : card.hour >= 19 && card.hour < 24 ? Translation.tr("Good evening") : Translation.tr("Good night")
     readonly property string who: SystemInfo.hostname.length > 0 ? SystemInfo.username + "@" + SystemInfo.hostname : SystemInfo.username
-    readonly property string up: Translation.tr("Up %1").arg(DateTime.uptime)
+    readonly property string up: Translation.tr("Up %1").arg((DateTime.uptimeDisplay ?? DateTime.uptime))
     readonly property string whereabouts: card.who + "  ·  " + card.up
     readonly property string weather: Weather.enabled && Weather.hasData
         ? String(Weather.data?.temp ?? "") + (String(Weather.data?.description ?? "").length > 0 ? "  " + Weather.data.description : "") : ""

@@ -1728,7 +1728,7 @@ ContentPage {
                 icon: "lock"
                 optionKey: "locked"
                 options: [
-                    { displayName: Translation.tr("Free"), icon: "lock_open", value: "false" },
+                    { displayName: Translation.tr("Movable"), icon: "lock_open", value: "false" },
                     { displayName: Translation.tr("Locked"), icon: "lock", value: "true" }
                 ]
             }

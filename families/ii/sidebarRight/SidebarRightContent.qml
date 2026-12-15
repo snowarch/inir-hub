@@ -1326,7 +1326,7 @@ Item {
                         enabled: Appearance.animationsEnabled
                         ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                     }
-                    text: Translation.tr("Up %1").arg(DateTime.uptime)
+                    text: Translation.tr("Up %1").arg((DateTime.uptimeDisplay ?? DateTime.uptime))
                     textFormat: Text.MarkdownText
                 }
             }

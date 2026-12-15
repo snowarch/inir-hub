@@ -425,7 +425,7 @@ FocusScope {
                     height: NihilStyle.s(34)
                     icon: "arrow_upward"
                     enabled: root.folderPath !== "/"
-                    Accessible.name: Translation.tr("Up")
+                    Accessible.name: Translation.tr("Go up")
                     onClicked: root.goUp()
                 }
                 NButton {

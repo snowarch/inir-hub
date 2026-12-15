@@ -2675,7 +2675,7 @@
   "Reveals the next wallpaper through animated stripes.": "يكشف الخلفية التالية عبر خطوط متحركة.",
   "Right-drag canvas scrub": "تنقية اللوحة بالسحب بالزر الأيمن",
   "Rules": "القواعد",
-  "SETTINGS": "SETTINGS",
+  "SETTINGS": "الإعدادات",
   "Safety": "الأمان",
   "Satellite content inset": "حشو محتوى القمر",
   "Satellite window previews": "معاينات نوافذ الأقمار",
@@ -3161,5 +3161,6 @@
   "Background fill opacity. Widgets stay fully opaque.": "عتامة تعبئة الخلفية. تبقى الأدوات معتمة تمامًا.",
   "Editorial cutout with layered colour and a photographic reveal.": "قصاصة بتكوين تحريري وطبقات لونية تكشف الصورة الجديدة.",
   "Moving photographic crops carry the new image across the screen.": "تنقل الإطارات الفوتوغرافية المتحركة الصورة الجديدة عبر الشاشة.",
-  "A subtle fluid distortion blends both wallpapers.": "يمزج تشوّه انسيابي خفيف بين الخلفيتين."
+  "A subtle fluid distortion blends both wallpapers.": "يمزج تشوّه انسيابي خفيف بين الخلفيتين.",
+  "Movable": "قابل للتحريك"
 }

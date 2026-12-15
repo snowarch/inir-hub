@@ -460,7 +460,7 @@ Item {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: `${root._accountIdentity} · ${Translation.tr("Up %1").arg(DateTime.uptime)}`
+                    text: `${root._accountIdentity} · ${Translation.tr("Up %1").arg((DateTime.uptimeDisplay ?? DateTime.uptime))}`
                     font.pixelSize: Appearance.font.pixelSize.smaller
                     color: root._colSubtext
                     elide: Text.ElideRight

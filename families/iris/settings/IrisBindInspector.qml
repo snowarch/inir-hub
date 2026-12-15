@@ -170,7 +170,7 @@ Column {
             spacing: Math.round(2 * root.d)
             IrisText {
                 width: parent.width
-                text: root.bind ? String(root.bind.description || root.bind.action || "") : Translation.tr("Free")
+                text: root.bind ? String(root.bind.description || root.bind.action || "") : Translation.tr("Unassigned")
                 color: root.bind ? IrisStyle.text : IrisStyle.textSecondary
                 font.pixelSize: IrisStyle.typeLabel
                 font.weight: Font.DemiBold

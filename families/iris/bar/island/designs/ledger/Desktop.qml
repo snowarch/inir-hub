@@ -194,7 +194,7 @@ ColumnLayout {
             spacing: Math.round(22 * page.d)
             Figure { value: String(Math.round(ResourceUsage.cpuUsage * 100)); unit: "%"; label: "Processor" }
             Figure { value: String(Math.round(ResourceUsage.memoryUsedPercentage * 100)); unit: "%"; label: "Memory" }
-            Figure { value: String(DateTime.uptime).split(",")[0]; unit: ""; label: "Up" }
+            Figure { value: (DateTime.uptimeDisplayParts ?? String((DateTime.uptimeDisplay ?? DateTime.uptime)).split(","))[0]; unit: ""; label: "Uptime" }
             Figure {
                 visible: Battery.available
                 value: String(Math.round(Battery.percentage * 100)); unit: "%"; label: Battery.isCharging ? "Charging" : "Battery"

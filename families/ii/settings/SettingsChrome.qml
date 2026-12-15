@@ -169,6 +169,10 @@ Item {
     property var searchResults: []
     property int selectedResult: 0
     property var searchTargetControl: null
+    Connections {
+        target: Translation
+        function onActiveTranslationsChanged() { if (root.searchText.length > 0) searchDebounce.restart() }
+    }
     onSearchTextChanged: {
         root.selectedResult = 0
         searchDebounce.restart()
@@ -1201,7 +1205,7 @@ Item {
                                 spacing: 2
                                 StyledText {
                                     Layout.fillWidth: true
-                                    text: result.modelData.label || result.modelData.section || result.page.name || ""
+                                    text: result.modelData.label || Translation.tr(result.modelData.section || result.page.name || "")
                                     font.pixelSize: SettingsMaterialPreset.labelSize
                                     color: result.toggled ? Appearance.colors.colOnSecondaryContainer : SettingsMaterialPreset.labelColor
                                     elide: Text.ElideRight
@@ -1209,8 +1213,8 @@ Item {
                                 StyledText {
                                     Layout.fillWidth: true
                                     // where it lands, outermost first: the tab too, so a row of one name in two tabs reads apart
-                                    text: [result.page.name, result.modelData.taskTitle ?? "", result.modelData.section !== result.modelData.label
-                                        && String(result.modelData.section).toLowerCase() !== String(result.modelData.taskTitle ?? "").toLowerCase() ? result.modelData.section : ""]
+                                    text: [Translation.tr(result.page.name), result.modelData.taskTitle ?? "", Translation.tr(result.modelData.section || "") !== result.modelData.label
+                                        && Translation.tr(result.modelData.section || "").toLowerCase() !== String(result.modelData.taskTitle ?? "").toLowerCase() ? Translation.tr(result.modelData.section || "") : ""]
                                         .filter(s => s && String(s).length > 0).join("  ›  ")
                                     font.pixelSize: SettingsMaterialPreset.supportingSize
                                     color: SettingsMaterialPreset.supportingColor

@@ -2675,7 +2675,7 @@
   "Reveals the next wallpaper through animated stripes.": "एनिमेटेड पट्टियों के ज़रिए अगला वॉलपेपर दिखाता है।",
   "Right-drag canvas scrub": "दाएँ बटन से खींचकर कैनवस स्क्रब करें",
   "Rules": "नियम",
-  "SETTINGS": "SETTINGS",
+  "SETTINGS": "सेटिंग्स",
   "Safety": "सुरक्षा",
   "Satellite content inset": "सैटेलाइट सामग्री इनसेट",
   "Satellite window previews": "सैटेलाइट विंडो प्रीव्यू",
@@ -3161,5 +3161,6 @@
   "Background fill opacity. Widgets stay fully opaque.": "पृष्ठभूमि भराव की अपारदर्शिता। विजेट पूरी तरह अपारदर्शी रहते हैं।",
   "Editorial cutout with layered colour and a photographic reveal.": "रंग की परतों के साथ संपादकीय कटआउट नई तस्वीर दिखाता है।",
   "Moving photographic crops carry the new image across the screen.": "चलते फ़ोटो फ़्रेम नई तस्वीर को स्क्रीन पर लाते हैं।",
-  "A subtle fluid distortion blends both wallpapers.": "हल्का तरल विरूपण दोनों वॉलपेपर को मिलाता है।"
+  "A subtle fluid distortion blends both wallpapers.": "हल्का तरल विरूपण दोनों वॉलपेपर को मिलाता है।",
+  "Movable": "स्थानांतरित करने योग्य"
 }

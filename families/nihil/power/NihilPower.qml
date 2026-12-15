@@ -99,7 +99,7 @@ FocusScope {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             visible: text.length > 0
-            text: DateTime.uptime ? Translation.tr("Up for %1").arg(DateTime.uptime) : ""
+            text: (DateTime.uptimeDisplay ?? DateTime.uptime) ? Translation.tr("Up for %1").arg((DateTime.uptimeDisplay ?? DateTime.uptime)) : ""
             font.pixelSize: NihilStyle.s(15)
             color: NihilStyle.textSecondary
         }

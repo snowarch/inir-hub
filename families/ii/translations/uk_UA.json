@@ -2675,7 +2675,7 @@
   "Reveals the next wallpaper through animated stripes.": "Відкриває наступні шпалери анімованими смугами.",
   "Right-drag canvas scrub": "Прокручування полотна перетягуванням правою кнопкою",
   "Rules": "Правила",
-  "SETTINGS": "SETTINGS",
+  "SETTINGS": "ПАРАМЕТРИ",
   "Safety": "Безпека",
   "Satellite content inset": "Відступ вмісту супутника",
   "Satellite window previews": "Мініатюри вікон-супутників",
@@ -3161,5 +3161,6 @@
   "Background fill opacity. Widgets stay fully opaque.": "Непрозорість заливки тла. Віджети залишаються повністю непрозорими.",
   "Editorial cutout with layered colour and a photographic reveal.": "Редакційна вирізка з шарами кольору та проявленням фотографії.",
   "Moving photographic crops carry the new image across the screen.": "Рухомі фрагменти фотографій переносять нове зображення екраном.",
-  "A subtle fluid distortion blends both wallpapers.": "Легке плинне викривлення поєднує обидва фонові зображення."
+  "A subtle fluid distortion blends both wallpapers.": "Легке плинне викривлення поєднує обидва фонові зображення.",
+  "Movable": "Переміщуваний"
 }

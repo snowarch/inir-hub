@@ -299,7 +299,7 @@ FocusScope {
                             }
                             NText {
                                 width: parent.width
-                                text: Translation.tr("Up %1").arg(DateTime.uptime)
+                                text: Translation.tr("Up %1").arg((DateTime.uptimeDisplay ?? DateTime.uptime))
                                 font.pixelSize: NihilStyle.textCaption
                                 color: NihilStyle.textTertiary
                             }

@@ -103,7 +103,7 @@ RowLayout {
             StyledText {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
-                text: Translation.tr("Uptime: %1").arg(DateTime.uptime)
+                text: Translation.tr("Uptime: %1").arg((DateTime.uptimeDisplay ?? DateTime.uptime))
                 font.pixelSize: Appearance.font.pixelSize.small
                 color: root.colSubtext
                 elide: Text.ElideRight

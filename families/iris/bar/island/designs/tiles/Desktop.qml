@@ -285,7 +285,7 @@ GridLayout {
             }
             IrisText {
                 width: parent.width
-                text: Translation.tr("Up %1").arg(DateTime.uptime)
+                text: Translation.tr("Up %1").arg((DateTime.uptimeDisplay ?? DateTime.uptime))
                 font.pixelSize: IrisStyle.typeMeta
                 color: IrisStyle.textTertiary
                 elide: Text.ElideRight

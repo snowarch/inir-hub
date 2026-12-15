@@ -72,7 +72,7 @@ Rectangle {
             }
 
             StyledText {
-                text: Translation.tr("Uptime") + ": " + DateTime.uptime
+                text: Translation.tr("Uptime") + ": " + (DateTime.uptimeDisplay ?? DateTime.uptime)
                 font.pixelSize: Appearance.font.pixelSize.smallest
                 color: Appearance.editorialEverywhere ? Appearance.editorial.paperOnInk : Appearance.angelEverywhere ? Appearance.angel.colTextSecondary
                      : root.inirEverywhere ? Appearance.inir.colTextSecondary

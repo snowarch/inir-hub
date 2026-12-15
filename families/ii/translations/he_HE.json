@@ -2675,7 +2675,7 @@
   "Reveals the next wallpaper through animated stripes.": "חושף את הטפט הבא באמצעות פסים מונפשים.",
   "Right-drag canvas scrub": "גרירה ימנית לסריקת משטח העבודה",
   "Rules": "כללים",
-  "SETTINGS": "SETTINGS",
+  "SETTINGS": "הגדרות",
   "Safety": "בטיחות",
   "Satellite content inset": "שול תוכן פנימי בלוויין",
   "Satellite window previews": "תצוגות מקדימות של חלונות בלוויינים",
@@ -3161,5 +3161,6 @@
   "Background fill opacity. Widgets stay fully opaque.": "אטימות מילוי הרקע. הווידג'טים נשארים אטומים לגמרי.",
   "Editorial cutout with layered colour and a photographic reveal.": "גזיר בעיצוב מערכתי עם שכבות צבע וחשיפה של התצלום.",
   "Moving photographic crops carry the new image across the screen.": "חיתוכי תמונה נעים מעבירים את התמונה החדשה על פני המסך.",
-  "A subtle fluid distortion blends both wallpapers.": "עיוות זורם ועדין ממזג את שני הטפטים."
+  "A subtle fluid distortion blends both wallpapers.": "עיוות זורם ועדין ממזג את שני הטפטים.",
+  "Movable": "ניתן להזזה"
 }

@@ -201,7 +201,7 @@ StyledPopup {
 
             StyledText {
                 Layout.fillWidth: true
-                text: Translation.tr("System Uptime") + "  •  " + DateTime.uptime
+                text: Translation.tr("System Uptime") + "  •  " + (DateTime.uptimeDisplay ?? DateTime.uptime)
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
                 font.pixelSize: Appearance.font.pixelSize.smaller

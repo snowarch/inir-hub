@@ -2675,7 +2675,7 @@
   "Reveals the next wallpaper through animated stripes.": "Hiện dần hình nền tiếp theo qua các sọc động.",
   "Right-drag canvas scrub": "Rà canvas bằng thao tác kéo chuột phải",
   "Rules": "Quy tắc",
-  "SETTINGS": "SETTINGS",
+  "SETTINGS": "CÀI ĐẶT",
   "Safety": "An toàn",
   "Satellite content inset": "Lề trong nội dung vệ tinh",
   "Satellite window previews": "Bản xem trước cửa sổ vệ tinh",
@@ -3161,5 +3161,6 @@
   "Background fill opacity. Widgets stay fully opaque.": "Độ mờ đục của nền tô. Tiện ích vẫn mờ đục hoàn toàn.",
   "Editorial cutout with layered colour and a photographic reveal.": "Bố cục cắt ghép kiểu biên tập với các lớp màu và hiệu ứng hiện ảnh.",
   "Moving photographic crops carry the new image across the screen.": "Các khung ảnh chuyển động đưa hình ảnh mới qua màn hình.",
-  "A subtle fluid distortion blends both wallpapers.": "Biến dạng mềm mại hòa trộn hai hình nền."
+  "A subtle fluid distortion blends both wallpapers.": "Biến dạng mềm mại hòa trộn hai hình nền.",
+  "Movable": "Có thể di chuyển"
 }

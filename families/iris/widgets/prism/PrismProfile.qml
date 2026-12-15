@@ -58,7 +58,7 @@ PrismFolder {
             visible: !root.small
             face: root
             width: parent.width
-            text: Translation.tr("On for %1").arg(DateTime.uptime || "--")
+            text: Translation.tr("On for %1").arg((DateTime.uptimeDisplay ?? DateTime.uptime) || "--")
             color: root.inkSecondary
             size: root.type(11.5, 13, 15)
             weight: Font.Medium

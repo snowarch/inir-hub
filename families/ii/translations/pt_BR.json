@@ -2675,7 +2675,7 @@
   "Reveals the next wallpaper through animated stripes.": "Revela o próximo papel de parede por meio de faixas animadas.",
   "Right-drag canvas scrub": "Percorrer a tela arrastando com o botão direito",
   "Rules": "Regras",
-  "SETTINGS": "SETTINGS",
+  "SETTINGS": "CONFIGURAÇÕES",
   "Safety": "Segurança",
   "Satellite content inset": "Recuo do conteúdo do satélite",
   "Satellite window previews": "Prévias de janelas nos satélites",
@@ -3161,5 +3161,6 @@
   "Background fill opacity. Widgets stay fully opaque.": "Opacidade do preenchimento do fundo. Os widgets continuam totalmente opacos.",
   "Editorial cutout with layered colour and a photographic reveal.": "Recorte editorial com camadas de cor e revelação fotográfica.",
   "Moving photographic crops carry the new image across the screen.": "Enquadramentos fotográficos em movimento levam a nova imagem pela tela.",
-  "A subtle fluid distortion blends both wallpapers.": "Uma distorção fluida e sutil mescla os dois papéis de parede."
+  "A subtle fluid distortion blends both wallpapers.": "Uma distorção fluida e sutil mescla os dois papéis de parede.",
+  "Movable": "Móvel"
 }

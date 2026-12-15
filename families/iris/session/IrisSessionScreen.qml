@@ -330,7 +330,7 @@ Variants {
                         Layout.topMargin: 22 * stage.d
                         text: stage.pendingAction
                             ? Translation.tr("Press %1 again to continue").arg(stage.pendingAction.label)
-                            : Translation.tr("Up %1").arg(DateTime.uptime)
+                            : Translation.tr("Up %1").arg((DateTime.uptimeDisplay ?? DateTime.uptime))
                         color: stage.pendingAction ? IrisStyle.onScene : IrisStyle.onSceneTertiary
                         font.pixelSize: IrisStyle.typeLabel
                     }

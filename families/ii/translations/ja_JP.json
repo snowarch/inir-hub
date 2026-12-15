@@ -2675,7 +2675,7 @@
   "Reveals the next wallpaper through animated stripes.": "アニメーションするストライプを通して次の壁紙を表示します。",
   "Right-drag canvas scrub": "右ドラッグでキャンバスをスクラブ",
   "Rules": "ルール",
-  "SETTINGS": "SETTINGS",
+  "SETTINGS": "設定",
   "Safety": "安全性",
   "Satellite content inset": "サテライト内容のインセット",
   "Satellite window previews": "サテライトのウィンドウプレビュー",
@@ -3161,5 +3161,6 @@
   "Background fill opacity. Widgets stay fully opaque.": "背景の塗りの不透明度。ウィジェットは完全に不透明のままです。",
   "Editorial cutout with layered colour and a photographic reveal.": "色のレイヤーを重ねた編集風の切り抜きで写真を表示します。",
   "Moving photographic crops carry the new image across the screen.": "動く写真のフレームで新しい画像を画面全体に展開します。",
-  "A subtle fluid distortion blends both wallpapers.": "穏やかな流体のような歪みで二つの壁紙をなじませます。"
+  "A subtle fluid distortion blends both wallpapers.": "穏やかな流体のような歪みで二つの壁紙をなじませます。",
+  "Movable": "移動可能"
 }

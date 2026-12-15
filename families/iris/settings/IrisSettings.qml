@@ -221,25 +221,25 @@ Item {
     // Every row's words by where they sit (translated and English), built the first time a search runs after the rows or
     // the language changed. As a binding it was rebuilt with the rows on every colour change, Settings closed or not.
     // Filled in place, never reassigned: a write here would wake the very binding (matches) that asked for it.
-    readonly property var searchCache: ({ rows: null, language: "", index: [], areaWords: new Set() })
+    readonly property var searchCache: ({ rows: null, translations: null, index: [], areaWords: new Set() })
     function searchIndex(): var {
-        const rows = root.specifications, language = Translation.languageCode
-        if (root.searchCache.rows === rows && root.searchCache.language === language) return root.searchCache.index
+        const rows = root.specifications, translations = Translation.activeTranslations
+        if (root.searchCache.rows === rows && root.searchCache.translations === translations) return root.searchCache.index
         const index = rows.filter(spec => !spec.mirror).map(spec => {
             const section = IrisOptions.sectionById(spec.section)
             const sectionTitle = Translation.tr(section.title)
             const words = text => IrisSearch.tokens(text)
             return { spec: spec,
-                fields: { label: words(Translation.tr(spec.label) + " " + spec.label), keys: words((spec.keywords ?? []).join(" ")),
+                fields: { label: words(Translation.tr(spec.label) + " " + spec.label), keys: words((spec.keywords ?? []).concat((spec.keywords ?? []).map(k => Translation.tr(k.charAt(0).toUpperCase() + k.slice(1)))).join(" ")),
                     group: words(Translation.tr(spec.group ?? "") + " " + (spec.group ?? "")), section: words(sectionTitle + " " + section.title),
                     desc: words(Translation.tr(spec.description ?? "") + " " + (spec.description ?? "")) },
                 loose: IrisSearch.prepare({ name: Translation.tr(spec.label), english: spec.label, detail: Translation.tr(spec.group ?? ""), areaName: sectionTitle,
-                    words: [spec.group ?? ""].concat(spec.keywords ?? []).join(" ") }) }
+                    words: [spec.group ?? ""].concat(spec.keywords ?? [], (spec.keywords ?? []).map(k => Translation.tr(k.charAt(0).toUpperCase() + k.slice(1)))).join(" "), description: Translation.tr(spec.description ?? "") }) }
         })
         // Every word an area's title is made of: a query that names an area keeps the rows of other areas behind its own.
         const areaWords = new Set()
         for (const entry of index) for (const word of entry.fields.section) areaWords.add(word)
-        Object.assign(root.searchCache, { rows: rows, language: language, index: index, areaWords: areaWords })
+        Object.assign(root.searchCache, { rows: rows, translations: translations, index: index, areaWords: areaWords })
         return index
     }
     // What people mean first (IrisSearch.intent: filler words out, the words Settings uses for theirs, the area they

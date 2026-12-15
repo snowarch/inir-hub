@@ -27,7 +27,7 @@ QtObject {
             "right-top": "Down from top right", "right-bottom": "Up from bottom right" }
         const choices = withIsland ? [{ label: "Island", value: "island" }] : []
         for (const zone of root.zones) choices.push({ label: labels[zone], value: zone })
-        choices.push({ label: "Free", value: "free" })
+        choices.push({ label: "Free placement", value: "free" })
         return choices
     }
 

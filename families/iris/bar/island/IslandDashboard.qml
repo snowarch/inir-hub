@@ -221,7 +221,7 @@ Item {
                     }
                     IrisText {
                         Layout.fillWidth: true
-                        text: Translation.tr("On for %1").arg(DateTime.uptime || "--")
+                        text: Translation.tr("On for %1").arg((DateTime.uptimeDisplay ?? DateTime.uptime) || "--")
                         role: IrisText.Meta
                         elide: Text.ElideRight
                     }

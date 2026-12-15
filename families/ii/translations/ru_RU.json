@@ -2675,7 +2675,7 @@
   "Reveals the next wallpaper through animated stripes.": "Проявляет следующие обои через анимированные полосы.",
   "Right-drag canvas scrub": "Прокрутка холста перетаскиванием правой кнопкой",
   "Rules": "Правила",
-  "SETTINGS": "SETTINGS",
+  "SETTINGS": "НАСТРОЙКИ",
   "Safety": "Безопасность",
   "Satellite content inset": "Внутренний отступ содержимого сателлита",
   "Satellite window previews": "Предпросмотр окон сателлита",
@@ -3161,5 +3161,6 @@
   "Background fill opacity. Widgets stay fully opaque.": "Непрозрачность заливки фона. Виджеты остаются полностью непрозрачными.",
   "Editorial cutout with layered colour and a photographic reveal.": "Редакционная вырезка со слоями цвета и проявлением фотографии.",
   "Moving photographic crops carry the new image across the screen.": "Движущиеся фрагменты фотографий переносят новое изображение по экрану.",
-  "A subtle fluid distortion blends both wallpapers.": "Лёгкое текучее искажение смешивает оба изображения обоев."
+  "A subtle fluid distortion blends both wallpapers.": "Лёгкое текучее искажение смешивает оба изображения обоев.",
+  "Movable": "Перемещаемый"
 }

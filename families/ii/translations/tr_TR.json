@@ -2675,7 +2675,7 @@
   "Reveals the next wallpaper through animated stripes.": "Sonraki duvar kâğıdını hareketli şeritlerle gösterir.",
   "Right-drag canvas scrub": "Tuvali sağ sürüklemeyle tarama",
   "Rules": "Çizgiler",
-  "SETTINGS": "SETTINGS",
+  "SETTINGS": "AYARLAR",
   "Safety": "Güvenlik",
   "Satellite content inset": "Uydu içeriği girintisi",
   "Satellite window previews": "Uydu pencere önizlemeleri",
@@ -3161,5 +3161,6 @@
   "Background fill opacity. Widgets stay fully opaque.": "Arka plan dolgusunun opaklığı. Widget'lar tamamen opak kalır.",
   "Editorial cutout with layered colour and a photographic reveal.": "Renk katmanları ve fotoğraf açılımıyla editoryal bir kesit.",
   "Moving photographic crops carry the new image across the screen.": "Hareketli fotoğraf kadrajları yeni görüntüyü ekran boyunca taşır.",
-  "A subtle fluid distortion blends both wallpapers.": "Hafif akışkan bir bozulma iki duvar kâğıdını harmanlar."
+  "A subtle fluid distortion blends both wallpapers.": "Hafif akışkan bir bozulma iki duvar kâğıdını harmanlar.",
+  "Movable": "Taşınabilir"
 }
