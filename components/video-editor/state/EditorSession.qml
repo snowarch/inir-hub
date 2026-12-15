@@ -57,6 +57,8 @@ QtObject {
     readonly property real durationMs: Math.max(0, Number(root.metadata.duration || 0) * 1000)
     readonly property real effectiveEndMs: root.endMs < 0 ? root.durationMs : Math.min(root.endMs, root.durationMs)
     readonly property real frameMs: Math.min(root.durationMs / 2, 1000 / Math.max(1, Number(root.metadata.video?.fps || 30)))
+    readonly property real cropMinW: Math.min(0.5, Math.max(0.04, 64 / Math.max(1, Number(root.metadata.video?.width || 1))))
+    readonly property real cropMinH: Math.min(0.5, Math.max(0.04, 64 / Math.max(1, Number(root.metadata.video?.height || 1))))
     readonly property string fileName: root.inputPath.split("/").pop() || ""
     readonly property int crf: Math.min(36, Math.round(18 + (100 - root.compressionPercent) * 0.35))
 
@@ -92,19 +94,34 @@ QtObject {
     function applyPreset(ratio): void {
         if (!root.ready) return;
         const w = root.metadata.video.width, h = root.metadata.video.height;
-        root.cropW = ratio < 0 ? 1 : Math.min(1, h * ratio / w);
-        root.cropH = ratio < 0 ? 1 : Math.min(1, w / ratio / h);
-        root.cropX = (1 - root.cropW) / 2;
-        root.cropY = (1 - root.cropH) / 2;
+        const cropW = ratio < 0 ? 1 : Math.min(1, h * ratio / w);
+        const cropH = ratio < 0 ? 1 : Math.min(1, w / ratio / h);
+        root.setCropRect((1 - cropW) / 2, (1 - cropH) / 2, cropW, cropH);
         root.cropEnabled = true;
     }
-    function moveCrop(x, y): void {
-        root.cropX = Math.max(0, Math.min(1 - root.cropW, x));
-        root.cropY = Math.max(0, Math.min(1 - root.cropH, y));
+    function clamp(value, low, high): real { return Math.max(low, Math.min(high, value)); }
+    function setCropRect(x, y, w, h): void {
+        const width = root.clamp(w, root.cropMinW, 1);
+        const height = root.clamp(h, root.cropMinH, 1);
+        root.cropW = width;
+        root.cropH = height;
+        root.cropX = root.clamp(x, 0, 1 - width);
+        root.cropY = root.clamp(y, 0, 1 - height);
     }
-    function resizeCrop(w, h): void {
-        root.cropW = Math.max(2 / root.metadata.video.width, Math.min(1 - root.cropX, w));
-        root.cropH = Math.max(2 / root.metadata.video.height, Math.min(1 - root.cropY, h));
+    function moveCrop(x, y): void {
+        root.setCropRect(x, y, root.cropW, root.cropH);
+    }
+    function resizeCrop(horizontal, vertical, startX, startY, startW, startH, dx, dy): void {
+        const left = root.clamp(startX, 0, 1 - root.cropMinW);
+        const top = root.clamp(startY, 0, 1 - root.cropMinH);
+        const right = root.clamp(startX + startW, left + root.cropMinW, 1);
+        const bottom = root.clamp(startY + startH, top + root.cropMinH, 1);
+        let nextLeft = left, nextRight = right, nextTop = top, nextBottom = bottom;
+        if (horizontal === "left") nextLeft = root.clamp(left + dx, 0, right - root.cropMinW);
+        else if (horizontal === "right") nextRight = root.clamp(right + dx, left + root.cropMinW, 1);
+        if (vertical === "top") nextTop = root.clamp(top + dy, 0, bottom - root.cropMinH);
+        else if (vertical === "bottom") nextBottom = root.clamp(bottom + dy, top + root.cropMinH, 1);
+        root.setCropRect(nextLeft, nextTop, nextRight - nextLeft, nextBottom - nextTop);
     }
     function exportSpec(replace, format): var {
         return { input: root.inputPath, format: format, replaceOriginal: replace,

@@ -4,8 +4,9 @@ A single-clip editor for iNiR on Niri and Umbriel.
 Open **Video Editor** from the app launcher in Material, iRiS, or Waffle.
 Drop a local video into the window or choose **Browse Files**.
 
-Trim with the timeline handles, crop with a preset and the draggable crop outline, rotate or flip,
-and adjust playback speed or mute. Save a frame, compress MP4 video, export a GIF, or extract MP3 audio.
+Trim with the timeline handles, move the crop rectangle by dragging inside it, and resize from any corner
+or edge handle (or apply an aspect preset). Rotate or flip, and adjust playback speed or mute. Save a
+frame, compress MP4 video, export a GIF, or extract MP3 audio.
 **Compress** exposes quality, output resolution, a sample-based size estimate, and GIF options.
 Estimates are approximate; the final size depends on the video.
 
