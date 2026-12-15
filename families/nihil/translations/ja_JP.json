@@ -310,5 +310,6 @@
   "Search line over the workspaces": "ワークスペースの上に検索バーを表示",
   "Tab walks the windows": "Tab キーで切り替えるウィンドウの順序",
   "On the dock's own edge the dock stays and the dash steps aside": "同じ辺に配置するとドックはそのままでダッシュが移動します",
-  "A page of the dashboard": "ダッシュボードのページを開く"
+  "A page of the dashboard": "ダッシュボードのページを開く",
+  "The catalogs beside your wallpapers. Live ones are videos.": "壁紙と並ぶカタログ。ライブ壁紙は動画です。"
 }

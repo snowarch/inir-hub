@@ -1,7 +1,8 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.34.52",
+    "version": "2.34.53",
     "changes": {
+      "2.34.53": ["Find settings in the selected UI language and display uptime with localized units (#380, #381).", "Complete missing translations in every bundled language."],
     "2.34.52": ["Browse stills and live wallpapers from the picker or the wider gallery.", "Choose four more wallpaper transitions.", "Early experimental SDDM layout editor: save drafts without changing login; applying is opt-in."],
     "2.34.51": ["Open Waffle quick settings from the shared command.", "Keep taskbar content single-rendered during wallpaper recolouring (#372)."],
     "2.34.50": ["Keep cover artwork visible and respect the selected Glyph policy."],

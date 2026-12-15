@@ -1,7 +1,8 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.177",
+  "version": "2.33.178",
   "changes": {
+    "2.33.178": ["Find settings in the selected UI language and display uptime with localized units (#380, #381).", "Complete missing translations in every bundled language."],
     "2.33.177": ["Keep the Island clear of the wallpaper picker.", "Browse online pictures and live wallpapers from the gallery.", "Choose four more wallpaper transitions.", "Early experimental SDDM layout editor: save drafts without changing login; applying is opt-in.", "Load protected online wallpaper previews with the shared cache."],
     "2.33.176": ["Choose pure black or soft Black app backgrounds independently of the shell.", "Preview the first iRiS desktop, personalize its layout and browse wallpapers inside Welcome, including at high display scales.", "Refresh widget backgrounds when changing glass materials.", "Give Control Center a distinct default icon while keeping custom icons (#365).", "Preserve saved themes and layout and refine the Design material selector."],
     "2.33.175": ["Refine Prism settings controls and restore artwork across cover shapes, including late-loading images; synchronize Do Not Disturb."],

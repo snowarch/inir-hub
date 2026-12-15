@@ -1,7 +1,8 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "1.4.4",
+  "version": "1.4.5",
   "changes": {
+    "1.4.5": ["Find settings in the selected UI language and display uptime with localized units (#380, #381).", "Complete missing translations in every bundled language."],
     "1.4.4": ["Browse pictures and video loops in the family’s web gallery.", "Choose four more wallpaper transitions.", "Early experimental SDDM layout editor: save drafts without changing login; applying is opt-in."],
     "1.4.3": ["Open the NiHiL dashboard from the shared quick settings command.", "Choose NiHiL in the improved first-run wizard, with a live desktop preview and initial preferences."],
     "1.4.2": ["Preserve media artwork and wallpaper previews when Glyph is disabled."],
