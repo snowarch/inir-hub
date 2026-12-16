@@ -165,27 +165,29 @@ Scope {
                 readonly property string blurBackend: !framed && showBarBackground && !Appearance.gameModeMinimal
                     ? Appearance.blurBackendFor("bar", Appearance.blurTopology.islandsUnion) : "off"
                 readonly property bool nativeBlurActive: blurBackend === "compositor"
+                // Auto-hide moves the bar by position, which the regions do not follow: keep them only at rest, shown.
+                readonly property bool nativeBlurShown: nativeBlurActive && barContent.slide === (autoHideEnabled ? layerGap : 0)
                 property Region nativeBlurRegion: Region {
                     SurfaceBlurRegions {
                         surfaces: barContent.blurItems
                         inset: barContent.blurInset
-                        active: barRoot.nativeBlurActive
+                        active: barRoot.nativeBlurShown
                     }
                     CornerBlurRegion {
                         plate: startPillCorner
-                        active: barRoot.nativeBlurActive && startPillCorner.visible
+                        active: barRoot.nativeBlurShown && startPillCorner.visible
                     }
                     CornerBlurRegion {
                         plate: endPillCorner
-                        active: barRoot.nativeBlurActive && endPillCorner.visible
+                        active: barRoot.nativeBlurShown && endPillCorner.visible
                     }
                     CornerBlurRegion {
                         plate: startHugCorner
-                        active: barRoot.nativeBlurActive && startHugCorner.visible
+                        active: barRoot.nativeBlurShown && startHugCorner.visible
                     }
                     CornerBlurRegion {
                         plate: endHugCorner
-                        active: barRoot.nativeBlurActive && endHugCorner.visible
+                        active: barRoot.nativeBlurShown && endHugCorner.visible
                     }
                 }
                 BackgroundEffect.blurRegion: CompositorService.blurRegions && nativeBlurActive ? nativeBlurRegion : null

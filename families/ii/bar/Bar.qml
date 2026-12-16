@@ -293,6 +293,8 @@ Scope {
                     }
                 }
 
+                // A hidden bar (auto-hide) slides out by margin, which the regions do not follow: drop them meanwhile.
+                readonly property bool nativeBlurShown: barContent.nativeBlurActive && barContent.slide === 0
                 // Shaped compositor blur; Niri applies the request only inside the
                 // actual bar content rather than across the whole layer surface.
                 property Region nativeBlurRegion: Region {
@@ -300,35 +302,35 @@ Scope {
                         // Flush with the screen and its hug corners there is no drawn edge to keep the blur under.
                         inset: barContent.backgroundItem.border.width > 0 || barContent.backgroundItem.radius > 0 ? 1 : 0
                         plate: barContent.backgroundItem
-                        active: barContent.nativeBlurActive && !barContent.isIslands
+                        active: barRoot.nativeBlurShown && !barContent.isIslands
                     }
                     CornerBlurRegion {
                         plate: roundDecorators.item?.leftPlate ?? null
-                        active: barContent.nativeBlurActive && barRoot.hugCorners
+                        active: barRoot.nativeBlurShown && barRoot.hugCorners
                     }
                     CornerBlurRegion {
                         plate: roundDecorators.item?.rightPlate ?? null
-                        active: barContent.nativeBlurActive && barRoot.hugCorners
+                        active: barRoot.nativeBlurShown && barRoot.hugCorners
                     }
                     SurfaceBlurRegion {
                         plate: barContent.nativeBlurLeftIsland
-                        active: barContent.nativeBlurActive && barContent.isIslands
+                        active: barRoot.nativeBlurShown && barContent.isIslands
                     }
                     SurfaceBlurRegion {
                         plate: barContent.nativeBlurCenterLeftIsland
-                        active: barContent.nativeBlurActive && barContent.isIslands
+                        active: barRoot.nativeBlurShown && barContent.isIslands
                     }
                     SurfaceBlurRegion {
                         plate: barContent.nativeBlurCenterIsland
-                        active: barContent.nativeBlurActive && barContent.isIslands
+                        active: barRoot.nativeBlurShown && barContent.isIslands
                     }
                     SurfaceBlurRegion {
                         plate: barContent.nativeBlurCenterRightIsland
-                        active: barContent.nativeBlurActive && barContent.isIslands
+                        active: barRoot.nativeBlurShown && barContent.isIslands
                     }
                     SurfaceBlurRegion {
                         plate: barContent.nativeBlurRightIsland
-                        active: barContent.nativeBlurActive && barContent.isIslands
+                        active: barRoot.nativeBlurShown && barContent.isIslands
                     }
                 }
                 // ext-background-effect regions only where the compositor takes them (Niri); Umbriel blurs by layer rules.

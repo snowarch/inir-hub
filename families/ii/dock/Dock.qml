@@ -210,7 +210,8 @@ Scope {
 
                 property SurfaceBlurRegion nativeBlurRegion: SurfaceBlurRegion {
                     plate: dockRoot.nativeBlurItem
-                    active: dockRoot.nativeBlurActive && !root.isNotchStyle
+                    // A hidden dock slides out by margin, which the region does not follow: drop it meanwhile.
+                    active: dockRoot.nativeBlurActive && !root.isNotchStyle && dockRoot.reveal
                 }
                 // ext-background-effect regions only where the compositor takes them (Niri); Umbriel blurs by layer rules.
                 MaterialContourRegion {
