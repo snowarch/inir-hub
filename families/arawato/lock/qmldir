@@ -1,0 +1,4 @@
+module qs.modules.arawato.lock
+ArawatoLock 1.0 ArawatoLock.qml
+ArawatoLockView 1.0 ArawatoLockView.qml
+ArawatoLockMedia 1.0 ArawatoLockMedia.qml

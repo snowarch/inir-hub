@@ -1,0 +1,9 @@
+module qs.modules.arawato.background
+ArawatoBackground 1.0 ArawatoBackground.qml
+ArawatoBarEditor 1.0 ArawatoBarEditor.qml
+ArawatoDesktopMenu 1.0 ArawatoDesktopMenu.qml
+ArawatoWidgetManager 1.0 ArawatoWidgetManager.qml
+ArawatoWidgetsLayer 1.0 ArawatoWidgetsLayer.qml
+FreeWidgetCard 1.0 FreeWidgetCard.qml
+GroupedWidgetsHud 1.0 GroupedWidgetsHud.qml
+WidgetMiniChip 1.0 WidgetMiniChip.qml

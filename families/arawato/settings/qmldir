@@ -1,0 +1,9 @@
+module qs.modules.arawato.settings
+ArawatoBarPreview 1.0 ArawatoBarPreview.qml
+ArawatoCompositorPage 1.0 ArawatoCompositorPage.qml
+ArawatoHubPage 1.0 ArawatoHubPage.qml
+ArawatoSettingRow 1.0 ArawatoSettingRow.qml
+ArawatoSettingsApp 1.0 ArawatoSettingsApp.qml
+ArawatoSettingsHost 1.0 ArawatoSettingsHost.qml
+ArawatoSettingsView 1.0 ArawatoSettingsView.qml
+HudFrame 1.0 HudFrame.qml

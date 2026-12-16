@@ -1,0 +1,4 @@
+module qs.modules.arawato.popups
+ArawatoCloseConfirm 1.0 ArawatoCloseConfirm.qml
+ArawatoDockedPopup 1.0 ArawatoDockedPopup.qml
+ArawatoRegionToolbar 1.0 ArawatoRegionToolbar.qml

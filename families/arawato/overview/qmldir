@@ -1,0 +1,7 @@
+module qs.modules.arawato.overview
+ArawatoBackdrop 1.0 ArawatoBackdrop.qml
+ArawatoHotCorners 1.0 ArawatoHotCorners.qml
+ArawatoOverview 1.0 ArawatoOverview.qml
+OverviewPreviewPanel 1.0 OverviewPreviewPanel.qml
+OverviewResultsPanel 1.0 OverviewResultsPanel.qml
+OverviewTelemetryPanel 1.0 OverviewTelemetryPanel.qml

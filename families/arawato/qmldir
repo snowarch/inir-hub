@@ -1,0 +1,6 @@
+module qs.modules.arawato
+ArawatoConfigSchema 1.0 ArawatoConfigSchema.qml
+ArawatoFamilyStyle 1.0 ArawatoFamilyStyle.qml
+ArawatoFamilyTransition 1.0 ArawatoFamilyTransition.qml
+ArawatoLayout 1.0 ArawatoLayout.qml
+ShellArawatoPanelsImpl 1.0 ShellArawatoPanelsImpl.qml

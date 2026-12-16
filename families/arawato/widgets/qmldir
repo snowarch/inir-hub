@@ -1,0 +1,11 @@
+module qs.modules.arawato.widgets
+ArawatoBatteryFace 1.0 ArawatoBatteryFace.qml
+ArawatoClockFace 1.0 ArawatoClockFace.qml
+ArawatoNotesFace 1.0 ArawatoNotesFace.qml
+ArawatoTimerFace 1.0 ArawatoTimerFace.qml
+ArawatoTodoFace 1.0 ArawatoTodoFace.qml
+ArawatoUptimeFace 1.0 ArawatoUptimeFace.qml
+ArawatoVitalsFace 1.0 ArawatoVitalsFace.qml
+ArawatoWidgetFace 1.0 ArawatoWidgetFace.qml
+ArawatoWidgetLook 1.0 ArawatoWidgetLook.qml
+ArawatoWidgetPlate 1.0 ArawatoWidgetPlate.qml
