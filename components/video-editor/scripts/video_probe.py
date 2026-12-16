@@ -40,6 +40,58 @@ def fraction(value):
         return 0.0
 
 
+def timecode_duration(value):
+    """Matroska sometimes exposes duration only as an HH:MM:SS tag."""
+    text = str(value or "").strip()
+    if not text or text.upper() == "N/A":
+        return 0.0
+    parts = text.split(":")
+    try:
+        if len(parts) == 3:
+            return number(parts[0]) * 3600 + number(parts[1]) * 60 + number(parts[2])
+        return number(text)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def stream_duration(stream):
+    duration = number(stream.get("duration"))
+    if duration <= 0:
+        duration = number(stream.get("duration_ts")) * fraction(stream.get("time_base"))
+    return max(0, duration)
+
+
+def probe_metadata(path, data):
+    streams, fmt = data.get("streams", []), data.get("format", {})
+    if not isinstance(streams, list) or not isinstance(fmt, dict):
+        raise BackendError("invalid_response")
+    video = next((s for s in streams if isinstance(s, dict) and s.get("codec_type") == "video"
+                  and not s.get("disposition", {}).get("attached_pic")), {})
+    audio = next((s for s in streams if isinstance(s, dict) and s.get("codec_type") == "audio"), {})
+    width, height = int(number(video.get("width"))), int(number(video.get("height")))
+    video_duration = stream_duration(video)
+    audio_duration = stream_duration(audio)
+    fps = fraction(video.get("avg_frame_rate")) or fraction(video.get("r_frame_rate"))
+    if fps <= 0 and video_duration > 0:
+        fps = number(video.get("nb_frames")) / video_duration
+    if video_duration <= 0:
+        video_duration = number(video.get("nb_frames")) / fps if fps > 0 else 0.0
+    fmt_tags = fmt.get("tags") if isinstance(fmt.get("tags"), dict) else {}
+    video_tags = video.get("tags") if isinstance(video.get("tags"), dict) else {}
+    duration = (number(fmt.get("duration")) or timecode_duration(fmt_tags.get("DURATION"))
+                or max(video_duration, audio_duration) or timecode_duration(video_tags.get("DURATION")))
+    if not video or duration <= 0 or width < 2 or height < 2:
+        raise BackendError("invalid_video")
+    return {"ok": True, "event": "metadata", "path": str(path), "url": path.as_uri(),
+            "size": path.stat().st_size, "modifiedNs": str(path.stat().st_mtime_ns), "duration": duration,
+            "format": {"name": fmt.get("format_name", ""), "bitrate": number(fmt.get("bit_rate"))},
+            "video": {"codec": video.get("codec_name", ""), "width": width, "height": height, "fps": fps,
+                      "duration": video_duration, "bitrate": number(video.get("bit_rate"))},
+            "audio": {"present": bool(audio), "codec": audio.get("codec_name", ""),
+                      "duration": audio_duration, "channels": int(number(audio.get("channels"))),
+                      "bitrate": number(audio.get("bit_rate"))}}
+
+
 def local_path(value):
     if not isinstance(value, str) or not value or "\0" in value:
         raise BackendError("invalid_input")
@@ -133,26 +185,29 @@ class Runner:
                 self.stop()
 
 
-def probe_video(value, runner):
+def probe_video(value, runner, attempts=3):
     path = local_path(value)
     if not path.is_file():
         raise BackendError("input_missing", str(path))
+    last_error = None
+    for attempt in range(max(1, attempts)):
+        try:
+            data = json.loads(runner.run(["ffprobe", "-v", "error", "-show_format", "-show_streams",
+                                         "-of", "json", str(path)], timeout=30))
+            return probe_metadata(path, data)
+        except BackendError as error:
+            if error.code in ("missing_dependency", "command_timeout"):
+                raise
+            last_error = error
+        except (json.JSONDecodeError, OSError, TypeError, ValueError) as error:
+            last_error = BackendError("invalid_response", str(error))
+        if attempt + 1 < attempts:
+            time.sleep(0.2 * (attempt + 1))
+    # A just-finished recording may still be moving its MP4 index. Keep that
+    # distinct from a genuinely corrupt file so the UI can ask for a retry.
     try:
-        data = json.loads(runner.run(["ffprobe", "-v", "error", "-show_format", "-show_streams",
-                                     "-of", "json", str(path)], timeout=30))
-    except json.JSONDecodeError as error:
-        raise BackendError("invalid_response", str(error)) from error
-    streams, fmt = data.get("streams", []), data.get("format", {})
-    video = next((s for s in streams if s.get("codec_type") == "video"), {})
-    audio = next((s for s in streams if s.get("codec_type") == "audio"), {})
-    duration = number(fmt.get("duration"), number(video.get("duration")))
-    if not video or duration <= 0 or number(video.get("width")) < 2 or number(video.get("height")) < 2:
-        raise BackendError("invalid_video")
-    return {"ok": True, "event": "metadata", "path": str(path), "url": path.as_uri(),
-            "size": path.stat().st_size, "modifiedNs": str(path.stat().st_mtime_ns), "duration": duration,
-            "format": {"name": fmt.get("format_name", ""), "bitrate": number(fmt.get("bit_rate"))},
-            "video": {"codec": video.get("codec_name", ""), "width": int(video["width"]),
-                      "height": int(video["height"]), "fps": fraction(video.get("avg_frame_rate")) or fraction(video.get("r_frame_rate")),
-                      "bitrate": number(video.get("bit_rate"))},
-            "audio": {"present": bool(audio), "codec": audio.get("codec_name", ""),
-                      "channels": int(number(audio.get("channels"))), "bitrate": number(audio.get("bit_rate"))}}
+        recent = time.time() - path.stat().st_mtime < 15
+    except OSError:
+        raise BackendError("input_missing", str(path))
+    code = "video_not_ready" if recent else "invalid_video"
+    raise BackendError(code, last_error.detail if last_error else "")

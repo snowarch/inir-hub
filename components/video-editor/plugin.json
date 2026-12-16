@@ -3,7 +3,11 @@
     "kind": "component",
     "name": "Video Editor",
     "summary": "Trim, crop, compress, and export local videos",
-    "version": "1.1.1",
+    "version": "1.3.0",
+    "desktop": {
+        "exec": "python3 \"$COMPONENT_DIR/scripts/open_with.py\" %F",
+        "mimetype": "video/mp4;video/x-matroska;video/webm;video/quicktime;video/x-msvideo;"
+    },
     "parts": {
         "panel": "Panel.qml"
     },

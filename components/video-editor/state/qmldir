@@ -1,5 +1,6 @@
 singleton EditorOptions 1.0 EditorOptions.qml
 EditorSession 1.0 EditorSession.qml
+IrisActivity 1.0 IrisActivity.qml
 PlaybackController 1.0 PlaybackController.qml
 RecordingBridge 1.0 RecordingBridge.qml
 RenderJob 1.0 RenderJob.qml

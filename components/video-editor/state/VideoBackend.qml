@@ -13,11 +13,14 @@ Scope {
     property bool copied: false
     property var pendingExport: null
     property bool returningToEditor: false
+    property int probeRetries: 0
     readonly property bool busy: probe.busy || thumbnails.busy || estimate.busy || snapshot.busy || render.busy || action.busy
     readonly property bool actionBusy: action.busy
     readonly property var estimateSpec: root.session.ready && root.session.compressOpen && !root.session.renderOpen ? root.session.exportSpec(false, root.session.compressFormat) : null
     onEstimateSpecChanged: {
         root.estimateDelay.stop();
+        root.probeRetry.stop();
+        root.probeRetries = 0;
         estimate.cancel();
         root.session.estimating = !!root.estimateSpec && !root.stopping;
         if (root.session.estimating) {
@@ -27,7 +30,10 @@ Scope {
     }
     signal stopped()
 
+    IrisActivity { id: liveActivity }
+
     function cancelWork(): void {
+        if (liveActivity.live) liveActivity.dismiss();
         root.estimateDelay.stop();
         root.exportLater.stop();
         root.pendingExport = null;
@@ -46,6 +52,7 @@ Scope {
     function loadVideo(): void {
         if (root.stopping) return;
         root.cancelWork();
+        root.probeRetries = 0;
         if (root.session.inputPath) probe.request("probe", { input: root.session.inputPath });
     }
     function beginExport(): void {
@@ -61,12 +68,16 @@ Scope {
             renderOutputSize: 0, renderProgress: 0, renderDuration: 0,
             renderReplaced: false, renderElapsed: 0, renderOpen: true
         });
+        const title = format === "gif" ? Translation.tr("Generating GIF Animation…")
+            : format === "mp3" ? Translation.tr("Extracting Audio (MP3)…") : Translation.tr("Rendering Video (MP4)…");
+        liveActivity.start(format, title, root.session.fileName);
         root.playback.pause();
         render.request("export", root.session.exportSpec(replace, format));
     }
     function finishCancel(): void {
         if (root.stopping) return;
         if (render.busy) {
+            liveActivity.dismiss();
             root.returningToEditor = true;
             root.session.renderState = "cancelling";
             render.cancel();
@@ -95,6 +106,10 @@ Scope {
         onTriggered: if (!root.stopping && root.estimateSpec) estimate.request("estimate", root.estimateSpec)
     }
     property Timer exportLater: Timer { interval: 0; onTriggered: root.beginExport() }
+    property Timer probeRetry: Timer {
+        interval: 500
+        onTriggered: if (!root.stopping && root.session.inputPath) probe.request("probe", { input: root.session.inputPath })
+    }
     property Timer cancelLater: Timer { interval: 0; onTriggered: root.finishCancel() }
     property Timer copiedReset: Timer { interval: 2200; onTriggered: root.copied = false }
     property Timer checkStopped: Timer { interval: 0; onTriggered: if (root.stopping && !root.busy) root.stopped() }
@@ -103,10 +118,16 @@ Scope {
     RenderJob {
         id: probe
         onMessage: data => {
+            root.probeRetries = 0;
             Object.assign(root.session, { metadata: data, inputPath: data.path, status: "ready", thumbnailsLoading: true });
-            thumbnails.request("thumbnails", { input: data.path });
+            thumbnails.request("thumbnails", { input: data.path, metadata: data });
         }
-        onFailed: data => root.session.fail(data)
+        onFailed: data => {
+            if (data.code === "video_not_ready" && root.probeRetries < 5) {
+                root.probeRetries++;
+                root.probeRetry.restart();
+            } else root.session.fail(data);
+        }
     }
     RenderJob {
         id: thumbnails
@@ -115,9 +136,19 @@ Scope {
                 const images = root.session.thumbnails.slice();
                 images[data.index] = data.url;
                 root.session.thumbnails = images;
-            } else root.session.thumbnailsLoading = false;
+            } else {
+                root.session.thumbnailsLoading = false;
+                if ((data.failed || 0) > 0) {
+                    root.session.auxiliaryWarning = true;
+                    root.session.auxiliaryError = Translation.tr("Preview thumbnails could not be generated. Editing still works.");
+                }
+            }
         }
-        onFailed: data => { root.session.thumbnailsLoading = false; root.session.auxiliaryError = root.session.describeError(data); }
+        onFailed: data => {
+            root.session.thumbnailsLoading = false;
+            root.session.auxiliaryWarning = true;
+            root.session.auxiliaryError = Translation.tr("Preview thumbnails could not be generated. Editing still works.");
+        }
     }
     RenderJob {
         id: estimate
@@ -126,8 +157,8 @@ Scope {
     }
     RenderJob {
         id: snapshot
-        onMessage: data => { root.session.snapshotPath = data.path; root.session.auxiliaryError = ""; Notifications.send(Translation.tr("Snapshot saved"), data.path, "normal", 5000); }
-        onFailed: data => root.session.auxiliaryError = root.session.describeError(data)
+        onMessage: data => { root.session.snapshotPath = data.path; root.session.auxiliaryError = ""; root.session.auxiliaryWarning = false; Notifications.send(Translation.tr("Snapshot saved"), data.path, "normal", 5000); }
+        onFailed: data => { root.session.auxiliaryWarning = false; root.session.auxiliaryError = root.session.describeError(data) }
     }
     RenderJob {
         id: render
@@ -136,19 +167,27 @@ Scope {
             if (data.event === "started") {
                 Notifications.send(Translation.tr("Exporting…"), root.session.fileName, "normal", 5000);
                 Object.assign(root.session, { renderOutputPath: data.outputPath, renderDuration: data.duration, renderWidth: data.width, renderHeight: data.height });
+                liveActivity.note(data.outputPath.split("/").pop());
             } else if (data.event === "progress") {
                 root.session.renderProgress = Math.max(root.session.renderProgress, data.value || 0);
                 root.session.renderElapsed = data.elapsed || 0;
+                liveActivity.progress(root.session.renderProgress);
             } else if (data.event === "finished") {
                 Object.assign(root.session, { renderState: "done", renderProgress: 1, renderOutputPath: data.outputPath, renderOutputSize: data.size, renderReplaced: data.replacedSource === true });
+                liveActivity.finish(Translation.tr("Export Complete!"));
                 Notifications.send(Translation.tr("Export Complete"), Translation.tr("Saved to %1").arg(data.outputPath), "normal", 5000);
             }
         }
-        onFailed: data => { root.session.renderState = "error"; root.session.renderError = root.session.describeError(data) + (data.detail ? "\n" + data.detail : ""); Notifications.send(Translation.tr("Export Failed"), root.session.describeError(data), "normal", 5000); }
+        onFailed: data => {
+            liveActivity.dismiss();
+            root.session.renderState = "error";
+            root.session.renderError = root.session.describeError(data) + (data.detail ? "\n" + data.detail : "");
+            Notifications.send(Translation.tr("Export Failed"), root.session.describeError(data), "normal", 5000);
+        }
     }
     RenderJob {
         id: action
-        onFailed: data => root.session.auxiliaryError = root.session.describeError(data) + (data.detail ? "\n" + data.detail : "")
+        onFailed: data => { root.session.auxiliaryWarning = false; root.session.auxiliaryError = root.session.describeError(data) + (data.detail ? "\n" + data.detail : "") }
         onCompleted: {
             if (action.command[0] === "wl-copy") { root.copied = true; root.copiedReset.restart(); }
         }
