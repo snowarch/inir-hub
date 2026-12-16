@@ -90,6 +90,11 @@ also add the same command through Settings › Shortcuts or `~/.config/umbriel/c
 Shortcuts: Space plays/pauses, Left/Right steps frames, Home/End seeks to trim boundaries,
 I/O sets in/out, S cycles speed, P saves a frame, and Escape returns from export or closes the editor.
 
+## Open With
+
+The file manager's **Open with → Video Editor** action uses the manifest's `desktop.exec` and
+`desktop.mimetype` fields, passing the selected local video through `scripts/open_with.py` to `inir video-editor openFile %F`.
+
 ## Options and storage
 
 The component keeps its options in `~/.config/inir/plugins/video-editor.json`:
