@@ -1,0 +1,15 @@
+module qs.modules.silknir.bars
+
+SilkNeedle 1.0 SilkNeedle.qml
+SilkBarChrome 1.0 SilkBarChrome.qml
+SilkCapsule 1.0 SilkCapsule.qml
+SilkSegmentRow 1.0 SilkSegmentRow.qml
+SilkBarSurface 1.0 SilkBarSurface.qml
+SilkBarTop 1.0 SilkBarTop.qml
+SilkBarBottom 1.0 SilkBarBottom.qml
+SilkDockItem 1.0 SilkDockItem.qml
+SilkDockMenu 1.0 SilkDockMenu.qml
+SilkDock 1.0 SilkDock.qml
+SilkReservations 1.0 SilkReservations.qml
+SilkToasts 1.0 SilkToasts.qml
+SilkOsd 1.0 SilkOsd.qml

@@ -1,0 +1,9 @@
+module qs.modules.silknir.desktop
+SilkDesktopMenu 1.0 SilkDesktopMenu.qml
+SilkBarLiveEditor 1.0 SilkBarLiveEditor.qml
+SilkWidgetCatalogPane 1.0 SilkWidgetCatalogPane.qml
+SilkWidgetEdit 1.0 SilkWidgetEdit.qml
+SilkWidgetInspector 1.0 SilkWidgetInspector.qml
+SilkWidgetLook 1.0 SilkWidgetLook.qml
+SilkWidgetManager 1.0 SilkWidgetManager.qml
+SilkWidgetPlate 1.0 SilkWidgetPlate.qml

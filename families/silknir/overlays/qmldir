@@ -1,0 +1,17 @@
+module qs.modules.silknir.overlays
+SilkDrawer 1.0 SilkDrawer.qml
+SilkDrawerList 1.0 SilkDrawerList.qml
+SilkDrawerResults 1.0 SilkDrawerResults.qml
+SilkDrawerRow 1.0 SilkDrawerRow.qml
+SilkSettings 1.0 SilkSettings.qml
+SilkSettingsHost 1.0 SilkSettingsHost.qml
+SilkWallpapers 1.0 SilkWallpapers.qml
+SilkWallpapersController 1.0 SilkWallpapersController.qml
+SilkWallpapersFooter 1.0 SilkWallpapersFooter.qml
+SilkWallpapersGallery 1.0 SilkWallpapersGallery.qml
+SilkWallpapersGrid 1.0 SilkWallpapersGrid.qml
+SilkWallpapersHeader 1.0 SilkWallpapersHeader.qml
+SilkWallpapersReel 1.0 SilkWallpapersReel.qml
+SilkSession 1.0 SilkSession.qml
+SilkSessionView 1.0 SilkSessionView.qml
+SilkPolkit 1.0 SilkPolkit.qml

@@ -1,0 +1,8 @@
+module qs.modules.silknir.frame
+SilkBackdrop 1.0 SilkBackdrop.qml
+SilkBloom 1.0 SilkBloom.qml
+SilkCrest 1.0 SilkCrest.qml
+SilkCorner 1.0 SilkCorner.qml
+SilkFrame 1.0 SilkFrame.qml
+SilkFrameBorder 1.0 SilkFrameBorder.qml
+SilkOrnamentBar 1.0 SilkOrnamentBar.qml

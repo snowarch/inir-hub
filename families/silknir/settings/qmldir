@@ -1,0 +1,19 @@
+module qs.modules.silknir.settings
+SilkSettingsFieldControls 1.0 SilkSettingsFieldControls.qml
+SilkSettingsControls 1.0 SilkSettingsControls.qml
+SilkSettingsSidebar 1.0 SilkSettingsSidebar.qml
+SilkSettingsView 1.0 SilkSettingsView.qml
+SilkBarPreview 1.0 SilkBarPreview.qml
+SilkSegmentPicker 1.0 SilkSegmentPicker.qml
+SilkDockSettings 1.0 SilkDockSettings.qml
+SilkSettingsLookPage 1.0 SilkSettingsLookPage.qml
+SilkSettingsBarsPage 1.0 SilkSettingsBarsPage.qml
+SilkSettingsQuickPage 1.0 SilkSettingsQuickPage.qml
+SilkSettingsWidgetsPage 1.0 SilkSettingsWidgetsPage.qml
+SilkSettingsWallpapersPage 1.0 SilkSettingsWallpapersPage.qml
+SilkSettingsDrawerPage 1.0 SilkSettingsDrawerPage.qml
+SilkSettingsFramePage 1.0 SilkSettingsFramePage.qml
+SilkSettingsCompositorPage 1.0 SilkSettingsCompositorPage.qml
+SilkSettingsLockPage 1.0 SilkSettingsLockPage.qml
+SilkSettingsNotifPage 1.0 SilkSettingsNotifPage.qml
+SilkSettingsSystemPage 1.0 SilkSettingsSystemPage.qml

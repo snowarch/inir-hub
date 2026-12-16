@@ -1,0 +1,17 @@
+module qs.modules.silknir.capsules
+
+SilkSlider 1.0 SilkSlider.qml
+UtilitiesBody 1.0 UtilitiesBody.qml
+ClockBody 1.0 ClockBody.qml
+WeatherBody 1.0 WeatherBody.qml
+ResourcesBody 1.0 ResourcesBody.qml
+NotificationsBody 1.0 NotificationsBody.qml
+MusicDisc 1.0 MusicDisc.qml
+MusicBody 1.0 MusicBody.qml
+UpdatesBody 1.0 UpdatesBody.qml
+NotesBody 1.0 NotesBody.qml
+FocusBody 1.0 FocusBody.qml
+AiBody 1.0 AiBody.qml
+AnimeBody 1.0 AnimeBody.qml
+ShelfBody 1.0 ShelfBody.qml
+VpnBody 1.0 VpnBody.qml

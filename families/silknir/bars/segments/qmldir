@@ -1,0 +1,26 @@
+module qs.modules.silknir.bars.segments
+
+SilkActionPill 1.0 SilkActionPill.qml
+UtilitiesSegment 1.0 UtilitiesSegment.qml
+NotificationsSegment 1.0 NotificationsSegment.qml
+WeatherSegment 1.0 WeatherSegment.qml
+ClockSegment 1.0 ClockSegment.qml
+MusicSegment 1.0 MusicSegment.qml
+ResourcesSegment 1.0 ResourcesSegment.qml
+AppsSegment 1.0 AppsSegment.qml
+WorkspacesSegment 1.0 WorkspacesSegment.qml
+BatterySegment 1.0 BatterySegment.qml
+RamSegment 1.0 RamSegment.qml
+CpuSegment 1.0 CpuSegment.qml
+NetworkSegment 1.0 NetworkSegment.qml
+UpdatesSegment 1.0 UpdatesSegment.qml
+TraySegment 1.0 TraySegment.qml
+DockToggleSegment 1.0 DockToggleSegment.qml
+NotesSegment 1.0 NotesSegment.qml
+FocusSegment 1.0 FocusSegment.qml
+AiSegment 1.0 AiSegment.qml
+AnimeSegment 1.0 AnimeSegment.qml
+ShelfSegment 1.0 ShelfSegment.qml
+VpnSegment 1.0 VpnSegment.qml
+Game2048Segment 1.0 Game2048Segment.qml
+Game2048Body 1.0 Game2048Body.qml

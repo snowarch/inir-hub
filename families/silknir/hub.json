@@ -1,0 +1,54 @@
+{
+  "$schema": "../../schema/hub.schema.json",
+  "version": "0.4.0",
+  "summary": "Silksong-inspired dark-glass frame, fixed capsules and keyboard-first rail",
+  "description": "Hollow Knight: Silksong inspired iNiR family with lightweight dark-glass capsules, ornamental QtQuick.Shapes frame, keyboard-first workspace rail and multi-compositor support across Niri, Umbriel and Hyprland.",
+  "authors": [
+    "Imperiumjervi"
+  ],
+  "license": "MIT",
+  "tags": [
+    "family",
+    "silksong",
+    "minimal",
+    "glass",
+    "keyboard"
+  ],
+  "permissions": [
+    "files",
+    "process",
+    "network"
+  ],
+  "hosts": [
+    "www.google.com"
+  ],
+  "minInir": "3.2.1",
+  "provides": "modules/silknir",
+  "preview": "preview.png",
+  "changes": {
+    "0.4.0": [
+      "Extract SilkConfigSchema.js and add opt-in Surface Effects (solid, silkGlow, crystal, blurred, liquid) with Low Power fallback.",
+      "Add 4 SiLKNiR bar silhouettes (capsules, ribbon, filigree, hairline) with live SilkBarPreview and configurable alignment/edge.",
+      "Add modular bar segment registry (15 real iNiR segments) with chip toggles and Left/Right reordering (0 cost when disabled).",
+      "Add opt-in multi-compositor SilkDock (default off, bottom/left/right, dodge/reserve/free, icon size, accent tint and menu)."
+    ],
+    "0.3.0": [
+      "Refactor Quick Panel into modular capsules/quick/ with Wi-Fi/BT lazy dropdowns, power profiles, toggles, tools and audio/mic controls.",
+      "Add ; clipboard, : emoji, $ command and ? web search prefixes to SilkDrawer via shared iNiR services with extracted SilkDrawerResults.",
+      "Expose full searchable desktop widget catalog with fixed percent scale, free-size/widgetDesign support and iiOverlay/iiTilingOverlay.",
+      "Add native Silksong desktop right-click menu via parts.desktopMenu (SilkDesktopMenu) with zero GPU effects."
+    ],
+    "0.2.0": [
+      "Add native Silksong Silk-Spool OSD (volume, mute, brightness, mic), Crest Session menu with 2-step confirmation and Polkit dialog.",
+      "Add five Menu Style palettes (silksong, citadel, abyss, moss, adaptive HSL) with Settings selector and silknir theme IPC verb.",
+      "Add notification actions/open click, bounded album art + multi-player/shuffle/loop in Music, and opt-in SilkLockSurface fallback.",
+      "Refactor Wallpapers header and WidgetEdit inspector to keep all QML files compact (< 500 lines) with zero GPU effects."
+    ],
+    "0.1.0": [
+      "Complete SiLKNiR v1 family: SilkStyle tokens, isolated silknir.json config and keyboard-first IPC/familyVerbs.",
+      "Three-mode ornamental frame (hidden/ambient/interactive) with sharedDesktop widgetLook and widgetPlate.",
+      "Six fixed-window dark-glass capsules (Utilities, Notifications/Toasts, Weather, Clock, Music, Resources) and workspace rail.",
+      "On-demand Exclusive app drawer (LauncherSearch/AppSearch) and minimal settings overlay (parts.settingsHost)."
+    ]
+  }
+}

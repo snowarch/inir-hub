@@ -1,0 +1,7 @@
+module qs.modules.silknir.core
+singleton SilkConfig 1.0 SilkConfig.qml
+singleton SilkState 1.0 SilkState.qml
+singleton SilkStyle 1.0 SilkStyle.qml
+SilkPanelMotion 1.0 SilkPanelMotion.qml
+SilkSurfaceEffect 1.0 SilkSurfaceEffect.qml
+SilkVerbs 1.0 SilkVerbs.qml

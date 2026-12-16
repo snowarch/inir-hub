@@ -1,0 +1,4 @@
+module qs.modules.silknir.lock
+SilkLockBackdrop 1.0 SilkLockBackdrop.qml
+SilkLockView 1.0 SilkLockView.qml
+SilkLockSurface 1.0 SilkLockSurface.qml

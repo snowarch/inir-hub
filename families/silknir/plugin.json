@@ -1,0 +1,79 @@
+{
+  "id": "silknir",
+  "kind": "family",
+  "name": "SiLKNiR",
+  "summary": "Silksong-inspired dark-glass frame, fixed capsules and keyboard-first rail.",
+  "tagline": "Dark-glass Silksong frame, fixed capsules and keyboard-first rail.",
+  "icon": "auto_awesome",
+  "version": "0.4.0",
+  "provides": "modules/silknir",
+  "parts": {
+    "critical": "critical/ShellSilknirCriticalPanels.qml",
+    "panels": "ShellSilknirPanelsImpl.qml",
+    "style": "SilkFamilyStyle.qml",
+    "settingsHost": "overlays/SilkSettingsHost.qml",
+    "lockSurface": "lock/SilkLockSurface.qml",
+    "desktopMenu": "desktop/SilkDesktopMenu.qml",
+    "widgetLook": "desktop/SilkWidgetLook.qml",
+    "widgetPlate": "desktop/SilkWidgetPlate.qml"
+  },
+  "flags": {
+    "lazyServices": true,
+    "sharedDesktop": true,
+    "widgetFreeSize": true,
+    "verbs": true
+  },
+  "widgetDesign": {
+    "key": "design",
+    "shared": "background.widgets.design",
+    "plain": "individual",
+    "choices": [
+      "individual",
+      "instrument",
+      "readout"
+    ]
+  },
+  "settings": {
+    "scheme": {
+      "key": "silknir.scheme",
+      "fallback": "dark"
+    },
+    "settingsOverlay": {
+      "key": "silknir.settingsOverlay",
+      "fallback": true
+    }
+  },
+  "enabledPanels": [
+    "silknirBackground",
+    "silknirFrame",
+    "silknirBars",
+    "silknirDock",
+    "silknirRail",
+    "silknirToasts",
+    "silknirOsd",
+    "iiLock",
+    "silknirPolkit",
+    "iiRegionSelector",
+    "silknirSession",
+    "iiClipboard",
+    "iiCheatsheet",
+    "iiOnScreenKeyboard",
+    "iiOverlay",
+    "iiTilingOverlay",
+    "iiRecordingOsd",
+    "iiShellUpdate"
+  ],
+  "switch": {
+    "name": "Switch to SiLKNiR Panel Family",
+    "description": "Dark-glass Silksong frame, fixed capsules and keyboard-first rail",
+    "icon": "auto_awesome",
+    "keywords": [
+      "family",
+      "panel",
+      "silknir",
+      "silksong",
+      "glass",
+      "minimal"
+    ]
+  }
+}

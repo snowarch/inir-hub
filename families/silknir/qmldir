@@ -1,0 +1,3 @@
+module qs.modules.silknir
+SilkFamilyStyle 1.0 SilkFamilyStyle.qml
+ShellSilknirPanelsImpl 1.0 ShellSilknirPanelsImpl.qml

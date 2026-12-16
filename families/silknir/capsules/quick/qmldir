@@ -1,0 +1,7 @@
+module qs.modules.silknir.capsules.quick
+SilkQuickButton 1.0 SilkQuickButton.qml
+SilkQuickListRow 1.0 SilkQuickListRow.qml
+SilkQuickConnections 1.0 SilkQuickConnections.qml
+SilkQuickToggles 1.0 SilkQuickToggles.qml
+SilkQuickTools 1.0 SilkQuickTools.qml
+SilkQuickAudio 1.0 SilkQuickAudio.qml
