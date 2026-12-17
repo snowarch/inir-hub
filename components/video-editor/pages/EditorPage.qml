@@ -76,7 +76,7 @@ ColumnLayout {
         Layout.fillWidth: true
         text: root.session.auxiliaryError
         wrapMode: Text.Wrap
-        color: EditorSkin.colors.error
+        color: root.session.auxiliaryWarning ? EditorSkin.colors.muted : EditorSkin.colors.error
         role: "meta"
     }
 

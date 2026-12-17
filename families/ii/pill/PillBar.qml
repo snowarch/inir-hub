@@ -412,13 +412,14 @@ Scope {
                 && Appearance.useCompositorBlur("bar", Appearance.blurTopology.islandsUnion)
                 && pill.mode !== "game"
             property Region nativeBlurRegion: Region {
+                // Auto-hide lifts the pill above the surface; a region out there blurs the whole layer on Hyprland.
                 SurfaceBlurRegion {
                     plate: pill.blurSurface
-                    active: overlay.nativeBlurActive && pill.visible
+                    active: overlay.nativeBlurActive && pill.visible && pill.y >= 0
                 }
                 SurfaceBlurRegion {
                     plate: pill.blurBud
-                    active: overlay.nativeBlurActive && pill.blurBud.visible
+                    active: overlay.nativeBlurActive && pill.blurBud.visible && pill.y >= 0
                 }
             }
             BackgroundEffect.blurRegion: CompositorService.blurRegions && nativeBlurActive ? nativeBlurRegion : null

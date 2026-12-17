@@ -33,7 +33,7 @@ def main(argv):
         if operation == "recording_path":
             emit(recording_path(raw.get("pid", 0)))
         elif operation == "probe":
-            require_commands("ffmpeg", "ffprobe")
+            require_commands("ffprobe")
             emit(probe_video(raw.get("input"), runner))
         elif operation in ("thumbnails", "snapshot"):
             {"thumbnails": thumbnails, "snapshot": snapshot}[operation](raw, runner)

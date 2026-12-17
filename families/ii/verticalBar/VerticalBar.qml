@@ -96,20 +96,22 @@ Scope {
                 }
                 color: "transparent"
 
+                // A hidden bar (auto-hide) slides out by margin, which the regions do not follow: drop them meanwhile.
+                readonly property bool nativeBlurShown: barContent.nativeBlurActive && barContent.slide === 0
                 property Region nativeBlurRegion: Region {
                     SurfaceBlurRegion {
                         // Flush with the screen and its hug corners there is no drawn edge to keep the blur under.
                         inset: barContent.backgroundItem.border.width > 0 || barContent.backgroundItem.radius > 0 ? 1 : 0
                         plate: barContent.backgroundItem
-                        active: barContent.nativeBlurActive
+                        active: barRoot.nativeBlurShown
                     }
                     CornerBlurRegion {
                         plate: roundDecorators.item?.topPlate ?? null
-                        active: barContent.nativeBlurActive && roundDecorators.active
+                        active: barRoot.nativeBlurShown && roundDecorators.active
                     }
                     CornerBlurRegion {
                         plate: roundDecorators.item?.bottomPlate ?? null
-                        active: barContent.nativeBlurActive && roundDecorators.active
+                        active: barRoot.nativeBlurShown && roundDecorators.active
                     }
                 }
                 // ext-background-effect regions only where the compositor takes them (Niri); Umbriel blurs by layer rules.

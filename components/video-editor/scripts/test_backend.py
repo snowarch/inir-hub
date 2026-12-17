@@ -26,11 +26,20 @@ class BackendTests(unittest.TestCase):
         cls.directory = Path(cls.temporary.name)
         cls.source = cls.directory / "clip ' ação # $(name).mp4"
         cls.silent = cls.directory / 'silent.mp4'
+        cls.audio_tail = cls.directory / 'audio-tail.mp4'
         subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=160x120:rate=12',
                         '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=44100', '-t', '3',
                         '-c:v', 'libx264', '-threads', '1', '-c:a', 'aac', str(cls.source)], check=True)
         subprocess.run(['ffmpeg', '-v', 'error', '-i', str(cls.source), '-c:v', 'copy', '-an',
                         str(cls.silent)], check=True)
+        video_only = cls.directory / 'video-only.mp4'
+        audio_only = cls.directory / 'audio-only.m4a'
+        subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=160x120:rate=30',
+                        '-t', '1', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-an', str(video_only)], check=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=44100',
+                        '-t', '1.6', '-c:a', 'aac', str(audio_only)], check=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-i', str(video_only), '-i', str(audio_only),
+                        '-c', 'copy', str(cls.audio_tail)], check=True)
 
     def worker(self, operation, **values):
         payload = dict({'input': str(self.source), 'requestId': 'test-42'}, **values)
@@ -54,6 +63,19 @@ class BackendTests(unittest.TestCase):
         self.assertTrue(messages[-1]['audio']['present'])
         result, messages = self.worker('thumbnails')
         self.assertEqual(result.returncode, 0, result.stderr)
+        images = [m for m in messages if m['event'] == 'thumbnail']
+        self.assertEqual(len(images), 8)
+        self.assertTrue(all(Path(m['path']).stat().st_size > 0 for m in images))
+
+    def test_audio_tail_and_final_frame_thumbnail(self):
+        result, messages = self.worker('probe', input=str(self.audio_tail))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertAlmostEqual(messages[-1]['video']['duration'], 1, delta=0.1)
+        self.assertGreater(messages[-1]['duration'], messages[-1]['video']['duration'])
+        result, messages = self.worker('thumbnails', input=str(self.audio_tail))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        finished = [m for m in messages if m['event'] == 'thumbnails_finished'][-1]
+        self.assertEqual(finished['failed'], 0)
         images = [m for m in messages if m['event'] == 'thumbnail']
         self.assertEqual(len(images), 8)
         self.assertTrue(all(Path(m['path']).stat().st_size > 0 for m in images))

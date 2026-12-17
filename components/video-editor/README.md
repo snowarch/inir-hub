@@ -4,8 +4,9 @@ A single-clip editor for iNiR on Niri and Umbriel.
 Open **Video Editor** from the app launcher in Material, iRiS, or Waffle.
 Drop a local video into the window or choose **Browse Files**.
 
-Trim with the timeline handles, crop with a preset and the draggable crop outline, rotate or flip,
-and adjust playback speed or mute. Save a frame, compress MP4 video, export a GIF, or extract MP3 audio.
+Trim with the timeline handles, move the crop rectangle by dragging inside it, and resize from any corner
+or edge handle (or apply an aspect preset). Rotate or flip, and adjust playback speed or mute. Save a
+frame, compress MP4 video, export a GIF, or extract MP3 audio.
 **Compress** exposes quality, output resolution, a sample-based size estimate, and GIF options.
 Estimates are approximate; the final size depends on the video.
 
@@ -28,7 +29,8 @@ live. All 18 Hub languages are supported.
   files and folders, `libnotify` (`notify-send`) for notifications, and LosslessCut for the external editor option.
 
 Automatic recording prompts use iNiR's recorder notifications and `RecorderStatus`. The fallback
-path capture requires Linux `/proc` and gpu-screen-recorder, supplied by iNiR's recording setup.
+path capture requires Linux `/proc` and gpu-screen-recorder (iNiR setup requires GSR 5.13.8 or newer
+and a physical display), supplied by iNiR's recording setup.
 
 On NixOS, add the programs to your own configuration and rebuild normally:
 
@@ -88,6 +90,11 @@ also add the same command through Settings › Shortcuts or `~/.config/umbriel/c
 Shortcuts: Space plays/pauses, Left/Right steps frames, Home/End seeks to trim boundaries,
 I/O sets in/out, S cycles speed, P saves a frame, and Escape returns from export or closes the editor.
 
+## Open With
+
+The file manager's **Open with → Video Editor** action uses the manifest's `desktop.exec` and
+`desktop.mimetype` fields, passing the selected local video through `scripts/open_with.py` to `inir video-editor openFile %F`.
+
 ## Options and storage
 
 The component keeps its options in `~/.config/inir/plugins/video-editor.json`:
@@ -106,6 +113,19 @@ LosslessCut instead of the built-in editor. `windowed` switches between a floati
 desktop overlay (`false`). `style` selects the editor skin (`"classic"`, `"folio"`, `"prism"`; empty defaults to Folio).
 The options file is watched for changes and re-read when opening the editor or prompt.
 
+## iRiS Live Activities
+
+Video, GIF and MP3 exports publish a best-effort activity through `inir iris activity` while ffmpeg runs.
+The activity uses a unique `video-editor-…` ID, a localized title, a format glyph and tint, and the real
+`out_time` progress reported by ffmpeg. Updates are throttled to roughly every 5–6% or 500 ms. A successful
+export ends the activity; cancelling, closing the editor or an export error dismisses it so nothing is left
+behind. No external script is required.
+
+This surface belongs to iRiS. On other families the IPC is ignored and exports continue normally. The shell
+must be running and provide the `iris` handler. IPC values are sanitized because commas are separators in
+the command format. Progress remains approximate for VFR or unusual codecs, and the activity is only a
+complement to the editor's own progress screen.
+
 When iNiR's recorder finishes successfully, its “Recording saved” notification supplies the exact
 path. The prompt appears on the screen focused at completion, and **Edit Video** opens that clip.
 With recorder notifications disabled or suppressed, the plugin captures gpu-screen-recorder's actual output
@@ -113,6 +133,11 @@ argument once when `RecorderStatus` reports a recording, then probes that path a
 It reads only a current-user recorder's `/proc` command line, cwd and process identity; it does not
 scan video folders or poll while idle. Duplicate completion events show one prompt. Only files with
 a playable video track produce a prompt. Completion while locked waits until unlock.
+
+The probe tolerates MP4/MKV and HEVC/H.264 output with or without audio, VFR timing and missing container
+duration fields. It briefly retries a file that is still being finalized. Timeline thumbnails are optional:
+if a frame cannot be extracted, the editor keeps the available previews and metadata and shows a non-blocking
+warning instead of failing the clip.
 
 Very short recordings can finish before `RecorderStatus` exposes their PID. Keep recorder
 notifications enabled for those clips; the `prompt` IPC remains available for other recorders.

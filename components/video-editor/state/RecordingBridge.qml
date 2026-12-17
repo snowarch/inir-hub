@@ -15,6 +15,8 @@ Scope {
     property string capturedPath: ""
     property string lastKey: ""
     property string deferredPath: ""
+    property string checkingPath: ""
+    property int checkAttempts: 0
     signal recordingFinished(string path)
     function capture(): void {
         if (!root.enabled || !root.recorder.isRecording) return;
@@ -22,14 +24,19 @@ Scope {
         root.capturedPath = "";
         pathJob.request("recording_path", { pid: root.pid });
     }
-    function check(path): void { if (root.enabled && path) completion.request("probe", { input: path }); }
+    function check(path): void {
+        if (!root.enabled || !path) return;
+        root.checkingPath = path;
+        root.checkAttempts = 0;
+        completion.request("probe", { input: path });
+    }
     function deliver(path): void {
         if (root.shellState.screenLocked) root.deferredPath = path;
         else { root.deferredPath = ""; root.recordingFinished(path); }
     }
     onEnabledChanged: {
         if (root.enabled) root.capture();
-        else { pathJob.cancel(); completion.cancel(); root.deferredPath = ""; root.capturedPath = ""; }
+        else { pathJob.cancel(); completion.cancel(); retry.stop(); root.deferredPath = ""; root.capturedPath = ""; root.checkingPath = ""; }
     }
     RenderJob {
         id: pathJob
@@ -45,8 +52,22 @@ Scope {
             const key = data.path + ":" + data.modifiedNs + ":" + data.size;
             if (key === root.lastKey) return;
             root.lastKey = key;
+            root.checkingPath = "";
+            root.checkAttempts = 0;
             root.deliver(data.path);
         }
+        onFailed: data => {
+            // The notification can beat the recorder's final container write.
+            if (data.code === "video_not_ready" && root.checkingPath && root.checkAttempts < 5) {
+                root.checkAttempts++;
+                retry.restart();
+            }
+        }
+    }
+    Timer {
+        id: retry
+        interval: 600
+        onTriggered: if (root.enabled && root.checkingPath) completion.request("probe", { input: root.checkingPath })
     }
     Connections {
         target: root.recorder
@@ -65,5 +86,5 @@ Scope {
         function onScreenLockedChanged(): void { if (root.enabled && !root.shellState.screenLocked && root.deferredPath) root.deliver(root.deferredPath); }
     }
     Component.onCompleted: root.capture()
-    Component.onDestruction: { pathJob.cancel(); completion.cancel(); }
+    Component.onDestruction: { pathJob.cancel(); completion.cancel(); retry.stop(); }
 }
