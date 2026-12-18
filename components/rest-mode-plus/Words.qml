@@ -25,6 +25,15 @@ Item {
 
     readonly property string song: (MprisController.titleOf(MprisController.activePlayer) ?? "") + "\n"
         + (MprisController.artistOf(MprisController.activePlayer) ?? "")
+    // The lyrics service looks again when the player names another track. On YouTube, iNiR holds the video a page opened
+    // while hover previews play, and lets go of it later: the song then changes with no word from the player, and the
+    // lyrics would stay the first video's. So it is asked to look again whenever the song shown here changes.
+    Connections {
+        target: root
+        function onSongChanged(): void {
+            if (root.wanted) LyricsService.scheduleRefresh()
+        }
+    }
     readonly property string status: LyricsService.status
     readonly property var lines: root.status === "ok" ? LyricsService.lyricsLines : []
     readonly property bool instrumental: root.lines.length > 0 && LyricsMath.isNotice(root.lines)
