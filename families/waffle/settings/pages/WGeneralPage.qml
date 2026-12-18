@@ -145,6 +145,13 @@ WSettingsPage {
             onValueChanged: Config.setNestedValue("idle.restTimeout", value)
         }
 
+        WSettingsSwitch {
+            label: Translation.tr("Show media on the rest screen")
+            icon: "music-note-2"
+            checked: Config.options?.idle?.restMedia ?? true
+            onToggled: checked => Config.setNestedValue("idle.restMedia", checked)
+        }
+
         WSettingsButton {
             label: Translation.tr("See the rest screen")
             icon: "eye"

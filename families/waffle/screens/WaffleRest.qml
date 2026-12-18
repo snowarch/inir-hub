@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
 import Quickshell
 import qs
 import qs.services
@@ -14,7 +14,7 @@ import qs.modules.waffle.looks
 RestWindow {
     id: rest
 
-    readonly property var player: MprisController.activePlayer
+    readonly property var player: (Config.options?.idle?.restMedia ?? true) ? MprisController.activePlayer : null
     readonly property string title: MprisController.titleOf(rest.player) ?? ""
     readonly property bool shadows: Looks.effectsEnabled
 
@@ -25,6 +25,8 @@ RestWindow {
 
             Image {
                 anchors.fill: parent
+                cache: false
+                retainWhileLoading: true
                 source: back.screen ? rest.wallpaperOf(back.screen) : ""
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
@@ -54,18 +56,20 @@ RestWindow {
 
                 WText {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: DateTime.time
-                    font.pixelSize: Math.round(112 * Looks.fontScale)
+                    text: DateTime.timeDisplay
+                    font.pixelSize: Math.round(Math.min(face.height * 0.15 * Looks.fontScale, face.width / Math.max(4, text.length * 0.74)))
                     font.weight: Looks.font.weight.thin
                     layer.enabled: rest.shadows
-                    layer.effect: DropShadow { verticalOffset: 1; radius: 8; samples: 17; color: Looks.colors.shadow }
+                    layer.effect: MultiEffect { shadowEnabled: true; shadowVerticalOffset: 1; shadowBlur: 0.5; blurMax: 8; shadowColor: Looks.colors.shadow }
                 }
                 WText {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Translation.locale.toString(DateTime.clock.date, "dddd, MMMM d")
+                    width: Math.min(implicitWidth, face.width * 0.85)
+                    elide: Text.ElideRight
+                    text: DateTime.date
                     font.pixelSize: Math.round(22 * Looks.fontScale)
                     layer.enabled: rest.shadows
-                    layer.effect: DropShadow { verticalOffset: 1; radius: 4; samples: 9; color: Looks.colors.shadow }
+                    layer.effect: MultiEffect { shadowEnabled: true; shadowVerticalOffset: 1; shadowBlur: 0.5; blurMax: 4; shadowColor: Looks.colors.shadow }
                 }
             }
 
@@ -102,6 +106,8 @@ RestWindow {
                             source: MprisController.artUrlOf(rest.player) ?? ""
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
+                            cache: false
+                            retainWhileLoading: true
                             sourceSize: Qt.size(96, 96)
                             visible: status === Image.Ready
                         }
