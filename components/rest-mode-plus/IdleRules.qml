@@ -19,7 +19,7 @@ QtObject {
     property bool musicOnlyOnDesktop: true
 
     readonly property var spotifyNames: ["spotify", "ncspot", "spotube", "psst"]
-    // A browser or a video player says nothing about what it plays: never taken for music
+    // A browser or a video player rarely says what it plays: not taken for music...
     readonly property var otherNames: ["firefox", "zen", "librewolf", "waterfox", "floorp", "chrom", "brave", "vivaldi",
         "edge", "opera", "epiphany", "falkon", "qutebrowser", "plasma-browser", "mpv", "vlc", "celluloid", "totem",
         "showtime", "haruna", "clapper", "smplayer", "dragon", "kodi", "jellyfin", "stremio", "plex"]
@@ -31,10 +31,24 @@ QtObject {
             .map(name => String(name ?? "").toLowerCase()).filter(name => name.length > 0)
     }
     function among(player, list): bool { return root.namesOf(player).some(name => list.some(part => name.includes(part))) }
+
+    // ...unless it says what page it plays (Firefox and Chromium do): music from YouTube, Spotify or Apple Music is
+    // music, in a browser as in its app. The site is read from the address, never from the title.
+    readonly property var musicSites: [/(^|\.)youtube\.com$/, /^youtu\.be$/, /^open\.spotify\.com$/, /^music\.apple\.com$/]
+    function siteOf(player): string {
+        const page = /^https?:\/\/([^\/:?#]+)/i.exec(String(player?.metadata?.["xesam:url"] ?? ""))
+        return page ? page[1].toLowerCase() : ""
+    }
+    function onMusicSite(player): bool {
+        const site = root.siteOf(player)
+        return site !== "" && root.musicSites.some(pattern => pattern.test(site))
+    }
+
     function isMusic(player): bool {
         if (!player) return false
-        if (root.source === "spotify") return root.among(player, root.spotifyNames)
-        return !root.among(player, root.otherNames) || (MprisController.isYtMusicActive && player === MprisController.activePlayer)
+        if (root.source === "spotify") return root.among(player, root.spotifyNames) || root.siteOf(player) === "open.spotify.com"
+        return !root.among(player, root.otherNames) || root.onMusicSite(player)
+            || (MprisController.isYtMusicActive && player === MprisController.activePlayer)
     }
 
     readonly property var sounding: Mpris.players.values.filter(p => p.isPlaying && !root.among(p, root.echoes))

@@ -34,7 +34,8 @@ Lyrics, live wallpapers & more!
 | Music from | Any music app, or only Spotify |
 | While music plays, show | Bars or lyrics |
 
-It never opens over a full screen app, in game mode, on the lock screen, or while a browser or video player plays.
+It never opens over a full screen app, in game mode, on the lock screen, or while a browser or video player plays. A
+browser playing YouTube, Spotify or Apple Music counts as music.
 
 ## Good to know
 
