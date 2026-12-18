@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 import qs.modules.common
+import qs.modules.common.functions
 import qs.modules.common.widgets as Shared
 import qs.modules.nihil
 import qs.modules.nihil.style
@@ -200,6 +201,7 @@ Item {
     function act(name: string): void {
         const inir = Quickshell.shellPath("scripts/inir")
         if (name === "wallpapers") Quickshell.execDetached([inir, "wallpaperSelector", "open"])
+        else if (name === "previewRest") ShellExec.ipc("rest", "show")
         else if (name === "nextWallpaper") Quickshell.execDetached([inir, "wallpaperSelector", "next"])
         else if (name === "editLogin") MaterialThemeLoader.editLogin()
         else if (name === "editWidgets") root.editWidgets()

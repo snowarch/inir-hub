@@ -30,6 +30,7 @@ Item {
     component OnDemandPanelLoader: LazyLoader {
         id: onDemandLoader
         required property string identifier
+        property bool requireEnabledPanel: true
         required property bool open
         property int closeGraceMs: 400
         property bool resident: open
@@ -37,7 +38,7 @@ Item {
             interval: onDemandLoader.closeGraceMs
             onTriggered: onDemandLoader.resident = onDemandLoader.open
         }
-        readonly property bool enabledPanel: Config.ready && (Config.options?.enabledPanels ?? []).includes(identifier)
+        readonly property bool enabledPanel: Config.ready && (!requireEnabledPanel || (Config.options?.enabledPanels ?? []).includes(identifier))
         onOpenChanged: {
             if (open) { closeGrace.stop(); resident = true }
             else closeGrace.restart()
@@ -57,6 +58,7 @@ Item {
         component: NihilDock {}
     }
     DeferredPanelLoader { identifier: "nPolkit"; component: NihilPolkit {} }
+    OnDemandPanelLoader { identifier: "nRest"; requireEnabledPanel: false; open: GlobalStates.restOpen; source: "./lock/NihilRest.qml" }
     DeferredPanelLoader { identifier: "nLock"; component: Lock {} }
 
     // The welcome at startup is the plugin.json part `greeting`: the base builds it first, before these.

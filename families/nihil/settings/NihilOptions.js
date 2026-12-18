@@ -485,6 +485,9 @@ var pages = [
                 system("performance.lowPower", "Low power", "switch", false, { note: "Fewer effects and slower updates" })
             ] },
             { title: "When idle", rows: [
+                system("idle.restTimeout", "Rest screen after", "choice", 120, { options: idleTimes }),
+                system("idle.restMedia", "Show media on the rest screen", "switch", true),
+                action("previewRest", "See the rest screen", "", "Preview"),
                 system("idle.screenOffTimeout", "Turn the screen off after", "choice", 300, { options: idleTimes }),
                 system("idle.lockTimeout", "Lock after", "choice", 600, { options: idleTimes }),
                 system("idle.suspendTimeout", "Suspend after", "choice", 0, { options: idleTimes }),
