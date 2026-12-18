@@ -20,6 +20,7 @@ Item {
     property real targetY: 0
     property real delay: 0       // seconds it waits before it moves
     property real songTime: 0
+    property bool hovered: false // the pointer is on it: a click plays from it
 
     readonly property bool gap: line.entry?.gap ?? false
     readonly property bool sung: line.distance === 0
@@ -35,7 +36,7 @@ Item {
     property real lit: line.sung || line.singing ? 1 : 0
     Behavior on lit { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
     // Out of focus by how far it is from the sung line
-    property real blur: line.singing ? 0 : Math.min(0.55, 0.15 * Math.abs(line.distance))
+    property real blur: line.singing || line.hovered ? 0 : Math.min(0.55, 0.15 * Math.abs(line.distance))
     Behavior on blur { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
     // Three dots take room only while nobody sings
     property real dots: line.gap && line.sung ? 1 : 0
@@ -132,6 +133,15 @@ Item {
             if (placed.length > 0) { top += (r + 1) * rowH; row += r + 1 }
         }
         return { words: out, height: out.length > 0 ? top : 0 }
+    }
+
+    // Whether a point of this line is on its words, with a little room around them
+    function hits(x: real, y: real): bool {
+        const all = line.layout.words
+        if (line.gap || !line.near || all.length === 0) return false
+        const room = 0.2 * line.pixel
+        const left = Math.min(...all.map(w => w.x)), right = Math.max(...all.map(w => w.x + w.w))
+        return x >= left - room && x <= right + room && y >= -room && y <= line.layout.height + room
     }
 
     Item {

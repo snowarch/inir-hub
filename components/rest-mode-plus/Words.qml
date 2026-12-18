@@ -80,6 +80,24 @@ Item {
     readonly property real columnWidth: Math.min(root.width, Math.round(1180 * root.d))
     readonly property real anchor: Math.round(root.height * 0.3) // where the sung line's top rests
 
+    // The line under a point of this item, which a click plays from; -1 beside the lines
+    property int hovered: -1
+    function lineAt(x: real, y: real): int {
+        if (!root.singing || !root.visible) return -1
+        for (let i = 0; i < column.count; i++) {
+            const one = column.itemAt(i)
+            if (!one || !one.visible || one.opacity < 0.3) continue
+            const p = one.mapFromItem(root, x, y)
+            if (one.hits(p.x, p.y)) return i
+        }
+        return -1
+    }
+    // When that line starts, in the song; -1 beside the lines
+    function timeAt(x: real, y: real): real {
+        const i = root.lineAt(x, y)
+        return i >= 0 ? root.stageLines[i].time : -1
+    }
+
     // Where line i belongs now: the sung line at the anchor, the others stacked above and below it
     function placeOf(i: int): real {
         void column.count // again once every line is there
@@ -126,6 +144,7 @@ Item {
                 near: one.distance >= -4 && one.distance <= 8
                 pixel: root.pixel
                 songTime: root.songTime
+                hovered: one.index === root.hovered
                 targetY: root.placeOf(one.index)
                 // The line that leaves goes first, each line under it a little later
                 delay: 0.045 * Math.max(0, Math.min(8, one.distance + 1))

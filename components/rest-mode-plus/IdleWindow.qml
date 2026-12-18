@@ -114,22 +114,40 @@ PanelWindow {
             onSongChanged: window.gaveUp = false
         }
 
-        // The pointer goes away when it rests
+        // The pointer goes away when it rests. A click on a line of the lyrics plays the song from that line; anywhere
+        // else beside the cards it closes.
         MouseArea {
             id: area
             property bool still: true
             anchors.fill: parent
             hoverEnabled: true
-            cursorShape: area.still ? Qt.BlankCursor : Qt.ArrowCursor
+            cursorShape: area.still ? Qt.BlankCursor : words.hovered >= 0 ? Qt.PointingHandCursor : Qt.ArrowCursor
+            function lineAt(x: real, y: real): int {
+                if (!song.seekable || window.lyricsShown < 0.5) return -1
+                const p = words.mapFromItem(area, x, y)
+                return words.lineAt(p.x, p.y)
+            }
             property point from: Qt.point(-1, -1)
             onPositionChanged: mouse => {
-                if (window.music) { area.still = false; rest.restart(); area.from = Qt.point(-1, -1); return }
+                if (window.music) {
+                    area.still = false
+                    rest.restart()
+                    area.from = Qt.point(-1, -1)
+                    words.hovered = area.lineAt(mouse.x, mouse.y)
+                    return
+                }
                 if (area.from.x < 0) area.from = Qt.point(mouse.x, mouse.y)
                 // More than a desk that shakes
                 else if (Math.hypot(mouse.x - area.from.x, mouse.y - area.from.y) > 12) window.closeRequested()
             }
-            onClicked: window.closeRequested()
-            Timer { id: rest; interval: 2500; onTriggered: area.still = true }
+            onClicked: mouse => {
+                const i = window.music ? area.lineAt(mouse.x, mouse.y) : -1
+                if (i < 0) { window.closeRequested(); return }
+                song.wanted = words.stageLines[i].time
+                song.seekNow()
+            }
+            onExited: words.hovered = -1
+            Timer { id: rest; interval: 2500; onTriggered: { area.still = true; words.hovered = -1 } }
         }
 
         // ── The song, and a square on each side that unfolds outwards ──
