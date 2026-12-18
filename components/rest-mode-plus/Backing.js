@@ -1,7 +1,7 @@
 .pragma library
 
-// Words in brackets are backing vocals, sung alongside the line by other voices: "I look better with no hair (walk
-// on by)". They take a smaller row of their own under the line and are sung at the same time as it, not after it.
+// Words in brackets are backing vocals, sung by other voices: "I look better with no hair (walk on by)". They take a
+// smaller row of their own under the line, and fill as they are sung: at the end of a line, after its last word.
 
 // [[start, end)] of each bracketed part of a line's text. None when nothing but brackets is sung: then they are the line.
 function parts(text) {
@@ -34,10 +34,4 @@ function edge(ranges, i, length) {
         if (r[0] > i) return r[0]
     }
     return length
-}
-
-// The text with only the backing (backing true) or only the line left, the rest blanked out. It keeps its length,
-// so a word's place in it is its place in the line.
-function only(text, ranges, backing) {
-    return String(text).split("").map((ch, i) => inside(ranges, i) === backing ? ch : " ").join("")
 }

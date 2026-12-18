@@ -11,7 +11,6 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import "root:modules/common/functions/LyricsMath.js" as LyricsMath
-import "Backing.js" as Backing
 
 Item {
     id: root
@@ -43,15 +42,6 @@ Item {
     // Pauses are worked out from where each line really ends: two seconds or more without singing show three dots,
     // an intro too. Lines with word stamps of their own keep them.
     readonly property real pause: 2
-    // Words without times of their own: the line's over `span`, and backing words (in brackets) over the same time
-    // beside them, not after them. In the order of the text.
-    function estimate(text: string, t0: real, span: real): var {
-        const parts = Backing.parts(text)
-        if (parts.length === 0) return LyricsMath.wordTimes(text, [], t0, span)
-        return LyricsMath.wordTimes(Backing.only(text, parts, false), [], t0, span)
-            .concat(LyricsMath.wordTimes(Backing.only(text, parts, true), [], t0, span))
-            .sort((x, y) => x.a - y.a)
-    }
     function pace(stage: var): var {
         const sung = stage.filter(l => !l.gap && l.words && l.words.length > 0)
         for (let i = 0; i < sung.length; i++) {
@@ -61,7 +51,8 @@ Item {
                 const room = (next ? next.time : l.until + 2) - l.time, guess = l.until - l.time
                 const span = room * 0.8 > guess * 1.5 ? Math.min(room * 0.92, guess * 1.15)
                     : Math.min(room * 0.92, Math.max(guess, Math.min(room * 0.8, guess * 1.5)))
-                l.words = root.estimate(l.text, l.time, span)
+                // Backing vocals (in brackets) where they stand in the line, as they are sung: at its end, after it
+                l.words = LyricsMath.wordTimes(l.text, [], l.time, span)
                 l.until = l.time + span
             }
         }
