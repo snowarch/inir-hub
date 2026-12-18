@@ -66,8 +66,9 @@ Item {
         id: spring
         onTriggered: {
             let dt = Math.min(0.05, spring.frameTime)
-            if (line.wait > 0) { line.wait -= dt; return }
-            const w = 11, z = 0.8 // about half a second to arrive
+            if (line.wait > 0 && !line.browsing) { line.wait -= dt; return }
+            // About half a second to arrive; quicker while the lyrics are scrolled, so they keep up with the wheel
+            const w = line.browsing ? 17 : 11, z = 0.8
             let y = line.y, v = line.velocity
             while (dt > 0) {
                 const h = Math.min(dt, 1 / 240)
