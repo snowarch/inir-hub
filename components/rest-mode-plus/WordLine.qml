@@ -7,6 +7,7 @@ import QtQuick
 import QtQuick.Effects
 import qs.modules.common
 import "root:modules/common/functions/LyricsMath.js" as LyricsMath
+import "Backing.js" as Backing
 
 Item {
     id: line
@@ -85,28 +86,52 @@ Item {
         font.weight: FamilyStyle.weight(Font.Bold)
         font.hintingPreference: Font.PreferNoHinting // as the words are drawn
     }
-    // The words in centred rows, right to left in a right-to-left script: [{text, from, to, x, y, w, row}].
-    // A word runs up to the next one, so its punctuation comes with it; a space after it stays a space.
+    // Backing vocals (in brackets) are smaller, in rows of their own under the line
+    readonly property int backPixel: Math.round(line.pixel * 0.62)
+    FontMetrics {
+        id: backMetrics
+        font.family: FamilyStyle.fontMain
+        font.pixelSize: line.backPixel
+        font.weight: FamilyStyle.weight(Font.Bold)
+        font.hintingPreference: Font.PreferNoHinting
+    }
+    readonly property var parts: Backing.parts(line.text)
+    // The words in centred rows, right to left in a right-to-left script: [{text, from, to, x, y, w, row, back, rowH}].
+    // The line's words first, then the backing ones under them, without their brackets. A word runs up to the next
+    // one of its kind, so its punctuation comes with it; a space after it stays a space.
     readonly property var layout: {
-        const words = line.near && line.text !== "" ? (line.entry.words ?? []) : []
-        const rowH = metrics.height
-        const out = [], widths = [0]
-        let x = 0, row = 0
-        for (let i = 0; i < words.length; i++) {
-            const raw = line.text.slice(i === 0 ? 0 : words[i].a, i + 1 < words.length ? words[i + 1].a : line.text.length)
-            const t = raw.trim()
-            if (t === "") continue
-            const w = metrics.advanceWidth(t)
-            if (x > 0 && x + w > line.width) { row++; x = 0; widths.push(0) }
-            out.push({ text: t, from: words[i].from, to: words[i].to, w: w, row: row, y: row * rowH, x: x })
-            widths[row] = x + w
-            x += w + (/\s$/.test(raw) ? metrics.advanceWidth(" ") : 0)
+        const all = line.near && line.text !== "" ? (line.entry.words ?? []) : []
+        const out = []
+        let top = 0, row = 0
+        for (const back of [false, true]) {
+            const words = all.filter(w => Backing.inside(line.parts, w.a) === back)
+            if (words.length === 0) continue
+            const m = back ? backMetrics : metrics, rowH = m.height
+            if (back && top > 0) top += 0.06 * line.pixel
+            const placed = [], widths = [0]
+            let x = 0, r = 0
+            for (let i = 0; i < words.length; i++) {
+                const start = words[i] === all[0] ? 0 : words[i].a
+                const end = Math.min(i + 1 < words.length ? words[i + 1].a : line.text.length,
+                    Backing.edge(line.parts, words[i].a, line.text.length))
+                const raw = line.text.slice(start, end).replace(/[()\uff08\uff09]/g, "")
+                const t = raw.trim()
+                if (t === "") continue
+                const w = m.advanceWidth(t)
+                if (x > 0 && x + w > line.width) { r++; x = 0; widths.push(0) }
+                placed.push({ text: t, from: words[i].from, to: words[i].to, w: w, row: row + r, y: top + r * rowH,
+                    x: x, back: back, rowH: rowH, at: r })
+                widths[r] = x + w
+                x += w + (/\s$/.test(raw) ? m.advanceWidth(" ") : 0)
+            }
+            for (const p of placed) {
+                const left = (line.width - widths[p.at]) / 2
+                p.x = line.rtl ? left + widths[p.at] - p.x - p.w : left + p.x
+                out.push(p)
+            }
+            if (placed.length > 0) { top += (r + 1) * rowH; row += r + 1 }
         }
-        for (const p of out) {
-            const left = (line.width - widths[p.row]) / 2
-            p.x = line.rtl ? left + widths[p.row] - p.x - p.w : left + p.x
-        }
-        return { words: out, height: out.length > 0 ? (row + 1) * rowH : 0, rowHeight: rowH }
+        return { words: out, height: out.length > 0 ? top : 0 }
     }
 
     Item {
@@ -146,12 +171,12 @@ Item {
                 x: one.modelData.x + words.shift(one.index)
                 y: one.modelData.y
                 width: one.modelData.w
-                height: line.layout.rowHeight
+                height: one.modelData.rowH
                 advance: one.modelData.w
                 text: one.modelData.text
                 from: one.modelData.from
                 to: one.modelData.to
-                pixel: line.pixel
+                pixel: one.modelData.back ? line.backPixel : line.pixel
                 songTime: line.songTime
                 lit: line.lit
             }
