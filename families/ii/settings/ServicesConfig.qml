@@ -75,6 +75,14 @@ ContentPage {
                 }
             }
 
+            SettingsSwitch {
+                setting: "idle.restMedia"
+                buttonIcon: "music_note"
+                text: Translation.tr("Show media on the rest screen")
+                checked: Config.options?.idle?.restMedia ?? true
+                onCheckedChanged: Config.setNestedValue("idle.restMedia", checked)
+            }
+
             ConfigSpinBox {
                 setting: "idle.screenOffTimeout"
                 icon: "monitor"

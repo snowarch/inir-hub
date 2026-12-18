@@ -9,13 +9,12 @@ import qs.modules.common.widgets
 import qs.modules.common.functions
 import qs.modules.shared.rest
 
-// Material's rest screen: the wallpaper softened behind a slowly turning cookie that holds the time, the date under it
+// Material's rest screen: the wallpaper softened behind a minute dial that holds the time, the date under it
 // and, while something plays, what it is.
 RestWindow {
     id: rest
 
-    readonly property var player: MprisController.activePlayer
-    readonly property bool playing: rest.player?.isPlaying ?? false
+    readonly property var player: (Config.options?.idle?.restMedia ?? true) ? MprisController.activePlayer : null
 
     backdrop: Component {
         Item {
@@ -34,18 +33,22 @@ RestWindow {
                 source: back.screen ? rest.wallpaperOf(back.screen) : ""
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
+                cache: false
+                retainWhileLoading: true
                 sourceSize.width: Math.round(back.width / 2)
                 sourceSize.height: Math.round(back.height / 2)
                 visible: !Appearance.effectsEnabled
             }
-            MultiEffect {
+            Loader {
                 anchors.fill: wall
-                visible: Appearance.effectsEnabled
-                source: wall
-                blurEnabled: true
-                blurMax: 48
-                blur: 1
-                saturation: 0.15
+                active: Appearance.effectsEnabled
+                sourceComponent: MultiEffect {
+                    source: wall
+                    blurEnabled: true
+                    blurMax: 48
+                    blur: 1
+                    saturation: 0.15
+                }
             }
             Rectangle {
                 anchors.fill: parent
@@ -76,20 +79,35 @@ RestWindow {
                         implicitSize: face.cookie
                         shape: MaterialShape.Shape.Cookie12Sided
                         color: Appearance.colors.colPrimaryContainer
-                        RotationAnimation on rotation {
-                            running: Appearance.animationsEnabled && rest.shown
-                            from: 0
-                            to: 360
-                            duration: 120000
-                            loops: Animation.Infinite
+                    }
+
+                    // The minute marker only moves when the minute changes.
+                    Item {
+                        anchors.fill: parent
+                        rotation: DateTime.clock.date.getMinutes() * 6
+                        Behavior on rotation {
+                            enabled: rest.shown && Appearance.animationsEnabled
+                            RotationAnimation {
+                                direction: RotationAnimation.Shortest
+                                duration: Appearance.animation.elementMove.duration
+                                easing.type: Easing.InOutCubic
+                            }
+                        }
+                        Rectangle {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: Math.round(face.cookie * 0.11)
+                            width: Math.round(face.cookie * 0.045)
+                            height: width
+                            radius: width / 2
+                            color: Appearance.colors.colOnPrimaryContainer
                         }
                     }
 
                     StyledText {
                         anchors.centerIn: parent
-                        text: DateTime.time
+                        text: DateTime.timeDisplay
                         font.family: Appearance.font.family.numbers
-                        font.pixelSize: Math.round(face.cookie * 0.25)
+                        font.pixelSize: Math.round(face.cookie / Math.max(4, text.length * 0.82))
                         font.weight: Font.Medium
                         color: Appearance.colors.colOnPrimaryContainer
                     }
@@ -104,88 +122,84 @@ RestWindow {
                     color: Appearance.colors.colOnLayer0
                 }
 
-                // What plays, as a pill; the cover turns like a record while it plays.
-                Rectangle {
+                Loader {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    visible: rest.player !== null && (MprisController.titleOf(rest.player) ?? "").length > 0
-                    width: Math.min(face.width * 0.5, nowRow.implicitWidth + 24)
-                    height: 56
-                    radius: height / 2
-                    color: Appearance.colors.colSecondaryContainer
+                    active: rest.player !== null && MprisController.titleOf(rest.player).length > 0
+                    visible: active
+                    sourceComponent: Rectangle {
+                        width: Math.min(face.width * 0.6, Math.max(songTitle.implicitWidth, songArtist.implicitWidth) + 72)
+                        height: 56
+                        radius: height / 2
+                        color: Appearance.colors.colSecondaryContainer
 
-                    Row {
-                        id: nowRow
-                        anchors.verticalCenter: parent.verticalCenter
-                        x: 10
-                        width: parent.width - 24
-                        spacing: 12
-
-                        Item {
-                            width: 36
-                            height: 36
+                        Row {
                             anchors.verticalCenter: parent.verticalCenter
-                            Rectangle {
-                                anchors.fill: parent
-                                radius: width / 2
-                                color: Appearance.colors.colPrimaryContainer
-                                MaterialSymbol {
-                                    anchors.centerIn: parent
-                                    text: "music_note"
-                                    iconSize: 20
-                                    color: Appearance.colors.colOnPrimaryContainer
+                            x: 10
+                            width: parent.width - 24
+                            spacing: 12
+
+                            Item {
+                                width: 36
+                                height: 36
+                                anchors.verticalCenter: parent.verticalCenter
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: width / 2
+                                    color: Appearance.colors.colPrimaryContainer
+                                    MaterialSymbol {
+                                        anchors.centerIn: parent
+                                        text: "music_note"
+                                        iconSize: 20
+                                        color: Appearance.colors.colOnPrimaryContainer
+                                    }
+                                }
+                                StyledImage {
+                                    id: art
+                                    anchors.fill: parent
+                                    source: MprisController.artUrlOf(rest.player) ?? ""
+                                    fillMode: Image.PreserveAspectCrop
+                                    sourceSize: Qt.size(72, 72)
+                                    visible: false
+                                }
+                                MultiEffect {
+                                    anchors.fill: parent
+                                    source: art
+                                    visible: art.painted
+                                    maskEnabled: true
+                                    maskSource: artMask
+                                    maskThresholdMin: 0.5
+                                    maskSpreadAtMin: 1
+                                }
+                                Rectangle {
+                                    id: artMask
+                                    anchors.fill: parent
+                                    radius: width / 2
+                                    visible: false
+                                    layer.enabled: true
                                 }
                             }
-                            StyledImage {
-                                id: art
-                                anchors.fill: parent
-                                source: MprisController.artUrlOf(rest.player) ?? ""
-                                fillMode: Image.PreserveAspectCrop
-                                sourceSize: Qt.size(72, 72)
-                                visible: false
-                            }
-                            MultiEffect {
-                                anchors.fill: parent
-                                source: art
-                                visible: art.painted
-                                maskEnabled: true
-                                maskSource: artMask
-                                maskThresholdMin: 0.5
-                                maskSpreadAtMin: 1
-                                RotationAnimation on rotation {
-                                    running: Appearance.animationsEnabled && rest.shown && rest.playing
-                                    from: 0
-                                    to: 360
-                                    duration: 16000
-                                    loops: Animation.Infinite
-                                }
-                            }
-                            Rectangle {
-                                id: artMask
-                                anchors.fill: parent
-                                radius: width / 2
-                                visible: false
-                                layer.enabled: true
-                            }
-                        }
 
-                        Column {
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: parent.width - 48
-                            StyledText {
-                                width: parent.width
-                                text: MprisController.titleOf(rest.player) ?? ""
-                                elide: Text.ElideRight
-                                font.pixelSize: Appearance.font.pixelSize.normal
-                                font.weight: Font.Medium
-                                color: Appearance.colors.colOnSecondaryContainer
-                            }
-                            StyledText {
-                                width: parent.width
-                                visible: text.length > 0
-                                text: MprisController.artistOf(rest.player) ?? ""
-                                elide: Text.ElideRight
-                                font.pixelSize: Appearance.font.pixelSize.small
-                                color: ColorUtils.transparentize(Appearance.colors.colOnSecondaryContainer, 0.3)
+                            Column {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - 48
+                                StyledText {
+                                    id: songTitle
+                                    width: parent.width
+                                    text: MprisController.titleOf(rest.player) ?? ""
+                                    elide: Text.ElideRight
+                                    font.pixelSize: Appearance.font.pixelSize.normal
+                                    font.weight: Font.Medium
+                                    color: Appearance.colors.colOnSecondaryContainer
+                                }
+                                StyledText {
+                                    id: songArtist
+                                    width: parent.width
+                                    visible: text.length > 0
+                                    text: MprisController.artistOf(rest.player) ?? ""
+                                    elide: Text.ElideRight
+                                    font.pixelSize: Appearance.font.pixelSize.small
+                                    color: ColorUtils.transparentize(Appearance.colors.colOnSecondaryContainer, 0.3)
+                                }
                             }
                         }
                     }
