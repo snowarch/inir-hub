@@ -36,8 +36,9 @@ Item {
     // When every word is sung, and where the pauses are.
     // Most lyrics only say when a line starts, and LyricsMath guesses its words at the song's usual pace from there.
     // A singer mostly takes more of the line's time than that, so the words spread over up to 80 % of it, but at
-    // most half again the guess (against real word times this is the closest, and a line never drags on into a
-    // pause). A word before a short breath is held a little into it.
+    // most half again the guess (against real word times this is the closest). A line followed by a pause is sung
+    // at its own pace and then stops: stretched, or its last word held into the pause, it dragged on and swelled
+    // slowly into the break.
     // Pauses are worked out from where each line really ends: two seconds or more without singing show three dots,
     // an intro too. Lines with word stamps of their own keep them.
     readonly property real pause: 2
@@ -48,15 +49,10 @@ Item {
             const raw = root.lines.find(x => x.time === l.time && x.text === l.text)
             if (!(raw?.marks?.length > 0)) {
                 const room = (next ? next.time : l.until + 2) - l.time, guess = l.until - l.time
-                const span = Math.min(room * 0.92, Math.max(guess, Math.min(room * 0.8, guess * 1.5)))
+                const span = room * 0.8 > guess * 1.5 ? Math.min(room * 0.92, guess * 1.15)
+                    : Math.min(room * 0.92, Math.max(guess, Math.min(room * 0.8, guess * 1.5)))
                 l.words = LyricsMath.wordTimes(l.text, [], l.time, span)
                 l.until = l.time + span
-            }
-            const breath = (next ? next.time : Infinity) - 0.25 - l.until
-            if (breath > 0 && breath < root.pause) {
-                const more = Math.min(1, breath * 0.6)
-                l.words[l.words.length - 1].to += more
-                l.until += more
             }
         }
         const out = []
