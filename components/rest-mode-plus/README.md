@@ -45,4 +45,8 @@ It never opens over a full screen app, in game mode, on the lock screen, or whil
 - Scroll up on the volume card to go past 100 %, up to 150 % or iNiR's own volume limit, whichever is lower. Dragging stops at 100 %.
 - Options are kept in `~/.config/inir/plugins/rest-mode-plus.json`.
 
+## Known issues
+
+- Lyrics may still show on instrumental versions of songs.
+
 Made with Claude, an AI model.

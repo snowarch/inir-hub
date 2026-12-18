@@ -72,6 +72,10 @@ bars come back by themselves.
   apps that show up in iNiR's media controls.
 - iNiR has a simpler rest screen of its own. Leave that one on **Never**, so only one opens.
 
+## Known issues
+
+- Lyrics may still show on instrumental versions of songs.
+
 ## It does not open?
 
 Run `inir rest-mode-plus status` in a terminal. It tells you what it is waiting for, like `you are in a window`.
