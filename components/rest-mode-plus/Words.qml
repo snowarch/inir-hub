@@ -113,7 +113,7 @@ Item {
     property int viewLine: 0   // the line at the anchor while scrolling
     property real viewShift: 0 // and how far past it, in pixels
     readonly property int view: root.browsing ? root.viewLine : root.active
-    readonly property real notch: root.pixel * 1.25 + root.spacing // a turn of the wheel: about a line
+    readonly property real notch: 2 * (root.pixel * 1.25 + root.spacing) // a turn of the wheel: about two lines
     function scroll(dy: real): void {
         if (!root.singing || column.count === 0) return
         if (!root.browsing) {

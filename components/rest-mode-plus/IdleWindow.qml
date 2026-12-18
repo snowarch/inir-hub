@@ -151,7 +151,7 @@ PanelWindow {
             // The wheel scrolls through the lyrics (the cards take it over themselves)
             onWheel: wheel => {
                 if (!window.music || window.lyricsShown < 0.5 || !words.singing) { wheel.accepted = false; return }
-                words.scroll(wheel.pixelDelta.y !== 0 ? -wheel.pixelDelta.y : -wheel.angleDelta.y / 120 * words.notch)
+                words.scroll(wheel.pixelDelta.y !== 0 ? -1.5 * wheel.pixelDelta.y : -wheel.angleDelta.y / 120 * words.notch)
                 words.hovered = area.lineAt(wheel.x, wheel.y)
             }
             Timer { id: rest; interval: 2500; onTriggered: { area.still = true; words.hovered = -1 } }
