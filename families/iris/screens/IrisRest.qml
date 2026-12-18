@@ -13,7 +13,7 @@ import qs.modules.iris.components
 RestWindow {
     id: rest
 
-    readonly property var player: MprisController.activePlayer
+    readonly property var player: (Config.options?.idle?.restMedia ?? true) ? MprisController.activePlayer : null
     readonly property string title: MprisController.titleOf(rest.player) ?? ""
 
     backdrop: Component {
@@ -56,13 +56,15 @@ RestWindow {
 
                 IrisText {
                     role: IrisText.Eyebrow
-                    tone: IrisStyle.onMediaSecondary
-                    font.pixelSize: Math.round(IrisStyle.typeTitle * Math.max(1, face.unit / 1080))
+                    color: IrisStyle.onMediaSecondary
+                    width: Math.round(face.width * 0.8)
+                    elide: Text.ElideRight
+                    font.pixelSize: Math.round(Math.max(IrisStyle.typeTitle, face.unit * 0.032))
                     text: DateTime.date
                 }
 
                 IrisClock {
-                    pixelSize: Math.round(face.unit * 0.2)
+                    pixelSize: Math.round(Math.min(face.unit * 0.2, face.width / Math.max(5, text.length * 0.85)))
                     color: IrisStyle.onMedia
                     separatorColor: IrisStyle.accent
                 }
@@ -73,26 +75,26 @@ RestWindow {
                     spacing: 14
 
                     IrisArtwork {
-                        width: Math.round(56 * IrisStyle.density)
+                        width: Math.round(Math.max(56 * IrisStyle.density, face.unit * 0.082))
                         height: width
                         source: MprisController.artUrlOf(rest.player) ?? ""
-                        decodeSize: 112
+                        decodeSize: Math.ceil(width * 2)
                     }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 2
                         IrisText {
-                            width: Math.min(implicitWidth, face.width * 0.36)
+                            width: Math.min(implicitWidth, face.width * 0.55)
                             role: IrisText.Name
-                            tone: IrisStyle.onMedia
+                            color: IrisStyle.onMedia
                             elide: Text.ElideRight
                             text: rest.title
                         }
                         IrisText {
-                            width: Math.min(implicitWidth, face.width * 0.36)
+                            width: Math.min(implicitWidth, face.width * 0.55)
                             visible: text.length > 0
                             role: IrisText.Meta
-                            tone: IrisStyle.onMediaSecondary
+                            color: IrisStyle.onMediaSecondary
                             elide: Text.ElideRight
                             text: MprisController.artistOf(rest.player) ?? ""
                         }
