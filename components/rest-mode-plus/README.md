@@ -42,6 +42,7 @@ It never opens over a full screen app, in game mode, on the lock screen, or whil
 - Open it with a key: `Mod+Shift+M { spawn "inir" "rest-mode-plus" "show"; }`
 - Music apps are known by the name they announce (MPRIS), never by their package, so every build of Spotify works.
 - iNiR has a simpler rest screen of its own (`idle.restTimeout`). Leave that one on **Never**.
+- Scroll up on the volume card to go past 100 %, up to 150 % or iNiR's own volume limit, whichever is lower. Dragging stops at 100 %.
 - Options are kept in `~/.config/inir/plugins/rest-mode-plus.json`.
 
 Made with Claude, an AI model.

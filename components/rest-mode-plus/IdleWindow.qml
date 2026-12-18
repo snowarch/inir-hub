@@ -180,6 +180,7 @@ PanelWindow {
             visible: opacity > 0
             glyph: quiet || value === 0 ? "volume_off" : value < 0.5 ? "volume_down" : "volume_up"
             label: Translation.tr("Volume")
+            most: Math.min(1.5, Audio.ceiling ?? 1) // scroll past the slider's end up to 150 %, within iNiR's own volume limit
             onMoved: v => { if (quiet) Audio.toggleMute(); Audio.setSinkVolume(v) }
             onIconPressed: Audio.toggleMute()
         }

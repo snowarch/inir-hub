@@ -17,17 +17,19 @@ CardSurface {
     property bool quiet: false  // muted: the slider greys out
     property bool iconActs: false
     property real full: 600     // width while in use
+    property real most: 1       // scrolling may go past the slider's end up to this; the slider itself stops at 1
     property bool ready: true   // a pointer that merely lay here as the window came up does not open it
     signal moved(real value)
     signal iconPressed()
 
     // While dragging, and until the system catches up, show what was asked for
     property real wanted: -1
-    readonly property real level: Math.max(0, Math.min(1, card.wanted >= 0 ? card.wanted : card.value))
-    function ask(v: real): void {
+    readonly property real current: card.wanted >= 0 ? card.wanted : card.value
+    readonly property real level: Math.max(0, Math.min(1, card.current))
+    function ask(v: real, top: real): void {
         if (!card.usable) return
         card.wake()
-        card.wanted = Math.round(Math.max(0, Math.min(1, v)) * 100) / 100
+        card.wanted = Math.round(Math.max(0, Math.min(top, v)) * 100) / 100
         card.moved(card.wanted)
         settle.restart()
     }
@@ -57,7 +59,7 @@ CardSurface {
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
-        onWheel: wheel => { if (wheel.angleDelta.y !== 0) card.ask(card.level + (wheel.angleDelta.y > 0 ? 0.05 : -0.05)) }
+        onWheel: wheel => { if (wheel.angleDelta.y !== 0) card.ask(card.current + (wheel.angleDelta.y > 0 ? 0.05 : -0.05), card.most) }
     }
 
     Rectangle {
@@ -110,7 +112,7 @@ CardSurface {
         }
         Caption {
             anchors.right: parent.right
-            text: card.quiet ? Translation.tr("Muted") : Math.round((card.wanted >= 0 ? card.wanted : card.value) * 100) + "%"
+            text: card.quiet ? Translation.tr("Muted") : Math.round(card.current * 100) + "%"
             color: FamilyStyle.onMediaSecondary
             font.features: ({ "tnum": 1 })
         }
@@ -148,8 +150,8 @@ CardSurface {
             enabled: card.usable && card.grown > 0.9 // not while it still moves under the pointer
             cursorShape: Qt.PointingHandCursor
             function at(x: real): real { return (x - track.height / 2) / (track.width - track.height) }
-            onPressed: mouse => card.ask(slide.at(mouse.x))
-            onPositionChanged: mouse => { if (slide.pressed) card.ask(slide.at(mouse.x)) }
+            onPressed: mouse => card.ask(slide.at(mouse.x), 1)
+            onPositionChanged: mouse => { if (slide.pressed) card.ask(slide.at(mouse.x), 1) }
         }
     }
 }

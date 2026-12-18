@@ -36,7 +36,8 @@ The bars are windows: through them you see your sharp wallpaper, live wallpapers
 ![Bars cut out of a softened sunset, with a clock above and the song below](shots/bars.webp)
 
 The card at the bottom pauses and skips, and you can drag its bar to any point of the song. Hover the two small squares
-and they unfold: **brightness** on the left, **volume** on the right.
+and they unfold: **brightness** on the left, **volume** on the right. Scroll up on the volume card to go past 100 %, up
+to 150 % (or iNiR's own volume limit, if that is lower); the slider stays full and the number shows how far.
 
 ### Lyrics that sing along
 
