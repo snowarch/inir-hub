@@ -41,8 +41,10 @@ to 150 % (or iNiR's own volume limit, if that is lower); the slider stays full a
 
 ### Lyrics that sing along
 
-Press the last button on the song card to swap the bars for lyrics. They fill in as the song is sung. No lyrics for a
-song? The bars come back by themselves.
+Press the last button on the song card to swap the bars for lyrics. They fill in word by word as the song is sung,
+and each word swells letter by letter: a word the singer holds swells slower, and keeps going until it ends even
+when the next line has come. A pause of two seconds or more shows three breathing dots. No lyrics for a song? The
+bars come back by themselves.
 
 ![Lyrics in the middle of the screen, the current line filling in](shots/lyrics.webp)
 
