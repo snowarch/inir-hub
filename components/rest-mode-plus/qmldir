@@ -1,0 +1,13 @@
+CardSurface 1.0 CardSurface.qml
+Choice 1.0 Choice.qml
+IdleRules 1.0 IdleRules.qml
+IdleWindow 1.0 IdleWindow.qml
+LevelCard 1.0 LevelCard.qml
+LyricWord 1.0 LyricWord.qml
+Panel 1.0 Panel.qml
+Scene 1.0 Scene.qml
+SettingsWindow 1.0 SettingsWindow.qml
+SongCard 1.0 SongCard.qml
+SongKey 1.0 SongKey.qml
+WordLine 1.0 WordLine.qml
+Words 1.0 Words.qml

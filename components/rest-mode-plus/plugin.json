@@ -1,0 +1,12 @@
+{
+    "id": "rest-mode-plus",
+    "kind": "component",
+    "name": "Rest Mode+",
+    "summary": "Does everything iNiR's idle screen can, but better!",
+    "icon": "aod",
+    "version": "1.0.0",
+    "parts": {
+        "panel": "Panel.qml"
+    },
+    "families": []
+}

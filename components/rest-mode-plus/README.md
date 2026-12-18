@@ -1,0 +1,54 @@
+# Rest Mode+
+
+Does everything iNiR's idle screen can, but better!
+
+![Rest Mode+ with music: bars cut out of a softened sunset, a clock above and the song below](preview.webp)
+
+**What is it?**\
+A better looking and friendlier rest screen that matches iNiR's style.
+
+**What do I get?**\
+Two rest screens. Normally, a clear clock over your blurred wallpaper, like the ii-pixel SDDM theme. With music, the clock on top, a visualizer in the middle, and song, brightness and volume controls at the bottom.
+
+**Can I change when it opens?**\
+Yes! Pick how long it waits, turn it off, or only let it open when you're not focused on a window.
+
+**Will it interrupt my games?**\
+No, it never opens over full screen apps.
+
+**Anything else?**\
+Lyrics, live wallpapers & more!
+
+## Use it
+
+1. Open **Rest Mode+** in your app launcher (or run `inir rest-mode-plus toggle`).
+2. Press **Preview** to see it right away.
+3. Pick how long it waits. That is all: any key, or a click beside the cards, brings your desktop back.
+
+| Option | What it does |
+|---|---|
+| Rest screen time | How long to wait without music. 2 minutes at first |
+| Don't open when focused on a window | It only opens on the empty desktop. Only for the time above |
+| Rest screen time (when listening to music) | How long to wait while music plays. 30 seconds at first |
+| Don't open when focused on a window (for music) | The same choice, only for the music time |
+| Music from | Any music app, or only Spotify |
+| While music plays, show | Bars or lyrics |
+
+It never opens over a full screen app, in game mode, on the lock screen, or while a browser or video player plays. A
+browser playing YouTube, Spotify or Apple Music counts as music.
+
+## Good to know
+
+- It does not open? `inir rest-mode-plus status` says what it is waiting for.
+- Open it with a key: `Mod+Shift+M { spawn "inir" "rest-mode-plus" "show"; }`
+- Music apps are known by the name they announce (MPRIS), never by their package, so every build of Spotify works.
+- iNiR has a simpler rest screen of its own (`idle.restTimeout`). Leave that one on **Never**.
+- Scroll up on the volume card to go past 100 %, up to 150 % or iNiR's own volume limit, whichever is lower. Dragging stops at 100 %.
+- Options are kept in `~/.config/inir/plugins/rest-mode-plus.json`.
+
+## Known issues
+
+- Lyrics may still show on instrumental versions of songs.
+- Lyrics may not sync exactly: the swelling can be a word or two ahead of or behind the singer.
+
+Made with Claude, an AI model.

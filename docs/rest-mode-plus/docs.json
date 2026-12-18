@@ -1,0 +1,13 @@
+{
+	"id": "rest-mode-plus",
+	"edit": "https://github.com/snowarch/inir-hub/edit/main/docs/rest-mode-plus/",
+	"order": 29,
+	"groups": [
+		{
+			"label": "Components",
+			"pages": [
+				"REST-MODE-PLUS"
+			]
+		}
+	]
+}

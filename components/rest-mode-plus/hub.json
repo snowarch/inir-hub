@@ -1,0 +1,23 @@
+{
+    "$schema": "../../schema/hub.schema.json",
+    "version": "1.0.0",
+    "summary": "Does everything iNiR's idle screen can, but better!",
+    "description": "What is it? A better looking and friendlier rest screen that matches iNiR's style.\nWhat do I get? Two rest screens. Normally, a clear clock over your blurred wallpaper, like the ii-pixel SDDM theme. With music, the clock on top, a visualizer in the middle, and song, brightness and volume controls at the bottom.\nCan I change when it opens? Yes! Pick how long it waits, turn it off, or only let it open when you're not focused on a window.\nWill it interrupt my games? No, it never opens over full screen apps.\nAnything else? Lyrics, live wallpapers & more!",
+    "authors": [
+        "moon-cross"
+    ],
+    "license": "MIT",
+    "tags": [
+        "music",
+        "visualizer",
+        "lyrics",
+        "clock",
+        "screensaver",
+        "idle"
+    ],
+    "permissions": [],
+    "hosts": [],
+    "minInir": "3.1.0",
+    "provides": "modules/rest-mode-plus",
+    "preview": "preview.webp"
+}
