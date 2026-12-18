@@ -92,8 +92,10 @@ I/O sets in/out, S cycles speed, P saves a frame, and Escape returns from export
 
 ## Open With
 
-The file manager's **Open with → Video Editor** action uses the manifest's `desktop.exec` and
-`desktop.mimetype` fields, passing the selected local video through `scripts/open_with.py` to `inir video-editor openFile %F`.
+The file manager's **Open with → Video Editor** action is generated from the manifest's
+`desktop.fileOpen` and `desktop.mimetype` fields and runs `inir video-editor openFile %F`.
+After updating the CLI or component, reinstall or restart iNiR to regenerate the desktop entry;
+`update-desktop-database ~/.local/share/applications` refreshes file-manager caches.
 
 ## Options and storage
 
