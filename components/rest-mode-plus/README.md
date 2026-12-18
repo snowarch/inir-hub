@@ -48,5 +48,6 @@ It never opens over a full screen app, in game mode, on the lock screen, or whil
 ## Known issues
 
 - Lyrics may still show on instrumental versions of songs.
+- Lyrics may not sync exactly: the swelling can be a word or two ahead of or behind the singer.
 
 Made with Claude, an AI model.
