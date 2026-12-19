@@ -1,0 +1,9 @@
+BrowserStage 1.0 BrowserStage.qml
+CastBody 1.0 CastBody.qml
+CastButton 1.0 CastButton.qml
+CastPlate 1.0 CastPlate.qml
+ChannelRail 1.0 ChannelRail.qml
+ExtraStages 1.0 ExtraStages.qml
+RouteHeader 1.0 RouteHeader.qml
+SettingsSheet 1.0 SettingsSheet.qml
+WiredStage 1.0 WiredStage.qml

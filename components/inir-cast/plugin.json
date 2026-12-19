@@ -1,0 +1,22 @@
+{
+    "id": "inir-cast",
+    "kind": "component",
+    "name": "iNiR Cast",
+    "summary": "Project your screen to wired monitors, Smart TV browsers via QR, or Wi-Fi",
+    "icon": "cast",
+    "version": "1.0.0",
+    "minInir": "3.2.1",
+    "provides": "modules/inir-cast",
+    "parts": {
+        "panel": "Panel.qml"
+    },
+    "choices": {
+        "title": "Shell options",
+        "run": "choices.sh"
+    },
+    "families": [],
+    "permissions": [
+        "process",
+        "files"
+    ]
+}
