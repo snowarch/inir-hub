@@ -1,0 +1,13 @@
+{
+	"id": "inir-cast",
+	"edit": "https://github.com/snowarch/inir-hub/edit/main/docs/inir-cast/",
+	"order": 30,
+	"groups": [
+		{
+			"label": "Components",
+			"pages": [
+				"INIR-CAST"
+			]
+		}
+	]
+}
