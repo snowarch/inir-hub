@@ -69,8 +69,9 @@ come back by themselves.
 ## Good to know
 
 - It never opens over a full screen app, so your games and films are safe. Game mode keeps it away too.
-- It stays away while a browser or a video player is playing, unless the browser plays YouTube, Spotify or Apple
-  Music: that counts as music.
+- It stays away while a browser or a video player is playing, unless the browser plays YouTube Music, Spotify or
+  Apple Music: that counts as music. A YouTube video counts as music once lyrics are found for it, so a video without
+  lyrics doesn't open it. Twitch, Kick and other video sites never count as music.
 - It works with every version of Spotify (your distribution's package, `spotify-launcher`, Flatpak, Snap) and other music
   apps that show up in iNiR's media controls.
 - iNiR has a simpler rest screen of its own. Leave that one on **Never**, so only one opens.

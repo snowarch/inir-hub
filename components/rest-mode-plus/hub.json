@@ -1,7 +1,10 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "changes": {
+        "1.1.2": [
+            "YouTube videos without lyrics no longer open the rest screen; Twitch, Kick and other video sites never count as music"
+        ],
         "1.1.1": [
             "Lyrics scroll faster: about two lines a wheel turn, and they keep up with the wheel"
         ],
