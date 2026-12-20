@@ -59,11 +59,11 @@ Scope {
         onIsIdleChanged: if (isIdle) root.show(false)
     }
     LazyLoader {
-        active: options.musicSeconds > 0 && rules.playing && rules.mayPlay && !root.open && !root.settings
+        active: options.musicSeconds > 0 && rules.playing && rules.mayPlay && !rules.watching && !root.open && !root.settings
         Watch { timeout: options.musicSeconds }
     }
     LazyLoader {
-        active: options.restSeconds > 0 && !rules.playing && rules.mayRest && !root.open && !root.settings
+        active: options.restSeconds > 0 && !rules.playing && rules.mayRest && !rules.watching && !root.open && !root.settings
         Watch { timeout: options.restSeconds }
     }
 
