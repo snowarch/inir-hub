@@ -53,9 +53,9 @@ Scope {
         root.open = true
     }
 
-    // Videos and calls that keep the screen awake keep this away too
+    // Videos and calls that keep the screen awake keep this away too, but a song in a browser does not
     component Watch: IdleMonitor {
-        respectInhibitors: true
+        respectInhibitors: !rules.browserSong
         onIsIdleChanged: if (isIdle) root.show(false)
     }
     LazyLoader {

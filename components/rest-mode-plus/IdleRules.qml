@@ -76,6 +76,9 @@ QtObject {
     // once open, the next video autoplay picks does not close it.
     readonly property bool watching: root.sounding.some(p => root.onSite(p, root.songOrVideoSites)
         && !(p === root.player && root.lyricsFound))
+    // A browser keeps the session awake while its page plays, a song as much as a film. A song in a browser
+    // (a YouTube video with lyrics, Spotify, Apple Music) should not keep the rest screen away: that wish is not kept.
+    readonly property bool browserSong: root.playing && !root.watching && root.onMusicSite(root.player)
 
     readonly property var sounding: Mpris.players.values.filter(p => p.isPlaying && !root.among(p, root.echoes))
     readonly property var player: MprisController.activePlayer
