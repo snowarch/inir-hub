@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-20T05:40:36Z",
+ "generated": "2026-12-20T12:53:52Z",
  "items": {
   "afterglyph": {
-   "downloads": 230,
-   "installs": 234,
+   "downloads": 233,
+   "installs": 237,
    "up": 5,
    "down": 0,
    "reactions": {
@@ -11,8 +11,8 @@
    }
   },
   "airisu": {
-   "downloads": 2130,
-   "installs": 1439,
+   "downloads": 2132,
+   "installs": 1428,
    "up": 19,
    "down": 0,
    "reactions": {
@@ -29,7 +29,7 @@
   },
   "countdown": {
    "downloads": 172,
-   "installs": 145,
+   "installs": 144,
    "up": 5,
    "down": 0,
    "reactions": {
@@ -43,8 +43,8 @@
    "down": 0
   },
   "display-projection": {
-   "downloads": 1570,
-   "installs": 634,
+   "downloads": 1571,
+   "installs": 632,
    "up": 8,
    "down": 0,
    "reactions": {
@@ -54,13 +54,13 @@
   },
   "excalidraw": {
    "downloads": 107,
-   "installs": 147,
+   "installs": 148,
    "up": 4,
    "down": 0
   },
   "fastfetch": {
-   "downloads": 2508,
-   "installs": 1556,
+   "downloads": 2510,
+   "installs": 1545,
    "up": 9,
    "down": 1,
    "reactions": {
@@ -68,20 +68,20 @@
    }
   },
   "ii": {
-   "downloads": 7820,
-   "installs": 2771,
+   "downloads": 7860,
+   "installs": 2777,
    "up": 10,
    "down": 0
   },
   "image-wheel": {
-   "downloads": 648,
-   "installs": 231,
+   "downloads": 649,
+   "installs": 232,
    "up": 1,
    "down": 0
   },
   "inir-docker": {
-   "downloads": 253,
-   "installs": 176,
+   "downloads": 254,
+   "installs": 177,
    "up": 3,
    "down": 0
   },
@@ -96,19 +96,19 @@
   },
   "inircam": {
    "downloads": 2812,
-   "installs": 896,
+   "installs": 894,
    "up": 6,
    "down": 0
   },
   "inircam-widget": {
-   "downloads": 433,
-   "installs": 90,
+   "downloads": 434,
+   "installs": 91,
    "up": 0,
    "down": 0
   },
   "inirconnect": {
-   "downloads": 2578,
-   "installs": 879,
+   "downloads": 2579,
+   "installs": 878,
    "up": 13,
    "down": 2,
    "reactions": {
@@ -126,14 +126,14 @@
    }
   },
   "inknotes": {
-   "downloads": 1319,
-   "installs": 510,
+   "downloads": 1320,
+   "installs": 508,
    "up": 2,
    "down": 0
   },
   "iris": {
-   "downloads": 7850,
-   "installs": 2732,
+   "downloads": 7890,
+   "installs": 2737,
    "up": 21,
    "down": 0,
    "reactions": {
@@ -143,8 +143,8 @@
    }
   },
   "media-corner": {
-   "downloads": 3486,
-   "installs": 1088,
+   "downloads": 3488,
+   "installs": 1089,
    "up": 6,
    "down": 3,
    "reactions": {
@@ -153,7 +153,7 @@
   },
   "moss-garden": {
    "downloads": 166,
-   "installs": 199,
+   "installs": 197,
    "up": 3,
    "down": 0
   },
@@ -164,8 +164,8 @@
    "down": 0
   },
   "nihil": {
-   "downloads": 4674,
-   "installs": 1390,
+   "downloads": 4714,
+   "installs": 1409,
    "up": 2,
    "down": 0,
    "reactions": {
@@ -175,7 +175,7 @@
   },
   "paper-lantern": {
    "downloads": 139,
-   "installs": 146,
+   "installs": 147,
    "up": 5,
    "down": 0,
    "reactions": {
@@ -183,14 +183,14 @@
    }
   },
   "presets": {
-   "downloads": 1323,
-   "installs": 513,
+   "downloads": 1326,
+   "installs": 514,
    "up": 2,
    "down": 0
   },
   "prism": {
-   "downloads": 2764,
-   "installs": 1221,
+   "downloads": 2773,
+   "installs": 1222,
    "up": 4,
    "down": 0
   },
@@ -204,14 +204,14 @@
    }
   },
   "rest-mode-plus": {
-   "downloads": 20,
-   "installs": 8,
+   "downloads": 21,
+   "installs": 10,
    "up": 0,
    "down": 0
   },
   "rmpc": {
-   "downloads": 1690,
-   "installs": 607,
+   "downloads": 1691,
+   "installs": 606,
    "up": 2,
    "down": 0,
    "reactions": {
@@ -219,8 +219,8 @@
    }
   },
   "shell-line": {
-   "downloads": 119,
-   "installs": 148,
+   "downloads": 120,
+   "installs": 149,
    "up": 1,
    "down": 0
   },
@@ -237,20 +237,20 @@
    "down": 0
   },
   "video-editor": {
-   "downloads": 2077,
-   "installs": 736,
+   "downloads": 2079,
+   "installs": 734,
    "up": 3,
    "down": 0
   },
   "vinyl-player": {
-   "downloads": 796,
-   "installs": 324,
+   "downloads": 798,
+   "installs": 326,
    "up": 5,
    "down": 0
   },
   "waffle": {
-   "downloads": 7560,
-   "installs": 2670,
+   "downloads": 7600,
+   "installs": 2673,
    "up": 3,
    "down": 0
   },
