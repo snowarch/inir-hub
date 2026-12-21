@@ -35,7 +35,8 @@ Lyrics, live wallpapers & more!
 | While music plays, show | Bars or lyrics |
 
 It never opens over a full screen app, in game mode, on the lock screen, or while a browser or video player plays. A
-browser playing YouTube, Spotify or Apple Music counts as music.
+browser playing YouTube Music, Spotify or Apple Music counts as music; a YouTube video counts once lyrics are found
+for it. Twitch, Kick and other video sites never do.
 
 ## Good to know
 
@@ -44,6 +45,7 @@ browser playing YouTube, Spotify or Apple Music counts as music.
 - Music apps are known by the name they announce (MPRIS), never by their package, so every build of Spotify works.
 - iNiR has a simpler rest screen of its own (`idle.restTimeout`). Leave that one on **Never**.
 - Scroll up on the volume card to go past 100 %, up to 150 % or iNiR's own volume limit, whichever is lower. Dragging stops at 100 %.
+- Scroll over the lyrics to read ahead or back. Five seconds after you stop, they go back to the line being sung.
 - Options are kept in `~/.config/inir/plugins/rest-mode-plus.json`.
 
 ## Known issues

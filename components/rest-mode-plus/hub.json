@@ -1,6 +1,20 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.0.0",
+    "version": "1.1.3",
+    "changes": {
+        "1.1.3": [
+            "Songs playing in a browser (YouTube with lyrics, YouTube Music, Spotify, Apple Music) open the rest screen again"
+        ],
+        "1.1.2": [
+            "YouTube videos without lyrics no longer open the rest screen; Twitch, Kick and other video sites never count as music"
+        ],
+        "1.1.1": [
+            "Lyrics scroll faster: about two lines a wheel turn, and they keep up with the wheel"
+        ],
+        "1.1.0": [
+            "Scroll through the lyrics; five seconds after you stop, they return to the line being sung"
+        ]
+    },
     "summary": "Does everything iNiR's idle screen can, but better!",
     "description": "What is it? A better looking and friendlier rest screen that matches iNiR's style.\nWhat do I get? Two rest screens. Normally, a clear clock over your blurred wallpaper, like the ii-pixel SDDM theme. With music, the clock on top, a visualizer in the middle, and song, brightness and volume controls at the bottom.\nCan I change when it opens? Yes! Pick how long it waits, turn it off, or only let it open when you're not focused on a window.\nWill it interrupt my games? No, it never opens over full screen apps.\nAnything else? Lyrics, live wallpapers & more!",
     "authors": [

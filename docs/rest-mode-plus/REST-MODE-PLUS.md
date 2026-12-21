@@ -44,8 +44,9 @@ to 150 % (or iNiR's own volume limit, if that is lower); the slider stays full a
 Press the last button on the song card to swap the bars for lyrics. They fill in word by word as the song is sung,
 and each word swells letter by letter: a word the singer holds swells slower, and keeps going until it ends even
 when the next line has come. Backing vocals (the words in brackets) sing along in a smaller row under the line. A
-pause of two seconds or more shows three breathing dots. Click a line to play the song from there. No lyrics for a
-song? The bars come back by themselves.
+pause of two seconds or more shows three breathing dots. Scroll to read ahead or back; five seconds after you stop,
+the lyrics return to the line being sung. Click a line to play the song from there. No lyrics for a song? The bars
+come back by themselves.
 
 ![Lyrics in the middle of the screen, the current line filling in](shots/lyrics.webp)
 
@@ -68,8 +69,9 @@ song? The bars come back by themselves.
 ## Good to know
 
 - It never opens over a full screen app, so your games and films are safe. Game mode keeps it away too.
-- It stays away while a browser or a video player is playing, unless the browser plays YouTube, Spotify or Apple
-  Music: that counts as music.
+- It stays away while a browser or a video player is playing, unless the browser plays YouTube Music, Spotify or
+  Apple Music: that counts as music. A YouTube video counts as music once lyrics are found for it, so a video without
+  lyrics doesn't open it. Twitch, Kick and other video sites never count as music.
 - It works with every version of Spotify (your distribution's package, `spotify-launcher`, Flatpak, Snap) and other music
   apps that show up in iNiR's media controls.
 - iNiR has a simpler rest screen of its own. Leave that one on **Never**, so only one opens.

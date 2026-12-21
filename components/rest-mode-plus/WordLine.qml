@@ -21,6 +21,7 @@ Item {
     property real delay: 0       // seconds it waits before it moves
     property real songTime: 0
     property bool hovered: false // the pointer is on it: a click plays from it
+    property bool browsing: false // the lyrics are being scrolled through: every line in focus
 
     readonly property bool gap: line.entry?.gap ?? false
     readonly property bool sung: line.distance === 0
@@ -36,7 +37,7 @@ Item {
     property real lit: line.sung || line.singing ? 1 : 0
     Behavior on lit { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
     // Out of focus by how far it is from the sung line
-    property real blur: line.singing || line.hovered ? 0 : Math.min(0.55, 0.15 * Math.abs(line.distance))
+    property real blur: line.singing || line.hovered || line.browsing ? 0 : Math.min(0.55, 0.15 * Math.abs(line.distance))
     Behavior on blur { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
     // Three dots take room only while nobody sings
     property real dots: line.gap && line.sung ? 1 : 0
@@ -65,8 +66,9 @@ Item {
         id: spring
         onTriggered: {
             let dt = Math.min(0.05, spring.frameTime)
-            if (line.wait > 0) { line.wait -= dt; return }
-            const w = 11, z = 0.8 // about half a second to arrive
+            if (line.wait > 0 && !line.browsing) { line.wait -= dt; return }
+            // About half a second to arrive; quicker while the lyrics are scrolled, so they keep up with the wheel
+            const w = line.browsing ? 17 : 11, z = 0.8
             let y = line.y, v = line.velocity
             while (dt > 0) {
                 const h = Math.min(dt, 1 / 240)

@@ -34,22 +34,51 @@ QtObject {
 
     // ...unless it says what page it plays (Firefox and Chromium do): music from YouTube, Spotify or Apple Music is
     // music, in a browser as in its app. The site is read from the address, never from the title.
-    readonly property var musicSites: [/(^|\.)youtube\.com$/, /^youtu\.be$/, /^open\.spotify\.com$/, /^music\.apple\.com$/]
+    readonly property var musicSites: [/^music\.youtube\.com$/, /^open\.spotify\.com$/, /^music\.apple\.com$/]
+    // YouTube plays songs and everything else: a video there is a song once the shell finds lyrics for it (the lookup
+    // the lyrics use), and until then a video, which keeps the rest screen from opening.
+    readonly property var songOrVideoSites: [/(^|\.)youtube\.com$/, /^youtu\.be$/]
+    // Streams and videos, never music
+    readonly property var videoSites: [/(^|\.)twitch\.tv$/, /(^|\.)kick\.com$/, /(^|\.)vimeo\.com$/,
+        /(^|\.)dailymotion\.com$/, /(^|\.)rumble\.com$/, /(^|\.)tiktok\.com$/, /(^|\.)bilibili\.com$/,
+        /(^|\.)nicovideo\.jp$/, /(^|\.)netflix\.com$/, /(^|\.)primevideo\.com$/, /(^|\.)disneyplus\.com$/,
+        /(^|\.)max\.com$/, /(^|\.)hulu\.com$/, /(^|\.)crunchyroll\.com$/]
     function siteOf(player): string {
         const page = /^https?:\/\/([^\/:?#]+)/i.exec(String(player?.metadata?.["xesam:url"] ?? ""))
         return page ? page[1].toLowerCase() : ""
     }
-    function onMusicSite(player): bool {
+    function onSite(player, list): bool {
         const site = root.siteOf(player)
-        return site !== "" && root.musicSites.some(pattern => pattern.test(site))
+        return site !== "" && list.some(pattern => pattern.test(site))
+    }
+    function onMusicSite(player): bool {
+        return root.onSite(player, root.musicSites) || root.onSite(player, root.songOrVideoSites)
     }
 
     function isMusic(player): bool {
         if (!player) return false
         if (root.source === "spotify") return root.among(player, root.spotifyNames) || root.siteOf(player) === "open.spotify.com"
+        if (root.onSite(player, root.videoSites)) return false
         return !root.among(player, root.otherNames) || root.onMusicSite(player)
             || (MprisController.isYtMusicActive && player === MprisController.activePlayer)
     }
+
+    // Lyrics are looked up for the player the shell follows, while it is on YouTube
+    readonly property bool askLyrics: root.onSite(root.player, root.songOrVideoSites)
+    onAskLyricsChanged: root.askLyrics ? LyricsService.subscribe(root) : LyricsService.unsubscribe(root)
+    Component.onCompleted: if (root.askLyrics) LyricsService.subscribe(root)
+    Component.onDestruction: LyricsService.unsubscribe(root)
+    // iNiR can name another YouTube video with no word from the player (snowarch/iNiR#396): look again then too
+    readonly property string song: MprisController.titleOf(root.player) + "\n" + MprisController.artistOf(root.player)
+    onSongChanged: if (root.askLyrics) LyricsService.scheduleRefresh()
+    readonly property bool lyricsFound: LyricsService.status === "ok" && LyricsService.lyricsLines.length > 0
+    // A YouTube video without lyrics plays (or they are still being looked for). Only keeps the screen from opening:
+    // once open, the next video autoplay picks does not close it.
+    readonly property bool watching: root.sounding.some(p => root.onSite(p, root.songOrVideoSites)
+        && !(p === root.player && root.lyricsFound))
+    // A browser keeps the session awake while its page plays, a song as much as a film. A song in a browser
+    // (a YouTube video with lyrics, Spotify, Apple Music) should not keep the rest screen away: that wish is not kept.
+    readonly property bool browserSong: root.playing && !root.watching && root.onMusicSite(root.player)
 
     readonly property var sounding: Mpris.players.values.filter(p => p.isPlaying && !root.among(p, root.echoes))
     readonly property var player: MprisController.activePlayer
@@ -74,5 +103,6 @@ QtObject {
         : GlobalStates.sessionOpen || GlobalStates.restOpen ? "another screen of the shell is open"
         : root.fullscreen ? "an app is full screen" : GameMode.active ? "game mode is on"
         : root.otherSound ? "something that is not music plays"
+        : root.watching ? "a video without lyrics plays"
         : (root.playing ? root.mayPlay : root.mayRest) ? "" : "you are in a window"
 }

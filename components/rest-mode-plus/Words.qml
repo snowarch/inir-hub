@@ -107,18 +107,55 @@ Item {
         return i >= 0 ? root.stageLines[i].time : -1
     }
 
-    // Where line i belongs now: the sung line at the anchor, the others stacked above and below it
+    // ── Scrolling through the lyrics: the column follows the wheel, every line in focus; five seconds after the
+    // last turn it springs back to the sung line ──
+    property bool browsing: false
+    property int viewLine: 0   // the line at the anchor while scrolling
+    property real viewShift: 0 // and how far past it, in pixels
+    readonly property int view: root.browsing ? root.viewLine : root.active
+    readonly property real notch: 2 * (root.pixel * 1.25 + root.spacing) // a turn of the wheel: about two lines
+    function scroll(dy: real): void {
+        if (!root.singing || column.count === 0) return
+        if (!root.browsing) {
+            root.viewLine = Math.max(0, root.active)
+            root.viewShift = 0
+            root.browsing = true
+        }
+        const last = column.count - 1
+        let v = Math.min(root.viewLine, last), s = root.viewShift + dy
+        while (s > 0 && v < last && s >= root.step(v)) { s -= root.step(v); v++ }
+        while (s < 0 && v > 0) { v--; s += root.step(v) }
+        if ((v === 0 && s < 0) || (v === last && s > 0)) s = 0
+        root.viewLine = v
+        root.viewShift = s
+        back.restart()
+    }
+    // Back to the sung line now (after a click on a line, or another song)
+    function follow(): void {
+        back.stop()
+        root.browsing = false
+    }
+    Timer {
+        id: back
+        interval: 5000
+        onTriggered: root.browsing = false
+    }
+    onSongChanged: root.follow()
+
+    // The room line j takes, with the space under it
+    function step(j: int): real {
+        const e = column.itemAt(j)?.extent ?? root.pixel * 1.25
+        return e > 0.5 ? e + root.spacing : e
+    }
+    // Where line i belongs now: the sung line (or the one scrolled to) at the anchor, the others stacked above and
+    // below it
     function placeOf(i: int): real {
         void column.count // again once every line is there
-        const a = root.active
+        const a = root.view
         if (a < 0 || Math.abs(i - a) > 10) return i < a ? -root.height : root.height * 2
-        const step = j => {
-            const e = column.itemAt(j)?.extent ?? root.pixel * 1.25
-            return e > 0.5 ? e + root.spacing : e
-        }
-        let y = root.anchor
-        if (i > a) for (let j = a; j < i; j++) y += step(j)
-        else for (let j = i; j < a; j++) y -= step(j)
+        let y = root.anchor - (root.browsing ? root.viewShift : 0)
+        if (i > a) for (let j = a; j < i; j++) y += root.step(j)
+        else for (let j = i; j < a; j++) y -= root.step(j)
         return y
     }
 
@@ -150,7 +187,9 @@ Item {
                 width: root.columnWidth
                 entry: one.modelData
                 distance: one.index - root.active
-                near: one.distance >= -4 && one.distance <= 8
+                readonly property int seen: one.index - root.view // from the line in view
+                near: one.seen >= -4 && one.seen <= 8
+                browsing: root.browsing
                 pixel: root.pixel
                 songTime: root.songTime
                 hovered: one.index === root.hovered
