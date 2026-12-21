@@ -56,8 +56,7 @@ ClippingRectangle {
     readonly property string who: SystemInfo.hostname.length > 0 ? SystemInfo.username + "@" + SystemInfo.hostname : SystemInfo.username
     readonly property string up: Translation.tr("Up %1").arg((DateTime.uptimeDisplay ?? DateTime.uptime))
     readonly property string whereabouts: card.who + "  ·  " + card.up
-    readonly property string weather: Weather.enabled && Weather.hasData
-        ? String(Weather.data?.temp ?? "") + (String(Weather.data?.description ?? "").length > 0 ? "  " + Weather.data.description : "") : ""
+    readonly property string weather: Weather.enabled && Weather.hasData ? Weather.withRain(Weather.data?.temp, true) : ""
     readonly property var nearby: {
         const all = Array.from(Wallpapers.wallpapers ?? [])
         if (all.length === 0) return []
@@ -199,9 +198,16 @@ ClippingRectangle {
                 }
                 IrisText {
                     id: day
-                    readonly property string full: card.weather.length > 0 ? DateTime.date + "  ·  " + card.weather : DateTime.date
                     Layout.fillWidth: true
-                    text: { dayType.font; return dayType.advanceWidth(day.full) <= column.room - greeting.implicitWidth - Math.round(10 * card.d) ? day.full : DateTime.date }
+                    text: {
+                        dayType.font
+                        if (!card.weather) return DateTime.date
+                        const room = column.room - greeting.implicitWidth - Math.round(10 * card.d)
+                        const compact = DateTime.date + "  ·  " + card.weather
+                        const full = Weather.data?.description ? compact + "  " + Weather.data.description : compact
+                        if (dayType.advanceWidth(full) <= room) return full
+                        return dayType.advanceWidth(compact) <= room ? compact : DateTime.date
+                    }
                     FontMetrics { id: dayType; font: day.font }
                     color: IrisStyle.onSceneSecondary
                     opacity: 0.7
