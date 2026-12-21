@@ -625,7 +625,7 @@ WSettingsPage {
             label: Translation.tr("Voice input")
             icon: "timer"
             description: Translation.tr("Max recording length for the chat mic button and voice search")
-            suffix: Translation.tr(" s")
+            displayText: Translation.tr("%1 s").arg(value)
             from: 3
             to: 60
             stepSize: 1
