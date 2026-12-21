@@ -49,7 +49,7 @@ StyledPopup {
                     }
 
                     StyledText {
-                        text: Weather.data?.description ?? "Cloudy"
+                        text: Weather.data?.description ?? "—"
                         font.pixelSize: Appearance.font.pixelSize.smaller
                         color: Appearance.colors.colOnLayer0
                         opacity: 0.6
@@ -63,7 +63,7 @@ StyledPopup {
                     spacing: 4
 
                     StyledText {
-                        text: Weather.data?.temp ?? "3"
+                        text: Weather.data?.temp ?? "—"
                         font.pixelSize: 48
                         font.weight: Font.Light
                         color: Appearance.colors.colOnLayer0
@@ -75,7 +75,7 @@ StyledPopup {
                     anchors.top: parent.top
                     anchors.topMargin: -3
                     shape: MaterialShape.Shape.Sunny
-                    text: Icons.getWeatherIcon(Weather.data.wCode) ?? "cloud"
+                    text: Icons.getWeatherIcon(Weather.data.wCode, Weather.isNightNow()) ?? "cloud"
                     iconSize: 40
                     implicitSize: 64
                     color: Qt.alpha(Appearance.colors.colOnLayer0, 0.15)
@@ -98,7 +98,7 @@ StyledPopup {
                             color: Appearance.colors.colPrimary
                         }
                         StyledText {
-                            text: Weather.data?.sunrise ?? "07:34 AM"
+                            text: Weather.data?.sunrise ?? "—"
                             font.pixelSize: Appearance.font.pixelSize.smallest
                             color: Appearance.colors.colOnLayer0
                             opacity: 0.8
@@ -114,7 +114,7 @@ StyledPopup {
                             color: Appearance.colors.colPrimary
                         }
                         StyledText {
-                            text: Weather.data?.sunset ?? "05:21 PM"
+                            text: Weather.data?.sunset ?? "—"
                             font.pixelSize: Appearance.font.pixelSize.smallest
                             color: Appearance.colors.colOnLayer0
                             opacity: 0.8
@@ -139,32 +139,32 @@ StyledPopup {
             WeatherCard {
                 title: Translation.tr("Rain?")
                 symbol: "rainy"
-                value: Weather.data?.cr ?? "24%"
+                value: Weather.rainChance || "—"
             }
             WeatherCard {
                 title: Translation.tr("Wind")
                 symbol: "air"
-                value: `${Weather.data?.wind ?? "1.2 km/h"}`
+                value: `${Weather.data?.wind ?? "—"}`
             }
             WeatherCard {
                 title: Translation.tr("Precipitation")
                 symbol: "rainy_light"
-                value: Weather.data?.precip ?? "10%"
+                value: Weather.data?.precip ?? "—"
             }
             WeatherCard {
                 title: Translation.tr("Humidity")
                 symbol: "humidity_low"
-                value: Weather.data?.humidity ?? "65%"
+                value: Weather.data?.humidity ?? "—"
             }
             WeatherCard {
                 title: Translation.tr("Visibility")
                 symbol: "visibility"
-                value: Weather.data?.visib ?? "10 km"
+                value: Weather.data?.visib ?? "—"
             }
             WeatherCard {
                 title: Translation.tr("Pressure")
                 symbol: "readiness_score"
-                value: Weather.data?.press ?? "720 hpa"
+                value: Weather.data?.press ?? "—"
             }
         }
     }

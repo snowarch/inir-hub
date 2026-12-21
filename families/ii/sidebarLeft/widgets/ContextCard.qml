@@ -264,6 +264,7 @@ Item {
                     Layout.fillWidth: true
                     spacing: 16
 
+                    WeatherStat { icon: "rainy"; value: Weather.rainChance; visible: Weather.rainChance.length > 0; tip: Translation.tr("Rain") }
                     WeatherStat { icon: "humidity_percentage"; value: Weather.data.humidity; tip: Translation.tr("Humidity") }
                     WeatherStat { icon: "air"; value: Weather.data.wind; tip: Translation.tr("Wind") }
                     WeatherStat { 

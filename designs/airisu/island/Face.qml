@@ -207,14 +207,14 @@ Item {
         Ruby {
             visible: idle.style === "weather" && idle.hasTemp
             Layout.alignment: Qt.AlignVCenter
-            text: idle.temp
+            text: Weather.withRain(idle.temp, true)
         }
         Time { Layout.alignment: Qt.AlignVCenter }
         // After the hour, the weather as its ruby: the datum that goes with it, never louder.
         Ruby {
             visible: idle.style === "dateTime" && idle.hasTemp
             Layout.alignment: Qt.AlignVCenter
-            text: idle.temp.replace(/[CF]$/, "")
+            text: Weather.withRain(idle.temp.replace(/[CF]$/, ""), true)
         }
         PrivacyMarks { Layout.alignment: Qt.AlignVCenter; ink: root.ink }
         Item { Layout.fillWidth: true }

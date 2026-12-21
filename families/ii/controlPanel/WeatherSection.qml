@@ -24,7 +24,7 @@ PanelSurface {
     readonly property bool hideLocation: Config.options?.weather?.hideLocation ?? false
     readonly property string weatherDescription: Weather.describeWeather(Weather.data?.wCode ?? "113")
     readonly property string locationText: Weather.visibleCity
-    readonly property string secondaryText: locationText || root.weatherDescription
+    readonly property string secondaryText: Weather.withRain(locationText || root.weatherDescription)
 
     elevation: 1
     radiusOverride: islandSkin ? -1 : (inirEverywhere ? Appearance.inir.roundingNormal : Appearance.rounding.normal)

@@ -79,7 +79,7 @@ Item {
                     PrismText {
                         width: parent.width
                         horizontalAlignment: Text.AlignRight
-                        text: String(sky.reading.description ?? "")
+                        text: Weather.withRain(sky.reading.description, true)
                         font.pixelSize: PrismTheme.body
                         font.weight: Font.Medium
                     }

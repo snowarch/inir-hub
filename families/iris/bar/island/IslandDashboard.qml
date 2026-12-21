@@ -171,7 +171,7 @@ Item {
                     spacing: 2 * root.d
                     IrisText {
                         Layout.fillWidth: true
-                        text: String(Weather.data?.description ?? "")
+                        text: Weather.withRain(Weather.data?.description, true)
                         role: IrisText.Name
                         elide: Text.ElideRight
                     }

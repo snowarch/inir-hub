@@ -60,6 +60,16 @@ NihilWidgetFace {
                 size: root.figureSize(text, parent.width - weatherMark.width - root.dp(6), Math.min(root.dp(root.small ? 64 : root.large ? 90 : 60), Math.max(1, (details.y - root.dp(5)) * 0.79)))
                 color: root.foreground
             }
+            NText {
+                anchors.top: weatherMark.bottom
+                anchors.topMargin: root.dp(3)
+                anchors.right: parent.right
+                text: Weather.rainChance
+                Accessible.name: Weather.rainLabel
+                font.pixelSize: root.dp(root.large ? 16 : 12)
+                font.weight: Font.DemiBold
+                color: root.foreground
+            }
             Column {
                 id: details
                 anchors.left: parent.left
@@ -141,7 +151,7 @@ NihilWidgetFace {
                     id: day
                     required property var modelData
                     width: Math.floor((outlook.width - outlook.spacing * Math.max(0, root.forecast.length - 1)) / Math.max(1, root.forecast.length))
-                    spacing: root.dp(4)
+                    spacing: root.dp(2)
                     NText {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
@@ -154,6 +164,14 @@ NihilWidgetFace {
                         text: root.glyph(day.modelData.code, false)
                         size: root.dp(22)
                         color: root.foreground
+                    }
+                    NText {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        text: Weather.probability(day.modelData) || "—"
+                        color: root.foreground
+                        font.pixelSize: root.dp(11)
+                        font.weight: Font.DemiBold
                     }
                     NText {
                         width: parent.width

@@ -63,7 +63,7 @@ WaffleWidgetFace {
         spacing: root.dp(4)
         FaceText {
             anchors.verticalCenter: parent.verticalCenter
-            text: String(Weather.data?.temp ?? "")
+            text: Weather.withRain(Weather.data?.temp, true)
             font.pixelSize: root.dp(13)
             color: root.foregroundSecondary
         }

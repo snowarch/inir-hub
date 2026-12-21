@@ -11,8 +11,8 @@ import QtQuick.Layouts
 MouseArea {
     id: root
     property bool hovered: false
-    property bool vertical: Config.options.material.bar.vertical
-    property bool isMaterial: Config.options.material.bar.m3.cornerStyle === 3
+    property bool vertical: Config.options?.material?.bar?.vertical ?? false
+    property bool isMaterial: Config.options?.material?.bar?.m3?.cornerStyle === 3
 
     implicitWidth: vertical ? 32 : (contentLoader.item?.implicitWidth ?? 0)
     implicitHeight: vertical ? (contentLoader.item?.implicitHeight ?? 0) : Appearance.sizes.barHeight
@@ -52,7 +52,7 @@ MouseArea {
             MaterialSymbol {
                 visible: !root.isMaterial
                 fill: 0
-                text: Icons.getWeatherIcon(Weather.data.wCode) ?? "cloud"
+                text: Icons.getWeatherIcon(Weather.data.wCode, Weather.isNightNow()) ?? "cloud"
                 iconSize: Appearance.font.pixelSize.large
                 color: Appearance.colors.colOnLayer1
                 Layout.alignment: Qt.AlignVCenter
@@ -62,7 +62,7 @@ MouseArea {
                 visible: !root.isMaterial
                 font.pixelSize: Appearance.font.pixelSize.small
                 color: Appearance.colors.colOnLayer1
-                text: Weather.data?.temp ?? "--°"
+                text: Weather.withRain(Weather.data?.temp ?? "--°", true)
                 Layout.alignment: Qt.AlignVCenter
             }
 
@@ -70,7 +70,7 @@ MouseArea {
                 visible: root.isMaterial
                 font.pixelSize: Appearance.font.pixelSize.small
                 color: M3Palette.pillAccent("weatherBar", M3Palette.primary)
-                text: Weather.data?.temp ?? "--°"
+                text: Weather.withRain(Weather.data?.temp ?? "--°", true)
                 Layout.alignment: Qt.AlignVCenter
                 leftPadding: 5
             }
@@ -85,7 +85,7 @@ MouseArea {
                 MaterialSymbol {
                     anchors.centerIn: parent
                     fill: 0
-                    text: Icons.getWeatherIcon(Weather.data.wCode) ?? "cloud"
+                    text: Icons.getWeatherIcon(Weather.data.wCode, Weather.isNightNow()) ?? "cloud"
                     iconSize: Appearance.font.pixelSize.normal
                     color: M3Palette.primaryForeground
                 }
@@ -101,7 +101,7 @@ MouseArea {
             MaterialSymbol {
                 visible: !root.isMaterial
                 fill: 0
-                text: Icons.getWeatherIcon(Weather.data.wCode) ?? "cloud"
+                text: Icons.getWeatherIcon(Weather.data.wCode, Weather.isNightNow()) ?? "cloud"
                 iconSize: Appearance.font.pixelSize.large
                 color: Appearance.colors.colOnLayer1
                 Layout.alignment: Qt.AlignHCenter
@@ -111,7 +111,8 @@ MouseArea {
                 visible: !root.isMaterial
                 font.pixelSize: Appearance.font.pixelSize.small
                 color: Appearance.colors.colOnLayer1
-                text: (Weather.data?.temp ?? "--°").replace(/[CF]$/, "")
+                text: [String(Weather.data?.temp ?? "--°").replace(/[CF]$/, ""), Weather.rainChance].filter(Boolean).join("\n")
+                horizontalAlignment: Text.AlignHCenter
                 Layout.alignment: Qt.AlignHCenter
             }
 
@@ -119,7 +120,8 @@ MouseArea {
                 visible: root.isMaterial
                 font.pixelSize: Appearance.font.pixelSize.small
                 color: M3Palette.pillAccent("weatherBar", M3Palette.primary)
-                text: (Weather.data?.temp ?? "--°").replace(/[CF]$/, "")
+                text: [String(Weather.data?.temp ?? "--°").replace(/[CF]$/, ""), Weather.rainChance].filter(Boolean).join("\n")
+                horizontalAlignment: Text.AlignHCenter
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 3
             }
@@ -135,7 +137,7 @@ MouseArea {
                 MaterialSymbol {
                     anchors.centerIn: parent
                     fill: 0
-                    text: Icons.getWeatherIcon(Weather.data.wCode) ?? "cloud"
+                    text: Icons.getWeatherIcon(Weather.data.wCode, Weather.isNightNow()) ?? "cloud"
                     iconSize: Appearance.font.pixelSize.normal
                     color: M3Palette.primaryForeground
                 }

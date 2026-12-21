@@ -270,7 +270,7 @@ PillSurface {
                         font.features: { "tnum": 1 }
                     }
                     Text {
-                        text: PillWeather.labelFor(PillWeather.codeNow)
+                        text: Weather.withRain(PillWeather.labelFor(PillWeather.codeNow))
                         color: PillTheme.subtle
                         font.family: PillTheme.font
                         font.pixelSize: 11.5 * root.s
@@ -415,6 +415,14 @@ PillSurface {
                             name: PillWeather.glyphFor(dayCol.modelData.code, true)
                             color: PillTheme.subtle
                             stroke: 1.7
+                        }
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: dayCol.modelData.chance
+                            visible: text.length > 0
+                            color: PillTheme.subtle
+                            font.family: PillTheme.font
+                            font.pixelSize: 10.5 * root.s
                         }
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter

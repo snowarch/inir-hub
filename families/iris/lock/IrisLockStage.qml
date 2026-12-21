@@ -704,7 +704,7 @@ Item {
             Chip {
                 visible: Boolean(glance.entry?.weather ?? true) && glance.temperature.length > 0
                 glyph: Icons.getWeatherIcon(Weather.data?.wCode, Weather.isNightNow()) ?? "cloud"
-                figure: glance.temperature
+                figure: Weather.withRain(glance.temperature, true)
                 label: Weather.showVisibleCity ? Weather.visibleCity : ""
                 ruby: Weather.showVisibleCity && Weather.visibleCity.length > 0 ? Weather.visibleCity : Translation.tr("Weather")
             }

@@ -224,7 +224,7 @@ Item {
                         : Notifications.quietHoursActive ? Translation.tr("Quiet hours")
                         : Notifications.gameModeSuppressionActive ? Translation.tr("Game mode")
                         : Translation.locale.toString(DateTime.clock.date, "dddd d MMM")
-                            + (temp.length > 0 && !temp.startsWith("--") ? "  ·  " + temp : "")
+                            + (temp.length > 0 && !temp.startsWith("--") ? "  ·  " + Weather.withRain(temp, true) : "")
                     color: PrismTheme.ink2
                     font.pixelSize: PrismTheme.small
                 }

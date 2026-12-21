@@ -2296,7 +2296,7 @@ Item {
                 }
                 IrisText {
                     visible: root.clockStyle === "weather"
-                    text: String(Weather.data?.temp ?? "").replace(/[CF]$/, "")
+                    text: Weather.withRain(String(Weather.data?.temp ?? "").replace(/[CF]$/, ""), true)
                     role: IrisText.Meta
                     font.pixelSize: IrisStyle.typeMeta
                     font.weight: IrisStyle.weight(Font.Medium)
@@ -2600,7 +2600,7 @@ Item {
                 }
                 Tabular {
                     visible: root.clockStyle === "weather"
-                    text: String(Weather.data?.temp ?? "").replace(/[CF]$/, "")
+                    text: Weather.withRain(String(Weather.data?.temp ?? "").replace(/[CF]$/, ""), true)
                     color: IrisStyle.subtext
                     font.pixelSize: IrisStyle.typeMeta
                     font.weight: IrisStyle.weight(Font.Medium)

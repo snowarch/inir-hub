@@ -212,7 +212,7 @@ Item {
                     spacing: 0
 
                     StyledText {
-                        text: root.w?.description ?? Translation.tr("Weather")
+                        text: Weather.withRain(root.w?.description ?? Translation.tr("Weather"))
                         font.pixelSize: Appearance.font.pixelSize.small
                         font.weight: Appearance.editorialEverywhere ? Font.DemiBold : Font.Medium
                         font.letterSpacing: Appearance.editorialEverywhere ? 0.8 : 0
@@ -324,6 +324,13 @@ Item {
                             }
                             StyledText {
                                 Layout.alignment: Qt.AlignHCenter
+                                text: Weather.probability(modelData)
+                                visible: text.length > 0
+                                font.pixelSize: Appearance.font.pixelSize.smaller
+                                color: root.colSub
+                            }
+                            StyledText {
+                                Layout.alignment: Qt.AlignHCenter
                                 text: modelData.temp
                                 font.pixelSize: Appearance.font.pixelSize.small
                                 font.weight: Font.Medium
@@ -373,6 +380,13 @@ Item {
                             iconSize: 22
                             fill: 1
                             color: root.colPrimary
+                        }
+                        StyledText {
+                            Layout.preferredWidth: 34
+                            horizontalAlignment: Text.AlignRight
+                            text: Weather.probability(modelData) || "—"
+                            font.pixelSize: Appearance.font.pixelSize.smaller
+                            color: root.colText
                         }
                         StyledText {
                             Layout.preferredWidth: 34

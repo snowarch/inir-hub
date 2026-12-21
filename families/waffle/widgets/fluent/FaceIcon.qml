@@ -13,6 +13,8 @@ Item {
     implicitHeight: size
     readonly property string fluent: ({
         sun: "weather-sunny", moon: "weather-moon",
+        rain: "weather-rain", snow: "weather-snow", cloud: "weather-cloudy",
+        partly_cloudy: "weather-partly-cloudy-day",
         play_arrow: "play", pause: "pause", skip_next: "next", skip_previous: "previous",
         volume_up: "speaker", volume_off: "speaker-mute"
     })[text] ?? ""
@@ -24,6 +26,7 @@ Item {
         anchors.fill: parent
         visible: root.fluent !== ""
         icon: root.fluent
+        monochrome: true
         color: root.color
         implicitSize: root.size
     }

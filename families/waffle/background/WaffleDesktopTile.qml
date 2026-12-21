@@ -101,7 +101,7 @@ AbstractWidget {
             }
             WText {
                 Layout.fillWidth: true
-                text: root.calendar ? root.month : (root.weatherReady ? (Weather.visibleCity || Translation.tr("Weather")) : Translation.tr("Unavailable"))
+                text: root.calendar ? root.month : (root.weatherReady ? Weather.withRain(Weather.visibleCity || Translation.tr("Weather")) : Translation.tr("Unavailable"))
                 elide: Text.ElideRight
                 color: Looks.colors.subfg
                 font.pixelSize: Looks.settings.caption

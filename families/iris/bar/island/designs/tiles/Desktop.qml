@@ -123,7 +123,7 @@ GridLayout {
                     font.weight: IrisStyle.weight(Font.DemiBold)
                 }
                 IrisText {
-                    text: String(Weather.data?.description ?? "")
+                    text: Weather.withRain(Weather.data?.description, true)
                     font.pixelSize: IrisStyle.typeMeta
                     color: IrisStyle.subtext
                 }

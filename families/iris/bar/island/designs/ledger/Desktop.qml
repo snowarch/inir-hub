@@ -177,6 +177,12 @@ ColumnLayout {
                         color: IrisStyle.skyLight(text)
                     }
                     IrisText {
+                        text: Weather.probability(hour.modelData)
+                        visible: text.length > 0
+                        font.pixelSize: IrisStyle.typeMeta
+                        color: IrisStyle.textSecondary
+                    }
+                    IrisText {
                         text: String(hour.modelData.temp ?? "").replace(/[CF]$/, "")
                         font.pixelSize: IrisStyle.typeBody
                         font.family: IrisStyle.fontNumbers

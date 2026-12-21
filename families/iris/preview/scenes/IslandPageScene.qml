@@ -266,7 +266,7 @@ PreviewScene {
                             IrisText {
                                 Layout.alignment: Qt.AlignRight
                                 Layout.maximumWidth: Math.round(150 * pageRoot.d)
-                                text: String(Weather.data?.description ?? "")
+                                text: Weather.withRain(Weather.data?.description, true)
                                 color: pageRoot.banner ? IrisStyle.textStrong : IrisStyle.textSecondary
                                 font.pixelSize: Math.round((IrisStyle.typeMeta) / Math.max(1, IrisStyle.typeScale))
                                 elide: Text.ElideRight

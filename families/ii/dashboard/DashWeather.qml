@@ -89,7 +89,7 @@ DashCard {
         StyledText {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
-            text: Weather.describeWeather(Weather.data?.wCode ?? "113")
+            text: Weather.withRain(Weather.data?.description)
             font.pixelSize: Appearance.font.pixelSize.smaller
             color: root.colSubtext
             elide: Text.ElideRight
@@ -127,6 +127,13 @@ DashCard {
                     text: Icons.getWeatherIcon(modelData?.code, false) ?? "cloud"
                     iconSize: Appearance.font.pixelSize.huge
                     color: root.colAccent
+                }
+                StyledText {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: Weather.probability(modelData)
+                    visible: text.length > 0
+                    color: root.colAccent
+                    font.pixelSize: Appearance.font.pixelSize.smaller
                 }
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter

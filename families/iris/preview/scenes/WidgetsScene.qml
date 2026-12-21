@@ -192,7 +192,7 @@ PreviewScene {
             FaceFigure { face: widgetsRoot.face; text: String(Weather.data?.temp ?? "18°").replace(/°[CF]$/, "°"); size: 40 }
             Item { Layout.fillHeight: true }
             MaterialSymbol { text: widgetsRoot.sky; fill: 1; iconSize: Math.round(18 * widgetsRoot.d); color: IrisStyle.skyLight(widgetsRoot.sky) }
-            FaceText { face: widgetsRoot.face; Layout.fillWidth: true; text: IrisFaceData.capitalized(String(Weather.data?.description ?? "")); size: 12.5; weight: Font.DemiBold }
+            FaceText { face: widgetsRoot.face; Layout.fillWidth: true; text: IrisFaceData.capitalized(Weather.withRain(Weather.data?.description, true)); size: 12.5; weight: Font.DemiBold }
         }
     }
     // Prism draws every widget with faces of its own: the scene wears the real ones, each handed a stand-in of the
@@ -297,7 +297,7 @@ PreviewScene {
         timeText: Translation.locale.toString(DateTime.clock.date, "hh:mm"),
         weekday: Translation.locale.toString(DateTime.clock.date, "dddd"),
         longDate: Translation.locale.toString(DateTime.clock.date, "d MMMM"),
-        ready: true, city: String(Weather.visibleCity ?? "").split(",")[0], condition: String(Weather.data?.description ?? ""),
+        ready: true, city: String(Weather.visibleCity ?? "").split(",")[0], condition: Weather.withRain(Weather.data?.description, true),
         glyph: Icons.getWeatherIcon(Weather.data?.wCode, Weather.isNightNow()) ?? "cloud", range: "", hours: [], days: [],
         weekLow: 0, weekHigh: 1, degrees: v => String(v ?? ""),
         widget: ({ temperatureText: String(Weather.data?.temp ?? "18°") }) })

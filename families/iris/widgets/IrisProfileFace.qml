@@ -179,7 +179,7 @@ IrisWidgetFace {
                 glyph: Icons.getWeatherIcon(Weather.data?.wCode, Weather.isNightNow()) ?? "cloud"
                 tint: root.skyOf(glyph)
                 label: Translation.tr("Weather")
-                value: String(Weather.data?.temp ?? "").replace(/°[CF]$/, "°")
+                value: Weather.withRain(String(Weather.data?.temp ?? "").replace(/°[CF]$/, "°"), true)
             }
         }
         Actions { Layout.fillHeight: false; Layout.fillWidth: true }

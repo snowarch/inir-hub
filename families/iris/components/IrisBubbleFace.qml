@@ -616,7 +616,11 @@ Item {
                     FaceText {
                         visible: weatherFace.ready
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: weatherFace.degrees
+                        text: Weather.withRain(weatherFace.degrees, true)
+                        width: Math.max(1, root.width - 4 * root.d)
+                        fontSizeMode: Text.HorizontalFit
+                        minimumPixelSize: Math.round(8 * root.d)
+                        horizontalAlignment: Text.AlignHCenter
                         font.family: IrisStyle.fontNumbers
                         font.features: ({ "tnum": 1 })
                         font.pixelSize: root.figureSize
@@ -1184,7 +1188,7 @@ Item {
                         font.weight: IrisStyle.weight(Font.Medium)
                     }
                     FaceText {
-                        readonly property string figure: root.kind === "weather" ? inlineBodyItem.degrees
+                        readonly property string figure: root.kind === "weather" ? Weather.withRain(inlineBodyItem.degrees, true)
                             : root.kind === "calendar" ? String(DateTime.clock.date.getDate())
                             : root.kind === "vitals" ? Math.round(root.vitalsLoad * 100) + "%"
                             : inlineFace.count > 99 ? "99+" : inlineFace.count > 0 ? String(inlineFace.count) : ""
@@ -1215,7 +1219,7 @@ Item {
         : root.kind === "battery" ? Translation.tr("Battery")
         : root.kind === "focus" ? Translation.tr("Do Not Disturb")
         : root.kind === "tools" ? Translation.tr("Timers")
-        : root.kind === "weather" ? Translation.tr("Weather")
+        : root.kind === "weather" ? Weather.withRain(Translation.tr("Weather"))
         : root.kind === "media" ? Translation.tr("Now playing")
         : root.kind === "visualizer" ? Translation.tr("Visualizer")
         : root.kind === "sound" ? Translation.tr("Sound")

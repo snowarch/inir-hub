@@ -22,7 +22,7 @@ Singleton {
     readonly property bool isDay: Weather.sunState === "day"
 
     /** Weather.data.temp is a display string like "18°C" / "64°F". */
-    readonly property int tempNow: parseInt(Weather.data?.temp ?? "0")
+    readonly property int tempNow: Math.round(parseFloat(Weather.data?.temp ?? "0"))
     readonly property int humidity: parseInt(Weather.data?.humidity ?? "0")
 
     /**
@@ -32,6 +32,7 @@ Singleton {
      */
     readonly property var daily: (Weather.data?.forecast ?? []).map(d => ({
         day: d.dayName,
+        chance: Weather.probability(d),
         code: d.code,
         temp: Math.round(d.hiVal),
         lo: Math.round(d.loVal)

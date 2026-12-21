@@ -179,7 +179,7 @@ IrisWidgetFace {
         readonly property real nowAt: (root.now.getHours() * 60 + root.now.getMinutes()) / 1440
         readonly property string temp: {
             const value = String(Weather.data?.temp ?? "")
-            return Weather.enabled && value.length > 0 && !value.startsWith("--") ? value : ""
+            return Weather.enabled && value.length > 0 && !value.startsWith("--") ? Weather.withRain(value, true) : ""
         }
         // From the room, never from its own width: the ruler says what the time takes at a known size.
         IrisClock {

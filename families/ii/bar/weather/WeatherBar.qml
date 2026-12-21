@@ -62,7 +62,7 @@ MouseArea {
             font.pixelSize: Appearance.font.pixelSize.small
             color: Appearance.angelEverywhere ? Appearance.angel.colText
                 : Appearance.inirEverywhere ? Appearance.inir.colText : Appearance.colors.colOnLayer1
-            text: Weather.data?.temp ?? "--°"
+            text: Weather.withRain(Weather.data?.temp ?? "--°", true)
             Layout.alignment: Qt.AlignVCenter
         }
     }

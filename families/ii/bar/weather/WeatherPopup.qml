@@ -47,7 +47,7 @@ StyledPopup {
                 id: temp
                 font.pixelSize: Appearance.font.pixelSize.smaller
                 color: Appearance.colors.colOnSurfaceVariant
-                text: Weather.data.temp + " • " + Translation.tr("Feels like %1").arg(Weather.data.tempFeelsLike)
+                text: Weather.withRain(Weather.data.temp + " • " + Translation.tr("Feels like %1").arg(Weather.data.tempFeelsLike))
             }
         }
 

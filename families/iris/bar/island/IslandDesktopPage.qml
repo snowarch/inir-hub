@@ -445,7 +445,7 @@ ColumnLayout {
                 IrisText {
                     Layout.alignment: Qt.AlignRight
                     Layout.maximumWidth: 150 * IrisStyle.density
-                    text: String(Weather.data?.description ?? "")
+                    text: Weather.withRain(Weather.data?.description, true)
                     color: (page.showBanner ? IrisStyle.textStrong : IrisStyle.textSecondary)
                     font.pixelSize: IrisStyle.typeMeta
                     elide: Text.ElideRight

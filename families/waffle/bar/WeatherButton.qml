@@ -11,7 +11,7 @@ BarButton {
 
     checked: WaffleState.widgetsOpen
     contentWidth: row.implicitWidth
-    tip: Weather.showVisibleCity ? Weather.visibleCity : root.description
+    tip: Weather.withRain(Weather.visibleCity || root.description)
     onClicked: {
         Weather.getData()
         WaffleState.widgetsOpen = !WaffleState.widgetsOpen
@@ -32,7 +32,7 @@ BarButton {
             anchors.verticalCenter: parent.verticalCenter
             LText {
                 width: Math.min(implicitWidth, Lattice.s(120))
-                text: Weather.data?.temp ?? "--°"
+                text: Weather.withRain(Weather.data?.temp ?? "--°", true)
                 strong: true
                 tabular: true
             }

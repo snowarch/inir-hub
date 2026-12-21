@@ -983,7 +983,7 @@ Loader {
                 : weather.night ? IrisStyle.identity.indigo : IrisStyle.identity.blue
             ink: IrisStyle.text
             title: Weather.showVisibleCity && Weather.visibleCity ? Weather.visibleCity : Translation.tr("Weather")
-            detail: !weather.open && weather.hasData ? Weather.data.temp : ""
+            detail: !weather.open && weather.hasData ? Weather.withRain(Weather.data.temp, true) : ""
             actions: IrisIconButton {
                 materialIcon: "refresh"
                 enabled: Weather.enabled && !Weather.hasRunningRequests()
@@ -1017,7 +1017,7 @@ Loader {
                     spacing: Math.round(2 * root.d)
                     IrisText {
                         Layout.fillWidth: true
-                        text: Weather.data.description
+                        text: Weather.withRain(Weather.data.description)
                         color: IrisStyle.textSecondary
                         font.pixelSize: IrisStyle.typeHeadline
                         wrapMode: Text.WordWrap
@@ -1078,6 +1078,13 @@ Loader {
                                 text: hour.glyph
                                 iconSize: IrisStyle.typeTitle
                                 color: IrisStyle.skyLight(hour.glyph)
+                            }
+                            IrisText {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: Weather.probability(hour.modelData)
+                                visible: text.length > 0
+                                color: IrisStyle.textSecondary
+                                font.pixelSize: IrisStyle.typeFootnote
                             }
                             IrisNumber {
                                 anchors.horizontalCenter: parent.horizontalCenter

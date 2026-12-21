@@ -281,6 +281,7 @@ WBarAttachedPanelContent {
                         WeatherStat { statLabel: Translation.tr("UV"); statValue: String(Weather.data.uv); visible: String(Weather.data.uv) !== "0" && String(Weather.data.uv) !== "" }
                         WeatherStat { statLabel: Translation.tr("Pressure"); statValue: Weather.data.press }
                         WeatherStat { statLabel: Translation.tr("Visibility"); statValue: Weather.data.visib }
+                        WeatherStat { statLabel: Translation.tr("Rain"); statValue: Weather.rainChance; visible: Weather.rainChance.length > 0 }
                         WeatherStat { statLabel: Translation.tr("Precip"); statValue: Weather.data.precip }
                         WeatherStat { statLabel: Translation.tr("Sunrise"); statValue: Weather.data.sunrise }
                         WeatherStat { statLabel: Translation.tr("Sunset"); statValue: Weather.data.sunset }
@@ -311,6 +312,13 @@ WBarAttachedPanelContent {
                                     text: modelData.dayName
                                     font.pixelSize: Looks.font.pixelSize.small
                                     color: index === 0 ? Looks.colors.fg : Looks.colors.fg1
+                                }
+                                WText {
+                                    Layout.preferredWidth: Looks.dp(38)
+                                    horizontalAlignment: Text.AlignRight
+                                    text: Weather.probability(modelData) || "—"
+                                    font.pixelSize: Looks.font.pixelSize.small
+                                    color: Looks.colors.fg
                                 }
                                 WText {
                                     Layout.preferredWidth: Looks.dp(34)

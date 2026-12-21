@@ -597,7 +597,7 @@ MouseArea {
                         spacing: 0
                         
                         Text {
-                            text: Weather.data?.temp ?? ""
+                            text: Weather.withRain(Weather.data?.temp, true)
                             font.pixelSize: 24 * Looks.fontScale
                             font.weight: Looks.font.weight.thin
                             font.family: Looks.font.family.ui

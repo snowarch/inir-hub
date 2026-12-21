@@ -35,7 +35,7 @@ Scope {
         && String(Weather.data?.temp ?? "") !== ""
     readonly property string detail: [
         root.showDate ? Translation.locale.toString(new Date(), "dddd d MMMM") : "",
-        root.showWeather ? String(Weather.data.temp) + "  " + Weather.describeWeather(Weather.data?.wCode, Weather.isNightNow()) : ""
+        root.showWeather ? Weather.withRain(Weather.data.temp, true) + "  " + Weather.describeWeather(Weather.data?.wCode, Weather.isNightNow()) : ""
     ].filter(part => part.length > 0).join("   ·   ")
 
     function finish(): void {
