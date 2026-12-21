@@ -2013,7 +2013,7 @@
   "Searching networks…": "מחפש רשתות...",
   "Secondary accents, surfaces, borders and status colors": "מבטאים משניים, משטחים, גבולות וצבעי סטטוס",
   "Selected zone: %1": "אזור נבחר: %1",
-  "Set a city name or coordinates for precise location. Leave empty to auto-detect from IP. Weather from wttr.in with Open-Meteo fallback; air quality from Open-Meteo.": "הזינו שם עיר או קואורדינטות למיקום מדויק. השאירו ריק לזיהוי אוטומטי לפי IP. מזג האוויר מגיע מ-wttr.in עם Open-Meteo כגיבוי; איכות האוויר מגיעה מ-Open-Meteo.",
+  "Set a city name or coordinates for precise location. Leave empty to auto-detect from IP. Weather from Open-Meteo with wttr.in fallback; air quality from Open-Meteo.": "הזינו שם עיר או קואורדינטות למיקום מדויק. השאירו ריק לזיהוי אוטומטי לפי IP. מזג האוויר מגיע מ-Open-Meteo עם wttr.in כגיבוי; איכות האוויר מגיעה מ-Open-Meteo.",
   "She runs across the desktop, bonks widgets and rattles the bar": "היא רצה על שולחן העבודה, נותנת מכה קטנה לווידג׳טים ומרעידה את הסרגל",
   "Shell configuration changes show a typed preview and require approval. Search appears only when the selected provider supports it.": "שינויים בתצורת ה-shell מציגים תצוגה מקדימה עם טיפוס מוגדר ודורשים אישור. חיפוש מופיע רק כשהספק שנבחר תומך בו.",
   "Shell update": "עדכון shell",

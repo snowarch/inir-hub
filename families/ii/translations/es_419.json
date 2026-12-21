@@ -2014,7 +2014,7 @@
   "Searching networks…": "Buscando redes…",
   "Secondary accents, surfaces, borders and status colors": "Acentos secundarios, superficies, bordes y colores de estado",
   "Selected zone: %1": "Zona seleccionada: %1",
-  "Set a city name or coordinates for precise location. Leave empty to auto-detect from IP. Weather from wttr.in with Open-Meteo fallback; air quality from Open-Meteo.": "Ingresa una ciudad o coordenadas para usar una ubicación precisa. Déjalo vacío para detectarla por IP. El clima usa wttr.in con Open-Meteo como respaldo; la calidad del aire usa Open-Meteo.",
+  "Set a city name or coordinates for precise location. Leave empty to auto-detect from IP. Weather from Open-Meteo with wttr.in fallback; air quality from Open-Meteo.": "Ingresa una ciudad o coordenadas para usar una ubicación precisa. Déjalo vacío para detectarla por IP. El clima usa Open-Meteo con wttr.in como respaldo; la calidad del aire usa Open-Meteo.",
   "She runs across the desktop, bonks widgets and rattles the bar": "Corre por el escritorio, golpea widgets y sacude la barra",
   "Shell configuration changes show a typed preview and require approval. Search appears only when the selected provider supports it.": "Los cambios de configuración muestran una vista previa detallada y requieren aprobación. La búsqueda sólo aparece cuando el proveedor seleccionado la admite.",
   "Shell update": "Actualización de la shell",

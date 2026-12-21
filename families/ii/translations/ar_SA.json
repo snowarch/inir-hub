@@ -2013,7 +2013,7 @@
   "Searching networks…": "جارٍ البحث عن الشبكات…",
   "Secondary accents, surfaces, borders and status colors": "ألوان ثانوية للتمييز والأسطح والحدود والحالة",
   "Selected zone: %1": "المنطقة المحددة: %1",
-  "Set a city name or coordinates for precise location. Leave empty to auto-detect from IP. Weather from wttr.in with Open-Meteo fallback; air quality from Open-Meteo.": "حدّد اسم مدينة أو إحداثيات لموقع دقيق. اتركه فارغًا للكشف التلقائي من IP. الطقس من wttr.in مع Open-Meteo كخيار احتياطي؛ جودة الهواء من Open-Meteo.",
+  "Set a city name or coordinates for precise location. Leave empty to auto-detect from IP. Weather from Open-Meteo with wttr.in fallback; air quality from Open-Meteo.": "حدّد اسم مدينة أو إحداثيات لموقع دقيق. اتركه فارغًا للكشف التلقائي من IP. الطقس من Open-Meteo مع wttr.in كخيار احتياطي؛ جودة الهواء من Open-Meteo.",
   "She runs across the desktop, bonks widgets and rattles the bar": "تجري عبر سطح المكتب، تصطدم بالودجات وتهزّ الشريط",
   "Shell configuration changes show a typed preview and require approval. Search appears only when the selected provider supports it.": "تغييرات إعداد shell تعرض معاينة مُصنَّفة وتحتاج موافقة. لا يظهر البحث إلا إذا كان المزوّد المختار يدعمه.",
   "Shell update": "تحديث الواجهة",

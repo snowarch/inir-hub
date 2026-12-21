@@ -2013,7 +2013,7 @@
   "Searching networks…": "Mencari jaringan…",
   "Secondary accents, surfaces, borders and status colors": "Aksen sekunder, permukaan, batas, dan warna status",
   "Selected zone: %1": "Zona terpilih: %1",
-  "Set a city name or coordinates for precise location. Leave empty to auto-detect from IP. Weather from wttr.in with Open-Meteo fallback; air quality from Open-Meteo.": "Tetapkan nama kota atau koordinat untuk lokasi yang tepat. Biarkan kosong untuk deteksi otomatis dari IP. Cuaca dari wttr.in dengan cadangan Open-Meteo; kualitas udara dari Open-Meteo.",
+  "Set a city name or coordinates for precise location. Leave empty to auto-detect from IP. Weather from Open-Meteo with wttr.in fallback; air quality from Open-Meteo.": "Tetapkan nama kota atau koordinat untuk lokasi yang tepat. Biarkan kosong untuk deteksi otomatis dari IP. Cuaca dari Open-Meteo dengan cadangan wttr.in; kualitas udara dari Open-Meteo.",
   "She runs across the desktop, bonks widgets and rattles the bar": "Dia berlari melintasi desktop, menabrak widget, dan mengguncang bilah",
   "Shell configuration changes show a typed preview and require approval. Search appears only when the selected provider supports it.": "Perubahan konfigurasi shell menampilkan pratinjau yang diketik dan memerlukan persetujuan. Pencarian hanya muncul jika penyedia yang dipilih mendukungnya.",
   "Shell update": "Pembaruan shell",

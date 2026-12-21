@@ -2013,7 +2013,7 @@
   "Searching networks…": "नेटवर्क खोजें...",
   "Secondary accents, surfaces, borders and status colors": "माध्यमिक एक्सेंट, सतह, बॉर्डर और स्थिति रंग",
   "Selected zone: %1": "चयनित क्षेत्र: %1",
-  "Set a city name or coordinates for precise location. Leave empty to auto-detect from IP. Weather from wttr.in with Open-Meteo fallback; air quality from Open-Meteo.": "सटीक स्थान के लिए शहर का नाम या coordinates दर्ज करें। IP से स्वतः पहचान के लिए खाली छोड़ें। मौसम wttr.in से मिलता है, Open-Meteo fallback है; वायु गुणवत्ता Open-Meteo से मिलती है।",
+  "Set a city name or coordinates for precise location. Leave empty to auto-detect from IP. Weather from Open-Meteo with wttr.in fallback; air quality from Open-Meteo.": "सटीक स्थान के लिए शहर का नाम या coordinates दर्ज करें। IP से स्वतः पहचान के लिए खाली छोड़ें। मौसम Open-Meteo से मिलता है, wttr.in fallback है; वायु गुणवत्ता Open-Meteo से मिलती है।",
   "She runs across the desktop, bonks widgets and rattles the bar": "वह desktop पर दौड़ती है, widgets को हल्का धक्का देती है और bar हिला देती है",
   "Shell configuration changes show a typed preview and require approval. Search appears only when the selected provider supports it.": "Shell configuration के बदलाव typed preview दिखाते हैं और मंज़ूरी माँगते हैं। Search केवल तब दिखती है जब चुना गया provider उसे support करता हो।",
   "Shell update": "shell अपडेट",

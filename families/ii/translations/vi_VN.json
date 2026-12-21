@@ -2013,7 +2013,7 @@
   "Searching networks…": "Đang tìm kiếm mạng…",
   "Secondary accents, surfaces, borders and status colors": "Dấu phụ, bề mặt, đường viền và màu trạng thái",
   "Selected zone: %1": "Vùng đã chọn: %1",
-  "Set a city name or coordinates for precise location. Leave empty to auto-detect from IP. Weather from wttr.in with Open-Meteo fallback; air quality from Open-Meteo.": "Nhập tên thành phố hoặc tọa độ để có vị trí chính xác. Để trống để tự nhận diện theo IP. Dữ liệu thời tiết từ wttr.in, dự phòng Open-Meteo; chất lượng không khí từ Open-Meteo.",
+  "Set a city name or coordinates for precise location. Leave empty to auto-detect from IP. Weather from Open-Meteo with wttr.in fallback; air quality from Open-Meteo.": "Nhập tên thành phố hoặc tọa độ để có vị trí chính xác. Để trống để tự nhận diện theo IP. Dữ liệu thời tiết từ Open-Meteo, dự phòng wttr.in; chất lượng không khí từ Open-Meteo.",
   "She runs across the desktop, bonks widgets and rattles the bar": "Cô ấy chạy ngang desktop, huých nhẹ widget và làm rung thanh",
   "Shell configuration changes show a typed preview and require approval. Search appears only when the selected provider supports it.": "Thay đổi cấu hình shell hiển thị bản xem trước có kiểu dữ liệu và cần phê duyệt. Tìm kiếm chỉ xuất hiện khi nhà cung cấp đã chọn hỗ trợ.",
   "Shell update": "Cập nhật Shell",

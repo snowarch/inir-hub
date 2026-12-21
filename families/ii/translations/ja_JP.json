@@ -2013,7 +2013,7 @@
   "Searching networks…": "ネットワークを検索中…",
   "Secondary accents, surfaces, borders and status colors": "補助のアクセント、面、境界線、状態の色",
   "Selected zone: %1": "選択中のゾーン: %1",
-  "Set a city name or coordinates for precise location. Leave empty to auto-detect from IP. Weather from wttr.in with Open-Meteo fallback; air quality from Open-Meteo.": "正確な位置のために都市名か座標を入れてください。空欄なら IP から推定します。天気は wttr.in（予備は Open-Meteo）、大気質は Open-Meteo から取得します。",
+  "Set a city name or coordinates for precise location. Leave empty to auto-detect from IP. Weather from Open-Meteo with wttr.in fallback; air quality from Open-Meteo.": "正確な位置のために都市名か座標を入れてください。空欄なら IP から推定します。天気は Open-Meteo（予備は wttr.in）、大気質は Open-Meteo から取得します。",
   "She runs across the desktop, bonks widgets and rattles the bar": "デスクトップを走り抜け、ウィジェットを小突き、バーを揺らします",
   "Shell configuration changes show a typed preview and require approval. Search appears only when the selected provider supports it.": "シェル設定の変更は、型のついたプレビューを表示し、承認を必要とします。検索は、選んだプロバイダーが対応しているときだけ現れます。",
   "Shell update": "シェルの更新",

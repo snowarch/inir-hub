@@ -2013,7 +2013,7 @@
   "Searching networks…": "Network-it ujarneqarput…",
   "Secondary accents, surfaces, borders and status colors": "Secondary accents, surfaces, borders aamma status colors",
   "Selected zone: %1": "Zone toqqagaq: %1",
-  "Set a city name or coordinates for precise location. Leave empty to auto-detect from IP. Weather from wttr.in with Open-Meteo fallback; air quality from Open-Meteo.": "Precise location-imut city name imaluunniit coordinates inissiguk. IP-mit auto-detect-imut empty-itut qimallugu. Weather wttr.in-mit Open-Meteo fallback-ilik; air quality Open-Meteo-mit.",
+  "Set a city name or coordinates for precise location. Leave empty to auto-detect from IP. Weather from Open-Meteo with wttr.in fallback; air quality from Open-Meteo.": "Precise location-imut city name imaluunniit coordinates inissiguk. IP-mit auto-detect-imut empty-itut qimallugu. Weather Open-Meteo-mit wttr.in fallback-ilik; air quality Open-Meteo-mit.",
   "She runs across the desktop, bonks widgets and rattles the bar": "Desktop aqqusaarlugu arpappoq, widget-it aporlugit bar-ilu aalatittarlugu",
   "Shell configuration changes show a typed preview and require approval. Search appears only when the selected provider supports it.": "Shell configuration allannguutit typed preview takutissavaat approval-ilu piumasaralugu. Search provider toqqagaq support-erpat kisimi saqqummertarpoq.",
   "Shell update": "Shell update-guk",

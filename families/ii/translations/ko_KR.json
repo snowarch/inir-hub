@@ -2013,7 +2013,7 @@
   "Searching networks…": "네트워크 검색 중…",
   "Secondary accents, surfaces, borders and status colors": "보조 액센트, 표면, 테두리 및 상태 색상",
   "Selected zone: %1": "선택 영역: %1",
-  "Set a city name or coordinates for precise location. Leave empty to auto-detect from IP. Weather from wttr.in with Open-Meteo fallback; air quality from Open-Meteo.": "정확한 위치를 위해 도시 이름이나 좌표를 입력하세요. 비워 두면 IP로 자동 감지합니다. 날씨는 wttr.in에서 가져오고 Open-Meteo를 예비로 사용하며, 대기질은 Open-Meteo에서 가져옵니다.",
+  "Set a city name or coordinates for precise location. Leave empty to auto-detect from IP. Weather from Open-Meteo with wttr.in fallback; air quality from Open-Meteo.": "정확한 위치를 위해 도시 이름이나 좌표를 입력하세요. 비워 두면 IP로 자동 감지합니다. 날씨는 Open-Meteo에서 가져오고 wttr.in을 예비로 사용하며, 대기질은 Open-Meteo에서 가져옵니다.",
   "She runs across the desktop, bonks widgets and rattles the bar": "데스크톱을 가로질러 달리며 위젯을 툭 치고 바를 흔듭니다",
   "Shell configuration changes show a typed preview and require approval. Search appears only when the selected provider supports it.": "셸 설정 변경은 타입이 지정된 미리보기를 보여 주며 승인이 필요합니다. 검색은 선택한 제공자가 지원할 때만 표시됩니다.",
   "Shell update": "셸 업데이트",
