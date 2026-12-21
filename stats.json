@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-20T19:37:36Z",
+ "generated": "2026-12-21T00:46:27Z",
  "items": {
   "afterglyph": {
    "downloads": 237,
@@ -68,8 +68,8 @@
    }
   },
   "ii": {
-   "downloads": 7926,
-   "installs": 2806,
+   "downloads": 7965,
+   "installs": 2816,
    "up": 10,
    "down": 0
   },
@@ -80,13 +80,13 @@
    "down": 0
   },
   "inir-docker": {
-   "downloads": 256,
+   "downloads": 257,
    "installs": 178,
    "up": 3,
    "down": 0
   },
   "inircalendar": {
-   "downloads": 142,
+   "downloads": 144,
    "installs": 52,
    "up": 3,
    "down": 0,
@@ -95,7 +95,7 @@
    }
   },
   "inircam": {
-   "downloads": 2813,
+   "downloads": 2814,
    "installs": 895,
    "up": 6,
    "down": 0
@@ -132,8 +132,8 @@
    "down": 0
   },
   "iris": {
-   "downloads": 7953,
-   "installs": 2766,
+   "downloads": 7991,
+   "installs": 2776,
    "up": 21,
    "down": 0,
    "reactions": {
@@ -164,8 +164,8 @@
    "down": 0
   },
   "nihil": {
-   "downloads": 4776,
-   "installs": 1427,
+   "downloads": 4814,
+   "installs": 1437,
    "up": 2,
    "down": 0,
    "reactions": {
@@ -189,7 +189,7 @@
    "down": 0
   },
   "prism": {
-   "downloads": 2777,
+   "downloads": 2779,
    "installs": 1223,
    "up": 4,
    "down": 0
@@ -249,8 +249,8 @@
    "down": 0
   },
   "waffle": {
-   "downloads": 7662,
-   "installs": 2701,
+   "downloads": 7700,
+   "installs": 2711,
    "up": 3,
    "down": 0
   },
