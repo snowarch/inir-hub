@@ -482,7 +482,7 @@
   "Edit Mode": "編集モード",
   "Edit mode": "編集モード",
   "Edit on desktop": "デスクトップで編集する",
-  "Edit quick toggles": "クイックトグルを編集する",
+  "Edit quick toggles": "クイック設定を編集",
   "Editor": "編集者",
   "Elapsed:": "経過:",
   "Element appearance": "要素の外観",
@@ -735,7 +735,7 @@
   "Keyboard layout switch": "キーボードレイアウトスイッチ",
   "Keyboard shortcuts reference overlay": "キーボード ショートカット リファレンス オーバーレイ",
   "Keyring unlock": "キーリングのロック解除",
-  "LMB to enable/disable\nRMB to toggle size\nScroll to swap position": "LMB で有効/無効にする\nRMBでサイズを切り替えます\nスクロールして位置を入れ替えます",
+  "LMB to enable/disable\nRMB to toggle size\nScroll to swap position": "左クリックで有効・無効を切り替え\n右クリックでサイズを変更\nスクロールで位置を変更",
   "Laps:": "ラップ:",
   "Large language models": "大規模言語モデル",
   "Large radius": "大きな半径",
@@ -3167,6 +3167,6 @@
   "Add to %1": "%1 に追加",
   "Already bound to: %1": "割り当て済み：%1",
   "Removed: %1": "削除しました：%1",
-  "Invalid JSON format: %1": "無効な JSON 形式: %1",
-  "Saved: %1": "保存されました：%1"
+  "Invalid JSON format: %1": "無効な JSON 形式：%1",
+  "Saved: %1": "保存しました：%1"
 }
