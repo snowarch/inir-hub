@@ -48,6 +48,10 @@ pause of two seconds or more shows three breathing dots. Scroll to read ahead or
 the lyrics return to the line being sung. Click a line to play the song from there. No lyrics for a song? The bars
 come back by themselves.
 
+Slowed and sped up songs sing along too, on Spotify, YouTube or Apple Music. When a song's title (or album) says
+"slowed", "sped up", nightcore or daycore, Rest Mode+ finds the original's lyrics on [LRCLIB](https://lrclib.net) and
+plays them at the song's speed: a slowed copy that lasts 4:22 of a 3:30 song runs at 0.8×, and so do its lyrics.
+
 ![Lyrics in the middle of the screen, the current line filling in](shots/lyrics.webp)
 
 ### A calm clock without music
@@ -80,6 +84,8 @@ come back by themselves.
 
 - Lyrics may still show on instrumental versions of songs.
 - Lyrics may not sync exactly: the swelling can be a word or two ahead of or behind the singer.
+- On a slowed or sped up song the lyrics can drift a second or two by the end when the upload adds or cuts a part
+  (a long reverb tail, a shorter intro).
 
 ## It does not open?
 

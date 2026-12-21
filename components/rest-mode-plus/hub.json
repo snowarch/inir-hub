@@ -1,7 +1,10 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.1.3",
+    "version": "1.2.0",
     "changes": {
+        "1.2.0": [
+            "Lyrics for slowed and sped up songs (on Spotify, YouTube or Apple Music), at the speed the song plays"
+        ],
         "1.1.3": [
             "Songs playing in a browser (YouTube with lyrics, YouTube Music, Spotify, Apple Music) open the rest screen again"
         ],
@@ -29,8 +32,12 @@
         "screensaver",
         "idle"
     ],
-    "permissions": [],
-    "hosts": [],
+    "permissions": [
+        "network"
+    ],
+    "hosts": [
+        "lrclib.net"
+    ],
     "minInir": "3.1.0",
     "provides": "modules/rest-mode-plus",
     "preview": "preview.webp"
