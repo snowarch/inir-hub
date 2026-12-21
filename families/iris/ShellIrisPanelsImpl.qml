@@ -73,10 +73,9 @@ Item {
             if (open) {
                 closeGrace.stop()
                 resident = true
-            } else if (!loader.active) {
-                closeGrace.stop()
-                resident = false
             } else {
+                // Also while a background load is still pending: dropping `resident` then and reopening started a
+                // second load, and the first finished into a window nobody held, shown with every later open.
                 closeGrace.restart()
             }
         }
