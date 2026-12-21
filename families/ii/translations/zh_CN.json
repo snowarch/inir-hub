@@ -80,7 +80,6 @@
   "Allow NSFW content (requires Wallhaven API key)": "允许 NSFW 内容（需要 Wallhaven API 密钥）",
   "Allow opening sidebars by interacting with screen corners": "允许通过与屏幕角落交互来打开侧边栏",
   "Allows you to open sidebars by clicking or hovering screen corners regardless of bar position": "无论条栏位置如何，都允许通过点击或悬停屏幕角落打开侧边栏",
-  "Already bound to:": "已经绑定到：",
   "Also unlock keyring": "同时解锁密钥环",
   "Alt+Tab preset": "Alt+Tab 预设",
   "Alt-Tab Switcher": "Alt-Tab 切换器",
@@ -3163,5 +3162,11 @@
   "Moving photographic crops carry the new image across the screen.": "移动的照片裁切框将新图像带过屏幕。",
   "A subtle fluid distortion blends both wallpapers.": "轻微的流体变形将两张壁纸融合。",
   "The picker lists only these. Live ones are videos.": "选择器只列出这些。标为动态的是视频。",
-  "Movable": "可移动"
+  "Movable": "可移动",
+  "%1 to full": "距充满还需 %1",
+  "Add to %1": "添加到%1",
+  "Already bound to: %1": "已绑定到：%1",
+  "Removed: %1": "已移除：%1",
+  "Invalid JSON format: %1": "JSON 格式无效：%1",
+  "Saved: %1": "已保存：%1"
 }

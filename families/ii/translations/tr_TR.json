@@ -80,7 +80,6 @@
   "Allow NSFW content (requires Wallhaven API key)": "NSFW içeriğine izin ver (Wallhaven API anahtarı gerektirir)",
   "Allow opening sidebars by interacting with screen corners": "Ekran köşeleriyle etkileşime girerek kenar çubuklarını açmaya izin ver",
   "Allows you to open sidebars by clicking or hovering screen corners regardless of bar position": "Çubuk konumundan bağımsız olarak ekran köşelerine tıklayarak veya üzerine gelerek kenar çubuklarını açmanıza olanak tanır",
-  "Already bound to:": "Zaten şuna bağlı:",
   "Also unlock keyring": "Anahtarlığı da kilidini aç",
   "Alt+Tab preset": "Alt+Tab ön ayarı",
   "Alt-Tab Switcher": "Alt-Tab Değiştirici",
@@ -3163,5 +3162,11 @@
   "Moving photographic crops carry the new image across the screen.": "Hareketli fotoğraf kadrajları yeni görüntüyü ekran boyunca taşır.",
   "A subtle fluid distortion blends both wallpapers.": "Hafif akışkan bir bozulma iki duvar kâğıdını harmanlar.",
   "Movable": "Taşınabilir",
-  "The picker lists only these. Live ones are videos.": "Seçicide yalnızca bunlar listelenir. Canlı olanlar videodur."
+  "The picker lists only these. Live ones are videos.": "Seçicide yalnızca bunlar listelenir. Canlı olanlar videodur.",
+  "%1 to full": "Tam doluma %1 kaldı",
+  "Add to %1": "%1 bölümüne ekle",
+  "Already bound to: %1": "Zaten atanmış: %1",
+  "Removed: %1": "Kaldırıldı: %1",
+  "Invalid JSON format: %1": "Geçersiz JSON biçimi: %1",
+  "Saved: %1": "Kaydedildi: %1"
 }

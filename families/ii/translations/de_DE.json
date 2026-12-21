@@ -80,7 +80,6 @@
   "Allow NSFW content (requires Wallhaven API key)": "NSFW-Inhalte zulassen (Wallhaven-API-Schlüssel erforderlich)",
   "Allow opening sidebars by interacting with screen corners": "Ermögliche das Öffnen von Seitenleisten durch Interaktion mit Bildschirmecken",
   "Allows you to open sidebars by clicking or hovering screen corners regardless of bar position": "Ermöglicht dir das Öffnen von Seitenleisten durch Klicken oder Bewegen der Maus über Bildschirmecken unabhängig von der Position der Leiste",
-  "Already bound to:": "Bereits gebunden an:",
   "Also unlock keyring": "Schlüsselbund auch entsperren",
   "Alt+Tab preset": "Alt+Tab-Voreinstellung",
   "Alt-Tab Switcher": "Alt-Tab-Umschalter",
@@ -3163,5 +3162,11 @@
   "Moving photographic crops carry the new image across the screen.": "Bewegte Fotoausschnitte tragen das neue Bild über den Bildschirm.",
   "A subtle fluid distortion blends both wallpapers.": "Eine dezente fließende Verzerrung verbindet beide Hintergrundbilder.",
   "Movable": "Verschiebbar",
-  "The picker lists only these. Live ones are videos.": "Nur diese erscheinen in der Auswahl. Animierte Hintergründe sind Videos."
+  "The picker lists only these. Live ones are videos.": "Nur diese erscheinen in der Auswahl. Animierte Hintergründe sind Videos.",
+  "%1 to full": "Noch %1 bis zur vollen Ladung",
+  "Add to %1": "Zu %1 hinzufügen",
+  "Already bound to: %1": "Bereits zugewiesen an: %1",
+  "Removed: %1": "Entfernt: %1",
+  "Invalid JSON format: %1": "Ungültiges JSON-Format: %1",
+  "Saved: %1": "Gespeichert: %1"
 }

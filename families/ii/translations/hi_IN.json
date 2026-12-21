@@ -80,7 +80,6 @@
   "Allow NSFW content (requires Wallhaven API key)": "NSFW सामग्री की अनुमति दें (Wallhaven API कुंजी की आवश्यकता है)",
   "Allow opening sidebars by interacting with screen corners": "स्क्रीन के कोनों के साथ इंटरैक्ट करके साइडबार खोलने की अनुमति दें",
   "Allows you to open sidebars by clicking or hovering screen corners regardless of bar position": "आपको बार की स्थिति की परवाह किए बिना स्क्रीन के कोनों पर क्लिक या होवर करके साइडबार खोलने की अनुमति देता है",
-  "Already bound to:": "पहले से ही बाध्य:",
   "Also unlock keyring": "साथ ही कीरिंग भी अनलॉक करें",
   "Alt+Tab preset": "Alt+Tab प्रीसेट",
   "Alt-Tab Switcher": "ऑल्ट-टैब स्विचर",
@@ -3163,5 +3162,11 @@
   "Moving photographic crops carry the new image across the screen.": "चलते फ़ोटो फ़्रेम नई तस्वीर को स्क्रीन पर लाते हैं।",
   "A subtle fluid distortion blends both wallpapers.": "हल्का तरल विरूपण दोनों वॉलपेपर को मिलाता है।",
   "Movable": "स्थानांतरित करने योग्य",
-  "The picker lists only these. Live ones are videos.": "चयनकर्ता केवल इन्हें दिखाता है। लाइव वॉलपेपर वीडियो हैं।"
+  "The picker lists only these. Live ones are videos.": "चयनकर्ता केवल इन्हें दिखाता है। लाइव वॉलपेपर वीडियो हैं।",
+  "%1 to full": "पूरा चार्ज होने में %1",
+  "Add to %1": "%1 में जोड़ें",
+  "Already bound to: %1": "पहले से असाइन किया गया है: %1",
+  "Removed: %1": "हटाया गया: %1",
+  "Invalid JSON format: %1": "अमान्य JSON प्रारूप: %1",
+  "Saved: %1": "सहेजा गया: %1"
 }

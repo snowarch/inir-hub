@@ -80,7 +80,6 @@
   "Allow NSFW content (requires Wallhaven API key)": "אפשר תוכן NSFW (דורש מפתח API של Wallhaven)",
   "Allow opening sidebars by interacting with screen corners": "אפשר לפתוח סרגלי צד על ידי אינטראקציה עם פינות המסך",
   "Allows you to open sidebars by clicking or hovering screen corners regardless of bar position": "מאפשר לפתוח סרגלים צדדיים בלחיצה או מעבר עכבר על פינות המסך ללא קשר למיקום הסרגל",
-  "Already bound to:": "כבר קשור ל:",
   "Also unlock keyring": "פתח גם את שרשרת המפתחות (keyring)",
   "Alt+Tab preset": "Alt+Tab מוגדר מראש",
   "Alt-Tab Switcher": "מחליף Alt-Tab",
@@ -3163,5 +3162,11 @@
   "Moving photographic crops carry the new image across the screen.": "חיתוכי תמונה נעים מעבירים את התמונה החדשה על פני המסך.",
   "A subtle fluid distortion blends both wallpapers.": "עיוות זורם ועדין ממזג את שני הטפטים.",
   "Movable": "ניתן להזזה",
-  "The picker lists only these. Live ones are videos.": "רק אלה מוצגים בבורר. רקעים מונפשים הם סרטונים."
+  "The picker lists only these. Live ones are videos.": "רק אלה מוצגים בבורר. רקעים מונפשים הם סרטונים.",
+  "%1 to full": "%1 עד לטעינה מלאה",
+  "Add to %1": "הוספה ל־%1",
+  "Already bound to: %1": "כבר משויך ל־%1",
+  "Removed: %1": "הוסר: %1",
+  "Invalid JSON format: %1": "פורמט JSON לא חוקי: %1",
+  "Saved: %1": "נשמר: %1"
 }

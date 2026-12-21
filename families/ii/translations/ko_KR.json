@@ -80,7 +80,6 @@
   "Allow NSFW content (requires Wallhaven API key)": "NSFW 콘텐츠 허용(Wallhaven API 키 필요)",
   "Allow opening sidebars by interacting with screen corners": "화면 모서리와 상호작용하여 사이드바 열기 허용",
   "Allows you to open sidebars by clicking or hovering screen corners regardless of bar position": "막대 위치에 관계없이 화면 모서리를 클릭하거나 마우스를 올려 사이드바를 열 수 있습니다.",
-  "Already bound to:": "이미 다음 항목에 바인딩되어 있습니다.",
   "Also unlock keyring": "열쇠고리도 잠금 해제하세요",
   "Alt+Tab preset": "Alt+Tab 사전 설정",
   "Alt-Tab Switcher": "Alt-Tab 전환기",
@@ -3163,5 +3162,11 @@
   "Moving photographic crops carry the new image across the screen.": "움직이는 사진 프레임이 새 이미지를 화면에 펼칩니다.",
   "A subtle fluid distortion blends both wallpapers.": "미세한 유체 왜곡으로 두 배경 화면을 섞습니다.",
   "Movable": "이동 가능",
-  "The picker lists only these. Live ones are videos.": "선택기에는 이 항목만 표시됩니다. 라이브 배경 화면은 동영상입니다."
+  "The picker lists only these. Live ones are videos.": "선택기에는 이 항목만 표시됩니다. 라이브 배경 화면은 동영상입니다.",
+  "%1 to full": "완충까지 %1",
+  "Add to %1": "%1에 추가",
+  "Already bound to: %1": "이미 할당됨: %1",
+  "Removed: %1": "삭제됨: %1",
+  "Invalid JSON format: %1": "잘못된 JSON 형식: %1",
+  "Saved: %1": "저장됨: %1"
 }

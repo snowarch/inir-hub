@@ -234,7 +234,7 @@ Inline w/ backslash and round brackets \\(e^{i\\pi} + 1 = 0\\)
             if (commandObj) {
                 commandObj.execute(args);
             } else {
-                Ai.addMessage(Translation.tr("Unknown command: ") + command, Ai.interfaceRole);
+                Ai.addMessage(Translation.tr("Unknown command: %1").arg(command), Ai.interfaceRole);
             }
         } else {
             const sent = Ai.sendUserMessage(inputText)

@@ -1811,7 +1811,7 @@ ColumnLayout {
             applyToShell()
             return true
         } catch (e) {
-            importDialog.importError = Translation.tr("Invalid JSON format: ") + e.message
+            importDialog.importError = Translation.tr("Invalid JSON format: %1").arg(e.message)
             return false
         }
     }

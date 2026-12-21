@@ -80,7 +80,6 @@
   "Allow NSFW content (requires Wallhaven API key)": "Cho phép nội dung NSFW (yêu cầu khóa API Wallhaven)",
   "Allow opening sidebars by interacting with screen corners": "Cho phép mở sidebar bằng cách tương tác với các góc màn hình",
   "Allows you to open sidebars by clicking or hovering screen corners regardless of bar position": "Cho phép bạn mở thanh bên bằng cách nhấp hoặc di chuột vào các góc màn hình bất kể vị trí thanh",
-  "Already bound to:": "Đã bị ràng buộc với:",
   "Also unlock keyring": "Đồng thời mở khóa móc khóa",
   "Alt+Tab preset": "Đặt trước Alt+Tab",
   "Alt-Tab Switcher": "Trình chuyển đổi tab Alt",
@@ -3163,5 +3162,11 @@
   "Moving photographic crops carry the new image across the screen.": "Các khung ảnh chuyển động đưa hình ảnh mới qua màn hình.",
   "A subtle fluid distortion blends both wallpapers.": "Biến dạng mềm mại hòa trộn hai hình nền.",
   "Movable": "Có thể di chuyển",
-  "The picker lists only these. Live ones are videos.": "Bộ chọn chỉ hiển thị những mục này. Hình nền động là video."
+  "The picker lists only these. Live ones are videos.": "Bộ chọn chỉ hiển thị những mục này. Hình nền động là video.",
+  "%1 to full": "Còn %1 đến khi sạc đầy",
+  "Add to %1": "Thêm vào %1",
+  "Already bound to: %1": "Đã được gán cho: %1",
+  "Removed: %1": "Đã xóa: %1",
+  "Invalid JSON format: %1": "Định dạng JSON không hợp lệ: %1",
+  "Saved: %1": "Đã lưu: %1"
 }

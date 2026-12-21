@@ -80,7 +80,6 @@
   "Allow NSFW content (requires Wallhaven API key)": "Разрешить контент NSFW (требуется ключ API Wallhaven)",
   "Allow opening sidebars by interacting with screen corners": "Разрешить открытие боковых панелей путем взаимодействия с углами экрана",
   "Allows you to open sidebars by clicking or hovering screen corners regardless of bar position": "Позволяет открывать боковые панели, щелкая или наводя курсор на углы экрана, независимо от положения панели.",
-  "Already bound to:": "Уже обязан:",
   "Also unlock keyring": "Также разблокировать брелок",
   "Alt+Tab preset": "Предустановка Alt+Tab",
   "Alt-Tab Switcher": "Переключатель Alt-Tab",
@@ -3163,5 +3162,11 @@
   "Moving photographic crops carry the new image across the screen.": "Движущиеся фрагменты фотографий переносят новое изображение по экрану.",
   "A subtle fluid distortion blends both wallpapers.": "Лёгкое текучее искажение смешивает оба изображения обоев.",
   "Movable": "Перемещаемый",
-  "The picker lists only these. Live ones are videos.": "В окне выбора отображаются только они. Живые обои — это видео."
+  "The picker lists only these. Live ones are videos.": "В окне выбора отображаются только они. Живые обои — это видео.",
+  "%1 to full": "До полной зарядки: %1",
+  "Add to %1": "Добавить в %1",
+  "Already bound to: %1": "Уже назначено: %1",
+  "Removed: %1": "Удалено: %1",
+  "Invalid JSON format: %1": "Неверный формат JSON: %1",
+  "Saved: %1": "Сохранено: %1"
 }

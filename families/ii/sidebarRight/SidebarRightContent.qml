@@ -1359,7 +1359,7 @@ Item {
                 onClicked: root.editMode = !root.editMode
                 StyledToolTip {
                     position: "left"
-                    text: Translation.tr("Edit quick toggles") + (root.editMode ? Translation.tr("\nLMB to enable/disable\nRMB to toggle size\nScroll to swap position") : "")
+                    text: Translation.tr("Edit quick toggles") + (root.editMode ? "\n" + Translation.tr("LMB to enable/disable\nRMB to toggle size\nScroll to swap position") : "")
                 }
             }
             QuickToggleButton {

@@ -527,7 +527,7 @@ ColumnLayout {
                                 model: root._zones
                                 delegate: MenuItem {
                                     required property string modelData
-                                    text: Translation.tr("Add to ") + root._zoneLabel(modelData)
+                                    text: Translation.tr("Add to %1").arg(root._zoneLabel(modelData))
                                     icon.name: root._zoneIcon(modelData)
                                     onTriggered: root._addToZone(chip.moduleId, modelData, -1)
                                 }

@@ -80,7 +80,6 @@
   "Allow NSFW content (requires Wallhaven API key)": "Izinkan konten NSFW (memerlukan kunci API Wallhaven)",
   "Allow opening sidebars by interacting with screen corners": "Izinkan membuka bilah sisi dengan berinteraksi dengan sudut layar",
   "Allows you to open sidebars by clicking or hovering screen corners regardless of bar position": "Memungkinkan Anda membuka bilah sisi dengan mengeklik atau mengarahkan kursor ke sudut layar terlepas dari posisi bilah",
-  "Already bound to:": "Sudah terikat ke:",
   "Also unlock keyring": "Buka juga keyring",
   "Alt+Tab preset": "Preset Alt+Tab",
   "Alt-Tab Switcher": "Pengalih Alt-Tab",
@@ -3163,5 +3162,11 @@
   "Moving photographic crops carry the new image across the screen.": "Potongan foto bergerak membawa gambar baru melintasi layar.",
   "A subtle fluid distortion blends both wallpapers.": "Distorsi cair yang halus memadukan kedua wallpaper.",
   "Movable": "Dapat dipindah",
-  "The picker lists only these. Live ones are videos.": "Pemilih hanya menampilkan ini. Wallpaper animasi berupa video."
+  "The picker lists only these. Live ones are videos.": "Pemilih hanya menampilkan ini. Wallpaper animasi berupa video.",
+  "%1 to full": "%1 hingga penuh",
+  "Add to %1": "Tambahkan ke %1",
+  "Already bound to: %1": "Sudah ditetapkan ke: %1",
+  "Removed: %1": "Dihapus: %1",
+  "Invalid JSON format: %1": "Format JSON tidak valid: %1",
+  "Saved: %1": "Tersimpan: %1"
 }

@@ -80,7 +80,6 @@
   "Allow NSFW content (requires Wallhaven API key)": "NSFW コンテンツを許可する (Wallhaven API キーが必要)",
   "Allow opening sidebars by interacting with screen corners": "画面の隅を操作してサイドバーを開くことができるようにする",
   "Allows you to open sidebars by clicking or hovering screen corners regardless of bar position": "バーの配置に関わらず、画面コーナーのクリックまたはホバーでサイドバーを開けるようにします",
-  "Already bound to:": "すでにバインドされているもの:",
   "Also unlock keyring": "キーリングのロックも解除します",
   "Alt+Tab preset": "Alt+Tab プリセット",
   "Alt-Tab Switcher": "Alt-Tab スイッチャー",
@@ -3163,5 +3162,11 @@
   "Moving photographic crops carry the new image across the screen.": "動く写真のフレームで新しい画像を画面全体に展開します。",
   "A subtle fluid distortion blends both wallpapers.": "穏やかな流体のような歪みで二つの壁紙をなじませます。",
   "Movable": "移動可能",
-  "The picker lists only these. Live ones are videos.": "選択画面にはこれらのみ表示されます。ライブ壁紙は動画です。"
+  "The picker lists only these. Live ones are videos.": "選択画面にはこれらのみ表示されます。ライブ壁紙は動画です。",
+  "%1 to full": "満充電まで %1",
+  "Add to %1": "%1 に追加",
+  "Already bound to: %1": "割り当て済み：%1",
+  "Removed: %1": "削除しました：%1",
+  "Invalid JSON format: %1": "無効な JSON 形式: %1",
+  "Saved: %1": "保存されました：%1"
 }

@@ -45,13 +45,13 @@ ContentPage {
                 addActionField.text = ""
                 addOptionsField.text = ""
             }
-            root._statusMsg = Translation.tr("Saved: ") + keyCombo
+            root._statusMsg = Translation.tr("Saved: %1").arg(keyCombo)
             root._statusType = "saved"
             root._statusVisible = true
             statusHideTimer.restart()
         }
         function onBindRemoved(keyCombo) {
-            root._statusMsg = Translation.tr("Removed: ") + keyCombo
+            root._statusMsg = Translation.tr("Removed: %1").arg(keyCombo)
             root._statusType = "removed"
             root._statusVisible = true
             statusHideTimer.restart()
@@ -302,7 +302,7 @@ ContentPage {
 
                 StyledText {
                     visible: addKeyComboField.conflictDesc !== ""
-                    text: "⚠ " + Translation.tr("Already bound to: ") + "\"" + addKeyComboField.conflictDesc + "\""
+                    text: "⚠ " + Translation.tr("Already bound to: %1").arg(addKeyComboField.conflictDesc)
                     font.pixelSize: Appearance.font.pixelSize.smaller
                     color: Appearance.colors.colError
                     wrapMode: Text.WordWrap
@@ -686,7 +686,7 @@ ContentPage {
 
                                     StyledText {
                                         visible: editKeyField.conflictDesc !== ""
-                                        text: "⚠ " + Translation.tr("Already bound to: ") + "\"" + editKeyField.conflictDesc + "\""
+                                        text: "⚠ " + Translation.tr("Already bound to: %1").arg(editKeyField.conflictDesc)
                                         font.pixelSize: Appearance.font.pixelSize.smaller
                                         color: Appearance.colors.colError
                                         wrapMode: Text.WordWrap

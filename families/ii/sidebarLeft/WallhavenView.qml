@@ -637,7 +637,7 @@ Item {
             if (commandObj) {
                 commandObj.execute(args);
             } else {
-                Wallhaven.addSystemMessage(Translation.tr("Unknown command: ") + command);
+                Wallhaven.addSystemMessage(Translation.tr("Unknown command: %1").arg(command));
             }
         }
         else if (inputText.trim() == "+") {

@@ -112,7 +112,7 @@ PillSurface {
                 readonly property string body: PillBattery.full
                     ? Translation.tr("Plugged in")
                     : (PillBattery.hasTime
-                        ? PillBattery.timeStr + (PillBattery.charging ? Translation.tr(" to full") : Translation.tr(" remaining"))
+                        ? (PillBattery.charging ? Translation.tr("%1 to full") : Translation.tr("%1 remaining")).arg(PillBattery.timeStr)
                         : "")
                 visible: body.length > 0
                 text: body

@@ -103,7 +103,7 @@ Item {
             if (commandObj) {
                 commandObj.execute(args);
             } else {
-                Booru.addSystemMessage(Translation.tr("Unknown command: ") + command);
+                Booru.addSystemMessage(Translation.tr("Unknown command: %1").arg(command));
             }
         }
         else if (inputText.trim() == "+") {
