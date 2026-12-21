@@ -71,7 +71,8 @@ QtObject {
     // iNiR can name another YouTube video with no word from the player (snowarch/iNiR#396): look again then too
     readonly property string song: MprisController.titleOf(root.player) + "\n" + MprisController.artistOf(root.player)
     onSongChanged: if (root.askLyrics) LyricsService.scheduleRefresh()
-    readonly property bool lyricsFound: LyricsService.status === "ok" && LyricsService.lyricsLines.length > 0
+    property bool copyLyrics: false // a slowed copy of a song plays, and the original's lyrics were found (SlowedSong)
+    readonly property bool lyricsFound: (LyricsService.status === "ok" && LyricsService.lyricsLines.length > 0) || root.copyLyrics
     // A YouTube video without lyrics plays (or they are still being looked for). Only keeps the screen from opening:
     // once open, the next video autoplay picks does not close it.
     readonly property bool watching: root.sounding.some(p => root.onSite(p, root.songOrVideoSites)

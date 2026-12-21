@@ -18,6 +18,14 @@ Item {
     property real d: 1
     property bool wanted: false
     property real previewAt: -1 // while the song's bar is dragged
+    property var clock: null    // SlowedClock: where a slowed copy of a song really is
+    property var copy: null     // SlowedSong: a slowed or sped up copy of a song, sung with the original's lyrics
+
+    // A copy plays the original's lyrics `rate` original seconds for each of its own: songTime is the original's
+    readonly property bool copied: (root.copy?.active ?? false) && root.copy.player === LyricsService.activePlayer
+    readonly property real rate: root.copied ? root.copy.rate : 1
+    // Where in the track a time of the lyrics is (a click on a line seeks there)
+    function trackTime(t: real): real { return t / root.rate }
 
     onWantedChanged: root.wanted ? LyricsService.subscribe(root) : LyricsService.unsubscribe(root)
     Component.onCompleted: if (root.wanted) LyricsService.subscribe(root)
@@ -34,8 +42,9 @@ Item {
             if (root.wanted) LyricsService.scheduleRefresh()
         }
     }
-    readonly property string status: LyricsService.status
-    readonly property var lines: root.status === "ok" ? LyricsService.lyricsLines : []
+    readonly property string status: root.copied ? "ok"
+        : (root.copy?.looking ?? false) && root.copy.player === LyricsService.activePlayer ? "loading" : LyricsService.status
+    readonly property var lines: root.copied ? root.copy.lines : root.status === "ok" ? LyricsService.lyricsLines : []
     readonly property bool instrumental: root.lines.length > 0 && LyricsMath.isNotice(root.lines)
     readonly property var stageLines: root.instrumental ? [] : root.pace(LyricsMath.stage(root.lines))
 
@@ -76,10 +85,12 @@ Item {
         return out
     }
 
+    readonly property bool slowed: (root.clock?.own ?? false) && root.clock.player === LyricsService.activePlayer
     property real songTime: 0
     FrameAnimation {
         running: root.visible && root.singing
-        onTriggered: root.songTime = root.previewAt >= 0 ? root.previewAt : LyricsService.clockAt(Date.now())
+        onTriggered: root.songTime = root.rate * (root.previewAt >= 0 ? root.previewAt
+            : root.slowed ? root.clock.at(Date.now()) : LyricsService.clockAt(Date.now()))
     }
     // The sung line; the column moves a little before it starts, as the singer breathes in
     readonly property int active: root.singing ? Math.max(0, LyricsMath.indexAt(root.stageLines, root.songTime + 0.2)) : -1

@@ -7,6 +7,8 @@ LyricWord 1.0 LyricWord.qml
 Panel 1.0 Panel.qml
 Scene 1.0 Scene.qml
 SettingsWindow 1.0 SettingsWindow.qml
+SlowedClock 1.0 SlowedClock.qml
+SlowedSong 1.0 SlowedSong.qml
 SongCard 1.0 SongCard.qml
 SongKey 1.0 SongKey.qml
 WordLine 1.0 WordLine.qml

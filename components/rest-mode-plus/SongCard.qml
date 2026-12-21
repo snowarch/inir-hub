@@ -12,6 +12,7 @@ CardSurface {
     id: card
 
     property var player: null
+    property var clock: null // SlowedClock: where a slowed copy of a song really is
     property bool lyrics: false // lyrics in the middle instead of the bars
     signal swapPressed()
 
@@ -22,7 +23,8 @@ CardSurface {
     property real position: 0
 
     function read(): void {
-        card.position = MprisController.positionOf(card.player)
+        card.position = (card.clock?.own ?? false) && card.clock.player === card.player ? card.clock.at(Date.now())
+            : MprisController.positionOf(card.player)
         if (card.wanted >= 0 && !seek.pressed && Math.abs(card.position - card.wanted) < 2) card.wanted = -1
     }
     function clockText(s: real): string {

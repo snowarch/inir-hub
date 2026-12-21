@@ -37,9 +37,24 @@ Scope {
 
     IdleRules {
         id: rules
+        copyLyrics: songCopy.active
         source: options.source
         restOnlyOnDesktop: options.restOnlyOnDesktop
         musicOnlyOnDesktop: options.musicOnlyOnDesktop
+    }
+
+    // A slowed or sped up copy of a song (its title says so), and the original's lyrics at the copy's speed. Looked
+    // up while the screen is open, and on YouTube while it is closed too: a video counts as a song once it has lyrics.
+    SlowedSong {
+        id: songCopy
+        player: rules.player
+        wanted: rules.hasMusic && (view.active || rules.askLyrics)
+    }
+    // The copy's clock, while the screen is open: the shell's own follows the player only while it has lyrics itself
+    SlowedClock {
+        id: slowed
+        player: rules.player
+        follow: songCopy.active && view.active
     }
 
     // Paused from its card it is still the music's, until the clock takes over
@@ -73,6 +88,8 @@ Scope {
         IdleWindow {
             open: root.open
             player: rules.hasMusic ? rules.player : null
+            clock: slowed
+            copy: songCopy
             lyrics: options.lyrics
             mayRest: root.byHand || (options.restSeconds > 0 && rules.mayRest)
             onLyricsRequested: on => options.lyrics = on

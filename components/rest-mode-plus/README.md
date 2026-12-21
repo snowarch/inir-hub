@@ -46,11 +46,16 @@ for it. Twitch, Kick and other video sites never do.
 - iNiR has a simpler rest screen of its own (`idle.restTimeout`). Leave that one on **Never**.
 - Scroll up on the volume card to go past 100 %, up to 150 % or iNiR's own volume limit, whichever is lower. Dragging stops at 100 %.
 - Scroll over the lyrics to read ahead or back. Five seconds after you stop, they go back to the line being sung.
+- Slowed and sped up songs get lyrics too, at the song's speed: when the title (or album) says "slowed", "sped up",
+  nightcore or daycore, the original's lyrics come from [LRCLIB](https://lrclib.net), and the speed from how much
+  longer or shorter the song is than the original.
 - Options are kept in `~/.config/inir/plugins/rest-mode-plus.json`.
 
 ## Known issues
 
 - Lyrics may still show on instrumental versions of songs.
 - Lyrics may not sync exactly: the swelling can be a word or two ahead of or behind the singer.
+- On a slowed or sped up song the lyrics can drift a second or two by the end when the upload adds or cuts a part
+  (a long reverb tail, a shorter intro).
 
 Made with Claude, an AI model.

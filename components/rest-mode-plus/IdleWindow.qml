@@ -16,6 +16,8 @@ PanelWindow {
 
     property bool open: false
     property var player: null
+    property var clock: null // SlowedClock: where a slowed song really is
+    property var copy: null  // SlowedSong: a slowed or sped up copy of a song, with the original's lyrics
     property bool lyrics: false
     property bool mayRest: false // when the music stops, the clock may take over
     signal lyricsRequested(bool on)
@@ -111,6 +113,8 @@ PanelWindow {
             visible: opacity > 0
             wanted: window.open && window.music && window.lyrics
             previewAt: song.wanted
+            clock: window.clock
+            copy: window.copy
             onSongChanged: window.gaveUp = false
         }
 
@@ -143,7 +147,7 @@ PanelWindow {
             onClicked: mouse => {
                 const i = window.music ? area.lineAt(mouse.x, mouse.y) : -1
                 if (i < 0) { window.closeRequested(); return }
-                song.wanted = words.stageLines[i].time
+                song.wanted = words.trackTime(words.stageLines[i].time)
                 song.seekNow()
                 words.follow()
             }
@@ -185,6 +189,7 @@ PanelWindow {
             x: Math.round((stage.width - width) / 2)
             y: Math.round(stage.height * (1 - stage.clockCentre) - height / 2)
             player: window.player
+            clock: window.clock
             lyrics: window.showLyrics
             opacity: stage.cardsShown
             visible: opacity > 0
