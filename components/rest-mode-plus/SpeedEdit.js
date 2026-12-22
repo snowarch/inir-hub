@@ -53,6 +53,8 @@ function cleanArtist(artist) {
 function wordChar(ch) {
     if (ch >= "0" && ch <= "9") return true
     if (ch.toLowerCase() !== ch.toUpperCase()) return true
+    // Caseless scripts and their combining marks below the Japanese block.
+    if (/[\u0300-\u036f\u0591-\u05f4\u0610-\u061a\u0620-\u06ff\u0710-\u1fff]/.test(ch)) return true
     var c = ch.codePointAt(0)
     return c >= 0x3040 && c !== 0x30fb && c !== 0x3000 && !(c >= 0xff00 && c <= 0xff0f) && !(c >= 0x1f000)
         && !(c >= 0x2000 && c < 0x3000) && !(c >= 0xfe00 && c <= 0xfe0f)
