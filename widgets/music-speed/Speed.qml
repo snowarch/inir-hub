@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs
 import qs.services
 
 // The speed every face shows and sets. PipeWire resamples an app's stream at the rate it is given, so the app plays
