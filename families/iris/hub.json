@@ -1,7 +1,8 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.179",
+  "version": "2.33.180",
   "changes": {
+    "2.33.180": ["Show rain chances and keep a single sidebar open while the pointer rests on the edge."],
     "2.33.179": ["Read the date and artist more clearly on the rest screen. Hide playback details in Settings."],
     "2.33.178": ["Find settings in the selected UI language and display uptime with localized units (#380, #381).", "Complete missing translations in every bundled language."],
     "2.33.177": ["Keep the Island clear of the wallpaper picker.", "Browse online pictures and live wallpapers from the gallery.", "Choose four more wallpaper transitions.", "Early experimental SDDM layout editor: save drafts without changing login; applying is opt-in.", "Load protected online wallpaper previews with the shared cache."],

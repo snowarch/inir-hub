@@ -1,7 +1,8 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.36.39",
+    "version": "2.36.40",
     "changes": {
+      "2.36.40": ["Show rain chances, align fractional-scale monitors and translate settings and battery labels."],
     "2.36.39": ["The rest clock moves its marker once a minute and leaves room for long song titles. Hide playback details in Settings."],
       "2.36.38": ["Clear the blur when the Material bar, pill or dock hides on Hyprland (#78)."],
       "2.36.37": ["Find settings in the selected UI language and display uptime with localized units (#380, #381).", "Complete missing translations in every bundled language."],
