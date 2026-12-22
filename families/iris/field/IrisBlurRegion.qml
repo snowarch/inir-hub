@@ -127,6 +127,9 @@ Region {
     // without the compositor hearing of it) and null before the window goes, so no blur outlives
     // the body it belonged to.
     property var window: null
+    // Hyprland clips protocol regions to the scaled buffer before scaling them again.
+    // Its normal window blur follows alpha at every scale. Keep explicit masks on layers.
+    readonly property bool nativeWindowBlur: CompositorService.isHyprland && root.window instanceof FloatingWindow
     // ext-background-effect is double-buffered: polish updates its pending region,
     // but a settled/empty scene may not draw another frame to commit that change.
     // Request a frame only at publication boundaries, never continuously.
@@ -135,12 +138,12 @@ Region {
         if (root.window?.visible && quickWindow) quickWindow.update()
     }
     function apply(): void {
-        if (!root.window || !CompositorService.blurRegions) return
+        if (!root.window || root.nativeWindowBlur || !CompositorService.blurRegions) return
         root.window.BackgroundEffect.blurRegion = root.empty || !root.window.visible ? null : root.target
         root.commitFrame()
     }
     function kick(): void {
-        if (!root.window || root.empty || !root.window.visible || !CompositorService.blurRegions) return root.apply()
+        if (!root.window || root.nativeWindowBlur || root.empty || !root.window.visible || !CompositorService.blurRegions) return root.apply()
         root.window.BackgroundEffect.blurRegion = null
         root.window.BackgroundEffect.blurRegion = root.target
         root.commitFrame()
@@ -158,7 +161,7 @@ Region {
     }
     // The window can go first: its attached effect is gone with it, and so is the region.
     Component.onDestruction: {
-        const effect = root.window?.BackgroundEffect
+        const effect = root.nativeWindowBlur ? null : root.window?.BackgroundEffect
         if (effect && CompositorService.blurRegions) effect.blurRegion = null
     }
 
