@@ -1,0 +1,38 @@
+{
+    "$schema": "../../schema/hub.schema.json",
+    "version": "1.0.1",
+    "changes": {
+        "1.0.1": [
+            "Fix wayvnc crash on virtual outputs (vkms / headless) by disabling GPU capture (-g) on virtual displays and retrying once without -g",
+            "Queue clean stream stop/restart when hot-switching Mirror and Extend so ports 8765/5900 are released cleanly"
+        ],
+        "1.0.0": [
+            "Multi-compositor wired projection (PC only, Duplicate, Extend, Second screen) for Niri, Umbriel and Hyprland",
+            "LAN Smart TV browser cast with QR code, Mirror or wireless virtual Extend, and VA-API hardware encoding",
+            "On-demand LAN device discovery (SSDP/UPnP and Avahi mDNS) for Smart TVs, Chromecast, AirPlay and VNC",
+            "Modular FamilyStyle panel with Overlay, FloatingWindow, Pin mode, shell choices and full EN/ES i18n"
+        ]
+    },
+    "summary": "Project your screen to wired monitors, Smart TV browsers via QR, or Wi-Fi",
+    "description": "Unified wired display projection and wireless Smart TV casting for iNiR. Switch wired monitors safely across Niri, Umbriel and Hyprland without modifying configs. Discover Smart TVs on your LAN, stream or extend wirelessly to any browser via QR code with VA-API acceleration, or launch Miracast and WayVNC virtual displays when installed.",
+    "authors": [
+        "Imperiumjervi"
+    ],
+    "license": "GPL-3.0-or-later",
+    "tags": [
+        "cast",
+        "display",
+        "projector",
+        "tv",
+        "mirror",
+        "wayland"
+    ],
+    "permissions": [
+        "process",
+        "network",
+        "files"
+    ],
+    "minInir": "3.2.1",
+    "provides": "modules/inir-cast",
+    "preview": "preview.webp"
+}

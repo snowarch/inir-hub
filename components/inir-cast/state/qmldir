@@ -1,0 +1,3 @@
+singleton CastState 1.0 CastState.qml
+singleton CastStyle 1.0 CastStyle.qml
+StreamController 1.0 StreamController.qml
