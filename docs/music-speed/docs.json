@@ -1,0 +1,13 @@
+{
+	"id": "music-speed",
+	"edit": "https://github.com/snowarch/inir-hub/edit/main/docs/music-speed/",
+	"order": 24,
+	"groups": [
+		{
+			"label": "Widgets",
+			"pages": [
+				"MUSIC-SPEED"
+			]
+		}
+	]
+}

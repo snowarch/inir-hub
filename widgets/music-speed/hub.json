@@ -1,0 +1,11 @@
+{
+    "$schema": "../../schema/hub.schema.json",
+    "version": "1.0.0",
+    "summary": "Slow down or speed up the music that plays, like turning a record",
+    "authors": ["moon-cross"],
+    "license": "MIT",
+    "tags": ["music", "speed", "slowed", "nightcore", "spotify", "audio"],
+    "permissions": ["process"],
+    "minInir": "3.1.0",
+    "preview": "preview.webp"
+}
