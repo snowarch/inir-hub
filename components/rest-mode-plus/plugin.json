@@ -4,7 +4,7 @@
     "name": "Rest Mode+",
     "summary": "Does everything iNiR's idle screen can, but better!",
     "icon": "aod",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "parts": {
         "panel": "Panel.qml"
     },

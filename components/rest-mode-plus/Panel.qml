@@ -50,11 +50,13 @@ Scope {
         player: rules.player
         wanted: rules.hasMusic && (view.active || rules.askLyrics)
     }
-    // The copy's clock, while the screen is open: the shell's own follows the player only while it has lyrics itself
+    // The copy's clock, while the screen is open: the shell's own follows the player only while it has lyrics itself.
+    // It also keeps the time of a song the Music Speed widget slows or speeds up
     SlowedClock {
         id: slowed
         player: rules.player
         follow: songCopy.active && view.active
+        shown: view.active
     }
 
     // Paused from its card it is still the music's, until the clock takes over

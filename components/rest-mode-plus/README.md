@@ -49,6 +49,7 @@ for it. Twitch, Kick and other video sites never do.
 - Slowed and sped up songs get lyrics too, at the song's speed: when the title (or album) says "slowed", "sped up",
   nightcore or daycore, the original's lyrics come from [LRCLIB](https://lrclib.net), and the speed from how much
   longer or shorter the song is than the original.
+- With the Music Speed widget from the hub, the lyrics of a song on Spotify follow the speed you set there.
 - Options are kept in `~/.config/inir/plugins/rest-mode-plus.json`.
 
 ## Known issues

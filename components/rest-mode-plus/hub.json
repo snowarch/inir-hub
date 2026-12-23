@@ -1,7 +1,10 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "changes": {
+        "1.2.1": [
+            "Lyrics stay in time on Spotify when the Music Speed widget slows a song down or speeds it up"
+        ],
         "1.2.0": [
             "Lyrics for slowed and sped up songs (on Spotify, YouTube or Apple Music), at the speed the song plays"
         ],
