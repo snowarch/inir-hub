@@ -33,6 +33,8 @@ ColumnLayout {
     readonly property real blockRadius: IrisStyle.concentric(root.bodyRadius, root.bodyInset, IrisStyle.radiusRow)
     // A picker's rows sit 6 px inside their block.
     readonly property real listRadius: IrisStyle.concentric(root.blockRadius, 6 * root.d, IrisStyle.radiusChip)
+    // Set by a host whose own rail already opens Settings: one gear on screen, not two.
+    property bool settingsBeside: false
     readonly property color blockColor: IrisStyle.fillQuiet
     readonly property string picker: grid.picker
     readonly property string hint: grid.hint
@@ -227,6 +229,7 @@ ColumnLayout {
                 }
                 IrisIconButton {
                     id: settingsButton
+                    visible: !root.settingsBeside
                     buttonRadius: headerTools.framed ? headerTools.controlRadius : IrisStyle.radiusSmall
                     buttonRadiusPressed: headerTools.framed ? headerTools.controlRadius : Math.max(3, IrisStyle.radiusSmall - 2)
                     materialIcon: "settings"

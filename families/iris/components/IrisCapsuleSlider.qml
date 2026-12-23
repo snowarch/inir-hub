@@ -24,8 +24,8 @@ Item {
     // Prism: the level is white light filling the capsule, its figure always printed; no spectrum on the mark (his 11-16).
     readonly property bool prism: root.look === "prism" && !root.skinned
     property color fillColor: root.nothing ? IrisStyle.text : root.gel ? IrisStyle.gelBody : root.prism ? IrisStyle.prismSolid : IrisStyle.fillStrong
-    // the icon's ink once the fill reaches it
-    property color inkOnFill: root.prism ? IrisStyle.inkOnPrism : IrisStyle.surface
+    // What is printed on the fill: reversed on a solid one; a faint one (Fills turned down) keeps the ordinary ink.
+    property color inkOnFill: root.prism ? IrisStyle.inkOnPrism : root.fillColor.a < 0.4 ? IrisStyle.text : IrisStyle.surface
     property bool readout: false
     // The level's name, for a Design that sets it in words beside the level (AIRISU's rule).
     property string label: ""
@@ -100,7 +100,7 @@ Item {
                         }
                     }
                 }
-                Readout { ink: root.gel ? IrisStyle.inkOnGel : root.prism ? IrisStyle.inkOnPrism : IrisStyle.surface }
+                Readout { ink: root.gel ? IrisStyle.inkOnGel : root.inkOnFill }
             }
         }
         // Synth: laid out lying down and stood up for a vertical level; the fill and the cap say the level.
