@@ -1,0 +1,54 @@
+{
+    "name": "iNiR Scope Light",
+    "icon": "lan",
+    "version": "1.0.0",
+    "author": "alexandermarquesm",
+    "description": "A read-only desktop view of local network connections and systemd services.",
+    "category": "system",
+    "main": "InirScopeLight.qml",
+    "defaultConfig": {
+        "placementStrategy": "free",
+        "widgetScale": 100,
+        "widgetOpacity": 100,
+        "colorMode": "auto",
+        "dim": 0,
+        "showBackground": true,
+        "backgroundOpacity": 0.75,
+        "borderWidth": 1,
+        "borderOpacity": 0.2,
+        "cornerRadius": -1,
+        "useBlur": false,
+        "x": 240,
+        "y": 240,
+        "style": "shape",
+        "shape": "Cookie7Sided",
+        "refreshSeconds": 5,
+        "maxRows": 6
+    },
+    "resizableAxes": {
+        "uniform": "widgetScale"
+    },
+    "defaultSize": {
+        "width": 460,
+        "height": 530
+    },
+    "keyboardFocus": true,
+    "configKeys": {
+        "refreshSeconds": {
+            "type": "int",
+            "default": 5,
+            "min": 2,
+            "max": 60,
+            "step": 1,
+            "label": "Refresh interval (seconds)"
+        },
+        "maxRows": {
+            "type": "int",
+            "default": 6,
+            "min": 3,
+            "max": 12,
+            "step": 1,
+            "label": "Connections shown"
+        }
+    }
+}
