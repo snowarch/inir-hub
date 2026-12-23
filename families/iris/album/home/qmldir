@@ -1,0 +1,7 @@
+module qs.modules.iris.album.home
+AlbumHome 1.0 AlbumHome.qml
+AlbumHomeData 1.0 AlbumHomeData.qml
+AlbumHomeNow 1.0 AlbumHomeNow.qml
+AlbumShelf 1.0 AlbumShelf.qml
+AlbumCard 1.0 AlbumCard.qml
+AlbumRow 1.0 AlbumRow.qml

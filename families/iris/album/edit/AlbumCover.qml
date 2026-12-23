@@ -12,7 +12,7 @@ ClippingRectangle {
     property string glyph: "widgets"
 
     radius: IrisStyle.radiusChip
-    color: IrisTone.sleeveHover
+    color: IrisTone.key
 
     IrisImage {
         id: shot
@@ -30,6 +30,6 @@ ClippingRectangle {
         text: root.glyph
         fill: 1
         iconSize: Math.round(root.width * 0.5)
-        color: IrisTone.sleeveInk
+        color: IrisTone.ink3
     }
 }

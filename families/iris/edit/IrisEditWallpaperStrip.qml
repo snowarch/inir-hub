@@ -3,18 +3,17 @@ import qs.modules.iris.style
 
 EditWallpaperStrip {
     density: IrisStyle.density
-    thumbCorner: IrisStyle.radiusTile
+    thumbCorner: IrisStyle.radiusChip
     feedbackEasing: IrisStyle.feedbackEasing
     durationFor: value => IrisStyle.duration(value)
     pressScaleFor: value => IrisStyle.pressScale(value)
     palette: ({
-        accent: IrisTone.solid,
-        inkOnAccent: IrisTone.solidInk,
-        // Its keys stand on the page beside the pictures, so they are the page's.
-        onMedia: IrisTone.ink,
-        onMediaFill: IrisTone.line,
-        onMediaTertiary: IrisTone.ink3,
-        veil: IrisTone.key,
-        veilStrong: IrisTone.hover
+        accent: IrisStyle.accent,
+        inkOnAccent: IrisStyle.inkOnAccent,
+        onMedia: IrisStyle.onMedia,
+        onMediaFill: IrisStyle.onMediaFill,
+        onMediaTertiary: IrisStyle.onMediaTertiary,
+        veil: IrisStyle.veil,
+        veilStrong: IrisStyle.veilStrong
     })
 }

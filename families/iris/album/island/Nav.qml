@@ -1,0 +1,76 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import qs.services
+import qs.modules.common
+import qs.modules.common.widgets
+import qs.modules.iris.style
+import qs.modules.iris.album.kit
+
+// Album's page buttons: glyphs in a line, and the one you are on says its name. The plate under it glides as the name
+// opens, so the row reads as one sentence with a word in bold.
+Item {
+    id: root
+    property var island: null
+    readonly property real d: IrisStyle.density
+    readonly property real key: Math.round(32 * root.d)
+    readonly property var entries: (root.island?.navEntries ?? []).filter(entry => entry.kind !== "|")
+    // Now Playing is in the song's colours, its row too.
+    readonly property bool sung: root.island?.effectivePage === "media" && IrisTone.song !== null && (Config.options?.iris?.player?.artworkBackground ?? true)
+    readonly property color ink: root.sung ? IrisTone.song.ink : IrisStyle.text
+    readonly property color quiet: root.sung ? IrisTone.song.ink3 : IrisStyle.textTertiary
+    implicitHeight: root.key + Math.round(4 * root.d)
+
+    Row {
+        id: row
+        width: parent.width
+        // What the names leave is shared between the glyphs, so the row fills the page whatever it holds.
+        readonly property real named: Math.round(14 * root.d)
+        spacing: Math.max(0, Math.floor((width - children.reduce((sum, child) => sum + (child.wide ?? 0), 0)) / Math.max(1, root.entries.length - 1)))
+        Repeater {
+            model: root.entries
+            MouseArea {
+                id: tab
+                required property var modelData
+                readonly property bool on: (tab.modelData.page ?? "").length > 0 && tab.modelData.page === root.island?.effectivePage
+                readonly property real wide: root.key + (tab.on ? name.implicitWidth + Math.round(12 * root.d) : 0)
+                width: tab.wide
+                height: root.key
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                Accessible.role: Accessible.PageTab
+                Accessible.name: Translation.tr(tab.modelData.label ?? "")
+                onContainsMouseChanged: root.island?.hoverNav(tab.modelData.kind, tab.modelData.page ?? "", tab.containsMouse)
+                onClicked: root.island?.activateNav(tab.modelData.kind)
+                Behavior on width { enabled: IrisStyle.motionEnabled; NumberAnimation { duration: IrisStyle.duration(300); easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.moveCurve } }
+                clip: true
+                Rectangle {
+                    anchors.fill: parent
+                    radius: Math.round(height * 0.28)
+                    color: root.ink
+                    opacity: tab.on ? 0.14 : tab.containsMouse ? 0.08 : 0
+                    Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
+                }
+                MaterialSymbol {
+                    x: Math.round((root.key - width) / 2)
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: tab.modelData.glyph ?? ""
+                    fill: tab.on ? 1 : 0
+                    iconSize: Math.round(18 * root.d)
+                    color: tab.on || tab.containsMouse ? root.ink : root.quiet
+                }
+                AlbumWords {
+                    id: name
+                    x: root.key
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Translation.tr(tab.modelData.label ?? "")
+                    color: root.ink
+                    font.pixelSize: IrisStyle.typeMeta
+                    opacity: tab.on ? 1 : 0
+                    visible: opacity > 0
+                    Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(220); easing.type: Easing.InOutQuad } }
+                }
+            }
+        }
+    }
+}

@@ -154,6 +154,18 @@ Singleton {
         GlobalStates.wallpaperSelectorOpen = false
         GlobalStates.wallpaperLauncherOpen = false
     }
+    // Home (album/home): the desktop's own page, over it.
+    property bool homeOpen: false
+    onHomeOpenChanged: {
+        if (!homeOpen) return
+        orbitOpen = false
+        edit = false
+        GlobalStates.searchOpen = false
+        GlobalStates.controlPanelOpen = false
+        GlobalStates.wallpaperSelectorOpen = false
+        GlobalStates.widgetEditMode = false
+        GlobalStates.settingsOverlayOpen = false
+    }
     // Whether any output's Island is expanded, published for `inir iris status`.
     property bool islandExpanded: false
     property string islandShape: ""
@@ -165,11 +177,13 @@ Singleton {
     Connections {
         target: GlobalStates
         enabled: root.worn
-        function onSearchOpenChanged(): void { if (GlobalStates.searchOpen) root.orbitOpen = false }
+        function onSearchOpenChanged(): void { if (GlobalStates.searchOpen) { root.orbitOpen = false; root.homeOpen = false } }
+        function onSettingsOverlayOpenChanged(): void { if (GlobalStates.settingsOverlayOpen) root.homeOpen = false }
+        function onScreenLockedChanged(): void { if (GlobalStates.screenLocked) root.homeOpen = false }
         function onWallpaperSelectorOpenChanged(): void { if (GlobalStates.wallpaperSelectorOpen) root.orbitOpen = false }
         function onWallpaperLauncherOpenChanged(): void { if (GlobalStates.wallpaperLauncherOpen) root.orbitOpen = false }
         function onControlPanelOpenChanged(): void { if (!GlobalStates.controlPanelOpen) root.controlEdit = false }
-        function onWidgetEditModeChanged(): void { if (GlobalStates.widgetEditMode) root.edit = false }
+        function onWidgetEditModeChanged(): void { if (GlobalStates.widgetEditMode) { root.edit = false; root.homeOpen = false } }
         function onSessionOpenChanged(): void { if (!GlobalStates.sessionOpen) root.sessionActionRequest = "" }
     }
 

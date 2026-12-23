@@ -19,6 +19,8 @@ import qs.modules.iris.frame
 
 Item {
     id: root
+    // Each face of iRiS brings its own arrangement when it is put on.
+    readonly property bool turning: IrisArrangement.due
 
     component PanelLoader: LazyLoader {
         required property string identifier
@@ -185,6 +187,15 @@ Item {
         open: IrisState.studioOpen
         closeGraceMs: IrisStyle.settleDuration + 120
         source: "./studio/IrisStudio.qml"
+    }
+
+    OnDemandPanelLoader {
+        identifier: "irisHome"
+        requireEnabledPanel: false
+        open: IrisState.homeOpen
+        closeGraceMs: IrisStyle.settleDuration * 2 + 200
+        keep: true
+        source: "./album/home/AlbumHome.qml"
     }
 
     // Settings is come back to: let go after a minute it was rebuilt on almost every visit (the wait he felt, 11-11).

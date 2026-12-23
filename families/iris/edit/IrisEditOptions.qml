@@ -12,15 +12,11 @@ import qs.modules.iris.style
 import qs.modules.iris.settings
 import qs.modules.iris.components
 
-// One option page of the edit panel (Look, Island, Dock, Style): the same rows as Settings, split into its sections, one
-// under another on a hairline as an album's songs. Only the open ones build their rows, so a page of thirty sections
-// opens at once and reads as a list of names. A search finds a row in any section and opens the ones it is in.
-ColumnLayout {
+// One option page of the edit panel (Look, Island, Dock, Style): the same rows as Settings, split into its sections. Each
+// section is a heading in the accent; only the open ones build their rows, so a page of thirty sections opens at once and
+// reads as a list of names. A search finds a row in any section and opens the ones it is in.
+Item {
     id: root
-
-    // What the page's search holds.
-    property string asked: ""
-    spacing: 0
 
     // { section, only, order } of the page on show.
     property var page: ({})
@@ -63,7 +59,7 @@ ColumnLayout {
     function fold(text: string): string {
         return String(text ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
     }
-    readonly property string query: root.fold(root.asked.trim())
+    readonly property string query: root.fold(search.text.trim())
     readonly property bool searching: root.query.length > 0
     readonly property var shownGroups: {
         if (!root.searching) return root.groups
@@ -89,117 +85,150 @@ ColumnLayout {
         const mark = Object.assign({}, root.opened[root.section] ?? root.initial, { [name]: !root.isOpen(name) })
         root.opened = Object.assign({}, root.opened, { [root.section]: mark })
     }
-    Repeater {
-        // A config write can add/remove rows without rebuilding open controls in the section.
-        model: ScriptModel { objectProp: "name"; values: root.shownGroups }
-        delegate: ColumnLayout {
-            id: block
-            required property var modelData
-            required property int index
-            readonly property bool open: root.isOpen(block.modelData.name)
+    onQueryChanged: flick.contentY = 0
+    onSectionChanged: { search.clear(); flick.contentY = 0 }
+    function focusSearch(): void { search.focusInput() }
+    // True when it had something to clear (Escape steps out of the search first).
+    function clearSearch(): bool {
+        if (search.text.length === 0 && !search.typing) return false
+        search.clear()
+        return true
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: Math.round(10 * root.d)
+
+        IrisEditSearch {
+            id: search
             Layout.fillWidth: true
-            spacing: 0
+            placeholder: Translation.tr("Search settings")
+        }
 
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.leftMargin: Math.round(36 * root.d)
-                implicitHeight: 1
-                visible: block.index > 0
-                color: IrisTone.line
-            }
-            Item {
-                Layout.fillWidth: true
-                implicitHeight: Math.round(48 * root.d)
-                Rectangle {
-                    anchors.fill: parent
-                    anchors.leftMargin: -Math.round(8 * root.d)
-                    anchors.rightMargin: -Math.round(8 * root.d)
-                    anchors.topMargin: Math.round(2 * root.d)
-                    anchors.bottomMargin: Math.round(2 * root.d)
-                    radius: IrisStyle.radiusRow
-                    color: headArea.containsMouse ? IrisTone.key : Qt.alpha(IrisTone.key, 0)
-                    border.width: headArea.activeFocus ? 2 : 0
-                    border.color: IrisTone.ink
-                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
-                }
-                MouseArea {
-                    id: headArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    enabled: !root.searching
-                    onClicked: root.toggle(block.modelData.name)
-                    activeFocusOnTab: enabled
-                    Keys.onReturnPressed: root.toggle(block.modelData.name)
-                    Keys.onSpacePressed: root.toggle(block.modelData.name)
-                    Accessible.onPressAction: if (enabled) root.toggle(block.modelData.name)
-                    Accessible.role: Accessible.Button
-                    Accessible.name: Translation.tr(block.modelData.name)
-                }
-                RowLayout {
-                    anchors.fill: parent
-                    spacing: Math.round(12 * root.d)
-                    MaterialSymbol {
-                        Layout.preferredWidth: Math.round(24 * root.d)
-                        horizontalAlignment: Text.AlignHCenter
-                        text: block.modelData.name === "Every widget" ? "widgets"
-                            : IrisOptions.groupGlyphs[block.modelData.name] ?? "tune"
-                        fill: 1
-                        iconSize: Math.round(20 * root.d)
-                        color: block.open ? IrisTone.ink : IrisTone.ink2
-                    }
-                    IrisText {
+        Flickable {
+            id: flick
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            clip: true
+            contentWidth: width
+            contentHeight: list.implicitHeight + Math.round(12 * root.d)
+            boundsBehavior: Flickable.StopAtBounds
+
+            ColumnLayout {
+                id: list
+                width: flick.width
+                spacing: Math.round(6 * root.d)
+
+                Repeater {
+                    // A config write can add/remove rows without rebuilding open controls in the section.
+                    model: ScriptModel { objectProp: "name"; values: root.shownGroups }
+                    delegate: Rectangle {
+                        id: block
+                        required property var modelData
+                        readonly property bool open: root.isOpen(block.modelData.name)
+                        readonly property bool hovered: headArea.containsMouse
                         Layout.fillWidth: true
-                        color: IrisTone.ink
-                        text: block.modelData.name.length > 0 ? Translation.tr(block.modelData.name) : Translation.tr("General")
-                        font.pixelSize: IrisStyle.typeHeadline
-                        font.weight: IrisStyle.weight(Font.DemiBold)
-                        elide: Text.ElideRight
-                    }
-                    MaterialSymbol {
-                        visible: !root.searching
-                        text: "expand_more"
-                        iconSize: Math.round(20 * root.d)
-                        color: IrisTone.ink2
-                        rotation: block.open ? 180 : 0
-                        Behavior on rotation { NumberAnimation { duration: IrisStyle.duration(200); easing.type: IrisStyle.feedbackEasing } }
-                    }
-                }
-            }
+                        implicitHeight: blockColumn.implicitHeight
+                        radius: IrisStyle.radiusTile
+                        color: block.open ? IrisStyle.fillQuiet : block.hovered ? IrisStyle.fillHover : "transparent"
+                        border.width: headArea.activeFocus ? 1 : 0
+                        border.color: IrisStyle.accent
+                        Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
 
-            // Built only while open: a closed section costs its heading.
-            Loader {
-                id: body
-                Layout.fillWidth: true
-                Layout.bottomMargin: body.active ? Math.round(12 * root.d) : 0
-                active: block.open
-                visible: body.active
-                sourceComponent: IrisSheetRows {
-                    specs: block.modelData.specs
-                    optionPage: true
-                    heading: Translation.tr(block.modelData.name)
+                        ColumnLayout {
+                            id: blockColumn
+                            width: parent.width
+                            spacing: 0
+
+                            Item {
+                                Layout.fillWidth: true
+                                implicitHeight: Math.round(40 * root.d)
+                                MouseArea {
+                                    id: headArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    enabled: !root.searching
+                                    onClicked: root.toggle(block.modelData.name)
+                                    activeFocusOnTab: enabled
+                                    Keys.onReturnPressed: root.toggle(block.modelData.name)
+                                    Keys.onSpacePressed: root.toggle(block.modelData.name)
+                                    Accessible.onPressAction: if (enabled) root.toggle(block.modelData.name)
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: Translation.tr(block.modelData.name)
+                                }
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: Math.round(12 * root.d)
+                                    anchors.rightMargin: Math.round(10 * root.d)
+                                    spacing: Math.round(8 * root.d)
+                                    IrisSquircle {
+                                        Layout.preferredWidth: Math.round(22 * root.d)
+                                        Layout.preferredHeight: Layout.preferredWidth
+                                        glyph: block.modelData.name === "Every widget" ? "widgets"
+                                            : IrisOptions.groupGlyphs[block.modelData.name] ?? "tune"
+                                        tint: IrisStyle.accent
+                                        plain: true
+                                        ink: block.open ? IrisStyle.accent : IrisStyle.textSecondary
+                                    }
+                                    IrisText {
+                                        Layout.fillWidth: true
+                                        text: block.modelData.name.length > 0 ? Translation.tr(block.modelData.name) : Translation.tr("General")
+                                        color: block.open || block.hovered ? IrisStyle.accent : IrisStyle.text
+                                        font.pixelSize: IrisStyle.typeBody
+                                        font.weight: IrisStyle.weight(Font.DemiBold)
+                                        elide: Text.ElideRight
+                                    }
+                                    MaterialSymbol {
+                                        visible: !root.searching
+                                        text: "expand_more"
+                                        iconSize: Math.round(18 * root.d)
+                                        color: block.open ? IrisStyle.accent : IrisStyle.textSecondary
+                                        rotation: block.open ? 180 : 0
+                                        Behavior on rotation { NumberAnimation { duration: IrisStyle.duration(200); easing.type: IrisStyle.feedbackEasing } }
+                                    }
+                                }
+                            }
+
+                            // Built only while open: a closed section costs its heading.
+                            Loader {
+                                id: body
+                                Layout.fillWidth: true
+                                Layout.leftMargin: Math.round(12 * root.d)
+                                Layout.rightMargin: Math.round(12 * root.d)
+                                Layout.bottomMargin: body.active ? Math.round(6 * root.d) : 0
+                                active: block.open
+                                visible: body.active
+                                sourceComponent: IrisSheetRows {
+                                    specs: block.modelData.specs
+                                    optionPage: true
+                                    heading: Translation.tr(block.modelData.name)
+                                }
+                                onLoaded: if (!root.searching) reveal.restart()
+                                NumberAnimation {
+                                    id: reveal
+                                    target: body.item
+                                    property: "opacity"
+                                    from: 0
+                                    to: 1
+                                    duration: IrisStyle.duration(160)
+                                    easing.type: IrisStyle.feedbackEasing
+                                }
+                            }
+                        }
+                    }
                 }
-                onLoaded: if (!root.searching) reveal.restart()
-                NumberAnimation {
-                    id: reveal
-                    target: body.item
-                    property: "opacity"
-                    from: 0
-                    to: 1
-                    duration: IrisStyle.duration(160)
-                    easing.type: IrisStyle.feedbackEasing
+
+                IrisText {
+                    Layout.fillWidth: true
+                    Layout.topMargin: Math.round(18 * root.d)
+                    visible: root.searching && root.shownGroups.length === 0
+                    horizontalAlignment: Text.AlignHCenter
+                    text: Translation.tr("Nothing matches")
+                    color: IrisStyle.textSecondary
+                    font.pixelSize: IrisStyle.typeBody
                 }
             }
         }
-    }
-
-    IrisText {
-        Layout.fillWidth: true
-        Layout.topMargin: Math.round(18 * root.d)
-        visible: root.searching && root.shownGroups.length === 0
-        horizontalAlignment: Text.AlignHCenter
-        text: Translation.tr("Nothing matches")
-        color: IrisTone.ink2
-        font.pixelSize: IrisStyle.typeBody
     }
 }

@@ -806,7 +806,9 @@ void main() {
             float risen = u.field.y > 0.5 && u.artLane.w > 0.0 ? smoothstep(0.0, u.artLane.w, frameDistance) : 1.0;
             // Inside its own body the picture owns the pixel even where another body overlaps it (the strip a grown
             // page swallows); past its edge it shares by nearness.
-            float owned = max(artNear / max(nearness, 1e-4), 1.0 - smoothstep(-12.0, 0.0, artDistance));
+            // Without a band to melt into, the picture is the body to its very contour.
+            float owned = max(artNear / max(nearness, 1e-4), u.field.y > 0.5 ? 1.0 - smoothstep(-12.0, 0.0, artDistance)
+                : 1.0 - smoothstep(0.0, 12.0, artDistance));
             paint = mix(paint, picture.rgb + paint * (1.0 - picture.a), u.artLane.y * risen * owned);
         }
     }

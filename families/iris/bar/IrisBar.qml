@@ -256,6 +256,15 @@ Scope {
             IrisPieces.placeApp(appId, "free", Math.min(1, Number(m[1])), Math.min(1, Number(m[2])))
             return place
         }
+        /// `open`, `close` or `toggle` Home, the page of shelves over the desktop (windows, wallpapers, the day, apps, files
+        /// and tools), and say whether it is open
+        function home(action: string): string {
+            if (action === "open") IrisState.homeOpen = true
+            else if (action === "close") IrisState.homeOpen = false
+            else if (action === "toggle" || action === "") IrisState.homeOpen = !IrisState.homeOpen
+            else return "Choose open, close or toggle"
+            return IrisState.homeOpen ? "open" : "closed"
+        }
         // The side panels and the Control Center by their iRiS names (the same paths as sidebarLeft,
         // sidebarRight and controlPanel), for keybinds that read as what they open.
         /// `open`, `close` or `toggle` the Focus panel (the left one), and say whether it is open
@@ -913,7 +922,7 @@ Scope {
                 property bool lingering: false
                 active: GlobalStates.widgetEditMode || editDeskLoader.lingering
                 onActiveChanged: if (GlobalStates.widgetEditMode) editDeskLoader.lingering = true
-                Component.onCompleted: editDeskLoader.setSource(Qt.resolvedUrl("../edit/IrisEditDesk.qml"), { screen: windowLoader.modelData })
+                Component.onCompleted: editDeskLoader.setSource(Qt.resolvedUrl(IrisDesign.album ? "../album/edit/AlbumDesk.qml" : "../edit/IrisEditDesk.qml"), { screen: windowLoader.modelData })
                 Connections {
                     target: editDeskLoader.item
                     function onGone() { editDeskLoader.lingering = false }
@@ -1387,14 +1396,14 @@ Scope {
                     Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
                     // On the card the frame ends where the card does: the screen's square corners are cut to the card's own
                     // round ones, by the cut the desktop under it takes (Background).
-                    layer.enabled: barWindow.carded && chassisField.framed
+                    layer.enabled: IrisDesign.album && barWindow.carded && chassisField.framed
                     layer.smooth: true
                     layer.effect: ShaderEffect {
                         property variant source
                         readonly property vector2d size: Qt.vector2d(barWindow.width, barWindow.height)
                         readonly property real corner: IrisFrame.cardCorner * barWindow.editCard.p
                         readonly property real edge: 1 / Math.max(0.05, barWindow.editCard.s * barWindow.devicePixelRatio)
-                        // The desktop melts into its page (IrisEditStage): the band goes with it, but for the piece under
+                        // The desktop melts into its page (AlbumStage): the band goes with it, but for the piece under
                         // each body that stands on it.
                         readonly property real band: IrisFrame.band
                         readonly property real inner: IrisFrame.cornerRadius

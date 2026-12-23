@@ -1,19 +1,19 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Shapes
 import qs.modules.common.functions
+import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs
 import qs.services
 import qs.modules.iris.components
 import qs.modules.iris.frame
 
-// Where the desktop rests while it is arranged: an album's page in the colour of its own wallpaper (IrisTone). The
-// wallpaper goes on past the desktop, out of focus, and melts down into the page (IrisAlbum); `inside` melts the
-// desktop's own the same way under its widgets, so there is no card to see, only a picture that becomes a page. An option
-// page lifts the desktop off it (IrisTone.lifts): whole, with its frame, its edge (`over`) and its shadow. `inside` also
-// draws the accent rims on the bodies a carried widget snaps to.
+// Arranging widgets stage: instant-ready backdrop that softly fades in the blurred wallpaper
+// behind the shrunk live desktop card without ever holding frame 0, crisp card hairline edge
+// over it, and accent rims on bodies a carried widget snaps to.
 Item {
     id: root
 
@@ -23,10 +23,6 @@ Item {
     property var card: ({ x: 0, y: 0, s: 1, p: 0 })
     property bool waiting: false
     property string still: ""
-    // The wallpaper as the desktop draws it (Background).
-    property Item picture: null
-    // The desktop's picture is this stage's to dim: no scrim of the desktop's own over it.
-    readonly property bool carriesPicture: true
     // Never block the entrance zoom on slow decodes; the blurred stage fades in smoothly once decoded.
     readonly property bool ready: true
 
@@ -36,17 +32,14 @@ Item {
     readonly property real cardY: root.card.y
     readonly property real cardW: root.width * root.card.s
     readonly property real cardH: root.height * root.card.s
-    // The frame lies on the card's edge: its outer corner is concentric with the one the frame draws inside.
-    readonly property real cornerSize: Math.round((IrisFrame.framed ? IrisFrame.cardCorner * root.card.s : IrisStyle.radiusPanel) * root.p)
-    readonly property color ground: IrisTone.ground
-    readonly property real lift: IrisTone.liftOf(root.output)
-    readonly property real melted: root.p * (1 - root.lift)
+    readonly property real cornerSize: Math.round(IrisStyle.radiusPanel * root.p)
+    readonly property color paper: IrisStyle.paper
 
-    // The ground is there from the first frame; the picture over it arrives when it is decoded.
+    // Immediate tinted scrim so frame 0 is smooth, layered under the async blurred wallpaper.
     Rectangle {
         anchors.fill: parent
         visible: root.side === "under" && root.p > 0.001
-        color: ColorUtils.applyAlpha(root.ground, root.p)
+        color: ColorUtils.applyAlpha(root.paper, (IrisStyle.light ? 0.56 : 0.72) * root.p)
     }
 
     Loader {
@@ -58,25 +51,42 @@ Item {
             anchors.fill: parent
             opacity: Math.min(1, root.p * 1.6)
 
-            IrisAlbum {
+            // A pick in the wallpaper row fades the stage to the new still; the old one stays until it is decoded (set in
+            // place, the still emptied while it decoded and the stage flashed its bare scrim at every pick). Blurred as its
+            // own layer: a MultiEffect fed a hidden crossfader kept an empty texture once the slots swapped.
+            WallpaperCrossfader {
+                id: stageStill
                 anchors.fill: parent
-                picture: root.picture
-                still: root.still
-                card: Qt.rect(root.cardX, root.cardY, root.cardW, root.cardH)
-                corner: root.cornerSize
-                lift: root.lift
+                visible: stageStill.ready
+                source: root.still
+                sourceSize: Qt.size(Math.max(160, Math.round(root.width / 4)), Math.max(90, Math.round(root.height / 4)))
+                fillMode: Image.PreserveAspectCrop
+                enableTransitions: true
+                transitionType: "crossfade"
+                transitionBaseDuration: 320
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    blurEnabled: true
+                    blur: 1
+                    blurMax: 36
+                    saturation: -0.15
+                    autoPaddingEnabled: false
+                }
+            }
+            Rectangle {
+                anchors.fill: parent
+                visible: stageStill.ready
+                color: ColorUtils.applyAlpha(root.paper, IrisStyle.light ? 0.32 : 0.46) // iris-literal: the stage still's paper wash, set by eye over the blurred wallpaper
             }
             IrisBodyShadow {
-                visible: root.lift > 0.01
-                opacity: root.lift
                 x: root.cardX
-                y: root.cardY + 16 * root.d * root.p
+                y: root.cardY + 10 * root.d * root.p
                 width: root.cardW
                 height: root.cardH
                 radius: root.cornerSize
-                blur: 60 * root.d
+                blur: 42 * root.d
                 spread: -8 * root.d
-                color: ColorUtils.applyAlpha(IrisTone.shadow, Math.min(0.9, IrisTone.shadow.a * 1.8) * root.p) // iris-literal: the cover's own lift
+                color: ColorUtils.applyAlpha(IrisStyle.shadow, IrisStyle.shadow.a * root.p)
             }
         }
     }
@@ -105,21 +115,7 @@ Item {
         radius: root.cornerSize
         color: "transparent"
         border.width: 1
-        border.color: IrisTone.line
-        opacity: root.p * root.lift
-    }
-
-    Loader {
-        anchors.fill: parent
-        active: root.side === "inside" && root.melted > 0.001
-        sourceComponent: IrisAlbum {
-            anchors.fill: parent
-            inside: true
-            picture: root.picture
-            still: root.still
-            amount: root.melted
-            scaleNow: root.card.s
-        }
+        border.color: ColorUtils.applyAlpha(IrisStyle.text, (IrisStyle.light ? 0.14 : 0.16) * root.p)
     }
 
     // inside (shrunk with the desktop, desktop px): accent rims on the bar, island or dock a carried widget lines up with.

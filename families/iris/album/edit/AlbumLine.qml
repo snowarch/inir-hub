@@ -11,7 +11,7 @@ import qs.modules.iris.components
 
 // What is at hand under the desktop, on the page itself, with no bar of its own. At the left the way back and the thing in
 // hand: the desktop and what the page takes its colour from, or the chosen widget as the song that plays, its cover, its
-// name and its keys. In the middle the tools, a song's timeline (IrisEditTrack). At the right Undo, Done and Redo, Done
+// name and its keys. In the middle the tools, a song's timeline (AlbumTrack). At the right Undo, Done and Redo, Done
 // the one solid key.
 Item {
     id: root
@@ -81,7 +81,7 @@ Item {
             spread: -Math.round(3 * root.d)
             color: IrisTone.shadow
         }
-        IrisCover {
+        AlbumCover {
             id: sleeve
             width: Math.round(48 * root.d)
             height: width
@@ -124,7 +124,7 @@ Item {
         }
     }
 
-    IrisEditKey {
+    AlbumKey {
         x: root.backBody.x
         anchors.verticalCenter: parent.verticalCenter
         implicitHeight: root.keySide
@@ -134,7 +134,7 @@ Item {
         onClicked: DesktopEditHistory.requestClose()
     }
 
-    component Small: IrisEditKey {
+    component Small: AlbumKey {
         implicitHeight: root.keySide
         glyphSize: Math.round(20 * root.d)
         plain: !lit
@@ -174,7 +174,7 @@ Item {
             }
         }
         Item { width: Math.round(18 * root.d); height: 1 }
-        IrisToneDiscs { id: discs; anchors.verticalCenter: parent.verticalCenter }
+        AlbumDiscs { id: discs; anchors.verticalCenter: parent.verticalCenter }
         Item { width: Math.round(8 * root.d); height: 1 }
         Small {
             readonly property bool snaps: Config.options?.background?.widgets?.editGrid?.snap ?? true
@@ -199,7 +199,7 @@ Item {
         id: ask
         shown: root.mode === "ask"
         spacing: Math.round(14 * root.d)
-        IrisEditKey {
+        AlbumKey {
             anchors.verticalCenter: parent.verticalCenter
             words: Translation.tr("Discard changes")
             danger: true
@@ -247,7 +247,7 @@ Item {
             id: handKeys
             anchors.verticalCenter: parent.verticalCenter
             spacing: Math.round(4 * root.d)
-            IrisSizeKeys { anchors.verticalCenter: parent.verticalCenter; widget: hand.widget }
+            AlbumSizes { anchors.verticalCenter: parent.verticalCenter; widget: hand.widget }
             Small {
                 readonly property bool plated: hand.widget?.showBackground ?? false
                 visible: hand.roomy && !(hand.widget?.locked ?? false) && (hand.widget?.plateOffered ?? false)
@@ -273,7 +273,7 @@ Item {
         }
     }
 
-    IrisEditTrack {
+    AlbumTrack {
         id: track
         x: root.trackBody.x
         height: parent.height
@@ -291,14 +291,14 @@ Item {
         anchors.rightMargin: root.edge
         height: parent.height
         spacing: root.gap
-        IrisEditKey {
+        AlbumKey {
             anchors.verticalCenter: parent.verticalCenter
             glyph: "undo"
             enabled: DesktopEditHistory.canUndo
             Accessible.name: Translation.tr("Undo")
             onClicked: DesktopEditHistory.undo()
         }
-        IrisEditKey {
+        AlbumKey {
             anchors.verticalCenter: parent.verticalCenter
             implicitHeight: Math.round(48 * root.d)
             least: Math.round(156 * root.d)
@@ -307,7 +307,7 @@ Item {
             solid: true
             onClicked: DesktopEditHistory.finish()
         }
-        IrisEditKey {
+        AlbumKey {
             anchors.verticalCenter: parent.verticalCenter
             glyph: "redo"
             enabled: DesktopEditHistory.canRedo

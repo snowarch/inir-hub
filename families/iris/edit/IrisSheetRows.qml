@@ -15,7 +15,7 @@ import qs.modules.iris.prism.core
 import qs.modules.iris.prism.controls
 import qs.modules.iris.prism.parts
 
-// A widget's rows from its manifest as lines in the edit sheet:
+// A widget's rows from its manifest as lines of Prism's chart in the edit sheet (the host numbers them after its own):
 // a switch is the ON/OFF pill, a level the white-fill pill with its figure, a choice the segmented pill (past four, or
 // past its room, it folds and lays its chips under the line, or hands them to `fold` where there is no room under it),
 // words a field (`wide` puts it below its label), an action the whole line with its arrow. A kind the chart has no
@@ -24,6 +24,7 @@ ColumnLayout {
     id: root
 
     property var specs: []
+    property int firstNumber: 1
     property bool optionPage: false
     property string heading: ""
     property string outputName: ""
@@ -46,7 +47,7 @@ ColumnLayout {
     readonly property var lines: {
         Config.revision
         const shown = root.specs.filter(spec => spec.batchKey || (root.localRow(spec) ? spec.showIf(root.outputName) : IrisOptions.shown(spec)))
-        return shown.map((spec, i) => Object.assign({ modelKey: String(spec.path ?? spec.label),
+        return shown.map((spec, i) => Object.assign({ modelKey: String(spec.path ?? spec.label), number: root.firstNumber + i,
             last: i === shown.length - 1 }, spec))
     }
     readonly property var drawn: ["switch", "choice", "range", "text", "action"]
@@ -108,6 +109,7 @@ ColumnLayout {
                     readonly property bool islandFaces: root.optionPage && line.spec.cards === "island"
                     readonly property bool moded: line.spec.kind === "choice" && IrisOptions.moded(line.spec, IrisOptions.choicesOf(line.spec))
                     property bool open: false
+                    number: root.optionPage ? 0 : line.spec.number
                     label: Translation.tr(String(line.spec.label ?? ""))
                     readonly property bool coloured: line.spec.kind === "choice" && (line.spec.choices?.[0]?.colour ?? "").length > 0
                     detail: {
@@ -227,8 +229,6 @@ ColumnLayout {
                     Component {
                         id: choiceKind
                         PrismChoice {
-                            thumbFill: PrismTheme.accent
-                            thumbInk: PrismTheme.inkAccent
                             Accessible.name: line.label
                             choices: IrisOptions.choicesOf(line.spec)
                             current: line.value

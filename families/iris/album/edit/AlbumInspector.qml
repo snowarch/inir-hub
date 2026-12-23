@@ -10,7 +10,7 @@ import qs.modules.iris.style
 import qs.modules.iris.components
 import qs.modules.iris.widgets
 
-// The one page of controls in Edit Mode, laid out as an album's (IrisEditPage): the screen's right side from the top down
+// The one page of controls in Edit Mode, laid out as an album's (AlbumPage): the screen's right side from the top down
 // to the keys, on the same ground, while the desktop makes room at its left. A chosen widget's controls and the
 // desktop's own (Look, Island, Dock, Style) open in that one place, so nothing ever stands over the desktop.
 Item {
@@ -63,15 +63,15 @@ Item {
     // A low screen keeps its room for the controls.
     readonly property real heroHeight: Math.round(Math.max(170 * root.d, Math.min(340 * root.d, root.height * 0.3)))
 
-    Component { id: rowsComponent; IrisSheetRows { outputName: root.outputName } }
+    Component { id: rowsComponent; AlbumRows { outputName: root.outputName } }
     Component {
         id: widgetPage
-        IrisEditPage {
+        AlbumPage {
             id: album
             readonly property var widget: root.widget
             readonly property var controls: album.bodyItem
             heroHeight: root.heroHeight
-            hero: IrisEditHero {
+            hero: AlbumHero {
                 tail: album.tail
                 widget: album.widget
                 picture: root.pictureOf ? root.pictureOf(album.widget?.configEntryName ?? "") : ""
@@ -96,7 +96,7 @@ Item {
             onClosed: root.closed()
             actions: RowLayout {
                 spacing: Math.round(10 * root.d)
-                IrisEditKey {
+                AlbumKey {
                     readonly property bool plated: album.widget?.showBackground ?? false
                     visible: pages.choices.length < 4
                     enabled: album.widget?.plateOffered ?? false
@@ -116,7 +116,7 @@ Item {
                     onPicked: value => album.widget._quickTab = value
                     Accessible.name: Translation.tr("Quick controls")
                 }
-                IrisEditKey {
+                AlbumKey {
                     readonly property bool locked: album.widget?.locked ?? false
                     visible: pages.choices.length < 4
                     glyph: locked ? "lock" : "lock_open"
@@ -125,7 +125,7 @@ Item {
                     onClicked: album.widget._setOutputValue("locked", !locked)
                 }
             }
-            body: IrisWidgetControls {
+            body: AlbumWidgetControls {
                 widget: root.widget
                 floating: true
                 headless: true
@@ -138,11 +138,11 @@ Item {
     }
     Component {
         id: optionPage
-        IrisEditPage {
+        AlbumPage {
             id: sheet
             readonly property var shown: root.shownPage
             heroHeight: root.heroHeight
-            hero: IrisEditHero { tail: sheet.tail }
+            hero: AlbumHero { tail: sheet.tail }
             title: sheet.shown?.label ?? ""
             subtitle: IrisDesign.name
             onShownChanged: { sheet.actionsItem?.search.clear(); sheet.rewind() }
@@ -154,13 +154,13 @@ Item {
                 GlobalStates.settingsOverlayRequestedKey = sheet.shown?.section ?? ""
                 GlobalStates.settingsOverlayOpen = true
             }
-            actions: IrisEditSearch {
+            actions: AlbumSearch {
                 readonly property var search: this
                 implicitHeight: Math.round(44 * root.d)
                 placeholder: Translation.tr("Search settings")
                 onTextChanged: sheet.rewind()
             }
-            body: IrisEditOptions {
+            body: AlbumOptions {
                 page: sheet.shown ?? ({})
                 asked: sheet.actionsItem?.text ?? ""
             }

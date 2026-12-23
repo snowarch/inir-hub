@@ -1,7 +1,7 @@
 import QtQuick
 import qs.modules.iris.style
 
-// The desktop's wallpaper as it is on screen, gone on past the card and melted into the page (IrisAlbum.frag). Read small
+// The desktop's wallpaper as it is on screen, gone on past the card and melted into the page (AlbumBackdrop.frag). Read small
 // from the wallpaper itself, so a try-on, a crop or a grade is in it, and drawn again only when it or the card changes.
 Item {
     id: root
@@ -53,7 +53,7 @@ Item {
         readonly property real inside: root.inside ? 1 : 0
         readonly property real reach: 76 * IrisStyle.density / Math.max(0.2, root.scaleNow)
         readonly property color ground: IrisTone.ground
-        fragmentShader: Qt.resolvedUrl("IrisAlbum.frag.qsb")
+        fragmentShader: Qt.resolvedUrl("AlbumBackdrop.frag.qsb")
         layer.enabled: true
         layer.smooth: true
     }

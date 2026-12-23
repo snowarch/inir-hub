@@ -13,10 +13,10 @@ import qs.modules.iris.settings
 import qs.modules.iris.components
 import qs.modules.iris.widgets
 
-// What floats under the desktop while it is arranged (IrisEditLine), and the page it opens over itself: for the widgets,
+// What floats under the desktop while it is arranged (AlbumLine), and the page it opens over itself: for the widgets,
 // the wallpapers and the saved desktops a low row stands on the ground, bare, and the desktop makes room for it, so the
 // whole desktop stays in view while something is put on it; Look, Island, Dock and Style open the page at the side
-// (IrisEditInspector). The place a tool was picked from never moves: it closes where it opened.
+// (AlbumInspector). The place a tool was picked from never moves: it closes where it opened.
 // It also owns what arranging needs on this output: the stage, the keys, and the widgets' pictures and places.
 Item {
     id: root
@@ -209,7 +209,7 @@ Item {
     // ── Geometry ──
     readonly property real edge: Math.round(28 * root.d)
     readonly property real lineHeight: Math.round(64 * root.d)
-    readonly property real gap: Math.round(16 * root.d)
+    readonly property real gap: Math.round(24 * root.d)
     readonly property real grow: Math.max(0, Math.min(1, root.presentation))
     readonly property real lineY: Math.round(root.height - root.edge - root.lineHeight + (1 - root.grow) * (root.lineHeight + root.edge + 20))
     // The floor what floats over the desktop keeps clear of.
@@ -218,7 +218,7 @@ Item {
     readonly property bool grown: root.form === "shelf"
     readonly property real stripHeight: Math.round(Math.max(136 * root.d, Math.min(184 * root.d, root.height * 0.165)))
     // The gallery adds its head to the row, and two lines of words under the pictures.
-    readonly property real galleryHeight: Math.round(Math.max(196 * root.d, Math.min(256 * root.d, root.height * 0.235)))
+    readonly property real galleryHeight: Math.round(Math.max(202 * root.d, Math.min(262 * root.d, root.height * 0.25)))
     readonly property real shelfHeight: root.bodyPage === "widgets" ? root.galleryHeight : root.stripHeight
     IrisSpring { id: heightSpring; surface: "panels"; intent: "auto"; epsilon: 0.2; minimum: 0; animate: root.shown
         to: root.grown ? root.shelfHeight : 0 }
@@ -282,6 +282,12 @@ Item {
         notes: Translation.tr("Notes"),
         decor: Translation.tr("Decor")
     })
+    readonly property var sizeNames: ({ small: Translation.tr("Small"), medium: Translation.tr("Medium"), large: Translation.tr("Large") })
+    // The sizes it comes in, small to large.
+    function sizesSaid(key: string): string {
+        const has = DesktopWidgetRegistry.sizesOf(key)
+        return ["small", "medium", "large"].filter(size => has.includes(size)).map(size => root.sizeNames[size]).join(" · ")
+    }
     readonly property var allEntries: {
         const list = IrisFaceData.galleryEntries.concat(IrisFaceData.otherEntries).map(entry => {
             const cat = DesktopWidgetRegistry.categoryOf(entry.key)
@@ -293,6 +299,8 @@ Item {
                 tint: entry.tint,
                 category: cat,
                 categoryName: root.categoryNames[cat] ?? cat,
+                about: DesktopWidgetRegistry.aboutOf(entry.key),
+                sizes: root.sizesSaid(entry.key),
                 words: [entry.key, DesktopWidgetRegistry.keywordsOf(entry.key), root.categoryNames[cat] ?? cat].join(" ")
             })
         })
@@ -306,6 +314,8 @@ Item {
                 tint: DesktopWidgetRegistry.customTint,
                 category: cat,
                 categoryName: root.categoryNames[cat] ?? cat,
+                about: custom.description ?? "",
+                sizes: root.sizesSaid("custom." + custom.id),
                 words: DesktopWidgetRegistry.customWords(custom)
             }))
         }
@@ -390,7 +400,7 @@ Item {
         durationFor: value => IrisStyle.duration(value)
         morphCurve: IrisStyle.morphCurve
         feedbackEasing: IrisStyle.feedbackEasing
-        plate: IrisTone.sleeve
+        plate: IrisTone.card
         line: IrisStyle.hairlineStrong
         overShelf: at => at.y >= Math.min(root.body.y, root.lineY)
         onLanded: tile => root.choose(tile.key, false)
@@ -416,7 +426,7 @@ Item {
             height: root.shelfHeight
             sourceComponent: root.bodyPage === "wallpaper" ? wallpaperPage : root.bodyPage === "presets" ? presetsPage : root.bodyPage === "widgets" ? galleryPage : null
         }
-        IrisEditSearch {
+        AlbumSearch {
             id: finder
             visible: root.bodyPage === "widgets"
             x: parent.width - root.edge - width
@@ -430,7 +440,7 @@ Item {
     }
     Component {
         id: galleryPage
-        IrisEditGallery {
+        AlbumGallery {
             entries: root.allEntries
             categories: root.categories
             categoryNames: root.categoryNames
@@ -456,7 +466,7 @@ Item {
     }
     Component {
         id: wallpaperPage
-        IrisEditWallpaperStrip {
+        AlbumStrip {
             screenData: root.screenData
             presentation: 1
             marginTop: ringPad
@@ -469,7 +479,7 @@ Item {
     }
     Component {
         id: presetsPage
-        IrisEditPresets {
+        AlbumPresets {
             function stepBack(): bool {
                 if (naming.length === 0) return false
                 naming = ""
@@ -483,7 +493,7 @@ Item {
     }
 
     // ── The line ──
-    IrisEditLine {
+    AlbumLine {
         id: line
         y: root.lineY
         width: root.width

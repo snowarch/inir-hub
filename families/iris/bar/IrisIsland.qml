@@ -1418,7 +1418,7 @@ Item {
     readonly property Item heroPreloadItem: heroPreload
     property Item heroClock: null
     readonly property Item restingCover: IrisStyle.cluster && leftSatellite.shown ? null
-        : root.compactMode === "media" && !root.vertical ? wingCover : null
+        : root.compactMode === "media" && !root.vertical ? designFace.item?.cover ?? wingCover : null
     readonly property Item restingClock: root.vertical ? null : root.compactMode === "clock" ? clusterClock
         : root.compactMode === "idle" || root.haloWings ? idleClock : null
     function flyParts(): void {

@@ -46,8 +46,22 @@ JsonObject {
         property string outline: "auto" // "auto" (the shell's outline; Transparent bare), "always" or "none"
         property bool brightWallpapers: false
     }
-    property JsonObject edit: JsonObject {
-        property string colour: "wallpaper" // Where arranging takes its colour: "wallpaper", "song" (the wallpaper while none plays) or "accent"
+    // The Album face (iris.appearance.design: "album"), a whole second look of iRiS made from a picture.
+    property JsonObject album: JsonObject {
+        property string colour: "wallpaper" // Where its colour comes from: "wallpaper", "song" (the wallpaper while none plays) or "accent"
+        property int strength: 60 // How much of that colour the pages take, 0..100
+        property bool lyrics: false // Now Playing opens on the song's words
+    }
+    // Home, the page of shelves over the desktop (album/home): their order and the ones put away.
+    property JsonObject home: JsonObject {
+        property list<string> order: ["windows", "wallpapers", "day", "apps", "files", "tools"]
+        property list<string> hidden: []
+        property bool key: true // Its key at the head of Album's Dock
+    }
+    // iRiS's two faces: which one's arrangement the config holds now, and each one's own while the other is on.
+    property JsonObject faces: JsonObject {
+        property string worn: "iris"
+        property var kept: ({})
     }
     property JsonObject desktopMenu: JsonObject {
         property bool wallpaper: true // The wallpaper at the head of the right-click menu

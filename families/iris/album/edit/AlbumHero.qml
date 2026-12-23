@@ -9,7 +9,7 @@ Item {
 
     property var widget: null
     property string picture: ""
-    // The page under it, painted on by the same melt (IrisEditPage.tail).
+    // The page under it, painted on by the same melt (AlbumPage.tail).
     property real tail: 0
     readonly property real d: IrisStyle.density
 

@@ -5,11 +5,13 @@ import qs.services
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.controls
 
-// One setting as a line, at the sheet's size: its name and the control on the right, on a hairline. A line with `tappable` is an action as a whole (its glyph at the right); `danger` names it in red. What a
+// One setting as a line of Prism's chart, at the sheet's size: its number, its name and the control on the right, on a
+// hairline. A line with `tappable` is an action as a whole (its glyph at the right); `danger` names it in red. What a
 // line lays under itself (a folded choice's chips) goes in `under`, as a Loader active only while it is out: what is
 // in there counts in the line's height.
 Item {
     id: root
+    property int number: 1
     property string label: ""
     property string detail: ""
     property bool changed: false
@@ -22,7 +24,7 @@ Item {
     property alias under: underBox.data
     readonly property bool hovered: root.tappable && hover.hovered
     signal tapped()
-    // The mark a changed line leads with puts its factory value back.
+    // The lit number of a changed line puts its factory value back.
     signal restore()
 
     Layout.fillWidth: true
@@ -54,22 +56,28 @@ Item {
         width: parent.width
         height: Math.max(PrismTheme.dp(46), name.implicitHeight + PrismTheme.dp(16))
 
-        Item {
+        PrismText {
             id: figure
-            width: visible ? PrismTheme.dp(24) : 0
-            height: PrismTheme.dp(24)
-            visible: root.changed
+            width: visible ? PrismTheme.dp(26) : 0
+            visible: root.number > 0 || root.changed
             anchors.verticalCenter: parent.verticalCenter
+            text: root.number > 0 ? String(root.number).padStart(2, "0") : ""
             PrismGlyph {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
+                visible: root.number === 0 && root.changed
                 text: "restart_alt"
                 iconSize: PrismTheme.dp(16)
-                color: restoreHover.hovered || figure.activeFocus ? PrismTheme.ink : PrismTheme.accent
+                color: PrismTheme.accent
             }
+            figures: true
+            color: root.changed ? PrismTheme.accent : PrismTheme.ink3
+            font.pixelSize: PrismTheme.small
+            font.weight: root.changed ? Font.Bold : Font.Normal
+            font.underline: root.changed && (restoreHover.hovered || activeFocus)
             activeFocusOnTab: activeFocus || root.changed
-            Accessible.role: Accessible.Button
-            Accessible.name: Translation.tr("Revert") + " · " + root.label
+            Accessible.role: root.changed ? Accessible.Button : Accessible.StaticText
+            Accessible.name: root.changed ? Translation.tr("Revert") + " · " + root.label : text
             Accessible.onPressAction: if (root.changed) root.restore()
             Keys.onReturnPressed: if (root.changed) root.restore()
             Keys.onSpacePressed: if (root.changed) root.restore()
@@ -99,8 +107,8 @@ Item {
                 text: root.detail
                 color: PrismTheme.ink2
                 font.pixelSize: PrismTheme.caption
-                wrapMode: Text.WordWrap
-                maximumLineCount: 3
+                wrapMode: root.number > 0 ? Text.NoWrap : Text.WordWrap
+                maximumLineCount: root.number > 0 ? 1 : 3
             }
         }
         Item {

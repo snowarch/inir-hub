@@ -15,6 +15,7 @@ import qs.modules.iris.style
 import qs.modules.iris.components
 import qs.modules.iris.pieces
 import qs.modules.iris.state
+import qs.modules.iris.album.kit
 
 Item {
     id: root
@@ -22,6 +23,8 @@ Item {
     readonly property string irisPlace: "dock"
     property var screen: null
     anchors.fill: parent
+    // Album opens Home from the head of its Dock; the apps are on it, and on the key's other button.
+    readonly property bool homeKey: IrisDesign.album && (Config.options?.iris?.home?.key ?? true)
     readonly property bool showLauncher: Config.options?.iris?.dock?.launcher ?? true
     readonly property var options: Config.options?.iris?.dock ?? ({})
     readonly property real d: IrisStyle.density
@@ -51,6 +54,8 @@ Item {
     readonly property bool notch: root.rail || (root.options?.notch ?? false)
     readonly property bool autoHide: !root.rail && (root.options?.autoHide ?? true)
     readonly property bool reserveSpace: root.rail || (root.options?.reserveSpace ?? true)
+    // Album's Dock has no body: the picture runs out into the page under it and the apps stand on that (AlbumShoreline).
+    readonly property bool shored: IrisDesign.album && !root.rail
     readonly property bool magnify: !root.rail && (root.options?.magnification ?? true) && IrisStyle.motionEnabled
     readonly property bool badges: root.options?.badges ?? true
     readonly property bool revealOnEmpty: root.options?.revealOnEmpty ?? true
@@ -463,7 +468,7 @@ Item {
                 const out = []
                 // Without the Surround band there is nothing on the edge to melt
                 // into, so the notch carries its own edge, as the Island does.
-                if (root.notch && !IrisFrame.framed) {
+                if (root.notch && !IrisFrame.framed && !root.shored) {
                     const deep = Math.max(8, IrisStyle.fuseDeep * 2)
                     out.push(root.vertical ? { x: root.atLeft ? -deep - 1 : screenW + 1, y: -2 * IrisStyle.fuseDeep,
                         width: deep, height: screenH + 4 * IrisStyle.fuseDeep,
@@ -473,7 +478,7 @@ Item {
                         width: screenW + 4 * IrisStyle.fuseDeep, height: deep,
                         radius: 0, paints: true, fuse: IrisStyle.fuseDeep, id: "dockEdge", glass: window.bodyGlass })
                 }
-                out.push({
+                if (!root.shored) out.push({
                     x: Math.round(p.x + (root.atLeft ? -attached : 0)),
                     y: Math.round(p.y + window.screenOffsetY + (root.atTop ? -attached : 0)),
                     width: Math.round(dock.width + (root.vertical ? attached : 0)),
@@ -489,7 +494,7 @@ Item {
                         x: Math.round(menuBody.x), y: Math.round(menuBody.y + window.screenOffsetY),
                         width: Math.round(menuBody.width), height: Math.round(menuBody.height),
                         radius: menuBody.radius, paints: true, fuse: IrisStyle.fuseDeep,
-                        id: "dockMenu", joins: "dock", glass: window.bodyGlass
+                        id: "dockMenu", joins: root.shored ? "" : "dock", glass: window.bodyGlass
                     })
                 return out
             }
@@ -511,6 +516,20 @@ Item {
             }
 
             readonly property real notchReveal: Math.max(0, Math.min(1, (window.edgeOffset + window.dockHeight) / window.dockHeight))
+            // The wallpaper's own foot is the page already (AlbumFoot); over windows the Dock brings it along.
+            Loader {
+                id: shoreline
+                readonly property bool bare: CompositorService.workspaceEmptyOnOutput?.(root.screen?.name ?? "") ?? false
+                active: root.shored && !shoreline.bare && (root.autoHide || !root.reserveSpace)
+                readonly property real tall: Math.round(window.dockHeight * 2.2)
+                x: root.atRight ? window.width - width : 0
+                y: root.atBottom ? window.height - height : 0
+                width: root.vertical ? shoreline.tall : window.width
+                height: root.vertical ? window.height : shoreline.tall
+                opacity: window.notchReveal
+                visible: opacity > 0
+                sourceComponent: AlbumShoreline { edge: root.edge }
+            }
             IrisSurface {
                 id: dock
                 // The ends give the first and last hover plate room to sit concentric with the Dock's end curve:
@@ -658,13 +677,18 @@ Item {
                             anchors.rightMargin: root.atLeft ? -launcherSlot.outward : 0
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            readonly property string label: window.spotlightHere ? Translation.tr("Close") : Translation.tr("Applications")
+                            readonly property string label: window.spotlightHere ? Translation.tr("Close") : root.homeKey ? Translation.tr("Home") : Translation.tr("Applications")
+                            acceptedButtons: root.homeKey ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
                             Accessible.role: Accessible.Button
                             Accessible.name: launcherArea.label
-                            onClicked: {
+                            onClicked: mouse => {
                                 if (IrisState.edit) {
                                     IrisState.editSelection = ""
                                     IrisState.editTarget = "dock"
+                                    return
+                                }
+                                if (root.homeKey && !GlobalStates.searchOpen && mouse.button === Qt.LeftButton) {
+                                    IrisState.homeOpen = true
                                     return
                                 }
                                 GlobalStates.searchOpen = !GlobalStates.searchOpen
@@ -694,7 +718,7 @@ Item {
                                 Grid {
                                     id: launcherDots
                                     anchors.centerIn: parent
-                                    visible: !window.spotlightHere && !IrisDesign.has("insignia")
+                                    visible: !window.spotlightHere && !IrisDesign.has("insignia") && !root.homeKey
                                     readonly property real dot: Math.max(3, Math.round(launcherGlyph.width * 0.11))
                                     columns: 3
                                     spacing: Math.round(launcherGlyph.width * 0.1)
@@ -711,10 +735,11 @@ Item {
                                 }
                                 MaterialSymbol {
                                     anchors.centerIn: parent
-                                    visible: window.spotlightHere
-                                    text: "close"
-                                    iconSize: launcherGlyph.width * 0.5
-                                    color: IrisStyle.text
+                                    visible: window.spotlightHere || root.homeKey
+                                    text: window.spotlightHere ? "close" : "home"
+                                    fill: 1
+                                    iconSize: Math.round(launcherGlyph.width * (window.spotlightHere ? 0.5 : 0.72))
+                                    color: launcherArea.containsMouse ? IrisStyle.text : IrisStyle.textStrong
                                 }
                             }
                         }

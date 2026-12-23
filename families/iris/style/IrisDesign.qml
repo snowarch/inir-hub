@@ -13,6 +13,8 @@ import qs.services
 // one it sets is its. A value the person also sets (a face, the preset, the motion) is theirs under iRiS and the
 // Design's under a Design; their config is never written, so taking a Design off gives their own look back. Beyond
 // its values a Design draws at most three parts of its own: the Island's resting face, its insignia and its picture.
+// Album is the one Design iRiS ships beside its own, a whole second face: its colours come from the picture (IrisTone)
+// and its surfaces are its own (`albumParts`, `albumSkins`, in album/). iRiS as it always was knows nothing of it.
 Singleton {
     id: root
 
@@ -20,13 +22,20 @@ Singleton {
         const manifest = Plugins.manifests[id]
         return manifest?.kind === "design" && Array.from(manifest.families ?? []).includes("iris")
     }).sort()
-    readonly property var known: ["iris"].concat(root.installed)
+    readonly property var builtIn: ["iris", "album"]
+    readonly property var known: root.builtIn.concat(root.installed)
     readonly property string requested: String(Config.options?.iris?.appearance?.design ?? "iris")
     // A Design asked for and not installed (removed, or not fetched yet) shows iRiS; the person's choice stays.
     readonly property string current: root.known.includes(root.requested) ? root.requested : "iris"
     readonly property bool custom: root.current !== "iris"
-    readonly property var plugin: root.custom ? Plugins.manifests[root.current] ?? null : null
-    readonly property string name: root.custom ? String(root.plugin?.name ?? root.current) : "iRiS"
+    readonly property bool album: root.current === "album"
+    readonly property var plugin: root.custom && !root.builtIn.includes(root.current) ? Plugins.manifests[root.current] ?? null : null
+    readonly property string name: root.nameOf(root.current)
+    function nameOf(id: string): string { return id === "iris" ? "iRiS" : id === "album" ? "Album" : String(Plugins.manifests[id]?.name ?? id) }
+    // Where a Design's files are, from the shell's root.
+    function folderOf(id: string): string {
+        return root.builtIn.includes(id) ? `modules/iris/designs/${id}` : String(Plugins.manifests[id]?.provides ?? `modules/${id}`)
+    }
 
     function parse(text: string, where: string): var {
         if (text.length === 0) return ({})
@@ -44,7 +53,7 @@ Singleton {
     }
     // An author editing their design.json sees it on the desktop as they save.
     readonly property FileView ownFile: FileView {
-        path: root.custom ? Quickshell.shellPath(`${root.plugin?.provides ?? `modules/${root.current}`}/design.json`) : ""
+        path: root.custom ? Quickshell.shellPath(`${root.folderOf(root.current)}/design.json`) : ""
         blockLoading: true
         watchChanges: true
         printErrors: false
@@ -98,7 +107,8 @@ Singleton {
         return own.length > 0 ? own : followsTheme ? "theme" : person
     }
     readonly property string preset: String(root.ownToken("colour.preset") ?? "")
-    readonly property var schemes: Array.from(root.token("colour.schemes") ?? ["dark", "ink", "light"])
+    // Album is as light or as dark as its picture, unless the person holds it to one.
+    readonly property var schemes: root.album ? [IrisTone.light ? "light" : "dark"] : Array.from(root.token("colour.schemes") ?? ["dark", "ink", "light"])
     // A Design may keep its original surface as a choice rather than enforce it.
     // Existing fixed Designs still own their colours unless they explicitly opt in.
     readonly property bool surfaceChoice: root.ownToken("material.surfaceChoice") === true && root.fixedRole("surface")
@@ -107,6 +117,7 @@ Singleton {
         return root.surfaceChoice ? (["design", "black", "graphite", "midnight", "wallpaper", "theme"].includes(value) ? value : "design") : ""
     }
     function roles(scheme: string): var {
+        if (root.album) return IrisTone.roles
         const own = root.ownToken(`colour.roles.${scheme}`) ?? null
         if (!own || !root.surfaceChoice || root.chosenSurface === "design") return own
         // The alternative material needs its own solved surface ladder and legible
@@ -162,7 +173,15 @@ Singleton {
 
     // A Design's own parts: nothing else of iRiS is drawn by a Design (one component set).
     readonly property var partNames: ["islandFace", "insignia", "preview"]
+    // What Album draws its own way: parts the base loads by name (plugin.json `parts`) and parts iRiS asks a Design for.
+    readonly property var albumParts: ({ editStage: "album/edit/AlbumStage.qml", widgetOutfit: "album/edit/AlbumOutfit.qml",
+        "wallpaper.foot": "album/kit/AlbumFoot.qml" })
+    readonly property var albumSkins: ({ islandFace: "island/Face.qml", islandNav: "island/Nav.qml", islandMedia: "island/Media.qml", islandArtBackdrop: "island/Air.qml" })
+    readonly property var dress: root.album ? root.albumParts : null
+    onDressChanged: Plugins.dress("iris", root.dress)
+    Component.onCompleted: Plugins.dress("iris", root.dress)
     function brings(part: string): string {
+        if (root.album) return root.albumSkins[part] ? Qt.resolvedUrl(`../album/${root.albumSkins[part]}`).toString() : ""
         return root.custom && root.partNames.includes(part) ? Plugins.part(root.current, part) : ""
     }
     // The resting Island is the person's to choose: a Design's face is worn until they turn it off (`iris.bar.designFace`).
@@ -175,9 +194,9 @@ Singleton {
     // Every Design installed, with its name and its picture for Settings › Style › Design.
     readonly property var catalogue: root.known.map(id => ({
         value: id,
-        label: id === "iris" ? "iRiS" : String(Plugins.manifests[id]?.name ?? id),
-        preview: id === "iris" ? Qt.resolvedUrl("../designs/iris/parts/Preview.qml").toString() : Plugins.part(id, "preview"),
-        folder: id === "iris" ? "" : Quickshell.shellPath(String(Plugins.manifests[id]?.provides ?? `modules/${id}`))
+        label: root.nameOf(id),
+        preview: root.builtIn.includes(id) ? Qt.resolvedUrl(`../designs/${id}/parts/Preview.qml`).toString() : Plugins.part(id, "preview"),
+        folder: root.builtIn.includes(id) ? "" : Quickshell.shellPath(root.folderOf(id))
     }))
 
     // The rows a worn Design decides for itself: Settings leaves them out, and they apply again under another Design.
@@ -200,6 +219,7 @@ Singleton {
     }
     function owns(path: string): bool {
         if (!root.custom) return false
+        if (root.album && ["iris.appearance.accent", "iris.appearance.highlight", "iris.appearance.theme.surface"].includes(path)) return true
         const token = root.ownedBy[path]
         if (token) return root.ownToken(token) !== undefined
         switch (path) {

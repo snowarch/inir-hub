@@ -4,7 +4,7 @@ import qs.modules.iris.prism.core
 import qs.modules.iris.prism.controls
 
 // One pick drawn as what it gives, as Prism Settings draws its layouts: a card with the drawing on top and its name
-// under it; the one in use stands on the accent (never an outline).
+// under it; the one in use stands on the solid card (never an outline).
 Item {
     id: root
     property bool chosen: false
@@ -24,7 +24,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: PrismTheme.dp(14)
-        color: root.chosen ? PrismTheme.accent : area.pressed ? PrismTheme.fillPress : area.containsMouse ? PrismTheme.fillHover : PrismTheme.fill
+        color: root.chosen ? PrismTheme.solid : area.pressed ? PrismTheme.fillPress : area.containsMouse ? PrismTheme.fillHover : PrismTheme.fill
         Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
     }
     Item {
@@ -43,7 +43,7 @@ Item {
         anchors.bottomMargin: PrismTheme.dp(9)
         horizontalAlignment: Text.AlignHCenter
         text: root.label
-        color: root.chosen ? PrismTheme.inkAccent : root.hovered ? PrismTheme.ink : PrismTheme.ink2
+        color: root.chosen ? PrismTheme.inkSolid : root.hovered ? PrismTheme.ink : PrismTheme.ink2
         font.pixelSize: PrismTheme.small
         font.weight: Font.DemiBold
         fontSizeMode: Text.HorizontalFit

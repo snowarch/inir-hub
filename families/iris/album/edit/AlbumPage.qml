@@ -96,9 +96,9 @@ Item {
         }
     }
     // The page closes over what goes on past its foot.
-    IrisEditShore { flick: view; horizontal: false; head: false }
+    AlbumShore { flick: view; horizontal: false; head: false }
 
-    component Corner: IrisEditKey {
+    component Corner: AlbumKey {
         y: Math.round(18 * root.d)
         implicitHeight: Math.round(38 * root.d)
         glyphSize: Math.round(20 * root.d)
