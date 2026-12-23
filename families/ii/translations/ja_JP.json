@@ -1054,7 +1054,6 @@
   "Reduce widget opacity when windows are on the current workspace (0 = off)": "ウィンドウが現在のワークスペース上にあるときにウィジェットの不透明度を下げます (0 = オフ)",
   "Reference": "参考資料",
   "Refresh interval (minutes)": "更新間隔 (分)",
-  "Refresh interval (seconds)": "更新間隔 (秒)",
   "Refreshing (manually triggered)": "更新中（手動で開始）",
   "Regenerate": "再生する",
   "Region height": "領域の高さ",

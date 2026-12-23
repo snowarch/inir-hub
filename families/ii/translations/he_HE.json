@@ -1054,7 +1054,6 @@
   "Reduce widget opacity when windows are on the current workspace (0 = off)": "צמצם את אטימות הווידג'ט כאשר חלונות נמצאים בסביבת העבודה הנוכחית (0 = כבוי)",
   "Reference": "הפניה",
   "Refresh interval (minutes)": "מרווח רענון (דקות)",
-  "Refresh interval (seconds)": "מרווח רענון (שניות)",
   "Refreshing (manually triggered)": "מרענן (הופעל ידנית)",
   "Regenerate": "תתחדש",
   "Region height": "גובה אזור",

@@ -1054,7 +1054,6 @@
   "Reduce widget opacity when windows are on the current workspace (0 = off)": "Уменьшить непрозрачность виджета, когда окна находятся в текущей рабочей области (0 = выключено).",
   "Reference": "Ссылка",
   "Refresh interval (minutes)": "Интервал обновления (минуты)",
-  "Refresh interval (seconds)": "Интервал обновления (секунды)",
   "Refreshing (manually triggered)": "Обновление (запускается вручную)",
   "Regenerate": "Регенерировать",
   "Region height": "Высота региона",

@@ -1054,7 +1054,6 @@
   "Reduce widget opacity when windows are on the current workspace (0 = off)": "जब विंडोज़ वर्तमान कार्यस्थान पर हो तो विजेट की अपारदर्शिता कम करें (0 = बंद)",
   "Reference": "संदर्भ",
   "Refresh interval (minutes)": "ताज़ा अंतराल (मिनट)",
-  "Refresh interval (seconds)": "ताज़ा अंतराल (सेकंड)",
   "Refreshing (manually triggered)": "ताज़ा करना (मैन्युअल रूप से ट्रिगर किया गया)",
   "Regenerate": "पुनर्जीवित करें",
   "Region height": "क्षेत्र की ऊंचाई",

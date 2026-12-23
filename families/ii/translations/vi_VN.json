@@ -1054,7 +1054,6 @@
   "Reduce widget opacity when windows are on the current workspace (0 = off)": "Giảm độ mờ của tiện ích khi cửa sổ nằm trên không gian làm việc hiện tại (0 = tắt)",
   "Reference": "Tài liệu tham khảo",
   "Refresh interval (minutes)": "Khoảng thời gian làm mới (phút)",
-  "Refresh interval (seconds)": "Khoảng thời gian làm mới (giây)",
   "Refreshing (manually triggered)": "Làm mới (kích hoạt thủ công)",
   "Regenerate": "Tái sinh",
   "Region height": "Chiều cao khu vực",

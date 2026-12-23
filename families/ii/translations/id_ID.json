@@ -1054,7 +1054,6 @@
   "Reduce widget opacity when windows are on the current workspace (0 = off)": "Kurangi opasitas widget saat jendela berada di ruang kerja saat ini (0 = mati)",
   "Reference": "Referensi",
   "Refresh interval (minutes)": "Interval penyegaran (menit)",
-  "Refresh interval (seconds)": "Interval penyegaran (detik)",
   "Refreshing (manually triggered)": "Menyegarkan (dipicu secara manual)",
   "Regenerate": "Buat ulang",
   "Region height": "Tinggi wilayah",

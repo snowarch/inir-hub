@@ -1054,7 +1054,6 @@
   "Reduce widget opacity when windows are on the current workspace (0 = off)": "Réduire l'opacité du widget lorsque les fenêtres sont sur l'espace de travail actuel (0 = désactivé)",
   "Reference": "Référence",
   "Refresh interval (minutes)": "Intervalle d'actualisation (minutes)",
-  "Refresh interval (seconds)": "Intervalle d'actualisation (secondes)",
   "Refreshing (manually triggered)": "Actualisation (déclenché manuellement)",
   "Regenerate": "Régénérer",
   "Region height": "Hauteur de la région",

@@ -1054,7 +1054,6 @@
   "Reduce widget opacity when windows are on the current workspace (0 = off)": "Pencereler mevcut çalışma alanındayken widget opaklığını azalt (0 = kapalı)",
   "Reference": "Referans",
   "Refresh interval (minutes)": "Yenileme aralığı (dakika)",
-  "Refresh interval (seconds)": "Yenileme aralığı (saniye)",
   "Refreshing (manually triggered)": "Yenileniyor (manuel olarak tetiklendi)",
   "Regenerate": "Yeniden oluştur",
   "Region height": "Bölge yüksekliği",

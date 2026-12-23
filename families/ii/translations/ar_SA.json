@@ -1054,7 +1054,6 @@
   "Reduce widget opacity when windows are on the current workspace (0 = off)": "تقليل عتامة عنصر واجهة المستخدم عندما تكون النوافذ في مساحة العمل الحالية (0 = إيقاف)",
   "Reference": "مرجع",
   "Refresh interval (minutes)": "الفاصل الزمني للتحديث (بالدقائق)",
-  "Refresh interval (seconds)": "الفاصل الزمني للتحديث (ثواني)",
   "Refreshing (manually triggered)": "منعش (يتم تشغيله يدويًا)",
   "Regenerate": "تجديد",
   "Region height": "ارتفاع المنطقة",

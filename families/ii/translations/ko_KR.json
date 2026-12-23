@@ -1054,7 +1054,6 @@
   "Reduce widget opacity when windows are on the current workspace (0 = off)": "창이 현재 작업 공간에 있을 때 위젯 불투명도 줄이기(0 = 끄기)",
   "Reference": "참고자료",
   "Refresh interval (minutes)": "새로 고침 간격(분)",
-  "Refresh interval (seconds)": "새로 고침 간격(초)",
   "Refreshing (manually triggered)": "새로 고침(수동으로 트리거됨)",
   "Regenerate": "재생성",
   "Region height": "지역 높이",
