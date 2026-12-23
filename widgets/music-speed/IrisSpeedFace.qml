@@ -13,7 +13,6 @@ IrisWidgetFace {
 
     readonly property color live: root.nothing ? root.signal : root.accent
     readonly property bool working: Speed.usable && Speed.problem.length === 0
-    readonly property real shown: slider.dragValue >= 0 ? Speed.snap(Speed.least + slider.dragValue) : Speed.rate
 
     FaceHeader {
         id: head
@@ -29,9 +28,9 @@ IrisWidgetFace {
         face: root
         visible: root.working
         y: Math.round((head.height + slider.y - height) / 2) - (root.small ? root.dp(8) : 0)
-        text: Speed.percent(root.shown)
+        text: Speed.percent(Speed.rate)
         size: root.small ? 40 : 52
-        tone: root.shown === 1 ? root.ink : root.live
+        tone: Speed.rate === 1 ? root.ink : root.live
     }
     Column {
         visible: root.working
@@ -42,7 +41,7 @@ IrisWidgetFace {
         FaceText {
             face: root
             width: parent.width
-            text: Speed.word(root.shown)
+            text: Speed.word(Speed.rate)
             size: root.small ? 12 : 15
             weight: Font.DemiBold
             color: root.small ? root.inkSecondary : root.ink
@@ -79,7 +78,7 @@ IrisWidgetFace {
         trackColor: IrisStyle.trackOf(root.ink)
         value: Speed.rate - Speed.least
         Accessible.name: Translation.tr("Speed")
-        onSeekRequested: next => Speed.choose(Speed.least + next)
+        onMoved: next => Speed.choose(Speed.least + next)
     }
     FaceText {
         visible: !root.working

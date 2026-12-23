@@ -16,7 +16,7 @@ Add the card by editing the desktop and picking Music Speed. For the Island, tur
 
 ## Using it
 
-- Drag the slider, or scroll on it. It catches at 100 percent.
+- Drag the slider, or scroll on it: the music follows as you move. It catches at 100 percent.
 - The round arrow on the card, or a tap on the Island's percentage, goes back to normal speed.
 - **Medium** shows the speed, the song and the app. **Small** shows the speed only.
 

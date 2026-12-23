@@ -42,14 +42,14 @@ Item {
             fillColor: IrisStyle.text
             value: Speed.rate - Speed.least
             Accessible.name: Translation.tr("Speed")
-            onSeekRequested: next => Speed.choose(Speed.least + next)
+            onMoved: next => Speed.choose(Speed.least + next)
         }
         IrisText {
             anchors.verticalCenter: parent.verticalCenter
             visible: slider.visible
             role: IrisText.Metric
             font.pixelSize: IrisStyle.typeLabel
-            text: Speed.percent(slider.dragValue >= 0 ? Speed.snap(Speed.least + slider.dragValue) : Speed.rate)
+            text: Speed.percent(Speed.rate)
             Accessible.role: Accessible.Button
             Accessible.name: Translation.tr("Normal speed")
             TapHandler { onTapped: Speed.choose(1) }

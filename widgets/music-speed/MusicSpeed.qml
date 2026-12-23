@@ -36,9 +36,6 @@ AbstractBackgroundWidget {
         anchors.margins: root.px(16)
         active: !root.familyFaced
         sourceComponent: ColumnLayout {
-            id: card
-            // The figure follows the hand; the sound follows on release.
-            readonly property real shown: slider.pressed ? Speed.snap(slider.value) : Speed.rate
             spacing: root.px(4)
 
             RowLayout {
@@ -85,19 +82,19 @@ AbstractBackgroundWidget {
                 columnSpacing: root.px(14)
                 rowSpacing: 0
                 StyledText {
-                    text: Speed.percent(card.shown)
+                    text: Speed.percent(Speed.rate)
                     font.family: root.widgetNumbersFamily
                     font.pixelSize: root.px(root.isSmall ? 38 : 50)
                     font.weight: Font.Bold
                     font.features: ({ "tnum": 1 })
-                    color: card.shown === 1 ? root.widgetInk : root.widgetAccentVisible
+                    color: Speed.rate === 1 ? root.widgetInk : root.widgetAccentVisible
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 0
                     StyledText {
                         Layout.fillWidth: true
-                        text: Speed.word(card.shown)
+                        text: Speed.word(Speed.rate)
                         elide: Text.ElideRight
                         font.pixelSize: root.px(root.isSmall ? Appearance.font.pixelSize.smaller : Appearance.font.pixelSize.large)
                         font.weight: Font.DemiBold
@@ -125,8 +122,7 @@ AbstractBackgroundWidget {
                 trackColor: ColorUtils.applyAlpha(root.widgetInk, 0.16)
                 Accessible.name: Translation.tr("Speed")
                 Binding on value { when: !slider.pressed; value: Speed.rate }
-                onPressedChanged: if (!pressed) Speed.choose(value)
-                onMoved: if (!pressed) Speed.choose(value)
+                onMoved: Speed.choose(value)
             }
             StyledText {
                 Layout.fillWidth: true
