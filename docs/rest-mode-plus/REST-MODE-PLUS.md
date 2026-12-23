@@ -52,6 +52,8 @@ Slowed and sped up songs sing along too, on Spotify, YouTube or Apple Music. Whe
 "slowed", "sped up", nightcore or daycore, Rest Mode+ finds the original's lyrics on [LRCLIB](https://lrclib.net) and
 plays them at the song's speed: a slowed copy that lasts 4:22 of a 3:30 song runs at 0.8×, and so do its lyrics.
 
+With the Music Speed widget from the hub, the lyrics of a song on Spotify follow the speed you set there.
+
 ![Lyrics in the middle of the screen, the current line filling in](shots/lyrics.webp)
 
 ### A calm clock without music
