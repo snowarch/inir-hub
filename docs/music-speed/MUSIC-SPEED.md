@@ -9,7 +9,7 @@ It changes the app the current player belongs to, such as Spotify or a browser. 
 | Family | Where |
 | --- | --- |
 | Material | A card on the desktop |
-| iRiS desktop | The same card on iRiS's own plate |
+| iRiS desktop | The same card in the iRiS or the Prism style; pick one in the widget's settings |
 | iRiS Island | A slider on the Island's Desktop page |
 
 Add the card by editing the desktop and picking Music Speed. For the Island, turn it on in iRiS Settings › Island › Desktop page › Your modules.
