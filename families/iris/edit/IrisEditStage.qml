@@ -11,9 +11,10 @@ import qs.services
 import qs.modules.iris.components
 import qs.modules.iris.frame
 
-// Arranging widgets stage: instant-ready backdrop that softly fades in the blurred wallpaper
-// behind the shrunk live desktop card without ever holding frame 0, crisp card hairline edge
-// over it, and accent rims on bodies a carried widget snaps to.
+// Where the desktop rests while it is arranged: a page in the wallpaper's own colour, as an album's page takes its
+// cover's. Over the top the wallpaper itself, soft, melting down into that ground; the live desktop stands on it as the
+// cover, and the ground is plain where the keys and the gallery are. `over`: the card's edge. `inside`: accent rims on
+// the bodies a carried widget snaps to.
 Item {
     id: root
 
@@ -34,13 +35,13 @@ Item {
     readonly property real cardH: root.height * root.card.s
     // The frame lies on the card's edge: its outer corner is concentric with the one the frame draws inside.
     readonly property real cornerSize: Math.round((IrisFrame.framed ? IrisFrame.cardCorner * root.card.s : IrisStyle.radiusPanel) * root.p)
-    readonly property color paper: IrisStyle.paper
+    readonly property color ground: IrisStyle.pageGround
 
-    // Immediate tinted scrim so frame 0 is smooth, layered under the async blurred wallpaper.
+    // The ground is there from the first frame; the picture over it arrives when it is decoded.
     Rectangle {
         anchors.fill: parent
         visible: root.side === "under" && root.p > 0.001
-        color: ColorUtils.applyAlpha(root.paper, (IrisStyle.light ? 0.56 : 0.72) * root.p)
+        color: ColorUtils.applyAlpha(root.ground, root.p)
     }
 
     Loader {
@@ -69,24 +70,28 @@ Item {
                 layer.effect: MultiEffect {
                     blurEnabled: true
                     blur: 1
-                    blurMax: 36
-                    saturation: -0.15
+                    blurMax: 64
                     autoPaddingEnabled: false
                 }
             }
+            // The picture melts down into the ground: whole colour under the bars, whatever the wallpaper is there.
             Rectangle {
                 anchors.fill: parent
-                visible: stageStill.ready
-                color: ColorUtils.applyAlpha(root.paper, IrisStyle.light ? 0.2 : 0.3) // iris-literal: the stage still's paper wash, set by eye over the blurred wallpaper
+                gradient: Gradient {
+                    GradientStop { position: 0; color: ColorUtils.applyAlpha(root.ground, IrisStyle.light ? 0.3 : 0.36) } // iris-literal: how the picture melts into the ground
+                    GradientStop { position: 0.34; color: ColorUtils.applyAlpha(root.ground, 0.62) } // iris-literal: the melt
+                    GradientStop { position: 0.62; color: ColorUtils.applyAlpha(root.ground, 0.94) } // iris-literal: the melt
+                    GradientStop { position: 0.74; color: root.ground }
+                }
             }
             IrisBodyShadow {
                 x: root.cardX
-                y: root.cardY + 10 * root.d * root.p
+                y: root.cardY + 14 * root.d * root.p
                 width: root.cardW
                 height: root.cardH
                 radius: root.cornerSize
-                blur: 42 * root.d
-                spread: -8 * root.d
+                blur: 56 * root.d
+                spread: -10 * root.d
                 color: ColorUtils.applyAlpha(IrisStyle.shadow, IrisStyle.shadow.a * root.p)
             }
         }

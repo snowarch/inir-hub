@@ -13,9 +13,9 @@ import qs.modules.iris.settings
 import qs.modules.iris.components
 import qs.modules.iris.widgets
 
-// The desk's one line, under the desktop: undo on the left, the way out on the right, and between them the body that
-// becomes each tool. For the widgets, the wallpapers and the saved desktops it grows into a low row the desktop makes room
-// for, so the whole desktop stays in view while something is put on it; Look, Island, Dock and Style open the card at the side
+// What floats under the desktop while it is arranged (IrisEditLine), and the page it opens over itself: for the widgets,
+// the wallpapers and the saved desktops a low row stands on the ground, bare, and the desktop makes room for it, so the
+// whole desktop stays in view while something is put on it; Look, Island, Dock and Style open the page at the side
 // (IrisEditInspector). The place a tool was picked from never moves: it closes where it opened.
 // It also owns what arranging needs on this output: the stage, the keys, and the widgets' pictures and places.
 Item {
@@ -36,6 +36,8 @@ Item {
     readonly property bool selecting: GlobalStates.selectedDesktopWidget.length > 0
     // Typing in a field (a search, a name, a widget's text row): the arrows, Delete and Undo are the field's.
     readonly property Item focusItem: root.Window.activeFocusItem
+    // A key that goes out under the hand (the last Undo) lets the focus fall on nothing: typing still searches.
+    onFocusItemChanged: if (root.present && (!root.focusItem || root.focusItem === root.Window.contentItem)) Qt.callLater(root.forceActiveFocus)
     readonly property bool typing: root.present && root.focusItem !== null && root.focusItem.cursorPosition !== undefined
 
     // ── The tools ──
@@ -56,7 +58,11 @@ Item {
     readonly property var sidePage: root.form === "side" ? root.pageDef : null
     // What the body last grew into, kept while it shrinks back.
     property string bodyPage: ""
+    // Going on with the desktop answers the question the way back asked.
+    onSelectingChanged: if (root.selecting) DesktopEditHistory.exitPending = false
     onPageChanged: {
+        DesktopEditHistory.exitPending = false
+        if (root.page !== "widgets") line.clearSearch()
         const form = root.pages.find(entry => entry.value === root.page)?.form ?? ""
         if (form === "shelf") root.bodyPage = root.page
         if (form.length > 0 && form !== "side") GlobalStates.clearDesktopWidgetSelection()
@@ -75,8 +81,8 @@ Item {
         function onSelectedDesktopWidgetChanged(): void { if (root.selecting && !root.takingByKeys) root.forceActiveFocus() }
     }
     Keys.onPressed: event => {
-        if (!root.gallery || event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier) || !/^[^\s\x00-\x1f\x7f]+$/.test(event.text)) return
-        bodyLoader.item?.type(event.text)
+        if (!root.gallery || line.searchTyping || event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier) || !/^[^\s\x00-\x1f\x7f]+$/.test(event.text)) return
+        line.type(event.text)
         event.accepted = true
     }
     function toggle(page: string): void { root.page = root.page === page ? "" : page }
@@ -93,7 +99,14 @@ Item {
         root.page = "widgets"
         Qt.callLater(root.searchGallery)
     }
-    function searchGallery(): void { bodyLoader.item?.focusSearch?.() }
+    function searchGallery(): void { line.focusSearch() }
+    // Out of the search and back on the row. False when there was nothing to leave.
+    function leaveSearch(): bool {
+        if (line.query.length === 0 && !line.searchTyping) return false
+        line.clearSearch()
+        bodyLoader.item?.forceActiveFocus()
+        return true
+    }
     Connections {
         target: GlobalStates
         function onDesktopShelfPageChanged(): void { root.takeAskedPage() }
@@ -139,6 +152,8 @@ Item {
         sequence: "Escape"
         enabled: root.holdsKeyboard
         onActivated: {
+            if (DesktopEditHistory.exitPending) { DesktopEditHistory.requestClose(); return }
+            if (root.gallery && root.leaveSearch()) return
             if (bodyLoader.item?.stepBack?.()) return
             if (DesktopEditStage.inspected?.output === root.outputName) root.closeControls()
             else if (root.form === "side" && root.sideStepBack()) return
@@ -172,45 +187,36 @@ Item {
 
 
     // ── Geometry ──
-    readonly property real edge: Math.round(16 * root.d)
-    readonly property real lineHeight: Math.round(52 * root.d)
+    readonly property real edge: Math.round(18 * root.d)
+    readonly property real lineHeight: Math.round(60 * root.d)
     readonly property real gap: Math.round(12 * root.d)
     readonly property real grow: Math.max(0, Math.min(1, root.presentation))
     readonly property real lineY: Math.round(root.height - root.edge - root.lineHeight + (1 - root.grow) * (root.lineHeight + root.edge + 20))
     // The floor what floats over the desktop keeps clear of.
     readonly property real floor: root.height - root.edge - root.lineHeight - root.gap - Math.round(heightSpring.value)
-    readonly property real podWidth: Math.max(startPod.width, endKeys.width + 2 * root.inset)
-    readonly property real inset: Math.round(8 * root.d)
-    readonly property real middle: Math.max(240, root.width - 2 * (root.edge + root.podWidth + root.gap))
-    // Names give way to their glyphs before anything runs into the keys beside them.
-    readonly property bool compact: fullTabs.width + 2 * root.inset > root.middle
-    readonly property real tabsWidth: tabs.implicitWidth + 2 * root.inset
 
     readonly property bool grown: root.form === "shelf"
-    readonly property real stripHeight: Math.round(Math.max(132 * root.d, Math.min(176 * root.d, root.height * 0.16)))
-    // The gallery adds its head to the row, and a little more for the names.
-    readonly property real galleryHeight: Math.round(Math.max(184 * root.d, Math.min(228 * root.d, root.height * 0.21)))
+    readonly property real stripHeight: Math.round(Math.max(136 * root.d, Math.min(184 * root.d, root.height * 0.165)))
+    // The gallery adds its head to the row, and two lines of words under the pictures.
+    readonly property real galleryHeight: Math.round(Math.max(196 * root.d, Math.min(256 * root.d, root.height * 0.235)))
     readonly property real shelfHeight: root.bodyPage === "widgets" ? root.galleryHeight : root.stripHeight
-    IrisSpring { id: widthSpring; surface: "panels"; intent: "auto"; epsilon: 0.2; animate: root.shown
-        to: root.grown ? root.middle : root.tabsWidth }
     IrisSpring { id: heightSpring; surface: "panels"; intent: "auto"; epsilon: 0.2; minimum: 0; animate: root.shown
         to: root.grown ? root.shelfHeight : 0 }
     IrisSpring { id: sideSpring; surface: "panels"; intent: "auto"; minimum: 0; to: root.form === "side" ? 1 : 0 }
     readonly property real opened: Math.max(0, Math.min(1, heightSpring.value / Math.max(1, root.shelfHeight)))
+    // Where the open row stands, from edge to edge of the screen, between the desktop and the line.
     readonly property rect body: {
-        const h = root.lineHeight + Math.round(heightSpring.value)
-        const w = Math.round(widthSpring.value)
-        return Qt.rect(Math.round((root.width - w) / 2), root.lineY + root.lineHeight - h, w, h)
+        const h = Math.round(heightSpring.value)
+        return Qt.rect(0, root.lineY - Math.round(8 * root.d) - h, root.width, h)
     }
-    readonly property rect startBody: Qt.rect(root.edge, root.lineY, startPod.width, root.lineHeight)
-    readonly property real endWidth: endPod.width
-    readonly property rect endBody: Qt.rect(root.width - root.edge - root.endWidth, root.lineY, root.endWidth, root.lineHeight)
-    readonly property var bodies: root.shown ? [root.body, root.startBody, root.endBody] : []
-    readonly property var fieldShapes: root.bodies.map((at, i) => ({
-        x: at.x, y: at.y, width: at.width, height: at.height,
-        radius: Math.min(at.height / 2, i === 0 ? Math.max(IrisStyle.radiusSheet, IrisStyle.capsule(root.lineHeight) * (1 - root.opened)) : IrisStyle.capsule(root.lineHeight)),
-        fuse: 0, paints: true, id: "editdeck" + i, joins: "", frost: Math.min(1, root.presentation * 1.4)
-    }))
+    // The plain ground's height, from the screen's foot to the row's top.
+    readonly property real groundHeight: Math.round(root.height - root.lineY + root.body.height)
+    readonly property var bodies: root.shown ? line.bodies.map(at => Qt.rect(at.x, root.lineY + at.y, at.width, at.height)) : []
+    readonly property var fieldShapes: root.shown ? line.glassBodies.map((at, i) => ({
+        x: at.x, y: root.lineY + at.y, width: at.width, height: at.height, radius: IrisStyle.capsule(at.height),
+        fuse: 0, paints: true, id: "editdeck" + i, joins: "", frost: Math.min(1, root.presentation * 1.4),
+        glass: "none" // They stand on the page's plain ground, and are its own material.
+    })) : []
 
     readonly property var stageNow: [root.outputName, Math.max(0, Math.min(1.15, root.presentation)), 0,
         root.lineHeight + root.edge + Math.round(heightSpring.value), Math.round(sideSpring.value * root.sideReserve)]
@@ -266,6 +272,7 @@ Item {
                 english: entry.english ?? entry.label,
                 tint: entry.tint,
                 category: cat,
+                categoryName: root.categoryNames[cat] ?? cat,
                 words: [entry.key, DesktopWidgetRegistry.keywordsOf(entry.key), root.categoryNames[cat] ?? cat].join(" ")
             })
         })
@@ -278,6 +285,7 @@ Item {
                 english: custom.name,
                 tint: DesktopWidgetRegistry.customTint,
                 category: cat,
+                categoryName: root.categoryNames[cat] ?? cat,
                 words: DesktopWidgetRegistry.customWords(custom)
             }))
         }
@@ -310,9 +318,10 @@ Item {
         root.choose(tile.key, byKeys)
     }
     readonly property rect homeRect: {
-        const at = root.body
+        const at = line.tabsBody
         const side = Math.round(root.lineHeight * 0.7)
-        return Qt.rect(at.x + root.inset, root.lineY + Math.round((root.lineHeight - side) / 2), side, side)
+        const pad = Math.round((root.lineHeight - side) / 2)
+        return Qt.rect(at.x + pad, root.lineY + pad, side, side)
     }
     function removeWidget(key: string, to: var): void {
         if (!root.widgetEnabled(key)) return
@@ -342,6 +351,7 @@ Item {
     onHomeRectChanged: tilesLater.restart()
 
     // Every widget's picture: its own while it is out, its last look on disk, or one made once off screen.
+    readonly property var pictureOf: key => key.length > 0 ? pictures.url(key) : ""
     WidgetPortraits {
         id: pictures
         keys: root.allEntries.map(entry => entry.key)
@@ -357,76 +367,28 @@ Item {
         durationFor: value => IrisStyle.duration(value)
         morphCurve: IrisStyle.morphCurve
         feedbackEasing: IrisStyle.feedbackEasing
-        plate: IrisStyle.surfaceHighOpaque
+        plate: IrisStyle.pageGlass
         line: IrisStyle.hairlineStrong
-        overShelf: at => at.y >= root.body.y
+        overShelf: at => at.y >= Math.min(root.body.y, root.lineY)
         onLanded: tile => root.choose(tile.key, false)
     }
 
-    component Tab: IrisButton {
-        id: tab
-        required property var modelData
-        property bool bare: false
-        implicitWidth: tab.bare ? Math.round(42 * root.d) : tabRow.implicitWidth + Math.round(24 * root.d)
-        implicitHeight: root.lineHeight - 2 * root.inset
-        buttonRadius: IrisStyle.capsule(height)
-        buttonRadiusPressed: buttonRadius
-        quiet: true
-        Accessible.name: tab.modelData.label
-        Row {
-            id: tabRow
-            anchors.centerIn: parent
-            spacing: Math.round(8 * root.d)
-            MaterialSymbol {
-                anchors.verticalCenter: parent.verticalCenter
-                text: tab.modelData.glyph
-                fill: tab.selected ? 1 : 0
-                iconSize: Math.round(18 * root.d)
-                color: tab.foreground
-            }
-            IrisText {
-                visible: !tab.bare
-                anchors.verticalCenter: parent.verticalCenter
-                text: tab.modelData.label
-                color: tab.foreground
-                font.pixelSize: IrisStyle.typeLabel
-                font.weight: IrisStyle.weight(tab.selected ? Font.DemiBold : Font.Medium)
-            }
-        }
-        Loader {
-            anchors.fill: parent
-            active: tab.bare
-            sourceComponent: StyledToolTip { text: tab.modelData.label; position: "top"; extraVisibleCondition: tab.buttonHovered }
-        }
-    }
-    component Key: IrisIconButton {
-        implicitWidth: root.lineHeight - 2 * root.inset
-        implicitHeight: implicitWidth
-        buttonRadius: IrisStyle.capsule(height)
-        buttonRadiusPressed: buttonRadius
-        iconSize: Math.round(19 * root.d)
-        opacity: enabled ? 1 : 0.35
-        tooltip: Accessible.name
-        tooltipPosition: "top"
-    }
-
-    // ── What the body grew into ──
+    // ── What the row holds ──
     Item {
         x: root.body.x
         y: root.body.y
         width: root.body.width
-        height: Math.max(0, root.body.height - root.lineHeight)
+        height: root.body.height
         clip: true
         opacity: IrisStyle.contentAt(root.opened)
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: wheel => wheel.accepted = true }
         Loader {
             id: bodyLoader
-            readonly property real pad: Math.round(16 * root.d)
             active: root.bodyPage.length > 0 && (root.opened > 0.002 || root.grown)
-            x: Math.round((parent.width - width) / 2)
+            x: root.edge
             y: parent.height - height
-            width: root.middle - 2 * bodyLoader.pad
-            height: root.shelfHeight - bodyLoader.pad
+            width: root.width - 2 * root.edge
+            height: root.shelfHeight
             sourceComponent: root.bodyPage === "wallpaper" ? wallpaperPage : root.bodyPage === "presets" ? presetsPage : root.bodyPage === "widgets" ? galleryPage : null
         }
     }
@@ -446,6 +408,11 @@ Item {
             onPutBack: tile => root.removeWidget(tile.key, tileRect(tile))
             onCleared: root.clearAllWidgets()
             onSettled: tilesLater.restart()
+            query: line.query
+            searching: line.searchTyping
+            onTyped: what => line.type(what)
+            onSearchLeft: line.clearSearch()
+            onSearchWanted: line.focusSearch()
             Component.onCompleted: forceActiveFocus()
         }
     }
@@ -473,129 +440,31 @@ Item {
             outputName: root.outputName
             screenWidth: root.width
             screenHeight: root.height
-            pictureOf: key => pictures.url(key)
+            pictureOf: root.pictureOf
         }
     }
 
     // ── The line ──
-    Item {
+    IrisEditLine {
         id: line
         y: root.lineY
         width: root.width
         height: root.lineHeight
+        edge: root.edge
         visible: root.shown
         opacity: Math.min(1, root.presentation * 1.4)
-        MouseArea { x: root.startBody.x; width: root.startBody.width; height: parent.height }
-        MouseArea { x: root.endBody.x; width: root.endBody.width; height: parent.height }
-        MouseArea { x: root.body.x; width: root.body.width; height: parent.height }
-
-        Item {
-            id: startPod
-            x: root.edge
-            width: startKeys.implicitWidth + 2 * root.inset
-            height: parent.height
-            Row {
-                id: startKeys
-                x: root.inset
-                y: root.inset
-                spacing: Math.round(2 * root.d)
-                Key {
-                    materialIcon: "undo"
-                    enabled: DesktopEditHistory.canUndo
-                    Accessible.name: Translation.tr("Undo")
-                    onClicked: DesktopEditHistory.undo()
-                }
-                Key {
-                    materialIcon: "redo"
-                    enabled: DesktopEditHistory.canRedo
-                    Accessible.name: Translation.tr("Redo")
-                    onClicked: DesktopEditHistory.redo()
-                }
-                Key {
-                    readonly property bool snaps: Config.options?.background?.widgets?.editGrid?.snap ?? true
-                    materialIcon: "grid_4x4"
-                    selected: snaps
-                    Accessible.name: Translation.tr("Snap to grid")
-                    Accessible.checkable: true
-                    Accessible.checked: snaps
-                    onClicked: Config.setNestedValue("background.widgets.editGrid.snap", !snaps)
-                }
-                Key {
-                    materialIcon: "settings"
-                    Accessible.name: Translation.tr("Settings")
-                    onClicked: {
-                        DesktopEditHistory.finish()
-                        GlobalStates.settingsOverlayRequestedKey = "desktop"
-                        GlobalStates.settingsOverlayOpen = true
-                    }
-                }
-            }
+        animate: root.shown
+        outputName: root.outputName
+        pages: root.pages
+        page: root.page
+        pictureOf: root.pictureOf
+        onToggled: page => root.toggle(page)
+        onSearchAsked: {
+            if (root.form === "side") { root.sideSearchAsked(); return }
+            root.page = "widgets"
+            Qt.callLater(root.searchGallery)
         }
-
-        Row {
-            id: tabs
-            x: Math.round((parent.width - width) / 2)
-            y: root.inset
-            spacing: Math.round(2 * root.d)
-            Repeater {
-                model: root.pages
-                delegate: Tab {
-                    bare: root.compact
-                    selected: root.page === modelData.value
-                    onClicked: root.toggle(modelData.value)
-                }
-            }
-        }
-        // The names' full width, whether or not they fit.
-        Row {
-            id: fullTabs
-            visible: false
-            spacing: tabs.spacing
-            Repeater { model: root.pages; delegate: Tab { enabled: false } }
-        }
-
-        Item {
-            id: endPod
-            readonly property string said: DesktopEditHistory.exitPending ? Translation.tr("Unsaved · Done saves") : DesktopEditHistory.notice
-            width: endKeys.width + 2 * root.inset + (notice.visible ? notice.width + Math.round(14 * root.d) : 0)
-            height: parent.height
-            x: root.endBody.x
-            IrisText {
-                id: notice
-                x: root.inset + Math.round(10 * root.d)
-                anchors.verticalCenter: parent.verticalCenter
-                visible: endPod.said.length > 0 && width > 60 * root.d
-                width: Math.min(implicitWidth, Math.max(0, root.width - root.edge - endKeys.width - 2 * root.inset - Math.round(14 * root.d) - root.gap - root.body.x - root.body.width))
-                text: endPod.said
-                elide: Text.ElideRight
-                color: IrisStyle.textSecondary
-                font.pixelSize: IrisStyle.typeMeta
-            }
-            Row {
-                id: endKeys
-                x: endPod.width - width - root.inset
-                y: root.inset
-                spacing: Math.round(4 * root.d)
-                IrisButton {
-                    implicitHeight: root.lineHeight - 2 * root.inset
-                    buttonRadius: IrisStyle.capsule(height)
-                    buttonRadiusPressed: buttonRadius
-                    quiet: true
-                    text: Translation.tr("Cancel")
-                    enabled: DesktopEditHistory.changed
-                    opacity: enabled ? 1 : 0.4
-                    onClicked: DesktopEditHistory.cancel()
-                }
-                IrisButton {
-                    implicitHeight: root.lineHeight - 2 * root.inset
-                    implicitWidth: Math.max(Math.round(84 * root.d), contentItem.implicitWidth + Math.round(32 * root.d))
-                    buttonRadius: IrisStyle.capsule(height)
-                    buttonRadiusPressed: buttonRadius
-                    text: Translation.tr("Done")
-                    emphasized: true
-                    onClicked: DesktopEditHistory.finish()
-                }
-            }
-        }
+        onAccepted: { const first = bodyLoader.item?.tiles?.()[0]; if (first) root.take(first, true) }
+        onDescended: bodyLoader.item?.enter?.()
     }
 }

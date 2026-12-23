@@ -23,6 +23,8 @@ ColumnLayout {
     property bool onLock: false
     // Beside its widget (Edit Mode): as tall as its page, closed from its corner.
     property bool floating: false
+    // Inside a page that says its name, holds its pages and scrolls (IrisEditPage): only what the page holds.
+    property bool headless: false
     property Component headerActions: null
     signal closeRequested()
     readonly property real d: IrisStyle.density
@@ -86,6 +88,7 @@ ColumnLayout {
         : (root.widget.designChoices.find(entry => entry.value === root.widget.widgetDesign)?.label ?? "")
 
     RowLayout {
+        visible: !root.headless
         Layout.fillWidth: true
         spacing: PrismTheme.dp(8)
 
@@ -141,6 +144,7 @@ ColumnLayout {
     }
 
     PrismChoice {
+        visible: !root.headless
         Layout.fillWidth: true
         choices: root.pages
         current: root.page
@@ -159,9 +163,9 @@ ColumnLayout {
         contentWidth: width
         contentHeight: pageStack.height + PrismTheme.dp(8)
         boundsBehavior: Flickable.StopAtBounds
-        interactive: !root.onLock
-        clip: !root.onLock
-        ScrollBar.vertical: IrisScrollBar { enabled: !root.onLock; visible: enabled }
+        interactive: !root.onLock && !root.headless
+        clip: !root.onLock && !root.headless
+        ScrollBar.vertical: IrisScrollBar { enabled: pagesView.interactive; visible: enabled }
 
         StackLayout {
             id: pageStack

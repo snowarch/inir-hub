@@ -73,7 +73,9 @@ ListView {
         IrisButton {
             id: save
             width: root.cardWidth
-            height: root.height
+            height: root.height - root.head
+            colBackground: IrisStyle.fill
+            colBackgroundHover: IrisStyle.fillHover
             buttonRadius: IrisStyle.radiusTile
             buttonRadiusPressed: IrisStyle.radiusTile
             Accessible.name: Translation.tr("Save this desktop")
@@ -81,25 +83,23 @@ ListView {
                 root.naming = DesktopPresets.save("")
                 root.positionViewAtBeginning()
             }
-            Column {
+            MaterialSymbol {
                 anchors.centerIn: parent
-                width: parent.width - Math.round(24 * root.d)
-                spacing: Math.round(8 * root.d)
-                MaterialSymbol {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: "add"
-                    iconSize: Math.round(28 * root.d)
-                    color: IrisStyle.accent
-                }
-                IrisText {
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.WordWrap
-                    text: Translation.tr("Save this desktop")
-                    font.pixelSize: IrisStyle.typeLabel
-                    font.weight: IrisStyle.weight(Font.DemiBold)
-                }
+                text: "add"
+                iconSize: Math.round(32 * root.d)
+                color: IrisStyle.accent
             }
+        }
+        IrisText {
+            x: Math.round(2 * root.d)
+            y: root.height - root.head
+            width: root.cardWidth - x
+            height: root.head
+            verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
+            text: Translation.tr("Save this desktop")
+            font.pixelSize: IrisStyle.typeLabel
+            font.weight: IrisStyle.weight(Font.DemiBold)
         }
     }
 
@@ -109,6 +109,7 @@ ListView {
         readonly property bool own: !DesktopPresets.isFactory(preset.modelData.id)
         width: root.cardWidth
         height: root.height
+        captioned: true
         title: preset.modelData.name
         chosen: root.worn === preset.modelData.id
         restGlyph: preset.chosen ? "check" : ""

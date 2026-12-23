@@ -16,6 +16,8 @@ MouseArea {
     property bool stirBackdrop: true
     property bool naming: false
     property bool tooled: false
+    // The picture alone, whole, and its name under it on the page, as a record's.
+    property bool captioned: false
     property real calm: 0
     property string restGlyph: ""
     property real titleRoom: keys.visible ? keys.width : rest.visible ? rest.width + Math.round(4 * card.d) : 0
@@ -27,8 +29,10 @@ MouseArea {
     readonly property real d: IrisStyle.density
     readonly property url backdrop: Wallpapers.stillUrlFor(String((card.calm === 0 ? Wallpapers.internalPreviewPath : "") || Wallpapers.effectiveWallpaperPath || ""))
     readonly property bool hot: card.containsMouse || card.activeFocus
-    readonly property real pad: Math.round(10 * card.d)
+    readonly property real pad: card.captioned ? Math.round(2 * card.d) : Math.round(10 * card.d)
     readonly property real head: Math.round(34 * card.d)
+    readonly property real nameY: card.captioned ? card.height - card.head : 0
+    readonly property color ink: card.captioned ? IrisStyle.text : shade.words
     readonly property real artWidth: card.width
     readonly property real artHeight: card.height - card.head
 
@@ -41,7 +45,8 @@ MouseArea {
 
     ClippingRectangle {
         id: plate
-        anchors.fill: parent
+        width: card.width
+        height: card.captioned ? card.artHeight : card.height
         radius: IrisStyle.radiusTile
         color: IrisStyle.posterGround
 
@@ -64,11 +69,11 @@ MouseArea {
             warmth: IrisStyle.secondaryAccent
         }
         Rectangle { anchors.fill: parent; visible: card.calm > 0; color: Qt.alpha(IrisStyle.posterGround, card.calm) }
-        PosterShade { id: shade; anchors.fill: parent }
+        PosterShade { id: shade; anchors.fill: parent; visible: !card.captioned }
 
         Item {
             id: stage
-            y: card.head
+            y: card.captioned ? 0 : card.head
             width: card.artWidth
             height: card.artHeight
             clip: true
@@ -77,7 +82,7 @@ MouseArea {
     }
 
     Rectangle {
-        anchors.fill: parent
+        anchors.fill: plate
         radius: plate.radius
         color: "transparent"
         border.width: 2
@@ -88,12 +93,13 @@ MouseArea {
     IrisText {
         id: title
         x: card.pad
+        y: card.nameY
         width: card.width - card.pad - Math.max(card.pad, card.titleRoom)
         height: card.head
         verticalAlignment: Text.AlignVCenter
         visible: !card.naming
         text: card.title
-        color: shade.words
+        color: card.ink
         font.pixelSize: IrisStyle.typeLabel
         font.weight: IrisStyle.weight(Font.DemiBold)
         elide: Text.ElideRight
@@ -102,22 +108,23 @@ MouseArea {
         id: rest
         anchors.right: parent.right
         anchors.rightMargin: Math.round(8 * card.d)
-        y: Math.round((card.head - height) / 2)
+        y: card.nameY + Math.round((card.head - height) / 2)
         visible: card.restGlyph.length > 0 && !keys.visible && !card.naming
         text: card.restGlyph
         iconSize: Math.round(17 * card.d)
-        color: card.chosen ? IrisStyle.accentOnMedia : shade.words
+        color: !card.chosen ? card.ink : card.captioned ? IrisStyle.accent : IrisStyle.accentOnMedia
     }
     Row {
         id: keys
         anchors.right: parent.right
         anchors.rightMargin: Math.round(4 * card.d)
-        y: Math.round((card.head - height) / 2)
+        y: card.nameY + Math.round((card.head - height) / 2)
         visible: card.tooled && card.hot && !card.naming
     }
 
     Loader {
         x: card.pad
+        y: card.nameY
         width: card.width - 2 * card.pad
         height: card.head
         active: card.naming
@@ -126,7 +133,7 @@ MouseArea {
             property bool hadFocus: false
             verticalAlignment: TextInput.AlignVCenter
             text: card.title
-            color: shade.words
+            color: card.ink
             selectionColor: IrisStyle.accent
             selectedTextColor: IrisStyle.inkOnAccent
             font.family: IrisStyle.fontMain

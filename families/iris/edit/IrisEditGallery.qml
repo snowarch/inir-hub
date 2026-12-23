@@ -13,7 +13,7 @@ import qs.modules.iris.components
 
 // The widgets, in one row under the desktop they go to: every aisle one after another, its name over the row leading to
 // it. A click puts one on the desktop, a pull puts it where the hand lets go, and the row stays for the next one.
-// Typing anywhere in it searches.
+// It stands on the page's ground with no plate. Typing anywhere in it searches, in the line's own field.
 FocusScope {
     id: root
 
@@ -30,7 +30,12 @@ FocusScope {
     property bool confirmingClear: false
     // A widget of the desktop is held over the row: let go, it comes off.
     property bool receiving: false
-    readonly property alias query: search.text
+    // What the line's field holds, and whether it is being typed in.
+    property string query: ""
+    property bool searching: false
+    signal typed(string what)
+    signal searchLeft()
+    signal searchWanted()
     readonly property real d: IrisStyle.density
     // `byKeys`: taken with Enter, so the arrows stay with the row.
     signal taken(Item tile, bool byKeys)
@@ -38,8 +43,6 @@ FocusScope {
     signal cleared()
     signal settled()
 
-    function focusSearch(): void { search.focusInput() }
-    function type(what: string): void { search.type(what) }
     function enter(): void {
         const first = root.tiles()[0]
         if (!first) return
@@ -49,13 +52,12 @@ FocusScope {
     Keys.onPressed: event => {
         if (event.key === Qt.Key_Down || event.key === Qt.Key_Right) { root.enter(); event.accepted = true; return }
         if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return
-        if (search.typing || !/^[^\s\x00-\x1f\x7f]+$/.test(event.text)) return
-        search.type(event.text)
+        if (!/^[^\s\x00-\x1f\x7f]+$/.test(event.text)) return
+        root.typed(event.text)
         event.accepted = true
     }
     function stepBack(): bool {
         if (root.confirmingClear) { root.confirmingClear = false; return true }
-        if (search.text.length > 0) { search.clear(); return true }
         if (root.onlyOut) { root.onlyOut = false; return true }
         return false
     }
@@ -66,11 +68,11 @@ FocusScope {
         root.rewind()
     }
 
-    readonly property string wanted: search.text.trim()
-    readonly property bool searching: root.wanted.length > 0
+    readonly property string wanted: root.query.trim()
+    readonly property bool finding: root.wanted.length > 0
     // [{ id, entries }]: what the search found in one run, the ones out, else an aisle after another.
     readonly property var sections: {
-        if (root.searching) {
+        if (root.finding) {
             const found = root.entries.map(entry => ({ entry: entry, score: IrisSearch.score(root.wanted, entry) }))
                 .filter(item => item.score > 0).sort((a, b) => b.score - a.score).map(item => item.entry)
             return found.length > 0 ? [{ id: "found", entries: found }] : []
@@ -82,7 +84,7 @@ FocusScope {
         }
         return root.categories.map(id => ({ id: id, entries: root.entries.filter(entry => entry.category === id) }))
     }
-    readonly property bool whole: !root.searching && !root.onlyOut
+    readonly property bool whole: !root.finding && !root.onlyOut
     onSectionsChanged: root.settled()
     onWantedChanged: root.rewind()
 
@@ -112,14 +114,14 @@ FocusScope {
         root.place = root.end > 0 && view.contentX >= root.end - 1 ? root.categories[root.categories.length - 1] : at
     }
     function lead(id: string): void {
-        search.clear()
+        root.searchLeft()
         root.onlyOut = false
         for (let i = 0; i < sectionList.count; i++) {
             const item = sectionList.itemAt(i)
             if (item?.modelData.id !== id) continue
             root.led = true
             root.place = id
-            root.slideTo(i === 0 ? 0 : item.x + item.lead - view.pad)
+            root.slideTo(i === 0 ? 0 : item.x + item.lead)
         }
     }
     NumberAnimation {
@@ -160,7 +162,7 @@ FocusScope {
         root.reveal(to)
     }
 
-    // A quiet key of the head: a word, a glyph where there is one, a count where it counts.
+    // A small key of the head: a word, a glyph where there is one, a count where it counts.
     component HeadKey: IrisButton {
         id: key
         property string glyph: ""
@@ -209,20 +211,44 @@ FocusScope {
         }
     }
 
+    // An aisle's name as a heading that is also the way to it: the one at the row's head in full ink.
+    component Aisle: IrisButton {
+        id: aisle
+        implicitHeight: head.height
+        implicitWidth: aisleName.implicitWidth + Math.round(20 * root.d)
+        buttonRadius: IrisStyle.capsule(height)
+        buttonRadiusPressed: buttonRadius
+        quiet: true
+        colBackgroundToggled: "transparent"
+        colBackgroundToggledHover: "transparent"
+        colBackgroundHover: "transparent"
+        Accessible.name: aisleName.text
+        property alias label: aisleName.text
+        IrisText {
+            id: aisleName
+            anchors.centerIn: parent
+            color: aisle.selected ? IrisStyle.text : aisle.buttonHovered ? IrisStyle.textSecondary : IrisStyle.textTertiary
+            Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+            font.family: IrisStyle.fontTitle
+            font.pixelSize: IrisStyle.typeTitle
+            font.weight: IrisStyle.weight(Font.Bold)
+        }
+    }
+
     RowLayout {
         id: head
-        width: parent.width
+        x: Math.round(view.lead - 10 * root.d)
+        width: parent.width - x - view.pad
         height: Math.round(34 * root.d)
         spacing: Math.round(6 * root.d)
         // On a narrow screen the key for what is out gives up its word before the aisles lose theirs.
-        readonly property bool tight: aisles.implicitWidth + Math.round(420 * root.d) > width
+        readonly property bool tight: aisles.implicitWidth + Math.round(320 * root.d) > width
 
         Row {
             id: aisles
-            spacing: Math.round(2 * root.d)
             Repeater {
                 model: root.categories
-                delegate: HeadKey {
+                delegate: Aisle {
                     required property string modelData
                     label: root.categoryNames[modelData] ?? modelData
                     selected: root.whole && root.place === modelData
@@ -254,40 +280,35 @@ FocusScope {
             label: Translation.tr("On the desktop")
             count: root.enabledCount
             wordless: head.tight
-            selected: root.onlyOut && !root.searching
+            selected: root.onlyOut && !root.finding
+            colBackground: IrisStyle.fillQuiet
+            colBackgroundHover: IrisStyle.fill
             Accessible.checkable: true
             Accessible.checked: selected
             onClicked: {
-                const on = root.onlyOut && !root.searching
-                search.clear()
+                const on = root.onlyOut && !root.finding
+                root.searchLeft()
                 root.onlyOut = !on
             }
-        }
-        IrisEditSearch {
-            id: search
-            Layout.preferredWidth: Math.round((head.tight ? 150 : 220) * root.d)
-            Layout.preferredHeight: head.height
-            radius: IrisStyle.capsule(height)
-            placeholder: Translation.tr("Search")
-            onAccepted: { const first = root.tiles()[0]; if (first) root.taken(first, true) }
-            onDescended: root.enter()
         }
     }
 
     Flickable {
         id: view
         readonly property real pad: Math.round(6 * root.d)
+        // The row starts where the desktop's own edge falls in, not at the screen's.
+        readonly property real lead: Math.round(24 * root.d)
         x: 0
         y: head.height
         width: root.width
         height: root.height - y
-        contentWidth: row.width + 2 * pad
+        contentWidth: row.width + 2 * lead
         contentHeight: height
         flickableDirection: Flickable.HorizontalFlick
         boundsBehavior: Flickable.StopAtBounds
         interactive: !(root.carrier?.carrying ?? false)
         clip: true
-        opacity: root.receiving ? 0.12 : 1
+        opacity: root.receiving ? 0 : 1
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
         onContentXChanged: root.readPlace()
         onContentWidthChanged: if (view.contentX > root.end) view.contentX = root.end
@@ -321,7 +342,7 @@ FocusScope {
         Row {
             id: row
             // Over the pictures, room for the key and the ring they grow under the hand.
-            x: view.pad
+            x: view.lead
             y: Math.round(12 * root.d)
             height: view.height - y
             Repeater {
@@ -349,16 +370,18 @@ FocusScope {
                                 height: tileRow.height
                                 pictureUrl: root.portraits?.url(tile.key) ?? ""
                                 bare: root.portraits?.bare[tile.key] ?? false
+                                pale: root.portraits?.pale[tile.key] ?? !IrisStyle.light
                                 live: DesktopEditStage.pictures[tile.key] ?? null
                                 on: root.enabledOf(tile.key)
-                                marked: root.searching && search.typing && tile.index === 0
+                                marked: root.finding && root.searching && tile.index === 0
+                                spoken: !root.whole
                                 carrier: root.carrier
                                 ghostLayer: root.ghostLayer
                                 onTaken: byKeys => root.taken(tile, byKeys)
                                 onPutBack: if (tile.on) root.putBack(tile)
                                 Keys.onLeftPressed: root.walk(tile, -1)
                                 Keys.onRightPressed: root.walk(tile, 1)
-                                Keys.onUpPressed: search.focusInput()
+                                Keys.onUpPressed: root.searchWanted()
                             }
                         }
                     }
@@ -379,7 +402,7 @@ FocusScope {
         visible: root.sections.length === 0 && !root.receiving
         width: Math.min(implicitWidth, view.width)
         elide: Text.ElideRight
-        text: root.searching ? Translation.tr("No widget is called “%1”").arg(root.wanted) : Translation.tr("Nothing matches")
+        text: root.finding ? Translation.tr("No widget is called “%1”").arg(root.wanted) : Translation.tr("Nothing matches")
         color: IrisStyle.textSecondary
         font.pixelSize: IrisStyle.typeBody
     }

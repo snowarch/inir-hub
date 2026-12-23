@@ -9,8 +9,8 @@ import qs.modules.iris.style
 import qs.modules.iris.components
 
 // One widget in the gallery: the widget itself, in its own shape, standing on nothing. One that is drawn straight on the
-// desktop takes a cut of the wallpaper behind it, so it reads here as it will there. Its name under it, a check once it
-// is out; the key that puts it on or takes it off rides its corner while the hand is on it. Pulled, it comes off the
+// desktop takes a cut of the wallpaper behind it, so it reads here as it will there. Its name under it as a record's, and
+// a second line where there is something to say; the key that puts it on or takes it off rides its corner under the hand. Pulled, it comes off the
 // gallery (WidgetCarry): it stays alive and visible while it is carried.
 MouseArea {
     id: root
@@ -18,10 +18,14 @@ MouseArea {
     required property var modelData
     property string pictureUrl: ""
     property bool bare: false
+    // Its ink is light, so what it stands on is dark.
+    property bool pale: false
     property var live: null
     property bool on: false
     // The one Enter takes from the search field.
     property bool marked: false
+    // Away from its aisle it says which one it is of.
+    property bool spoken: false
     property Item carrier: null
     property Item ghostLayer: null
     signal taken(bool byKeys)
@@ -33,7 +37,8 @@ MouseArea {
     readonly property bool lifted: root.carrier?.tile === root
     readonly property real d: IrisStyle.density
     readonly property real stage: Math.round(root.height - root.caption - 8 * root.d)
-    readonly property real caption: Math.round(20 * root.d)
+    readonly property real caption: Math.round(38 * root.d)
+    readonly property string note: root.on ? Translation.tr("On the desktop") : root.spoken ? root.modelData.categoryName ?? "" : ""
     readonly property bool hot: (root.containsMouse || root.activeFocus || root.marked) && !root.lifted
 
     hoverEnabled: true
@@ -71,7 +76,7 @@ MouseArea {
     readonly property real ratio: shot.implicitHeight > 0 ? shot.implicitWidth / shot.implicitHeight : 1
     readonly property real fitted: Math.min(root.stage * 2.4, root.stage * root.ratio)
     // As wide as the widget it shows, and never so narrow that its name is lost.
-    width: Math.round(Math.max(frame.width, Math.min(nameRow.implicitWidth, 150 * root.d), 88 * root.d))
+    width: Math.round(Math.max(frame.width, Math.min(words.implicitWidth, 150 * root.d), 96 * root.d))
 
     IrisBodyShadow {
         visible: root.pictured && !root.lifted
@@ -88,7 +93,7 @@ MouseArea {
         id: frame
         width: root.pictured ? Math.round(root.fitted) : Math.round(root.stage)
         height: root.pictured ? Math.round(root.fitted / root.ratio) : width
-        x: Math.round((root.width - width) / 2)
+        x: 0
         y: Math.round(root.stage - height - (root.hot && !root.pressed ? 3 * root.d : 0))
         opacity: root.lifted ? 0 : 1
         Behavior on y { NumberAnimation { duration: IrisStyle.duration(200); easing.type: IrisStyle.feedbackEasing } }
@@ -109,6 +114,13 @@ MouseArea {
                     decodeWidth: 480 // iris-literal: one decode of the wallpaper for every tile
                     decodeHeight: 0
                     visible: root.pictured
+                }
+                // Settled against the widget's own ink, so its words lead whatever that corner holds.
+                Rectangle {
+                    anchors.fill: parent
+                    visible: root.pictured
+                    color: root.pale !== IrisStyle.light ? IrisStyle.pageGround : root.pale ? IrisStyle.posterGround : IrisStyle.onMedia
+                    opacity: 0.56
                 }
                 // A widget with nothing to show yet: its glyph, small, on a plate of the same standing as the others.
                 IrisLight {
@@ -153,7 +165,7 @@ MouseArea {
         width: Math.round(28 * root.d)
         height: width
         radius: width / 2
-        color: root.on ? (badgeArea.containsMouse ? IrisStyle.danger : IrisStyle.surfaceHighestOpaque) : IrisStyle.accent
+        color: root.on ? (badgeArea.containsMouse ? IrisStyle.danger : IrisStyle.pageGlass) : IrisStyle.text
         opacity: badge.shown ? 1 : 0
         visible: opacity > 0.01
         scale: badge.shown ? 1 : 0.7
@@ -165,7 +177,7 @@ MouseArea {
             text: root.on ? "remove" : "add"
             iconSize: Math.round(19 * root.d)
             font.weight: Font.DemiBold
-            color: root.on ? (badgeArea.containsMouse ? IrisStyle.inkOnDanger : IrisStyle.text) : IrisStyle.inkOnAccent
+            color: root.on ? (badgeArea.containsMouse ? IrisStyle.inkOnDanger : IrisStyle.text) : IrisStyle.pageGround
         }
         MouseArea {
             id: badgeArea
@@ -180,28 +192,35 @@ MouseArea {
         }
     }
 
-    Row {
-        id: nameRow
-        anchors.horizontalCenter: parent.horizontalCenter
+    Column {
+        id: words
         y: root.height - root.caption
-        height: root.caption
-        spacing: Math.round(4 * root.d)
-        MaterialSymbol {
-            visible: root.on
-            anchors.verticalCenter: parent.verticalCenter
-            text: "check_circle"
-            fill: 1
-            iconSize: Math.round(14 * root.d)
-            color: IrisStyle.accent
-        }
+        width: root.width
         IrisText {
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(implicitWidth, Math.max(frame.width, 150 * root.d) - (root.on ? Math.round(18 * root.d) : 0))
+            width: parent.width
             text: root.modelData.name
             elide: Text.ElideRight
-            color: root.on || root.hot ? IrisStyle.text : IrisStyle.textSecondary
-            font.pixelSize: IrisStyle.typeMeta
-            font.weight: IrisStyle.weight(Font.Medium)
+            font.pixelSize: IrisStyle.typeMeta + 1
+            font.weight: IrisStyle.weight(Font.DemiBold)
+        }
+        Row {
+            visible: root.note.length > 0
+            spacing: Math.round(4 * root.d)
+            MaterialSymbol {
+                visible: root.on
+                anchors.verticalCenter: parent.verticalCenter
+                text: "check_circle"
+                fill: 1
+                iconSize: Math.round(13 * root.d)
+                color: IrisStyle.accent
+            }
+            IrisText {
+                width: Math.min(implicitWidth, root.width - (root.on ? Math.round(18 * root.d) : 0))
+                text: root.note
+                elide: Text.ElideRight
+                color: IrisStyle.textSecondary
+                font.pixelSize: IrisStyle.typeFootnote
+            }
         }
     }
 }

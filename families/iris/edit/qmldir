@@ -19,3 +19,8 @@ IrisPresetGallery 1.0 IrisPresetGallery.qml
 IrisEditOptions 1.0 IrisEditOptions.qml
 IrisEditPresets 1.0 IrisEditPresets.qml
 IrisEditSearch 1.0 IrisEditSearch.qml
+IrisEditLine 1.0 IrisEditLine.qml
+IrisEditPage 1.0 IrisEditPage.qml
+IrisEditHero 1.0 IrisEditHero.qml
+IrisCover 1.0 IrisCover.qml
+IrisSizeKeys 1.0 IrisSizeKeys.qml

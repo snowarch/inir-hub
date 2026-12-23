@@ -10,9 +10,10 @@ import qs.modules.iris.style
 import qs.modules.iris.field as Field
 import qs.modules.iris.state
 
-// Arranging the desktop on one output. The desktop itself is the subject, a card nearly as large as the screen; over it,
-// one line of keys (IrisEditDeck) that grows into a low row (widgets, wallpapers, saved desktops), and one card of controls beside what it
-// controls (IrisEditInspector). The chosen widget's ring and keys are drawn here, at true size.
+// Arranging the desktop on one output, as an album's page: the desktop is the cover, on a ground of its own colour
+// (IrisEditStage); under it float the keys, and a low row of widgets, wallpapers or saved desktops when one is asked for
+// (IrisEditDeck); and one page of controls stands beside what it controls (IrisEditInspector). The chosen widget's ring
+// and its two keys are drawn here, at true size.
 PanelWindow {
     id: root
 
@@ -33,9 +34,13 @@ PanelWindow {
     // Only what is drawn: the desktop is worked on around it.
     mask: Region {
         item: deckHit
-        Region { item: startHit }
+        Region { item: backHit }
+        Region { item: handHit }
+        Region { item: tabsHit }
+        Region { item: searchHit }
         Region { item: endHit }
-        Region { item: keysHit }
+        Region { item: takeHit }
+        Region { item: moreHit }
         Region { item: cardHit }
     }
     component Hit: Item {
@@ -45,10 +50,15 @@ PanelWindow {
         width: at.width
         height: at.height
     }
-    Hit { id: deckHit; at: deck.bodies[0] ?? Qt.rect(0, 0, 0, 0) }
-    Hit { id: startHit; at: deck.bodies[1] ?? Qt.rect(0, 0, 0, 0) }
-    Hit { id: endHit; at: deck.bodies[2] ?? Qt.rect(0, 0, 0, 0) }
-    Hit { id: keysHit; at: chosen.item?.keysRect ?? Qt.rect(0, 0, 0, 0) }
+    readonly property rect nowhere: Qt.rect(0, 0, 0, 0)
+    Hit { id: deckHit; at: deck.shown ? deck.body : root.nowhere }
+    Hit { id: backHit; at: deck.bodies[0] ?? root.nowhere }
+    Hit { id: handHit; at: deck.bodies[1] ?? root.nowhere }
+    Hit { id: tabsHit; at: deck.bodies[2] ?? root.nowhere }
+    Hit { id: searchHit; at: deck.bodies[3] ?? root.nowhere }
+    Hit { id: endHit; at: deck.bodies[4] ?? root.nowhere }
+    Hit { id: takeHit; at: chosen.item?.takeRect ?? root.nowhere }
+    Hit { id: moreHit; at: chosen.item?.moreRect ?? root.nowhere }
     Hit { id: cardHit; at: inspector.hitRect }
 
     // The chosen widget's ring, name and keys, and the name of the one under the pointer, over the card at true size.
@@ -80,6 +90,21 @@ PanelWindow {
     }
 
     readonly property var fieldShapes: deck.fieldShapes.concat(inspector.fieldShapes)
+    // With the desktop left at full size (Settings › Widgets) nothing lays a ground under the keys and the row: they
+    // bring their own, melting up into the wallpaper.
+    Rectangle {
+        id: ground
+        readonly property real melt: 90 * IrisStyle.density
+        visible: deck.shown && !DesktopEditStage.card
+        width: parent.width
+        height: deck.groundHeight + ground.melt
+        y: parent.height - height
+        opacity: deck.grow
+        gradient: Gradient {
+            GradientStop { position: 0; color: Qt.alpha(IrisStyle.pageGround, 0) }
+            GradientStop { position: Math.min(1, ground.melt / Math.max(1, ground.height)); color: IrisStyle.pageGround }
+        }
+    }
     Field.IrisField {
         id: field
         anchors.fill: parent
@@ -87,6 +112,7 @@ PanelWindow {
         compositorAllowed: true
         providesBackdrop: true
         shapes: root.fieldShapes
+        tint: IrisStyle.pageGlass
     }
     Field.IrisBlurRegion {
         window: root
@@ -111,6 +137,7 @@ PanelWindow {
         present: deck.present
         page: deck.sidePage
         floor: deck.floor
+        pictureOf: deck.pictureOf
         subject: Qt.rect(chosen.x, chosen.y, chosen.width, chosen.height)
         onClosed: {
             if (inspector.inspected) deck.closeControls()
