@@ -495,7 +495,7 @@
   "Blocked visualizer apps": "从可视化中排除的应用",
   "Comma-separated playback apps to exclude from visualizers. Empty keeps automatic active-player selection.": "用逗号分隔要从可视化中排除的播放应用。留空时继续自动选择当前播放器。",
   "Occasional visits to widgets and panels. Mouse chase and hide-and-seek only start when you ask.": "偶尔访问小组件和面板。鼠标追逐和捉迷藏只在你主动要求时才会开始。",
-  "Choose the visual language used across the shell. Editorial composition is refined in ii Settings → Themes → Style.": "选择整个 shell 使用的视觉语言。Editorial 构图可在 ii 设置 → 主题 → 样式中进一步调整。",
+  "Choose the visual language used across the shell. Editorial composition is refined in ii Settings → Themes → Style.": "选择整个外壳使用的视觉语言。Editorial 排版可在 ii 设置 → 主题 → 样式中进一步调整。",
   "Stop Cava and hide audio visualizers while game mode is active": "游戏模式启用时停止 Cava 并隐藏音频可视化",
   "Choose where the taskbar sits and how it lines up apps.": "选择任务栏的位置以及它如何排列应用。",
   "Taskbar, Start menu, Action Center and notification center.": "任务栏、开始菜单、操作中心和通知中心。",
