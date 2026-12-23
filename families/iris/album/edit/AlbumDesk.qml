@@ -96,7 +96,7 @@ PanelWindow {
         width: parent.width
         height: deck.groundHeight + ground.melt
         y: parent.height - height
-        opacity: deck.grow
+        opacity: Math.max(deck.warmth, deck.grow)
         gradient: Gradient {
             GradientStop { position: 0; color: Qt.alpha(IrisTone.ground, 0) }
             GradientStop { position: Math.min(1, ground.melt / Math.max(1, ground.height)); color: IrisTone.ground }

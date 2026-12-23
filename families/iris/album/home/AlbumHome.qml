@@ -26,7 +26,6 @@ PanelWindow {
     readonly property real d: IrisStyle.density
     readonly property real edge: Math.round(Math.max(28 * root.d, Math.min(72 * root.d, root.width * 0.04)))
     readonly property real risen: Math.max(0, Math.min(1, rise.value))
-    property bool entered: false
     property bool arranging: false
     // Words typed, and how far the page has turned into what they find.
     readonly property bool finding: root.open && LauncherSearch.query.length > 0
@@ -44,9 +43,9 @@ PanelWindow {
     WlrLayershell.keyboardFocus: PolkitService.active || IrisState.menusUp > 0 ? WlrKeyboardFocus.None : root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     mask: Region { item: root.open ? page : null }
 
-    IrisSpring { id: rise; surface: "panels"; intent: "auto"; minimum: 0; to: root.open && root.entered ? 1 : 0 }
-    Component.onCompleted: { root.standOver(); data.recent = Wallpapers.recentWallpapers.slice(); enter.start() }
-    Timer { id: enter; interval: 0; onTriggered: root.entered = true }
+    IrisSpring { id: rise; surface: "panels"; intent: "auto"; minimum: 0; to: root.open && entrance.entered ? 1 : 0 }
+    IrisEntrance { id: entrance; open: root.open; progress: rise.value }
+    Component.onCompleted: { root.standOver(); data.recent = Wallpapers.recentWallpapers.slice() }
     onOpenChanged: {
         if (!root.open) return
         root.arranging = false
@@ -98,14 +97,14 @@ PanelWindow {
             height: root.height
             y: -Math.round(flick.contentY * 0.4)
             source: IrisTone.wallpaper
-            opacity: Math.min(1, root.risen * 3)
+            opacity: Math.max(entrance.warmth, Math.min(1, root.risen * 3))
         }
         Item {
             id: ground
             width: root.width
             height: root.height
             y: Math.round((1 - root.risen) * root.height * 0.6)
-            opacity: Math.min(1, root.risen * 2)
+            opacity: Math.max(entrance.warmth, Math.min(1, root.risen * 2))
             // Where the picture ends its colour goes on in the page for a while, and then the page is its own.
             readonly property color lit: Qt.tint(IrisTone.ground, Qt.alpha(IrisTone.glow, (IrisTone.light ? 0.22 : 0.3) * (1 - root.turned)))
             readonly property real meltAt: Math.round(head.height * 0.16 - flick.contentY)
@@ -153,7 +152,7 @@ PanelWindow {
             width: root.width
             height: root.height
             y: Math.round((1 - root.risen) * root.height * 0.42)
-            opacity: IrisStyle.contentAt(root.risen) * Math.max(0, 1 - root.turned * 1.8)
+            opacity: Math.max(entrance.warmth, IrisStyle.contentAt(root.risen) * Math.max(0, 1 - root.turned * 1.8))
             visible: opacity > 0
             interactive: !root.finding
             contentWidth: width
@@ -223,6 +222,9 @@ PanelWindow {
                     width: parent.width
                     spacing: Math.round(18 * root.d)
                     readonly property bool active: activeFocus
+                    // The shelves in sight are built with the page, the rest one by one once it has arrived.
+                    property int built: Math.max(1, Math.round((root.height - head.height) / Math.round(270 * root.d)))
+                    Timer { interval: 50; repeat: true; running: entrance.arrived && shelves.built < data.known.length; onTriggered: shelves.built++ }
                     // The next shelf that can be walked, from the one at `from`.
                     function step(from: int, way: int, x: real): void {
                         for (let i = from + way; i >= 0 && i < list.count; i += way) {
@@ -247,6 +249,7 @@ PanelWindow {
                             edge: root.edge
                             arranging: root.arranging
                             shown: data.shows(shelf.modelData)
+                            built: shelf.index < shelves.built || root.arranging
                             first: shelf.index === 0
                             last: shelf.index === list.count - 1
                             onMoved: step => data.move(shelf.modelData, step)
@@ -279,7 +282,7 @@ PanelWindow {
             y: Math.round(rest + (Math.round(32 * root.d) - rest) * root.turned)
             width: Math.round(wide + (findings.listWidth - wide) * root.turned)
             visible: y + height > 0
-            opacity: IrisStyle.contentAt(root.risen)
+            opacity: Math.max(entrance.warmth, IrisStyle.contentAt(root.risen))
             search: brain
             focus: true
             onWalked: shelves.step(-1, 1, root.edge)

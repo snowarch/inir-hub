@@ -22,7 +22,6 @@ PanelWindow {
     readonly property bool open: GlobalStates.cheatsheetOpen
     readonly property real d: IrisStyle.density
     readonly property real shown: Math.max(0, Math.min(1, rise.value))
-    property bool entered: false
     property string words: ""
     property int page: Persistent.states?.cheatsheet?.tabIndex ?? 0
     readonly property real wide: Math.min(root.width - 2 * Math.round(40 * root.d), Math.round(1680 * root.d))
@@ -60,9 +59,9 @@ PanelWindow {
     WlrLayershell.keyboardFocus: PolkitService.active || IrisState.menusUp > 0 ? WlrKeyboardFocus.None : root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     mask: Region { item: root.open ? sheet : null }
 
-    IrisSpring { id: rise; surface: "panels"; intent: "auto"; minimum: 0; to: root.open && root.entered ? 1 : 0 }
-    Component.onCompleted: { root.standOver(); enter.start() }
-    Timer { id: enter; interval: 0; onTriggered: root.entered = true }
+    IrisSpring { id: rise; surface: "panels"; intent: "auto"; minimum: 0; to: root.open && entrance.entered ? 1 : 0 }
+    IrisEntrance { id: entrance; open: root.open; progress: rise.value }
+    Component.onCompleted: root.standOver()
     onOpenChanged: if (root.open) { root.words = ""; field.text = ""; flick.contentY = 0; field.forceActiveFocus() }
     onVisibleChanged: root.standOver()
     onScreenChanged: root.standOver()
@@ -95,7 +94,7 @@ PanelWindow {
         Rectangle {
             anchors.fill: parent
             color: IrisStyle.surfaceOpaque
-            opacity: root.shown
+            opacity: Math.max(entrance.warmth, root.shown)
         }
         Loader { anchors.fill: parent; active: IrisDesign.album; opacity: root.shown; sourceComponent: AlbumGlow { strength: IrisTone.light ? 0.4 : 0.62 } }
         MouseArea { anchors.fill: parent; onClicked: root.close() }
@@ -103,7 +102,7 @@ PanelWindow {
         Item {
             anchors.fill: parent
             anchors.topMargin: Math.round((1 - root.shown) * 40 * root.d)
-            opacity: IrisStyle.contentAt(root.shown)
+            opacity: Math.max(entrance.warmth, IrisStyle.contentAt(root.shown))
 
             Flickable {
                 id: flick

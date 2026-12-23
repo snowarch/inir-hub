@@ -31,7 +31,7 @@ Item {
     readonly property string outputName: root.screenData?.name ?? ""
     readonly property bool present: GlobalStates.widgetEditMode
     readonly property real presentation: presentSpring.value
-    readonly property bool shown: root.presentation > 0.002
+    readonly property bool shown: root.presentation > 0.002 || root.warmth > 0
     readonly property bool holdsKeyboard: root.present && (GlobalStates.focusedScreen?.name ?? root.outputName) === root.outputName
         && !GlobalStates.searchOpen && !GlobalStates.settingsOverlayOpen && !GlobalStates.controlPanelOpen
     readonly property bool selecting: GlobalStates.selectedDesktopWidget.length > 0
@@ -138,7 +138,6 @@ Item {
         if (root.enabledCount === 0) root.page = "widgets"
         root.takeAskedPage()
         root.takeAskedSearch()
-        enterTimer.start()
         root.prepare()
     }
     Component.onDestruction: {
@@ -220,7 +219,7 @@ Item {
     // The gallery adds its head to the row, and two lines of words under the pictures.
     readonly property real galleryHeight: Math.round(Math.max(202 * root.d, Math.min(262 * root.d, root.height * 0.25)))
     readonly property real shelfHeight: root.bodyPage === "widgets" ? root.galleryHeight : root.stripHeight
-    IrisSpring { id: heightSpring; surface: "panels"; intent: "auto"; epsilon: 0.2; minimum: 0; animate: root.shown
+    IrisSpring { id: heightSpring; surface: "panels"; intent: "auto"; epsilon: 0.2; minimum: 0; animate: root.presentation > 0.002
         to: root.grown ? root.shelfHeight : 0 }
     IrisSpring { id: sideSpring; surface: "panels"; intent: "auto"; minimum: 0; to: root.sideWanted ? 1 : 0 }
     // A page of options shows what it changes on the desktop as it is, whole and with its frame, off the page.
@@ -255,12 +254,12 @@ Item {
     IrisSpring {
         id: presentSpring
         surface: "panels"
-        to: root.entered && root.present ? 1 : 0
+        to: entrance.entered && root.present ? 1 : 0
         intent: "auto"
         minimum: 0
     }
-    property bool entered: false
-    Timer { id: enterTimer; interval: 0; onTriggered: root.entered = true }
+    IrisEntrance { id: entrance; open: root.present; progress: root.presentation }
+    readonly property alias warmth: entrance.warmth
 
     readonly property string look: (IrisStyle.light ? "light" : "dark") + "-" + IrisDesign.current
     onLookChanged: if (root.present) DesktopEditStage.look = root.look
@@ -500,8 +499,8 @@ Item {
         height: root.lineHeight
         edge: root.edge
         visible: root.shown
-        opacity: Math.min(1, root.presentation * 1.4)
-        animate: root.shown
+        opacity: Math.max(root.warmth, Math.min(1, root.presentation * 1.4))
+        animate: root.presentation > 0.002
         outputName: root.outputName
         pages: root.pages
         page: root.page

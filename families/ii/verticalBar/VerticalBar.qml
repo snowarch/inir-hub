@@ -43,8 +43,8 @@ Scope {
                 id: barRoot
                 screen: barLoader.modelData
                 visible: true
+                PaletteFade {}
 
-                
                 Timer {
                     id: showBarTimer
                     interval: (Config?.options.material.bar.autoHide.showWhenPressingSuper.delay ?? 100)

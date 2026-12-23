@@ -1029,7 +1029,7 @@ Item {
                                             color: indicators?.minimizedOnly ? "transparent"
                                                 : indicators?.urgent ? IrisStyle.secondaryAccent
                                                 : indicator.lead ? (IrisStyle.plateSelection ? IrisStyle.accentFill : IrisStyle.text)
-                                                : (appSlot.focused ? IrisStyle.textSecondary : IrisStyle.textTertiary)
+                                                : (appSlot?.focused ? IrisStyle.textSecondary : IrisStyle.textTertiary)
                                             borderWidth: indicators.minimizedOnly ? Math.max(1, Math.round(1.2 * root.d)) : 0
                                             borderColor: IrisStyle.textSecondary
                                             Behavior on along { NumberAnimation { duration: IrisStyle.morphDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.morphCurve } }

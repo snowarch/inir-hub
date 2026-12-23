@@ -195,6 +195,8 @@ Item {
         open: IrisState.homeOpen
         closeGraceMs: IrisStyle.settleDuration * 2 + 200
         keep: true
+        // The launcher, come back to all day: it keeps as long as Settings.
+        keepMs: root.settingsKeepMs
         source: "./album/home/AlbumHome.qml"
     }
 

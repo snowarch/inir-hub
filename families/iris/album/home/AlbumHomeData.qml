@@ -15,7 +15,8 @@ import qs.modules.shared.background.widgets.recentCards
 
 // What Home lays out, as shelves of one kind of thing: { key, name, detail, picture | file | icon | glyph, on, act(),
 // drop(), dropName }. A shelf is drawn as cards ("wide", "square") or as rows ("rows"); what a thing is never changes how
-// its card reads. Nothing is read while Home is closed.
+// its card reads. Nothing is read while Home is closed: each shelf keeps what it last held, so a Home opened again is
+// already laid out.
 Item {
     id: root
 
@@ -58,7 +59,9 @@ Item {
         return out
     }
     function nameOf(appId: string): string { return AppSearch.lookupDesktopEntry(appId)?.name ?? appId }
-    readonly property var windows: ({
+    property var windows: ({ title: Translation.tr("Open now"), shape: "wide", items: [] })
+    onWindowsNowChanged: if (root.windowsNow) root.windows = root.windowsNow
+    readonly property var windowsNow: !root.live ? null : ({
         title: Translation.tr("Open now"), shape: "wide",
         empty: Translation.tr("No windows are open"),
         items: root.open.map(one => {
@@ -96,7 +99,9 @@ Item {
     // The one put on from here stays where it is, instead of running to the head of the row under the hand.
     property var recent: []
     readonly property var folder: root.live ? Array.from(Wallpapers.wallpapers).map(String) : []
-    readonly property var wallpapers: ({
+    property var wallpapers: ({ title: Translation.tr("Wallpapers"), shape: "wide", items: [] })
+    onWallpapersNowChanged: if (root.wallpapersNow) root.wallpapers = root.wallpapersNow
+    readonly property var wallpapersNow: !root.live ? null : ({
         title: Translation.tr("Wallpapers"), shape: "wide",
         more: () => root.go(() => GlobalStates.wallpaperSelectorOpen = true),
         items: root.recent.concat(root.folder.filter(path => !root.recent.includes(path)).slice(0, 24)).map(path => ({
@@ -111,10 +116,13 @@ Item {
     })
 
     // ── The day: what is next, and what is left to do ──
-    readonly property var day: {
+    property var day: ({ title: Translation.tr("Your day"), shape: "rows", items: [] })
+    onDayNowChanged: if (root.dayNow) root.day = root.dayNow
+    readonly property var dayNow: {
+        if (!root.live) return null
         const now = DateTime.clock.date
         const items = []
-        if (root.live) {
+        {
             for (const event of Array.from(IrisFaceData.upcomingEvents(now, 7) ?? []).slice(0, 12)) {
                 const at = IrisFaceData.eventDate(event)
                 const today = at.toDateString() === now.toDateString()
@@ -143,9 +151,12 @@ Item {
     }
 
     // ── Apps, all of them: the ones used most this week, then the Dock's, then the rest by name ──
-    readonly property var apps: {
+    property var apps: ({ title: Translation.tr("Apps"), shape: "icons", items: [], more: true })
+    onAppsNowChanged: if (root.appsNow) root.apps = root.appsNow
+    readonly property var appsNow: {
+        if (!root.live) return null
         const items = []
-        if (root.live) {
+        {
             const seen = new Set()
             const running = new Set(IrisDockOrder.running.map(app => AppSearch.lookupDesktopEntry(app.appId)?.id ?? app.appId))
             const add = (entry, icon) => {
@@ -173,7 +184,9 @@ Item {
         return minutes < 1 ? Translation.tr("Now") : minutes < 60 ? Translation.tr("%1 min ago").arg(minutes)
             : minutes < 1440 ? Translation.tr("%1 h ago").arg(Math.round(minutes / 60)) : Translation.locale.toString(new Date(time), "d MMM")
     }
-    readonly property var files: ({
+    property var files: ({ title: Translation.tr("Captures and downloads"), shape: "square", items: [] })
+    onFilesNowChanged: if (root.filesNow) root.files = root.filesNow
+    readonly property var filesNow: !root.live || !(found.item?.files?.length > 0) ? null : ({
         title: Translation.tr("Captures and downloads"), shape: "square",
         items: Array.from(found.item?.files ?? []).map(one => ({
             key: "f" + one.path, name: one.name, detail: root.ago(one.time),
@@ -208,6 +221,6 @@ Item {
     ]
     readonly property var tools: ({
         title: Translation.tr("Tools"), shape: "rows",
-        items: !root.live ? [] : root.toolList.map((tool, index) => ({ key: "x" + index, glyph: tool[0], name: tool[1], detail: tool[2], act: () => root.go(tool[3]) }))
+        items: root.toolList.map((tool, index) => ({ key: "x" + index, glyph: tool[0], name: tool[1], detail: tool[2], act: () => root.go(tool[3]) }))
     })
 }

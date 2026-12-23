@@ -24,7 +24,8 @@ Variants {
         id: window
         required property var modelData
         property bool presentationVisible: GlobalStates.sessionOpen
-        property bool presentationShown: false
+        readonly property bool presentationShown: GlobalStates.sessionOpen && entrance.entered
+        IrisEntrance { id: entrance; open: GlobalStates.sessionOpen; progress: closePresentation.running ? 1 : 0 }
         visible: window.presentationVisible
         screen: modelData
         color: "transparent"
@@ -46,20 +47,13 @@ Variants {
             }
         }
 
-        Component.onCompleted: {
-            if (GlobalStates.sessionOpen)
-                Qt.callLater(() => window.presentationShown = true)
-        }
-
         Connections {
             target: GlobalStates
             function onSessionOpenChanged(): void {
                 if (GlobalStates.sessionOpen) {
                     closePresentation.stop()
                     window.presentationVisible = true
-                    Qt.callLater(() => window.presentationShown = true)
                 } else if (window.presentationVisible) {
-                    window.presentationShown = false
                     closePresentation.restart()
                 }
             }
@@ -192,7 +186,7 @@ Variants {
                 }
                 Item {
                     anchors.fill: parent
-                    opacity: window.presentationShown ? 1 : 0
+                    opacity: window.presentationShown ? 1 : entrance.unseen
                     Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(220); easing.type: IrisStyle.feedbackEasing } }
                     Rectangle { anchors.fill: parent; color: IrisStyle.sceneSurface }
                     MultiEffect {
@@ -247,7 +241,7 @@ Variants {
                     anchors.centerIn: parent
                     visible: stage.scene.length === 0
                     spacing: 0
-                    opacity: window.presentationShown ? 1 : 0
+                    opacity: window.presentationShown ? 1 : entrance.unseen
                     scale: window.presentationShown ? 1 : 0.96
                     Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
                     Behavior on scale { NumberAnimation { duration: IrisStyle.morphDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.morphCurve } }

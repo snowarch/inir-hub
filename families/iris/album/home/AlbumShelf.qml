@@ -20,6 +20,8 @@ FocusScope {
     property bool shown: true
     property bool first: false
     property bool last: false
+    // Its cards exist; until then it only holds its place.
+    property bool built: true
     signal moved(int step)
     signal toggled()
     // Out of its top or its foot by the arrows; `x` is where on the screen the hand was.
@@ -192,7 +194,7 @@ FocusScope {
         }
         onMovementStarted: { slide.stop(); grid.still = false }
         NumberAnimation { id: slide; target: grid; property: "contentX"; duration: IrisStyle.duration(420); easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.moveCurve }
-        model: ScriptModel { objectProp: "key"; values: root.items }
+        model: ScriptModel { objectProp: "key"; values: root.built ? root.items : [] }
         delegate: Item {
             id: cell
             required property var modelData
