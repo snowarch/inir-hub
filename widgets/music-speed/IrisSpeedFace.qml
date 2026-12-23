@@ -29,7 +29,12 @@ IrisWidgetFace {
         visible: root.working
         y: Math.round((head.height + slider.y - height) / 2) - (root.small ? root.dp(8) : 0)
         text: Speed.percent(Speed.rate)
-        size: root.small ? 40 : 52
+        size: root.small ? 36 : 52
+        // Wide digits, drawn wide: this font has a width axis.
+        font.family: "Google Sans Flex"
+        font.weight: Font.Normal
+        font.variableAxes: ({ "wdth": 110, "wght": 540 })
+        renderType: Text.QtRendering
         tone: Speed.rate === 1 ? root.ink : root.live
     }
     Column {
