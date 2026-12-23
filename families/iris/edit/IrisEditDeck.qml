@@ -14,8 +14,8 @@ import qs.modules.iris.components
 import qs.modules.iris.widgets
 
 // The desk's one line, under the desktop: undo on the left, the way out on the right, and between them the body that
-// becomes each tool. For the widgets it grows into the gallery, over the desktop; for the wallpapers and the saved
-// desktops into a low shelf the desktop makes room for; Look, Island, Dock and Style open the card at the side
+// becomes each tool. For the widgets, the wallpapers and the saved desktops it grows into a low row the desktop makes room
+// for, so the whole desktop stays in view while something is put on it; Look, Island, Dock and Style open the card at the side
 // (IrisEditInspector). The place a tool was picked from never moves: it closes where it opened.
 // It also owns what arranging needs on this output: the stage, the keys, and the widgets' pictures and places.
 Item {
@@ -40,7 +40,7 @@ Item {
 
     // ── The tools ──
     readonly property var pages: [
-        { value: "widgets", label: Translation.tr("Widgets"), glyph: "widgets", form: "gallery" },
+        { value: "widgets", label: Translation.tr("Widgets"), glyph: "widgets", form: "shelf" },
         { value: "wallpaper", label: Translation.tr("Wallpaper"), glyph: "wallpaper", form: "shelf" },
         { value: "presets", label: Translation.tr("Presets"), glyph: "dashboard_customize", form: "shelf" },
         { value: "look", label: Translation.tr("Look"), glyph: "opacity", form: "side", section: "desktop", only: true,
@@ -58,12 +58,27 @@ Item {
     property string bodyPage: ""
     onPageChanged: {
         const form = root.pages.find(entry => entry.value === root.page)?.form ?? ""
-        if (form === "gallery" || form === "shelf") root.bodyPage = root.page
+        if (form === "shelf") root.bodyPage = root.page
         if (form.length > 0 && form !== "side") GlobalStates.clearDesktopWidgetSelection()
         else if (form === "side") root.closeControls()
         tilesLater.restart()
     }
-    onFormChanged: if (root.form === "gallery") Qt.callLater(() => bodyLoader.item?.forceActiveFocus())
+    readonly property bool gallery: root.present && root.page === "widgets"
+    onGalleryChanged: if (root.gallery) Qt.callLater(() => bodyLoader.item?.forceActiveFocus())
+    // The gallery stays open while the desktop is worked on: the arrows and Delete belong to whichever was touched last,
+    // and typing searches from either.
+    readonly property bool galleryHeld: root.gallery && (bodyLoader.item?.activeFocus ?? false)
+    property bool takingByKeys: false
+    Connections {
+        target: GlobalStates
+        enabled: root.gallery
+        function onSelectedDesktopWidgetChanged(): void { if (root.selecting && !root.takingByKeys) root.forceActiveFocus() }
+    }
+    Keys.onPressed: event => {
+        if (!root.gallery || event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier) || !/^[^\s\x00-\x1f\x7f]+$/.test(event.text)) return
+        bodyLoader.item?.type(event.text)
+        event.accepted = true
+    }
     function toggle(page: string): void { root.page = root.page === page ? "" : page }
 
     function takeAskedPage(): void {
@@ -99,6 +114,7 @@ Item {
         DesktopEditStage.setAside(root.outputName, 0, 0)
         DesktopEditStage.setStage(root.outputName, 0, 0, 0)
         DesktopEditStage.setTiles(root.outputName, null)
+        DesktopEditStage.setBin(root.outputName, Qt.rect(0, 0, 0, 0))
         if (!root.present) DesktopEditStage.unpark()
     }
 
@@ -133,7 +149,7 @@ Item {
     }
     Shortcut { sequences: [StandardKey.Undo]; enabled: root.holdsKeyboard && !root.typing; onActivated: DesktopEditHistory.undo() }
     Shortcut { sequences: [StandardKey.Redo, "Ctrl+Y"]; enabled: root.holdsKeyboard && !root.typing; onActivated: DesktopEditHistory.redo() }
-    readonly property bool nudging: root.holdsKeyboard && root.selecting && !root.typing && root.form !== "gallery"
+    readonly property bool nudging: root.holdsKeyboard && root.selecting && !root.typing && !root.galleryHeld
     Shortcut { sequence: "Left"; enabled: root.nudging; onActivated: GlobalStates.desktopWidgetNudge(-1, 0) }
     Shortcut { sequence: "Right"; enabled: root.nudging; onActivated: GlobalStates.desktopWidgetNudge(1, 0) }
     Shortcut { sequence: "Up"; enabled: root.nudging; onActivated: GlobalStates.desktopWidgetNudge(0, -1) }
@@ -162,7 +178,7 @@ Item {
     readonly property real grow: Math.max(0, Math.min(1, root.presentation))
     readonly property real lineY: Math.round(root.height - root.edge - root.lineHeight + (1 - root.grow) * (root.lineHeight + root.edge + 20))
     // The floor what floats over the desktop keeps clear of.
-    readonly property real floor: root.height - root.edge - root.lineHeight - root.gap
+    readonly property real floor: root.height - root.edge - root.lineHeight - root.gap - Math.round(heightSpring.value)
     readonly property real podWidth: Math.max(startPod.width, endKeys.width + 2 * root.inset)
     readonly property real inset: Math.round(8 * root.d)
     readonly property real middle: Math.max(240, root.width - 2 * (root.edge + root.podWidth + root.gap))
@@ -170,22 +186,17 @@ Item {
     readonly property bool compact: fullTabs.width + 2 * root.inset > root.middle
     readonly property real tabsWidth: tabs.implicitWidth + 2 * root.inset
 
-    readonly property bool carrying: grip.carrying
-    // In the hand a widget needs the whole desktop: the gallery steps back into its line until it is let go.
-    readonly property string grown: root.carrying ? "" : root.form
-    readonly property real galleryWidth: Math.min(Math.round(1180 * root.d), root.middle)
-    readonly property real galleryHeight: Math.round(Math.min(760 * root.d, (root.height - root.lineHeight - 2 * root.edge) * 0.86))
-    readonly property real shelfWidth: root.middle
-    readonly property real shelfHeight: Math.round(Math.max(132 * root.d, Math.min(176 * root.d, root.height * 0.16)))
+    readonly property bool grown: root.form === "shelf"
+    readonly property real stripHeight: Math.round(Math.max(132 * root.d, Math.min(176 * root.d, root.height * 0.16)))
+    // The gallery adds its head to the row, and a little more for the names.
+    readonly property real galleryHeight: Math.round(Math.max(184 * root.d, Math.min(228 * root.d, root.height * 0.21)))
+    readonly property real shelfHeight: root.bodyPage === "widgets" ? root.galleryHeight : root.stripHeight
     IrisSpring { id: widthSpring; surface: "panels"; intent: "auto"; epsilon: 0.2; animate: root.shown
-        to: root.grown === "gallery" ? root.galleryWidth : root.grown === "shelf" ? root.shelfWidth : root.tabsWidth }
+        to: root.grown ? root.middle : root.tabsWidth }
     IrisSpring { id: heightSpring; surface: "panels"; intent: "auto"; epsilon: 0.2; minimum: 0; animate: root.shown
-        to: root.grown === "gallery" ? root.galleryHeight : root.grown === "shelf" ? root.shelfHeight : 0 }
-    IrisSpring { id: shelfSpring; surface: "panels"; intent: "auto"; minimum: 0; to: root.form === "shelf" ? 1 : 0 }
+        to: root.grown ? root.shelfHeight : 0 }
     IrisSpring { id: sideSpring; surface: "panels"; intent: "auto"; minimum: 0; to: root.form === "side" ? 1 : 0 }
-    readonly property real opened: Math.max(0, Math.min(1, heightSpring.value / Math.max(1, root.bodyPage === "widgets" ? root.galleryHeight : root.shelfHeight)))
-    // How much of the desktop's light the gallery takes.
-    readonly property real veil: root.bodyPage === "widgets" ? root.opened * root.grow : 0
+    readonly property real opened: Math.max(0, Math.min(1, heightSpring.value / Math.max(1, root.shelfHeight)))
     readonly property rect body: {
         const h = root.lineHeight + Math.round(heightSpring.value)
         const w = Math.round(widthSpring.value)
@@ -200,11 +211,12 @@ Item {
         radius: Math.min(at.height / 2, i === 0 ? Math.max(IrisStyle.radiusSheet, IrisStyle.capsule(root.lineHeight) * (1 - root.opened)) : IrisStyle.capsule(root.lineHeight)),
         fuse: 0, paints: true, id: "editdeck" + i, joins: "", frost: Math.min(1, root.presentation * 1.4)
     }))
-    // Over the gallery's veil a press anywhere else puts the gallery away.
-    readonly property bool modal: root.form === "gallery" && root.present
 
     readonly property var stageNow: [root.outputName, Math.max(0, Math.min(1.15, root.presentation)), 0,
-        root.lineHeight + root.edge + Math.round(shelfSpring.value * root.shelfHeight), Math.round(sideSpring.value * root.sideReserve)]
+        root.lineHeight + root.edge + Math.round(heightSpring.value), Math.round(sideSpring.value * root.sideReserve)]
+    // A widget let go over the open gallery comes off the desktop.
+    readonly property rect bin: root.gallery ? root.body : Qt.rect(0, 0, 0, 0)
+    onBinChanged: DesktopEditStage.setBin(root.outputName, root.bin)
     onStageNowChanged: {
         DesktopEditStage.setAside(root.outputName, 0, root.stageNow[4])
         DesktopEditStage.setStage(root.stageNow[0], root.stageNow[1], root.stageNow[2], root.stageNow[3])
@@ -284,14 +296,18 @@ Item {
         return DesktopWidgetLayout.enabled(root.outputName, key, Config.getNestedValue("background.widgets." + key + ".enable", false))
     }
 
-    // Taken in the gallery: the gallery steps aside and the widget is seen landing, chosen, its keys at hand. One already
-    // out is pointed at.
-    function take(tile: Item): void {
+    // Taken in the gallery: the widget is seen landing, chosen, its keys at hand, and the row waits for the next. One
+    // already out is pointed at.
+    function choose(key: string, byKeys: bool): void {
+        root.takingByKeys = byKeys
+        GlobalStates.selectDesktopWidget(root.outputName + "::" + key)
+        root.takingByKeys = false
+    }
+    function take(tile: Item, byKeys: bool): void {
         const id = root.outputName + "::" + tile.key
         if (tile.on) DesktopArrange.ping(root.outputName, id)
         else DesktopEditStage.arrive(root.outputName, tile.key, null, bodyLoader.item.tileRect(tile))
-        root.page = ""
-        GlobalStates.selectDesktopWidget(id)
+        root.choose(tile.key, byKeys)
     }
     readonly property rect homeRect: {
         const at = root.body
@@ -317,7 +333,7 @@ Item {
         }
         const out = {}
         for (const entry of root.allEntries) out[entry.key] = root.homeRect
-        if (root.form === "gallery" && bodyLoader.item?.tiles)
+        if (root.gallery && bodyLoader.item?.tiles)
             for (const tile of bodyLoader.item.tiles()) out[tile.key] = bodyLoader.item.tileRect(tile)
         DesktopEditStage.setTiles(root.outputName, out)
     }
@@ -343,12 +359,8 @@ Item {
         feedbackEasing: IrisStyle.feedbackEasing
         plate: IrisStyle.surfaceHighOpaque
         line: IrisStyle.hairlineStrong
-        overShelf: at => at.y >= root.lineY - root.gap
-        onLanded: tile => {
-            const id = root.outputName + "::" + tile.key
-            root.page = ""
-            GlobalStates.selectDesktopWidget(id)
-        }
+        overShelf: at => at.y >= root.body.y
+        onLanded: tile => root.choose(tile.key, false)
     }
 
     component Tab: IrisButton {
@@ -409,17 +421,15 @@ Item {
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: wheel => wheel.accepted = true }
         Loader {
             id: bodyLoader
-            readonly property bool gallery: root.bodyPage === "widgets"
-            readonly property real pad: Math.round((bodyLoader.gallery ? 24 : 16) * root.d)
-            active: root.bodyPage.length > 0 && (root.opened > 0.002 || root.grown.length > 0 || root.carrying)
+            readonly property real pad: Math.round(16 * root.d)
+            active: root.bodyPage.length > 0 && (root.opened > 0.002 || root.grown)
             x: Math.round((parent.width - width) / 2)
             y: parent.height - height
-            width: (bodyLoader.gallery ? root.galleryWidth : root.shelfWidth) - 2 * bodyLoader.pad
-            height: (bodyLoader.gallery ? root.galleryHeight : root.shelfHeight) - bodyLoader.pad
+            width: root.middle - 2 * bodyLoader.pad
+            height: root.shelfHeight - bodyLoader.pad
             sourceComponent: root.bodyPage === "wallpaper" ? wallpaperPage : root.bodyPage === "presets" ? presetsPage : root.bodyPage === "widgets" ? galleryPage : null
         }
     }
-    property string aisle: ""
     Component {
         id: galleryPage
         IrisEditGallery {
@@ -431,9 +441,8 @@ Item {
             portraits: pictures
             carrier: grip
             ghostLayer: root.ghostLayer
-            aisle: root.aisle
-            onAisleChanged: root.aisle = aisle
-            onTaken: tile => root.take(tile)
+            receiving: DesktopEditStage.binned === root.outputName
+            onTaken: (tile, byKeys) => root.take(tile, byKeys)
             onPutBack: tile => root.removeWidget(tile.key, tileRect(tile))
             onCleared: root.clearAllWidgets()
             onSettled: tilesLater.restart()

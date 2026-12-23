@@ -11,7 +11,7 @@ import qs.modules.iris.field as Field
 import qs.modules.iris.state
 
 // Arranging the desktop on one output. The desktop itself is the subject, a card nearly as large as the screen; over it,
-// one line of keys (IrisEditDeck) that grows into the gallery or a shelf, and one card of controls beside what it
+// one line of keys (IrisEditDeck) that grows into a low row (widgets, wallpapers, saved desktops), and one card of controls beside what it
 // controls (IrisEditInspector). The chosen widget's ring and keys are drawn here, at true size.
 PanelWindow {
     id: root
@@ -30,14 +30,13 @@ PanelWindow {
     readonly property bool leaving: !GlobalStates.widgetEditMode && !deck.shown
     onLeavingChanged: if (root.leaving) Qt.callLater(root.gone)
 
-    // Everything while the gallery is open (a press outside it puts it away), else only what is drawn.
+    // Only what is drawn: the desktop is worked on around it.
     mask: Region {
         item: deckHit
         Region { item: startHit }
         Region { item: endHit }
         Region { item: keysHit }
         Region { item: cardHit }
-        Region { item: veilHit }
     }
     component Hit: Item {
         property rect at: Qt.rect(0, 0, 0, 0)
@@ -51,7 +50,6 @@ PanelWindow {
     Hit { id: endHit; at: deck.bodies[2] ?? Qt.rect(0, 0, 0, 0) }
     Hit { id: keysHit; at: chosen.item?.keysRect ?? Qt.rect(0, 0, 0, 0) }
     Hit { id: cardHit; at: inspector.hitRect }
-    Hit { id: veilHit; at: deck.modal ? Qt.rect(0, 0, root.width, root.height) : Qt.rect(0, 0, 0, 0) }
 
     // The chosen widget's ring, name and keys, and the name of the one under the pointer, over the card at true size.
     component Outfit: Loader {
@@ -79,20 +77,6 @@ PanelWindow {
     Outfit {
         id: chosen
         entry: DesktopEditStage.chosen
-    }
-
-    // The gallery takes the light off the desktop, never off its own keys.
-    Rectangle {
-        anchors.fill: parent
-        color: IrisStyle.posterGround
-        opacity: 0.46 * deck.veil // iris-literal: the desktop still reads behind the gallery, and no longer competes
-        visible: opacity > 0.002
-        MouseArea {
-            anchors.fill: parent
-            enabled: deck.modal && !deck.carrying
-            onClicked: deck.page = ""
-            onWheel: wheel => wheel.accepted = true
-        }
     }
 
     readonly property var fieldShapes: deck.fieldShapes.concat(inspector.fieldShapes)

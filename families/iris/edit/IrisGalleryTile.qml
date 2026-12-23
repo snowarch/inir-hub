@@ -24,7 +24,7 @@ MouseArea {
     property bool marked: false
     property Item carrier: null
     property Item ghostLayer: null
-    signal taken()
+    signal taken(bool byKeys)
     signal putBack()
 
     readonly property string key: root.modelData.key
@@ -43,9 +43,9 @@ MouseArea {
     preventStealing: root.lifted
     Accessible.role: Accessible.Button
     Accessible.name: root.on ? Translation.tr("%1, on the desktop").arg(root.modelData.name) : Translation.tr("Add %1").arg(root.modelData.name)
-    Accessible.onPressAction: root.taken()
-    Keys.onReturnPressed: root.taken()
-    Keys.onSpacePressed: root.taken()
+    Accessible.onPressAction: root.taken(true)
+    Keys.onReturnPressed: root.taken(true)
+    Keys.onSpacePressed: root.taken(true)
     Keys.onDeletePressed: root.putBack()
 
     property point pressAt: Qt.point(0, 0)
@@ -65,11 +65,13 @@ MouseArea {
     onClicked: mouse => {
         if (root.pulled) return
         if (mouse.button === Qt.RightButton) root.putBack()
-        else root.taken()
+        else root.taken(false)
     }
 
     readonly property real ratio: shot.implicitHeight > 0 ? shot.implicitWidth / shot.implicitHeight : 1
-    readonly property real fitted: Math.min(root.width - 8 * root.d, root.stage * root.ratio)
+    readonly property real fitted: Math.min(root.stage * 2.4, root.stage * root.ratio)
+    // As wide as the widget it shows, and never so narrow that its name is lost.
+    width: Math.round(Math.max(frame.width, Math.min(nameRow.implicitWidth, 150 * root.d), 88 * root.d))
 
     IrisBodyShadow {
         visible: root.pictured && !root.lifted
@@ -84,7 +86,7 @@ MouseArea {
 
     Item {
         id: frame
-        width: root.pictured ? Math.round(root.fitted) : Math.round(Math.min(root.stage, root.width - 8 * root.d))
+        width: root.pictured ? Math.round(root.fitted) : Math.round(root.stage)
         height: root.pictured ? Math.round(root.fitted / root.ratio) : width
         x: Math.round((root.width - width) / 2)
         y: Math.round(root.stage - height - (root.hot && !root.pressed ? 3 * root.d : 0))
@@ -97,8 +99,12 @@ MouseArea {
             sourceComponent: ClippingRectangle {
                 radius: IrisStyle.radiusTile
                 color: root.pictured ? IrisStyle.posterGround : IrisStyle.raised
+                // A calm corner of the wallpaper near the size it has out there, not the whole of it in miniature.
                 IrisImage {
-                    anchors.fill: parent
+                    width: Math.round(Math.max(parent.width, (root.Window.width || 0) * 0.6))
+                    height: Math.round(Math.max(parent.height, (root.Window.height || 0) * 0.6))
+                    x: -Math.round(Math.min(width - parent.width, width * 0.04))
+                    y: -Math.round(Math.min(height - parent.height, height * 0.08))
                     source: Wallpapers.stillUrlFor(String(Wallpapers.effectiveWallpaperPath || ""))
                     decodeWidth: 480 // iris-literal: one decode of the wallpaper for every tile
                     decodeHeight: 0
@@ -121,8 +127,8 @@ MouseArea {
         IrisImage {
             id: shot
             anchors.fill: parent
-            decodeWidth: root.width
-            decodeHeight: root.width
+            decodeWidth: Math.round(root.stage * 2.4)
+            decodeHeight: Math.round(root.stage * 2.4)
             source: root.pictureUrl
             fillMode: Image.PreserveAspectFit
             visible: root.pictured
@@ -175,6 +181,7 @@ MouseArea {
     }
 
     Row {
+        id: nameRow
         anchors.horizontalCenter: parent.horizontalCenter
         y: root.height - root.caption
         height: root.caption
@@ -189,7 +196,7 @@ MouseArea {
         }
         IrisText {
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(implicitWidth, root.width - Math.round(24 * root.d))
+            width: Math.min(implicitWidth, Math.max(frame.width, 150 * root.d) - (root.on ? Math.round(18 * root.d) : 0))
             text: root.modelData.name
             elide: Text.ElideRight
             color: root.on || root.hot ? IrisStyle.text : IrisStyle.textSecondary
