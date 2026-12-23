@@ -47,7 +47,7 @@ JsonObject {
         property bool brightWallpapers: false
     }
     property JsonObject edit: JsonObject {
-        property string colour: "auto" // Where arranging takes its colour: "auto" (the song that plays, else the wallpaper), "song", "wallpaper" or "accent"
+        property string colour: "wallpaper" // Where arranging takes its colour: "wallpaper", "song" (the wallpaper while none plays) or "accent"
     }
     property JsonObject desktopMenu: JsonObject {
         property bool wallpaper: true // The wallpaper at the head of the right-click menu

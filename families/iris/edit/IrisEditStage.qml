@@ -9,10 +9,11 @@ import qs.services
 import qs.modules.iris.components
 import qs.modules.iris.frame
 
-// Where the desktop rests while it is arranged: an album's page in one muted colour (IrisTone). The song's cover or the
-// wallpaper lies over the top and melts down into the page, more blurred the further down it is; the live desktop stands
-// on it, and the page is plain where the keys and the gallery are. `over`: the card's edge. `inside`: accent rims on
-// the bodies a carried widget snaps to.
+// Where the desktop rests while it is arranged: an album's page in the colour of its own wallpaper (IrisTone). The
+// wallpaper goes on past the desktop, out of focus, and melts down into the page (IrisAlbum); `inside` melts the
+// desktop's own the same way under its widgets, so there is no card to see, only a picture that becomes a page. An option
+// page lifts the desktop off it (IrisTone.lifts): whole, with its frame, its edge (`over`) and its shadow. `inside` also
+// draws the accent rims on the bodies a carried widget snaps to.
 Item {
     id: root
 
@@ -22,6 +23,10 @@ Item {
     property var card: ({ x: 0, y: 0, s: 1, p: 0 })
     property bool waiting: false
     property string still: ""
+    // The wallpaper as the desktop draws it (Background).
+    property Item picture: null
+    // The desktop's picture is this stage's to dim: no scrim of the desktop's own over it.
+    readonly property bool carriesPicture: true
     // Never block the entrance zoom on slow decodes; the blurred stage fades in smoothly once decoded.
     readonly property bool ready: true
 
@@ -34,6 +39,8 @@ Item {
     // The frame lies on the card's edge: its outer corner is concentric with the one the frame draws inside.
     readonly property real cornerSize: Math.round((IrisFrame.framed ? IrisFrame.cardCorner * root.card.s : IrisStyle.radiusPanel) * root.p)
     readonly property color ground: IrisTone.ground
+    readonly property real lift: IrisTone.liftOf(root.output)
+    readonly property real melted: root.p * (1 - root.lift)
 
     // The ground is there from the first frame; the picture over it arrives when it is decoded.
     Rectangle {
@@ -51,20 +58,17 @@ Item {
             anchors.fill: parent
             opacity: Math.min(1, root.p * 1.6)
 
-            // As tall as the desktop at rest, so a row opening under it only covers the melt and never moves it.
-            IrisMelt {
-                width: parent.width
-                height: Math.round(root.height * 0.86)
-                art: IrisTone.art.length > 0 ? IrisTone.art : root.still
-                grain: 0.34 // iris-literal: never seen sharp here
-                least: 54 * root.d
-                most: 150 * root.d
-                from: 0
-                to: 0.84
-                mute: IrisStyle.light ? 0.72 : 0.42 // iris-literal: wider than a cover, so nearer the page's hue
-                wash: IrisStyle.light ? 0.48 : 0.26 // iris-literal: the page's own colour over the whole picture
+            IrisAlbum {
+                anchors.fill: parent
+                picture: root.picture
+                still: root.still
+                card: Qt.rect(root.cardX, root.cardY, root.cardW, root.cardH)
+                corner: root.cornerSize
+                lift: root.lift
             }
             IrisBodyShadow {
+                visible: root.lift > 0.01
+                opacity: root.lift
                 x: root.cardX
                 y: root.cardY + 16 * root.d * root.p
                 width: root.cardW
@@ -102,7 +106,20 @@ Item {
         color: "transparent"
         border.width: 1
         border.color: IrisTone.line
-        opacity: root.p
+        opacity: root.p * root.lift
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: root.side === "inside" && root.melted > 0.001
+        sourceComponent: IrisAlbum {
+            anchors.fill: parent
+            inside: true
+            picture: root.picture
+            still: root.still
+            amount: root.melted
+            scaleNow: root.card.s
+        }
     }
 
     // inside (shrunk with the desktop, desktop px): accent rims on the bar, island or dock a carried widget lines up with.

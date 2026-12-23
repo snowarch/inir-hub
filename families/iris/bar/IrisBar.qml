@@ -1394,8 +1394,27 @@ Scope {
                         readonly property vector2d size: Qt.vector2d(barWindow.width, barWindow.height)
                         readonly property real corner: IrisFrame.cardCorner * barWindow.editCard.p
                         readonly property real edge: 1 / Math.max(0.05, barWindow.editCard.s * barWindow.devicePixelRatio)
-                        readonly property vector2d reach: Qt.vector2d(0, 0)
-                        fragmentShader: Quickshell.shellPath("modules/shared/background/edit/CardPicture.frag.qsb")
+                        // The desktop melts into its page (IrisEditStage): the band goes with it, but for the piece under
+                        // each body that stands on it.
+                        readonly property real band: IrisFrame.band
+                        readonly property real inner: IrisFrame.cornerRadius
+                        readonly property real amount: barWindow.editCard.p * (1 - IrisTone.liftOf(barWindow.hostedOutput))
+                        readonly property real fuse: IrisStyle.fuse
+                        readonly property real reach: Math.round(170 * IrisStyle.density)
+                        readonly property var bodies: barWindow.fieldShapes.filter(shape => shape.width > 0
+                            && (Array.isArray(shape.joins) ? shape.joins : [shape.joins]).includes("frame"))
+                        function stands(shape: var): bool {
+                            return shape.x < band || shape.y < band || shape.x + shape.width > size.x - band || shape.y + shape.height > size.y - band
+                        }
+                        function bodyAt(at: int): vector4d {
+                            const body = bodies[at]
+                            return body ? Qt.vector4d(body.x, body.y, body.width, stands(body) ? body.height : -body.height) : Qt.vector4d(0, 0, 0, 0)
+                        }
+                        readonly property vector4d bodyA: bodyAt(0)
+                        readonly property vector4d bodyB: bodyAt(1)
+                        readonly property vector4d bodyC: bodyAt(2)
+                        readonly property vector4d bodyD: bodyAt(3)
+                        fragmentShader: Qt.resolvedUrl("../frame/IrisCardField.frag.qsb")
                     }
                 }
 

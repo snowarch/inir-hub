@@ -18,7 +18,7 @@ Item {
     property real most: 64 * IrisStyle.density
     // How much of the page is over it everywhere, and how far its colours are drawn to the page's hue.
     property real wash: 0
-    property real mute: IrisStyle.light ? 0.34 : 0.42 // iris-literal: how muted a picture stands on its page
+    property real mute: IrisTone.light ? 0.34 : 0.42 // iris-literal: how muted a picture stands on its page
     // A left side that opens on something else, 0..1 of the width.
     property real side: 0
     // The page painted on under the picture, px, with the same open side.

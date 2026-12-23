@@ -140,11 +140,11 @@ ListView {
                 y: Math.round(place.modelData.y * preset.artHeight)
                 width: shot.painted ? Math.max(4, Math.round(shot.implicitWidth * place.k)) : Math.round(preset.artWidth * 0.12 * place.share)
                 height: shot.painted ? Math.max(4, Math.round(shot.implicitHeight * place.k)) : Math.round(preset.artHeight * 0.16 * place.share)
-                // Its own picture at the scale of the desktop, on the plate every widget of the page stands on.
+                // Its own picture at the scale of the desktop, on the plate it stands on in the gallery.
                 Rectangle {
                     anchors.fill: parent
                     radius: Math.round(4 * root.d) // iris-literal: a widget in miniature, at the preview's scale
-                    color: IrisTone.card
+                    color: IrisTone.sleeve
                 }
                 Image {
                     id: shot

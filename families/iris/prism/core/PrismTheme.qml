@@ -13,7 +13,7 @@ import qs.modules.iris.style
 Singleton {
     id: root
 
-    readonly property bool light: IrisStyle.light
+    readonly property bool light: root.tones?.light ?? IrisStyle.light
     // A share of the way from one colour to another.
     function step(from: color, to: color, share: real): color { return ColorUtils.mix(to, from, share) }
     // A page with a palette of its own (Edit Mode's muted one, IrisTone): every role below is solved from it instead.

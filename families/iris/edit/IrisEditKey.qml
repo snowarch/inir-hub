@@ -20,7 +20,7 @@ IrisButton {
     readonly property real d: IrisStyle.density
     readonly property bool filled: root.solid || root.lit
     readonly property color face: root.danger && root.buttonHovered ? IrisStyle.danger : root.filled ? IrisTone.solid : root.plain ? Qt.alpha(IrisTone.key, 0) : IrisTone.key
-    readonly property color inkNow: root.danger ? (root.buttonHovered ? IrisStyle.inkOnDanger : IrisStyle.danger) : root.filled ? IrisTone.solidInk : IrisTone.ink
+    readonly property color inkNow: root.danger ? (root.buttonHovered ? IrisStyle.inkOnDanger : IrisTone.danger) : root.filled ? IrisTone.solidInk : IrisTone.ink
 
     implicitHeight: Math.round(44 * root.d)
     implicitWidth: root.words.length > 0 ? Math.max(implicitHeight, root.least, row.implicitWidth + Math.round((root.glyph.length > 0 ? 34 : 36) * root.d)) : implicitHeight

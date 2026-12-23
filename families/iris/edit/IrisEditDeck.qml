@@ -53,6 +53,24 @@ Item {
         { value: "appearance", label: Translation.tr("Style"), glyph: "palette", form: "side", section: "appearance", only: true,
             order: ["Design", "Scheme", "Accent", "Faces", "Text", "Material", "Glass", "Shape", "Texture", "Frame"] }
     ]
+    // How each tool's own thing stands now, said under its name.
+    readonly property var notes: {
+        Config.revision
+        const of = (choices, value) => { const found = choices.find(choice => choice.value === value); return found ? Translation.tr(found.label) : "" }
+        const picture = decodeURIComponent(String(Wallpapers.internalPreviewPath || Wallpapers.effectiveWallpaperPath || "")).split("/").pop()
+        const dock = Config.options?.iris?.dock
+        const bare = DesktopWidgetOptions.everyState("showBackground") === "false"
+        return {
+            widgets: String(root.enabledCount),
+            wallpaper: picture.replace(/\.[^.]+$/, ""),
+            presets: root.present ? DesktopPresets.find(DesktopPresets.wornId())?.name || Translation.tr("Custom") : "",
+            look: of([{ value: "glass", label: "Glass" }, { value: "clear", label: "Transparent" }, { value: "solid", label: "Solid" }, { value: "tinted", label: "Tinted" }],
+                bare ? "clear" : String(Config.options?.iris?.widgets?.material ?? "glass")),
+            bar: of(IrisOptions.islandLayouts, String(Config.options?.iris?.bar?.layout ?? "island")),
+            dock: !(dock?.enable ?? true) ? Translation.tr("Off") : dock?.autoHide ?? true ? Translation.tr("Auto-hide") : Translation.tr("On"),
+            appearance: Translation.tr(({ dark: "Dark", ink: "Ink", light: "Light" })[IrisStyle.scheme] ?? "Dark")
+        }
+    }
     property string page: ""
     readonly property var pageDef: root.pages.find(entry => entry.value === root.page) ?? null
     readonly property string form: root.present ? root.pageDef?.form ?? "" : ""
@@ -63,7 +81,7 @@ Item {
     onSelectingChanged: if (root.selecting) DesktopEditHistory.exitPending = false
     onPageChanged: {
         DesktopEditHistory.exitPending = false
-        if (root.page !== "widgets") line.clearSearch()
+        if (root.page !== "widgets") finder.clear()
         const form = root.pages.find(entry => entry.value === root.page)?.form ?? ""
         if (form === "shelf") root.bodyPage = root.page
         if (form.length > 0 && form !== "side") GlobalStates.clearDesktopWidgetSelection()
@@ -82,8 +100,8 @@ Item {
         function onSelectedDesktopWidgetChanged(): void { if (root.selecting && !root.takingByKeys) root.forceActiveFocus() }
     }
     Keys.onPressed: event => {
-        if (!root.gallery || line.searchTyping || event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier) || !/^[^\s\x00-\x1f\x7f]+$/.test(event.text)) return
-        line.type(event.text)
+        if (!root.gallery || finder.typing || event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier) || !/^[^\s\x00-\x1f\x7f]+$/.test(event.text)) return
+        finder.type(event.text)
         event.accepted = true
     }
     function toggle(page: string): void { root.page = root.page === page ? "" : page }
@@ -100,11 +118,11 @@ Item {
         root.page = "widgets"
         Qt.callLater(root.searchGallery)
     }
-    function searchGallery(): void { line.focusSearch() }
+    function searchGallery(): void { finder.focusInput() }
     // Out of the search and back on the row. False when there was nothing to leave.
     function leaveSearch(): bool {
-        if (line.query.length === 0 && !line.searchTyping) return false
-        line.clearSearch()
+        if (finder.text.length === 0 && !finder.typing) return false
+        finder.clear()
         bodyLoader.item?.forceActiveFocus()
         return true
     }
@@ -126,6 +144,7 @@ Item {
     Component.onDestruction: {
         DesktopEditStage.setSheetHost(root.outputName, false)
         DesktopEditStage.setAside(root.outputName, 0, 0)
+        IrisTone.setLift(root.outputName, 0)
         DesktopEditStage.setStage(root.outputName, 0, 0, 0)
         DesktopEditStage.setTiles(root.outputName, null)
         DesktopEditStage.setBin(root.outputName, Qt.rect(0, 0, 0, 0))
@@ -188,9 +207,9 @@ Item {
 
 
     // ── Geometry ──
-    readonly property real edge: Math.round(18 * root.d)
-    readonly property real lineHeight: Math.round(60 * root.d)
-    readonly property real gap: Math.round(12 * root.d)
+    readonly property real edge: Math.round(28 * root.d)
+    readonly property real lineHeight: Math.round(64 * root.d)
+    readonly property real gap: Math.round(16 * root.d)
     readonly property real grow: Math.max(0, Math.min(1, root.presentation))
     readonly property real lineY: Math.round(root.height - root.edge - root.lineHeight + (1 - root.grow) * (root.lineHeight + root.edge + 20))
     // The floor what floats over the desktop keeps clear of.
@@ -204,11 +223,14 @@ Item {
     IrisSpring { id: heightSpring; surface: "panels"; intent: "auto"; epsilon: 0.2; minimum: 0; animate: root.shown
         to: root.grown ? root.shelfHeight : 0 }
     IrisSpring { id: sideSpring; surface: "panels"; intent: "auto"; minimum: 0; to: root.sideWanted ? 1 : 0 }
+    // A page of options shows what it changes on the desktop as it is, whole and with its frame, off the page.
+    readonly property real lift: Math.max(0, Math.min(1, sideSpring.value))
+    onLiftChanged: IrisTone.setLift(root.outputName, root.lift)
     readonly property real opened: Math.max(0, Math.min(1, heightSpring.value / Math.max(1, root.shelfHeight)))
     // Where the open row stands, from edge to edge of the screen, between the desktop and the line.
     readonly property rect body: {
         const h = Math.round(heightSpring.value)
-        return Qt.rect(0, root.lineY - Math.round(8 * root.d) - h, root.width, h)
+        return Qt.rect(0, root.lineY - root.gap - h, root.width, h)
     }
     // The plain ground's height, from the screen's foot to the row's top.
     readonly property real groundHeight: Math.round(root.height - root.lineY + root.body.height)
@@ -217,7 +239,7 @@ Item {
     // Page left over and under the desktop, so it stands on it as a cover does.
     readonly property real air: Math.round(14 * root.d)
     readonly property var stageNow: [root.outputName, Math.max(0, Math.min(1.15, root.presentation)), root.air,
-        root.air + root.lineHeight + root.edge + Math.round(heightSpring.value), Math.round(sideSpring.value * root.sideReserve)]
+        root.air + root.lineHeight + root.edge + Math.round(heightSpring.value + (root.gap - 8 * root.d) * root.opened), Math.round(sideSpring.value * root.sideReserve)]
     // A widget let go over the open gallery comes off the desktop.
     readonly property rect bin: root.gallery ? root.body : Qt.rect(0, 0, 0, 0)
     onBinChanged: DesktopEditStage.setBin(root.outputName, root.bin)
@@ -316,7 +338,7 @@ Item {
         root.choose(tile.key, byKeys)
     }
     readonly property rect homeRect: {
-        const at = line.tabsBody
+        const at = line.trackBody
         const side = Math.round(root.lineHeight * 0.7)
         const pad = Math.round((root.lineHeight - side) / 2)
         return Qt.rect(at.x + pad, root.lineY + pad, side, side)
@@ -368,7 +390,7 @@ Item {
         durationFor: value => IrisStyle.duration(value)
         morphCurve: IrisStyle.morphCurve
         feedbackEasing: IrisStyle.feedbackEasing
-        plate: IrisTone.card
+        plate: IrisTone.sleeve
         line: IrisStyle.hairlineStrong
         overShelf: at => at.y >= Math.min(root.body.y, root.lineY)
         onLanded: tile => root.choose(tile.key, false)
@@ -386,11 +408,24 @@ Item {
         Loader {
             id: bodyLoader
             active: root.bodyPage.length > 0 && (root.opened > 0.002 || root.grown)
-            x: root.edge
+            // The gallery runs from edge to edge of the screen and keeps its own margins.
+            readonly property real margin: root.bodyPage === "widgets" ? 0 : root.edge
+            x: margin
             y: parent.height - height
-            width: root.width - 2 * root.edge
+            width: root.width - 2 * margin
             height: root.shelfHeight
             sourceComponent: root.bodyPage === "wallpaper" ? wallpaperPage : root.bodyPage === "presets" ? presetsPage : root.bodyPage === "widgets" ? galleryPage : null
+        }
+        IrisEditSearch {
+            id: finder
+            visible: root.bodyPage === "widgets"
+            x: parent.width - root.edge - width
+            y: bodyLoader.y
+            width: Math.round(Math.min(250 * root.d, root.width * 0.2))
+            implicitHeight: Math.round(34 * root.d)
+            placeholder: Translation.tr("Search widgets")
+            onAccepted: { const first = bodyLoader.item?.tiles?.()[0]; if (first) root.take(first, true) }
+            onDescended: bodyLoader.item?.enter?.()
         }
     }
     Component {
@@ -409,11 +444,13 @@ Item {
             onPutBack: tile => root.removeWidget(tile.key, tileRect(tile))
             onCleared: root.clearAllWidgets()
             onSettled: tilesLater.restart()
-            query: line.query
-            searching: line.searchTyping
-            onTyped: what => line.type(what)
-            onSearchLeft: line.clearSearch()
-            onSearchWanted: line.focusSearch()
+            edge: root.edge
+            fieldRoom: finder.width + Math.round(20 * root.d)
+            query: finder.text
+            searching: finder.typing
+            onTyped: what => finder.type(what)
+            onSearchLeft: finder.clear()
+            onSearchWanted: finder.focusInput()
             Component.onCompleted: forceActiveFocus()
         }
     }
@@ -458,14 +495,8 @@ Item {
         outputName: root.outputName
         pages: root.pages
         page: root.page
+        notes: root.notes
         pictureOf: root.pictureOf
         onToggled: page => root.toggle(page)
-        onSearchAsked: {
-            if (root.form === "side") { root.sideSearchAsked(); return }
-            root.page = "widgets"
-            Qt.callLater(root.searchGallery)
-        }
-        onAccepted: { const first = bodyLoader.item?.tiles?.()[0]; if (first) root.take(first, true) }
-        onDescended: bodyLoader.item?.enter?.()
     }
 }

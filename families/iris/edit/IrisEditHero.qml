@@ -27,8 +27,8 @@ Item {
         most: 60 * root.d
         from: root.widget ? 0.12 : 0.34
         to: 0.9
-        mute: IrisStyle.light ? 0.2 : 0.28 // iris-literal: closer to its own colours than the page's wide melt
-        wash: root.widget ? (IrisStyle.light ? 0.34 : 0.16) : 0 // iris-literal: a widget's air is mostly the page
+        mute: IrisTone.light ? 0.2 : 0.28 // iris-literal: closer to its own colours than the page's wide melt
+        wash: root.widget ? (IrisTone.light ? 0.34 : 0.16) : 0 // iris-literal: a widget's air is mostly the page
         side: 0.22
         tail: root.tail
     }

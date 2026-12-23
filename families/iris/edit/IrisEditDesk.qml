@@ -9,8 +9,8 @@ import qs.modules.common
 import qs.modules.iris.style
 import qs.modules.iris.state
 
-// Arranging the desktop on one output, as an album's page: the desktop is the cover, on a ground of one muted colour
-// (IrisEditStage, IrisTone); under it are the keys, and a low row of widgets, wallpapers or saved desktops when one is
+// Arranging the desktop on one output, as an album's page: the desktop is the cover, melting into a page of its picture's
+// own colour (IrisEditStage, IrisTone); under it are the keys, and a low row of widgets, wallpapers or saved desktops when one is
 // asked for (IrisEditDeck); one page of controls opens at the right (IrisEditInspector). The chosen widget's ring and its
 // two keys are drawn here, at true size.
 PanelWindow {
@@ -35,8 +35,7 @@ PanelWindow {
         item: deckHit
         Region { item: backHit }
         Region { item: handHit }
-        Region { item: tabsHit }
-        Region { item: searchHit }
+        Region { item: trackHit }
         Region { item: endHit }
         Region { item: takeHit }
         Region { item: moreHit }
@@ -53,9 +52,8 @@ PanelWindow {
     Hit { id: deckHit; at: deck.shown ? deck.body : root.nowhere }
     Hit { id: backHit; at: deck.bodies[0] ?? root.nowhere }
     Hit { id: handHit; at: deck.bodies[1] ?? root.nowhere }
-    Hit { id: tabsHit; at: deck.bodies[2] ?? root.nowhere }
-    Hit { id: searchHit; at: deck.bodies[3] ?? root.nowhere }
-    Hit { id: endHit; at: deck.bodies[4] ?? root.nowhere }
+    Hit { id: trackHit; at: deck.bodies[2] ?? root.nowhere }
+    Hit { id: endHit; at: deck.bodies[3] ?? root.nowhere }
     Hit { id: takeHit; at: chosen.item?.takeRect ?? root.nowhere }
     Hit { id: moreHit; at: chosen.item?.moreRect ?? root.nowhere }
     Hit { id: cardHit; at: inspector.hitRect }

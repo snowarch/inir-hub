@@ -4,9 +4,9 @@ import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
 
-// One widget in the gallery, as a record in a row of them: what it shows, alone and in the page's ink, on a plate every
-// tile shares, and its name under it. The hand on it lifts the plate a step and brings the key that puts it on or takes it
-// off; one that is out has a mark beside its name. Pulled, it comes off the gallery (WidgetCarry): it stays alive and
+// One widget in the gallery, as a record in a row of them: what it shows, alone, on a plate every tile
+// shares, and its name under it. The hand on it lifts the plate a step and brings the key that puts it on or takes it
+// off; one that is out has the bars of what plays beside its name. Pulled, it comes off the gallery (WidgetCarry): it stays alive and
 // visible while it is carried.
 MouseArea {
     id: root
@@ -76,7 +76,7 @@ MouseArea {
         width: root.width
         height: root.stage
         radius: IrisStyle.radiusTile
-        color: root.hot ? IrisTone.key : IrisTone.card
+        color: root.hot ? IrisTone.sleeveHover : IrisTone.sleeve
         opacity: root.lifted ? 0.4 : 1
         Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
 
@@ -96,7 +96,7 @@ MouseArea {
             visible: !root.pictured
             text: root.modelData.glyph || "widgets"
             iconSize: Math.round(root.stage * 0.32)
-            color: IrisTone.ink3
+            color: IrisTone.sleeveInk
         }
         Rectangle {
             anchors.fill: parent
@@ -145,15 +145,11 @@ MouseArea {
     Item {
         y: root.stage + Math.round(7 * root.d)
         width: root.width
-        MaterialSymbol {
+        IrisEditBars {
             id: outMark
             visible: root.on
             anchors.right: parent.right
             anchors.verticalCenter: name.verticalCenter
-            text: "check_circle"
-            fill: 1
-            iconSize: Math.round(17 * root.d)
-            color: IrisTone.solid
         }
         IrisText {
             id: name

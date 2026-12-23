@@ -12,7 +12,8 @@ import qs.modules.iris.components
 
 // The widgets, in one row under the desktop they go to: every aisle one after another, its name over the row leading to
 // it. A click puts one on the desktop, a pull puts it where the hand lets go, and the row stays for the next one.
-// It stands on the page's ground with no plate. Typing anywhere in it searches, in the line's own field.
+// It stands on the page's ground with no plate. Typing anywhere in it searches, in the field at its head's end, which the
+// Deck holds: it is asked for before the gallery is there.
 FocusScope {
     id: root
 
@@ -29,9 +30,13 @@ FocusScope {
     property bool confirmingClear: false
     // A widget of the desktop is held over the row: let go, it comes off.
     property bool receiving: false
-    // What the line's field holds, and whether it is being typed in.
+    // What the field holds, whether it is being typed in, and the room it takes at the head's end.
     property string query: ""
     property bool searching: false
+    property real fieldRoom: 0
+    readonly property alias headHeight: head.height
+    // Where the row starts and ends: under the line's own edge.
+    property real edge: Math.round(24 * root.d)
     signal typed(string what)
     signal searchLeft()
     signal searchWanted()
@@ -193,11 +198,11 @@ FocusScope {
     RowLayout {
         id: head
         x: Math.round(view.lead - 10 * root.d)
-        width: parent.width - x - view.pad
+        width: parent.width - x - root.edge - root.fieldRoom
         height: Math.round(34 * root.d)
         spacing: Math.round(6 * root.d)
         // On a narrow screen the key for what is out gives up its word before the aisles lose theirs.
-        readonly property bool tight: aisles.implicitWidth + Math.round(320 * root.d) > width
+        readonly property bool tight: aisles.implicitWidth + Math.round(290 * root.d) > width
 
         Row {
             id: aisles
@@ -230,27 +235,64 @@ FocusScope {
                 root.cleared()
             }
         }
-        HeadKey {
+        // What is out on the desktop, as what plays: the bars, how many, and the words in full ink while the row holds only them.
+        MouseArea {
+            id: out
+            readonly property bool lit: root.onlyOut && !root.finding
             readonly property string label: Translation.tr("On the desktop")
-            glyph: "desktop_windows"
-            words: head.tight ? "" : label + "  " + root.enabledCount
-            lit: root.onlyOut && !root.finding
-            Accessible.name: label
-            Accessible.checkable: true
-            Accessible.checked: lit
-            onClicked: {
-                const on = root.onlyOut && !root.finding
+            function toggle(): void {
+                const on = out.lit
                 root.searchLeft()
                 root.onlyOut = !on
+            }
+            Layout.preferredWidth: outRow.implicitWidth + Math.round(20 * root.d)
+            Layout.fillHeight: true
+            visible: root.enabledCount > 0
+            hoverEnabled: true
+            activeFocusOnTab: visible
+            cursorShape: Qt.PointingHandCursor
+            onClicked: out.toggle()
+            Keys.onReturnPressed: out.toggle()
+            Keys.onSpacePressed: out.toggle()
+            Accessible.role: Accessible.Button
+            Accessible.name: out.label
+            Accessible.checkable: true
+            Accessible.checked: out.lit
+            Accessible.onPressAction: out.toggle()
+            Rectangle {
+                anchors.fill: parent
+                visible: out.activeFocus
+                radius: IrisStyle.radiusChip
+                color: "transparent"
+                border.width: 2
+                border.color: IrisTone.ink
+            }
+            Row {
+                id: outRow
+                anchors.centerIn: parent
+                spacing: Math.round(8 * root.d)
+                IrisEditBars { anchors.verticalCenter: parent.verticalCenter }
+                IrisText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: (head.tight ? "" : out.label + "  ") + root.enabledCount
+                    color: out.lit ? IrisTone.ink : out.containsMouse ? IrisTone.ink2 : IrisTone.ink3
+                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+                    font.pixelSize: IrisStyle.typeBody
+                    font.weight: IrisStyle.weight(Font.Bold)
+                }
+            }
+            Loader {
+                anchors.fill: parent
+                active: head.tight
+                sourceComponent: StyledToolTip { text: out.label; position: "top"; extraVisibleCondition: out.containsMouse }
             }
         }
     }
 
     Flickable {
         id: view
-        readonly property real pad: Math.round(6 * root.d)
-        // The row starts where the desktop's own edge falls in, not at the screen's.
-        readonly property real lead: Math.round(24 * root.d)
+        // It runs from edge to edge of the screen, and starts where the line does.
+        readonly property real lead: root.edge
         x: 0
         y: head.height
         width: root.width
@@ -358,7 +400,7 @@ FocusScope {
             text: "remove_circle"
             fill: 1
             iconSize: Math.round(20 * root.d)
-            color: IrisStyle.danger
+            color: IrisTone.danger
         }
         IrisText {
             anchors.verticalCenter: parent.verticalCenter

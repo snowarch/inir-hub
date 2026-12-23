@@ -5,14 +5,13 @@ import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
 
-// Edit Mode's find box: the page's one spark of colour on its glass, the words, a cross to clear them. A quiet capsule of its own, or bare
-// (`plain`) in a host that is already one.
-Rectangle {
+// Edit Mode's find field, as a line on the page: the glass, the words, a cross to clear them, and the hairline they stand
+// on, which takes the ink's full weight while it is typed in.
+Item {
     id: root
 
     property string placeholder: ""
     property string text: ""
-    property bool plain: false
     readonly property bool typing: input.activeFocus
     readonly property real d: IrisStyle.density
     // Enter, and the arrow down out of the field.
@@ -23,29 +22,17 @@ Rectangle {
     function clear(): void { root.text = ""; input.focus = false }
 
     implicitHeight: Math.round(40 * root.d)
-    radius: IrisStyle.capsule(height)
-    color: root.plain ? "transparent" : input.activeFocus ? IrisTone.hover : IrisTone.key
-    Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
     MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onClicked: root.focusInput() }
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: root.plain ? 0 : Math.round(14 * root.d)
-        anchors.rightMargin: Math.round(8 * root.d)
-        spacing: root.plain ? 0 : Math.round(8 * root.d)
+        spacing: Math.round(8 * root.d)
 
-        // In a host's round key the glyph stands where the key's own stood.
-        Item {
-            Layout.preferredWidth: root.plain ? root.height : glass.implicitWidth
-            Layout.fillHeight: true
-            MaterialSymbol {
-                id: glass
-                anchors.centerIn: parent
-                text: "search"
-                iconSize: Math.round((root.plain ? 24 : 18) * root.d)
-                font.weight: IrisStyle.weight(Font.DemiBold)
-                color: IrisTone.spark
-            }
+        MaterialSymbol {
+            text: "search"
+            iconSize: Math.round(19 * root.d)
+            font.weight: IrisStyle.weight(Font.DemiBold)
+            color: input.activeFocus ? IrisTone.ink : IrisTone.ink2
         }
         TextInput {
             id: input
@@ -85,8 +72,18 @@ Rectangle {
             buttonRadiusPressed: buttonRadius
             materialIcon: "close"
             iconSize: Math.round(15 * root.d)
+            foreground: IrisTone.ink2
             Accessible.name: Translation.tr("Clear")
             onClicked: root.clear()
         }
+    }
+    Rectangle {
+        readonly property real thick: input.activeFocus ? 2 : 1
+        width: parent.width
+        height: thick
+        y: parent.height - thick
+        color: input.activeFocus ? IrisTone.ink : IrisTone.ink3
+        opacity: input.activeFocus ? 1 : 0.5
+        Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
     }
 }
