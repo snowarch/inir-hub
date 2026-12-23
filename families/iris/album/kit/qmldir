@@ -8,3 +8,6 @@ AlbumShoreline 1.0 AlbumShoreline.qml
 AlbumFoot 1.0 AlbumFoot.qml
 AlbumMesh 1.0 AlbumMesh.qml
 AlbumVerse 1.0 AlbumVerse.qml
+AlbumGlow 1.0 AlbumGlow.qml
+AlbumButton 1.0 AlbumButton.qml
+AlbumAppIcon 1.0 AlbumAppIcon.qml

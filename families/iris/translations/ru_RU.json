@@ -2610,7 +2610,6 @@
   "Colour from the accent": "Цвет из акцента",
   "Colour from the wallpaper": "Цвет из обоев",
   "Song": "Песня",
-  "Home key in the Dock": "Кнопка «Домой» в Доке",
   "Type with the pointer": "Печатайте указателем",
   "Calendar and notifications": "Календарь и уведомления",
   "Edit the desktop": "Изменить рабочий стол",
@@ -2622,7 +2621,6 @@
   "Windows, wallpapers, your day, apps, files and tools on one page.": "Окна, обои, ваш день, приложения, файлы и инструменты на одной странице.",
   "Your day": "Ваш день",
   "How much of the picture's colour the page keeps.": "Сколько цвета картинки остаётся на странице.",
-  "Opens Home; a right click still opens the apps.": "Открывает «Домой»; правый клик по-прежнему открывает приложения.",
   "Network, sound and light": "Сеть, звук и свет",
   "Grey": "Серый",
   "Which song is this": "Что это за песня",
@@ -2637,7 +2635,6 @@
   "Widgets, wallpaper and style": "Виджеты, обои и стиль",
   "A region, a window or it all": "Область, окно или всё сразу",
   "No windows are open": "Нет открытых окон",
-  "Apps you use": "Приложения, которыми вы пользуетесь",
   "Yours and the web's": "Ваши и из интернета",
   "Every surface a page of your picture's colour.": "Каждая поверхность — страница цвета вашей картинки.",
   "Captures and downloads": "Снимки и загрузки",
@@ -2645,5 +2642,7 @@
   "Every window, by workspace": "Каждое окно, по рабочим пространствам",
   "A mark at the centre, for games": "Метка в центре, для игр",
   "Which picture every surface takes its page from.": "С какой картинки каждая поверхность берёт свою страницу.",
-  "Lyrics on the song's page": "Текст на странице песни"
+  "Lyrics on the song's page": "Текст на странице песни",
+  "Home as the launcher": "Главная вместо панели запуска",
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "То, что открывает панель запуска, откроет Главную. Если выключено, откроется Spotlight."
 }

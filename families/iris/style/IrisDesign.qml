@@ -26,7 +26,11 @@ Singleton {
     readonly property var known: root.builtIn.concat(root.installed)
     readonly property string requested: String(Config.options?.iris?.appearance?.design ?? "iris")
     // A Design asked for and not installed (removed, or not fetched yet) shows iRiS; the person's choice stays.
-    readonly property string current: root.known.includes(root.requested) ? root.requested : "iris"
+    readonly property string asked: root.known.includes(root.requested) ? root.requested : "iris"
+    // Put on with the whole shell covered (Recolour): a Design changes every colour, corner and part at once.
+    property string landed: ""
+    readonly property string current: root.landed || root.asked
+    onAskedChanged: { const next = root.asked; Recolour.turn("iris.design", () => root.landed = next) }
     readonly property bool custom: root.current !== "iris"
     readonly property bool album: root.current === "album"
     readonly property var plugin: root.custom && !root.builtIn.includes(root.current) ? Plugins.manifests[root.current] ?? null : null
@@ -141,7 +145,8 @@ Singleton {
     readonly property real tileShare: Number(root.token("shape.tile") ?? 0.26)
     readonly property bool refusesGlass: root.token("material.glass") === "refuse"
     readonly property string texture: String(root.ownToken("material.texture") ?? "")
-    readonly property string edge: String(root.ownToken("material.edge") ?? "")
+    // Album's black needs its silhouette over another black: a hair of light round every body at night, none on paper.
+    readonly property string edge: root.album ? (IrisTone.light ? "none" : "line") : String(root.ownToken("material.edge") ?? "")
     readonly property int edgeWidth: Number(root.ownToken("material.edgeWidth") ?? 0)
     // How much of its surface glass keeps under this Design, at least: 0 leaves the person's tint alone.
     readonly property real glassTint: Number(root.ownToken("material.tint") ?? 0)
@@ -176,7 +181,10 @@ Singleton {
     // What Album draws its own way: parts the base loads by name (plugin.json `parts`) and parts iRiS asks a Design for.
     readonly property var albumParts: ({ editStage: "album/edit/AlbumStage.qml", widgetOutfit: "album/edit/AlbumOutfit.qml",
         "wallpaper.foot": "album/kit/AlbumFoot.qml" })
-    readonly property var albumSkins: ({ islandFace: "island/Face.qml", islandNav: "island/Nav.qml", islandMedia: "island/Media.qml", islandArtBackdrop: "island/Air.qml" })
+    readonly property var albumSkins: ({ islandFace: "island/Face.qml", islandNav: "island/Nav.qml", islandMedia: "island/Media.qml", islandArtBackdrop: "island/Air.qml",
+        widgetStock: "widgets/Stock.qml", widgetClock: "widgets/Clock.qml", widgetDate: "widgets/Today.qml", widgetDay: "widgets/Day.qml",
+        widgetWeather: "widgets/Weather.qml", widgetVitals: "widgets/Vitals.qml", widgetUptime: "widgets/Uptime.qml", widgetBattery: "widgets/Battery.qml",
+        widgetScreenTime: "widgets/Hours.qml", widgetNowPlaying: "widgets/Song.qml", widgetTimers: "widgets/Timers.qml" })
     readonly property var dress: root.album ? root.albumParts : null
     onDressChanged: Plugins.dress("iris", root.dress)
     Component.onCompleted: Plugins.dress("iris", root.dress)

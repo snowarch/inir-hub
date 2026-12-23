@@ -98,6 +98,7 @@ Variants {
                 dockDepth: output.dock?.framedDepth ?? 0
                 dockSpan: output.dock?.framedSpan ?? 0
             }
+            PaletteFade {}
         }
 
         // Reservations and painting are independent, just as an unpinned

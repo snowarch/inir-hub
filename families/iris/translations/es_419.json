@@ -2610,7 +2610,6 @@
   "Colour from the accent": "Color del acento",
   "Colour from the wallpaper": "Color del fondo",
   "Song": "Canción",
-  "Home key in the Dock": "Tecla de Inicio en el Dock",
   "Type with the pointer": "Escribe con el puntero",
   "Calendar and notifications": "Calendario y notificaciones",
   "Edit the desktop": "Editar el escritorio",
@@ -2622,7 +2621,6 @@
   "Windows, wallpapers, your day, apps, files and tools on one page.": "Ventanas, fondos, tu día, apps, archivos y herramientas en una sola página.",
   "Your day": "Tu día",
   "How much of the picture's colour the page keeps.": "Cuánto color de la imagen conserva la página.",
-  "Opens Home; a right click still opens the apps.": "Abre Inicio; el clic derecho sigue abriendo las apps.",
   "Network, sound and light": "Red, sonido y luz",
   "Grey": "Gris",
   "Which song is this": "Qué canción es esta",
@@ -2637,7 +2635,6 @@
   "Widgets, wallpaper and style": "Widgets, fondo y estilo",
   "A region, a window or it all": "Una región, una ventana o todo",
   "No windows are open": "No hay ventanas abiertas",
-  "Apps you use": "Las apps que usas",
   "Yours and the web's": "Los tuyos y los de la web",
   "Every surface a page of your picture's colour.": "Cada superficie, una página del color de tu imagen.",
   "Captures and downloads": "Capturas y descargas",
@@ -2645,5 +2642,7 @@
   "Every window, by workspace": "Cada ventana, por espacio de trabajo",
   "A mark at the centre, for games": "Una marca en el centro, para juegos",
   "Which picture every surface takes its page from.": "De qué imagen toma su página cada superficie.",
-  "Lyrics on the song's page": "Letra en la página de la canción"
+  "Lyrics on the song's page": "Letra en la página de la canción",
+  "Home as the launcher": "Inicio como lanzador",
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "Lo que abre el lanzador abre Inicio. Apagado, abre Spotlight."
 }

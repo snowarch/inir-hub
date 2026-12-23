@@ -28,7 +28,7 @@ MouseArea {
 
     Rectangle {
         anchors.fill: parent
-        radius: Math.round(width * 0.24)
+        radius: Math.min(width, height) / 2
         color: root.pressed ? IrisStyle.fillActive : IrisStyle.fillHover
         opacity: root.plate && (root.containsMouse || root.activeFocus) ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }

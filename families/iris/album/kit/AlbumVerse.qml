@@ -66,7 +66,7 @@ Item {
             readonly property bool sung: line.index === root.at
             width: ListView.view.width
             height: words.height
-            opacity: line.sung ? 1 : root.wandering || hover.containsMouse ? 0.62 : Math.max(0.14, 0.44 - 0.075 * (line.far - 1))
+            opacity: line.sung ? 1 : root.wandering || hover.containsMouse ? 0.72 : root.at < 0 ? 0.5 : Math.max(0.24, 0.5 - 0.06 * (line.far - 1))
             Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(380); easing.type: Easing.InOutQuad } }
             IrisText {
                 id: words

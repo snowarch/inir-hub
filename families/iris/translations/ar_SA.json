@@ -2610,7 +2610,6 @@
   "Colour from the accent": "اللون من لون التمييز",
   "Colour from the wallpaper": "اللون من الخلفية",
   "Song": "أغنية",
-  "Home key in the Dock": "مفتاح الرئيسية في Dock",
   "Type with the pointer": "اكتب بالمؤشر",
   "Calendar and notifications": "التقويم والإخطارات",
   "Edit the desktop": "تعديل سطح المكتب",
@@ -2622,7 +2621,6 @@
   "Windows, wallpapers, your day, apps, files and tools on one page.": "النوافذ والخلفيات ويومك والتطبيقات والملفات والأدوات في صفحة واحدة.",
   "Your day": "يومك",
   "How much of the picture's colour the page keeps.": "مقدار ما تحتفظ به الصفحة من لون الصورة.",
-  "Opens Home; a right click still opens the apps.": "يفتح الرئيسية؛ والنقر بالزر الأيمن ما زال يفتح التطبيقات.",
   "Network, sound and light": "الشبكة والصوت والضوء",
   "Grey": "رمادي",
   "Which song is this": "ما هذه الأغنية",
@@ -2637,7 +2635,6 @@
   "Widgets, wallpaper and style": "الأدوات والخلفية والنمط",
   "A region, a window or it all": "منطقة أو نافذة أو الشاشة كلها",
   "No windows are open": "لا توجد نوافذ مفتوحة",
-  "Apps you use": "التطبيقات التي تستخدمها",
   "Yours and the web's": "خلفياتك وخلفيات الويب",
   "Every surface a page of your picture's colour.": "كل سطح صفحة بلون صورتك.",
   "Captures and downloads": "اللقطات والتنزيلات",
@@ -2645,5 +2642,7 @@
   "Every window, by workspace": "كل نافذة حسب مساحة العمل",
   "A mark at the centre, for games": "علامة في المنتصف للألعاب",
   "Which picture every surface takes its page from.": "الصورة التي يأخذ منها كل سطح صفحته.",
-  "Lyrics on the song's page": "الكلمات في صفحة الأغنية"
+  "Lyrics on the song's page": "الكلمات في صفحة الأغنية",
+  "Home as the launcher": "الرئيسية كمشغّل",
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "ما يفتح المشغّل يفتح الرئيسية. عند الإيقاف يفتح Spotlight."
 }

@@ -46,7 +46,7 @@ Item {
                 clip: true
                 Rectangle {
                     anchors.fill: parent
-                    radius: Math.round(height * 0.28)
+                    radius: height / 2
                     color: root.ink
                     opacity: tab.on ? 0.14 : tab.containsMouse ? 0.08 : 0
                     Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }

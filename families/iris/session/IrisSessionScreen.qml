@@ -14,6 +14,7 @@ import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
 import qs.modules.iris.state
+import qs.modules.iris.album.kit
 
 Variants {
     id: root
@@ -205,13 +206,24 @@ Variants {
                         blurEnabled: true
                         blur: 1
                         blurMax: 48
-                        saturation: 0.1
+                        saturation: IrisDesign.album ? 0.45 : 0.1 // iris-literal: Album keeps the picture's colour under its veil
                     }
                     Rectangle {
                         anchors.fill: parent
                         visible: backdropImage.ready
                         color: ColorUtils.applyAlpha(IrisStyle.sceneSurface, stage.veilAlpha)
                     }
+                    // Album closes the picture into its own page at both ends, and the words stand in the light between.
+                    Rectangle {
+                        anchors.fill: parent
+                        visible: IrisDesign.album
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: ColorUtils.applyAlpha(IrisStyle.sceneSurface, 0.5) } // iris-literal: a fade's end, not a plate
+                            GradientStop { position: 0.35; color: ColorUtils.applyAlpha(IrisStyle.sceneSurface, 0.1) } // iris-literal: the clearest part of the fade
+                            GradientStop { position: 1; color: ColorUtils.applyAlpha(IrisStyle.sceneSurface, 0.94) } // iris-literal: the fade closes into the page
+                        }
+                    }
+                    Loader { anchors.fill: parent; active: IrisDesign.album; sourceComponent: AlbumGlow { from: "bottom"; strength: IrisTone.light ? 0.4 : 0.6 } }
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -337,5 +349,6 @@ Variants {
                 }
             }
         }
+        PaletteFade {}
     }
 }

@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs
 import qs.modules.common
+import qs.modules.common.widgets
 import qs.modules.iris.frame
 import qs.modules.iris.components
 import qs.modules.iris.style
@@ -112,4 +113,5 @@ PanelWindow {
         onCloseRequested: root.close()
         MouseArea { anchors.fill: parent; z: -1; acceptedButtons: Qt.AllButtons }
     }
+    PaletteFade {}
 }

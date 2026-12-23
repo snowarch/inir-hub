@@ -314,7 +314,8 @@ Item {
         identifier: "irisCheatsheet"
         open: GlobalStates.cheatsheetOpen
         requireEnabledPanel: false
-        source: Plugins.baseUrl("modules/shared/cheatsheet/Cheatsheet.qml")
+        keep: true
+        source: "./screens/IrisKeys.qml"
     }
 
     OnDemandPanelLoader {

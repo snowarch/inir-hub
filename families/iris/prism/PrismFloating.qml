@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
+import qs.modules.common.widgets
 import qs
 import qs.services
 import qs.modules.iris.field as Field
@@ -78,4 +79,5 @@ FloatingWindow {
             NiriService.maximizeColumn()
         }
     }
+    PaletteFade {}
 }

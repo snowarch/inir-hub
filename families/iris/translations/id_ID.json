@@ -2610,7 +2610,6 @@
   "Colour from the accent": "Warna dari aksen",
   "Colour from the wallpaper": "Warna dari wallpaper",
   "Song": "Lagu",
-  "Home key in the Dock": "Tombol Beranda di Dok",
   "Type with the pointer": "Mengetik dengan pointer",
   "Calendar and notifications": "Kalender dan notifikasi",
   "Edit the desktop": "Edit desktop",
@@ -2622,7 +2621,6 @@
   "Windows, wallpapers, your day, apps, files and tools on one page.": "Jendela, wallpaper, hari Anda, aplikasi, file, dan alat dalam satu halaman.",
   "Your day": "Hari Anda",
   "How much of the picture's colour the page keeps.": "Seberapa banyak warna gambar yang disimpan halaman.",
-  "Opens Home; a right click still opens the apps.": "Membuka Beranda; klik kanan tetap membuka aplikasi.",
   "Network, sound and light": "Jaringan, suara, dan cahaya",
   "Grey": "Abu-abu",
   "Which song is this": "Lagu apa ini",
@@ -2637,7 +2635,6 @@
   "Widgets, wallpaper and style": "Widget, wallpaper, dan gaya",
   "A region, a window or it all": "Satu area, satu jendela, atau semuanya",
   "No windows are open": "Tidak ada jendela terbuka",
-  "Apps you use": "Aplikasi yang Anda pakai",
   "Yours and the web's": "Milik Anda dan dari web",
   "Every surface a page of your picture's colour.": "Setiap permukaan, halaman berwarna gambar Anda.",
   "Captures and downloads": "Tangkapan dan unduhan",
@@ -2645,5 +2642,7 @@
   "Every window, by workspace": "Setiap jendela, per ruang kerja",
   "A mark at the centre, for games": "Tanda di tengah, untuk gim",
   "Which picture every surface takes its page from.": "Dari gambar mana setiap permukaan mengambil halamannya.",
-  "Lyrics on the song's page": "Lirik di halaman lagu"
+  "Lyrics on the song's page": "Lirik di halaman lagu",
+  "Home as the launcher": "Beranda sebagai peluncur",
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "Yang membuka peluncur akan membuka Beranda. Jika mati, Spotlight yang terbuka."
 }

@@ -2610,7 +2610,6 @@
   "Colour from the accent": "アクセントの色",
   "Colour from the wallpaper": "壁紙の色",
   "Song": "曲",
-  "Home key in the Dock": "ドックのホームキー",
   "Type with the pointer": "ポインターで入力",
   "Calendar and notifications": "カレンダーと通知",
   "Edit the desktop": "デスクトップを編集",
@@ -2622,7 +2621,6 @@
   "Windows, wallpapers, your day, apps, files and tools on one page.": "ウィンドウ、壁紙、今日の予定、アプリ、ファイル、ツールを一つのページに。",
   "Your day": "あなたの一日",
   "How much of the picture's colour the page keeps.": "ページに残す画像の色の量。",
-  "Opens Home; a right click still opens the apps.": "ホームを開きます。右クリックでは今までどおりアプリが開きます。",
   "Network, sound and light": "ネットワーク、サウンド、明るさ",
   "Grey": "グレー",
   "Which song is this": "この曲は何？",
@@ -2637,7 +2635,6 @@
   "Widgets, wallpaper and style": "ウィジェット、壁紙、スタイル",
   "A region, a window or it all": "範囲、ウィンドウ、または全体",
   "No windows are open": "開いているウィンドウはありません",
-  "Apps you use": "よく使うアプリ",
   "Yours and the web's": "手持ちとウェブの壁紙",
   "Every surface a page of your picture's colour.": "すべての面が、あなたの画像の色のページに。",
   "Captures and downloads": "キャプチャとダウンロード",
@@ -2645,5 +2642,7 @@
   "Every window, by workspace": "すべてのウィンドウをワークスペースごとに",
   "A mark at the centre, for games": "ゲーム用の中央の印",
   "Which picture every surface takes its page from.": "どの画像から各面のページを作るか。",
-  "Lyrics on the song's page": "曲のページに歌詞"
+  "Lyrics on the song's page": "曲のページに歌詞",
+  "Home as the launcher": "ホームをランチャーにする",
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "ランチャーを開く操作でホームが開きます。オフのときは Spotlight が開きます。"
 }

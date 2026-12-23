@@ -6,7 +6,6 @@ import qs.services
 import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
-import qs.modules.iris.album.edit
 import qs.modules.iris.album.kit
 
 // A shelf of Home: its name, and what is on it running from edge to edge of the screen. Cards or rows, it is walked,
@@ -30,12 +29,16 @@ FocusScope {
     readonly property real d: IrisStyle.density
     readonly property var items: root.shelf?.items ?? []
     readonly property bool rows: root.shelf?.shape === "rows"
-    readonly property int deep: root.rows ? 3 : 1
+    readonly property bool icons: root.shelf?.shape === "icons"
+    // Its whole length laid out down the page instead of running off its side.
+    property bool spread: false
+    readonly property int across: Math.max(1, Math.floor((root.width - 2 * root.edge + root.gap) / root.cellWidth))
+    readonly property int deep: root.rows ? 3 : root.icons ? 2 : 1
     readonly property bool bare: root.items.length === 0
     readonly property real cardHeight: Math.round((root.shelf?.shape === "square" ? 168 : 158) * root.d)
-    readonly property real cellWidth: Math.round((root.rows ? 316 : root.shelf?.shape === "square" ? 168 : 280) * root.d) + root.gap
-    readonly property real cellHeight: root.rows ? Math.round(58 * root.d) : root.cardHeight + Math.round(48 * root.d)
-    readonly property real gap: Math.round((root.rows ? 16 : 20) * root.d)
+    readonly property real cellWidth: Math.round((root.rows ? 316 : root.icons ? 112 : root.shelf?.shape === "square" ? 168 : 280) * root.d) + root.gap
+    readonly property real cellHeight: root.rows ? Math.round(58 * root.d) : root.icons ? Math.round(118 * root.d) : root.cardHeight + Math.round(48 * root.d)
+    readonly property real gap: Math.round((root.icons ? 8 : root.rows ? 16 : 20) * root.d)
     readonly property bool folded: root.arranging || !root.shown
 
     // An empty shelf says so only where that is worth knowing.
@@ -49,14 +52,22 @@ FocusScope {
     // Taken by the arrows from the shelf over or under it, at the card nearest to where they left.
     function enter(x: real): void {
         root.forceActiveFocus(Qt.TabFocusReason)
-        const column = Math.max(0, Math.floor((x - root.edge + grid.contentX - grid.originX) / root.cellWidth))
-        grid.currentIndex = Math.min(root.items.length - 1, column * root.deep)
+        const column = Math.max(0, Math.floor((x - root.edge + (root.spread ? 0 : grid.contentX - grid.originX)) / root.cellWidth))
+        grid.currentIndex = Math.min(root.items.length - 1, root.spread ? Math.min(column, root.across - 1) : column * root.deep)
     }
     Keys.onPressed: event => {
         const at = grid.currentIndex
         const row = at % root.deep
         const x = grid.currentItem ? grid.currentItem.mapToItem(null, 0, 0).x : 0
         let to = at
+        if (root.spread && [Qt.Key_Right, Qt.Key_Left, Qt.Key_Down, Qt.Key_Up].includes(event.key)) {
+            const step = event.key === Qt.Key_Right ? 1 : event.key === Qt.Key_Left ? -1 : event.key === Qt.Key_Down ? root.across : -root.across
+            if (at + step < 0 || at + step >= root.items.length && Math.floor(at / root.across) === Math.floor((root.items.length - 1) / root.across)) { if (Math.abs(step) > 1) root.stepped(step > 0 ? 1 : -1, x) }
+            else grid.currentIndex = Math.min(root.items.length - 1, at + step)
+            root.focused()
+            event.accepted = true
+            return
+        }
         if (event.key === Qt.Key_Right) to = Math.min(root.items.length - 1, at + root.deep)
         else if (event.key === Qt.Key_Left) to = at - root.deep < 0 ? at : at - root.deep
         else if (event.key === Qt.Key_Home) to = 0
@@ -104,11 +115,13 @@ FocusScope {
             cursorShape: Qt.PointingHandCursor
             Accessible.role: Accessible.Button
             Accessible.name: Translation.tr("See all")
-            onClicked: root.shelf.more()
+            onClicked: root.icons ? root.spread = !root.spread : root.shelf.more()
             MaterialSymbol {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 text: "chevron_right"
+                rotation: root.spread ? 90 : 0
+                Behavior on rotation { NumberAnimation { duration: IrisStyle.duration(260); easing.type: Easing.OutCubic } }
                 iconSize: Math.round(24 * root.d)
                 color: more.containsMouse ? IrisTone.ink : IrisTone.ink3
             }
@@ -125,7 +138,7 @@ FocusScope {
         Row {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            visible: !root.folded && grid.contentWidth > grid.width - grid.leftMargin - grid.rightMargin + 1
+            visible: !root.folded && !root.spread && grid.contentWidth > grid.width - grid.leftMargin - grid.rightMargin + 1
             spacing: Math.round(4 * root.d)
             AlbumMark { glyph: "chevron_left"; label: Translation.tr("Previous"); ink: IrisTone.ink; activeFocusOnTab: false; enabled: grid.contentX > grid.originX - grid.leftMargin + 1; onClicked: grid.page(-1) }
             AlbumMark { glyph: "chevron_right"; label: Translation.tr("Next"); ink: IrisTone.ink; activeFocusOnTab: false; enabled: grid.contentX < grid.last - 1; onClicked: grid.page(1) }
@@ -137,22 +150,24 @@ FocusScope {
         id: grid
         y: head.height
         width: root.width
-        height: root.deep * root.cellHeight
+        height: (root.spread ? Math.ceil(root.items.length / root.across) : Math.min(root.deep, Math.max(1, root.items.length))) * root.cellHeight
+        interactive: !root.spread
+        Behavior on height { enabled: IrisStyle.motionEnabled && root.icons; NumberAnimation { duration: IrisStyle.duration(420); easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.moveCurve } }
         visible: !root.folded && !root.bare
-        flow: GridView.FlowTopToBottom
-        flickableDirection: Flickable.HorizontalFlick
+        flow: root.spread ? GridView.FlowLeftToRight : GridView.FlowTopToBottom
+        flickableDirection: root.spread ? Flickable.VerticalFlick : Flickable.HorizontalFlick
         boundsBehavior: Flickable.StopAtBounds
         cellWidth: root.cellWidth
         cellHeight: root.cellHeight
         // A row's picture stands under its shelf's name; the plate the hand brings goes past it.
-        readonly property real inset: root.edge - (root.rows ? Math.round(8 * root.d) : 0)
+        readonly property real inset: root.edge - (root.rows ? Math.round(8 * root.d) : root.icons ? Math.round(26 * root.d) : 0)
         leftMargin: grid.inset
         rightMargin: root.edge
         onOriginXChanged: grid.home()
         onContentWidthChanged: grid.home()
         onLeftMarginChanged: grid.home()
         property bool still: true
-        function home(): void { if (grid.still) grid.contentX = grid.originX - grid.leftMargin }
+        function home(): void { if (grid.still && !root.spread) grid.contentX = grid.originX - grid.leftMargin }
         cacheBuffer: Math.round(root.cellWidth * 2)
         keyNavigationEnabled: false
         highlightFollowsCurrentItem: false
@@ -168,7 +183,7 @@ FocusScope {
             slide.start()
         }
         onCurrentIndexChanged: {
-            if (!root.activeFocus) return
+            if (!root.activeFocus || root.spread) return
             grid.still = false
             const x = Math.floor(grid.currentIndex / root.deep) * root.cellWidth
             slide.stop()
@@ -187,11 +202,15 @@ FocusScope {
             Loader {
                 width: parent.width - root.gap
                 height: parent.height
-                sourceComponent: root.rows ? line : card
+                sourceComponent: root.rows ? line : root.icons ? app : card
             }
             Component {
                 id: card
                 AlbumCard { entry: cell.modelData; pictureHeight: root.cardHeight; current: root.activeFocus && grid.currentIndex === cell.index; onTaken: cell.modelData.act?.() }
+            }
+            Component {
+                id: app
+                AlbumAppTile { entry: cell.modelData; current: root.activeFocus && grid.currentIndex === cell.index; onTaken: cell.modelData.act?.() }
             }
             Component {
                 id: line
@@ -201,12 +220,5 @@ FocusScope {
         add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: IrisStyle.duration(220) } }
         remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: IrisStyle.duration(160) } }
         displaced: Transition { NumberAnimation { properties: "x,y"; duration: IrisStyle.duration(300); easing.type: Easing.OutCubic } }
-    }
-    AlbumShore {
-        anchors.fill: grid
-        visible: grid.visible
-        flick: grid
-        headReach: root.edge
-        reach: root.edge
     }
 }

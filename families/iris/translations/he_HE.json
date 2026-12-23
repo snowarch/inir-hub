@@ -2610,7 +2610,6 @@
   "Colour from the accent": "צבע מההדגשה",
   "Colour from the wallpaper": "צבע מהרקע",
   "Song": "שיר",
-  "Home key in the Dock": "מקש הבית ב-Dock",
   "Type with the pointer": "הקלדה עם הסמן",
   "Calendar and notifications": "לוח שנה והתראות",
   "Edit the desktop": "עריכת שולחן העבודה",
@@ -2622,7 +2621,6 @@
   "Windows, wallpapers, your day, apps, files and tools on one page.": "חלונות, טפטים, היום שלך, אפליקציות, קבצים וכלים בעמוד אחד.",
   "Your day": "היום שלך",
   "How much of the picture's colour the page keeps.": "כמה מצבע התמונה נשאר בעמוד.",
-  "Opens Home; a right click still opens the apps.": "פותח את הבית; לחיצה ימנית עדיין פותחת את האפליקציות.",
   "Network, sound and light": "רשת, צליל ואור",
   "Grey": "אפור",
   "Which song is this": "איזה שיר זה",
@@ -2637,7 +2635,6 @@
   "Widgets, wallpaper and style": "וידג'טים, טפט וסגנון",
   "A region, a window or it all": "אזור, חלון או הכול",
   "No windows are open": "אין חלונות פתוחים",
-  "Apps you use": "האפליקציות שבשימוש שלך",
   "Yours and the web's": "שלך ומהרשת",
   "Every surface a page of your picture's colour.": "כל משטח הוא עמוד בצבע התמונה שלך.",
   "Captures and downloads": "צילומים והורדות",
@@ -2645,5 +2642,7 @@
   "Every window, by workspace": "כל חלון, לפי שטח עבודה",
   "A mark at the centre, for games": "סימן במרכז, למשחקים",
   "Which picture every surface takes its page from.": "מאיזו תמונה כל משטח לוקח את העמוד שלו.",
-  "Lyrics on the song's page": "מילים בעמוד השיר"
+  "Lyrics on the song's page": "מילים בעמוד השיר",
+  "Home as the launcher": "מסך הבית כמשגר",
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "מה שפותח את המשגר פותח את מסך הבית. כשכבוי, נפתח Spotlight."
 }

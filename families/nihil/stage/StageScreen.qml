@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs
 import qs.modules.common
+import qs.modules.common.widgets
 import qs.services
 import qs.modules.nihil.style
 import qs.modules.nihil.state
@@ -434,5 +435,6 @@ Scope {
                 powerLoader.item.forceActiveFocus()
             }
         }
+        PaletteFade {}
     }
 }

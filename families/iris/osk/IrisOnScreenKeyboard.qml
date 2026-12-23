@@ -215,5 +215,6 @@ Scope {
                 }
             }
         }
+        PaletteFade {}
     }
 }

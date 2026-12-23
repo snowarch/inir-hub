@@ -23,8 +23,6 @@ Item {
     readonly property string irisPlace: "dock"
     property var screen: null
     anchors.fill: parent
-    // Album opens Home from the head of its Dock; the apps are on it, and on the key's other button.
-    readonly property bool homeKey: IrisDesign.album && (Config.options?.iris?.home?.key ?? true)
     readonly property bool showLauncher: Config.options?.iris?.dock?.launcher ?? true
     readonly property var options: Config.options?.iris?.dock ?? ({})
     readonly property real d: IrisStyle.density
@@ -677,18 +675,13 @@ Item {
                             anchors.rightMargin: root.atLeft ? -launcherSlot.outward : 0
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            readonly property string label: window.spotlightHere ? Translation.tr("Close") : root.homeKey ? Translation.tr("Home") : Translation.tr("Applications")
-                            acceptedButtons: root.homeKey ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
+                            readonly property string label: window.spotlightHere ? Translation.tr("Close") : IrisState.homeLaunches ? Translation.tr("Home") : Translation.tr("Applications")
                             Accessible.role: Accessible.Button
                             Accessible.name: launcherArea.label
-                            onClicked: mouse => {
+                            onClicked: {
                                 if (IrisState.edit) {
                                     IrisState.editSelection = ""
                                     IrisState.editTarget = "dock"
-                                    return
-                                }
-                                if (root.homeKey && !GlobalStates.searchOpen && mouse.button === Qt.LeftButton) {
-                                    IrisState.homeOpen = true
                                     return
                                 }
                                 GlobalStates.searchOpen = !GlobalStates.searchOpen
@@ -718,7 +711,7 @@ Item {
                                 Grid {
                                     id: launcherDots
                                     anchors.centerIn: parent
-                                    visible: !window.spotlightHere && !IrisDesign.has("insignia") && !root.homeKey
+                                    visible: !window.spotlightHere && !IrisDesign.has("insignia") && !IrisState.homeLaunches
                                     readonly property real dot: Math.max(3, Math.round(launcherGlyph.width * 0.11))
                                     columns: 3
                                     spacing: Math.round(launcherGlyph.width * 0.1)
@@ -735,7 +728,7 @@ Item {
                                 }
                                 MaterialSymbol {
                                     anchors.centerIn: parent
-                                    visible: window.spotlightHere || root.homeKey
+                                    visible: window.spotlightHere || IrisState.homeLaunches
                                     text: window.spotlightHere ? "close" : "home"
                                     fill: 1
                                     iconSize: Math.round(launcherGlyph.width * (window.spotlightHere ? 0.5 : 0.72))

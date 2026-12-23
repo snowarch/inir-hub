@@ -2610,7 +2610,6 @@
   "Colour from the accent": "강조 색상",
   "Colour from the wallpaper": "배경화면의 색상",
   "Song": "노래",
-  "Home key in the Dock": "독의 홈 키",
   "Type with the pointer": "포인터로 입력하기",
   "Calendar and notifications": "캘린더와 알림",
   "Edit the desktop": "데스크톱 편집",
@@ -2622,7 +2621,6 @@
   "Windows, wallpapers, your day, apps, files and tools on one page.": "창, 바탕화면, 나의 하루, 앱, 파일, 도구를 한 페이지에.",
   "Your day": "나의 하루",
   "How much of the picture's colour the page keeps.": "페이지가 그림의 색을 얼마나 간직하는지.",
-  "Opens Home; a right click still opens the apps.": "홈을 엽니다. 오른쪽 클릭은 그대로 앱을 엽니다.",
   "Network, sound and light": "네트워크, 소리, 밝기",
   "Grey": "회색",
   "Which song is this": "이 노래는 무엇일까",
@@ -2637,7 +2635,6 @@
   "Widgets, wallpaper and style": "위젯, 바탕화면, 스타일",
   "A region, a window or it all": "영역, 창 또는 전체",
   "No windows are open": "열린 창이 없습니다",
-  "Apps you use": "자주 쓰는 앱",
   "Yours and the web's": "내 것과 웹의 것",
   "Every surface a page of your picture's colour.": "모든 표면이 내 그림 색의 페이지가 됩니다.",
   "Captures and downloads": "캡처와 다운로드",
@@ -2645,5 +2642,7 @@
   "Every window, by workspace": "작업공간별 모든 창",
   "A mark at the centre, for games": "게임용 가운데 표시",
   "Which picture every surface takes its page from.": "각 표면이 어느 그림에서 페이지를 가져오는지.",
-  "Lyrics on the song's page": "노래 페이지의 가사"
+  "Lyrics on the song's page": "노래 페이지의 가사",
+  "Home as the launcher": "홈을 런처로 사용",
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "런처를 여는 동작이 홈을 엽니다. 끄면 Spotlight가 열립니다."
 }

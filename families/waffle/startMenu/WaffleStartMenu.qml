@@ -88,6 +88,7 @@ Scope {
                     LauncherSearch.query = ""
                 }
             }
+            PaletteFade {}
         }
     }
 

@@ -54,9 +54,9 @@ JsonObject {
     }
     // Home, the page of shelves over the desktop (album/home): their order and the ones put away.
     property JsonObject home: JsonObject {
-        property list<string> order: ["windows", "wallpapers", "day", "apps", "files", "tools"]
+        property list<string> order: ["apps", "windows", "wallpapers", "day", "files", "tools"]
         property list<string> hidden: []
-        property bool key: true // Its key at the head of Album's Dock
+        property bool launcher: true // Album's launcher is Home (off: Spotlight, as in iRiS's own face)
     }
     // iRiS's two faces: which one's arrangement the config holds now, and each one's own while the other is on.
     property JsonObject faces: JsonObject {

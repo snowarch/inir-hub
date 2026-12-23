@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import qs
 import qs.services
 import qs.modules.common
+import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.field as Field
 import qs.modules.iris.state
@@ -116,4 +117,5 @@ PanelWindow {
         screenData: root.screen
         topReserve: wallStrip.reserveTop
     }
+    PaletteFade {}
 }

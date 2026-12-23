@@ -2610,7 +2610,6 @@
   "Colour from the accent": "Renk vurgudan",
   "Colour from the wallpaper": "Renk duvar kâğıdından",
   "Song": "Şarkı",
-  "Home key in the Dock": "Dock'ta Ana Sayfa tuşu",
   "Type with the pointer": "İmleçle yaz",
   "Calendar and notifications": "Takvim ve bildirimler",
   "Edit the desktop": "Masaüstünü düzenle",
@@ -2622,7 +2621,6 @@
   "Windows, wallpapers, your day, apps, files and tools on one page.": "Pencereler, duvar kağıtları, günün, uygulamalar, dosyalar ve araçlar tek sayfada.",
   "Your day": "Günün",
   "How much of the picture's colour the page keeps.": "Sayfanın, resmin renginden ne kadarını koruduğu.",
-  "Opens Home; a right click still opens the apps.": "Ana Sayfa'yı açar; sağ tık yine uygulamaları açar.",
   "Network, sound and light": "Ağ, ses ve ışık",
   "Grey": "Gri",
   "Which song is this": "Bu hangi şarkı",
@@ -2637,7 +2635,6 @@
   "Widgets, wallpaper and style": "Widget'lar, duvar kağıdı ve stil",
   "A region, a window or it all": "Bir alan, bir pencere veya tümü",
   "No windows are open": "Açık pencere yok",
-  "Apps you use": "Kullandığın uygulamalar",
   "Yours and the web's": "Seninkiler ve web'dekiler",
   "Every surface a page of your picture's colour.": "Her yüzey, resminin renginde bir sayfa.",
   "Captures and downloads": "Görüntüler ve indirilenler",
@@ -2645,5 +2642,7 @@
   "Every window, by workspace": "Çalışma alanına göre her pencere",
   "A mark at the centre, for games": "Oyunlar için ortada bir işaret",
   "Which picture every surface takes its page from.": "Her yüzeyin sayfasını hangi resimden aldığı.",
-  "Lyrics on the song's page": "Şarkının sayfasında sözler"
+  "Lyrics on the song's page": "Şarkının sayfasında sözler",
+  "Home as the launcher": "Başlatıcı olarak Ana Sayfa",
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "Başlatıcıyı açan her şey Ana Sayfa'yı açar. Kapalıyken Spotlight açılır."
 }

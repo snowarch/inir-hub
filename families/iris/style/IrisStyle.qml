@@ -171,7 +171,8 @@ QtObject {
     function surfaceLight(id: string, light: color): color {
         let mode = String(root.appearance?.surfaces?.[id]?.light ?? "inherit")
         if (id === "cards" && mode === "inherit") mode = String(root.cardDesign.light ?? "inherit")
-        return mode === "off" ? Qt.color("transparent") : mode === "wallpaper" ? root.wallpaperLight : light
+        // Album lights every body with its picture; a hue per kind of thing is iRiS's own way.
+        return mode === "off" ? Qt.color("transparent") : IrisDesign.album ? IrisTone.glow : mode === "wallpaper" ? root.wallpaperLight : light
     }
 
     // A card design is a named bundle of the knobs below it. Anything the user sets
@@ -313,8 +314,11 @@ QtObject {
     // The colour theme in use, when the person chose one that is not the wallpaper's: it is what the apps wear.
     readonly property string colourTheme: String(ThemeService.currentTheme ?? "auto")
     // Auto: the system's dark or light, and Ink when the apps wear the Ink theme.
-    readonly property string schemeWanted: ["dark", "ink", "light"].includes(root.schemeChoice) ? root.schemeChoice
+    readonly property string schemeAsked: ["dark", "ink", "light"].includes(root.schemeChoice) ? root.schemeChoice
         : root.colourTheme === "iris-ink" ? "ink" : Appearance.m3colors.darkmode ? "dark" : "light"
+    property string schemeLanded: ""
+    readonly property string schemeWanted: root.schemeLanded || root.schemeAsked
+    onSchemeAskedChanged: { const next = root.schemeAsked; Recolour.turn("iris.scheme", () => root.schemeLanded = next) }
     // A Design drawn for some schemes only (paper, a night cockpit) shows its first where the person's isn't one of them.
     readonly property string scheme: IrisDesign.schemes.includes(root.schemeWanted) ? root.schemeWanted : IrisDesign.schemes[0]
     // With a colour theme chosen and the shell asked to match it, the accent, the highlight and the material are the theme's.
@@ -614,7 +618,8 @@ QtObject {
     readonly property bool appsSurfaceReady: true
     // Black keeps its true shell paper; opaque app windows keep the solver's readable night floor.
     // A fixed Design still owns its paper and must not inherit a different solver surface.
-    readonly property color appsSurface: root.scheme === "dark" && root.materialName === "black"
+    // Album's windows are a sheet a step above its black, so the shell's bodies stand off them.
+    readonly property color appsSurface: root.washi?.window ? Qt.color(root.washi.window) : root.scheme === "dark" && root.materialName === "black"
         && !IrisDesign.roles(root.scheme)?.surface ? Qt.color(root.washi?.apps?.background ?? root.surfaceOpaque.toString()) : root.surfaceOpaque
     readonly property color bodyTint: root.glassy ? ColorUtils.applyAlpha(root.surfaceOpaque, root.glassTint) : root.bodySurface
     readonly property color bodyScrim: root.bodyTint
@@ -1156,7 +1161,7 @@ QtObject {
     readonly property color appsAccent: root.baseAccent
     readonly property string auraName: ["off", "subtle", "vivid"].includes(root.appearance?.aura ?? "")
         ? root.appearance.aura : "subtle"
-    readonly property real auraStrength: ({ off: 0, subtle: 0.2, vivid: 0.36 })[root.auraName]
+    readonly property real auraStrength: ({ off: 0, subtle: 0.2, vivid: 0.36 })[root.auraName] * (IrisDesign.album && !root.light ? 1.9 : 1)
     readonly property color wallpaperLight: root.afterglow ? root.vividHighlight(Qt.color(root.afterglowPalette.bloom), root.accent)
         : root.leak ? root.vividHighlight(Qt.color(root.leakPalette.glow), root.accent)
         : root.vividHighlight(Appearance.wallpaperDominantColor, root.vividHighlight(Appearance.colors.colPrimary, root.accent))
@@ -1347,11 +1352,13 @@ QtObject {
         return best
     }
     readonly property color fillQuiet: {
+        // By day a group of Album is a lighter sheet on its paper, never a grey laid over it.
+        if (IrisDesign.album && root.light) return ColorUtils.applyAlpha(IrisTone.card, 0.72)
         const quiet = root.materialRest(0.08, root.fillMaterial)
         return root.glassy && (root.fillStyle === "adaptive" || root.smoked) && root.materialGroup.a > quiet.a ? root.materialGroup : quiet
     }
     readonly property color fill: root.materialRest(0.12, root.fillMaterial)
-    readonly property color quietHover: root.smoked ? root.materialFill(0.08, root.fillMaterial) : root.fillQuiet
+    readonly property color quietHover: root.smoked || IrisDesign.album && root.light ? root.materialFill(0.08, root.fillMaterial) : root.fillQuiet
     // A plate Design (AIRISU `hover: "plate"`) answers the pointer with an opaque plate of ink laid on the body, clearly
     // above every resting fill and crisp at its cut, never a film the wallpaper shows through; pressed, a step brighter.
     readonly property bool plateHover: IrisDesign.trait("hover") === "plate"

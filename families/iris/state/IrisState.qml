@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import qs
 import qs.modules.common
+import qs.modules.iris.style
 import qs.services
 
 // iRiS's own shell state: what its surfaces publish to each other and what its IPC asks of them. It travels with
@@ -154,13 +155,20 @@ Singleton {
         GlobalStates.wallpaperSelectorOpen = false
         GlobalStates.wallpaperLauncherOpen = false
     }
-    // Home (album/home): the desktop's own page, over it.
+    // Home (album/home): Album's page over the desktop. It is Album's launcher: whatever opens the search (a key, the Dock,
+    // a hot corner, IPC) opens Home there and Spotlight in iRiS's own face, with no setting to follow. Asked not to be, it
+    // still searches by itself while it is up.
     property bool homeOpen: false
+    readonly property bool homeLaunches: IrisDesign.album && (homeOpen || (Config.options?.iris?.home?.launcher ?? true))
+    function closeHome(): void {
+        GlobalStates.searchOpen = false
+        homeOpen = false
+    }
     onHomeOpenChanged: {
+        GlobalStates.searchOpen = homeOpen
         if (!homeOpen) return
         orbitOpen = false
         edit = false
-        GlobalStates.searchOpen = false
         GlobalStates.controlPanelOpen = false
         GlobalStates.wallpaperSelectorOpen = false
         GlobalStates.widgetEditMode = false
@@ -177,13 +185,16 @@ Singleton {
     Connections {
         target: GlobalStates
         enabled: root.worn
-        function onSearchOpenChanged(): void { if (GlobalStates.searchOpen) { root.orbitOpen = false; root.homeOpen = false } }
-        function onSettingsOverlayOpenChanged(): void { if (GlobalStates.settingsOverlayOpen) root.homeOpen = false }
-        function onScreenLockedChanged(): void { if (GlobalStates.screenLocked) root.homeOpen = false }
+        function onSearchOpenChanged(): void {
+            if (GlobalStates.searchOpen) root.orbitOpen = false
+            root.homeOpen = GlobalStates.searchOpen && root.homeLaunches
+        }
+        function onSettingsOverlayOpenChanged(): void { if (GlobalStates.settingsOverlayOpen) root.closeHome() }
+        function onScreenLockedChanged(): void { if (GlobalStates.screenLocked) root.closeHome() }
         function onWallpaperSelectorOpenChanged(): void { if (GlobalStates.wallpaperSelectorOpen) root.orbitOpen = false }
         function onWallpaperLauncherOpenChanged(): void { if (GlobalStates.wallpaperLauncherOpen) root.orbitOpen = false }
         function onControlPanelOpenChanged(): void { if (!GlobalStates.controlPanelOpen) root.controlEdit = false }
-        function onWidgetEditModeChanged(): void { if (GlobalStates.widgetEditMode) { root.edit = false; root.homeOpen = false } }
+        function onWidgetEditModeChanged(): void { if (GlobalStates.widgetEditMode) { root.edit = false; root.closeHome() } }
         function onSessionOpenChanged(): void { if (!GlobalStates.sessionOpen) root.sessionActionRequest = "" }
     }
 

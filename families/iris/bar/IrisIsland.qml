@@ -839,7 +839,7 @@ Item {
     }
     readonly property color artTint: IrisStyle.artTintOf(tintQuantizer.colors)
     // Whether the record is laid under the media page, so a Design's page sets its inks on it.
-    readonly property bool artBehind: artBackdrop.active
+    readonly property bool artBehind: artBackdrop.active && artBackdrop.sung && (!IrisDesign.album || root.effectivePage === "media")
 
     readonly property bool visualExpanded: root.expanded && details.status === Loader.Ready
     readonly property real bubble: root.compactHeight
@@ -3327,14 +3327,15 @@ Item {
         Loader {
             id: artBackdrop
             anchors.fill: parent
-            property real shown: root.effectivePage === "media" ? 1 : 0
+            // Album's every page has air of its own; elsewhere only the song's page has a picture under it.
+            readonly property bool sung: MediaArtwork.displaySource.length > 0 && (Config.options?.iris?.player?.artworkBackground ?? true)
+            property real shown: IrisDesign.album || root.effectivePage === "media" ? 1 : 0
             Behavior on shown {
                 enabled: root.visualExpanded && details.opacity >= 1
                 NumberAnimation { duration: IrisStyle.morphDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.moveCurve }
             }
-            active: details.active && (root.effectivePage === "media" || artBackdrop.shown > 0)
-                && (Config.options?.iris?.player?.artworkBackground ?? true) && !IrisStyle.glassy
-                && MediaArtwork.displaySource.length > 0
+            active: details.active && !IrisStyle.glassy
+                && (IrisDesign.album || (root.effectivePage === "media" || artBackdrop.shown > 0) && artBackdrop.sung)
             opacity: details.opacity * artBackdrop.shown
             // Never drawn here: the field paints it as the page body's material, so the cover follows the silhouette.
             visible: false

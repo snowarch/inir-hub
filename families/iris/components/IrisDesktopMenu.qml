@@ -654,5 +654,6 @@ Loader {
                 }
             }
         }
+        PaletteFade {}
     }
 }

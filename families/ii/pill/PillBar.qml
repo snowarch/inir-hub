@@ -214,6 +214,7 @@ Scope {
 
             mask: emptyReserve
             Region { id: emptyReserve }
+            PaletteFade {}
         }
     }
 
@@ -579,6 +580,7 @@ Scope {
                     onTrayMenuRequested: (item, anchorX, anchorY) => root.openTrayMenu(item, anchorX, anchorY, overlay)
                 }
             }
+            PaletteFade {}
         }
     }
 }

@@ -34,15 +34,15 @@ Item {
         readonly property real day: IrisTone.light ? 1 : 0
         readonly property real aspect: air.width / Math.max(1, air.height)
         readonly property color ground: root.page
+        // By opacity alone: under a hidden layer (the Island's page material) Qt never draws a child whose `visible` turns.
         opacity: tiny.status === Image.Ready ? 1 : 0
-        visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(420); easing.type: Easing.InOutQuad } }
         fragmentShader: Qt.resolvedUrl("AlbumMesh.frag.qsb")
         NumberAnimation on drift {
             from: 0; to: 62.83
             duration: 210000
             loops: Animation.Infinite
-            running: root.moving && root.visible && IrisStyle.motionEnabled
+            running: root.moving && root.opacity > 0 && IrisStyle.motionEnabled
         }
     }
 }

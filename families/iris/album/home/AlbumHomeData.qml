@@ -26,7 +26,7 @@ Item {
     function go(what: var): void { root.after = what; root.leave(); later.restart() }
     Timer { id: later; interval: 260; onTriggered: { const what = root.after; root.after = null; what?.() } }
 
-    readonly property var known: ["windows", "wallpapers", "day", "apps", "files", "tools"]
+    readonly property var known: ["apps", "windows", "wallpapers", "day", "files", "tools"]
     readonly property var order: {
         const said = Array.from(Config.options?.iris?.home?.order ?? []).filter(id => root.known.includes(id))
         return said.concat(root.known.filter(id => !said.includes(id)))
@@ -142,24 +142,24 @@ Item {
         return { title: Translation.tr("Your day"), shape: "rows", items: items, empty: Translation.tr("Nothing planned, nothing pending") }
     }
 
-    // ── Apps: the ones used most this week, or the Dock's ──
+    // ── Apps, all of them: the ones used most this week, then the Dock's, then the rest by name ──
     readonly property var apps: {
         const items = []
         if (root.live) {
-            const seen = []
-            const add = (id, detail, on) => {
-                const entry = AppSearch.lookupDesktopEntry(id)
-                if (!entry || seen.includes(entry.id) || items.length >= 24) return
-                seen.push(entry.id)
-                items.push({ key: "a" + entry.id, name: entry.name, detail: detail || String(entry.genericName || entry.comment || ""),
-                    icon: IrisPieces.appIcon(id), on: on, act: () => root.go(() => AppSearch.launchEntry(entry)) })
+            const seen = new Set()
+            const running = new Set(IrisDockOrder.running.map(app => AppSearch.lookupDesktopEntry(app.appId)?.id ?? app.appId))
+            const add = (entry, icon) => {
+                if (!entry || seen.has(entry.id)) return
+                seen.add(entry.id)
+                items.push({ key: "a" + entry.id, name: AppSearch.cleanAppName(entry.name) || entry.id, icon: icon, on: running.has(entry.id),
+                    act: () => root.go(() => AppSearch.launchEntry(entry)) })
             }
-            if (ScreenTime.enabled)
-                for (const app of ScreenTime.getAppList(7).filter(one => one.seconds > 300)) add(app.originalId, ScreenTime.formatDuration(app.seconds), false)
-            for (const app of IrisDockOrder.apps) add(app.appId, "", (app.toplevels?.length ?? 0) > 0)
+            const byId = id => add(AppSearch.lookupDesktopEntry(id), IrisPieces.appIcon(id))
+            if (ScreenTime.enabled) ScreenTime.getAppList(7).filter(one => one.seconds > 300).slice(0, 12).forEach(app => byId(app.originalId))
+            IrisDockOrder.apps.forEach(app => byId(app.appId))
+            Array.from(AppSearch.list).sort((a, b) => String(a.name).localeCompare(String(b.name))).forEach(entry => add(entry, entry.icon))
         }
-        return { title: Translation.tr("Apps you use"), shape: "rows", items: items,
-            more: () => root.go(() => GlobalStates.searchOpen = true) }
+        return { title: Translation.tr("Apps"), shape: "icons", items: items, more: true }
     }
 
     // ── What came in: captures and downloads ──

@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs
 import qs.modules.common
+import qs.modules.common.widgets
 import qs.services
 import qs.modules.nihil.style
 import qs.modules.nihil.state
@@ -252,6 +253,7 @@ Item {
                         : Qt.point(frame.width - dock.depth - NihilStyle.s(236), dock.menuAlong - NihilStyle.s(20))
                 }
             }
+            PaletteFade {}
         }
     }
 }

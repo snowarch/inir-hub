@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import qs.services
 import qs
 import qs.modules.common
+import qs.modules.common.widgets
 import qs.modules.waffle.state
 import qs.modules.waffle.looks
 
@@ -80,5 +81,6 @@ Scope {
                 root.panelMapped = false
             }
         }
+        PaletteFade {}
     }
 }

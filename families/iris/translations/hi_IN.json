@@ -2610,7 +2610,6 @@
   "Colour from the accent": "एक्सेंट से रंग",
   "Colour from the wallpaper": "वॉलपेपर से रंग",
   "Song": "गाना",
-  "Home key in the Dock": "Dock में होम कुंजी",
   "Type with the pointer": "पॉइंटर से टाइप करें",
   "Calendar and notifications": "कैलेंडर और सूचनाएं",
   "Edit the desktop": "डेस्कटॉप संपादित करें",
@@ -2622,7 +2621,6 @@
   "Windows, wallpapers, your day, apps, files and tools on one page.": "विंडो, वॉलपेपर, आपका दिन, ऐप, फ़ाइलें और टूल एक ही पेज पर।",
   "Your day": "आपका दिन",
   "How much of the picture's colour the page keeps.": "पेज तस्वीर का कितना रंग रखता है।",
-  "Opens Home; a right click still opens the apps.": "होम खोलता है; राइट क्लिक से अब भी ऐप खुलते हैं।",
   "Network, sound and light": "नेटवर्क, ध्वनि और रोशनी",
   "Grey": "धूसर",
   "Which song is this": "यह कौन सा गाना है",
@@ -2637,7 +2635,6 @@
   "Widgets, wallpaper and style": "विजेट, वॉलपेपर और शैली",
   "A region, a window or it all": "एक हिस्सा, एक विंडो या सब कुछ",
   "No windows are open": "कोई विंडो खुली नहीं है",
-  "Apps you use": "जो ऐप आप इस्तेमाल करते हैं",
   "Yours and the web's": "आपके और वेब के",
   "Every surface a page of your picture's colour.": "हर सतह, आपकी तस्वीर के रंग का एक पेज।",
   "Captures and downloads": "कैप्चर और डाउनलोड",
@@ -2645,5 +2642,7 @@
   "Every window, by workspace": "हर विंडो, कार्यस्थान के अनुसार",
   "A mark at the centre, for games": "गेम के लिए बीच में एक निशान",
   "Which picture every surface takes its page from.": "हर सतह अपना पेज किस तस्वीर से लेती है।",
-  "Lyrics on the song's page": "गाने के पेज पर बोल"
+  "Lyrics on the song's page": "गाने के पेज पर बोल",
+  "Home as the launcher": "होम को लॉन्चर बनाएँ",
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "जो लॉन्चर खोलता है, वह होम खोलेगा। बंद होने पर Spotlight खुलता है।"
 }

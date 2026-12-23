@@ -935,6 +935,7 @@ Scope {
                         fontPixelSize: Appearance.font.pixelSize.smaller
                     }
                 }
+                PaletteFade {}
             }
         }
     }

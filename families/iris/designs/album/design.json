@@ -7,17 +7,17 @@
         },
         "shape": {
             "ladder": {
-                "panel": 26,
-                "sheet": 26,
-                "plate": 18,
-                "card": 16,
-                "tile": 12,
-                "row": 10,
-                "chip": 8,
-                "micro": 4
+                "panel": 42,
+                "sheet": 38,
+                "plate": 30,
+                "card": 24,
+                "tile": 20,
+                "row": 16,
+                "chip": 12,
+                "micro": 6
             },
-            "piece": "squircle",
-            "tile": 0.2
+            "piece": "circle",
+            "tile": 0.27
         },
         "material": {
             "glass": "refuse",

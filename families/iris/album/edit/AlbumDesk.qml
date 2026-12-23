@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import qs
 import qs.services
 import qs.modules.common
+import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.state
 
@@ -127,4 +128,5 @@ PanelWindow {
     }
     // What is in the hand passes over everything.
     Item { id: hand; anchors.fill: parent; z: 10 }
+    PaletteFade {}
 }

@@ -9,6 +9,7 @@ import qs
 import qs.services
 import qs.services.deferred
 import qs.modules.common
+import qs.modules.common.widgets
 import qs.modules.iris.background
 import qs.modules.iris.control
 import qs.modules.iris.field
@@ -256,12 +257,17 @@ Scope {
             IrisPieces.placeApp(appId, "free", Math.min(1, Number(m[1])), Math.min(1, Number(m[2])))
             return place
         }
-        /// `open`, `close` or `toggle` Home, the page of shelves over the desktop (windows, wallpapers, the day, apps, files
-        /// and tools), and say whether it is open
+        /// `open`, `close` or `toggle` Home, Album's launcher and page over the desktop (iRiS's own face opens Spotlight), and
+        /// say whether it is open
         function home(action: string): string {
+            if (!IrisDesign.album) {
+                if (!["open", "close", "toggle", ""].includes(action)) return "Choose open, close or toggle"
+                GlobalStates.searchOpen = action === "open" || action !== "close" && !GlobalStates.searchOpen
+                return GlobalStates.searchOpen ? "open" : "closed"
+            }
             if (action === "open") IrisState.homeOpen = true
-            else if (action === "close") IrisState.homeOpen = false
-            else if (action === "toggle" || action === "") IrisState.homeOpen = !IrisState.homeOpen
+            else if (action === "close") IrisState.closeHome()
+            else if (action === "toggle" || action === "") { if (IrisState.homeOpen) IrisState.closeHome(); else IrisState.homeOpen = true }
             else return "Choose open, close or toggle"
             return IrisState.homeOpen ? "open" : "closed"
         }
@@ -1656,6 +1662,7 @@ Scope {
                     active: (Config.options?.iris?.modules?.controlCenter ?? true) && (controlCentreLoader.wanted || controlCentreLoader.warm)
                     asynchronous: true
                 }
+                PaletteFade {}
             }
             }
         }

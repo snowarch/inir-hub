@@ -2610,7 +2610,6 @@
   "Colour from the accent": "Colour from the accent",
   "Colour from the wallpaper": "Colour from the wallpaper",
   "Song": "Song",
-  "Home key in the Dock": "Home-imut toortagaq Dock-imi",
   "Type with the pointer": "Tikkuummik allagit",
   "Calendar and notifications": "Ulloriutit nalunaarutillu",
   "Edit the desktop": "Allaffik aaqqissuuguk",
@@ -2622,7 +2621,6 @@
   "Windows, wallpapers, your day, apps, files and tools on one page.": "Igalaat, tunuliaqutat, ullut, appit, filit sakkullu quppernermi ataatsimi.",
   "Your day": "Ullut",
   "How much of the picture's colour the page keeps.": "Assip qalipaataata qanoq annertutigisoq quppernerup tigummigaa.",
-  "Opens Home; a right click still opens the apps.": "Home ammartarpaa; talerpilerlugu toorneq suli appinik ammaasarpoq.",
   "Network, sound and light": "Attavik, nipi qaammaqqullu",
   "Grey": "Qasertoq",
   "Which song is this": "Erinarsuut suna una",
@@ -2637,7 +2635,6 @@
   "Widgets, wallpaper and style": "Widgetit, tunuliaqutaq ilusilersornerlu",
   "A region, a window or it all": "Immikkoortoq, igalaaq imaluunniit tamaat",
   "No windows are open": "Igalaanik ammasoqanngilaq",
-  "Apps you use": "Appit atortakkatit",
   "Yours and the web's": "Pigisatit nittartakkaniittullu",
   "Every surface a page of your picture's colour.": "Qaat tamarmik, assippit qalipaataanik qupperneq.",
   "Captures and downloads": "Assilisat aallersimasallu",
@@ -2645,5 +2642,7 @@
   "Every window, by workspace": "Igalaat tamarmik, suliffiit malillugit",
   "A mark at the centre, for games": "Qeqqani nalunaaqqutaq, pinnguaatinut",
   "Which picture every surface takes its page from.": "Assimi sorlermit qaat tamarmik qupperneq tigusaraat.",
-  "Lyrics on the song's page": "Erinarsuutip oqaasii quppernerani"
+  "Lyrics on the song's page": "Erinarsuutip oqaasii quppernerani",
+  "Home as the launcher": "Home as the launcher",
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "What opens the launcher opens Home. Off, it opens Spotlight."
 }

@@ -4,6 +4,7 @@ import Quickshell
 import qs
 import qs.services
 import qs.modules.common
+import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.field as Field
 
@@ -62,4 +63,5 @@ FloatingWindow {
         anchors.fill: parent
         windowed: true
     }
+    PaletteFade {}
 }

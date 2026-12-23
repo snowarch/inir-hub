@@ -118,6 +118,12 @@ Singleton {
         return out
     }
 
+    // Another accent, wallpaper or theme is a turn of the shell; a strength under someone's finger follows it.
+    function wearData(out: var): void {
+        const kind = answer => { try { const r = JSON.parse(answer?.request ?? "{}"); delete r.vibrance; delete r.tune; delete r.accentHue; delete r.highlightHue; return JSON.stringify(r) } catch (e) { return "" } }
+        if (kind(out) === kind(root.data)) root.data = out
+        else Recolour.turn("iris.washi", () => root.data = out)
+    }
     property bool again: false
     property bool warned: false
     // A wallpaper's colours land a moment after its path: the solve waits for them, 1.5 s at most (a video with no
@@ -146,7 +152,7 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: {
                 const out = root.parse(this.text)
-                if (out) root.data = out
+                if (out) root.wearData(out)
             }
         }
         stderr: StdioCollector {

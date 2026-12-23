@@ -40,9 +40,11 @@ void main() {
     vec3 c = mix(mix(a, b, w1), d, w2 * 0.6);
     float l = luma(c);
     // More of its colour, less of its light.
-    c = max(vec3(0.0), mix(vec3(l), c, 1.35));
+    c = max(vec3(0.0), mix(vec3(l), c, 1.35 + 0.3 * (1.0 - day)));
     float g = luma(ground.rgb);
-    float want = mix(clamp(g * 0.7 + l * 0.34, 0.035, 0.23), clamp(g * 0.9 + l * 0.12, 0.62, 0.95), day);
+    // At night the cover is a light over the page: full where its head is, and back to black toward the foot.
+    float hang = 1.0 - 0.7 * smoothstep(0.15, 1.0, qt_TexCoord0.y);
+    float want = mix(clamp((0.11 + l * 0.62) * hang, 0.05, 0.34), clamp(g * 0.9 + l * 0.12, 0.62, 0.95), day);
     vec3 night = c * (want / max(l, 0.02));
     vec3 paper = mix(vec3(1.0), c / max(max(c.r, max(c.g, c.b)), 0.05), 0.34) * want;
     c = mix(ground.rgb, mix(night, paper, day), strength);

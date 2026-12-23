@@ -2610,7 +2610,6 @@
   "Colour from the accent": "Màu từ màu nhấn",
   "Colour from the wallpaper": "Màu từ hình nền",
   "Song": "Bài hát",
-  "Home key in the Dock": "Nút Trang chính trên Dock",
   "Type with the pointer": "Gõ bằng con trỏ",
   "Calendar and notifications": "Lịch và thông báo",
   "Edit the desktop": "Chỉnh sửa màn hình",
@@ -2622,7 +2621,6 @@
   "Windows, wallpapers, your day, apps, files and tools on one page.": "Cửa sổ, hình nền, ngày của bạn, ứng dụng, tệp và công cụ trên một trang.",
   "Your day": "Ngày của bạn",
   "How much of the picture's colour the page keeps.": "Trang giữ lại bao nhiêu màu của ảnh.",
-  "Opens Home; a right click still opens the apps.": "Mở Trang chính; nhấp chuột phải vẫn mở ứng dụng.",
   "Network, sound and light": "Mạng, âm thanh và ánh sáng",
   "Grey": "Xám",
   "Which song is this": "Đây là bài hát nào",
@@ -2637,7 +2635,6 @@
   "Widgets, wallpaper and style": "Widget, hình nền và kiểu dáng",
   "A region, a window or it all": "Một vùng, một cửa sổ hoặc tất cả",
   "No windows are open": "Không có cửa sổ nào đang mở",
-  "Apps you use": "Ứng dụng bạn dùng",
   "Yours and the web's": "Của bạn và trên web",
   "Every surface a page of your picture's colour.": "Mỗi bề mặt là một trang mang màu ảnh của bạn.",
   "Captures and downloads": "Ảnh chụp và tải xuống",
@@ -2645,5 +2642,7 @@
   "Every window, by workspace": "Mọi cửa sổ, theo workspace",
   "A mark at the centre, for games": "Một dấu ở giữa, cho trò chơi",
   "Which picture every surface takes its page from.": "Mỗi bề mặt lấy trang của mình từ ảnh nào.",
-  "Lyrics on the song's page": "Lời bài hát trên trang bài hát"
+  "Lyrics on the song's page": "Lời bài hát trên trang bài hát",
+  "Home as the launcher": "Trang chủ làm trình khởi chạy",
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "Thao tác mở trình khởi chạy sẽ mở Trang chủ. Khi tắt, Spotlight sẽ mở."
 }

@@ -17,7 +17,7 @@ Rectangle {
 
     radius: IrisStyle.radiusCard
     color: root.lit ? (root.pointed ? IrisTone.hover : IrisTone.key) : root.pressed ? IrisTone.hover : root.pointed ? root.faceOver : root.face
-    Behavior on color { enabled: IrisStyle.motionEnabled && !IrisTone.flowing; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+    Behavior on color { enabled: IrisStyle.motionEnabled; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
 
     Rectangle {
         visible: root.keyed
