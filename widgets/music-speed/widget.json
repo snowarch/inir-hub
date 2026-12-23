@@ -1,7 +1,7 @@
 {
     "name": "Music Speed",
     "icon": "speed",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "author": "moon-cross",
     "description": "Slow your music down or speed it up, from 50 to 150 percent. It works on the app that plays, such as Spotify or a browser, and turns it like a record: tempo and pitch move together, with no warble. Every app keeps its own speed. A card on the desktop and a slider on the iRiS Island.",
     "category": "media",
