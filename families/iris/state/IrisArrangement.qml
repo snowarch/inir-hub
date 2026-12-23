@@ -25,7 +25,7 @@ Singleton {
     readonly property var parts: ["bar", "dock", "surround", "bubbles", "sidebars", "player", "osd", "notifications", "controlCenter"]
     // Album as it first opens, over what the person already has: no frame, the Island a plate that floats, one body.
     readonly property var album: ({
-        "surround.enable": false,
+        "appearance.scheme": "auto", "surround.enable": false,
         "bar.composition": "unified", "bar.layout": "island", "bar.design": "halo", "bar.designFace": true, "bar.notch": false,
         "bar.height": 48, "bar.margin": 10, "bar.shape": "squircle", "bar.padding": 100, "bar.clockStyle": "dateTime", "bar.clockScale": 100,
         "bar.pageWidth": 420, "bar.mediaBlocks": ["player", "timeline", "transport", "levels", "players"],
@@ -49,6 +49,7 @@ Singleton {
     function arrangement(): var {
         const out = {}
         for (const part of root.parts) out[part] = root.plain(Config.getNestedValue("iris." + part, {}))
+        out.appearance = { scheme: String(Config.options?.iris?.appearance?.scheme ?? "auto") }
         return out
     }
     // Every value of an arrangement by its path; a list is one value.

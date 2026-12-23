@@ -7,7 +7,9 @@ import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.iris.settings
 import qs.modules.iris.prism.core
+import qs.modules.iris.frame
 import qs.modules.iris.style
+import qs.modules.iris.widgets
 
 // Prism's one model, drawn from iRiS Settings' one registry (IrisOptions): every area is a page, every row of it a
 // line of the chart, read, written, undone and said exactly as Classic and Folio do. What Prism adds is its dress:
@@ -323,6 +325,59 @@ Singleton {
     // A chapter's mark: the glyph the Sections list shows for it.
     function chapterGlyph(chapter: string): string {
         return String(IrisOptions.navChoices.find(choice => String(choice.value) === chapter)?.glyph ?? "folder")
+    }
+    // Home's cards, one per section in the sidebar's order: Appearance is Home's own picture, and iNiR's pages stay at the
+    // sidebar's foot. A card opens its section's first page, the one whose head wears the same cover.
+    readonly property var homeChapters: root.navOrder.filter(id => id !== "look" && id !== "foot" && root.frontOf(id).length > 0)
+    function frontOf(chapter: string): string { return String(root.pages.find(page => page.chapter === chapter)?.pageId ?? "") }
+    function frontedBy(id: string): string {
+        const chapter = String(root.pages.find(page => page.pageId === id)?.chapter ?? "")
+        return chapter.length > 0 && chapter !== "foot" && root.frontOf(chapter) === id ? chapter : ""
+    }
+    // How many widgets stand on the screen Settings is on. A function, so only a page being read counts them.
+    function widgetsOut(): int {
+        const _ = root.revision
+        const output = String(GlobalStates.focusedScreen?.name ?? "")
+        return IrisFaceData.ordered.filter(key => DesktopWidgetLayout.enabled(output, key, Config.getNestedValue("background.widgets." + key + ".enable", false))).length
+    }
+    // How a section is set, in one line: what a person would answer if asked, never a list of what is inside.
+    function chapterSays(chapter: string): string {
+        const _ = root.revision
+        const now = path => { const row = root.find(path); return row ? String(root.sayNow(row) ?? "") : "" }
+        const join = parts => parts.filter(part => String(part ?? "").length > 0).join(" · ")
+        if (chapter === "look") return join([Translation.tr(IrisStyle.light ? "Light mode" : "Dark mode"), IrisStyle.fontMain])
+        if (chapter === "notifications") {
+            const quiet = Config.options?.notifications?.quietHours
+            if (Notifications.silent) return Translation.tr("Do not disturb is on")
+            if (quiet?.enable) return Translation.tr("Quiet hours") + ": " + quiet.start + " – " + quiet.end
+            return Audio.sink?.audio?.muted ? Translation.tr("Muted") : Audio.ready ? Translation.tr("Volume") + ": " + Math.round(Audio.value * 100) + " %"
+                : Translation.tr("Notification banners") + ": " + now("iris.modules.notificationPopup")
+        }
+        if (chapter === "compositor") {
+            const screens = CompositorConfig.activeOutputs
+            const out = CompositorConfig.output
+            if (!out) return ""
+            const size = String(out.current_resolution ?? "").replace("x", " × ")
+            return screens.length > 1 ? screens.map(screen => String(screen.name)).join(" · ") : join([size, out.current_rate > 0 ? CompositorConfig.rateLabel(out.current_rate) : ""])
+        }
+        if (chapter === "islandDock") {
+            const edges = ({ top: "Top", bottom: "Bottom", left: "Left", right: "Right" })
+            return join([now("iris.bar.layout"), IrisFrame.dock?.enable ?? true ? "Dock: " + Translation.tr(edges[IrisFrame.dockEdge]) : Translation.tr("Dock off")])
+        }
+        if (chapter === "desk") {
+            const out = root.widgetsOut()
+            return out === 1 ? Translation.tr("1 widget on this screen") : Translation.tr("%1 widgets on this screen").arg(out)
+        }
+        if (chapter === "devices") return !Battery.available ? Translation.tr(GameMode.active ? "Game mode on" : "Game mode off")
+            : join([Math.round(Battery.percentage * 100) + " %", Translation.tr(Battery.isCharging ? "Charging" : "On battery")])
+        if (chapter === "lockLogin") return Translation.tr("Lock after") + ": " + now("idle.lockTimeout")
+        if (chapter === "media") {
+            const player = MprisController.activePlayer
+            const title = player ? String(MprisController.titleOf(player) ?? "") : ""
+            return title.length > 0 ? join([title, MprisController.artistOf(player)]) : Translation.tr("Nothing playing")
+        }
+        if (chapter === "hub") return Hub.readyUpdates > 0 ? Translation.tr("Hub updates ready") : Hub.loaded ? Translation.tr("Everything is up to date") : Translation.tr("Widgets, themes and web apps from other people")
+        return root.pages.filter(page => page.chapter === chapter).map(page => Translation.tr(page.name)).join(" · ")
     }
     // Pages whose whole subject one switch turns off: the sidebar says "Off" beside them while it is off.
     readonly property var switches: ({ dock: "iris.dock.enable", anime: "iris.bubbles.extras.anime.enable" })

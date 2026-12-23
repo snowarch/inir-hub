@@ -50,6 +50,7 @@ Item {
     onReadyChanged: if (root.loaded && root.ready) settle.restart()
     onActiveChanged: if (root.active) settle.restart()
 
+    Binding { target: ThemeService; property: "familyMode"; value: root.active ? IrisTone.mode : "" }
     Binding { target: ThemeService; property: "appsSurfaceSeed"; value: root.active && root.ready ? root.seed : root.active ? "pending" : "" }
     Binding { target: ThemeService; property: "appsRoleGeneration"; value: root.active ? (root.ready ? root.key : "pending") : "" }
 

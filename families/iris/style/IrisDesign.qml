@@ -117,7 +117,7 @@ Singleton {
         return root.surfaceChoice ? (["design", "black", "graphite", "midnight", "wallpaper", "theme"].includes(value) ? value : "design") : ""
     }
     function roles(scheme: string): var {
-        if (root.album) return IrisTone.roles
+        if (root.album) return scheme === "dark" ? IrisTone.rolesDark : IrisTone.rolesLight
         const own = root.ownToken(`colour.roles.${scheme}`) ?? null
         if (!own || !root.surfaceChoice || root.chosenSurface === "design") return own
         // The alternative material needs its own solved surface ladder and legible
@@ -195,6 +195,7 @@ Singleton {
     readonly property var catalogue: root.known.map(id => ({
         value: id,
         label: root.nameOf(id),
+        detail: id === "iris" ? "The original: glass, round bodies and the wallpaper's accent." : id === "album" ? "Every surface a page of your picture's colour." : "",
         preview: root.builtIn.includes(id) ? Qt.resolvedUrl(`../designs/${id}/parts/Preview.qml`).toString() : Plugins.part(id, "preview"),
         folder: root.builtIn.includes(id) ? "" : Quickshell.shellPath(root.folderOf(id))
     }))

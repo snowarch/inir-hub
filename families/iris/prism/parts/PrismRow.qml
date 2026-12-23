@@ -93,6 +93,7 @@ Item {
     readonly property string below: {
         if (root.listed) return "pieces"
         if (root.kind === "choice" && root.spec.cards === "island" && root.choices.length > 0) return "faces"
+        if (root.kind === "choice" && root.spec.cards === "design" && root.choices.length > 0) return "designs"
         if (root.kind === "choice" && root.choices.length > 1 && root.choices.every(choice => choice.palette)) return "palettes"
         if (root.kind === "choice" && root.spec.previewFont && root.faces.length > 1) return "typefaces"
         if (root.paletted) return "palette"
@@ -113,6 +114,7 @@ Item {
         if (root.kind === "action") return "action"
         if (root.kind === "zone") return "zone"
         if (root.kind === "choice" && root.spec.cards === "island" && root.choices.length > 0) return "now"
+        if (root.below === "designs") return ""
         if (root.below === "palettes") return "now"
         // A face's whole installed list stays one press away at the end; a pairing is only its cards.
         if (root.below === "typefaces") return root.spec.installedFonts === true ? "fonts" : "now"
@@ -384,11 +386,11 @@ Item {
             anchors.left: parent.left
             // A gallery of faces or whole looks takes the row's whole width (twice the columns, half the scroll);
             // everything else sits under the row's name.
-            readonly property bool full: ["faces", "themes", "palettes", "typefaces", "widgets"].includes(root.below)
+            readonly property bool full: ["faces", "designs", "themes", "palettes", "typefaces", "widgets"].includes(root.below)
             anchors.leftMargin: slot.full ? 0 : name.x
             width: slot.full ? parent.width : parent.width - name.x
             height: item ? item.implicitHeight : 0
-            sourceComponent: ({ pieces: piecesBelow, modes: modesBelow, faces: facesBelow, swatches: swatchesBelow, chips: chipsBelow, palette: paletteBelow,
+            sourceComponent: ({ pieces: piecesBelow, modes: modesBelow, faces: facesBelow, designs: designsBelow, swatches: swatchesBelow, chips: chipsBelow, palette: paletteBelow,
                 palettes: palettesBelow, typefaces: typefacesBelow,
                 view: viewBelow, icon: iconBelow, curve: curveBelow, niriMotion: niriBelow, widgets: widgetsBelow, themes: themesBelow })[root.below] ?? null
         }
@@ -585,6 +587,15 @@ Item {
     Component {
         id: facesBelow
         PrismIslandFaces {
+            width: slot.width
+            choices: root.choices
+            current: root.value
+            onPicked: value => PrismModel.write(root.row, value)
+        }
+    }
+    Component {
+        id: designsBelow
+        PrismDesigns {
             width: slot.width
             choices: root.choices
             current: root.value

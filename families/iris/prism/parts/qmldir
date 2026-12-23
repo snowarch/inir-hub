@@ -12,6 +12,7 @@ PrismRow 1.0 PrismRow.qml
 PrismPlaces 1.0 PrismPlaces.qml
 PrismFound 1.0 PrismFound.qml
 PrismIslandFaces 1.0 PrismIslandFaces.qml
+PrismDesigns 1.0 PrismDesigns.qml
 PrismHome 1.0 PrismHome.qml
 PrismHomeHero 1.0 PrismHomeHero.qml
 PrismWallpaperHero 1.0 PrismWallpaperHero.qml

@@ -79,6 +79,10 @@ Singleton {
         : root.light ? root.step(root.shellSurface, "white", IrisStyle.ink ? 0.35 : 0.75) : root.step(root.shellSurface, root.shellHigh, 0.8)
     // A group's card and every picture on the page share one radius.
     readonly property real cardRadius: root.dp(22)
+    // Album's cards: a line's own round, the air between two of one list, and inside one.
+    readonly property real rowRadius: root.dp(15)
+    readonly property real cardGap: root.dp(6)
+    readonly property real cardPad: root.dp(16)
     // A folder on the shelf: under the page's sheet, over the ground (B · Carpeta: the drawer sits lower than the page).
     readonly property color folder: root.glass ? (IrisStyle.classicFills ? (root.light ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(0.09, 0.09, 0.1, 0.62)) : IrisStyle.materialSheet(root.light ? root.step(root.canvas, root.shellSurface, 0.75) : root.step(root.shellSurface, root.shellHigh, 0.35), root.light ? 0.42 : 0.38, root.fillMaterial)) // iris-literal: preserve the original Classic recipe
         : root.light ? root.step(root.canvas, root.card, 0.75) : root.step(root.shellSurface, root.shellHigh, 0.35)
@@ -229,6 +233,8 @@ Singleton {
     readonly property real body: 12.5 * IrisStyle.typeScale
     readonly property real row: 13.5 * IrisStyle.typeScale
     readonly property real head: 16 * IrisStyle.typeScale
+    // A group's name on an Album page: a step over a card's, so the parts are found from across it.
+    readonly property real headline: 19 * IrisStyle.typeScale
     readonly property real title: 24 * IrisStyle.typeScale
     readonly property real display: 32 * IrisStyle.typeScale
     // A page's name on its poster (the posters' titles: one big word over the art's calm floor).

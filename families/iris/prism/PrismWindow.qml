@@ -92,7 +92,7 @@ PanelWindow {
         color: Qt.rgba(0, 0, 0, Math.min(IrisStyle.shadowCeiling, PrismTheme.light ? 0.22 : 0.5)) // iris-literal: Prism's own shadow, under Umbriel's blur threshold
     }
 
-    PrismPanel {
+    PrismHost {
         id: panel
         readonly property real band: IrisFrame.band + PrismTheme.room(24)
         width: PrismState.wide ? root.width - band * 2 : Math.min(root.width - band * 2, PrismTheme.restWidth(root.width))

@@ -64,7 +64,7 @@ FloatingWindow {
         windowHeight: root.height
     }
 
-    PrismPanel {
+    PrismHost {
         id: panel
         anchors.fill: parent
         windowed: true

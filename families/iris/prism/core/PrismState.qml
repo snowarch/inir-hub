@@ -44,6 +44,12 @@ Singleton {
         root.unfolded = next
     }
 
+    // The section Home's cards last opened, and how far down Home stood then: the way back returns to that card.
+    property string openedChapter: ""
+    property real homeAt: 0
+    // Said before the page changes, while what is on screen can still be measured.
+    signal leaving(string next, bool back)
+
     readonly property bool canBack: root.back.length > 0
     readonly property bool canForward: root.forward.length > 0
     readonly property bool searching: root.asked.trim().length > 0
@@ -51,6 +57,7 @@ Singleton {
     function go(id: string): void {
         const next = String(id ?? "")
         if (next.length === 0 || next === root.page) { root.query = ""; return }
+        root.leaving(next, false)
         root.back = root.back.concat([root.page]).slice(-30)
         root.forward = []
         root.page = next
@@ -58,12 +65,14 @@ Singleton {
     }
     function goBack(): void {
         if (!root.canBack) return
+        root.leaving(root.back[root.back.length - 1], true)
         root.forward = [root.page].concat(root.forward)
         root.page = root.back[root.back.length - 1]
         root.back = root.back.slice(0, -1)
     }
     function goForward(): void {
         if (!root.canForward) return
+        root.leaving(root.forward[0], false)
         root.back = root.back.concat([root.page])
         root.page = root.forward[0]
         root.forward = root.forward.slice(1)
