@@ -1,0 +1,14 @@
+{
+    "name": "Sand Plate",
+    "icon": "grain",
+    "version": "1.0.0",
+    "author": "moon-cross",
+    "description": "Sand on a metal plate that jumps into patterns from the music that plays, the way it does on a real humming plate, and stays where it landed when you pause. Or draw something in its settings: the sand gathers into your drawing and keeps it until you clear it. In its own colours or your wallpaper's.",
+    "category": "media",
+    "main": "SandPlate.qml",
+    "sizes": ["large", "medium", "small"],
+    "options": [
+        { "key": "wallpaperColors", "label": "Use wallpaper colors", "type": "switch", "default": false, "page": "look", "tune": false }
+    ],
+    "defaultConfig": { "placementStrategy": "free", "widgetScale": 100, "widgetOpacity": 100, "colorMode": "auto", "dim": 0, "x": 240, "y": 240, "drawing": "", "saved": [], "wallpaperColors": false }
+}

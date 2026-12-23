@@ -1,0 +1,13 @@
+{
+	"id": "sand-plate",
+	"edit": "https://github.com/snowarch/inir-hub/edit/main/docs/sand-plate/",
+	"order": 31,
+	"groups": [
+		{
+			"label": "Widgets",
+			"pages": [
+				"SAND-PLATE"
+			]
+		}
+	]
+}
