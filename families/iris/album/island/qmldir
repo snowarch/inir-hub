@@ -1,0 +1,5 @@
+module qs.modules.iris.album.island
+Air 1.0 Air.qml
+Face 1.0 Face.qml
+Media 1.0 Media.qml
+Nav 1.0 Nav.qml

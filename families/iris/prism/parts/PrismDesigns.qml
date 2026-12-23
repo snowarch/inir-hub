@@ -25,7 +25,8 @@ Item {
     readonly property real wordsHeight: PrismTheme.dp(12) + Math.ceil(nameMetrics.height + 2 * detailMetrics.height)
     FontMetrics { id: nameMetrics; font.family: PrismTheme.fontMain; font.pixelSize: PrismTheme.body }
     FontMetrics { id: detailMetrics; font.family: PrismTheme.fontMain; font.pixelSize: PrismTheme.caption }
-    implicitHeight: Math.max(0, Math.ceil(root.choices.length / root.columns) * (root.cardHeight + root.wordsHeight + root.gap) - root.gap)
+    readonly property real cardsHeight: Math.max(0, Math.ceil(root.choices.length / root.columns) * (root.cardHeight + root.wordsHeight + root.gap))
+    implicitHeight: root.cardsHeight + more.height
     function step(from: int, by: int): void {
         const to = from + by
         if (to >= 0 && to < root.choices.length) cards.itemAt(to)?.forceActiveFocus()
@@ -124,6 +125,18 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: card.pick()
             }
+        }
+    }
+
+    PrismPill {
+        id: more
+        y: root.cardsHeight
+        tone: "quiet"
+        glyph: "add"
+        text: Translation.tr("More in the Hub")
+        onClicked: {
+            Hub.requestedKind = "design"
+            GlobalStates.openSettingsAt("hub", "")
         }
     }
 }

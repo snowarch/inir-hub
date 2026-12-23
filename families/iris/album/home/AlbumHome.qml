@@ -10,6 +10,7 @@ import qs.modules.common.widgets
 import qs.modules.iris.state
 import qs.modules.iris.style
 import qs.modules.iris.components
+import qs.modules.iris.frame
 import qs.modules.iris.widgets
 import qs.modules.iris.album.kit
 
@@ -33,11 +34,11 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "quickshell:iris-home"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: PolkitService.active ? WlrKeyboardFocus.None : root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: PolkitService.active || IrisState.menusUp > 0 ? WlrKeyboardFocus.None : root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     mask: Region { item: root.open ? page : null }
 
     IrisSpring { id: rise; surface: "panels"; intent: "auto"; minimum: 0; to: root.open && root.entered ? 1 : 0 }
-    Component.onCompleted: { data.recent = Wallpapers.recentWallpapers.slice(); enter.start() }
+    Component.onCompleted: { root.standOver(); data.recent = Wallpapers.recentWallpapers.slice(); enter.start() }
     Timer { id: enter; interval: 0; onTriggered: root.entered = true }
     onOpenChanged: {
         if (!root.open) return
@@ -51,7 +52,11 @@ PanelWindow {
     Binding { target: root; property: "flows"; value: root.open }
     property bool flows: false
     onFlowsChanged: IrisTone.flow("home", root.flows)
-    Component.onDestruction: IrisTone.flow("home", false)
+    // Its place among the overlay windows, so a menu over it draws its plate over it.
+    function standOver(): void { IrisFrame.stackOverlay("home", root.screen?.name ?? "", root.visible) }
+    onVisibleChanged: root.standOver()
+    onScreenChanged: root.standOver()
+    Component.onDestruction: { IrisTone.flow("home", false); IrisFrame.stackOverlay("home", "", false) }
 
     AlbumHomeData { id: data; live: root.visible; onLeave: root.close() }
 

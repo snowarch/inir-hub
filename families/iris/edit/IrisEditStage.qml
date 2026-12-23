@@ -39,7 +39,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: root.side === "under" && root.p > 0.001
-        color: ColorUtils.applyAlpha(root.paper, (IrisStyle.light ? 0.56 : 0.72) * root.p)
+        color: ColorUtils.applyAlpha(root.paper, (IrisStyle.light ? 0.56 : 0.72) * root.p) // iris-literal: the page over the blurred wallpaper
     }
 
     Loader {
@@ -115,7 +115,7 @@ Item {
         radius: root.cornerSize
         color: "transparent"
         border.width: 1
-        border.color: ColorUtils.applyAlpha(IrisStyle.text, (IrisStyle.light ? 0.14 : 0.16) * root.p)
+        border.color: ColorUtils.applyAlpha(IrisStyle.text, (IrisStyle.light ? 0.14 : 0.16) * root.p) // iris-literal: the card's hairline, as it opens
     }
 
     // inside (shrunk with the desktop, desktop px): accent rims on the bar, island or dock a carried widget lines up with.
