@@ -3566,6 +3566,7 @@ Item {
                                     contentActive: cardPage.current && root.visualExpanded
                                     bodyRadius: chassis.openRadius
                                     bodyInset: root.padding
+                                    inset: true
                                     initialCalendarDate: root.dashboardMode ? root.dashboardSelectedDate : DateTime.clock.date
                                     onCalendarDateSelected: value => { if (root.dashboardMode) root.dashboardSelectedDate = value }
                                     onNavigate: root.expanded = false
@@ -3592,7 +3593,7 @@ Item {
                             active: controlsPage.resident || controlsLoader.kept
                             asynchronous: !controlsPage.current
                             visible: active
-                            sourceComponent: IrisQuickPanel { width: controlsLoader.width; targetScreen: root.targetScreen; bodyRadius: chassis.openRadius; bodyInset: root.padding }
+                            sourceComponent: IrisQuickPanel { width: controlsLoader.width; targetScreen: root.targetScreen; bodyRadius: chassis.openRadius; bodyInset: root.padding; settingsBeside: root.navItems.includes("settings") }
                         }
                     }
                     Page {

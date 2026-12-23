@@ -34,7 +34,9 @@ Item {
     // so the band between them is as wide round the curve as along the sides (DI29).
     property real bodyRadius: IrisStyle.radiusSheet
     property real bodyInset: IrisStyle.cardPad
-    readonly property real edgeInset: root.bleeds ? 0 : root.bodyInset
+    // The holder already keeps bodyInset round what would otherwise reach the body's edge (an Island page).
+    property bool inset: false
+    readonly property real edgeInset: root.bleeds && !root.inset ? 0 : root.bodyInset
     readonly property real plateRadius: IrisStyle.concentric(root.bodyRadius, root.edgeInset, IrisStyle.radiusRow)
     // The pickers' rows reach 6 px past the content's edge.
     readonly property real listRadius: IrisStyle.concentric(root.bodyRadius, root.edgeInset - 6 * root.d, IrisStyle.radiusRow)
@@ -218,6 +220,7 @@ Item {
     component SectionCard: IrisSidebarSection {
         bare: true
         plateRadius: root.plateRadius
+        pad: root.inset && root.bleeds ? 0 : Math.round(14 * root.d)
         expanded: true
         contentActive: root.contentActive
         onNavigate: root.close()

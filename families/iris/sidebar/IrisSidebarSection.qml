@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls as QQC
+import QtQuick.Effects
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Shapes
@@ -26,8 +27,10 @@ Loader {
     property bool morphing: false
     // The card's corner; a side panel sets it concentric with its own.
     property real plateRadius: IrisStyle.radiusCard
+    // The room the section keeps round its content; none where its holder already keeps it.
+    property real pad: Math.round(14 * root.d)
     // Notices lie at the section's pad inside that corner (bare, the corner of the body the section fills).
-    readonly property real noticeRadius: IrisStyle.concentric(root.plateRadius, Math.round(14 * root.d), IrisStyle.radiusRow)
+    readonly property real noticeRadius: IrisStyle.concentric(root.plateRadius, root.pad, IrisStyle.radiusRow)
     readonly property real d: IrisStyle.density
     signal navigate()
     signal toggleRequested()
@@ -65,7 +68,7 @@ Loader {
         default property alias content: body.data
         property alias summary: summaryColumn.data
         property alias actions: actionRow.data
-        readonly property real pad: Math.round(14 * root.d)
+        readonly property real pad: root.pad
         readonly property real gap: Math.round(10 * root.d)
         readonly property real innerHeight: section.open ? body.implicitHeight : summaryColumn.implicitHeight
         property real shownHeight: header.height + section.pad * 2 + (section.innerHeight > 0 ? section.gap + section.innerHeight : 0)
@@ -1011,31 +1014,7 @@ Loader {
                     pixelSize: IrisStyle.typeTitleLarge * 1.8
                     weight: IrisStyle.figureWeight
                 }
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
-                    spacing: Math.round(2 * root.d)
-                    IrisText {
-                        Layout.fillWidth: true
-                        text: Weather.withRain(Weather.data.description)
-                        color: IrisStyle.textSecondary
-                        font.pixelSize: IrisStyle.typeHeadline
-                        wrapMode: Text.WordWrap
-                        maximumLineCount: 2
-                        elide: Text.ElideRight
-                    }
-                    IrisText {
-                        readonly property string high: String(Weather.data.tempMax ?? "").replace(/°[CF]$/, "°")
-                        readonly property string low: String(Weather.data.tempMin ?? "").replace(/°[CF]$/, "°")
-                        Layout.fillWidth: true
-                        visible: /[0-9]/.test(high) && /[0-9]/.test(low)
-                        text: Translation.tr("H:%1  L:%2").arg(high).arg(low)
-                        color: IrisStyle.textTertiary
-                        font.pixelSize: IrisStyle.typeMeta
-                        font.features: { "tnum": 1 }
-                        elide: Text.ElideRight
-                    }
-                }
+                Item { Layout.fillWidth: true }
                 MaterialSymbol {
                     Layout.alignment: Qt.AlignVCenter
                     text: Icons.getWeatherIcon(Weather.data.wCode, Weather.isNightNow()) ?? "cloud"
@@ -1044,8 +1023,45 @@ Loader {
                     color: weather.condition.length > 0 ? IrisStyle.skyLight(weather.condition) : IrisStyle.text
                 }
             }
+            ColumnLayout {
+                visible: Weather.enabled && weather.hasData
+                Layout.fillWidth: true
+                spacing: Math.round(2 * root.d)
+                IrisText {
+                    Layout.fillWidth: true
+                    text: Weather.withRain(Weather.data.description)
+                    color: IrisStyle.text
+                    font.pixelSize: IrisStyle.typeHeadline
+                    font.weight: IrisStyle.weight(Font.DemiBold)
+                    elide: Text.ElideRight
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: IrisStyle.spaceSmall
+                    IrisText {
+                        Layout.fillWidth: true
+                        text: Translation.tr("Feels like %1").arg(Weather.data.tempFeelsLike)
+                        color: IrisStyle.textSecondary
+                        font.pixelSize: IrisStyle.typeMeta
+                        elide: Text.ElideRight
+                    }
+                    IrisText {
+                        readonly property string high: String(Weather.data.tempMax ?? "").replace(/°[CF]$/, "°")
+                        readonly property string low: String(Weather.data.tempMin ?? "").replace(/°[CF]$/, "°")
+                        visible: /[0-9]/.test(high) && /[0-9]/.test(low)
+                        text: Translation.tr("H:%1  L:%2").arg(high).arg(low)
+                        color: IrisStyle.textSecondary
+                        font.pixelSize: IrisStyle.typeMeta
+                        font.features: { "tnum": 1 }
+                    }
+                    MaterialSymbol { Layout.leftMargin: IrisStyle.spaceSmall; text: "humidity_percentage"; fill: 1; iconSize: 14 * root.d; color: IrisStyle.textTertiary }
+                    IrisText { text: Weather.data.humidity; color: IrisStyle.textSecondary; font.pixelSize: IrisStyle.typeMeta }
+                }
+            }
             Flickable {
                 id: forecast
+                // Whole hours only: as many as fit, the rest a scroll away.
+                readonly property int shown: Math.max(1, Math.min(weatherHero.hours.length, Math.floor(forecast.width / (48 * root.d))))
                 visible: Weather.enabled && weather.hasData && weatherHero.hours.length > 0
                 Layout.fillWidth: true
                 implicitHeight: hours.implicitHeight
@@ -1054,6 +1070,8 @@ Loader {
                 flickableDirection: Flickable.HorizontalFlick
                 boundsBehavior: Flickable.StopAtBounds
                 clip: true
+                layer.enabled: hoursEdge.active
+                layer.effect: MultiEffect { maskEnabled: true; maskSource: hoursEdge.mask; maskThresholdMin: 0.5; maskSpreadAtMin: 1 }
                 Row {
                     id: hours
                     Repeater {
@@ -1063,7 +1081,7 @@ Loader {
                             required property var modelData
                             required property int index
                             readonly property string glyph: Icons.getWeatherIcon(modelData.code, modelData.isNight) ?? "cloud"
-                            width: Math.max(48 * root.d, forecast.width / Math.max(1, weatherHero.hours.length))
+                            width: forecast.width / forecast.shown
                             spacing: IrisStyle.spaceSmall
                             Accessible.name: hour.modelData.label + ", " + hour.modelData.temp
                             IrisText {
@@ -1095,14 +1113,15 @@ Loader {
                         }
                     }
                 }
-            }
-            RowLayout {
-                visible: Weather.enabled && weather.hasData
-                Layout.fillWidth: true
-                IrisText { text: Translation.tr("Feels like %1").arg(Weather.data.tempFeelsLike); color: IrisStyle.textSecondary; font.pixelSize: IrisStyle.typeMeta }
-                Item { Layout.fillWidth: true }
-                MaterialSymbol { text: "humidity_percentage"; fill: 1; iconSize: 14 * root.d; color: IrisStyle.textTertiary }
-                IrisText { text: Weather.data.humidity; color: IrisStyle.textSecondary; font.pixelSize: IrisStyle.typeMeta }
+                IrisScrollEdge {
+                    id: hoursEdge
+                    parent: forecast
+                    flick: forecast
+                    anchors.fill: parent
+                    horizontal: true
+                    reach: Math.round(24 * root.d)
+                    blurs: false
+                }
             }
             EmptyLabel { visible: !Weather.enabled; text: Translation.tr("Enable weather in Settings to see your forecast.") }
             EmptyLabel {

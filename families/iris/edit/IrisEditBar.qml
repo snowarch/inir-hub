@@ -556,7 +556,7 @@ Item {
                     specs: root.inspectorSpecs
                 }
                 layer.enabled: root.inspectorShown && inspectorEdge.active
-                layer.effect: MultiEffect { maskEnabled: true; maskSource: inspectorEdge.mask }
+                layer.effect: MultiEffect { maskEnabled: true; maskSource: inspectorEdge.mask; maskThresholdMin: 0.5; maskSpreadAtMin: 1 }
                 IrisScrollEdge {
                     id: inspectorEdge
                     parent: inspectorFlick
