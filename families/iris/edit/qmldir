@@ -1,6 +1,9 @@
 module qs.modules.iris.edit
 IrisEditBar 1.0 IrisEditBar.qml
-IrisWidgetBar 1.0 IrisWidgetBar.qml
+IrisEditDeck 1.0 IrisEditDeck.qml
+IrisEditGallery 1.0 IrisEditGallery.qml
+IrisGalleryTile 1.0 IrisGalleryTile.qml
+IrisEditInspector 1.0 IrisEditInspector.qml
 singleton IrisEditHistory 1.0 IrisEditHistory.qml
 IrisThemeCard 1.0 IrisThemeCard.qml
 IrisThemeStage 1.0 IrisThemeStage.qml

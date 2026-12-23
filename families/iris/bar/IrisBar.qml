@@ -1385,6 +1385,18 @@ Scope {
                     opacity: barWindow.canvasSuppressed ? 0 : 1
                     visible: opacity > 0
                     Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
+                    // On the card the frame ends where the card does: the screen's square corners are cut to the card's own
+                    // round ones, by the cut the desktop under it takes (Background).
+                    layer.enabled: barWindow.carded && chassisField.framed
+                    layer.smooth: true
+                    layer.effect: ShaderEffect {
+                        property variant source
+                        readonly property vector2d size: Qt.vector2d(barWindow.width, barWindow.height)
+                        readonly property real corner: IrisFrame.cardCorner * barWindow.editCard.p
+                        readonly property real edge: 1 / Math.max(0.05, barWindow.editCard.s * barWindow.devicePixelRatio)
+                        readonly property vector2d reach: Qt.vector2d(0, 0)
+                        fragmentShader: Quickshell.shellPath("modules/shared/background/edit/CardPicture.frag.qsb")
+                    }
                 }
 
                 IrisFramePulse {

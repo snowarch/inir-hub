@@ -14,20 +14,21 @@ import qs.modules.iris.prism.core
 import qs.modules.iris.prism.controls
 import qs.modules.iris.widgets.sheet
 
-// A widget's quick controls in Prism Settings' language (his 11-07): its mark and name, the pages as Prism's segmented
-// pill, then each page (`sheet/`): choices drawn as cards that stand on the solid when chosen, settings as the numbered
-// chart. Hosted by the edit panel's inspector (IrisWidgetBar) and by the lock's.
+// A widget's quick controls: its mark and name, its pages as a segmented pill, then each page (`sheet/`): choices drawn
+// as cards that stand on the accent when chosen, settings as lines on a hairline. Hosted by the edit card (IrisEditInspector) and by the lock's.
 ColumnLayout {
     id: root
 
     required property var widget
     property bool onLock: false
+    // Beside its widget (Edit Mode): as tall as its page, closed from its corner.
+    property bool floating: false
     property Component headerActions: null
     signal closeRequested()
     readonly property real d: IrisStyle.density
     // The corner of its plates: the sheet that hosts it sets it, so they stay concentric with that sheet (DI29).
     property real plateRadius: IrisStyle.radiusRow
-    // Draws a list of rows, given by a host that can (the edit sheet). `IrisSheetRows`-shaped: `specs`, `firstNumber`.
+    // Draws a list of rows, given by a host that can (the edit sheet). `IrisSheetRows`-shaped: `specs`.
     property Component optionRows: null
     // The keys this sheet draws itself; every other row of the widget comes from the manifest, on its page.
     readonly property var drawn: ["sizeClass", DesktopWidgetDesign.spec.key, "widgetScale", "placementStrategy", "locked"]
@@ -89,7 +90,7 @@ ColumnLayout {
         spacing: PrismTheme.dp(8)
 
         IrisIconButton {
-            visible: !root.onLock
+            visible: !root.onLock && !root.floating
             implicitWidth: PrismTheme.dp(34)
             implicitHeight: implicitWidth
             materialIcon: "arrow_back"
@@ -111,8 +112,9 @@ ColumnLayout {
             PrismText {
                 Layout.fillWidth: true
                 text: root.widget.displayName
-                font.pixelSize: PrismTheme.head
-                font.weight: Font.DemiBold
+                font.family: IrisStyle.fontTitle
+                font.pixelSize: IrisStyle.typeTitle
+                font.weight: IrisStyle.weight(Font.Bold)
             }
             PrismText {
                 Layout.fillWidth: true
@@ -133,7 +135,7 @@ ColumnLayout {
             glyphSize: PrismTheme.dp(16)
             onClicked: root.closeRequested()
             Accessible.role: Accessible.Button
-            visible: root.onLock
+            visible: root.onLock || root.floating
             Accessible.name: Translation.tr("Close")
         }
     }
@@ -143,6 +145,8 @@ ColumnLayout {
         choices: root.pages
         current: root.page
         room: Number.POSITIVE_INFINITY
+        thumbFill: PrismTheme.accent
+        thumbInk: PrismTheme.inkAccent
         onPicked: value => root.widget._quickTab = value
         Accessible.name: Translation.tr("Quick controls")
     }
@@ -151,7 +155,7 @@ ColumnLayout {
         id: pagesView
         Layout.fillWidth: true
         Layout.fillHeight: !root.onLock
-        Layout.preferredHeight: root.onLock ? contentHeight : 0
+        Layout.preferredHeight: root.onLock || root.floating ? contentHeight : 0
         contentWidth: width
         contentHeight: pageStack.height + PrismTheme.dp(8)
         boundsBehavior: Flickable.StopAtBounds

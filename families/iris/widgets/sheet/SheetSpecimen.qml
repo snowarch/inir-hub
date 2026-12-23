@@ -5,13 +5,13 @@ import qs.modules.iris.prism.controls
 
 // A widget design drawn in its own manner, small, for its card in the sheet: iRiS's big figure, Prism's folder with
 // its lit flap, Material's pill, the instrument's dial, the readout's ruled rows; any other design shows its glyph.
-// On the chosen (solid) card the drawing takes the solid's ink.
+// On the chosen card the drawing takes the accent ink.
 Item {
     id: mark
     property string design: ""
     property string glyph: "widgets"
     property bool lit: false
-    readonly property color ink: mark.lit ? PrismTheme.inkSolid : PrismTheme.ink2
+    readonly property color ink: mark.lit ? PrismTheme.inkAccent : PrismTheme.ink2
     readonly property color faint: Qt.alpha(mark.ink, 0.18)
     readonly property real u: PrismTheme.dp(1)
     readonly property real line: Math.max(1, Math.round(1.5 * mark.u))
@@ -50,7 +50,7 @@ Item {
         Rectangle {
             x: 4 * mark.u; y: 19 * mark.u; width: 22 * mark.u; height: mark.line; radius: height / 2
             rotation: -22; transformOrigin: Item.Left
-            color: mark.lit ? PrismTheme.inkSolid : PrismTheme.ink
+            color: mark.lit ? PrismTheme.inkAccent : PrismTheme.ink
         }
         Rectangle { x: 6 * mark.u; y: 26 * mark.u; width: 14 * mark.u; height: 2 * mark.u; radius: mark.u; color: mark.ink }
     }

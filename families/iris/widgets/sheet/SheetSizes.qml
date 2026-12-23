@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import qs.modules.iris.prism.core
 
 // The sizes a widget comes in, each drawn as the room it takes on the grid: one cell, two side by side, a square of
-// four. The one it has stands on the solid card.
+// four. The one it has stands on the accent.
 RowLayout {
     id: root
     required property var widget
@@ -35,8 +35,8 @@ RowLayout {
                         width: card.cell
                         height: card.cell
                         radius: PrismTheme.dp(4)
-                        color: !taken ? Qt.alpha(card.chosen ? PrismTheme.inkSolid : PrismTheme.ink, 0.12)
-                            : card.chosen ? PrismTheme.inkSolid : card.hovered ? PrismTheme.ink : PrismTheme.ink2
+                        color: !taken ? Qt.alpha(card.chosen ? PrismTheme.inkAccent : PrismTheme.ink, 0.12)
+                            : card.chosen ? PrismTheme.inkAccent : card.hovered ? PrismTheme.ink : PrismTheme.ink2
                     }
                 }
             }

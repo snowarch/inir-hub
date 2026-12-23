@@ -32,7 +32,8 @@ Item {
     readonly property real cardY: root.card.y
     readonly property real cardW: root.width * root.card.s
     readonly property real cardH: root.height * root.card.s
-    readonly property real cornerSize: Math.round(IrisStyle.radiusPanel * root.p)
+    // The frame lies on the card's edge: its outer corner is concentric with the one the frame draws inside.
+    readonly property real cornerSize: Math.round((IrisFrame.framed ? IrisFrame.cardCorner * root.card.s : IrisStyle.radiusPanel) * root.p)
     readonly property color paper: IrisStyle.paper
 
     // Immediate tinted scrim so frame 0 is smooth, layered under the async blurred wallpaper.
@@ -76,7 +77,7 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 visible: stageStill.ready
-                color: ColorUtils.applyAlpha(root.paper, IrisStyle.light ? 0.32 : 0.46) // iris-literal: the stage still's paper wash, set by eye over the blurred wallpaper
+                color: ColorUtils.applyAlpha(root.paper, IrisStyle.light ? 0.2 : 0.3) // iris-literal: the stage still's paper wash, set by eye over the blurred wallpaper
             }
             IrisBodyShadow {
                 x: root.cardX

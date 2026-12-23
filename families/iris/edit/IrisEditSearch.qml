@@ -13,7 +13,11 @@ Rectangle {
     property string text: ""
     readonly property bool typing: input.activeFocus
     readonly property real d: IrisStyle.density
+    // Enter, and the arrow down out of the field.
+    signal accepted()
+    signal descended()
     function focusInput(): void { input.forceActiveFocus() }
+    function type(what: string): void { input.forceActiveFocus(); input.insert(input.length, what) }
     function clear(): void { root.text = ""; input.focus = false }
 
     implicitHeight: Math.round(36 * root.d)
@@ -45,6 +49,8 @@ Rectangle {
             clip: true
             text: root.text
             onTextChanged: root.text = text
+            onAccepted: root.accepted()
+            Keys.onDownPressed: root.descended()
             Keys.onEscapePressed: event => {
                 if (input.text.length === 0) { event.accepted = false; return }
                 root.clear()

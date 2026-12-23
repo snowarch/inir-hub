@@ -127,6 +127,8 @@ QtObject {
         ? Math.max(1, Math.round(Number(root.surround?.thickness ?? 10) * root.d)) : 0
     readonly property real cornerRadius: root.framed
         ? Math.max(0, Math.round(Number(root.surround?.radius ?? 22) * root.d)) : 0
+    // The outer corner of a framed desktop shown as a card, concentric with the one the frame draws inside.
+    readonly property real cardCorner: root.cornerRadius + root.band
 
     readonly property var edges: ["top", "bottom", "left", "right"]
     function opposite(edge: string): string {

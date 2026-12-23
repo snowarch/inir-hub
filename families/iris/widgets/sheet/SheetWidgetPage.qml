@@ -23,7 +23,6 @@ ColumnLayout {
             widget: page.widget
         }
         SheetLine {
-            number: 1
             label: Translation.tr("Scale")
             changed: page.controls.scaleValue !== 100
             rule: false
@@ -61,7 +60,6 @@ ColumnLayout {
             Layout.fillWidth: true
             sourceComponent: page.controls.optionRows
             onLoaded: {
-                item.firstNumber = 2
                 item.specs = Qt.binding(() => page.controls.widgetRows)
             }
         }

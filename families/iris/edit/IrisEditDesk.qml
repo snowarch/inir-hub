@@ -10,9 +10,9 @@ import qs.modules.iris.style
 import qs.modules.iris.field as Field
 import qs.modules.iris.state
 
-// Arranging the desktop on one output (1:1 with rin-shell's desk editor):
-// left stage carries the top wallpaper strip above the shrunk live desktop card;
-// right glass panel hosts the Widget Gallery / Inspector / Look / Presets in place.
+// Arranging the desktop on one output. The desktop itself is the subject, a card nearly as large as the screen; over it,
+// one line of keys (IrisEditDeck) that grows into the gallery or a shelf, and one card of controls beside what it
+// controls (IrisEditInspector). The chosen widget's ring and keys are drawn here, at true size.
 PanelWindow {
     id: root
 
@@ -22,57 +22,36 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell:iris-edit"
-    WlrLayershell.keyboardFocus: PolkitService.active || IrisState.menusUp > 0 ? WlrKeyboardFocus.None : bar.holdsKeyboard ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: PolkitService.active || IrisState.menusUp > 0 ? WlrKeyboardFocus.None : deck.holdsKeyboard ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     anchors { left: true; right: true; top: true; bottom: true }
 
     readonly property string outputName: root.screen?.name ?? ""
     readonly property var card: DesktopEditStage.cardFor(root.outputName, root.width, root.height)
-    readonly property bool leaving: !GlobalStates.widgetEditMode && !bar.shown
+    readonly property bool leaving: !GlobalStates.widgetEditMode && !deck.shown
     onLeavingChanged: if (root.leaving) Qt.callLater(root.gone)
 
+    // Everything while the gallery is open (a press outside it puts it away), else only what is drawn.
     mask: Region {
-        item: panelHit
+        item: deckHit
+        Region { item: startHit }
+        Region { item: endHit }
         Region { item: keysHit }
-        Region { item: wallHit }
+        Region { item: cardHit }
+        Region { item: veilHit }
     }
-    Item {
-        id: wallHit
-        x: wallStrip.hitRect.x
-        y: wallStrip.hitRect.y
-        width: wallStrip.hitRect.width
-        height: wallStrip.hitRect.height
+    component Hit: Item {
+        property rect at: Qt.rect(0, 0, 0, 0)
+        x: at.x
+        y: at.y
+        width: at.width
+        height: at.height
     }
-    Item {
-        id: keysHit
-        readonly property rect at: chosen.item?.keysRect ?? Qt.rect(0, 0, 0, 0)
-        x: keysHit.at.x
-        y: keysHit.at.y
-        width: keysHit.at.width
-        height: keysHit.at.height
-    }
-    Item {
-        id: panelHit
-        x: bar.hitRect.x
-        y: bar.hitRect.y
-        width: bar.hitRect.width
-        height: bar.hitRect.height
-    }
-
-    readonly property var fieldShapes: bar.fieldShapes
-    Field.IrisField {
-        id: field
-        anchors.fill: parent
-        framed: false
-        compositorAllowed: true
-        providesBackdrop: true
-        shapes: root.fieldShapes
-    }
-    Field.IrisBlurRegion {
-        window: root
-        shapes: root.fieldShapes.filter(shape => field.glassOf(shape) === 2 && !(shape.frost < 0.5))
-        windowWidth: root.width
-        windowHeight: root.height
-    }
+    Hit { id: deckHit; at: deck.bodies[0] ?? Qt.rect(0, 0, 0, 0) }
+    Hit { id: startHit; at: deck.bodies[1] ?? Qt.rect(0, 0, 0, 0) }
+    Hit { id: endHit; at: deck.bodies[2] ?? Qt.rect(0, 0, 0, 0) }
+    Hit { id: keysHit; at: chosen.item?.keysRect ?? Qt.rect(0, 0, 0, 0) }
+    Hit { id: cardHit; at: inspector.hitRect }
+    Hit { id: veilHit; at: deck.modal ? Qt.rect(0, 0, root.width, root.height) : Qt.rect(0, 0, 0, 0) }
 
     // The chosen widget's ring, name and keys, and the name of the one under the pointer, over the card at true size.
     component Outfit: Loader {
@@ -91,7 +70,7 @@ PanelWindow {
             height: outfit.height
             x: 0
             y: 0
-            room: Qt.rect(0, wallStrip.reserveTop, Math.max(200, root.width - bar.panelReserve), Math.max(200, root.height - wallStrip.reserveTop))
+            room: Qt.rect(0, 0, root.width, deck.floor)
         }
     }
     Outfit {
@@ -102,18 +81,58 @@ PanelWindow {
         entry: DesktopEditStage.chosen
     }
 
-    IrisEditWallpaperStrip {
-        id: wallStrip
+    // The gallery takes the light off the desktop, never off its own keys.
+    Rectangle {
         anchors.fill: parent
-        screenData: root.screen
-        panelReserve: bar.panelReserve
-        presentation: bar.presentation
+        color: IrisStyle.posterGround
+        opacity: 0.46 * deck.veil // iris-literal: the desktop still reads behind the gallery, and no longer competes
+        visible: opacity > 0.002
+        MouseArea {
+            anchors.fill: parent
+            enabled: deck.modal && !deck.carrying
+            onClicked: deck.page = ""
+            onWheel: wheel => wheel.accepted = true
+        }
     }
 
-    IrisWidgetBar {
-        id: bar
+    readonly property var fieldShapes: deck.fieldShapes.concat(inspector.fieldShapes)
+    Field.IrisField {
+        id: field
+        anchors.fill: parent
+        framed: false
+        compositorAllowed: true
+        providesBackdrop: true
+        shapes: root.fieldShapes
+    }
+    Field.IrisBlurRegion {
+        window: root
+        shapes: root.fieldShapes.filter(shape => field.glassOf(shape) === 2 && !(shape.frost < 0.5))
+        windowWidth: root.width
+        windowHeight: root.height
+    }
+
+    IrisEditDeck {
+        id: deck
         anchors.fill: parent
         screenData: root.screen
-        topReserve: wallStrip.reserveTop
+        ghostLayer: hand
+        sideReserve: inspector.reserve
+        sideStepBack: () => inspector.clearSearch()
+        onSideSearchAsked: inspector.focusSearch()
     }
+    IrisEditInspector {
+        id: inspector
+        anchors.fill: parent
+        outputName: root.outputName
+        present: deck.present
+        page: deck.sidePage
+        floor: deck.floor
+        subject: Qt.rect(chosen.x, chosen.y, chosen.width, chosen.height)
+        onClosed: {
+            if (inspector.inspected) deck.closeControls()
+            else deck.page = ""
+        }
+    }
+    // What is in the hand passes over everything.
+    Item { id: hand; anchors.fill: parent; z: 10 }
 }

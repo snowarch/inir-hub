@@ -207,7 +207,7 @@ Item {
         ? Qt.rect(root.keysRight - root.keysWidth, root.keysTop, root.keysWidth, root.keysHeight) : Qt.rect(0, 0, 0, 0)
     // One opaque capsule in Prism Settings' language (his 11-07): its name, the sizes as a segmented pill drawn as the
     // room each takes (one tap to the size wanted, never a cycle), then round keys; the one that opens its controls leads
-    // in solid white. Loose glass keys vanished on a dark wallpaper and went grey on a light one (his 10-30 capture).
+    // in the accent. Loose glass keys vanished on a dark wallpaper and went grey on a light one (his 10-30 capture).
     Item {
         id: keys
         readonly property real out: Math.max(0, Math.min(1, emerge.value))
@@ -287,7 +287,7 @@ Item {
                             Rectangle {
                                 anchors.fill: parent
                                 radius: height / 2
-                                color: sizeKey.chosen ? PrismTheme.solid : sizeArea.containsMouse ? PrismTheme.fillHover : "transparent"
+                                color: sizeKey.chosen ? IrisStyle.accent : sizeArea.containsMouse ? PrismTheme.fillHover : "transparent"
                                 Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
                             }
                             Grid {
@@ -302,7 +302,7 @@ Item {
                                         width: sizeKey.cell
                                         height: sizeKey.cell
                                         radius: PrismTheme.dp(1)
-                                        color: sizeKey.chosen ? PrismTheme.inkSolid : PrismTheme.ink
+                                        color: sizeKey.chosen ? IrisStyle.inkOnAccent : PrismTheme.ink
                                         opacity: taken ? 1 : 0.25
                                     }
                                 }
@@ -321,7 +321,7 @@ Item {
                     }
                 }
             }
-            // The plate, one tap from the widget: the same switch as its Look page and the shelf's "every background".
+            // The plate, one tap from the widget: the same switch as its Look page and the "every widget" Background.
             PrismRound {
                 visible: !root.locked && (root.widget?.plateOffered ?? false)
                 anchors.verticalCenter: parent.verticalCenter
@@ -360,7 +360,7 @@ Item {
                 implicitWidth: PrismTheme.dp(30)
                 glyphSize: PrismTheme.dp(16)
                 glyph: "tune"
-                solid: true
+                lit: true
                 Accessible.role: Accessible.Button
                 Accessible.name: Translation.tr("Edit")
                 onClicked: root.widget.openQuickControls("widget")

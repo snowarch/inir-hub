@@ -35,7 +35,7 @@ ColumnLayout {
         Rectangle {
             anchors.fill: parent
             radius: height / 2
-            color: choice.chosen ? PrismTheme.solid : choiceArea.pressed ? PrismTheme.fillPress : choiceArea.containsMouse ? PrismTheme.fillHover : PrismTheme.fill
+            color: choice.chosen ? PrismTheme.accent : choiceArea.pressed ? PrismTheme.fillPress : choiceArea.containsMouse ? PrismTheme.fillHover : PrismTheme.fill
             Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
         }
         Row {
@@ -50,13 +50,13 @@ ColumnLayout {
                 text: choice.glyph
                 filled: true
                 iconSize: PrismTheme.dp(16)
-                color: choice.chosen ? PrismTheme.inkSolid : PrismTheme.ink2
+                color: choice.chosen ? PrismTheme.inkAccent : PrismTheme.ink2
             }
             PrismText {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - PrismTheme.dp(24)
                 text: choice.label
-                color: choice.chosen ? PrismTheme.inkSolid : PrismTheme.ink
+                color: choice.chosen ? PrismTheme.inkAccent : PrismTheme.ink
                 font.pixelSize: PrismTheme.small
                 font.weight: Font.DemiBold
             }
@@ -91,13 +91,13 @@ ColumnLayout {
                         width: PrismTheme.dp(36)
                         height: PrismTheme.dp(30)
                         radius: PrismTheme.dp(10)
-                        color: zone.chosen ? PrismTheme.solid : zoneArea.pressed ? PrismTheme.fillPress : zoneArea.containsMouse ? PrismTheme.fillHover : PrismTheme.fill
+                        color: zone.chosen ? PrismTheme.accent : zoneArea.pressed ? PrismTheme.fillPress : zoneArea.containsMouse ? PrismTheme.fillHover : PrismTheme.fill
                         Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
                         PrismGlyph {
                             anchors.centerIn: parent
                             text: page.zoneGlyphs[zone.modelData] ?? "circle"
                             iconSize: PrismTheme.dp(16)
-                            color: zone.chosen ? PrismTheme.inkSolid : zoneArea.containsMouse ? PrismTheme.ink : PrismTheme.ink2
+                            color: zone.chosen ? PrismTheme.inkAccent : zoneArea.containsMouse ? PrismTheme.ink : PrismTheme.ink2
                         }
                         MouseArea { id: zoneArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: page.widget.placement.snapToZone(zone.modelData) }
                         Accessible.role: Accessible.RadioButton
@@ -144,7 +144,6 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 0
         SheetLine {
-            number: 1
             label: Translation.tr("Lock position")
             changed: page.widget.locked
             PrismSwitch {
@@ -153,21 +152,18 @@ ColumnLayout {
             }
         }
         SheetLine {
-            number: 2
             tappable: true
             glyph: "flip_to_front"
             label: Translation.tr("Bring to front")
             onTapped: page.widget._bringToFront()
         }
         SheetLine {
-            number: 3
             tappable: true
             glyph: "restart_alt"
             label: Translation.tr("Reset widget")
             onTapped: page.widget.resetToDefaults()
         }
         SheetLine {
-            number: 4
             tappable: true
             danger: true
             rule: false

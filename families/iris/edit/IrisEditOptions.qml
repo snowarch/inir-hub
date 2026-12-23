@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import qs
@@ -13,13 +14,14 @@ import qs.modules.iris.settings
 import qs.modules.iris.components
 
 // One option page of the edit panel (Look, Island, Dock, Style): the same rows as Settings, split into its sections. Each
-// section is a heading in the accent; only the open ones build their rows, so a page of thirty sections opens at once and
+// section is a heading; only the open ones build their rows, so a page of thirty sections opens at once and
 // reads as a list of names. A search finds a row in any section and opens the ones it is in.
 Item {
     id: root
 
     // { section, only, order } of the page on show.
     property var page: ({})
+    implicitHeight: column.implicitHeight
     readonly property real d: IrisStyle.density
     readonly property string section: String(root.page.section ?? "")
     readonly property bool only: Boolean(root.page.only)
@@ -96,6 +98,7 @@ Item {
     }
 
     ColumnLayout {
+        id: column
         anchors.fill: parent
         spacing: Math.round(10 * root.d)
 
@@ -109,10 +112,18 @@ Item {
             id: flick
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.preferredHeight: contentHeight
             clip: true
             contentWidth: width
             contentHeight: list.implicitHeight + Math.round(12 * root.d)
             boundsBehavior: Flickable.StopAtBounds
+            layer.enabled: edge.active
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: edge.mask
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1
+            }
 
             ColumnLayout {
                 id: list
@@ -174,7 +185,7 @@ Item {
                                     IrisText {
                                         Layout.fillWidth: true
                                         text: block.modelData.name.length > 0 ? Translation.tr(block.modelData.name) : Translation.tr("General")
-                                        color: block.open || block.hovered ? IrisStyle.accent : IrisStyle.text
+                                        color: IrisStyle.text
                                         font.pixelSize: IrisStyle.typeBody
                                         font.weight: IrisStyle.weight(Font.DemiBold)
                                         elide: Text.ElideRight
@@ -183,7 +194,7 @@ Item {
                                         visible: !root.searching
                                         text: "expand_more"
                                         iconSize: Math.round(18 * root.d)
-                                        color: block.open ? IrisStyle.accent : IrisStyle.textSecondary
+                                        color: IrisStyle.textSecondary
                                         rotation: block.open ? 180 : 0
                                         Behavior on rotation { NumberAnimation { duration: IrisStyle.duration(200); easing.type: IrisStyle.feedbackEasing } }
                                     }
@@ -230,5 +241,15 @@ Item {
                 }
             }
         }
+    }
+    IrisScrollEdge {
+        id: edge
+        x: flick.x
+        y: flick.y
+        width: flick.width
+        height: flick.height
+        flick: flick
+        blurs: false
+        reach: Math.round(32 * root.d)
     }
 }

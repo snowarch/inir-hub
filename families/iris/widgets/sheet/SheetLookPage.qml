@@ -12,7 +12,7 @@ import qs.modules.iris.prism.core
 import qs.modules.iris.prism.controls
 
 // The sheet's Look page: its design as small drawings of each (Prism among them), what stands behind it as samples
-// on the wallpaper itself, then the plate's corners and opacity and the look rows of its manifest as the numbered chart.
+// on the wallpaper itself, then the plate's corners and opacity and the look rows of its manifest as lines.
 ColumnLayout {
     id: page
     required property var controls
@@ -127,7 +127,6 @@ ColumnLayout {
         spacing: 0
         SheetLine {
             visible: page.controls.faced && page.plated
-            number: 1
             label: Translation.tr("Corners")
             changed: page.controls.cornerValue >= 0
             PrismSlider {
@@ -146,7 +145,6 @@ ColumnLayout {
         }
         SheetLine {
             visible: page.controls.faced && page.plated
-            number: 2
             label: Translation.tr("Surface opacity")
             rule: looks.active
             PrismSlider {
@@ -174,7 +172,6 @@ ColumnLayout {
             Layout.fillWidth: true
             sourceComponent: page.controls.optionRows
             onLoaded: {
-                item.firstNumber = Qt.binding(() => page.controls.faced && page.plated ? 3 : 1)
                 item.specs = Qt.binding(() => page.controls.lookRows)
             }
         }
