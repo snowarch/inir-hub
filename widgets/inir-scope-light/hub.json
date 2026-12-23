@@ -1,0 +1,18 @@
+{
+    "$schema": "../../schema/hub.schema.json",
+    "version": "1.0.0",
+    "summary": "Read-only network connections and systemd services",
+    "authors": [
+        "alexandermarquesm"
+    ],
+    "license": "MIT",
+    "tags": [
+        "network",
+        "system"
+    ],
+    "permissions": [
+        "process"
+    ],
+    "minInir": "2.33.0",
+    "preview": "preview.webp"
+}

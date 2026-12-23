@@ -1,0 +1,6 @@
+{
+    "id": "inir-scope-light",
+    "edit": "https://github.com/snowarch/inir-hub/edit/main/docs/inir-scope-light/",
+    "order": 100,
+    "groups": [{ "label": "Widgets", "pages": ["INIR-SCOPE-LIGHT"] }]
+}
