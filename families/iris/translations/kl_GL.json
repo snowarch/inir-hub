@@ -2604,5 +2604,12 @@
   "More wallpapers": "Tunuliaqutat allat",
   "Unassigned": "Atatinneqanngilaq",
   "Discard changes": "Allannguutit peerukkit",
-  "Keep editing": "Aaqqissuinermik nangitsigit"
+  "Keep editing": "Aaqqissuinermik nangitsigit",
+  "Colour from the song": "Colour from the song",
+  "Colour from the accent": "Colour from the accent",
+  "Colour from the wallpaper": "Colour from the wallpaper",
+  "Change where the colour comes from": "Change where the colour comes from",
+  "Colour while editing": "Colour while editing",
+  "What the page around the desktop takes its colour from.": "What the page around the desktop takes its colour from.",
+  "Song": "Song"
 }

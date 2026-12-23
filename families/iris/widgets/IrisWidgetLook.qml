@@ -78,6 +78,7 @@ WidgetLook {
     // every other one (his 11-07: the clock and the day stood bare under Prism).
     function plateByDefault(widget: var): bool { return (!widget.bare || Boolean(widget.familyFaced)) && look.sharedMaterial !== "clear" }
     function material(widget: var): string {
+        if (widget?.posing) return "solid"
         if (widget && !widget.showBackground) return "clear"
         const own = String(widget?._readConfigKey("iris.material") ?? "auto")
         return look.materials.includes(own) ? own : look.materials.includes(look.sharedMaterial) ? look.sharedMaterial : "glass"
@@ -141,7 +142,7 @@ WidgetLook {
     }
 
     function plated(widget: var): bool {
-        return widget.familyFaced ? look.material(widget) !== "clear"
+        return widget.posing ? false : widget.familyFaced ? look.material(widget) !== "clear"
             : widget.widgetHasSurface && (widget.backgroundOpacity > 0 || widget.effectiveBlur)
     }
     function readsRegion(widget: var): bool {

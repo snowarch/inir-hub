@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import qs
 import qs.services
@@ -36,22 +35,7 @@ ListView {
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     model: ScriptModel { values: DesktopPresets.presets.concat(DesktopPresets.factory); objectProp: "id" }
-    layer.enabled: edge.active
-    layer.effect: MultiEffect {
-        maskEnabled: true
-        maskSource: edge.mask
-        maskThresholdMin: 0.5
-        maskSpreadAtMin: 1
-    }
-    IrisScrollEdge {
-        id: edge
-        parent: root
-        anchors.fill: parent
-        flick: root
-        horizontal: true
-        blurs: false
-        reach: Math.round(48 * root.d)
-    }
+    IrisEditShore { parent: root; flick: root }
     WheelHandler {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: event => {
@@ -74,8 +58,8 @@ ListView {
             id: save
             width: root.cardWidth
             height: root.height - root.head
-            colBackground: IrisStyle.fill
-            colBackgroundHover: IrisStyle.fillHover
+            colBackground: IrisTone.key
+            colBackgroundHover: IrisTone.hover
             buttonRadius: IrisStyle.radiusTile
             buttonRadiusPressed: IrisStyle.radiusTile
             Accessible.name: Translation.tr("Save this desktop")
@@ -87,7 +71,7 @@ ListView {
                 anchors.centerIn: parent
                 text: "add"
                 iconSize: Math.round(32 * root.d)
-                color: IrisStyle.accent
+                color: IrisTone.ink
             }
         }
         IrisText {
@@ -98,6 +82,7 @@ ListView {
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
             text: Translation.tr("Save this desktop")
+            color: IrisTone.ink
             font.pixelSize: IrisStyle.typeLabel
             font.weight: IrisStyle.weight(Font.DemiBold)
         }
@@ -110,6 +95,8 @@ ListView {
         width: root.cardWidth
         height: root.height
         captioned: true
+        ink: IrisTone.ink
+        mark: IrisTone.ink
         title: preset.modelData.name
         chosen: root.worn === preset.modelData.id
         restGlyph: preset.chosen ? "check" : ""
@@ -153,7 +140,12 @@ ListView {
                 y: Math.round(place.modelData.y * preset.artHeight)
                 width: shot.painted ? Math.max(4, Math.round(shot.implicitWidth * place.k)) : Math.round(preset.artWidth * 0.12 * place.share)
                 height: shot.painted ? Math.max(4, Math.round(shot.implicitHeight * place.k)) : Math.round(preset.artHeight * 0.16 * place.share)
-                // Its own picture at the scale of the desktop; a plate while it has none.
+                // Its own picture at the scale of the desktop, on the plate every widget of the page stands on.
+                Rectangle {
+                    anchors.fill: parent
+                    radius: Math.round(4 * root.d) // iris-literal: a widget in miniature, at the preview's scale
+                    color: IrisTone.card
+                }
                 Image {
                     id: shot
                     anchors.fill: parent
@@ -171,14 +163,7 @@ ListView {
                         else if (shot.status === Image.Null || shot.status === Image.Error) shot.painted = false
                     }
                 }
-                Rectangle {
-                    anchors.fill: parent
-                    visible: !shot.painted
-                    radius: Math.round(3 * root.d) // iris-literal: a widget in miniature, at the preview's scale
-                    color: IrisStyle.fill
-                    border.width: 1
-                    border.color: IrisStyle.hairline
-                }
+
             }
         }
     }

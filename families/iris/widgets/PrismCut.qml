@@ -5,7 +5,7 @@ import qs.modules.common
 // cut picked for every widget reaches each of them (his 11-20: the music widget kept its folder while the rest
 // changed). The widget's own cut (`iris.prism`), else the cut every widget wears (`iris.widgets.prism`). A lens stays a
 // slab, and so does a widget with its background off (no glass to cut: a lit sheet's ink would stand on the wallpaper);
-// beam is a slab already. "taskello" is the board's name from before it was one.
+// so does one whose content is drawn alone for a gallery; beam is a slab already. "taskello" is the board's name from before it was one.
 QtObject {
     id: cut
     required property var face
@@ -28,7 +28,7 @@ QtObject {
         const name = picked === "taskello" ? "board" : picked
         return cut.forms.includes(name) ? name : "quiet"
     }
-    readonly property string form: (cut.face.clear || cut.lens) && cut.chosen !== "beam" ? "quiet" : cut.chosen
+    readonly property string form: (cut.face.clear || cut.lens || (cut.face.widget?.posing ?? false)) && cut.chosen !== "beam" ? "quiet" : cut.chosen
     readonly property bool folded: cut.form === "folder"
 
     // A stack's sheets (PrismBody: rects [left, right, bottom, corners], steps [left height, right height, middle,

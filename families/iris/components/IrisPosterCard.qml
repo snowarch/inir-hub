@@ -32,7 +32,9 @@ MouseArea {
     readonly property real pad: card.captioned ? Math.round(2 * card.d) : Math.round(10 * card.d)
     readonly property real head: Math.round(34 * card.d)
     readonly property real nameY: card.captioned ? card.height - card.head : 0
-    readonly property color ink: card.captioned ? IrisStyle.text : shade.words
+    // Its words' ink, and its mark's where it is the chosen one: the page's own on a page with colours of its own.
+    property color ink: card.captioned ? IrisStyle.text : shade.words
+    property color mark: card.captioned ? IrisStyle.accent : IrisStyle.accentOnMedia
     readonly property real artWidth: card.width
     readonly property real artHeight: card.height - card.head
 
@@ -112,7 +114,7 @@ MouseArea {
         visible: card.restGlyph.length > 0 && !keys.visible && !card.naming
         text: card.restGlyph
         iconSize: Math.round(17 * card.d)
-        color: !card.chosen ? card.ink : card.captioned ? IrisStyle.accent : IrisStyle.accentOnMedia
+        color: card.chosen ? card.mark : card.ink
     }
     Row {
         id: keys

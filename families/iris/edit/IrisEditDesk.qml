@@ -7,13 +7,12 @@ import qs
 import qs.services
 import qs.modules.common
 import qs.modules.iris.style
-import qs.modules.iris.field as Field
 import qs.modules.iris.state
 
-// Arranging the desktop on one output, as an album's page: the desktop is the cover, on a ground of its own colour
-// (IrisEditStage); under it float the keys, and a low row of widgets, wallpapers or saved desktops when one is asked for
-// (IrisEditDeck); and one page of controls stands beside what it controls (IrisEditInspector). The chosen widget's ring
-// and its two keys are drawn here, at true size.
+// Arranging the desktop on one output, as an album's page: the desktop is the cover, on a ground of one muted colour
+// (IrisEditStage, IrisTone); under it are the keys, and a low row of widgets, wallpapers or saved desktops when one is
+// asked for (IrisEditDeck); one page of controls opens at the right (IrisEditInspector). The chosen widget's ring and its
+// two keys are drawn here, at true size.
 PanelWindow {
     id: root
 
@@ -78,7 +77,7 @@ PanelWindow {
             height: outfit.height
             x: 0
             y: 0
-            room: Qt.rect(0, 0, root.width, deck.floor)
+            room: Qt.rect(0, 0, root.width - (inspector.shown ? inspector.body.width : 0), deck.floor)
         }
     }
     Outfit {
@@ -89,7 +88,6 @@ PanelWindow {
         entry: DesktopEditStage.chosen
     }
 
-    readonly property var fieldShapes: deck.fieldShapes.concat(inspector.fieldShapes)
     // With the desktop left at full size (Settings › Widgets) nothing lays a ground under the keys and the row: they
     // bring their own, melting up into the wallpaper.
     Rectangle {
@@ -101,24 +99,9 @@ PanelWindow {
         y: parent.height - height
         opacity: deck.grow
         gradient: Gradient {
-            GradientStop { position: 0; color: Qt.alpha(IrisStyle.pageGround, 0) }
-            GradientStop { position: Math.min(1, ground.melt / Math.max(1, ground.height)); color: IrisStyle.pageGround }
+            GradientStop { position: 0; color: Qt.alpha(IrisTone.ground, 0) }
+            GradientStop { position: Math.min(1, ground.melt / Math.max(1, ground.height)); color: IrisTone.ground }
         }
-    }
-    Field.IrisField {
-        id: field
-        anchors.fill: parent
-        framed: false
-        compositorAllowed: true
-        providesBackdrop: true
-        shapes: root.fieldShapes
-        tint: IrisStyle.pageGlass
-    }
-    Field.IrisBlurRegion {
-        window: root
-        shapes: root.fieldShapes.filter(shape => field.glassOf(shape) === 2 && !(shape.frost < 0.5))
-        windowWidth: root.width
-        windowHeight: root.height
     }
 
     IrisEditDeck {
@@ -127,6 +110,7 @@ PanelWindow {
         screenData: root.screen
         ghostLayer: hand
         sideReserve: inspector.reserve
+        sideWanted: inspector.wanted
         sideStepBack: () => inspector.clearSearch()
         onSideSearchAsked: inspector.focusSearch()
     }
@@ -138,7 +122,6 @@ PanelWindow {
         page: deck.sidePage
         floor: deck.floor
         pictureOf: deck.pictureOf
-        subject: Qt.rect(chosen.x, chosen.y, chosen.width, chosen.height)
         onClosed: {
             if (inspector.inspected) deck.closeControls()
             else deck.page = ""

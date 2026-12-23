@@ -100,10 +100,12 @@ ColumnLayout {
             Layout.fillWidth: true
             spacing: 0
 
-            IrisHairline {
+            Rectangle {
                 Layout.fillWidth: true
                 Layout.leftMargin: Math.round(36 * root.d)
+                implicitHeight: 1
                 visible: block.index > 0
+                color: IrisTone.line
             }
             Item {
                 Layout.fillWidth: true
@@ -115,9 +117,9 @@ ColumnLayout {
                     anchors.topMargin: Math.round(2 * root.d)
                     anchors.bottomMargin: Math.round(2 * root.d)
                     radius: IrisStyle.radiusRow
-                    color: headArea.containsMouse ? IrisStyle.fillQuiet : "transparent"
+                    color: headArea.containsMouse ? IrisTone.key : Qt.alpha(IrisTone.key, 0)
                     border.width: headArea.activeFocus ? 2 : 0
-                    border.color: IrisStyle.accent
+                    border.color: IrisTone.ink
                     Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
                 }
                 MouseArea {
@@ -144,10 +146,11 @@ ColumnLayout {
                             : IrisOptions.groupGlyphs[block.modelData.name] ?? "tune"
                         fill: 1
                         iconSize: Math.round(20 * root.d)
-                        color: block.open ? IrisStyle.accent : IrisStyle.textSecondary
+                        color: block.open ? IrisTone.ink : IrisTone.ink2
                     }
                     IrisText {
                         Layout.fillWidth: true
+                        color: IrisTone.ink
                         text: block.modelData.name.length > 0 ? Translation.tr(block.modelData.name) : Translation.tr("General")
                         font.pixelSize: IrisStyle.typeHeadline
                         font.weight: IrisStyle.weight(Font.DemiBold)
@@ -157,7 +160,7 @@ ColumnLayout {
                         visible: !root.searching
                         text: "expand_more"
                         iconSize: Math.round(20 * root.d)
-                        color: IrisStyle.textSecondary
+                        color: IrisTone.ink2
                         rotation: block.open ? 180 : 0
                         Behavior on rotation { NumberAnimation { duration: IrisStyle.duration(200); easing.type: IrisStyle.feedbackEasing } }
                     }
@@ -196,7 +199,7 @@ ColumnLayout {
         visible: root.searching && root.shownGroups.length === 0
         horizontalAlignment: Text.AlignHCenter
         text: Translation.tr("Nothing matches")
-        color: IrisStyle.textSecondary
+        color: IrisTone.ink2
         font.pixelSize: IrisStyle.typeBody
     }
 }

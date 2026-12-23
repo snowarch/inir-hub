@@ -2604,5 +2604,12 @@
   "More wallpapers": "עוד רקעים",
   "Unassigned": "לא הוקצה",
   "Discard changes": "ביטול השינויים",
-  "Keep editing": "המשך עריכה"
+  "Keep editing": "המשך עריכה",
+  "Colour from the song": "צבע מהשיר",
+  "Colour from the accent": "צבע מההדגשה",
+  "Colour from the wallpaper": "צבע מהרקע",
+  "Change where the colour comes from": "שינוי מקור הצבע",
+  "Colour while editing": "צבע בזמן עריכה",
+  "What the page around the desktop takes its colour from.": "מהיכן העמוד סביב שולחן העבודה לוקח את צבעו.",
+  "Song": "שיר"
 }

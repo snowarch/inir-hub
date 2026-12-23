@@ -2604,5 +2604,12 @@
   "More wallpapers": "更多壁纸",
   "Unassigned": "未分配",
   "Discard changes": "放弃更改",
-  "Keep editing": "继续编辑"
+  "Keep editing": "继续编辑",
+  "Colour from the song": "颜色取自歌曲",
+  "Colour from the accent": "颜色取自强调色",
+  "Colour from the wallpaper": "颜色取自壁纸",
+  "Change where the colour comes from": "更改颜色来源",
+  "Colour while editing": "编辑时的颜色",
+  "What the page around the desktop takes its colour from.": "桌面周围页面的颜色来源。",
+  "Song": "歌曲"
 }

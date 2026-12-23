@@ -1,19 +1,17 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Shapes
 import qs.modules.common.functions
-import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs
 import qs.services
 import qs.modules.iris.components
 import qs.modules.iris.frame
 
-// Where the desktop rests while it is arranged: a page in the wallpaper's own colour, as an album's page takes its
-// cover's. Over the top the wallpaper itself, soft, melting down into that ground; the live desktop stands on it as the
-// cover, and the ground is plain where the keys and the gallery are. `over`: the card's edge. `inside`: accent rims on
+// Where the desktop rests while it is arranged: an album's page in one muted colour (IrisTone). The song's cover or the
+// wallpaper lies over the top and melts down into the page, more blurred the further down it is; the live desktop stands
+// on it, and the page is plain where the keys and the gallery are. `over`: the card's edge. `inside`: accent rims on
 // the bodies a carried widget snaps to.
 Item {
     id: root
@@ -35,7 +33,7 @@ Item {
     readonly property real cardH: root.height * root.card.s
     // The frame lies on the card's edge: its outer corner is concentric with the one the frame draws inside.
     readonly property real cornerSize: Math.round((IrisFrame.framed ? IrisFrame.cardCorner * root.card.s : IrisStyle.radiusPanel) * root.p)
-    readonly property color ground: IrisStyle.pageGround
+    readonly property color ground: IrisTone.ground
 
     // The ground is there from the first frame; the picture over it arrives when it is decoded.
     Rectangle {
@@ -53,46 +51,28 @@ Item {
             anchors.fill: parent
             opacity: Math.min(1, root.p * 1.6)
 
-            // A pick in the wallpaper row fades the stage to the new still; the old one stays until it is decoded (set in
-            // place, the still emptied while it decoded and the stage flashed its bare scrim at every pick). Blurred as its
-            // own layer: a MultiEffect fed a hidden crossfader kept an empty texture once the slots swapped.
-            WallpaperCrossfader {
-                id: stageStill
-                anchors.fill: parent
-                visible: stageStill.ready
-                source: root.still
-                sourceSize: Qt.size(Math.max(160, Math.round(root.width / 4)), Math.max(90, Math.round(root.height / 4)))
-                fillMode: Image.PreserveAspectCrop
-                enableTransitions: true
-                transitionType: "crossfade"
-                transitionBaseDuration: 320
-                layer.enabled: true
-                layer.effect: MultiEffect {
-                    blurEnabled: true
-                    blur: 1
-                    blurMax: 64
-                    autoPaddingEnabled: false
-                }
-            }
-            // The picture melts down into the ground: whole colour under the bars, whatever the wallpaper is there.
-            Rectangle {
-                anchors.fill: parent
-                gradient: Gradient {
-                    GradientStop { position: 0; color: ColorUtils.applyAlpha(root.ground, IrisStyle.light ? 0.3 : 0.36) } // iris-literal: how the picture melts into the ground
-                    GradientStop { position: 0.34; color: ColorUtils.applyAlpha(root.ground, 0.62) } // iris-literal: the melt
-                    GradientStop { position: 0.62; color: ColorUtils.applyAlpha(root.ground, 0.94) } // iris-literal: the melt
-                    GradientStop { position: 0.74; color: root.ground }
-                }
+            // As tall as the desktop at rest, so a row opening under it only covers the melt and never moves it.
+            IrisMelt {
+                width: parent.width
+                height: Math.round(root.height * 0.86)
+                art: IrisTone.art.length > 0 ? IrisTone.art : root.still
+                grain: 0.34 // iris-literal: never seen sharp here
+                least: 54 * root.d
+                most: 150 * root.d
+                from: 0
+                to: 0.84
+                mute: IrisStyle.light ? 0.72 : 0.42 // iris-literal: wider than a cover, so nearer the page's hue
+                wash: IrisStyle.light ? 0.48 : 0.26 // iris-literal: the page's own colour over the whole picture
             }
             IrisBodyShadow {
                 x: root.cardX
-                y: root.cardY + 14 * root.d * root.p
+                y: root.cardY + 16 * root.d * root.p
                 width: root.cardW
                 height: root.cardH
                 radius: root.cornerSize
-                blur: 56 * root.d
-                spread: -10 * root.d
-                color: ColorUtils.applyAlpha(IrisStyle.shadow, IrisStyle.shadow.a * root.p)
+                blur: 60 * root.d
+                spread: -8 * root.d
+                color: ColorUtils.applyAlpha(IrisTone.shadow, Math.min(0.9, IrisTone.shadow.a * 1.8) * root.p) // iris-literal: the cover's own lift
             }
         }
     }
@@ -121,7 +101,8 @@ Item {
         radius: root.cornerSize
         color: "transparent"
         border.width: 1
-        border.color: ColorUtils.applyAlpha(IrisStyle.text, (IrisStyle.light ? 0.14 : 0.16) * root.p)
+        border.color: IrisTone.line
+        opacity: root.p
     }
 
     // inside (shrunk with the desktop, desktop px): accent rims on the bar, island or dock a carried widget lines up with.

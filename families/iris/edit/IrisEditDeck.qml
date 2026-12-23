@@ -25,6 +25,7 @@ Item {
     property Item ghostLayer: root
     // Room the side card takes from the desktop while an option page is open.
     property real sideReserve: 0
+    property bool sideWanted: false
 
     readonly property real d: IrisStyle.density
     readonly property string outputName: root.screenData?.name ?? ""
@@ -202,7 +203,7 @@ Item {
     readonly property real shelfHeight: root.bodyPage === "widgets" ? root.galleryHeight : root.stripHeight
     IrisSpring { id: heightSpring; surface: "panels"; intent: "auto"; epsilon: 0.2; minimum: 0; animate: root.shown
         to: root.grown ? root.shelfHeight : 0 }
-    IrisSpring { id: sideSpring; surface: "panels"; intent: "auto"; minimum: 0; to: root.form === "side" ? 1 : 0 }
+    IrisSpring { id: sideSpring; surface: "panels"; intent: "auto"; minimum: 0; to: root.sideWanted ? 1 : 0 }
     readonly property real opened: Math.max(0, Math.min(1, heightSpring.value / Math.max(1, root.shelfHeight)))
     // Where the open row stands, from edge to edge of the screen, between the desktop and the line.
     readonly property rect body: {
@@ -212,14 +213,11 @@ Item {
     // The plain ground's height, from the screen's foot to the row's top.
     readonly property real groundHeight: Math.round(root.height - root.lineY + root.body.height)
     readonly property var bodies: root.shown ? line.bodies.map(at => Qt.rect(at.x, root.lineY + at.y, at.width, at.height)) : []
-    readonly property var fieldShapes: root.shown ? line.glassBodies.map((at, i) => ({
-        x: at.x, y: root.lineY + at.y, width: at.width, height: at.height, radius: IrisStyle.capsule(at.height),
-        fuse: 0, paints: true, id: "editdeck" + i, joins: "", frost: Math.min(1, root.presentation * 1.4),
-        glass: "none" // They stand on the page's plain ground, and are its own material.
-    })) : []
 
-    readonly property var stageNow: [root.outputName, Math.max(0, Math.min(1.15, root.presentation)), 0,
-        root.lineHeight + root.edge + Math.round(heightSpring.value), Math.round(sideSpring.value * root.sideReserve)]
+    // Page left over and under the desktop, so it stands on it as a cover does.
+    readonly property real air: Math.round(14 * root.d)
+    readonly property var stageNow: [root.outputName, Math.max(0, Math.min(1.15, root.presentation)), root.air,
+        root.air + root.lineHeight + root.edge + Math.round(heightSpring.value), Math.round(sideSpring.value * root.sideReserve)]
     // A widget let go over the open gallery comes off the desktop.
     readonly property rect bin: root.gallery ? root.body : Qt.rect(0, 0, 0, 0)
     onBinChanged: DesktopEditStage.setBin(root.outputName, root.bin)
@@ -350,10 +348,13 @@ Item {
     onShownChanged: tilesLater.restart()
     onHomeRectChanged: tilesLater.restart()
 
-    // Every widget's picture: its own while it is out, its last look on disk, or one made once off screen.
-    readonly property var pictureOf: key => key.length > 0 ? pictures.url(key) : ""
+    // The gallery's picture of every widget: its content alone, made once off screen. The chosen one shows itself as it is.
+    readonly property var posedOf: key => key.length > 0 ? pictures.url(key) : ""
+    readonly property var pictureOf: key => DesktopEditStage.pictures[key]?.url ?? root.posedOf(key)
+    Binding { target: DesktopEditStage; property: "chosenPictured"; value: true }
     WidgetPortraits {
         id: pictures
+        posed: true
         keys: root.allEntries.map(entry => entry.key)
         outputName: root.outputName
         screenWidth: root.width
@@ -367,7 +368,7 @@ Item {
         durationFor: value => IrisStyle.duration(value)
         morphCurve: IrisStyle.morphCurve
         feedbackEasing: IrisStyle.feedbackEasing
-        plate: IrisStyle.pageGlass
+        plate: IrisTone.card
         line: IrisStyle.hairlineStrong
         overShelf: at => at.y >= Math.min(root.body.y, root.lineY)
         onLanded: tile => root.choose(tile.key, false)
@@ -440,7 +441,7 @@ Item {
             outputName: root.outputName
             screenWidth: root.width
             screenHeight: root.height
-            pictureOf: root.pictureOf
+            pictureOf: root.posedOf
         }
     }
 

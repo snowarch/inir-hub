@@ -108,7 +108,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: height / 2
-            color: IrisStyle.pageGlass
+            color: IrisTone.glass
         }
         Row {
             id: tagRow
@@ -119,12 +119,12 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "lock"
                 iconSize: Math.round(12 * root.d)
-                color: IrisStyle.textSecondary
+                color: IrisTone.ink2
             }
             StyledText {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.name
-                color: IrisStyle.text
+                color: IrisTone.ink
                 font.family: root.ink ? IrisStyle.fontLabel : IrisStyle.fontMain
                 font.pixelSize: root.ink ? Math.round(10 * root.d) : IrisStyle.typeFootnote
                 font.weight: root.ink ? IrisStyle.weight(Font.Medium) : IrisStyle.weight(Font.DemiBold)
@@ -135,7 +135,7 @@ Item {
                 visible: root.sizeName.length > 0 && !root.selected
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.sizeName
-                color: IrisStyle.textSecondary
+                color: IrisTone.ink2
                 font.family: root.ink ? IrisStyle.fontLabel : IrisStyle.fontMain
                 font.pixelSize: root.ink ? Math.round(10 * root.d) : IrisStyle.typeFootnote
                 font.weight: IrisStyle.weight(Font.Medium)
@@ -184,20 +184,20 @@ Item {
             anchors.topMargin: Math.round(2 * root.d)
             radius: width / 2
             blur: Math.round(10 * root.d)
-            color: IrisStyle.shadow
+            color: IrisTone.shadow
         }
         Rectangle {
             id: face
             anchors.fill: parent
             radius: width / 2
-            color: key.danger && area.containsMouse ? IrisStyle.danger : area.containsMouse ? IrisStyle.surfaceHighestOpaque : IrisStyle.pageGlass
+            color: key.danger && area.containsMouse ? IrisStyle.danger : area.containsMouse ? IrisTone.hover : IrisTone.glass
             Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
             MaterialSymbol {
                 anchors.centerIn: parent
                 text: key.glyph
                 iconSize: Math.round(19 * root.d)
                 font.weight: Font.Bold
-                color: key.danger && area.containsMouse ? IrisStyle.inkOnDanger : IrisStyle.text
+                color: key.danger && area.containsMouse ? IrisStyle.inkOnDanger : IrisTone.ink
             }
         }
         MouseArea {

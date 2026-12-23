@@ -2604,5 +2604,12 @@
   "More wallpapers": "Weitere Hintergründe",
   "Unassigned": "Nicht belegt",
   "Discard changes": "Änderungen verwerfen",
-  "Keep editing": "Weiter bearbeiten"
+  "Keep editing": "Weiter bearbeiten",
+  "Colour from the song": "Farbe aus dem Song",
+  "Colour from the accent": "Farbe aus dem Akzent",
+  "Colour from the wallpaper": "Farbe aus dem Hintergrundbild",
+  "Change where the colour comes from": "Ändern, woher die Farbe kommt",
+  "Colour while editing": "Farbe beim Bearbeiten",
+  "What the page around the desktop takes its colour from.": "Woher die Seite um den Schreibtisch ihre Farbe nimmt.",
+  "Song": "Song"
 }

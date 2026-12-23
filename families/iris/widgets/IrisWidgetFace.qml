@@ -239,7 +239,7 @@ Item {
     // In a stack the plate stays and the pages' contents slide over it (DesktopWidgetStacks).
     readonly property bool stacked: root.widget.stacked
     readonly property real slide: root.widget.stackPos
-    readonly property bool plated: !root.stacked || root.widget.stackShown
+    readonly property bool plated: !(root.widget.posing ?? false) && (!root.stacked || root.widget.stackShown)
 
     function dp(value: real): real { return Math.round(value * root.k) }
     function px(value: real): real { return Math.round(value * root.t) }

@@ -2604,5 +2604,12 @@
   "More wallpapers": "Plus de fonds d’écran",
   "Unassigned": "Non attribué",
   "Discard changes": "Abandonner les modifications",
-  "Keep editing": "Continuer la modification"
+  "Keep editing": "Continuer la modification",
+  "Colour from the song": "Couleur du morceau",
+  "Colour from the accent": "Couleur d’accentuation",
+  "Colour from the wallpaper": "Couleur du fond d’écran",
+  "Change where the colour comes from": "Changer l’origine de la couleur",
+  "Colour while editing": "Couleur pendant l’édition",
+  "What the page around the desktop takes its colour from.": "D’où la page autour du bureau tire sa couleur.",
+  "Song": "Morceau"
 }

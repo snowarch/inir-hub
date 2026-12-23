@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import qs.services
@@ -162,55 +161,6 @@ FocusScope {
         root.reveal(to)
     }
 
-    // A small key of the head: a word, a glyph where there is one, a count where it counts.
-    component HeadKey: IrisButton {
-        id: key
-        property string glyph: ""
-        property string label: ""
-        property int count: -1
-        property bool wordless: false
-        implicitHeight: head.height
-        implicitWidth: keyRow.implicitWidth + Math.round(24 * root.d)
-        buttonRadius: IrisStyle.capsule(height)
-        buttonRadiusPressed: buttonRadius
-        quiet: true
-        Accessible.name: key.label
-        Row {
-            id: keyRow
-            anchors.centerIn: parent
-            spacing: Math.round(8 * root.d)
-            MaterialSymbol {
-                visible: key.glyph.length > 0
-                anchors.verticalCenter: parent.verticalCenter
-                text: key.glyph
-                fill: key.selected ? 1 : 0
-                iconSize: Math.round(17 * root.d)
-                color: key.foreground
-            }
-            IrisText {
-                visible: !key.wordless
-                anchors.verticalCenter: parent.verticalCenter
-                text: key.label
-                color: key.foreground
-                font.pixelSize: IrisStyle.typeLabel
-                font.weight: IrisStyle.weight(key.selected ? Font.DemiBold : Font.Medium)
-            }
-            IrisText {
-                visible: key.count >= 0
-                anchors.verticalCenter: parent.verticalCenter
-                text: key.count
-                color: key.selected ? key.foreground : IrisStyle.textSecondary
-                font.family: IrisStyle.fontNumbers
-                font.pixelSize: IrisStyle.typeMeta
-            }
-        }
-        Loader {
-            anchors.fill: parent
-            active: key.wordless
-            sourceComponent: StyledToolTip { text: key.label; position: "top"; extraVisibleCondition: key.buttonHovered }
-        }
-    }
-
     // An aisle's name as a heading that is also the way to it: the one at the row's head in full ink.
     component Aisle: IrisButton {
         id: aisle
@@ -227,12 +177,17 @@ FocusScope {
         IrisText {
             id: aisleName
             anchors.centerIn: parent
-            color: aisle.selected ? IrisStyle.text : aisle.buttonHovered ? IrisStyle.textSecondary : IrisStyle.textTertiary
+            color: aisle.selected ? IrisTone.ink : aisle.buttonHovered ? IrisTone.ink2 : IrisTone.ink3
             Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
             font.family: IrisStyle.fontTitle
             font.pixelSize: IrisStyle.typeTitle
             font.weight: IrisStyle.weight(Font.Bold)
         }
+    }
+
+    component HeadKey: IrisEditKey {
+        implicitHeight: head.height
+        glyphSize: Math.round(17 * root.d)
     }
 
     RowLayout {
@@ -260,15 +215,15 @@ FocusScope {
         // Clearing asks once, in the same place.
         HeadKey {
             visible: root.onlyOut && root.confirmingClear
-            label: Translation.tr("Cancel")
+            plain: true
+            words: Translation.tr("Cancel")
             onClicked: root.confirmingClear = false
         }
         HeadKey {
             visible: root.onlyOut && root.enabledCount > 0
-            label: Translation.tr("Clear")
+            words: Translation.tr("Clear")
             danger: true
-            quiet: !root.confirmingClear
-            emphasized: root.confirmingClear
+            plain: !root.confirmingClear
             onClicked: {
                 if (!root.confirmingClear) { root.confirmingClear = true; return }
                 root.confirmingClear = false
@@ -276,15 +231,13 @@ FocusScope {
             }
         }
         HeadKey {
+            readonly property string label: Translation.tr("On the desktop")
             glyph: "desktop_windows"
-            label: Translation.tr("On the desktop")
-            count: root.enabledCount
-            wordless: head.tight
-            selected: root.onlyOut && !root.finding
-            colBackground: IrisStyle.fillQuiet
-            colBackgroundHover: IrisStyle.fill
+            words: head.tight ? "" : label + "  " + root.enabledCount
+            lit: root.onlyOut && !root.finding
+            Accessible.name: label
             Accessible.checkable: true
-            Accessible.checked: selected
+            Accessible.checked: lit
             onClicked: {
                 const on = root.onlyOut && !root.finding
                 root.searchLeft()
@@ -314,13 +267,6 @@ FocusScope {
         onContentWidthChanged: if (view.contentX > root.end) view.contentX = root.end
         onMovementStarted: { slide.stop(); root.led = false }
         onMovementEnded: root.settled()
-        layer.enabled: edge.active
-        layer.effect: MultiEffect {
-            maskEnabled: true
-            maskSource: edge.mask
-            maskThresholdMin: 0.5
-            maskSpreadAtMin: 1
-        }
         WheelHandler {
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             onWheel: event => {
@@ -354,14 +300,14 @@ FocusScope {
                     required property int index
                     readonly property Item run: tileRow
                     // Aisles stand apart by a longer rest.
-                    readonly property real lead: section.index > 0 ? Math.round(40 * root.d) : 0
+                    readonly property real lead: section.index > 0 ? Math.round(30 * root.d) : 0
                     width: section.lead + tileRow.width
                     height: row.height
                     Row {
                         id: tileRow
                         x: section.lead
                         height: parent.height
-                        spacing: Math.round(16 * root.d)
+                        spacing: Math.round(12 * root.d)
                         Repeater {
                             model: ScriptModel { objectProp: "key"; values: section.modelData.entries }
                             delegate: IrisGalleryTile {
@@ -369,9 +315,6 @@ FocusScope {
                                 required property int index
                                 height: tileRow.height
                                 pictureUrl: root.portraits?.url(tile.key) ?? ""
-                                bare: root.portraits?.bare[tile.key] ?? false
-                                pale: root.portraits?.pale[tile.key] ?? !IrisStyle.light
-                                live: DesktopEditStage.pictures[tile.key] ?? null
                                 on: root.enabledOf(tile.key)
                                 marked: root.finding && root.searching && tile.index === 0
                                 spoken: !root.whole
@@ -389,13 +332,11 @@ FocusScope {
             }
         }
     }
-    IrisScrollEdge {
-        id: edge
+    IrisEditShore {
         anchors.fill: view
         flick: view
-        horizontal: true
-        blurs: false
-        reach: Math.round(48 * root.d)
+        headReach: view.lead
+        visible: !root.receiving
     }
     IrisText {
         anchors.centerIn: view
@@ -403,7 +344,7 @@ FocusScope {
         width: Math.min(implicitWidth, view.width)
         elide: Text.ElideRight
         text: root.finding ? Translation.tr("No widget is called “%1”").arg(root.wanted) : Translation.tr("Nothing matches")
-        color: IrisStyle.textSecondary
+        color: IrisTone.ink2
         font.pixelSize: IrisStyle.typeBody
     }
     Row {
@@ -422,6 +363,7 @@ FocusScope {
         IrisText {
             anchors.verticalCenter: parent.verticalCenter
             text: Translation.tr("Let go to take it out")
+            color: IrisTone.ink
             font.pixelSize: IrisStyle.typeBody
             font.weight: IrisStyle.weight(Font.DemiBold)
         }

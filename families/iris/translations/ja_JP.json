@@ -2604,5 +2604,12 @@
   "More wallpapers": "ほかの壁紙",
   "Unassigned": "未割り当て",
   "Discard changes": "変更を破棄",
-  "Keep editing": "編集を続ける"
+  "Keep editing": "編集を続ける",
+  "Colour from the song": "曲の色",
+  "Colour from the accent": "アクセントの色",
+  "Colour from the wallpaper": "壁紙の色",
+  "Change where the colour comes from": "色の取得元を変更",
+  "Colour while editing": "編集中の色",
+  "What the page around the desktop takes its colour from.": "デスクトップを囲むページの色の取得元です。",
+  "Song": "曲"
 }

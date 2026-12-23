@@ -46,6 +46,9 @@ JsonObject {
         property string outline: "auto" // "auto" (the shell's outline; Transparent bare), "always" or "none"
         property bool brightWallpapers: false
     }
+    property JsonObject edit: JsonObject {
+        property string colour: "auto" // Where arranging takes its colour: "auto" (the song that plays, else the wallpaper), "song", "wallpaper" or "accent"
+    }
     property JsonObject desktopMenu: JsonObject {
         property bool wallpaper: true // The wallpaper at the head of the right-click menu
         property list<string> items: ["widgets", "customize", "screenshot", "terminal", "settings", "restart", "poweroff", "reboot", "logout"]

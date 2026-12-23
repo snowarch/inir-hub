@@ -2604,5 +2604,12 @@
   "More wallpapers": "Mais papéis de parede",
   "Unassigned": "Não atribuído",
   "Discard changes": "Descartar alterações",
-  "Keep editing": "Continuar editando"
+  "Keep editing": "Continuar editando",
+  "Colour from the song": "Cor da música",
+  "Colour from the accent": "Cor do destaque",
+  "Colour from the wallpaper": "Cor do papel de parede",
+  "Change where the colour comes from": "Mudar de onde vem a cor",
+  "Colour while editing": "Cor ao editar",
+  "What the page around the desktop takes its colour from.": "De onde a página ao redor da área de trabalho tira sua cor.",
+  "Song": "Música"
 }

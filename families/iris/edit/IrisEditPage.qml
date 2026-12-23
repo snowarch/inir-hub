@@ -1,24 +1,18 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
-import QtQuick.Layouts
-import Quickshell.Widgets
 import qs.services
-import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
-import qs.modules.iris.prism.core
-import qs.modules.iris.prism.controls
 
-// A page of controls laid out as an album's: the picture from edge to edge at the top, melting into the page; under it,
-// centred, the name, who it is by and a line of facts; a row of keys; then what it holds, as rows. It scrolls whole
-// under two round keys that stay. The host draws the plate and gives the parts.
-ClippingRectangle {
+// A page of controls laid out as an album's, from the top of the screen down: its picture from edge to edge, melting
+// into the page; the name, who it is by and a line of facts, centred; a row of keys; then what it holds, as rows. It
+// scrolls whole under two round keys that stay. The host gives the parts.
+Item {
     id: root
 
     property Component hero: null
-    property real heroHeight: Math.round(220 * root.d)
+    property real heroHeight: Math.round(300 * root.d)
     property string title: ""
     property string subtitle: ""
     property string meta: ""
@@ -27,16 +21,16 @@ ClippingRectangle {
     // The key opposite the way out: a glyph and its name, or nothing.
     property string toolGlyph: ""
     property string toolName: ""
-    property bool toolDanger: false
     signal closed()
     signal tool()
 
     readonly property Item bodyItem: bodyLoader.item
+    // What the page goes on for under its picture: the hero paints it, so both open on the desktop's side as one.
+    readonly property real tail: Math.max(view.height, column.height) - root.heroHeight
     readonly property Item actionsItem: actionsLoader.item
     readonly property real d: IrisStyle.density
-    readonly property real pad: Math.round(20 * root.d)
-    implicitHeight: column.height
-    color: "transparent"
+    readonly property real pad: Math.round(28 * root.d)
+    clip: true
     function rewind(): void { view.contentY = 0 }
 
     Flickable {
@@ -46,89 +40,53 @@ ClippingRectangle {
         contentHeight: column.height
         boundsBehavior: Flickable.StopAtBounds
         interactive: contentHeight > height + 1
-        layer.enabled: edge.active
-        layer.effect: MultiEffect {
-            maskEnabled: true
-            maskSource: edge.mask
-            maskThresholdMin: 0.5
-            maskSpreadAtMin: 1
-        }
 
         Loader {
             id: art
             width: view.width
             height: root.heroHeight
             sourceComponent: root.hero
-            layer.enabled: true
-            layer.effect: MultiEffect {
-                maskEnabled: true
-                maskSource: melt
-                maskThresholdMin: 0.5
-                maskSpreadAtMin: 1
-            }
-        }
-        Item {
-            id: melt
-            width: art.width
-            height: art.height
-            visible: false
-            layer.enabled: true
-            Rectangle {
-                anchors.fill: parent
-                gradient: Gradient {
-                    GradientStop { position: 0.5; color: "#ffffff" } // iris-literal: an opacity mask, only its alpha counts
-                    GradientStop { position: 0.72; color: "#99ffffff" } // iris-literal: an opacity mask, only its alpha counts
-                    GradientStop { position: 0.88; color: "#2affffff" } // iris-literal: an opacity mask, only its alpha counts
-                    GradientStop { position: 1; color: "#00ffffff" } // iris-literal: an opacity mask, only its alpha counts
-                }
-            }
         }
 
         Column {
             id: column
             width: view.width
-            topPadding: root.heroHeight - Math.round(8 * root.d)
+            topPadding: Math.round(root.heroHeight * 0.88)
             bottomPadding: root.pad
 
-            IrisText {
+            component Line: IrisText {
                 x: root.pad
-                width: parent.width - 2 * root.pad
+                width: column.width - 2 * root.pad
+                visible: text.length > 0
                 horizontalAlignment: Text.AlignHCenter
-                text: root.title
                 elide: Text.ElideRight
+                color: IrisTone.ink
+            }
+            Line {
+                text: root.title
                 font.family: IrisStyle.fontTitle
-                font.pixelSize: IrisStyle.typeTitle + 2
+                font.pixelSize: IrisStyle.typeTitle + 4
                 font.weight: IrisStyle.weight(Font.Bold)
             }
-            IrisText {
-                x: root.pad
-                width: parent.width - 2 * root.pad
-                visible: text.length > 0
-                horizontalAlignment: Text.AlignHCenter
+            Line {
                 text: root.subtitle
-                elide: Text.ElideRight
-                font.pixelSize: IrisStyle.typeHeadline
+                font.pixelSize: IrisStyle.typeHeadline + 1
             }
-            IrisText {
-                x: root.pad
-                width: parent.width - 2 * root.pad
+            Line {
                 topPadding: Math.round(4 * root.d)
-                visible: text.length > 0
-                horizontalAlignment: Text.AlignHCenter
                 text: root.meta
-                elide: Text.ElideRight
-                color: IrisStyle.textSecondary
+                color: IrisTone.ink2
                 font.pixelSize: IrisStyle.typeFootnote
-                font.weight: IrisStyle.weight(Font.Medium)
+                font.weight: IrisStyle.weight(Font.DemiBold)
             }
-            Item { width: 1; height: Math.round(14 * root.d) }
+            Item { width: 1; height: Math.round(18 * root.d) }
             Loader {
                 id: actionsLoader
                 x: root.pad
                 width: parent.width - 2 * root.pad
                 sourceComponent: root.actions
             }
-            Item { width: 1; height: Math.round(18 * root.d) }
+            Item { width: 1; height: Math.round(20 * root.d) }
             Loader {
                 id: bodyLoader
                 x: root.pad
@@ -137,35 +95,28 @@ ClippingRectangle {
             }
         }
     }
-    IrisScrollEdge {
-        id: edge
-        anchors.fill: view
-        flick: view
-        blurs: false
-        reach: Math.round(56 * root.d)
-    }
+    // The page closes over what goes on past its foot.
+    IrisEditShore { flick: view; horizontal: false; head: false }
 
-    component Corner: PrismRound {
-        y: Math.round(14 * root.d)
-        implicitWidth: Math.round(36 * root.d)
-        glyphSize: Math.round(19 * root.d)
-        // Smoke over the picture; once the page has moved under it, a key of the page.
-        overArt: view.contentY < root.heroHeight * 0.55
-        smoked: true
+    component Corner: IrisEditKey {
+        y: Math.round(18 * root.d)
+        implicitHeight: Math.round(38 * root.d)
+        glyphSize: Math.round(20 * root.d)
+        tipPosition: "bottom"
+        colBackground: IrisTone.glass
+        colBackgroundHover: IrisTone.hover
     }
     Corner {
-        x: Math.round(14 * root.d)
+        x: root.pad - Math.round(4 * root.d)
         glyph: "close"
         Accessible.name: Translation.tr("Close")
         onClicked: root.closed()
     }
     Corner {
-        x: root.width - width - Math.round(14 * root.d)
+        x: root.width - width - root.pad + Math.round(4 * root.d)
         visible: root.toolGlyph.length > 0
         glyph: root.toolGlyph
         Accessible.name: root.toolName
         onClicked: root.tool()
-        HoverHandler { id: toolHover }
-        StyledToolTip { text: root.toolName; extraVisibleCondition: toolHover.hovered }
     }
 }

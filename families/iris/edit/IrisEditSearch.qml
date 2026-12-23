@@ -5,7 +5,7 @@ import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
 
-// Edit Mode's find box: the accent's glass, the words, a cross to clear them. A quiet capsule of its own, or bare
+// Edit Mode's find box: the page's one spark of colour on its glass, the words, a cross to clear them. A quiet capsule of its own, or bare
 // (`plain`) in a host that is already one.
 Rectangle {
     id: root
@@ -24,7 +24,7 @@ Rectangle {
 
     implicitHeight: Math.round(40 * root.d)
     radius: IrisStyle.capsule(height)
-    color: root.plain ? "transparent" : input.activeFocus ? IrisStyle.fillHover : IrisStyle.fill
+    color: root.plain ? "transparent" : input.activeFocus ? IrisTone.hover : IrisTone.key
     Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
     MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onClicked: root.focusInput() }
 
@@ -43,16 +43,16 @@ Rectangle {
                 anchors.centerIn: parent
                 text: "search"
                 iconSize: Math.round((root.plain ? 24 : 18) * root.d)
-                font.weight: IrisStyle.weight(Font.Medium)
-                color: root.plain || input.activeFocus ? IrisStyle.accent : IrisStyle.textSecondary
+                font.weight: IrisStyle.weight(Font.DemiBold)
+                color: IrisTone.spark
             }
         }
         TextInput {
             id: input
             Layout.fillWidth: true
-            color: IrisStyle.text
-            selectionColor: IrisStyle.accent
-            selectedTextColor: IrisStyle.inkOnAccent
+            color: IrisTone.ink
+            selectionColor: IrisTone.solid
+            selectedTextColor: IrisTone.solidInk
             font.family: IrisStyle.fontMain
             font.pixelSize: IrisStyle.typeBody
             clip: true
@@ -72,7 +72,7 @@ Rectangle {
                 width: parent.width
                 elide: Text.ElideRight
                 text: root.placeholder
-                color: IrisStyle.textSecondary
+                color: IrisTone.ink2
                 font.pixelSize: IrisStyle.typeBody
                 visible: input.text.length === 0
             }

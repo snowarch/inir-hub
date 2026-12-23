@@ -80,7 +80,7 @@ Item {
         fragmentShader: Qt.resolvedUrl("PrismGlass.frag.qsb")
         // Background off means no glass at all, as on every other widget (his 11-07: the shelf's "hide every background"
         // left Prism's folders standing as smoked glass): the face's ink stands on the wallpaper with Lume's shadow.
-        visible: !body.face.clear
+        visible: !body.face.clear && !(body.face.widget?.posing ?? false)
         readonly property bool light: body.face.lightBackdrop
         readonly property color tint: body.face.plateColor
         readonly property vector4d frame: Qt.vector4d(body.width, body.height, body.room, body.lean)

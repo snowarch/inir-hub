@@ -2604,5 +2604,12 @@
   "More wallpapers": "और वॉलपेपर",
   "Unassigned": "अनिर्दिष्ट",
   "Discard changes": "बदलाव छोड़ें",
-  "Keep editing": "संपादन जारी रखें"
+  "Keep editing": "संपादन जारी रखें",
+  "Colour from the song": "गाने से रंग",
+  "Colour from the accent": "एक्सेंट से रंग",
+  "Colour from the wallpaper": "वॉलपेपर से रंग",
+  "Change where the colour comes from": "रंग कहाँ से आए, यह बदलें",
+  "Colour while editing": "संपादन के समय रंग",
+  "What the page around the desktop takes its colour from.": "डेस्कटॉप के आसपास का पेज अपना रंग कहाँ से लेता है।",
+  "Song": "गाना"
 }

@@ -2604,5 +2604,12 @@
   "More wallpapers": "Daha fazla duvar kâğıdı",
   "Unassigned": "Atanmamış",
   "Discard changes": "Değişiklikleri at",
-  "Keep editing": "Düzenlemeye devam et"
+  "Keep editing": "Düzenlemeye devam et",
+  "Colour from the song": "Renk şarkıdan",
+  "Colour from the accent": "Renk vurgudan",
+  "Colour from the wallpaper": "Renk duvar kâğıdından",
+  "Change where the colour comes from": "Rengin nereden geldiğini değiştir",
+  "Colour while editing": "Düzenlerken renk",
+  "What the page around the desktop takes its colour from.": "Masaüstünü çevreleyen sayfanın rengini nereden aldığı.",
+  "Song": "Şarkı"
 }

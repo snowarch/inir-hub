@@ -1481,10 +1481,6 @@ QtObject {
     // Blurred artwork under surface text (the media tiles): the veil takes the scheme, so their ink still reads.
     readonly property color artVeil: root.light ? ColorUtils.applyAlpha(root.surfaceOpaque, 0.56) : root.veil
     readonly property color artVeilHeavy: root.light ? ColorUtils.applyAlpha(root.surfaceOpaque, 0.84) : root.veilHeavy
-    // A page a picture melts into (Edit Mode): the scheme's surface with the wallpaper's own colour in it, and the glass
-    // that floats on that page, a step nearer the light.
-    readonly property color pageGround: root.mono ? root.surfaceOpaque : ColorUtils.mix(root.wallpaperTone, root.surfaceOpaque, root.light ? 0.16 : 0.18)
-    readonly property color pageGlass: root.light ? ColorUtils.mix(Qt.color("white"), root.pageGround, 0.66) : ColorUtils.mix(root.text, root.pageGround, 0.1)
     function glowing(alpha: real): color {
         const ink = ColorUtils.mix(root.accent, Qt.color("black"), root.glow)
         return ColorUtils.applyAlpha(ink, Math.min(0.9, alpha * (1 + 0.4 * root.glow)))

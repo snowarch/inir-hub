@@ -2604,5 +2604,12 @@
   "More wallpapers": "배경화면 더 보기",
   "Unassigned": "미할당",
   "Discard changes": "변경 사항 버리기",
-  "Keep editing": "계속 편집"
+  "Keep editing": "계속 편집",
+  "Colour from the song": "노래의 색상",
+  "Colour from the accent": "강조 색상",
+  "Colour from the wallpaper": "배경화면의 색상",
+  "Change where the colour comes from": "색상을 가져올 곳 변경",
+  "Colour while editing": "편집 중 색상",
+  "What the page around the desktop takes its colour from.": "데스크톱을 둘러싼 페이지의 색상을 가져올 곳입니다.",
+  "Song": "노래"
 }
