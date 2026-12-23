@@ -647,8 +647,24 @@ Loader {
                         tone: root.flat && (noteTitle.activeFocus || noteEditor.activeFocus) ? IrisStyle.text : IrisStyle.hairline
                     }
                     ScrollView {
+                        id: noteScroll
                         Layout.fillWidth: true
-                        implicitHeight: 150 * root.d
+                        // The sheet grows with the note up to a comfortable height; past it the lines scroll and fade at
+                        // the edges, all but the one the caret is on: the line being written stays whole.
+                        implicitHeight: Math.round(Math.max(110 * root.d, Math.min(240 * root.d, noteEditor.implicitHeight)))
+                        layer.enabled: noteEdge.active
+                        layer.effect: MultiEffect { maskEnabled: true; maskSource: noteEdge.mask; maskThresholdMin: 0.5; maskSpreadAtMin: 1 }
+                        IrisScrollEdge {
+                            id: noteEdge
+                            parent: noteScroll
+                            flick: noteScroll.contentItem
+                            anchors.fill: parent
+                            readonly property real soft: Math.round(26 * root.d)
+                            readonly property real caret: noteEditor.cursorRectangle.y - (noteScroll.contentItem?.contentY ?? 0)
+                            reach: noteEditor.activeFocus && noteEdge.caret + noteEditor.cursorRectangle.height > noteScroll.height - noteEdge.soft ? 1 : noteEdge.soft
+                            headReach: noteEditor.activeFocus && noteEdge.caret < noteEdge.soft ? 1 : noteEdge.soft
+                            blurs: false
+                        }
                         // The note wraps to the view, never widens it: its width read the view's (a loop at large sizes).
                         contentWidth: availableWidth
                         TextArea {
@@ -1392,7 +1408,7 @@ Loader {
                         }
                         IrisScrubber {
                             Layout.fillWidth: true
-                            fillColor: stream.muted ? IrisStyle.muted : IrisStyle.fillStrong
+                            fillColor: stream.muted ? IrisStyle.fillStrong : IrisStyle.accent
                             value: Math.min(1, Number(stream.modelData?.audio?.volume ?? 0) || 0)
                             onMoved: next => { if (stream.modelData?.audio) stream.modelData.audio.volume = next }
                         }
