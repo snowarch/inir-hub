@@ -65,7 +65,7 @@ Flickable {
 
         GridLayout {
             Layout.fillWidth: true
-            columns: root.bodyWidth - 2 * root.pad < Math.max(Math.round(84 * root.d) * sources.options.length + 2 * sources.inset, sources.fitWidth) + 690 * root.d ? 1 : 2
+            columns: root.bodyWidth - 2 * root.pad < Math.max(Math.round(84 * root.d) * sources.options.length + 2 * sources.inset, sources.fitWidth) + 450 * root.d ? 1 : 2
             columnSpacing: Math.round(8 * root.d)
             rowSpacing: Math.round(8 * root.d)
             IrisSegmented {
@@ -90,37 +90,12 @@ Flickable {
                     engine: root.engine
                     navigate: event => root.navigate(event)
                 }
-                WallpaperOrder { engine: root.engine }
-                WallpaperGlyphButton {
-                    visible: root.engine.onlineEnabled
-                    glyph: "travel_explore"
-                    Accessible.name: Translation.tr("Online wallpapers")
-                    onClicked: Wallhaven.openBrowser(root.engine.online ? root.engine.provider : "wallhaven",
-                        root.engine.online ? root.engine.query : "", root.engine.targetMonitor, root.engine.selectionTarget)
-                }
-                WallpaperGlyphButton {
-                    glyph: root.engine.online ? "refresh" : "shuffle"
-                    implicitWidth: Math.round(36 * root.d)
-                    enabled: root.engine.online || root.engine.count > 0
-                    Accessible.name: root.engine.online ? Translation.tr("Refresh") : Translation.tr("Random wallpaper")
-                    onClicked: root.engine.online ? root.engine.searchOnline(1, true) : root.engine.shuffle()
-                }
-                WallpaperGlyphButton {
-                    glyph: "grid_on"
-                    implicitWidth: Math.round(36 * root.d)
-                    selected: Wallpapers.glyphs
-                    Accessible.name: Translation.tr("Draw the wallpaper as glyphs")
-                    onClicked: Config.setNestedValue("background.effects.glyphs.enable", !Wallpapers.glyphs)
-                }
                 WallpaperLayoutSwitch { layout: "mosaic" }
             }
         }
 
-        WallpaperContext {
+        WallpaperTools {
             Layout.fillWidth: true
-            Layout.preferredHeight: implicitHeight
-            id: context
-            visible: context.filled && (root.engine.query.length === 0 || root.engine.online)
             engine: root.engine
         }
         WallpaperFilters {
@@ -180,7 +155,7 @@ Flickable {
         RowLayout {
             Layout.fillWidth: true
             Layout.topMargin: Math.round(4 * root.d)
-            spacing: Math.round(20 * root.d)
+            spacing: root.gap
             ColumnLayout {
                 Layout.preferredWidth: root.heroWidth
                 Layout.maximumWidth: root.heroWidth
