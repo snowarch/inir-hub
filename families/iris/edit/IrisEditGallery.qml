@@ -176,7 +176,7 @@ FocusScope {
         Row {
             id: keyRow
             anchors.centerIn: parent
-            spacing: Math.round(7 * root.d)
+            spacing: Math.round(8 * root.d)
             MaterialSymbol {
                 visible: key.glyph.length > 0
                 anchors.verticalCenter: parent.verticalCenter
