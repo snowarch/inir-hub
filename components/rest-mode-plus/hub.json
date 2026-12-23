@@ -1,7 +1,10 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.2.1",
+    "version": "1.2.2",
     "changes": {
+        "1.2.2": [
+            "The text under \"Music from\" now says that music sites in a browser count as music too"
+        ],
         "1.2.1": [
             "Lyrics stay in time on Spotify when the Music Speed widget slows a song down or speeds it up"
         ],

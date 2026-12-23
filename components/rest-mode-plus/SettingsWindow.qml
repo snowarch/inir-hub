@@ -136,7 +136,7 @@ PanelWindow {
                 Choice {
                     width: parent.width
                     label: Translation.tr("Music from")
-                    detail: Translation.tr("Browsers and video players never count as music.")
+                    detail: Translation.tr("Music sites in a browser count too, and YouTube when the song has lyrics. Other videos don't.")
                     answers: [{ text: Translation.tr("Any music app"), value: "any" }, { text: Translation.tr("Only Spotify"), value: "spotify" }]
                     value: window.options.source
                     onPicked: v => window.options.source = v
