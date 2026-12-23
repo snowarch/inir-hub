@@ -350,18 +350,6 @@ Item {
             readonly property alias settled: surface.settled
             function focusInput(): void { input.forceActiveFocus() }
 
-            IrisBodyShadow {
-                x: surface.x + surface.lerp(surface.from.x, 0)
-                y: surface.y + surface.lerp(surface.from.y, 0) + 8 * root.d * surface.progress
-                width: surface.lerp(surface.from.width, surface.width)
-                height: surface.lerp(surface.from.height, surface.height)
-                radius: Math.min(width / 2, height / 2, surface.lerp(surface.fromRadius, surface.radius))
-                blur: 32 * root.d
-                spread: -6 * root.d
-                color: IrisStyle.shadow
-                visible: !root.fromIsland
-                opacity: IrisStyle.shadowAt(surface.progress)
-            }
 
             IrisMorphSurface {
                 id: surface

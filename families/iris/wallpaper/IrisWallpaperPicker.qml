@@ -102,7 +102,9 @@ Item {
     Shortcut { sequence: "Alt+Right"; enabled: root.morphOpen && engine.source === "library" && engine.canGoForward; onActivated: engine.goForward() }
     Shortcut { sequence: "Alt+Up"; enabled: root.morphOpen && engine.source === "library"; onActivated: engine.goUp() }
 
+    // On the chassis the field casts the shadow; one drawn here would lie over the body as a grey film.
     IrisBodyShadow {
+        visible: root.embedded
         x: surface.x + surface.lerp(surface.from.x, 0)
         y: surface.y + surface.lerp(surface.from.y, 0) + 8 * root.d * surface.progress
         width: surface.lerp(surface.from.width, surface.width)

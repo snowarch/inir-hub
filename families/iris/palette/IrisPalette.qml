@@ -114,18 +114,6 @@ IrisSearchModel {
             }
 
 
-            IrisBodyShadow {
-                x: surface.x + surface.lerp(surface.from.x, 0)
-                y: surface.y + surface.lerp(surface.from.y, 0) + 8 * stage.d * surface.progress
-                width: surface.lerp(surface.from.width, surface.width)
-                height: surface.lerp(surface.from.height, surface.height)
-                radius: Math.min(width / 2, height / 2, surface.lerp(surface.fromRadius, surface.radius))
-                blur: 32 * stage.d
-                spread: -6 * stage.d
-                color: IrisStyle.shadow
-                visible: !root.fromIsland
-                opacity: IrisStyle.shadowAt(surface.progress)
-            }
             IrisMorphSurface {
                 id: surface
                 compositorBlurred: true

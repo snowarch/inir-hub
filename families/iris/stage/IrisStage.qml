@@ -1916,18 +1916,6 @@ Item {
         return true
     }
 
-    IrisBodyShadow {
-        readonly property var body: card.bodyRect
-        x: body?.x ?? 0
-        y: (body?.y ?? 0) + 6 * root.d
-        width: body?.width ?? 0
-        height: body?.height ?? 0
-        radius: body?.radius ?? card.radius
-        blur: 28 * root.d
-        spread: -4 * root.d
-        color: IrisStyle.shadow
-        opacity: IrisStyle.shadowAt(card.progress)
-    }
 
     IrisMorphSurface {
         id: card

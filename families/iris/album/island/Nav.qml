@@ -25,16 +25,19 @@ Item {
         id: row
         width: parent.width
         // What the names leave is shared between the glyphs, so the row fills the page whatever it holds.
-        readonly property real named: Math.round(14 * root.d)
-        spacing: Math.max(0, Math.floor((width - children.reduce((sum, child) => sum + (child.wide ?? 0), 0)) / Math.max(1, root.entries.length - 1)))
+        readonly property real named: children.reduce((sum, child) => sum + (child.said ?? 0), 0)
+        // A long name in a full row takes its room from the glyphs, never past the page's edge.
+        readonly property int rest: Math.max(1, root.entries.length - (named > 0 ? 1 : 0))
+        readonly property real cell: Math.min(root.key, Math.floor((width - named) / rest))
+        spacing: Math.max(0, Math.floor((width - named - cell * rest) / Math.max(1, root.entries.length - 1)))
         Repeater {
             model: root.entries
             MouseArea {
                 id: tab
                 required property var modelData
                 readonly property bool on: (tab.modelData.page ?? "").length > 0 && tab.modelData.page === root.island?.effectivePage
-                readonly property real wide: root.key + (tab.on ? name.implicitWidth + Math.round(12 * root.d) : 0)
-                width: tab.wide
+                readonly property real said: tab.on ? root.key + name.implicitWidth + Math.round(12 * root.d) : 0
+                width: tab.on ? tab.said : row.cell
                 height: root.key
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
@@ -52,7 +55,7 @@ Item {
                     Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
                 }
                 MaterialSymbol {
-                    x: Math.round((root.key - width) / 2)
+                    x: Math.round(((tab.on ? root.key : row.cell) - width) / 2)
                     anchors.verticalCenter: parent.verticalCenter
                     text: tab.modelData.glyph ?? ""
                     fill: tab.on ? 1 : 0
