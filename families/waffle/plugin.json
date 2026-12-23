@@ -51,6 +51,7 @@
     "widgetFace.uptime": "widgets/fluent/WaffleUptimeFace.qml",
     "widgetFace.visualizer": "widgets/fluent/WaffleVisualizerFace.qml",
     "widgetFace.vitals": "widgets/fluent/WaffleVitalsFace.qml",
+    "widgetFace.cards": "widgets/fluent/WaffleWidgetFace.qml",
     "widgetFace.weather": "widgets/fluent/WaffleWeatherFace.qml",
     "widgetFace.worldClock": "widgets/fluent/WaffleWorldClockFace.qml",
     "widgetFace.japaneseTypography": "widgets/fluent/WaffleTypographyFace.qml",

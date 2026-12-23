@@ -55,6 +55,7 @@
     "widgetFace.uptime": "widgets/NihilUptimeFace.qml",
     "widgetFace.visualizer": "widgets/NihilVisualizerFace.qml",
     "widgetFace.vitals": "widgets/NihilVitalsFace.qml",
+    "widgetFace.cards": "widgets/NihilWidgetFace.qml",
     "widgetFace.weather": "widgets/NihilWeatherFace.qml",
     "widgetFace.worldClock": "widgets/NihilWorldClockFace.qml"
   },
