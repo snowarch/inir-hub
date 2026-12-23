@@ -93,10 +93,22 @@ Flickable {
             tinted: !root.plainMarks
             boxed: !root.bare
             links: [
+                { label: Translation.tr("Support iNiR"), value: "GitHub Sponsors", icon: "favorite", tint: IrisStyle.identity.pink, action: () => Qt.openUrlExternally("https://github.com/sponsors/snowarch") },
                 { label: Translation.tr("Documentation"), icon: "menu_book", tint: IrisStyle.identity.sky, action: () => Qt.openUrlExternally("https://inir.space/docs/") },
                 { label: Translation.tr("Report an issue"), icon: "bug_report", tint: IrisStyle.identity.red, action: () => Qt.openUrlExternally("https://github.com/snowarch/inir/issues") },
                 { label: Translation.tr("Source code"), value: "github.com/snowarch/inir", icon: "code", tint: IrisStyle.identity.lavender, action: () => Qt.openUrlExternally("https://github.com/snowarch/inir") }
             ]
+        }
+
+        IrisText {
+            Layout.fillWidth: true
+            Layout.leftMargin: 16 * root.d
+            Layout.rightMargin: 16 * root.d
+            Layout.topMargin: -10 * root.d
+            text: Translation.tr("iNiR is free and open source. If it is part of your day, sponsoring it helps it keep improving.")
+            color: IrisStyle.muted
+            font.pixelSize: IrisStyle.typeMeta
+            wrapMode: Text.WordWrap
         }
 
         Heading {

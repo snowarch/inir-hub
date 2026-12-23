@@ -70,8 +70,9 @@ ContentPage {
                         visible: SystemInfo.homeUrl && SystemInfo.homeUrl.length > 0
                         font.pixelSize: Appearance.font.pixelSize.small
                         color: Appearance.colors.colPrimary
-                        text: SystemInfo.homeUrl ? `[${SystemInfo.homeUrl}](${SystemInfo.homeUrl})` : ""
-                        textFormat: Text.MarkdownText
+                        text: SystemInfo.homeUrl ? `<a href="${SystemInfo.homeUrl}">${SystemInfo.homeUrl}</a>` : ""
+                        linkColor: Appearance.colors.colPrimary
+                        textFormat: Text.StyledText
                         onLinkActivated: (link) => {
                             return Qt.openUrlExternally(link);
                         }
@@ -215,10 +216,11 @@ ContentPage {
                     }
 
                     StyledText {
-                        text: "[https://github.com/snowarch/inir](https://github.com/snowarch/inir)"
+                        text: '<a href="https://github.com/snowarch/inir">https://github.com/snowarch/inir</a>'
                         font.pixelSize: Appearance.font.pixelSize.small
                         color: Appearance.colors.colPrimary
-                        textFormat: Text.MarkdownText
+                        linkColor: Appearance.colors.colPrimary
+                        textFormat: Text.StyledText
                         onLinkActivated: (link) => {
                             return Qt.openUrlExternally(link);
                         }
@@ -232,9 +234,24 @@ ContentPage {
 
             }
 
+            StyledText {
+                Layout.fillWidth: true
+                text: Translation.tr("iNiR is free and open source. If it is part of your day, sponsoring it helps it keep improving.")
+                color: Appearance.colors.colSubtext
+                font.pixelSize: Appearance.font.pixelSize.small
+                wrapMode: Text.WordWrap
+            }
+
             Flow {
                 Layout.fillWidth: true
+                Layout.topMargin: 10
                 spacing: 5
+
+                RippleButtonWithIcon {
+                    materialIcon: "volunteer_activism"
+                    mainText: Translation.tr("Support iNiR")
+                    onClicked: Qt.openUrlExternally("https://github.com/sponsors/snowarch")
+                }
 
                 RippleButtonWithIcon {
                     materialIcon: "auto_stories"
@@ -300,10 +317,11 @@ ContentPage {
                     }
 
                     StyledText {
-                        text: "[https://github.com/end-4/dots-hyprland](https://github.com/end-4/dots-hyprland)"
+                        text: '<a href="https://github.com/end-4/dots-hyprland">https://github.com/end-4/dots-hyprland</a>'
                         font.pixelSize: Appearance.font.pixelSize.small
                         color: Appearance.colors.colPrimary
-                        textFormat: Text.MarkdownText
+                        linkColor: Appearance.colors.colPrimary
+                        textFormat: Text.StyledText
                         onLinkActivated: (link) => {
                             return Qt.openUrlExternally(link);
                         }
@@ -323,25 +341,6 @@ ContentPage {
                 color: Appearance.colors.colSubtext
                 font.pixelSize: Appearance.font.pixelSize.small
                 wrapMode: Text.WordWrap
-            }
-
-            Flow {
-                Layout.fillWidth: true
-                Layout.topMargin: 10
-                spacing: 5
-
-                RippleButtonWithIcon {
-                    materialIcon: "open_in_new"
-                    mainText: "illogical-impulse"
-                    onClicked: Qt.openUrlExternally("https://github.com/end-4/dots-hyprland")
-                }
-
-                RippleButtonWithIcon {
-                    materialIcon: "volunteer_activism"
-                    mainText: Translation.tr("Support end-4")
-                    onClicked: Qt.openUrlExternally("https://github.com/sponsors/end-4")
-                }
-
             }
 
         }

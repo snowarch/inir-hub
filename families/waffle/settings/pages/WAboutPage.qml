@@ -55,6 +55,14 @@ WSettingsPage {
         icon: "open"
         
         WSettingsButton {
+            label: Translation.tr("Support iNiR")
+            description: Translation.tr("iNiR is free and open source. If it is part of your day, sponsoring it helps it keep improving.")
+            icon: "heart"
+            buttonText: Translation.tr("Open")
+            onButtonClicked: Qt.openUrlExternally("https://github.com/sponsors/snowarch")
+        }
+
+        WSettingsButton {
             label: Translation.tr("GitHub Repository")
             description: "github.com/snowarch/inir"
             icon: "globe-search"
@@ -68,14 +76,6 @@ WSettingsPage {
             icon: "library"
             buttonText: Translation.tr("Open")
             onButtonClicked: Qt.openUrlExternally("https://inir.space/docs/")
-        }
-        
-        WSettingsButton {
-            label: Translation.tr("Original Project (end-4)")
-            description: "github.com/end-4/dots-hyprland"
-            icon: "open"
-            buttonText: Translation.tr("Open")
-            onButtonClicked: Qt.openUrlExternally("https://github.com/end-4/dots-hyprland")
         }
         
         WSettingsButton {
@@ -98,15 +98,6 @@ WSettingsPage {
             Layout.rightMargin: 0
             Layout.bottomMargin: 6
             spacing: 12
-            
-            WText {
-                Layout.fillWidth: true
-                text: Translation.tr("Based on illogical-impulse by end-4, adapted for the Niri compositor.")
-                wrapMode: Text.WordWrap
-                font.pixelSize: Looks.font.pixelSize.normal
-                color: Looks.colors.subfg
-                lineHeight: 1.3
-            }
             
             WText {
                 Layout.fillWidth: true

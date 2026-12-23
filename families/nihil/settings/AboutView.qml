@@ -68,6 +68,31 @@ NScroller {
         wrapMode: Text.Wrap
     }
 
+    NInset {
+        width: root.innerWidth
+        height: Math.max(NihilStyle.s(64), supportWords.implicitHeight + NihilStyle.s(28))
+        radius: NihilStyle.r(22)
+
+        NText {
+            id: supportWords
+            x: NihilStyle.s(20)
+            y: Math.round((parent.height - height) / 2)
+            width: parent.width - x - support.width - NihilStyle.s(36)
+            height: Math.ceil(implicitHeight)
+            text: Translation.tr("iNiR is free and open source. If it is part of your day, sponsoring it helps it keep improving.")
+            color: NihilStyle.textSecondary
+            wrapMode: Text.Wrap
+        }
+        NButton {
+            id: support
+            x: Math.round(parent.width - width - NihilStyle.s(14))
+            y: Math.round((parent.height - height) / 2)
+            icon: "favorite"
+            label: Translation.tr("Support iNiR")
+            onClicked: Qt.openUrlExternally("https://github.com/sponsors/snowarch")
+        }
+    }
+
     // What differs from how NiHiL came, under the page it lives on; the page's name opens it.
     Column {
         width: root.innerWidth
