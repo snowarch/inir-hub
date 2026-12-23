@@ -55,8 +55,8 @@ Item {
             detail: it?.timerLabel ?? "", share: it?.timerKind === "stopwatch" ? -1 : it?.timerProgress ?? 0 }
         case "task": return { key: "task:" + (it?.task?.title ?? ""), glyph: String(it?.task?.glyph ?? "bolt"), live: true, name: String(it?.task?.title ?? ""),
             detail: Number(it?.task?.progress ?? -1) >= 0 ? (it?.percentOf(it?.task) ?? "") + "%" : it?.elapsedOf(it?.task) ?? "", share: Number(it?.task?.progress ?? -1) }
-        case "mic": return { key: "mic", glyph: "call", tint: IrisStyle.success, name: it?.micApp || Translation.tr("Microphone in use"), detail: it?.micElapsed ?? "", share: -1 }
-        case "camera": return { key: "camera", glyph: "videocam", tint: IrisStyle.success, name: Translation.tr("Camera in use"), detail: it?.micApp ?? "", share: -1 }
+        case "mic": return { key: "mic", glyph: "call", tint: IrisStyle.success, name: it?.micApp || Translation.tr("Microphone"), detail: it?.micElapsed ?? "", share: -1 }
+        case "camera": return { key: "camera", glyph: "videocam", tint: IrisStyle.success, name: Translation.tr("Camera"), detail: it?.micApp ?? "", share: -1 }
         case "event": {
             const event = it?.event ?? ({})
             const picture = String(event.image ?? "")
@@ -145,7 +145,7 @@ Item {
         }
         opacity: share > 0 && !root.level && !root.resting ? 1 : 0
         visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(200) } }
+        Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(200); easing.type: Easing.OutQuad } }
     }
 
     // A level: its glyph, Music's line and the figure.

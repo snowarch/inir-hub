@@ -39,7 +39,7 @@ Item {
             Rectangle { width: line.width; height: line.height; radius: height / 2; color: root.ink; opacity: hand.containsMouse || root.held ? 1 : 0.86 }
         }
     }
-    activeFocusOnTab: root.seekable
+    activeFocusOnTab: activeFocus || root.seekable
     Keys.onPressed: event => {
         const step = event.key === Qt.Key_Right || event.key === Qt.Key_Up ? 0.05 : event.key === Qt.Key_Left || event.key === Qt.Key_Down ? -0.05 : 0
         if (step === 0 || !root.seekable) return

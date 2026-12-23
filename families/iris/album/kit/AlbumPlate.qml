@@ -32,7 +32,7 @@ Item {
             text: root.glyph
             fill: root.filled ? 1 : 0
             iconSize: Math.round(root.width * 0.56)
-            color: root.tinted || root.live ? IrisStyle.onAccentFill : IrisStyle.text
+            color: root.tinted || root.live ? IrisStyle.inkOnAccentFill : IrisStyle.text
         }
     }
     IrisArtwork {

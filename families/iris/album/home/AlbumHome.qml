@@ -33,7 +33,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "quickshell:iris-home"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: PolkitService.active ? WlrKeyboardFocus.None : root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     mask: Region { item: root.open ? page : null }
 
     IrisSpring { id: rise; surface: "panels"; intent: "auto"; minimum: 0; to: root.open && root.entered ? 1 : 0 }

@@ -38,9 +38,9 @@ ClippingRectangle {
             anchors.fill: parent
             anchors.bottomMargin: -1
             gradient: Gradient {
-                GradientStop { position: 0; color: ColorUtils.applyAlpha(IrisTone.ground, 0.28) }
-                GradientStop { position: 0.45; color: ColorUtils.applyAlpha(IrisTone.ground, 0.66) }
-                GradientStop { position: 0.8; color: ColorUtils.applyAlpha(IrisTone.ground, 0.95) }
+                GradientStop { position: 0; color: ColorUtils.applyAlpha(IrisTone.ground, 0.28) } // iris-literal: the cover melts into the page
+                GradientStop { position: 0.45; color: ColorUtils.applyAlpha(IrisTone.ground, 0.66) } // iris-literal: the cover melts into the page
+                GradientStop { position: 0.8; color: ColorUtils.applyAlpha(IrisTone.ground, 0.95) } // iris-literal: the cover melts into the page
                 GradientStop { position: 1; color: IrisTone.ground }
             }
         }

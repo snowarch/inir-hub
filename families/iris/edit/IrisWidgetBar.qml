@@ -425,7 +425,7 @@ Item {
                 id: searchBox
                 Layout.fillWidth: true
                 visible: !root.inspecting && root.page === "widgets"
-                placeholder: Translation.tr("Search widgets...")
+                placeholder: Translation.tr("Search widgets")
             }
 
             Flow {

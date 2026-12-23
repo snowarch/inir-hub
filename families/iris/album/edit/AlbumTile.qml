@@ -34,7 +34,7 @@ AlbumPull {
 
     Rectangle {
         anchors.fill: parent
-        anchors.margins: Math.round(1 * root.d)
+        anchors.margins: Math.round(2 * root.d)
         radius: IrisStyle.radiusChip
         color: root.pressed ? IrisTone.key : IrisTone.card
         opacity: root.hot ? 1 : 0
@@ -73,7 +73,7 @@ AlbumPull {
         x: art.x + art.width + Math.round(12 * root.d)
         width: root.width - x - Math.round(44 * root.d)
         anchors.verticalCenter: parent.verticalCenter
-        spacing: Math.round(1 * root.d)
+        spacing: Math.round(2 * root.d)
         IrisText {
             width: parent.width
             text: root.modelData.name

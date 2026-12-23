@@ -43,7 +43,7 @@ FocusScope {
     visible: root.worth
     implicitHeight: head.height + (root.folded || root.bare ? 0 : grid.height + Math.round(10 * root.d))
     height: implicitHeight
-    activeFocusOnTab: root.worth && !root.bare && !root.arranging
+    activeFocusOnTab: activeFocus || root.worth && !root.bare && !root.arranging
     onActiveFocusChanged: if (root.activeFocus) root.focused()
 
     // Taken by the arrows from the shelf over or under it, at the card nearest to where they left.

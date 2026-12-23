@@ -33,14 +33,14 @@ Item {
         scale: cover.breath
         source: MediaArtwork.displaySource
         decodeSize: root.side * 2
-        radius: Math.round(10 * root.d)
+        radius: IrisStyle.radiusRow
         TapHandler { onTapped: if (media.player?.canRaise) media.player.raise() }
     }
     Column {
         x: root.side + Math.round(20 * root.d)
         width: root.width - x
         anchors.verticalCenter: parent.verticalCenter
-        spacing: Math.round(1 * root.d)
+        spacing: Math.round(2 * root.d)
         IrisMarquee {
             width: parent.width
             text: StringUtils.cleanMusicTitle(media.effectiveTitle ?? "")

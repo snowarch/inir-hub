@@ -118,7 +118,7 @@ Item {
     Column {
         y: root.pictureHeight + Math.round(10 * root.d)
         width: root.width
-        spacing: Math.round(1 * root.d)
+        spacing: Math.round(2 * root.d)
         Row {
             width: parent.width
             spacing: Math.round(8 * root.d)

@@ -22,7 +22,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        anchors.margins: Math.round(1 * root.d)
+        anchors.margins: Math.round(2 * root.d)
         radius: IrisStyle.radiusChip
         color: hand.pressed ? IrisTone.key : IrisTone.card
         border.width: root.current ? 2 : 0
@@ -69,7 +69,7 @@ Item {
         x: art.x + art.width + Math.round(12 * root.d)
         width: root.width - x - Math.round(16 * root.d) - (bars.visible ? bars.width + Math.round(8 * root.d) : 0)
         anchors.verticalCenter: parent.verticalCenter
-        spacing: Math.round(1 * root.d)
+        spacing: Math.round(2 * root.d)
         IrisText {
             width: parent.width
             text: root.entry?.name ?? ""
