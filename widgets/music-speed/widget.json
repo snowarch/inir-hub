@@ -1,0 +1,31 @@
+{
+    "name": "Music Speed",
+    "icon": "speed",
+    "version": "1.0.0",
+    "author": "moon-cross",
+    "description": "Slow your music down or speed it up, from 50 to 150 percent. It works on the app that plays, such as Spotify or a browser, and turns it like a record: tempo and pitch move together, with no warble. Every app keeps its own speed. A card on the desktop and a slider on the iRiS Island.",
+    "category": "media",
+    "main": "MusicSpeed.qml",
+    "service": "SpeedService.qml",
+    "iris": {
+        "main": "IrisSpeed.qml",
+        "slots": ["island.desktop"],
+        "desktop": { "iris": "IrisSpeedFace.qml" }
+    },
+    "sizes": ["medium", "small"],
+    "defaultConfig": {
+        "placementStrategy": "free",
+        "widgetScale": 100,
+        "widgetOpacity": 100,
+        "colorMode": "auto",
+        "dim": 0,
+        "showBackground": true,
+        "backgroundOpacity": 0.16,
+        "borderWidth": 1,
+        "borderOpacity": 0.2,
+        "cornerRadius": -1,
+        "useBlur": false,
+        "x": 240,
+        "y": 240
+    }
+}
