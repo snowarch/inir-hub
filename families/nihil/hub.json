@@ -1,7 +1,8 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "1.4.7",
+  "version": "1.4.8",
   "changes": {
+    "1.4.8": ["Validate focused and inactive window border colours in Niri settings."],
     "1.4.7": ["Show rain chances alongside the temperature."],
     "1.4.6": ["Set the idle delay and preview the new rest clock in Settings. Choose whether to display the current song (#80)."],
     "1.4.5": ["Find settings in the selected UI language and display uptime with localized units (#380, #381).", "Complete missing translations in every bundled language."],

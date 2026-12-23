@@ -394,6 +394,7 @@ Item {
             width: Math.min(NihilStyle.s(230), root.width)
             value: String(root.value ?? "")
             placeholder: root.widgetSpec?.placeholder ?? root.option.placeholder ?? ""
+            accepts: root.spec?.accepts ?? null
             onCommitted: text => root.write(text.trim())
         }
     }
