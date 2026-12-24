@@ -113,6 +113,8 @@ Item {
         color: area.containsMouse || root.held ? PrismTheme.keyHover(PrismTheme.track) : PrismTheme.track
     }
     Rectangle {
+        // At nothing there is no part that is on: a sliver of it showed beside the knob.
+        visible: root.share > 0
         x: track.x
         y: track.y
         width: Math.max(track.height, cap.x - track.x + cap.width / 2)
@@ -127,7 +129,8 @@ Item {
     }
     Rectangle {
         readonly property real share: root.to > root.from ? (root.home - root.from) / (root.to - root.from) : 0
-        visible: Number.isFinite(root.home) && share >= 0 && share <= 1
+        // Under the knob it says nothing and reads as a tail of it: it shows once the level has left.
+        visible: Number.isFinite(root.home) && share >= 0 && share <= 1 && Math.abs(share - root.share) * root.travel > root.capWidth / 2
         x: Math.round(root.lead + root.capWidth / 2 + root.travel * share - width / 2)
         y: track.y + track.height + PrismTheme.dp(5)
         width: PrismTheme.dp(3)
