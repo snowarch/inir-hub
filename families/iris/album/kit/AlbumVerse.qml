@@ -21,8 +21,12 @@ Item {
     signal seekRequested(real seconds)
 
     readonly property bool wanted: root.live && root.visible
-    onWantedChanged: root.wanted ? LyricsService.subscribe(root) : LyricsService.unsubscribe(root)
-    Component.onCompleted: if (root.wanted) LyricsService.subscribe(root)
+    onWantedChanged: {
+        if (!root.wanted) { LyricsService.unsubscribe(root); return }
+        LyricsService.subscribe(root)
+        Qt.callLater(root.follow)
+    }
+    Component.onCompleted: if (root.wanted) { LyricsService.subscribe(root); Qt.callLater(root.follow) }
     Component.onDestruction: LyricsService.unsubscribe(root)
 
     readonly property var lines: LyricsService.status === "ok" && !LyricsMath.isNotice(LyricsService.lyricsLines) ? LyricsService.lyricsLines : []
@@ -33,9 +37,10 @@ Item {
     Timer { id: wander; interval: 3200; onTriggered: { root.wandering = false; root.follow() } }
     function follow(): void {
         if (root.wandering || !root.found) return
-        const item = list.itemAtIndex(Math.max(0, root.at))
-        const y = item ? item.y : list.contentY
         glide.stop()
+        // Opened in the middle of a song, its line has not been laid out yet: go to it first.
+        if (!list.itemAtIndex(Math.max(0, root.at))) list.positionViewAtIndex(Math.max(0, root.at), ListView.Center)
+        const y = list.itemAtIndex(Math.max(0, root.at))?.y ?? list.contentY
         const last = Math.max(list.originY, list.originY + list.contentHeight + list.bottomMargin - list.height)
         glide.to = Math.max(list.originY - list.topMargin, Math.min(last, y - root.height * root.rest))
         glide.start()
@@ -51,7 +56,7 @@ Item {
         model: root.lines
         topMargin: Math.round(root.height * root.rest * 0.4)
         bottomMargin: Math.round(root.height * 0.5)
-        cacheBuffer: 1600
+        cacheBuffer: 400
         boundsBehavior: Flickable.StopAtBounds
         spacing: Math.round(root.size * 0.62)
         onMovementStarted: { glide.stop(); root.wandering = true; wander.restart() }
@@ -71,6 +76,8 @@ Item {
             IrisText {
                 id: words
                 width: parent.width
+                // A line dissolves before the edge would cut it.
+                opacity: Math.max(0, Math.min(1, Math.min(line.y - list.contentY, list.contentY + list.height - line.y - line.height) / root.size + 0.2))
                 wrapMode: Text.WordWrap
                 text: String(line.modelData?.text ?? "").length > 0 ? line.modelData.text : "♪"
                 color: root.ink

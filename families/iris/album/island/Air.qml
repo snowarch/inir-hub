@@ -22,24 +22,29 @@ Item {
         source: MediaArtwork.displaySource
         moving: (root.island?.playing ?? false) && (root.island?.visualExpanded ?? false)
     }
-    // Out of a bar, the page is the bar while it is beside it, and its light comes only below: no seam where one body
-    // leaves the other.
+    // Out of a bar, the page starts in the bar's own colour and its light comes slowly below: no seam where one body
+    // leaves the other. `barAcross` is how much of the page the bar lies over; -1, and the page is a body of its own.
     Rectangle {
         id: seam
-        readonly property real bar: root.island?.barAcross ?? 0
+        readonly property real bar: root.island?.barAcross ?? -1
         readonly property string edge: String(root.island?.edge ?? "top")
         readonly property bool upright: root.island?.vertical ?? false
-        readonly property color clear: Qt.alpha(IrisTone.ground, 0)
-        visible: bar > 0
-        width: upright ? Math.round(bar * 1.6) : parent.width
-        height: upright ? parent.height : Math.round(bar * 1.6)
+        readonly property real depth: Math.round(seam.bar + 128 * IrisStyle.density)
+        function past(share: real): real { return (seam.bar + (seam.depth - seam.bar) * share) / seam.depth }
+        visible: bar >= 0
+        width: upright ? seam.depth : parent.width
+        height: upright ? parent.height : seam.depth
         x: edge === "right" ? parent.width - width : 0
         y: edge === "bottom" ? parent.height - height : 0
+        rotation: edge === "right" || edge === "bottom" ? 180 : 0
         gradient: Gradient {
             orientation: seam.upright ? Gradient.Horizontal : Gradient.Vertical
-            GradientStop { position: 0; color: seam.edge === "right" || seam.edge === "bottom" ? seam.clear : IrisTone.ground }
-            GradientStop { position: seam.edge === "right" || seam.edge === "bottom" ? 0.375 : 0.625; color: IrisTone.ground }
-            GradientStop { position: 1; color: seam.edge === "right" || seam.edge === "bottom" ? IrisTone.ground : seam.clear }
+            GradientStop { position: 0; color: IrisTone.ground }
+            GradientStop { position: seam.past(0); color: IrisTone.ground }
+            GradientStop { position: seam.past(0.25); color: Qt.alpha(IrisTone.ground, 0.84) } // iris-literal: a smooth step, sampled
+            GradientStop { position: seam.past(0.5); color: Qt.alpha(IrisTone.ground, 0.5) } // iris-literal: a smooth step, sampled
+            GradientStop { position: seam.past(0.75); color: Qt.alpha(IrisTone.ground, 0.16) } // iris-literal: a smooth step, sampled
+            GradientStop { position: 1; color: Qt.alpha(IrisTone.ground, 0) }
         }
     }
 }

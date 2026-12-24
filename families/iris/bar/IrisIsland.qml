@@ -152,8 +152,10 @@ Item {
     readonly property bool spied: root.faceTakes && !root.vertical && !root.compactSizeClass && restMarks.any
     readonly property real spiedSlot: root.spied ? restMarks.implicitWidth + Math.round(8 * root.d) : 0
     readonly property real sideSlot: root.wingSlot + root.quietSlot + root.spiedSlot
-    // The page grows out of a bar: its air is born from the bar's own colour (Album's Air).
-    readonly property real barAcross: root.fullWidth && !root.menubar && !root.pods ? root.compactHeight + (root.grownPage ? root.grownInset : 0) : 0
+    // The page grows out of a bar: its air is born from the bar's own colour (Album's Air). How much of the page lies
+    // under the bar, 0 when it hangs right beside it, -1 when it is a body of its own.
+    readonly property real barAcross: !root.fullWidth || root.menubar || root.pods || !root.vertical && !root.fromHeart ? -1
+        : root.grownPage ? root.compactHeight + root.grownInset : 0
     readonly property real wingLead: Math.round(Math.max((root.compactHeight - root.wingCoverSize) / 2,
         Math.min(14.5 * root.d * root.breathing, root.compactHeight / 4)))
     readonly property bool pagesHang: IrisDesign.trait("pages") === "hang" && !root.fullWidth && !root.vertical

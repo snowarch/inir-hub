@@ -18,6 +18,7 @@ Item {
     // Now Playing is in the song's colours, its row too.
     readonly property bool sung: root.island?.effectivePage === "media" && IrisTone.song !== null && (Config.options?.iris?.player?.artworkBackground ?? true)
     readonly property color ink: root.sung ? IrisTone.song.ink : IrisStyle.text
+    readonly property color solid: root.sung ? IrisTone.song.solid : IrisTone.solid
     readonly property color quiet: root.sung ? IrisTone.song.ink3 : IrisStyle.textTertiary
     implicitHeight: root.key + Math.round(4 * root.d)
 
@@ -37,7 +38,7 @@ Item {
                 required property var modelData
                 readonly property bool on: (tab.modelData.page ?? "").length > 0 && tab.modelData.page === root.island?.effectivePage
                 readonly property real said: tab.on ? root.key + name.implicitWidth + Math.round(12 * root.d) : 0
-                readonly property color voice: root.sung ? root.ink : IrisTone.solidInk
+                readonly property color voice: root.sung ? IrisTone.song.solidInk : IrisTone.solidInk
                 width: tab.on ? tab.said : row.cell
                 height: root.key
                 hoverEnabled: true
@@ -51,8 +52,8 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: height / 2
-                    color: root.sung ? root.ink : tab.on ? IrisTone.solid : root.ink
-                    opacity: tab.on ? (root.sung ? 0.16 : 1) : tab.containsMouse ? 0.08 : 0
+                    color: tab.on ? root.solid : root.ink
+                    opacity: tab.on ? 1 : tab.containsMouse ? 0.08 : 0
                     Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
                 }
                 MaterialSymbol {
