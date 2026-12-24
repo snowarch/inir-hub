@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 import qs.modules.iris.prism.core
 
 // Pills (`.claude/ref/language`): `solid` is the white key that acts, `art` the same white over art in every scheme,
@@ -42,7 +43,7 @@ Item {
         anchors.fill: parent
         radius: height / 2
         color: area.pressed ? PrismTheme.spotPress : root.hovered ? PrismTheme.spotHover : PrismTheme.spot
-        Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
     }
     Rectangle {
         visible: root.tone === "bare"

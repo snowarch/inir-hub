@@ -271,7 +271,7 @@ Item {
                         : ColorUtils.applyAlpha(Appearance.editorial.paperOnInk, 0.62))
                     : (refreshMA.containsMouse ? root.colPrimary : root.colSub)
                 Behavior on color {
-                    enabled: Appearance.animationsEnabled
+                    enabled: Appearance.colourFades
                     ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                 }
                 MouseArea {

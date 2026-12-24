@@ -73,7 +73,7 @@ Rectangle {
         NumberAnimation { duration: Appearance.animation.elementResize.duration; easing.type: Appearance.animation.elementResize.type; easing.bezierCurve: Appearance.animation.elementResize.bezierCurve }
     }
     Behavior on color {
-        enabled: Appearance.animationsEnabled
+        enabled: Appearance.colourFades
         ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
     }
     border.width: Appearance.angelEverywhere ? 0
@@ -85,7 +85,7 @@ Rectangle {
         : inirEverywhere ? Appearance.inir.colBorder
         : ColorUtils.applyAlpha(Appearance.colors.colOnLayer1, 0.06)
     Behavior on border.color {
-        enabled: Appearance.animationsEnabled
+        enabled: Appearance.colourFades
         ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
     }
     Behavior on border.width {

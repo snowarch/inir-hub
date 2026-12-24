@@ -27,7 +27,7 @@ Flow {
                 anchors.fill: parent
                 radius: PrismTheme.dp(11)
                 color: tile.chosen ? PrismTheme.solid : area.pressed ? PrismTheme.fillPress : area.containsMouse ? PrismTheme.fillHover : PrismTheme.fill
-                Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
+                Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
             }
             PrismGlyph {
                 anchors.centerIn: parent

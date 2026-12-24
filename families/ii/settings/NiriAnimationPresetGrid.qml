@@ -38,7 +38,7 @@ ColumnLayout {
                 radius: Appearance.rounding.normal
                 color: card.on ? Appearance.colors.colPrimaryContainer
                     : mouse.containsMouse ? Appearance.colors.colLayer2Hover : Appearance.colors.colLayer2
-                Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: 120 } }
+                Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: 120 } }
 
                 FrameAnimation {
                     running: card.visible && (mouse.containsMouse || card.playOnce)

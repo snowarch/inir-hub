@@ -426,7 +426,7 @@ Column {
                     color: callout.lit ? IrisStyle.accent : IrisStyle.textSecondary
                     font.pixelSize: IrisStyle.typeMeta
                     elide: Text.ElideRight
-                    Behavior on color { ColorAnimation { duration: IrisStyle.motionEnabled ? 140 : 0; easing.type: IrisStyle.feedbackEasing } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.motionEnabled ? 140 : 0; easing.type: IrisStyle.feedbackEasing } }
                 }
                 Repeater {
                     model: callout.modelData.lines

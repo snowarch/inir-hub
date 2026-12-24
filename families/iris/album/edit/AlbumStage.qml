@@ -39,7 +39,7 @@ Item {
     readonly property real cardH: root.height * root.card.s
     // The frame lies on the card's edge: its outer corner is concentric with the one the frame draws inside.
     readonly property real cornerSize: IrisFrame.framed ? Math.round(IrisFrame.cardCorner * root.card.s * root.p) : 0
-    readonly property color ground: IrisTone.groundNow
+    readonly property color ground: IrisTone.ground
     readonly property real lift: IrisTone.liftOf(root.output)
     // The page is whole from the first steps of the way in to the last of the way out: past the desktop there is only it.
     readonly property real present: Math.min(1, root.p * 8)

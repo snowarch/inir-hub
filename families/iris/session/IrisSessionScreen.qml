@@ -273,7 +273,7 @@ Variants {
                                         : pointer.containsMouse || action.focused ? IrisStyle.onSceneFillHover
                                         : IrisStyle.onSceneFill
                                     scale: pointer.pressed ? IrisStyle.pressScale(0.93) : 1
-                                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                                     Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
 
                                     Rectangle {
@@ -331,6 +331,5 @@ Variants {
                 }
             }
         }
-        PaletteFade {}
     }
 }

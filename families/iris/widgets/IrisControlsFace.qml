@@ -58,7 +58,7 @@ IrisWidgetFace {
             readonly property color fill: tap.pressed ? root.fillActive : hover.hovered ? root.fillHover : root.album ? Qt.alpha(root.fillQuiet, 0) : root.fillQuiet
             color: tilePlate.fill
             scale: tap.pressed ? IrisStyle.pressScale(0.97) : 1
-            Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
             Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
             ColumnLayout {
                 anchors.left: parent.left
@@ -102,7 +102,7 @@ IrisWidgetFace {
             readonly property var skinData: ({ shape: "disc", control: ({ lit: toggle.on, ready: toggle.available, glyph: toggle.glyph,
                 label: toggle.label, tint: toggle.tint }) })
             IrisSkin { id: discSkin; part: toggle.discSkinned ? "controlTile" : ""; host: disc }
-            Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
             Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
 
             MaterialSymbol {

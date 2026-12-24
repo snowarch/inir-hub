@@ -511,7 +511,7 @@ Item {
                             text: "search"
                             iconSize: Math.round(22 * root.d)
                             color: root.searching ? IrisStyle.accent : IrisStyle.subtext
-                            Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                         }
                         TextInput {
                             cursorDelegate: TextCursor { accent: IrisStyle.accent }

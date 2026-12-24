@@ -28,7 +28,7 @@ ClippingRectangle {
         border.width: 1
         border.color: Qt.alpha(root.ink, root.look.rim || root.look.lines > 1.2 ? 0.2 : 0.07)
         Behavior on radius { enabled: IrisStyle.motionEnabled; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
-        Behavior on color { enabled: IrisStyle.motionEnabled; ColorAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        Behavior on color { enabled: !Recolour.moving && (IrisStyle.motionEnabled); ColorAnimation { duration: 220; easing.type: Easing.OutCubic } }
     }
     component Word: Text {
         color: root.ink

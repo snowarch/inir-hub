@@ -334,7 +334,7 @@ Column {
                         else root.pick(cap.code)
                     }
                 }
-                Behavior on color { ColorAnimation { duration: IrisStyle.motionEnabled ? 140 : 0; easing.type: IrisStyle.feedbackEasing } }
+                Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.motionEnabled ? 140 : 0; easing.type: IrisStyle.feedbackEasing } }
 
                 Rectangle {
                     visible: cap.changed && !cap.isoFoot

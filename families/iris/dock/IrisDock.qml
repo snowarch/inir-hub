@@ -719,7 +719,7 @@ Item {
                                             height: width
                                             radius: IrisStyle.capsule(width)
                                             color: (launcherArea.containsMouse ? IrisStyle.text : IrisStyle.textStrong)
-                                            Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                                         }
                                     }
                                 }
@@ -1030,7 +1030,7 @@ Item {
                                             borderWidth: indicators.minimizedOnly ? Math.max(1, Math.round(1.2 * root.d)) : 0
                                             borderColor: IrisStyle.textSecondary
                                             Behavior on along { NumberAnimation { duration: IrisStyle.morphDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.morphCurve } }
-                                            Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+                                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
                                             pulsing: indicators.urgent
                                             halfPeriod: 650
                                         }
@@ -1390,7 +1390,7 @@ Item {
                                             color: card.pressed ? IrisStyle.fillActive
                                                 : card.focusedWindow ? (card.containsMouse ? IrisStyle.tintFillHover(IrisStyle.accent) : IrisStyle.tintFill(IrisStyle.accent))
                                                 : card.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet
-                                            Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
 
                                             readonly property real aspect: {
                                                 const size = card.niriWindow?.layout?.window_size ?? [16, 10]
@@ -1702,7 +1702,7 @@ Item {
             iconSize: railButton.glyphSize
             color: railArea.containsMouse ? IrisStyle.text : IrisStyle.textSecondary
             scale: railArea.pressed ? IrisStyle.pressScale(0.9) : 1
-            Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
         }
         MouseArea {
             id: railArea
@@ -1754,6 +1754,6 @@ Item {
         y: root.edgeY(parent.height, plate.height, 4 * root.d + plate.lift)
         color: plate.lit && plate.chosen ? IrisStyle.fillHover : plate.lit || plate.chosen ? IrisStyle.fill
             : ColorUtils.applyAlpha(IrisStyle.text, 0)
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
     }
 }

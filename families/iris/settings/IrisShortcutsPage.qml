@@ -312,7 +312,7 @@ Flickable {
                     anchors.margins: 3 * root.d
                     radius: IrisStyle.radiusRow
                     color: header.containsMouse ? IrisStyle.quietHover : "transparent"
-                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
                 }
                 IrisSquircle {
                     plain: IrisStyle.settingsPlainMarks

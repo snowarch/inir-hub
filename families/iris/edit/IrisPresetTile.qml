@@ -26,7 +26,7 @@ MouseArea {
         anchors.margins: -Math.round(4 * tile.d)
         radius: miniature.radius + Math.round(4 * tile.d)
         color: tile.selected ? IrisStyle.selectionFill : tile.containsMouse ? IrisStyle.fillHover : "transparent"
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
     }
     Rectangle {
         id: miniature

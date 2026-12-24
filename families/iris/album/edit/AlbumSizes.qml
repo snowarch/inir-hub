@@ -39,7 +39,7 @@ Rectangle {
                     color: key.chosen ? PrismTheme.solid : area.containsMouse ? PrismTheme.fillHover : "transparent"
                     border.width: key.activeFocus ? 2 : 0
                     border.color: PrismTheme.accent
-                    Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
                 }
                 Grid {
                     anchors.centerIn: parent

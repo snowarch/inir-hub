@@ -129,7 +129,7 @@ Rectangle {
     }
 
     Behavior on color {
-        enabled: Appearance.animationsEnabled
+        enabled: Appearance.colourFades
         ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
     }
 
@@ -218,7 +218,7 @@ Rectangle {
                     : "transparent"
 
                 Behavior on color {
-                    enabled: Appearance.animationsEnabled
+                    enabled: Appearance.colourFades
                     ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                 }
             }

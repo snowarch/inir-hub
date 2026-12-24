@@ -244,7 +244,7 @@ Item {
                                 : Appearance.auroraEverywhere ? Appearance.colors.colOnLayer2 : Appearance.colors.colOnSecondaryContainer)
                             : Appearance.colors.colOnPrimary
                         Behavior on color {
-                            enabled: Appearance.animationsEnabled
+                            enabled: Appearance.colourFades
                             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                         }
                     }

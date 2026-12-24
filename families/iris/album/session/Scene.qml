@@ -92,7 +92,7 @@ Item {
                         radius: Math.round(width * 0.28) // iris-literal: a tile's corner in Album
                         color: act.armed ? IrisTone.danger : act.lit ? IrisTone.solid : IrisTone.key
                         scale: hand.pressed ? IrisStyle.pressScale(0.94) : 1
-                        Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
                         Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
                         MaterialSymbol {
                             anchors.centerIn: parent

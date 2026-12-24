@@ -113,7 +113,7 @@ Column {
                         height: root.markSize + PrismTheme.dp(12)
                         radius: PrismTheme.dp(12)
                         color: pageArea.pressed ? PrismTheme.fillPress : pageArea.containsMouse ? PrismTheme.fill : "transparent"
-                        Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
                     }
                     // The page's mark in its chapter's voice, as the sidebar lights the page you are on: no plate.
                     PrismGlyph {
@@ -185,7 +185,7 @@ Column {
                             font.pixelSize: PrismTheme.small
                             font.weight: Font.Bold
                             font.letterSpacing: PrismTheme.small * 0.02
-                            Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
                             MouseArea {
                                 id: captionArea
                                 anchors.fill: parent

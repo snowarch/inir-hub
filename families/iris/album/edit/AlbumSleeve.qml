@@ -38,7 +38,7 @@ AlbumPull {
         radius: IrisStyle.radiusTile
         color: root.containsMouse ? IrisTone.key : IrisTone.card
         opacity: root.lifted ? 0.4 : 1
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
 
         component Shot: IrisImage {
             property bool up: false

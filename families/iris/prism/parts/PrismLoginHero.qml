@@ -98,7 +98,7 @@ Rectangle {
                     color: choice.engaged ? PrismTheme.fillHover : Qt.alpha(PrismTheme.fillHover, 0)
                     border.width: choice.activeFocus ? 1 : 0
                     border.color: PrismTheme.navVoice
-                    Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
                 }
                 PrismGlyph {
                     id: mark

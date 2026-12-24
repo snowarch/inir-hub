@@ -231,7 +231,7 @@ IrisWidgetFace {
             color: root.factLit ? Qt.rgba(root.inkOnShelf.r, root.inkOnShelf.g, root.inkOnShelf.b,
                     capArea.pressed ? 0.3 : capArea.containsMouse ? 0.22 : 0.14)
                 : capArea.pressed ? root.fillActive : capArea.containsMouse ? root.fillHover : root.fill
-            Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
             MaterialSymbol {
                 anchors.centerIn: parent
                 text: root.capGlyph

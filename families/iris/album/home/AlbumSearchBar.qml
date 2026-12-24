@@ -23,7 +23,7 @@ FocusScope {
         width: parent.width
         height: 1
         color: hand.containsMouse || LauncherSearch.query.length > 0 ? IrisTone.ink : IrisTone.ink3
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
     }
 
     readonly property var modes: {

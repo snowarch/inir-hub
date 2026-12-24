@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs.services
 import QtQuick.Layouts
 import qs.modules.common.widgets
 import qs.modules.iris.style
@@ -27,7 +28,7 @@ Item {
         anchors.fill: parent
         radius: row.plateRadius
         color: tap.pressed ? IrisStyle.fillActive : hover.hovered && row.available ? IrisStyle.quietHover : "transparent"
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
     }
     RowLayout {
         anchors.fill: parent
@@ -39,7 +40,7 @@ Item {
             implicitHeight: implicitWidth
             radius: IrisStyle.capsule(height)
             color: row.on ? row.tint : IrisStyle.fill
-            Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
             MaterialSymbol {
                 anchors.centerIn: parent
                 text: row.glyph

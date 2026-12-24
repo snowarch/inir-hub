@@ -57,8 +57,8 @@ IslandFace {
             Rectangle {
                 anchors.fill: parent
                 gradient: Gradient {
-                    GradientStop { position: 0; color: root.skyTop; Behavior on color { enabled: IrisStyle.motionEnabled; ColorAnimation { duration: IrisStyle.duration(900) } } }
-                    GradientStop { position: 1; color: root.skyFoot; Behavior on color { enabled: IrisStyle.motionEnabled; ColorAnimation { duration: IrisStyle.duration(900) } } }
+                    GradientStop { position: 0; color: root.skyTop; Behavior on color { enabled: !Recolour.moving && (IrisStyle.motionEnabled); ColorAnimation { duration: IrisStyle.duration(900) } } }
+                    GradientStop { position: 1; color: root.skyFoot; Behavior on color { enabled: !Recolour.moving && (IrisStyle.motionEnabled); ColorAnimation { duration: IrisStyle.duration(900) } } }
                 }
             }
             Rectangle {

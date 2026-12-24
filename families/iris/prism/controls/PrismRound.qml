@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 import qs.modules.iris.prism.core
 
 // A round key with one glyph: back and forward, the bell, the transport. `solid` is the white one that leads; over art
@@ -37,7 +38,7 @@ Item {
         radius: width / 2
         color: root.accented && (area.pressed || root.hovered) ? PrismTheme.accentPlate
             : area.pressed ? PrismTheme.fillPress : root.hovered ? PrismTheme.fillHover : "transparent"
-        Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
     }
     PrismKey {
         visible: !root.glass && !root.ghost

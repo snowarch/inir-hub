@@ -57,7 +57,7 @@ Item {
         anchors.fill: parent
         radius: height / 2
         color: foldArea.containsMouse || root.open ? PrismTheme.keyHover(PrismTheme.keyQuiet) : PrismTheme.keyQuiet
-        Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
     }
 
     // Unfolded: the segments, a thumb sliding under the chosen one.

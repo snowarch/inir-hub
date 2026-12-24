@@ -27,7 +27,7 @@ Singleton {
     readonly property string requested: String(Config.options?.iris?.appearance?.design ?? "iris")
     // A Design asked for and not installed (removed, or not fetched yet) shows iRiS; the person's choice stays.
     readonly property string asked: root.known.includes(root.requested) ? root.requested : "iris"
-    // Put on with the whole shell covered (Recolour): a Design changes every colour, corner and part at once.
+    // A Design changes every colour, corner and part: its colours travel with the rest of the shell (Recolour).
     property string landed: ""
     readonly property string current: root.landed || root.asked
     onAskedChanged: { const next = root.asked; Recolour.turn("iris.design", () => root.landed = next) }

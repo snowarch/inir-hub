@@ -113,5 +113,4 @@ PanelWindow {
         onCloseRequested: root.close()
         MouseArea { anchors.fill: parent; z: -1; acceptedButtons: Qt.AllButtons }
     }
-    PaletteFade {}
 }

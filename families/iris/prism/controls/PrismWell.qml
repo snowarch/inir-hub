@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 import qs.modules.iris.prism.core
 
 // A well cut into the card, where keys slide and art shows through (`.claude/ref/language`: the Figma toggle, the
@@ -8,5 +9,5 @@ Rectangle {
     property bool hovered: false
     radius: height / 2
     color: root.hovered ? PrismTheme.keyHover(PrismTheme.sunk) : PrismTheme.sunk
-    Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
 }

@@ -31,7 +31,7 @@ Rectangle {
     border.width: lifted ? 2 : 1
     border.color: lifted ? Appearance.colors.colPrimary : Appearance.colors.colOutlineVariant
 
-    Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: 120 } }
+    Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: 120 } }
     Behavior on scale {
         enabled: Appearance.animationsEnabled
         NumberAnimation { duration: 160; easing.type: Easing.OutBack }

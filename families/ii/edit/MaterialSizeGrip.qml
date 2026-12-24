@@ -84,7 +84,7 @@ Item {
         color: root.active || area.containsMouse ? Appearance.colors.colPrimary : Appearance.colors.colPrimaryContainer
         border.width: 2
         border.color: Appearance.colors.colLayer0
-        Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
+        Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
         StyledText {
             anchors.centerIn: parent
             text: (root.widget.sizeLabels[root.widget.sizeClass] ?? "").charAt(0)

@@ -99,7 +99,7 @@ Print {
                             color: task.done ? sheet.ink : check.hovered || task.activeFocus ? sheet.key : "transparent"
                             border.width: task.done ? 0 : Math.max(1, page.face.dp(1.5))
                             border.color: sheet.ink2
-                            Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
                             MaterialSymbol { anchors.centerIn: parent; visible: task.done; text: "check"; iconSize: page.face.px(12); font.weight: 700; color: sheet.bare ? page.face.knockout : sheet.tone.ground }
                         }
                         HoverHandler { id: check; cursorShape: Qt.PointingHandCursor }
@@ -134,7 +134,7 @@ Print {
             Accessible.role: Accessible.Button
             Accessible.name: Translation.tr("New task")
             Accessible.onPressAction: page.face.beginAdding()
-            Rectangle { y: parent.height - height; width: parent.width; height: Math.max(1, page.face.dp(page.face.adding ? 2 : 1)); color: page.face.adding ? sheet.ink : sheet.key; Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } } }
+            Rectangle { y: parent.height - height; width: parent.width; height: Math.max(1, page.face.dp(page.face.adding ? 2 : 1)); color: page.face.adding ? sheet.ink : sheet.key; Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } } }
             FaceText { visible: entry.text.length === 0; face: page.face; anchors.verticalCenter: parent.verticalCenter; width: parent.width - plus.width; text: Translation.tr("New task"); size: 13.5; color: line.hovered || parent.activeFocus ? sheet.ink : sheet.ink2 }
             Mark { id: plus; visible: !page.face.adding; leaf: sheet; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: "add"; size: 18 }
             TextInput {

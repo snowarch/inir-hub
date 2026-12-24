@@ -493,7 +493,7 @@ Item {
             radius: width / 2
             color: key.lead ? view.songLight : keyHover.hovered ? view.face.fillHover : ColorUtils.applyAlpha(view.face.fillHover, 0)
             scale: keyTap.pressed ? IrisStyle.pressScale(0.9) : keyHover.hovered && key.lead ? 1.05 : 1
-            Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
             Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
         }
         MaterialSymbol {

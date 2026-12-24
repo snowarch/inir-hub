@@ -41,7 +41,7 @@ Item {
         font.pixelSize: PrismTheme.head
         font.weight: Font.DemiBold
         color: root.current || root.engaged ? PrismTheme.ink : root.off ? PrismTheme.ink3 : PrismTheme.ink2
-        Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
     }
     PrismText {
         id: offWord

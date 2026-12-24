@@ -30,7 +30,7 @@ Item {
         border.color: PrismTheme.accentInk
         color: press.pressed ? PrismTheme.fillPress : press.containsMouse ? PrismTheme.fillHover : root.offer ? "transparent" : PrismTheme.fill
         scale: press.pressed ? 0.97 : 1
-        Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
         Behavior on scale { NumberAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
     }
     // On, its disc lights the tile round it.
@@ -52,7 +52,7 @@ Item {
         width: PrismTheme.dp(36); height: width; radius: width / 2
         // Off, a quiet disc a step over the tile; on, the accent.
         color: root.on ? PrismTheme.accent : root.offer ? PrismTheme.fill : PrismTheme.fillPress
-        Behavior on color { ColorAnimation { duration: PrismTheme.ms(180); easing.type: Easing.OutCubic } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(180); easing.type: Easing.OutCubic } }
         PrismGlyph {
             anchors.centerIn: parent
             text: root.offer ? "add" : root.glyph

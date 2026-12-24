@@ -48,5 +48,4 @@ PanelWindow {
         id: body
         anchors.fill: parent
     }
-    PaletteFade {}
 }

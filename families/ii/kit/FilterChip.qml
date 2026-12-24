@@ -98,7 +98,7 @@ RippleButton {
                 iconSize: 18
                 color: root._ink
                 Behavior on color {
-                    enabled: Appearance.animationsEnabled
+                    enabled: Appearance.colourFades
                     ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                 }
             }
@@ -118,7 +118,7 @@ RippleButton {
                 font.weight: Font.Medium
                 color: root._ink
                 Behavior on color {
-                    enabled: Appearance.animationsEnabled
+                    enabled: Appearance.colourFades
                     ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                 }
             }

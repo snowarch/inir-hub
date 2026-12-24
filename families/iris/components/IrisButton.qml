@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs.services
 import QtQuick.Layouts
 import qs.modules.common.functions
 import qs.modules.common.widgets
@@ -135,7 +136,7 @@ RippleButton {
         border.color: IrisStyle.accent
         visible: border.width > 0
         Behavior on border.color {
-            enabled: IrisStyle.motionEnabled
+            enabled: !Recolour.moving && (IrisStyle.motionEnabled)
             ColorAnimation { duration: IrisStyle.duration(140) }
         }
     }
