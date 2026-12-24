@@ -162,7 +162,7 @@ Item {
                     color: chip.active ? Appearance.colors.colSecondaryContainer : "transparent"
                     border.width: chip.active ? 0 : 1
                     border.color: Appearance.colors.colOutline
-                    Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.calcEffectiveDuration(Appearance.animation.elementMoveFast.duration) } }
+                    Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.calcEffectiveDuration(Appearance.animation.elementMoveFast.duration) } }
                     StyledText {
                         id: chipLabel
                         anchors.centerIn: parent

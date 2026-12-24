@@ -33,7 +33,7 @@ Item {
         opacity: root.offer && !press.containsMouse && !press.activeFocus ? 0.6 : 1
         scale: press.pressed ? 0.95 : 1
         Behavior on scale { NumberAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
-        Behavior on color { ColorAnimation { duration: PrismTheme.ms(180); easing.type: Easing.OutCubic } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(180); easing.type: Easing.OutCubic } }
         PrismGlyph {
             anchors.centerIn: parent
             text: root.offer ? "add" : root.glyph

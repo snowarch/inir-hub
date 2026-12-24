@@ -164,7 +164,7 @@ Item {
                             : tileTap.containsMouse || tileTap.cursor ? IrisStyle.fillHover : IrisStyle.fill
                         border.width: tileTap.cursor ? 2 : tileTap.focused ? 1 : 0
                         border.color: IrisStyle.accent
-                        Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
                         Row {
                             anchors.centerIn: parent
                             spacing: Math.round(6 * root.d)

@@ -234,7 +234,7 @@ Item { // Bar content region
             : root.inirEverywhere ? Appearance.inir.colBorder
             : Appearance.glassBorder(Appearance.colors.colLayer0Border, root.nativeBlurActive)
         Behavior on border.color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
         }
 

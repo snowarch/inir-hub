@@ -82,7 +82,7 @@ ColumnLayout {
                         border.width: button.activeFocus ? 2 : 0
                         border.color: IrisStyle.accent
                         color: (button.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet)
-                        Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
                     }
                     IrisTrayIcon {
                         anchors.centerIn: parent

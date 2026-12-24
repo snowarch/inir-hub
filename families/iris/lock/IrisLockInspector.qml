@@ -257,7 +257,7 @@ Item {
         height: Math.max(cardText.implicitHeight, card.miniHeight) + Math.round(24 * root.d)
         radius: panel.plateRadius
         color: card.current ? IrisStyle.tintFill(IrisStyle.accent) : cardArea.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
 
         Rectangle {
             id: mini
@@ -377,7 +377,7 @@ Item {
             border.width: tile.on ? 0 : 1
             border.color: IrisStyle.border
             scale: tileArea.pressed ? IrisStyle.pressScale(0.92) : 1
-            Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
             Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
             MaterialSymbol {
                 anchors.centerIn: parent

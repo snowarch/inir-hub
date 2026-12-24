@@ -32,7 +32,7 @@ Item {
         property color rest: IrisTone.key
         readonly property color over: root.lit ? root.tint : root.hovered ? IrisTone.hover : rest
         color: root.lit && root.hovered ? ColorUtils.mix(root.tint, root.tintInk, 0.88) : over // iris-literal: a lit key under the pointer
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
     }
     component Glyph: MaterialSymbol {
         property bool lit: root.lit

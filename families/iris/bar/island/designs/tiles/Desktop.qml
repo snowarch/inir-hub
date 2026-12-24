@@ -157,7 +157,7 @@ GridLayout {
                         radius: width / 2
                         color: toggle.modelData.on ? IrisStyle.accent : tap.hovered ? IrisStyle.fillHoverOf(IrisStyle.text) : IrisStyle.fillQuiet
                         scale: press.pressed ? IrisStyle.pressScale(0.9) : 1
-                        Behavior on color { ColorAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
                         Behavior on scale { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                         MaterialSymbol {
                             anchors.centerIn: parent

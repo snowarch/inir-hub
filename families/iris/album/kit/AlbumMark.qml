@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 import qs.modules.common.widgets
 import qs.modules.iris.style
 
@@ -41,6 +42,6 @@ MouseArea {
         color: root.ink
         scale: root.pressed ? 0.86 : 1
         Behavior on scale { NumberAnimation { duration: IrisStyle.duration(160); easing.type: Easing.OutBack } }
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
     }
 }

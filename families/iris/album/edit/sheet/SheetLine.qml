@@ -45,7 +45,7 @@ Item {
         radius: PrismTheme.dp(12)
         color: root.tappable && tap.pressed ? (root.danger ? Qt.alpha(PrismTheme.tint("red"), 0.18) : PrismTheme.fillPress)
             : root.hovered ? (root.danger ? Qt.alpha(PrismTheme.tint("red"), 0.1) : PrismTheme.fill) : "transparent"
-        Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
     }
     TapHandler { id: tap; enabled: root.tappable; gesturePolicy: TapHandler.WithinBounds; onTapped: root.tapped() }
 

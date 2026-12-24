@@ -364,7 +364,7 @@ Item {
                     height: PrismTheme.dp(32)
                     radius: height / 2
                     color: PrismTheme.tones ? "transparent" : part.shown ? PrismTheme.accentPlate : partHit.containsMouse ? PrismTheme.fillHover : PrismTheme.fill
-                    Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
                     Rectangle {
                         visible: PrismTheme.tones !== null && part.shown
                         y: partRow.y + partRow.height + PrismTheme.dp(3)

@@ -27,7 +27,7 @@ Rectangle {
     readonly property bool lined: IrisDesign.album
     color: root.lined ? "transparent" : field.activeFocus ? IrisStyle.fill : IrisStyle.fillQuiet
     Rectangle { visible: root.lined; y: parent.height - 1; width: parent.width; height: 1; color: field.text.length > 0 ? IrisStyle.text : IrisStyle.textTertiary }
-    Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
 
     Connections {
         target: root.engine

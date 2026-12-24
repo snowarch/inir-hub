@@ -59,7 +59,7 @@ AlbumPull {
         height: width
         radius: Math.round(width * 0.22)
         color: root.on ? IrisTone.solid : IrisTone.key
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(220); easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(220); easing.type: IrisStyle.feedbackEasing } }
         MaterialSymbol {
             anchors.centerIn: parent
             text: root.modelData.glyph || "widgets"
@@ -108,7 +108,7 @@ AlbumPull {
             anchors.fill: parent
             radius: width / 2
             color: takeOff.containsMouse ? IrisStyle.danger : "transparent"
-            Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
         }
         MaterialSymbol {
             anchors.centerIn: parent

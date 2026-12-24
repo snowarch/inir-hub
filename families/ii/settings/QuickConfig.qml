@@ -1403,7 +1403,7 @@ ContentPage {
                                             font.pixelSize: Appearance.font.pixelSize.small
                                             color: Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimaryContainer
                                             Behavior on color {
-                                                enabled: Appearance.animationsEnabled
+                                                enabled: Appearance.colourFades
                                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                                             }
                                         }
@@ -1999,7 +1999,7 @@ ContentPage {
                                     : "transparent"
 
                                 Behavior on color {
-                                    enabled: Appearance.animationsEnabled
+                                    enabled: Appearance.colourFades
                                     ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                                 }
 
@@ -2216,7 +2216,7 @@ ContentPage {
                                     : "transparent"
 
                                 Behavior on color {
-                                    enabled: Appearance.animationsEnabled
+                                    enabled: Appearance.colourFades
                                     ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                                 }
 

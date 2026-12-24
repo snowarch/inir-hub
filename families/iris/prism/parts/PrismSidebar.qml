@@ -443,7 +443,7 @@ Item {
                             iconSize: PrismTheme.dp(18)
                             filled: group.here
                             color: group.here ? group.voice : chapterLine.engaged ? PrismTheme.ink : PrismTheme.ink2
-                            Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
                         }
                         PrismText {
                             id: chapterName
@@ -457,7 +457,7 @@ Item {
                             font.pixelSize: PrismTheme.row
                             font.weight: Font.DemiBold
                             elide: Text.ElideRight
-                            Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
                         }
                         // Folded: its pages by name, the one you are on first among them in the chapter's voice.
                         PrismText {
@@ -637,7 +637,7 @@ Item {
                                                         color: part.here ? group.voice : partArea.containsMouse || partArea.activeFocus ? PrismTheme.ink : PrismTheme.ink2
                                                         font.pixelSize: PrismTheme.body
                                                         font.weight: part.here ? Font.DemiBold : Font.Normal
-                                                        Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+                                                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
                                                         wrapMode: Text.WordWrap
                                                         maximumLineCount: 2
                                                         elide: Text.ElideRight

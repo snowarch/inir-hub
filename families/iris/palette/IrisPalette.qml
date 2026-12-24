@@ -211,7 +211,7 @@ IrisSearchModel {
                             text: "search"
                             iconSize: Math.round(22 * stage.d)
                             color: input.text.length > 0 ? IrisStyle.accent : IrisStyle.subtext
-                            Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                         }
                         Rectangle {
                             id: modeToken
@@ -518,7 +518,7 @@ IrisSearchModel {
                                             color: IrisStyle.lineMarks ? "transparent" : hint.buttonHovered ? IrisStyle.tintFillHover(IrisStyle.accent) : IrisStyle.fill
                                             border.width: IrisStyle.lineMarks ? Math.max(1, Math.round(stage.d)) : 0
                                             border.color: hint.buttonHovered ? IrisStyle.text : IrisStyle.textTertiary
-                                            Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+                                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
                                             IrisText {
                                                 id: keyText
                                                 anchors.centerIn: parent

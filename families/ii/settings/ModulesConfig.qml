@@ -422,7 +422,7 @@ ContentPage {
                             iconSize: Appearance.font.pixelSize.larger
                             color: parent.parent.isSelected ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimaryContainer) : Appearance.colors.colOnSurface
                             Behavior on color {
-                                enabled: Appearance.animationsEnabled
+                                enabled: Appearance.colourFades
                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                             }
                         }
@@ -432,7 +432,7 @@ ContentPage {
                             font.pixelSize: Appearance.font.pixelSize.small
                             color: parent.parent.isSelected ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimaryContainer) : Appearance.colors.colOnSurface
                             Behavior on color {
-                                enabled: Appearance.animationsEnabled
+                                enabled: Appearance.colourFades
                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                             }
                         }
@@ -460,7 +460,7 @@ ContentPage {
                             iconSize: Appearance.font.pixelSize.larger
                             color: parent.parent.isSelected ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimaryContainer) : Appearance.colors.colOnSurface
                             Behavior on color {
-                                enabled: Appearance.animationsEnabled
+                                enabled: Appearance.colourFades
                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                             }
                         }
@@ -470,7 +470,7 @@ ContentPage {
                             font.pixelSize: Appearance.font.pixelSize.small
                             color: parent.parent.isSelected ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimaryContainer) : Appearance.colors.colOnSurface
                             Behavior on color {
-                                enabled: Appearance.animationsEnabled
+                                enabled: Appearance.colourFades
                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                             }
                         }
@@ -498,7 +498,7 @@ ContentPage {
                             iconSize: Appearance.font.pixelSize.larger
                             color: parent.parent.isSelected ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimaryContainer) : Appearance.colors.colOnSurface
                             Behavior on color {
-                                enabled: Appearance.animationsEnabled
+                                enabled: Appearance.colourFades
                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                             }
                         }
@@ -508,7 +508,7 @@ ContentPage {
                             font.pixelSize: Appearance.font.pixelSize.small
                             color: parent.parent.isSelected ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimaryContainer) : Appearance.colors.colOnSurface
                             Behavior on color {
-                                enabled: Appearance.animationsEnabled
+                                enabled: Appearance.colourFades
                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                             }
                         }
@@ -536,7 +536,7 @@ ContentPage {
                             iconSize: Appearance.font.pixelSize.larger
                             color: parent.parent.isSelected ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimaryContainer) : Appearance.colors.colOnSurface
                             Behavior on color {
-                                enabled: Appearance.animationsEnabled
+                                enabled: Appearance.colourFades
                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                             }
                         }
@@ -546,7 +546,7 @@ ContentPage {
                             font.pixelSize: Appearance.font.pixelSize.small
                             color: parent.parent.isSelected ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimaryContainer) : Appearance.colors.colOnSurface
                             Behavior on color {
-                                enabled: Appearance.animationsEnabled
+                                enabled: Appearance.colourFades
                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                             }
                         }
@@ -574,7 +574,7 @@ ContentPage {
                             iconSize: Appearance.font.pixelSize.larger
                             color: parent.parent.isSelected ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimaryContainer) : Appearance.colors.colOnSurface
                             Behavior on color {
-                                enabled: Appearance.animationsEnabled
+                                enabled: Appearance.colourFades
                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                             }
                         }
@@ -584,7 +584,7 @@ ContentPage {
                             font.pixelSize: Appearance.font.pixelSize.small
                             color: parent.parent.isSelected ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimaryContainer) : Appearance.colors.colOnSurface
                             Behavior on color {
-                                enabled: Appearance.animationsEnabled
+                                enabled: Appearance.colourFades
                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                             }
                         }
@@ -612,7 +612,7 @@ ContentPage {
                             iconSize: Appearance.font.pixelSize.larger
                             color: parent.parent.isSelected ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimaryContainer) : Appearance.colors.colOnSurface
                             Behavior on color {
-                                enabled: Appearance.animationsEnabled
+                                enabled: Appearance.colourFades
                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                             }
                         }
@@ -622,7 +622,7 @@ ContentPage {
                             font.pixelSize: Appearance.font.pixelSize.small
                             color: parent.parent.isSelected ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimaryContainer) : Appearance.colors.colOnSurface
                             Behavior on color {
-                                enabled: Appearance.animationsEnabled
+                                enabled: Appearance.colourFades
                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                             }
                         }

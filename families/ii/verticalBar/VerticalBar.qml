@@ -43,7 +43,6 @@ Scope {
                 id: barRoot
                 screen: barLoader.modelData
                 visible: true
-                PaletteFade {}
 
                 Timer {
                     id: showBarTimer

@@ -511,9 +511,9 @@ Scope {
                                 // Radius is a direct style binding. Adding a Behavior here
                                 // installs a second interceptor when the dock Rectangle is
                                 // rebuilt after an edge move, which Qt rejects at runtime.
-                                Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                                Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
                                 Behavior on border.width { enabled: Appearance.animationsEnabled; NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
-                                Behavior on border.color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                                Behavior on border.color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
 
                                 RegaliaPlate {
                                     anchors.fill: parent
@@ -714,7 +714,7 @@ Scope {
                                         text: "apps"
                                         color: root.zzzEverywhere ? Appearance.zzz.ink : Appearance.colors.colOnLayer0
                                         Behavior on color {
-                                            enabled: Appearance.animationsEnabled
+                                            enabled: Appearance.colourFades
                                             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                                         }
                                     }
@@ -745,7 +745,7 @@ Scope {
                                         text: "apps"
                                         color: root.zzzEverywhere ? Appearance.zzz.ink : Appearance.colors.colOnLayer0
                                         Behavior on color {
-                                            enabled: Appearance.animationsEnabled
+                                            enabled: Appearance.colourFades
                                             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                                         }
                                     }
@@ -935,7 +935,6 @@ Scope {
                         fontPixelSize: Appearance.font.pixelSize.smaller
                     }
                 }
-                PaletteFade {}
             }
         }
     }

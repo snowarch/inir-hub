@@ -117,5 +117,4 @@ PanelWindow {
         screenData: root.screen
         topReserve: wallStrip.reserveTop
     }
-    PaletteFade {}
 }

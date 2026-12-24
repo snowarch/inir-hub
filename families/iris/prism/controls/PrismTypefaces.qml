@@ -43,7 +43,7 @@ Item {
                 height: PrismTheme.dp(86)
                 radius: PrismTheme.dp(16)
                 color: card.chosen ? PrismTheme.solid : hit.pressed ? PrismTheme.fillPress : hit.containsMouse ? PrismTheme.fillHover : PrismTheme.fill
-                Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+                Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
                 PrismText {
                     x: PrismTheme.dp(12)
                     y: PrismTheme.dp(8)

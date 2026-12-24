@@ -217,7 +217,7 @@ FocusScope {
             id: aisleName
             anchors.centerIn: parent
             color: aisle.selected ? IrisTone.ink : aisle.buttonHovered ? IrisTone.ink2 : IrisTone.ink3
-            Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
             font.family: IrisStyle.fontTitle
             font.pixelSize: IrisStyle.typeTitle
             font.weight: IrisStyle.weight(Font.Bold)
@@ -310,7 +310,7 @@ FocusScope {
                     anchors.verticalCenter: parent.verticalCenter
                     text: (head.tight ? "" : out.label + "  ") + root.enabledCount
                     color: out.lit ? IrisTone.ink : out.containsMouse ? IrisTone.ink2 : IrisTone.ink3
-                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
                     font.pixelSize: IrisStyle.typeBody
                     font.weight: IrisStyle.weight(Font.Bold)
                 }

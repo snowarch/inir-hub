@@ -106,7 +106,7 @@ RippleButton {
             : Appearance.colors.colOutlineVariant
 
         Behavior on border.color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.animation.stateChange.duration }
         }
     }
@@ -152,7 +152,7 @@ RippleButton {
             color: root._textColor
 
             Behavior on color {
-                enabled: Appearance.animationsEnabled
+                enabled: Appearance.colourFades
                 ColorAnimation { duration: Appearance.animation.stateChange.duration }
             }
         }

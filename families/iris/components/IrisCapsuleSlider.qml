@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs.services
 import qs
 import qs.modules.common.functions
 import qs.modules.common.widgets
@@ -192,7 +193,7 @@ Item {
             iconSize: Math.round((root.vertical ? 19 : 20) * IrisStyle.density)
             readonly property bool overFill: !root.nothing && !root.synth && !root.muted && fillClip.length >= root.pocket * 0.72
             color: overFill ? (root.gel ? IrisStyle.inkOnGel : root.inkOnFill) : root.muted ? IrisStyle.textTertiary : IrisStyle.text
-            Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
         }
     }
 

@@ -135,7 +135,7 @@ Item {
                         color: block.open ? IrisStyle.fillQuiet : block.hovered ? IrisStyle.fillHover : "transparent"
                         border.width: headArea.activeFocus ? 1 : 0
                         border.color: IrisStyle.accent
-                        Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
 
                         ColumnLayout {
                             id: blockColumn

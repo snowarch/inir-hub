@@ -73,7 +73,7 @@ Item {
             ? (cardMouseArea.containsMouse ? Appearance.colors.colSecondaryContainerHover : Appearance.colors.colSecondaryContainer)
             : cardMouseArea.containsMouse ? Appearance.colors.colLayer2Hover : Appearance.colors.colLayer2
 
-        Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: 100 } }
+        Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: 100 } }
     }
 
     Loader {
@@ -254,7 +254,7 @@ Item {
             visible: root.favoriteEnabled && (root.isFavorite || cardMouseArea.containsMouse || starMouseArea.containsMouse)
 
             Behavior on color {
-                enabled: Appearance.animationsEnabled
+                enabled: Appearance.colourFades
                 animation: ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
             }
 

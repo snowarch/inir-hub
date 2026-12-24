@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs.services
 import qs.modules.common.widgets
 import qs.modules.iris.components
 import qs.modules.iris.style
@@ -32,7 +33,7 @@ MouseArea {
         radius: root.flush ? IrisStyle.radiusRow : IrisStyle.concentric(IrisStyle.radiusTile, plate.anchors.margins, IrisStyle.radiusRow)
         color: root.containsMouse ? IrisStyle.quietHover : "transparent"
         Behavior on color {
-            enabled: IrisStyle.motionEnabled
+            enabled: !Recolour.moving && (IrisStyle.motionEnabled)
             ColorAnimation { duration: IrisStyle.duration(110) }
         }
     }

@@ -495,7 +495,7 @@ Item {
                             color: figure.editing ? IrisStyle.fill : figureHover.hovered ? IrisStyle.quietHover : "transparent"
                             border.width: figure.editing ? 1 : 0
                             border.color: IrisStyle.tintBorder(IrisStyle.accent)
-                            Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
                         }
                         IrisText {
                             id: figureText
@@ -932,7 +932,7 @@ Item {
                                 color: tile.stuff
                                 scale: tileTap.pressed ? IrisStyle.pressScale(0.97) : 1
                                 Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
-                                Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+                                Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
                                 Accessible.name: Translation.tr(root.spec.label) + ": " + Translation.tr(tile.modelData.label)
                                 Accessible.role: Accessible.Button
                                 Accessible.checked: tile.selected
@@ -1127,7 +1127,7 @@ Item {
                         color: faceTap.pressed ? IrisStyle.fillActive : faceCard.selected && faceHover.hovered ? IrisStyle.tintFillHover(IrisStyle.accent) : root.pickFill(faceCard.selected, faceHover.hovered)
                         border.width: faceCard.activeFocus ? Math.max(1, Math.round(root.d)) : 0
                         border.color: IrisStyle.accent
-                        Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
                     }
                     ClippingRectangle {
                         id: screen
@@ -1178,7 +1178,7 @@ Item {
                                 radius: IrisStyle.capsule(height)
                                 lit: faceCard.selected
                                 color: faceCard.selected ? IrisStyle.tintFillHover(IrisStyle.accent) : "transparent"
-                                Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+                                Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
                             }
                             IrisText {
                                 id: faceName
@@ -1311,7 +1311,7 @@ Item {
                     anchors.fill: parent
                     radius: IrisStyle.radiusTile
                     color: moreHover.hovered ? IrisStyle.fill : IrisStyle.fillQuiet
-                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
                 }
                 Column {
                     anchors.centerIn: parent
@@ -1393,7 +1393,7 @@ Item {
                     color: card.plate
                     scale: cardTap.pressed ? IrisStyle.pressScale(0.97) : 1
                     Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
-                    Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
                     Accessible.role: Accessible.RadioButton
                     Accessible.name: Translation.tr(root.spec.label) + ": " + Translation.tr(card.modelData.label)
                     Accessible.description: Translation.tr(card.modelData.detail ?? "")
@@ -1566,7 +1566,7 @@ Item {
                         color: source.plate
                         scale: sourceTap.pressed ? IrisStyle.pressScale(0.97) : 1
                         Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
-                        Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
                         Accessible.role: Accessible.RadioButton
                         Accessible.name: Translation.tr(root.spec.label) + ": " + Translation.tr(source.modelData.label)
                         Accessible.description: root.sourceDetail(source.kind)
@@ -2048,7 +2048,7 @@ Item {
                             : iconTile.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet
                         border.width: iconTile.activeFocus ? 1 : 0
                         border.color: IrisStyle.accent
-                        Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                     }
                     MaterialSymbol {
                         anchors.centerIn: parent

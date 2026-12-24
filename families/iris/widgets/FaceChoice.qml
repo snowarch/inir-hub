@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs.services
 import qs.modules.common.widgets
 import qs.modules.iris.style
 
@@ -17,7 +18,7 @@ Rectangle {
     radius: height / 2
     color: tap.pressed ? IrisStyle.fillActive : root.selected ? IrisStyle.selectionFill
         : hover.hovered || root.activeFocus ? IrisStyle.fillHover : IrisStyle.fillQuiet
-    Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
 
     Row {
         id: row

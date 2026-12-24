@@ -395,7 +395,7 @@ Item {
                                     : Appearance.auroraEverywhere ? Appearance.aurora.colElevatedSurface
                                     : Appearance.zzzEverywhere ? Appearance.colors.colLayer2
                                     : Appearance.colors.colSecondaryContainer)
-                            Behavior on color { enabled: Appearance.animationsEnabled; animation: ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                            Behavior on color { enabled: Appearance.colourFades; animation: ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
 
                             MaterialSymbol {
                                 id: playIcon
@@ -407,7 +407,7 @@ Item {
                                     : (Appearance.inirEverywhere ? Appearance.inir.colText
                                         : Appearance.auroraEverywhere ? Appearance.colors.colOnSecondaryContainer
                                         : Appearance.colors.colOnSecondaryContainer)
-                                Behavior on color { enabled: Appearance.animationsEnabled; animation: ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                                Behavior on color { enabled: Appearance.colourFades; animation: ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
                             }
                         }
                     }

@@ -60,7 +60,7 @@ MouseArea {
         radius: Math.round(18 * card.d)
         color: ColorUtils.mix(card.current ? card.mark : card.ink, card.ground,
             card.pressed ? 0.15 : card.containsMouse ? 0.10 : card.current ? 0.06 : 0)
-        Behavior on color { enabled: IrisStyle.motionEnabled; ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
+        Behavior on color { enabled: !Recolour.moving && (IrisStyle.motionEnabled); ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
         IrisThemeStage {
             id: stage

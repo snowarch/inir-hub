@@ -79,7 +79,6 @@ Scope {
                     panelLoader.active = false
                 }
             }
-            PaletteFade {}
         }
     }
 

@@ -85,7 +85,7 @@ Item {
                     color: card.here ? IrisStyle.fill : hover.hovered ? IrisStyle.fillHover : IrisStyle.fillQuiet
                     opacity: Math.max(0.12, card.seen * card.seen)
                     scale: tap.pressed ? IrisStyle.pressScale(0.97) : 1
-                    Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
                     Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
 
                     HoverHandler { id: hover; enabled: card.canActivate; cursorShape: Qt.PointingHandCursor }

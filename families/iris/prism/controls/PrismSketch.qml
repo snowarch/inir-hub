@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 import qs.modules.iris.prism.core
 import qs.modules.iris.style
 
@@ -24,7 +25,7 @@ Item {
                 : block.tone === "spectrum" ? "transparent"
                 : Qt.alpha(block.modelData.on ? PrismTheme.night : root.ink, block.modelData.a ?? 0.2)
             gradient: block.tone === "spectrum" ? spectrum : null
-            Behavior on color { ColorAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic } }
         }
     }
     // The beam broken into colour, as Prism's hero holds it.

@@ -232,7 +232,7 @@ Item {
                     text: (TimerService.stopwatchRunning && !TimerService.stopwatchPaused) ? Translation.tr("Pause")
                         : TimerService.stopwatchTime === 0 ? Translation.tr("Start") : Translation.tr("Resume")
                     Behavior on color {
-                        enabled: Appearance.animationsEnabled
+                        enabled: Appearance.colourFades
                         ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                     }
                 }

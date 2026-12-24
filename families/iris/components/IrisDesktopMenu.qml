@@ -446,7 +446,7 @@ Loader {
                                     bottomLeftRadius: row.nestedAt("bl", IrisStyle.radiusChip)
                                     bottomRightRadius: row.nestedAt("br", IrisStyle.radiusChip)
                                     color: heroRow.lit ? IrisStyle.tintFill(IrisStyle.accent) : ColorUtils.applyAlpha(IrisStyle.accent, 0)
-                                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(90); easing.type: IrisStyle.feedbackEasing } }
+                                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(90); easing.type: IrisStyle.feedbackEasing } }
                                 }
                                 ClippingRectangle {
                                     id: heroThumb
@@ -495,7 +495,7 @@ Loader {
                                         anchors.fill: parent
                                         radius: width / 2
                                         color: heroNext.pressed ? IrisStyle.fillHover : heroNext.lit ? IrisStyle.fill : ColorUtils.applyAlpha(IrisStyle.fill, 0)
-                                        Behavior on color { ColorAnimation { duration: IrisStyle.duration(90); easing.type: IrisStyle.feedbackEasing } }
+                                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(90); easing.type: IrisStyle.feedbackEasing } }
                                     }
                                     MaterialSymbol {
                                         anchors.centerIn: parent
@@ -606,7 +606,7 @@ Loader {
                                             radius: width / 2
                                             color: heroButton.lit ? IrisStyle.onSceneFill : IrisStyle.sceneVeil
                                             scale: heroButtonTap.pressed ? IrisStyle.pressScale(0.9) : 1
-                                            Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+                                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
                                             Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
                                             MaterialSymbol {
                                                 anchors.centerIn: parent
@@ -669,7 +669,7 @@ Loader {
                                     color: menuItem.plate ? IrisStyle.selectionFill : menuItem.danger
                                         ? (menuItem.lit ? IrisStyle.tintFill(IrisStyle.danger) : ColorUtils.applyAlpha(IrisStyle.danger, 0))
                                         : (menuItem.lit ? IrisStyle.tintFill(IrisStyle.accent) : ColorUtils.applyAlpha(IrisStyle.accent, 0))
-                                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(90); easing.type: IrisStyle.feedbackEasing } }
+                                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(90); easing.type: IrisStyle.feedbackEasing } }
                                 }
                                 RowLayout {
                                     id: itemRow
@@ -743,6 +743,5 @@ Loader {
                 }
             }
         }
-        PaletteFade {}
     }
 }
