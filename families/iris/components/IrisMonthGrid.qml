@@ -9,15 +9,14 @@ import qs.modules.iris.style
 FocusScope {
     id: root
     property date selectedDate: DateTime.clock.date
-    // Album lays the month on a plate and rounds its days; elsewhere it stands on whatever holds it.
-    readonly property bool plated: IrisDesign.album
-    readonly property real pad: root.plated ? Math.round(10 * IrisStyle.density) : 0
-    property real cellHeight: Math.round((root.plated ? 30 : 34) * IrisStyle.density)
+    // Album's days are round and stand a little closer.
+    readonly property bool rounded: IrisDesign.album
+    property real cellHeight: Math.round((root.rounded ? 30 : 34) * IrisStyle.density)
     readonly property date month: new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
     readonly property int weekStart: Translation.locale.firstDayOfWeek % 7
     readonly property int offset: (month.getDay() - weekStart + 7) % 7
     signal dateSelected(date value)
-    implicitHeight: grid.implicitHeight + 2 * root.pad
+    implicitHeight: grid.implicitHeight
     onSelectedDateChanged: if (root.activeFocus) focusSelected.restart()
 
     Timer {
@@ -44,12 +43,9 @@ FocusScope {
         event.accepted = true
     }
 
-    Rectangle { anchors.fill: parent; visible: root.plated; radius: IrisStyle.radiusTile; color: IrisTone.card }
     GridLayout {
         id: grid
-        x: root.pad
-        y: root.pad
-        width: root.width - 2 * root.pad
+        width: root.width
         columns: 7
         columnSpacing: 0
         rowSpacing: Math.round(2 * IrisStyle.density)
@@ -75,9 +71,9 @@ FocusScope {
                 readonly property bool today: date.toDateString() === DateTime.clock.date.toDateString()
                 readonly property bool inMonth: date.getMonth() === root.month.getMonth()
                 readonly property bool hasEvents: inMonth && root.eventsOn(date)
-                Layout.fillWidth: !root.plated
+                Layout.fillWidth: !root.rounded
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: root.plated ? root.cellHeight : 1
+                Layout.preferredWidth: root.rounded ? root.cellHeight : 1
                 Layout.preferredHeight: root.cellHeight
                 implicitWidth: 0
                 quiet: !day.today

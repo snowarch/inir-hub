@@ -9,8 +9,7 @@ import qs.modules.iris.style
 import qs.modules.iris.components
 import qs.modules.iris.album.kit
 
-// The weather as a sleeve: what it is now printed large on the picture's colour, the hours on a plate under it, and three
-// facts on another.
+// The weather as a sleeve: what it is now printed large on the picture's colour, the hours under it, and three facts.
 Column {
     id: root
     property var card: null
@@ -19,18 +18,18 @@ Column {
     readonly property string glyph: Icons.getWeatherIcon(Weather.data?.wCode, Weather.isNightNow()) ?? "cloud"
     readonly property var hours: Array.from(Weather.data?.hourly ?? [])
     function degrees(value: var): string { return String(value ?? "").replace(/°[CF]$/, "°") }
-    spacing: Math.round(8 * root.d)
+    spacing: 0
 
     ClippingRectangle {
         width: parent.width
-        height: Math.round(132 * root.d)
+        height: Math.round(112 * root.d)
         radius: IrisStyle.radiusTile
         color: field.low
         AlbumField {
             id: field
             anchors.fill: parent
             glyph: root.known ? root.glyph : "cloud_off"
-            turn: Weather.isNightNow() ? 24 : -12 // iris-literal: a step of the wheel, the night's and the day's
+            turn: Weather.isNightNow() ? 10 : -12 // iris-literal: a step of the wheel, the night's and the day's
         }
         AlbumWords {
             x: Math.round(14 * root.d)
@@ -61,7 +60,7 @@ Column {
                 text: root.degrees(Weather.data?.temp)
                 color: field.ink
                 voice: "page"
-                font.pixelSize: Math.round(46 * root.d)
+                font.pixelSize: Math.round(38 * root.d)
             }
             AlbumWords {
                 width: parent.width
@@ -110,6 +109,7 @@ Column {
         }
     }
     AlbumSlab {
+        ruled: root.hours.length > 0
         visible: root.known
         width: parent.width
         Row {

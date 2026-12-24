@@ -15,7 +15,7 @@ Column {
     id: root
     property var card: null
     readonly property real d: IrisStyle.density
-    spacing: Math.round(8 * root.d)
+    spacing: 0
     ResourceUsageMonitor { target: root; active: root.card?.contentActive ?? false }
 
     ClippingRectangle {
@@ -23,7 +23,7 @@ Column {
         readonly property var history: Array.from(ResourceUsage.cpuUsageHistory ?? [])
         readonly property real average: sleeve.history.length > 0 ? sleeve.history.reduce((a, b) => a + b, 0) / sleeve.history.length : 0
         width: parent.width
-        height: Math.round(140 * root.d)
+        height: Math.round(112 * root.d)
         radius: IrisStyle.radiusTile
         color: field.low
         AlbumField { id: field; anchors.fill: parent; turn: 10; from: "right" } // iris-literal: a step of the wheel
@@ -32,7 +32,7 @@ Column {
             visible: sleeve.history.length > 2
             anchors.bottom: parent.bottom
             width: parent.width
-            height: Math.round(64 * root.d)
+            height: Math.round(52 * root.d)
             preferredRendererType: Shape.CurveRenderer
             // Scaled to the minute's own peak (never under a quarter), so a quiet machine still draws its shape.
             readonly property real ceiling: Math.max(0.25, Math.min(1, Math.max(...sleeve.history, 0) * 1.3))
@@ -60,7 +60,7 @@ Column {
             x: Math.round(14 * root.d)
             y: Math.round(10 * root.d)
             AlbumWords { text: Translation.tr("Processor"); color: field.ink }
-            IrisNumber { text: Math.round(ResourceUsage.cpuUsage * 100) + "%"; pixelSize: Math.round(34 * root.d); weight: Font.Bold; color: field.ink }
+            IrisNumber { text: Math.round(ResourceUsage.cpuUsage * 100) + "%"; pixelSize: Math.round(30 * root.d); weight: Font.Bold; color: field.ink }
         }
         Column {
             anchors.right: parent.right

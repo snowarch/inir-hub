@@ -17,7 +17,7 @@ import qs.modules.iris.bar.island
 import qs.modules.iris.album.kit
 
 // The desktop's page in Album's Island: the picture on the desktop as a sleeve with the hour printed on it, and what the
-// person chose to see under it, each thing on its own plate. Arranging the blocks is the engine's page.
+// person chose to see under it, a line each on the page itself. Arranging the blocks is the engine's page.
 Column {
     id: page
 
@@ -25,7 +25,7 @@ Column {
     readonly property real d: IrisStyle.density
     readonly property bool open: page.island?.effectivePage === "desktop" && (page.island?.visualExpanded ?? false)
     readonly property bool pictured: String(page.island?.options?.desktopBanner ?? "wallpaper") === "wallpaper"
-    spacing: Math.round(8 * page.d)
+    spacing: 0
 
     Loader {
         id: factsLoader
@@ -41,7 +41,7 @@ Column {
     ClippingRectangle {
         id: sleeve
         width: parent.width
-        height: Math.round((page.pictured ? 136 : 84) * page.d)
+        height: Math.round((page.pictured ? 112 : 72) * page.d)
         radius: IrisStyle.radiusTile
         color: IrisTone.card
         readonly property color ink: page.pictured ? IrisStyle.onMedia : IrisTone.ink
@@ -84,7 +84,7 @@ Column {
             }
             IrisClock {
                 id: clock
-                pixelSize: Math.round(36 * page.d)
+                pixelSize: Math.round(32 * page.d)
                 color: sleeve.ink
                 separatorColor: page.pictured ? sleeve.ink : IrisTone.spark
                 opacity: page.island?.clockFlightItem?.hides(clock) ? 0 : 1
@@ -150,7 +150,9 @@ Column {
         model: page.blocks
         Loader {
             required property string modelData
+            required property int index
             width: page.width
+            onLoaded: item.ruled = Qt.binding(() => index > 0)
             sourceComponent: ({ profile: profile, context: context, workspaces: workspaces, forecast: forecast, agenda: agenda, vitals: vitals, modules: modules })[modelData] ?? null
         }
     }
@@ -162,9 +164,7 @@ Column {
         property alias keys: keySlot.data
         property string name: ""
         property string detail: ""
-        pad: Math.round(10 * page.d)
-        implicitHeight: Math.round(56 * page.d)
-        Item { id: pictureSlot; width: Math.round(36 * page.d); height: width }
+        Item { id: pictureSlot; width: Math.round(34 * page.d); height: width }
         Column {
             x: pictureSlot.width + Math.round(12 * page.d)
             anchors.verticalCenter: pictureSlot.verticalCenter
@@ -236,7 +236,7 @@ Column {
                         required property int index
                         readonly property string glyph: Icons.getWeatherIcon(hour.modelData.code, hour.modelData.isNight) ?? "cloud"
                         width: parent.width / Math.max(1, page.facts?.hours.length ?? 1)
-                        spacing: Math.round(4 * page.d)
+                        spacing: Math.round(2 * page.d)
                         Accessible.name: hour.modelData.label + ", " + hour.modelData.temp
                         AlbumWords { anchors.horizontalCenter: parent.horizontalCenter; voice: "small"; level: hour.index === 0 ? 1 : 3; text: hour.index === 0 ? Translation.tr("Now") : String(hour.modelData.label).slice(0, 2); font.features: ({ "tnum": 1 }) }
                         MaterialSymbol { anchors.horizontalCenter: parent.horizontalCenter; text: hour.glyph; fill: 1; iconSize: Math.round(18 * page.d); color: hour.index === 0 ? IrisTone.spark : IrisTone.ink2 }

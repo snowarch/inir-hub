@@ -15,7 +15,7 @@ import qs.modules.shared.mediaControls.components
 import qs.modules.iris.album.kit
 
 // What is running, in Album's Island: the timer and the recording are sleeves with their figure printed large, every job a
-// plate with its line, the song a plate of its own colour, and who is using the microphone, the camera or the screen last.
+// line of its own, the song a plate of its own colour, and who is using the microphone, the camera or the screen last.
 Column {
     id: page
 
@@ -192,6 +192,8 @@ Column {
         AlbumSlab {
             id: job
             required property var modelData
+            required property int index
+            ruled: job.index > 0
             readonly property real value: Number(job.modelData.progress ?? -1)
             readonly property bool ended: Boolean(job.modelData.ended)
             readonly property bool failed: Boolean(job.modelData.failed)
