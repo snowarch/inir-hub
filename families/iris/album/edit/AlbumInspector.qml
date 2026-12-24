@@ -10,8 +10,8 @@ import qs.modules.iris.style
 import qs.modules.iris.components
 import qs.modules.iris.widgets
 
-// The one page of controls in Edit Mode (AlbumPage): the screen's right side from the top down to the keys, on the same
-// ground, while the desktop makes room at its left. What every widget shares stands there beside the gallery and gives
+// The one page of controls in Edit Mode (AlbumPage): a pane at the screen's right from the top down to the keys, while
+// the desktop and the tray make room at its left. What every widget shares stands there beside the gallery and gives
 // its place to the widget in hand; the Island's, the Dock's and the Style's own open in that same place.
 Item {
     id: root
@@ -23,8 +23,10 @@ Item {
     property real floor: root.height
     property bool present: true
     readonly property real d: IrisStyle.density
-    readonly property real pageWidth: Math.round(Math.min(348 * root.d, root.width * 0.3))
-    readonly property real reserve: root.pageWidth + Math.round(12 * root.d)
+    readonly property real pageWidth: Math.round(Math.min(328 * root.d, root.width * 0.3))
+    // How far the pane stands off the screen's sides, and what the tray and the desktop leave it.
+    property real inset: 0
+    readonly property real reserve: root.pageWidth + root.inset
     signal closed()
 
     readonly property var inspected: DesktopEditStage.inspected?.output === root.outputName ? DesktopEditStage.inspected.widget : null
@@ -56,7 +58,7 @@ Item {
         onValueChanged: if (show.value <= 0.002 && !root.wanted) { root.widget = null; root.shownPage = null } }
     readonly property real p: Math.min(1, show.value)
     readonly property bool shown: root.p > 0.002
-    readonly property rect body: Qt.rect(Math.round(root.width - root.pageWidth * root.p), 0, root.pageWidth, Math.round(root.floor))
+    readonly property rect body: Qt.rect(Math.round(root.width - (root.pageWidth + root.inset) * root.p), root.inset, root.pageWidth, Math.round(root.floor - root.inset))
     readonly property rect hitRect: root.wanted && root.shown ? root.body : Qt.rect(0, 0, 0, 0)
 
     Component { id: rowsComponent; AlbumRows { outputName: root.outputName } }
@@ -157,20 +159,16 @@ Item {
         }
     }
 
-    // The page it stands on: the row's own ground carried up the side, melting out before it reaches the desktop, so
-    // words and controls never stand on a picture.
+    // The pane it stands on, as Settings' sidebar: words and controls never stand on a picture.
     Rectangle {
-        readonly property real melt: Math.round(36 * root.d)
-        x: root.body.x - melt
-        width: root.body.width + melt
+        x: root.body.x
+        y: root.body.y
+        width: root.body.width
         height: root.body.height
         visible: root.shown
         opacity: root.p
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: Qt.alpha(IrisTone.ground, 0) }
-            GradientStop { position: 0.1; color: IrisTone.ground }
-        }
+        radius: IrisStyle.radiusPlate
+        color: IrisTone.pane
     }
     Item {
         x: root.body.x

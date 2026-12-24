@@ -3,7 +3,6 @@ FolioAct 1.0 FolioAct.qml
 FolioActBase 1.0 FolioActBase.qml
 FolioArrange 1.0 FolioArrange.qml
 FolioAside 1.0 FolioAside.qml
-FolioBleed 1.0 FolioBleed.qml
 FolioCard 1.0 FolioCard.qml
 FolioFound 1.0 FolioFound.qml
 FolioGallery 1.0 FolioGallery.qml
@@ -23,11 +22,9 @@ FolioPerson 1.0 FolioPerson.qml
 FolioPlaces 1.0 FolioPlaces.qml
 FolioRow 1.0 FolioRow.qml
 FolioSection 1.0 FolioSection.qml
-FolioSectionArt 1.0 FolioSectionArt.qml
-FolioSections 1.0 FolioSections.qml
+FolioMark 1.0 FolioMark.qml
 FolioShelf 1.0 FolioShelf.qml
 FolioSidebar 1.0 FolioSidebar.qml
 FolioSlab 1.0 FolioSlab.qml
 FolioTabs 1.0 FolioTabs.qml
 FolioTile 1.0 FolioTile.qml
-FolioVoyage 1.0 FolioVoyage.qml

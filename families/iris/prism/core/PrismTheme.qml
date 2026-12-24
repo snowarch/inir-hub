@@ -68,12 +68,15 @@ Singleton {
         : ColorUtils.applyAlpha(root.rail, root.light ? 0.78 : 0.7) // iris-literal: the side column without glass, its rail a touch see-through
     readonly property color raised: root.glass ? (IrisStyle.classicFills ? (root.light ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0.118, 0.118, 0.13, 0.62)) : IrisStyle.materialSheet(root.light ? root.step(root.shellSurface, "white", 0.55) : root.shellHigh, root.light ? 0.62 : 0.44, root.fillMaterial)) // iris-literal: preserve the original Classic recipe
         : root.light ? root.card : root.shellHigh
-    readonly property color sunk: root.glass ? (root.light ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(0, 0, 0, 0.32)) // iris-literal: a track cut into frosted glass
+    readonly property color sunk: root.tones ? root.tones.key : root.glass ? (root.light ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(0, 0, 0, 0.32)) // iris-literal: a track cut into frosted glass
         : root.light ? root.step(root.shellHighest, root.ink, 0.05) : root.step(root.shellSurface, "black", 0.55)
     // A control's track (a switch off, the segments' ground, a level's groove): a step under the card.
     readonly property color track: root.tones ? root.tones.hover : !root.light ? Qt.rgba(0.47, 0.47, 0.5, root.glass ? 0.36 : 0.32) // iris-literal: a grey fill that reads on black, a card and smoked glass alike
         : root.glass ? Qt.rgba(0, 0, 0, 0.09) : root.step(root.shellHighest, root.ink, 0.04) // iris-literal: a track under frosted glass
-    readonly property color knobOff: root.light ? "white" : root.step(root.shellHighest, root.ink, 0.2)
+    readonly property color knobOff: root.light || root.tones ? "white" : root.step(root.shellHighest, root.ink, 0.2)
+    // What the hand moves on a track: white in every scheme where a palette of its own rules, the solid key elsewhere.
+    readonly property color knob: root.tones ? "white" : root.solid
+    readonly property color knobOn: root.tones ? "white" : root.inkAccent
     // A group's card (Raell Tech's page, his 11-14): a step above the middle column, under the fields' own fill.
     readonly property color card: root.tones ? root.tones.card : root.glass ? (IrisStyle.classicFills ? (root.light ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0.15, 0.15, 0.165, 0.6)) : IrisStyle.materialSheet(root.light ? root.step(root.shellSurface, "white", IrisStyle.ink ? 0.35 : 0.75) : root.shellHighest, root.light ? 0.62 : 0.48, root.fillMaterial)) // iris-literal: preserve the original Classic recipe
         : root.light ? root.step(root.shellSurface, "white", IrisStyle.ink ? 0.35 : 0.75) : root.step(root.shellSurface, root.shellHigh, 0.8)
@@ -124,14 +127,14 @@ Singleton {
     readonly property color solid: root.tones?.solid ?? root.ink
     readonly property color inkSolid: root.tones ? root.tones.solidInk : root.light ? "#ffffff" : "#000000" // iris-literal: ink on that pill
 
-    readonly property color accent: root.tones?.solid ?? IrisStyle.accent
-    readonly property color inkAccent: root.tones?.solidInk ?? IrisStyle.inkOnAccent
+    readonly property color accent: root.tones?.voice ?? IrisStyle.accent
+    readonly property color inkAccent: root.tones?.voiceInk ?? IrisStyle.inkOnAccent
     readonly property color accentSolid: ColorUtils.ensureReadable(root.accent, root.solid, 3)
     // The accent as text on the side column ("where you are", his 11-10): the person's hue, walked toward the ink
     // until it reads at 4.5:1 on the rail, so a deep or a pale accent still names the open page.
     readonly property color accentInk: root.inkOf(root.accent)
     // Where a level or a switch's light begins: the accent sunk into its track.
-    readonly property color accentDeep: root.tones ? root.tones.solid : ColorUtils.applyAlpha(root.accent, root.light ? 0.4 : 0.3) // iris-literal: the accent before it is lit
+    readonly property color accentDeep: root.tones ? root.tones.voice : ColorUtils.applyAlpha(root.accent, root.light ? 0.4 : 0.3) // iris-literal: the accent before it is lit
     readonly property color accentPlate: root.wash(root.accent)
     function wash(hue: color): color { return Qt.alpha(hue, root.light ? 0.13 : 0.16) }
     // The near end of a wash that fades along its line (PrismFade).

@@ -15,8 +15,6 @@ import qs.modules.iris.prism.controls
 // One setting inside its group's card: its name and what it does, the control, and a pin. What needs room (a folded
 // choice's chips, the layout cards, pieces, a piece's marks, a curve, a list the row edits in place, a gallery) is laid
 // out under the line, in place. Every kind of iRiS Settings row has its Prism face here.
-// Two faces (Raell Tech's page, his 11-14): a line (name at the left, control at the right) and, for two fields side by
-// side in a card, `stacked` (name over the control, which takes the whole width).
 Item {
     id: root
     property bool ready: false
@@ -25,18 +23,14 @@ Item {
     required property var row
     property bool editable: true
     property bool searchResults: false
-    property bool stacked: false
     // A narrow card (a folder on the shelf): a field's control goes under its name, a switch stays at the line's end,
     // and the line's end only holds what it shows.
     property bool compact: false
     // The choice named as its group, under the head that says the name: laid out, the row's whole width.
     property bool headless: false
-    // One half of two switches sharing a line: the names stand on one level and each switch beside its name's first line,
-    // so a half with a description and one without still read as one line.
-    property bool paired: false
     // An open choice keeps its place under the name: its chips fold open under the line, the pill never jumps up
     // over what the row says.
-    readonly property bool tall: root.headless || root.stacked || (root.compact && (root.below === "" || root.below === "chips")
+    readonly property bool tall: root.headless || (root.compact && (root.below === "" || root.below === "chips")
         && ["range", "hue", "text", "choice"].includes(root.kind))
     property real controlWidth: PrismTheme.dp(280)
     property bool flash: false
@@ -141,16 +135,11 @@ Item {
         enabled: root.foldTransition
         NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic }
     }
-    // Beside another stacked row: the taller of the two words, so both controls stand on one line.
-    property real mate: 0
-    readonly property real nameHeight: name.implicitHeight
-    readonly property real wordsHeight: Math.max(root.nameHeight, root.mate)
+    readonly property real wordsHeight: name.implicitHeight
     // Its group's card is under it (FolioSection); its words and control stand inside the card's margin.
-    // `floor`: as tall as the half beside it.
-    property real floor: 0
     readonly property real need: line.height + root.shownFoldHeight + (root.shownFoldHeight > 0 ? PrismTheme.dp(4) : 0)
     readonly property real inner: root.width - 2 * PrismTheme.cardPad
-    implicitHeight: Math.ceil(Math.max(root.need, root.floor))
+    implicitHeight: Math.ceil(root.need)
     HoverHandler { id: hover }
     // F1 on the row says what it is for, as the pointer resting on its name does.
     property bool explained: false
@@ -181,12 +170,8 @@ Item {
         width: root.inner
         // The control fills a flat line's height and sets a tall one's, so the flat height stands on its own: read through
         // the line, a row turning tall as its width shrinks (a colour pick's discs no longer fitting) re-entered it.
-        readonly property real base: PrismTheme.dp(46)
-        // The name's first line, and where it stands in a pair: centred in the base line, whatever follows under it.
-        readonly property real firstLine: label.implicitHeight / Math.max(1, label.lineCount)
-        readonly property real pairTop: Math.round((line.base - line.firstLine) / 2)
-        readonly property real flat: root.paired ? Math.max(line.base, line.pairTop + name.implicitHeight + PrismTheme.dp(13))
-            : Math.max(line.base, name.implicitHeight + PrismTheme.dp(22))
+        readonly property real base: PrismTheme.dp(44)
+        readonly property real flat: Math.max(line.base, name.implicitHeight + PrismTheme.dp(22))
         height: root.headless ? (control.height > 0 ? PrismTheme.dp(16) + control.height + PrismTheme.dp(16) : PrismTheme.dp(12))
             : root.tall
             ? PrismTheme.dp(14) + root.wordsHeight + PrismTheme.dp(10) + control.height + PrismTheme.dp(16)
@@ -216,7 +201,7 @@ Item {
             anchors.left: parent.left
             anchors.right: root.tall ? parent.right : control.left
             anchors.rightMargin: root.tall ? 0 : PrismTheme.dp(16)
-            y: root.tall ? PrismTheme.dp(14) : root.paired ? line.pairTop : Math.round((parent.height - height) / 2)
+            y: root.tall ? PrismTheme.dp(14) : Math.round((parent.height - height) / 2)
             spacing: PrismTheme.dp(2)
             PrismText {
                 id: label
@@ -266,7 +251,7 @@ Item {
             x: root.tall ? 0 : parent.width - width
             y: root.headless ? PrismTheme.dp(16) : root.tall ? name.y + root.wordsHeight + PrismTheme.dp(10) : 0
             width: root.headless || root.tall ? parent.width : root.compact ? Math.max(PrismTheme.dp(40), kind.item ? kind.item.implicitWidth : 0) : root.controlWidth
-            height: root.tall ? (kind.item ? kind.item.height : 0) : root.paired ? line.base : line.flat
+            height: root.tall ? (kind.item ? kind.item.height : 0) : line.flat
             enabled: root.writable
             // The switch already owns its disabled appearance; don't attenuate it a second time.
             opacity: enabled || root.inline === "switch" ? 1 : 0.55

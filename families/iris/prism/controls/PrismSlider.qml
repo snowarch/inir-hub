@@ -134,7 +134,9 @@ Item {
         width: root.capWidth
         height: width
         radius: width / 2
-        color: PrismTheme.solid
+        color: PrismTheme.knob
+        border.width: PrismTheme.tones && PrismTheme.light ? 1 : 0
+        border.color: PrismTheme.line
         scale: root.held ? 1.12 : area.containsMouse ? 1.06 : 1
         Behavior on x { enabled: !root.held; NumberAnimation { duration: PrismTheme.ms(180); easing.type: Easing.OutCubic } }
         Behavior on scale { NumberAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }

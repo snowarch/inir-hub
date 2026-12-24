@@ -119,7 +119,8 @@ PanelWindow {
         outputName: root.outputName
         present: deck.present
         page: deck.sidePage
-        floor: deck.floor
+        floor: deck.sideFloor
+        inset: deck.gap
         onClosed: {
             if (!inspector.inspected) deck.page = ""
             else if (deck.gallery) GlobalStates.clearDesktopWidgetSelection()

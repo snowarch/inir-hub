@@ -27,14 +27,14 @@ Item {
     readonly property Item bodyItem: bodyLoader.item
     readonly property Item actionsItem: actionsLoader.item
     readonly property real d: IrisStyle.density
-    readonly property real pad: Math.round(20 * root.d)
+    readonly property real pad: Math.round(16 * root.d)
     clip: true
     function rewind(): void { view.contentY = 0 }
 
     Item {
         id: head
         x: root.pad
-        y: Math.round(14 * root.d)
+        y: Math.round(10 * root.d)
         width: root.width - 2 * root.pad
         height: Math.round(36 * root.d)
 
@@ -113,6 +113,6 @@ Item {
             }
         }
         // The page closes over what goes on past either end.
-        AlbumShore { flick: view; horizontal: false; reach: Math.round(40 * root.d); headReach: Math.round(20 * root.d) }
+        AlbumShore { flick: view; horizontal: false; tone: IrisTone.pane; reach: Math.round(40 * root.d); headReach: Math.round(20 * root.d) }
     }
 }

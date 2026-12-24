@@ -5,15 +5,19 @@ import qs.modules.iris.style
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.controls
 
-// A line of the sidebar: a section with its cover, or a pinned setting with its mark.
+// A line of the sidebar: a section with its mark, a page of the open section under it, or a pinned setting.
 Item {
     id: root
-    property string cover: ""
+    property string section: ""
+    // A page of the section above it: words alone, on the line the sections' names start.
+    property bool nested: false
     property string glyph: ""
     property string text: ""
     // The section on screen.
     property bool current: false
     property bool reading: true
+    // Off where the open page's own line, under it, is the one that stands on a plate.
+    property bool plated: true
     // What stands at the line's end while it is pointed: a pinned row's way out.
     property string trailing: ""
     // Its subject is switched off (the Dock taken off the screen): the name steps back and says so.
@@ -22,18 +26,19 @@ Item {
     signal trailingClicked()
     signal focused()
 
-    implicitHeight: PrismTheme.dp(40)
+    implicitHeight: PrismTheme.dp(root.nested ? 32 : 36)
     readonly property bool engaged: area.containsMouse || endArea.containsMouse || area.activeFocus || endArea.activeFocus
     readonly property bool ended: root.trailing.length > 0
 
-    // Where you are stands on a plate of the page's; the rest is words on the ground.
+    // Where you are stands on a plate; the rest is words on the sidebar's own.
     FolioSlab {
         anchors.fill: parent
-        radius: PrismTheme.dp(12)
-        face: Qt.alpha(IrisTone.key, 0.6)
+        anchors.leftMargin: root.nested ? mark.x + mark.width + PrismTheme.dp(2) : 0
+        radius: PrismTheme.dp(root.nested ? 9 : 11)
+        face: Qt.alpha(IrisTone.key, IrisTone.light ? 0.6 : 0.7)
         faceOver: face
-        visible: root.current || root.engaged
-        lit: root.current
+        visible: root.current && root.plated || root.engaged
+        lit: root.current && root.plated
         pressed: area.pressed
         keyed: area.activeFocus
         ring: 1
@@ -42,11 +47,12 @@ Item {
         id: mark
         x: PrismTheme.dp(8)
         anchors.verticalCenter: parent.verticalCenter
-        width: PrismTheme.dp(28)
+        width: PrismTheme.dp(24)
         height: width
+        active: !root.nested
         opacity: root.off ? 0.5 : 1
-        sourceComponent: root.cover.length > 0 ? sleeve : plain
-        Component { id: sleeve; FolioSectionArt { chapter: root.cover; reading: root.reading } }
+        sourceComponent: root.section.length > 0 ? tile : plain
+        Component { id: tile; FolioMark { chapter: root.section; current: root.current; reading: root.reading } }
         Component {
             id: plain
             Item {
@@ -61,14 +67,14 @@ Item {
         }
     }
     PrismText {
-        x: mark.x + mark.width + PrismTheme.dp(11)
+        x: mark.x + mark.width + PrismTheme.dp(root.nested ? 12 : 11)
         width: parent.width - x - PrismTheme.dp(root.ended && root.engaged ? 34 : 10) - (offWord.visible ? offWord.width + PrismTheme.dp(6) : 0)
         anchors.verticalCenter: parent.verticalCenter
         text: root.text
         // One size at rest, pointed and chosen (macOS sidebars): the name never jumps under the pointer.
         font.pixelSize: PrismTheme.row
-        font.weight: root.current ? Font.DemiBold : Font.Medium
-        color: root.current || root.engaged ? PrismTheme.ink : root.off ? PrismTheme.ink3 : PrismTheme.inkNav
+        font.weight: root.current ? Font.DemiBold : root.nested ? Font.Normal : Font.Medium
+        color: root.current || root.engaged ? PrismTheme.ink : root.off ? PrismTheme.ink3 : root.nested ? PrismTheme.ink2 : PrismTheme.inkNav
     }
     PrismText {
         id: offWord

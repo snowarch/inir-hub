@@ -8,6 +8,8 @@ Item {
 
     required property Flickable flick
     property bool horizontal: true
+    // What it closes into: the page, or the pane the row stands on.
+    property color tone: IrisTone.ground
     // Whether it closes over the near end too.
     property bool head: true
     property real reach: Math.round(56 * IrisStyle.density)
@@ -29,8 +31,8 @@ Item {
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
         gradient: Gradient {
             orientation: root.horizontal ? Gradient.Horizontal : Gradient.Vertical
-            GradientStop { position: far ? 1 : 0; color: IrisTone.ground }
-            GradientStop { position: far ? 0 : 1; color: Qt.alpha(IrisTone.ground, 0) }
+            GradientStop { position: far ? 1 : 0; color: root.tone }
+            GradientStop { position: far ? 0 : 1; color: Qt.alpha(root.tone, 0) }
         }
     }
     Bank { on: root.head && (root.horizontal ? !root.flick.atXBeginning : !root.flick.atYBeginning) }

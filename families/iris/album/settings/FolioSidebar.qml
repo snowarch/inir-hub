@@ -11,8 +11,9 @@ import qs.modules.iris.prism.core
 import qs.modules.iris.prism.model
 import qs.modules.iris.prism.controls
 
-// The sidebar is the library at a glance: Home, what the person pinned, and every section by its cover and its name. What
-// a section holds is its page's own to say (FolioTabs, FolioIndex), so nothing here repeats it.
+// The sidebar is the whole map on a plate of its own that floats in the panel: Home, what the person pinned, and the
+// sections in families with air between them. The open section unfolds its pages under its name, so where you are and
+// where you can go are read in one place and the page beside it is only settings.
 Item {
     id: root
     // A pinned row opens its page with the row lit.
@@ -72,23 +73,36 @@ Item {
             slide.restart()
         }
     }
-    readonly property real side: PrismTheme.dp(12)
-    // Where a line's name starts, past its cover.
-    readonly property real step: PrismTheme.dp(47)
+    // The plate stands off the panel's edges, and its round follows the panel's.
+    readonly property real inset: PrismTheme.dp(8)
+    readonly property real plateRadius: Math.max(PrismTheme.dp(18), root.corner - root.inset)
+    readonly property real side: root.inset + PrismTheme.dp(8)
+    // Where a line's name starts, past its mark.
+    readonly property real step: PrismTheme.dp(43)
+    // Sections that belong together stand together, in whatever order the person keeps them.
+    function familyOf(chapter: string): int {
+        return ({ look: 0, islandDock: 0, desk: 0, tools: 1, media: 1, notifications: 1, devices: 2, lockLogin: 2, compositor: 2, hub: 3, foot: 3 })[chapter] ?? 3
+    }
+    Rectangle {
+        x: root.inset
+        y: root.inset
+        width: parent.width - root.inset
+        height: parent.height - 2 * root.inset
+        radius: root.plateRadius
+        color: PrismTheme.glass ? PrismTheme.railGlass : IrisTone.pane
+    }
 
     // Opened over the page from the narrow column: a sheet of its own, so the page does not read through it.
     Rectangle {
-        anchors.fill: parent
+        x: root.inset
+        y: root.inset
+        width: parent.width - root.inset
+        height: parent.height - 2 * root.inset
         visible: root.compact && root.peeking
-        color: PrismTheme.canvas
-        topLeftRadius: root.corner
-        bottomLeftRadius: root.corner
-        Rectangle {
-            anchors.right: parent.right
-            width: 1
-            height: parent.height
-            color: PrismTheme.line
-        }
+        radius: root.plateRadius
+        color: PrismTheme.card
+        border.width: 1
+        border.color: PrismTheme.line
     }
 
     Item {
@@ -104,9 +118,9 @@ Item {
         id: head
         z: 1
         x: root.side
-        width: root.width - 2 * root.side
+        width: root.width - root.side - PrismTheme.dp(8)
         spacing: 0
-        Item { width: 1; height: PrismTheme.dp(18) }
+        Item { width: 1; height: root.side }
         PrismField {
             id: searchField
             width: head.width
@@ -135,11 +149,11 @@ Item {
             id: you
             readonly property bool current: !PrismState.searching && PrismState.page === "general"
             width: head.width
-            height: PrismTheme.dp(40)
+            height: PrismTheme.dp(38)
             FolioSlab {
                 anchors.fill: parent
-                radius: PrismTheme.dp(12)
-                face: Qt.alpha(IrisTone.key, 0.6)
+                radius: PrismTheme.dp(11)
+                face: Qt.alpha(IrisTone.key, IrisTone.light ? 0.6 : 0.7)
                 faceOver: face
                 visible: you.current || youArea.containsMouse || youArea.activeFocus
                 lit: you.current
@@ -150,7 +164,7 @@ Item {
             PrismAvatar {
                 x: PrismTheme.dp(8)
                 anchors.verticalCenter: parent.verticalCenter
-                implicitWidth: PrismTheme.dp(28)
+                implicitWidth: PrismTheme.dp(24)
             }
             PrismText {
                 x: root.step
@@ -182,7 +196,7 @@ Item {
         id: flick
         // On a whole pixel: over glass the list is drawn through a layer, and a layer at a half pixel blurs its text.
         y: Math.ceil(head.height)
-        height: parent.height - y
+        height: parent.height - y - root.inset
         width: parent.width
         contentHeight: column.implicitHeight + PrismTheme.dp(28)
         boundsBehavior: Flickable.StopAtBounds
@@ -199,7 +213,7 @@ Item {
         Column {
             id: column
             x: root.side
-            width: root.width - 2 * root.side
+            width: root.width - root.side - PrismTheme.dp(8)
             spacing: PrismTheme.dp(2)
 
             // Pinned rows are the person's own section, under Home: what they come back to stands first.
@@ -234,20 +248,65 @@ Item {
             }
 
             Repeater {
-                // Home has its own place above; every other section by its cover.
-                model: PrismModel.navOrder.filter(id => PrismModel.frontOf(id).length > 0)
-                delegate: FolioNavItem {
-                    id: line
+                id: sections
+                // Home has its own place above.
+                readonly property var ids: PrismModel.navOrder.filter(id => PrismModel.frontOf(id).length > 0)
+                model: sections.ids
+                delegate: Column {
+                    id: family
                     required property string modelData
-                    readonly property var pages: PrismModel.chapterPages(line.modelData)
+                    required property int index
+                    readonly property var pages: PrismModel.chapterPages(family.modelData)
+                    readonly property bool current: !PrismState.searching && family.pages.some(page => page.pageId === PrismState.page)
                     width: column.width
-                    cover: line.modelData
-                    text: Translation.tr(PrismModel.captionOf(PrismModel.chapterById(line.modelData)))
-                    current: !PrismState.searching && line.pages.some(page => page.pageId === PrismState.page)
-                    off: line.pages.length === 1 && PrismModel.isOff(String(line.pages[0]?.pageId ?? ""))
-                    onCurrentChanged: if (line.current) { root.opened = line; revealLater.restart() }
-                    onFocused: { revealLater.stop(); root.reveal(line, 0) }
-                    onClicked: root.visit(PrismModel.frontOf(line.modelData))
+                    topPadding: family.index > 0 && root.familyOf(family.modelData) !== root.familyOf(sections.ids[family.index - 1]) ? PrismTheme.dp(14) : 0
+                    onCurrentChanged: if (family.current) { root.opened = family; revealLater.restart() }
+                    FolioNavItem {
+                        id: line
+                        width: column.width
+                        section: family.modelData
+                        text: Translation.tr(PrismModel.captionOf(PrismModel.chapterById(family.modelData)))
+                        current: family.current
+                        plated: !leaves.offered
+                        off: family.pages.length === 1 && PrismModel.isOff(String(family.pages[0]?.pageId ?? ""))
+                        onFocused: { revealLater.stop(); root.reveal(line, 0) }
+                        onClicked: root.visit(PrismModel.frontOf(family.modelData))
+                    }
+                    // Its pages, unfolding under its name.
+                    Item {
+                        id: leaves
+                        readonly property bool offered: family.current && family.pages.length > 1
+                        property real open: leaves.offered ? 1 : 0
+                        Behavior on open { NumberAnimation { duration: PrismTheme.ms(260); easing.type: Easing.OutCubic } }
+                        width: column.width
+                        height: Math.round((list.item?.implicitHeight ?? 0) * leaves.open)
+                        clip: leaves.open < 1
+                        visible: leaves.open > 0
+                        Loader {
+                            id: list
+                            active: leaves.offered || leaves.open > 0
+                            opacity: leaves.open
+                            sourceComponent: Column {
+                                topPadding: PrismTheme.dp(2)
+                                bottomPadding: PrismTheme.dp(6)
+                                spacing: PrismTheme.dp(1)
+                                Repeater {
+                                    model: ScriptModel { objectProp: "pageId"; values: family.pages }
+                                    delegate: FolioNavItem {
+                                        id: leaf
+                                        required property var modelData
+                                        width: column.width
+                                        nested: true
+                                        text: Translation.tr(String(leaf.modelData.name))
+                                        current: !PrismState.searching && PrismState.page === String(leaf.modelData.pageId)
+                                        off: PrismModel.isOff(String(leaf.modelData.pageId))
+                                        onFocused: { revealLater.stop(); root.reveal(leaf, 0) }
+                                        onClicked: root.visit(String(leaf.modelData.pageId))
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -262,14 +321,16 @@ Item {
         // A Rectangle clamps each corner to half its height.
         reach: Math.max(PrismTheme.dp(24), 2 * root.corner)
         headReach: PrismTheme.dp(24)
-        veil: PrismTheme.glass && !root.peeking ? "transparent" : PrismTheme.canvas
-        bottomLeftRadius: root.corner
+        veil: PrismTheme.glass && !root.peeking ? "transparent" : root.peeking ? PrismTheme.card : IrisTone.pane
+        bottomLeftRadius: root.plateRadius
+        bottomRightRadius: root.plateRadius
     }
     }
 
     // The narrow column: the search, Home and a cover per section, each named on hover.
     Item {
         id: thin
+        x: Math.round(root.inset / 2)
         width: root.thinWidth
         height: parent.height
         opacity: root.full ? 0 : 1
@@ -302,9 +363,9 @@ Item {
             Loader {
                 anchors.centerIn: parent
                 active: mark.cover.length > 0
-                width: PrismTheme.dp(30)
+                width: PrismTheme.dp(26)
                 height: width
-                sourceComponent: FolioSectionArt { chapter: mark.cover }
+                sourceComponent: FolioMark { chapter: mark.cover; current: mark.here }
             }
             PrismGlyph {
                 visible: mark.cover.length === 0
@@ -337,7 +398,7 @@ Item {
         Column {
             id: thinHead
             width: thin.width
-            Item { width: 1; height: PrismTheme.dp(16) }
+            Item { width: 1; height: root.side }
             ThinMark {
                 glyph: "search"
                 name: Translation.tr("Search settings")
@@ -384,7 +445,7 @@ Item {
             id: thinFlick
             y: thinHead.height
             width: thin.width
-            height: parent.height - y
+            height: parent.height - y - root.inset
             contentHeight: thinList.implicitHeight + PrismTheme.dp(16)
             boundsBehavior: Flickable.StopAtBounds
             clip: true

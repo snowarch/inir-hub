@@ -38,10 +38,12 @@ Item {
         id: pill
         anchors.fill: parent
         hovered: area.containsMouse || input.activeFocus
-        border.width: root.outlined ? 1 : 0
-        border.color: PrismTheme.fillHover
+        border.width: PrismTheme.tones && input.activeFocus ? PrismTheme.dp(2) : root.outlined ? 1 : 0
+        border.color: PrismTheme.tones && input.activeFocus ? PrismTheme.accent : PrismTheme.fillHover
     }
     Rectangle {
+        // A palette of its own has one accent: there the field's edge says the focus.
+        visible: !PrismTheme.tones
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         width: (parent.width - parent.height) * (input.activeFocus ? 1 : area.containsMouse ? 0.72 : 0.35)

@@ -19,12 +19,10 @@ import qs.modules.iris.prism.controls
 Item {
     id: root
     signal reach(var row)
-    signal opened(string chapter, Item cover)
     // The picture is Appearance's own card while the sidebar lists it; taken off there, it is the wallpaper's as before.
     readonly property bool leads: PrismModel.navOrder.includes("look")
-    property alias desk: desk
     function openDesk(): void {
-        if (root.leads) root.opened("look", desk)
+        if (root.leads) PrismState.go(PrismModel.frontOf("look"))
         else PrismState.go("wallpaper")
     }
 

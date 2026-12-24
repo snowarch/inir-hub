@@ -5,8 +5,8 @@ import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
 
-// Edit Mode's find field, as a line on the page: the glass, the words, a cross to clear them, and the hairline they stand
-// on, which takes the ink's full weight while it is typed in.
+// Edit Mode's find field, the one Settings has: the glass, the words and a cross to clear them on a capsule, whose edge
+// takes the page's colour while it is typed in.
 Item {
     id: root
 
@@ -24,13 +24,22 @@ Item {
     implicitHeight: Math.round(40 * root.d)
     MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onClicked: root.focusInput() }
 
+    Rectangle {
+        anchors.fill: parent
+        radius: height / 2
+        color: IrisTone.key
+        border.width: input.activeFocus ? 2 : 0
+        border.color: IrisTone.spark
+    }
     RowLayout {
         anchors.fill: parent
+        anchors.leftMargin: Math.round(10 * root.d)
+        anchors.rightMargin: Math.round(4 * root.d)
         spacing: Math.round(8 * root.d)
 
         MaterialSymbol {
             text: "search"
-            iconSize: Math.round(19 * root.d)
+            iconSize: Math.round(16 * root.d)
             font.weight: IrisStyle.weight(Font.DemiBold)
             color: input.activeFocus ? IrisTone.ink : IrisTone.ink2
         }
@@ -38,8 +47,8 @@ Item {
             id: input
             Layout.fillWidth: true
             color: IrisTone.ink
-            selectionColor: IrisTone.solid
-            selectedTextColor: IrisTone.solidInk
+            selectionColor: IrisTone.voice
+            selectedTextColor: IrisTone.voiceInk
             font.family: IrisStyle.fontMain
             font.pixelSize: IrisStyle.typeBody
             clip: true
@@ -76,14 +85,5 @@ Item {
             Accessible.name: Translation.tr("Clear")
             onClicked: root.clear()
         }
-    }
-    Rectangle {
-        readonly property real thick: input.activeFocus ? 2 : 1
-        width: parent.width
-        height: thick
-        y: parent.height - thick
-        color: input.activeFocus ? IrisTone.ink : IrisTone.ink3
-        opacity: input.activeFocus ? 1 : 0.5
-        Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
     }
 }

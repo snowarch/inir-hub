@@ -34,8 +34,12 @@ Singleton {
     readonly property var sources: ["wallpaper"].concat(root.singable ? ["song"] : [], ["accent"])
     function pick(source: string): void { Config.setNestedValue("iris.album.colour", source) }
     // How much of the picture's colour the page takes, 0..1.
-    readonly property real strength: Math.max(0, Math.min(100, Number(root.options?.strength ?? 60))) / 100
-
+    readonly property real strength: Math.max(0, Math.min(100, Number(root.options?.strength ?? 20))) / 100
+    // The same as a share of the most a page may take. Low down it is graphite and paper with a cast nobody names, and
+    // colour is left to what acts and to what is somebody's own (a cover, an app, a calendar); it opens up towards the top.
+    readonly property real tinge: 0.12 + 1.4 * Math.pow(root.strength, 1.5) // iris-literal: the curve of that share
+    // What wears a cover of its own wears it whole: there the colour is the content.
+    readonly property real sung: Math.max(root.tinge, 0.9) // iris-literal: a cover's share of its own page
     // ── Its light ──
     readonly property string schemeAsked: String(Config.options?.iris?.appearance?.scheme ?? "auto")
     readonly property string held: root.schemeAsked === "dark" ? "dark" : ["light", "ink"].includes(root.schemeAsked) ? "light" : ""
@@ -68,9 +72,9 @@ Singleton {
         depth: 3
         rescaleSize: 64
     }
-    // [lightness, a, b, second hue, leading hue, its voice] of the page a picture asks for. Its colours come as halves of halves, each of as many
+    // [lightness, a, b, second hue, leading hue, its voice, how much of its light shows] of the page a picture asks for. Its colours come as halves of halves, each of as many
     // pixels: the side of the light most of them are on is the page's, and what they share there is its colour.
-    function pageOf(colours: var, held: string): var {
+    function pageOf(colours: var, held: string, share: real): var {
         const all = Array.from(colours ?? []).map(c => IrisStyle.oklchOf(c))
         if (all.length === 0) return null
         const pale = all.filter(c => c[0] >= 0.6)
@@ -103,21 +107,21 @@ Singleton {
         const led = second !== hue && chroma < 0.035 // iris-literal: under it a hue is a cast, not a colour
         const loud = led ? 1 : Math.min(1, chroma / 0.022) // iris-literal: a hue at full voice, none where the picture has none
         // iris-literal: a paper is white that leans to its hue, a night black that does; the colour itself lives in the glow, the marks and the fills
-        const most = (light ? 0.015 : 0.024) * (0.2 + 1.35 * root.strength)
+        const most = (light ? 0.012 : 0.022) * share
         const kept = Math.min(most, chroma) / Math.max(1e-6, Math.hypot(best[0], best[1]))
         // iris-literal: a clean sheet by day, never a mid tone (it reads as dirt on the screen and in the apps), and near black by night
         const l = light ? (lightSide ? Math.max(0.945, Math.min(0.968, 0.87 + mean * 0.1)) : 0.95) : lightSide ? 0.165 : Math.max(0.135, Math.min(0.165, 0.09 + mean * 0.2))
-        return [l, best[0] * kept, best[1] * kept, led ? hue : second, led ? second : hue, loud]
+        return [l, best[0] * kept, best[1] * kept, led ? hue : second, led ? second : hue, loud, Math.min(1, share)]
     }
     readonly property real plainLight: root.held === "light" || root.held === "" && !Appearance.m3colors.darkmode ? 0.955 : 0.15 // iris-literal: the accent's page, paper or night
     readonly property var page: {
-        if (root.source !== "accent") return root.pageOf(swatches.colors, root.held)
+        if (root.source !== "accent") return root.pageOf(swatches.colors, root.held, root.source === "song" ? root.sung : root.tinge)
         const c = IrisStyle.oklchOf(root.accentSeed)
-        const chroma = Math.min(root.plainLight > 0.5 ? 0.034 : 0.03, c[1] * 0.6) * (0.2 + 1.35 * root.strength) // iris-literal: the accent's hue, muted to a page
-        return [root.plainLight, chroma * Math.cos(c[2] * Math.PI / 180), chroma * Math.sin(c[2] * Math.PI / 180), c[2], c[2], Math.min(1, c[1] / 0.04)] // iris-literal: a grey accent has no voice
+        const chroma = Math.min(root.plainLight > 0.5 ? 0.014 : 0.024, c[1] * 0.6) * root.tinge // iris-literal: the accent's hue, muted to a page
+        return [root.plainLight, chroma * Math.cos(c[2] * Math.PI / 180), chroma * Math.sin(c[2] * Math.PI / 180), c[2], c[2], Math.min(1, c[1] / 0.04), Math.min(1, root.tinge)] // iris-literal: a grey accent has no voice
     }
     // Held while a picture is read, so the page never blinks grey between two.
-    property var held4: [0.15, 0, 0, 0, 0, 0]
+    property var held4: [0.15, 0, 0, 0, 0, 0, 0]
     property string settled: ""
     readonly property bool light: root.held4[0] >= 0.6
     onPageChanged: root.settle()
@@ -135,7 +139,7 @@ Singleton {
     // ── The ladder ──
     // Every colour of a page: its ground, a well in it, a plate on it, a key on it and under the hand, what floats over it,
     // the one solid key with its ink, the three inks, a line, and the page's hue at full voice (and its second's).
-    function ladder(l: real, a: real, b: real, day: real, second: real, lead: real, loudness: real): var {
+    function ladder(l: real, a: real, b: real, day: real, second: real, lead: real, loudness: real, air: real): var {
         const turn = Math.atan2(b, a) * 180 / Math.PI
         const chroma = Math.hypot(a, b)
         const mix = (night, paper) => night + (paper - night) * day
@@ -149,7 +153,8 @@ Singleton {
         // each step has to read across a room: a plate, a key on it, the key under the hand.
         const cardL = l + mix(0.082, 0.038), keyL = l + mix(0.146, -0.052)
         const ink = tint(mix(0.985, 0.2), mix(0.18, 0.7))
-        const voice = mix(0.19, 0.135) * loudness // iris-literal: a hue at full voice; the gamut takes what it can
+        const voice = mix(0.145, 0.125) * loudness // iris-literal: a hue spoken, not shouted: the black and the paper round it carry it
+        const lit = (from, most) => from + (most - from) * (0.12 + 0.88 * air) // iris-literal: the least light a page keeps, so its black has depth
         const loud = (light, hue) => IrisStyle.oklch(light, voice, hue)
         const mark = Math.max(inkOn(keyL, 4.6), mix(0.735, 0)) // iris-literal: a mark reads as text on a key, and keeps its colour
         const paperMark = Math.min(inkOn(keyL, 4.6), 0.5)
@@ -169,23 +174,24 @@ Singleton {
             line: Qt.alpha(ink, mix(0.13, 0.14)),
             spark: loud(markL, lead), spark2: loud(markL, second),
             voice: loud(fillL, lead), voiceInk: tint(fillL > 0.575 ? 0.16 : 0.985, 0.5), // iris-literal: where white stops reading on a fill
-            wash: IrisStyle.oklch(l + mix(0.17, -0.075), day > 0.5 ? chroma * 1.5 : voice * 0.42, day > 0.5 ? turn : lead), washInk: loud(day > 0.5 ? 0.36 : 0.88, lead),
+            wash: IrisStyle.oklch(l + mix(0.17, -0.075), voice * mix(0.36, 0.26), lead), washInk: loud(day > 0.5 ? 0.36 : 0.88, lead),
             // The page's air: its hues as light behind the words, brightest where nothing has to be read.
-            glow: IrisStyle.oklch(mix(0.47, 0.82), mix(0.17, 0.09) * loudness, lead), glow2: IrisStyle.oklch(mix(0.4, 0.86), mix(0.15, 0.08) * loudness, second),
+            glow: IrisStyle.oklch(lit(l, mix(0.45, 0.84)), mix(0.15, 0.08) * loudness * lit(0, 1), lead),
+            glow2: IrisStyle.oklch(lit(l, mix(0.38, 0.87)), mix(0.13, 0.07) * loudness * lit(0, 1), second),
             danger: IrisStyle.oklch(inkOn(keyL, 4.7), mix(0.2, 0.15), 25), warning: IrisStyle.oklch(inkOn(keyL, 4.7) + mix(0.08, 0), mix(0.17, 0.13), 75),
             success: IrisStyle.oklch(inkOn(keyL, 4.7) + mix(0.06, 0), mix(0.19, 0.13), 150),
             shadow: Qt.alpha(tint(mix(0.04, 0.2), 1), mix(0.6, 0.2))
         }
     }
-    readonly property var now: root.ladder(root.held4[0], root.held4[1], root.held4[2], root.light ? 1 : 0, root.held4[3], root.held4[4], root.held4[5])
+    readonly property var now: root.ladder(root.held4[0], root.held4[1], root.held4[2], root.light ? 1 : 0, root.held4[3], root.held4[4], root.held4[5], root.held4[6])
     // The palette one picture gives, for a surface that wears its own (the player wears its cover's).
     // As light or as dark as the shell, so whatever else stands on it keeps its ink.
     function sheetOf(colours: var): var {
-        const p = root.pageOf(colours, root.light ? "light" : "dark")
+        const p = root.pageOf(colours, root.light ? "light" : "dark", root.sung)
         return p ? root.ladderOf(p) : root.now
     }
-    function ladderOf(p: var): var { return root.ladder(p[0], p[1], p[2], p[0] >= 0.6 ? 1 : 0, p[3], p[4], p[5]) }
-    readonly property var songRead: root.singable && root.source !== "song" && songSwatches.colors.length > 0 ? root.pageOf(songSwatches.colors, root.light ? "light" : "dark") : null
+    function ladderOf(p: var): var { return root.ladder(p[0], p[1], p[2], p[0] >= 0.6 ? 1 : 0, p[3], p[4], p[5], p[6]) }
+    readonly property var songRead: root.singable && root.source !== "song" && songSwatches.colors.length > 0 ? root.pageOf(songSwatches.colors, root.light ? "light" : "dark", root.sung) : null
     property var songHeld: null
     onSongReadChanged: if (root.songRead) { const next = root.songRead; Recolour.turn("iris.song", () => root.songHeld = next) }
     readonly property var song: root.singable && root.source !== "song" && root.songHeld ? root.ladderOf(root.songHeld) : root.now
@@ -194,6 +200,9 @@ Singleton {
     readonly property color deep: root.now.deep
     readonly property color card: root.now.card
     readonly property color key: root.now.key
+    // A pane that floats in a window or over the desktop's page (a sidebar, a tray, an inspector): half a card's step off
+    // the ground at night, white paper by day, with the cards inside it still a step above.
+    readonly property color pane: root.light ? root.card : Qt.tint(root.ground, Qt.alpha(root.card, 0.6)) // iris-literal: the half step
     readonly property color hover: root.now.hover
     // A plate over the page's own light: at night a fixed one reads as a stain on it, so it lets the light through.
     readonly property color veil: root.light ? root.card : Qt.alpha(root.ink, 0.085) // iris-literal: a card's step, as light
@@ -217,7 +226,7 @@ Singleton {
 
     // ── What the shell wears ──
     // The page's other light, same hue: what stands on a picture whichever way the shell is (light words over art).
-    readonly property var turned: root.ladder(root.light ? 0.15 : 0.955, root.held4[1], root.held4[2], root.light ? 0 : 1, root.held4[3], root.held4[4], root.held4[5]) // iris-literal: a night page and a paper one
+    readonly property var turned: root.ladder(root.light ? 0.15 : 0.955, root.held4[1], root.held4[2], root.light ? 0 : 1, root.held4[3], root.held4[4], root.held4[5], root.held4[6]) // iris-literal: a night page and a paper one
     // What each kind of thing is known by, at the strength a phone's own colours have on its black and on its white.
     // iris-literal: Apple's system colours for each appearance, yellow and teal darkened by day to read as words
     readonly property var identities: ({

@@ -206,18 +206,22 @@ Item {
 
 
     // ── Geometry ──
-    readonly property real edge: Math.round(28 * root.d)
-    readonly property real lineHeight: Math.round(54 * root.d)
-    readonly property real gap: Math.round(24 * root.d)
+    readonly property real edge: Math.round(20 * root.d)
+    readonly property real lineHeight: Math.round(44 * root.d)
+    readonly property real foot: Math.round(10 * root.d)
+    // Between the panes, and from them to the screen's sides.
+    readonly property real gap: Math.round(10 * root.d)
     readonly property real grow: Math.max(0, Math.min(1, root.presentation))
-    readonly property real lineY: Math.round(root.height - root.edge - root.lineHeight + (1 - root.grow) * (root.lineHeight + root.edge + 20))
+    readonly property real lineY: Math.round(root.height - root.foot - root.lineHeight + (1 - root.grow) * (root.lineHeight + root.foot + 20))
     // The floor what floats over the desktop keeps clear of.
-    readonly property real floor: root.height - root.edge - root.lineHeight - root.gap - Math.round(heightSpring.value)
+    readonly property real floor: root.height - root.foot - root.lineHeight - root.gap - Math.round(heightSpring.value)
 
     readonly property bool grown: root.form === "shelf"
-    readonly property real stripHeight: Math.round(Math.max(136 * root.d, Math.min(184 * root.d, root.height * 0.165)))
-    // The gallery adds its head to the row, and two lines of words under the pictures.
-    readonly property real galleryHeight: Math.round(Math.max(202 * root.d, Math.min(262 * root.d, root.height * 0.25)))
+    // The tray's own margin round what it holds.
+    readonly property real pad: Math.round(14 * root.d)
+    readonly property real stripHeight: Math.round(Math.max(136 * root.d, Math.min(176 * root.d, root.height * 0.16)))
+    // The gallery adds its head to the row, and a name under each picture.
+    readonly property real galleryHeight: Math.round(Math.max(188 * root.d, Math.min(220 * root.d, root.height * 0.2)))
     readonly property real shelfHeight: root.bodyPage === "widgets" ? root.galleryHeight : root.stripHeight
     IrisSpring { id: heightSpring; surface: "panels"; intent: "auto"; epsilon: 0.2; minimum: 0; animate: root.presentation > 0.002
         to: root.grown ? root.shelfHeight : 0 }
@@ -226,10 +230,12 @@ Item {
     readonly property real lift: Math.max(0, Math.min(1, sideSpring.value))
     onLiftChanged: IrisTone.setLift(root.outputName, root.lift)
     readonly property real opened: Math.max(0, Math.min(1, heightSpring.value / Math.max(1, root.shelfHeight)))
-    // Where the open row stands, from edge to edge of the screen, between the desktop and the line.
+    // Where the side page may reach down to: the line's own top.
+    readonly property real sideFloor: root.lineY - root.gap
+    // Where the open tray stands, between the desktop and the line, beside the page at the side.
     readonly property rect body: {
         const h = Math.round(heightSpring.value)
-        return Qt.rect(0, root.lineY - root.gap - h, root.width, h)
+        return Qt.rect(root.gap, root.lineY - root.gap - h, root.width - 2 * root.gap - Math.round(sideSpring.value * root.sideReserve), h)
     }
     // The plain ground's height, from the screen's foot to the row's top.
     readonly property real groundHeight: Math.round(root.height - root.lineY + root.body.height)
@@ -238,7 +244,7 @@ Item {
     // Page left over and under the desktop, so it stands on it as a cover does.
     readonly property real air: Math.round(14 * root.d)
     readonly property var stageNow: [root.outputName, Math.max(0, Math.min(1.15, root.presentation)), root.air,
-        root.air + root.lineHeight + root.edge + Math.round(heightSpring.value + (root.gap - 8 * root.d) * root.opened), Math.round(sideSpring.value * root.sideReserve)]
+        root.air + root.lineHeight + root.foot + Math.round(heightSpring.value + root.gap * root.opened), Math.round(sideSpring.value * root.sideReserve)]
     // A widget let go over the open gallery comes off the desktop.
     readonly property rect bin: root.gallery ? root.body : Qt.rect(0, 0, 0, 0)
     onBinChanged: DesktopEditStage.setBin(root.outputName, root.bin)
@@ -407,7 +413,17 @@ Item {
         onLanded: tile => root.choose(tile.key, false)
     }
 
-    // ── What the row holds ──
+    // ── What the tray holds ──
+    Rectangle {
+        x: root.body.x
+        y: root.body.y
+        width: root.body.width
+        height: root.body.height
+        visible: height > 1
+        opacity: Math.min(1, root.opened * 2)
+        radius: Math.min(height / 2, IrisStyle.radiusPlate)
+        color: IrisTone.pane
+    }
     Item {
         x: root.body.x
         y: root.body.y
@@ -419,21 +435,21 @@ Item {
         Loader {
             id: bodyLoader
             active: root.bodyPage.length > 0 && (root.opened > 0.002 || root.grown)
-            // The gallery runs from edge to edge of the screen and keeps its own margins.
-            readonly property real margin: root.bodyPage === "widgets" ? 0 : root.edge
+            // The gallery runs from edge to edge of the tray and keeps its own margins.
+            readonly property real margin: root.bodyPage === "widgets" ? 0 : root.pad
             x: margin
-            y: parent.height - height
-            width: root.width - 2 * margin
-            height: root.shelfHeight
+            y: parent.height - height - root.pad
+            width: parent.width - 2 * margin
+            height: root.shelfHeight - 2 * root.pad
             sourceComponent: root.bodyPage === "wallpaper" ? wallpaperPage : root.bodyPage === "presets" ? presetsPage : root.bodyPage === "widgets" ? galleryPage : null
         }
         AlbumSearch {
             id: finder
             visible: root.bodyPage === "widgets"
-            x: parent.width - root.edge - width
+            x: parent.width - root.pad - width
             y: bodyLoader.y
             width: Math.round(Math.min(250 * root.d, root.width * 0.2))
-            implicitHeight: Math.round(34 * root.d)
+            implicitHeight: Math.round(32 * root.d)
             placeholder: Translation.tr("Search widgets")
             onAccepted: { const first = bodyLoader.item?.tiles?.()[0]; if (first) root.take(first, true) }
             onDescended: bodyLoader.item?.enter?.()
@@ -455,7 +471,7 @@ Item {
             onPutBack: tile => root.removeWidget(tile.key, tileRect(tile))
             onCleared: root.clearAllWidgets()
             onSettled: tilesLater.restart()
-            edge: root.edge
+            edge: root.pad
             fieldRoom: finder.width + Math.round(20 * root.d)
             query: finder.text
             searching: finder.typing

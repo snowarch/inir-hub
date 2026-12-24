@@ -50,7 +50,7 @@ Item {
         width: root.height - 2 * root.pad
         height: width
         radius: width / 2
-        color: root.checked ? PrismTheme.inkAccent : PrismTheme.knobOff
+        color: root.checked ? PrismTheme.knobOn : PrismTheme.knobOff
         scale: area.pressed ? 0.9 : 1
         Behavior on x { NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic } }
         Behavior on color { ColorAnimation { duration: PrismTheme.ms(180); easing.type: Easing.OutCubic } }

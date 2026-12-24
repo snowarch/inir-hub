@@ -131,7 +131,7 @@ Item {
             ?? (root.keyboardShown ? keyboardHero : root.displayShown ? displayHero : root.deskShown ? deskHero : root.lead ? leadHero : null))
     // The section on screen, whose cover, name and pages the head shows whichever of them is open.
     readonly property string chapter: root.home || PrismState.searching ? "" : String(root.page.chapter ?? "")
-    readonly property string chapterName: { const known = PrismModel.chapterById(root.chapter); return known ? Translation.tr(PrismModel.captionOf(known)) : Translation.tr(String(root.page.name ?? "")) }
+    readonly property string pageName: Translation.tr(String(root.page.name ?? ""))
     readonly property var chapterPages: PrismModel.chapterPages(root.chapter)
     property string chapterWas: ""
     // A page of the section already open: the head stays, only what is under it comes in.
@@ -168,44 +168,15 @@ Item {
         }
     }
 
-    // ── Home's covers. A section opens on its first page and its cover goes there with it, to the page's head. The way
-    // back is the same way.
-    property Item hostedHead: null
-    function openChapter(chapter: string, cover: Item): void {
-        const from = voyage.frame(cover)
-        PrismState.openedChapter = chapter
-        PrismState.homeAt = centre.contentY
-        PrismState.go(PrismModel.frontOf(chapter))
-        voyage.depart(chapter, from, cover.radius, false, false)
-    }
-    property bool homing: false
-    function settleHome(): void {
-        if (!root.homing) return
-        root.homing = false
-        if (!root.home || !heroBox.item) return
-        centre.contentY = Math.max(0, Math.min(centre.contentHeight - centre.height, PrismState.homeAt))
-        if (PrismState.openedChapter !== "look") heroBox.item.cards.cardOf(PrismState.openedChapter)?.forceActiveFocus(Qt.BacktabFocusReason)
-    }
-    Timer { id: homeLater; interval: 16; onTriggered: root.settleHome() }
-    function coverEnd(chapter: string, homeward: bool): var {
-        const item = homeward ? (heroBox.item?.coverOf ? heroBox.item.coverOf(chapter) : null)
-            : root.hosted ? root.hostedHead?.coverItem ?? null : pageHead.coverItem
-        return item ? ({ place: voyage.frame(item), radius: item.radius ?? PrismTheme.cardRadius, dissolves: false }) : null
-    }
+    // Home comes back where it was left: the place on it, and the keys.
     Connections {
         target: PrismState
         function onLeaving(next: string, back: bool): void {
-            voyage.cancel()
-            if (next !== "general" || root.home || !root.watching) return
-            // Back to the card Home was left from: the same place on the page, the keys on it.
-            root.homing = back && String(root.page.chapter ?? "") === PrismState.openedChapter
-            if (root.homing) homeLater.restart()
-            if (PrismState.searching) return
-            const chapter = String(root.page.chapter ?? "")
-            const end = chapter.length > 0 ? root.coverEnd(chapter, false) : null
-            if (end) voyage.depart(chapter, end.place, end.radius, true, end.dissolves)
+            if (root.home) PrismState.homeAt = centre.contentY
+            if (next === "general" && back) homeLater.restart()
         }
     }
+    Timer { id: homeLater; interval: 16; onTriggered: if (root.home) centre.contentY = Math.max(0, Math.min(centre.contentHeight - centre.height, PrismState.homeAt)) }
 
     // The group a page last showed, or the one a request named.
     readonly property string group: {
@@ -540,14 +511,6 @@ Item {
                 ? ColorUtils.applyAlpha(PrismTheme.canvas, PrismTheme.veil) : PrismTheme.canvas
         clip: true
 
-        FolioBleed {
-            anchors.fill: parent
-            radius: body.radius
-            quiet: !root.home
-            reach: PrismState.searching ? 0 : PrismTheme.dp(root.home ? 360 : 300)
-            scrolled: root.hosted ? Number(hostedLoader.item?.contentY ?? 0) + Number(hostedLoader.item?.topMargin ?? 0) : centre.contentY
-        }
-
         // The room the sidebar keeps beside the page; opened over the page, the sidebar is wider than its room.
         Item {
             id: sideRoom
@@ -639,16 +602,13 @@ Item {
                     tight: content.x < PrismTheme.dp(52)
                     person: root.home
                     eyebrow: root.home ? root.machine : ""
-                    cover: root.chapter
-                    pages: root.chapterPages
+                    pages: root.sideCompact ? root.chapterPages : []
                     page: root.pageId
                     onPageAsked: page => PrismState.go(page)
-                    coverAway: voyage.outward
-                    reading: root.active
                     // Battery's lead says the charge itself: the head does not say it again.
                     fact: root.home || root.pageId === "battery" ? null : root.fact
                     title: PrismState.searching ? "“" + PrismState.asked.trim() + "”"
-                        : root.home ? (root.person.length > 0 ? root.person : Translation.tr("Home")) : root.chapterName
+                        : root.home ? (root.person.length > 0 ? root.person : Translation.tr("Home")) : root.pageName
                     line: PrismState.searching ? Translation.tr("Pages and settings that match")
                         : Translation.tr(String(root.page.subtitle ?? ""))
                     actions: PrismState.searching ? [] : root.pageActions
@@ -740,16 +700,11 @@ Item {
             id: hostedHeading
             FolioPageHead {
                 id: hostedHead
-                cover: root.chapter
-                pages: root.chapterPages
+                pages: root.sideCompact ? root.chapterPages : []
                 page: root.pageId
                 onPageAsked: page => PrismState.go(page)
-                coverAway: voyage.outward
-                reading: root.active
-                Component.onCompleted: root.hostedHead = hostedHead
-                Component.onDestruction: if (root.hostedHead === hostedHead) root.hostedHead = null
                 eyebrow: root.pageId === "system" ? Translation.tr("Made by people who use iNiR") : ""
-                title: root.chapterName
+                title: root.pageName
                 line: Translation.tr(String(root.page.subtitle ?? ""))
             }
         }
@@ -759,16 +714,6 @@ Item {
                 text: parent ? String(parent.glyph ?? "") : ""
                 iconSize: PrismTheme.dp(18)
                 color: PrismTheme.ink2
-            }
-        }
-
-        FolioVoyage {
-            id: voyage
-            anchors.fill: centre
-            z: 1
-            landing: (chapter, homeward) => {
-                if (homeward) root.settleHome()
-                return root.coverEnd(chapter, homeward)
             }
         }
 
@@ -888,26 +833,7 @@ Item {
 
     Component {
         id: homeHero
-        Column {
-            id: homeTop
-            readonly property alias cards: sections
-            function coverOf(chapter: string): Item { return chapter === "look" ? lead.desk : sections.cardOf(chapter)?.cover ?? null }
-            spacing: PrismTheme.dp(14)
-            FolioHomeHero {
-                id: lead
-                width: parent.width
-                onReach: row => root.reach(row)
-                onOpened: (chapter, cover) => root.openChapter(chapter, cover)
-            }
-            FolioSections {
-                id: sections
-                width: parent.width
-                visible: chapters.length > 0
-                reading: root.active
-                away: voyage.homeward ? voyage.chapter : ""
-                onOpened: (chapter, cover) => root.openChapter(chapter, cover)
-            }
-        }
+        FolioHomeHero { onReach: row => root.reach(row) }
     }
     Component { id: studioHero; PrismStudio { active: root.active; onCloseAsked: root.closeRequested() } }
     Component { id: wallpaperHero; PrismWallpaperHero {} }
