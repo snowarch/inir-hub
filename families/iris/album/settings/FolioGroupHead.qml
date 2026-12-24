@@ -68,24 +68,20 @@ Item {
     readonly property var more: root.entry?.more ?? null
     readonly property Item ending: root.masterSwitch ? toggle : root.more ? rest : null
 
-    // Words on the page, level with its card's, and the group's switch at their end. A group that is only its switch is
-    // that card.
+    // Where the page has room the name stands in its margin and the rows beside it: what the head holds of its own (the
+    // group's switch) is then the first line of those rows.
+    property real margin: 0
+    readonly property bool beside: root.margin > 0
     readonly property bool alone: root.masterSwitch && root.bodyRows.length === 0
-    readonly property real pad: PrismTheme.cardPad
-    readonly property real rise: root.alone ? PrismTheme.dp(11) : 0
-    implicitHeight: Math.max(words.implicitHeight, root.ending ? root.ending.height : 0) + 2 * root.rise
+    readonly property real lineHeight: root.beside || root.alone ? PrismTheme.dp(44) : 0
+    // The rows start under it, or beside it.
+    readonly property real taken: root.masterSwitch || !root.beside ? Math.max(root.beside ? 0 : words.implicitHeight, root.lineHeight) : 0
+    implicitHeight: Math.max(words.y + words.implicitHeight + (rest.visible && root.beside ? rest.height : 0), root.lineHeight, root.ending && !root.beside ? root.ending.height : 0)
 
-    FolioSlab {
-        visible: root.alone
-        anchors.fill: parent
-        radius: PrismTheme.rowRadius
-        lit: root.glow > 0.5
-    }
     Column {
         id: words
-        x: root.pad
-        y: Math.round((root.implicitHeight - height) / 2)
-        width: parent.width - 2 * root.pad - (root.ending ? root.ending.width + PrismTheme.dp(16) : 0)
+        y: root.lineHeight > 0 ? Math.max(0, Math.round((root.lineHeight - name.implicitHeight) / 2)) : 0
+        width: root.beside ? root.margin - PrismTheme.dp(24) : parent.width - (root.ending ? root.ending.width + PrismTheme.dp(16) : 0)
         spacing: PrismTheme.dp(3)
         PrismText {
             id: name
@@ -95,8 +91,8 @@ Item {
             HoverHandler { id: asked }
             PrismHint { say: root.line; extraVisibleCondition: asked.hovered }
             color: Qt.tint(PrismTheme.ink, Qt.alpha(IrisTone.spark, root.glow))
-            font.pixelSize: root.alone ? PrismTheme.row : root.size
-            font.weight: root.alone ? Font.Medium : Font.Bold
+            font.pixelSize: root.size
+            font.weight: Font.Bold
             font.letterSpacing: -root.size * 0.012
             wrapMode: Text.WordWrap
             maximumLineCount: undefined
@@ -115,10 +111,9 @@ Item {
         visible: root.more !== null && !root.masterSwitch
         width: implicitWidth
         height: implicitHeight
-        anchors.right: parent.right
-        anchors.rightMargin: root.pad
-        y: Math.round((name.implicitHeight - height) / 2)
-        tone: "accent"
+        x: root.beside ? 0 : parent.width - width
+        y: root.beside ? words.y + words.height + PrismTheme.dp(2) : Math.round((name.implicitHeight - height) / 2)
+        tone: "bare"
         text: Translation.tr("See all")
         Accessible.name: root.title + ", " + rest.text
         onClicked: {
@@ -127,13 +122,22 @@ Item {
             if (to.group.length > 0) PrismState.pickGroup(to.page, to.group)
         }
     }
+    PrismText {
+        visible: root.beside && root.masterSwitch
+        x: root.margin
+        y: Math.round((root.lineHeight - height) / 2)
+        text: root.on ? Translation.tr("On") : Translation.tr("Off")
+        color: PrismTheme.ink2
+        font.pixelSize: PrismTheme.row
+        font.weight: Font.Medium
+        Accessible.ignored: true
+    }
     PrismSwitch {
         id: toggle
         Accessible.name: Translation.tr(root.title)
         visible: root.masterSwitch
         anchors.right: parent.right
-        anchors.rightMargin: root.pad
-        anchors.verticalCenter: parent.verticalCenter
+        y: Math.round(((root.lineHeight > 0 ? root.lineHeight : name.implicitHeight) - height) / 2)
         checked: root.on
         enabled: root.masterSwitch && !PrismModel.locked(root.master)
         onToggled: value => PrismModel.write(root.master, value)

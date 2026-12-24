@@ -76,7 +76,7 @@ Column {
     }
     PrismPill {
         visible: IrisThemes.all.length > root.few
-        tone: "quiet"
+        tone: PrismTheme.tones ? "bare" : "quiet"
         glyph: root.open ? "expand_less" : "expand_more"
         text: root.open ? Translation.tr("Show fewer") : Translation.tr("All %1 looks").arg(IrisThemes.all.length)
         onClicked: root.open = !root.open

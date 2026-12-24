@@ -78,7 +78,7 @@ Item {
         id: mini
         width: root.miniW
         height: root.miniH
-        radius: PrismTheme.dp(22)
+        radius: PrismTheme.cardRadius
         color: root.source === "colour" ? ColorUtils.mix(IrisStyle.accent, PrismTheme.night, 0.22) : PrismTheme.night
 
         IrisImage {
@@ -329,7 +329,7 @@ Item {
             maximumLineCount: 3
         }
         PrismPill {
-            tone: "quiet"
+            tone: PrismTheme.tones ? "bare" : "quiet"
             glyph: "lock"
             text: Translation.tr("Lock now")
             onClicked: root.action("lockNow")
@@ -342,7 +342,7 @@ Item {
         }
         Flow {
             width: parent.width
-            spacing: PrismTheme.dp(6)
+            spacing: PrismTheme.dp(PrismTheme.tones ? 16 : 6)
             Repeater {
                 model: [
                     { label: "Clock", glyph: "schedule", path: "iris.lock.blocks.clock.enable" },
@@ -358,25 +358,32 @@ Item {
                     readonly property var row: PrismModel.find(part.modelData.path)
                     readonly property bool shown: { const _ = PrismModel.revision; return part.row ? Boolean(PrismModel.read(part.row)) : false }
                     visible: part.row !== null
-                    width: partRow.implicitWidth + PrismTheme.dp(24)
+                    width: partRow.implicitWidth + (PrismTheme.tones ? 0 : PrismTheme.dp(24))
                     height: PrismTheme.dp(32)
                     radius: height / 2
-                    color: part.shown ? PrismTheme.accentPlate : partHit.containsMouse ? PrismTheme.fillHover : PrismTheme.fill
+                    color: PrismTheme.tones ? "transparent" : part.shown ? PrismTheme.accentPlate : partHit.containsMouse ? PrismTheme.fillHover : PrismTheme.fill
                     Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
+                    Rectangle {
+                        visible: PrismTheme.tones !== null && part.shown
+                        y: partRow.y + partRow.height + PrismTheme.dp(3)
+                        width: parent.width
+                        height: PrismTheme.dp(2)
+                        color: PrismTheme.ink
+                    }
                     Row {
                         id: partRow
                         anchors.centerIn: parent
                         spacing: PrismTheme.dp(6)
                         PrismGlyph {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: part.shown ? "check" : part.modelData.glyph
+                            text: part.shown && !PrismTheme.tones ? "check" : part.modelData.glyph
                             iconSize: PrismTheme.dp(16)
-                            color: part.shown ? PrismTheme.accentInk : PrismTheme.ink2
+                            color: PrismTheme.tones ? (part.shown || partHit.containsMouse ? PrismTheme.ink : PrismTheme.ink3) : part.shown ? PrismTheme.accentInk : PrismTheme.ink2
                         }
                         PrismText {
                             anchors.verticalCenter: parent.verticalCenter
                             text: Translation.tr(part.modelData.label)
-                            color: part.shown ? PrismTheme.ink : PrismTheme.ink2
+                            color: part.shown || (PrismTheme.tones && partHit.containsMouse) ? PrismTheme.ink : PrismTheme.ink2
                             font.pixelSize: PrismTheme.body
                             font.weight: part.shown ? Font.DemiBold : Font.Normal
                         }

@@ -3,6 +3,7 @@ import QtQuick.Effects
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Io
+import Quickshell.Widgets
 import qs
 import qs.services
 import qs.modules.common
@@ -18,7 +19,7 @@ import qs.modules.iris.prism.controls
 import qs.modules.iris.prism.parts
 
 // Prism's body: the sidebar and the page beside it. A page is its name, then (only where a picture decides: Home,
-// Wallpaper, Colour, Type, Lock, the keyboard) the person's own thing drawn as it is now, then its groups as cards.
+// Wallpaper, Colour, Type, Lock, the keyboard) the person's own thing drawn as it is now, then its groups, ruled on the page itself.
 // Lays itself out from the room it is given; the window around it only places it.
 Item {
     id: root
@@ -133,11 +134,14 @@ Item {
     readonly property string chapter: root.home || PrismState.searching ? "" : String(root.page.chapter ?? "")
     readonly property string pageName: Translation.tr(String(root.page.name ?? ""))
     readonly property var chapterPages: PrismModel.chapterPages(root.chapter)
+    // A section of several pages keeps its own name over them; the words under it say which is open.
+    readonly property string headName: root.chapterPages.length > 1 ? Translation.tr(PrismModel.captionOf(PrismModel.chapterById(root.chapter))) : root.pageName
     property string chapterWas: ""
     // A page of the section already open: the head stays, only what is under it comes in.
     property bool turning: false
     // What acts on the page's own thing, at the head: arrange the Control Center, send a notice, take the screen.
     readonly property var pageActions: ({
+        general: [{ id: "wallpaper", text: "Wallpaper" }, { id: "nextWallpaper", text: "Next wallpaper" }],
         controlCenter: [{ id: "arrange", glyph: "dashboard_customize", text: "Arrange it" }],
         notifications: [{ id: "test", glyph: "notifications_active", text: "Send a test" }],
         capture: [{ id: "shot", glyph: "screenshot_region", text: "Screenshot" }, { id: "ocr", glyph: "document_scanner", text: "Read text" },
@@ -151,6 +155,8 @@ Item {
     // The screen tools start once Settings has left the screen, so it is never in the picture.
     Timer { id: afterClose; property var run: null; interval: 320; onTriggered: if (afterClose.run) afterClose.run() }
     function act(id: string): void {
+        if (id === "wallpaper") { PrismState.go("wallpaper"); return }
+        if (id === "nextWallpaper") { Wallpapers.nextWallpaper(Appearance.m3colors.darkmode, NiriService.currentOutput); return }
         if (id === "test") { Notifications.sendTestNotifications(); return }
         if (id === "shot" || id === "ocr" || id === "record") {
             root.closeRequested()
@@ -511,6 +517,51 @@ Item {
                 ? ColorUtils.applyAlpha(PrismTheme.canvas, PrismTheme.veil) : PrismTheme.canvas
         clip: true
 
+        // The page's cover: the picture the colours come from, across the whole panel and melting into it. It stays where
+        // it is and leaves as the page scrolls.
+        ClippingRectangle {
+            id: cover
+            readonly property real scrolled: Number((hostedLoader.item ?? centre)?.contentY ?? 0)
+            readonly property bool wide: root.home
+            width: parent.width
+            height: Math.min(parent.height, PrismTheme.dp(cover.wide ? 420 : 250))
+            Behavior on height { NumberAnimation { duration: PrismTheme.ms(360); easing.type: Easing.OutCubic } }
+            color: "transparent"
+            topLeftRadius: body.radius
+            topRightRadius: body.radius
+            visible: !PrismTheme.glass && opacity > 0
+            opacity: PrismState.searching ? 0 : 1 - Math.max(0, Math.min(1, cover.scrolled / (cover.height * 0.6)))
+            IrisMelt {
+                width: parent.width
+                height: PrismTheme.dp(420)
+                y: 0
+                art: root.active ? IrisTone.art : ""
+                from: 0
+                to: Math.min(0.96, cover.height / height * 0.94)
+                least: PrismTheme.dp(cover.wide ? 2 : 26)
+                most: PrismTheme.dp(64)
+                mute: IrisTone.light ? 0.2 : 0.28 // iris-literal: Edit Mode's own cover
+                wash: cover.wide ? (IrisTone.light ? 0.3 : 0.12) : IrisTone.light ? 0.7 : 0.54 // iris-literal: a page's cover is its air, Home's is the picture
+                Behavior on wash { NumberAnimation { duration: PrismTheme.ms(360); easing.type: Easing.OutCubic } }
+                side: 0.24
+                keep: Image.AlignTop
+            }
+            // The side column reads on the page itself: the picture is gone before it.
+            Rectangle {
+                x: parent.width - root.asideBase - PrismTheme.dp(120)
+                width: parent.width - x
+                height: parent.height
+                opacity: aside.opacity
+                visible: opacity > 0
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: Qt.alpha(PrismTheme.canvas, 0) }
+                    GradientStop { position: 0.36; color: Qt.alpha(PrismTheme.canvas, 0.9) }
+                    GradientStop { position: 0.5; color: PrismTheme.canvas }
+                }
+            }
+        }
+
         // The room the sidebar keeps beside the page; opened over the page, the sidebar is wider than its room.
         Item {
             id: sideRoom
@@ -599,16 +650,15 @@ Item {
                     width: content.width
                     opacity: root.turning ? 1 : root.enter
                     plain: root.hosted || PrismState.searching
-                    tight: content.x < PrismTheme.dp(52)
                     person: root.home
                     eyebrow: root.home ? root.machine : ""
-                    pages: root.sideCompact ? root.chapterPages : []
+                    pages: root.chapterPages
                     page: root.pageId
                     onPageAsked: page => PrismState.go(page)
                     // Battery's lead says the charge itself: the head does not say it again.
                     fact: root.home || root.pageId === "battery" ? null : root.fact
                     title: PrismState.searching ? "“" + PrismState.asked.trim() + "”"
-                        : root.home ? (root.person.length > 0 ? root.person : Translation.tr("Home")) : root.pageName
+                        : root.home ? (root.person.length > 0 ? root.person : Translation.tr("Home")) : root.headName
                     line: PrismState.searching ? Translation.tr("Pages and settings that match")
                         : Translation.tr(String(root.page.subtitle ?? ""))
                     actions: PrismState.searching ? [] : root.pageActions
@@ -631,6 +681,7 @@ Item {
                     opacity: root.enter
                     width: content.width
                     page: root.pageId
+                    led: heroBox.active
                     groups: root.sections
                     flashPath: root.flashPath
                 }
@@ -644,11 +695,11 @@ Item {
                     }
                     width: content.width
                     height: PrismTheme.dp(34) + restore.height
-                    FolioAct {
+                    PrismPill {
                         id: restore
+                        x: content.width >= PrismTheme.dp(680) ? PrismTheme.groupMargin : 0
                         y: PrismTheme.dp(34)
-                        width: parent.width
-                        glyph: "restart_alt"
+                        tone: "bare"
                         text: Translation.tr("Restore defaults")
                         onClicked: PrismModel.restore(root.pageId)
                     }
@@ -700,11 +751,11 @@ Item {
             id: hostedHeading
             FolioPageHead {
                 id: hostedHead
-                pages: root.sideCompact ? root.chapterPages : []
+                pages: root.chapterPages
                 page: root.pageId
                 onPageAsked: page => PrismState.go(page)
                 eyebrow: root.pageId === "system" ? Translation.tr("Made by people who use iNiR") : ""
-                title: root.pageName
+                title: root.headName
                 line: Translation.tr(String(root.page.subtitle ?? ""))
             }
         }

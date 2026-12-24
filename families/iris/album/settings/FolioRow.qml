@@ -12,7 +12,7 @@ import qs.modules.iris.prism.core
 import qs.modules.iris.prism.model
 import qs.modules.iris.prism.controls
 
-// One setting inside its group's card: its name and what it does, the control, and a pin. What needs room (a folded
+// One setting as a line of the page: its name, the control at its end, and a pin. What needs room (a folded
 // choice's chips, the layout cards, pieces, a piece's marks, a curve, a list the row edits in place, a gallery) is laid
 // out under the line, in place. Every kind of iRiS Settings row has its Prism face here.
 Item {
@@ -136,9 +136,10 @@ Item {
         NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic }
     }
     readonly property real wordsHeight: name.implicitHeight
-    // Its group's card is under it (FolioSection); its words and control stand inside the card's margin.
+    // The page's own column is its margin: words start on it and controls end on it.
+    readonly property real pad: 0
     readonly property real need: line.height + root.shownFoldHeight + (root.shownFoldHeight > 0 ? PrismTheme.dp(4) : 0)
-    readonly property real inner: root.width - 2 * PrismTheme.cardPad
+    readonly property real inner: root.width - 2 * root.pad
     implicitHeight: Math.ceil(root.need)
     HoverHandler { id: hover }
     // F1 on the row says what it is for, as the pointer resting on its name does.
@@ -155,7 +156,9 @@ Item {
         readonly property bool pointedNow: root.searchResults && lineHover.hovered && !root.headless
         anchors.fill: parent
         anchors.margins: PrismTheme.dp(4)
-        radius: Math.max(0, PrismTheme.rowRadius - PrismTheme.dp(4))
+        anchors.leftMargin: -PrismTheme.dp(10)
+        anchors.rightMargin: -PrismTheme.dp(10)
+        radius: IrisStyle.radiusChip
         face: "transparent"
         opacity: root.flash || pointedNow || placeArea.activeFocus ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(260); easing.type: Easing.OutCubic } }
@@ -166,7 +169,7 @@ Item {
 
     Item {
         id: line
-        x: PrismTheme.cardPad
+        x: root.pad
         width: root.inner
         // The control fills a flat line's height and sets a tall one's, so the flat height stands on its own: read through
         // the line, a row turning tall as its width shrinks (a colour pick's discs no longer fitting) re-entered it.
@@ -366,7 +369,7 @@ Item {
     // What is laid out under the line folds open inside its own clip, so the row itself never clips its hover plate.
     Item {
         id: fold
-        x: PrismTheme.cardPad
+        x: root.pad
         y: line.height
         width: root.inner
         height: Math.max(0, root.need - line.height)
@@ -395,7 +398,7 @@ Item {
         id: nowKind
         PrismText {
             text: root.kind === "list" ? String(IrisOptions.say(root.spec, root.value) || "") : PrismModel.say(root.row, root.value)
-            color: IrisTone.spark
+            color: PrismTheme.ink2
             font.pixelSize: PrismTheme.body
             font.weight: Font.DemiBold
         }
@@ -442,6 +445,7 @@ Item {
         id: choiceKind
         PrismChoice {
             id: choice
+            bare: true
             Accessible.name: Translation.tr(root.row.label)
             // Segments may run the row's width; a folded pill keeps its own.
             width: root.tall && !choice.folded ? root.controlWidth : implicitWidth
@@ -466,6 +470,7 @@ Item {
     Component {
         id: textKind
         PrismField {
+            bare: true
             Accessible.name: Translation.tr(root.row.label)
             secret: root.spec.secret === true
             width: root.tall ? root.controlWidth : Math.min(PrismTheme.dp(220), root.controlWidth)
@@ -477,7 +482,7 @@ Item {
     Component {
         id: actionKind
         PrismPill {
-            tone: "quiet"
+            tone: "bare"
             glyph: String(root.spec.buttonGlyph ?? "")
             text: Translation.tr(String(root.spec.button ?? root.row.label))
             onClicked: PrismModel.write(root.row, null)
@@ -531,6 +536,7 @@ Item {
     Component {
         id: piecesBelow
         PrismPieces {
+            bare: true
             width: slot.width
             choices: root.choices
             // A config list reaches QML as a sequence, not an Array: Array.isArray read every one as empty, so no chip
@@ -609,7 +615,7 @@ Item {
         id: fontsKind
         PrismPill {
             readonly property bool carded: root.faces.some(choice => String(choice.value ?? "") === String(root.value ?? ""))
-            tone: "quiet"
+            tone: "bare"
             glyph: root.open ? "close" : "search"
             text: carded ? Translation.tr("Other font…") : String(root.value ?? "")
             onClicked: root.open = !root.open
@@ -638,6 +644,7 @@ Item {
     Component {
         id: chipsBelow
         PrismChips {
+            bare: true
             width: slot.width
             choices: root.choices
             current: root.value

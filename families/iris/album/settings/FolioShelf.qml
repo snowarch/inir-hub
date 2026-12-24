@@ -11,6 +11,8 @@ Column {
     Component.onCompleted: root.ready = true
     property var groups: []
     property string page: ""
+    // Something stands over the first group: a rule parts them.
+    property bool led: false
     property string flashPath: ""
 
     function laysOut(row: var): bool {
@@ -70,7 +72,7 @@ Column {
             required property int index
             width: root.width
             entry: modelData
-            first: index === 0
+            first: index === 0 && !root.led
             follows: index > 0 && cardsRepeater.count >= index && (cardsRepeater.itemAt(index - 1)?.alone ?? false)
             flashPath: root.flashPath
         }

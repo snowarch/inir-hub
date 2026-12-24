@@ -25,7 +25,7 @@ Column {
     // The switches of the moment (Game mode): no setting of theirs, so no group holds them.
     readonly property var switches: Array.from(root.lead.tiles ?? []).filter(([path]) => path.startsWith("live:"))
         .map(([path]) => IrisOptions.dailySwitches.find(entry => entry.id === path.slice(5))).filter(entry => entry !== undefined)
-    spacing: PrismTheme.dp(14)
+    spacing: PrismTheme.dp(18)
 
     Loader {
         width: root.width
@@ -47,120 +47,126 @@ Column {
         captionOutside: true
         playing: staged && root.visible
     }
+    // The switch of the moment stands as any group's own does: named in the margin, said beside, flipped at the end.
     Repeater {
         model: root.switches
-        delegate: FolioSlab {
+        delegate: FolioBlock {
             id: line
             required property var modelData
+            required property int index
             readonly property bool on: {
                 const _ = PrismModel.revision
                 return Boolean(line.modelData.state())
             }
             width: root.width
-            height: PrismTheme.dp(46)
-            radius: PrismTheme.rowRadius
-            PrismText {
-                x: PrismTheme.cardPad
-                anchors.verticalCenter: parent.verticalCenter
-                text: Translation.tr(line.modelData.label)
-                font.pixelSize: PrismTheme.row
-                font.weight: Font.Medium
-                HoverHandler { id: asked }
-                PrismHint { say: Translation.tr(String(line.modelData.description ?? "")); extraVisibleCondition: asked.hovered }
-            }
-            PrismSwitch {
-                anchors.right: parent.right
-                anchors.rightMargin: PrismTheme.cardPad
-                anchors.verticalCenter: parent.verticalCenter
-                Accessible.name: Translation.tr(line.modelData.label)
-                checked: line.on
-                onToggled: value => line.modelData.set(value)
+            first: line.index === 0
+            title: Translation.tr(line.modelData.label)
+            Item {
+                width: parent.width
+                height: Math.max(PrismTheme.dp(24), about.implicitHeight)
+                PrismText {
+                    id: about
+                    width: parent.width - flip.width - PrismTheme.dp(20)
+                    text: Translation.tr(String(line.modelData.description ?? ""))
+                    color: PrismTheme.ink2
+                    font.pixelSize: PrismTheme.row
+                    wrapMode: Text.WordWrap
+                    maximumLineCount: 3
+                }
+                PrismSwitch {
+                    id: flip
+                    anchors.right: parent.right
+                    Accessible.name: line.title
+                    checked: line.on
+                    onToggled: value => line.modelData.set(value)
+                }
             }
         }
     }
 
+    // A name and its level on one line, as any row of the page.
+    component Level: Item {
+        id: level
+        property string text: ""
+        property real value: 0
+        property string glyph: ""
+        property bool muted: false
+        signal moved(real value)
+        signal muteAsked()
+        width: parent?.width ?? 0
+        height: PrismTheme.dp(44)
+        PrismRound {
+            id: mute
+            visible: level.glyph.length > 0
+            x: -PrismTheme.dp(8)
+            anchors.verticalCenter: parent.verticalCenter
+            ghost: !level.muted
+            lit: level.muted
+            glyph: level.glyph
+            Accessible.name: Translation.tr("Mute")
+            onClicked: level.muteAsked()
+        }
+        PrismText {
+            id: called
+            visible: level.text.length > 0
+            width: Math.round(parent.width * 0.32)
+            anchors.verticalCenter: parent.verticalCenter
+            text: level.text
+            font.pixelSize: PrismTheme.row
+            font.weight: Font.Medium
+        }
+        PrismSlider {
+            id: slide
+            x: called.visible ? called.width + PrismTheme.dp(16) : mute.visible ? mute.width : 0
+            width: parent.width - x
+            anchors.verticalCenter: parent.verticalCenter
+            from: 0
+            to: 100
+            value: Math.round(level.value * 100)
+            label: Math.round(slide.live) + "%"
+            Accessible.name: level.text.length > 0 ? level.text : Translation.tr("Volume")
+            onMoved: value => level.moved(value / 100)
+            onCommitted: value => level.moved(value / 100)
+        }
+    }
+
     // ── Sound: the mixer. Where it plays and how loud, the microphone, and every app playing now.
-    component DeviceCard: FolioSlab {
-        id: card
+    component DeviceBlock: FolioBlock {
+        id: device
         property bool isSink: true
-        readonly property var node: card.isSink ? Audio.sink : Audio.source
-        readonly property var devices: card.isSink ? Audio.outputDevices : Audio.inputDevices
-        readonly property bool muted: card.isSink ? Boolean(Audio.sink?.audio?.muted) : Audio.micMuted
-        readonly property real level: card.isSink ? Audio.value : Audio.micVolume
-        // The device's name, its level and where else it plays.
-        radius: PrismTheme.cardRadius
-        implicitHeight: body.implicitHeight + 2 * PrismTheme.cardPad
-        Column {
-            id: body
-            x: PrismTheme.cardPad
-            y: PrismTheme.cardPad
-            width: card.width - 2 * PrismTheme.cardPad
-            spacing: PrismTheme.dp(12)
-            Column {
-                width: parent.width
-                spacing: PrismTheme.dp(2)
-                PrismText {
-                    width: parent.width
-                    text: Translation.tr(card.isSink ? "Output" : "Input")
-                    color: IrisTone.spark
-                    font.pixelSize: PrismTheme.small
-                    font.weight: Font.DemiBold
-                }
-                PrismText {
-                    width: parent.width
-                    text: card.node ? Audio.friendlyDeviceName(card.node)
-                        : Translation.tr(card.isSink ? "No speakers or headphones found." : "No microphone found.")
-                    color: card.node ? PrismTheme.ink : PrismTheme.ink2
-                    font.pixelSize: card.node ? PrismTheme.head : PrismTheme.body
-                    font.weight: card.node ? Font.DemiBold : Font.Normal
-                    wrapMode: Text.WordWrap
-                    maximumLineCount: 2
-                }
-            }
-            Row {
-                visible: card.node !== null && card.node !== undefined
-                width: parent.width
-                spacing: PrismTheme.dp(10)
-                PrismRound {
-                    id: mute
-                    anchors.verticalCenter: parent.verticalCenter
-                    lit: card.muted
-                    glyph: card.isSink ? (card.muted ? "volume_off" : "volume_up") : (card.muted ? "mic_off" : "mic")
-                    Accessible.name: Translation.tr("Mute")
-                    onClicked: card.isSink ? Audio.toggleMute() : Audio.toggleMicMute()
-                }
-                PrismSlider {
-                    id: level
-                    width: parent.width - mute.width - parent.spacing
-                    anchors.verticalCenter: parent.verticalCenter
-                    from: 0
-                    to: 100
-                    value: Math.round(card.level * 100)
-                    label: Math.round(level.live) + "%"
-                    Accessible.name: Translation.tr("Volume")
-                    function apply(value: real): void {
-                        if (card.isSink) { Audio.lastUserChange = Date.now(); if (Audio.sink?.audio) Audio.sink.audio.volume = value / 100 }
-                        else Audio.setSourceVolume(value / 100)
-                    }
-                    onMoved: value => level.apply(value)
-                    onCommitted: value => level.apply(value)
-                }
-            }
-            // Where else it can play: one press moves the sound there.
-            Flow {
-                visible: card.devices.length > 1
-                width: parent.width
-                spacing: PrismTheme.dp(6)
-                Repeater {
-                    model: card.devices
-                    delegate: PrismPill {
-                        required property var modelData
-                        readonly property bool chosen: modelData === (card.isSink ? Audio.defaultSink : Audio.source)
-                        tone: chosen ? "solid" : "quiet"
-                        text: Audio.friendlyDeviceName(modelData)
-                        onClicked: card.isSink ? Audio.setDefaultSink(modelData) : Audio.setDefaultSource(modelData)
-                    }
-                }
+        readonly property var node: device.isSink ? Audio.sink : Audio.source
+        readonly property var devices: device.isSink ? Audio.outputDevices : Audio.inputDevices
+        readonly property bool muted: device.isSink ? Boolean(Audio.sink?.audio?.muted) : Audio.micMuted
+        title: Translation.tr(device.isSink ? "Output" : "Input")
+        PrismText {
+            width: parent.width
+            text: device.node ? Audio.friendlyDeviceName(device.node)
+                : Translation.tr(device.isSink ? "No speakers or headphones found." : "No microphone found.")
+            color: device.node ? PrismTheme.ink : PrismTheme.ink2
+            font.pixelSize: PrismTheme.head
+            font.weight: device.node ? Font.Bold : Font.Normal
+            wrapMode: Text.WordWrap
+            maximumLineCount: 2
+            visible: device.devices.length < 2
+        }
+        // Where it can play, the one in use underlined: one press moves the sound there.
+        PrismChips {
+            visible: device.devices.length > 1
+            width: parent.width
+            bare: true
+            choices: device.devices.map((node, index) => ({ value: index, label: Audio.friendlyDeviceName(node) }))
+            current: device.devices.indexOf(device.isSink ? Audio.defaultSink : Audio.source)
+            onPicked: index => device.isSink ? Audio.setDefaultSink(device.devices[index]) : Audio.setDefaultSource(device.devices[index])
+        }
+        Level {
+            visible: Boolean(device.node)
+            glyph: device.isSink ? (device.muted ? "volume_off" : "volume_up") : (device.muted ? "mic_off" : "mic")
+            muted: device.muted
+            value: device.isSink ? Audio.value : Audio.micVolume
+            onMuteAsked: device.isSink ? Audio.toggleMute() : Audio.toggleMicMute()
+            onMoved: value => {
+                if (device.isSink) { Audio.lastUserChange = Date.now(); if (Audio.sink?.audio) Audio.sink.audio.volume = value }
+                else Audio.setSourceVolume(value)
             }
         }
     }
@@ -168,71 +174,21 @@ Column {
         id: soundLive
         Column {
             id: mixer
-            readonly property bool two: mixer.width >= PrismTheme.dp(640)
-            readonly property real cell: mixer.two ? Math.floor((mixer.width - PrismTheme.cardGap) / 2) : mixer.width
-            spacing: PrismTheme.dp(22)
-            Grid {
-                columns: mixer.two ? 2 : 1
-                columnSpacing: PrismTheme.cardGap
-                rowSpacing: PrismTheme.cardGap
-                DeviceCard {
-                    id: out
-                    isSink: true
-                    width: mixer.cell
-                    height: mixer.two ? Math.max(out.implicitHeight, mic.implicitHeight) : out.implicitHeight
-                }
-                DeviceCard {
-                    id: mic
-                    isSink: false
-                    width: mixer.cell
-                    height: mixer.two ? Math.max(out.implicitHeight, mic.implicitHeight) : mic.implicitHeight
-                }
-            }
-            Rectangle {
+            DeviceBlock { first: true; isSink: true; width: mixer.width }
+            DeviceBlock { isSink: false; width: mixer.width }
+            FolioBlock {
                 visible: Audio.outputAppNodes.length > 0
                 width: mixer.width
-                height: apps.implicitHeight
-                color: "transparent"
-                Column {
-                    id: apps
-                    width: parent.width
-                    spacing: PrismTheme.dp(8)
-                    PrismText {
-                        text: Translation.tr("Apps playing")
-                        color: PrismTheme.ink2
-                        font.pixelSize: PrismTheme.small
-                        font.weight: Font.DemiBold
-                    }
-                    Repeater {
-                        model: Audio.outputAppNodes
-                        delegate: FolioSlab {
-                            id: app
-                            required property var modelData
-                            width: apps.width
-                            height: PrismTheme.dp(58)
-                            radius: PrismTheme.rowRadius
-                            PrismText {
-                                x: PrismTheme.cardPad
-                                width: Math.round(parent.width * 0.3) - x
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: Audio.appNodeDisplayName(app.modelData)
-                                font.pixelSize: PrismTheme.row
-                                font.weight: Font.Medium
-                            }
-                            PrismSlider {
-                                id: appLevel
-                                x: Math.round(parent.width * 0.32)
-                                width: parent.width - x - PrismTheme.cardPad
-                                anchors.verticalCenter: parent.verticalCenter
-                                from: 0
-                                to: 100
-                                value: Math.round(Number(app.modelData?.audio?.volume ?? 0) * 100)
-                                label: Math.round(appLevel.live) + "%"
-                                Accessible.name: Audio.appNodeDisplayName(app.modelData)
-                                onMoved: value => { if (app.modelData?.audio) app.modelData.audio.volume = value / 100 }
-                                onCommitted: value => { if (app.modelData?.audio) app.modelData.audio.volume = value / 100 }
-                            }
-                        }
+                title: Translation.tr("Apps playing")
+                Repeater {
+                    model: Audio.outputAppNodes
+                    delegate: Level {
+                        id: app
+                        required property var modelData
+                        height: PrismTheme.dp(32)
+                        text: Audio.appNodeDisplayName(app.modelData)
+                        value: Number(app.modelData?.audio?.volume ?? 0)
+                        onMoved: value => { if (app.modelData?.audio) app.modelData.audio.volume = value }
                     }
                 }
             }
@@ -242,52 +198,49 @@ Column {
     // ── Battery: the charge itself, large, its state, and the bar it fills (the charge limit marked on it).
     Component {
         id: batteryLive
-        FolioSlab {
+        Item {
             id: charge
             readonly property real share: Math.max(0, Math.min(1, Battery.percentage))
-            implicitHeight: PrismTheme.dp(122)
-            radius: PrismTheme.cardRadius
+            implicitHeight: bar.y + bar.height + PrismTheme.dp(8)
             PrismText {
                 id: big
-                x: PrismTheme.cardPad
-                y: PrismTheme.dp(12)
                 text: Math.round(charge.share * 100) + "%"
                 figures: true
-                font.pixelSize: PrismTheme.dp(48)
+                font.pixelSize: PrismTheme.dp(56)
                 font.weight: Font.Bold
-                font.letterSpacing: -PrismTheme.dp(48) * 0.03
+                font.letterSpacing: -PrismTheme.dp(56) * 0.03
             }
             PrismText {
                 anchors.left: big.right
                 anchors.leftMargin: PrismTheme.dp(14)
                 anchors.baseline: big.baseline
-                width: charge.width - x - PrismTheme.cardPad
+                width: charge.width - x
                 text: Battery.isCharging ? Translation.tr("Charging") : Battery.onBattery ? Translation.tr("On battery") : Translation.tr("Plugged in")
-                color: IrisTone.spark
-                font.pixelSize: PrismTheme.row
-                font.weight: Font.Medium
+                color: PrismTheme.ink2
+                font.pixelSize: PrismTheme.head
+                font.weight: Font.DemiBold
             }
+            // The page's own rail, its filled part the charge.
             Rectangle {
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: PrismTheme.dp(20)
-                x: PrismTheme.cardPad
-                width: charge.width - 2 * x
-                height: PrismTheme.dp(14)
+                id: bar
+                y: big.height + PrismTheme.dp(10)
+                width: charge.width
+                height: PrismTheme.dp(4)
                 radius: height / 2
                 color: PrismTheme.track
                 Rectangle {
                     width: Math.max(parent.height, parent.width * charge.share)
                     height: parent.height
                     radius: height / 2
-                    color: Battery.isLowAndNotCharging ? PrismTheme.tint("red") : PrismTheme.accent
+                    color: Battery.isLowAndNotCharging ? PrismTheme.tint("red") : PrismTheme.ink
                 }
                 // Where charging stops when the limit is on.
                 Rectangle {
                     visible: Battery.chargeLimitEnabled
                     x: Math.round(parent.width * Battery.chargeLimitThreshold / 100) - 1
-                    y: -PrismTheme.dp(5)
+                    y: -PrismTheme.dp(4)
                     width: PrismTheme.dp(2)
-                    height: parent.height + PrismTheme.dp(10)
+                    height: parent.height + PrismTheme.dp(8)
                     radius: 1
                     color: PrismTheme.ink
                 }

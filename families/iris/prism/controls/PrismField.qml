@@ -13,6 +13,9 @@ Item {
     property bool outlined: false
     property bool searchMode: false
     property bool secret: false
+    // On a page of words: no well, the text on a hairline that takes the ink while it is typed in.
+    property bool bare: false
+    readonly property real edge: root.bare ? 0 : PrismTheme.dp(14)
     property alias input: input
     signal committed(string text)
     signal edited(string text)
@@ -36,6 +39,7 @@ Item {
     // It also identifies focus with Glyph off: this belongs to the control's material, not the picture effect.
     PrismWell {
         id: pill
+        visible: !root.bare
         anchors.fill: parent
         hovered: area.containsMouse || input.activeFocus
         border.width: PrismTheme.tones && input.activeFocus ? PrismTheme.dp(2) : root.outlined ? 1 : 0
@@ -61,10 +65,18 @@ Item {
             GradientStop { position: 1; color: "transparent" }
         }
     }
+    Rectangle {
+        visible: root.bare
+        anchors.bottom: parent.bottom
+        width: parent.width
+        height: input.activeFocus ? 2 : 1
+        color: input.activeFocus ? PrismTheme.ink : PrismTheme.ink3
+        opacity: input.activeFocus ? 1 : area.containsMouse ? 0.9 : 0.5
+    }
     PrismGlyph {
         id: icon
         visible: root.glyph.length > 0
-        x: PrismTheme.dp(10)
+        x: root.bare ? 0 : PrismTheme.dp(10)
         anchors.verticalCenter: parent.verticalCenter
         text: root.glyph
         iconSize: PrismTheme.dp(16)
@@ -73,8 +85,8 @@ Item {
     TextInput {
         id: input
         anchors.fill: parent
-        anchors.leftMargin: root.glyph.length > 0 ? PrismTheme.dp(32) : PrismTheme.dp(14)
-        anchors.rightMargin: root.searchMode ? root.height : PrismTheme.dp(14)
+        anchors.leftMargin: root.glyph.length > 0 ? PrismTheme.dp(root.bare ? 24 : 32) : root.edge
+        anchors.rightMargin: root.searchMode ? root.height : root.edge
         verticalAlignment: TextInput.AlignVCenter
         renderType: TextInput.NativeRendering
         color: root.elided ? "transparent" : PrismTheme.ink

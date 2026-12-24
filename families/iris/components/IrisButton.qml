@@ -14,6 +14,9 @@ RippleButton {
     property bool quiet: false
     property bool emphasized: false
     property bool danger: false
+    // Words on the page, no key under them, over a line: a hairline says it can be pressed, a full one that it is chosen,
+    // none that it is one of a set (`quiet`). It is how Album sets every word that is not the surface's one solid key.
+    property bool bare: IrisDesign.album && root.text.length > 0 && !root.emphasized && !root.skinned
     // Gel: whether the light cap shows (the act, a lit tile).
     property bool gloss: root.emphasized && !root.danger
     // Which of the Design's parts dresses it, and what that part needs to know: a control in the Control Center is
@@ -24,7 +27,8 @@ RippleButton {
     // and the content stay the button's.
     readonly property bool skinned: buttonSkin.active
     // Under a Design's skin the ink follows the skin's plates: the chosen plate's ink, the seal's ink on the seal.
-    property color foreground: root.skinned ? (root.danger && root.emphasized ? IrisStyle.onTintFor(IrisStyle.danger)
+    property color foreground: root.bare && !root.danger ? (root.selected || root.buttonHovered || !root.quiet ? IrisStyle.text : IrisStyle.subtext)
+        : root.skinned ? (root.danger && root.emphasized ? IrisStyle.onTintFor(IrisStyle.danger)
             : root.emphasized ? IrisStyle.inkOnAccentFill : root.selected ? IrisStyle.selectionLabel
             : root.danger ? IrisStyle.danger : IrisStyle.text)
         : root.danger && root.emphasized ? IrisStyle.inkOnDanger
@@ -45,7 +49,7 @@ RippleButton {
     readonly property bool prism: (root.look === "prism" || IrisDesign.album) && !root.skinned
 
     implicitWidth: Math.max(34 * IrisStyle.density,
-        root.text.length > 0 ? label.implicitWidth + 22 * IrisStyle.density : 34 * IrisStyle.density)
+        root.text.length > 0 ? label.implicitWidth + (root.bare ? 12 : 22) * IrisStyle.density : 34 * IrisStyle.density)
     implicitHeight: Math.max(34 * IrisStyle.density,
         root.text.length > 0 ? label.implicitHeight + 12 * IrisStyle.density : 34 * IrisStyle.density)
     Layout.minimumHeight: root.text.length > 0 ? label.implicitHeight + 10 * IrisStyle.density : 0
@@ -82,7 +86,7 @@ RippleButton {
     colRipple: root.skinned ? "transparent" : IrisStyle.tintFill((root.danger ? IrisStyle.danger : IrisStyle.accent))
     colRippleToggled: root.skinned ? "transparent" : IrisStyle.tintFill(IrisStyle.accent)
     // A skinned button draws nothing of its own, whatever colours a caller handed it (they were for iRiS's anatomy).
-    buttonColor: root.skinned ? "transparent" : root.toggled
+    buttonColor: root.skinned || root.bare ? "transparent" : root.toggled
         ? (root.buttonHovered ? root.colBackgroundToggledHover : root.colBackgroundToggled)
         : (root.buttonHovered ? root.colBackgroundHover : root.colBackground)
 
@@ -94,7 +98,7 @@ RippleButton {
     IrisGlassPlate {
         anchors.fill: parent
         z: -1
-        visible: !root.skinned && !root.emphasized && !root.quiet && !root.synth && !root.toggled && IrisStyle.controlPlate === "glass"
+        visible: !root.skinned && !root.bare && !root.emphasized && !root.quiet && !root.synth && !root.toggled && IrisStyle.controlPlate === "glass"
         radius: root.buttonRadius
     }
 
@@ -170,7 +174,7 @@ RippleButton {
         IrisText {
             id: label
             anchors.centerIn: parent
-            width: Math.min(implicitWidth, Math.max(0, contentHost.width - 16 * IrisStyle.density))
+            width: Math.min(implicitWidth, Math.max(0, contentHost.width - (root.bare ? 0 : 16) * IrisStyle.density))
             elide: Text.ElideRight
             visible: root.text.length > 0 && !root.skinned
             text: root.text
@@ -180,6 +184,14 @@ RippleButton {
             font.pixelSize: IrisStyle.typeLabel
             font.weight: root.emphasized || root.selected ? IrisStyle.weight(Font.DemiBold) : IrisStyle.weight(Font.Medium)
             horizontalAlignment: Text.AlignHCenter
+        }
+        Rectangle {
+            visible: root.bare && label.visible && (root.selected || !root.quiet)
+            x: label.x
+            y: Math.round(label.y + label.height + 2 * IrisStyle.density)
+            width: label.width
+            height: root.selected ? Math.max(1, Math.round(2 * IrisStyle.density)) : 1
+            color: root.danger ? IrisStyle.danger : root.selected || root.buttonHovered ? IrisStyle.text : IrisStyle.textTertiary
         }
 
         Item {

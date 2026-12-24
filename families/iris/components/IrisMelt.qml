@@ -23,6 +23,8 @@ Item {
     property real side: 0
     // The page painted on under the picture, px, with the same open side.
     property real tail: 0
+    // The part of a taller picture that is kept: Image.AlignTop, AlignVCenter or AlignBottom.
+    property int keep: Image.AlignVCenter
     // Pixels read for each one shown.
     property real grain: 0.5
     readonly property bool ready: picture.status === Image.Ready
@@ -55,6 +57,7 @@ Item {
         source: root.shown
         sourceSize: Qt.size(Math.max(96, Math.round(root.width * root.grain)), Math.max(96, Math.round(root.height * root.grain)))
         fillMode: Image.PreserveAspectCrop
+        verticalAlignment: root.keep
         layer.enabled: true
         layer.mipmap: true
         layer.smooth: true

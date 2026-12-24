@@ -5,8 +5,8 @@ import qs.modules.iris.style
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.controls
 
-// A tile of something a person flips or reads often (Home's Every day, a page's lead): its name, what it holds now in the
-// accent under it, its mark at the far end. On, the accent's water stands in it. A press acts.
+// Something a person flips or reads often (Home's Every day) as a track: its glyph on a small tile, white (black by day)
+// while it is on, its name and what it holds now. A press acts.
 Item {
     id: root
     property string glyph: "tune"
@@ -21,34 +21,45 @@ Item {
     signal clicked()
     signal removeClicked()
 
-    // As tall as its words: a long name in a long language takes two lines, never an ellipsis mid-word.
-    readonly property real need: Math.max(PrismTheme.dp(62), words.implicitHeight + PrismTheme.dp(24))
-    implicitHeight: root.need
+    implicitHeight: Math.max(PrismTheme.dp(56), words.implicitHeight + PrismTheme.dp(18))
 
-    FolioSlab {
-        anchors.fill: parent
-        radius: PrismTheme.rowRadius
-        opacity: root.offer && !press.containsMouse && !press.activeFocus ? 0.5 : 1
-        // On, the tile is filled with the page's hue: read from across the room, never a shade of the card.
-        face: root.on ? IrisTone.voice : IrisTone.card
-        faceOver: root.on ? Qt.lighter(IrisTone.voice, 1.08) : IrisTone.key // iris-literal: the fill lifting under the hand
-        pointed: press.containsMouse
-        pressed: press.pressed
-        keyed: press.activeFocus
-        seed: root.x * 0.0013 + root.y * 0.0021
-        scale: press.pressed ? 0.98 : 1
+    Rectangle {
+        id: mark
+        width: PrismTheme.dp(38)
+        height: width
+        anchors.verticalCenter: parent.verticalCenter
+        radius: IrisStyle.radiusChip
+        color: root.on ? IrisTone.solid : press.containsMouse ? IrisTone.hover : IrisTone.key
+        opacity: root.offer && !press.containsMouse && !press.activeFocus ? 0.6 : 1
+        scale: press.pressed ? 0.95 : 1
         Behavior on scale { NumberAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
+        Behavior on color { ColorAnimation { duration: PrismTheme.ms(180); easing.type: Easing.OutCubic } }
+        PrismGlyph {
+            anchors.centerIn: parent
+            text: root.offer ? "add" : root.glyph
+            filled: true
+            iconSize: PrismTheme.dp(20)
+            color: root.on ? IrisTone.solidInk : root.offer ? PrismTheme.ink2 : PrismTheme.ink
+        }
+        Rectangle {
+            visible: press.activeFocus
+            anchors.fill: parent
+            anchors.margins: -PrismTheme.dp(3)
+            radius: parent.radius + PrismTheme.dp(3)
+            color: "transparent"
+            border.width: PrismTheme.dp(2)
+            border.color: PrismTheme.ink
+        }
     }
     Column {
         id: words
-        x: PrismTheme.dp(16)
-        width: mark.x - x - PrismTheme.dp(8)
+        x: mark.width + PrismTheme.dp(12)
+        width: parent.width - x - (root.removable ? PrismTheme.dp(36) : 0)
         anchors.verticalCenter: parent.verticalCenter
-        spacing: PrismTheme.dp(1)
         PrismText {
             width: parent.width
             text: root.label
-            color: root.on ? IrisTone.voiceInk : root.offer && !press.containsMouse ? PrismTheme.ink2 : PrismTheme.ink
+            color: root.offer && !press.containsMouse ? PrismTheme.ink2 : PrismTheme.ink
             font.pixelSize: PrismTheme.row
             font.weight: Font.DemiBold
             wrapMode: Text.WordWrap
@@ -60,25 +71,16 @@ Item {
             visible: text.length > 0
             width: parent.width
             text: root.says
-            // What it holds is the accent's; off, or only offered, it is quiet.
-            color: root.on ? Qt.alpha(IrisTone.voiceInk, 0.82) : root.offer || root.isSwitch ? PrismTheme.ink2 : IrisTone.spark
+            color: PrismTheme.ink2
             font.pixelSize: PrismTheme.small
-            font.weight: Font.Medium
         }
     }
-    PrismGlyph {
-        id: mark
-        visible: !root.removable
-        anchors.right: parent.right
-        anchors.rightMargin: PrismTheme.dp(14)
-        anchors.verticalCenter: parent.verticalCenter
-        width: PrismTheme.dp(22)
-        horizontalAlignment: Text.AlignHCenter
-        text: root.offer ? "add" : root.glyph
-        filled: root.on || !root.isSwitch
-        iconSize: PrismTheme.dp(20)
-        color: root.on ? IrisTone.voiceInk : root.offer || root.isSwitch ? PrismTheme.ink2 : IrisTone.spark
-        Behavior on color { ColorAnimation { duration: PrismTheme.ms(180); easing.type: Easing.OutCubic } }
+    Rectangle {
+        anchors.bottom: parent.bottom
+        x: words.x
+        width: parent.width - x
+        height: 1
+        color: IrisTone.line
     }
     MouseArea {
         id: press
@@ -100,7 +102,7 @@ Item {
     Loader {
         active: root.removable
         anchors.right: parent.right
-        anchors.rightMargin: PrismTheme.dp(10)
+        anchors.rightMargin: PrismTheme.dp(4)
         anchors.verticalCenter: parent.verticalCenter
         sourceComponent: PrismRound {
             implicitWidth: PrismTheme.dp(24)

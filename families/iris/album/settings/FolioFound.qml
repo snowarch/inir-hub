@@ -81,7 +81,7 @@ Column {
         Item { width: 1; height: PrismTheme.dp(4) }
         PrismPill {
             anchors.horizontalCenter: parent.horizontalCenter
-            glyph: "close"
+            tone: "bare"
             text: Translation.tr("Clear search")
             onClicked: root.cleared()
         }
@@ -125,7 +125,7 @@ Column {
                         verticalAlignment: Text.AlignVCenter
                         text: String(hitPage.page?.glyph ?? "tune")
                         iconSize: PrismTheme.dp(22)
-                        color: IrisTone.spark
+                        color: PrismTheme.ink
                     }
                     Row {
                         x: root.indent
@@ -180,7 +180,6 @@ Column {
                             visible: hitSection.named && hitSection.modelData.title.length > 0
                             topPadding: PrismTheme.dp(10)
                             bottomPadding: PrismTheme.dp(8)
-                            leftPadding: PrismTheme.dp(6)
                             text: Translation.tr(hitSection.modelData.title)
                             color: captionArea.containsMouse ? PrismTheme.ink : PrismTheme.ink2
                             font.pixelSize: PrismTheme.small

@@ -3,6 +3,7 @@ FolioAct 1.0 FolioAct.qml
 FolioActBase 1.0 FolioActBase.qml
 FolioArrange 1.0 FolioArrange.qml
 FolioAside 1.0 FolioAside.qml
+FolioBlock 1.0 FolioBlock.qml
 FolioCard 1.0 FolioCard.qml
 FolioFound 1.0 FolioFound.qml
 FolioGallery 1.0 FolioGallery.qml

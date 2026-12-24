@@ -6,9 +6,8 @@ import qs.modules.iris.prism.core
 import qs.modules.iris.prism.model
 import qs.modules.iris.prism.controls
 
-// A section's mark in the sidebar: its glyph on a small graphite tile, every section alike. The one on screen wears the
-// page's own colour, so colour says where you are and nothing else.
-Rectangle {
+// A section's mark where the sidebar has no room for its name: the glyph alone, in full ink for the one on screen.
+Item {
     id: root
     property string chapter: ""
     property bool current: false
@@ -21,14 +20,12 @@ Rectangle {
         return ({ look: "palette", compositor: "select_window", islandDock: "smart_button", desk: "widgets", lockLogin: "lock", tools: "search",
             media: "music_note", hub: "storefront", foot: "info" })[root.chapter] ?? PrismModel.chapterGlyph(root.chapter)
     }
-    radius: Math.round(root.height * 0.27)
-    color: root.current ? IrisTone.voice : IrisTone.light ? IrisTone.key : IrisTone.hover
-    Behavior on color { ColorAnimation { duration: PrismTheme.ms(180); easing.type: Easing.OutCubic } }
     PrismGlyph {
         anchors.centerIn: parent
         text: root.glyph
-        filled: true
-        iconSize: Math.max(1, Math.round(root.height * 0.64))
-        color: root.current ? IrisTone.voiceInk : IrisTone.ink
+        filled: root.current
+        iconSize: Math.max(1, Math.round(root.height * 0.84))
+        color: root.current ? PrismTheme.ink : PrismTheme.ink2
+        Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
     }
 }

@@ -11,9 +11,9 @@ import qs.modules.iris.prism.core
 import qs.modules.iris.prism.model
 import qs.modules.iris.prism.controls
 
-// The sidebar is the whole map on a plate of its own that floats in the panel: Home, what the person pinned, and the
-// sections in families with air between them. The open section unfolds its pages under its name, so where you are and
-// where you can go are read in one place and the page beside it is only settings.
+// The sidebar is the whole map, words on the page itself: Home, what the person pinned, and the sections in families with
+// air between them. A thin rail runs down beside them and its heavy part glides to the open one, as Edit Mode's tools
+// do on theirs. A section's pages stand under its name on the page.
 Item {
     id: root
     // A pinned row opens its page with the row lit.
@@ -28,12 +28,12 @@ Item {
     property bool compact: false
     property bool peeking: false
     readonly property bool full: !root.compact || root.peeking
-    FontMetrics { id: titles; font.family: PrismTheme.fontMain; font.pixelSize: PrismTheme.row; font.weight: Font.DemiBold }
+    FontMetrics { id: titles; font.family: PrismTheme.fontMain; font.pixelSize: PrismTheme.head; font.weight: Font.DemiBold }
     // Longer translations can borrow a little of the page.
     readonly property real fullWidth: {
         const font = titles.font
         const widest = Math.max(0, ...PrismModel.groups.map(name => titles.advanceWidth(Translation.tr(name))))
-        return Math.min(PrismTheme.dp(290), Math.max(PrismTheme.dp(248), Math.ceil(widest) + 2 * root.side + root.step + PrismTheme.dp(16)))
+        return Math.min(PrismTheme.dp(290), Math.max(PrismTheme.dp(228), Math.ceil(widest) + root.side + PrismTheme.dp(40)))
     }
     function visit(page: string): void {
         root.peeking = false
@@ -76,22 +76,11 @@ Item {
     // The plate stands off the panel's edges, and its round follows the panel's.
     readonly property real inset: PrismTheme.dp(8)
     readonly property real plateRadius: Math.max(PrismTheme.dp(18), root.corner - root.inset)
-    readonly property real side: root.inset + PrismTheme.dp(8)
-    // Where a line's name starts, past its mark.
-    readonly property real step: PrismTheme.dp(43)
+    readonly property real side: PrismTheme.dp(26)
     // Sections that belong together stand together, in whatever order the person keeps them.
     function familyOf(chapter: string): int {
         return ({ look: 0, islandDock: 0, desk: 0, tools: 1, media: 1, notifications: 1, devices: 2, lockLogin: 2, compositor: 2, hub: 3, foot: 3 })[chapter] ?? 3
     }
-    Rectangle {
-        x: root.inset
-        y: root.inset
-        width: parent.width - root.inset
-        height: parent.height - 2 * root.inset
-        radius: root.plateRadius
-        color: PrismTheme.glass ? PrismTheme.railGlass : IrisTone.pane
-    }
-
     // Opened over the page from the narrow column: a sheet of its own, so the page does not read through it.
     Rectangle {
         x: root.inset
@@ -111,7 +100,7 @@ Item {
         opacity: root.full ? 1 : 0
         visible: opacity > 0
         enabled: root.full
-        Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+        Behavior on opacity { enabled: root.compact; NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
 
     // The search and the person stay put; only the map scrolls under them.
     Column {
@@ -126,6 +115,7 @@ Item {
             width: head.width
             height: PrismTheme.dp(36)
             glyph: "search"
+            bare: true
             searchMode: true
             placeholder: Translation.tr("Search settings")
             text: PrismState.query
@@ -143,53 +133,7 @@ Item {
                 function onQueryChanged() { if (searchField.input.text !== PrismState.query) searchField.input.text = PrismState.query }
             }
         }
-        Item { width: 1; height: PrismTheme.dp(10) }
-        // Home is the person's: their picture stands where the sections' marks stand, so it reads as the list's first line.
-        Item {
-            id: you
-            readonly property bool current: !PrismState.searching && PrismState.page === "general"
-            width: head.width
-            height: PrismTheme.dp(38)
-            FolioSlab {
-                anchors.fill: parent
-                radius: PrismTheme.dp(11)
-                face: Qt.alpha(IrisTone.key, IrisTone.light ? 0.6 : 0.7)
-                faceOver: face
-                visible: you.current || youArea.containsMouse || youArea.activeFocus
-                lit: you.current
-                pressed: youArea.pressed
-                keyed: youArea.activeFocus
-                ring: 1
-            }
-            PrismAvatar {
-                x: PrismTheme.dp(8)
-                anchors.verticalCenter: parent.verticalCenter
-                implicitWidth: PrismTheme.dp(24)
-            }
-            PrismText {
-                x: root.step
-                width: parent.width - x - PrismTheme.dp(8)
-                anchors.verticalCenter: parent.verticalCenter
-                text: Translation.tr("Home")
-                font.pixelSize: PrismTheme.row
-                font.weight: Font.DemiBold
-            }
-            MouseArea {
-                id: youArea
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                Accessible.role: Accessible.PageTab
-                Accessible.name: Translation.tr("Home")
-                Accessible.selected: you.current
-                Accessible.onPressAction: root.visit("general")
-                activeFocusOnTab: true
-                Keys.onReturnPressed: root.visit("general")
-                Keys.onSpacePressed: root.visit("general")
-                onClicked: root.visit("general")
-            }
-        }
-        Item { width: 1; height: PrismTheme.dp(4) }
+        Item { width: 1; height: PrismTheme.dp(14) }
     }
 
     Flickable {
@@ -210,21 +154,50 @@ Item {
             maskSpreadAtMin: 1
         }
 
+        Rectangle {
+            id: rail
+            x: root.side
+            width: 1
+            height: column.implicitHeight
+            color: IrisTone.line
+            readonly property Item at: homeLine.current ? homeLine : root.opened
+            readonly property real place: rail.at ? (rail.at === homeLine ? homeLine.y : rail.at.y + rail.at.topPadding) + PrismTheme.dp(7) : 0
+            Rectangle {
+                x: -1
+                y: rail.place
+                width: 3
+                height: PrismTheme.dp(20)
+                radius: 1.5
+                color: PrismTheme.ink
+                opacity: rail.at && !PrismState.searching ? 1 : 0
+                Behavior on y { NumberAnimation { duration: PrismTheme.ms(320); easing.type: Easing.OutCubic } }
+                Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+            }
+        }
         Column {
             id: column
             x: root.side
             width: root.width - root.side - PrismTheme.dp(8)
             spacing: PrismTheme.dp(2)
 
+            FolioNavItem {
+                id: homeLine
+                width: column.width
+                text: Translation.tr("Home")
+                current: !PrismState.searching && PrismState.page === "general"
+                onFocused: { revealLater.stop(); root.reveal(homeLine, 0) }
+                onClicked: root.visit("general")
+            }
             // Pinned rows are the person's own section, under Home: what they come back to stands first.
             Column {
                 id: pinned
                 width: column.width
                 readonly property var rows: PrismModel.pinnedRows()
                 visible: pinned.rows.length > 0
-                bottomPadding: PrismTheme.dp(14)
+                topPadding: PrismTheme.dp(10)
+                bottomPadding: PrismTheme.dp(10)
                 PrismText {
-                    x: PrismTheme.dp(9)
+                    x: PrismTheme.dp(16)
                     height: PrismTheme.dp(28)
                     text: Translation.tr("Pinned")
                     color: PrismTheme.ink2
@@ -237,7 +210,6 @@ Item {
                         id: pinLine
                         required property var modelData
                         width: pinned.width
-                        glyph: modelData.glyph
                         text: Translation.tr(modelData.label)
                         trailing: "close"
                         onFocused: { revealLater.stop(); root.reveal(pinLine, 0) }
@@ -264,48 +236,11 @@ Item {
                     FolioNavItem {
                         id: line
                         width: column.width
-                        section: family.modelData
                         text: Translation.tr(PrismModel.captionOf(PrismModel.chapterById(family.modelData)))
                         current: family.current
-                        plated: !leaves.offered
                         off: family.pages.length === 1 && PrismModel.isOff(String(family.pages[0]?.pageId ?? ""))
                         onFocused: { revealLater.stop(); root.reveal(line, 0) }
                         onClicked: root.visit(PrismModel.frontOf(family.modelData))
-                    }
-                    // Its pages, unfolding under its name.
-                    Item {
-                        id: leaves
-                        readonly property bool offered: family.current && family.pages.length > 1
-                        property real open: leaves.offered ? 1 : 0
-                        Behavior on open { NumberAnimation { duration: PrismTheme.ms(260); easing.type: Easing.OutCubic } }
-                        width: column.width
-                        height: Math.round((list.item?.implicitHeight ?? 0) * leaves.open)
-                        clip: leaves.open < 1
-                        visible: leaves.open > 0
-                        Loader {
-                            id: list
-                            active: leaves.offered || leaves.open > 0
-                            opacity: leaves.open
-                            sourceComponent: Column {
-                                topPadding: PrismTheme.dp(2)
-                                bottomPadding: PrismTheme.dp(6)
-                                spacing: PrismTheme.dp(1)
-                                Repeater {
-                                    model: ScriptModel { objectProp: "pageId"; values: family.pages }
-                                    delegate: FolioNavItem {
-                                        id: leaf
-                                        required property var modelData
-                                        width: column.width
-                                        nested: true
-                                        text: Translation.tr(String(leaf.modelData.name))
-                                        current: !PrismState.searching && PrismState.page === String(leaf.modelData.pageId)
-                                        off: PrismModel.isOff(String(leaf.modelData.pageId))
-                                        onFocused: { revealLater.stop(); root.reveal(leaf, 0) }
-                                        onClicked: root.visit(String(leaf.modelData.pageId))
-                                    }
-                                }
-                            }
-                        }
                     }
                 }
             }
@@ -321,7 +256,7 @@ Item {
         // A Rectangle clamps each corner to half its height.
         reach: Math.max(PrismTheme.dp(24), 2 * root.corner)
         headReach: PrismTheme.dp(24)
-        veil: PrismTheme.glass && !root.peeking ? "transparent" : root.peeking ? PrismTheme.card : IrisTone.pane
+        veil: PrismTheme.glass && !root.peeking ? "transparent" : root.peeking ? PrismTheme.card : PrismTheme.canvas
         bottomLeftRadius: root.plateRadius
         bottomRightRadius: root.plateRadius
     }
@@ -336,7 +271,7 @@ Item {
         opacity: root.full ? 0 : 1
         visible: opacity > 0
         enabled: !root.full
-        Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+        Behavior on opacity { enabled: root.compact; NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
 
         component ThinMark: Item {
             id: mark
@@ -348,24 +283,30 @@ Item {
             objectName: "mark " + mark.name
             width: thin.width
             height: PrismTheme.dp(42)
-            FolioSlab {
-                x: PrismTheme.dp(12)
+            Rectangle {
+                visible: mark.here
+                y: Math.round((parent.height - height) / 2)
+                width: 3
+                height: PrismTheme.dp(20)
+                radius: 1.5
+                color: PrismTheme.ink
+            }
+            Rectangle {
+                visible: markArea.activeFocus
+                x: PrismTheme.dp(10)
                 width: parent.width - 2 * x
                 height: parent.height
-                radius: PrismTheme.dp(11)
-                visible: mark.here || markArea.containsMouse || markArea.activeFocus
-                lit: mark.here
-                pressed: markArea.pressed
-                keyed: markArea.activeFocus
-                ring: 1
-                seed: 0.3
+                radius: IrisStyle.radiusChip
+                color: "transparent"
+                border.width: PrismTheme.dp(2)
+                border.color: PrismTheme.ink
             }
             Loader {
                 anchors.centerIn: parent
                 active: mark.cover.length > 0
                 width: PrismTheme.dp(26)
                 height: width
-                sourceComponent: FolioMark { chapter: mark.cover; current: mark.here }
+                sourceComponent: FolioMark { chapter: mark.cover; current: mark.here || markArea.containsMouse }
             }
             PrismGlyph {
                 visible: mark.cover.length === 0
@@ -373,7 +314,7 @@ Item {
                 text: mark.glyph
                 iconSize: PrismTheme.dp(20)
                 filled: mark.here
-                color: IrisTone.spark
+                color: markArea.containsMouse ? PrismTheme.ink : PrismTheme.ink2
             }
             MouseArea {
                 id: markArea
@@ -413,9 +354,9 @@ Item {
                     height: width
                     radius: width / 2
                     far: 1
-                    tone: you.current ? PrismTheme.wash(PrismTheme.navHue) : thinYou.containsMouse ? PrismTheme.fillHover : Qt.alpha(PrismTheme.fillHover, 0)
+                    tone: PrismState.page === "general" || thinYou.containsMouse ? PrismTheme.fillHover : Qt.alpha(PrismTheme.fillHover, 0)
                     border.width: thinYou.activeFocus ? 1 : 0
-                    border.color: PrismTheme.navVoice
+                    border.color: PrismTheme.ink
                 }
                 PrismAvatar {
                     anchors.centerIn: parent

@@ -1666,7 +1666,11 @@ QtObject {
     }
 
     // By name, always its own hue: where many kinds lie side by side and only the colour tells them apart (the keyboard).
-    function identityColor(name: string): color { return root.identitySet[name] ?? root.identity[name] ?? root.identity.lavender }
+    function identityColor(name: string): color {
+        const hue = Qt.lighter(root.identitySet[name] ?? root.identity[name] ?? root.identity.lavender, 1) // a colour, whatever the set wrote it as
+        // Album tells kinds apart with matte tones, never with a rainbow.
+        return IrisDesign.album ? Qt.hsla(hue.hslHue, hue.hslSaturation * 0.34, hue.hslLightness, hue.a) : hue // iris-literal: Album's matte step
+    }
     // A category's tint washed over a plate (a bound key, its combo's caps): enough to tell categories apart at a
     // glance, never louder than the sign printed on it.
     readonly property real tintWash: root.light ? 0.2 : 0.26

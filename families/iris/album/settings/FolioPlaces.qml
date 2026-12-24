@@ -23,7 +23,7 @@ Column {
     Flow {
         id: grid
         width: root.width
-        spacing: PrismTheme.dp(8)
+        spacing: PrismTheme.dp(20)
         readonly property int columns: Math.max(2, Math.floor((width + spacing) / (PrismTheme.dp(220) + spacing)))
         readonly property real tileWidth: Math.floor((width - (columns - 1) * spacing) / columns)
 
@@ -37,22 +37,21 @@ Column {
                 width: grid.tileWidth
                 height: PrismTheme.dp(56)
 
-                FolioSlab {
-                    anchors.fill: parent
-                    radius: PrismTheme.rowRadius
-                    pointed: press.containsMouse
-                    pressed: press.pressed
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    width: parent.width
+                    height: 1
+                    color: press.containsMouse ? PrismTheme.ink2 : IrisTone.line
                 }
                 PrismGlyph {
                     id: thumb
-                    x: PrismTheme.dp(14)
                     anchors.verticalCenter: parent.verticalCenter
                     width: PrismTheme.dp(24)
                     horizontalAlignment: Text.AlignHCenter
                     text: tile.modelData.glyph
                     filled: true
                     iconSize: PrismTheme.dp(20)
-                    color: IrisTone.spark
+                    color: PrismTheme.ink
                 }
                 Column {
                     anchors.left: thumb.right
@@ -72,7 +71,7 @@ Column {
                         width: parent.width
                         text: tile.isPage ? Translation.tr("Page") : Translation.tr(PrismModel.page(tile.modelData.page).name)
                         elide: Text.ElideRight
-                        color: IrisTone.spark
+                        color: PrismTheme.ink2
                         font.pixelSize: PrismTheme.small
                     }
                 }
@@ -80,7 +79,7 @@ Column {
                 PrismGlyph {
                     id: arrow
                     anchors.right: parent.right
-                    anchors.rightMargin: PrismTheme.dp(18)
+                    anchors.rightMargin: PrismTheme.dp(4)
                     anchors.verticalCenter: parent.verticalCenter
                     text: tile.index === 0 && !press.containsMouse ? "keyboard_return" : "arrow_forward"
                     iconSize: PrismTheme.dp(16)

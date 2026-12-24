@@ -12,6 +12,8 @@ Item {
     property var current
     property real room: PrismTheme.dp(360)
     property bool open: false
+    // On a page of words: no track and no pill, the names alone with the chosen one underlined.
+    property bool bare: false
     // How many choices stand side by side before they fold to a pill.
     property int most: 4
     // The chosen segment, or what a host outside Settings marks its choices with.
@@ -21,7 +23,7 @@ Item {
     signal toggleOpen()
 
     readonly property var names: root.choices.map(choice => Translation.tr(choice.label))
-    readonly property real slotPad: PrismTheme.dp(13)
+    readonly property real slotPad: PrismTheme.dp(root.bare ? 9 : 13)
     readonly property real wanted: {
         let sum = 0
         const _ = metrics.font
@@ -40,18 +42,18 @@ Item {
 
     implicitHeight: PrismTheme.dp(30)
     readonly property string chosenName: root.chosen >= 0 ? root.names[root.chosen] : String(root.current ?? "")
-    implicitWidth: root.folded ? Math.min(root.room, metrics.advanceWidth(root.chosenName) + PrismTheme.dp(46)) : root.wanted
+    implicitWidth: root.folded ? Math.min(root.room, metrics.advanceWidth(root.chosenName) + PrismTheme.dp(root.bare ? 24 : 46)) : root.wanted
 
     FontMetrics { id: metrics; font.family: PrismTheme.fontMain; font.pixelSize: PrismTheme.small; font.weight: Font.DemiBold }
 
     Rectangle {
-        visible: !root.folded
+        visible: !root.folded && !root.bare
         anchors.fill: parent
         radius: height / 2
         color: PrismTheme.track
     }
     Rectangle {
-        visible: root.folded
+        visible: root.folded && !root.bare
         anchors.fill: parent
         radius: height / 2
         color: foldArea.containsMouse || root.open ? PrismTheme.keyHover(PrismTheme.keyQuiet) : PrismTheme.keyQuiet
@@ -70,11 +72,13 @@ Item {
         Rectangle {
             id: thumb
             visible: root.chosen >= 0
-            x: (segments.starts[root.chosen] ?? 0) * segments.scaleX
-            width: (segments.widths[root.chosen] ?? 0) * segments.scaleX
-            height: parent.height
+            readonly property real inset: root.bare ? root.slotPad : 0
+            x: (segments.starts[root.chosen] ?? 0) * segments.scaleX + inset
+            y: parent.height - height
+            width: (segments.widths[root.chosen] ?? 0) * segments.scaleX - 2 * inset
+            height: root.bare ? PrismTheme.dp(2) : parent.height
             radius: height / 2
-            color: root.thumbFill
+            color: root.bare ? PrismTheme.ink : root.thumbFill
             Behavior on x { NumberAnimation { duration: PrismTheme.ms(240); easing.type: Easing.OutCubic } }
             Behavior on width { NumberAnimation { duration: PrismTheme.ms(240); easing.type: Easing.OutCubic } }
         }
@@ -110,7 +114,7 @@ Item {
                     text: parent.modelData
                     font.pixelSize: PrismTheme.small
                     font.weight: Font.DemiBold
-                    color: parent.index === root.chosen ? root.thumbInk : segArea.containsMouse ? PrismTheme.ink : PrismTheme.ink2
+                    color: parent.index === root.chosen ? (root.bare ? PrismTheme.ink : root.thumbInk) : segArea.containsMouse ? PrismTheme.ink : PrismTheme.ink2
                 }
                 MouseArea {
                     id: segArea
@@ -128,7 +132,7 @@ Item {
         id: foldRow
         visible: root.folded
         anchors.centerIn: parent
-        width: Math.max(0, root.width - PrismTheme.dp(24))
+        width: Math.max(0, root.width - PrismTheme.dp(root.bare ? 0 : 24))
         spacing: PrismTheme.dp(6)
         PrismText {
             id: foldName
@@ -136,6 +140,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: root.chosenName
             elide: Text.ElideRight
+            horizontalAlignment: root.bare ? Text.AlignRight : Text.AlignLeft
             font.pixelSize: PrismTheme.small
             font.weight: Font.DemiBold
         }
@@ -144,7 +149,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: root.open ? "unfold_less" : "unfold_more"
             iconSize: PrismTheme.dp(16)
-            color: PrismTheme.ink2
+            color: foldArea.containsMouse || root.open ? PrismTheme.ink : PrismTheme.ink2
         }
     }
     MouseArea {

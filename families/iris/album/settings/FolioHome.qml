@@ -11,21 +11,20 @@ import qs.modules.iris.prism.core
 import qs.modules.iris.prism.model
 import qs.modules.iris.prism.controls
 
-// Home's own part: the settings people touch every day as tiles, in the grammar of the Apple widget set (a black or
-// white circle says the state, the name and what it holds now under it). A press acts: a switch flips, a choice steps
-// to the next, anything else opens its row. The list is the classic Home's (`iris.appearance.settingsHome`), so both
-// Settings show the same; Edit takes tiles off and offers the daily ones to add, in place.
-Column {
+// Home's own part: the settings people touch every day as tracks, set as any group of the page: the name in the margin
+// with Edit under it, the tracks beside. A press acts: a switch flips, a choice steps to the next, anything else opens its
+// row. The list is the classic Home's (`iris.appearance.settingsHome`), so both Settings show the same; Edit takes
+// tracks off and offers the daily ones to add, in place.
+Item {
     id: root
     property bool ready: false
     readonly property bool reading: root.visible || !root.ready
     Component.onCompleted: root.ready = true
     signal reach(var row)
     property bool editing: false
-    // Rows the day's card has room for: with few tiles and nothing under them, the next daily ones stand faint in
-    // the room left, a press away from being pinned, instead of a card half empty.
-    property int fillRows: 0
-    spacing: 0
+    // The column the name keeps beside the tracks; none where the page is narrow and it stands over them.
+    property real margin: 0
+    implicitHeight: Math.max(head.height, grid.y + grid.implicitHeight)
 
     readonly property var retained: ({ ids: [] })
     readonly property var ids: {
@@ -69,77 +68,52 @@ Column {
     }
     function setIds(list: var): void { Config.setNestedValue("iris.appearance.settingsHome", list) }
 
-    // The head as the drawing's captions: the name, and Edit at its end.
     Item {
-        width: root.width
-        height: PrismTheme.dp(28)
+        id: head
+        width: root.margin > 0 ? root.margin - PrismTheme.dp(24) : root.width
+        height: root.margin > 0 ? edit.y + edit.height : name.implicitHeight
         PrismText {
-            anchors.verticalCenter: parent.verticalCenter
+            id: name
+            y: root.margin > 0 ? PrismTheme.dp(8) : 0
+            width: root.margin > 0 ? parent.width : parent.width - edit.width - PrismTheme.dp(12)
             text: Translation.tr("Every day")
-            font.pixelSize: PrismTheme.head
+            font.pixelSize: PrismTheme.headline
             font.weight: Font.Bold
-            font.letterSpacing: -PrismTheme.head * 0.012
+            font.letterSpacing: -PrismTheme.headline * 0.012
+            wrapMode: Text.WordWrap
         }
-        PrismText {
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
+        PrismPill {
+            id: edit
+            x: root.margin > 0 ? 0 : parent.width - width
+            y: root.margin > 0 ? name.y + name.height + PrismTheme.dp(4) : 0
+            tone: "bare"
             text: root.editing ? Translation.tr("Done") : Translation.tr("Edit")
-            color: editArea.containsMouse || editArea.activeFocus ? PrismTheme.ink : IrisTone.spark
-            font.pixelSize: PrismTheme.small
-            font.weight: Font.DemiBold
-            MouseArea {
-                id: editArea
-                anchors.fill: parent
-                anchors.margins: -PrismTheme.dp(6)
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                Accessible.role: Accessible.Button
-                Accessible.name: root.editing ? Translation.tr("Done") : Translation.tr("Edit")
-                activeFocusOnTab: true
-                Accessible.onPressAction: editArea.toggle()
-                Keys.onReturnPressed: editArea.toggle()
-                Keys.onSpacePressed: editArea.toggle()
-                onClicked: editArea.toggle()
-                function toggle(): void { root.editing = !root.editing }
-            }
+            onClicked: root.editing = !root.editing
         }
     }
-    Item { width: 1; height: PrismTheme.dp(12) }
 
     GridLayout {
         id: grid
-        width: root.width
-        columnSpacing: PrismTheme.dp(8)
-        rowSpacing: columnSpacing
-        readonly property int across: Math.max(1, Math.min(3, Math.floor((width + columnSpacing)
-            / (PrismTheme.dp(root.editing ? 220 : 176) + columnSpacing))))
-        readonly property int slotsToFill: Math.max(0, grid.across * root.fillRows - root.tiles.length)
-        // Seven daily settings read as 3 + 2 + 2. A final pair gets the full row, never a lone key beside a gap.
-        columns: across === 3 ? 6 : across
-        function span(index: int): int {
-            const left = entries.count - index
-            if (across === 2) return left === 1 && entries.count % 2 ? 2 : 1
-            if (across === 1) return 1
-            if (entries.count === 1) return 6
-            const tail = [0, 4, 2][entries.count % 3]
-            return left <= tail ? 3 : 2
-        }
+        x: root.margin
+        y: root.margin > 0 ? 0 : head.height + PrismTheme.dp(6)
+        width: root.width - x
+        columnSpacing: PrismTheme.dp(28)
+        rowSpacing: 0
+        columns: Math.max(1, Math.min(3, Math.max(2, entries.count), Math.floor((width + columnSpacing) / (PrismTheme.dp(210) + columnSpacing))))
 
         Repeater {
             id: entries
             // Keyed by id (an offer apart): a write rebuilds the tile list, the tiles stay.
             model: ScriptModel {
                 objectProp: "key"
-                values: root.tiles.map(tile => Object.assign({ key: tile.id }, tile)).concat((root.editing ? root.offered
-                    : root.offered.slice(0, grid.slotsToFill)).map(tile => Object.assign({ offer: true, key: "+" + tile.id }, tile)))
+                values: root.tiles.map(tile => Object.assign({ key: tile.id }, tile)).concat((root.editing ? root.offered : []).map(tile => Object.assign({ offer: true, key: "+" + tile.id }, tile)))
             }
             delegate: FolioTile {
                 id: tile
                 required property var modelData
                 readonly property var retained: ({ on: false, says: "" })
                 required property int index
-                Layout.columnSpan: grid.span(tile.index)
-                Layout.preferredWidth: Math.floor((grid.width + grid.columnSpacing) * Layout.columnSpan / grid.columns - grid.columnSpacing)
+                Layout.preferredWidth: Math.floor((grid.width + grid.columnSpacing) / grid.columns - grid.columnSpacing)
                 Layout.fillHeight: true
                 offer: Boolean(tile.modelData.offer)
                 on: {

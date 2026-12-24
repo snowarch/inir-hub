@@ -145,13 +145,12 @@ Item {
         y: root.height - height
         width: root.width
         height: key.height + 2 * root.pad
-        FolioAct {
+        PrismPill {
             id: key
             x: root.pad
             y: root.pad
-            width: parent.width - 2 * x
-            lit: root.arranging
-            glyph: root.arranging ? "check" : "tune"
+            tone: root.arranging ? "solid" : "bare"
+            glyph: root.arranging ? "check" : ""
             text: root.arranging ? Translation.tr("Done") : Translation.tr("Customize")
             onClicked: root.arranging = !root.arranging
         }

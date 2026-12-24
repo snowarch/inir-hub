@@ -7,8 +7,8 @@ import qs.modules.iris.prism.core
 import qs.modules.iris.prism.model
 import qs.modules.iris.prism.controls
 
-// A group's rows: one card, a hairline between lines, under the group's name (FolioGroup). One setting to a line, its
-// name at the left and its control at the right, so the eye runs down one edge of each. A part of the group is a card
+// A group's rows, bare on the page: a hairline between lines and nothing round them, beside the group's name (FolioGroup). One setting to a line, its
+// name at the left and its control at the right, so the eye runs down one edge of each. A part of the group is a run
 // of its own under its caption.
 Item {
     id: root
@@ -25,7 +25,7 @@ Item {
     // The group's master row, whose name the head already says: it shows its control alone.
     property string headlessKey: ""
 
-    readonly property real inner: root.width - 2 * PrismTheme.cardPad
+    readonly property real inner: root.width
     readonly property real controlWidth: root.compact ? root.inner : Math.min(PrismTheme.dp(300), root.inner * 0.4)
     // A folder on the shelf: too narrow for a control beside its name.
     property bool compact: false
@@ -39,7 +39,7 @@ Item {
             const row = list[i]
             out.push({ key: row.key, row: row })
         }
-        // Where a card starts and ends: a part is a card of its own.
+        // Where a run starts and ends: a part is a run of its own.
         const partOf = line => String(line.row.spec?.part ?? "")
         for (let i = 0; i < out.length; i++) {
             out[i].opens = i === 0 || !root.searchResults && partOf(out[i]) !== partOf(out[i - 1])
@@ -82,7 +82,7 @@ Item {
                 Item { visible: entry.modelData.opens && entry.index > 0 && !entry.partStarts; width: 1; height: PrismTheme.dp(8) }
                 PrismText {
                     visible: entry.partStarts
-                    x: PrismTheme.dp(6)
+                    x: 0
                     topPadding: PrismTheme.dp(entry.index === 0 ? 0 : 16)
                     bottomPadding: PrismTheme.dp(8)
                     width: parent.width - 2 * x
@@ -91,22 +91,14 @@ Item {
                     color: PrismTheme.ink2
                     font.weight: Font.DemiBold
                 }
-                Rectangle {
+                Item {
                     width: body.width
                     height: line.height
-                    readonly property real corner: PrismTheme.rowRadius
-                    topLeftRadius: entry.modelData.opens ? corner : 0
-                    topRightRadius: topLeftRadius
-                    bottomLeftRadius: entry.modelData.closes ? corner : 0
-                    bottomRightRadius: bottomLeftRadius
-                    color: IrisTone.card
                     Rectangle {
                         visible: !entry.modelData.opens
-                        x: PrismTheme.cardPad
-                        width: parent.width - x
+                        width: parent.width
                         height: 1
                         color: IrisTone.line
-                        opacity: 0.6 // iris-literal: a hairline inside a card, under the page's own lines
                     }
                     FolioRow {
                         id: line

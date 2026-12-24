@@ -16,8 +16,8 @@ MaterialTextField {
     selectedTextColor: IrisStyle.inkOnAccentContainer
     font.family: IrisStyle.fontTitle
     font.pixelSize: IrisStyle.typeHeadline
-    leftPadding: 14 * IrisStyle.density
-    rightPadding: 14 * IrisStyle.density
+    leftPadding: IrisDesign.album ? 0 : 14 * IrisStyle.density
+    rightPadding: IrisDesign.album ? 0 : 14 * IrisStyle.density
     // Material insets the background for a floating label iRiS never shows, which drops the box below its text.
     topInset: 0
     bottomInset: 0
@@ -48,8 +48,16 @@ MaterialTextField {
 
     background: Rectangle {
         radius: IrisStyle.radiusSmall
-        color: IrisStyle.field
-        border.width: root.activeFocus ? 1 : 0
+        // Album writes on a line of the page, in full ink while it is written on.
+        color: IrisDesign.album ? "transparent" : IrisStyle.field
+        border.width: root.activeFocus && !IrisDesign.album ? 1 : 0
         border.color: IrisStyle.hairlineStrong
+        Rectangle {
+            visible: IrisDesign.album
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: 1
+            color: root.activeFocus ? IrisStyle.text : IrisTone.line
+        }
     }
 }

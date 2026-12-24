@@ -9,7 +9,7 @@ Item {
     id: root
     property string text: ""
     property string glyph: ""
-    property string tone: "solid" // solid | art (white on the art in every scheme) | dark | quiet | accent
+    property string tone: "solid" // solid | bare (words on the page, underlined when pointed) | art (white on the art in every scheme) | dark | quiet | accent
     property bool enabled_: true
     signal clicked()
 
@@ -20,7 +20,7 @@ Item {
         : root.tone === "accent" ? PrismTheme.accentInk : PrismTheme.ink
 
     implicitHeight: PrismTheme.dp(34)
-    implicitWidth: row.implicitWidth + PrismTheme.dp(root.glyph.length > 0 ? 30 : 36)
+    implicitWidth: row.implicitWidth + (root.tone === "bare" ? 0 : PrismTheme.dp(root.glyph.length > 0 ? 30 : 36))
     enabled: root.enabled_
     opacity: root.enabled_ ? 1 : 0.38
     activeFocusOnTab: root.enabled && root.visible
@@ -31,7 +31,7 @@ Item {
 
     PrismKey {
         id: key
-        visible: root.tone !== "dark"
+        visible: root.tone !== "dark" && root.tone !== "bare"
         anchors.fill: parent
         face: root.face
         hovered: root.hovered
@@ -44,11 +44,19 @@ Item {
         color: area.pressed ? PrismTheme.spotPress : root.hovered ? PrismTheme.spotHover : PrismTheme.spot
         Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
     }
+    Rectangle {
+        visible: root.tone === "bare"
+        x: row.x
+        y: row.y + row.height + PrismTheme.dp(3)
+        width: row.width
+        height: 1
+        color: root.hovered ? PrismTheme.ink : PrismTheme.ink3
+    }
     Row {
         id: row
         anchors.centerIn: parent
         // On a key the words ride its cap, a lip above the foot, and sink with it.
-        anchors.verticalCenterOffset: root.tone === "dark" ? 0 : (area.pressed ? PrismTheme.keyLip / 2 : -PrismTheme.keyLip / 2)
+        anchors.verticalCenterOffset: root.tone === "dark" || root.tone === "bare" ? 0 : (area.pressed ? PrismTheme.keyLip / 2 : -PrismTheme.keyLip / 2)
         spacing: PrismTheme.dp(6)
         PrismGlyph {
             visible: root.glyph.length > 0
@@ -69,7 +77,8 @@ Item {
     Rectangle {
         visible: root.activeFocus
         anchors.fill: parent
-        radius: height / 2
+        anchors.margins: root.tone === "bare" ? -PrismTheme.dp(5) : 0
+        radius: root.tone === "bare" ? PrismTheme.dp(8) : height / 2
         color: "transparent"
         border.width: PrismTheme.dp(2)
         border.color: PrismTheme.accent

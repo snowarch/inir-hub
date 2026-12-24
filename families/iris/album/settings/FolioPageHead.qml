@@ -5,8 +5,8 @@ import qs.modules.iris.style
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.controls
 
-// A page's head: its name, large, and one line of fact where the machine has one to give. Where the sidebar is only marks
-// the section's pages stand under the name; beside the whole map they are already in it.
+// A page's head on its cover: the section's name, large, its pages as words under it, and one line of fact where the
+// machine has one to give. What the page does stands at the far end, words too.
 Item {
     id: root
     property string title: ""
@@ -31,10 +31,9 @@ Item {
     readonly property bool told: root.fact !== null && String(root.fact?.say ?? "").length > 0
     readonly property string where: root.eyebrow === root.title ? "" : root.eyebrow
     readonly property real side: root.person ? PrismTheme.dp(56) : 0
-    // Level with the window's keys; where the page has no margin for the way back, under it.
-    property bool tight: false
-    readonly property real lead: root.tight && !root.person && !root.plain ? PrismTheme.dp(32) : PrismTheme.dp(4)
-    readonly property real nameSize: root.person || root.plain ? PrismTheme.title : PrismTheme.poster
+    // The room the cover keeps over the name.
+    readonly property real lead: PrismTheme.dp(root.person ? (root.width < PrismTheme.dp(720) ? 96 : 150) : root.plain ? 4 : 46)
+    readonly property real nameSize: root.plain ? PrismTheme.title : PrismTheme.dp(root.person ? 38 : 34)
     readonly property real headHeight: Math.max(root.side, words.implicitHeight)
     implicitHeight: root.lead + root.headHeight
 
@@ -80,7 +79,7 @@ Item {
         PrismText {
             id: name
             // The name shares its line with the window's keys.
-            width: parent.width - PrismTheme.dp(150)
+            width: parent.width - (root.plain ? PrismTheme.dp(150) : keys.visible && !tabs.visible ? keys.width + PrismTheme.dp(24) : 0)
             text: root.title
             font.pixelSize: root.nameSize
             font.weight: Font.Bold
@@ -114,19 +113,17 @@ Item {
             onPicked: page => root.pageAsked(page)
         }
     }
-    // What the page does: after its name, or at the far end of the line its pages stand on.
     Row {
         id: keys
         visible: root.actions.length > 0
-        x: tabs.visible ? parent.width - width : words.x + Math.min(name.implicitWidth, name.width) + PrismTheme.dp(18)
-        y: words.y + (tabs.visible ? tabs.y - Math.round((height - PrismTheme.dp(30)) / 2) : Math.round((name.height - height) / 2))
-        spacing: PrismTheme.dp(6)
+        anchors.right: parent.right
+        y: words.y + words.height - height
+        spacing: PrismTheme.dp(20)
         Repeater {
             model: root.actions
             delegate: PrismPill {
                 required property var modelData
-                tone: "quiet"
-                glyph: String(modelData.glyph ?? "")
+                tone: "bare"
                 text: Translation.tr(String(modelData.text ?? ""))
                 onClicked: root.action(String(modelData.id))
             }

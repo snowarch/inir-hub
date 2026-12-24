@@ -16,8 +16,8 @@ Item {
 
     readonly property real gap: PrismTheme.dp(10)
     readonly property bool compact: root.width < PrismTheme.dp(720) * IrisStyle.typeScale
-    readonly property real cardHeight: Math.max(PrismTheme.dp(root.compact ? 112 : PrismTheme.tones ? 188 : 206),
-        (root.compact ? PrismTheme.dp(28) : PrismTheme.dp(108)) + 2 * PrismTheme.body + PrismTheme.head + PrismTheme.small)
+    readonly property real cardHeight: Math.max(PrismTheme.dp(root.compact ? 112 : PrismTheme.tones ? 160 : 206),
+        PrismTheme.dp(root.compact ? 28 : PrismTheme.tones ? 90 : 108) + 2 * PrismTheme.body + PrismTheme.head + PrismTheme.small)
     implicitHeight: root.compact ? root.cardHeight * root.roles.length + root.gap * (root.roles.length - 1) : root.cardHeight
 
     readonly property var roles: [
@@ -44,13 +44,6 @@ Item {
                 width: root.compact ? root.width : Math.floor((root.width - root.gap * (root.roles.length - 1)) / root.roles.length)
                 height: root.cardHeight
 
-                // On a page of cards the sample is a card too, its colour melting into the plate.
-                Rectangle {
-                    anchors.fill: parent
-                    visible: PrismTheme.tones !== null
-                    radius: PrismTheme.cardRadius
-                    color: PrismTheme.card
-                }
                 PrismFlow {
                     width: root.compact ? parent.width * 0.43 : parent.width
                     anchors.right: parent.right
@@ -74,7 +67,7 @@ Item {
                 }
                 Column {
                     id: words
-                    x: PrismTheme.dp(12)
+                    x: PrismTheme.tones ? 0 : PrismTheme.dp(12)
                     y: root.compact ? Math.round((card.height - height) / 2) : Math.round(card.height * 0.49)
                     width: (root.compact ? parent.width * 0.6 : parent.width) - 2 * x
                     spacing: PrismTheme.dp(3)

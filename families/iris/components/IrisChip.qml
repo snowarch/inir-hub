@@ -6,12 +6,14 @@ import qs.modules.iris.style
 
 IrisButton {
     id: chip
+    bare: IrisDesign.album && !chip.emphasized && !chip.skinned
+    quiet: chip.bare
     property string glyph: ""
     property string label: ""
     property int order: -1
     property string artwork: ""
     readonly property real d: IrisStyle.density
-    readonly property real inset: Math.round(12 * chip.d)
+    readonly property real inset: Math.round((chip.bare ? 6 : 12) * chip.d)
     property real labelCap: Math.round(200 * chip.d)
     property string labelFamily: ""
 
@@ -22,6 +24,16 @@ IrisButton {
     buttonRadius: chip.skinned ? 0 : IrisStyle.controlPlated ? IrisStyle.pieceRadius(height) : height / 2
     buttonRadiusPressed: buttonRadius
     Accessible.name: chip.label
+
+    // A bare word chosen stands over a line of its own ink.
+    Rectangle {
+        visible: chip.bare && chip.selected
+        x: chip.inset
+        y: chipRow.y + chipRow.height + Math.round(2 * chip.d)
+        width: parent.width - 2 * x
+        height: Math.max(1, Math.round(2 * chip.d))
+        color: chip.foreground
+    }
 
     Row {
         id: chipRow

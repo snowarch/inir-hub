@@ -81,15 +81,16 @@ ColumnLayout {
         id: plate
         visible: Autostart.isNiri && Autostart.status !== "missing"
         Layout.fillWidth: true
-        implicitHeight: strip.implicitHeight + Math.round(24 * root.d)
+        readonly property int inset: IrisDesign.album ? 0 : Math.round(12 * root.d)
+        implicitHeight: strip.implicitHeight + 2 * plate.inset
         radius: IrisStyle.radiusCard
-        color: IrisStyle.fillQuiet
+        color: IrisDesign.album ? "transparent" : IrisStyle.fillQuiet
 
         Flow {
             id: strip
-            x: Math.round(12 * root.d)
-            y: Math.round(12 * root.d)
-            width: plate.width - Math.round(24 * root.d)
+            x: plate.inset
+            y: plate.inset
+            width: plate.width - 2 * plate.inset
             spacing: Math.round(4 * root.d)
 
             Repeater {

@@ -144,7 +144,7 @@ Item {
     PrismPill {
         id: more
         y: root.cardsHeight
-        tone: "quiet"
+        tone: PrismTheme.tones ? "bare" : "quiet"
         glyph: "add"
         text: Translation.tr("More in the Hub")
         onClicked: {

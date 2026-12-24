@@ -87,15 +87,15 @@ Item {
                         radius: height / 2
                         color: area.pressed ? PrismTheme.fillPress : area.containsMouse ? PrismTheme.fill : "transparent"
                         border.width: part.activeFocus ? PrismTheme.dp(2) : 0
-                        border.color: IrisTone.spark
+                        border.color: PrismTheme.ink
                         Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
                     }
                     PrismText {
                         id: word
                         anchors.centerIn: parent
                         text: Translation.tr(String(part.modelData.title))
-                        color: part.here ? IrisTone.spark : area.containsMouse || part.activeFocus ? PrismTheme.ink : PrismTheme.ink2
-                        font.weight: part.here ? Font.DemiBold : Font.Medium
+                        color: part.here ? PrismTheme.ink : area.containsMouse || part.activeFocus ? PrismTheme.ink : PrismTheme.ink2
+                        font.weight: Font.DemiBold
                         Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
                     }
                     MouseArea {

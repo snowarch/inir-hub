@@ -30,6 +30,8 @@ Rectangle {
     readonly property bool gel: root.look === "gel" && !root.skinned
     // Prism: the chosen part is the white solid with its reverse printed on it, never a raised or outlined thumb.
     readonly property bool prism: (root.look === "prism" || IrisDesign.album) && !root.skinned
+    // Album: words on the page, the chosen one in full ink over a line that travels to it; no track and no thumb.
+    readonly property bool words: IrisDesign.album && !root.skinned
     readonly property int inset: 2
     readonly property int count: Math.max(1, root.options.length)
     readonly property int selectedIndex: root.options.findIndex(option => option.value === root.current)
@@ -88,18 +90,18 @@ Rectangle {
     readonly property real thumbRadius: root.pictured ? IrisStyle.radiusTile - root.inset
         : IrisStyle.controlPlated ? IrisStyle.pieceRadius(root.height - 2 * root.inset) : (root.height - 2 * root.inset) / 2
     radius: root.pictured ? IrisStyle.radiusTile : IrisStyle.controlPlated ? root.thumbRadius + root.inset : height / 2
-    color: root.skinned || root.synth ? "transparent" : IrisStyle.controlPlated ? IrisStyle.plateFillFor(IrisStyle.controlPlate) : IrisStyle.quietHover
+    color: root.skinned || root.synth || root.words ? "transparent" : IrisStyle.controlPlated ? IrisStyle.plateFillFor(IrisStyle.controlPlate) : IrisStyle.quietHover
 
     IrisSkin { id: skin; part: "segmented"; voice: root.voice }
     IrisGlassPlate {
         anchors.fill: parent
         z: -1
-        visible: !root.skinned && !root.synth && !root.pictured && IrisStyle.controlPlate === "glass"
+        visible: !root.skinned && !root.synth && !root.words && !root.pictured && IrisStyle.controlPlate === "glass"
         radius: root.radius
     }
     IrisGlassEdge {
         anchors.fill: parent
-        visible: !root.skinned && IrisStyle.controlPlate !== "glass" && IrisStyle.controlPlated && IrisStyle.edgeLit && shown
+        visible: !root.skinned && !root.words && IrisStyle.controlPlate !== "glass" && IrisStyle.controlPlated && IrisStyle.edgeLit && shown
         radius: root.radius
     }
 
@@ -129,7 +131,19 @@ Rectangle {
     }
     // How chosen a segment reads (0..1) while the thumb travels: its word inverts as the capsule passes under it.
     function chosenness(index: int): real { return root.selectedIndex < 0 ? 0 : Math.max(0, 1 - Math.abs(root.thumbAt - index)) }
+    // Where the line under a word starts and ends: as wide as the word, or as its glyph.
+    function wordWide(index: int): real {
+        const room = root.slotX(index + 1) - root.slotX(index)
+        const own = root.glyphOnly ? 16 * root.d : root.pictured || root.squeezed || root.needs.length === 0 ? room - 12 * root.d : root.needs[index] - 24 * root.d
+        return Math.max(0, Math.min(room, own))
+    }
+    function lineAt(position: real, end: bool): real {
+        const base = Math.max(0, Math.min(root.count - 1, Math.floor(position)))
+        const at = index => (root.slotX(index) + root.slotX(index + 1) + (end ? 1 : -1) * root.wordWide(index)) / 2
+        return base >= root.count - 1 ? at(base) : at(base) + (at(base + 1) - at(base)) * (position - base)
+    }
     function inkFor(index: int): color {
+        if (root.words) return ColorUtils.mix(IrisStyle.text, root.hoveredIndex === index ? IrisStyle.text : IrisStyle.subtext, root.chosenness(index))
         return ColorUtils.mix(root.nothing ? IrisStyle.selectionLabel : root.synth ? IrisStyle.synthInkOnCap
             : root.gel ? IrisStyle.inkOnGel : root.prism ? (IrisTone.live ? IrisTone.ink : IrisStyle.inkOnPrism) : IrisStyle.appleAccent, IrisStyle.subtext, root.chosenness(index))
     }
@@ -143,7 +157,7 @@ Rectangle {
     }
     Rectangle {
         id: thumb
-        visible: root.selectedIndex >= 0 && !root.skinned && !root.synth
+        visible: root.selectedIndex >= 0 && !root.skinned && !root.synth && !root.words
         y: root.inset
         height: root.height - 2 * root.inset
         x: Math.round(root.edgeAt(root.thumbAt))
@@ -173,6 +187,16 @@ Rectangle {
                 }
             }
         }
+    }
+
+    Rectangle {
+        visible: root.words && root.selectedIndex >= 0
+        readonly property real at: Math.max(0, Math.min(root.count - 1, root.thumbAt))
+        x: Math.round(root.lineAt(at, false))
+        width: Math.round(root.lineAt(at, true)) - x
+        y: root.height - height
+        height: Math.max(1, Math.round(2 * root.d))
+        color: IrisStyle.text
     }
 
     // One Tab stop for the whole choice, on the chosen segment (a radio group): ← → pick the neighbour and the focus
@@ -240,9 +264,9 @@ Rectangle {
             Rectangle {
                 visible: !root.synth
                 anchors.fill: parent
-                radius: thumb.radius
+                radius: root.words ? IrisStyle.radiusChip : thumb.radius
                 // Under a skin the hover and the focus are the skin's to draw.
-                color: !segment.selected && segment.containsMouse && !root.skinned ? IrisStyle.quietHover : "transparent"
+                color: !segment.selected && segment.containsMouse && !root.skinned && !root.words ? IrisStyle.quietHover : "transparent"
                 border.width: segment.activeFocus && !root.skinned ? 1 : 0
                 border.color: root.nothing ? IrisStyle.text : IrisStyle.appleAccent
                 Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
