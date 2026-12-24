@@ -317,7 +317,7 @@ Column {
                                 width: Math.max(height, Math.round(parent.width * one.level))
                                 height: parent.height
                                 radius: height / 2
-                                color: one.level >= one.reading.warn ? IrisStyle.danger : IrisTone.ink2
+                                color: one.level >= one.reading.warn ? IrisStyle.danger : IrisTone.spark
                                 Behavior on width { enabled: page.open; NumberAnimation { duration: IrisStyle.morphDuration; easing.type: Easing.OutCubic } }
                             }
                         }

@@ -145,7 +145,7 @@ PanelWindow {
             AlbumGlow {
                 width: parent.width
                 height: parent.height
-                strength: (IrisTone.light ? 0.2 : 0.26) * root.turned
+                strength: (IrisTone.light ? 0.4 : 0.62) * root.turned
             }
         }
 

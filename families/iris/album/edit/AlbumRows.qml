@@ -19,16 +19,13 @@ import qs.modules.iris.prism.parts
 // a switch is the ON/OFF pill, a level the white-fill pill with its figure, a choice the segmented pill (past four, or
 // past its room, it folds and lays its chips under the line, or hands them to `fold` where there is no room under it),
 // words a field (`wide` puts it below its label), an action the whole line with its arrow. A kind the chart has no
-// control for (a list of pieces) is drawn by Settings' own row. What a row is for is said when its name
-// is pointed at.
+// control for (a list of pieces) is drawn by Settings' own row. A spec's `caption` is said under its name.
 ColumnLayout {
     id: root
 
     property var specs: []
     property bool optionPage: false
     property string heading: ""
-    // A row named as the heading stands for it.
-    property bool leads: false
     property string outputName: ""
     function localRow(spec: var): bool { return !!spec.batchKey || (!!spec.widget && root.outputName.length > 0) }
     function read(spec: var): var {
@@ -81,7 +78,7 @@ ColumnLayout {
             id: slot
             required property var modelData
             Layout.fillWidth: true
-            sourceComponent: !root.drawn.includes(slot.modelData.kind) ? settingKind : lineKind
+            sourceComponent: !root.drawn.includes(slot.modelData.kind) || (root.optionPage && ["design", "material"].includes(slot.modelData.cards)) ? settingKind : lineKind
 
             Component {
                 id: settingKind
@@ -109,26 +106,20 @@ ColumnLayout {
                     readonly property bool colorPicker: line.spec.kind === "text" && line.spec.colorPicker === true
                     readonly property bool available: !line.spec.locked || !line.spec.locked()
                     readonly property bool islandFaces: root.optionPage && line.spec.cards === "island"
-                    readonly property bool designed: line.spec.cards === "design"
-                    readonly property bool moded: line.spec.kind === "choice" && !line.designed
-                        && (line.spec.cards === "material" || IrisOptions.moded(line.spec, IrisOptions.choicesOf(line.spec)))
+                    readonly property bool moded: line.spec.kind === "choice" && IrisOptions.moded(line.spec, IrisOptions.choicesOf(line.spec))
                     property bool open: false
                     label: Translation.tr(String(line.spec.label ?? ""))
-                    leads: root.leads && line.label === root.heading
-                    // Pictures named as the section that is open say nothing over themselves.
-                    nameless: root.optionPage && !root.leads && line.pictured && line.label === root.heading
-                    pictured: line.islandFaces || line.moded || line.designed
                     readonly property bool coloured: line.spec.kind === "choice" && (line.spec.choices?.[0]?.colour ?? "").length > 0
                     detail: {
                         Config.revision
                         if (line.mixed && line.spec.kind !== "range") return Translation.tr("Mixed")
                         if (line.spec.picks) return DesktopWidgetOptions.captionOf(line.spec, root.outputName)
                         if (!line.available && line.spec.note) return String(line.spec.note() ?? "")
-                        return ""
+                        if (line.spec.caption) return Translation.tr(String(line.spec.caption))
+                        if (root.optionPage && line.spec.description) return Translation.tr(String(line.spec.description))
+                        return line.widgetRow && Quickshell.screens.length > 1 && !DesktopWidgetOptions.instanceOption(line.spec)
+                            ? Translation.tr("All monitors") : ""
                     }
-                    about: [String(line.spec.caption ?? line.spec.description ?? ""),
-                        line.widgetRow && Quickshell.screens.length > 1 && !DesktopWidgetOptions.instanceOption(line.spec) ? "All monitors" : ""]
-                        .filter(said => said.length > 0).map(said => Translation.tr(said)).join(" · ")
                     onRestore: {
                         if (line.widgetRow) DesktopEditHistory.revertOption(line.optionId)
                         else if (line.available) {
@@ -143,31 +134,22 @@ ColumnLayout {
                     rule: !line.wideText && (!line.spec.last || line.open)
                     Loader {
                         id: kind
-                        active: line.spec.kind !== "action" && !line.wideText && !line.pictured
+                        active: line.spec.kind !== "action" && !line.wideText && !line.islandFaces && !line.moded
                         enabled: line.available
                         opacity: enabled ? 1 : 0.42
                         sourceComponent: line.spec.kind === "switch" ? switchKind : line.spec.kind === "range" ? rangeKind
                             : line.colorPicker ? pickerKind : line.spec.kind === "text" ? textKind : line.coloured ? colourKind : choiceKind
                     }
                     under: Loader {
-                        active: line.pictured || line.wideText || (line.open && (kind.item?.folded ?? false))
+                        active: line.islandFaces || line.moded || line.wideText || (line.open && (kind.item?.folded ?? false))
                         visible: active
                         enabled: line.available
                         width: parent?.width ?? 0
-                        sourceComponent: line.designed ? designsKind : line.islandFaces ? islandKind : line.moded ? modesKind : line.wideText ? textKind : line.coloured ? swatchesUnder : chipsUnder
-                    }
-                    Component {
-                        id: designsKind
-                        PrismDesigns {
-                            choices: IrisOptions.choicesOf(line.spec)
-                            current: line.value
-                            onPicked: value => root.commit(line.spec, value)
-                        }
+                        sourceComponent: line.islandFaces ? islandKind : line.moded ? modesKind : line.wideText ? textKind : line.coloured ? swatchesUnder : chipsUnder
                     }
                     Component {
                         id: modesKind
                         PrismModes {
-                            compact: true
                             choices: IrisOptions.choicesOf(line.spec)
                             current: line.value
                             wide: line.spec.wide === true
@@ -245,6 +227,8 @@ ColumnLayout {
                     Component {
                         id: choiceKind
                         PrismChoice {
+                            thumbFill: PrismTheme.accent
+                            thumbInk: PrismTheme.inkAccent
                             Accessible.name: line.label
                             choices: IrisOptions.choicesOf(line.spec)
                             current: line.value
@@ -268,6 +252,7 @@ ColumnLayout {
                             to: Number(line.spec.max ?? 100)
                             stepSize: Number(line.spec.step ?? 1)
                             value: Number(line.value ?? line.spec.fallback ?? 0)
+                            glyph: String(line.spec.glyph ?? "")
                             label: line.mixed && !level.held ? Translation.tr("Mixed") : IrisOptions.rangeText(line.spec, level.live)
                             // A widget's own option is also previewed on the widget itself: its keys may live in the
                             // screen's record, where a Config preview does not reach it.

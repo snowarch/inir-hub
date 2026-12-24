@@ -9,9 +9,10 @@ import qs.modules.shared.background.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
 
-// What is at hand under the desktop, on the page itself. At the left the way back and the thing in hand: what the page
-// takes its colour from with the desktop's own keys, or the chosen widget, its picture, its name and its keys. In the
-// middle the tools (AlbumTrack). At the right Undo, Redo and Done, the one solid key, in the corner where a hand looks for it.
+// What is at hand under the desktop, on the page itself, with no bar of its own. At the left the way back and the thing in
+// hand: the desktop and what the page takes its colour from, or the chosen widget as the song that plays, its cover, its
+// name and its keys. In the middle the tools, a song's timeline (AlbumTrack). At the right Undo, Done and Redo, Done
+// the one solid key.
 Item {
     id: root
 
@@ -33,7 +34,7 @@ Item {
     readonly property real handX: root.backBody.x + root.keySide + Math.round(8 * root.d)
     // In the middle of the screen while there is room there, else in the middle of what is left between its neighbours.
     // The room at hand is the same whatever is in it, so the tools never move when a widget is chosen.
-    readonly property real handLeast: Math.round(Math.min(330 * root.d, root.width * 0.23))
+    readonly property real handLeast: Math.round(Math.min(410 * root.d, root.width * 0.27))
     readonly property real trackFrom: root.handX + root.handLeast + 2 * root.gap
     readonly property real trackTo: root.endBody.x - 2 * root.gap
     readonly property rect trackBody: Qt.rect(Math.round(Math.max(root.trackFrom, Math.min(root.trackTo - track.implicitWidth, (root.width - track.implicitWidth) / 2))),
@@ -142,6 +143,37 @@ Item {
     Face {
         id: rest
         shown: root.mode === "rest"
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(Math.max(place.implicitWidth, origins.implicitWidth), root.handRoom - discs.width - 2 * root.keySide - Math.round(26 * root.d))
+            IrisText {
+                id: place
+                width: parent.width
+                elide: Text.ElideRight
+                text: Translation.tr("Desktop")
+                color: IrisTone.ink
+                font.family: IrisStyle.fontTitle
+                font.pixelSize: IrisStyle.typeTitle
+                font.weight: IrisStyle.weight(Font.Bold)
+            }
+            // As wide as the longest of what it may say: the discs beside it never move under the hand.
+            Column {
+                id: origins
+                visible: false
+                Repeater {
+                    model: IrisTone.sources
+                    delegate: IrisText { required property string modelData; text: discs.names[modelData]; font.pixelSize: IrisStyle.typeMeta }
+                }
+            }
+            IrisText {
+                width: parent.width
+                elide: Text.ElideRight
+                text: discs.names[IrisTone.source]
+                color: IrisTone.ink2
+                font.pixelSize: IrisStyle.typeMeta
+            }
+        }
+        Item { width: Math.round(18 * root.d); height: 1 }
         AlbumDiscs { id: discs; anchors.verticalCenter: parent.verticalCenter }
         Item { width: Math.round(8 * root.d); height: 1 }
         Small {
@@ -152,11 +184,6 @@ Item {
             Accessible.checkable: true
             Accessible.checked: snaps
             onClicked: Config.setNestedValue("background.widgets.editGrid.snap", !snaps)
-        }
-        Small {
-            glyph: "auto_awesome_mosaic"
-            Accessible.name: Translation.tr("Tidy up")
-            onClicked: DesktopArrange.tidyAsked(root.outputName)
         }
         Small {
             glyph: "settings"
@@ -218,8 +245,6 @@ Item {
         Item { width: Math.round(8 * root.d); height: 1 }
         Row {
             id: handKeys
-            // Its page holds them all.
-            visible: !(hand.widget?.quickControlsOpen ?? false)
             anchors.verticalCenter: parent.verticalCenter
             spacing: Math.round(4 * root.d)
             AlbumSizes { anchors.verticalCenter: parent.verticalCenter; widget: hand.widget }
@@ -275,18 +300,19 @@ Item {
         }
         AlbumKey {
             anchors.verticalCenter: parent.verticalCenter
+            implicitHeight: root.keySide
+            least: Math.round(108 * root.d)
+            glyph: "check"
+            words: Translation.tr("Done")
+            solid: true
+            onClicked: DesktopEditHistory.finish()
+        }
+        AlbumKey {
+            anchors.verticalCenter: parent.verticalCenter
             glyph: "redo"
             enabled: DesktopEditHistory.canRedo
             Accessible.name: Translation.tr("Redo")
             onClicked: DesktopEditHistory.redo()
-        }
-        AlbumKey {
-            anchors.verticalCenter: parent.verticalCenter
-            implicitHeight: root.keySide
-            least: Math.round(92 * root.d)
-            words: Translation.tr("Done")
-            solid: true
-            onClicked: DesktopEditHistory.finish()
         }
     }
     // Said on the page itself, beside the keys it is about.

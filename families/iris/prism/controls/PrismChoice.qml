@@ -14,6 +14,9 @@ Item {
     property bool open: false
     // How many choices stand side by side before they fold to a pill.
     property int most: 4
+    // The chosen segment, or what a host outside Settings marks its choices with.
+    property color thumbFill: PrismTheme.thumb
+    property color thumbInk: PrismTheme.inkThumb
     signal picked(var value)
     signal toggleOpen()
 
@@ -71,7 +74,7 @@ Item {
             width: (segments.widths[root.chosen] ?? 0) * segments.scaleX
             height: parent.height
             radius: height / 2
-            color: PrismTheme.thumb
+            color: root.thumbFill
             Behavior on x { NumberAnimation { duration: PrismTheme.ms(240); easing.type: Easing.OutCubic } }
             Behavior on width { NumberAnimation { duration: PrismTheme.ms(240); easing.type: Easing.OutCubic } }
         }
@@ -107,7 +110,7 @@ Item {
                     text: parent.modelData
                     font.pixelSize: PrismTheme.small
                     font.weight: Font.DemiBold
-                    color: parent.index === root.chosen ? PrismTheme.inkThumb : segArea.containsMouse ? PrismTheme.ink : PrismTheme.ink2
+                    color: parent.index === root.chosen ? root.thumbInk : segArea.containsMouse ? PrismTheme.ink : PrismTheme.ink2
                 }
                 MouseArea {
                     id: segArea

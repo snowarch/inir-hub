@@ -8,6 +8,7 @@ Item {
 
     property var face: null
     property var tone: IrisTone.now
+    property real light: 1
     property Component backdrop: null
     property Component body: null
     readonly property bool bare: root.face?.clear ?? false
@@ -26,10 +27,9 @@ Item {
         visible: root.face !== null && !root.bare && root.face.plated
         radius: root.face?.radius ?? 0
         tone: root.tone
+        light: root.light
         Loader { anchors.fill: parent; active: root.face !== null && root.backdrop !== null; sourceComponent: root.backdrop }
     }
-    // With no card there is no edge to be cut by.
-    Loader { anchors.fill: parent; active: root.bare && root.backdrop !== null; sourceComponent: root.backdrop }
     Loader {
         anchors.fill: parent
         anchors.margins: root.pad

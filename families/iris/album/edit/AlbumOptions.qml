@@ -12,10 +12,9 @@ import qs.modules.iris.style
 import qs.modules.iris.settings
 import qs.modules.iris.components
 
-// One option page of the edit panel: the same rows as Settings, split into its sections. What every widget shares is a
-// short page, read whole under plain names; the Island's, the Dock's and the Style's thirty sections fold, and only the
-// open ones build their rows, so the page opens at once and reads as a list of names. A search finds a row in any
-// section and opens the ones it is in.
+// One option page of the edit panel (Look, Island, Dock, Style): the same rows as Settings, split into its sections, one
+// under another on a hairline as an album's songs. Only the open ones build their rows, so a page of thirty sections
+// opens at once and reads as a list of names. A search finds a row in any section and opens the ones it is in.
 ColumnLayout {
     id: root
 
@@ -28,7 +27,6 @@ ColumnLayout {
     readonly property real d: IrisStyle.density
     readonly property string section: String(root.page.section ?? "")
     readonly property bool only: Boolean(root.page.only)
-    readonly property bool flat: root.section === "desktop"
     readonly property var order: root.page.order ?? []
     readonly property var drawn: ["switch", "choice", "range", "text", "action"]
 
@@ -85,7 +83,7 @@ ColumnLayout {
     readonly property var initial: root.section === "dock" ? { Visibility: true, Look: true }
         : { [root.groups[0]?.name ?? ""]: true }
     function isOpen(name: string): bool {
-        return root.flat || root.searching || Boolean((root.opened[root.section] ?? root.initial)[name])
+        return root.searching || Boolean((root.opened[root.section] ?? root.initial)[name])
     }
     function toggle(name: string): void {
         const mark = Object.assign({}, root.opened[root.section] ?? root.initial, { [name]: !root.isOpen(name) })
@@ -99,33 +97,19 @@ ColumnLayout {
             required property var modelData
             required property int index
             readonly property bool open: root.isOpen(block.modelData.name)
-            readonly property bool led: root.flat && String(block.modelData.specs[0]?.label ?? "") === block.modelData.name
             Layout.fillWidth: true
             spacing: 0
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.leftMargin: Math.round(34 * root.d)
+                Layout.leftMargin: Math.round(36 * root.d)
                 implicitHeight: 1
-                visible: block.index > 0 && !root.flat
+                visible: block.index > 0
                 color: IrisTone.line
-            }
-            IrisText {
-                Layout.fillWidth: true
-                Layout.topMargin: Math.round(16 * root.d)
-                Layout.bottomMargin: Math.round(2 * root.d)
-                // Said once: the page's own name says the first one, and a choice named as its group is its head.
-                visible: root.flat && block.modelData.name !== "Every widget" && !block.led
-                text: Translation.tr(block.modelData.name)
-                color: IrisTone.ink
-                font.pixelSize: IrisStyle.typeHeadline
-                font.weight: IrisStyle.weight(Font.Bold)
-                elide: Text.ElideRight
             }
             Item {
                 Layout.fillWidth: true
-                visible: !root.flat
-                implicitHeight: Math.round(40 * root.d)
+                implicitHeight: Math.round(48 * root.d)
                 Rectangle {
                     anchors.fill: parent
                     anchors.leftMargin: -Math.round(8 * root.d)
@@ -156,25 +140,26 @@ ColumnLayout {
                     anchors.fill: parent
                     spacing: Math.round(12 * root.d)
                     MaterialSymbol {
-                        Layout.preferredWidth: Math.round(22 * root.d)
+                        Layout.preferredWidth: Math.round(24 * root.d)
                         horizontalAlignment: Text.AlignHCenter
-                        text: IrisOptions.groupGlyphs[block.modelData.name] ?? "tune"
+                        text: block.modelData.name === "Every widget" ? "widgets"
+                            : IrisOptions.groupGlyphs[block.modelData.name] ?? "tune"
                         fill: 1
-                        iconSize: Math.round(18 * root.d)
+                        iconSize: Math.round(20 * root.d)
                         color: block.open ? IrisTone.ink : IrisTone.ink2
                     }
                     IrisText {
                         Layout.fillWidth: true
                         color: IrisTone.ink
                         text: block.modelData.name.length > 0 ? Translation.tr(block.modelData.name) : Translation.tr("General")
-                        font.pixelSize: IrisStyle.typeBody
+                        font.pixelSize: IrisStyle.typeHeadline
                         font.weight: IrisStyle.weight(Font.DemiBold)
                         elide: Text.ElideRight
                     }
                     MaterialSymbol {
                         visible: !root.searching
                         text: "expand_more"
-                        iconSize: Math.round(18 * root.d)
+                        iconSize: Math.round(20 * root.d)
                         color: IrisTone.ink2
                         rotation: block.open ? 180 : 0
                         Behavior on rotation { NumberAnimation { duration: IrisStyle.duration(200); easing.type: IrisStyle.feedbackEasing } }
@@ -186,14 +171,12 @@ ColumnLayout {
             Loader {
                 id: body
                 Layout.fillWidth: true
-                Layout.topMargin: block.led ? Math.round(12 * root.d) : 0
-                Layout.bottomMargin: body.active && !root.flat ? Math.round(12 * root.d) : 0
+                Layout.bottomMargin: body.active ? Math.round(12 * root.d) : 0
                 active: block.open
                 visible: body.active
                 sourceComponent: AlbumRows {
                     specs: block.modelData.specs
                     optionPage: true
-                    leads: block.led
                     heading: Translation.tr(block.modelData.name)
                 }
                 onLoaded: if (!root.searching) reveal.restart()

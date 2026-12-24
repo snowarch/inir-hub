@@ -43,9 +43,9 @@ FocusScope {
     signal searchWanted()
     readonly property real d: IrisStyle.density
     // As many rows as fit at a height the hand hits without aiming; the rest of the height goes to them.
-    readonly property int rows: Math.max(2, Math.floor(view.height / (46 * root.d)))
+    readonly property int rows: Math.max(2, Math.floor(view.height / (50 * root.d)))
     readonly property real rowHeight: Math.floor(view.height / root.rows)
-    readonly property real columnWidth: Math.round(262 * root.d)
+    readonly property real columnWidth: Math.round(288 * root.d)
     // `byKeys`: taken with Enter, so the arrows stay with the row.
     signal taken(Item tile, bool byKeys)
     signal putBack(Item tile)
@@ -233,7 +233,7 @@ FocusScope {
         id: head
         x: Math.round(view.x + view.lead - 10 * root.d)
         width: parent.width - x - root.edge - root.fieldRoom
-        height: Math.round(32 * root.d)
+        height: Math.round(34 * root.d)
         spacing: Math.round(6 * root.d)
         // On a narrow screen the key for what is out gives up its word before the aisles lose theirs.
         readonly property bool tight: aisles.implicitWidth + Math.round(290 * root.d) > width
@@ -269,7 +269,7 @@ FocusScope {
                 root.cleared()
             }
         }
-        // What is out on the desktop: its check, how many, and the words in full ink while the row holds only them.
+        // What is out on the desktop, as what plays: the bars, how many, and the words in full ink while the row holds only them.
         MouseArea {
             id: out
             readonly property bool lit: root.onlyOut && !root.finding
@@ -305,13 +305,7 @@ FocusScope {
                 id: outRow
                 anchors.centerIn: parent
                 spacing: Math.round(8 * root.d)
-                MaterialSymbol {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "check"
-                    iconSize: Math.round(17 * root.d)
-                    font.weight: IrisStyle.weight(Font.Bold)
-                    color: IrisTone.spark
-                }
+                AlbumBars { anchors.verticalCenter: parent.verticalCenter }
                 IrisText {
                     anchors.verticalCenter: parent.verticalCenter
                     text: (head.tight ? "" : out.label + "  ") + root.enabledCount
@@ -332,9 +326,9 @@ FocusScope {
     Flickable {
         id: view
         // It runs from edge to edge of the screen, and starts where the line does.
-        readonly property real lead: Math.round(18 * root.d)
+        readonly property real lead: Math.round(28 * root.d)
         x: sleeve.x + sleeve.width
-        y: head.height + Math.round(6 * root.d)
+        y: head.height + Math.round(8 * root.d)
         width: root.width - x
         height: root.height - y
         contentWidth: row.width + 2 * lead
@@ -418,7 +412,6 @@ FocusScope {
     }
     AlbumSleeve {
         id: sleeve
-        width: Math.round(height * 1.3)
         x: root.edge
         height: root.height
         entry: root.shownSubject
@@ -432,7 +425,6 @@ FocusScope {
     AlbumShore {
         anchors.fill: view
         flick: view
-        tone: IrisTone.pane
         headReach: view.lead
         visible: !root.receiving
     }

@@ -5,19 +5,19 @@ import qs.services
 import qs.modules.iris.style
 import qs.modules.iris.components
 
-// A page of controls at the side of the desktop: one line that stays (the way out, the name with its facts, one more
-// key), what the page is worked with under it (a search, a widget's pages), and then what it holds, scrolling under
-// both. No picture: the thing it changes is on screen beside it.
+// A page of controls laid out as an album's, from the top of the screen down: its picture from edge to edge, melting
+// into the page; the name, who it is by and a line of facts, centred; a row of keys; then what it holds, as rows. It
+// scrolls whole under two round keys that stay. The host gives the parts.
 Item {
     id: root
 
+    property Component hero: null
+    property real heroHeight: Math.round(300 * root.d)
     property string title: ""
+    property string subtitle: ""
     property string meta: ""
     property Component actions: null
     property Component body: null
-    // The way out: off the page, or back to the page this one was opened from.
-    property bool nested: false
-    property string backName: ""
     // The key opposite the way out: a glyph and its name, or nothing.
     property string toolGlyph: ""
     property string toolName: ""
@@ -25,94 +25,98 @@ Item {
     signal tool()
 
     readonly property Item bodyItem: bodyLoader.item
+    // What the page goes on for under its picture: the hero paints it, so both open on the desktop's side as one.
+    readonly property real tail: Math.max(view.height, column.height) - root.heroHeight
     readonly property Item actionsItem: actionsLoader.item
     readonly property real d: IrisStyle.density
-    readonly property real pad: Math.round(16 * root.d)
+    readonly property real pad: Math.round(28 * root.d)
     clip: true
     function rewind(): void { view.contentY = 0 }
 
-    Item {
-        id: head
-        x: root.pad
-        y: Math.round(10 * root.d)
-        width: root.width - 2 * root.pad
-        height: Math.round(36 * root.d)
+    Flickable {
+        id: view
+        anchors.fill: parent
+        contentWidth: width
+        contentHeight: column.height
+        boundsBehavior: Flickable.StopAtBounds
+        interactive: contentHeight > height + 1
 
-        component Corner: AlbumKey {
-            anchors.verticalCenter: parent.verticalCenter
-            implicitHeight: Math.round(30 * root.d)
-            glyphSize: Math.round(18 * root.d)
-            tipPosition: "bottom"
+        Loader {
+            id: art
+            width: view.width
+            height: root.heroHeight
+            sourceComponent: root.hero
         }
-        Corner {
-            id: out
-            glyph: root.nested ? "arrow_back" : "close"
-            Accessible.name: root.nested ? root.backName : Translation.tr("Close")
-            onClicked: root.closed()
-        }
+
         Column {
-            anchors.left: out.right
-            anchors.right: more.left
-            anchors.margins: Math.round(10 * root.d)
-            anchors.verticalCenter: parent.verticalCenter
-            IrisText {
-                width: parent.width
+            id: column
+            width: view.width
+            topPadding: Math.round(root.heroHeight * 0.88)
+            bottomPadding: root.pad
+
+            component Line: IrisText {
+                x: root.pad
+                width: column.width - 2 * root.pad
+                visible: text.length > 0
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
                 color: IrisTone.ink
+            }
+            Line {
                 text: root.title
                 font.family: IrisStyle.fontTitle
-                font.pixelSize: IrisStyle.typeHeadline
+                font.pixelSize: IrisStyle.typeTitle + 4
                 font.weight: IrisStyle.weight(Font.Bold)
             }
-            IrisText {
-                visible: text.length > 0
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                elide: Text.ElideRight
-                color: IrisTone.ink2
-                text: root.meta
-                font.pixelSize: IrisStyle.typeFootnote
+            Line {
+                text: root.subtitle
+                font.pixelSize: IrisStyle.typeHeadline + 1
             }
-        }
-        Corner {
-            id: more
-            anchors.right: parent.right
-            visible: root.toolGlyph.length > 0
-            glyph: root.toolGlyph
-            Accessible.name: root.toolName
-            onClicked: root.tool()
-        }
-    }
-    Loader {
-        id: actionsLoader
-        x: root.pad
-        y: head.y + head.height + Math.round(12 * root.d)
-        width: root.width - 2 * root.pad
-        sourceComponent: root.actions
-    }
-    Item {
-        id: sheet
-        width: root.width
-        y: actionsLoader.y + actionsLoader.height + Math.round(8 * root.d)
-        height: root.height - y
-        clip: true
-        Flickable {
-            id: view
-            anchors.fill: parent
-            contentWidth: width
-            contentHeight: bodyLoader.y + bodyLoader.height + root.pad
-            boundsBehavior: Flickable.StopAtBounds
-            interactive: contentHeight > height + 1
+            Line {
+                topPadding: Math.round(4 * root.d)
+                text: root.meta
+                color: IrisTone.ink2
+                font.pixelSize: IrisStyle.typeFootnote
+                font.weight: IrisStyle.weight(Font.DemiBold)
+            }
+            Item { width: 1; height: Math.round(18 * root.d) }
+            Loader {
+                id: actionsLoader
+                x: root.pad
+                width: parent.width - 2 * root.pad
+                sourceComponent: root.actions
+            }
+            Item { width: 1; height: Math.round(20 * root.d) }
             Loader {
                 id: bodyLoader
                 x: root.pad
-                y: Math.round(4 * root.d)
-                width: view.width - 2 * root.pad
+                width: parent.width - 2 * root.pad
                 sourceComponent: root.body
             }
         }
-        // The page closes over what goes on past either end.
-        AlbumShore { flick: view; horizontal: false; tone: IrisTone.pane; reach: Math.round(40 * root.d); headReach: Math.round(20 * root.d) }
+    }
+    // The page closes over what goes on past its foot.
+    AlbumShore { flick: view; horizontal: false; head: false }
+
+    component Corner: AlbumKey {
+        y: Math.round(18 * root.d)
+        implicitHeight: Math.round(38 * root.d)
+        glyphSize: Math.round(20 * root.d)
+        tipPosition: "bottom"
+        colBackground: IrisTone.glass
+        colBackgroundHover: IrisTone.hover
+    }
+    Corner {
+        x: root.pad - Math.round(4 * root.d)
+        glyph: "close"
+        Accessible.name: Translation.tr("Close")
+        onClicked: root.closed()
+    }
+    Corner {
+        x: root.width - width - root.pad + Math.round(4 * root.d)
+        visible: root.toolGlyph.length > 0
+        glyph: root.toolGlyph
+        Accessible.name: root.toolName
+        onClicked: root.tool()
     }
 }

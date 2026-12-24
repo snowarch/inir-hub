@@ -5,8 +5,8 @@ import qs.modules.iris.style
 import qs.modules.iris.components
 
 // One widget in the gallery, as a track in a list: its glyph, its name and what it shows, in the same place and the same
-// voice for all of them. One that is out on the desktop has its glyph lit and a check at the end; under the hand the end
-// says what a click does.
+// voice for all of them. One that is out on the desktop has its glyph filled in and the bars of what plays at the end;
+// under the hand the end says what a click does.
 AlbumPull {
     id: root
 
@@ -36,10 +36,10 @@ AlbumPull {
         anchors.fill: parent
         anchors.margins: Math.round(2 * root.d)
         radius: IrisStyle.radiusChip
-        color: root.pressed ? IrisTone.hover : IrisTone.key
+        color: root.pressed ? IrisTone.key : IrisTone.card
         opacity: root.hot ? 1 : 0
         border.width: root.activeFocus || root.marked ? 2 : 0
-        border.color: IrisTone.spark
+        border.color: IrisTone.ink
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(root.hot ? 60 : 200); easing.type: IrisStyle.feedbackEasing } }
     }
     Rectangle {
@@ -48,17 +48,25 @@ AlbumPull {
         height: 1
         visible: root.ruled
         color: IrisTone.ink
-        opacity: root.hot ? 0 : 0.08
+        opacity: root.hot ? 0 : 0.1
     }
 
-    AlbumMarkTile {
+    Rectangle {
         id: art
-        x: Math.round(6 * root.d)
+        x: Math.round(8 * root.d)
         anchors.verticalCenter: parent.verticalCenter
         width: Math.round(Math.min(40 * root.d, root.height - 10 * root.d))
         height: width
-        glyph: root.modelData.glyph
-        lit: root.on || root.hot
+        radius: Math.round(width * 0.22)
+        color: root.on ? IrisTone.solid : IrisTone.key
+        Behavior on color { ColorAnimation { duration: IrisStyle.duration(220); easing.type: IrisStyle.feedbackEasing } }
+        MaterialSymbol {
+            anchors.centerIn: parent
+            text: root.modelData.glyph || "widgets"
+            fill: 1
+            iconSize: Math.round(art.width * 0.56)
+            color: root.on ? IrisTone.solidInk : IrisTone.ink
+        }
     }
     Column {
         id: words
@@ -90,12 +98,8 @@ AlbumPull {
         anchors.verticalCenter: parent.verticalCenter
         width: Math.round(32 * root.d)
         height: width
-        MaterialSymbol {
+        AlbumBars {
             anchors.centerIn: parent
-            text: "check"
-            iconSize: Math.round(18 * root.d)
-            font.weight: IrisStyle.weight(Font.Bold)
-            color: IrisTone.spark
             opacity: root.on && !root.hot ? 1 : 0
             visible: opacity > 0.01
             Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }

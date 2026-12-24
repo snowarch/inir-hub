@@ -10,9 +10,9 @@ import qs.modules.iris.style
 import qs.modules.iris.components
 import qs.modules.iris.widgets
 
-// The one page of controls in Edit Mode (AlbumPage): a pane at the screen's right from the top down to the keys, while
-// the desktop and the tray make room at its left. What every widget shares stands there beside the gallery and gives
-// its place to the widget in hand; the Island's, the Dock's and the Style's own open in that same place.
+// The one page of controls in Edit Mode, laid out as an album's (AlbumPage): the screen's right side from the top down
+// to the keys, on the same ground, while the desktop makes room at its left. A chosen widget's controls and the
+// desktop's own (Look, Island, Dock, Style) open in that one place, so nothing ever stands over the desktop.
 Item {
     id: root
 
@@ -22,11 +22,11 @@ Item {
     // The line the page may not cross.
     property real floor: root.height
     property bool present: true
+    // url(key): a widget's picture.
+    property var pictureOf: null
     readonly property real d: IrisStyle.density
-    readonly property real pageWidth: Math.round(Math.min(328 * root.d, root.width * 0.3))
-    // How far the pane stands off the screen's sides, and what the tray and the desktop leave it.
-    property real inset: 0
-    readonly property real reserve: root.pageWidth + root.inset
+    readonly property real pageWidth: Math.round(Math.min(420 * root.d, root.width * 0.36))
+    readonly property real reserve: root.pageWidth - Math.round(10 * root.d)
     signal closed()
 
     readonly property var inspected: DesktopEditStage.inspected?.output === root.outputName ? DesktopEditStage.inspected.widget : null
@@ -58,8 +58,10 @@ Item {
         onValueChanged: if (show.value <= 0.002 && !root.wanted) { root.widget = null; root.shownPage = null } }
     readonly property real p: Math.min(1, show.value)
     readonly property bool shown: root.p > 0.002
-    readonly property rect body: Qt.rect(Math.round(root.width - (root.pageWidth + root.inset) * root.p), root.inset, root.pageWidth, Math.round(root.floor - root.inset))
+    readonly property rect body: Qt.rect(Math.round(root.width - root.pageWidth * root.p), 0, root.pageWidth, Math.round(root.floor))
     readonly property rect hitRect: root.wanted && root.shown ? root.body : Qt.rect(0, 0, 0, 0)
+    // A low screen keeps its room for the controls.
+    readonly property real heroHeight: Math.round(Math.max(170 * root.d, Math.min(340 * root.d, root.height * 0.3)))
 
     Component { id: rowsComponent; AlbumRows { outputName: root.outputName } }
     Component {
@@ -68,9 +70,14 @@ Item {
             id: album
             readonly property var widget: root.widget
             readonly property var controls: album.bodyItem
+            heroHeight: root.heroHeight
+            hero: AlbumHero {
+                tail: album.tail
+                widget: album.widget
+                picture: root.pictureOf ? root.pictureOf(album.widget?.configEntryName ?? "") : ""
+            }
             title: album.widget?.displayName ?? ""
-            nested: root.shownPage !== null
-            backName: Translation.tr(root.shownPage?.title ?? "")
+            subtitle: album.controls?.designLabel ?? ""
             meta: {
                 const widget = album.widget
                 if (!widget) return ""
@@ -88,9 +95,8 @@ Item {
             }
             onClosed: root.closed()
             actions: RowLayout {
-                spacing: Math.round(8 * root.d)
+                spacing: Math.round(10 * root.d)
                 AlbumKey {
-                    implicitHeight: Math.round(32 * root.d)
                     readonly property bool plated: album.widget?.showBackground ?? false
                     visible: pages.choices.length < 4
                     enabled: album.widget?.plateOffered ?? false
@@ -101,15 +107,16 @@ Item {
                 PrismChoice {
                     id: pages
                     Layout.fillWidth: true
-                    Layout.preferredHeight: Math.round(32 * root.d)
+                    Layout.preferredHeight: Math.round(44 * root.d)
                     choices: album.controls?.pages ?? []
                     current: album.controls?.page ?? "widget"
                     room: Number.POSITIVE_INFINITY
+                    thumbFill: PrismTheme.solid
+                    thumbInk: PrismTheme.inkSolid
                     onPicked: value => album.widget._quickTab = value
                     Accessible.name: Translation.tr("Quick controls")
                 }
                 AlbumKey {
-                    implicitHeight: Math.round(32 * root.d)
                     readonly property bool locked: album.widget?.locked ?? false
                     visible: pages.choices.length < 4
                     glyph: locked ? "lock" : "lock_open"
@@ -134,7 +141,10 @@ Item {
         AlbumPage {
             id: sheet
             readonly property var shown: root.shownPage
-            title: Translation.tr(sheet.shown?.title ?? "")
+            heroHeight: root.heroHeight
+            hero: AlbumHero { tail: sheet.tail }
+            title: sheet.shown?.label ?? ""
+            subtitle: IrisDesign.name
             onShownChanged: { sheet.actionsItem?.search.clear(); sheet.rewind() }
             onClosed: root.closed()
             toolGlyph: "settings"
@@ -146,7 +156,7 @@ Item {
             }
             actions: AlbumSearch {
                 readonly property var search: this
-                implicitHeight: Math.round(34 * root.d)
+                implicitHeight: Math.round(44 * root.d)
                 placeholder: Translation.tr("Search settings")
                 onTextChanged: sheet.rewind()
             }
@@ -157,17 +167,6 @@ Item {
         }
     }
 
-    // The pane it stands on, as Settings' sidebar: words and controls never stand on a picture.
-    Rectangle {
-        x: root.body.x
-        y: root.body.y
-        width: root.body.width
-        height: root.body.height
-        visible: root.shown
-        opacity: root.p
-        radius: IrisStyle.radiusPlate
-        color: IrisTone.pane
-    }
     Item {
         x: root.body.x
         y: root.body.y

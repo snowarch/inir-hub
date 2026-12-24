@@ -104,7 +104,7 @@ Item {
         height: Math.min(root.height - y - Math.round(40 * root.d), told.y + told.height + Math.round(26 * root.d))
         radius: IrisStyle.radiusPanel
         color: IrisTone.veil
-        AlbumGlow { width: parent.width; height: Math.round(300 * root.d); strength: IrisTone.light ? 0.2 : 0.26; reach: 1.1 }
+        AlbumGlow { width: parent.width; height: Math.round(300 * root.d); strength: IrisTone.light ? 0.5 : 0.75; reach: 1.1 }
         Item {
             id: figure
             width: parent.width

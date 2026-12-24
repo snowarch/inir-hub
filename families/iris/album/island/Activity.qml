@@ -72,7 +72,7 @@ Column {
                 height: Math.round(4 * page.d)
                 radius: height / 2
                 color: Qt.alpha(sleeve.ink, 0.26)
-                Rectangle { width: Math.max(height, Math.round(parent.width * Math.min(1, Math.max(0, sleeve.progress)))); height: parent.height; radius: height / 2; color: sleeve.mark }
+                Rectangle { width: Math.max(height, Math.round(parent.width * Math.min(1, Math.max(0, sleeve.progress)))); height: parent.height; radius: height / 2; color: sleeve.ink }
             }
             Row { id: stepRow; width: parent.width; visible: children.length > 0; spacing: Math.round(4 * page.d) }
         }
@@ -83,13 +83,12 @@ Column {
         property string glyph: ""
         property string label: ""
         property bool lead: false
-        property color paper: IrisTone.card
-        property color ink: IrisTone.ink
+        property color paper: IrisTone.voice
         signal clicked()
         width: Math.round(38 * page.d)
         height: width
         radius: width / 2
-        color: key.lead ? key.ink : Qt.alpha(key.ink, tap.containsMouse ? 0.2 : 0.12) // iris-literal: a step of the plate's own ink
+        color: key.lead ? "white" : Qt.alpha("white", tap.containsMouse ? 0.32 : 0.2) // iris-literal: print on a sleeve
         scale: tap.pressed ? IrisStyle.pressScale(0.9) : 1
         Behavior on scale { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
         activeFocusOnTab: true
@@ -98,8 +97,8 @@ Column {
         Accessible.onPressAction: key.clicked()
         Keys.onReturnPressed: key.clicked()
         Keys.onSpacePressed: key.clicked()
-        Rectangle { anchors.fill: parent; anchors.margins: -Math.round(3 * page.d); visible: key.activeFocus; radius: width / 2; color: "transparent"; border.width: 2; border.color: key.ink }
-        MaterialSymbol { anchors.centerIn: parent; text: key.glyph; fill: 1; iconSize: Math.round(21 * page.d); color: key.lead ? key.paper : key.ink }
+        Rectangle { anchors.fill: parent; anchors.margins: -Math.round(3 * page.d); visible: key.activeFocus; radius: width / 2; color: "transparent"; border.width: 2; border.color: "white" } // iris-literal: print on a sleeve
+        MaterialSymbol { anchors.centerIn: parent; text: key.glyph; fill: 1; iconSize: Math.round(21 * page.d); color: key.lead ? key.paper : "white" } // iris-literal: print on a sleeve
         MouseArea { id: tap; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: key.clicked() }
     }
     // A plate's row: a mark, two lines, and what stands at its end.
@@ -139,6 +138,7 @@ Column {
         readonly property int cycle: Math.max(0, Number(TimerService.pomodoroCycle) || 0) % clock.cycles
         visible: page.timer.length > 0
         glyph: String(page.island?.timerGlyph ?? "timer")
+        turn: clock.pomodoro && TimerService.pomodoroBreak ? 40 : -20 // iris-literal: a step of the wheel, a rest's and the work's
         title: String(page.island?.timerLabel ?? "")
         meta: page.paused ? Translation.tr("Paused") : clock.pomodoro ? Translation.tr("Cycle %1 of %2").arg(clock.cycle + 1).arg(clock.cycles) : Translation.tr("Running")
         figure: page.island?.clockText(page.island.timerSeconds) ?? ""
@@ -159,8 +159,8 @@ Column {
                 width: Math.floor(stage.unit * (stage.index % 2 === 1 ? 1 : 3))
                 height: Math.round(6 * page.d)
                 radius: height / 2
-                color: Qt.alpha(clock.ink, 0.16) // iris-literal: a stage to come
-                Rectangle { visible: stage.fill > 0; width: Math.max(height, Math.round(parent.width * Math.min(1, stage.fill))); height: parent.height; radius: height / 2; color: clock.mark }
+                color: Qt.alpha("white", 0.26) // iris-literal: print on a sleeve
+                Rectangle { visible: stage.fill > 0; width: Math.max(height, Math.round(parent.width * Math.min(1, stage.fill))); height: parent.height; radius: height / 2; color: "white" } // iris-literal: print on a sleeve
             }
         }
     }
@@ -178,7 +178,6 @@ Column {
         Key {
             lead: true
             paper: tape.low
-            ink: tape.ink
             glyph: "stop"
             label: Translation.tr("Stop")
             onClicked: {

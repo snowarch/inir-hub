@@ -9,7 +9,7 @@ import qs.modules.iris.style
 import qs.modules.iris.components
 import qs.modules.iris.album.kit
 
-// The weather: what it is now printed large on the page's card, the hours under it, and three facts.
+// The weather as a sleeve: what it is now printed large on the picture's colour, the hours under it, and three facts.
 Column {
     id: root
     property var card: null
@@ -29,6 +29,7 @@ Column {
             id: field
             anchors.fill: parent
             glyph: root.known ? root.glyph : "cloud_off"
+            turn: Weather.isNightNow() ? 10 : -12 // iris-literal: a step of the wheel, the night's and the day's
         }
         AlbumWords {
             x: Math.round(14 * root.d)

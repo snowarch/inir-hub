@@ -1,5 +1,4 @@
 import QtQuick
-import qs.modules.iris.style
 import qs.services
 import qs.modules.iris.widgets
 
@@ -8,7 +7,7 @@ Item {
     id: root
     required property var leaf
     property var today: new Date()
-    readonly property int first: IrisStyle.weekStart
+    readonly property int first: Translation.locale.firstDayOfWeek
     readonly property real disc: leaf.face.dp(26)
     implicitHeight: root.disc
     Repeater {

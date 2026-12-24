@@ -14,19 +14,15 @@ Print {
     readonly property var rest: sheet.face?.restState ?? null
     readonly property string art: sheet.face ? (sheet.resting ? sheet.rest?.coverArt ?? "" : sheet.face.art) : ""
     readonly property bool whole: sheet.art.length > 0 && sheet.face !== null && !sheet.face.medium && !(sheet.face.large && sheet.face.lyricsReady && !sheet.resting)
-    readonly property bool beside: sheet.art.length > 0 && (sheet.face?.medium ?? false) && !sheet.bare
     tone: !sheet.resting && sheet.art.length > 0 ? IrisTone.song : IrisTone.now
 
     backdrop: Item {
-        // Wide, the cover is the card's own end: from its edge, whole, and the words on the black beside it.
-        IrisArtwork {
-            visible: sheet.beside
-            width: parent.height
-            height: parent.height
+        AlbumMesh {
+            anchors.fill: parent
+            visible: sheet.art.length > 0 && !sheet.whole
             source: visible ? sheet.art : ""
-            circular: false
-            radius: 0
-            decodeSize: Math.ceil(parent.height * 2)
+            page: sheet.tone.ground
+            moving: sheet.face.moving && sheet.face.playing && !sheet.resting
         }
         IrisArtwork {
             visible: sheet.whole
@@ -62,7 +58,7 @@ Print {
 
         Item {
             id: frame
-            visible: page.known && !sheet.whole && !sheet.beside
+            visible: page.known && !sheet.whole
             width: page.face.medium ? page.height : page.face.dp(60)
             height: width
             IrisArtwork { anchors.fill: parent; visible: sheet.art.length > 0; source: frame.visible ? sheet.art : ""; circular: false; radius: page.face.dp(page.face.medium ? 16 : 12); decodeSize: Math.ceil(frame.width * 2) }
@@ -71,7 +67,7 @@ Print {
         Column {
             id: words
             visible: page.known
-            x: sheet.whole ? 0 : frame.width + (sheet.beside ? sheet.pad : 0) + page.face.dp(18)
+            x: sheet.whole ? 0 : frame.width + page.face.dp(18)
             width: page.width - x - (page.face.small && !sheet.resting ? page.face.dp(26) : 0)
             y: page.face.small ? page.height - height : page.verse ? Math.round((frame.height - height) / 2) : page.face.medium ? 0 : foot.y - height - page.face.dp(10)
             FaceText { face: page.face; width: parent.width; text: page.title; size: page.face.small ? 14.5 : page.face.medium ? 17 : 21; weight: Font.Bold; color: sheet.ink; wrapMode: page.face.medium && !page.face.playing ? Text.Wrap : Text.NoWrap; maximumLineCount: page.face.medium ? 2 : 1 }

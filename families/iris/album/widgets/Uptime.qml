@@ -8,20 +8,37 @@ Print {
     body: Item {
         id: page
         readonly property var face: sheet.face
-        Head {
-            id: head
-            leaf: sheet
-            title: Translation.tr("Uptime")
-            state: !page.face.widget.showSince ? "" : (page.face.small ? "" : page.face.sinceYesterday ? page.face.bootDay + " " : Translation.tr("Since") + " ") + IrisFaceData.clockText(page.face.boot)
+        Row {
+            id: lead
+            x: -page.face.dp(2)
+            y: -page.face.dp(6)
+            spacing: page.face.dp(7)
+            Repeater {
+                model: page.face.parts
+                Row {
+                    id: part
+                    required property var modelData
+                    spacing: page.face.dp(2)
+                    Figure { id: figure; face: page.face; text: part.modelData.value; size: page.face.small ? 44 : page.face.medium ? 56 : 76; tone: sheet.ink }
+                    FaceText { face: page.face; anchors.baseline: figure.baseline; text: part.modelData.unit; size: page.face.small ? 15 : 19; weight: Font.Bold; color: sheet.spark }
+                }
+            }
         }
-        Spans { id: lead; leaf: sheet; y: head.height + page.face.dp(page.face.large ? 8 : 2); parts: page.face.parts; size: page.face.small ? (page.face.parts.map(part => part.value).join("").length > 3 ? 34 : 42) : page.face.medium ? 48 : 76 }
         Pills {
             leaf: sheet
             width: parent.width
-            y: lead.y + lead.height + page.face.dp(page.face.large ? 16 : 6)
-            height: page.height - y
+            y: lead.height + page.face.dp(4)
+            height: foot.y - y - page.face.dp(12)
             hour: page.face.now.getHours()
             levels: Array.from({ length: 24 }, (_, hour) => hour / 24 + 1 / 24 > page.face.bootAt && hour / 24 <= page.face.nowAt ? 1 : 0)
+        }
+        Foot {
+            id: foot
+            leaf: sheet
+            width: parent.width
+            y: page.height - height
+            title: Translation.tr("Uptime")
+            detail: page.face.widget.showSince ? (page.face.sinceYesterday ? page.face.bootDay + " " : Translation.tr("Since") + " ") + IrisFaceData.clockText(page.face.boot) : ""
         }
     }
 }

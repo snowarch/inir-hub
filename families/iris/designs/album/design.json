@@ -2,11 +2,8 @@
     "$schema": "../design.schema.json",
     "tokens": {
         "type": {
-            "text": "Inter",
-            "title": "Inter Display",
-            "dot": "Inter Display",
-            "numbers": "Inter",
-            "mono": "Inter"
+            "text": "",
+            "title": ""
         },
         "shape": {
             "ladder": {

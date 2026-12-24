@@ -57,11 +57,4 @@ Item {
         layer.enabled: true
         layer.smooth: true
     }
-    // By day a dark picture round a card that stands on the page is a smudge: there the page is its own paper.
-    Rectangle {
-        anchors.fill: parent
-        visible: !root.inside && opacity > 0
-        opacity: IrisTone.light ? 0.86 * Math.min(1, root.lift) : 0 // iris-literal: the picture stays as a hint
-        color: IrisTone.ground
-    }
 }

@@ -10,7 +10,7 @@ import qs.modules.iris.style
 import qs.modules.iris.components
 import qs.modules.iris.album.kit
 
-// What the machine is doing: the processor's last minute drawn on a card, and the rest as a list with a line each.
+// What the machine is doing: the processor's last minute drawn on a sleeve, and the rest as a list with a line each.
 Column {
     id: root
     property var card: null
@@ -26,7 +26,7 @@ Column {
         height: Math.round(112 * root.d)
         radius: IrisStyle.radiusTile
         color: field.low
-        AlbumField { id: field; anchors.fill: parent }
+        AlbumField { id: field; anchors.fill: parent; turn: 10; from: "right" } // iris-literal: a step of the wheel
         Shape {
             id: line
             visible: sleeve.history.length > 2
@@ -42,13 +42,13 @@ Column {
                 strokeColor: "transparent"
                 fillGradient: LinearGradient {
                     x1: 0; y1: 0; x2: 0; y2: line.height
-                    GradientStop { position: 0; color: Qt.alpha(field.mark, 0.3) } // iris-literal: the line's own light on the sleeve
-                    GradientStop { position: 1; color: Qt.alpha(field.mark, 0.02) } // iris-literal: and its end
+                    GradientStop { position: 0; color: Qt.alpha(field.ink, 0.34) } // iris-literal: the line's own light on the sleeve
+                    GradientStop { position: 1; color: Qt.alpha(field.ink, 0.02) } // iris-literal: and its end
                 }
                 PathSvg { path: line.trace.length > 0 ? line.trace + " L " + line.width + " " + line.height + " L 0 " + line.height + " Z" : "" }
             }
             ShapePath {
-                strokeColor: field.mark
+                strokeColor: field.ink
                 strokeWidth: Math.max(2, 2 * root.d)
                 fillColor: "transparent"
                 joinStyle: ShapePath.RoundJoin
@@ -105,7 +105,7 @@ Column {
                         : { label: Translation.tr("Swap"), level: ResourceUsage.swapUsedPercentage, value: Math.round(ResourceUsage.swapUsedPercentage * 100) + "%",
                             detail: ResourceUsage.kbToGbString(ResourceUsage.swapUsed) + " / " + ResourceUsage.maxAvailableSwapString, warn: 0.85 }
                     readonly property real level: Math.max(0, Math.min(1, Number(meter.reading.level) || 0))
-                    readonly property color ink: meter.level >= meter.reading.warn ? IrisStyle.danger : IrisTone.ink2
+                    readonly property color ink: meter.level >= meter.reading.warn ? IrisStyle.danger : IrisTone.spark
                     width: parent.width
                     height: name.height + Math.round(10 * root.d)
                     AlbumWords { id: name; text: meter.reading.label }
