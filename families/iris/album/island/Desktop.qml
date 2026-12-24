@@ -41,10 +41,8 @@ Column {
         id: sleeve
         width: parent.width
         height: Math.round((page.pictured ? 112 : 72) * page.d)
-        readonly property real edge: Math.round(4 * page.d)
         Column {
             anchors.left: parent.left
-            anchors.leftMargin: sleeve.edge
             anchors.bottom: parent.bottom
             anchors.bottomMargin: Math.round(10 * page.d)
             AlbumWords {
@@ -65,7 +63,6 @@ Column {
         Column {
             visible: page.facts?.weatherReady ?? false
             anchors.right: parent.right
-            anchors.rightMargin: sleeve.edge
             anchors.bottom: parent.bottom
             anchors.bottomMargin: Math.round(14 * page.d)
             Row {
@@ -138,11 +135,11 @@ Column {
         Column {
             x: pictureSlot.width + Math.round(12 * page.d)
             anchors.verticalCenter: pictureSlot.verticalCenter
-            width: line.room - x - keySlot.width - Math.round(8 * page.d)
+            width: line.width - x - keySlot.width - Math.round(8 * page.d)
             AlbumWords { width: parent.width; text: line.name }
             AlbumWords { width: parent.width; visible: text.length > 0; text: line.detail; voice: "small" }
         }
-        Row { id: keySlot; anchors.right: parent.right; anchors.verticalCenter: pictureSlot.verticalCenter; spacing: Math.round(2 * page.d) }
+        Row { id: keySlot; anchors.right: parent.right; anchors.rightMargin: -(children[0]?.air ?? 0); anchors.verticalCenter: pictureSlot.verticalCenter; spacing: Math.round(2 * page.d) }
     }
 
     Component {

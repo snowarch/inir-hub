@@ -15,6 +15,8 @@ MouseArea {
     property real size: Math.round(22 * IrisStyle.density)
     property color ink: root.on ? IrisStyle.accent : IrisStyle.text
     property bool plate: true
+    // The air round the glyph: a mark at the end of a row reaches past it by this much, so its glyph ends where the text does.
+    readonly property real air: Math.round((root.implicitWidth - root.size) / 2)
 
     implicitWidth: Math.round(root.size * 1.75)
     implicitHeight: implicitWidth

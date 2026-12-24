@@ -3612,7 +3612,7 @@ Item {
                                 contentHeight: trayContent.implicitHeight
                                 interactive: !root.dashboardMode && contentHeight > height
                                 clip: true
-                                IrisTray { id: trayContent; width: parent.width; bottomEdge: root.bottomEdge; items: root.trayItems }
+                                IrisTray { id: trayContent; width: parent.width; showHeader: root.navUrl.length === 0; bottomEdge: root.bottomEdge; items: root.trayItems }
                             }
                         }
                     }

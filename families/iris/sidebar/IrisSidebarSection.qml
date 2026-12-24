@@ -799,7 +799,10 @@ Loader {
                     role: IrisText.Meta
                 }
                 IrisButton {
+                    id: newEvent
                     visible: !calendar.composing
+                    // A bare word ends where the row does, not a pad before it.
+                    Layout.rightMargin: newEvent.bare ? -Math.round(6 * root.d) : 0
                     text: Translation.tr("New event")
                     implicitHeight: Math.round(28 * root.d)
                     buttonRadius: IrisStyle.capsule(height)

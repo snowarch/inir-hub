@@ -41,15 +41,13 @@ Column {
         default property alias keys: keyRow.data
         property alias steps: stepRow.data
         readonly property color ink: IrisTone.ink
-        readonly property real pad: Math.round(4 * page.d)
         readonly property bool footed: sleeve.progress >= 0 || stepRow.children.length > 0
         width: parent.width
         height: Math.round((sleeve.footed ? 108 : 90) * page.d)
-        AlbumWords { id: called; x: sleeve.pad; y: Math.round(2 * page.d); width: parent.width - 2 * x; text: sleeve.title; color: sleeve.ink }
-        AlbumWords { x: sleeve.pad; y: called.y + called.height; width: called.width; voice: "detail"; text: sleeve.meta }
+        AlbumWords { id: called; y: Math.round(2 * page.d); width: parent.width; text: sleeve.title; color: sleeve.ink }
+        AlbumWords { y: called.y + called.height; width: called.width; voice: "detail"; text: sleeve.meta }
         Column {
-            x: sleeve.pad
-            width: parent.width - 2 * x
+            width: parent.width
             anchors.bottom: parent.bottom
             anchors.bottomMargin: Math.round(12 * page.d)
             spacing: Math.round(6 * page.d)
@@ -152,7 +150,7 @@ Column {
                 required property int index
                 readonly property int here: clock.cycle * 2 + (TimerService.pomodoroBreak ? 1 : 0)
                 readonly property real fill: stage.index < stage.here ? 1 : stage.index === stage.here ? Number(page.island?.timerProgress ?? 0) : 0
-                readonly property real unit: (clock.width - 2 * clock.pad - (stages.count - 1) * Math.round(4 * page.d)) / (clock.cycles * 4)
+                readonly property real unit: (clock.width - (stages.count - 1) * Math.round(4 * page.d)) / (clock.cycles * 4)
                 width: Math.floor(stage.unit * (stage.index % 2 === 1 ? 1 : 3))
                 height: Math.round(3 * page.d)
                 radius: height / 2
@@ -259,11 +257,11 @@ Column {
         visible: page.count > 0 && (page.island?.hasMedia ?? false)
         width: parent.width
         height: Math.round(60 * page.d)
-        Rectangle { x: Math.round(4 * page.d); width: parent.width - 2 * x; height: 1; color: IrisTone.line }
+        Rectangle { width: parent.width; height: 1; color: IrisTone.line }
         PlayerBase { id: media; player: page.island?.player ?? null }
         TapHandler { onTapped: page.island.page = "media" }
         HoverHandler { cursorShape: Qt.PointingHandCursor }
-        IrisArtwork { id: sleeveArt; x: Math.round(4 * page.d); y: Math.round(10 * page.d); width: Math.round(40 * page.d); height: width; source: MediaArtwork.displaySource; radius: Math.round(6 * page.d) }
+        IrisArtwork { id: sleeveArt; y: Math.round(10 * page.d); width: Math.round(40 * page.d); height: width; source: MediaArtwork.displaySource; radius: Math.round(6 * page.d) }
         Column {
             x: sleeveArt.x + sleeveArt.width + Math.round(10 * page.d)
             width: songKeys.x - x - Math.round(4 * page.d)
@@ -274,10 +272,10 @@ Column {
         Row {
             id: songKeys
             anchors.right: parent.right
-            anchors.rightMargin: Math.round(6 * page.d)
+            anchors.rightMargin: -skip.air
             anchors.verticalCenter: parent.verticalCenter
             AlbumMark { ink: IrisTone.ink; size: Math.round(24 * page.d); glyph: page.island?.playing ? "pause" : "play_arrow"; label: page.island?.playing ? Translation.tr("Pause") : Translation.tr("Play"); onClicked: media.togglePlaying() }
-            AlbumMark { anchors.verticalCenter: parent.verticalCenter; ink: IrisTone.ink; size: Math.round(19 * page.d); glyph: "fast_forward"; label: Translation.tr("Next track"); enabled: media.effectiveCanGoNext; onClicked: media.next() }
+            AlbumMark { id: skip; anchors.verticalCenter: parent.verticalCenter; ink: IrisTone.ink; size: Math.round(19 * page.d); glyph: "fast_forward"; label: Translation.tr("Next track"); enabled: media.effectiveCanGoNext; onClicked: media.next() }
         }
     }
 

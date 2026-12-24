@@ -190,8 +190,10 @@ Item {
             height: keys.height
             visible: page.has("transport")
             Row {
+                x: -lyricsKey.air
                 anchors.verticalCenter: parent.verticalCenter
                 Mark {
+                    id: lyricsKey
                     glyph: "lyrics"
                     size: Math.round(17 * page.d)
                     on: page.wished
@@ -238,6 +240,7 @@ Item {
             }
             Row {
                 anchors.right: parent.right
+                anchors.rightMargin: -lyricsKey.air
                 anchors.verticalCenter: parent.verticalCenter
                 Mark {
                     size: Math.round(17 * page.d)

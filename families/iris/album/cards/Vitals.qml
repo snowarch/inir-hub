@@ -23,14 +23,12 @@ Column {
         readonly property real average: sleeve.history.length > 0 ? sleeve.history.reduce((a, b) => a + b, 0) / sleeve.history.length : 0
         width: parent.width
         height: Math.round(112 * root.d)
-        readonly property real edge: Math.round(4 * root.d)
         Shape {
             id: line
             visible: sleeve.history.length > 2
             anchors.bottom: parent.bottom
             anchors.bottomMargin: Math.round(4 * root.d)
-            x: sleeve.edge
-            width: parent.width - 2 * x
+            width: parent.width
             height: Math.round(48 * root.d)
             preferredRendererType: Shape.CurveRenderer
             // Scaled to the minute's own peak (never under a quarter), so a quiet machine still draws its shape.
@@ -56,13 +54,11 @@ Column {
             }
         }
         Column {
-            x: sleeve.edge
             AlbumWords { voice: "detail"; text: Translation.tr("Processor") }
             IrisNumber { text: Math.round(ResourceUsage.cpuUsage * 100) + "%"; pixelSize: Math.round(30 * root.d); weight: Font.Bold; color: IrisTone.ink }
         }
         Column {
             anchors.right: parent.right
-            anchors.rightMargin: sleeve.edge
             y: Math.round(2 * root.d)
             AlbumWords {
                 anchors.right: parent.right
