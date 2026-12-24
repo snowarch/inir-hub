@@ -10,7 +10,11 @@ LookNihil 1.0 LookNihil.qml
 LookWaffle 1.0 LookWaffle.qml
 NihilFace 1.0 NihilFace.qml
 NiriRule 1.0 NiriRule.qml
+OptionCard 1.0 OptionCard.qml
 OptionPart 1.0 OptionPart.qml
+OptionPick 1.0 OptionPick.qml
+OptionRange 1.0 OptionRange.qml
+OptionSwitch 1.0 OptionSwitch.qml
 Panel 1.0 Panel.qml
 Pick 1.0 Pick.qml
 PlainEdge 1.0 PlainEdge.qml

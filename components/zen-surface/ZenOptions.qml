@@ -3,99 +3,48 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.services
 import qs.modules.common
-import qs.modules.common.widgets
 import "zenSheet.js" as Sheet
 
-// How Zen's window looks on the glass: `look` is Panel's zenLook, and zenSheet.js makes the style sheet of it.
+// How Zen's window looks on the glass, one `page` of it at a time: `look` is Panel's zenLook, and zenSheet.js makes the
+// style sheet of it. An option that only counts once another is on is there from then.
 Column {
     id: root
 
     required property var look
+    // zen, bar or extras
+    required property string page
 
-    spacing: Math.round(22 * FamilyStyle.density)
+    spacing: Math.round(12 * FamilyStyle.density)
 
-    function percent(share: real): string { return Math.round(share * 100) + " %" }
-
-    // A choice of a few, over the width of the pane.
-    component Choice: Pick {
+    component Address: OptionPart {
+        id: address
         required property string key
-        width: parent.width
-        current: root.look[key]
-        onPicked: value => root.look[key] = value
-    }
-    component Range: Item {
-        id: range
-        required property string key
-        required property string name
-        property real from: 0
-        property real to: 1
-        property real step: 0.05
-        property string unit: ""
-        width: parent.width
-        height: Math.max(Math.round(44 * FamilyStyle.density), title.implicitHeight + slide.implicitHeight + Math.round(4 * FamilyStyle.density))
-        Words { id: title; text: range.name; font.pixelSize: FamilyStyle.typeMeta; color: FamilyStyle.textSecondary }
-        ResetButton {
-            x: title.implicitWidth + Math.round(6 * FamilyStyle.density)
-            anchors.verticalCenter: title.verticalCenter
-            holder: root.look
-            keys: [range.key]
-            name: range.name
-        }
-        Words {
-            anchors.right: parent.right
-            text: range.unit.length > 0 ? Math.round(root.look[range.key]) + " " + range.unit : root.percent(root.look[range.key])
-            font.pixelSize: FamilyStyle.typeMeta
-            color: FamilyStyle.textSecondary
-        }
-        Slide {
-            id: slide
-            width: parent.width
-            anchors.bottom: parent.bottom
-            name: range.name
-            from: range.from
-            to: range.to
-            stepSize: range.step
-            value: root.look[range.key]
-            onMoved: value => root.look[range.key] = value
-        }
-    }
-    component Flags: Flow {
-        id: flags
-        // [{ key, label }]
-        required property var items
-        width: parent.width
-        spacing: Math.round(8 * FamilyStyle.density)
-        Repeater {
-            model: flags.items
-            Press {
-                required property var modelData
-                label: modelData.label
-                highlighted: root.look[modelData.key]
-                Accessible.role: Accessible.CheckBox
-                Accessible.checked: highlighted
-                onClicked: root.look[modelData.key] = !root.look[modelData.key]
-            }
-        }
-    }
-    component Address: Entry {
-        required property string key
-        width: parent.width
-        value: root.look[key]
-        placeholder: Translation.tr("A file's path or a web address")
-        accepts: text => text.length === 0 || Sheet.address(text).length > 0
-        onEdited: text => { if (text.length === 0) root.look[key] = "" }
-        onCommitted: text => root.look[key] = text.trim()
-    }
-
-    OptionPart {
-        width: parent.width
-        label: Translation.tr("Zen's window")
         holder: root.look
-        keys: ["colour", "veil", "sidebar", "glance", "shadow", "dim"]
-        detail: Translation.tr("A thin colour over the glass. At 0 Zen is as clear as the bar; more makes it denser. Empty is a neutral tone.")
-        Column {
+        keys: [address.key]
+        Entry {
             width: parent.width
-            spacing: Math.round(10 * FamilyStyle.density)
+            value: root.look[address.key]
+            placeholder: Translation.tr("A file's path or a web address")
+            accepts: text => text.length === 0 || Sheet.address(text).length > 0
+            onEdited: text => { if (text.length === 0) root.look[address.key] = "" }
+            onCommitted: text => root.look[address.key] = text.trim()
+        }
+    }
+
+    OptionCard {
+        visible: root.page === "zen"
+        OptionRange {
+            holder: root.look
+            key: "veil"
+            label: Translation.tr("Colour over the glass")
+            detail: Translation.tr("At 0 Zen is as clear as the bar.")
+        }
+        OptionPart {
+            visible: root.look.veil > 0
+            label: Translation.tr("Which colour")
+            detail: Translation.tr("Empty is a neutral tone.")
+            holder: root.look
+            keys: ["colour"]
             Entry {
                 width: parent.width
                 value: root.look.colour
@@ -104,26 +53,12 @@ Column {
                 onEdited: text => { if (text.length === 0) root.look.colour = "" }
                 onCommitted: text => root.look.colour = text.trim().toUpperCase()
             }
-            Range { key: "veil"; name: Translation.tr("How dense") }
-            Flags {
-                items: [
-                    { key: "sidebar", label: Translation.tr("Clear bookmarks and history") },
-                    { key: "glance", label: Translation.tr("Clear Glance") },
-                    { key: "shadow", label: Translation.tr("Shadow around the page") },
-                    { key: "dim", label: Translation.tr("Grey when not in use") }
-                ]
-            }
         }
-    }
-    OptionPart {
-        width: parent.width
-        label: Translation.tr("Under the page")
-        holder: root.look
-        keys: ["page"]
-        detail: Translation.tr("Zen puts a pale mist under pages that have no background. See-through takes it away, darker turns it round.")
-        Choice {
+        OptionPick {
+            holder: root.look
             key: "page"
-            accessibleName: Translation.tr("Under the page")
+            label: Translation.tr("Under the page")
+            detail: Translation.tr("What shows under a page that has no background of its own.")
             options: [
                 { value: "clear", label: Translation.tr("See-through") },
                 { value: "flip", label: Translation.tr("Darker") },
@@ -131,128 +66,100 @@ Column {
             ]
         }
     }
-    OptionPart {
-        width: parent.width
-        label: Translation.tr("Search and address bar")
-        holder: root.look
-        keys: ["bar", "barVeil", "barFade", "barFadeBy", "address"]
-        detail: Translation.tr("The bar that opens over the page. On glass, the page is blurred right behind the bar and stays as it is around it.")
-        Column {
-            width: parent.width
-            spacing: Math.round(10 * FamilyStyle.density)
-            Flags {
-                items: [
-                    { key: "bar", label: Translation.tr("On glass") },
-                    { key: "barFade", label: Translation.tr("The page fades") },
-                    { key: "address", label: Translation.tr("The page grows") }
-                ]
-            }
-            Range { visible: root.look.bar; key: "barVeil"; name: Translation.tr("How dense") }
-            Range { visible: root.look.barFade; key: "barFadeBy"; name: Translation.tr("How much the page fades"); from: 0.05 }
-        }
+    OptionCard {
+        visible: root.page === "zen"
+        OptionSwitch { holder: root.look; key: "sidebar"; label: Translation.tr("Clear bookmarks and history") }
+        OptionSwitch { holder: root.look; key: "glance"; label: Translation.tr("Clear Glance"); detail: Translation.tr("The small window a link opens in.") }
+        OptionSwitch { holder: root.look; key: "shadow"; label: Translation.tr("Shadow around the page") }
+        OptionSwitch { holder: root.look; key: "dim"; label: Translation.tr("Grey when not in use") }
     }
-    OptionPart {
-        width: parent.width
-        label: Translation.tr("Picture behind Zen")
-        holder: root.look
-        keys: ["pictureWhen", "picture", "pictureOpacity", "pictureBlur"]
-        detail: Translation.tr("It covers the glass.")
-        Column {
-            width: parent.width
-            spacing: Math.round(10 * FamilyStyle.density)
-            Choice {
-                key: "pictureWhen"
-                accessibleName: Translation.tr("Picture behind Zen")
-                options: [
-                    { value: "off", label: Translation.tr("Off") },
-                    { value: "full", label: Translation.tr("In full screen") },
-                    { value: "always", label: Translation.tr("Always") }
-                ]
-            }
-            Column {
-                width: parent.width
-                visible: root.look.pictureWhen !== "off"
-                spacing: Math.round(10 * FamilyStyle.density)
-                Address { key: "picture" }
-                Range { key: "pictureOpacity"; name: Translation.tr("Opacity") }
-                Range { key: "pictureBlur"; name: Translation.tr("Blur"); to: 60; step: 1; unit: "px" }
-            }
+
+    OptionCard {
+        visible: root.page === "bar"
+        OptionSwitch {
+            holder: root.look
+            key: "bar"
+            label: Translation.tr("On glass")
+            detail: Translation.tr("The page is blurred right behind the bar.")
         }
+        OptionRange { visible: root.look.bar; holder: root.look; key: "barVeil"; label: Translation.tr("How dense") }
     }
-    OptionPart {
-        width: parent.width
-        label: Translation.tr("Logo on an empty tab")
-        holder: root.look
-        keys: ["logoStyle", "logo", "logoSize", "logoOpacity"]
-        Column {
-            width: parent.width
-            spacing: Math.round(10 * FamilyStyle.density)
-            Choice {
-                key: "logoStyle"
-                accessibleName: Translation.tr("Logo on an empty tab")
-                options: [
-                    { value: "off", label: Translation.tr("Off") },
-                    { value: "plain", label: Translation.tr("As it is") },
-                    { value: "grey", label: Translation.tr("Grey") },
-                    { value: "turned", label: Translation.tr("Grey, by scheme") }
-                ]
-            }
-            Column {
-                width: parent.width
-                visible: root.look.logoStyle !== "off"
-                spacing: Math.round(10 * FamilyStyle.density)
-                Address { key: "logo" }
-                Range { key: "logoSize"; name: Translation.tr("Size"); from: 20; to: 600; step: 10; unit: "px" }
-                Range { key: "logoOpacity"; name: Translation.tr("Opacity") }
-            }
+    OptionCard {
+        visible: root.page === "bar"
+        OptionSwitch {
+            holder: root.look
+            key: "barFade"
+            label: Translation.tr("The page fades")
+            detail: Translation.tr("While the bar is open.")
         }
+        OptionRange { visible: root.look.barFade; holder: root.look; key: "barFadeBy"; label: Translation.tr("How much the page fades"); from: 0.05 }
     }
-    OptionPart {
-        width: parent.width
-        label: Translation.tr("Compact sidebar")
-        holder: root.look
-        keys: ["compact", "compactWidth"]
-        detail: Translation.tr("In Zen's compact mode the sidebar comes over the page. Clear, it can push the page aside or cut it off there.")
-        Column {
-            width: parent.width
-            spacing: Math.round(10 * FamilyStyle.density)
-            Choice {
-                key: "compact"
-                accessibleName: Translation.tr("Compact sidebar")
-                options: [
-                    { value: "zen", label: Translation.tr("As in Zen") },
-                    { value: "push", label: Translation.tr("Push") },
-                    { value: "mask", label: Translation.tr("Cut") }
-                ]
-            }
-            Range { visible: root.look.compact !== "zen"; key: "compactWidth"; name: Translation.tr("Width"); from: 80; to: 400; step: 5; unit: "px" }
+
+    OptionCard {
+        visible: root.page === "extras"
+        OptionPick {
+            holder: root.look
+            key: "pictureWhen"
+            label: Translation.tr("Picture behind Zen")
+            detail: Translation.tr("It covers the glass.")
+            options: [
+                { value: "off", label: Translation.tr("Off") },
+                { value: "full", label: Translation.tr("In full screen") },
+                { value: "always", label: Translation.tr("Always") }
+            ]
         }
+        Address { visible: root.look.pictureWhen !== "off"; key: "picture"; label: Translation.tr("Picture") }
+        OptionRange { visible: root.look.pictureWhen !== "off"; holder: root.look; key: "pictureOpacity"; label: Translation.tr("Opacity") }
+        OptionRange { visible: root.look.pictureWhen !== "off"; holder: root.look; key: "pictureBlur"; label: Translation.tr("Blur"); to: 60; step: 1; unit: "px" }
     }
-    OptionPart {
-        width: parent.width
-        label: Translation.tr("Movement in Zen")
-        holder: root.look
-        keys: ["tabs", "swipe", "pace"]
-        Column {
-            width: parent.width
-            spacing: Math.round(10 * FamilyStyle.density)
-            Flags {
-                items: [
-                    { key: "tabs", label: Translation.tr("Changing tabs") },
-                    { key: "swipe", label: Translation.tr("Swiping back and forward") }
-                ]
-            }
-            Choice {
-                visible: root.look.tabs || root.look.address || root.look.swipe
-                key: "pace"
-                accessibleName: Translation.tr("Pace")
-                options: [
-                    { value: "quick", label: Translation.tr("Quick") },
-                    { value: "smooth", label: Translation.tr("Smooth") },
-                    { value: "slow", label: Translation.tr("Slow") },
-                    { value: "spring", label: Translation.tr("Springy") }
-                ]
-            }
+    OptionCard {
+        visible: root.page === "extras"
+        OptionPick {
+            holder: root.look
+            key: "logoStyle"
+            label: Translation.tr("Logo on an empty tab")
+            options: [
+                { value: "off", label: Translation.tr("Off") },
+                { value: "plain", label: Translation.tr("As it is") },
+                { value: "grey", label: Translation.tr("Grey") },
+                { value: "turned", label: Translation.tr("By scheme") }
+            ]
+        }
+        Address { visible: root.look.logoStyle !== "off"; key: "logo"; label: Translation.tr("Logo") }
+        OptionRange { visible: root.look.logoStyle !== "off"; holder: root.look; key: "logoSize"; label: Translation.tr("Size"); from: 20; to: 600; step: 10; unit: "px" }
+        OptionRange { visible: root.look.logoStyle !== "off"; holder: root.look; key: "logoOpacity"; label: Translation.tr("Opacity") }
+    }
+    OptionCard {
+        visible: root.page === "extras"
+        OptionPick {
+            holder: root.look
+            key: "compact"
+            label: Translation.tr("Compact sidebar")
+            detail: Translation.tr("What it does to the page when it comes over it.")
+            options: [
+                { value: "zen", label: Translation.tr("As in Zen") },
+                { value: "push", label: Translation.tr("Push") },
+                { value: "mask", label: Translation.tr("Cut") }
+            ]
+        }
+        OptionRange { visible: root.look.compact !== "zen"; holder: root.look; key: "compactWidth"; label: Translation.tr("Width"); from: 80; to: 400; step: 5; unit: "px" }
+    }
+    OptionCard {
+        visible: root.page === "extras"
+        OptionSwitch { holder: root.look; key: "tabs"; label: Translation.tr("Movement when tabs change") }
+        OptionSwitch { holder: root.look; key: "swipe"; label: Translation.tr("Movement when going back and forward") }
+        OptionSwitch { holder: root.look; key: "address"; label: Translation.tr("The page grows when the address bar opens") }
+        OptionPick {
+            visible: root.look.tabs || root.look.address || root.look.swipe
+            holder: root.look
+            key: "pace"
+            label: Translation.tr("Pace")
+            options: [
+                { value: "quick", label: Translation.tr("Quick") },
+                { value: "smooth", label: Translation.tr("Smooth") },
+                { value: "slow", label: Translation.tr("Slow") },
+                { value: "spring", label: Translation.tr("Springy") }
+            ]
         }
     }
 }

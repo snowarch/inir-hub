@@ -18,19 +18,23 @@ component does not know, has Material's kind of glass in its own colours.
 
 ## Open it
 
-- App launcher: **Zen Surface** opens its options, in a window of its own: put it beside Zen while you try things. The glass itself is there as soon as Zen has a window.
+- App launcher: **Zen Surface** opens its options, in a small window that floats: put it beside Zen while you try things. The glass itself is there as soon as Zen has a window.
 - Niri keybind: `Mod+Shift+G { spawn "inir" "zen-surface" "flip"; }` turns the glass on and off.
 
 ## Options
 
+Four pages: **Glass**, **Zen's window**, **Address bar** and **Extras**. The last two are there while Zen is see-through, and an
+option that only counts once another is on shows up then.
+
+### Glass
+
 | Option | What it does |
 |---|---|
-| The switch at the top | Turns the glass on or off. Off, nothing is drawn |
+| Glass behind Zen | Turns the glass on or off. Off, nothing is drawn |
 | Material | As the bar, or another for these windows alone: [what the family offers](#in-each-panel-family). Kept for each family by itself |
-| See-through Zen | Clears Zen's own window, so the glass shows, without a Zen mod. Off to begin with. **How Zen looks** opens [its own options](#how-zen-looks) |
-| Over other windows | The same glass as anywhere, or Niri's blur of the windows behind |
+| How dense | At 100 the glass is as dense as the bar's, but for liquid, whose lens holds back the light by itself and needs about half. Less shows more of the wallpaper |
 | Wallpaper colour | At 0 the glass is as neutral as the bar's. Higher lets the wallpaper's colour in |
-| Tint | At 100 the glass is as dense as the bar's, but for liquid, whose lens holds back the light by itself and needs about half. |
+| Only the wallpaper shows through | On, the glass over other windows is the same as anywhere. Off, Niri blurs the windows under a floating Zen |
 
 A setting that is not at its default has an arrow beside its name that takes it back there. **Everything back to the
 defaults**, at the bottom, does it for all of them, and **Back to my settings** then brings yours back, whenever you like:
@@ -38,7 +42,7 @@ they are kept in the options file. The two switches, for the glass and for Zen, 
 
 ## What Zen needs
 
-Turn on **See-through Zen** in the options and start Zen again. No Zen mod is needed: what Transparent Zen does is among
+Turn on **See-through Zen** under **Zen's window** and start Zen again. No Zen mod is needed: what Transparent Zen does is among
 [the options](#how-zen-looks), and its settings are taken over the first time. Pages keep a background of their own: the Zen
 Internet extension clears those, site by site.
 
@@ -51,20 +55,33 @@ it has one. The options say so when they find the general one on.
 ### How Zen looks
 
 Zen paints its window over the glass, and a pale mist under every page that has no background. The switch clears both. The
-rest is yours to choose, under **How Zen looks**. Zen reads all of it when it starts: the options say so for as long as Zen
+rest is yours to choose. Zen reads all of it when it starts: the options say so for as long as Zen
 is open with the old look.
+
+**Zen's window**
 
 | Option | What it does |
 |---|---|
-| Zen's window | The thin colour over the glass and how dense it is. At 0, as it begins, Zen is as clear as the bar. Without a colour it is a neutral tone, light or dark |
+| Colour over the glass | A thin colour and how dense it is. At 0, as it begins, Zen is as clear as the bar. Above that you choose which; empty is a neutral tone, light or dark |
+| Under the page | See-through, darker, or Zen's mist as it was |
 | Clear bookmarks and history · Clear Glance | The glass shows through Zen's side panel and through a page opened in Glance |
 | Shadow around the page · Grey when not in use | Zen's own shadow and greying, both off to begin with |
-| Under the page | See-through, darker, or Zen's mist as it was |
-| Search and address bar | The bar that opens over the page. **On glass** the page is blurred right behind the bar, as strongly as behind the shell's own blurred glass and with less light, and stays as it is everywhere else. **The page fades** makes the whole page step back, as far as you set; off to begin with. Where Zen opens the bar at the top instead of over the page, it is frosted. **The page grows** adds a slight zoom. Without **On glass** it is Zen's own nearly solid bar |
+
+**Address bar**, the one that opens over the page
+
+| Option | What it does |
+|---|---|
+| On glass | The page is blurred right behind the bar, as strongly as behind the shell's own blurred glass and with less light, and stays as it is everywhere else. Where Zen opens the bar at the top instead of over the page, it is frosted. Off, it is Zen's own nearly solid bar |
+| The page fades | The whole page steps back while the bar is open, as far as you set. Off to begin with |
+
+**Extras**, all off to begin with
+
+| Option | What it does |
+|---|---|
 | Picture behind Zen | A picture in place of the glass, always or in full screen only, with its opacity and blur |
 | Logo on an empty tab | A picture in the middle of an empty tab: as it is, grey, or grey and turned round in a light scheme |
 | Compact sidebar | In Zen's compact mode: over the page as in Zen, or see-through, and the page pushed aside or cut off there |
-| Movement in Zen | Tabs that fade and grow in, a page that follows a swipe back or forward, and their pace. None to begin with |
+| Movement | Tabs that fade and grow in, a page that follows a swipe back or forward, one that grows a little while the address bar is open, and their pace |
 
 A picture is a file on your disk or a web address. Zen fetches a web address itself, each time it needs it.
 
@@ -98,15 +115,15 @@ Surface writes the rules for it; Niri takes them in once you add this line to `~
 include optional=true "~/.local/share/inir/plugins/zen-surface/niri.kdl"
 ```
 
-Then **Over other windows** offers two ways:
+Then **Only the wallpaper shows through** offers two ways:
 
-- **The same glass**, to begin with. The panes lie on Niri's background layer, just over the wallpaper, and Niri shows that
+- **On**, to begin with: the same glass as anywhere. The panes lie on Niri's background layer, just over the wallpaper, and Niri shows that
   layer through whatever is between (`background-effect { xray true; }`). Fluted keeps its ribs and liquid its lens, over
   any window. The windows behind are not seen at all: the glass has the wallpaper in it.
-- **Blur the windows**. The windows behind are seen, blurred by Niri. Each material keeps what Niri can draw of it, its
+- **Off**. The windows behind are seen, blurred by Niri. Each material keeps what Niri can draw of it, its
   colours, grain and edge, not its ribs or lens. Niri calls this blur experimental, and it costs more than the glass does.
 
-While you drag, both use Niri's blur, in the material's colours: with the same glass it is the wallpaper's, otherwise that
+While you drag, both use Niri's blur, in the material's colours: with the first it is the wallpaper's, otherwise that
 of the windows you pass. The glass itself is back when you let go.
 
 Niri loads its config again each time a drag begins or ends, and with the second way each time a window comes to lie over
