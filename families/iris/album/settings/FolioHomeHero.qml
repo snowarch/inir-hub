@@ -223,7 +223,7 @@ Item {
                         text: "light_mode"
                         iconSize: PrismTheme.dp(16)
                         filled: true
-                        color: IrisTone.spark
+                        color: IrisTone.ink2
                     }
                 }
                 PrismSlider {

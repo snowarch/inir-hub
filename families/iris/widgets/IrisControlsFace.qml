@@ -30,6 +30,11 @@ IrisWidgetFace {
         const at = root.kept.indexOf(key)
         return at >= 0 && at < (root.large ? 8 : 4)
     }
+    // A level wears the accent in iRiS, as the discs that are on do; in Album it is a neutral step, as the Control
+    // Center's. Nothing keeps its ink.
+    readonly property bool quietLevel: IrisDesign.album && !root.nothing
+    readonly property color levelFill: root.nothing ? root.ink : root.quietLevel ? Qt.alpha(root.ink, 0.28) : root.accent // iris-literal: a level's step over its track
+    readonly property color levelInk: root.nothing ? root.knockout : root.quietLevel ? root.ink : root.onFill(root.accent)
     readonly property bool sliders: Boolean(root.widget.familyOption("sliders", true))
 
     component Toggle: Item {
@@ -224,9 +229,8 @@ IrisWidgetFace {
             muted: Audio.sink?.audio?.muted ?? false
             icon: muted ? "volume_off" : (Audio.value ?? 0) < 0.34 ? "volume_mute" : (Audio.value ?? 0) < 0.67 ? "volume_down" : "volume_up"
             value: Math.min(1, Audio.value ?? 0)
-            // the level wears the widget's accent, as the discs that are on do; Nothing keeps its ink
-            fillColor: root.nothing ? root.ink : root.accent
-            inkOnFill: root.nothing ? root.knockout : root.onFill(root.accent)
+            fillColor: root.levelFill
+            inkOnFill: root.levelInk
             Accessible.name: Translation.tr("Volume")
             onMoved: next => Audio.setSinkVolume(next)
             onIconClicked: Audio.toggleMute()
@@ -237,8 +241,8 @@ IrisWidgetFace {
             Layout.preferredHeight: root.dp(34)
             icon: "light_mode"
             value: root.monitor?.brightness ?? 0
-            fillColor: root.nothing ? root.ink : root.accent
-            inkOnFill: root.nothing ? root.knockout : root.onFill(root.accent)
+            fillColor: root.levelFill
+            inkOnFill: root.levelInk
             Accessible.name: Translation.tr("Brightness")
             onMoved: next => root.monitor?.setBrightness(next)
         }
