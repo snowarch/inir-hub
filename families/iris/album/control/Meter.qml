@@ -15,7 +15,7 @@ Item {
     readonly property real d: IrisStyle.density
     readonly property real corner: root.host?.corner ?? height / 2
     // Neutral whatever its host asks: a level at full is the largest plate of its panel, and colour there outshouts what is on.
-    readonly property color fill: IrisTone.light ? IrisTone.thumb : Qt.tint(IrisTone.key, Qt.alpha(IrisTone.ink, root.muted ? 0.16 : 0.34)) // iris-literal: a level's step over its well
+    readonly property color fill: Qt.tint(IrisTone.key, Qt.alpha(IrisTone.ink, root.muted ? 0.16 : 0.34)) // iris-literal: a level's step over its well
     readonly property real span: root.upright ? root.height : root.width
     readonly property real pocket: root.host?.pocket ?? Math.min(root.width, root.height)
 
