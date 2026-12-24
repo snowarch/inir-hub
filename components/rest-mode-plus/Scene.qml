@@ -18,6 +18,9 @@ Item {
     property real calm: 0          // 1: no music, the clock alone and bigger
     property real darker: 0        // 0 to 1: under the lyrics
     property bool listening: false
+    property bool rounded: true    // round digits
+    property real songShown: 0     // the cover and the lyrics have a clock of their own, small over the cover
+    property point songClock: Qt.point(0, 0) // its middle
     readonly property bool ready: wallpaper.ready
 
     readonly property string output: WallpaperListener.getMonitorName(root.screen)
@@ -78,7 +81,7 @@ Item {
 
     // ── What is cut out ──
     Item {
-        id: lens
+        id: lens // its clocks go by opacity alone: `visible` turned on later is not drawn in a hidden layer
         anchors.fill: parent
         visible: false
         layer.enabled: true
@@ -101,6 +104,7 @@ Item {
             id: time
             text: DateTime.time
             color: root.mask
+            opacity: root.rounded ? 0 : 1 - root.songShown
             font.family: FamilyStyle.fontNumbers
             font.weight: FamilyStyle.weight(Font.Bold)
             readonly property int size: Math.round((210 + 90 * root.calm) * root.d) // set at its size: scaled down its edges break
@@ -113,6 +117,28 @@ Item {
             x: Math.round((root.width - width) / 2 + root.drift.x * root.calm)
             y: Math.round(root.height * root.clockCentre - middle + root.drift.y * root.calm)
             TextMetrics { id: ink; font: time.font; text: "0" }
+        }
+        // As on a phone's lock screen: round digits, without music bigger and the date over them
+        RoundTime {
+            id: round
+            color: root.mask
+            opacity: root.rounded ? 1 - root.songShown : 0
+            size: Math.round((215 + 115 * root.calm) * root.d)
+            readonly property real digit: roundInk.tightBoundingRect.height
+            readonly property real middle: baselineOffset + roundInk.tightBoundingRect.y + round.digit / 2
+            x: Math.round((root.width - width) / 2 + root.drift.x * root.calm)
+            y: Math.round(root.height * root.clockCentre - round.middle + root.drift.y * root.calm)
+            TextMetrics { id: roundInk; font: round.font; text: "0" }
+        }
+        RoundTime {
+            id: little
+            color: root.mask
+            opacity: root.songShown
+            size: Math.round(82 * root.d)
+            air: 0.06 // small digits need more
+            x: Math.round(root.songClock.x - width / 2)
+            y: Math.round(root.songClock.y - baselineOffset - littleInk.tightBoundingRect.y - littleInk.tightBoundingRect.height / 2)
+            TextMetrics { id: littleInk; font: little.font; text: "0" }
         }
     }
 
@@ -157,7 +183,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             color: FamilyStyle.inkOnLight
-            opacity: 0.34 + 0.12 * root.darker
+            opacity: 0.34 + 0.3 * root.darker
         }
         // A soft shadow lifts the cut-outs off the blur
         ShaderEffectSource {
@@ -194,17 +220,19 @@ Item {
         maskSpreadAtMin: 1
     }
     // A pale wash, so the cut-outs read on a dark picture too
-    ShaderEffectSource { id: wash; anchors.fill: parent; sourceItem: lens; opacity: 0.14 }
+    ShaderEffectSource { id: wash; anchors.fill: parent; sourceItem: lens; opacity: 0.14 + 0.12 * Math.max(root.songShown, root.rounded ? root.calm : 0) }
 
     Text {
+        id: day
         text: DateTime.date
         color: FamilyStyle.onMedia
         opacity: 0.85 * Math.max(0, root.calm * 2 - 1)
         visible: opacity > 0
         font.family: FamilyStyle.fontMain
-        font.pixelSize: Math.round(30 * root.d)
+        font.pixelSize: Math.round((root.rounded ? 38 : 30) * root.d)
         font.weight: FamilyStyle.weight(Font.DemiBold)
         x: Math.round((root.width - width) / 2 + root.drift.x)
-        y: Math.round(root.height * root.clockCentre + ink.tightBoundingRect.height / 2 + 44 * root.d + root.drift.y)
+        y: root.rounded ? Math.round(round.y + round.middle - round.digit / 2 - 40 * root.d - height)
+            : Math.round(root.height * root.clockCentre + ink.tightBoundingRect.height / 2 + 44 * root.d + root.drift.y)
     }
 }

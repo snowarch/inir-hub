@@ -14,6 +14,8 @@ CardSurface {
     property var player: null
     property var clock: null // SlowedClock: where a slowed copy of a song really is
     property bool lyrics: false // lyrics in the middle instead of the bars
+    property bool needed: false // someone else shows the song: keep its time while the card is hidden
+    property bool grabbed: false // moved through from the big bar beside the lyrics
     signal swapPressed()
 
     readonly property string title: MprisController.titleOf(card.player) ?? ""
@@ -25,14 +27,14 @@ CardSurface {
     function read(): void {
         card.position = (card.clock?.own ?? false) && card.clock.player === card.player ? card.clock.at(Date.now())
             : MprisController.positionOf(card.player)
-        if (card.wanted >= 0 && !seek.pressed && Math.abs(card.position - card.wanted) < 2) card.wanted = -1
+        if (card.wanted >= 0 && !seek.pressed && !card.grabbed && Math.abs(card.position - card.wanted) < 2) card.wanted = -1
     }
     function clockText(s: real): string {
         const t = Math.max(0, Math.round(s)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60
         return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(t % 60).padStart(2, "0")
     }
     onPlayerChanged: card.read()
-    Timer { interval: 250; repeat: true; triggeredOnStart: true; running: card.visible; onTriggered: card.read() }
+    Timer { interval: 250; repeat: true; triggeredOnStart: true; running: card.visible || card.needed; onTriggered: card.read() }
 
     // ── Moving through the song ──
     readonly property bool seekable: card.length > 0 && (card.player?.canSeek ?? false)
@@ -45,7 +47,7 @@ CardSurface {
         MprisController.seek(card.player, card.wanted)
         catchUp.restart()
     }
-    Timer { id: catchUp; interval: 1500; onTriggered: if (!seek.pressed) card.wanted = -1 }
+    Timer { id: catchUp; interval: 1500; onTriggered: if (!seek.pressed && !card.grabbed) card.wanted = -1 }
 
     height: Math.round(112 * card.d)
 
