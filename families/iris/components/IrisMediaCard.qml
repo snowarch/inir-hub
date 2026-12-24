@@ -365,7 +365,7 @@ Item {
         // On the plate each takes its concentric radius, bare a full round; the ends stand bare until hovered.
         buttonRadius: transport.framed ? transport.controlRadius : height / 2
         buttonRadiusPressed: buttonRadius
-        colBackground: side ? "transparent" : lead ? disc : ColorUtils.applyAlpha(disc, disc.a * 0.6)
+        colBackground: side || (!lead && IrisDesign.albumAt(root)) ? "transparent" : lead ? disc : ColorUtils.applyAlpha(disc, disc.a * 0.6)
         iconSize: Math.round((lead ? 27 : side ? 19 : 22) * IrisStyle.density)
         foreground: side ? (on ? root.tint : root.inkSecondary) : root.ink
     }

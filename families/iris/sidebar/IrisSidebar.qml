@@ -21,6 +21,8 @@ PanelWindow {
     id: root
     required property string side
     readonly property bool left: root.side === "left"
+    readonly property string irisPlace: "sidebar"
+    readonly property bool flat: IrisDesign.wears("cards")
     readonly property var options: Config.options?.iris?.sidebars?.[root.side] ?? ({})
     readonly property bool open: root.left ? GlobalStates.sidebarLeftOpen : GlobalStates.sidebarRightOpen
     readonly property bool pinned: root.options.pinned ?? false
@@ -226,6 +228,22 @@ PanelWindow {
         HoverHandler { id: frameHover; onHoveredChanged: if (hovered) root.engaged = true }
         PointHandler { onActiveChanged: if (active && root.peek) IrisState.sidebarPeek = "" }
 
+        // Album: the panel opens on the picture, out of focus, and thins into its own body.
+        Loader {
+            width: parent.width
+            height: Math.min(parent.height, Math.round(220 * root.d))
+            active: root.flat && (root.open || frame.progress > 0)
+            sourceComponent: IrisMelt {
+                art: IrisTone.wallpaper
+                open: true
+                grain: 0.25
+                from: 0
+                to: 1
+                least: Math.round(40 * root.d)
+                wash: IrisTone.light ? 0.7 : 0.64 // iris-literal: the page over its picture
+            }
+        }
+
         ColumnLayout {
             id: panelLayout
             // The cards inside stay concentric with the panel (DI29): a concentric margin, and each card rounds by what it
@@ -244,7 +262,7 @@ PanelWindow {
                     visible: !root.left && !root.editing
                     text: String(DateTime.clock.date.getDate())
                     // Today's head is the day as a figure, in the accent the person chose for the clock.
-                    color: IrisStyle.clockAccent
+                    color: root.flat ? IrisStyle.text : IrisStyle.clockAccent
                     font.family: IrisStyle.fontDot
                     font.pixelSize: IrisStyle.typeDisplay
                     font.weight: IrisStyle.figureWeight
@@ -349,14 +367,14 @@ PanelWindow {
                     width: scroll.width
                     onImplicitHeightChanged: if (!root.contentSettled) settle.restart()
                     Component.onCompleted: settle.restart()
-                    spacing: 14 * root.d
+                    spacing: root.flat ? 0 : 14 * root.d
                     Loader {
                         Layout.fillWidth: true
                         active: root.editing
                         visible: active
                         sourceComponent: ColumnLayout {
                             spacing: 16 * root.d
-                            IrisSidebarEditor { Layout.fillWidth: true; side: root.side; plate: IrisStyle.fillQuiet; radius: panelLayout.cardRadius }
+                            IrisSidebarEditor { Layout.fillWidth: true; side: root.side; inset: root.flat ? 0 : Math.round(14 * root.d); plate: root.flat ? "transparent" : IrisStyle.fillQuiet; radius: panelLayout.cardRadius }
                             IrisButton {
                                 id: layoutButton
                                 Layout.fillWidth: true

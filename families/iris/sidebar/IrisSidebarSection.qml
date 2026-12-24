@@ -71,6 +71,7 @@ Loader {
         property alias summary: summaryColumn.data
         property alias actions: actionRow.data
         readonly property real pad: root.pad
+        readonly property real side: root.flat && !root.bare ? 0 : root.pad
         readonly property real gap: Math.round(10 * root.d)
         readonly property real innerHeight: section.open ? body.implicitHeight : summaryColumn.implicitHeight
         property real shownHeight: header.height + section.pad * 2 + (section.innerHeight > 0 ? section.gap + section.innerHeight : 0)
@@ -85,13 +86,13 @@ Loader {
         radius: root.bare ? 0 : root.plateRadius
         color: root.bare || root.flat ? "transparent" : IrisStyle.surfaceHigh
         clip: true
-        Rectangle { visible: root.flat && !root.bare; x: section.pad; width: parent.width - 2 * x; height: 1; color: IrisStyle.hairline }
+        Rectangle { visible: root.flat && !root.bare; width: parent.width; height: 1; color: IrisStyle.hairline }
 
         MouseArea {
             id: header
-            x: section.pad
+            x: section.side
             y: section.pad
-            width: section.width - section.pad * 2
+            width: section.width - section.side * 2
             height: Math.round(26 * root.d)
             enabled: section.expandable && !root.bare
             cursorShape: section.expandable && !root.bare ? Qt.PointingHandCursor : Qt.ArrowCursor
@@ -170,9 +171,9 @@ Loader {
         }
         ColumnLayout {
             id: summaryColumn
-            x: section.pad
+            x: section.side
             y: header.y + header.height + section.gap
-            width: section.width - section.pad * 2
+            width: section.width - section.side * 2
             spacing: 6 * root.d
             opacity: section.open ? 0 : 1
             visible: opacity > 0
@@ -180,9 +181,9 @@ Loader {
         }
         ColumnLayout {
             id: body
-            x: section.pad
+            x: section.side
             y: header.y + header.height + section.gap
-            width: section.width - section.pad * 2
+            width: section.width - section.side * 2
             spacing: 10 * root.d
             opacity: section.open ? 1 : 0
             visible: opacity > 0
@@ -354,6 +355,23 @@ Loader {
         }
     }
 
+    // A level as Album writes it: a thin line filling under its figure.
+    component LevelLine: Rectangle {
+        id: levelLine
+        property real level: 0
+        property color ink: IrisStyle.text
+        implicitHeight: Math.round(2 * root.d)
+        radius: height / 2
+        color: IrisStyle.hairline
+        Rectangle {
+            width: Math.round(parent.width * Math.max(0, Math.min(1, levelLine.level)))
+            height: parent.height
+            radius: height / 2
+            color: levelLine.ink
+            Behavior on width { enabled: root.contentActive; NumberAnimation { duration: IrisStyle.morphDuration; easing.type: Easing.OutCubic } }
+        }
+    }
+
     component GaugeRing: Shape {
         id: gaugeRing
         property real progress: 0
@@ -382,7 +400,7 @@ Loader {
             id: mediaHost
             property bool animate: false
             Component.onCompleted: Qt.callLater(() => mediaHost.animate = true)
-            implicitHeight: mediaCard.implicitHeight
+            implicitHeight: mediaCard.implicitHeight + (root.flat ? Math.round(16 * root.d) : 0)
             Behavior on implicitHeight {
                 enabled: mediaHost.animate
                 NumberAnimation { id: mediaMorph; duration: IrisStyle.morphDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.morphCurve }
@@ -394,7 +412,9 @@ Loader {
                 width: parent.width
                 plateRadius: root.plateRadius
                 active: root.contentActive
-                showBackground: true
+                showBackground: !root.flat
+                contentPadding: root.flat ? 0 : Math.round(14 * root.d)
+                bleed: root.flat ? 0 : contentPadding
                 compact: !root.expanded
             }
             MouseArea {
@@ -415,7 +435,7 @@ Loader {
                 anchors.right: parent.right
                 // The glyph sits on the card's own 14·d padding, level with the artwork's top edge, not in a tighter
                 // corner of its own.
-                anchors.margins: Math.round(14 * root.d - (compactToggle.height - compactToggle.iconSize) / 2)
+                anchors.margins: Math.round(mediaCard.contentPadding - (compactToggle.height - compactToggle.iconSize) / 2)
                 materialIcon: "unfold_less"
                 iconSize: Math.round(16 * root.d)
                 Accessible.name: root.expanded ? Translation.tr("Compact player") : Translation.tr("Full player")
@@ -492,6 +512,7 @@ Loader {
                     Layout.fillWidth: true
                     spacing: 8 * root.d
                     IrisIconButton {
+                        Layout.leftMargin: root.flat ? -Math.round((width - iconSize) / 2) : 0
                         materialIcon: taskRow.modelData.task.done ? "check_circle" : "radio_button_unchecked"
                         selected: taskRow.modelData.task.done
                         Accessible.name: taskRow.modelData.task.content
@@ -531,6 +552,7 @@ Loader {
                 function onCurrentTabChanged(): void { notes.loadTab() }
                 function onTabsChanged(): void { if (noteEditor.text !== Notepad.text) notes.loadTab() }
             }
+            readonly property real inset: root.flat ? 0 : 12 * root.d
             title: Translation.tr("Notes")
             glyph: "sticky_note_2"
             tint: IrisStyle.identity.yellow
@@ -586,8 +608,8 @@ Loader {
                 Layout.fillWidth: true
                 implicitHeight: noteSheet.implicitHeight
                 radius: IrisStyle.radiusRow
-                color: IrisStyle.field
-                border.width: noteTitle.activeFocus || noteEditor.activeFocus ? 1 : 0
+                color: root.flat ? "transparent" : IrisStyle.field
+                border.width: !root.flat && (noteTitle.activeFocus || noteEditor.activeFocus) ? 1 : 0
                 border.color: IrisStyle.hairlineStrong
                 ColumnLayout {
                     id: noteSheet
@@ -598,9 +620,9 @@ Loader {
                         cursorDelegate: TextCursor { accent: IrisStyle.accent }
                         id: noteTitle
                         Layout.fillWidth: true
-                        Layout.topMargin: 11 * root.d
-                        Layout.leftMargin: 12 * root.d
-                        Layout.rightMargin: 12 * root.d
+                        Layout.topMargin: (root.flat ? 2 : 11) * root.d
+                        Layout.leftMargin: notes.inset
+                        Layout.rightMargin: notes.inset
                         Layout.bottomMargin: 8 * root.d
                         color: IrisStyle.text
                         selectionColor: IrisStyle.accentContainer
@@ -621,7 +643,8 @@ Loader {
                     }
                     IrisHairline {
                         Layout.fillWidth: true
-                        Layout.leftMargin: 12 * root.d
+                        Layout.leftMargin: notes.inset
+                        tone: root.flat && (noteTitle.activeFocus || noteEditor.activeFocus) ? IrisStyle.text : IrisStyle.hairline
                     }
                     ScrollView {
                         Layout.fillWidth: true
@@ -642,8 +665,8 @@ Loader {
                             font.pixelSize: IrisStyle.typeLabel
                             wrapMode: TextEdit.Wrap
                             textFormat: TextEdit.PlainText
-                            leftPadding: 12 * root.d
-                            rightPadding: 12 * root.d
+                            leftPadding: notes.inset
+                            rightPadding: notes.inset
                             topPadding: 9 * root.d
                             bottomPadding: 10 * root.d
                             background: null
@@ -714,7 +737,7 @@ Loader {
                             IrisText {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: Translation.locale.dayName(stripDay.date.getDay(), Locale.ShortFormat).slice(0, 2)
-                                color: stripDay.today ? IrisStyle.iconHue(IrisStyle.identity.red) : IrisStyle.muted
+                                color: !stripDay.today ? IrisStyle.muted : root.flat ? IrisStyle.text : IrisStyle.iconHue(IrisStyle.identity.red)
                                 font.pixelSize: IrisStyle.typeFootnote
                                 font.weight: stripDay.today ? IrisStyle.weight(Font.DemiBold) : IrisStyle.weight(Font.Normal)
                             }
@@ -723,11 +746,11 @@ Loader {
                                 width: Math.round(28 * root.d)
                                 height: width
                                 radius: IrisStyle.capsule(width)
-                                color: stripDay.today ? IrisStyle.iconHue(IrisStyle.identity.red) : "transparent"
+                                color: !stripDay.today ? "transparent" : root.flat ? IrisTone.spark : IrisStyle.iconHue(IrisStyle.identity.red)
                                 IrisText {
                                     anchors.centerIn: parent
                                     text: String(stripDay.date.getDate())
-                                    color: stripDay.today ? IrisStyle.onTint : IrisStyle.text
+                                    color: !stripDay.today ? IrisStyle.text : root.flat ? IrisTone.solidInk : IrisStyle.onTint
                                     font.family: IrisStyle.fontNumbers
                                     font.pixelSize: IrisStyle.typeLabel
                                     font.weight: stripDay.today ? IrisStyle.weight(Font.Bold) : IrisStyle.weight(Font.Medium)
@@ -1214,7 +1237,7 @@ Loader {
             readonly property string clock: Math.floor(focusTimer.secondsLeft / 60) + ":" + String(focusTimer.secondsLeft % 60).padStart(2, "0")
             readonly property string phase: TimerService.pomodoroLongBreak ? Translation.tr("Long break")
                 : TimerService.pomodoroBreak ? Translation.tr("Break") : Translation.tr("Focus")
-            readonly property color phaseTint: TimerService.pomodoroBreak ? IrisStyle.success : IrisStyle.secondaryAccent
+            readonly property color phaseTint: root.flat ? IrisStyle.text : TimerService.pomodoroBreak ? IrisStyle.success : IrisStyle.secondaryAccent
             title: Translation.tr("Focus timer")
             glyph: "timer"
             tint: IrisStyle.identity.orange
@@ -1223,6 +1246,7 @@ Loader {
                 Layout.fillWidth: true
                 spacing: 10 * root.d
                 GaugeRing {
+                    visible: !root.flat
                     Layout.preferredWidth: Math.round(26 * root.d)
                     Layout.preferredHeight: Layout.preferredWidth
                     stroke: Math.round(3 * root.d)
@@ -1246,8 +1270,10 @@ Loader {
             }
             Item {
                 Layout.fillWidth: true
-                implicitHeight: Math.round(132 * root.d)
+                implicitHeight: Math.round((root.flat ? 72 : 132) * root.d)
+                LevelLine { visible: root.flat; anchors.bottom: parent.bottom; width: parent.width; level: focusTimer.progress }
                 GaugeRing {
+                    visible: !root.flat
                     anchors.centerIn: parent
                     width: Math.round(128 * root.d)
                     height: width
@@ -1256,9 +1282,10 @@ Loader {
                     progress: focusTimer.progress
                 }
                 Column {
-                    anchors.centerIn: parent
+                    x: root.flat ? 0 : Math.round((parent.width - width) / 2)
+                    y: root.flat ? 0 : Math.round((parent.height - height) / 2)
                     IrisText {
-                        anchors.horizontalCenter: parent.horizontalCenter
+                        x: root.flat ? 0 : Math.round((parent.width - width) / 2)
                         text: focusTimer.clock
                         // While it runs the figure is what is read, in the phase's tint; the phase's name steps back.
                         color: focusTimer.ticking ? focusTimer.phaseTint : IrisStyle.text
@@ -1267,11 +1294,11 @@ Loader {
                         font.pixelSize: IrisStyle.typeDisplay
                         font.weight: IrisStyle.figureWeight
                     }
-                    IrisText { anchors.horizontalCenter: parent.horizontalCenter; text: focusTimer.phase; color: IrisStyle.textSecondary; font.pixelSize: IrisStyle.typeMeta; font.weight: IrisStyle.weight(Font.Medium) }
+                    IrisText { x: root.flat ? 0 : Math.round((parent.width - width) / 2); text: focusTimer.phase; color: IrisStyle.textSecondary; font.pixelSize: IrisStyle.typeMeta; font.weight: IrisStyle.weight(Font.Medium) }
                 }
             }
             Row {
-                Layout.alignment: Qt.AlignHCenter
+                Layout.alignment: root.flat ? Qt.AlignLeft : Qt.AlignHCenter
                 spacing: 6 * root.d
                 Repeater {
                     model: TimerService.cyclesBeforeLongBreak
@@ -1280,7 +1307,7 @@ Loader {
                         width: Math.round(6 * root.d)
                         height: width
                         radius: IrisStyle.capsule(width)
-                        color: index < TimerService.pomodoroCycle % TimerService.cyclesBeforeLongBreak ? IrisStyle.secondaryAccent : IrisStyle.fillHover
+                        color: index < TimerService.pomodoroCycle % TimerService.cyclesBeforeLongBreak ? (root.flat ? IrisStyle.text : IrisStyle.secondaryAccent) : IrisStyle.fillHover
                     }
                 }
             }
@@ -1397,7 +1424,7 @@ Loader {
             Component.onDestruction: if (systemCard.holding) ResourceUsage.releaseKeepAlive(systemCard)
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 4 * root.d
+                spacing: (root.flat ? 16 : 4) * root.d
                 Repeater {
                     model: ["cpu", "memory", "heat", "disk"]
                     ColumnLayout {
@@ -1418,7 +1445,21 @@ Loader {
                         Layout.preferredWidth: 1
                         Layout.maximumWidth: Number.POSITIVE_INFINITY
                         spacing: 4 * root.d
+                        IrisNumber {
+                            visible: root.flat
+                            text: gauge.reading
+                            pixelSize: IrisStyle.typeTitleLarge
+                            weight: Font.Bold
+                            color: gauge.level >= gauge.warn ? IrisStyle.danger : IrisStyle.text
+                        }
+                        LevelLine {
+                            visible: root.flat
+                            Layout.fillWidth: true
+                            level: gauge.level
+                            ink: gauge.level >= gauge.warn ? IrisStyle.danger : IrisStyle.text
+                        }
                         Item {
+                            visible: !root.flat
                             Layout.alignment: Qt.AlignHCenter
                             implicitWidth: Math.round(52 * root.d)
                             implicitHeight: implicitWidth
@@ -1435,7 +1476,7 @@ Loader {
                                 font.weight: IrisStyle.weight(Font.Bold)
                             }
                         }
-                        IrisText { Layout.alignment: Qt.AlignHCenter; text: gauge.label; color: IrisStyle.muted; font.pixelSize: IrisStyle.typeFootnote }
+                        IrisText { Layout.alignment: root.flat ? Qt.AlignLeft : Qt.AlignHCenter; text: gauge.label; color: IrisStyle.muted; font.pixelSize: IrisStyle.typeFootnote }
                     }
                 }
             }

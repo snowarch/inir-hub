@@ -16,6 +16,8 @@ Rectangle {
     property var spec: null
     // The group's fill: none in a Settings row, the panel's quiet fill inside the panel itself.
     property color plate: "transparent"
+    // The room a row keeps at both ends: none where the panel already keeps it.
+    property real inset: Math.round(14 * root.d)
     readonly property real d: IrisStyle.density
     readonly property var sections: Config.options?.iris?.sidebars?.[root.side]?.sections ?? []
     readonly property var catalog: IrisSidebarSections.catalog
@@ -75,7 +77,7 @@ Rectangle {
                 MaterialSymbol {
                     id: mark
                     anchors.left: parent.left
-                    anchors.leftMargin: Math.round(14 * root.d)
+                    anchors.leftMargin: root.inset
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.round(26 * root.d)
                     horizontalAlignment: Text.AlignHCenter
@@ -127,7 +129,7 @@ Rectangle {
                 IrisSwitch {
                     id: toggle
                     anchors.right: parent.right
-                    anchors.rightMargin: Math.round(14 * root.d)
+                    anchors.rightMargin: root.inset
                     anchors.verticalCenter: parent.verticalCenter
                     on: row.shown
                     name: Translation.tr(row.modelData.label)
@@ -135,7 +137,7 @@ Rectangle {
                 }
                 IrisHairline {
                     anchors.left: parent.left
-                    anchors.leftMargin: Math.round(52 * root.d)
+                    anchors.leftMargin: root.inset + Math.round(38 * root.d)
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
                     visible: row.index < root.ordered.length - 1
