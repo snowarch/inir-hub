@@ -16,6 +16,10 @@ Grid {
     property string screenName: ""
     property string menuToward: "down"
     property bool draggable: false
+    // In a bar's cells: the box of the marks and the plate they light, as its other pieces keep them (IrisBubbleFace).
+    property real contentInset: 0
+    property real plateInset: root.contentInset
+    property real plateSide: root.plateInset
     property real screenOffsetY: 0
     readonly property var items: SystemTray.items.values.filter(item => item && item.id
         && (!(Config.options?.iris?.tray?.hidePassive ?? false) || item.status !== Status.Passive))
@@ -46,6 +50,9 @@ Grid {
                 kind: "trayApp"
                 trayItem: cell.modelData
                 plated: true
+                contentInset: root.contentInset
+                plateInset: root.plateInset
+                plateSide: root.plateSide
                 hovered: hover.hovered
                 pressed: grip.pressed || clicks.pressed
             }
