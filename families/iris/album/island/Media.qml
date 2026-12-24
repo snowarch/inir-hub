@@ -211,7 +211,6 @@ Item {
             Row {
                 id: keys
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: Math.round(6 * page.d)
                 Mark {
                     anchors.verticalCenter: parent.verticalCenter
                     size: Math.round(25 * page.d)
@@ -222,8 +221,8 @@ Item {
                 }
                 Mark {
                     anchors.verticalCenter: parent.verticalCenter
-                    solid: true
-                    size: Math.round(24 * page.d)
+                    size: Math.round(34 * page.d)
+                    implicitHeight: Math.round(46 * page.d)
                     glyph: media.effectiveIsPlaying ? "pause" : "play_arrow"
                     label: media.effectiveIsPlaying ? Translation.tr("Pause") : Translation.tr("Play")
                     onClicked: media.togglePlaying()

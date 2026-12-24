@@ -55,7 +55,7 @@ Rectangle {
     color: root.skinned || root.synth ? "transparent"
         : root.gel ? IrisStyle.fillHover
         : root.prism ? (area.containsMouse ? IrisStyle.fillHover : IrisStyle.fill)
-        : root.nothing ? ColorUtils.applyAlpha(IrisStyle.accentFill, root.lit) : ColorUtils.mix(IrisDesign.album ? IrisTone.solid : IrisStyle.appleAccent, root.offTrack, root.lit)
+        : root.nothing ? ColorUtils.applyAlpha(IrisStyle.accentFill, root.lit) : ColorUtils.mix(IrisStyle.appleAccent, root.offTrack, root.lit)
     border.width: root.skinned || !root.nothing ? 0 : root.stroke
     border.color: ColorUtils.mix(IrisStyle.accentFill, root.ring, root.lit)
     Accessible.role: Accessible.CheckBox
@@ -158,8 +158,7 @@ Rectangle {
         x: knob.pad + (root.width - 2 * knob.pad - knob.width) * travel.value
         radius: IrisStyle.capsule(height)
         color: root.prism ? ColorUtils.mix(IrisStyle.prismSolid, IrisStyle.prismSmoke, root.lit)
-            : root.nothing ? ColorUtils.applyAlpha(IrisStyle.inkOnAccentFill, root.lit)
-            : IrisDesign.album && !IrisStyle.light ? ColorUtils.mix(IrisTone.solidInk, IrisStyle.onTint, root.lit) : IrisStyle.onTint
+            : root.nothing ? ColorUtils.applyAlpha(IrisStyle.inkOnAccentFill, root.lit) : IrisStyle.onTint
         // The white knob keeps a hairline of ink, as the slider's does: with Shadows at 0 it was white on white.
         border.width: root.nothing ? root.stroke * (1 - root.lit) : root.gel || root.synth || root.prism ? 0 : 1
         border.color: root.nothing ? root.ring : Qt.rgba(IrisStyle.text.r, IrisStyle.text.g, IrisStyle.text.b, 0.16)

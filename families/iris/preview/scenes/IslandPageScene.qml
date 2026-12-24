@@ -167,7 +167,7 @@ PreviewScene {
                                 visible: !navEntry.divider
                                 anchors.fill: parent
                                 radius: previewNav.controlRadius
-                                color: navEntry.selected ? IrisStyle.wash : pageRoot.mode === "pages" && navEntry.modelData.page ? IrisStyle.fillQuiet : "transparent"
+                                color: navEntry.selected ? IrisStyle.tintFill(IrisStyle.accent) : pageRoot.mode === "pages" && navEntry.modelData.page ? IrisStyle.fillQuiet : "transparent"
                                 MaterialSymbol {
                                     anchors.centerIn: parent
                                     text: navEntry.modelData.glyph ?? ""

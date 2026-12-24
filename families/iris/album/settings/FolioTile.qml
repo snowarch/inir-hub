@@ -30,8 +30,8 @@ Item {
         radius: PrismTheme.rowRadius
         opacity: root.offer && !press.containsMouse && !press.activeFocus ? 0.5 : 1
         // On, the tile is filled with the page's hue: read from across the room, never a shade of the card.
-        face: root.on ? IrisTone.solid : IrisTone.card
-        faceOver: root.on ? Qt.lighter(IrisTone.solid, 1.08) : IrisTone.key // iris-literal: the fill lifting under the hand
+        face: root.on ? IrisTone.voice : IrisTone.card
+        faceOver: root.on ? Qt.lighter(IrisTone.voice, 1.08) : IrisTone.key // iris-literal: the fill lifting under the hand
         pointed: press.containsMouse
         pressed: press.pressed
         keyed: press.activeFocus
@@ -48,7 +48,7 @@ Item {
         PrismText {
             width: parent.width
             text: root.label
-            color: root.on ? IrisTone.solidInk : root.offer && !press.containsMouse ? PrismTheme.ink2 : PrismTheme.ink
+            color: root.on ? IrisTone.voiceInk : root.offer && !press.containsMouse ? PrismTheme.ink2 : PrismTheme.ink
             font.pixelSize: PrismTheme.row
             font.weight: Font.DemiBold
             wrapMode: Text.WordWrap
@@ -61,7 +61,7 @@ Item {
             width: parent.width
             text: root.says
             // What it holds is the accent's; off, or only offered, it is quiet.
-            color: root.on ? Qt.alpha(IrisTone.solidInk, 0.82) : root.offer || root.isSwitch ? PrismTheme.ink2 : IrisTone.spark
+            color: root.on ? Qt.alpha(IrisTone.voiceInk, 0.82) : root.offer || root.isSwitch ? PrismTheme.ink2 : IrisTone.spark
             font.pixelSize: PrismTheme.small
             font.weight: Font.Medium
         }
@@ -77,7 +77,7 @@ Item {
         text: root.offer ? "add" : root.glyph
         filled: root.on || !root.isSwitch
         iconSize: PrismTheme.dp(20)
-        color: root.on ? IrisTone.solidInk : root.offer || root.isSwitch ? PrismTheme.ink2 : IrisTone.spark
+        color: root.on ? IrisTone.voiceInk : root.offer || root.isSwitch ? PrismTheme.ink2 : IrisTone.spark
         Behavior on color { ColorAnimation { duration: PrismTheme.ms(180); easing.type: Easing.OutCubic } }
     }
     MouseArea {

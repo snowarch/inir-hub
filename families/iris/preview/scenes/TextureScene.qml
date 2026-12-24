@@ -145,7 +145,7 @@ PreviewScene {
                 width: panelContent.cell
                 height: Math.round(34 * tex.d)
                 radius: IrisStyle.radiusTile
-                color: tile.index === 0 ? IrisStyle.wash : IrisStyle.fill
+                color: tile.index === 0 ? IrisStyle.tintFill(IrisStyle.accent) : IrisStyle.fill
                 MaterialSymbol {
                     anchors.centerIn: parent
                     text: tile.modelData; fill: 1; iconSize: Math.round(18 * tex.d)

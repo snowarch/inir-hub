@@ -106,7 +106,7 @@ Item {
         width: Math.round(24 * root.d)
         height: width
         radius: IrisStyle.capsule(width)
-        color: keyArea.containsMouse || key.activeFocus ? IrisTone.solid : root.keyFace
+        color: keyArea.containsMouse || key.activeFocus ? IrisStyle.accent : root.keyFace
         activeFocusOnTab: visible
         Accessible.role: Accessible.Button
         Accessible.name: key.name
@@ -118,7 +118,7 @@ Item {
             anchors.centerIn: parent
             text: key.glyph
             iconSize: Math.round(16 * root.d)
-            color: keyArea.containsMouse || key.activeFocus ? IrisTone.solidInk : root.keyInk
+            color: keyArea.containsMouse || key.activeFocus ? IrisStyle.onTintFor(IrisStyle.accent) : root.keyInk
         }
         MouseArea {
             id: keyArea
@@ -193,7 +193,7 @@ Item {
                 radius: root.radius
                 color: "transparent"
                 border.width: slot.lifted || slot.activeFocus ? 2 : 1
-                border.color: slot.lifted || slot.activeFocus ? IrisTone.ink : IrisStyle.hairlineStrong
+                border.color: slot.lifted || slot.activeFocus ? IrisStyle.accent : IrisStyle.hairlineStrong
             }
             MouseArea {
                 id: grab

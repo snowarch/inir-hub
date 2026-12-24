@@ -41,10 +41,7 @@ Item {
         return sum
     }
     implicitHeight: line.height + (root.underHeight > 0 ? root.underHeight + PrismTheme.dp(12) : 0)
-    // A line is born at its height; only one that opens or folds moves the ones under it.
-    property bool settled: false
-    Component.onCompleted: Qt.callLater(() => root.settled = true)
-    Behavior on implicitHeight { enabled: root.settled; NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic } }
+    Behavior on implicitHeight { NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic } }
 
     HoverHandler { id: hover; enabled: root.tappable; cursorShape: Qt.PointingHandCursor }
     Rectangle {

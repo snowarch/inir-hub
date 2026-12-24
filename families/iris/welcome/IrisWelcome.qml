@@ -37,7 +37,7 @@ Item {
     readonly property color welcomeOutline: IrisStyle.border
     readonly property color welcomePrimary: IrisStyle.accent
     readonly property color welcomeOnPrimary: IrisStyle.inkOnAccent
-    readonly property color welcomePrimaryContainer: IrisStyle.wash
+    readonly property color welcomePrimaryContainer: IrisStyle.tintFill(IrisStyle.accent)
     readonly property color welcomeOnPrimaryContainer: IrisStyle.textStrong
     readonly property color welcomeSecondary: IrisStyle.secondaryAccent
     readonly property color welcomeSecondaryContainer: IrisStyle.fill
@@ -45,7 +45,7 @@ Item {
     readonly property color welcomeTertiary: IrisStyle.secondaryAccent
     readonly property color welcomeTertiaryContainer: IrisStyle.tintFill(IrisStyle.secondaryAccent)
     readonly property color welcomeOnTertiaryContainer: IrisStyle.textStrong
-    readonly property color welcomeAccentHover: IrisStyle.washHover
+    readonly property color welcomeAccentHover: IrisStyle.tintFillHover(IrisStyle.accent)
     readonly property string welcomeFontMain: IrisStyle.fontMain
     readonly property string welcomeFontTitle: IrisStyle.fontTitle
     readonly property string welcomeFontNumbers: IrisStyle.fontNumbers

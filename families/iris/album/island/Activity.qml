@@ -285,7 +285,7 @@ Column {
             anchors.right: parent.right
             anchors.rightMargin: Math.round(6 * page.d)
             anchors.verticalCenter: parent.verticalCenter
-            AlbumMark { anchors.verticalCenter: parent.verticalCenter; solid: true; ink: song.tone?.solid ?? IrisTone.solid; cut: song.tone?.solidInk ?? IrisTone.solidInk; size: Math.round(18 * page.d); glyph: page.island?.playing ? "pause" : "play_arrow"; label: page.island?.playing ? Translation.tr("Pause") : Translation.tr("Play"); onClicked: media.togglePlaying() }
+            AlbumMark { ink: song.tone?.ink ?? IrisTone.ink; size: Math.round(24 * page.d); glyph: page.island?.playing ? "pause" : "play_arrow"; label: page.island?.playing ? Translation.tr("Pause") : Translation.tr("Play"); onClicked: media.togglePlaying() }
             AlbumMark { anchors.verticalCenter: parent.verticalCenter; ink: song.tone?.ink ?? IrisTone.ink; size: Math.round(19 * page.d); glyph: "fast_forward"; label: Translation.tr("Next track"); enabled: media.effectiveCanGoNext; onClicked: media.next() }
         }
     }

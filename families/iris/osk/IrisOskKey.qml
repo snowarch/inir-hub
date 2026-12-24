@@ -27,10 +27,10 @@ OskKey {
     readonly property bool skinned: capSkin.active
     colBackground: root.shape === "empty" || root.skinned ? "transparent" : IrisStyle.fill
     colBackgroundHover: root.skinned ? "transparent" : IrisStyle.fillHover
-    colBackgroundToggled: root.skinned ? "transparent" : IrisStyle.wash
-    colBackgroundToggledHover: root.skinned ? "transparent" : IrisStyle.washHover
+    colBackgroundToggled: root.skinned ? "transparent" : IrisStyle.tintFill(IrisStyle.accent)
+    colBackgroundToggledHover: root.skinned ? "transparent" : IrisStyle.tintFillHover(IrisStyle.accent)
     colRipple: IrisStyle.fillActive
-    colRippleToggled: IrisStyle.washHover
+    colRippleToggled: IrisStyle.tintFillHover(IrisStyle.accent)
 
     colKeyText: IrisStyle.text
     colKeyTextToggled: root.skinned && IrisStyle.plateSelection ? IrisStyle.inkOnAccentFill : IrisStyle.accent

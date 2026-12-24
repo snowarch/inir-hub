@@ -51,8 +51,7 @@ Item {
             IrisThemeStage {
                 anchors.fill: parent
                 look: root.look
-                // The picture melts before the desktop's parts begin: a card half in the melt read as out of focus.
-                lead: root.narrow ? 0 : Math.round(poster.width * (IrisDesign.album ? 0.48 : 0.36))
+                lead: root.narrow ? 0 : Math.round(poster.width * 0.36)
             }
         }
         GlyphDissolve {
@@ -122,7 +121,7 @@ Item {
         Flow {
             id: keys
             x: root.pad
-            width: root.narrow ? poster.width - 2 * root.pad : Math.round(poster.width * (IrisDesign.album ? 0.5 : 0.42))
+            width: root.narrow ? poster.width - 2 * root.pad : Math.round(poster.width * 0.42)
             anchors.bottom: parent.bottom
             anchors.bottomMargin: PrismTheme.dp(20)
             spacing: PrismTheme.dp(8)

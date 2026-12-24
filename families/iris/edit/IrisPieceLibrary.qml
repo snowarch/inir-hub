@@ -209,7 +209,7 @@ ColumnLayout {
                         horizontalAlignment: Text.AlignHCenter
                         text: IrisPieces.listGlyph(tile.modelData.id)
                         iconSize: Math.round(22 * root.d)
-                        color: tile.on ? IrisStyle.caret : IrisStyle.subtext
+                        color: tile.on ? IrisStyle.accent : IrisStyle.subtext
                         fill: tile.on ? 1 : 0
                     }
                     ColumnLayout {
@@ -238,7 +238,7 @@ ColumnLayout {
                             visible: tile.on
                             text: root.barred ? root.zones.map((zone, i) => ({ name: root.zoneNames[i], count: zone.filter(id => tile.instances.includes(id)).length })).filter(zone => zone.count > 0).map(zone => Translation.tr(zone.name) + (zone.count > 1 ? " ×" + zone.count : "")).join(" · ")
                                 : Translation.tr("Added")
-                            color: IrisStyle.caret
+                            color: IrisStyle.accent
                             font.pixelSize: IrisStyle.typeFootnote
                             elide: Text.ElideRight
                         }

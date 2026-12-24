@@ -1388,7 +1388,7 @@ Item {
                                             radius: Math.max(IrisStyle.radiusMicro, menu.radius - Math.round(10 * root.d))
                                             // The focused window is the lit card, never a ring round it (his 10-30).
                                             color: card.pressed ? IrisStyle.fillActive
-                                                : card.focusedWindow ? (card.containsMouse ? IrisStyle.washHover : IrisStyle.wash)
+                                                : card.focusedWindow ? (card.containsMouse ? IrisStyle.tintFillHover(IrisStyle.accent) : IrisStyle.tintFill(IrisStyle.accent))
                                                 : card.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet
                                             Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
 
@@ -1557,7 +1557,7 @@ Item {
                                 implicitWidth: menuRowLabel.implicitWidth + 52 * root.d
                                 buttonRadius: IrisStyle.radiusChip
                                 pressScaleEnabled: false
-                                colBackgroundHover: IrisStyle.wash
+                                colBackgroundHover: IrisStyle.tintFill(IrisStyle.accent)
                                 Accessible.name: menuRow.label
                                 // A Design that draws menu rows (IrisDesign part `menuRow`) draws these too.
                                 skinPart: IrisDesign.has("menuRow") ? "menuRow" : "button"

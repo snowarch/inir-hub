@@ -445,7 +445,7 @@ Loader {
                                     topRightRadius: row.nestedAt("tr", IrisStyle.radiusChip)
                                     bottomLeftRadius: row.nestedAt("bl", IrisStyle.radiusChip)
                                     bottomRightRadius: row.nestedAt("br", IrisStyle.radiusChip)
-                                    color: heroRow.lit ? IrisStyle.wash : ColorUtils.applyAlpha(IrisStyle.wash, 0)
+                                    color: heroRow.lit ? IrisStyle.tintFill(IrisStyle.accent) : ColorUtils.applyAlpha(IrisStyle.accent, 0)
                                     Behavior on color { ColorAnimation { duration: IrisStyle.duration(90); easing.type: IrisStyle.feedbackEasing } }
                                 }
                                 ClippingRectangle {
@@ -668,7 +668,7 @@ Loader {
                                     bottomRightRadius: row.nestedAt("br", IrisStyle.radiusChip)
                                     color: menuItem.plate ? IrisStyle.selectionFill : menuItem.danger
                                         ? (menuItem.lit ? IrisStyle.tintFill(IrisStyle.danger) : ColorUtils.applyAlpha(IrisStyle.danger, 0))
-                                        : (menuItem.lit ? IrisStyle.wash : ColorUtils.applyAlpha(IrisStyle.wash, 0))
+                                        : (menuItem.lit ? IrisStyle.tintFill(IrisStyle.accent) : ColorUtils.applyAlpha(IrisStyle.accent, 0))
                                     Behavior on color { ColorAnimation { duration: IrisStyle.duration(90); easing.type: IrisStyle.feedbackEasing } }
                                 }
                                 RowLayout {

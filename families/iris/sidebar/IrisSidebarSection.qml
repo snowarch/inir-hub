@@ -589,7 +589,7 @@ Loader {
                     anchors.right: parent.right
                     spacing: 0
                     TextInput {
-                        cursorDelegate: TextCursor { accent: IrisStyle.caret }
+                        cursorDelegate: TextCursor { accent: IrisStyle.accent }
                         id: noteTitle
                         Layout.fillWidth: true
                         Layout.topMargin: 11 * root.d
@@ -623,7 +623,7 @@ Loader {
                         // The note wraps to the view, never widens it: its width read the view's (a loop at large sizes).
                         contentWidth: availableWidth
                         TextArea {
-                            cursorDelegate: TextCursor { accent: IrisStyle.caret }
+                            cursorDelegate: TextCursor { accent: IrisStyle.accent }
                             id: noteEditor
                             QQC.ContextMenu.menu: null
                             QQC.ContextMenu.onRequested: position => TextEditMenu.open(noteEditor, position)
@@ -1404,7 +1404,7 @@ Loader {
                         readonly property string reading: modelData === "heat" ? ResourceUsage.maxTemp + "°" : Math.round(rawLevel * 100) + "%"
                         readonly property string label: modelData === "cpu" ? Translation.tr("CPU")
                             : modelData === "memory" ? Translation.tr("Memory") : modelData === "heat" ? Translation.tr("Heat") : Translation.tr("Disk")
-                        readonly property color tint: gauge.level >= gauge.warn ? IrisStyle.danger : IrisDesign.album ? IrisStyle.text : IrisStyle.accent
+                        readonly property color tint: gauge.level >= gauge.warn ? IrisStyle.danger : IrisStyle.accent
                         // Four equal columns, each ring centred in its own: a layout with no filling child stops at its implicit width.
                         Layout.fillWidth: true
                         Layout.preferredWidth: 1

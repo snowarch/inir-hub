@@ -65,13 +65,11 @@ Item {
             track: IrisTone.line
             onSeeked: next => media.seek(next * media.effectiveLength)
         }
-        Item { width: 1; height: Math.round(4 * root.d) }
         Row {
             x: -Math.round(10 * root.d)
-            spacing: Math.round(8 * root.d)
-            AlbumMark { anchors.verticalCenter: parent.verticalCenter; size: Math.round(24 * root.d); ink: IrisTone.ink; glyph: "fast_rewind"; label: Translation.tr("Previous track"); enabled: media.effectiveCanGoPrevious; onClicked: media.previous() }
-            AlbumMark { anchors.verticalCenter: parent.verticalCenter; solid: true; size: Math.round(24 * root.d); ink: IrisTone.solid; glyph: media.effectiveIsPlaying ? "pause" : "play_arrow"; label: media.effectiveIsPlaying ? Translation.tr("Pause") : Translation.tr("Play"); onClicked: media.togglePlaying() }
-            AlbumMark { anchors.verticalCenter: parent.verticalCenter; size: Math.round(24 * root.d); ink: IrisTone.ink; glyph: "fast_forward"; label: Translation.tr("Next track"); enabled: media.effectiveCanGoNext; onClicked: media.next() }
+            AlbumMark { size: Math.round(26 * root.d); ink: IrisTone.ink; glyph: "fast_rewind"; label: Translation.tr("Previous track"); enabled: media.effectiveCanGoPrevious; onClicked: media.previous() }
+            AlbumMark { size: Math.round(32 * root.d); implicitWidth: Math.round(56 * root.d); implicitHeight: Math.round(46 * root.d); ink: IrisTone.ink; glyph: media.effectiveIsPlaying ? "pause" : "play_arrow"; label: media.effectiveIsPlaying ? Translation.tr("Pause") : Translation.tr("Play"); onClicked: media.togglePlaying() }
+            AlbumMark { size: Math.round(26 * root.d); ink: IrisTone.ink; glyph: "fast_forward"; label: Translation.tr("Next track"); enabled: media.effectiveCanGoNext; onClicked: media.next() }
         }
     }
 }

@@ -17,8 +17,6 @@ Item {
     readonly property color spark: root.bare ? root.face.accent : root.tone.spark
     readonly property color spark2: root.bare ? root.face.accent2 : root.tone.spark2
     readonly property color key: root.bare ? root.face.fill : Qt.alpha(root.tone.ink, root.tone.light ? 0.08 : 0.13) // iris-literal: a mark's empty track on a lit card
-    // What the card is made of (Plate).
-    readonly property color stock: root.tone.light ? root.tone.card : root.tone.ground
     // Clear of the corner, and the same on every widget, so a desk of them shares its margins.
     readonly property real pad: root.face ? Math.max(root.face.dp(18), Math.round(root.face.radius * 0.72)) : 0
     anchors.fill: parent

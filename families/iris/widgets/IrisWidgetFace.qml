@@ -174,8 +174,6 @@ Item {
     function inked(seed: color): color { return root.nothing ? root.ink : seed }
     // Every widget's primary header and lead mark share `accent`, so sibling cards read as one desk.
     readonly property color heading: root.nothing ? root.ink : root.accent
-    // What is on, or today: a solid key in the accent, and under Album in the ink itself.
-    readonly property color lit: IrisDesign.album && !root.nothing ? root.ink : root.accent
     readonly property color accent: root.nothing ? root.ink : root.stockInk ? stockLoader.item.accent : root.mark(root.facePalette[0])
     readonly property color highlight: root.nothing ? root.signal : root.stockInk ? stockLoader.item.ink : root.mark(root.facePalette[2])
     readonly property color accent2: root.nothing ? root.inkSecondary : root.stockInk ? stockLoader.item.accent2 : root.mark(root.facePalette[1])

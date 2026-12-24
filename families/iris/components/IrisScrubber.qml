@@ -203,7 +203,7 @@ Item {
         }
     }
     TextInput {
-        cursorDelegate: Kit.TextCursor { accent: IrisStyle.caret }
+        cursorDelegate: Kit.TextCursor { accent: IrisStyle.accent }
         id: typing
         visible: false
         anchors.right: parent.right

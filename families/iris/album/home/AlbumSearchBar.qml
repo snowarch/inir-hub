@@ -55,11 +55,11 @@ FocusScope {
         anchors.right: side.left
         anchors.rightMargin: Math.round(8 * root.d)
         anchors.verticalCenter: parent.verticalCenter
-        cursorDelegate: TextCursor { accent: IrisStyle.caret }
+        cursorDelegate: TextCursor { accent: IrisTone.spark }
         text: LauncherSearch.query
         color: IrisTone.ink
-        selectionColor: IrisTone.solid
-        selectedTextColor: IrisTone.solidInk
+        selectionColor: IrisTone.voice
+        selectedTextColor: IrisTone.voiceInk
         font.family: IrisStyle.fontRead
         font.pixelSize: IrisStyle.typeHeadline
         font.weight: IrisStyle.weight(Font.Medium)

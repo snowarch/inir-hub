@@ -25,9 +25,6 @@ Item {
     property real start: 0.56
     property real end: 1.02
     readonly property bool melting: root.melt > 0 && !root.circular && cover.painted
-    /// What it blends into: Album's covers lose their focus and then their colour in it.
-    property color ground: IrisStyle.surface
-    readonly property bool soft: IrisDesign.album && root.melt > 0 && !root.circular
     implicitWidth: 64 * IrisStyle.density
     implicitHeight: implicitWidth
     IrisImage {
@@ -45,7 +42,7 @@ Item {
     Loader {
         id: leaving
         anchors.fill: parent
-        active: cover.painted && !root.soft
+        active: cover.painted
         sourceComponent: GlyphDissolve {
             surface: "artwork"
             source: cover
@@ -60,26 +57,13 @@ Item {
             ragged: root.melting ? 0.2 : 0
         }
     }
-    Loader {
-        anchors.fill: parent
-        active: root.soft
-        sourceComponent: IrisMelt {
-            texture: cover
-            ground: root.ground
-            way: root.way
-            start: root.start
-            end: Math.min(1, 1 + (root.end - 1) * root.melt)
-            radius: root.radius
-        }
-    }
     GlyphField {
         surface: "artwork"
         anchors.fill: parent
-        visible: !root.soft
         source: root.melting ? leaving.item : cover
         radius: root.radius
         tracker: root.tracker
-        active: root.breaks && !root.soft && cover.painted && IrisStyle.motionEnabled
+        active: root.breaks && cover.painted && IrisStyle.motionEnabled
         paper: root.paper
         tint: IrisStyle.accent
         warmth: IrisStyle.secondaryAccent

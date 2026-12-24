@@ -168,7 +168,7 @@ Item {
                 Behavior on opacity { NumberAnimation { duration: 110; easing.type: IrisStyle.feedbackEasing } }
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
-                    fillColor: IrisStyle.wash
+                    fillColor: IrisStyle.tintFill(IrisStyle.accent)
                     strokeColor: IrisStyle.accent
                     strokeWidth: 2 * root.hair
                     PathSvg { path: root.outline(0, 0, rim.width, rim.height, (rim.modelData.radius ?? 0) + rim.out) }

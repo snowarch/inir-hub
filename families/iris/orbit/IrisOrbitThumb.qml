@@ -45,7 +45,7 @@ Item {
         radius: root.cornerRadius
         blur: Math.round(22 * root.d)
         spread: Math.round(2 * root.d)
-        color: IrisStyle.washHover
+        color: IrisStyle.tintFillHover(IrisStyle.accent)
         opacity: root.cursor && !root.dimmed ? 1 : 0
         visible: opacity > 0.001
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }

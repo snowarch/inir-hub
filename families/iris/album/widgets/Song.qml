@@ -18,16 +18,33 @@ Print {
     tone: !sheet.resting && sheet.art.length > 0 ? IrisTone.song : IrisTone.now
 
     backdrop: Item {
-        // Wide, the cover is the card's own end and goes into it toward the words; tall, it is the card's head.
-        IrisMelt {
-            visible: sheet.beside || sheet.whole
-            width: sheet.beside ? parent.height : parent.width
-            height: sheet.whole && !sheet.face.small ? Math.round(parent.height * 0.76) : parent.height
+        // Wide, the cover is the card's own end: from its edge, whole, and the words on the black beside it.
+        IrisArtwork {
+            visible: sheet.beside
+            width: parent.height
+            height: parent.height
             source: visible ? sheet.art : ""
-            ground: sheet.stock
-            way: sheet.beside ? 0 : 90
-            start: sheet.beside ? 0.48 : sheet.face.small ? 0.3 : 0.4
-            end: sheet.whole && sheet.face.small ? 0.92 : 1
+            circular: false
+            radius: 0
+            decodeSize: Math.ceil(parent.height * 2)
+        }
+        IrisArtwork {
+            visible: sheet.whole
+            width: parent.width
+            height: sheet.face.small ? parent.height : Math.round(parent.height * 0.74)
+            source: sheet.whole ? sheet.art : ""
+            circular: false
+            radius: 0
+            decodeSize: Math.ceil(parent.width * 2)
+        }
+        Rectangle {
+            visible: sheet.whole
+            anchors.fill: parent
+            gradient: Gradient {
+                GradientStop { position: sheet.face.small ? 0.3 : 0.34; color: Qt.alpha(sheet.tone.ground, 0) }
+                GradientStop { position: sheet.face.small ? 0.68 : 0.58; color: Qt.alpha(sheet.tone.ground, 0.72) }
+                GradientStop { position: sheet.face.small ? 1 : 0.74; color: sheet.tone.ground }
+            }
         }
     }
     body: Item {
@@ -100,7 +117,7 @@ Print {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: page.face.dp(page.face.medium ? 10 : 22)
                 AlbumMark { anchors.verticalCenter: parent.verticalCenter; size: page.face.dp(page.face.medium ? 26 : 32); ink: sheet.ink; glyph: "fast_rewind"; label: Translation.tr("Previous"); enabled: page.media.effectiveCanGoPrevious; opacity: enabled ? 1 : 0.4; onClicked: page.media.previous() }
-                AlbumMark { anchors.verticalCenter: parent.verticalCenter; solid: true; cut: sheet.stock; size: page.face.dp(page.face.medium ? 22 : 28); ink: sheet.ink; glyph: page.face.playing ? "pause" : "play_arrow"; label: page.face.playing ? Translation.tr("Pause") : Translation.tr("Play"); onClicked: sheet.resting && !page.face.hasPlayer ? MprisController.resumeLast() : page.media.togglePlaying() }
+                AlbumMark { anchors.verticalCenter: parent.verticalCenter; size: page.face.dp(page.face.medium ? 36 : 44); ink: sheet.ink; glyph: page.face.playing ? "pause" : "play_arrow"; label: page.face.playing ? Translation.tr("Pause") : Translation.tr("Play"); onClicked: sheet.resting && !page.face.hasPlayer ? MprisController.resumeLast() : page.media.togglePlaying() }
                 AlbumMark { anchors.verticalCenter: parent.verticalCenter; size: page.face.dp(page.face.medium ? 26 : 32); ink: sheet.ink; glyph: "fast_forward"; label: Translation.tr("Next"); enabled: page.media.effectiveCanGoNext; opacity: enabled ? 1 : 0.4; onClicked: page.media.next() }
             }
         }

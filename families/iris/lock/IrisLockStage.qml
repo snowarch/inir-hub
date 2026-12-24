@@ -61,8 +61,7 @@ Item {
         property bool outline: false
         property point at: Qt.point(0, 0)
         property real zoom: 1
-        // Album's pieces are matte: one even film over its own soft picture, no pane and no lit edge.
-        readonly property string material: IrisDesign.album && IrisLockOptions.material === "glass" ? "matte" : IrisLockOptions.material
+        readonly property string material: IrisLockOptions.material
         // The frosted scene the plate cuts its piece from, for a Design that cuts it with its own die.
         readonly property Item frost: root.frost
         readonly property bool skinned: plateSkin.active
@@ -117,7 +116,7 @@ Item {
             radius: glass.radius
             // A plate stands off by its smoke, never a line round it (his 11-16); a field on bare picture by a fill.
             color: glass.material === "glass" ? IrisStyle.mediaGlass
-                : glass.material === "tint" ? IrisStyle.mediaScrim : glass.material === "matte" ? ColorUtils.applyAlpha(IrisStyle.onMedia, 0.13) : IrisStyle.onMediaFill // iris-literal: white ink over the lock picture
+                : glass.material === "tint" ? IrisStyle.mediaScrim : IrisStyle.onMediaFill
         }
         readonly property bool lit: glass.material === "glass" && IrisStyle.edgeLit
         IrisGlassEdge {
@@ -946,7 +945,7 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: IrisStyle.capsule(height)
-                    color: !passwordInput.activeFocus ? "transparent" : IrisDesign.album ? ColorUtils.applyAlpha(IrisStyle.onMedia, 0.06) : IrisStyle.onMediaFill // iris-literal: white ink over the lock picture
+                    color: passwordInput.activeFocus ? IrisStyle.onMediaFill : "transparent"
                     border.width: root.context.showFailure ? Math.max(1, Math.round(1.5 * root.d)) : 0
                     border.color: IrisStyle.tintBorder(IrisStyle.dangerOnMedia)
                     Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
@@ -1002,8 +1001,7 @@ Item {
                     width: Math.round(32 * root.d)
                     height: width
                     radius: IrisStyle.capsule(width)
-                    readonly property bool inked: IrisDesign.album
-                    color: submitButton.inked ? ColorUtils.applyAlpha(IrisStyle.onMedia, submitArea.containsMouse ? 0.86 : 1) : submitArea.containsMouse ? IrisStyle.onMediaFillHover : IrisStyle.onMediaFill // iris-literal: white ink over the lock picture
+                    color: submitArea.containsMouse ? IrisStyle.onMediaFillHover : IrisStyle.onMediaFill
                     opacity: root.context.currentText.length > 0 || root.context.unlockInProgress ? 1 : 0
                     visible: submitButton.opacity > 0
                     Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
@@ -1011,7 +1009,7 @@ Item {
                         anchors.centerIn: parent
                         text: root.context.unlockInProgress ? "more_horiz" : "arrow_forward"
                         iconSize: Math.round(18 * root.d)
-                        color: submitButton.inked ? Qt.rgba(0, 0, 0, 0.86) : IrisStyle.onMedia // iris-literal: the glyph cut in a white key over a picture
+                        color: IrisStyle.onMedia
                     }
                     MouseArea {
                         id: submitArea
@@ -1045,7 +1043,7 @@ Item {
             IrisSkin { id: sessionSkin; part: "lockSignIn"; host: session }
 
             TextInput {
-                cursorDelegate: TextCursor { accent: IrisDesign.album ? IrisStyle.onMedia : IrisStyle.accent }
+                cursorDelegate: TextCursor { accent: IrisStyle.accent }
                 id: passwordInput
                 // Between the capsule's two buttons, or over the field a Design draws (its marks are the Design's).
                 x: session.look ? Math.round(session.look.fieldX ?? 0)

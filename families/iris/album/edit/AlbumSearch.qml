@@ -47,8 +47,8 @@ Item {
             id: input
             Layout.fillWidth: true
             color: IrisTone.ink
-            selectionColor: IrisTone.solid
-            selectedTextColor: IrisTone.solidInk
+            selectionColor: IrisTone.voice
+            selectedTextColor: IrisTone.voiceInk
             font.family: IrisStyle.fontMain
             font.pixelSize: IrisStyle.typeBody
             clip: true

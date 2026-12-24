@@ -3,8 +3,8 @@ import QtQuick.Effects
 import Quickshell.Widgets
 import qs.modules.iris.style
 
-// What a widget of Album stands on: one flat matte sheet, cream by day and a warm black by night, with a hair of light at its
-// edge and a close shadow.
+// What a widget of Album stands on: one flat sheet, black by night and white by day, with a hair of light at its edge and
+// a close shadow. Its colour is only in what is drawn on it.
 Item {
     id: root
 

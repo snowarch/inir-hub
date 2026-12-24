@@ -459,14 +459,14 @@ Item {
                         Layout.preferredWidth: Math.round(36 * root.d)
                         Layout.preferredHeight: width
                         radius: IrisStyle.iconRadius(width)
-                        color: IrisStyle.wash
+                        color: IrisStyle.tintFill(IrisStyle.accent)
                         lit: true
                         MaterialSymbol {
                             anchors.centerIn: parent
                             text: root.islandInspector ? "horizontal_rule" : root.selectedId === "dock" ? "dock"
                                 : IrisPieces.listGlyph(root.selectionKind)
                             iconSize: Math.round(21 * root.d)
-                            color: IrisStyle.caret
+                            color: IrisStyle.accent
                         }
                     }
                     IrisText {
@@ -648,9 +648,6 @@ Item {
             RowLayout {
                 visible: root.lookTab === "material"
                 Layout.fillWidth: true
-                // The chosen preset's fill stands out of its tile: inside the scroll, or its left side is cut.
-                Layout.leftMargin: Math.round(4 * root.d)
-                Layout.rightMargin: Layout.leftMargin
                 spacing: Math.round(6 * root.d)
                 Repeater {
                     model: ["iris", "soft", "round", "crisp", "angular", "contrast"]
@@ -697,7 +694,7 @@ Item {
             text: "lightbulb"
             fill: 1
             iconSize: Math.round(14 * root.d)
-            color: IrisDesign.album ? IrisStyle.muted : IrisOptions.customizeArea(tipLine.area).tint
+            color: IrisOptions.customizeArea(tipLine.area).tint
         }
         IrisText {
             Layout.fillWidth: true

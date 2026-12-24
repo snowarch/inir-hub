@@ -48,7 +48,7 @@ MouseArea {
             }
             Row {
                 spacing: Math.round(4 * tile.d)
-                Rectangle { width: Math.round(16 * tile.d); height: Math.round(8 * tile.d); radius: height / 2; color: IrisStyle.caret }
+                Rectangle { width: Math.round(16 * tile.d); height: Math.round(8 * tile.d); radius: height / 2; color: IrisStyle.accent }
                 Rectangle { width: Math.round(22 * tile.d); height: Math.round(8 * tile.d); radius: height / 2; color: Qt.alpha(IrisStyle.text, tile.values.textTertiary) }
             }
         }

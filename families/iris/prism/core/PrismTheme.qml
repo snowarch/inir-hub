@@ -76,7 +76,7 @@ Singleton {
     readonly property color knobOff: root.light || root.tones ? "white" : root.step(root.shellHighest, root.ink, 0.2)
     // What the hand moves on a track: white in every scheme where a palette of its own rules, the solid key elsewhere.
     readonly property color knob: root.tones ? "white" : root.solid
-    readonly property color knobOn: root.tones ? root.light ? "white" : root.tones.solidInk : root.inkAccent
+    readonly property color knobOn: root.tones ? "white" : root.inkAccent
     // A group's card (Raell Tech's page, his 11-14): a step above the middle column, under the fields' own fill.
     readonly property color card: root.tones ? root.tones.card : root.glass ? (IrisStyle.classicFills ? (root.light ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0.15, 0.15, 0.165, 0.6)) : IrisStyle.materialSheet(root.light ? root.step(root.shellSurface, "white", IrisStyle.ink ? 0.35 : 0.75) : root.shellHighest, root.light ? 0.62 : 0.48, root.fillMaterial)) // iris-literal: preserve the original Classic recipe
         : root.light ? root.step(root.shellSurface, "white", IrisStyle.ink ? 0.35 : 0.75) : root.step(root.shellSurface, root.shellHigh, 0.8)
@@ -130,14 +130,14 @@ Singleton {
     // The chosen one of a few, side by side on a track: a plate raised off it where a page's own greys rule.
     readonly property color thumb: root.tones ? IrisTone.thumb : root.solid
     readonly property color inkThumb: root.tones ? root.tones.ink : root.inkSolid
-    readonly property color accent: root.tones?.solid ?? IrisStyle.accent
-    readonly property color inkAccent: root.tones?.solidInk ?? IrisStyle.inkOnAccent
+    readonly property color accent: root.tones?.voice ?? IrisStyle.accent
+    readonly property color inkAccent: root.tones?.voiceInk ?? IrisStyle.inkOnAccent
     readonly property color accentSolid: ColorUtils.ensureReadable(root.accent, root.solid, 3)
     // The accent as text on the side column ("where you are", his 11-10): the person's hue, walked toward the ink
     // until it reads at 4.5:1 on the rail, so a deep or a pale accent still names the open page.
     readonly property color accentInk: root.inkOf(root.accent)
     // Where a level or a switch's light begins: the accent sunk into its track.
-    readonly property color accentDeep: root.tones ? root.tones.solid : ColorUtils.applyAlpha(root.accent, root.light ? 0.4 : 0.3) // iris-literal: the accent before it is lit
+    readonly property color accentDeep: root.tones ? root.tones.voice : ColorUtils.applyAlpha(root.accent, root.light ? 0.4 : 0.3) // iris-literal: the accent before it is lit
     readonly property color accentPlate: root.wash(root.accent)
     function wash(hue: color): color { return Qt.alpha(hue, root.light ? 0.13 : 0.16) }
     // The near end of a wash that fades along its line (PrismFade).
@@ -154,8 +154,7 @@ Singleton {
     function voiceOf(hue: color): color { return IrisStyle.iconColour === "mono" ? root.ink : root.inkOf(IrisStyle.iconHue(hue)) }
 
     // Art stays dark in every scheme, like a record sleeve: the hero, the player, the glass card.
-    // Album's black is its page's: a hair of warmth, as the ink it prints with.
-    readonly property color night: root.tones ? "#100d0b" : "#08080a" // iris-literal: the refraction's black, the same in every scheme
+    readonly property color night: "#08080a" // iris-literal: the refraction's black, the same in every scheme
     readonly property color paper: "#ffffff" // iris-literal: light on the art, the same in every scheme
     // The accent on the night: a light scheme's deep accent, lifted until it glows there.
     readonly property color glow: root.light ? IrisStyle.oklch(0.74, Math.min(root.chromaOf(root.accent), 0.15), IrisStyle.oklchHue(root.accent)) : root.accent

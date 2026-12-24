@@ -1726,7 +1726,7 @@ Item {
             x: Math.round(hint.cx - width / 2)
             y: Math.round(hint.cy - height / 2)
             radius: IrisStyle.pieceRadius(width)
-            color: hint.active ? IrisStyle.washHover : IrisStyle.veilLight
+            color: hint.active ? IrisStyle.tintFillHover(IrisStyle.accent) : IrisStyle.veilLight
             border.width: 0
             opacity: root.drag?.released ? 0 : 1
             Behavior on x { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
@@ -1746,7 +1746,7 @@ Item {
         radius: IrisStyle.pieceRadius(width)
         visible: opacity > 0
         opacity: shown ? 1 : 0
-        color: IrisStyle.washHover
+        color: IrisStyle.tintFillHover(IrisStyle.accent)
         border.width: 0
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
     }
@@ -1765,7 +1765,7 @@ Item {
             y: edgeHint.modelData === "top" ? root.margin : edgeHint.modelData === "bottom" ? root.height - height - root.margin
                 : Math.round((root.height - height) / 2)
             radius: Math.min(width, height) / 2
-            color: edgeHint.active ? IrisStyle.wash : IrisStyle.veilLight
+            color: edgeHint.active ? IrisStyle.tintFill(IrisStyle.accent) : IrisStyle.veilLight
             border.width: 0
             Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
         }

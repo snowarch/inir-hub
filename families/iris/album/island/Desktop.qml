@@ -254,12 +254,12 @@ Column {
             picture: Rectangle {
                 anchors.fill: parent
                 radius: Math.round(width * 0.27) // iris-literal: an app icon's corner
-                color: IrisTone.solid
+                color: IrisTone.voice
                 Column {
                     anchors.centerIn: parent
                     spacing: -Math.round(2 * page.d)
-                    AlbumWords { anchors.horizontalCenter: parent.horizontalCenter; voice: "small"; font.pixelSize: IrisStyle.typeCaption; color: IrisTone.solidInk; text: Translation.locale.toString(page.facts?.nextWhen ?? new Date(), "ddd") }
-                    AlbumWords { anchors.horizontalCenter: parent.horizontalCenter; color: IrisTone.solidInk; text: (page.facts?.nextWhen ?? new Date()).getDate() }
+                    AlbumWords { anchors.horizontalCenter: parent.horizontalCenter; voice: "small"; font.pixelSize: IrisStyle.typeCaption; color: IrisTone.voiceInk; text: Translation.locale.toString(page.facts?.nextWhen ?? new Date(), "ddd") }
+                    AlbumWords { anchors.horizontalCenter: parent.horizontalCenter; color: IrisTone.voiceInk; text: (page.facts?.nextWhen ?? new Date()).getDate() }
                 }
             }
             keys: [

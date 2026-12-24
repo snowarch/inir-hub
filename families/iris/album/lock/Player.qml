@@ -74,9 +74,9 @@ Item {
         x: root.row ? root.wide - width : Math.round((root.wide - width) / 2)
         y: root.row ? Math.round((root.side - height) / 2) : line.y + line.height
         spacing: Math.round((root.row ? 0 : 8) * root.d)
-        Key { anchors.verticalCenter: parent.verticalCenter; size: Math.round(24 * root.d); glyph: "fast_rewind"; label: Translation.tr("Previous track"); enabled: media.effectiveCanGoPrevious; onClicked: media.previous() }
-        Key { anchors.verticalCenter: parent.verticalCenter; solid: true; cut: Qt.rgba(0, 0, 0, 0.86); size: Math.round((root.row ? 20 : 25) * root.d); glyph: root.playing ? "pause" : "play_arrow"; label: root.playing ? Translation.tr("Pause") : Translation.tr("Play"); onClicked: media.togglePlaying() } // iris-literal: the glyph cut in a white key over a picture
-        Key { anchors.verticalCenter: parent.verticalCenter; size: Math.round(24 * root.d); glyph: "fast_forward"; label: Translation.tr("Next track"); enabled: media.effectiveCanGoNext; onClicked: media.next() }
+        Key { size: Math.round(26 * root.d); glyph: "fast_rewind"; label: Translation.tr("Previous track"); enabled: media.effectiveCanGoPrevious; onClicked: media.previous() }
+        Key { size: Math.round(34 * root.d); implicitWidth: Math.round((root.row ? 46 : 60) * root.d); implicitHeight: Math.round(46 * root.d); glyph: root.playing ? "pause" : "play_arrow"; label: root.playing ? Translation.tr("Pause") : Translation.tr("Play"); onClicked: media.togglePlaying() }
+        Key { size: Math.round(26 * root.d); glyph: "fast_forward"; label: Translation.tr("Next track"); enabled: media.effectiveCanGoNext; onClicked: media.next() }
     }
     component Key: AlbumMark { ink: IrisStyle.onMedia; activeFocusOnTab: false }
 }

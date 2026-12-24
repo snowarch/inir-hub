@@ -5,13 +5,11 @@ IrisSurface 1.0 IrisSurface.qml
 IrisActionRow 1.0 IrisActionRow.qml
 IrisButton 1.0 IrisButton.qml
 IrisIconButton 1.0 IrisIconButton.qml
-IrisMelt 1.0 IrisMelt.qml
 IrisMark 1.0 IrisMark.qml
 IrisSlider 1.0 IrisSlider.qml
 IrisField 1.0 IrisField.qml
 IrisArtwork 1.0 IrisArtwork.qml
 IrisLight 1.0 IrisLight.qml
-IrisInk 1.0 IrisInk.qml
 IrisEmpty 1.0 IrisEmpty.qml
 IrisMarquee 1.0 IrisMarquee.qml
 IrisMediaCard 1.0 IrisMediaCard.qml

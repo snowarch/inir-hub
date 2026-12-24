@@ -88,7 +88,7 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: IrisStyle.capsule(height)
-                    color: titleAct.accented ? (titleAct.containsMouse ? IrisStyle.washHover : IrisStyle.wash)
+                    color: titleAct.accented ? (titleAct.containsMouse ? IrisStyle.tintFillHover(IrisStyle.accent) : IrisStyle.tintFill(IrisStyle.accent))
                         : titleAct.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet
                 }
                 Row {

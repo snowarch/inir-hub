@@ -113,7 +113,7 @@ ColumnLayout {
                     width: Math.round(44 * root.d)
                     height: width
                     radius: IrisStyle.iconRadius(width)
-                    color: root.adding ? IrisStyle.wash : parent.containsMouse ? IrisStyle.fillHover : IrisStyle.fill
+                    color: root.adding ? IrisStyle.tintFill(IrisStyle.accent) : parent.containsMouse ? IrisStyle.fillHover : IrisStyle.fill
                     MaterialSymbol {
                         anchors.centerIn: parent
                         text: root.adding ? "close" : "add"

@@ -239,7 +239,7 @@ Item {
         Layout.preferredWidth: 1
         implicitHeight: column.implicitHeight + 2 * root.pad
         radius: IrisStyle.radiusTile
-        color: card.aimed ? IrisStyle.wash : IrisStyle.fillQuiet
+        color: card.aimed ? IrisStyle.tintFill(IrisStyle.accent) : IrisStyle.fillQuiet
         Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
 
         Column {
@@ -290,7 +290,7 @@ Item {
                     width: list.width
                     height: root.rowHeight
                     radius: IrisStyle.radiusTile
-                    color: IrisStyle.wash
+                    color: IrisStyle.tintFill(IrisStyle.accent)
                     border.width: 1
                     border.color: IrisStyle.tintBorder(IrisStyle.accent)
                     Behavior on y { NumberAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }

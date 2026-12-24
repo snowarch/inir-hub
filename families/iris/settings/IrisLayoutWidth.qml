@@ -184,8 +184,8 @@ Column {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 text: Translation.tr("Like the rest")
-                colBackground: IrisStyle.wash
-                colBackgroundHover: IrisStyle.washHover
+                colBackground: IrisStyle.tintFill(IrisStyle.accent)
+                colBackgroundHover: IrisStyle.tintFillHover(IrisStyle.accent)
                 foreground: IrisStyle.accent
                 onClicked: root.followRest(String(kept.modelData.name))
             }

@@ -43,7 +43,7 @@ ColumnLayout {
         Layout.preferredHeight: Layout.preferredWidth
         Layout.bottomMargin: blank.face.dp(4)
         radius: IrisStyle.capsule(width)
-        color: blank.face.nothing ? "transparent" : IrisDesign.album ? blank.face.fill : IrisStyle.tintFill(blank.tint)
+        color: blank.face.nothing ? "transparent" : IrisStyle.tintFill(blank.tint)
         border.width: blank.face.nothing ? Math.max(1, blank.face.dp(1.5)) : 0
         border.color: blank.face.ink
         MaterialSymbol {
@@ -51,7 +51,7 @@ ColumnLayout {
             text: blank.glyph
             fill: blank.glyphFill ? 1 : 0
             iconSize: Math.round(parent.width * 0.5)
-            color: IrisDesign.album && !blank.face.nothing ? blank.face.ink : blank.tint
+            color: blank.tint
         }
     }
     FaceText {
