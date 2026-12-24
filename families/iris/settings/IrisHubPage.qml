@@ -50,7 +50,9 @@ Flickable {
     }
     readonly property int columns: Math.max(2, Math.floor((root.columnWidth + root.gap) / (Math.round(200 * root.d) + root.gap)))
     readonly property real tileWidth: Math.floor((root.columnWidth - (root.columns - 1) * root.gap) / root.columns)
-    readonly property int listInset: Math.round(4 * root.d)
+    readonly property bool listBoxed: !IrisDesign.wears("settings")
+    readonly property int rowPad: root.listBoxed ? Math.round(10 * root.d) : 0
+    readonly property int listInset: root.listBoxed ? Math.round(4 * root.d) : 0
     readonly property int rowRadius: IrisStyle.concentric(IrisStyle.radiusTile, root.listInset, Math.round(4 * root.d))
 
     readonly property var permissionGlyphs: ({ process: "terminal", network: "public", files: "folder_open", inject: "code" })
@@ -280,6 +282,8 @@ Flickable {
         // ── Kinds, each with its count ────────────────────────────────
         Flow {
             Layout.fillWidth: true
+            // Bare words: the first one's own air falls outside the margin.
+            Layout.leftMargin: root.listBoxed ? 0 : -Math.round(6 * IrisStyle.density)
             visible: root.opened === null
             spacing: Math.round(6 * root.d)
             IrisChip {
@@ -379,7 +383,7 @@ Flickable {
             visible: root.opened === null && !root.grid && root.listed.length > 0
             implicitHeight: listColumn.implicitHeight + 2 * root.listInset
             radius: IrisStyle.radiusTile
-            color: IrisStyle.readingCard
+            color: root.listBoxed ? IrisStyle.readingCard : "transparent"
             Column {
                 id: listColumn
                 x: root.listInset
@@ -428,7 +432,7 @@ Flickable {
             visible: root.opened === null && Hub.loaded
             implicitHeight: sourceColumn.implicitHeight + Math.round(16 * root.d)
             radius: IrisStyle.radiusTile
-            color: IrisStyle.readingCard
+            color: root.listBoxed ? IrisStyle.readingCard : "transparent"
             ColumnLayout {
                 id: sourceColumn
                 anchors.left: parent.left
@@ -677,6 +681,8 @@ Flickable {
 
         Rectangle {
             anchors.fill: parent
+            anchors.leftMargin: root.listBoxed ? 0 : -Math.round(10 * root.d)
+            anchors.rightMargin: anchors.leftMargin
             radius: root.rowRadius
             color: rowHover.hovered ? IrisStyle.quietHover : "transparent"
             Behavior on color {
@@ -691,8 +697,9 @@ Flickable {
             id: rowLine
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.leftMargin: Math.round(10 * root.d)
-            anchors.rightMargin: Math.round(10 * root.d)
+            anchors.leftMargin: root.rowPad
+            // The action is a bare word there too: its own air falls outside.
+            anchors.rightMargin: root.listBoxed ? root.rowPad : -Math.round(6 * IrisStyle.density)
             anchors.verticalCenter: parent.verticalCenter
             spacing: Math.round(12 * root.d)
             Preview {
@@ -762,9 +769,9 @@ Flickable {
 
         IrisHairline {
             anchors.left: parent.left
-            anchors.leftMargin: Math.round(10 * root.d) + rowThumb.width + Math.round(12 * root.d)
+            anchors.leftMargin: root.rowPad + rowThumb.width + Math.round(12 * root.d)
             anchors.right: parent.right
-            anchors.rightMargin: Math.round(10 * root.d)
+            anchors.rightMargin: root.rowPad
             anchors.bottom: parent.bottom
             visible: !row.last && !rowHover.hovered
         }

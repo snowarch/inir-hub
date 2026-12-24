@@ -122,7 +122,7 @@ Flickable {
         id: pageColumn
         width: Math.min(root.width - 32 * root.d, root.measure)
         x: Math.round((root.width - width) / 2)
-        y: Math.round(6 * root.d)
+        y: Math.round((root.pageHeading !== null ? 18 : 6) * root.d)
         spacing: 14 * root.d
         Loader {
             Layout.fillWidth: true
