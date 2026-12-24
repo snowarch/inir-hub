@@ -13,7 +13,7 @@ Item {
     readonly property bool sung: root.island?.effectivePage === "media" && MediaArtwork.displaySource.length > 0
         && (Config.options?.iris?.player?.artworkBackground ?? true)
     Rectangle { anchors.fill: parent; color: IrisTone.ground }
-    AlbumGlow { anchors.fill: parent; strength: IrisTone.light ? 0.5 : 0.7 }
+    AlbumGlow { anchors.fill: parent; strength: IrisTone.light ? 0.24 : 0.5 }
     AlbumMesh {
         id: song
         anchors.fill: parent
@@ -21,5 +21,24 @@ Item {
         Behavior on opacity { enabled: root.island?.visualExpanded ?? false; NumberAnimation { duration: IrisStyle.duration(360); easing.type: Easing.InOutQuad } }
         source: MediaArtwork.displaySource
         moving: (root.island?.playing ?? false) && (root.island?.visualExpanded ?? false)
+    }
+    // Out of a bar, the page begins as the bar: no seam where one body leaves the other.
+    Rectangle {
+        id: seam
+        readonly property real bar: root.island?.barAcross ?? 0
+        readonly property string edge: String(root.island?.edge ?? "top")
+        readonly property bool upright: root.island?.vertical ?? false
+        readonly property color clear: Qt.alpha(IrisTone.ground, 0)
+        visible: bar > 0
+        width: upright ? Math.round(bar * 1.65) : parent.width
+        height: upright ? parent.height : Math.round(bar * 1.65)
+        x: edge === "right" ? parent.width - width : 0
+        y: edge === "bottom" ? parent.height - height : 0
+        gradient: Gradient {
+            orientation: seam.upright ? Gradient.Horizontal : Gradient.Vertical
+            GradientStop { position: 0; color: seam.edge === "right" || seam.edge === "bottom" ? seam.clear : IrisTone.ground }
+            GradientStop { position: 0.5; color: Qt.alpha(IrisTone.ground, 0.86) } // iris-literal: the dissolve's middle
+            GradientStop { position: 1; color: seam.edge === "right" || seam.edge === "bottom" ? IrisTone.ground : seam.clear }
+        }
     }
 }

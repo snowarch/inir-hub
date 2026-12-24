@@ -102,18 +102,18 @@ Singleton {
         // A near-grey page (cream, slate) with one strong colour in it: that colour speaks, the page's own hue is second.
         const led = second !== hue && chroma < 0.035 // iris-literal: under it a hue is a cast, not a colour
         const loud = led ? 1 : Math.min(1, chroma / 0.022) // iris-literal: a hue at full voice, none where the picture has none
-        // iris-literal: a paper carries its hue as a wash; a night is black that leans to it, and its colour lives in the glow
-        const most = (light ? 0.075 : 0.03) * (0.2 + 1.35 * root.strength)
+        // iris-literal: a paper is white that leans to its hue, a night black that does; the colour itself lives in the glow, the marks and the fills
+        const most = (light ? 0.015 : 0.024) * (0.2 + 1.35 * root.strength)
         const kept = Math.min(most, chroma) / Math.max(1e-6, Math.hypot(best[0], best[1]))
-        // iris-literal: a paper page as light as the picture lets it, and a night one near black: what stands on it is lit
-        const l = light ? (lightSide ? Math.max(0.85, Math.min(0.945, mean)) : 0.9) : lightSide ? 0.165 : Math.max(0.135, Math.min(0.165, 0.09 + mean * 0.2))
+        // iris-literal: a clean sheet by day, never a mid tone (it reads as dirt on the screen and in the apps), and near black by night
+        const l = light ? (lightSide ? Math.max(0.945, Math.min(0.968, 0.87 + mean * 0.1)) : 0.95) : lightSide ? 0.165 : Math.max(0.135, Math.min(0.165, 0.09 + mean * 0.2))
         return [l, best[0] * kept, best[1] * kept, led ? hue : second, led ? second : hue, loud]
     }
-    readonly property real plainLight: root.held === "light" || root.held === "" && !Appearance.m3colors.darkmode ? 0.9 : 0.15 // iris-literal: the accent's page, paper or night
+    readonly property real plainLight: root.held === "light" || root.held === "" && !Appearance.m3colors.darkmode ? 0.955 : 0.15 // iris-literal: the accent's page, paper or night
     readonly property var page: {
         if (root.source !== "accent") return root.pageOf(swatches.colors, root.held)
         const c = IrisStyle.oklchOf(root.accentSeed)
-        const chroma = Math.min(root.plainLight > 0.5 ? 0.066 : 0.03, c[1] * 0.6) * (0.2 + 1.35 * root.strength) // iris-literal: the accent's hue, muted to a page
+        const chroma = Math.min(root.plainLight > 0.5 ? 0.034 : 0.03, c[1] * 0.6) * (0.2 + 1.35 * root.strength) // iris-literal: the accent's hue, muted to a page
         return [root.plainLight, chroma * Math.cos(c[2] * Math.PI / 180), chroma * Math.sin(c[2] * Math.PI / 180), c[2], c[2], Math.min(1, c[1] / 0.04)] // iris-literal: a grey accent has no voice
     }
     // Held while a picture is read, so the page never blinks grey between two.
@@ -214,7 +214,7 @@ Singleton {
 
     // ── What the shell wears ──
     // The page's other light, same hue: what stands on a picture whichever way the shell is (light words over art).
-    readonly property var turned: root.ladder(root.light ? 0.15 : 0.9, root.held4[1], root.held4[2], root.light ? 0 : 1, root.held4[3], root.held4[4], root.held4[5]) // iris-literal: a night page and a paper one
+    readonly property var turned: root.ladder(root.light ? 0.15 : 0.955, root.held4[1], root.held4[2], root.light ? 0 : 1, root.held4[3], root.held4[4], root.held4[5]) // iris-literal: a night page and a paper one
     // What each kind of thing is known by, at the strength a phone's own colours have on its black and on its white.
     // iris-literal: Apple's system colours for each appearance, yellow and teal darkened by day to read as words
     readonly property var identities: ({
@@ -223,16 +223,39 @@ Singleton {
         light: { blue: "#0064d2", sky: "#0070a8", teal: "#007386", green: "#1d7d36", yellow: "#8a6100", orange: "#b25000", red: "#d0271d",
             pink: "#cc1f4f", indigo: "#4a48c4", purple: "#8a3ab9", lavender: "#6a55c8", gray: "#66666b" }
     })
-    readonly property var rolesDark: root.rolesOf(root.light ? root.turned : root.now)
-    readonly property var rolesLight: root.rolesOf(root.light ? root.now : root.turned)
-    function rolesOf(page: var): var {
+    readonly property var rolesDark: root.light ? root.rolesOf(root.turned, root.now) : root.rolesOf(root.now, root.turned)
+    readonly property var rolesLight: root.light ? root.rolesOf(root.now, root.turned) : root.rolesOf(root.turned, root.now)
+    // What the apps wear: the same ladder under the names a theme writer reads. A window is the page, its cards and menus
+    // the plates on it, its fields and dialogs the keys. The other page gives what stands inverted.
+    function appsOf(page: var, other: var): var {
+        const over = (c, share) => Qt.tint(page.window, Qt.alpha(c, share))
+        const night = !page.light // iris-literal: by day the darkest step stops at a key, where the marks still read
+        const roles = {
+            background: page.window, surface: page.window, surfaceDim: page.deep, surfaceBright: night ? page.hover : page.card, surfaceVariant: page.key,
+            surfaceContainerLowest: night ? page.ground : page.card, surfaceContainerLow: page.card, surfaceContainer: page.glass,
+            surfaceContainerHigh: night ? page.key : Qt.tint(page.window, Qt.alpha(page.key, 0.6)), surfaceContainerHighest: night ? page.hover : page.key,
+            onBackground: page.ink, onSurface: page.ink, onSurfaceVariant: page.ink2, outline: page.ink3, outlineVariant: over(page.ink, 0.16),
+            primary: page.spark, onPrimary: page.solidInk, primaryContainer: page.wash, onPrimaryContainer: page.washInk, surfaceTint: page.spark,
+            secondary: page.ink2, onSecondary: page.solidInk, secondaryContainer: page.key, onSecondaryContainer: page.ink,
+            tertiary: page.spark2, onTertiary: page.solidInk, tertiaryContainer: over(page.spark2, 0.2), onTertiaryContainer: page.ink,
+            error: page.danger, onError: page.solidInk, errorContainer: over(page.danger, 0.2), onErrorContainer: page.ink,
+            errorFill: page.danger, onErrorFill: page.solidInk,
+            success: page.success, onSuccess: page.solidInk, successContainer: over(page.success, 0.2), onSuccessContainer: page.ink,
+            inverseSurface: page.solid, inverseOnSurface: page.solidInk, inversePrimary: other.spark,
+            shadow: "#000000", scrim: "#000000" // iris-literal: what is behind a sheet is unlit
+        }
+        const part = v => ("0" + Math.round(v * 255).toString(16)).slice(-2)
+        for (const name in roles) { const c = Qt.color(roles[name]); roles[name] = "#" + part(c.r) + part(c.g) + part(c.b) }
+        return roles
+    }
+    function rolesOf(page: var, other: var): var {
         return ({
             surface: page.ground, surfaceHigh: page.card, surfaceHighest: page.key,
             text: page.ink, textSecondary: page.ink2, textTertiary: page.ink3, fillInk: page.ink,
             accent: page.spark, onAccent: page.solidInk, accentFill: page.voice, onAccentFill: page.voiceInk,
             accentContainer: page.wash, onAccentContainer: page.washInk,
             highlight: page.spark2, onHighlight: page.solidInk, highlightFill: page.spark2, onHighlightFill: page.solidInk,
-            success: page.success, warning: page.warning, danger: page.danger, window: page.window,
+            success: page.success, warning: page.warning, danger: page.danger, window: page.window, apps: root.appsOf(page, other),
             identity: root.identities[page.light ? "light" : "dark"]
         })
     }

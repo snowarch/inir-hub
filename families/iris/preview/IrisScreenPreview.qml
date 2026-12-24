@@ -99,7 +99,7 @@ ClippingRectangle {
         const vertical = edge === "left" || edge === "right"
         const thick = IrisFrame.islandBand
         const span = vertical ? root.screenH : root.screenW
-        const full = root.layout === "full" || root.layout === "menubar" || root.layout === "pods"
+        const full = ["full", "capsule", "menubar", "pods"].includes(root.layout)
         const length = full ? span - 2 * (IrisFrame.band + IrisFrame.islandMargin) : Math.round(thick * 4.2)
         const margin = IrisFrame.band + Math.round(16 * root.d)
         const along = full ? IrisFrame.band + IrisFrame.islandMargin : root.layout === "left" ? margin
@@ -211,7 +211,7 @@ ClippingRectangle {
     }
     readonly property bool menubar: root.layout === "menubar" && !root.island.vertical
     readonly property var zoneLists: {
-        if (!root.island.fullWidth || !["full", "menubar", "pods"].includes(root.layout)) return [[], []]
+        if (!root.island.fullWidth && root.layout !== "capsule" || !["full", "capsule", "menubar", "pods"].includes(root.layout)) return [[], []]
         const zones = IrisOptions.barZonesFor(root.screenName)
         return [zones[0], zones[2]]
     }
@@ -273,14 +273,13 @@ ClippingRectangle {
                     const notchW = Math.round(g.height * 4.2)
                     const inset = root.framed ? IrisFrame.band : 0
                     const clear = String(root.bar?.strip ?? "clear") === "clear"
-                    if (clear && !root.notch && !root.framed) out.push(root.edgeBody(root.islandEdge, "edge"))
-                    if (!clear) out.push({ x: inset, y: g.edge === "bottom" ? g.y + g.height - strip : g.y,
+                                        if (!clear) out.push({ x: inset, y: g.edge === "bottom" ? g.y + g.height - strip : g.y,
                         width: root.screenW - 2 * inset, height: strip, radius: 0,
                         fuse: Math.round(16 * root.d), id: "island",
                         joins: !root.notch ? "" : root.framed ? "frame" : "edge" })
-                    out.push({ x: g.x + (g.width - notchW) / 2, y: g.y, width: notchW, height: g.height, radius: IrisStyle.profileRadius(IrisStyle.bodyProfile(IrisStyle.barShape, true), g.height),
-                        fuse: clear ? IrisStyle.fuseEdge : Math.round(32 * root.d), id: "islandnotch",
-                        joins: !clear ? "island" : root.framed ? "frame" : "edge" })
+                    out.push({ x: g.x + (g.width - notchW) / 2, y: g.y, width: notchW, height: g.height, radius: clear && !root.notch ? g.height / 2 : IrisStyle.profileRadius(IrisStyle.bodyProfile(IrisStyle.barShape, true), g.height),
+                        fuse: Math.round((clear ? IrisStyle.fuseEdge : 32 * root.d) * 0.6), id: "islandnotch",
+                        joins: !clear ? "island" : !root.notch ? "" : root.framed ? "frame" : "edge" })
                 } else out.push({ x: g.fullWidth && !g.vertical ? (root.framed ? IrisFrame.band : 0) : g.x,
                     y: g.y, width: g.fullWidth && !g.vertical ? root.screenW - (root.framed ? 2 * IrisFrame.band : 0) : g.width,
                     height: g.height, radius: g.fullWidth && !g.vertical ? 0

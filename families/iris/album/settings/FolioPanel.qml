@@ -80,7 +80,10 @@ Item {
     property real enter: 1
     NumberAnimation { id: pageIn; target: root; property: "enter"; from: 0; to: 1; duration: PrismTheme.ms(180); easing.type: Easing.OutCubic }
     // Start after layout; reduced motion keeps the first frame fully visible.
-    onPageIdChanged: if (root.watching && !PrismState.searching) {
+    onPageIdChanged: {
+        root.turning = root.chapter.length > 0 && root.chapter === root.chapterWas
+        root.chapterWas = root.chapter
+        if (!root.watching || PrismState.searching) return
         pageIn.stop()
         pageReady.stop()
         root.enter = PrismTheme.motion ? 0 : 1
@@ -131,8 +134,13 @@ Item {
     readonly property Component hero: PrismState.searching ? null
         : (({ general: homeHero, appearance: studioHero, wallpaper: wallpaperHero, colour: colourHero, typeIcons: typeHero, lock: lockHero, login: loginHero })[root.pageId]
             ?? (root.keyboardShown ? keyboardHero : root.displayShown ? displayHero : root.deskShown ? deskHero : root.lead ? leadHero : null))
-    // The hero is a picture of the page's own thing: the head leaves it the light.
-    readonly property bool pictured: root.hero !== null && root.hero !== homeHero && root.hero !== leadHero
+    // The section on screen, whose cover, name and pages the head shows whichever of them is open.
+    readonly property string chapter: root.home || PrismState.searching ? "" : String(root.page.chapter ?? "")
+    readonly property string chapterName: { const known = PrismModel.chapterById(root.chapter); return known ? Translation.tr(PrismModel.captionOf(known)) : Translation.tr(String(root.page.name ?? "")) }
+    readonly property var chapterPages: PrismModel.chapterPages(root.chapter)
+    property string chapterWas: ""
+    // A page of the section already open: the head stays, only what is under it comes in.
+    property bool turning: false
     // What acts on the page's own thing, at the head: arrange the Control Center, send a notice, take the screen.
     readonly property var pageActions: ({
         controlCenter: [{ id: "arrange", glyph: "dashboard_customize", text: "Arrange it" }],
@@ -165,8 +173,8 @@ Item {
         }
     }
 
-    // ── Home's cards. A section opens on its first page and its cover goes there with it: to the page's head, or to the
-    // page's own picture where it has one. The way back is the same way.
+    // ── Home's covers. A section opens on its first page and its cover goes there with it, to the page's head. The way
+    // back is the same way.
     property Item hostedHead: null
     function openChapter(chapter: string, cover: Item): void {
         const from = voyage.frame(cover)
@@ -184,16 +192,10 @@ Item {
         if (PrismState.openedChapter !== "look") heroBox.item.cards.cardOf(PrismState.openedChapter)?.forceActiveFocus(Qt.BacktabFocusReason)
     }
     Timer { id: homeLater; interval: 16; onTriggered: root.settleHome() }
-    // A page's own picture takes the wallpaper whole; a drawing only leans into its middle.
     function coverEnd(chapter: string, homeward: bool): var {
-        const at = item => item ? ({ place: voyage.frame(item), radius: item.radius ?? PrismTheme.cardRadius, dissolves: false }) : null
-        if (homeward) return at(heroBox.item?.coverOf ? heroBox.item.coverOf(chapter) : null)
-        const head = root.hosted ? root.hostedHead?.coverItem ?? null : pageHead.coverItem
-        if (head || !root.pictured) return at(head)
-        const hero = voyage.frame(heroBox)
-        const whole = ["look", "lockLogin"].includes(chapter)
-        const wide = whole ? hero.width : Math.min(hero.width, PrismTheme.dp(300)), tall = whole ? hero.height : wide * 0.44
-        return { place: Qt.rect(hero.x + (hero.width - wide) / 2, hero.y + (hero.height - tall) / 2, wide, tall), radius: PrismTheme.cardRadius, dissolves: true }
+        const item = homeward ? (heroBox.item?.coverOf ? heroBox.item.coverOf(chapter) : null)
+            : root.hosted ? root.hostedHead?.coverItem ?? null : pageHead.coverItem
+        return item ? ({ place: voyage.frame(item), radius: item.radius ?? PrismTheme.cardRadius, dissolves: false }) : null
     }
     Connections {
         target: PrismState
@@ -204,7 +206,7 @@ Item {
             root.homing = back && String(root.page.chapter ?? "") === PrismState.openedChapter
             if (root.homing) homeLater.restart()
             if (PrismState.searching) return
-            const chapter = PrismModel.frontedBy(root.pageId)
+            const chapter = String(root.page.chapter ?? "")
             const end = chapter.length > 0 ? root.coverEnd(chapter, false) : null
             if (end) voyage.depart(chapter, end.place, end.radius, true, end.dissolves)
         }
@@ -412,7 +414,7 @@ Item {
     readonly property real sideWidth: root.sideCompact ? sidebar.thinWidth : sidebar.fullWidth
     // Keep the resting measure. Expanding either host gives the page itself more room, up to a readable line length.
     readonly property real measure: Math.min(centre.width - 2 * PrismTheme.dp(32),
-        Math.max(PrismTheme.dp(1040), Math.min(Math.round(centre.width * 0.9), PrismTheme.dp(1280))))
+        Math.max(PrismTheme.dp(1040), Math.min(Math.round(centre.width * 0.86), PrismTheme.dp(1280))))
 
     // The right column (FolioAside): open where the page keeps a comfortable measure beside it; the person may open or
     // close it (iris.appearance.settingsRail: auto | open | closed). A page iRiS draws itself takes the whole room.
@@ -545,8 +547,7 @@ Item {
             anchors.fill: parent
             radius: body.radius
             quiet: !root.home
-            // A page that opens on its own picture has no second one over it.
-            reach: PrismState.searching || root.pictured ? 0 : PrismTheme.dp(root.home ? 420 : 300)
+            reach: PrismState.searching ? 0 : PrismTheme.dp(root.home ? 360 : 300)
             scrolled: root.hosted ? Number(hostedLoader.item?.contentY ?? 0) + Number(hostedLoader.item?.topMargin ?? 0) : centre.contentY
         }
 
@@ -632,22 +633,24 @@ Item {
                 y: PrismTheme.dp(24)
                 width: root.measure
                 spacing: 0
-                opacity: root.enter
 
                 FolioPageHead {
                     id: pageHead
                     width: content.width
+                    opacity: root.turning ? 1 : root.enter
                     plain: root.hosted || PrismState.searching
-                    pictured: root.pictured
                     person: root.home
-                    eyebrow: root.home ? root.machine : Translation.tr(String(root.page.group ?? ""))
-                    cover: root.home || PrismState.searching ? "" : PrismModel.frontedBy(root.pageId)
+                    eyebrow: root.home ? root.machine : ""
+                    cover: root.chapter
+                    pages: root.chapterPages
+                    page: root.pageId
+                    onPageAsked: page => PrismState.go(page)
                     coverAway: voyage.outward
                     reading: root.active
                     // Battery's lead says the charge itself: the head does not say it again.
                     fact: root.home || root.pageId === "battery" ? null : root.fact
                     title: PrismState.searching ? "“" + PrismState.asked.trim() + "”"
-                        : root.home && root.person.length > 0 ? root.person : Translation.tr(root.page.name)
+                        : root.home ? (root.person.length > 0 ? root.person : Translation.tr("Home")) : root.chapterName
                     line: PrismState.searching ? Translation.tr("Pages and settings that match")
                         : Translation.tr(String(root.page.subtitle ?? ""))
                     actions: PrismState.searching ? [] : root.pageActions
@@ -660,6 +663,7 @@ Item {
                     active: root.hero !== null
                     visible: active
                     width: content.width
+                    opacity: root.enter
                     sourceComponent: root.hero
                 }
                 Item { visible: heroBox.active && shelf.visible; width: 1; height: PrismTheme.dp(14) }
@@ -667,6 +671,7 @@ Item {
                 FolioShelf {
                     id: shelf
                     visible: !PrismState.searching && shelf.groups.length > 0
+                    opacity: root.enter
                     width: content.width
                     page: root.pageId
                     groups: root.sections
@@ -738,14 +743,16 @@ Item {
             id: hostedHeading
             FolioPageHead {
                 id: hostedHead
-                cover: PrismModel.frontedBy(root.pageId)
+                cover: root.chapter
+                pages: root.chapterPages
+                page: root.pageId
+                onPageAsked: page => PrismState.go(page)
                 coverAway: voyage.outward
                 reading: root.active
                 Component.onCompleted: root.hostedHead = hostedHead
                 Component.onDestruction: if (root.hostedHead === hostedHead) root.hostedHead = null
-                eyebrow: root.pageId === "system" ? Translation.tr("Made by people who use iNiR") : Translation.tr(String(root.page.group ?? ""))
-                pictured: root.pageId === "about"
-                title: Translation.tr(root.page.name)
+                eyebrow: root.pageId === "system" ? Translation.tr("Made by people who use iNiR") : ""
+                title: root.chapterName
                 line: Translation.tr(String(root.page.subtitle ?? ""))
             }
         }
@@ -796,13 +803,13 @@ Item {
             enabled: !sidebar.peeking
             visible: root.indexed && !root.hosted
             opacity: root.enter
-            // Clear of the way back and of the window's keys, which rest on the same line, and as far from one side as
-            // from the other, so its middle is the page's.
-            readonly property real side: Math.max(content.x - PrismTheme.dp(12), PrismTheme.dp(54),
-                root.asideOpen ? 0 : centre.x + centre.width - chrome.x + PrismTheme.dp(12))
+            // Its names start on the page's edge; at the top they clear the way back and the window's keys, on the same line.
+            readonly property real side: index.stuck ? Math.max(content.x - PrismTheme.dp(12), PrismTheme.dp(50)) : content.x - PrismTheme.dp(12)
+            readonly property real farSide: index.stuck && !root.asideOpen ? centre.x + centre.width - chrome.x + PrismTheme.dp(12) : content.x - PrismTheme.dp(12)
             x: centre.x + index.side
+            Behavior on x { enabled: index.visible && PrismTheme.motion && root.enter === 1; NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
             y: Math.round(Math.max(index.rest, index.own))
-            width: centre.width - 2 * index.side
+            width: centre.width - index.side - index.farSide
             parts: root.indexed ? root.parts : []
             reading: root.reading
             onPicked: group => root.markGroup(group)

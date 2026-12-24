@@ -1,7 +1,7 @@
 import QtQuick
 import qs.modules.iris.prism.core
 
-// A group of the page: its name in the quiet ink over its cards.
+// A group of the page: its name over its card.
 Item {
     id: root
     property var entry: ({ title: "", rows: [] })
@@ -21,7 +21,7 @@ Item {
         NumberAnimation { target: root; property: "glow"; to: 0; duration: PrismTheme.ms(900); easing.type: Easing.InOutQuad }
     }
 
-    readonly property real lead: PrismTheme.dp(root.first ? 10 : 34)
+    readonly property real lead: PrismTheme.dp(root.first ? 8 : 32)
     implicitHeight: rows.y + (root.bodyRows.length > 0 ? rows.implicitHeight : -PrismTheme.dp(10))
 
     FolioGroupHead {
@@ -35,7 +35,7 @@ Item {
     FolioSection {
         id: rows
         compact: rows.width < PrismTheme.dp(520)
-        y: root.headed ? head.y + head.implicitHeight + (head.masterSwitch ? PrismTheme.cardGap : PrismTheme.dp(12)) : root.lead
+        y: root.headed ? head.y + head.implicitHeight + PrismTheme.dp(10) : root.lead
         width: root.width
         title: root.title
         rows: root.bodyRows

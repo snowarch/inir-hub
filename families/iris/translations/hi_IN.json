@@ -1661,9 +1661,7 @@
   "Hugs its content in the middle of the edge.": "किनारे के बीच में अपनी सामग्री से सटा रहता है।",
   "Docked in the left corner, melted into both walls.": "बाएँ कोने में टिका, दोनों दीवारों में घुला हुआ।",
   "Docked in the right corner, melted into both walls.": "दाएँ कोने में टिका, दोनों दीवारों में घुला हुआ।",
-  "A shelf across the whole edge, the Island rising from it.": "पूरे किनारे पर एक शेल्फ, जिससे द्वीप उभरता है।",
   "Three bodies on one line that melt where they meet.": "एक रेखा पर तीन हिस्से जो मिलने पर घुल जाते हैं।",
-  "A thin menu bar with the Island hanging from it as a notch.": "एक पतली मेनू बार जिससे द्वीप नॉच की तरह लटकता है।",
   "How the Island holds media and controls.": "द्वीप मीडिया और नियंत्रण कैसे रखता है।",
   "Unified keeps media and controls inside the one Island.": "एकीकृत मीडिया और नियंत्रण को एक ही द्वीप में रखता है।",
   "How the picker lays out what you browse.": "पिकर आपकी ब्राउज़ की चीज़ें कैसे सजाता है।",
@@ -2644,5 +2642,9 @@
   "Which picture every surface takes its page from.": "हर सतह अपना पेज किस तस्वीर से लेती है।",
   "Lyrics on the song's page": "गाने के पेज पर बोल",
   "Home as the launcher": "होम को लॉन्चर बनाएँ",
-  "What opens the launcher opens Home. Off, it opens Spotlight.": "जो लॉन्चर खोलता है, वह होम खोलेगा। बंद होने पर Spotlight खुलता है।"
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "जो लॉन्चर खोलता है, वह होम खोलेगा। बंद होने पर Spotlight खुलता है।",
+  "High and low": "अधिकतम और न्यूनतम",
+  "A bar across the whole edge, the Island on a seat of its own.": "पूरे किनारे पर एक बार, जिसमें द्वीप की अपनी जगह है।",
+  "The same bar in one short body, only as long as what it carries.": "वही बार एक छोटे आकार में, बस उतना लंबा जितना उसमें है।",
+  "Your items along the edge of the wallpaper, the Island between them.": "वॉलपेपर के किनारे पर आपके आइटम, उनके बीच द्वीप।"
 }

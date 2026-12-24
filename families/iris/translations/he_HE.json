@@ -1661,9 +1661,7 @@
   "Hugs its content in the middle of the edge.": "נצמד לתוכן שלו באמצע הקצה.",
   "Docked in the left corner, melted into both walls.": "מעוגן בפינה השמאלית, מותך בשני הקירות.",
   "Docked in the right corner, melted into both walls.": "מעוגן בפינה הימנית, מותך בשני הקירות.",
-  "A shelf across the whole edge, the Island rising from it.": "מדף לאורך כל הקצה, והאיילנד עולה ממנו.",
   "Three bodies on one line that melt where they meet.": "שלושה גופים על קו אחד שמתמזגים היכן שהם נפגשים.",
-  "A thin menu bar with the Island hanging from it as a notch.": "סרגל תפריטים דק שהאיילנד תלוי ממנו כמגרעת.",
   "How the Island holds media and controls.": "איך האיילנד מחזיק מדיה ופקדים.",
   "Unified keeps media and controls inside the one Island.": "מאוחד שומר מדיה ופקדים בתוך איילנד אחד.",
   "How the picker lays out what you browse.": "איך הבורר מסדר את מה שאתה גולש בו.",
@@ -2644,5 +2642,9 @@
   "Which picture every surface takes its page from.": "מאיזו תמונה כל משטח לוקח את העמוד שלו.",
   "Lyrics on the song's page": "מילים בעמוד השיר",
   "Home as the launcher": "מסך הבית כמשגר",
-  "What opens the launcher opens Home. Off, it opens Spotlight.": "מה שפותח את המשגר פותח את מסך הבית. כשכבוי, נפתח Spotlight."
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "מה שפותח את המשגר פותח את מסך הבית. כשכבוי, נפתח Spotlight.",
+  "High and low": "מקסימום ומינימום",
+  "A bar across the whole edge, the Island on a seat of its own.": "סרגל לאורך כל הקצה, והאיילנד במקום משלו.",
+  "The same bar in one short body, only as long as what it carries.": "אותו סרגל בגוף אחד קצר, באורך של מה שהוא נושא.",
+  "Your items along the edge of the wallpaper, the Island between them.": "הפריטים שלך לאורך קצה הטפט, והאיילנד ביניהם."
 }

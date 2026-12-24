@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Layouts
 import qs.services
 import qs.modules.iris.components
 import qs.modules.iris.style
@@ -8,27 +7,27 @@ import qs.modules.iris.prism.core
 import qs.modules.iris.prism.model
 import qs.modules.iris.prism.controls
 
-// Home's way into every section: a card each, its cover drawn as the section stands now, its name and one line of how
-// it is set. The order and the ones hidden are the sidebar's own. One Tab stop: arrows walk the cards, Enter opens.
-GridLayout {
+// Home's way into every section: the library, a square cover each with its name and one line of how it is set under it,
+// on the page itself. The order and the ones hidden are the sidebar's own. One Tab stop: arrows walk them, Enter opens.
+Grid {
     id: root
     signal opened(string chapter, Item cover)
     // Off while Settings is put away: every card keeps what it said.
     property bool reading: true
 
     readonly property var chapters: PrismModel.homeChapters
-    readonly property real gap: PrismTheme.dp(12)
+    readonly property real gap: PrismTheme.dp(20)
     // The card the keys are on, or the one last opened.
     property int current: Math.max(0, root.chapters.indexOf(PrismState.openedChapter))
     // The card whose cover is on its way to a page or back from it: it leaves its frame empty.
     property string away: ""
 
-    readonly property int across: root.width >= PrismTheme.dp(600) ? 3 : root.width >= PrismTheme.dp(380) ? 2 : 1
-    // A last line short of cards shares the whole width, so no card is left beside a hole.
-    readonly property int tail: root.chapters.length % root.across
-    columns: root.across * Math.max(1, root.tail)
+    // As many as keep a cover between a hand's and a page's size.
+    readonly property int across: Math.max(2, Math.min(6, Math.round((root.width + root.gap) / (PrismTheme.dp(178) + root.gap))))
+    readonly property int cell: Math.floor((root.width + root.gap) / root.across - root.gap)
+    columns: root.across
     columnSpacing: root.gap
-    rowSpacing: root.gap
+    rowSpacing: PrismTheme.dp(18)
 
     function cardOf(chapter: string): Item { return cards.itemAt(root.chapters.indexOf(chapter)) }
     function walk(to: int): void {
@@ -45,13 +44,9 @@ GridLayout {
             required property string modelData
             required property int index
             readonly property alias cover: art
-            readonly property real pad: PrismTheme.dp(6)
-            readonly property bool last: root.tail > 0 && card.index >= root.chapters.length - root.tail
-            readonly property int share: card.last ? root.across : Math.max(1, root.tail)
-            Layout.columnSpan: card.share
-            Layout.preferredWidth: Math.floor((root.width + root.gap) * card.share / root.columns - root.gap)
-            Layout.fillHeight: true
-            implicitHeight: art.height + words.implicitHeight + card.pad + PrismTheme.dp(21)
+            readonly property bool pointed: area.containsMouse || card.activeFocus
+            width: root.cell
+            height: words.y + words.implicitHeight
 
             activeFocusOnTab: activeFocus || card.index === root.current
             Accessible.role: Accessible.Link
@@ -71,28 +66,51 @@ GridLayout {
                 root.opened(card.modelData, art)
             }
 
-            FolioSlab {
-                anchors.fill: parent
-                radius: PrismTheme.rowRadius
-                pointed: area.containsMouse
-                pressed: area.pressed
-                keyed: card.activeFocus
+            // The sleeve lifts a little under the hand; its place in the grid never moves.
+            Rectangle {
+                anchors.fill: art
+                anchors.margins: -PrismTheme.dp(4)
+                visible: card.activeFocus
+                radius: art.radius + PrismTheme.dp(4)
+                color: "transparent"
+                border.width: PrismTheme.dp(2)
+                border.color: IrisTone.spark
             }
             FolioSectionArt {
                 id: art
-                x: card.pad
-                y: card.pad
-                width: card.width - 2 * card.pad
-                height: Math.round(PrismTheme.dp(root.across === 1 ? 124 : 104))
+                width: root.cell
+                height: root.cell
                 chapter: card.modelData
                 reading: root.reading
                 opacity: root.away === card.modelData ? 0 : 1
+                // Pointed, the sleeve steps into shade and offers the way in.
+                Rectangle {
+                    anchors.fill: parent
+                    color: PrismTheme.night
+                    opacity: area.pressed ? 0.3 : area.containsMouse ? 0.16 : 0 // iris-literal: a hand's shade on a picture
+                    Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+                }
+                PrismRound {
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.margins: PrismTheme.dp(8)
+                    implicitWidth: PrismTheme.dp(30)
+                    overArt: true
+                    smoked: true
+                    enabled: false
+                    activeFocusOnTab: false
+                    Accessible.ignored: true
+                    glyph: "arrow_forward"
+                    glyphSize: PrismTheme.dp(16)
+                    opacity: area.containsMouse ? 1 : 0
+                    visible: opacity > 0
+                    Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+                }
             }
             Column {
                 id: words
-                x: PrismTheme.dp(14)
-                y: art.y + art.height + PrismTheme.dp(9)
-                width: card.width - 2 * x
+                y: art.height + PrismTheme.dp(9)
+                width: card.width
                 spacing: PrismTheme.dp(1)
                 PrismText {
                     id: name
@@ -112,11 +130,9 @@ GridLayout {
                         if (root.reading) state.retained.says = PrismModel.chapterSays(card.modelData)
                         return state.retained.says
                     }
-                    color: IrisTone.spark
+                    color: PrismTheme.ink2
                     font.pixelSize: PrismTheme.small
-                    font.weight: Font.Medium
-                    wrapMode: Text.Wrap
-                    maximumLineCount: 2
+                    elide: Text.ElideRight
                 }
             }
             MouseArea {

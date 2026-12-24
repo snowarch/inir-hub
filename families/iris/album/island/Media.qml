@@ -14,10 +14,11 @@ import qs.modules.iris.style
 import qs.modules.iris.components
 import qs.modules.iris.bar.island
 import qs.modules.iris.album.kit
+import "root:modules/common/functions/LyricsMath.js" as LyricsMath
 
-// Now Playing in Album's Island: the cover as large as the page, its song under it, one line for the time and three keys.
-// The words take the cover's place and it steps aside beside the title; everything wears the cover's own colours. An
-// episode, or nothing playing, is the engine's page.
+// Now Playing in Album's Island: a sleeve with its song beside it, one line for the time and one row of keys. The words, when
+// the song has them, unroll under it. Everything wears the cover's own colours. An episode, or nothing playing, is the
+// engine's page.
 Item {
     id: page
 
@@ -44,10 +45,13 @@ Item {
         player: page.player
         positionUpdatesActive: page.open
     }
-    readonly property bool lyrics: Config.options?.iris?.album?.lyrics ?? false
-    property real turn: page.lyrics ? 1 : 0
-    Behavior on turn { enabled: page.open && IrisStyle.motionEnabled; NumberAnimation { duration: IrisStyle.duration(520); easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.moveCurve } }
-    function between(a: real, b: real): real { return a + (b - a) * page.turn }
+    // The words come only when the song has them: they open under the keys, so nothing that is pressed ever moves.
+    readonly property bool wished: Config.options?.iris?.album?.lyrics ?? false
+    readonly property bool asks: page.open && page.wished && !page.plain
+    onAsksChanged: page.asks ? LyricsService.subscribe(page) : LyricsService.unsubscribe(page)
+    Component.onDestruction: LyricsService.unsubscribe(page)
+    readonly property bool lyrics: page.wished && LyricsService.status === "ok" && !LyricsMath.isNotice(LyricsService.lyricsLines)
+    readonly property bool wordless: page.asks && ["not_found", "no_info", "error", "offline"].includes(LyricsService.status)
     readonly property var streams: {
         const groups = []
         for (const node of (Audio.outputAppNodes ?? [])) {
@@ -71,26 +75,23 @@ Item {
 
         Item {
             id: stage
-            readonly property real side: Math.min(parent.width, Math.round(292 * page.d))
-            readonly property real small: Math.round(56 * page.d)
-            readonly property real words: Math.round(46 * page.d)
+            readonly property real side: Math.round(112 * page.d)
+            readonly property real aside: page.has("player") ? stage.side + Math.round(14 * page.d) : 0
             width: parent.width
-            height: stage.side + Math.round(16 * page.d) + stage.words
-            visible: page.has("player")
+            height: page.has("player") ? stage.side : times.height
+            visible: page.has("player") || times.visible
 
             IrisArtwork {
                 id: cover
-                readonly property real beat: (media.effectiveIsPlaying ? 1 : 0.86) + (media.effectiveIsPlaying ? 0 : 0.14) * page.turn
-                property real breath: beat
+                visible: page.has("player")
+                property real breath: media.effectiveIsPlaying ? 1 : 0.9
                 Behavior on breath { enabled: page.open; NumberAnimation { duration: IrisStyle.duration(560); easing.type: Easing.OutBack; easing.overshoot: 1.2 } }
-                width: Math.round(page.between(stage.side, stage.small))
+                width: stage.side
                 height: width
-                x: Math.round(page.between((stage.width - stage.side) / 2, 0))
-                y: 0
                 scale: cover.breath
                 source: MediaArtwork.displaySource
                 decodeSize: Math.ceil(stage.side * 2)
-                radius: Math.round(page.between(10, 6) * page.d)
+                radius: IrisStyle.radiusTile
                 opacity: page.island?.coverFlightItem?.hides(cover) ? 0 : 1
                 Component.onCompleted: if (page.island) page.island.pageCover = cover
                 Connections { target: page; function onIslandChanged(): void { if (page.island) page.island.pageCover = cover } }
@@ -101,17 +102,48 @@ Item {
                     onActiveChanged: if (!active && Math.abs(translation.x) > 24 * page.d) { if (translation.x < 0) media.next(); else media.previous() }
                 }
             }
+            // The app that plays it: a tap brings it forward. With more than one, the mark beside it goes to the next.
+            Row {
+                id: source
+                visible: page.has("player")
+                anchors.right: parent.right
+                spacing: Math.round(4 * page.d)
+                Mark {
+                    readonly property var players: (MprisController.displayPlayers ?? []).filter(p => p)
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: page.has("players") && players.length > 1
+                    glyph: "queue_music"
+                    size: Math.round(16 * page.d)
+                    ink: page.tone.ink2
+                    readonly property var follows: players[(players.indexOf(page.player) + 1) % Math.max(1, players.length)]
+                    label: Translation.tr("Control %1").arg(follows?.identity ?? "")
+                    onClicked: MprisController.setActivePlayer(follows)
+                }
+                IrisImage {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.round(20 * page.d)
+                    height: width
+                    decodeWidth: width
+                    decodeHeight: width
+                    source: {
+                        const p = page.player
+                        if (!p) return ""
+                        const bus = String(p.dbusName ?? "").replace("org.mpris.MediaPlayer2.", "").split(".")[0]
+                        return AppSearch.iconSource([String(p.desktopEntry ?? ""), AppSearch.guessIcon(String(p.identity ?? "")), AppSearch.guessIcon(bus)], "")
+                    }
+                    TapHandler { cursorShape: Qt.PointingHandCursor; onTapped: if (page.player?.canRaise) page.player.raise() }
+                }
+            }
             Column {
-                id: name
-                x: Math.round(page.between(0, stage.small + 14 * page.d))
-                y: Math.round(page.between(stage.side + 16 * page.d, (stage.small - height) / 2))
-                width: stage.width - x - Math.round(40 * page.d)
-                spacing: Math.round(1 * page.d) // iris-literal: a title and its artist sit tight, as on a sleeve
+                visible: page.has("player")
+                x: stage.aside
+                width: stage.width - x
+                y: Math.round(((times.visible ? times.y : stage.height) - height) / 2)
                 IrisMarquee {
-                    width: parent.width
+                    width: parent.width - source.width - Math.round(8 * page.d)
                     text: StringUtils.cleanMusicTitle(media.effectiveTitle ?? "")
                     color: page.tone.ink
-                    pixelSize: IrisStyle.typeTitle
+                    pixelSize: IrisStyle.typeHeadline
                     weight: Font.Bold
                     running: page.open
                 }
@@ -119,84 +151,69 @@ Item {
                     width: parent.width
                     text: media.effectiveArtist ?? ""
                     color: page.tone.spark
-                    pixelSize: IrisStyle.typeHeadline
+                    pixelSize: IrisStyle.typeLabel
                     running: page.open
                 }
             }
-            // The app that plays it: a tap brings it forward.
-            IrisImage {
-                anchors.right: parent.right
-                y: name.y + Math.round((name.height - height) / 2)
-                width: Math.round(24 * page.d)
-                height: width
-                decodeWidth: width
-                decodeHeight: width
-                source: {
-                    const p = page.player
-                    if (!p) return ""
-                    const bus = String(p.dbusName ?? "").replace("org.mpris.MediaPlayer2.", "").split(".")[0]
-                    return AppSearch.iconSource([String(p.desktopEntry ?? ""), AppSearch.guessIcon(String(p.identity ?? "")), AppSearch.guessIcon(bus)], "")
+            Column {
+                id: times
+                x: stage.aside
+                width: stage.width - x
+                y: stage.height - height
+                visible: page.has("timeline") && (media.effectiveLength > 0 || media.effectiveIsLive)
+                AlbumLevel {
+                    width: parent.width
+                    seekable: media.effectiveCanSeek && !media.effectiveIsLive
+                    value: media.effectiveIsLive ? 1 : media.effectiveLength > 0 ? media.effectivePosition / media.effectiveLength : 0
+                    ink: page.tone.ink
+                    track: page.tone.line
+                    onSeeked: next => media.seek(next * media.effectiveLength)
                 }
-                TapHandler { cursorShape: Qt.PointingHandCursor; onTapped: if (page.player?.canRaise) page.player.raise() }
-            }
-            AlbumVerse {
-                y: stage.small + Math.round(12 * page.d)
-                width: parent.width
-                height: parent.height - y
-                live: page.open && page.lyrics
-                visible: page.turn > 0.02
-                opacity: Math.max(0, page.turn * 2 - 1)
-                ink: page.tone.ink
-                size: Math.round(IrisStyle.typeDotS * 0.96)
-                onSeekRequested: seconds => media.seek(seconds)
-            }
-        }
-
-        Column {
-            width: parent.width
-            visible: page.has("timeline") && (media.effectiveLength > 0 || media.effectiveIsLive)
-            AlbumLevel {
-                width: parent.width
-                seekable: media.effectiveCanSeek && !media.effectiveIsLive
-                value: media.effectiveIsLive ? 1 : media.effectiveLength > 0 ? media.effectivePosition / media.effectiveLength : 0
-                ink: page.tone.ink
-                track: page.tone.line
-                onSeeked: next => media.seek(next * media.effectiveLength)
-            }
-            Item {
-                width: parent.width
-                height: left.height
-                Time {
-                    id: left
-                    Binding on text { when: media.positionUpdatesActive; value: page.island?.clockText(media.effectivePosition) ?? ""; restoreMode: Binding.RestoreNone }
-                }
-                Time {
-                    anchors.right: parent.right
-                    text: media.effectiveIsLive ? Translation.tr("Live") : "−" + (page.island?.clockText(Math.max(0, media.effectiveLength - media.effectivePosition)) ?? "")
+                Item {
+                    width: parent.width
+                    height: left.height
+                    Time {
+                        id: left
+                        Binding on text { when: media.positionUpdatesActive; value: page.island?.clockText(media.effectivePosition) ?? ""; restoreMode: Binding.RestoreNone }
+                    }
+                    Time {
+                        anchors.right: parent.right
+                        text: media.effectiveIsLive ? Translation.tr("Live") : "−" + (page.island?.clockText(Math.max(0, media.effectiveLength - media.effectivePosition)) ?? "")
+                    }
                 }
             }
         }
 
+        // One row for every key: what the song does in the middle, how it plays at the start, where it sounds at the end.
         Item {
             width: parent.width
             height: keys.height
             visible: page.has("transport")
-            Mark {
+            Row {
                 anchors.verticalCenter: parent.verticalCenter
-                size: Math.round(19 * page.d)
-                visible: page.player?.shuffleSupported ?? false
-                on: page.player?.shuffle ?? false
-                glyph: "shuffle"
-                label: Translation.tr("Shuffle")
-                onClicked: page.player.shuffle = !on
+                Mark {
+                    glyph: "lyrics"
+                    size: Math.round(17 * page.d)
+                    on: page.wished
+                    opacity: page.wordless ? 0.5 : 1
+                    label: page.wordless ? Translation.tr("No lyrics for this song") : Translation.tr("Lyrics")
+                    onClicked: Config.setNestedValue("iris.album.lyrics", !page.wished)
+                }
+                Mark {
+                    size: Math.round(17 * page.d)
+                    visible: page.player?.shuffleSupported ?? false
+                    on: page.player?.shuffle ?? false
+                    glyph: "shuffle"
+                    label: Translation.tr("Shuffle")
+                    onClicked: page.player.shuffle = !on
+                }
             }
             Row {
                 id: keys
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: Math.round(16 * page.d)
                 Mark {
                     anchors.verticalCenter: parent.verticalCenter
-                    size: Math.round(34 * page.d)
+                    size: Math.round(25 * page.d)
                     glyph: "fast_rewind"
                     label: Translation.tr("Previous track")
                     enabled: media.effectiveCanGoPrevious
@@ -204,32 +221,46 @@ Item {
                 }
                 Mark {
                     anchors.verticalCenter: parent.verticalCenter
-                    size: Math.round(46 * page.d)
-                    implicitWidth: Math.round(64 * page.d)
+                    size: Math.round(34 * page.d)
+                    implicitHeight: Math.round(46 * page.d)
                     glyph: media.effectiveIsPlaying ? "pause" : "play_arrow"
                     label: media.effectiveIsPlaying ? Translation.tr("Pause") : Translation.tr("Play")
                     onClicked: media.togglePlaying()
                 }
                 Mark {
                     anchors.verticalCenter: parent.verticalCenter
-                    size: Math.round(34 * page.d)
+                    size: Math.round(25 * page.d)
                     glyph: "fast_forward"
                     label: Translation.tr("Next track")
                     enabled: media.effectiveCanGoNext
                     onClicked: media.next()
                 }
             }
-            Mark {
+            Row {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                size: Math.round(19 * page.d)
-                readonly property int loop: page.player?.loopState ?? MprisLoopState.None
-                visible: page.player?.loopSupported ?? false
-                on: loop !== MprisLoopState.None
-                glyph: loop === MprisLoopState.Track ? "repeat_one" : "repeat"
-                label: Translation.tr("Repeat")
-                onClicked: page.player.loopState = loop === MprisLoopState.None ? MprisLoopState.Playlist
-                    : loop === MprisLoopState.Playlist ? MprisLoopState.Track : MprisLoopState.None
+                Mark {
+                    size: Math.round(17 * page.d)
+                    readonly property int loop: page.player?.loopState ?? MprisLoopState.None
+                    visible: page.player?.loopSupported ?? false
+                    on: loop !== MprisLoopState.None
+                    glyph: loop === MprisLoopState.Track ? "repeat_one" : "repeat"
+                    label: Translation.tr("Repeat")
+                    onClicked: page.player.loopState = loop === MprisLoopState.None ? MprisLoopState.Playlist
+                        : loop === MprisLoopState.Playlist ? MprisLoopState.Track : MprisLoopState.None
+                }
+                Mark {
+                    readonly property string device: IrisStyle.soundDeviceGlyph(Audio.defaultSink, false)
+                    glyph: device === "speaker" ? "airplay" : device
+                    size: Math.round(17 * page.d)
+                    visible: Audio.defaultSink !== null
+                    label: Translation.tr("Sound output")
+                    onClicked: {
+                        page.island.expanded = false
+                        IrisState.bubbleCardRequest = ""
+                        IrisState.bubbleCardRequest = "sound"
+                    }
+                }
             }
         }
 
@@ -313,42 +344,17 @@ Item {
             }
         }
 
-        Item {
+        AlbumVerse {
+            id: verse
             width: parent.width
-            height: foot.height
-            Row {
-                id: foot
-                anchors.horizontalCenter: parent.horizontalCenter
-                spacing: Math.round(56 * page.d)
-                Mark {
-                    glyph: "lyrics"
-                    size: Math.round(20 * page.d)
-                    on: page.lyrics
-                    label: Translation.tr("Lyrics")
-                    onClicked: Config.setNestedValue("iris.album.lyrics", !page.lyrics)
-                }
-                Mark {
-                    readonly property string device: IrisStyle.soundDeviceGlyph(Audio.defaultSink, false)
-                    glyph: device === "speaker" ? "airplay" : device
-                    size: Math.round(20 * page.d)
-                    visible: Audio.defaultSink !== null
-                    label: Translation.tr("Sound output")
-                    onClicked: {
-                        page.island.expanded = false
-                        IrisState.bubbleCardRequest = ""
-                        IrisState.bubbleCardRequest = "sound"
-                    }
-                }
-                Mark {
-                    readonly property var players: (MprisController.displayPlayers ?? []).filter(p => p)
-                    visible: page.has("players") && players.length > 1
-                    glyph: "queue_music"
-                    size: Math.round(20 * page.d)
-                    readonly property var follows: players[(players.indexOf(page.player) + 1) % Math.max(1, players.length)]
-                    label: Translation.tr("Control %1").arg(follows?.identity ?? "")
-                    onClicked: MprisController.setActivePlayer(follows)
-                }
-            }
+            height: Math.round(168 * page.d)
+            visible: page.lyrics
+            live: page.asks
+            opacity: page.lyrics && page.open ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(320); easing.type: Easing.InOutQuad } }
+            ink: page.tone.ink
+            size: IrisStyle.typeTitle
+            onSeekRequested: seconds => media.seek(seconds)
         }
     }
 }

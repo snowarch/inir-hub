@@ -9,7 +9,7 @@ import qs.modules.iris.prism.core
 import qs.modules.iris.prism.controls
 
 // A long page's own index: its parts by name on one line, the one being read lit. It stands under the page's picture and
-// stays at the top once the page scrolls past it, so every part is one press away from anywhere. One Tab stop: the
+// stays at the top once the page scrolls past it, level with the page's own edge, so every part is one press away. One Tab stop: the
 // arrows walk the names, Enter goes there.
 Item {
     id: root
@@ -58,7 +58,6 @@ Item {
         }
         Row {
             id: line
-            x: Math.max(0, Math.round((flick.width - implicitWidth) / 2))
             spacing: PrismTheme.dp(2)
             Repeater {
                 id: names

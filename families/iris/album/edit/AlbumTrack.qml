@@ -63,7 +63,7 @@ Item {
         }
         Column {
             x: tool.pad
-            y: Math.round((tool.form === "full" ? 17 : 24) * root.d)
+            y: Math.round((tool.form === "full" ? 14 : 19) * root.d)
             width: parent.width - 2 * tool.pad
             spacing: Math.round(2 * root.d)
             IrisText {
@@ -72,7 +72,7 @@ Item {
                 text: tool.modelData.label
                 color: tool.open || tool.containsMouse || root.page.length === 0 ? IrisTone.ink : IrisTone.ink2
                 Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
-                font.pixelSize: IrisStyle.typeHeadline
+                font.pixelSize: IrisStyle.typeBody
                 font.weight: IrisStyle.weight(Font.Bold)
             }
             IrisText {
@@ -82,13 +82,13 @@ Item {
                 text: tool.standing
                 elide: Text.ElideRight
                 color: IrisTone.ink2
-                font.pixelSize: IrisStyle.typeMeta
+                font.pixelSize: IrisStyle.typeFootnote
             }
             MaterialSymbol {
                 visible: tool.form === "glyphs"
                 text: tool.modelData.glyph
                 fill: tool.open ? 1 : 0
-                iconSize: Math.round(24 * root.d)
+                iconSize: Math.round(21 * root.d)
                 color: IrisTone.ink
             }
         }
@@ -122,9 +122,9 @@ Item {
     Rectangle {
         id: rail
         x: root.pad
-        y: Math.round(6 * root.d)
+        y: Math.round(4 * root.d)
         width: parent.width - 2 * root.pad
-        height: Math.round(3 * root.d)
+        height: Math.round(2 * root.d)
         radius: height / 2
         color: IrisTone.line
         Rectangle {
@@ -132,7 +132,7 @@ Item {
             x: Math.round(headX.value) - rail.x
             anchors.verticalCenter: parent.verticalCenter
             width: Math.max(height, Math.round(headWidth.value))
-            height: Math.round(5 * root.d)
+            height: Math.round(4 * root.d)
             radius: height / 2
             color: IrisTone.ink
             opacity: root.open ? 1 : 0

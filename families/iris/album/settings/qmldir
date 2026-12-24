@@ -28,5 +28,6 @@ FolioSections 1.0 FolioSections.qml
 FolioShelf 1.0 FolioShelf.qml
 FolioSidebar 1.0 FolioSidebar.qml
 FolioSlab 1.0 FolioSlab.qml
+FolioTabs 1.0 FolioTabs.qml
 FolioTile 1.0 FolioTile.qml
 FolioVoyage 1.0 FolioVoyage.qml

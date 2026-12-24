@@ -154,7 +154,8 @@ Column {
                     }
                     Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(200); easing.type: Easing.OutCubic } }
                 }
-                // The picture's own well, the night in every scheme as the screen it stands for.
+                // The picture's own well, the night in every scheme as the screen it stands for; a sketch on Album's page is
+                // printed on the page's own stock.
                 ClippingRectangle {
                     id: well
                     x: root.inset
@@ -162,7 +163,7 @@ Column {
                     width: card.width - 2 * root.inset
                     height: Math.round(width * root.aspect)
                     radius: PrismTheme.dp(10)
-                    color: PrismTheme.night
+                    color: card.sketched && PrismTheme.tones ? PrismTheme.tones.key : PrismTheme.night
                     Image {
                         visible: card.place !== null || card.sheet
                         anchors.fill: parent
@@ -207,6 +208,7 @@ Column {
                         visible: card.sketched || card.place !== null
                         anchors.fill: parent
                         anchors.margins: card.sketched ? PrismTheme.dp(7) : 0
+                        ink: card.sketched && PrismTheme.tones ? PrismTheme.ink : PrismTheme.paper
                         shapes: card.sketched ? card.modelData.sketch : card.place ?? []
                     }
                     Loader {

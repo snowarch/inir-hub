@@ -179,9 +179,10 @@ Singleton {
     // A Design's own parts: nothing else of iRiS is drawn by a Design (one component set).
     readonly property var partNames: ["islandFace", "insignia", "preview"]
     // What Album draws its own way: parts the base loads by name (plugin.json `parts`) and parts iRiS asks a Design for.
-    readonly property var albumParts: ({ editStage: "album/edit/AlbumStage.qml", widgetOutfit: "album/edit/AlbumOutfit.qml",
-        "wallpaper.foot": "album/kit/AlbumFoot.qml" })
-    readonly property var albumSkins: ({ islandFace: "island/Face.qml", islandNav: "island/Nav.qml", islandMedia: "island/Media.qml", islandArtBackdrop: "island/Air.qml",
+    readonly property var albumParts: ({ editStage: "album/edit/AlbumStage.qml", widgetOutfit: "album/edit/AlbumOutfit.qml" })
+    readonly property var albumSkins: ({ islandFace: "island/Face.qml", islandNav: "island/Nav.qml", islandDesktop: "island/Desktop.qml", islandMedia: "island/Media.qml", islandActivity: "island/Activity.qml", islandArtBackdrop: "island/Air.qml",
+        controlTile: "control/Tile.qml", controlPlate: "control/Plate.qml", controlMedia: "control/Song.qml", meter: "control/Meter.qml",
+        cardWeather: "cards/Weather.qml", cardVitals: "cards/Vitals.qml",
         widgetStock: "widgets/Stock.qml", widgetClock: "widgets/Clock.qml", widgetDate: "widgets/Today.qml", widgetDay: "widgets/Day.qml",
         widgetWeather: "widgets/Weather.qml", widgetVitals: "widgets/Vitals.qml", widgetUptime: "widgets/Uptime.qml", widgetBattery: "widgets/Battery.qml",
         widgetScreenTime: "widgets/Hours.qml", widgetNowPlaying: "widgets/Song.qml", widgetTimers: "widgets/Timers.qml" })
@@ -246,7 +247,7 @@ Singleton {
         // shows the engine's clock in its zones.
         case "iris.bar.design": return root.has("islandFace")
         case "iris.bar.clockAccent": return root.has("islandFace")
-            && !["full", "menubar", "pods"].includes(String(Config.options?.iris?.bar?.layout ?? "island"))
+            && !["full", "capsule", "menubar", "pods"].includes(String(Config.options?.iris?.bar?.layout ?? "island"))
         }
         return false
     }

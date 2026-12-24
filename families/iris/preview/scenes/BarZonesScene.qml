@@ -20,7 +20,7 @@ PreviewScene {
     readonly property bool upright: ["left", "right"].includes(opt("iris.bar.position", "top"))
     readonly property string layoutMode: opt("iris.bar.layout", "island")
     readonly property string plates: opt("iris.bar.plates", "zones")
-    readonly property bool shelf: layoutMode === "full"
+    readonly property bool shelf: ["full", "capsule"].includes(layoutMode)
     readonly property bool tonal: opt("iris.bar.tonal", false) && (shelf && plates !== "none" || layoutMode === "pods" && !upright)
     readonly property var sides: upright ? [Translation.tr("Top"), Translation.tr("Middle"), Translation.tr("Bottom")]
         : [Translation.tr("Left"), Translation.tr("Centre"), Translation.tr("Right")]

@@ -1661,9 +1661,7 @@
   "Hugs its content in the middle of the edge.": "Ôm sát nội dung ở giữa cạnh.",
   "Docked in the left corner, melted into both walls.": "Neo ở góc trái, hòa vào cả hai bức tường.",
   "Docked in the right corner, melted into both walls.": "Neo ở góc phải, hòa vào cả hai bức tường.",
-  "A shelf across the whole edge, the Island rising from it.": "Một kệ chạy suốt cạnh, Đảo nhô lên từ đó.",
   "Three bodies on one line that melt where they meet.": "Ba khối trên một đường, hòa vào nhau nơi chúng gặp.",
-  "A thin menu bar with the Island hanging from it as a notch.": "Một thanh menu mỏng với Đảo treo xuống như tai thỏ.",
   "How the Island holds media and controls.": "Cách Đảo chứa phương tiện và điều khiển.",
   "Unified keeps media and controls inside the one Island.": "Hợp nhất giữ phương tiện và điều khiển trong một Đảo duy nhất.",
   "How the picker lays out what you browse.": "Cách bộ chọn sắp xếp những gì bạn duyệt.",
@@ -2644,5 +2642,9 @@
   "Which picture every surface takes its page from.": "Mỗi bề mặt lấy trang của mình từ ảnh nào.",
   "Lyrics on the song's page": "Lời bài hát trên trang bài hát",
   "Home as the launcher": "Trang chủ làm trình khởi chạy",
-  "What opens the launcher opens Home. Off, it opens Spotlight.": "Thao tác mở trình khởi chạy sẽ mở Trang chủ. Khi tắt, Spotlight sẽ mở."
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "Thao tác mở trình khởi chạy sẽ mở Trang chủ. Khi tắt, Spotlight sẽ mở.",
+  "High and low": "Cao nhất và thấp nhất",
+  "A bar across the whole edge, the Island on a seat of its own.": "Một thanh chạy suốt cạnh, Đảo có chỗ riêng của nó.",
+  "The same bar in one short body, only as long as what it carries.": "Vẫn thanh đó trong một khối ngắn, chỉ dài bằng những gì nó chứa.",
+  "Your items along the edge of the wallpaper, the Island between them.": "Các mục của bạn dọc cạnh hình nền, Đảo nằm giữa chúng."
 }

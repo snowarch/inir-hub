@@ -10,9 +10,8 @@ import qs.modules.iris.style
 import qs.modules.iris.components
 
 // What a desktop widget wears while the desktop is arranged in iRiS (the family's part `widgetOutfit`, loaded by
-// AbstractBackgroundWidget): under the pointer a hairline concentric with its card and its name hanging under it;
-// chosen, a ring with a key on each top corner (off the desktop, its controls); carried, it casts the shadow of something lifted. AIRISU marks a chosen
-// widget with crop marks instead of a ring; under the Nothing layer the ring is ink and the name a Label.
+// AbstractBackgroundWidget): under the pointer its name hangs under it;
+// chosen, it stands off the page with a key on each top corner (off the desktop, its controls); carried, higher still.
 Item {
     id: root
 
@@ -24,6 +23,8 @@ Item {
     // The overlay's room on screen: keys and name stay inside it.
     property rect room: Qt.rect(0, 0, 1920, 1080)
     anchors.fill: root.overlay ? undefined : parent
+    // With its keys drawn over the card, what is left in it is what the widget stands on.
+    readonly property bool under: root.hostedElsewhere && !root.overlay
     readonly property bool dressed: root.overlay || !root.hostedElsewhere
 
     readonly property bool selected: root.widget?.editSelected ?? false
@@ -38,38 +39,43 @@ Item {
     readonly property real d: IrisStyle.density
     readonly property real cardRadius: Math.round((root.widget?.widgetCardRadius ?? 18) * (root.widget?.scaleFactor ?? 1)) * (root.overlay ? root.card.s : 1)
     readonly property real gap: 4 * root.hair
-    readonly property color ringInk: root.ink ? IrisStyle.text : IrisStyle.accentOnMedia
 
     readonly property string name: root.widget?.displayName ?? ""
     readonly property string sizeName: (root.widget?.sizeChoices ?? []).length > 1 ? (root.widget?.sizeLabels?.[root.widget.sizeClass] ?? "") : ""
 
-    // ── The ring ──
-    property real lit: root.selected ? 1 : root.hovered ? 0.55 : 0
-    Behavior on lit { NumberAnimation { duration: 110; easing.type: IrisStyle.feedbackEasing } }
-    Rectangle {
-        visible: root.dressed && root.lit > 0.01
-        anchors.fill: parent
-        anchors.margins: -root.gap
-        radius: root.cardRadius + root.gap
-        color: "transparent"
-        border.width: (root.selected ? 1.5 : 1) * root.hair * IrisStyle.devicePx
-        border.color: root.selected ? root.ringInk : IrisStyle.hairlineStrong
-        opacity: root.lit
-        antialiasing: true
-    }
-
-    // ── Lifted while carried ──
+    // ── Off the page ──
+    // Under the hand it stirs, chosen or carried it stands off the page: a shadow says it, never a ring.
+    property real lit: root.carried ? 1.4 : root.selected ? 1 : root.hovered ? 0.4 : 0
+    Behavior on lit { NumberAnimation { duration: IrisStyle.duration(200); easing.type: Easing.OutCubic } }
     IrisBodyShadow {
         z: -1
-        visible: root.carried && !root.overlay && (root.widget?.platedNow ?? false)
+        visible: root.under && root.lit > 0.01 && (root.widget?.platedNow ?? false)
         x: 0
-        y: 10 * root.hair
+        y: Math.round(9 * root.lit) * root.hair
         width: root.width
         height: root.height
         radius: root.cardRadius
-        blur: 30 * root.hair
-        spread: -6 * root.hair
-        color: ColorUtils.applyAlpha(IrisStyle.shadow, Math.min(1, IrisStyle.shadow.a * 1.4))
+        blur: Math.max(1, 34 * Math.min(1, root.lit)) * root.hair
+        spread: -4 * root.hair
+        color: ColorUtils.applyAlpha(IrisStyle.shadow, Math.min(0.9, IrisStyle.shadow.a * 1.8 * root.lit)) // iris-literal: the lift's own depth
+    }
+    // Its glass turns to paper as it lifts, so its own shadow never shows through it.
+    Rectangle {
+        visible: root.under && opacity > 0.01 && (root.widget?.platedNow ?? false)
+        opacity: Math.min(1, root.lit)
+        anchors.fill: parent
+        radius: root.cardRadius
+        color: IrisTone.card
+    }
+    // One drawn on the picture itself, with no plate to lift, gets the mount it stands on.
+    Rectangle {
+        z: -1
+        visible: root.under && opacity > 0.01 && !(root.widget?.platedNow ?? false)
+        opacity: Math.min(1, root.lit) * 0.34 // iris-literal: a mount the picture still shows through
+        anchors.fill: parent
+        anchors.margins: -2 * root.gap
+        radius: root.cardRadius + 2 * root.gap
+        color: IrisTone.glass
     }
 
     // ── Room round the widget, for the keys and the name ──
@@ -145,7 +151,7 @@ Item {
         }
     }
 
-    // ── Its two keys, on the ring's corners ──
+    // ── Its two keys, on its corners ──
     // Off the desktop at one side and its page of controls at the other, as a home screen's widgets wear them; the rest is
     // in the line under the desktop (AlbumLine), where it never covers a neighbour nor moves with the widget.
     IrisSpring {

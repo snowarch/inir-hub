@@ -1661,9 +1661,7 @@
   "Hugs its content in the middle of the edge.": "Kenarın ortasında içeriğini sarar.",
   "Docked in the left corner, melted into both walls.": "Sol köşeye yerleşik, iki duvarla kaynaşmış.",
   "Docked in the right corner, melted into both walls.": "Sağ köşeye yerleşik, iki duvarla kaynaşmış.",
-  "A shelf across the whole edge, the Island rising from it.": "Tüm kenar boyunca bir raf, Ada ondan yükselir.",
   "Three bodies on one line that melt where they meet.": "Tek çizgide, buluştukları yerde kaynaşan üç gövde.",
-  "A thin menu bar with the Island hanging from it as a notch.": "Ada'nın çentik gibi asılı durduğu ince bir menü çubuğu.",
   "How the Island holds media and controls.": "Ada'nın medyayı ve kontrolleri nasıl taşıdığı.",
   "Unified keeps media and controls inside the one Island.": "Birleşik, medyayı ve kontrolleri tek Ada'nın içinde tutar.",
   "How the picker lays out what you browse.": "Seçicinin göz attıklarını nasıl dizdiği.",
@@ -2644,5 +2642,9 @@
   "Which picture every surface takes its page from.": "Her yüzeyin sayfasını hangi resimden aldığı.",
   "Lyrics on the song's page": "Şarkının sayfasında sözler",
   "Home as the launcher": "Başlatıcı olarak Ana Sayfa",
-  "What opens the launcher opens Home. Off, it opens Spotlight.": "Başlatıcıyı açan her şey Ana Sayfa'yı açar. Kapalıyken Spotlight açılır."
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "Başlatıcıyı açan her şey Ana Sayfa'yı açar. Kapalıyken Spotlight açılır.",
+  "High and low": "En yüksek ve en düşük",
+  "A bar across the whole edge, the Island on a seat of its own.": "Tüm kenar boyunca bir çubuk, Ada kendi yerinde.",
+  "The same bar in one short body, only as long as what it carries.": "Aynı çubuk tek kısa gövdede, yalnızca taşıdığı kadar uzun.",
+  "Your items along the edge of the wallpaper, the Island between them.": "Öğelerin duvar kağıdının kenarında, Ada aralarında."
 }

@@ -42,7 +42,7 @@ RippleButton {
     readonly property bool synth: root.look === "synth" && !root.skinned
     readonly property bool gel: root.look === "gel" && !root.skinned
     // Prism: the one act is a white pill, the rest smoked pills; the chosen one is the solid too.
-    readonly property bool prism: root.look === "prism" && !root.skinned
+    readonly property bool prism: (root.look === "prism" || IrisDesign.album) && !root.skinned
 
     implicitWidth: Math.max(34 * IrisStyle.density,
         root.text.length > 0 ? label.implicitWidth + 22 * IrisStyle.density : 34 * IrisStyle.density)

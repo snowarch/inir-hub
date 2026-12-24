@@ -24,13 +24,14 @@ Singleton {
     readonly property real density: IrisStyle.settingsDensity
     // Prism's own measure (his 11-19: "todo es demasiado grande"): every distance inside the panel a step under iRiS's
     // density, so a page holds more at a calmer size. The window itself keeps its room (`room`).
-    readonly property real fine: 0.88
+    // Album's page is a step smaller still (his 12-23: "prefiero que las cosas no sean tan grandes").
+    readonly property real fine: root.tones ? 0.8 : 0.88
     function dp(value: real): real { return Math.round(value * root.density * root.fine) }
     function room(value: real): real { return Math.round(value * root.density) }
     // Prism's resting size on a screen this many points across and down: the room it was drawn for, growing with a
     // larger screen up to a comfortable reach (on a 27″ screen at 100 % it sat as a small island in the middle).
-    function restWidth(across: real): real { return Math.round(Math.max(root.room(1280), Math.min(across * 0.72, root.room(1560)))) }
-    function restHeight(down: real): real { return Math.round(Math.max(root.room(840), Math.min(down * 0.82, root.room(1040)))) }
+    function restWidth(across: real): real { return root.tones ? Math.round(Math.max(root.room(1040), Math.min(across * 0.58, root.room(1240)))) : Math.round(Math.max(root.room(1280), Math.min(across * 0.72, root.room(1560)))) }
+    function restHeight(down: real): real { return root.tones ? Math.round(Math.max(root.room(680), Math.min(down * 0.7, root.room(840)))) : Math.round(Math.max(root.room(840), Math.min(down * 0.82, root.room(1040)))) }
 
     // The panel's material follows the shell's glass (Settings › Glass; his 11-16, and 11-20: "tiene que respetar la
     // shell"), over the desktop and as a window alike: Blur lays a veil of the canvas over what the compositor blurs
@@ -62,8 +63,8 @@ Singleton {
     // Over glass every layer is the same step of the solid scheme made smoke: dark, a black sheet that deepens what is
     // behind it (folders-glass, the dark folder), never white over the blur (his 11-16: "el blur es blanco"); light,
     // a white frost. No layer has an outline: its fill alone sets it off (his 11-16: "bordes slop").
-    readonly property color canvas: root.light ? root.step(root.shellSurface, root.shellHighest, 0.35) : root.shellSurface
-    readonly property color rail: root.light ? root.step(root.shellSurface, root.shellHighest, 0.75) : root.step(root.shellSurface, root.shellHigh, 0.55)
+    readonly property color canvas: root.tones ? root.tones.ground : root.light ? root.step(root.shellSurface, root.shellHighest, 0.35) : root.shellSurface
+    readonly property color rail: root.tones ? root.tones.ground : root.light ? root.step(root.shellSurface, root.shellHighest, 0.75) : root.step(root.shellSurface, root.shellHigh, 0.55)
     readonly property color railGlass: root.glass ? (IrisStyle.classicFills ? (root.light ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0.086, 0.086, 0.094, 0.5)) : IrisStyle.materialSheet(root.light ? root.canvas : root.step(root.shellSurface, root.shellHigh, 0.55), root.light ? 0.34 : 0.42, root.fillMaterial)) // iris-literal: preserve the original Classic recipe
         : ColorUtils.applyAlpha(root.rail, root.light ? 0.78 : 0.7) // iris-literal: the side column without glass, its rail a touch see-through
     readonly property color raised: root.glass ? (IrisStyle.classicFills ? (root.light ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0.118, 0.118, 0.13, 0.62)) : IrisStyle.materialSheet(root.light ? root.step(root.shellSurface, "white", 0.55) : root.shellHigh, root.light ? 0.62 : 0.44, root.fillMaterial)) // iris-literal: preserve the original Classic recipe
@@ -75,7 +76,7 @@ Singleton {
         : root.glass ? Qt.rgba(0, 0, 0, 0.09) : root.step(root.shellHighest, root.ink, 0.04) // iris-literal: a track under frosted glass
     readonly property color knobOff: root.light ? "white" : root.step(root.shellHighest, root.ink, 0.2)
     // A group's card (Raell Tech's page, his 11-14): a step above the middle column, under the fields' own fill.
-    readonly property color card: root.glass ? (IrisStyle.classicFills ? (root.light ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0.15, 0.15, 0.165, 0.6)) : IrisStyle.materialSheet(root.light ? root.step(root.shellSurface, "white", IrisStyle.ink ? 0.35 : 0.75) : root.shellHighest, root.light ? 0.62 : 0.48, root.fillMaterial)) // iris-literal: preserve the original Classic recipe
+    readonly property color card: root.tones ? root.tones.card : root.glass ? (IrisStyle.classicFills ? (root.light ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0.15, 0.15, 0.165, 0.6)) : IrisStyle.materialSheet(root.light ? root.step(root.shellSurface, "white", IrisStyle.ink ? 0.35 : 0.75) : root.shellHighest, root.light ? 0.62 : 0.48, root.fillMaterial)) // iris-literal: preserve the original Classic recipe
         : root.light ? root.step(root.shellSurface, "white", IrisStyle.ink ? 0.35 : 0.75) : root.step(root.shellSurface, root.shellHigh, 0.8)
     // A group's card and every picture on the page share one radius.
     readonly property real cardRadius: root.dp(22)
@@ -231,14 +232,14 @@ Singleton {
     readonly property real caption: 10.5 * IrisStyle.typeScale
     readonly property real small: 11.5 * IrisStyle.typeScale
     readonly property real body: 12.5 * IrisStyle.typeScale
-    readonly property real row: 13.5 * IrisStyle.typeScale
-    readonly property real head: 16 * IrisStyle.typeScale
+    readonly property real row: (root.tones ? 13 : 13.5) * IrisStyle.typeScale
+    readonly property real head: (root.tones ? 15 : 16) * IrisStyle.typeScale
     // A group's name on an Album page: a step over a card's, so the parts are found from across it.
-    readonly property real headline: 19 * IrisStyle.typeScale
-    readonly property real title: 24 * IrisStyle.typeScale
-    readonly property real display: 32 * IrisStyle.typeScale
+    readonly property real headline: (root.tones ? 15 : 19) * IrisStyle.typeScale
+    readonly property real title: (root.tones ? 20 : 24) * IrisStyle.typeScale
+    readonly property real display: (root.tones ? 26 : 32) * IrisStyle.typeScale
     // A page's name on its poster (the posters' titles: one big word over the art's calm floor).
-    readonly property real poster: 44 * IrisStyle.typeScale
+    readonly property real poster: (root.tones ? 28 : 44) * IrisStyle.typeScale
 
     readonly property bool motion: IrisStyle.motionEnabled
     // Settings window › Motion speed: how fast the panel opens and closes.

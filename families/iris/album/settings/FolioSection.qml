@@ -2,13 +2,15 @@ import QtQuick
 import Quickshell
 import qs.services
 import qs.modules.iris.settings
+import qs.modules.iris.style
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.model
 import qs.modules.iris.prism.controls
 
-// A group's rows, a card each (FolioRow) with a little air between them, under the group's name (FolioGroup): two fields of one part (text, levels,
-// short choices) stand side by side with the name over the control where the card is wide enough, and two switches
-// share a line, card beside card; everything else takes the whole width. A part of the group gets its own caption.
+// A group's rows as a record's tracks: one card, a hairline between lines, under the group's name (FolioGroup). Two
+// fields of one part (text, levels, short choices) stand side by side with the name over the control where the card is
+// wide enough, and two switches share a line; everything else takes the whole width. A part of the group is a card of
+// its own under its caption.
 Item {
     id: root
     property bool ready: false
@@ -25,9 +27,8 @@ Item {
     property string headlessKey: ""
 
     readonly property real inner: root.width - 2 * PrismTheme.cardPad
-    readonly property real gap: PrismTheme.cardGap
     readonly property bool twoUp: !root.searchResults && root.width >= PrismTheme.dp(640)
-    readonly property real half: Math.floor((root.width - root.gap) / 2)
+    readonly property real half: Math.floor(root.width / 2)
     readonly property real halfInner: root.half - 2 * PrismTheme.cardPad
     readonly property real controlWidth: root.compact ? root.inner : Math.min(PrismTheme.dp(300), root.inner * 0.4)
     // A folder on the shelf: too narrow for a control beside its name.
@@ -60,11 +61,18 @@ Item {
                 i++
             } else out.push({ key: row.key, rows: [row], shape: "", first: i })
         }
+        // Where a card starts and ends: a part is a card of its own.
+        const partOf = line => String(line.rows[0].spec?.part ?? "")
+        for (let i = 0; i < out.length; i++) {
+            out[i].opens = i === 0 || !root.searchResults && partOf(out[i]) !== partOf(out[i - 1])
+            if (i > 0) out[i - 1].closes = out[i].opens
+            out[i].closes = i === out.length - 1
+        }
         const previous = root.retained.lines
         let same = out.length === previous.length
         for (let i = 0; i < out.length; i++) {
             const a = out[i], b = previous[i]
-            if (b && a.key === b.key && a.shape === b.shape && a.first === b.first
+            if (b && a.key === b.key && a.shape === b.shape && a.first === b.first && a.opens === b.opens && a.closes === b.closes
                 && a.rows.length === b.rows.length && a.rows.every((row, j) => row === b.rows[j])) out[i] = b
             else same = false
         }
@@ -78,7 +86,6 @@ Item {
     Column {
         id: body
         width: root.width
-        spacing: root.gap
 
         // A write changes Config.revision and with it every row list; the model keys lines by their rows' `key` so a
         // value changing keeps every row's delegate (a plain array rebuilt the whole page on each click, and a handler
@@ -94,12 +101,12 @@ Item {
                 readonly property string part: String(entry.modelData.rows[0].spec?.part ?? "")
                 // A search's hits come from many groups: a part's caption there would name one group's inside.
                 // A part named as its folder already is says nothing twice.
-                readonly property bool partStarts: !root.searchResults && entry.part.length > 0 && entry.part !== root.title
-                    && (entry.modelData.first === 0 || String(root.rows[entry.modelData.first - 1]?.spec?.part ?? "") !== entry.part)
+                readonly property bool partStarts: !root.searchResults && entry.part.length > 0 && entry.part !== root.title && entry.modelData.opens
+                Item { visible: entry.modelData.opens && entry.index > 0 && !entry.partStarts; width: 1; height: PrismTheme.dp(8) }
                 PrismText {
                     visible: entry.partStarts
                     x: PrismTheme.dp(6)
-                    topPadding: PrismTheme.dp(entry.index === 0 ? 0 : 14)
+                    topPadding: PrismTheme.dp(entry.index === 0 ? 0 : 16)
                     bottomPadding: PrismTheme.dp(8)
                     width: parent.width - 2 * x
                     text: Translation.tr(entry.part)
@@ -107,12 +114,29 @@ Item {
                     color: PrismTheme.ink2
                     font.weight: Font.DemiBold
                 }
+                Rectangle {
+                    width: body.width
+                    height: pair.height
+                    readonly property real corner: PrismTheme.rowRadius
+                    topLeftRadius: entry.modelData.opens ? corner : 0
+                    topRightRadius: topLeftRadius
+                    bottomLeftRadius: entry.modelData.closes ? corner : 0
+                    bottomRightRadius: bottomLeftRadius
+                    color: IrisTone.card
+                    Rectangle {
+                        visible: !entry.modelData.opens
+                        x: PrismTheme.cardPad
+                        width: parent.width - x
+                        height: 1
+                        color: IrisTone.line
+                        opacity: 0.6 // iris-literal: a hairline inside a card, under the page's own lines
+                    }
                 // Two rows of a line are two fixed places, never a Repeater over the line's list: the list is new on
                 // every write, and a Repeater would rebuild a level under the pointer mid-drag.
                 Row {
+                    id: pair
                     readonly property bool paired: entry.modelData.rows.length > 1
                     readonly property bool stackedPair: paired && entry.modelData.shape === "field"
-                    spacing: root.gap
                     FolioRow {
                         id: first
                         floor: parent.paired ? second.item?.need ?? 0 : 0
@@ -148,6 +172,7 @@ Item {
                             flash: root.flashPath === row.path
                         }
                     }
+                }
                 }
             }
         }

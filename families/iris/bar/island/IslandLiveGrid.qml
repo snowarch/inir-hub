@@ -323,7 +323,7 @@ GridLayout {
                 Layout.fillWidth: true
                 visible: song.length > 0
                 spacing: Math.round(8 * grid.d)
-                Tabular { text: grid.island.durationText(song.position); color: IrisStyle.textSecondary; font.pixelSize: IrisStyle.typeFootnote }
+                Tabular { text: grid.island.clockText(song.position); color: IrisStyle.textSecondary; font.pixelSize: IrisStyle.typeFootnote }
                 Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: Math.round(5 * grid.d)
@@ -336,7 +336,7 @@ GridLayout {
                         color: IrisStyle.text
                     }
                 }
-                Tabular { text: "-" + grid.island.durationText(song.length - song.position); color: IrisStyle.textSecondary; font.pixelSize: IrisStyle.typeFootnote }
+                Tabular { text: "-" + grid.island.clockText(song.length - song.position); color: IrisStyle.textSecondary; font.pixelSize: IrisStyle.typeFootnote }
             }
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter

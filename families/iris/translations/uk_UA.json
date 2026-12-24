@@ -1661,9 +1661,7 @@
   "Hugs its content in the middle of the edge.": "Облягає вміст посередині краю.",
   "Docked in the left corner, melted into both walls.": "У лівому куті, злитий з обома стінами.",
   "Docked in the right corner, melted into both walls.": "У правому куті, злитий з обома стінами.",
-  "A shelf across the whole edge, the Island rising from it.": "Полиця вздовж усього краю, з якої підіймається Острів.",
   "Three bodies on one line that melt where they meet.": "Три тіла на одній лінії, що зливаються там, де сходяться.",
-  "A thin menu bar with the Island hanging from it as a notch.": "Тонкий рядок меню, з якого Острів звисає як виріз.",
   "How the Island holds media and controls.": "Як Острів тримає медіа й керування.",
   "Unified keeps media and controls inside the one Island.": "Єдиний тримає медіа й керування всередині одного Острова.",
   "How the picker lays out what you browse.": "Як вибір розкладає те, що ви переглядаєте.",
@@ -2644,5 +2642,9 @@
   "Which picture every surface takes its page from.": "З якого зображення кожна поверхня бере свою сторінку.",
   "Lyrics on the song's page": "Текст на сторінці пісні",
   "Home as the launcher": "Домашня сторінка як засіб запуску",
-  "What opens the launcher opens Home. Off, it opens Spotlight.": "Те, що відкриває засіб запуску, відкриє домашню сторінку. Якщо вимкнено, відкриється Spotlight."
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "Те, що відкриває засіб запуску, відкриє домашню сторінку. Якщо вимкнено, відкриється Spotlight.",
+  "High and low": "Максимум і мінімум",
+  "A bar across the whole edge, the Island on a seat of its own.": "Панель уздовж усього краю, Острів на ній має власне місце.",
+  "The same bar in one short body, only as long as what it carries.": "Та сама панель одним коротким тілом, не довша за свій вміст.",
+  "Your items along the edge of the wallpaper, the Island between them.": "Ваші елементи вздовж краю шпалер, Острів між ними."
 }

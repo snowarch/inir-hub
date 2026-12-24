@@ -1661,9 +1661,7 @@
   "Hugs its content in the middle of the edge.": "Hugs its content in the middle of the edge.",
   "Docked in the left corner, melted into both walls.": "Docked in the left corner, melted into both walls.",
   "Docked in the right corner, melted into both walls.": "Docked in the right corner, melted into both walls.",
-  "A shelf across the whole edge, the Island rising from it.": "A shelf across the whole edge, the Island rising from it.",
   "Three bodies on one line that melt where they meet.": "Three bodies on one line that melt where they meet.",
-  "A thin menu bar with the Island hanging from it as a notch.": "A thin menu bar with the Island hanging from it as a notch.",
   "How the Island holds media and controls.": "How the Island holds media and controls.",
   "Unified keeps media and controls inside the one Island.": "Unified keeps media and controls inside the one Island.",
   "How the picker lays out what you browse.": "How the picker lays out what you browse.",
@@ -2644,5 +2642,9 @@
   "Which picture every surface takes its page from.": "Assimi sorlermit qaat tamarmik qupperneq tigusaraat.",
   "Lyrics on the song's page": "Erinarsuutip oqaasii quppernerani",
   "Home as the launcher": "Home as the launcher",
-  "What opens the launcher opens Home. Off, it opens Spotlight.": "What opens the launcher opens Home. Off, it opens Spotlight."
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "What opens the launcher opens Home. Off, it opens Spotlight.",
+  "High and low": "Qaffasinneq appasinnerlu",
+  "A bar across the whole edge, the Island on a seat of its own.": "A bar across the whole edge, the Island on a seat of its own.",
+  "The same bar in one short body, only as long as what it carries.": "The same bar in one short body, only as long as what it carries.",
+  "Your items along the edge of the wallpaper, the Island between them.": "Your items along the edge of the wallpaper, the Island between them."
 }

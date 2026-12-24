@@ -1661,9 +1661,7 @@
   "Hugs its content in the middle of the edge.": "تحتضن محتواها في منتصف الحافة.",
   "Docked in the left corner, melted into both walls.": "مثبتة في الزاوية اليسرى، ذائبة في الجدارين.",
   "Docked in the right corner, melted into both walls.": "مثبتة في الزاوية اليمنى، ذائبة في الجدارين.",
-  "A shelf across the whole edge, the Island rising from it.": "رف على طول الحافة كلها، والجزيرة ترتفع منه.",
   "Three bodies on one line that melt where they meet.": "ثلاثة أجسام على خط واحد تذوب حيث تلتقي.",
-  "A thin menu bar with the Island hanging from it as a notch.": "شريط قوائم رفيع تتدلى منه الجزيرة كنتوء.",
   "How the Island holds media and controls.": "كيف تحمل الجزيرة الوسائط وعناصر التحكم.",
   "Unified keeps media and controls inside the one Island.": "الموحّد يبقي الوسائط وعناصر التحكم داخل جزيرة واحدة.",
   "How the picker lays out what you browse.": "كيف يرتّب المنتقي ما تتصفحه.",
@@ -2644,5 +2642,9 @@
   "Which picture every surface takes its page from.": "الصورة التي يأخذ منها كل سطح صفحته.",
   "Lyrics on the song's page": "الكلمات في صفحة الأغنية",
   "Home as the launcher": "الرئيسية كمشغّل",
-  "What opens the launcher opens Home. Off, it opens Spotlight.": "ما يفتح المشغّل يفتح الرئيسية. عند الإيقاف يفتح Spotlight."
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "ما يفتح المشغّل يفتح الرئيسية. عند الإيقاف يفتح Spotlight.",
+  "High and low": "العليا والدنيا",
+  "A bar across the whole edge, the Island on a seat of its own.": "شريط على طول الحافة كلها، وللجزيرة مكانها الخاص فيه.",
+  "The same bar in one short body, only as long as what it carries.": "الشريط نفسه في جسم واحد قصير، بطول ما يحمله فقط.",
+  "Your items along the edge of the wallpaper, the Island between them.": "عناصرك على حافة الخلفية، والجزيرة بينها."
 }

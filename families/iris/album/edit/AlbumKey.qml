@@ -15,14 +15,14 @@ IrisButton {
     property bool lit: false
     // Never narrower than this.
     property real least: 0
-    property real glyphSize: Math.round(21 * root.d)
+    property real glyphSize: Math.round(19 * root.d)
     property string tipPosition: "top"
     readonly property real d: IrisStyle.density
     readonly property bool filled: root.solid || root.lit
     readonly property color face: root.danger && root.buttonHovered ? IrisStyle.danger : root.filled ? IrisTone.solid : root.plain ? Qt.alpha(IrisTone.key, 0) : IrisTone.key
     readonly property color inkNow: root.danger ? (root.buttonHovered ? IrisStyle.inkOnDanger : IrisTone.danger) : root.filled ? IrisTone.solidInk : IrisTone.ink
 
-    implicitHeight: Math.round(44 * root.d)
+    implicitHeight: Math.round(38 * root.d)
     implicitWidth: root.words.length > 0 ? Math.max(implicitHeight, root.least, row.implicitWidth + Math.round((root.glyph.length > 0 ? 34 : 36) * root.d)) : implicitHeight
     buttonRadius: IrisStyle.capsule(height)
     buttonRadiusPressed: buttonRadius
@@ -53,7 +53,7 @@ IrisButton {
             anchors.verticalCenter: parent.verticalCenter
             text: root.words
             color: root.inkNow
-            font.pixelSize: IrisStyle.typeHeadline
+            font.pixelSize: IrisStyle.typeBody
             font.weight: IrisStyle.weight(Font.DemiBold)
         }
     }

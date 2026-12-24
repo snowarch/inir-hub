@@ -8,12 +8,12 @@ import qs.modules.iris.style
 import qs.modules.iris.album.kit
 
 // Album's page buttons: glyphs in a line, and the one you are on says its name. The plate under it glides as the name
-// opens, so the row reads as one sentence with a word in bold.
+// opens: the page's one solid key, as in Settings.
 Item {
     id: root
     property var island: null
     readonly property real d: IrisStyle.density
-    readonly property real key: Math.round(32 * root.d)
+    readonly property real key: Math.round(28 * root.d)
     readonly property var entries: (root.island?.navEntries ?? []).filter(entry => entry.kind !== "|")
     // Now Playing is in the song's colours, its row too.
     readonly property bool sung: root.island?.effectivePage === "media" && IrisTone.song !== null && (Config.options?.iris?.player?.artworkBackground ?? true)
@@ -37,6 +37,7 @@ Item {
                 required property var modelData
                 readonly property bool on: (tab.modelData.page ?? "").length > 0 && tab.modelData.page === root.island?.effectivePage
                 readonly property real said: tab.on ? root.key + name.implicitWidth + Math.round(12 * root.d) : 0
+                readonly property color voice: root.sung ? root.ink : IrisTone.solidInk
                 width: tab.on ? tab.said : row.cell
                 height: root.key
                 hoverEnabled: true
@@ -50,8 +51,8 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: height / 2
-                    color: root.ink
-                    opacity: tab.on ? 0.14 : tab.containsMouse ? 0.08 : 0
+                    color: root.sung ? root.ink : tab.on ? IrisTone.solid : root.ink
+                    opacity: tab.on ? (root.sung ? 0.16 : 1) : tab.containsMouse ? 0.08 : 0
                     Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
                 }
                 MaterialSymbol {
@@ -59,15 +60,15 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: tab.modelData.glyph ?? ""
                     fill: tab.on ? 1 : 0
-                    iconSize: Math.round(18 * root.d)
-                    color: tab.on || tab.containsMouse ? root.ink : root.quiet
+                    iconSize: Math.round(16 * root.d)
+                    color: tab.on ? tab.voice : tab.containsMouse ? root.ink : root.quiet
                 }
                 AlbumWords {
                     id: name
                     x: root.key
                     anchors.verticalCenter: parent.verticalCenter
                     text: Translation.tr(tab.modelData.label ?? "")
-                    color: root.ink
+                    color: tab.voice
                     font.pixelSize: IrisStyle.typeMeta
                     opacity: tab.on ? 1 : 0
                     visible: opacity > 0

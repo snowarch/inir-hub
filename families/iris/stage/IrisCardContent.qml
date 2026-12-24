@@ -74,7 +74,12 @@ Item {
         id: body
         width: root.width
         active: root.kind.length > 0
+        // A Design may draw a whole card its own way (its part `cardWeather`, `cardVitals`…); it reads `card`.
+        readonly property string designUrl: root.kind.length > 0 ? IrisDesign.skin("card" + root.kind.charAt(0).toUpperCase() + root.kind.slice(1)) : ""
+        source: body.designUrl
+        onLoaded: if (body.designUrl.length > 0) item.card = root
         sourceComponent: {
+            if (body.designUrl.length > 0) return null
             switch (root.kind) {
             case "weather": return weatherCard
             case "notifications": return notificationsCard

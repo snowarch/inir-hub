@@ -1,5 +1,8 @@
 module qs.modules.iris.album.island
+Activity 1.0 Activity.qml
 Air 1.0 Air.qml
 Face 1.0 Face.qml
 Media 1.0 Media.qml
 Nav 1.0 Nav.qml
+Desktop 1.0 Desktop.qml
+Upright 1.0 Upright.qml

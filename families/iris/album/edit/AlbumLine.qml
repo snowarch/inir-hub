@@ -83,9 +83,9 @@ Item {
         }
         AlbumCover {
             id: sleeve
-            width: Math.round(48 * root.d)
+            width: Math.round(40 * root.d)
             height: width
-            radius: Math.round(10 * root.d) // iris-literal: a small record's sleeve
+            radius: Math.round(8 * root.d) // iris-literal: a small record's sleeve
             scale: record.pressed ? IrisStyle.pressScale(0.94) : 1
             Behavior on scale { NumberAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
         }
@@ -109,7 +109,7 @@ Item {
                 text: record.title
                 elide: Text.ElideRight
                 color: IrisTone.ink
-                font.pixelSize: IrisStyle.typeHeadline
+                font.pixelSize: IrisStyle.typeBody
                 font.weight: IrisStyle.weight(Font.Bold)
             }
             IrisText {
@@ -153,7 +153,7 @@ Item {
                 text: Translation.tr("Desktop")
                 color: IrisTone.ink
                 font.family: IrisStyle.fontTitle
-                font.pixelSize: IrisStyle.typeTitleL
+                font.pixelSize: IrisStyle.typeTitle
                 font.weight: IrisStyle.weight(Font.Bold)
             }
             // As wide as the longest of what it may say: the discs beside it never move under the hand.
@@ -300,8 +300,8 @@ Item {
         }
         AlbumKey {
             anchors.verticalCenter: parent.verticalCenter
-            implicitHeight: Math.round(48 * root.d)
-            least: Math.round(156 * root.d)
+            implicitHeight: root.keySide
+            least: Math.round(108 * root.d)
             glyph: "check"
             words: Translation.tr("Done")
             solid: true

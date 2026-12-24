@@ -33,6 +33,8 @@ Item {
     // Bare on the wallpaper (a clear menu bar), `backdrop` is Lume's reading under the face: the ink flips with
     // `lightBackdrop`, identity turns to ink as a template glyph does, and state colours keep their hue at a legible depth.
     property bool lightBackdrop: false
+    // Bare over a dark one: light ink, though the scheme be light.
+    property bool darkBackdrop: false
     property var backdrop: null
     readonly property bool bare: root.backdrop !== null
     // Dots are Nothing's way to count; Apple (and AIRISU's edge rings) draw the ring.
@@ -43,10 +45,10 @@ Item {
         ? "glass" : String(Config.options?.iris?.bubbles?.design ?? "glass")
     readonly property bool tinted: root.design === "tint"
     readonly property color kindTint: IrisPieces.tintOf(root.kind)
-    readonly property color ink: root.tinted ? IrisStyle.onTint : root.lightBackdrop ? IrisStyle.inkOnLight : IrisStyle.text
-    readonly property color inkMuted: root.tinted ? ColorUtils.applyAlpha(IrisStyle.onTint, 0.78) : root.lightBackdrop ? IrisStyle.inkOnLightMuted : IrisStyle.muted // iris-literal: white tones on a tinted disc
-    readonly property color inkFaint: root.tinted ? ColorUtils.applyAlpha(IrisStyle.onTint, 0.55) : root.lightBackdrop ? IrisStyle.inkOnLightFaint : IrisStyle.textTertiary // iris-literal: white tones on a tinted disc
-    readonly property color inkSoft: root.tinted ? ColorUtils.applyAlpha(IrisStyle.onTint, 0.88) : root.lightBackdrop ? IrisStyle.inkOnLightSoft : IrisStyle.subtext // iris-literal: white tones on a tinted disc
+    readonly property color ink: root.tinted ? IrisStyle.onTint : root.lightBackdrop ? IrisStyle.inkOnLight : root.darkBackdrop ? IrisStyle.inkOnDark : IrisStyle.text
+    readonly property color inkMuted: root.tinted ? ColorUtils.applyAlpha(IrisStyle.onTint, 0.78) : root.lightBackdrop ? IrisStyle.inkOnLightMuted : root.darkBackdrop ? ColorUtils.applyAlpha(IrisStyle.inkOnDark, 0.76) : IrisStyle.muted // iris-literal: white tones on a tinted disc
+    readonly property color inkFaint: root.tinted ? ColorUtils.applyAlpha(IrisStyle.onTint, 0.55) : root.lightBackdrop ? IrisStyle.inkOnLightFaint : root.darkBackdrop ? ColorUtils.applyAlpha(IrisStyle.inkOnDark, 0.56) : IrisStyle.textTertiary // iris-literal: white tones on a tinted disc
+    readonly property color inkSoft: root.tinted ? ColorUtils.applyAlpha(IrisStyle.onTint, 0.88) : root.lightBackdrop ? IrisStyle.inkOnLightSoft : root.darkBackdrop ? ColorUtils.applyAlpha(IrisStyle.inkOnDark, 0.88) : IrisStyle.subtext // iris-literal: white tones on a tinted disc
     function legible(seed: color, contrast: real): color {
         if (root.tinted) return root.ink
         return root.bare ? IrisStyle.markOn(seed, root.backdrop, root.lightBackdrop, contrast) : seed

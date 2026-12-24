@@ -29,7 +29,7 @@ Rectangle {
     readonly property bool synth: root.look === "synth" && !root.skinned
     readonly property bool gel: root.look === "gel" && !root.skinned
     // Prism: the chosen part is the white solid with its reverse printed on it, never a raised or outlined thumb.
-    readonly property bool prism: root.look === "prism" && !root.skinned
+    readonly property bool prism: (root.look === "prism" || IrisDesign.album) && !root.skinned
     readonly property int inset: 2
     readonly property int count: Math.max(1, root.options.length)
     readonly property int selectedIndex: root.options.findIndex(option => option.value === root.current)

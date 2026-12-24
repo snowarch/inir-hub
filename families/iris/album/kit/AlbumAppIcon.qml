@@ -12,6 +12,8 @@ Rectangle {
     property string icon: ""
     property string name: ""
     property real size: Math.round(60 * IrisStyle.density)
+    // How much of the plate the picture takes.
+    property real share: 0.78
     width: root.size
     height: root.size
     radius: Math.round(root.size * 0.27)
@@ -27,7 +29,7 @@ Rectangle {
         visible: root.found
         icon: root.icon
         fallback: ""
-        iconSize: 2 * Math.round(root.size * 0.39)
+        iconSize: 2 * Math.round(root.size * root.share / 2)
     }
     IrisText {
         anchors.centerIn: parent

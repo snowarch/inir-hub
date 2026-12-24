@@ -1661,9 +1661,7 @@
   "Hugs its content in the middle of the edge.": "在边缘中间贴合其内容。",
   "Docked in the left corner, melted into both walls.": "停靠在左侧角落，与两面墙融为一体。",
   "Docked in the right corner, melted into both walls.": "停靠在右侧角落，与两面墙融为一体。",
-  "A shelf across the whole edge, the Island rising from it.": "横跨整条边缘的搁架，岛屿从中升起。",
   "Three bodies on one line that melt where they meet.": "同一条线上的三个形体，靠近处彼此融合。",
-  "A thin menu bar with the Island hanging from it as a notch.": "细菜单栏，岛屿像刘海一样从中垂下。",
   "How the Island holds media and controls.": "岛屿如何容纳媒体和控件。",
   "Unified keeps media and controls inside the one Island.": "统一模式把媒体和控件都放在同一个岛屿里。",
   "How the picker lays out what you browse.": "选择器如何排列你浏览的内容。",
@@ -2644,5 +2642,9 @@
   "Which picture every surface takes its page from.": "每个界面从哪张图片取得页面颜色。",
   "Lyrics on the song's page": "歌曲页面上的歌词",
   "Home as the launcher": "将首页用作启动器",
-  "What opens the launcher opens Home. Off, it opens Spotlight.": "打开启动器的操作会打开首页。关闭后则打开 Spotlight。"
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "打开启动器的操作会打开首页。关闭后则打开 Spotlight。",
+  "High and low": "最高和最低",
+  "A bar across the whole edge, the Island on a seat of its own.": "横跨整条边缘的栏，岛屿有自己的位置。",
+  "The same bar in one short body, only as long as what it carries.": "同一条栏收成一个短小的整体，只与其内容一样长。",
+  "Your items along the edge of the wallpaper, the Island between them.": "你的项目沿壁纸边缘排列，岛屿在它们之间。"
 }

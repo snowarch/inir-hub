@@ -303,9 +303,9 @@ Scope {
             const path = "iris.sidebars." + side + ".pinned"
             Config.setNestedValue(path, !(Config.getNestedValue(path, false)))
         }
-        /// How the Island sits on its edge: `island`, `left`, `right`, `full` or `menubar` (top or bottom)
+        /// How the Island sits on its edge: `island`, `left`, `right`, `full`, `capsule`, or `pods` and `menubar` (top or bottom)
         function layout(name: string): string {
-            if (!["island", "left", "right", "full", "menubar", "pods"].includes(name)) return "Unknown layout: island, left, right, full, menubar or pods"
+            if (!["island", "left", "right", "full", "capsule", "menubar", "pods"].includes(name)) return "Unknown layout: island, left, right, full, capsule, menubar or pods"
             Config.setNestedValue("iris.bar.layout", name)
             return name
         }
@@ -1366,7 +1366,14 @@ Scope {
                     // the frame alone, their fillets met in a cusp along the band (a side panel under a corner plate).
                     const framed = shape => (Array.isArray(shape.joins) ? shape.joins : [shape.joins]).length === 1
                         && (Array.isArray(shape.joins) ? shape.joins[0] : shape.joins) === "frame" && !!shape.id
-                    const joined = island.concat(hung)
+                    // On Album's card there is no edge to run along: a bar across the whole of it ends round, a body of the page.
+                    const page = IrisDesign.album && barWindow.carded && !IrisFrame.framed ? barWindow.editCard.p : 0
+                    const joined = island.concat(hung).map(shape => {
+                        if (page <= 0 || shape.id !== "island") return shape
+                        const across = shape.width >= barWindow.width - 2, upright = shape.height >= barWindow.height - 2
+                        if (!across && !upright) return shape
+                        return Object.assign({}, shape, { joins: "", radius: Math.max(Number(shape.radius ?? 0), Math.min(shape.width, shape.height) / 2 * page) })
+                    })
                     const all = joined.map(shape => {
                         if (!framed(shape)) return shape
                         let near = null, best = Infinity

@@ -73,7 +73,7 @@ Item {
             width: root.cardWidth
             height: root.cardHeight
             readonly property bool awake: card.chosen || press.containsMouse || card.activeFocus
-            readonly property color ink: IrisStyle.onMedia
+            readonly property color ink: PrismTheme.tones ? PrismTheme.ink : IrisStyle.onMedia
             function pick(): void { if (!card.chosen) root.picked(card.modelData.value) }
             activeFocusOnTab: true
             Accessible.role: Accessible.RadioButton
@@ -92,7 +92,7 @@ Item {
             ClippingRectangle {
                 anchors.fill: parent
                 radius: PrismTheme.dp(18)
-                color: PrismTheme.step(IrisStyle.posterGround, IrisStyle.onMedia, press.pressed ? 0.09 : press.containsMouse ? 0.045 : 0)
+                color: PrismTheme.step(PrismTheme.tones?.key ?? IrisStyle.posterGround, card.ink, press.pressed ? 0.09 : press.containsMouse ? 0.045 : 0)
                 Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
                 Item {
                     id: screen
@@ -171,7 +171,7 @@ Item {
                 anchors.verticalCenter: label.verticalCenter
                 text: "check"
                 iconSize: PrismTheme.dp(17)
-                color: IrisStyle.accentOnMedia
+                color: PrismTheme.tones ? PrismTheme.accentInk : IrisStyle.accentOnMedia
             }
             PrismText {
                 anchors.top: label.bottom
@@ -179,7 +179,7 @@ Item {
                 x: label.x
                 width: card.width - 2 * x
                 text: Translation.tr(String(card.modelData.detail ?? ""))
-                color: IrisStyle.onMediaSecondary
+                color: PrismTheme.tones ? PrismTheme.ink2 : IrisStyle.onMediaSecondary
                 font.pixelSize: PrismTheme.caption
                 wrapMode: Text.WordWrap
                 maximumLineCount: 3

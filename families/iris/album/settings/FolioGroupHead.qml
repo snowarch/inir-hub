@@ -71,14 +71,15 @@ Item {
     readonly property var more: root.entry?.more ?? null
     readonly property Item ending: root.masterSwitch ? toggle : root.more ? rest : null
 
-    // A master switch is a thing of its own: it stands on a card, the group's name on it. Any other head is words on the
-    // page, a little in from its cards' edge as a list's letter is.
-    readonly property real pad: root.masterSwitch ? PrismTheme.cardPad : PrismTheme.dp(6)
-    readonly property real rise: root.masterSwitch ? PrismTheme.dp(14) : 0
+    // Words on the page, level with its card's, and the group's switch at their end. A group that is only its switch is
+    // that card.
+    readonly property bool alone: root.masterSwitch && root.bodyRows.length === 0
+    readonly property real pad: PrismTheme.cardPad
+    readonly property real rise: root.alone ? PrismTheme.dp(13) : 0
     implicitHeight: Math.max(words.implicitHeight, root.ending ? root.ending.height : 0) + 2 * root.rise
 
     FolioSlab {
-        visible: root.masterSwitch
+        visible: root.alone
         anchors.fill: parent
         radius: PrismTheme.rowRadius
         lit: root.glow > 0.5
@@ -93,9 +94,9 @@ Item {
             id: name
             width: parent.width
             text: Translation.tr(root.title)
-            color: root.masterSwitch ? PrismTheme.ink : Qt.tint(PrismTheme.ink2, Qt.alpha(IrisTone.spark, root.glow))
-            font.pixelSize: root.masterSwitch ? PrismTheme.dp(15) : root.size
-            font.weight: Font.DemiBold
+            color: Qt.tint(PrismTheme.ink, Qt.alpha(IrisTone.spark, root.glow))
+            font.pixelSize: root.alone ? PrismTheme.row : root.size
+            font.weight: root.alone ? Font.Medium : Font.Bold
             font.letterSpacing: -root.size * 0.012
             wrapMode: Text.WordWrap
             maximumLineCount: undefined
@@ -121,6 +122,7 @@ Item {
         width: implicitWidth
         height: implicitHeight
         anchors.right: parent.right
+        anchors.rightMargin: root.pad
         y: Math.round((name.implicitHeight - height) / 2)
         tone: "accent"
         text: Translation.tr("See all")

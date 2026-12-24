@@ -1661,9 +1661,7 @@
   "Hugs its content in the middle of the edge.": "辺の中央で中身に沿う。",
   "Docked in the left corner, melted into both walls.": "左の角に寄せ、両方の壁に溶け込む。",
   "Docked in the right corner, melted into both walls.": "右の角に寄せ、両方の壁に溶け込む。",
-  "A shelf across the whole edge, the Island rising from it.": "辺いっぱいの棚から、アイランドが立ち上がる。",
   "Three bodies on one line that melt where they meet.": "一直線上の3つの体が、近づくところで溶け合う。",
-  "A thin menu bar with the Island hanging from it as a notch.": "細いメニューバーから、アイランドがノッチとして下がる。",
   "How the Island holds media and controls.": "アイランドがメディアと操作をどう持つか。",
   "Unified keeps media and controls inside the one Island.": "統合はメディアと操作をひとつのアイランドの中に収める。",
   "How the picker lays out what you browse.": "ピッカーが閲覧中のものをどう並べるか。",
@@ -2644,5 +2642,9 @@
   "Which picture every surface takes its page from.": "どの画像から各面のページを作るか。",
   "Lyrics on the song's page": "曲のページに歌詞",
   "Home as the launcher": "ホームをランチャーにする",
-  "What opens the launcher opens Home. Off, it opens Spotlight.": "ランチャーを開く操作でホームが開きます。オフのときは Spotlight が開きます。"
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "ランチャーを開く操作でホームが開きます。オフのときは Spotlight が開きます。",
+  "High and low": "最高と最低",
+  "A bar across the whole edge, the Island on a seat of its own.": "辺いっぱいのバーに、アイランド専用の場所。",
+  "The same bar in one short body, only as long as what it carries.": "同じバーを短いひとつの形に。長さは中身の分だけ。",
+  "Your items along the edge of the wallpaper, the Island between them.": "壁紙の端に並ぶ項目と、その間のアイランド。"
 }

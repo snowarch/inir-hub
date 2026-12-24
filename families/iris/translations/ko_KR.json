@@ -1661,9 +1661,7 @@
   "Hugs its content in the middle of the edge.": "가장자리 가운데에서 내용에 맞춰 감쌈.",
   "Docked in the left corner, melted into both walls.": "왼쪽 모서리에 붙어 양쪽 벽에 녹아듦.",
   "Docked in the right corner, melted into both walls.": "오른쪽 모서리에 붙어 양쪽 벽에 녹아듦.",
-  "A shelf across the whole edge, the Island rising from it.": "가장자리 전체를 가로지르는 선반에서 아일랜드가 솟아오름.",
   "Three bodies on one line that melt where they meet.": "한 줄 위의 세 몸체가 만나는 곳에서 녹아듦.",
-  "A thin menu bar with the Island hanging from it as a notch.": "얇은 메뉴 막대에 아일랜드가 노치처럼 매달림.",
   "How the Island holds media and controls.": "아일랜드가 미디어와 컨트롤을 담는 방식.",
   "Unified keeps media and controls inside the one Island.": "통합은 미디어와 컨트롤을 하나의 아일랜드 안에 둡니다.",
   "How the picker lays out what you browse.": "선택기가 둘러보는 항목을 배치하는 방식.",
@@ -2644,5 +2642,9 @@
   "Which picture every surface takes its page from.": "각 표면이 어느 그림에서 페이지를 가져오는지.",
   "Lyrics on the song's page": "노래 페이지의 가사",
   "Home as the launcher": "홈을 런처로 사용",
-  "What opens the launcher opens Home. Off, it opens Spotlight.": "런처를 여는 동작이 홈을 엽니다. 끄면 Spotlight가 열립니다."
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "런처를 여는 동작이 홈을 엽니다. 끄면 Spotlight가 열립니다.",
+  "High and low": "최고와 최저",
+  "A bar across the whole edge, the Island on a seat of its own.": "가장자리 전체를 가로지르는 막대, 그 안에 아일랜드의 전용 자리.",
+  "The same bar in one short body, only as long as what it carries.": "같은 막대를 짧은 하나의 몸체로, 담긴 만큼만 길게.",
+  "Your items along the edge of the wallpaper, the Island between them.": "바탕화면 가장자리에 놓인 항목과 그 사이의 아일랜드."
 }

@@ -76,9 +76,8 @@ Column {
         PrismText {
             anchors.verticalCenter: parent.verticalCenter
             text: Translation.tr("Every day")
-            color: PrismTheme.ink2
             font.pixelSize: PrismTheme.head
-            font.weight: Font.DemiBold
+            font.weight: Font.Bold
             font.letterSpacing: -PrismTheme.head * 0.012
         }
         PrismText {

@@ -11,9 +11,8 @@ import qs.modules.iris.prism.core
 import qs.modules.iris.prism.model
 import qs.modules.iris.prism.controls
 
-// The sidebar is a short list read at a glance: the person, what they pinned, and every section by its name alone. The
-// section you are in opens on its pages, the page you are on lit. What a page holds is the page's own to say (FolioIndex),
-// and what was changed is the side column's, so nothing here repeats either.
+// The sidebar is the library at a glance: Home, what the person pinned, and every section by its cover and its name. What
+// a section holds is its page's own to say (FolioTabs, FolioIndex), so nothing here repeats it.
 Item {
     id: root
     // A pinned row opens its page with the row lit.
@@ -23,17 +22,17 @@ Item {
     property alias search: searchField
     // The body's corner radius: the list's fade meets the body's lower left corner.
     property real corner: 0
-    // Narrow room: the sidebar stands as a column of chapter marks, and a mark (or the search) opens the whole map over
-    // the page until a page is chosen.
+    // Narrow room: the sidebar stands as a column of covers, and the search opens the whole list over the page until a
+    // page is chosen.
     property bool compact: false
     property bool peeking: false
     readonly property bool full: !root.compact || root.peeking
     FontMetrics { id: titles; font.family: PrismTheme.fontMain; font.pixelSize: PrismTheme.row; font.weight: Font.DemiBold }
-    // Leave room for the disclosure even at rest. Longer translations can borrow a little of the page.
+    // Longer translations can borrow a little of the page.
     readonly property real fullWidth: {
         const font = titles.font
         const widest = Math.max(0, ...PrismModel.groups.map(name => titles.advanceWidth(Translation.tr(name))))
-        return Math.min(PrismTheme.dp(290), Math.max(PrismTheme.dp(236), Math.ceil(widest) + 2 * root.side + root.step + PrismTheme.dp(34)))
+        return Math.min(PrismTheme.dp(290), Math.max(PrismTheme.dp(248), Math.ceil(widest) + 2 * root.side + root.step + PrismTheme.dp(16)))
     }
     function visit(page: string): void {
         root.peeking = false
@@ -41,23 +40,6 @@ Item {
     }
     readonly property real thinWidth: PrismTheme.dp(64)
     onCompactChanged: if (!root.compact) root.peeking = false
-    function peekAt(caption: string): void {
-        root.peeking = true
-        if (caption.length === 0) return
-        PrismState.fold(caption, true)
-        // The narrow rail and the open map scroll independently. Bring the requested chapter into view.
-        const chapter = chapters.itemAt(chapters.model.indexOf(caption))
-        if (chapter) {
-            revealLater.stop()
-            slide.stop()
-            flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, chapter.y - PrismTheme.dp(12)))
-        }
-    }
-    // A chapter stands open when the person opened it, or while it holds the page on screen and they have not shut it.
-    function chapterOpen(caption: string, here: bool): bool {
-        const said = PrismState.unfolded[caption]
-        return said === undefined ? PrismState.everyPage || here : said === true
-    }
     // The open page's line, which the list scrolls to.
     property Item opened: null
     function reveal(item: Item, below: real): void {
@@ -83,8 +65,6 @@ Item {
         target: PrismState
         function onPageChanged() {
             root.peeking = false
-            // A page opened from elsewhere opens its chapter, even one shut by hand.
-            PrismState.unshut(String(PrismModel.page(PrismState.page)?.group ?? ""))
             // Home has no line in the list: the list goes back to its top.
             if (PrismState.page !== "general") return
             root.opened = null
@@ -93,8 +73,8 @@ Item {
         }
     }
     readonly property real side: PrismTheme.dp(12)
-    // Where a chapter's name and a page's mark start: the chapter's mark stands left of it, its pages' marks under it.
-    readonly property real step: PrismTheme.dp(39)
+    // Where a line's name starts, past its cover.
+    readonly property real step: PrismTheme.dp(47)
 
     // Opened over the page from the narrow column: a sheet of its own, so the page does not read through it.
     Rectangle {
@@ -155,22 +135,22 @@ Item {
             id: you
             readonly property bool current: !PrismState.searching && PrismState.page === "general"
             width: head.width
-            height: PrismTheme.dp(38)
+            height: PrismTheme.dp(40)
             FolioSlab {
                 anchors.fill: parent
-                radius: PrismTheme.dp(11)
+                radius: PrismTheme.dp(12)
+                face: Qt.alpha(IrisTone.key, 0.6)
+                faceOver: face
                 visible: you.current || youArea.containsMouse || youArea.activeFocus
                 lit: you.current
                 pressed: youArea.pressed
                 keyed: youArea.activeFocus
                 ring: 1
-                seed: 0.3
             }
             PrismAvatar {
-                id: face
-                x: PrismTheme.dp(7)
+                x: PrismTheme.dp(8)
                 anchors.verticalCenter: parent.verticalCenter
-                implicitWidth: PrismTheme.dp(24)
+                implicitWidth: PrismTheme.dp(28)
             }
             PrismText {
                 x: root.step
@@ -220,7 +200,7 @@ Item {
             id: column
             x: root.side
             width: root.width - 2 * root.side
-            spacing: 0
+            spacing: PrismTheme.dp(2)
 
             // Pinned rows are the person's own section, under Home: what they come back to stands first.
             Column {
@@ -254,118 +234,20 @@ Item {
             }
 
             Repeater {
-                id: chapters
-                // Home has its own place above; every other section with its pages.
-                model: PrismModel.groups.filter(group => group.length > 0)
-                delegate: Column {
-                    id: group
+                // Home has its own place above; every other section by its cover.
+                model: PrismModel.navOrder.filter(id => PrismModel.frontOf(id).length > 0)
+                delegate: FolioNavItem {
+                    id: line
                     required property string modelData
-                    readonly property var pages: PrismModel.inGroup(group.modelData)
-                    readonly property string chapter: String(group.pages[0]?.chapter ?? "")
-                    readonly property bool here: !PrismState.searching && group.pages.some(page => page.pageId === PrismState.page)
-                    // A section that is one page (Community Hub) is that page's line, nothing to open.
-                    readonly property bool leaf: group.pages.length === 1
-                    readonly property bool open: !group.leaf && root.chapterOpen(group.modelData, group.here)
-                    function flip(): void { PrismState.fold(group.modelData, !group.open) }
+                    readonly property var pages: PrismModel.chapterPages(line.modelData)
                     width: column.width
-                    visible: group.pages.length > 0
-                    bottomPadding: group.open ? PrismTheme.dp(8) : 0
-                    onHereChanged: if (group.here && group.leaf) { root.opened = line; revealLater.restart() }
-
-                    // A press goes to the section, on the page Home's card opens; its arrow (or the keys' Left and
-                    // Right) only shows its pages. On the section already open, the press folds it.
-                    FolioNavItem {
-                        id: line
-                        width: group.width
-                        glyph: group.leaf && group.pages[0]?.name === group.modelData ? String(group.pages[0]?.glyph ?? "circle") : PrismModel.chapterGlyph(group.chapter)
-                        text: Translation.tr(group.modelData)
-                        section: true
-                        within: group.here && !group.leaf
-                        current: group.here && !group.open
-                        folds: !group.leaf
-                        open: group.open
-                        off: group.leaf && PrismModel.isOff(String(group.pages[0]?.pageId ?? ""))
-                        onFocused: { revealLater.stop(); root.reveal(line, 0) }
-                        onFolded: group.flip()
-                        onClicked: {
-                            if (group.leaf) root.visit(String(group.pages[0]?.pageId ?? ""))
-                            else if (group.here) group.flip()
-                            else root.visit(PrismModel.frontOf(group.chapter))
-                        }
-                    }
-
-                    // The section's pages, names alone under its own.
-                    Item {
-                        id: body
-                        visible: !group.leaf && body.height > 0
-                        width: group.width
-                        height: group.open ? pageList.implicitHeight : 0
-                        clip: true
-                        Behavior on height {
-                            enabled: PrismTheme.motion
-                            NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic }
-                        }
-                        Column {
-                            id: pageList
-                            width: body.width
-                            Repeater {
-                                model: group.leaf ? [] : group.pages
-                                delegate: FolioNavItem {
-                                    id: place
-                                    required property var modelData
-                                    width: pageList.width
-                                    inset: root.step
-                                    text: Translation.tr(place.modelData.name)
-                                    current: !PrismState.searching && PrismState.page === place.modelData.pageId
-                                    off: PrismModel.isOff(place.modelData.pageId)
-                                    onCurrentChanged: if (place.current) { root.opened = place; revealLater.restart() }
-                                    Component.onCompleted: if (place.current) { root.opened = place; revealLater.restart() }
-                                    onFocused: { revealLater.stop(); root.reveal(place, 0) }
-                                    onClicked: root.visit(place.modelData.pageId)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // One press opens every section, or folds them back: where the list ends, out of the way of its names.
-            Item {
-                id: everyToggle
-                objectName: "everyPage"
-                readonly property string said: PrismState.everyPage ? Translation.tr("Fold to sections") : Translation.tr("Show every page")
-                width: column.width
-                height: PrismTheme.dp(46)
-                PrismText {
-                    x: PrismTheme.dp(9)
-                    width: parent.width - 2 * x
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: PrismTheme.dp(8)
-                    text: everyToggle.said
-                    color: everyArea.containsMouse || everyArea.activeFocus ? PrismTheme.ink : PrismTheme.ink2
-                    font.pixelSize: PrismTheme.small
-                    font.weight: Font.Medium
-                    font.underline: everyArea.activeFocus
-                }
-                MouseArea {
-                    id: everyArea
-                    anchors.fill: parent
-                    anchors.topMargin: PrismTheme.dp(12)
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    Accessible.role: Accessible.Button
-                    Accessible.name: everyToggle.said
-                    Accessible.onPressAction: everyArea.flip()
-                    activeFocusOnTab: true
-                    onActiveFocusChanged: if (activeFocus) { revealLater.stop(); root.reveal(everyToggle, 0) }
-                    Keys.onReturnPressed: everyArea.flip()
-                    Keys.onSpacePressed: everyArea.flip()
-                    onClicked: everyArea.flip()
-                    // Either way the sections start again from the rule: what was opened or shut by hand is let go.
-                    function flip(): void {
-                        PrismState.unfolded = ({})
-                        PrismState.everyPage = !PrismState.everyPage
-                    }
+                    cover: line.modelData
+                    text: Translation.tr(PrismModel.captionOf(PrismModel.chapterById(line.modelData)))
+                    current: !PrismState.searching && line.pages.some(page => page.pageId === PrismState.page)
+                    off: line.pages.length === 1 && PrismModel.isOff(String(line.pages[0]?.pageId ?? ""))
+                    onCurrentChanged: if (line.current) { root.opened = line; revealLater.restart() }
+                    onFocused: { revealLater.stop(); root.reveal(line, 0) }
+                    onClicked: root.visit(PrismModel.frontOf(line.modelData))
                 }
             }
         }
@@ -385,7 +267,7 @@ Item {
     }
     }
 
-    // The narrow column: the search, Home and a mark per chapter, each named on hover. A mark opens the map on its chapter.
+    // The narrow column: the search, Home and a cover per section, each named on hover.
     Item {
         id: thin
         width: root.thinWidth
@@ -397,7 +279,8 @@ Item {
 
         component ThinMark: Item {
             id: mark
-            property string glyph: "circle"
+            property string glyph: ""
+            property string cover: ""
             property string name: ""
             property bool here: false
             signal pressed()
@@ -416,7 +299,15 @@ Item {
                 ring: 1
                 seed: 0.3
             }
+            Loader {
+                anchors.centerIn: parent
+                active: mark.cover.length > 0
+                width: PrismTheme.dp(30)
+                height: width
+                sourceComponent: FolioSectionArt { chapter: mark.cover }
+            }
             PrismGlyph {
+                visible: mark.cover.length === 0
                 anchors.centerIn: parent
                 text: mark.glyph
                 iconSize: PrismTheme.dp(20)
@@ -450,7 +341,7 @@ Item {
             ThinMark {
                 glyph: "search"
                 name: Translation.tr("Search settings")
-                onPressed: { root.peekAt(""); Qt.callLater(() => searchField.input.forceActiveFocus()) }
+                onPressed: { root.peeking = true; Qt.callLater(() => searchField.input.forceActiveFocus()) }
             }
             Item {
                 width: thin.width
@@ -502,17 +393,14 @@ Item {
                 width: thin.width
                 spacing: PrismTheme.dp(2)
                 Repeater {
-                    model: PrismModel.groups.filter(group => group.length > 0)
+                    model: PrismModel.navOrder.filter(id => PrismModel.frontOf(id).length > 0)
                     delegate: ThinMark {
-                        id: thinGroup
+                        id: thinLine
                         required property string modelData
-                        readonly property var pages: PrismModel.inGroup(thinGroup.modelData)
-                        readonly property bool leaf: thinGroup.pages.length === 1 && thinGroup.pages[0].name === thinGroup.modelData
-                        visible: thinGroup.pages.length > 0
-                        glyph: thinGroup.leaf ? String(thinGroup.pages[0]?.glyph ?? "circle") : PrismModel.chapterGlyph(String(thinGroup.pages[0]?.chapter ?? ""))
-                        name: Translation.tr(thinGroup.modelData)
-                        here: !PrismState.searching && thinGroup.pages.some(page => page.pageId === PrismState.page)
-                        onPressed: thinGroup.leaf ? PrismState.go(String(thinGroup.pages[0].pageId)) : root.peekAt(thinGroup.modelData)
+                        cover: thinLine.modelData
+                        name: Translation.tr(PrismModel.captionOf(PrismModel.chapterById(thinLine.modelData)))
+                        here: !PrismState.searching && PrismModel.chapterPages(thinLine.modelData).some(page => page.pageId === PrismState.page)
+                        onPressed: PrismState.go(PrismModel.frontOf(thinLine.modelData))
                     }
                 }
             }

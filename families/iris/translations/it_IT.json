@@ -1661,9 +1661,7 @@
   "Hugs its content in the middle of the edge.": "Abbraccia il contenuto al centro del bordo.",
   "Docked in the left corner, melted into both walls.": "Ancorata nell'angolo sinistro, fusa con entrambe le pareti.",
   "Docked in the right corner, melted into both walls.": "Ancorata nell'angolo destro, fusa con entrambe le pareti.",
-  "A shelf across the whole edge, the Island rising from it.": "Una mensola lungo tutto il bordo, con l'Isola che ne sorge.",
   "Three bodies on one line that melt where they meet.": "Tre corpi su una linea che si fondono dove si toccano.",
-  "A thin menu bar with the Island hanging from it as a notch.": "Una sottile barra dei menu con l'Isola appesa come notch.",
   "How the Island holds media and controls.": "Come l'Isola tiene media e controlli.",
   "Unified keeps media and controls inside the one Island.": "Unificata tiene media e controlli dentro un'unica Isola.",
   "How the picker lays out what you browse.": "Come il selettore dispone ciò che sfogli.",
@@ -2644,5 +2642,9 @@
   "Which picture every surface takes its page from.": "Da quale immagine ogni superficie prende la sua pagina.",
   "Lyrics on the song's page": "Testi nella pagina del brano",
   "Home as the launcher": "Home come launcher",
-  "What opens the launcher opens Home. Off, it opens Spotlight.": "Ciò che apre il launcher apre Home. Se disattivato, apre Spotlight."
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "Ciò che apre il launcher apre Home. Se disattivato, apre Spotlight.",
+  "High and low": "Massima e minima",
+  "A bar across the whole edge, the Island on a seat of its own.": "Una barra lungo tutto il bordo, con l'Isola in un posto tutto suo.",
+  "The same bar in one short body, only as long as what it carries.": "La stessa barra in un solo corpo corto, lungo quanto ciò che contiene.",
+  "Your items along the edge of the wallpaper, the Island between them.": "I tuoi elementi lungo il bordo dello sfondo, con l'Isola in mezzo."
 }

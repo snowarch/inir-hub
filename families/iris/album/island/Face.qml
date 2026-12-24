@@ -13,16 +13,12 @@ import qs.modules.iris.album.kit
 // Album's Island at rest: a now playing plate. Whatever the desktop is doing is its track (a picture, a name, what goes
 // under it) and the time closes the row, large, always in the same place. With nothing on, the day is the track.
 // A new subject rolls in under the last; the plate itself never changes what it is made of.
-Item {
+IslandFace {
     id: root
 
-    property var island: null
     // The engine keeps the grown notice and a held drop; everything else is a track.
-    readonly property var modes: ["idle", "clock", "media", "record", "timer", "task", "mic", "camera", "event", "feedback"]
-    readonly property real d: IrisStyle.density
+    modes: ["idle", "clock", "media", "record", "timer", "task", "mic", "camera", "event", "feedback"]
     readonly property string mode: root.island?.compactMode ?? "idle"
-    readonly property real h: root.island?.compactHeight ?? 48
-    readonly property bool stacks: root.h >= Math.round(38 * root.d)
     readonly property real lead: Math.round((root.h - root.tile) / 2)
     readonly property real tile: Math.round(root.h * (root.stacks ? 0.7 : 0.62))
     readonly property real tail: Math.round(16 * root.d)
@@ -33,13 +29,14 @@ Item {
     readonly property bool bareClock: root.resting && root.clockStyle === "time"
     readonly property bool timed: !root.level && root.mode !== "event"
     // The cover the page's own cover flies from.
-    readonly property Item cover: root.mode === "media" ? strip.now.plate : null
+    readonly property Item cover: root.mode !== "media" ? null : root.upright ? column.cover : strip.now.plate
 
     readonly property real wordsRoom: Math.round((root.mode === "event" ? 230 : 156) * root.d)
     readonly property real subjectWidth: root.level ? Math.round(230 * root.d) : root.bareClock ? 0 : root.lead + root.tile + root.gap + strip.now.wordsWidth
     readonly property real clockWidth: root.timed ? clock.implicitWidth + (root.bareClock ? root.tail : root.gap + Math.round(6 * root.d)) : 0
     // The engine adds its own breathing round a face; this one lays its own ends.
-    readonly property real contentWidth: root.subjectWidth + root.clockWidth + root.tail
+    contentWidth: root.upright ? column.implicitHeight + 2 * root.lead - Math.round(29 * root.d * (root.island?.breathing ?? 1))
+        : root.subjectWidth + root.clockWidth + root.tail
         - Math.round(29 * root.d * (root.island?.breathing ?? 1))
 
     readonly property string temp: String(Weather.data?.temp ?? "")
@@ -65,11 +62,11 @@ Item {
                 tint: alarm ? event.tint : "transparent", name: String(event.title ?? ""), detail: String(event.detail ?? ""), share: Number(event.value ?? -1) }
         }
         default: {
-            const said = DateTime.clock.date.toLocaleDateString(Qt.locale(), "dddd d")
+            const said = DateTime.clock.date.toLocaleDateString(Translation.locale, "dddd d")
             const day = said.charAt(0).toUpperCase() + said.slice(1)
-            return { key: "day", glyph: root.hasWeather ? Icons.getWeatherIcon(Weather.data?.wCode, Weather.isNightNow()) ?? "partly_cloudy_day" : "today",
+            return { key: "day", brief: root.hasWeather ? Math.round(parseFloat(root.temp.replace(",", "."))) + "°" : root.weekday, glyph: root.hasWeather ? Icons.getWeatherIcon(Weather.data?.wCode, Weather.isNightNow()) ?? "partly_cloudy_day" : "today",
                 name: root.clockStyle === "weather" ? root.temp : day,
-                detail: !root.hasWeather ? DateTime.clock.date.toLocaleDateString(Qt.locale(), "MMMM") : root.clockStyle === "weather" ? day : Weather.withRain(root.temp, true), share: -1 }
+                detail: !root.hasWeather ? DateTime.clock.date.toLocaleDateString(Translation.locale, "MMMM") : root.clockStyle === "weather" ? day : Weather.withRain(root.temp, true), share: -1 }
         }
         }
     }
@@ -114,8 +111,20 @@ Item {
             AlbumWords { id: detail; visible: root.stacks && text.length > 0; width: parent.width; voice: "detail"; text: String(track.said?.detail ?? ""); font.features: ({ "tnum": 1 }) }
         }
     }
+    Upright {
+        id: column
+        visible: root.upright
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: root.bareClock ? Math.round((root.height - height) / 2) : root.lead
+        island: root.island
+        subject: root.subject
+        mode: root.mode
+        tile: root.h - 2 * root.lead
+    }
+
     Item {
         id: strip
+        visible: !root.upright
         property bool second: false
         property string key: ""
         readonly property Track now: strip.second ? b : a
@@ -143,7 +152,7 @@ Item {
             radius: height / 2
             color: IrisStyle.accent
         }
-        opacity: share > 0 && !root.level && !root.resting ? 1 : 0
+        opacity: share > 0 && !root.upright && !root.level && !root.resting ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(200); easing.type: Easing.OutQuad } }
     }
@@ -192,7 +201,7 @@ Item {
         anchors.rightMargin: root.tail
         anchors.verticalCenter: parent.verticalCenter
         spacing: Math.round(8 * root.d)
-        opacity: root.timed ? 1 : 0
+        opacity: root.timed && !root.upright ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: Easing.OutQuad } }
         PrivacyMarks { anchors.verticalCenter: parent.verticalCenter; spelled: false }

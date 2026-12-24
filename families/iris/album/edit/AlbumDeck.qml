@@ -207,7 +207,7 @@ Item {
 
     // ── Geometry ──
     readonly property real edge: Math.round(28 * root.d)
-    readonly property real lineHeight: Math.round(64 * root.d)
+    readonly property real lineHeight: Math.round(54 * root.d)
     readonly property real gap: Math.round(24 * root.d)
     readonly property real grow: Math.max(0, Math.min(1, root.presentation))
     readonly property real lineY: Math.round(root.height - root.edge - root.lineHeight + (1 - root.grow) * (root.lineHeight + root.edge + 20))

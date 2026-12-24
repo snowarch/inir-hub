@@ -39,6 +39,15 @@ Item {
     // Shelf (the full layout across an edge): its start and end sit on soft plates of their own, workspaces are numbered
     // slots, the focused app reads by name; the Island rises between them.
     property bool shelf: false
+    // A capsule: the shelf no longer than what it carries, up to `reach`.
+    property bool hug: false
+    property real reach: zones.length
+    // How long the capsule is with the heart at `heart`: what each side carries, and a step between them.
+    function hugAlong(heart: real): real {
+        const sides = [startGroup, endGroup].map(group => Math.max(zones.alongOf(group), zones.arranging ? zones.faceBox : 0))
+        const middle = zones.alongOf(centerGroup) - zones.heartLength + heart
+        return 2 * zones.endInset + middle + sides.reduce((sum, side) => sum + (side > 1 ? side + 2 * zones.gap : 0), 0)
+    }
     // A menu bar names its app and numbers its workspaces the same way, without plates: its strip is too thin to hold them.
     property bool menuBar: false
     // What a Shelf's pieces rest on (Settings › Island › Bar): one plate per zone, one per piece, or the shelf itself.
@@ -61,6 +70,14 @@ Item {
     property bool bottomEdge: false
     // How far the lane's centre moves toward the screen edge, so it sits in the middle of the body the eye sees.
     property real lift: 0
+    // The ink of what rests on the wallpaper itself: dark over a light one, light over a dark one, whatever the scheme.
+    function inkOn(light: bool): color { return light ? IrisStyle.inkOnLight : zones.clear ? IrisStyle.inkOnDark : IrisStyle.text }
+    function inkMutedOn(light: bool): color {
+        return light ? IrisStyle.inkOnLightMuted : zones.clear ? ColorUtils.applyAlpha(IrisStyle.inkOnDark, 0.76) : IrisStyle.textSecondary // iris-literal: a muted ink straight on the picture
+    }
+    function inkFaintOn(light: bool): color {
+        return light ? IrisStyle.inkOnLightFaint : zones.clear ? ColorUtils.applyAlpha(IrisStyle.inkOnDark, 0.56) : IrisStyle.textTertiary // iris-literal: a faint ink straight on the picture
+    }
     readonly property real liftY: zones.bottomEdge ? zones.lift : -zones.lift
 
     readonly property real d: IrisStyle.density
@@ -73,7 +90,7 @@ Item {
     readonly property real length: zones.vertical ? zones.height : zones.width
     // The tray remains one usable piece when its individual apps would squeeze the live heart.
     readonly property bool trayApps: String(Config.options?.iris?.tray?.face ?? "apps") === "apps"
-        && zones.length >= 1100 * zones.d
+        && zones.reach >= 1100 * zones.d
 
     function taken(kind: string): bool {
         if (zones.absorbed.includes(kind)) return false
@@ -89,6 +106,8 @@ Item {
         const out = [zones.start, zones.center, zones.end].map(list => Array.from(list ?? []).filter(kind => {
             const id = String(kind)
             if (id === "|") return true
+            // The Island's own face already tells the time.
+            if (id === "time" && !zones.arranging && zones.island.faceRests) return false
             if (seen.includes(id) || !zones.arranging && !zones.usable(IrisPieces.barKind(id))) return false
             seen.push(id)
             return true
@@ -136,7 +155,7 @@ Item {
     readonly property bool outside: zones.lifted.length > 0 && zones.landing?.zone === -1
     readonly property bool externalCarry: zones.outside && (zones.lifted === "island"
         || IrisPieces.extraIds.includes(zones.lifted) && !IrisPieces.repeatable(zones.lifted))
-    readonly property real availableAlong: Math.max(1, zones.length - 2 * zones.endInset - zones.heartLength - zones.gap * (zones.order.length + 5))
+    readonly property real availableAlong: Math.max(1, zones.reach - 2 * zones.endInset - zones.heartLength - zones.gap * (zones.order.length + 5))
     readonly property real compactAlong: Math.max(1, Math.floor(zones.availableAlong / Math.max(1, zones.order.length - 1)))
     readonly property bool crowded: zones.arranging && zones.order.reduce((sum, id) => {
         if (id === "island") return sum
@@ -392,8 +411,8 @@ Item {
         lit: plate.receiving
         color: plate.receiving ? IrisStyle.tintFillHover(IrisStyle.accent)
             : plate.aimed ? (plate.normalPlate && zones.plates && !plate.empty
-                ? IrisStyle.fillHoverOf(plate.group.light ? IrisStyle.inkOnLight : IrisStyle.text)
-                : IrisStyle.fillQuietOf(plate.group.light ? IrisStyle.inkOnLight : IrisStyle.text))
+                ? IrisStyle.fillHoverOf(zones.inkOn(plate.group.light))
+                : IrisStyle.fillQuietOf(zones.inkOn(plate.group.light)))
             : IrisStyle.fillQuiet
         Behavior on opacity { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
         Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
@@ -424,7 +443,7 @@ Item {
         width: zones.vertical ? zones.seatAcross : seat.entry.width
         height: zones.vertical ? seat.entry.height : zones.seatAcross
         radius: zones.seatRadius(width, height, seat.entry.item?.inline ?? false)
-        readonly property color ink: seat.entry.item?.light ? IrisStyle.inkOnLight : IrisStyle.text
+        readonly property color ink: zones.inkOn(seat.entry.item?.light ?? false)
         color: seat.pressed ? IrisStyle.fillActiveOf(seat.ink) : seat.picked || seat.placed ? IrisStyle.tintFillHover(IrisStyle.accent)
             : seat.hovered ? IrisStyle.fillHoverOf(seat.ink)
             : zones.tonal ? IrisPieces.barTone(seat.entry.modelData) : IrisStyle.fillQuiet
@@ -646,7 +665,7 @@ Item {
         anchors.rightMargin: zones.vertical ? zones.seatInset : 0
         radius: Math.min(width, height) / 2
         property bool light: false
-        color: IrisStyle.fillHoverOf(light ? IrisStyle.inkOnLight : IrisStyle.text)
+        color: IrisStyle.fillHoverOf(zones.inkOn(light))
         opacity: lit ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
     }
@@ -690,7 +709,7 @@ Item {
         IrisIconButton {
             property string kind: ""
             property bool light: false
-            foreground: light ? IrisStyle.inkOnLight : IrisStyle.text
+            foreground: zones.inkOn(light)
             tooltip: Accessible.name
             materialIcon: IrisPieces.listGlyph(kind)
             implicitWidth: zones.pieceSize
@@ -716,7 +735,7 @@ Item {
             component Rate: IrisText {
                 width: widest.width
                 horizontalAlignment: Text.AlignRight
-                color: rates.light ? IrisStyle.inkOnLight : IrisStyle.text
+                color: zones.inkOn(rates.light)
                 font.pixelSize: IrisStyle.typeFootnote
                 font.features: ({ "tnum": 1 })
             }
@@ -800,6 +819,7 @@ Item {
                 plateInset: zones.seats && zones.vertical ? 0 : zones.seatInset
                 plateSide: zones.seats && !zones.vertical ? 0 : zones.seatInset
                 lightBackdrop: piece.light
+                darkBackdrop: zones.clear && !piece.light
                 backdrop: piece.backdrop
                 open: zones.island.pieceOpen(piece.kind, piece)
                 hovered: pieceHover.hovered
@@ -858,7 +878,7 @@ Item {
             property string kind: ""
             property bool light: false
             property var backdrop: null
-            readonly property color ink: strip.light ? IrisStyle.inkOnLight : IrisStyle.text
+            readonly property color ink: zones.inkOn(strip.light)
             readonly property var list: {
                 if (CompositorService.isJay)
                     return CompositorService.jayWorkspacesOnOutput(zones.screenName).map(ws => ({
@@ -923,12 +943,12 @@ Item {
                             width: zones.named ? space.extent - Math.round(2 * zones.d) : zones.vertical ? strip.dot : along
                             height: zones.named ? Math.min(chip, zones.lane - Math.round(6 * zones.d)) : zones.vertical ? along : strip.dot
                             radius: height / 2
-                            color: zones.named ? (space.modelData.active ? (zones.tonal ? IrisStyle.accent : IrisStyle.tintFill(IrisStyle.accent)) : spaceHover.hovered ? IrisStyle.fillHover : "transparent")
+                            color: zones.named ? (space.modelData.active ? (zones.tonal ? IrisStyle.accent : zones.clear ? IrisStyle.fillActiveOf(strip.ink) : IrisStyle.tintFill(IrisStyle.accent)) : spaceHover.hovered ? IrisStyle.fillHoverOf(strip.ink) : "transparent")
                                 : space.modelData.active ? IrisStyle.markOn(IrisStyle.accent, strip.backdrop, strip.light, 3)
                                 : space.modelData.urgent ? IrisStyle.markOn(IrisStyle.secondaryAccent, strip.backdrop, strip.light, 3)
                                 : spaceHover.hovered ? strip.ink
-                                : space.modelData.used ? (strip.light ? IrisStyle.inkOnLightMuted : IrisStyle.textSecondary)
-                                : strip.light ? IrisStyle.inkOnLightFaint : IrisStyle.textTertiary
+                                : space.modelData.used ? zones.inkMutedOn(strip.light)
+                                : zones.inkFaintOn(strip.light)
                             Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
                         }
                         IrisText {
@@ -938,9 +958,9 @@ Item {
                             font.pixelSize: IrisStyle.typeMeta
                             font.weight: IrisStyle.weight(space.modelData.active ? Font.Bold : Font.DemiBold)
                             font.features: { "tnum": 1 }
-                            color: space.modelData.active ? (zones.tonal ? IrisStyle.inkOnAccent : IrisStyle.markOn(IrisStyle.accent, strip.backdrop, strip.light, 4.5))
+                            color: space.modelData.active ? (zones.tonal ? IrisStyle.inkOnAccent : zones.clear ? strip.ink : IrisStyle.markOn(IrisStyle.accent, strip.backdrop, strip.light, 4.5))
                                 : space.modelData.urgent ? IrisStyle.secondaryAccent
-                                : space.modelData.used || spaceHover.hovered ? IrisStyle.text : IrisStyle.textTertiary
+                                : space.modelData.used || spaceHover.hovered ? strip.ink : zones.inkFaintOn(strip.light)
                             Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
                         }
                         HoverHandler { id: spaceHover; enabled: !zones.arranging; cursorShape: Qt.PointingHandCursor }
@@ -1001,10 +1021,10 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(current.maxTitle, implicitWidth)
                 text: zones.named && current.appName.length > 0
-                    ? current.appName + (current.title.length > 0 && current.title !== current.appName ? "  <font color=\"" + IrisStyle.textSecondary + "\">" + current.title.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</font>" : "")
+                    ? current.appName + (current.title.length > 0 && current.title !== current.appName ? "  <font color=\"" + zones.inkMutedOn(current.light) + "\">" + current.title.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</font>" : "")
                     : current.title
                 textFormat: zones.named ? Text.StyledText : Text.PlainText
-                color: current.light ? IrisStyle.inkOnLight : IrisStyle.text
+                color: zones.inkOn(current.light)
                 font.pixelSize: IrisStyle.typeLabel
                 font.weight: IrisStyle.weight(zones.named ? Font.DemiBold : Font.Medium)
                 elide: Text.ElideRight
@@ -1035,12 +1055,12 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     pixelSize: IrisStyle.typeMeta * zones.clockScale
                     dayColor: IrisStyle.markOn(zones.clockAccent, time.backdrop, time.light, 4.5)
-                    inkColor: time.light ? IrisStyle.inkOnLightMuted : IrisStyle.muted
+                    inkColor: zones.clear ? zones.inkMutedOn(time.light) : IrisStyle.muted
                 }
                 IrisClock {
                     anchors.verticalCenter: parent.verticalCenter
                     pixelSize: IrisStyle.typeHeadline * zones.clockScale
-                    color: time.light ? IrisStyle.inkOnLight : IrisStyle.text
+                    color: zones.inkOn(time.light)
                     separatorColor: IrisStyle.markOn(zones.clockAccent, time.backdrop, time.light, 3)
                 }
             }

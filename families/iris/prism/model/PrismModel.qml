@@ -326,14 +326,11 @@ Singleton {
     function chapterGlyph(chapter: string): string {
         return String(IrisOptions.navChoices.find(choice => String(choice.value) === chapter)?.glyph ?? "folder")
     }
-    // Home's cards, one per section in the sidebar's order: Appearance is Home's own picture, and iNiR's pages stay at the
-    // sidebar's foot. A card opens its section's first page, the one whose head wears the same cover.
-    readonly property var homeChapters: root.navOrder.filter(id => id !== "look" && id !== "foot" && root.frontOf(id).length > 0)
+    // Home's covers, one per section in the sidebar's order: Appearance is Home's own picture. A cover opens its section's
+    // first page, the one whose head wears the same.
+    readonly property var homeChapters: root.navOrder.filter(id => id !== "look" && root.frontOf(id).length > 0)
+    function chapterPages(chapter: string): var { return root.pages.filter(page => chapter.length > 0 && page.chapter === chapter) }
     function frontOf(chapter: string): string { return String(root.pages.find(page => page.chapter === chapter)?.pageId ?? "") }
-    function frontedBy(id: string): string {
-        const chapter = String(root.pages.find(page => page.pageId === id)?.chapter ?? "")
-        return chapter.length > 0 && chapter !== "foot" && root.frontOf(chapter) === id ? chapter : ""
-    }
     // How many widgets stand on the screen Settings is on. A function, so only a page being read counts them.
     function widgetsOut(): int {
         const _ = root.revision

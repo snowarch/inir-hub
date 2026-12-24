@@ -146,21 +146,25 @@ Item {
     property real mate: 0
     readonly property real nameHeight: name.implicitHeight
     readonly property real wordsHeight: Math.max(root.nameHeight, root.mate)
-    // Every setting stands on a card of its own (his 12-23 reference), its words and control inside the card's margin.
-    // `floor`: as tall as the card beside it.
+    // Its group's card is under it (FolioSection); its words and control stand inside the card's margin.
+    // `floor`: as tall as the half beside it.
     property real floor: 0
     readonly property real need: line.height + root.shownFoldHeight + (root.shownFoldHeight > 0 ? PrismTheme.dp(4) : 0)
     readonly property real inner: root.width - 2 * PrismTheme.cardPad
-    implicitHeight: Math.max(root.need, root.floor)
+    implicitHeight: Math.ceil(Math.max(root.need, root.floor))
     HoverHandler { id: hover }
-    // Only a search result's label acts as a link, so only its card answers the pointer; the control and its pin/reset
-    // own their feedback. A row just found is lit once, by the accent's own water.
+    // Only a search result's label acts as a link, so only its line answers the pointer; the control and its pin/reset
+    // own their feedback. A row just found is lit once.
     FolioSlab {
-        id: plate
+        readonly property bool pointedNow: root.searchResults && lineHover.hovered && !root.headless
         anchors.fill: parent
-        radius: PrismTheme.rowRadius
+        anchors.margins: PrismTheme.dp(4)
+        radius: Math.max(0, PrismTheme.rowRadius - PrismTheme.dp(4))
+        face: "transparent"
+        opacity: root.flash || pointedNow || placeArea.activeFocus ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(260); easing.type: Easing.OutCubic } }
         lit: root.flash
-        pointed: root.searchResults && lineHover.hovered && !root.headless
+        pointed: pointedNow
         keyed: placeArea.activeFocus
     }
 
@@ -170,12 +174,12 @@ Item {
         width: root.inner
         // The control fills a flat line's height and sets a tall one's, so the flat height stands on its own: read through
         // the line, a row turning tall as its width shrinks (a colour pick's discs no longer fitting) re-entered it.
-        readonly property real base: PrismTheme.dp(58)
+        readonly property real base: PrismTheme.dp(52)
         // The name's first line, and where it stands in a pair: centred in the base line, whatever follows under it.
         readonly property real firstLine: label.implicitHeight / Math.max(1, label.lineCount)
         readonly property real pairTop: Math.round((line.base - line.firstLine) / 2)
         readonly property real flat: root.paired ? Math.max(line.base, line.pairTop + name.implicitHeight + PrismTheme.dp(13))
-            : Math.max(line.base, name.implicitHeight + PrismTheme.dp(26))
+            : Math.max(line.base, name.implicitHeight + PrismTheme.dp(22))
         height: root.headless ? (control.height > 0 ? PrismTheme.dp(16) + control.height + PrismTheme.dp(16) : PrismTheme.dp(12))
             : root.tall
             ? PrismTheme.dp(14) + root.wordsHeight + PrismTheme.dp(10) + control.height + PrismTheme.dp(16)

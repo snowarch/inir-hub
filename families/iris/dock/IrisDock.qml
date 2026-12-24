@@ -27,6 +27,7 @@ Item {
     readonly property var options: Config.options?.iris?.dock ?? ({})
     readonly property real d: IrisStyle.density
     readonly property real iconSize: root.rail ? IrisFrame.railIcon
+        : root.covers ? 2 * Math.round(Math.max(28, Math.min(64, Number(root.options?.iconSize ?? 40))) * 0.45 * root.d)
         : Math.max(28, Math.min(64, Number(root.options?.iconSize ?? 40))) * root.d
     readonly property string edge: IrisFrame.dockEdge
     readonly property bool atTop: root.edge === "top"
@@ -52,8 +53,8 @@ Item {
     readonly property bool notch: root.rail || (root.options?.notch ?? false)
     readonly property bool autoHide: !root.rail && (root.options?.autoHide ?? true)
     readonly property bool reserveSpace: root.rail || (root.options?.reserveSpace ?? true)
-    // Album's Dock has no body: the picture runs out into the page under it and the apps stand on that (AlbumShoreline).
-    readonly property bool shored: IrisDesign.album && !root.rail
+    // Album's Dock is a shelf of covers: every app on the plate Home shows it on, one size, close together.
+    readonly property bool covers: IrisDesign.album
     readonly property bool magnify: !root.rail && (root.options?.magnification ?? true) && IrisStyle.motionEnabled
     readonly property bool badges: root.options?.badges ?? true
     readonly property bool revealOnEmpty: root.options?.revealOnEmpty ?? true
@@ -466,7 +467,7 @@ Item {
                 const out = []
                 // Without the Surround band there is nothing on the edge to melt
                 // into, so the notch carries its own edge, as the Island does.
-                if (root.notch && !IrisFrame.framed && !root.shored) {
+                if (root.notch && !IrisFrame.framed) {
                     const deep = Math.max(8, IrisStyle.fuseDeep * 2)
                     out.push(root.vertical ? { x: root.atLeft ? -deep - 1 : screenW + 1, y: -2 * IrisStyle.fuseDeep,
                         width: deep, height: screenH + 4 * IrisStyle.fuseDeep,
@@ -476,7 +477,7 @@ Item {
                         width: screenW + 4 * IrisStyle.fuseDeep, height: deep,
                         radius: 0, paints: true, fuse: IrisStyle.fuseDeep, id: "dockEdge", glass: window.bodyGlass })
                 }
-                if (!root.shored) out.push({
+                out.push({
                     x: Math.round(p.x + (root.atLeft ? -attached : 0)),
                     y: Math.round(p.y + window.screenOffsetY + (root.atTop ? -attached : 0)),
                     width: Math.round(dock.width + (root.vertical ? attached : 0)),
@@ -492,7 +493,7 @@ Item {
                         x: Math.round(menuBody.x), y: Math.round(menuBody.y + window.screenOffsetY),
                         width: Math.round(menuBody.width), height: Math.round(menuBody.height),
                         radius: menuBody.radius, paints: true, fuse: IrisStyle.fuseDeep,
-                        id: "dockMenu", joins: root.shored ? "" : "dock", glass: window.bodyGlass
+                        id: "dockMenu", joins: "dock", glass: window.bodyGlass
                     })
                 return out
             }
@@ -514,20 +515,6 @@ Item {
             }
 
             readonly property real notchReveal: Math.max(0, Math.min(1, (window.edgeOffset + window.dockHeight) / window.dockHeight))
-            // The wallpaper's own foot is the page already (AlbumFoot); over windows the Dock brings it along.
-            Loader {
-                id: shoreline
-                readonly property bool bare: CompositorService.workspaceEmptyOnOutput?.(root.screen?.name ?? "") ?? false
-                active: root.shored && !shoreline.bare && (root.autoHide || !root.reserveSpace)
-                readonly property real tall: Math.round(window.dockHeight * 2.2)
-                x: root.atRight ? window.width - width : 0
-                y: root.atBottom ? window.height - height : 0
-                width: root.vertical ? shoreline.tall : window.width
-                height: root.vertical ? window.height : shoreline.tall
-                opacity: window.notchReveal
-                visible: opacity > 0
-                sourceComponent: AlbumShoreline { edge: root.edge }
-            }
             IrisSurface {
                 id: dock
                 // The ends give the first and last hover plate room to sit concentric with the Dock's end curve:
@@ -697,10 +684,19 @@ Item {
                             Item {
                                 id: launcherGlyph
                                 readonly property int shift: launcherSkin.item?.shift ?? 0
-                                x: root.edgeX(parent.width, width, 7 * root.d + (root.iconSize - root.iconSize * 0.9) / 2) + launcherGlyph.shift
-                                y: root.edgeY(parent.height, height, 7 * root.d + (root.iconSize - root.iconSize * 0.9) / 2) + launcherGlyph.shift
-                                width: Math.round(root.iconSize * 0.9 * launcherSlot.iconScale * (launcherArea.pressed && !launcherSkin.active ? IrisStyle.pressScale(0.92) : 1))
+                                readonly property real share: root.covers ? 1 : 0.9
+                                property real lift: root.covers && !root.magnify && launcherArea.containsMouse ? 4 * root.d : 0
+                                Behavior on lift { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                                x: root.edgeX(parent.width, width, 7 * root.d + launcherGlyph.lift + root.iconSize * (1 - launcherGlyph.share) / 2) + launcherGlyph.shift
+                                y: root.edgeY(parent.height, height, 7 * root.d + launcherGlyph.lift + root.iconSize * (1 - launcherGlyph.share) / 2) + launcherGlyph.shift
+                                width: Math.round(root.iconSize * launcherGlyph.share * launcherSlot.iconScale * (launcherArea.pressed && !launcherSkin.active ? IrisStyle.pressScale(0.92) : 1))
                                 height: width
+                                // Album opens Home from the desktop's own cover.
+                                Loader {
+                                    anchors.fill: parent
+                                    active: root.covers
+                                    sourceComponent: AlbumHomeCover { lit: launcherArea.containsMouse }
+                                }
                                 // A Design with its own insignia (AIRISU's kamon) opens the apps from it: the dock wears the mark.
                                 IrisMark {
                                     anchors.centerIn: parent
@@ -711,7 +707,7 @@ Item {
                                 Grid {
                                     id: launcherDots
                                     anchors.centerIn: parent
-                                    visible: !window.spotlightHere && !IrisDesign.has("insignia") && !IrisState.homeLaunches
+                                    visible: !root.covers && !window.spotlightHere && !IrisDesign.has("insignia") && !IrisState.homeLaunches
                                     readonly property real dot: Math.max(3, Math.round(launcherGlyph.width * 0.11))
                                     columns: 3
                                     spacing: Math.round(launcherGlyph.width * 0.1)
@@ -731,8 +727,8 @@ Item {
                                     visible: window.spotlightHere || IrisState.homeLaunches
                                     text: window.spotlightHere ? "close" : "home"
                                     fill: 1
-                                    iconSize: Math.round(launcherGlyph.width * (window.spotlightHere ? 0.5 : 0.72))
-                                    color: launcherArea.containsMouse ? IrisStyle.text : IrisStyle.textStrong
+                                    iconSize: Math.round(launcherGlyph.width * (window.spotlightHere || root.covers ? 0.5 : 0.72))
+                                    color: root.covers ? "white" : launcherArea.containsMouse ? IrisStyle.text : IrisStyle.textStrong
                                 }
                             }
                         }
@@ -922,9 +918,9 @@ Item {
                                         void (host?.x + host?.y + host?.width + host?.height + appButton.x + appButton.y + appButton.width + appButton.height)
                                         return host ? host.mapToItem(appSlot, appButton.iconCentre.x, appButton.iconCentre.y) : Qt.point(appSlot.width / 2, appSlot.height / 2)
                                     }
-                                    SmartAppIcon {
+                                    AppFace {
                                         id: appIcon
-                                        property real hoverLift: !root.magnify && (appButton.hovered || appSlot.held) && !appButton.skinned ? 2 * root.d : 0
+                                        property real hoverLift: !root.magnify && (appButton.hovered || appSlot.held) && !appButton.skinned ? (root.covers ? 4 : 2) * root.d : 0
                                         Behavior on hoverLift { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                                         width: iconSize
                                         height: iconSize
@@ -932,7 +928,7 @@ Item {
                                         y: root.edgeY(parent.height, height, appButton.iconMargin)
                                         transformOrigin: root.edgeOrigin
                                         icon: entry.separator ? "" : IrisPieces.appIcon(entry.modelData.appId)
-                                        fallback: "application-x-executable"
+                                        name: appSlot.appName
                                         iconSize: Math.round(root.iconSize)
                                         readonly property real press: (appButton.down || appGrip.pressed) && !appButton.skinned ? IrisStyle.pressScale(0.92) : 1
                                         scale: appSlot.iconScale * press
@@ -940,7 +936,7 @@ Item {
                                         // The bubble leaves from and lands on this very square: a swap, no fade, or the slot blinks empty.
                                         opacity: appSlot.carried ? 0 : 1
                                     }
-                                    SmartAppIcon {
+                                    AppFace {
                                         id: largeIcon
                                         visible: root.magnify && appSlot.grow > 0.02
                                         width: iconSize
@@ -949,7 +945,7 @@ Item {
                                         y: root.edgeY(parent.height, height, appButton.iconMargin)
                                         transformOrigin: root.edgeOrigin
                                         icon: appIcon.icon
-                                        fallback: "application-x-executable"
+                                        name: appSlot.appName
                                         iconSize: root.magnify ? Math.round(root.iconSize * root.iconOversample) : 1
                                         scale: appSlot.iconScale * appIcon.press / root.iconOversample
                                         layer.enabled: root.magnify
@@ -1028,7 +1024,7 @@ Item {
                                             radius: Math.min(width, height) / 2
                                             color: indicators?.minimizedOnly ? "transparent"
                                                 : indicators?.urgent ? IrisStyle.secondaryAccent
-                                                : indicator.lead ? (IrisStyle.plateSelection ? IrisStyle.accentFill : IrisStyle.text)
+                                                : indicator.lead ? (IrisStyle.plateSelection ? IrisStyle.accentFill : root.covers ? IrisTone.spark : IrisStyle.text)
                                                 : (appSlot?.focused ? IrisStyle.textSecondary : IrisStyle.textTertiary)
                                             borderWidth: indicators.minimizedOnly ? Math.max(1, Math.round(1.2 * root.d)) : 0
                                             borderColor: IrisStyle.textSecondary
@@ -1718,6 +1714,26 @@ Item {
         }
     }
 
+    // An app in its slot: its own icon, or under Album the cover Home shows it as.
+    component AppFace: Item {
+        id: appFace
+        property string icon: ""
+        property string name: ""
+        property int iconSize: 1
+        SmartAppIcon {
+            visible: !root.covers
+            anchors.centerIn: parent
+            icon: appFace.icon
+            fallback: "application-x-executable"
+            iconSize: appFace.iconSize
+        }
+        Loader {
+            active: root.covers
+            anchors.centerIn: parent
+            sourceComponent: AlbumAppIcon { icon: appFace.icon; name: appFace.name; size: appFace.iconSize; share: 0.82 }
+        }
+    }
+
     // A slot's hover plate: a rounded square around the icon, the same radius on every corner, 4·d from the lane's
     // inner edge like the lane itself. The Dock's ends make room for it (dock.padding), so it never meets the curve.
     component HoverPlate: Rectangle {
@@ -1728,7 +1744,7 @@ Item {
         property bool chosen: false
         // A Design that draws the slot (dockSlot) answers the pointer without a plate.
         property bool skinned: false
-        visible: !root.magnify && !plate.skinned
+        visible: !root.magnify && !plate.skinned && (!root.covers || plate.chosen)
         width: root.plateSize
         height: plate.width
         radius: IrisStyle.tileRadius(plate.width)

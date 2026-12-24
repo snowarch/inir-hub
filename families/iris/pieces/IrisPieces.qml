@@ -438,7 +438,7 @@ QtObject {
     function listedOnIsland(id: string): bool {
         const bar = Config.options?.iris?.bar ?? ({})
         const upright = ["left", "right"].includes(String(bar.position ?? "top"))
-        const zoned = bar.layout === "full" || !upright && ["pods", "menubar"].includes(String(bar.layout))
+        const zoned = ["full", "capsule"].includes(String(bar.layout)) || !upright && ["pods", "menubar"].includes(String(bar.layout))
         if (zoned && [bar.fullStart, bar.fullCenter, bar.fullEnd].some(list => Array.from(list ?? []).includes(id))) return true
         return Array.from(bar.pieces ?? []).map(entry => String(entry)).includes(id)
     }

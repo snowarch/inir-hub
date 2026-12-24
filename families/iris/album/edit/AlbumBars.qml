@@ -14,7 +14,7 @@ Row {
         model: [0.6, 1, 0.75]
         delegate: Rectangle {
             required property real modelData
-            anchors.bottom: parent.bottom
+            y: root.tall - height
             width: root.bar
             height: Math.round(root.tall * modelData)
             radius: width / 2

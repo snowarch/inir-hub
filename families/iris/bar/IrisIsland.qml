@@ -110,7 +110,19 @@ Item {
     function skinOf(own: string, file: string): string {
         return own.length > 0 || !(root.designParts[root.design] ?? []).includes(file) ? own : Qt.resolvedUrl("island/designs/" + root.design + "/" + file)
     }
-    readonly property string faceUrl: root.vertical ? "" : root.skinOf(IrisDesign.skin("islandFace"), "Face.qml")
+    // iRiS's own faces stand on a side edge too; one a Design of the Hub brings is a row.
+    readonly property string faceUrl: root.vertical && IrisDesign.skin("islandFace").length > 0 && !IrisDesign.album ? ""
+        : root.skinOf(IrisDesign.skin("islandFace"), "Face.qml")
+    // The face shows at rest wherever the Island is worn; a bar that also carries the time keeps it for when none does.
+    readonly property bool faceRests: root.faceUrl.length > 0 && (!designFace.item?.modes || designFace.item.modes.includes("idle"))
+    // The body a face rests in (IslandFace): how deep it is, its corners and the sides it is melted into. A bar with a
+    // body of its own gives the Island a seat; everywhere else it is the body.
+    readonly property bool seated: root.zoned && !root.menubar && !root.pods
+    readonly property real faceDepth: root.seated ? barZones.plateAcross : root.compactHeight
+    readonly property real faceCorner: root.seated ? IrisStyle.capsule(root.faceDepth) : root.menubar ? root.meltedCorner
+        : IrisStyle.profileRadius(IrisStyle.bodyProfile(IrisStyle.barShape, root.notch), root.compactHeight)
+    readonly property var faceWeld: root.seated ? [] : root.menubar && !root.clearStrip ? [root.edge]
+        : root.notchness > 0.5 ? [root.edge].concat(root.cornerSide.length > 0 ? [root.cornerSide] : []) : []
     readonly property string navUrl: root.skinOf(IrisDesign.skin("islandNav"), "Nav.qml")
     // A face may take only some modes (`modes`); the engine draws the others. A song is the one activity that does not
     // take the Island's face (Unified, Corner, Shelf, Pods, Menu bar): it rides at the face's sides as Apple's compact
@@ -136,7 +148,12 @@ Item {
         && !(Config.options?.iris?.bubbles?.extras?.focus?.enable ?? false)
     readonly property real quietBox: Math.round(18 * root.d)
     readonly property real quietSlot: root.quiet ? root.quietBox + Math.round(8 * root.d) : 0
-    readonly property real sideSlot: root.wingSlot + root.quietSlot
+    // Who listens or watches keeps its dot at the same end, under every face: the only sign of it cannot wait for a song.
+    readonly property bool spied: root.faceTakes && !root.vertical && !root.compactSizeClass && restMarks.any
+    readonly property real spiedSlot: root.spied ? restMarks.implicitWidth + Math.round(8 * root.d) : 0
+    readonly property real sideSlot: root.wingSlot + root.quietSlot + root.spiedSlot
+    // The page grows out of a bar: its air is born from the bar's own colour (Album's Air).
+    readonly property real barAcross: root.fullWidth && !root.menubar && !root.pods ? root.compactHeight : 0
     readonly property real wingLead: Math.round(Math.max((root.compactHeight - root.wingCoverSize) / 2,
         Math.min(14.5 * root.d * root.breathing, root.compactHeight / 4)))
     readonly property bool pagesHang: IrisDesign.trait("pages") === "hang" && !root.fullWidth && !root.vertical
@@ -189,7 +206,11 @@ Item {
     // Jobs newest first by when they began (not by update, or two running jobs would swap every tick).
     readonly property var tasks: LiveActivities.active.slice().sort((a, b) => b.started - a.started)
     readonly property var task: root.tasks[0] ?? null
-    readonly property color taskTint: root.nothingLook ? IrisStyle.text : IrisStyle.identityColor(String(root.task?.tint ?? "lavender"))
+    // Album speaks in the picture's colour: what a thing is, its glyph says. Only what is well, or wrong, keeps its own hue.
+    function hueOf(name: string): color {
+        return IrisDesign.album && !["green", "red"].includes(name) ? IrisTone.spark : IrisStyle.identityColor(name)
+    }
+    readonly property color taskTint: root.nothingLook ? IrisStyle.text : root.hueOf(String(root.task?.tint ?? "lavender"))
     // Priority, as Live Activities, in the person's order (factory: what records you, then what counts down, then
     // jobs, the camera, a call, the song). The first is the compact Island; the second detaches as the minimal bubble;
     // the expanded page lists them all. Each kind takes the Island only while its switch is on (Settings › Island ›
@@ -554,7 +575,7 @@ Item {
         if (kind.length === 0) return
         const glyph = root.timerGlyph
         TimerService.stopTimer(kind)
-        root.event = { icon: glyph, tint: IrisStyle.identity.orange, title: Translation.tr("Stopped"), detail: Translation.tr("Undo"),
+        root.event = { icon: glyph, tint: root.hueOf("orange"), title: Translation.tr("Stopped"), detail: Translation.tr("Undo"),
             value: -1, kind: "status", failed: false, image: "", undo: true }
         eventTimer.restart()
     }
@@ -640,9 +661,9 @@ Item {
         function onHappened(event: var): void {
             const tint = event.tone === "warn" ? IrisStyle.identity.orange
                 : event.tone === "off" ? IrisStyle.subtext
-                : ({ network: IrisStyle.identity.blue, internet: IrisStyle.identity.teal, bluetooth: IrisStyle.identity.blue, usb: IrisStyle.identity.sky,
-                     power: IrisStyle.success, audio: IrisStyle.accent, displays: IrisStyle.identity.indigo,
-                     drives: IrisStyle.identity.orange })[event.kind] ?? IrisStyle.accent
+                : ({ network: root.hueOf("blue"), internet: root.hueOf("teal"), bluetooth: root.hueOf("blue"), usb: root.hueOf("sky"),
+                     power: IrisStyle.success, audio: IrisStyle.accent, displays: root.hueOf("indigo"),
+                     drives: root.hueOf("orange") })[event.kind] ?? IrisStyle.accent
             root.showEvent(event.icon, tint, event.title, event.detail, event.value >= 0 ? event.value / 100 : -1,
                 event.kind === "power" && event.tone === "on" ? "charge" : event.kind === "bluetooth" && event.tone === "on" ? "accessory" : "")
         }
@@ -651,7 +672,7 @@ Item {
         target: root.noticeOn("focus") ? Notifications : null
         function onSilentChanged(): void {
             root.showEvent(Notifications.silent ? "bedtime" : "notifications_active",
-                Notifications.silent ? IrisStyle.identity.indigo : IrisStyle.textSecondary, Translation.tr("Do Not Disturb"),
+                Notifications.silent ? root.hueOf("indigo") : IrisStyle.textSecondary, Translation.tr("Do Not Disturb"),
                 Notifications.silent ? Translation.tr("On") : Translation.tr("Off"), -1, "status")
         }
     }
@@ -659,12 +680,12 @@ Item {
         target: root.noticeOn("timers") ? TimerService : null
         function onCountdownRunningChanged(): void {
             if (!TimerService.countdownRunning && TimerService.countdownSecondsLeft <= 0)
-                root.showEvent("alarm", IrisStyle.identity.orange, Translation.tr("Time's up"),
+                root.showEvent("alarm", root.hueOf("orange"), Translation.tr("Time's up"),
                     Translation.tr("%1 timer").arg(root.durationText(TimerService.countdownDuration)), -1)
         }
         function onPomodoroBreakChanged(): void {
             if (!TimerService.pomodoroRunning) return
-            root.showEvent(TimerService.pomodoroBreak ? "coffee" : "self_improvement", IrisStyle.identity.orange,
+            root.showEvent(TimerService.pomodoroBreak ? "coffee" : "self_improvement", root.hueOf("orange"),
                 TimerService.pomodoroBreak ? (TimerService.pomodoroLongBreak ? Translation.tr("Long break") : Translation.tr("Break"))
                     : Translation.tr("Focus"),
                 root.durationText(TimerService.pomodoroLapDuration), -1)
@@ -710,7 +731,7 @@ Item {
             if (!wet || root.rainSaid === String(wet.label)) return
             root.rainSaid = String(wet.label)
             const snow = /snow/.test(glyphOf(wet.code))
-            root.showEvent(glyphOf(wet.code), IrisStyle.identity.sky, snow ? Translation.tr("Snow soon") : Translation.tr("Rain soon"),
+            root.showEvent(glyphOf(wet.code), root.hueOf("sky"), snow ? Translation.tr("Snow soon") : Translation.tr("Rain soon"),
                 Translation.tr("Around %1").arg(String(wet.label).slice(0, 5)), -1)
         }
     }
@@ -728,7 +749,7 @@ Item {
         root.shownShot = shot.path
         if (!fresh || first && !eventsWarm.ready || !root.noticeOn("screenshot")) return
         root.eventImage = "file://" + shot.path
-        root.showEvent("screenshot_region", IrisStyle.identity.blue, Translation.tr("Screenshot saved"), String(shot.name ?? ""), -1, "shot")
+        root.showEvent("screenshot_region", root.hueOf("blue"), Translation.tr("Screenshot saved"), String(shot.name ?? ""), -1, "shot")
     }
     property int lastRecordingSeconds: 0
     onRecordingChanged: {
@@ -932,7 +953,9 @@ Item {
     // Pods: the spanning bar without a strip: its start, the Island and its end are three bodies on one line, melting
     // into each other only where they come close (a wide activity).
     readonly property bool pods: root.layout === "pods" && !root.vertical
-    readonly property bool fullWidth: root.layout === "full" || root.menubar || root.pods
+    // Capsule: the same bar no longer than what it carries, one body in the middle of its edge.
+    readonly property bool hug: root.layout === "capsule"
+    readonly property bool fullWidth: root.layout === "full" || root.hug || root.menubar || root.pods
     // Corner: Left or Right across an edge, docked in that corner and filleted into both walls when welded. Its
     // bubbles rest on the inner side; the room the item keeps on the wall side is handed back (IrisBar places it).
     readonly property string cornerSide: !root.vertical && (root.layout === "left" || root.layout === "right") ? root.layout : ""
@@ -964,14 +987,14 @@ Item {
     readonly property rect menuStartArea: root.zoneArea(barZones.startArea)
     readonly property rect menuEndArea: root.zoneArea(barZones.endArea)
     readonly property bool zoned: root.fullWidth
-    readonly property bool heartPlaceholder: root.editingBar && root.zoned && root.compactMode === "idle" && barZones.hasTime
-    readonly property bool heartShown: root.heartPlaceholder || !root.zoned || root.compactMode !== "idle" || !barZones.hasTime
+    readonly property bool heartPlaceholder: root.editingBar && root.zoned && root.compactMode === "idle" && barZones.hasTime && !root.faceRests
+    readonly property bool heartShown: root.heartPlaceholder || !root.zoned || root.compactMode !== "idle" || !barZones.hasTime || root.faceRests
     readonly property real heartTarget: !root.heartShown ? 0 : root.heartPlaceholder ? Math.round(84 * root.d)
         : Math.max(root.compactFloor, Math.min(root.compactCeiling, root.compactContentWidth + Math.round(29 * root.d * root.breathing)))
     readonly property alias heartLength: heartSpring.value
     IrisSpring { id: heartSpring; surface: "island"; intent: "move"; to: root.heartTarget; minimum: 0; epsilon: 0.25 }
-    readonly property real fullChassisWidth: Math.max(0,
-        root.availableWidth - 2 * Math.max(root.sideReserveTarget, root.fillet))
+    readonly property real reachWidth: Math.max(0, root.availableWidth - 2 * Math.max(root.sideReserveTarget, root.fillet))
+    readonly property real fullChassisWidth: root.hug ? Math.min(root.reachWidth, barZones.hugAlong(root.heartTarget)) : root.reachWidth
     readonly property bool anchored: root.fullWidth || root.vertical
     // A page is the Island itself growing, on every edge; only a full bar hangs its page beside the strip. On a
     // side edge compact activities (a level, an event) still ride beside the upright capsule.
@@ -985,7 +1008,8 @@ Item {
     readonly property var compactRows: ({ idle: idleRow, media: idleRow, record: recordRow,
         timer: timerRow, task: taskRow, mic: micRow, camera: cameraRow, clock: clockRow, event: eventRow, feedback: feedbackRow,
         drop: dropRow })
-    readonly property real compactContentWidth: root.vertical ? (compactColumn.item?.implicitHeight ?? root.compactHeight * 2.1)
+    readonly property real compactContentWidth: root.vertical && !root.faceTakes ? (compactColumn.item?.implicitHeight ?? root.compactHeight * 2.1)
+        : root.vertical ? (designFace.item?.contentWidth ?? 0) + restMarks.taken
         : root.faceTakes ? (designFace.item?.contentWidth ?? 0) + 2 * root.sideSlot
         : (root.compactRows[root.compactMode]?.implicitWidth ?? 0) + 2 * root.sideSlot
     readonly property real compactFloor: root.compactHeight * 2.1
@@ -1116,6 +1140,7 @@ Item {
         const inset = chassis.radius + root.joinFillet
         const min = chassis.x + inset
         const max = chassis.x + chassis.width - inset - width
+        if (max < min) return Math.round(root.originCenterX - width / 2)
         return Math.round(Math.max(min, Math.min(max, root.originCenterX - width / 2)))
     }
     readonly property real originCenterY: {
@@ -1418,7 +1443,7 @@ Item {
     readonly property Item heroPreloadItem: heroPreload
     property Item heroClock: null
     readonly property Item restingCover: IrisStyle.cluster && leftSatellite.shown ? null
-        : root.compactMode === "media" && !root.vertical ? designFace.item?.cover ?? wingCover : null
+        : root.compactMode !== "media" ? null : root.vertical ? designFace.item?.cover ?? null : designFace.item?.cover ?? wingCover
     readonly property Item restingClock: root.vertical ? null : root.compactMode === "clock" ? clusterClock
         : root.compactMode === "idle" || root.haloWings ? idleClock : null
     function flyParts(): void {
@@ -1818,7 +1843,7 @@ Item {
         }
         const body = root.chassisBody()
         const strip = root.menubar ? root.stripHeight : body.height
-        const across = root.fullWidth && !root.vertical ? root.Window.window?.width ?? body.x + body.width : 0
+        const across = root.fullWidth && !root.hug && !root.vertical ? root.Window.window?.width ?? body.x + body.width : 0
         const bandInset = IrisFrame.framed ? IrisFrame.band : 0
         const edgeJoin = IrisFrame.framed ? "frame" : "edge"
         // A bar melted into its edge runs frame to frame; one that floats keeps its gap on every side and rounds its ends.
@@ -1865,9 +1890,13 @@ Item {
             joins: melt <= 0.01 ? "" : IrisFrame.framed ? "frame" : pastSide > 0 ? ["edge", "edgeSide"] : "edge" })
         if (root.menubar && root.heartShown && root.heartLength > 1) {
             const at = chassis.mapToItem(root.QsWindow.window?.contentItem, barZones.heartAlong, 0)
-            out.push({ x: at.x, y: body.y, width: root.heartLength, height: body.height, radius: root.meltedCorner,
-                paints: true, fuse: root.clearStrip ? IrisStyle.fuseEdge : Math.round(32 * root.d), id: "islandnotch",
-                joins: root.clearStrip ? edgeJoin : "island" })
+            const r = root.meltedCorner
+            const hidden = r * (1 - melt)
+            out.push({ x: at.x, y: body.y, width: root.heartLength, height: body.height, radius: r,
+                corners: root.clearStrip && melt > 0.01 ? (root.bottomEdge ? { tl: r, tr: r, bl: hidden, br: hidden } : { tl: hidden, tr: hidden, bl: r, br: r }) : null,
+                paints: true, fuse: Math.round(root.clearStrip ? IrisStyle.fuseEdge * 0.6 * melt : 16 * root.d), id: "islandnotch",
+                // On the wallpaper it floats as the Island does, or grows out of the edge when it is melted in.
+                joins: !root.clearStrip ? "island" : melt <= 0.01 ? "" : edgeJoin })
         }
         if (extension.visible && extension.width > 1 && extension.height > 1) {
             const page = extension.mapToItem(root.QsWindow.window?.contentItem, 0, 0)
@@ -1914,7 +1943,7 @@ Item {
             bubble: leftSatellite.width, gap: root.satelliteOffset, bottomEdge: root.bottomEdge,
             edge: root.edge, vertical: root.vertical,
             auxiliarySlot: root.auxiliarySlot, resting: !root.expanded,
-            fullWidth: root.spanning, radius: chassis.radius,
+            fullWidth: root.spanning && !root.hug, radius: chassis.radius,
             // Welded to its edge (a notch): which edge, and the fillet of the join.
             joins: root.notchness > 0.5 ? root.edge : "",
             fuse: Math.round(IrisStyle.fuse + (IrisStyle.fuseEdge - IrisStyle.fuse) * Math.min(1, Math.max(0, root.notchness))),
@@ -2256,6 +2285,19 @@ Item {
             // 95 ms frame near the end of every close.
             visible: opacity > 0 || root.expanded || chassis.presentation > 0.002
 
+            // The Island's own seat on a shelf, as deep as the plates beside it: the body a face draws in.
+            IrisPlate {
+                id: heartSeat
+                opacity: root.seated && barZones.plating !== "none" && root.heartShown && root.heartLength > 1 ? root.heartUncovered : 0
+                visible: opacity > 0
+                x: root.vertical ? Math.round((parent.width - width) / 2) : Math.round(barZones.heartAlong)
+                y: root.vertical ? Math.round(barZones.heartAlong) : Math.round((parent.height - height) / 2) + designFace.bandShift
+                width: root.vertical ? root.faceDepth : Math.round(root.heartLength)
+                height: root.vertical ? Math.round(root.heartLength) : root.faceDepth
+                radius: IrisStyle.capsule(Math.min(width, height))
+                color: IrisStyle.fillQuiet
+            }
+
             component CompactRow: RowLayout {
                 id: compactRow
                 property string mode: ""
@@ -2381,7 +2423,7 @@ Item {
                     ProgressRing {
                         anchors.fill: parent
                         stroke: Math.max(2.5, 3 * root.d)
-                        tint: root.timerPaused ? IrisStyle.textSecondary : IrisStyle.identity.orange
+                        tint: root.timerPaused ? IrisStyle.textSecondary : root.hueOf("orange")
                         progress: root.timerKind === "stopwatch" ? 1 : Math.max(0, 1 - root.timerProgress)
                         Behavior on progress { NumberAnimation { duration: IrisStyle.duration(900); easing.type: Easing.Linear } }
                     }
@@ -2390,7 +2432,7 @@ Item {
                         visible: root.timerPaused || root.timerKind === "stopwatch"
                         text: root.timerPaused ? "pause" : root.timerGlyph
                         iconSize: 11 * root.d
-                        color: root.timerPaused ? IrisStyle.textSecondary : IrisStyle.identity.orange
+                        color: root.timerPaused ? IrisStyle.textSecondary : root.hueOf("orange")
                     }
                 }
                 Item {
@@ -2448,7 +2490,7 @@ Item {
                     Layout.alignment: Qt.AlignVCenter
                     text: root.clockText(root.timerSeconds)
                     countDown: root.timerKind !== "stopwatch"
-                    color: root.timerPaused ? IrisStyle.textSecondary : IrisStyle.identity.orange
+                    color: root.timerPaused ? IrisStyle.textSecondary : root.hueOf("orange")
                     pixelSize: IrisStyle.typeHeadline * root.clockScale
                     weight: IrisStyle.figureWeight
                 }
@@ -2922,13 +2964,29 @@ Item {
                     : Math.round((parent.width - designFace.laidWidth) / 2)) + (root.piecesAtStart ? root.barPieceReserve : 0)
                 readonly property real boxWidth: Math.max(0, designFace.laidWidth - root.barPieceReserve)
                 readonly property real inset: designFace.item?.edge === true ? 0 : root.sideSlot
-                x: designFace.boxX + designFace.inset
-                y: designFace.bandShift
-                width: Math.max(0, designFace.boxWidth - 2 * designFace.inset)
-                height: parent.height
+                // On a side edge the same box stands up: its length runs down the edge.
+                readonly property real boxY: (root.zoned ? Math.round(barZones.heartAlong + (root.heartLength - designFace.laidWidth) / 2)
+                    : Math.round((parent.height - designFace.laidWidth) / 2)) + (root.piecesAtStart ? root.barPieceReserve : 0)
+                x: root.vertical ? Math.round((parent.width - width) / 2) : designFace.boxX + designFace.inset
+                y: root.vertical ? designFace.boxY : designFace.bandShift + Math.round((parent.height - height) / 2)
+                width: root.vertical ? root.faceDepth : Math.max(0, designFace.boxWidth - 2 * designFace.inset)
+                height: root.vertical ? Math.max(0, designFace.boxWidth - restMarks.taken) : root.faceDepth
                 opacity: root.heartShown && !root.heartPlaceholder && root.faceTakes ? root.heartUncovered : 0
                 visible: opacity > 0
                 onLoaded: item.island = root
+            }
+            // Who listens or watches: under a face standing on a side edge (Do Not Disturb too), at the end of a lying one.
+            PrivacyMarks {
+                id: restMarks
+                readonly property real taken: visible ? implicitHeight + Math.round(8 * root.d) : 0
+                spelled: false
+                quietToo: root.vertical
+                enabled: root.faceTakes && (root.vertical || root.spied)
+                opacity: enabled ? designFace.opacity : 0
+                x: root.vertical ? Math.round((parent.width - width) / 2)
+                    : Math.round(designFace.boxX + designFace.boxWidth - width - root.quietSlot - (root.songWings ? root.wingSlot : 9 * root.d * Math.max(0.6, root.breathing)))
+                y: root.vertical ? Math.round(designFace.y + designFace.height - (designFace.item?.edge === true ? 0 : 8 * root.d))
+                    : Math.round((parent.height - height) / 2) + designFace.bandShift
             }
             // The song at a face's sides (songWings): its cover, then its visualizer, or under Nothing where it is.
             IrisArtwork {
@@ -2953,7 +3011,7 @@ Item {
                 width: root.quietBox
                 height: root.quietBox
                 radius: width / 2
-                color: root.nothingLook ? IrisStyle.text : IrisStyle.identity.indigo
+                color: root.nothingLook ? IrisStyle.text : root.hueOf("indigo")
                 scale: quietPress.pressed ? 0.9 : quietPress.containsMouse ? 1.08 : 1
                 opacity: (root.quiet && root.heartShown ? 1 : 0) * root.heartUncovered
                 visible: opacity > 0
@@ -2974,7 +3032,7 @@ Item {
                     anchors.margins: -Math.round(4 * root.d)
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onContainsMouseChanged: if (containsMouse) root.showEvent("bedtime", IrisStyle.identity.indigo,
+                    onContainsMouseChanged: if (containsMouse) root.showEvent("bedtime", root.hueOf("indigo"),
                         Translation.tr("Do Not Disturb"), Translation.tr("Press to turn off"), -1, "quiet")
                     onClicked: Notifications.silent = false
                 }
@@ -3094,7 +3152,7 @@ Item {
                 id: compactColumn
                 active: root.vertical
                 opacity: root.heartUncovered
-                visible: root.vertical && root.heartShown && !root.heartPlaceholder
+                visible: root.vertical && root.heartShown && !root.heartPlaceholder && !root.faceTakes
                 width: parent.width
                 height: root.zoned ? Math.round(root.heartLength) : parent.height - root.barPieceReserve
                 y: root.zoned ? Math.round(barZones.heartAlong) : root.piecesAtStart ? root.barPieceReserve : 0
@@ -3120,7 +3178,9 @@ Item {
                 laneTop: root.menubar && root.bottomEdge && !root.clearStrip ? root.compactHeight - root.stripHeight : 0
                 lane: root.clearStrip ? root.compactHeight : root.stripHeight
                 clear: root.clearStrip
-                shelf: root.layout === "full"
+                shelf: root.seated
+                hug: root.hug
+                reach: root.reachWidth
                 menuBar: root.menubar || root.pods
                 plating: String(root.options?.plates ?? "zones")
                 tonal: Boolean(root.options?.tonal ?? false) && (root.pods || barZones.shelf && barZones.plating !== "none")

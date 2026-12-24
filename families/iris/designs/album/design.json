@@ -7,13 +7,13 @@
         },
         "shape": {
             "ladder": {
-                "panel": 42,
-                "sheet": 38,
-                "plate": 30,
-                "card": 24,
-                "tile": 20,
-                "row": 16,
-                "chip": 12,
+                "panel": 34,
+                "sheet": 30,
+                "plate": 24,
+                "card": 20,
+                "tile": 16,
+                "row": 13,
+                "chip": 10,
                 "micro": 6
             },
             "piece": "circle",

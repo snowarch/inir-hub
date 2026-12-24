@@ -1661,9 +1661,7 @@
   "Hugs its content in the middle of the edge.": "Memeluk isinya di tengah tepi.",
   "Docked in the left corner, melted into both walls.": "Menempel di sudut kiri, menyatu dengan kedua dinding.",
   "Docked in the right corner, melted into both walls.": "Menempel di sudut kanan, menyatu dengan kedua dinding.",
-  "A shelf across the whole edge, the Island rising from it.": "Rak di sepanjang tepi, dengan Pulau muncul darinya.",
   "Three bodies on one line that melt where they meet.": "Tiga badan dalam satu garis yang menyatu saat bertemu.",
-  "A thin menu bar with the Island hanging from it as a notch.": "Bilah menu tipis dengan Pulau tergantung sebagai notch.",
   "How the Island holds media and controls.": "Cara Pulau memuat media dan kontrol.",
   "Unified keeps media and controls inside the one Island.": "Terpadu menyimpan media dan kontrol di dalam satu Pulau.",
   "How the picker lays out what you browse.": "Cara pemilih menata yang kamu jelajahi.",
@@ -2644,5 +2642,9 @@
   "Which picture every surface takes its page from.": "Dari gambar mana setiap permukaan mengambil halamannya.",
   "Lyrics on the song's page": "Lirik di halaman lagu",
   "Home as the launcher": "Beranda sebagai peluncur",
-  "What opens the launcher opens Home. Off, it opens Spotlight.": "Yang membuka peluncur akan membuka Beranda. Jika mati, Spotlight yang terbuka."
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "Yang membuka peluncur akan membuka Beranda. Jika mati, Spotlight yang terbuka.",
+  "High and low": "Tertinggi dan terendah",
+  "A bar across the whole edge, the Island on a seat of its own.": "Bilah di sepanjang tepi, dengan Pulau di tempatnya sendiri.",
+  "The same bar in one short body, only as long as what it carries.": "Bilah yang sama dalam satu bodi pendek, hanya sepanjang isinya.",
+  "Your items along the edge of the wallpaper, the Island between them.": "Item Anda di tepi wallpaper, dengan Pulau di antaranya."
 }

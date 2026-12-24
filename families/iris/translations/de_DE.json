@@ -1661,9 +1661,7 @@
   "Hugs its content in the middle of the edge.": "Schmiegt sich in der Mitte der Kante an ihren Inhalt.",
   "Docked in the left corner, melted into both walls.": "In der linken Ecke angedockt, mit beiden Wänden verschmolzen.",
   "Docked in the right corner, melted into both walls.": "In der rechten Ecke angedockt, mit beiden Wänden verschmolzen.",
-  "A shelf across the whole edge, the Island rising from it.": "Ein Regal über die ganze Kante, aus dem die Insel aufsteigt.",
   "Three bodies on one line that melt where they meet.": "Drei Körper auf einer Linie, die verschmelzen, wo sie sich treffen.",
-  "A thin menu bar with the Island hanging from it as a notch.": "Eine schmale Menüleiste, an der die Insel als Notch hängt.",
   "How the Island holds media and controls.": "Wie die Insel Medien und Steuerung trägt.",
   "Unified keeps media and controls inside the one Island.": "Vereint hält Medien und Steuerung in der einen Insel.",
   "How the picker lays out what you browse.": "Wie die Auswahl ordnet, was du durchsuchst.",
@@ -2644,5 +2642,9 @@
   "Which picture every surface takes its page from.": "Aus welchem Bild jede Fläche ihre Seite nimmt.",
   "Lyrics on the song's page": "Liedtext auf der Seite des Songs",
   "Home as the launcher": "Start als Starter",
-  "What opens the launcher opens Home. Off, it opens Spotlight.": "Was den Starter öffnet, öffnet Start. Ausgeschaltet öffnet es Spotlight."
+  "What opens the launcher opens Home. Off, it opens Spotlight.": "Was den Starter öffnet, öffnet Start. Ausgeschaltet öffnet es Spotlight.",
+  "High and low": "Höchst- und Tiefstwert",
+  "A bar across the whole edge, the Island on a seat of its own.": "Eine Leiste über die ganze Kante, die Insel auf ihrem eigenen Platz.",
+  "The same bar in one short body, only as long as what it carries.": "Dieselbe Leiste als ein kurzer Körper, nur so lang wie ihr Inhalt.",
+  "Your items along the edge of the wallpaper, the Island between them.": "Deine Elemente am Rand des Hintergrundbilds, die Insel dazwischen."
 }

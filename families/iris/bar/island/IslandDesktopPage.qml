@@ -179,25 +179,7 @@ ColumnLayout {
     }
 
 
-    readonly property var workspaces: CompositorService.isJay
-        ? CompositorService.jayWorkspacesOnOutput(page.island.targetScreen?.name ?? "")
-        : CompositorService.isNiri
-        ? (NiriService.allWorkspaces ?? []).filter(ws => ws.output === page.island.targetScreen?.name) : []
-    readonly property var activeWorkspace: page.workspaces.find(ws => ws.is_active) ?? null
-    readonly property var focusedWindow: {
-        if (CompositorService.isJay) return CompositorService.activeWindowOnOutput(page.island.targetScreen?.name ?? "")
-        const ws = page.activeWorkspace
-        if (!ws) return null
-        const onWorkspace = (NiriService.windows ?? []).filter(w => w.workspace_id === ws.id)
-        const stamp = w => (w.focus_timestamp?.secs ?? 0) * 1e9 + (w.focus_timestamp?.nanos ?? 0)
-        return onWorkspace.find(w => w.id === ws.active_window_id)
-            ?? onWorkspace.slice().sort((a, b) => stamp(b) - stamp(a))[0] ?? null
-    }
-    readonly property var customModules: ["left", "center", "right"]
-        .reduce((all, slot) => all.concat(page.island.options?.[slot + "Modules"] ?? []), [])
-        .filter(id => String(id).startsWith("custom:") && CustomWidgets.ready
-            && CustomWidgets.widgets.some(w => "custom:" + w.id === id && String(w.faces?.iris?.path ?? "").length > 0))
-    readonly property bool weatherReady: Weather.enabled && !String(Weather.data?.temp ?? "--").startsWith("--")
+    DesktopFacts { id: facts; island: page.island }
     readonly property string bannerSource: String(page.island.options?.desktopBanner ?? "wallpaper") === "wallpaper"
         ? WallpaperListener.wallpaperUrlForScreen(page.island.targetScreen) : ""
     readonly property bool showBanner: page.bannerSource.length > 0
@@ -208,21 +190,7 @@ ColumnLayout {
     readonly property real bannerTop: page.bannerPart("desktopBannerTop", 100)
     readonly property real bannerVeil: page.bannerPart("desktopBannerVeil", 100)
     readonly property real bannerBlur: page.bannerPart("desktopBannerBlur", 0)
-    function blockAvailable(kind: string): bool {
-        if (kind === "context") return page.focusedWindow !== null || page.workspaces.length > 1
-        if (kind === "workspaces") return page.workspaces.length > 0
-        if (kind === "modules") return page.customModules.length > 0
-        if (kind === "forecast") return page.weatherReady && page.hours.length > 1
-        if (kind === "agenda") return page.nextEvent !== null || page.pendingTasks > 0
-        return page.island.desktopBlockKinds.includes(kind)
-    }
-    readonly property var hours: Array.from(Weather.data?.hourly ?? []).slice(0, 6)
-    readonly property var nextEvent: {
-        void DateTime.clock.date
-        return Events.getUpcomingEvents(7)[0] ?? null
-    }
-    readonly property int pendingTasks: Todo.list.filter(task => !task.done).length
-    readonly property var blockRows: page.island.desktopBlocks.filter(kind => page.island.studio || page.blockAvailable(kind))
+    readonly property var blockRows: page.island.desktopBlocks.filter(kind => page.island.studio || facts.blockAvailable(kind))
     function rowOf(kind: string): int { return page.blockRows.indexOf(kind) }
 
     Item {
@@ -424,7 +392,7 @@ ColumnLayout {
                 }
             }
             ColumnLayout {
-                visible: page.weatherReady
+                visible: facts.weatherReady
                 Layout.alignment: Qt.AlignBottom
                 spacing: 0
                 RowLayout {
@@ -583,30 +551,30 @@ ColumnLayout {
             anchors.right: parent.right
             anchors.rightMargin: page.island.studio ? page.island.studioHandlesWidth : 0
             enabled: !page.island.studio
-            visible: page.focusedWindow !== null || page.workspaces.length > 1
+            visible: facts.focusedWindow !== null || facts.workspaces.length > 1
             spacing: 11 * IrisStyle.density
 
-            readonly property string workspaceName: page.activeWorkspace
-                ? (String(page.activeWorkspace.name ?? "").length > 0
-                    ? page.activeWorkspace.name
-                    : Translation.tr("Workspace %1").arg(page.activeWorkspace.idx))
-                : CompositorService.isJay ? String(page.focusedWindow?.workspace ?? "") : ""
-            readonly property var entry: AppSearch.lookupDesktopEntry(page.focusedWindow?.app_id ?? "")
+            readonly property string workspaceName: facts.activeWorkspace
+                ? (String(facts.activeWorkspace.name ?? "").length > 0
+                    ? facts.activeWorkspace.name
+                    : Translation.tr("Workspace %1").arg(facts.activeWorkspace.idx))
+                : CompositorService.isJay ? String(facts.focusedWindow?.workspace ?? "") : ""
+            readonly property var entry: AppSearch.lookupDesktopEntry(facts.focusedWindow?.app_id ?? "")
 
             Item {
                 Layout.preferredWidth: Math.round(40 * IrisStyle.density)
                 Layout.preferredHeight: Math.round(30 * IrisStyle.density)
                 Glyph {
-                    visible: page.focusedWindow === null
+                    visible: facts.focusedWindow === null
                     anchors.centerIn: parent
                     text: "desktop_windows"
                     iconSize: 22 * IrisStyle.density
                     color: IrisStyle.textTertiary
                 }
                 SmartAppIcon {
-                    visible: page.focusedWindow !== null
+                    visible: facts.focusedWindow !== null
                     anchors.centerIn: parent
-                    icon: IrisPieces.appIcon(page.focusedWindow?.app_id ?? "")
+                    icon: IrisPieces.appIcon(facts.focusedWindow?.app_id ?? "")
                     fallback: "application-x-executable"
                     iconSize: Math.round(28 * IrisStyle.density)
                 }
@@ -616,15 +584,15 @@ ColumnLayout {
                 spacing: 0
                 IrisText {
                     Layout.fillWidth: true
-                    text: page.focusedWindow ? String(page.focusedWindow.title ?? "") : contextRow.workspaceName
+                    text: facts.focusedWindow ? String(facts.focusedWindow.title ?? "") : contextRow.workspaceName
                     font.pixelSize: IrisStyle.typeLabel
                     font.weight: IrisStyle.weight(Font.DemiBold)
                     elide: Text.ElideRight
                 }
                 IrisText {
                     Layout.fillWidth: true
-                    readonly property string app: contextRow.entry?.name ?? String(page.focusedWindow?.app_id ?? "")
-                    text: page.focusedWindow
+                    readonly property string app: contextRow.entry?.name ?? String(facts.focusedWindow?.app_id ?? "")
+                    text: facts.focusedWindow
                         ? app + (contextRow.workspaceName.length > 0 ? " · " + contextRow.workspaceName : "")
                         : Translation.tr("No windows")
                     color: IrisStyle.textSecondary
@@ -634,10 +602,10 @@ ColumnLayout {
             }
             Row {
                 // The Workspaces block says them already when it shows.
-                visible: page.workspaces.length > 1 && page.rowOf("workspaces") < 0
+                visible: facts.workspaces.length > 1 && page.rowOf("workspaces") < 0
                 spacing: 2 * IrisStyle.density
                 Repeater {
-                    model: page.workspaces
+                    model: facts.workspaces
                     MouseArea {
                         id: dot
                         required property var modelData
@@ -694,7 +662,7 @@ ColumnLayout {
                 anchors.rightMargin: page.grouped ? Math.round(8 * IrisStyle.density) : 0
                 spacing: 0
                 IrisText {
-                    visible: page.hours.length === 0
+                    visible: facts.hours.length === 0
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
                     text: Translation.tr("No forecast yet")
@@ -702,7 +670,7 @@ ColumnLayout {
                     font.pixelSize: IrisStyle.typeMeta
                 }
                 Repeater {
-                    model: page.hours
+                    model: facts.hours
                     ColumnLayout {
                         id: hour
                         required property var modelData
@@ -753,22 +721,9 @@ ColumnLayout {
             enabled: !page.island.studio
             spacing: 11 * IrisStyle.density
 
-            readonly property var event: page.nextEvent
-            readonly property date when: agenda.event ? new Date(agenda.event.dateTime) : DateTime.clock.date
-            readonly property string whenText: {
-                if (!agenda.event) return ""
-                const now = DateTime.clock.date
-                const minutes = Math.round((agenda.when.getTime() - now.getTime()) / 60000)
-                const time = Qt.locale().toString(agenda.when, Qt.locale().timeFormat(Locale.ShortFormat))
-                if (minutes < 1) return Translation.tr("Now")
-                if (minutes < 60) return Translation.tr("In %1 min").arg(minutes)
-                const today = new Date(now); today.setHours(0, 0, 0, 0)
-                const day = new Date(agenda.when); day.setHours(0, 0, 0, 0)
-                const days = Math.round((day.getTime() - today.getTime()) / 86400000)
-                if (days === 0) return Translation.tr("Today · %1").arg(time)
-                if (days === 1) return Translation.tr("Tomorrow · %1").arg(time)
-                return Translation.locale.toString(agenda.when, "dddd") + " · " + time
-            }
+            readonly property var event: facts.nextEvent
+            readonly property date when: facts.nextWhen
+            readonly property string whenText: facts.nextText
 
             Rectangle {
                 Layout.preferredWidth: Math.round(40 * IrisStyle.density)
@@ -816,14 +771,14 @@ ColumnLayout {
             }
             IrisButton {
                 id: tasksButton
-                visible: page.pendingTasks > 0
+                visible: facts.pendingTasks > 0
                 implicitHeight: Math.round(30 * IrisStyle.density)
                 implicitWidth: tasksRow.implicitWidth + Math.round(20 * IrisStyle.density)
                 buttonRadius: IrisStyle.capsule(height)
                 buttonRadiusPressed: IrisStyle.capsule(height)
                 colBackground: IrisStyle.fillQuiet
                 colBackgroundHover: IrisStyle.fillHover
-                Accessible.name: Translation.tr("%1 open tasks").arg(page.pendingTasks)
+                Accessible.name: Translation.tr("%1 open tasks").arg(facts.pendingTasks)
                 onClicked: { page.island.expanded = false; GlobalStates.sidebarRightOpen = true }
                 Row {
                     id: tasksRow
@@ -832,7 +787,7 @@ ColumnLayout {
                     Glyph { anchors.verticalCenter: parent.verticalCenter; text: "checklist"; iconSize: 16 * IrisStyle.density }
                     IrisText {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: page.pendingTasks
+                        text: facts.pendingTasks
                         font.pixelSize: IrisStyle.typeLabel
                         font.weight: IrisStyle.weight(Font.DemiBold)
                         font.features: { "tnum": 1 }
@@ -862,7 +817,7 @@ ColumnLayout {
             anchors.right: parent.right
             anchors.rightMargin: page.island.studio ? page.island.studioHandlesWidth : 0
             enabled: !page.island.studio
-            workspaces: page.workspaces
+            workspaces: facts.workspaces
             outputName: page.island.targetScreen?.name ?? ""
             plateRadius: page.plateRadius
         }
@@ -971,10 +926,10 @@ ColumnLayout {
             anchors.right: parent.right
             anchors.rightMargin: page.island.studio ? page.island.studioHandlesWidth : 0
             enabled: !page.island.studio
-            visible: page.customModules.length > 0
+            visible: facts.customModules.length > 0
             spacing: 6 * IrisStyle.density
             Repeater {
-                model: ScriptModel { values: page.customModules }
+                model: ScriptModel { values: facts.customModules }
                 IrisCustomModule {
                     required property string modelData
                     widgetId: modelData.slice("custom:".length)

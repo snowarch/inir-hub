@@ -327,7 +327,9 @@ JsonObject {
         property int satelliteScale: 100 // bubbles beside the Island, % of its height
         // How the resting Island sits on its edge: "island" hugs its
         // content in the middle, "left"/"right" hug an end, "full"
-        // spans the whole edge as a bar.
+        // spans the whole edge as a bar, "capsule" is that bar as short
+        // as what it carries, "pods" three bodies of their own and
+        // "menubar" the bar's items on the wallpaper round the Island.
         property string layout: "island"
         property string strip: "clear" // menu bar: "clear" (items on the wallpaper) or "band"
         // A full-width Island is a bar: what rests at its start, centre and end, in order.
