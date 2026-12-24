@@ -541,11 +541,11 @@ Item {
             NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
         }
         Behavior on border.color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
         }
         Behavior on color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
         }
 
@@ -681,7 +681,7 @@ Item {
             color: ColorUtils.applyAlpha(Appearance.zzz.tile, 0.55)
             z: 0
             Behavior on color {
-                enabled: Appearance.animationsEnabled
+                enabled: Appearance.colourFades
                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
             }
         }
@@ -1271,7 +1271,7 @@ Item {
                 : sidebarRightBackground.editorialGlassActive ? Appearance.editorial.glassPaper
                 : Appearance.colors.colLayer1
             Behavior on color {
-                enabled: Appearance.animationsEnabled
+                enabled: Appearance.colourFades
                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
             }
             radius: Appearance.zzzEverywhere ? Appearance.zzz.cardRadius
@@ -1290,7 +1290,7 @@ Item {
             border.color: Appearance.zzzEverywhere ? "transparent"
                 : sidebarRightBackground.angelEverywhere ? Appearance.angel.colCardBorder : "transparent"
             Behavior on border.color {
-                enabled: Appearance.animationsEnabled
+                enabled: Appearance.colourFades
                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
             }
             implicitWidth: uptimeRow.implicitWidth + 24
@@ -1310,7 +1310,7 @@ Item {
                     color: Appearance.zzzEverywhere ? Appearance.zzz.ink
                         : Appearance.angelEverywhere ? Appearance.angel.colText : Appearance.colors.colOnLayer0
                     Behavior on color {
-                        enabled: Appearance.animationsEnabled
+                        enabled: Appearance.colourFades
                         ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                     }
                 }
@@ -1323,7 +1323,7 @@ Item {
                     color: Appearance.zzzEverywhere ? Appearance.zzz.ink
                         : Appearance.angelEverywhere ? Appearance.angel.colText : Appearance.colors.colOnLayer0
                     Behavior on color {
-                        enabled: Appearance.animationsEnabled
+                        enabled: Appearance.colourFades
                         ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                     }
                     text: Translation.tr("Up %1").arg((DateTime.uptimeDisplay ?? DateTime.uptime))
@@ -1346,7 +1346,7 @@ Item {
                 : sidebarRightBackground.editorialGlassActive ? Appearance.editorial.glassPaper
                 : Appearance.colors.colLayer1
             Behavior on color {
-                enabled: Appearance.animationsEnabled
+                enabled: Appearance.colourFades
                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
             }
             padding: 4

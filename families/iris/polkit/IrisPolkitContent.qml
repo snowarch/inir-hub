@@ -159,7 +159,7 @@ Item {
                     color: root.lined ? "transparent" : (input.activeFocus ? IrisStyle.fill : IrisStyle.fillQuiet)
                     border.width: input.activeFocus && !root.flat ? Math.max(1, Math.round(1.5 * root.d)) : 0
                     border.color: IrisStyle.tintBorder(IrisStyle.accent)
-                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                     Rectangle {
                         visible: root.lined
                         anchors.bottom: parent.bottom

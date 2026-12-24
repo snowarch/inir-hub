@@ -112,7 +112,7 @@ Item {
                         color: modelData
                         border.width: index === 2 ? 1 : 0
                         border.color: Qt.alpha(root.words, 0.22)
-                        Behavior on color { ColorAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic } }
                     }
                 }
             }

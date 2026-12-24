@@ -80,7 +80,7 @@ ColumnLayout {
                     radius: IrisStyle.radiusTile
                     color: tile.on ? IrisStyle.fillActive : hover.hovered ? IrisStyle.fillHover : IrisStyle.fillQuiet
                     scale: tap.pressed ? IrisStyle.pressScale(0.97) : 1
-                    Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
                     Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
 
                     readonly property real pad: Math.round(12 * root.d)

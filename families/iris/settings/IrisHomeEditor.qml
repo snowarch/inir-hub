@@ -231,7 +231,7 @@ Item {
             anchors.margins: line.u(3)
             radius: line.u(12)
             color: line.containsMouse ? IrisStyle.fillHover : "transparent"
-            Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
         }
         IrisHairline {
             visible: line.pinnedLine && !line.first

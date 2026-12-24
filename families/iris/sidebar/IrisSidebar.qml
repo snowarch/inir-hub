@@ -416,5 +416,4 @@ PanelWindow {
             }
         }
     }
-    PaletteFade {}
 }

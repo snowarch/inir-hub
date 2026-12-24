@@ -49,7 +49,7 @@ PreviewScene {
         radius: IrisStyle.radiusPlate
         color: displayRoot.soften ? IrisStyle.surfaceHighestOpaque : IrisStyle.onMedia
         opacity: 0.35 + 0.65 * displayRoot.t
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(260); easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(260); easing.type: IrisStyle.feedbackEasing } }
         WindowPage {
             anchors.fill: parent
             ink: displayRoot.soften ? IrisStyle.fillActive : IrisStyle.surfaceHighOpaque

@@ -528,7 +528,7 @@ GridLayout {
             radius: IrisStyle.capsule(height)
             color: chip.active ? IrisStyle.tintFill(page.island.artTint)
                 : chip.pressed ? IrisStyle.fillActive : chip.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet
-            Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
         }
         Row {
             id: chipRow

@@ -106,7 +106,7 @@ Item {
             radius: height / 2
             color: island.chosen ? PrismTheme.accent : !island.enabled ? Qt.rgba(1, 1, 1, 0.14) // iris-literal: white light on the dimmed screen
                 : Qt.rgba(1, 1, 1, island.containsMouse ? 0.9 : 0.42) // iris-literal: white light on the dimmed screen
-            Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
         }
     }
     Repeater {
@@ -144,7 +144,7 @@ Item {
                 radius: width / 2
                 color: mark.chosen ? PrismTheme.accent : Qt.rgba(1, 1, 1, mark.containsMouse ? 0.95 : 0.5) // iris-literal: white light on the dimmed screen
                 Behavior on width { NumberAnimation { duration: PrismTheme.ms(200); easing.type: Easing.OutCubic } }
-                Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+                Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
             }
         }
     }

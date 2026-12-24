@@ -52,7 +52,7 @@ Item {
         readonly property real lift: root.lift
         readonly property real inside: root.inside ? 1 : 0
         readonly property real reach: (40 + 72 * IrisTone.melt) * IrisStyle.density / Math.max(0.2, root.scaleNow)
-        readonly property color ground: IrisTone.groundNow
+        readonly property color ground: IrisTone.ground
         fragmentShader: Qt.resolvedUrl("AlbumBackdrop.frag.qsb")
         layer.enabled: true
         layer.smooth: true

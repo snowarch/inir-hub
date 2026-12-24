@@ -212,7 +212,8 @@ Item {
             width: Math.max(PrismTheme.dp(80), 360 * s)
             height: Math.max(PrismTheme.dp(26), 88 * s)
             x: Math.round(mini.width * at.x - width / 2)
-            y: Math.round(mini.height * Math.max(at.y, clock.visible ? 0.58 : 0) - height / 2)
+            y: at.x === signing.at.x && at.y === signing.at.y ? signing.y - height - PrismTheme.dp(6)
+                : Math.round(mini.height * Math.max(at.y, clock.visible ? 0.58 : 0) - height / 2)
             radius: PrismTheme.dp(8)
             color: String(root.blocks?.media?.style ?? "plate") === "bare" ? "transparent" : PrismTheme.spot
             Rectangle {
@@ -239,6 +240,7 @@ Item {
         }
         // Signing in: the picture, the name and the field.
         Column {
+            id: signing
             readonly property point at: root.placeOf(String(root.blocks?.session?.zone ?? ""), "bottom")
             readonly property real s: root.k * root.scaleOf("session")
             x: Math.round(mini.width * at.x - width / 2)
@@ -362,7 +364,7 @@ Item {
                     height: PrismTheme.dp(32)
                     radius: height / 2
                     color: PrismTheme.tones ? "transparent" : part.shown ? PrismTheme.accentPlate : partHit.containsMouse ? PrismTheme.fillHover : PrismTheme.fill
-                    Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
                     Rectangle {
                         visible: PrismTheme.tones !== null && part.shown
                         y: partRow.y + partRow.height + PrismTheme.dp(3)

@@ -58,6 +58,7 @@ Item {
         onValueChanged: if (show.value <= 0.002 && !root.wanted) { root.widget = null; root.shownPage = null } }
     readonly property real p: Math.min(1, show.value)
     readonly property bool shown: root.p > 0.002
+    readonly property real presence: IrisStyle.contentAt(root.p)
     readonly property rect body: Qt.rect(Math.round(root.width - root.pageWidth * root.p), 0, root.pageWidth, Math.round(root.floor))
     readonly property rect hitRect: root.wanted && root.shown ? root.body : Qt.rect(0, 0, 0, 0)
     // A low screen keeps its room for the controls.
@@ -173,7 +174,7 @@ Item {
         width: root.body.width
         height: root.body.height
         visible: root.shown
-        opacity: IrisStyle.contentAt(root.p)
+        opacity: root.presence
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: wheel => wheel.accepted = true }
         Loader {
             id: content

@@ -82,7 +82,7 @@ IrisWidgetFace {
         radius: IrisStyle.capsule(width)
         scale: keyTap.pressed ? IrisStyle.pressScale(0.92) : 1
         color: root.live(key.timer) ? IrisStyle.tintFill(key.timer.tint) : keyHover.hovered ? root.fillHover : root.fill
-        Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
         Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
         Accessible.role: Accessible.Button
         Accessible.name: key.timer.label + ", " + key.timer.value

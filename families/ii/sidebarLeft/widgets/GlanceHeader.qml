@@ -61,7 +61,7 @@ Item {
                 font.italic: Appearance.zzzEverywhere
                 color: root.primaryAccent
                 Behavior on color {
-                    enabled: Appearance.animationsEnabled
+                    enabled: Appearance.colourFades
                     ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                 }
                 animateChange: true
@@ -133,7 +133,7 @@ Item {
                             fill: 1
                             color: Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : (Appearance.inirEverywhere ? Appearance.inir.colPrimary : Appearance.colors.colOnPrimaryContainer)
                             Behavior on color {
-                                enabled: Appearance.animationsEnabled
+                                enabled: Appearance.colourFades
                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                             }
                         }
@@ -178,7 +178,7 @@ Item {
                                     fill: root.volumeMuted ? 1 : 0
                                     animateFill: true
                                     color: root.volumeMuted ? root.metadataText : root.secondaryAccent
-                                    Behavior on color { enabled: Appearance.animationsEnabled; animation: ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                                    Behavior on color { enabled: Appearance.colourFades; animation: ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
                                 }
 
                                 StyledText {
@@ -190,7 +190,7 @@ Item {
                                     color: root.volumeMuted ? root.metadataText : root.secondaryAccent
 
                                     Behavior on color {
-                                        enabled: Appearance.animationsEnabled
+                                        enabled: Appearance.colourFades
                                         animation: ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                                     }
                                 }
@@ -233,7 +233,7 @@ Item {
                             fill: 0
                             color: root.primaryAccent
                             Behavior on color {
-                                enabled: Appearance.animationsEnabled
+                                enabled: Appearance.colourFades
                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                             }
                         }
@@ -259,7 +259,7 @@ Item {
                 font.letterSpacing: Appearance.editorialEverywhere ? 0.8 : 0
                 color: root.metadataText
                 Behavior on color {
-                    enabled: Appearance.animationsEnabled
+                    enabled: Appearance.colourFades
                     ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                 }
             }

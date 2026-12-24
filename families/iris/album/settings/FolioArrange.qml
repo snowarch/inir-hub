@@ -113,7 +113,7 @@ Item {
         Accessible.onPressAction: key.pressed()
         Keys.onReturnPressed: key.pressed()
         Keys.onSpacePressed: key.pressed()
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
         MaterialSymbol {
             anchors.centerIn: parent
             text: key.glyph

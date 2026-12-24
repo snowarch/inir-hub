@@ -33,7 +33,7 @@ Item {
         color: hit.pressed ? PrismTheme.fillPress : hit.containsMouse ? PrismTheme.fillHover : "transparent"
         border.width: hit.activeFocus ? PrismTheme.dp(2) : 0
         border.color: PrismTheme.accentInk
-        Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
         Item {
             id: well
             x: PrismTheme.dp(20)

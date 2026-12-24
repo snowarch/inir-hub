@@ -35,7 +35,7 @@ Rectangle {
     radius: IrisStyle.radiusTile
     readonly property color plate: card.on ? IrisStyle.tintFill(IrisStyle.identity.green) : IrisStyle.readingCard
     color: card.plate
-    Behavior on color { ColorAnimation { duration: IrisStyle.duration(220); easing.type: IrisStyle.feedbackEasing } }
+    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(220); easing.type: IrisStyle.feedbackEasing } }
 
     RowLayout {
         anchors.fill: parent

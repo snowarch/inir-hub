@@ -28,7 +28,7 @@ Item {
         anchors.fill: parent
         radius: height / 2
         color: area.containsMouse ? PrismTheme.keyHover(PrismTheme.track) : PrismTheme.track
-        Behavior on color { ColorAnimation { duration: PrismTheme.ms(180); easing.type: Easing.OutCubic } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(180); easing.type: Easing.OutCubic } }
     }
     // On, the accent comes up out of the track toward the knob.
     Rectangle {
@@ -53,7 +53,7 @@ Item {
         color: root.checked ? PrismTheme.knobOn : PrismTheme.knobOff
         scale: area.pressed ? 0.9 : 1
         Behavior on x { NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic } }
-        Behavior on color { ColorAnimation { duration: PrismTheme.ms(180); easing.type: Easing.OutCubic } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(180); easing.type: Easing.OutCubic } }
         Behavior on scale { NumberAnimation { duration: PrismTheme.ms(90); easing.type: Easing.OutCubic } }
     }
     Rectangle {

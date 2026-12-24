@@ -511,7 +511,7 @@ ColumnLayout {
                                     // outline is no way to say it).
                                     color: group.open ? IrisStyle.tintFillHover(group.tint) : (rows?.groupFill ?? "transparent")
                                     scale: groupArea.pressed ? IrisStyle.pressScale(0.97) : 1
-                                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+                                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
                                     Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
                                     Rectangle {
                                         anchors.fill: parent
@@ -815,7 +815,7 @@ ColumnLayout {
                                 border.width: IrisStyle.plateEdge.a > 0 ? 1 : 0
                                 border.color: IrisStyle.plateEdge
                                 scale: tileArea.pressed ? IrisStyle.pressScale(0.97) : 1
-                                Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+                                Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
                                 Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
                                 Rectangle {
                                     anchors.fill: parent

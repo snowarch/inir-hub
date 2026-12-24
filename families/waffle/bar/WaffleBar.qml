@@ -163,7 +163,6 @@ Scope {
                         ? Looks.transition.duration.fast : 0
                     onActivated: selectedId => ShellEditSession.selectSurface(selectedId)
                 }
-                PaletteFade {}
             }
         }
     }

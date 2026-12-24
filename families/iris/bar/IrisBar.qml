@@ -1672,7 +1672,6 @@ Scope {
                     active: (Config.options?.iris?.modules?.controlCenter ?? true) && (controlCentreLoader.wanted || controlCentreLoader.warm)
                     asynchronous: true
                 }
-                PaletteFade {}
             }
             }
         }

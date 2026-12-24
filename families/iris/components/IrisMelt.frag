@@ -18,16 +18,20 @@ layout(std140, binding = 0) uniform buf {
     float bar;
     float lead;
     float far;
+    float over; // how far the picture has come over the one before it
     vec4 ground;
 };
 layout(binding = 1) uniform sampler2D source;
+layout(binding = 2) uniform sampler2D under;
 
 float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 
 void main() {
     // The page goes on under the picture: `tall` pictures high in all.
     float y = qt_TexCoord0.y * tall;
-    vec3 c = texture(source, vec2(qt_TexCoord0.x, min(y, 0.999))).rgb;
+    vec2 at = vec2(qt_TexCoord0.x, min(y, 0.999));
+    vec3 c = texture(source, at).rgb;
+    if (over < 1.0) c = mix(texture(under, at).rgb, c, over);
     // One hue: the ground's own at the picture's lightness.
     float l = luma(c);
     float g = max(luma(ground.rgb), 0.02);

@@ -174,7 +174,7 @@ Item {
                 color: all.pressed ? PrismTheme.fillPress : all.containsMouse || all.activeFocus ? PrismTheme.fillHover : Qt.alpha(PrismTheme.fillHover, 0)
                 border.width: all.activeFocus ? 1 : 0
                 border.color: PrismTheme.navVoice
-                Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+                Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
             }
             Column {
                 anchors.centerIn: parent

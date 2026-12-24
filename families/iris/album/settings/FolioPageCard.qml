@@ -232,7 +232,7 @@ FolioCard {
                             anchors.rightMargin: -PrismTheme.dp(8)
                             radius: PrismTheme.dp(10)
                             color: changeArea.pressed ? PrismTheme.fillPress : change.pointed ? PrismTheme.fill : "transparent"
-                            Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
                         }
                         // No changed bar here: every line of this list is a change, a bar on each would say it twenty times.
                         PrismText {
@@ -354,7 +354,7 @@ FolioCard {
                         anchors.rightMargin: -PrismTheme.dp(8)
                         radius: PrismTheme.dp(10)
                         color: pageArea.pressed ? PrismTheme.fillPress : pageArea.containsMouse ? PrismTheme.fill : "transparent"
-                        Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
                     }
                     PrismGlyph {
                         id: pageMark
@@ -434,7 +434,7 @@ FolioCard {
                     anchors.rightMargin: -PrismTheme.dp(8)
                     radius: PrismTheme.dp(10)
                     color: foldArea.pressed ? PrismTheme.fillPress : foldArea.containsMouse ? PrismTheme.fill : "transparent"
-                    Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
                 }
                 PrismText {
                     anchors.left: parent.left

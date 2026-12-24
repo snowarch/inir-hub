@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs.services
 import qs.modules.common.widgets
 import qs.modules.iris.components
 import qs.modules.iris.style
@@ -11,6 +12,8 @@ MouseArea {
     property var entry: ({})
     property bool tinted: true
     property bool last: true
+    // Straight on a page: the mark and the arrow stand on its edges, and the hover runs past them.
+    property bool flush: false
 
     width: parent ? parent.width : 0
     height: Math.round(46 * IrisStyle.settingsDensity)
@@ -25,10 +28,12 @@ MouseArea {
         id: plate
         anchors.fill: parent
         anchors.margins: 3 * IrisStyle.settingsDensity
-        radius: IrisStyle.concentric(IrisStyle.radiusTile, plate.anchors.margins, IrisStyle.radiusRow)
+        anchors.leftMargin: (root.flush ? -10 : 3) * IrisStyle.settingsDensity
+        anchors.rightMargin: anchors.leftMargin
+        radius: root.flush ? IrisStyle.radiusRow : IrisStyle.concentric(IrisStyle.radiusTile, plate.anchors.margins, IrisStyle.radiusRow)
         color: root.containsMouse ? IrisStyle.quietHover : "transparent"
         Behavior on color {
-            enabled: IrisStyle.motionEnabled
+            enabled: !Recolour.moving && (IrisStyle.motionEnabled)
             ColorAnimation { duration: IrisStyle.duration(110) }
         }
     }
@@ -38,7 +43,7 @@ MouseArea {
         id: mark
         visible: !plateMark.visible
         anchors.left: parent.left
-        anchors.leftMargin: 14 * IrisStyle.settingsDensity
+        anchors.leftMargin: (root.flush ? -3 : 14) * IrisStyle.settingsDensity
         anchors.verticalCenter: parent.verticalCenter
         width: Math.round(26 * IrisStyle.settingsDensity)
         horizontalAlignment: Text.AlignHCenter
@@ -83,7 +88,7 @@ MouseArea {
     MaterialSymbol {
         id: chevron
         anchors.right: parent.right
-        anchors.rightMargin: 12 * IrisStyle.settingsDensity
+        anchors.rightMargin: (root.flush ? -5 : 12) * IrisStyle.settingsDensity
         anchors.verticalCenter: parent.verticalCenter
         text: "chevron_right"
         iconSize: Math.round(18 * IrisStyle.settingsDensity)

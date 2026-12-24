@@ -122,7 +122,7 @@ ColumnLayout {
                     color: headArea.containsMouse ? IrisTone.key : Qt.alpha(IrisTone.key, 0)
                     border.width: headArea.activeFocus ? 2 : 0
                     border.color: IrisTone.ink
-                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
                 }
                 MouseArea {
                     id: headArea

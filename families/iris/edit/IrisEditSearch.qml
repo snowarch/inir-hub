@@ -21,7 +21,7 @@ Rectangle {
     color: IrisStyle.fillQuiet
     border.width: input.activeFocus ? 1.5 : 1
     border.color: input.activeFocus ? IrisStyle.accent : IrisStyle.hairline
-    Behavior on border.color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+    Behavior on border.color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
 
     RowLayout {
         anchors.fill: parent

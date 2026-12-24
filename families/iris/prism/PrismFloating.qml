@@ -79,5 +79,4 @@ FloatingWindow {
             NiriService.maximizeColumn()
         }
     }
-    PaletteFade {}
 }

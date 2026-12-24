@@ -437,6 +437,5 @@ Scope {
                 }
             }
         }
-        PaletteFade {}
     }
 }

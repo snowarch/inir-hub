@@ -20,7 +20,7 @@ Item {
         anchors.fill: parent
         color: Appearance.colors.colSurfaceContainer
         Behavior on color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.calcEffectiveDuration(Appearance.animation.elementMoveFast.duration) }
         }
     }

@@ -530,7 +530,7 @@ Item {
             topLeftRadius: body.radius
             topRightRadius: body.radius
             visible: opacity > 0
-            opacity: PrismState.searching ? 0 : 1 - Math.max(0, Math.min(1, cover.scrolled / (cover.height * 0.6)))
+            opacity: PrismState.searching ? 0 : 1 - Math.max(0, Math.min(1, cover.scrolled / PrismTheme.dp(18)))
             IrisMelt {
                 width: parent.width
                 height: PrismTheme.dp(420)

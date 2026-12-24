@@ -11,8 +11,8 @@ import qs.modules.common.widgets
 // cover of what plays, or the person's accent. The picture gives the hue, the strength and the lightness: a pale one a
 // paper page with dark ink, a dark one its own night, unless the person holds the shell to one scheme. Every colour is a
 // step of one ladder, each ink solved for its contrast on that ground, and `spark` is the same hue at full voice.
-// `roles` is what the whole shell wears through the palette (IrisWashi). It changes in one step, inside a turn of the whole
-// shell (Recolour), which dissolves the old colours into the new. Nothing here reads a role of IrisStyle: it would loop.
+// `roles` is what the whole shell wears through the palette (IrisWashi). It lands inside a turn of the whole
+// shell (Recolour), which carries the old colours into the new. Nothing here reads a role of IrisStyle: it would loop.
 Singleton {
     id: root
 
@@ -116,9 +116,12 @@ Singleton {
         const loud = led ? 1 : Math.min(1, chroma / 0.022) // iris-literal: a hue at full voice, none where the picture has none
         // iris-literal: a paper carries its hue as a wash, never as white with a cast; a night is black that leans to it, and its colour lives in the glow
         const most = (light ? 0.075 : 0.03) * (0.2 + 1.35 * root.strength)
-        const kept = Math.min(most, chroma) / Math.max(1e-6, Math.hypot(best[0], best[1]))
+        // An orange or an amber is only itself while it is bright: this dark it is brown, this pale it is cardboard. Its page
+        // keeps the cast and leaves the colour to the picture, the glow and the marks.
+        const earthy = Math.exp(-Math.pow((((hue - 62) % 360 + 540) % 360 - 180) / 40, 2)) // iris-literal: the stretch of the wheel that has no dark of its own
+        const kept = Math.min(most, chroma) * (1 - (light ? 0.5 : 0.62) * earthy) / Math.max(1e-6, Math.hypot(best[0], best[1]))
         // iris-literal: a paper page as light as the picture lets it, so its colour has room, and a night one near black: what stands on it is lit
-        const l = light ? (lightSide ? Math.max(0.85, Math.min(0.945, mean)) : 0.9) : lightSide ? 0.165 : Math.max(0.135, Math.min(0.165, 0.09 + mean * 0.2))
+        const l = light ? (lightSide ? Math.max(0.85 + 0.05 * earthy, Math.min(0.945, mean + 0.03 * earthy)) : 0.9 + 0.03 * earthy) : lightSide ? 0.165 : Math.max(0.135, Math.min(0.165, 0.09 + mean * 0.2))
         return [l, best[0] * kept, best[1] * kept, led ? hue : second, led ? second : hue, loud]
     }
     readonly property real plainLight: root.held === "light" || root.held === "" && !Appearance.m3colors.darkmode ? 0.9 : 0.15 // iris-literal: the accent's page, paper or night
@@ -189,7 +192,15 @@ Singleton {
             shadow: Qt.alpha(tint(mix(0.04, 0.2), 1), mix(0.6, 0.2))
         }
     }
-    readonly property var now: root.ladder(root.held4[0], root.held4[1], root.held4[2], root.light ? 1 : 0, root.held4[3], root.held4[4], root.held4[5])
+    readonly property var wanted: root.ladder(root.held4[0], root.held4[1], root.held4[2], root.light ? 1 : 0, root.held4[3], root.held4[4], root.held4[5])
+    // On screen: on its way from the page before, in a turn of the shell (Recolour).
+    property var before: null
+    readonly property var now: Recolour.shade(root.before, root.wanted, Recolour.way)
+    Connections {
+        target: Recolour
+        enabled: root.worn
+        function onTurning(): void { root.before = root.now; root.songBefore = root.song }
+    }
     // The palette one picture gives, for a surface that wears its own (the player wears its cover's).
     // As light or as dark as the shell, so whatever else stands on it keeps its ink.
     function sheetOf(colours: var): var {
@@ -200,13 +211,11 @@ Singleton {
     readonly property var songRead: root.singable && root.source !== "song" && songSwatches.colors.length > 0 ? root.pageOf(songSwatches.colors, root.light ? "light" : "dark") : null
     property var songHeld: null
     onSongReadChanged: if (root.songRead) { const next = root.songRead; Recolour.turn("iris.song", () => root.songHeld = next) }
-    readonly property var song: root.singable && root.source !== "song" && root.songHeld ? root.ladderOf(root.songHeld) : root.now
+    readonly property var songWanted: root.singable && root.source !== "song" && root.songHeld ? root.ladderOf(root.songHeld) : root.wanted
+    property var songBefore: null
+    readonly property var song: Recolour.shade(root.songBefore, root.songWanted, Recolour.way)
 
     readonly property color ground: root.now.ground
-    // The ground as a page being arranged shows it: the desktop's melt and the page round it are drawn by different windows'
-    // layers, so both read this one colour while it turns, with the wallpaper, and never meet at an edge.
-    property color groundNow: root.now.ground
-    Behavior on groundNow { enabled: Recolour.armed; ColorAnimation { duration: Recolour.duration; easing.type: Easing.InOutSine } }
     readonly property color deep: root.now.deep
     readonly property color card: root.now.card
     readonly property color key: root.glassy ? Qt.alpha(root.ink, 0.1) : root.now.key // iris-literal: a step of the ladder, as light on glass
@@ -246,8 +255,8 @@ Singleton {
         light: { blue: "#0064d2", sky: "#0070a8", teal: "#007386", green: "#1d7d36", yellow: "#8a6100", orange: "#b25000", red: "#d0271d",
             pink: "#cc1f4f", indigo: "#4a48c4", purple: "#8a3ab9", lavender: "#6a55c8", gray: "#66666b" }
     })
-    readonly property var rolesDark: root.light ? root.rolesOf(root.turned, root.now) : root.rolesOf(root.now, root.turned)
-    readonly property var rolesLight: root.light ? root.rolesOf(root.now, root.turned) : root.rolesOf(root.turned, root.now)
+    readonly property var rolesDark: root.light ? root.rolesOf(root.turned, root.wanted) : root.rolesOf(root.wanted, root.turned)
+    readonly property var rolesLight: root.light ? root.rolesOf(root.wanted, root.turned) : root.rolesOf(root.turned, root.wanted)
     // What the apps wear: the same ladder under the names a theme writer reads. A window is the page, its cards and menus
     // the plates on it, its fields and dialogs the keys. The other page gives what stands inverted.
     function appsOf(page: var, other: var): var {

@@ -115,7 +115,7 @@ QtObject {
         if (/^iris\.bubbles\.extras\.\w+\.enable$/.test(String(spec.path ?? "")) && IrisPieces.listedOnIsland(String(spec.path).split(".")[3]))
             return false
         // A flags row lists the keys of one object that are on.
-        if (spec.flags) return Object.keys(Config.getNestedValue(spec.flags, ({})) ?? ({})).filter(key => Boolean(Config.getNestedValue(spec.flags + "." + key, true)))
+        if (spec.flags) return root.choicesOf(spec).map(choice => String(choice.value)).filter(key => Config.getNestedValue(spec.flags + "." + key, true) === true)
         if (spec.bundle) {
             if (spec.keyed) return String(Config.getNestedValue(spec.bundle[0], "") ?? "")
             // A null in a choice's values is a key that choice leaves as it is (iRiS keeps whatever Material variant was set).

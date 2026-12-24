@@ -159,7 +159,7 @@ RippleButton {
             radius: Appearance.rounding.full
             color: Appearance.zzzEverywhere ? Appearance.zzz.accent : Appearance.colors.colTertiary
             Behavior on color {
-                enabled: Appearance.animationsEnabled
+                enabled: Appearance.colourFades
                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
             }
 

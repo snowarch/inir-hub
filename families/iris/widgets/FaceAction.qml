@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs.services
 import qs.modules.common.widgets
 import qs.modules.iris.style
 
@@ -29,7 +30,7 @@ Rectangle {
     radius: IrisStyle.capsule(height)
     color: root.plate !== null ? Qt.tint(root.plate, Qt.alpha(root.tint, tap.pressed ? 0.26 : hover.hovered || root.activeFocus ? 0.14 : 0)) // iris-literal: a wash of its own glyph
         : tap.pressed ? root.face.fillActive : hover.hovered || root.activeFocus ? (root.danger ? IrisStyle.tintFill(root.face.danger) : root.face.fillHover) : root.bare ? Qt.alpha(root.face.fill, 0) : root.face.fill
-    Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
 
     Row {
         id: keyRow

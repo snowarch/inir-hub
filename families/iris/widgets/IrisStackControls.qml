@@ -73,7 +73,7 @@ ColumnLayout {
                 radius: root.rowRadius
                 color: page.shown ? IrisStyle.tintFill(IrisStyle.accent)
                     : pageHover.hovered ? IrisStyle.fillHover : IrisStyle.fillQuiet
-                Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+                Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
 
                 HoverHandler { id: pageHover; cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: root.turnTo(page.modelData) }

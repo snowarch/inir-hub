@@ -261,7 +261,7 @@ Item {
         anchors.rightMargin: root.inline ? 0 : root.plateSide
         radius: root.inline ? height / 2 : Math.min(Math.min(width, height) / 2, IrisStyle.pieceRadius(Math.min(width, height)))
         color: root.plateColor
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
     }
 
     Item {
@@ -295,7 +295,7 @@ Item {
                     anchors.margins: 3 * root.d + root.platedInset
                     radius: Math.min(width / 2, Math.max(0, IrisStyle.pieceRadius(root.width) - anchors.margins))
                     color: parent.on ? root.kindTint : "transparent"
-                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(180); easing.type: IrisStyle.feedbackEasing } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(180); easing.type: IrisStyle.feedbackEasing } }
                 }
                 Glyph {
                     anchors.centerIn: parent
@@ -779,7 +779,7 @@ Item {
                     anchors.margins: 3 * root.d + root.platedInset
                     radius: Math.min(width / 2, Math.max(0, IrisStyle.pieceRadius(root.width) - anchors.margins))
                     color: Notifications.silent ? IrisStyle.identity.indigo : "transparent"
-                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(180); easing.type: IrisStyle.feedbackEasing } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(180); easing.type: IrisStyle.feedbackEasing } }
                     Glyph {
                         anchors.centerIn: parent
                         text: IrisPieces.glyphOf("focus", "")

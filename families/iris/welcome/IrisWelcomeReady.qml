@@ -148,7 +148,7 @@ Flickable {
                         color: area.pressed ? PrismTheme.fillPress : area.containsMouse ? PrismTheme.fillHover : "transparent"
                         border.width: row.activeFocus ? PrismTheme.dp(2) : 0
                         border.color: PrismTheme.accent
-                        Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
                     }
                     PrismGlyph {
                         anchors.verticalCenter: parent.verticalCenter

@@ -309,7 +309,7 @@ Item {
             radius: body.plateRadius > 0 ? Math.round(body.plateRadius * body.blockScale) + Math.round(8 * root.d) : IrisStyle.radiusPlate
             color: body.picked ? IrisStyle.tintFill(IrisStyle.accentOnMedia)
                 : grip.containsMouse ? IrisStyle.onMediaFill : "transparent"
-            Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
         }
         Row {
             id: chrome
@@ -960,7 +960,7 @@ Item {
                     color: passwordInput.activeFocus ? IrisStyle.onMediaFill : "transparent"
                     border.width: root.context.showFailure ? Math.max(1, Math.round(1.5 * root.d)) : 0
                     border.color: IrisStyle.tintBorder(IrisStyle.dangerOnMedia)
-                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                 }
 
                 transform: Translate { id: shakeOffset }
@@ -986,7 +986,7 @@ Item {
                     height: width
                     radius: IrisStyle.capsule(width)
                     color: root.oskVisible || keyboardArea.containsMouse ? IrisStyle.onMediaFillHover : capsule.lined ? "transparent" : IrisStyle.onMediaFill
-                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                     MaterialSymbol {
                         anchors.centerIn: parent
                         text: "keyboard"

@@ -28,7 +28,7 @@ Item {
         let sum = 0
         const _ = metrics.font
         for (const name of root.names) sum += metrics.advanceWidth(name) + root.slotPad * 2
-        return sum + PrismTheme.dp(6)
+        return root.bare ? sum - 2 * root.slotPad : sum + PrismTheme.dp(6)
     }
     readonly property bool folded: root.choices.length > root.most || root.wanted > root.room
     readonly property int chosen: root.choices.findIndex(choice => PrismModel.same(choice.value, root.current))
@@ -57,7 +57,7 @@ Item {
         anchors.fill: parent
         radius: height / 2
         color: foldArea.containsMouse || root.open ? PrismTheme.keyHover(PrismTheme.keyQuiet) : PrismTheme.keyQuiet
-        Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
     }
 
     // Unfolded: the segments, a thumb sliding under the chosen one.
@@ -66,6 +66,9 @@ Item {
         visible: !root.folded
         anchors.fill: parent
         anchors.margins: PrismTheme.dp(3)
+        // On a page of words the first and the last name stand on the row's edges: their air falls outside it.
+        anchors.leftMargin: root.bare ? -root.slotPad : PrismTheme.dp(3)
+        anchors.rightMargin: anchors.leftMargin
         readonly property var widths: root.names.map(name => metrics.font && metrics.advanceWidth(name) + root.slotPad * 2)
         readonly property var starts: { let at = 0; return widths.map(w => { const s = at; at += w; return s }) }
         readonly property real scaleX: widths.length > 0 ? width / widths.reduce((a, b) => a + b, 0) : 1
@@ -132,6 +135,8 @@ Item {
         id: foldRow
         visible: root.folded
         anchors.centerIn: parent
+        // The mark's own drawing ends on the row's edge, past the air of its box.
+        anchors.horizontalCenterOffset: root.bare ? PrismTheme.dp(4) : 0
         width: Math.max(0, root.width - PrismTheme.dp(root.bare ? 0 : 24))
         spacing: PrismTheme.dp(6)
         PrismText {

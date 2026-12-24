@@ -58,6 +58,7 @@ IrisWidgetFace {
         scale: chipTap.pressed ? IrisStyle.pressScale(0.94) : chipHover.hovered ? 1 + root.dp(4) / Math.max(1, chip.width, chip.height) : 1
         Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
         Behavior on color {
+            enabled: !Recolour.moving
             SequentialAnimation {
                 PauseAnimation { duration: chip.index * 12 }
                 ColorAnimation { duration: 420; easing.type: Easing.OutCubic }
@@ -135,7 +136,7 @@ IrisWidgetFace {
         radius: IrisStyle.capsule(height)
         color: key.on ? root.fillActive : keyHover.hovered ? root.fillHover : root.album ? Qt.alpha(root.fill, 0) : root.fill
         scale: keyTap.pressed ? IrisStyle.pressScale(0.95) : 1
-        Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
         Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
         Row {
             anchors.centerIn: parent

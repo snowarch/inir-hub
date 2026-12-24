@@ -26,6 +26,6 @@ Item {
         filled: root.current
         iconSize: Math.max(1, Math.round(root.height * 0.84))
         color: root.current ? PrismTheme.ink : PrismTheme.ink2
-        Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
     }
 }

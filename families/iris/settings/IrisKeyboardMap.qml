@@ -163,6 +163,7 @@ Column {
         ["UP", 1, 4], ["LEFT", 0, 5], ["DOWN", 1, 5], ["RGHT", 2, 5]
     ]
     readonly property real wide: 18.25
+    readonly property real wordEdge: IrisDesign.wears("settings") ? -Math.round(6 * IrisStyle.density) : 0
     // Every key once, placed: a model of plain objects (nested arrays reach a delegate as lists, not JS arrays).
     readonly property var caps: {
         const out = []
@@ -206,7 +207,9 @@ Column {
 
     // The layers a press shows: what the keys type, then each set of modifiers the binds use, with how many keys it has.
     Flow {
-        width: root.width
+        // Words over a line stand on the page's margin: the first one's own air falls outside it.
+        x: root.wordEdge
+        width: root.width - root.wordEdge
         spacing: Math.round(6 * root.d)
         visible: root.layers.length > 0 && Object.keys(root.keys).length > 0
         IrisButton {
@@ -334,7 +337,7 @@ Column {
                         else root.pick(cap.code)
                     }
                 }
-                Behavior on color { ColorAnimation { duration: IrisStyle.motionEnabled ? 140 : 0; easing.type: IrisStyle.feedbackEasing } }
+                Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.motionEnabled ? 140 : 0; easing.type: IrisStyle.feedbackEasing } }
 
                 Rectangle {
                     visible: cap.changed && !cap.isoFoot
@@ -388,7 +391,7 @@ Column {
                 IrisText {
                     visible: cap.showTyping && ((cap.special !== null && String(cap.special?.text ?? "").length > 0) || cap.code === "SPCE" || cap.fn)
                     anchors.centerIn: parent
-                    width: Math.min(implicitWidth, parent.width - Math.round(12 * root.d))
+                    width: Math.min(implicitWidth, parent.width - Math.round(4 * root.d))
                     text: cap.code === "SPCE" ? root.inUse : cap.fn ? root.sayOf(cap.code) : String(cap.special?.text ?? "")
                     color: cap.holding ? cap.ink : IrisStyle.textSecondary
                     font.pixelSize: Math.round(board.unit * 0.22)
@@ -414,7 +417,7 @@ Column {
                     visible: !cap.showTyping && !cap.isoFoot && cap.markSign.length === 0
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: cap.bound ? Math.round(4 * root.d) : Math.round((parent.height - height) / 2)
-                    width: Math.min(implicitWidth, parent.width - Math.round(8 * root.d))
+                    width: Math.min(implicitWidth, parent.width - Math.round(4 * root.d))
                     elide: Text.ElideRight
                     text: cap.code === "SPCE" ? Translation.tr("Space") : root.sayOf(cap.code) || String(cap.special?.text ?? "")
                     color: cap.chosen || cap.pressedNow ? cap.ink : cap.bound ? IrisStyle.textSecondary : IrisStyle.textTertiary

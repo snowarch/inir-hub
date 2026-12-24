@@ -98,8 +98,29 @@ PanelWindow {
         y: parent.height - height
         opacity: Math.max(deck.warmth, deck.grow)
         gradient: Gradient {
-            GradientStop { position: 0; color: Qt.alpha(IrisTone.groundNow, 0) }
-            GradientStop { position: Math.min(1, ground.melt / Math.max(1, ground.height)); color: IrisTone.groundNow }
+            GradientStop { position: 0; color: Qt.alpha(IrisTone.ground, 0) }
+            GradientStop { position: Math.min(1, ground.melt / Math.max(1, ground.height)); color: IrisTone.ground }
+        }
+    }
+
+    // The page of controls stops over the keys, and what it stands on does not: the same ground, open on the same side,
+    // goes on down to the screen's foot under them.
+    Rectangle {
+        visible: inspector.shown
+        opacity: inspector.presence
+        x: inspector.body.x
+        y: inspector.body.height
+        width: inspector.body.width
+        height: root.height - y
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            // smoothstep over IrisMelt's open side.
+            GradientStop { position: 0; color: Qt.alpha(IrisTone.ground, 0) }
+            GradientStop { position: 0.044; color: Qt.alpha(IrisTone.ground, 0.104) }
+            GradientStop { position: 0.088; color: Qt.alpha(IrisTone.ground, 0.352) }
+            GradientStop { position: 0.132; color: Qt.alpha(IrisTone.ground, 0.648) }
+            GradientStop { position: 0.176; color: Qt.alpha(IrisTone.ground, 0.896) }
+            GradientStop { position: 0.22; color: IrisTone.ground }
         }
     }
 
@@ -128,5 +149,4 @@ PanelWindow {
     }
     // What is in the hand passes over everything.
     Item { id: hand; anchors.fill: parent; z: 10 }
-    PaletteFade {}
 }

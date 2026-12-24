@@ -63,5 +63,4 @@ FloatingWindow {
         anchors.fill: parent
         windowed: true
     }
-    PaletteFade {}
 }

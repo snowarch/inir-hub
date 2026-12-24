@@ -132,7 +132,7 @@ Item {
             anchors.fill: parent
             radius: root.plateRadius
             color: vpnRow.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet
-            Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
         }
         RowLayout {
             anchors.fill: parent
@@ -188,7 +188,7 @@ Item {
             anchors.fill: parent
             radius: IrisStyle.concentric(root.plateRadius, 4 * root.d, IrisStyle.radiusChip)
             color: fact.containsMouse ? IrisStyle.fillHover : ColorUtils.applyAlpha(IrisStyle.fillHover, 0)
-            Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
         }
         RowLayout {
             anchors.fill: parent
@@ -909,7 +909,7 @@ Item {
                             anchors.fill: parent
                             radius: root.plateRadius
                             color: device.containsMouse ? IrisStyle.fillHover : ColorUtils.applyAlpha(IrisStyle.fillHover, 0)
-                            Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                         }
                         RowLayout {
                             anchors.fill: parent
@@ -1157,7 +1157,7 @@ Item {
                         anchors.fill: parent
                         radius: root.plateRadius
                         color: showRow.containsMouse ? IrisStyle.fillHover : "transparent"
-                        Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                     }
                     RowLayout {
                         anchors.fill: parent

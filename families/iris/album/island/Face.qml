@@ -40,7 +40,9 @@ IslandFace {
         - Math.round(29 * root.d * (root.island?.breathing ?? 1))
 
     readonly property string temp: String(Weather.data?.temp ?? "")
-    readonly property bool hasWeather: Weather.enabled && root.temp.length > 0 && !root.temp.startsWith("--")
+    readonly property bool hasWeather: Weather.enabled && !(root.island?.weatherBeside ?? false) && root.temp.length > 0 && !root.temp.startsWith("--")
+    // Written as the bar's weather writes it.
+    readonly property string degrees: root.hasWeather ? Math.round(parseFloat(root.temp.replace(",", "."))) + "°" : root.temp
     readonly property var subject: {
         const it = root.island
         switch (root.mode) {
@@ -59,14 +61,17 @@ IslandFace {
             const picture = String(event.image ?? "")
             const alarm = event.failed || Qt.colorEqual(event.tint ?? "transparent", IrisStyle.danger) || Qt.colorEqual(event.tint ?? "transparent", IrisStyle.warning)
             return { key: "event:" + event.title + event.kind, art: picture, glyph: String(event.icon ?? "notifications"), live: true,
-                tint: alarm ? event.tint : "transparent", name: String(event.title ?? ""), detail: String(event.detail ?? ""), share: Number(event.value ?? -1) }
+                tint: alarm ? event.tint : "transparent", name: String(event.title ?? ""), share: Number(event.value ?? -1),
+                // A level is read in figures; an event coming or a job ending only fills.
+                detail: Number(event.value ?? -1) >= 0 && !["soon", "kept", "done"].includes(String(event.kind ?? ""))
+                    ? [String(event.detail ?? ""), Math.round(event.value * 100) + "%"].filter(part => part.length > 0).join(" · ") : String(event.detail ?? "") }
         }
         default: {
             const said = DateTime.clock.date.toLocaleDateString(Translation.locale, "dddd d")
             const day = said.charAt(0).toUpperCase() + said.slice(1)
-            return { key: "day", brief: root.hasWeather ? Math.round(parseFloat(root.temp.replace(",", "."))) + "°" : root.weekday, glyph: root.hasWeather ? Icons.getWeatherIcon(Weather.data?.wCode, Weather.isNightNow()) ?? "partly_cloudy_day" : "today",
-                name: root.clockStyle === "weather" ? root.temp : day,
-                detail: !root.hasWeather ? DateTime.clock.date.toLocaleDateString(Translation.locale, "MMMM") : root.clockStyle === "weather" ? day : Weather.withRain(root.temp, true), share: -1 }
+            return { key: "day", brief: root.hasWeather ? root.degrees : root.weekday, glyph: root.hasWeather ? Icons.getWeatherIcon(Weather.data?.wCode, Weather.isNightNow()) ?? "partly_cloudy_day" : "today",
+                name: root.clockStyle === "weather" ? root.degrees : day,
+                detail: !root.hasWeather ? DateTime.clock.date.toLocaleDateString(Translation.locale, "MMMM") : root.clockStyle === "weather" ? day : Weather.withRain(root.degrees, true), share: -1 }
         }
         }
     }
@@ -137,14 +142,16 @@ IslandFace {
         Track { id: b; current: strip.second }
     }
 
-    // How far a song, a timer or a job has gone: a hair along the foot, from corner to corner.
+    // How far a song, a timer or a job has gone: a hair along the foot, from corner to corner of the body, under the
+    // pieces it carries too.
     Rectangle {
         id: hair
         readonly property real share: Number(root.subject?.share ?? -1)
-        x: Math.round(root.h * 0.34)
+        readonly property real carried: root.island?.barPieceReserve ?? 0
+        x: Math.round(root.h * 0.34) - ((root.island?.piecesAtStart ?? false) ? hair.carried : 0)
         y: root.height - height
         height: Math.max(2, Math.round(2 * root.d))
-        width: root.width - 2 * x
+        width: root.width + hair.carried - 2 * Math.round(root.h * 0.34)
         radius: height / 2
         color: IrisStyle.fillHover
         Rectangle {
@@ -158,42 +165,16 @@ IslandFace {
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(200); easing.type: Easing.OutQuad } }
     }
 
-    // A level: its glyph, Music's line and the figure.
-    Item {
-        id: gauge
+    AlbumGauge {
         anchors.fill: parent
+        tail: root.tail
+        glyph: root.island?.feedbackIcon ?? "volume_up"
+        muted: root.island?.feedbackMuted ?? false
+        value: root.island?.feedbackValue ?? 0
+        figured: root.island?.levelFigure ?? true
         opacity: root.level ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: Easing.OutQuad } }
-        MaterialSymbol {
-            id: mark
-            x: root.tail
-            anchors.verticalCenter: parent.verticalCenter
-            text: root.island?.feedbackIcon ?? "volume_up"
-            fill: 1
-            iconSize: Math.round(20 * root.d)
-            color: root.island?.feedbackMuted ? IrisStyle.textTertiary : IrisStyle.text
-        }
-        AlbumLevel {
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.left: mark.right
-            anchors.leftMargin: Math.round(12 * root.d)
-            anchors.right: figure.left
-            anchors.rightMargin: Math.round(12 * root.d)
-            seekable: false
-            rest: Math.round(7 * root.d)
-            value: root.island?.feedbackMuted ? 0 : root.island?.feedbackValue ?? 0
-        }
-        AlbumWords {
-            id: figure
-            anchors.right: parent.right
-            anchors.rightMargin: root.tail
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.round(30 * root.d)
-            horizontalAlignment: Text.AlignRight
-            text: String(Math.round((root.island?.feedbackValue ?? 0) * 100))
-            font.features: ({ "tnum": 1 })
-        }
     }
 
     Row {

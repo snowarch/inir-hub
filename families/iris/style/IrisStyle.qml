@@ -347,9 +347,16 @@ QtObject {
     // Every colour role below comes from one solve (inir-accel's washi through IrisWashi): papers, ink, accent,
     // highlight, status, identity and widget data for each scheme, each held to its contrast on every ground of the
     // material in use. Surfaces consume these roles as they are; glass and Lume only decide how thick the paper is.
-    readonly property var washi: IrisWashi.palette(root.scheme)
-    readonly property var washiDark: IrisWashi.palette("dark")
-    readonly property var washiLight: IrisWashi.palette("light")
+    readonly property var washi: Recolour.shade(root.before.washi, IrisWashi.palette(root.scheme), Recolour.way)
+    readonly property var washiDark: Recolour.shade(root.before.dark, IrisWashi.palette("dark"), Recolour.way)
+    readonly property var washiLight: Recolour.shade(root.before.light, IrisWashi.palette("light"), Recolour.way)
+    // Where a turn of the shell's colours left from (Recolour).
+    property var before: ({ washi: null, dark: null, light: null })
+    readonly property Connections turns: Connections {
+        target: Recolour
+        enabled: root.worn
+        function onTurning(): void { root.before = { washi: root.washi, dark: root.washiDark, light: root.washiLight } }
+    }
     // The look (DESIGN.md "Layers", L4) is the dialect iRiS speaks: Apple (the accent marks what is chosen), Nothing
     // (ink body, one signal), Synth (keys and faders), Gel (glossy capsules). Every look takes its colour from L1 (accent,
     // highlight, signal), never from a literal of its own, so the person's colours reach every look. A colour theme the

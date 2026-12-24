@@ -316,7 +316,7 @@ Item {
                             anchors.rightMargin: -PrismTheme.dp(8)
                             radius: PrismTheme.dp(10)
                             color: changeArea.pressed ? PrismTheme.fillPress : change.pointed ? PrismTheme.fill : "transparent"
-                            Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
                         }
                         // No changed bar here: every line of this list is a change, a bar on each would say it twenty times.
                         PrismText {
@@ -448,7 +448,7 @@ Item {
                             anchors.rightMargin: -PrismTheme.dp(8)
                             radius: PrismTheme.dp(10)
                             color: pageArea.pressed ? PrismTheme.fillPress : pageArea.containsMouse ? PrismTheme.fill : "transparent"
-                            Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
                         }
                         IrisSquircle {
                             id: pageMark
@@ -526,7 +526,7 @@ Item {
                         anchors.rightMargin: -PrismTheme.dp(8)
                         radius: PrismTheme.dp(10)
                         color: foldArea.pressed ? PrismTheme.fillPress : foldArea.containsMouse ? PrismTheme.fill : "transparent"
-                        Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
                     }
                     PrismText {
                         anchors.left: parent.left
@@ -753,13 +753,13 @@ Item {
                         text: "tune"
                         iconSize: PrismTheme.dp(15)
                         color: arrange.containsMouse ? PrismTheme.ink : PrismTheme.accentInk
-                        Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
                     }
                     PrismText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: Translation.tr("Customize")
                         color: arrange.containsMouse ? PrismTheme.ink : PrismTheme.accentInk
-                        Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
                         font.pixelSize: PrismTheme.small
                         font.weight: Font.DemiBold
                     }

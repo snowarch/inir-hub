@@ -56,7 +56,7 @@ GridLayout {
         implicitHeight: grid.pillHeight
         radius: IrisStyle.capsule(height)
         color: pillTap.hovered ? IrisStyle.fillHover : IrisStyle.fill
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
         HoverHandler { id: pillTap; cursorShape: Qt.PointingHandCursor }
         TapHandler { onTapped: pill.tapped() }
         RowLayout {
@@ -267,7 +267,7 @@ GridLayout {
         implicitHeight: songColumn.implicitHeight + Math.round(24 * grid.d)
         radius: Math.round(22 * grid.d)
         color: songHover.hovered ? IrisStyle.fillHover : IrisStyle.fill
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
         HoverHandler { id: songHover }
         TapHandler { onTapped: grid.island.page = "media" }
         PlayerBase {

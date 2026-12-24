@@ -48,7 +48,7 @@ Item {
     function hugAlong(heart: real): real {
         const sides = [startGroup, endGroup].map(group => Math.max(zones.alongOf(group), zones.arranging ? zones.faceBox : 0))
         const middle = zones.alongOf(centerGroup) - zones.heartLength - zones.parting + heart
-        return 2 * zones.endInset + middle + sides.reduce((sum, side) => sum + (side > 1 ? side + 2 * zones.gap : 0), 0)
+        return middle + sides.reduce((sum, side) => sum + (side > 1 ? zones.endInset + side + 2 * zones.gap : zones.bareInset), 0)
     }
     // A menu bar names its app and numbers its workspaces the same way, without plates: its strip is too thin to hold them.
     property bool menuBar: false
@@ -89,6 +89,10 @@ Item {
     readonly property real faceBox: Math.min(zones.pieceSize, Math.round(32 * zones.d))
     readonly property real endInset: Math.round(10 * zones.d)
     readonly property real gap: Math.round(6 * zones.d)
+    // Where the centre starts at an end with nothing beside it: the Island's own seat keeps the air a zone's plate keeps.
+    readonly property real bareInset: zones.plates ? Math.round((zones.pieceSize - zones.plateAcross) / 2) : zones.endInset
+    // What the pointer reaches past a cell: half the step to the next, so there is no dead strip between two pieces.
+    readonly property real reachOut: zones.gap / 2
     readonly property real length: zones.vertical ? zones.height : zones.width
     // The tray remains one usable piece when its individual apps would squeeze the live heart.
     readonly property bool trayApps: String(Config.options?.iris?.tray?.face ?? "apps") === "apps"
@@ -417,7 +421,7 @@ Item {
                 : IrisStyle.fillQuietOf(zones.inkOn(plate.group.light)))
             : IrisStyle.fillQuiet
         Behavior on opacity { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
-        Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
         IrisText {
             anchors.centerIn: parent
             visible: plate.empty && plate.aimed
@@ -450,7 +454,7 @@ Item {
             : seat.hovered ? IrisStyle.fillHoverOf(seat.ink)
             : zones.tonal ? IrisPieces.barTone(seat.entry.modelData) : IrisStyle.fillQuiet
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
     }
     MouseArea {
         id: arrangeInput
@@ -588,8 +592,9 @@ Item {
         id: centerGroup
         kinds: zones.entries[1]
         readonly property real size: zones.alongOf(centerGroup)
-        readonly property real along: Math.round(Math.max(zones.startEnd + 2 * zones.gap,
-            Math.min(zones.endStart - 2 * zones.gap - size, (zones.length - size) / 2)))
+        readonly property real from: zones.alongOf(startGroup) > 1 ? zones.startEnd + 2 * zones.gap : zones.bareInset
+        readonly property real to: zones.alongOf(endGroup) > 1 ? zones.endStart - 2 * zones.gap : zones.length - zones.bareInset
+        readonly property real along: Math.round(Math.max(centerGroup.from, Math.min(centerGroup.to - size, (zones.length - size) / 2)))
         x: zones.vertical ? Math.round((zones.width - width) / 2) : centerGroup.along
         y: zones.vertical ? centerGroup.along : Math.round(zones.laneTop + (zones.lane - height) / 2 + zones.liftY)
     }
@@ -658,18 +663,23 @@ Item {
         }
     }
 
+    // The plate a piece lights under the pointer, the same for every piece: its whole cell along the bar, its zone's seat
+    // across it, so it never meets the zone's edge.
     component Platter: Rectangle {
+        id: platter
         property bool lit: false
+        property bool down: false
         anchors.fill: parent
         anchors.topMargin: zones.vertical ? 0 : zones.seatInset
         anchors.bottomMargin: zones.vertical ? 0 : zones.seatInset
         anchors.leftMargin: zones.vertical ? zones.seatInset : 0
         anchors.rightMargin: zones.vertical ? zones.seatInset : 0
-        radius: Math.min(width, height) / 2
+        radius: zones.seatRadius(width, height, false)
         property bool light: false
-        color: IrisStyle.fillHoverOf(zones.inkOn(light))
-        opacity: lit ? 1 : 0
+        color: platter.down ? IrisStyle.fillActiveOf(zones.inkOn(platter.light)) : IrisStyle.fillHoverOf(zones.inkOn(platter.light))
+        opacity: platter.lit || platter.down ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
     }
 
     // Air between what the bar carries and the pieces it took in: grouped by space, never by a box.
@@ -708,18 +718,30 @@ Item {
 
     Component {
         id: panelEntry
-        IrisIconButton {
+        Item {
+            id: panel
             property string kind: ""
             property bool light: false
-            foreground: zones.inkOn(light)
-            tooltip: Accessible.name
-            materialIcon: IrisPieces.listGlyph(kind)
+            readonly property bool open: panel.kind === "leftPanel"
+                ? GlobalStates.sidebarLeftOpen && GlobalStates.sidebarLeftPresentationOutput === zones.screenName
+                : GlobalStates.sidebarRightOpen && GlobalStates.sidebarRightPresentationOutput === zones.screenName
             implicitWidth: zones.pieceSize
             implicitHeight: zones.pieceSize
-            Accessible.name: Translation.tr(IrisPieces.barLabel(kind))
-            onClicked: {
-                if (kind === "leftPanel") GlobalStates.toggleSidebarLeft(zones.screenName)
-                else GlobalStates.toggleSidebarRight(zones.screenName)
+            Platter { lit: panelButton.buttonHovered; down: panelButton.down || panel.open; light: panel.light }
+            IrisIconButton {
+                id: panelButton
+                anchors.fill: parent
+                foreground: zones.inkOn(panel.light)
+                tooltip: Accessible.name
+                materialIcon: IrisPieces.listGlyph(panel.kind)
+                colBackgroundHover: "transparent"
+                colRipple: "transparent"
+                pressScaleEnabled: false
+                Accessible.name: Translation.tr(IrisPieces.barLabel(panel.kind))
+                onClicked: {
+                    if (panel.kind === "leftPanel") GlobalStates.toggleSidebarLeft(zones.screenName)
+                    else GlobalStates.toggleSidebarRight(zones.screenName)
+                }
             }
         }
     }
@@ -752,48 +774,65 @@ Item {
 
     Component {
         id: appsEntry
-        Flickable {
+        Item {
             id: apps
             property string kind: ""
-            readonly property real limit: zones.length / 4
-            implicitWidth: zones.vertical ? zones.pieceSize : Math.min(limit, buttons.implicitWidth)
-            implicitHeight: zones.vertical ? Math.min(limit, buttons.implicitHeight) : zones.pieceSize
-            contentWidth: buttons.implicitWidth
-            contentHeight: buttons.implicitHeight
-            clip: true
+            property bool light: false
+            // Whole cells only: an app is on the bar or a turn of the wheel away, never cut in half.
+            readonly property real pitch: zones.pieceSize + zones.gap
+            readonly property int shown: Math.min(appRows.count, Math.max(1, Math.floor((zones.reach / 4 + zones.gap) / apps.pitch)))
+            readonly property real run: apps.shown > 0 ? apps.shown * apps.pitch - zones.gap : 0
+            property int first: 0
+            readonly property int from: Math.max(0, Math.min(apps.first, appRows.count - apps.shown))
+            property real scrolled: apps.from * apps.pitch
+            Behavior on scrolled { NumberAnimation { duration: IrisStyle.moveDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.moveCurve } }
+            implicitWidth: apps.shown === 0 ? 0 : zones.vertical ? zones.pieceSize : apps.run
+            implicitHeight: apps.shown === 0 ? 0 : zones.vertical ? apps.run : zones.pieceSize
+            clip: appRows.count > apps.shown
+            WheelHandler {
+                enabled: appRows.count > apps.shown
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                property real turned: 0
+                onWheel: event => {
+                    turned += event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x !== 0 ? event.angleDelta.x : event.pixelDelta.y * 4
+                    const steps = Math.trunc(turned / 120)
+                    if (steps === 0) return
+                    turned -= steps * 120
+                    apps.first = Math.max(0, Math.min(appRows.count - apps.shown, apps.from - steps))
+                }
+            }
             readonly property string sortingConsumer: "irisBarApps:" + zones.screenName
             Component.onCompleted: CompositorService.setSortingConsumer(sortingConsumer, true)
             Component.onDestruction: CompositorService.setSortingConsumer(sortingConsumer, false)
             Grid {
                 id: buttons
+                x: zones.vertical ? 0 : -Math.round(apps.scrolled)
+                y: zones.vertical ? -Math.round(apps.scrolled) : 0
                 rows: zones.vertical ? Math.max(1, appRows.count) : 1
                 flow: Grid.TopToBottom
+                spacing: zones.gap
                 Repeater {
                     id: appRows
                     model: IrisDockOrder.entries.filter(app => app.appId !== "SEPARATOR")
-                    MouseArea {
+                    Item {
                         id: button
                         required property var modelData
                         width: zones.pieceSize
                         height: width
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
                         Accessible.role: Accessible.Button
-                        Accessible.name: modelData.appId
-                        onClicked: IrisDockOrder.activate(modelData)
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: IrisStyle.capsule(height)
-                            color: button.containsMouse ? IrisStyle.fillHover : "transparent"
-                        }
+                        Accessible.name: AppSearch.appName(button.modelData.appId)
+                        Platter { lit: appHover.hovered; down: appTap.pressed; light: apps.light }
                         SmartAppIcon {
                             anchors.centerIn: parent
                             icon: IrisPieces.appIcon(button.modelData.appId)
                             fallback: "application-x-executable"
-                            iconSize: Math.round(zones.faceBox * 0.72)
+                            // Clear of the plate it lights, above and below.
+                            iconSize: 2 * Math.round(Math.min(10 * zones.d, zones.seatAcross / 2 - zones.platePad))
                             width: iconSize
                             height: iconSize
                         }
+                        HoverHandler { id: appHover; margin: zones.reachOut; enabled: !zones.arranging; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { id: appTap; margin: zones.reachOut; onTapped: IrisDockOrder.activate(button.modelData) }
                     }
                 }
             }
@@ -818,8 +857,8 @@ Item {
                 plated: true
                 lane: !zones.vertical
                 contentInset: Math.round((zones.pieceSize - zones.faceBox) / 2)
-                plateInset: zones.seats && zones.vertical ? 0 : zones.seatInset
-                plateSide: zones.seats && !zones.vertical ? 0 : zones.seatInset
+                plateInset: zones.vertical ? 0 : zones.seatInset
+                plateSide: zones.vertical ? zones.seatInset : 0
                 lightBackdrop: piece.light
                 darkBackdrop: zones.clear && !piece.light
                 backdrop: piece.backdrop
@@ -827,9 +866,10 @@ Item {
                 hovered: pieceHover.hovered
                 pressed: pieceTap.pressed
             }
-            HoverHandler { id: pieceHover; enabled: !zones.arranging; cursorShape: Qt.PointingHandCursor }
+            HoverHandler { id: pieceHover; margin: zones.reachOut; enabled: !zones.arranging; cursorShape: Qt.PointingHandCursor }
             TapHandler {
                 id: pieceTap
+                margin: zones.reachOut
                 onTapped: {
                     if (IrisState.edit) {
                         IrisState.editSelection = ""
@@ -865,6 +905,10 @@ Item {
             IrisTrayStrip {
                 id: strip
                 cellSize: zones.pieceSize
+                spacing: zones.gap
+                contentInset: Math.round((zones.pieceSize - zones.faceBox) / 2)
+                plateInset: zones.vertical ? 0 : zones.seatInset
+                plateSide: zones.vertical ? zones.seatInset : 0
                 vertical: zones.vertical
                 screenName: zones.screenName
                 menuToward: zones.island.trayMenuToward
@@ -897,7 +941,8 @@ Item {
             }
             readonly property real slot: Math.round((zones.named ? 24 : 14) * zones.d)
             readonly property real dot: Math.max(4, Math.round(6 * zones.d))
-            readonly property real pad: Math.round(6 * zones.d)
+            // A numbered slot is a plate itself: at the end of a zone it keeps the air the other plates keep.
+            readonly property real pad: zones.named ? 0 : Math.round(6 * zones.d)
             implicitWidth: strip.list.length === 0 ? 0 : zones.vertical ? zones.pieceSize : dots.implicitWidth + 2 * strip.pad
             implicitHeight: strip.list.length === 0 ? 0 : zones.vertical ? dots.implicitHeight + 2 * strip.pad : zones.pieceSize
             function step(by: int): void {
@@ -941,9 +986,8 @@ Item {
                         Rectangle {
                             anchors.centerIn: parent
                             readonly property real along: space.modelData.active ? space.extent - strip.slot + strip.dot : strip.dot
-                            readonly property real chip: Math.round(22 * zones.d)
                             width: zones.named ? space.extent - Math.round(2 * zones.d) : zones.vertical ? strip.dot : along
-                            height: zones.named ? Math.min(chip, zones.lane - Math.round(6 * zones.d)) : zones.vertical ? along : strip.dot
+                            height: zones.named ? Math.min(Math.round(26 * zones.d), zones.seatAcross) : zones.vertical ? along : strip.dot
                             radius: height / 2
                             color: zones.named ? (space.modelData.active ? (zones.tonal ? IrisStyle.accent : zones.clear ? IrisStyle.fillActiveOf(strip.ink) : IrisStyle.tintFill(IrisStyle.accent)) : spaceHover.hovered ? IrisStyle.fillHoverOf(strip.ink) : "transparent")
                                 : space.modelData.active ? IrisStyle.markOn(IrisStyle.accent, strip.backdrop, strip.light, 3)
@@ -951,7 +995,7 @@ Item {
                                 : spaceHover.hovered ? strip.ink
                                 : space.modelData.used ? zones.inkMutedOn(strip.light)
                                 : zones.inkFaintOn(strip.light)
-                            Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
                         }
                         IrisText {
                             visible: zones.named
@@ -963,7 +1007,7 @@ Item {
                             color: space.modelData.active ? (zones.tonal ? IrisStyle.inkOnAccent : zones.clear ? strip.ink : IrisStyle.markOn(IrisStyle.accent, strip.backdrop, strip.light, 4.5))
                                 : space.modelData.urgent ? IrisStyle.secondaryAccent
                                 : space.modelData.used || spaceHover.hovered ? strip.ink : zones.inkFaintOn(strip.light)
-                            Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
                         }
                         HoverHandler { id: spaceHover; enabled: !zones.arranging; cursorShape: Qt.PointingHandCursor }
                         TapHandler {
@@ -1046,7 +1090,7 @@ Item {
             readonly property real pad: Math.round(10 * zones.d)
             implicitWidth: zones.vertical ? zones.pieceSize : row.implicitWidth + 2 * time.pad
             implicitHeight: zones.vertical ? column.implicitHeight + 2 * time.pad : zones.pieceSize
-            Platter { lit: timeHover.hovered; light: time.light }
+            Platter { lit: timeHover.hovered; down: timeTap.pressed; light: time.light }
             Row {
                 id: row
                 visible: !zones.vertical
@@ -1074,8 +1118,8 @@ Item {
                 accent: zones.clockAccent
                 showDay: zones.clockStyle === "dateTime"
             }
-            HoverHandler { id: timeHover; enabled: !zones.arranging; cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: zones.island.openPage("desktop", true, time) }
+            HoverHandler { id: timeHover; margin: zones.reachOut; enabled: !zones.arranging; cursorShape: Qt.PointingHandCursor }
+            TapHandler { id: timeTap; margin: zones.reachOut; onTapped: zones.island.openPage("desktop", true, time) }
             Accessible.role: Accessible.Button
             Accessible.name: DateTime.timeDisplay
         }

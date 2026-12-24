@@ -115,7 +115,7 @@ Item {
             scale: rowWrap.dragged ? 1.025 : 1
 
             Behavior on color {
-                enabled: Appearance.animationsEnabled
+                enabled: Appearance.colourFades
                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
             }
             Behavior on opacity {

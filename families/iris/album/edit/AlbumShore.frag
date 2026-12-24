@@ -14,7 +14,8 @@ layout(std140, binding = 0) uniform buf {
 
 void main() {
     float t = across > 0.5 ? qt_TexCoord0.x : qt_TexCoord0.y;
-    float a = smoothstep(0.0, 1.0, far > 0.5 ? t : 1.0 - t);
+    // Closed before its end, so a line cut by the end is already gone.
+    float a = smoothstep(0.0, 0.84, far > 0.5 ? t : 1.0 - t);
     if (side > 0.0) a *= smoothstep(0.0, side, qt_TexCoord0.x);
     fragColor = vec4(ground.rgb * a, a) * qt_Opacity;
 }

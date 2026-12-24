@@ -119,7 +119,7 @@ IslandFace {
                 // A white face on a light Island keeps its rim.
                 border.width: IrisStyle.light && city.daylight ? 1 : 0
                 border.color: IrisStyle.hairlineStrong
-                Behavior on color { enabled: IrisStyle.motionEnabled; ColorAnimation { duration: IrisStyle.duration(600) } }
+                Behavior on color { enabled: !Recolour.moving && (IrisStyle.motionEnabled); ColorAnimation { duration: IrisStyle.duration(600) } }
             }
             Rectangle {
                 x: dial.c - width / 2

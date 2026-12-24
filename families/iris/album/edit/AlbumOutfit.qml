@@ -197,7 +197,7 @@ Item {
             anchors.fill: parent
             radius: width / 2
             color: key.danger && area.containsMouse ? IrisStyle.danger : area.containsMouse ? IrisTone.hover : IrisTone.glass
-            Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
             MaterialSymbol {
                 anchors.centerIn: parent
                 text: key.glyph

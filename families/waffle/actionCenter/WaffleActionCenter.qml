@@ -81,6 +81,5 @@ Scope {
                 root.panelMapped = false
             }
         }
-        PaletteFade {}
     }
 }

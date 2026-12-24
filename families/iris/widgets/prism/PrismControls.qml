@@ -79,7 +79,7 @@ PrismFolder {
             radius: width / 2
             color: key.modelData.lit ? root.shelf : keyHover.hovered ? root.fillHover : root.fill
             scale: keyTap.pressed ? 0.93 : 1
-            Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
             Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
             MaterialSymbol {
                 anchors.centerIn: parent

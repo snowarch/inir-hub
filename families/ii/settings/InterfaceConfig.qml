@@ -1010,7 +1010,7 @@ ContentPage {
                                 radius: Appearance.rounding.small
                                 color: itemHover.containsMouse ? Appearance.colors.colLayer2Hover : "transparent"
                                 Behavior on color {
-                                    enabled: Appearance.animationsEnabled
+                                    enabled: Appearance.colourFades
                                     animation: ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                                 }
                             }
@@ -1358,7 +1358,7 @@ ContentPage {
                                     leftPadding: 8
                                     verticalAlignment: Text.AlignVCenter
                                     Behavior on color {
-                                        enabled: Appearance.animationsEnabled
+                                        enabled: Appearance.colourFades
                                         ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                                     }
                                 }
@@ -1714,7 +1714,7 @@ ContentPage {
                                         iconSize: 16
                                         color: tzDelegate.isCurrent && Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colSubtext
                                         Behavior on color {
-                                            enabled: Appearance.animationsEnabled
+                                            enabled: Appearance.colourFades
                                             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                                         }
                                     }
@@ -1726,7 +1726,7 @@ ContentPage {
                                             font.pixelSize: Appearance.font.pixelSize.small
                                             color: tzDelegate.isCurrent && Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnLayer1
                                             Behavior on color {
-                                                enabled: Appearance.animationsEnabled
+                                                enabled: Appearance.colourFades
                                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                                             }
                                         }
@@ -1735,7 +1735,7 @@ ContentPage {
                                             font.pixelSize: Appearance.font.pixelSize.smallest
                                             color: tzDelegate.isCurrent && Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colSubtext
                                             Behavior on color {
-                                                enabled: Appearance.animationsEnabled
+                                                enabled: Appearance.colourFades
                                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                                             }
                                         }
@@ -1746,7 +1746,7 @@ ContentPage {
                                         font.family: Appearance.font.family.monospace
                                         color: tzDelegate.isCurrent && Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colSubtext
                                         Behavior on color {
-                                            enabled: Appearance.animationsEnabled
+                                            enabled: Appearance.colourFades
                                             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                                         }
                                     }
@@ -1794,7 +1794,7 @@ ContentPage {
                                 : (Appearance.inirEverywhere ? Appearance.inir.colLayer2 : Appearance.colors.colLayer2)
 
                             Behavior on color {
-                                enabled: Appearance.animationsEnabled
+                                enabled: Appearance.colourFades
                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                             }
 
@@ -1971,7 +1971,7 @@ ContentPage {
                                         iconSize: 16
                                         color: Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimaryContainer
                                         Behavior on color {
-                                            enabled: Appearance.animationsEnabled
+                                            enabled: Appearance.colourFades
                                             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                                         }
                                     }
@@ -1981,7 +1981,7 @@ ContentPage {
                                         font.weight: Font.Medium
                                         color: Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimaryContainer
                                         Behavior on color {
-                                            enabled: Appearance.animationsEnabled
+                                            enabled: Appearance.colourFades
                                             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                                         }
                                     }

@@ -191,7 +191,7 @@ ColumnLayout {
             radius: IrisStyle.radiusTile
             color: piece.containsMouse && piece.editable ? IrisStyle.fillHover : "transparent"
             Behavior on color {
-                enabled: IrisStyle.motionEnabled
+                enabled: !Recolour.moving && (IrisStyle.motionEnabled)
                 ColorAnimation { duration: IrisStyle.duration(110) }
             }
         }

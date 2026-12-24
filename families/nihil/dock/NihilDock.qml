@@ -253,7 +253,6 @@ Item {
                         : Qt.point(frame.width - dock.depth - NihilStyle.s(236), dock.menuAlong - NihilStyle.s(20))
                 }
             }
-            PaletteFade {}
         }
     }
 }

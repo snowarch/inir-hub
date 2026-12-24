@@ -51,7 +51,7 @@ Item {
                 font.weight: Font.Bold
                 color: index === root.currentLine ? Appearance.colors.colPrimary : Appearance.colors.colSecondary
                 opacity: index === root.currentLine ? 1.0 : 0.5
-                Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.calcEffectiveDuration(Appearance.animation.elementMoveFast.duration) } }
+                Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.calcEffectiveDuration(Appearance.animation.elementMoveFast.duration) } }
                 Behavior on opacity { enabled: Appearance.animationsEnabled; NumberAnimation { duration: Appearance.calcEffectiveDuration(Appearance.animation.elementMoveFast.duration) } }
             }
             MouseArea {

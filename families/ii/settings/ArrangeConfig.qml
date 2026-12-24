@@ -149,7 +149,7 @@ ContentPage {
         opacity: root.pageDragging && !rowRoot.beingDragged ? 0.72 : 1
 
         Behavior on color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
         }
         Behavior on scale {
@@ -293,7 +293,7 @@ ContentPage {
                 NumberAnimation { duration: 100 }
             }
             Behavior on color {
-                enabled: Appearance.animationsEnabled
+                enabled: Appearance.colourFades
                 ColorAnimation { duration: 100 }
             }
         }
@@ -321,7 +321,7 @@ ContentPage {
         opacity: root.groupDragging && !cardRoot.beingDragged ? 0.72 : 1
 
         Behavior on color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
         }
         Behavior on scale {
@@ -664,7 +664,7 @@ ContentPage {
             border.color: hiddenDrop.containsDrag ? Appearance.colors.colPrimary : Appearance.colors.colOutlineVariant
 
             Behavior on color {
-                enabled: Appearance.animationsEnabled
+                enabled: Appearance.colourFades
                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
             }
 

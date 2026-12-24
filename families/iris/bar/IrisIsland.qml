@@ -29,6 +29,7 @@ import qs.modules.iris.edit
 import qs.modules.iris.stage
 import qs.modules.iris.state
 import qs.modules.iris.settings
+import qs.modules.iris.album.kit
 
 Item {
     id: root
@@ -867,7 +868,7 @@ Item {
     readonly property bool visualExpanded: root.expanded && details.status === Loader.Ready
     readonly property real bubble: root.compactHeight
     readonly property real satelliteGap: Math.round(Math.max(0, Math.min(24, Number(Config.options?.iris?.bar?.satelliteGap ?? 6))) * root.d)
-    readonly property real satelliteOffset: root.satelliteGap + Math.round(IrisStyle.fuseEdge / 4 * root.notchness)
+    readonly property real satelliteOffset: root.satelliteGap + Math.round(IrisStyle.fuseEdge * 0.36 * root.notchness)
     readonly property real fillet: Math.round(chassis.radius * 0.62 * root.notchness)
     readonly property real expandedRoom: root.vertical ? root.availableAcross : root.availableWidth - 2 * (root.bubble + root.satelliteGap)
     // Dashboard is a workspace, not a collection of independent popovers. Its canvas
@@ -880,7 +881,7 @@ Item {
         const clear = edge => Math.max(IrisFrame.safeInset(edge, name),
             IrisFrame.band + IrisFrame.emptyDepth(edge) + IrisFrame.musicReach(edge)) + gap
         if (root.vertical) return screenH - clear("top") - clear("bottom")
-        const start = !extension.anchoredShape ? 0 : root.zoned && !root.fromHeart ? root.stripHeight + root.floatGap
+        const start = !extension.anchoredShape ? 0 : root.zoned && !root.fromHeart ? root.laneDepth + root.floatGap
             : root.grownPage ? 0 : chassis.restHeight + root.seam
         return screenH - IrisFrame.band - IrisFrame.islandMargin - start - clear(root.bottomEdge ? "top" : "bottom")
     }
@@ -961,7 +962,7 @@ Item {
     // Corner: Left or Right across an edge, docked in that corner and filleted into both walls when welded. Its
     // bubbles rest on the inner side; the room the item keeps on the wall side is handed back (IrisBar places it).
     readonly property string cornerSide: !root.vertical && (root.layout === "left" || root.layout === "right") ? root.layout : ""
-    readonly property real wallSlack: root.cornerSide.length > 0 ? Math.max(root.sideReserve, root.fillet) * Math.min(1, root.notchness) : 0
+    readonly property real wallSlack: root.cornerSide.length > 0 ? Math.max(root.sideReserve, root.fillet) : 0
     // A clear menu bar leaves its items on the wallpaper (macOS): the notch is the only body on the edge.
     readonly property bool clearStrip: root.menubar && String(root.options?.strip ?? "clear") === "clear"
     readonly property bool fromHeart: root.zoned && root.heartShown && root.extensionRole === "page"
@@ -976,6 +977,8 @@ Item {
     readonly property real bandLift: root.zoned && !root.vertical && IrisFrame.framed
         ? IrisFrame.band * Math.min(1, Math.max(0, root.notchness)) / 2 : 0
     readonly property real stripHeight: root.menubar ? Math.max(Math.round(24 * root.d), Math.round(root.compactHeight * 0.72)) : root.compactHeight
+    // How deep the row of the bar's items is: a clear menu bar's share the Island's line, deeper than its strip.
+    readonly property real laneDepth: root.clearStrip ? root.compactHeight : root.stripHeight
     readonly property real notchX: chassis.x + barZones.heartAlong
     readonly property rect notchArea: root.menubar && root.heartShown
         ? Qt.rect(root.notchX, root.bottomEdge ? root.height - root.compactHeight : 0, root.heartLength, root.compactHeight)
@@ -1040,6 +1043,8 @@ Item {
         if (root.zoned && style === "weather" && barZones.itemFor("weather")) return "time"
         return style === "weather" && !(Weather.enabled && !String(Weather.data?.temp ?? "--").startsWith("--")) ? "time" : style
     }
+    // The bar carries the weather as a piece: the Island's face says the day alone.
+    readonly property bool weatherBeside: root.zoned && barZones.itemFor("weather") !== null
     readonly property string trailing: String(IrisStyle.structuralValue("bar.trailing", "controls"))
     readonly property string trailingKind: root.trailing === "notifications" && (Notifications.list?.length ?? 0) === 0 ? "none" : root.trailing
     readonly property bool leftSatelliteShown: root.leftSatelliteRest && !root.inlineExpanded
@@ -1086,6 +1091,8 @@ Item {
     }
     readonly property real barPieceSize: Math.round(root.compactHeight - 10 * root.d)
     readonly property real barPieceGap: Math.round(6 * root.d)
+    // The last piece's plate stands as far from the Island's end as from its sides, concentric with its curve.
+    readonly property real barPieceEnd: Math.round((root.compactHeight - root.barPieceSize) / 2)
     readonly property bool piecesAtStart: String(root.options?.piecesSide ?? "end") === "start"
     readonly property real trayStripGap: Math.round(4 * root.d)
     function barPieceAlong(kind: string): real {
@@ -1095,7 +1102,7 @@ Item {
     }
     readonly property real barPieceReserve: root.zoned || root.barPieces.length === 0 ? 0
         : root.barPieces.reduce((sum, kind) => sum + root.barPieceAlong(kind), 0)
-            + (root.barPieces.length - 1) * root.barPieceGap + Math.round(13 * root.d)
+            + (root.barPieces.length - 1) * root.barPieceGap + root.barPieceEnd + Math.round(root.d)
 
     readonly property real sideReserveTarget: root.auxiliaryShown
         ? root.auxiliarySlot * (root.bubble + root.satelliteOffset)
@@ -1142,7 +1149,8 @@ Item {
         return chassis.x + chassis.width / 2
     }
     function extensionX(width: real): real {
-        const inset = chassis.radius + root.joinFillet
+        // Hung beside the bar on its own it lines up with the bar's ends; welded to it, it keeps clear of its corners.
+        const inset = root.zoned && !root.fromHeart ? 0 : chassis.radius + root.joinFillet
         const min = chassis.x + inset
         const max = chassis.x + chassis.width - inset - width
         if (max < min) return Math.round(root.originCenterX - width / 2)
@@ -2293,17 +2301,24 @@ Item {
             // 95 ms frame near the end of every close.
             visible: opacity > 0 || root.expanded || chassis.presentation > 0.002
 
-            // The Island's own seat on a shelf, as deep as the plates beside it: the body a face draws in.
+            // The Island's own seat on a shelf, as deep as the plates beside it: the body a face draws in. In every bar it
+            // lights under the pointer as the pieces beside it do.
             IrisPlate {
                 id: heartSeat
-                opacity: root.seated && barZones.plating !== "none" && root.heartShown && root.heartLength > 1 ? root.heartUncovered : 0
+                readonly property bool rests: root.seated && barZones.plating !== "none"
+                readonly property bool pointed: heartHover.hovered || compactPress.pressed
+                // Where the Island is a body of its own the plate stands inside it, clear of its rim.
+                readonly property real inset: heartSeat.rests ? 0 : Math.round(4 * root.d)
+                opacity: root.zoned && (heartSeat.rests || heartSeat.pointed) && root.heartShown && root.heartLength > 1 ? root.heartUncovered : 0
                 visible: opacity > 0
-                x: root.vertical ? Math.round((parent.width - width) / 2) : Math.round(barZones.heartAlong)
-                y: root.vertical ? Math.round(barZones.heartAlong) : Math.round((parent.height - height) / 2) + designFace.bandShift
-                width: root.vertical ? root.faceDepth : Math.round(root.heartLength)
-                height: root.vertical ? Math.round(root.heartLength) : root.faceDepth
+                Behavior on opacity { enabled: !heartSeat.rests; NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                x: root.vertical ? Math.round((parent.width - width) / 2) : Math.round(barZones.heartAlong) + heartSeat.inset
+                y: root.vertical ? Math.round(barZones.heartAlong) + heartSeat.inset : Math.round((parent.height - height) / 2) + designFace.bandShift
+                width: (root.vertical ? root.faceDepth : Math.round(root.heartLength)) - 2 * heartSeat.inset
+                height: (root.vertical ? Math.round(root.heartLength) : root.faceDepth) - 2 * heartSeat.inset
                 radius: IrisStyle.capsule(Math.min(width, height))
-                color: IrisStyle.fillQuiet
+                color: compactPress.pressed ? IrisStyle.fillActive : heartSeat.pointed ? IrisStyle.fillHover : heartSeat.rests ? IrisStyle.fillQuiet : IrisStyle.fillHover
+                Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
             }
 
             component CompactRow: RowLayout {
@@ -3077,9 +3092,9 @@ Item {
                 z: 1
                 columns: root.vertical ? 1 : Math.max(1, root.barPieces.length)
                 x: root.vertical ? Math.round((parent.width - width) / 2)
-                    : root.piecesAtStart ? Math.round(12 * root.d) : parent.width - width - Math.round(12 * root.d)
+                    : root.piecesAtStart ? root.barPieceEnd : parent.width - width - root.barPieceEnd
                 y: !root.vertical ? Math.round((parent.height - height) / 2)
-                    : root.piecesAtStart ? Math.round(12 * root.d) : parent.height - height - Math.round(12 * root.d)
+                    : root.piecesAtStart ? root.barPieceEnd : parent.height - height - root.barPieceEnd
                 spacing: root.barPieceGap
                 // The pieces step aside while a large notice holds the body.
                 opacity: 1 - IrisStyle.contentAt(root.noticeOpen)
@@ -3229,6 +3244,7 @@ Item {
                 Accessible.description: compactPress.timerFace
                     ? (root.timerPaused ? Translation.tr("Paused") + " · " + root.timerLabel : root.timerLabel) : ""
                 pressAndHoldInterval: 380
+                HoverHandler { id: heartHover; enabled: compactPress.enabled && root.zoned && !IrisState.edit }
                 readonly property string holdPage: root.appleActivities && !root.vertical && !root.expanded && !IrisState.edit
                     && root.activities.includes(root.compactMode) ? root.pageFor(root.compactMode) : ""
                 function openAt(nextPage: string, mouse): void {
@@ -3343,7 +3359,7 @@ Item {
         id: extension
         readonly property bool carded: root.extensionRole === "event" && root.noticeSized
         readonly property real targetWidth: root.extensionRole === "page" ? root.expandedWidth
-            : extension.carded ? root.noticeWidth : Math.round(320 * root.d)
+            : extension.carded ? root.noticeWidth : root.extensionRole === "event" ? hungNotice.cardWidth : Math.round(320 * root.d)
         readonly property real targetHeight: root.extensionRole === "page"
             ? (details.item?.implicitHeight ?? 0) + root.padding * 2
             : extension.carded ? root.noticeHeight : root.compactHeight
@@ -3367,7 +3383,7 @@ Item {
             : root.vertical ? root.extensionY(root.originWidth) + (root.extensionY(extension.targetHeight)
                 - root.extensionY(root.originWidth)) * extension.presentation
             : root.zoned && !root.vertical && !root.fromHeart
-                ? (root.bottomEdge ? root.height - root.stripHeight - root.floatGap - extension.reach : root.stripHeight + root.floatGap)
+                ? (root.bottomEdge ? root.height - root.laneDepth - root.floatGap - extension.reach : root.laneDepth + root.floatGap)
             : root.grownPage ? (root.bottomEdge ? root.height - extension.reach : -root.grownInset)
             : root.bottomEdge ? root.height - chassis.bodyHeight - root.seam - extension.reach : chassis.bodyHeight + root.seam
         width: root.detachedFeedback ? Math.round(Math.min(extension.targetWidth, root.compactHeight + (extension.targetWidth - root.compactHeight) * extension.presentation))
@@ -3858,6 +3874,7 @@ Item {
             Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
 
             LevelFace {
+                visible: !levelGauge.visible
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 glyph: root.feedbackIcon
@@ -3868,8 +3885,20 @@ Item {
                 barFill: IrisStyle.text
             }
         }
+        // Under Album a bar says a level as the Island's own face does.
+        AlbumGauge {
+            id: levelGauge
+            anchors.fill: parent
+            visible: IrisDesign.wears("island") && opacity > 0
+            opacity: hudRow.opacity
+            glyph: root.feedbackIcon
+            value: root.feedbackValue
+            muted: root.feedbackMuted
+            figured: root.levelFigure
+        }
         // A notice hung under the strip: the card when Large, else the line.
         IslandNoticeCard {
+            id: hungNotice
             anchors.fill: parent
             event: root.event
             reveal: extension.anchoredShape && root.extensionRole === "event" ? extension.presentation : 0

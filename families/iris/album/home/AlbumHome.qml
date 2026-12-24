@@ -318,5 +318,4 @@ PanelWindow {
             Key { glyph: "close"; label: Translation.tr("Close"); onClicked: root.close() }
         }
     }
-    PaletteFade {}
 }

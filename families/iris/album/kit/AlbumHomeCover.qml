@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 import QtQuick.Effects
 import Quickshell.Widgets
 import qs.modules.iris.style
@@ -38,7 +39,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             color: IrisTone.light ? Qt.alpha("white", root.lit ? 0.42 : 0.54) : Qt.alpha("black", root.lit ? 0.26 : 0.42) // iris-literal: a veil the glyph reads on
-            Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
         }
     }
 }

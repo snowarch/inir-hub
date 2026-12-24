@@ -29,6 +29,7 @@ Rectangle {
                 required property int index
                 entry: modelData
                 tinted: root.tinted
+                flush: !root.boxed
                 last: index === root.links.length - 1
             }
         }
