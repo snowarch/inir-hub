@@ -68,7 +68,7 @@ Item {
             radius: IrisStyle.capsule(height)
             color: row.chosen ? IrisStyle.tintFill(IrisStyle.accent) : row.pressed ? IrisStyle.fillActive
                 : row.containsMouse ? IrisStyle.fillHover : ColorUtils.applyAlpha(IrisStyle.fillHover, 0)
-            Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
         }
         MaterialSymbol {
             id: rowGlyph

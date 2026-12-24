@@ -81,7 +81,7 @@ Column {
                     // A place not there yet is the desk a step lighter, opaque so a deck never shows through itself.
                     color: mini.there ? "#0b0b0c" // iris-literal: the bezel's hardware black
                         : Qt.tint(IrisStyle.surfaceHighOpaque, Qt.rgba(IrisStyle.text.r, IrisStyle.text.g, IrisStyle.text.b, mini.lit ? 0.3 : mini.next ? 0.2 : 0.07 + 0.02 * (root.shown - mini.index)))
-                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
 
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
@@ -139,7 +139,7 @@ Column {
             color: root.loops ? IrisStyle.accent : "#0b0b0c" // iris-literal: an idle tag is the screen's own dark
             opacity: root.loops || loopTag.lit ? 1 : 0.72
             Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
-            Behavior on color { ColorAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
             activeFocusOnTab: true
             Accessible.role: Accessible.CheckBox
             Accessible.name: Translation.tr("Loops around")

@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 import qs.modules.iris.style
 import qs.modules.iris.components
 
@@ -16,7 +17,7 @@ Rectangle {
     implicitWidth: words.implicitWidth + (root.lead ? Math.round(44 * root.d) : 0)
     radius: height / 2
     color: root.lead ? (hand.containsMouse ? Qt.alpha(IrisTone.solid, 0.88) : IrisTone.solid) : "transparent"
-    Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: root.text

@@ -147,7 +147,7 @@ Column {
                     radius: PrismTheme.dp(15)
                     visible: !root.plain
                     color: area.pressed ? PrismTheme.fillPress : card.awake ? PrismTheme.fillHover : "transparent"
-                    Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
                 }
                 // Chosen, the accent rises from the card's foot, where its name stands.
                 Rectangle {

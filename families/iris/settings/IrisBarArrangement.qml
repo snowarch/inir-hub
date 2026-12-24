@@ -240,7 +240,7 @@ Item {
         implicitHeight: column.implicitHeight + 2 * root.pad
         radius: IrisStyle.radiusTile
         color: card.aimed ? IrisStyle.tintFill(IrisStyle.accent) : IrisStyle.fillQuiet
-        Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
 
         Column {
             id: column

@@ -637,7 +637,6 @@ Scope {
                     }
                     height: Config.options?.material?.bar?.autoHide?.hoverRegionWidth ?? 2
                 }
-                PaletteFade {}
             }
         }
     }

@@ -64,7 +64,7 @@ Item {
         color: eventMA.containsMouse && root.interactive ? root.colCardHover : Appearance.editorialEverywhere ? Appearance.editorial.layer(1) : "transparent"
 
         Behavior on color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
         }
 

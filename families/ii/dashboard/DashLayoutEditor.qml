@@ -291,7 +291,7 @@ ColumnLayout {
         border.width: 1
         Behavior on height { enabled: Appearance.animationsEnabled; NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
         Behavior on opacity { enabled: Appearance.animationsEnabled; NumberAnimation { duration: Appearance.animation.elementMoveFast.duration } }
-        Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
+        Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
 
         MouseArea {
             id: dragMa
@@ -361,8 +361,8 @@ ColumnLayout {
                 : Appearance.colors.colLayer0
             border.color: dropActive ? Appearance.colors.colPrimary : Appearance.colors.colOutlineVariant
             border.width: 1
-            Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
-            Behavior on border.color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
+            Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
+            Behavior on border.color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
 
             ColumnLayout {
                 id: zoneInner
@@ -415,7 +415,7 @@ ColumnLayout {
                         color: zoneCard.dropActive ? ColorUtils.transparentize(Appearance.colors.colPrimary, 0.9) : "transparent"
                         border.color: zoneCard.dropActive ? Appearance.colors.colPrimary : Appearance.colors.colOutlineVariant
                         border.width: 1
-                        Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
+                        Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
                         RowLayout {
                             anchors.centerIn: parent
                             spacing: 6
@@ -483,7 +483,7 @@ ColumnLayout {
         color: removeActive ? ColorUtils.transparentize(Appearance.colors.colError, 0.9) : Appearance.colors.colLayer0
         border.color: removeActive ? Appearance.colors.colError : Appearance.colors.colOutlineVariant
         border.width: 1
-        Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
+        Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
         Component.onCompleted: root._trayRegion = tray
 
         ColumnLayout {
@@ -535,7 +535,7 @@ ColumnLayout {
                         border.width: 1
                         opacity: isSource ? 0.35 : 1
                         Behavior on opacity { enabled: Appearance.animationsEnabled; NumberAnimation { duration: Appearance.animation.elementMoveFast.duration } }
-                        Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
+                        Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
 
                         MouseArea {
                             id: chipMa

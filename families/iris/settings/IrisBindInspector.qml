@@ -146,7 +146,7 @@ Column {
                     width: Math.max(height, part.implicitWidth + Math.round(18 * root.d))
                     radius: Math.min(IrisStyle.radiusChip, Math.round(8 * root.d))
                     color: root.bind ? ColorUtils.applyAlpha(root.tint, IrisStyle.tintWash) : IrisStyle.fill
-                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(180); easing.type: IrisStyle.feedbackEasing } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(180); easing.type: IrisStyle.feedbackEasing } }
                     IrisText {
                         id: part
                         anchors.centerIn: parent

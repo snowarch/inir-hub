@@ -414,7 +414,7 @@ ColumnLayout {
                                 visible: !groupRow.skinned
                                 radius: IrisStyle.concentric(root.blockRadius, 8 * root.d, IrisStyle.radiusChip)
                                 color: !rowHover.hovered || root.editing ? "transparent" : IrisDesign.wears("controls") ? IrisTone.card : IrisStyle.fillHover
-                                Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                                Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                             }
                             HoverHandler { id: rowHover; cursorShape: root.editing ? Qt.ArrowCursor : Qt.PointingHandCursor }
                             TapHandler { enabled: !root.editing; onTapped: groupRow.open() }
@@ -543,7 +543,7 @@ ColumnLayout {
                 color: grid.overRemove ? IrisStyle.tintFill(IrisStyle.danger) : IrisStyle.fillQuiet
                 border.width: Math.max(1, Math.round(1.5 * root.d))
                 border.color: grid.overRemove ? IrisStyle.danger : IrisStyle.border
-                Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                 ColumnLayout {
                     anchors.centerIn: parent
                     spacing: Math.round(6 * root.d)
@@ -701,7 +701,7 @@ ColumnLayout {
                 : tile.on ? (tileArea.containsMouse ? IrisStyle.tintFillHover(IrisStyle.accent) : IrisStyle.tintFill(IrisStyle.accent))
                 : tileArea.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet
             scale: tileArea.pressed && !tileSkin.active ? IrisStyle.pressScale(0.92) : 1
-            Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
             Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
             IrisSkin {
                 id: tileSkin
@@ -794,7 +794,7 @@ ColumnLayout {
         radius: root.blockRadius
         color: presetSkin.active ? "transparent"
             : card.current ? IrisStyle.tintFill(IrisStyle.accent) : cardArea.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
 
         IrisSkin {
             id: presetSkin

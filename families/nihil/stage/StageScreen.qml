@@ -435,6 +435,5 @@ Scope {
                 powerLoader.item.forceActiveFocus()
             }
         }
-        PaletteFade {}
     }
 }

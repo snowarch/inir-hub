@@ -121,7 +121,7 @@ ColumnLayout {
                     anchors.fill: parent
                     radius: continuing.plateRadius
                     color: showPick.containsMouse ? IrisStyle.fillHover : "transparent"
-                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                 }
                 IrisText {
                     anchors.fill: parent
@@ -161,7 +161,7 @@ ColumnLayout {
                         color: actionChip.primary
                             ? (actionChip.containsMouse ? IrisStyle.tintFillHover(IrisStyle.identity.pink) : IrisStyle.tintFill(IrisStyle.identity.pink))
                             : (actionChip.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet)
-                        Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                     }
                     IrisText {
                         id: actionLabel
@@ -196,7 +196,7 @@ ColumnLayout {
                         anchors.fill: parent
                         radius: IrisStyle.radiusChip
                         color: epPick.containsMouse ? IrisStyle.tintFill(IrisStyle.identity.pink) : IrisStyle.fillQuiet
-                        Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                     }
                     IrisText {
                         id: epLabel
@@ -246,7 +246,7 @@ ColumnLayout {
                     radius: IrisStyle.radiusChip
                     color: subChip.active ? IrisStyle.tintFill(IrisStyle.identity.pink)
                         : subChip.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet
-                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                 }
                 IrisText {
                     id: subLabel
@@ -283,7 +283,7 @@ ColumnLayout {
                 anchors.fill: parent
                 radius: continuing.plateRadius
                 color: watchRow.pressed ? IrisStyle.fillActive : watchRow.containsMouse ? IrisStyle.fillHover : "transparent"
-                Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
             }
             RowLayout {
                 anchors.fill: parent
@@ -299,7 +299,7 @@ ColumnLayout {
                     radius: IrisStyle.tileRadius(width)
                     color: watchRow.mine || watchRow.containsMouse
                         ? IrisStyle.tintFill(IrisStyle.identity.pink) : IrisStyle.fillQuiet
-                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                     IrisImage {
                         id: poster
                         anchors.fill: parent

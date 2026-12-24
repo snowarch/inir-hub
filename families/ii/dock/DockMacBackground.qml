@@ -54,7 +54,7 @@ Rectangle {
             : ColorUtils.transparentize(Appearance.colors.colLayer0, 0.22)
 
     Behavior on color {
-        enabled: Appearance.animationsEnabled
+        enabled: Appearance.colourFades
         ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
     }
 
@@ -73,7 +73,7 @@ Rectangle {
             : Appearance.glassBorder(ColorUtils.transparentize(Appearance.colors.colLayer0Border, 0.5), root.nativeBlurActive)
 
     Behavior on border.color {
-        enabled: Appearance.animationsEnabled
+        enabled: Appearance.colourFades
         ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
     }
 

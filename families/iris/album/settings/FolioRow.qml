@@ -173,7 +173,8 @@ Item {
         width: root.inner
         // The control fills a flat line's height and sets a tall one's, so the flat height stands on its own: read through
         // the line, a row turning tall as its width shrinks (a colour pick's discs no longer fitting) re-entered it.
-        readonly property real base: PrismTheme.dp(44)
+        // The screen drawn small is taller than a line of words: its line grows with it instead of running over the next.
+        readonly property real base: PrismTheme.dp(root.inline === "zone" ? 80 : 44)
         readonly property real flat: Math.max(line.base, name.implicitHeight + PrismTheme.dp(22))
         height: root.headless ? (control.height > 0 ? PrismTheme.dp(16) + control.height + PrismTheme.dp(16) : PrismTheme.dp(12))
             : root.tall
@@ -295,7 +296,7 @@ Item {
                         radius: width / 2
                         color: !reset.open ? PrismTheme.accent : resetArea.pressed || resetArea.containsMouse ? PrismTheme.accentPlate : "transparent"
                         Behavior on width { NumberAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
-                        Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
                     }
                     PrismGlyph {
                         anchors.centerIn: parent
@@ -426,6 +427,7 @@ Item {
                 value: Number(root.value ?? 0)
                 home: root.reading ? root.retain("home", PrismModel.home(root.row)) : root.retained.home
                 label: PrismModel.figure(root.row, slider.live)
+                labels: [PrismModel.figure(root.row, slider.from), PrismModel.figure(root.row, slider.to)]
                 onMoved: value => PrismModel.preview(root.row, value)
                 onCommitted: value => PrismModel.write(root.row, value)
             }

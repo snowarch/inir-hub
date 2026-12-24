@@ -68,7 +68,7 @@ Item {
         iconSize: root.iconSize
         color: root.enabled ? (root.active ? root.activeColor : root.color) : Appearance.colors.colOutline
         Behavior on color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.calcEffectiveDuration(Appearance.animation.elementMoveFast.duration) }
         }
     }

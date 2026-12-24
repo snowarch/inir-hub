@@ -30,7 +30,7 @@ Rectangle {
         enabled: Appearance.animationsEnabled
         NumberAnimation { duration: 120; easing.type: Easing.OutQuad }
     }
-    Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: 120 } }
+    Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: 120 } }
 
     // gentle pulse so the eye finds the slots without hunting
     QtObject {

@@ -270,7 +270,7 @@ Rectangle {
                 color: !segment.selected && segment.containsMouse && !root.skinned && !root.words ? IrisStyle.quietHover : "transparent"
                 border.width: segment.activeFocus && !root.skinned ? 1 : 0
                 border.color: root.nothing ? IrisStyle.text : IrisStyle.appleAccent
-                Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
             }
             MaterialSymbol {
                 visible: root.glyphOnly && !root.skinned

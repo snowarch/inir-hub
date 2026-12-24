@@ -224,7 +224,7 @@ ColumnLayout {
             radius: width / 2
             color: round.main && !page.nothing ? (round.containsMouse ? IrisStyle.trackOf(round.tint) : IrisStyle.tintFillHover(round.tint))
                 : round.containsMouse ? IrisStyle.fillActive : IrisStyle.fillHover
-            Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
         }
         Glyph {
             anchors.centerIn: parent

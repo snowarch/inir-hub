@@ -13,6 +13,9 @@ Item {
     property real stepSize: 1
     property string glyph: ""
     property string label: ""
+    // The figures it can say at its ends: the longest one's room is kept from the start, so the track never changes
+    // length under the hand that drags it.
+    property var labels: []
     signal moved(real value)
     signal committed(real value)
 
@@ -80,7 +83,12 @@ Item {
     // figure at its end. The factory value is a small dot under the track, found again by eye and by the drag that
     // holds there.
     readonly property real capWidth: PrismTheme.dp(18)
-    readonly property real figureRoom: root.label.length > 0 ? Math.max(PrismTheme.dp(46), figure.implicitWidth) + PrismTheme.dp(12) : 0
+    readonly property real figureWidest: {
+        const _ = figures.font
+        return Array.from(root.labels).reduce((most, said) => Math.max(most, Math.ceil(figures.advanceWidth(String(said)))), 0)
+    }
+    readonly property real figureRoom: root.label.length > 0 ? Math.max(PrismTheme.dp(56), root.figureWidest, figure.implicitWidth) + PrismTheme.dp(12) : 0
+    FontMetrics { id: figures; font: figure.font }
     // A glyph, when given (the home deck's volume), leads before the track.
     readonly property real lead: root.glyph.length > 0 ? PrismTheme.dp(26) : 0
     readonly property real grooveWidth: Math.max(root.capWidth * 2, root.width - root.figureRoom - root.lead)
@@ -105,6 +113,8 @@ Item {
         color: area.containsMouse || root.held ? PrismTheme.keyHover(PrismTheme.track) : PrismTheme.track
     }
     Rectangle {
+        // At nothing there is no part that is on: a sliver of it showed beside the knob.
+        visible: root.share > 0
         x: track.x
         y: track.y
         width: Math.max(track.height, cap.x - track.x + cap.width / 2)
@@ -119,7 +129,8 @@ Item {
     }
     Rectangle {
         readonly property real share: root.to > root.from ? (root.home - root.from) / (root.to - root.from) : 0
-        visible: Number.isFinite(root.home) && share >= 0 && share <= 1
+        // Under the knob it says nothing and reads as a tail of it: it shows once the level has left.
+        visible: Number.isFinite(root.home) && share >= 0 && share <= 1 && Math.abs(share - root.share) * root.travel > root.capWidth / 2
         x: Math.round(root.lead + root.capWidth / 2 + root.travel * share - width / 2)
         y: track.y + track.height + PrismTheme.dp(5)
         width: PrismTheme.dp(3)

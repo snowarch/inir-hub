@@ -56,7 +56,7 @@ Item {
         iconSize: PrismTheme.dp(18)
         filled: root.current
         color: root.current ? root.voice : root.engaged ? PrismTheme.ink : PrismTheme.ink2
-        Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
         SequentialAnimation {
             id: pop
             NumberAnimation { target: icon; property: "scale"; to: 0.84; duration: PrismTheme.ms(70); easing.type: Easing.OutQuad }
@@ -76,7 +76,7 @@ Item {
         elide: Text.ElideRight
         font.weight: root.current ? Font.DemiBold : Font.Medium
         color: root.current ? root.voice : root.engaged ? PrismTheme.ink : root.off ? PrismTheme.ink2 : PrismTheme.inkNav
-        Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
     }
     PrismText {
         id: offWord
@@ -100,7 +100,7 @@ Item {
         // Quiet at rest: with many pages changed, bright dots out-shouted the names.
         color: root.current || root.pointed ? PrismTheme.ink : PrismTheme.ink2
         Behavior on scale { NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutBack } }
-        Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
     }
     MouseArea {
         id: area

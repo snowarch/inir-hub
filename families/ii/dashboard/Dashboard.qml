@@ -222,7 +222,6 @@ Scope {
                 screenHeight: panelRoot.screen?.height ?? 1080
             }
         }
-        PaletteFade {}
     }
 
 }

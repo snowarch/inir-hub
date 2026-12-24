@@ -421,7 +421,7 @@ Item {
                 : IrisStyle.fillQuietOf(zones.inkOn(plate.group.light)))
             : IrisStyle.fillQuiet
         Behavior on opacity { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
-        Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
         IrisText {
             anchors.centerIn: parent
             visible: plate.empty && plate.aimed
@@ -454,7 +454,7 @@ Item {
             : seat.hovered ? IrisStyle.fillHoverOf(seat.ink)
             : zones.tonal ? IrisPieces.barTone(seat.entry.modelData) : IrisStyle.fillQuiet
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
     }
     MouseArea {
         id: arrangeInput
@@ -995,7 +995,7 @@ Item {
                                 : spaceHover.hovered ? strip.ink
                                 : space.modelData.used ? zones.inkMutedOn(strip.light)
                                 : zones.inkFaintOn(strip.light)
-                            Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
                         }
                         IrisText {
                             visible: zones.named
@@ -1007,7 +1007,7 @@ Item {
                             color: space.modelData.active ? (zones.tonal ? IrisStyle.inkOnAccent : zones.clear ? strip.ink : IrisStyle.markOn(IrisStyle.accent, strip.backdrop, strip.light, 4.5))
                                 : space.modelData.urgent ? IrisStyle.secondaryAccent
                                 : space.modelData.used || spaceHover.hovered ? strip.ink : zones.inkFaintOn(strip.light)
-                            Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
                         }
                         HoverHandler { id: spaceHover; enabled: !zones.arranging; cursorShape: Qt.PointingHandCursor }
                         TapHandler {

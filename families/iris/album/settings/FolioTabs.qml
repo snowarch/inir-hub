@@ -62,7 +62,7 @@ Flow {
                 color: tab.here || area.containsMouse ? PrismTheme.ink : tab.off ? PrismTheme.ink3 : PrismTheme.ink2
                 font.pixelSize: PrismTheme.head
                 font.weight: Font.Bold
-                Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+                Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
             }
             MouseArea {
                 id: area

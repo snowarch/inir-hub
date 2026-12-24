@@ -88,7 +88,7 @@ Item {
                         color: area.pressed ? PrismTheme.fillPress : area.containsMouse ? PrismTheme.fill : "transparent"
                         border.width: part.activeFocus ? PrismTheme.dp(2) : 0
                         border.color: PrismTheme.ink
-                        Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
                     }
                     PrismText {
                         id: word
@@ -96,7 +96,7 @@ Item {
                         text: Translation.tr(String(part.modelData.title))
                         color: part.here ? PrismTheme.ink : area.containsMouse || part.activeFocus ? PrismTheme.ink : PrismTheme.ink2
                         font.weight: Font.DemiBold
-                        Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
                     }
                     MouseArea {
                         id: area

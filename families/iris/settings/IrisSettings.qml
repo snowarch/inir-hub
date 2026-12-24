@@ -1057,7 +1057,7 @@ Item {
                             Behavior on y { enabled: travelWash.travels; NumberAnimation { duration: IrisStyle.morphDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.morphCurve } }
                             Behavior on height { enabled: travelWash.travels; NumberAnimation { duration: IrisStyle.morphDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.morphCurve } }
                             Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
-                            Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
                         }
 
                         // Where you are stays in the list: a section opened from search, a link or the CLI below the fold
@@ -1610,7 +1610,7 @@ Item {
             color: sectionRow.selected && !sectionRow.travels ? (IrisStyle.plateSelection ? IrisStyle.selectionFill : "transparent")
                 : sectionRow.selected ? "transparent"
                 : sectionRow.containsMouse ? IrisStyle.quietHover : "transparent"
-            Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
             Rectangle {
                 anchors.fill: parent
                 visible: sectionRow.selected && !sectionRow.travels && !IrisStyle.plateSelection
@@ -1658,7 +1658,7 @@ Item {
                 // Where you are takes the area's colour, lifted to read on the wash; on a plate (AIRISU) the plate's ink.
                 color: sectionRow.selected && IrisStyle.plateSelection ? IrisStyle.selectionLabel
                     : sectionRow.selected ? root.tintInk(sectionRow.own) : IrisStyle.text
-                Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+                Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
                 font.weight: IrisStyle.weight(sectionRow.selected ? Font.Bold : Font.DemiBold)
                 elide: Text.ElideRight
             }

@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 import qs.modules.iris.prism.core
 
 // A key as an object (`.claude/ref/language`: keycap-glass, keycaps-collage): a cap, its fill alone setting it off,
@@ -19,7 +20,7 @@ Item {
         scale: root.down ? 0.96 : 1
         color: root.hovered && !root.down ? PrismTheme.keyHover(root.face) : root.face
         Behavior on scale { NumberAnimation { duration: PrismTheme.ms(90); easing.type: Easing.OutCubic } }
-        Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
         Item {
             id: cap
             anchors.fill: parent

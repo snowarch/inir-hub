@@ -31,7 +31,7 @@ Item {
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
         readonly property real across: root.horizontal ? 1 : 0
         readonly property real side: root.side
-        readonly property color ground: IrisTone.groundNow
+        readonly property color ground: IrisTone.ground
         fragmentShader: Qt.resolvedUrl("AlbumShore.frag.qsb")
     }
     Bank { on: root.head && (root.horizontal ? !root.flick.atXBeginning : !root.flick.atYBeginning) }

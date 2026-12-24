@@ -70,7 +70,7 @@ Column {
                     radius: IrisStyle.radiusTile
                     // The pick is the window itself lit, never a plate around the screen.
                     color: !step.chosen && (press.containsMouse || tile.activeFocus) ? IrisStyle.fillHover : "transparent"
-                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
 
                     activeFocusOnTab: true
                     Accessible.role: Accessible.RadioButton
@@ -114,7 +114,7 @@ Column {
                             height: root.sideways ? Math.round(pane.roomY * Math.min(1, step.drawn)) - pane.cut : pane.roomY
                             radius: Math.max(2, Math.round(3 * root.d)) // iris-literal: a drawn window's corner
                             color: step.chosen ? IrisStyle.accent : step.share > 0 || !root.own ? IrisStyle.surfaceHighOpaque : IrisStyle.textSecondary
-                            Behavior on color { ColorAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
+                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
                             opacity: step.chosen || step.share > 0 || !root.own ? 1 : 0.55
                             Behavior on width { NumberAnimation { duration: IrisStyle.duration(260); easing.type: Easing.OutCubic } }
                             Behavior on height { NumberAnimation { duration: IrisStyle.duration(260); easing.type: Easing.OutCubic } }

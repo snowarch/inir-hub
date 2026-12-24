@@ -164,7 +164,7 @@ Item {
                                 anchors.fill: parent
                                 radius: IrisStyle.capsule(height)
                                 color: key.containsMouse && key.lit < 0.5 ? IrisStyle.fillHover : "transparent"
-                                Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
+                                Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
                             }
                             MaterialSymbol {
                                 id: glyph

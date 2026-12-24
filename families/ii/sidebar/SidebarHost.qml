@@ -1235,6 +1235,5 @@ Scope {
             fontFamily: Appearance.font.family.main
             fontPixelSize: Appearance.font.pixelSize.smaller
         }
-        PaletteFade {}
     }
 }

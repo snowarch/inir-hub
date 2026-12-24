@@ -399,7 +399,7 @@ ClippingRectangle {
                 anchors.fill: parent
                 radius: IrisStyle.radiusRow
                 color: all.containsMouse ? IrisStyle.fillHover : IrisStyle.fill
-                Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+                Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
             }
             Column {
                 anchors.centerIn: parent
@@ -437,7 +437,7 @@ ClippingRectangle {
             radius: height / 2
             color: glass.containsMouse ? IrisStyle.onSceneFillHover : IrisStyle.onSceneFill
             scale: glass.pressed ? IrisStyle.pressScale(0.94) : 1
-            Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
             Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
         }
         Row {

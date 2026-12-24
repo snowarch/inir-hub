@@ -211,7 +211,7 @@ ColumnLayout {
                 height: Math.round(30 * root.d)
                 radius: height / 2
                 color: chip.chosen ? IrisStyle.tintFill(IrisStyle.accent) : tap.containsMouse ? IrisStyle.fillHover : IrisStyle.fill
-                Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+                Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
                 IrisText {
                     id: label
                     anchors.centerIn: parent

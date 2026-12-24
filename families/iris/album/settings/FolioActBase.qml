@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 import qs.modules.common.widgets
 import qs.modules.iris.components
 import qs.modules.iris.style
@@ -47,7 +48,7 @@ Item {
         wrapMode: Text.Wrap
         maximumLineCount: 2
         elide: Text.ElideRight
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
     }
     MaterialSymbol {
         id: mark

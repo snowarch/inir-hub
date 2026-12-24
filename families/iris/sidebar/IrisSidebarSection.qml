@@ -244,7 +244,7 @@ Loader {
                     color: moreHover.hovered || moreTap.pressed ? IrisStyle.fillActive : IrisStyle.fillHover
                     Accessible.role: Accessible.Button
                     Accessible.name: Translation.tr("Show all")
-                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                     HoverHandler { id: moreHover; cursorShape: Qt.PointingHandCursor }
                     TapHandler { id: moreTap; gesturePolicy: TapHandler.WithinBounds; onTapped: notice.unfold() }
                     IrisText {

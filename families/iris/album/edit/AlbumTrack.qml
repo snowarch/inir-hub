@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs.services
 import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
@@ -71,7 +72,7 @@ Item {
                 visible: tool.form !== "glyphs"
                 text: tool.modelData.label
                 color: tool.open || tool.containsMouse || root.page.length === 0 ? IrisTone.ink : IrisTone.ink2
-                Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+                Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
                 font.pixelSize: IrisStyle.typeBody
                 font.weight: IrisStyle.weight(Font.Bold)
             }

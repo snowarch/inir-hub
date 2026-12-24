@@ -207,7 +207,7 @@ PanelWindow {
                 implicitHeight: Math.round(36 * root.d)
                 radius: IrisStyle.capsule(height)
                 color: searchField.activeFocus ? IrisStyle.fill : IrisStyle.fillQuiet
-                Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: Math.round(12 * root.d)
@@ -541,7 +541,7 @@ PanelWindow {
             radius: IrisStyle.capsule(height)
             color: railButton.selected ? IrisStyle.tintFill(railButton.area.tint)
                 : railButton.containsMouse ? IrisStyle.fillHover : "transparent"
-            Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
             MaterialSymbol {
                 anchors.centerIn: parent
                 text: railButton.area.glyph
@@ -677,5 +677,4 @@ PanelWindow {
             }
         }
     }
-    PaletteFade {}
 }

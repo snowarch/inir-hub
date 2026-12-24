@@ -36,7 +36,7 @@ Rectangle {
 
     // Animate the material, not a frozen copy of live tasks and status text.
     Behavior on color {
-        enabled: Appearance.animationsEnabled && Looks.transition.enabled
+        enabled: Appearance.colourFades && Looks.transition.enabled
         ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
     }
 

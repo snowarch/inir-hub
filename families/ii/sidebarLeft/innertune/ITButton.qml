@@ -38,7 +38,7 @@ Item {
         border.width: root.kind === "outlined" ? 1 : 0
         border.color: Appearance.colors.colOutline
         Behavior on color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.calcEffectiveDuration(Appearance.animation.elementMoveFast.duration) }
         }
     }

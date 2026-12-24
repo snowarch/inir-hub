@@ -471,7 +471,7 @@ Item {
                             NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
                         }
                         Behavior on color {
-                            enabled: Appearance.animationsEnabled
+                            enabled: Appearance.colourFades
                             ColorAnimation { duration: 120 }
                         }
 

@@ -223,7 +223,6 @@ Scope {
                     Component.onDestruction: if (root.chrome === chrome) root.chrome = null
                 }
             }
-            PaletteFade {}
         }
     }
 

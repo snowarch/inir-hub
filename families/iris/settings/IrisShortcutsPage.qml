@@ -122,7 +122,7 @@ Flickable {
         id: pageColumn
         width: Math.min(root.width - 32 * root.d, root.measure)
         x: Math.round((root.width - width) / 2)
-        y: Math.round(6 * root.d)
+        y: Math.round((root.pageHeading !== null ? 18 : 6) * root.d)
         spacing: 14 * root.d
         Loader {
             Layout.fillWidth: true
@@ -312,7 +312,7 @@ Flickable {
                     anchors.margins: 3 * root.d
                     radius: IrisStyle.radiusRow
                     color: header.containsMouse ? IrisStyle.quietHover : "transparent"
-                    Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
                 }
                 IrisSquircle {
                     plain: IrisStyle.settingsPlainMarks

@@ -152,7 +152,7 @@ Item {
                                         : Appearance.inirEverywhere ? Appearance.inir.colLayer1Hover
                                         : Appearance.colLayer1Hover)
                                     : "transparent")
-                            Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
+                            Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
 
                             Row {
                                 anchors.centerIn: parent
@@ -446,7 +446,7 @@ Item {
                          : Appearance.colLayer1Hover)
                 return "transparent"
             }
-            Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
+            Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration } }
 
             MaterialSymbol {
                 anchors.centerIn: parent

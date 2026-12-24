@@ -165,7 +165,7 @@ ContentPage {
             border.width: searchInput.activeFocus ? 2 : 0
             border.color: Appearance.colors.colPrimary
             Behavior on color {
-                enabled: Appearance.animationsEnabled
+                enabled: Appearance.colourFades
                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
             }
             HoverHandler { id: searchHover; cursorShape: Qt.IBeamCursor }
@@ -705,7 +705,7 @@ ContentPage {
         color: rowTap.pressed ? SettingsMaterialPreset.tilePressColor
             : rowHover.hovered ? SettingsMaterialPreset.tileHoverColor : SettingsMaterialPreset.tileColor
         Behavior on color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
         }
         HoverHandler { id: rowHover; cursorShape: Qt.PointingHandCursor }
@@ -827,7 +827,7 @@ ContentPage {
         color: tileTap.pressed ? SettingsMaterialPreset.tilePressColor
             : tileHover.hovered ? SettingsMaterialPreset.tileHoverColor : SettingsMaterialPreset.tileColor
         Behavior on color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
         }
         HoverHandler { id: tileHover; cursorShape: Qt.PointingHandCursor }
@@ -907,7 +907,7 @@ ContentPage {
         radius: SettingsMaterialPreset.tileOuterRadius
         color: featureHover.hovered ? Appearance.colors.colSecondaryContainerHover : Appearance.colors.colSecondaryContainer
         Behavior on color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
         }
         HoverHandler { id: featureHover; cursorShape: Qt.PointingHandCursor }

@@ -36,7 +36,7 @@ ColumnLayout {
             anchors.fill: parent
             radius: height / 2
             color: choice.chosen ? PrismTheme.solid : choiceArea.pressed ? PrismTheme.fillPress : choiceArea.containsMouse ? PrismTheme.fillHover : PrismTheme.fill
-            Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
+            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
         }
         Row {
             anchors.left: parent.left
@@ -92,7 +92,7 @@ ColumnLayout {
                         height: PrismTheme.dp(30)
                         radius: PrismTheme.dp(10)
                         color: zone.chosen ? PrismTheme.solid : zoneArea.pressed ? PrismTheme.fillPress : zoneArea.containsMouse ? PrismTheme.fillHover : PrismTheme.fill
-                        Behavior on color { ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
+                        Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
                         PrismGlyph {
                             anchors.centerIn: parent
                             text: page.zoneGlyphs[zone.modelData] ?? "circle"
