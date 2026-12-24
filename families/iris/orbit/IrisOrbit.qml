@@ -397,6 +397,22 @@ Item {
                     return root.height - y - bottom
                 }
                 onSettledChanged: if (surface.settled && surface.open) stage.focusInput()
+                // Album: the page opens on the picture, out of focus, and thins into its own body.
+                Loader {
+                    width: parent.width
+                    height: Math.min(parent.height, Math.round(200 * root.d))
+                    active: IrisDesign.album && (root.wanted || surface.progress > 0)
+                    opacity: surface.dissolve
+                    sourceComponent: IrisMelt {
+                        art: IrisTone.wallpaper
+                        open: true
+                        grain: 0.25
+                        from: 0
+                        to: 1
+                        least: Math.round(40 * root.d)
+                        wash: IrisTone.light ? 0.7 : 0.64 // iris-literal: the page over its picture
+                    }
+                }
                 Behavior on height {
                     enabled: surface.settled
                     NumberAnimation { duration: IrisStyle.duration(150); easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.morphCurve }

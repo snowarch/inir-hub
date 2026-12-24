@@ -7,6 +7,7 @@ AlbumMusic 1.0 AlbumMusic.qml
 AlbumMesh 1.0 AlbumMesh.qml
 AlbumVerse 1.0 AlbumVerse.qml
 AlbumGlow 1.0 AlbumGlow.qml
+AlbumHead 1.0 AlbumHead.qml
 AlbumButton 1.0 AlbumButton.qml
 AlbumAppIcon 1.0 AlbumAppIcon.qml
 AlbumHomeCover 1.0 AlbumHomeCover.qml
