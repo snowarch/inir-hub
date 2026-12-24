@@ -59,8 +59,8 @@ Item {
             event.accepted = true
         } else if (event.text.length === 1 && event.text > " " && event.text !== "\u007f" && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
             // Typing anywhere looks for it.
-            PrismState.query += event.text
             root.focusSearch()
+            PrismState.query += event.text
             event.accepted = true
         }
     }

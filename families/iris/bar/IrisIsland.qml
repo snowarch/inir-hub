@@ -153,7 +153,7 @@ Item {
     readonly property real spiedSlot: root.spied ? restMarks.implicitWidth + Math.round(8 * root.d) : 0
     readonly property real sideSlot: root.wingSlot + root.quietSlot + root.spiedSlot
     // The page grows out of a bar: its air is born from the bar's own colour (Album's Air).
-    readonly property real barAcross: root.fullWidth && !root.menubar && !root.pods ? root.compactHeight : 0
+    readonly property real barAcross: root.fullWidth && !root.menubar && !root.pods ? root.compactHeight + (root.grownPage ? root.grownInset : 0) : 0
     readonly property real wingLead: Math.round(Math.max((root.compactHeight - root.wingCoverSize) / 2,
         Math.min(14.5 * root.d * root.breathing, root.compactHeight / 4)))
     readonly property bool pagesHang: IrisDesign.trait("pages") === "hang" && !root.fullWidth && !root.vertical
@@ -994,7 +994,10 @@ Item {
     readonly property alias heartLength: heartSpring.value
     IrisSpring { id: heartSpring; surface: "island"; intent: "move"; to: root.heartTarget; minimum: 0; epsilon: 0.25 }
     readonly property real reachWidth: Math.max(0, root.availableWidth - 2 * Math.max(root.sideReserveTarget, root.fillet))
-    readonly property real fullChassisWidth: root.hug ? Math.min(root.reachWidth, barZones.hugAlong(root.heartTarget)) : root.reachWidth
+    // A page growing out of a capsule spreads it: the sides step clear of the page and come back with it.
+    readonly property real partingTarget: root.hug && root.grownPage ? Math.max(0, extension.targetWidth + 2 * root.joinFillet - root.heartTarget) : 0
+    readonly property real fullChassisWidth: root.hug ? Math.min(root.reachWidth,
+        barZones.hugAlong(root.heartTarget + (root.extensionOpen ? root.partingTarget : 0))) : root.reachWidth
     readonly property bool anchored: root.fullWidth || root.vertical
     // A page is the Island itself growing, on every edge; only a full bar hangs its page beside the strip. On a
     // side edge compact activities (a level, an event) still ride beside the upright capsule.
@@ -3187,6 +3190,7 @@ Item {
                 bottomEdge: root.bottomEdge
                 lift: root.bandLift
                 heartLength: root.heartLength
+                parting: root.partingTarget * extension.presentation
                 readonly property var layoutZones: root.zoned ? IrisOptions.barZonesFor(root.targetScreen?.name ?? "") : [[], [], []]
                 start: layoutZones[0]
                 center: layoutZones[1]

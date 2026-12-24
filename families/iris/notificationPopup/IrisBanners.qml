@@ -355,18 +355,22 @@ Item {
                                 IrisButton {
                                     id: actionButton
                                     required property var modelData
+                                    required property int index
+                                    // Album: the answer a sender puts first is the solid key.
+                                    readonly property bool main: IrisDesign.album && actionButton.index === 0
                                     implicitHeight: Math.round(28 * root.d)
                                     implicitWidth: actionLabel.implicitWidth + 24 * root.d
                                     buttonRadius: IrisStyle.capsule(height)
                                     buttonRadiusPressed: IrisStyle.capsule(height)
-                                    colBackground: IrisStyle.fill
-                                    colBackgroundHover: IrisStyle.fillHover
+                                    colBackground: actionButton.main ? IrisTone.solid : IrisStyle.fill
+                                    colBackgroundHover: actionButton.main ? Qt.alpha(IrisTone.solid, 0.88) : IrisStyle.fillHover // iris-literal: a solid key under the hand
                                     Accessible.name: String(actionButton.modelData.text ?? "")
                                     onClicked: Notifications.attemptInvokeAction(banner.notification.notificationId, actionButton.modelData.identifier)
                                     IrisText {
                                         id: actionLabel
                                         anchors.centerIn: parent
                                         text: String(actionButton.modelData.text ?? "")
+                                        color: actionButton.main ? IrisTone.solidInk : IrisStyle.text
                                         font.pixelSize: IrisStyle.typeMeta
                                         font.weight: IrisStyle.weight(Font.Medium)
                                     }

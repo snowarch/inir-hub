@@ -22,6 +22,7 @@ Use arrow keys to move by day or week, Page Up/Down to change month, and Home to
   - **Island** keeps it in the middle of the edge.
   - **Corner left** and **Corner right** dock it in one corner, melted into both walls.
   - **Shelf** spans the whole edge, the Island rising from it.
+  - **Capsule** carries what the Shelf carries in one body, no longer than it needs. A page opened from it spreads the sides apart and they close again with it.
   - **Pods** sets three bodies on one line that melt where they meet.
   - **Menu bar** makes a thin strip with the Island hanging from it as a notch. Its strip is Transparent or Band (Menu bar strip).
   - The Island design you wear shows in every layout, Halo included. While a song plays, its cover and its moving bars sit at the design's sides, as on Apple's Dynamic Island, and the design stays in the middle; paused, the cover dims and stays.

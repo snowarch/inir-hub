@@ -51,7 +51,7 @@ Item {
             anchors.fill: parent
             visible: !root.clipImage && (root.clip || !art.app && !art.letter)
             radius: Math.round(width * 0.24)
-            color: root.chosen ? IrisTone.hover : IrisTone.key
+            color: root.chosen ? IrisTone.veilHover : IrisTone.veil
             MaterialSymbol {
                 anchors.centerIn: parent
                 text: root.clip ? root.search.clipMark(String(root.entry?.name ?? "")).glyph : root.entry?.iconName || "search"

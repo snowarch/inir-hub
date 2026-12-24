@@ -63,7 +63,7 @@ Item {
                 width: parent.width
                 height: parent.height - cell.from
                 radius: IrisStyle.radiusCard
-                color: IrisTone.card
+                color: IrisTone.veil
                 opacity: root.search.selectedIndex === cell.at ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
             }
@@ -103,7 +103,7 @@ Item {
         width: root.width - x
         height: Math.min(root.height - y - Math.round(40 * root.d), told.y + told.height + Math.round(26 * root.d))
         radius: IrisStyle.radiusPanel
-        color: IrisTone.card
+        color: IrisTone.veil
         AlbumGlow { width: parent.width; height: Math.round(300 * root.d); strength: IrisTone.light ? 0.5 : 0.75; reach: 1.1 }
         Item {
             id: figure

@@ -24,7 +24,7 @@ Item {
         anchors.fill: parent
         anchors.margins: Math.round(2 * root.d)
         radius: IrisStyle.radiusChip
-        color: hand.pressed ? IrisTone.key : IrisTone.card
+        color: hand.pressed ? IrisTone.veilHover : IrisTone.veil
         border.width: root.current ? 2 : 0
         border.color: IrisTone.ink
         opacity: root.hot ? 1 : 0
@@ -48,7 +48,7 @@ Item {
             anchors.fill: parent
             visible: !root.entry?.icon
             radius: Math.round(width * 0.22)
-            color: root.entry?.on ? IrisTone.solid : IrisTone.key
+            color: root.entry?.on ? IrisTone.solid : root.hot ? IrisTone.veilHover : IrisTone.veil
             MaterialSymbol {
                 anchors.centerIn: parent
                 text: root.entry?.glyph ?? ""

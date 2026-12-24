@@ -37,9 +37,9 @@ FocusScope {
     readonly property int across: Math.max(1, Math.floor((root.width - 2 * root.edge + root.gap) / root.cellWidth))
     readonly property int deep: root.rows ? 3 : root.icons ? 2 : 1
     readonly property bool bare: root.items.length === 0
-    readonly property real cardHeight: Math.round((root.shelf?.shape === "square" ? 168 : 158) * root.d)
-    readonly property real cellWidth: Math.round((root.rows ? 316 : root.icons ? 112 : root.shelf?.shape === "square" ? 168 : 280) * root.d) + root.gap
-    readonly property real cellHeight: root.rows ? Math.round(58 * root.d) : root.icons ? Math.round(118 * root.d) : root.cardHeight + Math.round(48 * root.d)
+    readonly property real cardHeight: Math.round((root.shelf?.shape === "square" ? 148 : 140) * root.d)
+    readonly property real cellWidth: Math.round((root.rows ? 316 : root.icons ? 104 : root.shelf?.shape === "square" ? 148 : 248) * root.d) + root.gap
+    readonly property real cellHeight: root.rows ? Math.round(58 * root.d) : root.icons ? Math.round(100 * root.d) : root.cardHeight + Math.round(48 * root.d)
     readonly property real gap: Math.round((root.icons ? 8 : root.rows ? 16 : 20) * root.d)
     readonly property bool folded: root.arranging || !root.shown
 
@@ -87,7 +87,7 @@ FocusScope {
         id: head
         x: root.edge
         width: root.width - 2 * root.edge
-        height: Math.round(44 * root.d)
+        height: Math.round(38 * root.d)
         AlbumWords {
             id: title
             anchors.verticalCenter: parent.verticalCenter

@@ -20,24 +20,24 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: IrisStyle.radiusTile
-        color: IrisTone.card
+        color: IrisTone.veil
         opacity: root.current ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
     }
     AlbumAppIcon {
         id: icon
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(12 * root.d)
+        y: Math.round(10 * root.d)
         icon: root.entry?.icon ?? ""
         name: root.entry?.name ?? ""
-        size: Math.round(62 * root.d)
+        size: Math.round(52 * root.d)
         scale: hand.pressed ? 0.92 : root.hot ? 1.06 : 1
         Behavior on scale { enabled: IrisStyle.motionEnabled; NumberAnimation { duration: IrisStyle.duration(240); easing.type: Easing.OutCubic } }
     }
     IrisText {
         x: Math.round(6 * root.d)
         width: parent.width - 2 * x
-        y: icon.y + icon.height + Math.round(8 * root.d)
+        y: icon.y + icon.height + Math.round(6 * root.d)
         horizontalAlignment: Text.AlignHCenter
         text: root.entry?.name ?? ""
         elide: Text.ElideRight

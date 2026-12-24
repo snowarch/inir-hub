@@ -3,9 +3,10 @@ import qs
 import qs.modules.common
 import qs.services
 import qs.modules.iris.style
+import qs.modules.iris.frame
 
-// The room iRiS's chrome takes on the desktop, for ShellLayoutController: the Island owns one horizontal edge, the Dock
-// the opposite one, the frame's band every edge. Mirrors bar/IrisBar.qml and dock/IrisDock.qml from config.
+// The room iRiS's chrome takes on the desktop, for ShellLayoutController: the Island and the
+// Dock on the edges IrisFrame gives them, the frame's band on every edge.
 QtObject {
     id: root
 
@@ -35,7 +36,7 @@ QtObject {
     function desktopInsets(outputName: string, result: var): var {
         const iris = Config.options?.iris ?? {}
         const density = root.density()
-        const barEdge = String(iris.bar?.position ?? "top") === "bottom" ? "bottom" : "top"
+        const barEdge = IrisFrame.islandEdge
         result.barEdge = barEdge
         if (ShellLayoutController.panelEnabled("irisBar")
                 && ShellLayoutController.outputEnabled(iris.bar?.screenList ?? [], outputName)
@@ -46,7 +47,7 @@ QtObject {
             ShellLayoutController.applyInset(result, barEdge, result.barThickness)
         }
         if (iris.dock?.enable ?? true) {
-            result.dockEdge = barEdge === "bottom" ? "top" : "bottom"
+            result.dockEdge = IrisFrame.dockEdge
             const icon = Math.max(28, Math.min(64, Number(iris.dock?.iconSize ?? 40))) * density
             const gap = (iris.dock?.notch ?? false) ? 0 : 10 * density
             result.dockThickness = Math.round(icon + 18 * density + gap * 2)

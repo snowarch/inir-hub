@@ -176,11 +176,11 @@ PanelWindow {
                 Item {
                     id: head
                     width: parent.width
-                    height: Math.round(Math.max(300 * root.d, root.height * 0.43))
+                    height: Math.round(Math.max(260 * root.d, root.height * 0.34))
                     Column {
                         x: root.edge
                         anchors.bottom: parent.bottom
-                        anchors.bottomMargin: Math.round(44 * root.d) + bar.height
+                        anchors.bottomMargin: Math.round(36 * root.d) + bar.height
                         width: Math.min(parent.width - 2 * root.edge - (now.visible ? now.width + Math.round(40 * root.d) : 0), Math.round(900 * root.d))
                         spacing: Math.round(2 * root.d)
                         readonly property date at: DateTime.clock.date
@@ -197,7 +197,7 @@ PanelWindow {
                             text: parent.hour >= 5 && parent.hour < 12 ? Translation.tr("Good morning") : parent.hour >= 12 && parent.hour < 18 ? Translation.tr("Good afternoon")
                                 : parent.hour >= 18 && parent.hour < 22 ? Translation.tr("Good evening") : Translation.tr("Good night")
                             color: IrisTone.ink
-                            font.pixelSize: Math.round(52 * root.d) // iris-literal: the page's one title, over a picture
+                            font.pixelSize: Math.round(36 * root.d) // iris-literal: the page's one title, over a picture
                         }
                         AlbumWords {
                             width: parent.width
@@ -259,7 +259,7 @@ PanelWindow {
                         }
                     }
                 }
-                Item { width: 1; height: Math.round(56 * root.d) }
+                Item { width: 1; height: Math.round(40 * root.d) }
             }
         }
 
@@ -277,7 +277,7 @@ PanelWindow {
         AlbumSearchBar {
             id: bar
             readonly property real rest: flick.y + head.height - height - Math.round(24 * root.d) - flick.contentY
-            readonly property real wide: Math.min(root.width - 2 * root.edge - (now.visible ? now.width + Math.round(40 * root.d) : 0), Math.round(640 * root.d))
+            readonly property real wide: Math.min(root.width - 2 * root.edge - (now.visible ? now.width + Math.round(40 * root.d) : 0), Math.round(520 * root.d))
             x: Math.round(root.edge + (findings.x - root.edge) * root.turned)
             y: Math.round(rest + (Math.round(32 * root.d) - rest) * root.turned)
             width: Math.round(wide + (findings.listWidth - wide) * root.turned)

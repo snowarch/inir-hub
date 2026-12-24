@@ -14,7 +14,7 @@ Item {
     property bool live: false
     readonly property real d: IrisStyle.density
     readonly property bool present: MprisController.activePlayer !== null && String(media.effectiveTitle ?? "").length > 0
-    readonly property real side: Math.round(148 * root.d)
+    readonly property real side: Math.round(120 * root.d)
     implicitWidth: root.side + Math.round(20 * root.d) + Math.round(300 * root.d)
     implicitHeight: root.side
     visible: root.present

@@ -17,11 +17,11 @@ FocusScope {
     // The arrows with nothing typed walk the page instead.
     signal walked()
 
-    height: Math.round(54 * root.d)
+    height: Math.round(44 * root.d)
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: hand.containsMouse || LauncherSearch.query.length > 0 ? IrisTone.key : IrisTone.card
+        color: !IrisTone.light && (hand.containsMouse || LauncherSearch.query.length > 0) ? IrisTone.veilHover : IrisTone.veil
         Behavior on color { ColorAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
     }
 
@@ -41,11 +41,11 @@ FocusScope {
     MouseArea { id: hand; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.IBeamCursor; onClicked: input.forceActiveFocus() }
     MaterialSymbol {
         id: glass
-        x: Math.round(20 * root.d)
+        x: Math.round(16 * root.d)
         anchors.verticalCenter: parent.verticalCenter
         text: root.mode?.glyph ?? "search"
         fill: root.mode ? 1 : 0
-        iconSize: Math.round(24 * root.d)
+        iconSize: Math.round(20 * root.d)
         color: root.mode ? IrisTone.spark : IrisTone.ink2
     }
     TextInput {
@@ -61,7 +61,7 @@ FocusScope {
         selectionColor: IrisTone.voice
         selectedTextColor: IrisTone.voiceInk
         font.family: IrisStyle.fontRead
-        font.pixelSize: IrisStyle.typeTitle
+        font.pixelSize: IrisStyle.typeHeadline
         font.weight: IrisStyle.weight(Font.Medium)
         clip: true
         focus: true

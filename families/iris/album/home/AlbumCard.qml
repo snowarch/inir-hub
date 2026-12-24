@@ -28,7 +28,7 @@ Item {
         width: root.width
         height: root.pictureHeight
         radius: IrisStyle.radiusTile
-        color: IrisTone.card
+        color: IrisTone.veil
         transform: Scale {
             id: near
             property real to: hand.pressed ? 0.98 : root.hot ? 1.025 : 1

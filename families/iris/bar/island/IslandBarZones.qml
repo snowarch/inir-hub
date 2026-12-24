@@ -22,6 +22,8 @@ Item {
     property bool vertical: false
     property real thickness: 42
     property real heartLength: 0
+    // Room the heart asks for past its own length while a page grows out of a capsule: its sides step clear of it.
+    property real parting: 0
     // The band the zones sit in across the bar: all of it, or a menu bar's strip.
     property real laneTop: 0
     property real lane: zones.height
@@ -45,7 +47,7 @@ Item {
     // How long the capsule is with the heart at `heart`: what each side carries, and a step between them.
     function hugAlong(heart: real): real {
         const sides = [startGroup, endGroup].map(group => Math.max(zones.alongOf(group), zones.arranging ? zones.faceBox : 0))
-        const middle = zones.alongOf(centerGroup) - zones.heartLength + heart
+        const middle = zones.alongOf(centerGroup) - zones.heartLength - zones.parting + heart
         return 2 * zones.endInset + middle + sides.reduce((sum, side) => sum + (side > 1 ? side + 2 * zones.gap : 0), 0)
     }
     // A menu bar names its app and numbers its workspaces the same way, without plates: its strip is too thin to hold them.
@@ -122,7 +124,7 @@ Item {
     property Item heartItem: null
     readonly property Item heartGroup: zones.heartItem?.parent ?? null
     readonly property real heartAlong: zones.heartItem && zones.heartGroup
-        ? (zones.vertical ? zones.heartGroup.y + zones.heartItem.y : zones.heartGroup.x + zones.heartItem.x) : 0
+        ? (zones.vertical ? zones.heartGroup.y + zones.heartItem.y : zones.heartGroup.x + zones.heartItem.x) + zones.parting / 2 : 0
 
     property var registry: ({})
     // Customize: a piece of the bar's own is carried along it to another place, or off it to take it away.
@@ -691,8 +693,8 @@ Item {
         id: heartSlot
         Item {
             property string kind: ""
-            implicitWidth: zones.vertical ? zones.thickness : zones.heartLength
-            implicitHeight: zones.vertical ? zones.heartLength : zones.thickness
+            implicitWidth: zones.vertical ? zones.thickness : zones.heartLength + zones.parting
+            implicitHeight: zones.vertical ? zones.heartLength + zones.parting : zones.thickness
             IrisText {
                 anchors.centerIn: parent
                 visible: zones.island.heartPlaceholder

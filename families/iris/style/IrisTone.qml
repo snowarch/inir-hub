@@ -195,6 +195,9 @@ Singleton {
     readonly property color card: root.now.card
     readonly property color key: root.now.key
     readonly property color hover: root.now.hover
+    // A plate over the page's own light: at night a fixed one reads as a stain on it, so it lets the light through.
+    readonly property color veil: root.light ? root.card : Qt.alpha(root.ink, 0.085) // iris-literal: a card's step, as light
+    readonly property color veilHover: root.light ? root.key : Qt.alpha(root.ink, 0.13) // iris-literal: a key's step, as light
     readonly property color glass: root.now.glass
     readonly property color solid: root.now.solid
     readonly property color solidInk: root.now.solidInk
