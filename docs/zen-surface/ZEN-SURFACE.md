@@ -43,10 +43,13 @@ they are kept in the options file. The two switches, for the glass and for Zen, 
 ## What Zen needs
 
 Turn on **See-through Zen** under **Zen's window** and start Zen again. No Zen mod is needed: what Transparent Zen does is among
-[the options](#how-zen-looks), and its settings are taken over the first time. Pages keep a background of their own: the Zen
-Internet extension clears those, site by site.
+[the options](#how-zen-looks), and its settings are taken over the first time.
 
-It is for Zen alone. Most other apps paint a solid background, and no glass behind them would be seen.
+**Recommended: the [Zen Internet](https://addons.mozilla.org/en-US/firefox/addon/zen-internet/) extension.**
+Websites paint a background of their own, which hides the glass. Zen Internet clears it on the sites it supports. Zen
+Surface works without it; the glass then shows around the page and on pages without a background.
+
+The glass is for Zen alone. Most other apps paint a solid background, and no glass behind them would be seen.
 
 **Niri's own blur has to be off for tiled windows.** It is drawn over the desktop layer this glass is on, and covers it.
 Turn off **Glass behind apps** in Settings, and take `background-effect { blur true; }` out of the window's own rule if
