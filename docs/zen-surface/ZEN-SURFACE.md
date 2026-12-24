@@ -1,7 +1,20 @@
 # Zen Surface
 
-The bar's own glass behind Zen Browser's windows, and Zen made see-through for it. Change the bar's material and the pane
-behind the window changes with it, without a restart. Worn with NiHiL, on Niri.
+The shell's own glass behind Zen Browser's windows, and Zen made see-through for it. Change the bar's glass, or the whole
+panel family, and the pane behind the window changes with it, without a restart. Worn with every panel family, on Niri.
+
+## In each panel family
+
+| Family | As the bar | To choose instead | On the edge |
+|---|---|---|---|
+| Material | Liquid while the Liquid style is worn, else blur, in the surface's colour and as dense as the style's own glass | blur, glass, liquid | A hairline |
+| iRiS | The glass its bodies are made of, in the worn Design's paper; blur where the bodies are flat | blur, glass, liquid | The light iRiS puts on its glass |
+| Waffle | Its acrylic, or its liquid. Mica and Solid let nothing through, so Zen gets acrylic there | blur, glass, liquid | Its hairline and its light |
+| NiHiL | The panel's material | smoke, frost, fluted, prism, glass, liquid, blur | NiHiL's own |
+
+Each family remembers a choice of its own, and the options wear its letters, colours, switches and sliders. In Material and
+Waffle the glass is made denser where text over a bright wallpaper would be hard to read. A family iNiR gets later, which this
+component does not know, has Material's kind of glass in its own colours.
 
 ## Open it
 
@@ -13,7 +26,7 @@ behind the window changes with it, without a restart. Worn with NiHiL, on Niri.
 | Option | What it does |
 |---|---|
 | The switch at the top | Turns the glass on or off. Off, nothing is drawn |
-| Material | As the bar, or one of the seven for these windows alone: smoke, frost, fluted, prism, glass, liquid, compositor blur |
+| Material | As the bar, or another for these windows alone: [what the family offers](#in-each-panel-family). Kept for each family by itself |
 | See-through Zen | Clears Zen's own window, so the glass shows, without a Zen mod. Off to begin with. **How Zen looks** opens [its own options](#how-zen-looks) |
 | Over other windows | The same glass as anywhere, or Niri's blur of the windows behind |
 | Wallpaper colour | At 0 the glass is as neutral as the bar's. Higher lets the wallpaper's colour in |
@@ -43,7 +56,7 @@ is open with the old look.
 
 | Option | What it does |
 |---|---|
-| Zen's window | The thin colour over the glass and how dense it is. At 0, as it begins, Zen is as clear as the bar. Without a colour it is the bar's own tone, light or dark |
+| Zen's window | The thin colour over the glass and how dense it is. At 0, as it begins, Zen is as clear as the bar. Without a colour it is a neutral tone, light or dark |
 | Clear bookmarks and history · Clear Glance | The glass shows through Zen's side panel and through a page opened in Glance |
 | Shadow around the page · Grey when not in use | Zen's own shadow and greying, both off to begin with |
 | Under the page | See-through, darker, or Zen's mist as it was |
@@ -106,7 +119,7 @@ another. Zen Surface keeps iNiR's "Niri config reloaded" quiet for those; a conf
 | `inir zen-surface toggle` · `close` | Opens or closes the options |
 | `inir zen-surface flip` | Turns the glass on or off |
 | `inir zen-surface zen` | Turns Zen Surface on or off; Zen shows it when it starts again |
-| `inir zen-surface material <name>` | `smoke`, `frost`, `fluted`, `prism`, `glass`, `liquid`, `blur`, or `bar` to follow the bar |
+| `inir zen-surface material <name>` | For the family worn now: `glass`, `liquid`, `blur`, in NiHiL also `smoke`, `frost`, `fluted`, `prism`, or `bar` to follow the bar |
 
 ## How it stays behind the window
 
@@ -140,6 +153,9 @@ once, and an edge that moves in follows on the same kind of spring Niri uses.
 - **Two windows of one app** with the same title cannot be told apart by a rule: Niri blurs behind both.
 - **A wallpaper moved into Niri's backdrop** (`place-within-backdrop`, which iNiR does not do with its own) is not behind the
   panes any more: with the same glass, liquid and glass look as ever and the other five darker.
+- **While the panel family changes** Zen stands without glass until the new family is up.
+- **Bars and docks on opposite sides**: Niri tells how much both hold together, the family which side holds what. A bar of
+  another program beside iNiR's can put the pane off by its height.
 - **After a restart of the shell** with several windows side by side, a pane may wait for the next change of focus, until
   its place is certain.
 - **Only Niri**, and layouts from its own config file.

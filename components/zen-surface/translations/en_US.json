@@ -1,7 +1,7 @@
 {
   "A file's path or a web address": "A file's path or a web address",
   "A floating window over others hides the glass, and dragging a window drops it. For Niri to help there, add this line to 90-user-extra.kdl:": "A floating window over others hides the glass, and dragging a window drops it. For Niri to help there, add this line to 90-user-extra.kdl:",
-  "A thin colour over the glass. At 0 Zen is as clear as the bar; more makes it denser. Empty is the bar's own tone.": "A thin colour over the glass. At 0 Zen is as clear as the bar; more makes it denser. Empty is the bar's own tone.",
+  "A thin colour over the glass. At 0 Zen is as clear as the bar; more makes it denser. Empty is a neutral tone.": "A thin colour over the glass. At 0 Zen is as clear as the bar; more makes it denser. Empty is a neutral tone.",
   "Always": "Always",
   "As in Zen": "As in Zen",
   "As it is": "As it is",
@@ -13,6 +13,7 @@
   "Blur": "Blur",
   "Blur the windows": "Blur the windows",
   "Changing tabs": "Changing tabs",
+  "Clear": "Clear",
   "Clear Glance": "Clear Glance",
   "Clear bookmarks and history": "Clear bookmarks and history",
   "Clears the background and the mist Zen paints over the glass, without a Zen mod. Pages keep a background of their own: the Zen Internet extension clears those, site by site.": "Clears the background and the mist Zen paints over the glass, without a Zen mod. Pages keep a background of their own: the Zen Internet extension clears those, site by site.",

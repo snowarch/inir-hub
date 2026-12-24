@@ -124,4 +124,18 @@ TestCase {
         compare(wide.kept, [1, 2, 3])
         compare(wide.drawn.map(spot => spot.id), [1, 2])
     }
+    function test_theRoomTheBarsTakeIsNirisWord() {
+        compare(Strip.settle(0, 60, 100, false), { near: 40, far: 60 })
+        compare(Strip.settle(50, 0, 120, true), { near: 50, far: 70 })
+        compare(Strip.settle(50, 10, 0, false), { near: 0, far: 0 })
+        compare(Strip.settle(50, 10, -1, false), { near: 50, far: 10 })
+    }
+    function test_aDesktopOverThePanesIsSeen() {
+        const list = names => JSON.stringify(names.map(name => ({ namespace: "quickshell:" + name, output: "A", layer: "Bottom" })))
+        verify(Strip.under(list(["zen-surface", "background"]), "A"))
+        verify(Strip.under(list(["zen-surface", "wBackground"]), "A"))
+        verify(!Strip.under(list(["background", "zen-surface"]), "A"))
+        verify(!Strip.under(list(["zen-surface", "background"]), "B"))
+        verify(!Strip.under("", "A"))
+    }
 }

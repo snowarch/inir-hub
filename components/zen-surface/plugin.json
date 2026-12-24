@@ -2,14 +2,12 @@
     "id": "zen-surface",
     "kind": "component",
     "name": "Zen Surface",
-    "summary": "The bar's glass, in all seven materials, behind a see-through Zen Browser",
+    "summary": "The shell's own glass behind a see-through Zen Browser, in every panel family",
     "icon": "blur_on",
     "version": "1.0.0",
     "parts": {
         "panel": "Panel.qml"
     },
-    "families": [
-        "nihil"
-    ],
-    "description": "A pane of NiHiL's glass behind every window of Zen Browser, with options for how Zen itself looks. It wears the bar's material and changes with it, live: smoke, frost, fluted, prism, glass, liquid or compositor blur. For Niri."
+    "families": [],
+    "description": "A pane of glass behind every window of Zen Browser, made as the panel family you wear makes its own: Material, iRiS, Waffle, or NiHiL with all seven of its materials. Options for how Zen itself looks. For Niri."
 }

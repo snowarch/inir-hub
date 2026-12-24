@@ -5,14 +5,18 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.services
-import qs.modules.nihil.style
+import qs.modules.common
+import qs.modules.common.widgets
 import "defaults.js" as Defaults
 
 FloatingWindow {
     id: window
 
     required property var options
-    required property var materials
+    // The active family's glass, where its choice of material is kept, and that choice.
+    required property var look
+    required property var slot
+    required property string picked
     required property bool niriHelps
     required property string line
     required property bool zenFound
@@ -20,11 +24,14 @@ FloatingWindow {
     required property bool zenWaits
     property bool zenMore: false
     readonly property bool altered: Defaults.changed(window.options, Defaults.glass, Object.keys(Defaults.glass))
+        || Defaults.changed(window.options.others, Defaults.others, Object.keys(Defaults.others))
         || Defaults.changed(window.options.zenLook, Defaults.look, Object.keys(Defaults.look))
     function resetAll(): void {
-        const glass = Object.keys(Defaults.glass), look = Object.keys(Defaults.look)
-        const then = { glass: Defaults.taken(window.options, glass), look: Defaults.taken(window.options.zenLook, look) }
+        const glass = Object.keys(Defaults.glass), others = Object.keys(Defaults.others), look = Object.keys(Defaults.look)
+        const then = { glass: Defaults.taken(window.options, glass), others: Defaults.taken(window.options.others, others),
+            look: Defaults.taken(window.options.zenLook, look) }
         Defaults.put(window.options, Defaults.glass, glass)
+        Defaults.put(window.options.others, Defaults.others, others)
         Defaults.put(window.options.zenLook, Defaults.look, look)
         window.options.before = then
     }
@@ -32,6 +39,7 @@ FloatingWindow {
         const then = window.options.before
         window.options.before = null
         Defaults.put(window.options, then.glass, Object.keys(then.glass))
+        Defaults.put(window.options.others, then.others ?? {}, Object.keys(then.others ?? {}))
         Defaults.put(window.options.zenLook, then.look, Object.keys(then.look))
     }
     signal zenFlipped()
@@ -50,68 +58,83 @@ FloatingWindow {
 
     title: Translation.tr("Zen Surface")
     visible: true
-    color: Qt.alpha(NihilStyle.glassBase, 1)
-    implicitWidth: Math.round(NihilStyle.s(620))
-    implicitHeight: Math.round(NihilStyle.s(860))
-    minimumSize: Qt.size(Math.round(NihilStyle.s(360)), Math.round(NihilStyle.s(320)))
+    color: Qt.alpha(FamilyStyle.bodySurface, 1)
+    implicitWidth: Math.round(620 * FamilyStyle.density)
+    implicitHeight: Math.round(860 * FamilyStyle.density)
+    minimumSize: Qt.size(Math.round(360 * FamilyStyle.density), Math.round(320 * FamilyStyle.density))
     onClosed: window.closeRequested()
 
     Item {
         id: page
-        readonly property real pad: NihilStyle.s(24)
+        readonly property real pad: Math.round(24 * FamilyStyle.density)
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.topMargin: page.pad
         anchors.bottomMargin: page.pad
         anchors.horizontalCenter: parent.horizontalCenter
-        width: Math.min(parent.width - page.pad * 2, NihilStyle.s(640))
+        width: Math.min(parent.width - page.pad * 2, Math.round(640 * FamilyStyle.density))
 
         // What has to be seen wherever the page is scrolled to stands over it, the way back to the defaults under it.
         Column {
             id: top
             width: parent.width
-            spacing: NihilStyle.s(10)
-            NHead {
+            spacing: Math.round(10 * FamilyStyle.density)
+            Item {
                 width: parent.width
-                title: Translation.tr("Zen Surface")
-                NSwitch {
+                height: Math.round(36 * FamilyStyle.density)
+                Words {
                     anchors.verticalCenter: parent.verticalCenter
-                    name: Translation.tr("Zen Surface")
-                    on: window.options.on
-                    onToggled: window.options.on = !window.options.on
+                    text: Translation.tr("Zen Surface")
+                    color: FamilyStyle.textStrong
+                    font.family: FamilyStyle.fontTitle
+                    font.pixelSize: FamilyStyle.typeTitle
+                    font.weight: FamilyStyle.weight(Font.DemiBold)
                 }
-                NButton {
-                    icon: "close"
-                    tone: "transparent"
-                    Accessible.name: Translation.tr("Close")
-                    onClicked: window.closeRequested()
+                Row {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Math.round(10 * FamilyStyle.density)
+                    Turn {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: Translation.tr("Zen Surface")
+                        on: window.options.on
+                        onToggled: window.options.on = !window.options.on
+                    }
+                    Press {
+                        icon: "close"
+                        bare: true
+                        Accessible.name: Translation.tr("Close")
+                        onClicked: window.closeRequested()
+                    }
                 }
             }
             Repeater {
                 model: [window.notice, window.zenWaits
                     ? Translation.tr("Zen still looks as before. Close all its windows and open it again to see the change.") : ""]
-                NText {
+                Words {
                     required property string modelData
                     width: parent.width
                     visible: modelData.length > 0
                     text: modelData
                     wrapMode: Text.Wrap
-                    color: NihilStyle.accent
+                    color: FamilyStyle.accent
                 }
             }
         }
 
-        NScroller {
+        StyledFlickable {
+            clip: true
+            contentHeight: rows.height
             anchors.top: top.bottom
-            anchors.topMargin: NihilStyle.s(18)
+            anchors.topMargin: Math.round(18 * FamilyStyle.density)
             anchors.bottom: foot.visible ? foot.top : parent.bottom
-            anchors.bottomMargin: foot.visible ? NihilStyle.s(14) : 0
+            anchors.bottomMargin: foot.visible ? Math.round(14 * FamilyStyle.density) : 0
             width: parent.width
 
             Column {
                 id: rows
                 width: parent.width
-                spacing: NihilStyle.s(22)
+                spacing: Math.round(22 * FamilyStyle.density)
 
                 OptionPart {
                     width: parent.width
@@ -120,16 +143,16 @@ FloatingWindow {
                     detail: Translation.tr("Clears the background and the mist Zen paints over the glass, without a Zen mod. Pages keep a background of their own: the Zen Internet extension clears those, site by site.")
                     Column {
                         width: parent.width
-                        spacing: NihilStyle.s(10)
+                        spacing: Math.round(10 * FamilyStyle.density)
                         Row {
-                            spacing: NihilStyle.s(12)
-                            NSwitch {
+                            spacing: Math.round(12 * FamilyStyle.density)
+                            Turn {
                                 anchors.verticalCenter: parent.verticalCenter
                                 name: Translation.tr("See-through Zen")
                                 on: window.options.zen
                                 onToggled: window.zenFlipped()
                             }
-                            NButton {
+                            Press {
                                 visible: window.options.zen
                                 icon: window.zenMore ? "expand_less" : "tune"
                                 label: window.zenMore ? Translation.tr("Fewer options") : Translation.tr("How Zen looks")
@@ -148,22 +171,23 @@ FloatingWindow {
                 OptionPart {
                     width: parent.width
                     label: Translation.tr("Material")
-                    holder: window.options
-                    base: Defaults.glass
-                    keys: ["material"]
+                    holder: window.slot.holder
+                    base: window.slot.key === "material" ? Defaults.glass : Defaults.others
+                    keys: [window.slot.key]
                     Flow {
                         width: parent.width
-                        spacing: NihilStyle.s(8)
+                        spacing: Math.round(8 * FamilyStyle.density)
                         Repeater {
-                            model: [""].concat(window.materials)
-                            NButton {
+                            model: [""].concat(window.look?.materials ?? [])
+                            Press {
                                 required property string modelData
                                 label: modelData.length > 0 ? window.names[modelData]
-                                    : Translation.tr("As the bar: %1").arg(window.names[NihilStyle.material] ?? window.names.smoke)
-                                highlighted: window.options.material === modelData
+                                    : Translation.tr("As the bar: %1").arg(window.names[window.look?.bar ?? "blur"])
+                                // A choice this family has no more is the bar's again.
+                                highlighted: modelData.length > 0 ? window.picked === modelData : !(window.look?.materials.includes(window.picked) ?? false)
                                 Accessible.role: Accessible.RadioButton
                                 Accessible.checked: highlighted
-                                onClicked: window.options.material = modelData
+                                onClicked: window.slot.holder[window.slot.key] = modelData
                             }
                         }
                     }
@@ -182,8 +206,8 @@ FloatingWindow {
                             : Translation.tr("Niri blurs the windows behind it in the material's colours and grain, without its ribs or lens.")
                     Flow {
                         width: parent.width
-                        spacing: NihilStyle.s(8)
-                        NButton {
+                        spacing: Math.round(8 * FamilyStyle.density)
+                        Press {
                             visible: !window.niriHelps
                             icon: "content_copy"
                             label: Translation.tr("Copy the line")
@@ -191,7 +215,7 @@ FloatingWindow {
                         }
                         Repeater {
                             model: window.niriHelps ? [true, false] : []
-                            NButton {
+                            Press {
                                 required property bool modelData
                                 label: modelData ? Translation.tr("The same glass") : Translation.tr("Blur the windows")
                                 highlighted: window.options.through === modelData
@@ -210,10 +234,9 @@ FloatingWindow {
                     keys: ["tone"]
                     detail: Translation.tr("At 0 the glass is as neutral as the bar's.")
                     value: Math.round(window.options.tone * 100) + " %"
-                    NSlider {
+                    Slide {
                         width: parent.width
                         name: Translation.tr("Wallpaper colour")
-                        wheelEnabled: false
                         value: window.options.tone
                         onMoved: value => window.options.tone = value
                     }
@@ -226,10 +249,9 @@ FloatingWindow {
                     keys: ["density"]
                     detail: Translation.tr("At 100 the glass is as dense as the bar's. Lower lets more of the wallpaper through.")
                     value: Math.round(window.options.density * 100) + " %"
-                    NSlider {
+                    Slide {
                         width: parent.width
                         name: Translation.tr("Tint")
-                        wheelEnabled: false
                         value: window.options.density
                         onMoved: value => window.options.density = value
                     }
@@ -242,14 +264,14 @@ FloatingWindow {
             visible: window.altered || window.options.before !== null
             anchors.bottom: parent.bottom
             width: parent.width
-            spacing: NihilStyle.s(8)
-            NButton {
+            spacing: Math.round(8 * FamilyStyle.density)
+            Press {
                 visible: window.altered
                 icon: "restart_alt"
                 label: Translation.tr("Everything back to the defaults")
                 onClicked: window.resetAll()
             }
-            NButton {
+            Press {
                 visible: window.options.before !== null
                 icon: "undo"
                 label: Translation.tr("Back to my settings")

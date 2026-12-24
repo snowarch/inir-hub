@@ -1,10 +1,11 @@
 import QtQuick
 import qs.services
-import qs.modules.nihil.style
+import qs.modules.common
+import qs.modules.common.widgets
 import "defaults.js" as Defaults
 
 // The way back to the default for `keys` of `holder`. There only while one of them is otherwise.
-NButton {
+Press {
     id: root
 
     property var holder: null
@@ -13,12 +14,12 @@ NButton {
     property string name: ""
 
     visible: Defaults.changed(root.holder, root.base, root.keys)
-    width: NihilStyle.s(22)
-    height: NihilStyle.s(22)
+    width: Math.round(22 * FamilyStyle.density)
+    height: Math.round(22 * FamilyStyle.density)
     icon: "restart_alt"
-    iconSize: NihilStyle.s(15)
-    tone: "transparent"
-    ink: NihilStyle.textSecondary
+    iconSize: Math.round(15 * FamilyStyle.density)
+    bare: true
+    ink: FamilyStyle.textSecondary
     Accessible.name: Translation.tr("Back to the default: %1").arg(root.name)
     onClicked: Defaults.put(root.holder, root.base, root.keys)
 }

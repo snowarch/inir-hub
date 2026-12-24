@@ -1,11 +1,11 @@
 # Zen Surface
 
-The bar's own glass behind Zen Browser's windows, and Zen made see-through for it. Change the bar's material and the pane
-behind the window changes with it, without a restart.
+The shell's own glass behind Zen Browser's windows, and Zen made see-through for it. Each panel family gives it the glass
+of its own bar, and when that changes the pane behind the window changes with it, without a restart.
 
 - Its options open from the app launcher or with `inir zen-surface toggle`. `inir zen-surface flip` turns the glass
   on and off.
-- Worn with NiHiL, on Niri.
+- Worn with every panel family, on Niri: Material, iRiS, Waffle and NiHiL.
 - Zen has to be see-through, and Niri's own blur has to be off behind it, or it covers the glass. For the first there is a
   switch in the options, so no Zen mod is needed, and what Transparent Zen offers (colour, picture, logo,
   compact sidebar, movement), and the address bar on glass, can be chosen there.

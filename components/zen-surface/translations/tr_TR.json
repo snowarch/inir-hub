@@ -1,7 +1,7 @@
 {
   "A file's path or a web address": "Dosya yolu ya da web adresi",
   "A floating window over others hides the glass, and dragging a window drops it. For Niri to help there, add this line to 90-user-extra.kdl:": "Başka pencerelerin üstünde yüzen pencerede cam görünmez, sürüklerken de kaybolur. Niri'nin orada yardım etmesi için bu satırı 90-user-extra.kdl dosyasına ekleyin:",
-  "A thin colour over the glass. At 0 Zen is as clear as the bar; more makes it denser. Empty is the bar's own tone.": "Camın üstüne ince bir renk. 0'da Zen bar kadar açıktır, arttıkça koyulaşır. Boş bırakırsan barın kendi tonu.",
+  "A thin colour over the glass. At 0 Zen is as clear as the bar; more makes it denser. Empty is a neutral tone.": "Camın üstüne ince bir renk. 0'da Zen bar kadar açıktır, arttıkça koyulaşır. Boş bırakırsan nötr bir ton.",
   "Always": "Her Zaman",
   "As in Zen": "Zen'deki gibi",
   "As it is": "Olduğu gibi",
@@ -13,6 +13,7 @@
   "Blur": "Bulanıklık",
   "Blur the windows": "Pencereleri bulanıklaştır",
   "Changing tabs": "Sekme değiştirme",
+  "Clear": "Temizle",
   "Clear Glance": "Şeffaf Glance",
   "Clear bookmarks and history": "Şeffaf yer imleri ve geçmiş",
   "Clears the background and the mist Zen paints over the glass, without a Zen mod. Pages keep a background of their own: the Zen Internet extension clears those, site by site.": "Zen'in camın üstüne çektiği arka planı ve pusu Zen modu olmadan kaldırır. Sayfaların kendi arka planı kalır: onu Zen Internet eklentisi site site temizler.",

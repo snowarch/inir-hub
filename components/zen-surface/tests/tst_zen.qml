@@ -52,7 +52,7 @@ TestCase {
         verify(css.includes("--zen-transparent-browser-background: transparent"))
         for (const part of ["::before", "zen-empty-tab", "zen-compact-mode", "transition: scale"]) verify(!css.includes(part), part)
         verify(!made({ page: "zen" }).includes("--zen-transparent-browser-background"))
-        verify(made({ colour: "#102030", veil: 0.5 }).includes("rgb(16 32 48 / 0.50)"))
+        verify(made({ colour: "#102030", veil: 0.5 }).includes("rgb(16 32 48 / 0.50)")) // literal: a test's own value, never drawn
     }
     function test_everyPart() {
         verify(made({ pictureWhen: "full", picture: "/a b.png", pictureBlur: 3 }).includes('@media (display-mode: fullscreen) {\n#main-window::before'))
@@ -89,11 +89,11 @@ TestCase {
     function test_transparentZensSettingsAreTakenOver() {
         compare(Sheet.fromMod('user_pref("a", 1);\n'), null)
         const look = Sheet.fromMod(['user_pref("mod.sameerasw.zen_bg_color_enabled", true);',
-            'user_pref("mod.sameerasw.zen_transparency_color", "#0F101359");', 'user_pref("mod.sameerasw_zen_light_tint", "2");',
+            'user_pref("mod.sameerasw.zen_transparency_color", "#0F101359");', 'user_pref("mod.sameerasw_zen_light_tint", "2");', // literal: a test's own value, never drawn
             'user_pref("mod.sameerasw.zen_bg_img_enabled", true);', `user_pref("mod.sameerasw.zen_bg_img", "url('https://a.b/c.jpeg?raw=true')");`,
             'user_pref("mod.sameerasw.zen_bg_blur", "3px");', 'user_pref("mod.sameerasw.zen_tab_switch_anim", true);',
             'user_pref("mod.sameerasw_zen_animations", "1");', 'user_pref("mod.sameerasw.zen_no_shadow", true);'].join("\n"))
-        compare(look.colour, "#0F1013"); compare(look.veil, 0.35); compare(look.page, "clear")
+        compare(look.colour, "#0F1013"); compare(look.veil, 0.35); compare(look.page, "clear") // literal: a test's own value, never drawn
         compare(look.pictureWhen, "full"); compare(look.picture, "https://a.b/c.jpeg?raw=true"); compare(look.pictureBlur, 3)
         compare(look.tabs, true); compare(look.swipe, false); compare(look.pace, "smooth"); compare(look.shadow, false)
     }

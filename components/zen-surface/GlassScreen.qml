@@ -4,11 +4,11 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
-import qs.modules.nihil.style
 import "defaults.js" as Defaults
 import "niriStrip.js" as Strip
 
@@ -18,7 +18,8 @@ Scope {
     required property var modelData
     required property var options
     required property color tint
-    required property int material
+    required property string material
+    required property var family
     // Whether Niri puts its own blur where a pane cannot be seen, and the windows it has it behind now (NiriRule).
     required property bool niriHelps
     required property var blurred
@@ -35,8 +36,11 @@ Scope {
     readonly property var look: {
         void CompositorConfig.revision
         const layout = key => CompositorConfig.value({ comp: "layout", key: key })
-        if (layout("gaps") === undefined) return null
-        const bars = FamilyStyle.insets(root.modelData)
+        if (layout("gaps") === undefined || !root.family) return null
+        const told = root.family.insets(root.modelData)
+        const across = Strip.settle(told.left, told.right, wide.held, root.family.slackX === "right")
+        const down = Strip.settle(told.top, told.bottom, tall.held, root.family.slackY === "bottom")
+        const bars = { left: across.near, right: across.far, top: down.near, bottom: down.far }
         const strut = side => Number(layout("struts." + side) ?? 0)
         const left = bars.left + strut("left"), top = bars.top + strut("top")
         return {
@@ -47,6 +51,30 @@ Scope {
                 h: root.modelData.height - top - bars.bottom - strut("bottom") },
             screen: { w: root.modelData.width, h: root.modelData.height }
         }
+    }
+
+    // Niri lays a surface that holds nothing itself between those that do: a line across and a line down measure the room
+    // that is left, whoever takes the rest. -1 until Niri has laid them.
+    component Measure: PanelWindow {
+        screen: root.modelData
+        color: "transparent"
+        exclusiveZone: 0
+        mask: Region {}
+        WlrLayershell.layer: WlrLayer.Background
+        WlrLayershell.namespace: "quickshell:zen-surface-measure"
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    }
+    Measure {
+        id: wide
+        readonly property real held: width > 1 ? Math.max(0, root.modelData.width - width) : -1
+        anchors { left: true; right: true }
+        implicitHeight: 1
+    }
+    Measure {
+        id: tall
+        readonly property real held: height > 1 ? Math.max(0, root.modelData.height - height) : -1
+        anchors { top: true; bottom: true }
+        implicitWidth: 1
     }
 
     // Each workspace's view, followed from one change to the next.
@@ -81,11 +109,11 @@ Scope {
                 rects[spot.id] = Object.assign({ square: spot.at.h >= root.modelData.height }, spot.at)
             }
         }
-        const wide = Strip.shareable(root.covered ? here.concat(elsewhere) : [], root.look.screen)
-        if (wide.kept.join() !== root.kept.join()) root.kept = wide.kept
+        const shared = Strip.shareable(root.covered ? here.concat(elsewhere) : [], root.look.screen)
+        if (shared.kept.join() !== root.kept.join()) root.kept = shared.kept
         // From an empty workspace the overview may open any moment: a pane it will show is made ready.
         if (root.touring || root.empty)
-            for (const spot of wide.drawn) rects[spot.id] = Object.assign({ square: spot.at.h >= root.modelData.height }, spot.at)
+            for (const spot of shared.drawn) rects[spot.id] = Object.assign({ square: spot.at.h >= root.modelData.height }, spot.at)
         // The mouse has just taken it, and Niri's own glass is not there yet: until then the pane stays where it was.
         for (const window of root.niriHelps ? NiriService.liveWindows : [])
             if ((window.workspace_id ?? null) === null && root.rects[window.id] && !root.blurred.includes(window.id))
@@ -114,7 +142,7 @@ Scope {
         function onLiveWindowsChanged(): void { root.followSoon() }
         function onAllWorkspacesChanged(): void { root.followSoon() }
     }
-    Component.onCompleted: { root.touring = NiriService.inOverview; root.follow() }
+    Component.onCompleted: { root.touring = NiriService.inOverview; root.follow(); root.ask() }
     Timer {
         id: drop
         interval: 600
@@ -126,6 +154,23 @@ Scope {
     readonly property bool painted: AwwwBackend.painted[root.modelData.name] !== undefined
     onPaintedChanged: if (root.painted && root.through) lift.restart()
     Timer { id: lift; interval: 50 }
+
+    // Without Niri's rule the panes share a layer with iNiR's own desktop, which a change of family makes anew, now before
+    // them and now after. Niri is asked which lies on top until everything has come up.
+    readonly property bool shares: !root.through && root.family !== null
+    onSharesChanged: root.ask()
+    function ask(): void { if (root.shares) { later.turn = 0; later.restart() } }
+    Timer {
+        id: later
+        property int turn: 0
+        interval: [400, 1200, 3000, 6000][later.turn] ?? 6000
+        onTriggered: { order.running = root.shares; if (++later.turn < 4) later.restart() }
+    }
+    Process {
+        id: order
+        command: ["niri", "msg", "--json", "layers"]
+        stdout: StdioCollector { onStreamFinished: if (Strip.under(text, root.modelData.name)) lift.restart() }
+    }
 
     // The overview shows this layer on every workspace. Where a picture of the wallpaper lies over it, a pane is seen
     // through its window alone and can stay as it is: always where iNiR draws the wallpaper itself, and where awww does,
@@ -191,7 +236,7 @@ Scope {
             WlrLayershell.layer: root.through ? WlrLayer.Background : WlrLayer.Bottom
             WlrLayershell.namespace: "quickshell:zen-surface"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-            BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.nativeBlurAvailable ? behind : null
+            BackgroundEffect.blurRegion: CompositorService.blurRegions && Appearance.compositorBlurActive ? behind : null
             Region { id: behind; regions: surface.pieces }
             readonly property var pieces: {
                 const list = []
@@ -212,7 +257,7 @@ Scope {
                     readable: false
                     adapt: 0
                     opacity: ready ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: NihilStyle.durationShort } }
+                    Behavior on opacity { NumberAnimation { duration: FamilyStyle.feedbackDuration } }
                 }
             }
             Repeater {
@@ -222,6 +267,7 @@ Scope {
                     required property var modelData
                     tint: root.tint
                     material: root.material
+                    look: root.family
                     rect: root.rects[modelData] ?? null
                     replaced: root.blurred.some(id => String(id) === String(modelData))
                     // In the overview the panes that cannot stay step aside: for Niri's own glass, once it is there, where

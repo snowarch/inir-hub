@@ -1,5 +1,6 @@
 import QtQuick
-import qs.modules.nihil.style
+import qs.modules.common
+import qs.modules.common.widgets
 
 // One option: its name with what it is set to, a line on what it does, and its control.
 Column {
@@ -14,40 +15,39 @@ Column {
     property alias keys: back.keys
     default property alias control: holder.data
 
-    spacing: NihilStyle.s(8)
+    spacing: Math.round(8 * FamilyStyle.density)
 
     Item {
         width: parent.width
         height: Math.max(name.implicitHeight, back.height)
-        NText {
+        Words {
             id: name
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(implicitWidth, parent.width - amount.implicitWidth - back.width - NihilStyle.s(14))
+            width: Math.min(implicitWidth, parent.width - amount.implicitWidth - back.width - Math.round(14 * FamilyStyle.density))
             text: root.label
             font.weight: Font.DemiBold
         }
         ResetButton {
             id: back
-            x: name.width + NihilStyle.s(6)
+            x: name.width + Math.round(6 * FamilyStyle.density)
             anchors.verticalCenter: parent.verticalCenter
             name: root.label
         }
-        NText {
+        Words {
             id: amount
             anchors.verticalCenter: parent.verticalCenter
             anchors.right: parent.right
             text: root.value
-            figures: true
-            color: NihilStyle.textSecondary
+            color: FamilyStyle.textSecondary
         }
     }
-    NText {
+    Words {
         width: parent.width
         visible: root.detail.length > 0
         text: root.detail
         wrapMode: Text.Wrap
-        font.pixelSize: NihilStyle.textSmall
-        color: NihilStyle.textSecondary
+        font.pixelSize: FamilyStyle.typeMeta
+        color: FamilyStyle.textSecondary
     }
     Item {
         id: holder

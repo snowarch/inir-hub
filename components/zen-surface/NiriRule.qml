@@ -4,7 +4,6 @@ import Quickshell.Io
 import qs.services
 import qs.modules.common
 import qs.modules.common.functions
-import qs.modules.nihil.style
 import "defaults.js" as Defaults
 import "niriRule.js" as Rule
 
@@ -17,7 +16,8 @@ Scope {
 
     required property var options
     required property color tint
-    required property int material
+    required property string material
+    required property color highlight
     // The ids of the floating windows with others under them.
     required property var over
     // Those whose pane stays in the overview.
@@ -37,7 +37,7 @@ Scope {
     }
     function told(window: var): var { return { app: window.app_id, title: window.title ?? "", floating: window.is_floating === true } }
     readonly property string wanted: Rule.text(root.chosen.filter(window => root.needs(window)).map(root.told),
-        root.chosen.filter(window => !root.needs(window)).map(root.told), root.tint, NihilStyle.highlightTint, root.material,
+        root.chosen.filter(window => !root.needs(window)).map(root.told), root.tint, root.highlight, Defaults.materials.indexOf(root.material),
         root.through ? Defaults.zens : [])
 
     // The windows the rule was last written for, and those Niri has it in force for.

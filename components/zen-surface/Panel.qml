@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 
-// Zen Surface: the bar's own glass behind Zen Browser's windows, one pane per window, on the desktop
+// Zen Surface: the active family's own glass behind Zen Browser's windows, one pane per window, on the desktop
 // layer under every window. Nothing is drawn while it is off or while Zen has no window on the screen.
 
 import QtQuick
@@ -9,7 +9,6 @@ import Quickshell.Io
 import qs.services
 import qs.modules.common
 import qs.modules.common.functions
-import qs.modules.nihil.style
 import "defaults.js" as Defaults
 import "zenSheet.js" as Sheet
 
@@ -17,7 +16,6 @@ Scope {
     id: root
 
     property bool open: false
-    readonly property var materials: ["smoke", "frost", "fluted", "prism", "glass", "liquid", "blur"]
 
     // Options the person changes live in this file; removing the component leaves their settings as they were.
     FileView {
@@ -25,16 +23,23 @@ Scope {
         path: Directories.pluginFile("zen-surface")
         watchChanges: true
         printErrors: false
+        blockWrites: true
         // Many changes at once are one write, and what was read back of an earlier one does not undo the later ones.
         onFileChanged: if (!keep.running) reload()
         onAdapterUpdated: keep.restart()
-        onLoadFailed: error => { if (error === FileViewError.FileNotFound) writeAdapter() }
+        // The options have their values a moment after the file was read.
+        onLoaded: Qt.callLater(() => root.told = true)
+        onLoadFailed: error => { if (error === FileViewError.FileNotFound) { writeAdapter(); root.told = true } }
         JsonAdapter {
             id: options
             property bool on: true
-            // The app ids whose windows stand on glass.
-            // One of `materials`; empty follows the bar's.
+            // One of NiHiL's materials; empty follows the bar's. The other families' choices stand beside it.
             property string material: ""
+            property JsonObject others: JsonObject {
+                property string ii: ""
+                property string iris: ""
+                property string waffle: ""
+            }
             // The wallpaper's colour in the glass, 0 to 1.
             property real tone: 0
             // How much of the bar's own tint the pane carries, 0 to 1: an app that paints a veil of its own needs less.
@@ -79,6 +84,9 @@ Scope {
     }
 
     Timer { id: keep; interval: 60; onTriggered: file.writeAdapter() }
+    property bool told: false
+    // A change of family takes this panel down and makes it anew: what was set just before is kept.
+    Component.onDestruction: if (keep.running) file.writeAdapter()
 
     // Niri's gaps, struts and corners, which every pane's place is worked out from. Read once here and again each time
     // Niri loads its config.
@@ -93,15 +101,31 @@ Scope {
         target: NiriService
         function onConfigLoadFinished(ok: bool): void { if (ok && !rule.loading) root.readNiri() }
     }
-    Component.onCompleted: root.readNiri()
+    Component.onCompleted: { root.wear(); root.readNiri() }
 
-    readonly property int material: options.material.length > 0 ? NihilStyle.indexFor(options.material) : NihilStyle.materialIndex
-    readonly property color tint: Qt.alpha(ColorUtils.mix(NihilStyle.glassBase, Appearance.wallpaperAccent, 1 - options.tone),
-        NihilStyle.glassOpacity * options.density)
+    // The active family's glass. While one family gives way to the next there is none, and no pane.
+    readonly property string family: Plugins.active
+    readonly property string lookFile: ({ nihil: "LookNihil.qml", iris: "LookIris.qml", waffle: "LookWaffle.qml", ii: "LookMaterial.qml" })[root.family] ?? "FamilyLook.qml"
+    onLookFileChanged: root.wear()
+    function wear(): void {
+        looks.active = false
+        looks.source = Qt.resolvedUrl(root.lookFile)
+        looks.active = true
+    }
+    LazyLoader { id: looks }
+    readonly property var look: looks.item
+    // Where the family's choice of material is kept.
+    readonly property var slot: root.family === "nihil" ? { holder: options, key: "material" }
+        : { holder: options.others, key: root.family in Defaults.others ? root.family : "ii" }
+    readonly property string picked: String(root.slot.holder[root.slot.key] ?? "")
+    readonly property string material: root.look?.materials.includes(root.picked) ? root.picked : root.look?.bar ?? "blur"
+    readonly property color tint: root.look ? Qt.alpha(ColorUtils.mix(root.look.base, Appearance.wallpaperAccent, 1 - options.tone),
+        root.look.opacity * options.density) : "transparent"
     NiriRule {
         id: rule
         options: options
         tint: root.tint
+        highlight: root.look?.highlight ?? FamilyStyle.onMedia
         material: root.material
         over: screens.instances.reduce((ids, screen) => ids.concat(screen.over), [])
         kept: screens.instances.reduce((ids, screen) => ids.concat(screen.kept), [])
@@ -109,11 +133,12 @@ Scope {
 
     Variants {
         id: screens
-        model: options.on && CompositorService.niriNative ? Quickshell.screens : []
+        model: root.told && options.on && root.look && CompositorService.niriNative ? Quickshell.screens : []
         GlassScreen {
             options: options
             tint: root.tint
             material: root.material
+            family: root.look
             niriHelps: rule.active
             blurred: rule.held
             through: rule.through
@@ -123,7 +148,7 @@ Scope {
     // Read before the options are, it would take Zen's glass out and put it back.
     Variants {
         id: zens
-        model: file.loaded ? [`${Directories.configPath}/zen`, `${Directories.homePath}/.zen`] : []
+        model: root.told ? [`${Directories.configPath}/zen`, `${Directories.homePath}/.zen`] : []
         ZenProfile {
             required property string modelData
             folder: modelData
@@ -148,7 +173,7 @@ Scope {
         id: zenSoon
         interval: 300
         onTriggered: {
-            if (!file.loaded || !options.zen || sheet.text() === root.zenSheet) return
+            if (!root.told || !options.zen || sheet.text() === root.zenSheet) return
             sheet.setText(root.zenSheet)
             root.zenWrote()
         }
@@ -173,10 +198,12 @@ Scope {
     }
 
     LazyLoader {
-        active: root.open
+        active: root.open && root.look !== null
         SettingsWindow {
             options: options
-            materials: root.materials
+            look: root.look
+            slot: root.slot
+            picked: root.picked
             niriHelps: rule.active
             line: rule.line
             zenFound: zens.instances.some(zen => zen.found)
@@ -188,7 +215,7 @@ Scope {
     // A control is never unloaded inside its own click.
     Timer { id: closeSoon; interval: 0; onTriggered: root.open = false }
 
-    /// Zen Surface: the bar's glass behind Zen Browser.
+    /// Zen Surface: the shell's own glass behind Zen Browser.
     ///
     /// ```kdl
     /// Mod+Shift+G { spawn "inir" "zen-surface" "flip"; }
@@ -203,10 +230,12 @@ Scope {
         function flip(): void { options.on = !options.on }
         /// Make Zen see-through, or give it its own look back; Zen shows it when it starts again
         function zen(): string { root.flipZen(); return options.zen ? "on" : "off" }
-        /// Choose the glass: smoke, frost, fluted, prism, glass, liquid, blur, or bar to follow the bar
+        /// Choose the glass for the family worn now: smoke, frost, fluted, prism, glass, liquid, blur (glass, liquid or blur
+        /// outside NiHiL), or bar to follow the bar
         function material(name: string): string {
-            if (name !== "bar" && !root.materials.includes(name)) return "bar " + root.materials.join(" ")
-            options.material = name === "bar" ? "" : name
+            const offered = root.look?.materials ?? []
+            if (name !== "bar" && !offered.includes(name)) return "bar " + offered.join(" ")
+            root.slot.holder[root.slot.key] = name === "bar" ? "" : name
             return name
         }
     }

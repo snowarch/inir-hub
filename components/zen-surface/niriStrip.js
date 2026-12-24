@@ -166,3 +166,20 @@ function shareable(spots, screen) {
 function covers(id, at, spots, activeId) {
     return spots.some(spot => spot.id !== id && !(spot.floating && spot.id === activeId) && (!spot.at || meet(at, spot.at)))
 }
+
+// What two opposite sides hold: `near` and `far` are what the family tells, `both` what Niri keeps free of windows in all.
+// The side it knows less of has the difference.
+function settle(near, far, both, farHasRest) {
+    if (both < 0) return { near: near, far: far }
+    return farHasRest ? { near: Math.min(near, both), far: both - Math.min(near, both) }
+        : { near: both - Math.min(far, both), far: Math.min(far, both) }
+}
+
+// Whether iNiR's desktop lies over the panes on `output`: `text` is what Niri lists, the lowest of a layer first.
+function under(text, output) {
+    let layers = []
+    try { layers = JSON.parse(text) } catch (error) { return false }
+    const names = layers.filter(layer => layer.output === output && layer.layer === "Bottom").map(layer => layer.namespace)
+    const own = names.indexOf("quickshell:zen-surface")
+    return own >= 0 && names.some((name, at) => at > own && /^quickshell:w?background$/i.test(name))
+}

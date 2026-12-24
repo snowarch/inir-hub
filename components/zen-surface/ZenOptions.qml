@@ -2,7 +2,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.services
-import qs.modules.nihil.style
+import qs.modules.common
+import qs.modules.common.widgets
 import "zenSheet.js" as Sheet
 
 // How Zen's window looks on the glass: `look` is Panel's zenLook, and zenSheet.js makes the style sheet of it.
@@ -11,12 +12,12 @@ Column {
 
     required property var look
 
-    spacing: NihilStyle.s(22)
+    spacing: Math.round(22 * FamilyStyle.density)
 
     function percent(share: real): string { return Math.round(share * 100) + " %" }
 
     // A choice of a few, over the width of the pane.
-    component Choice: NSegmented {
+    component Choice: Pick {
         required property string key
         width: parent.width
         current: root.look[key]
@@ -31,27 +32,26 @@ Column {
         property real step: 0.05
         property string unit: ""
         width: parent.width
-        height: NihilStyle.s(44)
-        NText { id: title; text: range.name; font.pixelSize: NihilStyle.textSmall; color: NihilStyle.textSecondary }
+        height: Math.max(Math.round(44 * FamilyStyle.density), title.implicitHeight + slide.implicitHeight + Math.round(4 * FamilyStyle.density))
+        Words { id: title; text: range.name; font.pixelSize: FamilyStyle.typeMeta; color: FamilyStyle.textSecondary }
         ResetButton {
-            x: title.implicitWidth + NihilStyle.s(6)
+            x: title.implicitWidth + Math.round(6 * FamilyStyle.density)
             anchors.verticalCenter: title.verticalCenter
             holder: root.look
             keys: [range.key]
             name: range.name
         }
-        NText {
+        Words {
             anchors.right: parent.right
             text: range.unit.length > 0 ? Math.round(root.look[range.key]) + " " + range.unit : root.percent(root.look[range.key])
-            figures: true
-            font.pixelSize: NihilStyle.textSmall
-            color: NihilStyle.textSecondary
+            font.pixelSize: FamilyStyle.typeMeta
+            color: FamilyStyle.textSecondary
         }
-        NSlider {
+        Slide {
+            id: slide
             width: parent.width
             anchors.bottom: parent.bottom
             name: range.name
-            wheelEnabled: false
             from: range.from
             to: range.to
             stepSize: range.step
@@ -64,10 +64,10 @@ Column {
         // [{ key, label }]
         required property var items
         width: parent.width
-        spacing: NihilStyle.s(8)
+        spacing: Math.round(8 * FamilyStyle.density)
         Repeater {
             model: flags.items
-            NButton {
+            Press {
                 required property var modelData
                 label: modelData.label
                 highlighted: root.look[modelData.key]
@@ -77,12 +77,11 @@ Column {
             }
         }
     }
-    component Address: NField {
+    component Address: Entry {
         required property string key
         width: parent.width
         value: root.look[key]
         placeholder: Translation.tr("A file's path or a web address")
-        clearable: true
         accepts: text => text.length === 0 || Sheet.address(text).length > 0
         onEdited: text => { if (text.length === 0) root.look[key] = "" }
         onCommitted: text => root.look[key] = text.trim()
@@ -93,15 +92,14 @@ Column {
         label: Translation.tr("Zen's window")
         holder: root.look
         keys: ["colour", "veil", "sidebar", "glance", "shadow", "dim"]
-        detail: Translation.tr("A thin colour over the glass. At 0 Zen is as clear as the bar; more makes it denser. Empty is the bar's own tone.")
+        detail: Translation.tr("A thin colour over the glass. At 0 Zen is as clear as the bar; more makes it denser. Empty is a neutral tone.")
         Column {
             width: parent.width
-            spacing: NihilStyle.s(10)
-            NField {
+            spacing: Math.round(10 * FamilyStyle.density)
+            Entry {
                 width: parent.width
                 value: root.look.colour
                 placeholder: "#0F1013" // literal: an example of what to type
-                clearable: true
                 accepts: text => text.length === 0 || Sheet.isColour(text.trim())
                 onEdited: text => { if (text.length === 0) root.look.colour = "" }
                 onCommitted: text => root.look.colour = text.trim().toUpperCase()
@@ -141,7 +139,7 @@ Column {
         detail: Translation.tr("The bar that opens over the page. On glass, the page is blurred right behind the bar and stays as it is around it.")
         Column {
             width: parent.width
-            spacing: NihilStyle.s(10)
+            spacing: Math.round(10 * FamilyStyle.density)
             Flags {
                 items: [
                     { key: "bar", label: Translation.tr("On glass") },
@@ -161,7 +159,7 @@ Column {
         detail: Translation.tr("It covers the glass.")
         Column {
             width: parent.width
-            spacing: NihilStyle.s(10)
+            spacing: Math.round(10 * FamilyStyle.density)
             Choice {
                 key: "pictureWhen"
                 accessibleName: Translation.tr("Picture behind Zen")
@@ -174,7 +172,7 @@ Column {
             Column {
                 width: parent.width
                 visible: root.look.pictureWhen !== "off"
-                spacing: NihilStyle.s(10)
+                spacing: Math.round(10 * FamilyStyle.density)
                 Address { key: "picture" }
                 Range { key: "pictureOpacity"; name: Translation.tr("Opacity") }
                 Range { key: "pictureBlur"; name: Translation.tr("Blur"); to: 60; step: 1; unit: "px" }
@@ -188,7 +186,7 @@ Column {
         keys: ["logoStyle", "logo", "logoSize", "logoOpacity"]
         Column {
             width: parent.width
-            spacing: NihilStyle.s(10)
+            spacing: Math.round(10 * FamilyStyle.density)
             Choice {
                 key: "logoStyle"
                 accessibleName: Translation.tr("Logo on an empty tab")
@@ -202,7 +200,7 @@ Column {
             Column {
                 width: parent.width
                 visible: root.look.logoStyle !== "off"
-                spacing: NihilStyle.s(10)
+                spacing: Math.round(10 * FamilyStyle.density)
                 Address { key: "logo" }
                 Range { key: "logoSize"; name: Translation.tr("Size"); from: 20; to: 600; step: 10; unit: "px" }
                 Range { key: "logoOpacity"; name: Translation.tr("Opacity") }
@@ -217,7 +215,7 @@ Column {
         detail: Translation.tr("In Zen's compact mode the sidebar comes over the page. Clear, it can push the page aside or cut it off there.")
         Column {
             width: parent.width
-            spacing: NihilStyle.s(10)
+            spacing: Math.round(10 * FamilyStyle.density)
             Choice {
                 key: "compact"
                 accessibleName: Translation.tr("Compact sidebar")
@@ -237,7 +235,7 @@ Column {
         keys: ["tabs", "swipe", "pace"]
         Column {
             width: parent.width
-            spacing: NihilStyle.s(10)
+            spacing: Math.round(10 * FamilyStyle.density)
             Flags {
                 items: [
                     { key: "tabs", label: Translation.tr("Changing tabs") },
