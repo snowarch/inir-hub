@@ -4,7 +4,7 @@ import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.album.kit
 
-// A level (`meter`): a well in the page and the picture's colour rising in it, its glyph at the foot. The hand and the
+// A level (`meter`): a well in the page and a neutral light rising in it, its glyph at the foot. The hand and the
 // wheel stay with the capsule that hosts it; under them the well opens a little and says its figure.
 Item {
     id: root
@@ -14,7 +14,8 @@ Item {
     readonly property bool alive: (root.host?.hovered ?? false) || (root.host?.held ?? false)
     readonly property real d: IrisStyle.density
     readonly property real corner: root.host?.corner ?? height / 2
-    readonly property color fill: root.muted ? IrisTone.ink3 : root.host?.fillColor === IrisStyle.fillStrong ? IrisTone.voice : root.host?.fillColor ?? IrisTone.voice
+    // Neutral whatever its host asks: a level at full is the largest plate of its panel, and colour there outshouts what is on.
+    readonly property color fill: IrisTone.light ? IrisTone.thumb : Qt.tint(IrisTone.key, Qt.alpha(IrisTone.ink, root.muted ? 0.16 : 0.34)) // iris-literal: a level's step over its well
     readonly property real span: root.upright ? root.height : root.width
     readonly property real pocket: root.host?.pocket ?? Math.min(root.width, root.height)
 
