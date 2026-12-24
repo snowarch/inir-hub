@@ -380,12 +380,15 @@ Item {
                         }
 
                         // A hub widget loads from its own folder; one that fails leaves no gap (no item, no height).
-                        source: widgetWrapper.modelData.startsWith("custom.") ? root.hubFacePath(widgetWrapper.modelData) : ""
                         onLoaded: {
                             if (item.hasOwnProperty("iiSlot"))
                                 item.iiSlot = "sidebar.left"
                         }
                         sourceComponent: {
+                            if (widgetWrapper.modelData.startsWith("custom.")) {
+                                const face = root.hubFacePath(widgetWrapper.modelData)
+                                return String(face).length > 0 ? Qt.createComponent(face) : null
+                            }
                             switch (widgetWrapper.modelData) {
                             case "media": return mediaWidget
                             case "week": return weekWidget

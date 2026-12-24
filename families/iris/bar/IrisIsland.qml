@@ -3408,9 +3408,9 @@ Item {
             layer.enabled: true
             layer.smooth: true
             // A Design may lay the record under its page its own way (`islandArtBackdrop`); the setting still decides whether.
+            // One property says what is loaded: with `source` and `sourceComponent` both bound, the one going null empties the other.
             readonly property string designUrl: IrisDesign.skin("islandArtBackdrop")
-            source: artBackdrop.designUrl
-            sourceComponent: artBackdrop.designUrl.length > 0 ? null : engineArtBackdrop
+            sourceComponent: artBackdrop.designUrl.length > 0 ? Qt.createComponent(artBackdrop.designUrl) : engineArtBackdrop
             onLoaded: if (artBackdrop.designUrl.length > 0 && "island" in item) item.island = root
             Component {
                 id: engineArtBackdrop
@@ -3691,8 +3691,7 @@ Item {
                             asynchronous: !mediaPage.current
                             // A Design may set the record its own way (`islandMedia`, which keeps every block the engine's page has).
                             readonly property string designUrl: IrisDesign.skin("islandMedia")
-                            source: mediaLoader.designUrl
-                            sourceComponent: mediaLoader.designUrl.length > 0 ? null : engineMediaPage
+                            sourceComponent: mediaLoader.designUrl.length > 0 ? Qt.createComponent(mediaLoader.designUrl) : engineMediaPage
                             onLoaded: if (mediaLoader.designUrl.length > 0) item.island = root
                             Component {
                                 id: engineMediaPage
@@ -3713,8 +3712,7 @@ Item {
                             asynchronous: !activityPage.current
                             // A Design may set the running jobs its own way (`islandActivity`, on the same services).
                             readonly property string designUrl: IrisDesign.skin("islandActivity")
-                            source: activityLoader.designUrl
-                            sourceComponent: activityLoader.designUrl.length > 0 ? null : engineActivityPage
+                            sourceComponent: activityLoader.designUrl.length > 0 ? Qt.createComponent(activityLoader.designUrl) : engineActivityPage
                             onLoaded: if (activityLoader.designUrl.length > 0) item.island = root
                         }
                         Component {
@@ -3737,8 +3735,7 @@ Item {
                             // A Design may print the page its own way (`islandDesktop`, on the same blocks in the same
                             // order); while the blocks are being arranged the engine's page stands in to be arranged.
                             readonly property string designUrl: root.studio || root.dashboardMode ? "" : root.skinOf(IrisDesign.skin("islandDesktop"), "Desktop.qml")
-                            source: desktopLoader.designUrl
-                            sourceComponent: desktopLoader.designUrl.length > 0 ? null : root.dashboardMode ? dashboardPage : engineDesktopPage
+                            sourceComponent: desktopLoader.designUrl.length > 0 ? Qt.createComponent(desktopLoader.designUrl) : root.dashboardMode ? dashboardPage : engineDesktopPage
                             onLoaded: if (desktopLoader.designUrl.length > 0) item.island = root
                         }
                         Component {

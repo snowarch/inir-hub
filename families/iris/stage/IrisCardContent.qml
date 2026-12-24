@@ -76,10 +76,8 @@ Item {
         active: root.kind.length > 0
         // A Design may draw a whole card its own way (its part `cardWeather`, `cardVitals`…); it reads `card`.
         readonly property string designUrl: root.kind.length > 0 ? IrisDesign.skin("card" + root.kind.charAt(0).toUpperCase() + root.kind.slice(1)) : ""
-        source: body.designUrl
-        onLoaded: if (body.designUrl.length > 0) item.card = root
         sourceComponent: {
-            if (body.designUrl.length > 0) return null
+            if (body.designUrl.length > 0) return designCard
             switch (root.kind) {
             case "weather": return weatherCard
             case "notifications": return notificationsCard
@@ -101,6 +99,15 @@ Item {
             case "vpn": return vpnCard
             default: return null
             }
+        }
+    }
+
+    // In a Loader of its own: one that has both a `source` and a `sourceComponent` empties itself when both turn at once.
+    Component {
+        id: designCard
+        Loader {
+            source: body.designUrl
+            onLoaded: item.card = root
         }
     }
 

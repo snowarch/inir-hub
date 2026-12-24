@@ -472,8 +472,7 @@ Rectangle {
                         anchors.fill: parent
                         active: tabItem.current || tabItem.seen
                         // A hub widget's face loads from its folder and is hidden while its tab is not the one shown.
-                        source: modelData.source ?? ""
-                        sourceComponent: modelData.source ? null : modelData.widget
+                        sourceComponent: modelData.source ? Qt.createComponent(modelData.source) : modelData.widget
                         visible: !modelData.source || tabItem.opacity > 0
                         focus: root.selectedTab === tabItem.tabIndex
                         onLoaded: {

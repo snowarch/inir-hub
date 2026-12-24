@@ -1448,10 +1448,9 @@ Item {
                                 || sectionItem.isCurrent
                                 || Math.abs(root.activeSection - sectionItem.index) <= 1
 
-                            source: sectionItem.modelData.source ?? ""
                             sourceComponent: {
                                 if (sectionItem.modelData.source)
-                                    return null
+                                    return Qt.createComponent(sectionItem.modelData.source)
                                 if (sectionItem.modelData.id === "controls")
                                     return controlsSectionComponent
                                 if (sectionItem.modelData.id === "notifications")

@@ -1151,9 +1151,8 @@ Item {
                                 id: faceLoader
                                 anchors.fill: parent
                                 asynchronous: true
-                                sourceComponent: faceCard.modelData.value === "halo" ? haloFace : null
-                                source: faceCard.modelData.value === "halo" ? ""
-                                    : Qt.resolvedUrl("../bar/island/designs/" + faceCard.modelData.value + "/Face.qml")
+                                sourceComponent: faceCard.modelData.value === "halo" ? haloFace
+                                    : Qt.createComponent(Qt.resolvedUrl("../bar/island/designs/" + faceCard.modelData.value + "/Face.qml"), Component.Asynchronous)
                                 onLoaded: if (item && item.island !== undefined) item.island = sample
                                 // Torn down mid-compile, Qt would create the face in a dead context: let go first.
                                 Component.onDestruction: faceLoader.active = false
