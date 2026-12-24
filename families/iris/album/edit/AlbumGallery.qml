@@ -360,6 +360,7 @@ FocusScope {
                             delegate: AlbumTile {
                                 id: tile
                                 required property int index
+                                stop: tile.index === 0
                                 height: row.height
                                 pictureUrl: root.portraits?.url(tile.key) ?? ""
                                 on: root.enabledOf(tile.key)

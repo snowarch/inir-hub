@@ -49,7 +49,7 @@ JsonObject {
     // The Album face (iris.appearance.design: "album"), a whole second look of iRiS made from a picture.
     property JsonObject album: JsonObject {
         property string colour: "wallpaper" // Where its colour comes from: "wallpaper", "song" (the wallpaper while none plays) or "accent"
-        property int strength: 60 // How much of that colour the pages take, 0..100
+        property int strength: 20 // How much of that colour the pages take, 0..100
         property bool lyrics: false // Now Playing opens on the song's words
     }
     // Home, the page of shelves over the desktop (album/home): their order and the ones put away.
@@ -267,7 +267,7 @@ JsonObject {
         property string settingsHost: "overlay"
         // Prism's side column (profile, Changes, Now Playing): "auto" gives the page its room, "open" or "closed" is the person's.
         property string settingsRail: "auto"
-        property list<string> settingsNav: ["hub", "look", "notifications", "compositor", "islandDock", "desk", "devices", "lockLogin", "tools", "media", "foot"]
+        property list<string> settingsNav: ["look", "islandDock", "desk", "tools", "media", "notifications", "devices", "lockLogin", "compositor", "hub", "foot"]
         property list<string> settingsAside: ["profile", "page", "player"]
         property string settingsPlayer: "cover"
         // How iRiS Settings lays its page: "classic" or "folio" (a Design with its own page keeps it).

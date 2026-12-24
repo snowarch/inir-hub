@@ -14,6 +14,8 @@ AlbumPull {
     required modelData
     // The one Enter takes from the search field.
     property bool marked: false
+    // Tab lands on it: one of each aisle, and the arrows go on from there.
+    property bool stop: false
     readonly property bool hot: root.containsMouse || takeOff.containsMouse || root.activeFocus || root.marked
     readonly property real caption: Math.round(24 * root.d)
     readonly property real side: Math.max(0, root.height - root.caption)
@@ -22,7 +24,7 @@ AlbumPull {
 
     picture: plate
     width: Math.max(Math.round(root.side * root.shape), Math.min(name.implicitWidth, Math.round(root.side * 1.25)))
-    activeFocusOnTab: activeFocus
+    activeFocusOnTab: activeFocus || root.stop
     Accessible.role: Accessible.Button
     Accessible.name: root.on ? Translation.tr("%1, on the desktop").arg(root.modelData.name) : Translation.tr("Add %1").arg(root.modelData.name)
     Accessible.description: root.modelData.about ?? ""
@@ -43,7 +45,7 @@ AlbumPull {
         IrisImage {
             id: shot
             anchors.fill: parent
-            anchors.margins: Math.round(5 * root.d)
+            anchors.margins: Math.round(6 * root.d)
             source: root.pictureUrl
             decodeWidth: Math.round(root.side * 3)
             decodeHeight: Math.round(root.side * 1.5)

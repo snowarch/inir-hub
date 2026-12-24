@@ -591,6 +591,19 @@ Item {
                     visible: !root.inspecting && !root.confirmingClear && root.page === "widgets"
                     implicitWidth: foot.key
                     implicitHeight: foot.key
+                    materialIcon: "auto_awesome_mosaic"
+                    iconSize: Math.round(17 * root.d)
+                    enabled: root.enabledCount > 0
+                    opacity: enabled ? 1 : 0.35
+                    Accessible.name: Translation.tr("Tidy up")
+                    tooltip: Translation.tr("Tidy up")
+                    tooltipPosition: "top"
+                    onClicked: DesktopArrange.tidyAsked(root.outputName)
+                }
+                IrisIconButton {
+                    visible: !root.inspecting && !root.confirmingClear && root.page === "widgets"
+                    implicitWidth: foot.key
+                    implicitHeight: foot.key
                     materialIcon: "delete_sweep"
                     iconSize: Math.round(17 * root.d)
                     enabled: root.enabledCount > 0

@@ -29,6 +29,8 @@ IrisDesktopMenu {
             action: () => { GlobalStates.widgetSearchOpen = true } },
         { text: Translation.tr("Snap to grid"), iconName: "grid_on", checked: menu.gridSnap, keepOpen: true,
             action: () => Config.setNestedValue("background.widgets.editGrid.snap", !menu.gridSnap) },
+        { text: Translation.tr("Tidy up"), iconName: "auto_awesome_mosaic",
+            action: () => DesktopArrange.tidyAsked(menu.screenName) },
         { type: "separator" },
         { text: Translation.tr("Grid size"), iconName: "grid_4x4", detail: menu.gridSize + " px",
             action: () => {

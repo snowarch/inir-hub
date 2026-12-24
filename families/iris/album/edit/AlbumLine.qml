@@ -154,6 +154,11 @@ Item {
             onClicked: Config.setNestedValue("background.widgets.editGrid.snap", !snaps)
         }
         Small {
+            glyph: "auto_awesome_mosaic"
+            Accessible.name: Translation.tr("Tidy up")
+            onClicked: DesktopArrange.tidyAsked(root.outputName)
+        }
+        Small {
             glyph: "settings"
             Accessible.name: Translation.tr("Settings")
             onClicked: {
