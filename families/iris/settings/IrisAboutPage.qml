@@ -27,6 +27,7 @@ Flickable {
     property bool plainMarks: false
     // A host that boxes nothing (Prism) sets it: the facts and the links stand on its page, ruled by hairlines alone.
     property bool bare: false
+    readonly property real edge: root.bare ? 0 : 16 * root.d
     // How wide the column reads; a host with its own measure (Prism) sets it, so the page runs under its head.
     property Component pageHeading: null
     property real measure: 640 * root.d
@@ -102,8 +103,8 @@ Flickable {
 
         IrisText {
             Layout.fillWidth: true
-            Layout.leftMargin: 16 * root.d
-            Layout.rightMargin: 16 * root.d
+            Layout.leftMargin: root.edge
+            Layout.rightMargin: root.edge
             Layout.topMargin: -10 * root.d
             text: Translation.tr("iNiR is free and open source. If it is part of your day, sponsoring it helps it keep improving.")
             color: IrisStyle.muted
@@ -130,7 +131,7 @@ Flickable {
     }
 
     component Heading: IrisText {
-        Layout.leftMargin: 16 * root.d
+        Layout.leftMargin: root.edge
         Layout.bottomMargin: -10 * root.d
         color: IrisStyle.muted
         font.family: IrisStyle.fontTitle
@@ -159,7 +160,7 @@ Flickable {
                     IrisText {
                         id: infoLabel
                         anchors.left: parent.left
-                        anchors.leftMargin: 16 * root.d
+                        anchors.leftMargin: root.edge
                         anchors.verticalCenter: parent.verticalCenter
                         text: infoRow.modelData.label
                         font.pixelSize: IrisStyle.typeLabel
@@ -168,7 +169,7 @@ Flickable {
                         anchors.left: infoLabel.right
                         anchors.leftMargin: 16 * root.d
                         anchors.right: parent.right
-                        anchors.rightMargin: 16 * root.d
+                        anchors.rightMargin: root.edge
                         anchors.verticalCenter: parent.verticalCenter
                         horizontalAlignment: Text.AlignRight
                         text: infoRow.modelData.value
@@ -178,7 +179,7 @@ Flickable {
                     }
                     IrisHairline {
                         anchors.left: parent.left
-                        anchors.leftMargin: 16 * root.d
+                        anchors.leftMargin: root.edge
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
                         visible: infoRow.index < card.rows.length - 1

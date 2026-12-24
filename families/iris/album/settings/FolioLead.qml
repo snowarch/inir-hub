@@ -143,7 +143,7 @@ Column {
             text: device.node ? Audio.friendlyDeviceName(device.node)
                 : Translation.tr(device.isSink ? "No speakers or headphones found." : "No microphone found.")
             color: device.node ? PrismTheme.ink : PrismTheme.ink2
-            font.pixelSize: PrismTheme.head
+            font.pixelSize: device.node ? PrismTheme.head : PrismTheme.row
             font.weight: device.node ? Font.Bold : Font.Normal
             wrapMode: Text.WordWrap
             maximumLineCount: 2
