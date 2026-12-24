@@ -41,7 +41,7 @@ Singleton {
         "dock.notch": true, "dock.material": "inherit",
         "sidebars.left.notch": false, "sidebars.right.notch": false,
         "player.cover": "tile", "player.artworkBackground": true,
-        "controlCenter.controls": "round",
+        "controlCenter.controls": "tiles",
         "widgets.design": "iris", "widgets.material": "glass", "widgets.opacity": 100, "widgets.radius": 28, "widgets.tint": "wallpaper", "widgets.rim": false
     })
 

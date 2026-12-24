@@ -660,7 +660,7 @@ Loader {
             }
             property bool composing: false
             readonly property date month: new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
-            readonly property int weekStart: Translation.locale.firstDayOfWeek % 7
+            readonly property int weekStart: IrisStyle.weekStart
             function eventsOn(date): var {
                 Events.list; CalendarSync.events
                 return Events.getAllEventsForDate(date)
@@ -678,7 +678,7 @@ Loader {
             onOpenChanged: if (!open) calendar.composing = false
 
             title: Translation.locale.toString(calendar.open ? calendar.month : DateTime.clock.date, "MMMM yyyy")
-            glyph: "calendar_month"
+            glyph: IrisDesign.album ? "" : "calendar_month"
             tint: IrisStyle.identity.red
             detail: !calendar.open && calendar.todayEntries.length > 0 ? String(calendar.todayEntries.length) : ""
             actions: [

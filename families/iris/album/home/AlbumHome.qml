@@ -107,6 +107,8 @@ PanelWindow {
             opacity: Math.max(entrance.warmth, Math.min(1, root.risen * 2))
             // Where the picture ends its colour goes on in the page for a while, and then the page is its own.
             readonly property color lit: Qt.tint(IrisTone.ground, Qt.alpha(IrisTone.glow, (IrisTone.light ? 0.22 : 0.3) * (1 - root.turned)))
+            // By day the picture is washed in paper from its top: a dark one melting into white leaves a band of dirt.
+            readonly property real washed: IrisTone.light ? 0.8 : 0
             readonly property real meltAt: Math.round(head.height * 0.16 - flick.contentY)
             readonly property real solidAt: Math.round(head.height * 0.94 - flick.contentY)
             Rectangle {
@@ -115,9 +117,9 @@ PanelWindow {
                 height: ground.solidAt - ground.meltAt
                 visible: ground.solidAt > 0
                 gradient: Gradient {
-                    Melt { position: 0 }
-                    Melt { position: 0.28; held: IrisTone.light ? 0.5 : 0.16 }
-                    Melt { position: 0.5; held: IrisTone.light ? 0.94 : 0.56 }
+                    Melt { position: 0; held: ground.washed }
+                    Melt { position: 0.28; held: IrisTone.light ? 0.88 : 0.16 }
+                    Melt { position: 0.5; held: IrisTone.light ? 0.96 : 0.56 }
                     Melt { position: 0.8; held: IrisTone.light ? 1 : 0.92 }
                     GradientStop { position: 1; color: ground.lit }
                 }
@@ -138,7 +140,7 @@ PanelWindow {
                     GradientStop { position: 1; color: IrisTone.ground }
                 }
             }
-            Rectangle { width: parent.width; height: Math.max(0, ground.meltAt); color: IrisTone.ground; opacity: root.turned }
+            Rectangle { width: parent.width; height: Math.max(0, ground.meltAt); color: ground.lit; opacity: ground.washed + (1 - ground.washed) * root.turned }
             // The page is lit by the picture it came out of.
             AlbumGlow {
                 width: parent.width

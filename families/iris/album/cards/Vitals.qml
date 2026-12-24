@@ -105,7 +105,7 @@ Column {
                         : { label: Translation.tr("Swap"), level: ResourceUsage.swapUsedPercentage, value: Math.round(ResourceUsage.swapUsedPercentage * 100) + "%",
                             detail: ResourceUsage.kbToGbString(ResourceUsage.swapUsed) + " / " + ResourceUsage.maxAvailableSwapString, warn: 0.85 }
                     readonly property real level: Math.max(0, Math.min(1, Number(meter.reading.level) || 0))
-                    readonly property color ink: meter.level >= meter.reading.warn ? IrisStyle.danger : IrisTone.spark
+                    readonly property color ink: meter.level >= meter.reading.warn ? IrisStyle.danger : IrisTone.ink2
                     width: parent.width
                     height: name.height + Math.round(10 * root.d)
                     AlbumWords { id: name; text: meter.reading.label }

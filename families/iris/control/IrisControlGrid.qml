@@ -434,7 +434,7 @@ Item {
         implicitWidth: discButton.size
         implicitHeight: discButton.size
         // Control shape names every switch, the platter's too: tiles and discs never mix.
-        readonly property real shape: IrisControlOptions.roundControls ? IrisStyle.capsule(height) : IrisStyle.formOf(discButton.size)
+        readonly property real shape: IrisControlOptions.roundControls || IrisDesign.album ? IrisStyle.capsule(height) : IrisStyle.formOf(discButton.size)
         buttonRadius: discButton.shape
         buttonRadiusPressed: discButton.shape
         colBackground: discButton.skinned ? "transparent" : discButton.control.lit ? discButton.control.tint : IrisStyle.fill
@@ -781,11 +781,11 @@ Item {
             property string moduleId: "levels"
             readonly property var ids: IrisControlOptions.levelIds.filter(id => id !== "microphone" || Audio.source !== null)
             readonly property int count: Math.max(1, group.ids.length)
-            readonly property real space: IrisControlOptions.roundControls ? Math.round(10 * root.d) : root.gap
+            readonly property real space: IrisControlOptions.roundControls && !IrisDesign.album ? Math.round(10 * root.d) : root.gap
             readonly property bool upright: group.height >= group.width * 0.6
             readonly property bool stacked: !group.upright && group.height >= group.count * Math.round(30 * root.d) + (group.count - 1) * group.space
             // Beside tiles a level is as wide as they are; beside discs it stays a slim capsule.
-            readonly property real along: group.upright ? Math.min(IrisControlOptions.roundControls ? (IrisDesign.album ? Math.round(52 * root.d) : root.capsule) : root.cell, (group.width - (group.count - 1) * group.space) / group.count)
+            readonly property real along: group.upright ? Math.min(IrisControlOptions.roundControls ? (IrisDesign.album ? root.cell : root.capsule) : root.cell, (group.width - (group.count - 1) * group.space) / group.count)
                 : group.stacked ? Math.min(root.bar, (group.height - (group.count - 1) * group.space) / group.count)
                 : (group.width - (group.count - 1) * group.space) / group.count
             Grid {

@@ -10,6 +10,8 @@ Item {
     property color page: IrisTone.song.ground
     property real strength: 0.9
     property bool moving: false
+    // The lock is read in white whatever the scheme, so its air is the night's.
+    property bool night: false
 
     Rectangle { anchors.fill: parent; color: root.page }
     Image {
@@ -31,7 +33,7 @@ Item {
         property var source: tiny
         property real drift: 0
         readonly property real strength: root.strength
-        readonly property real day: IrisTone.light ? 1 : 0
+        readonly property real day: IrisTone.light && !root.night ? 1 : 0
         readonly property real aspect: air.width / Math.max(1, air.height)
         readonly property color ground: root.page
         // By opacity alone: under a hidden layer (the Island's page material) Qt never draws a child whose `visible` turns.

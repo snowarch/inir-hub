@@ -182,6 +182,7 @@ Singleton {
     readonly property var albumParts: ({ editStage: "album/edit/AlbumStage.qml", widgetOutfit: "album/edit/AlbumOutfit.qml" })
     readonly property var albumSkins: ({ islandFace: "island/Face.qml", islandNav: "island/Nav.qml", islandDesktop: "island/Desktop.qml", islandMedia: "island/Media.qml", islandActivity: "island/Activity.qml", islandArtBackdrop: "island/Air.qml",
         controlTile: "control/Tile.qml", controlPlate: "control/Plate.qml", controlMedia: "control/Song.qml", meter: "control/Meter.qml",
+        lockAir: "lock/Air.qml", lockMedia: "lock/Player.qml",
         cardWeather: "cards/Weather.qml", cardVitals: "cards/Vitals.qml",
         widgetStock: "widgets/Stock.qml", widgetClock: "widgets/Clock.qml", widgetDate: "widgets/Today.qml", widgetDay: "widgets/Day.qml",
         widgetWeather: "widgets/Weather.qml", widgetVitals: "widgets/Vitals.qml", widgetUptime: "widgets/Uptime.qml", widgetBattery: "widgets/Battery.qml",

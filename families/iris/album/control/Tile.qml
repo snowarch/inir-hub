@@ -6,7 +6,7 @@ import qs.modules.iris.style
 import qs.modules.iris.album.kit
 
 // One control of the Control Center (`controlTile`), of its library and of its widget. Off it is paper: a card, or a key where
-// it lies on one. On it is a drop of the picture's colour with the light falling on it. A wide one is its key and its words.
+// it lies on one. On, only its round key takes the picture's colour: the card stays paper, so four lit controls never outweigh the panel.
 Item {
     id: root
     property Item host: null
@@ -51,29 +51,41 @@ Item {
         border.color: IrisTone.spark
     }
 
-    // A disc, and a small tile: the whole of it is the drop.
+    // A disc: the whole of it is the drop.
     Drop {
-        id: drop
         anchors.fill: parent
-        visible: !root.wide
-        rest: root.data_.loose ?? !root.disc ? IrisTone.card : IrisTone.key
+        visible: root.disc
+        rest: root.data_.loose ? IrisTone.card : IrisTone.key
         radius: Math.min(root.corner, Math.min(width, height) / 2)
+        Glyph { anchors.centerIn: parent; iconSize: Math.round(parent.height * 0.48) }
+    }
+    // A small tile: a card, its key and its name under it.
+    Rectangle {
+        id: tile
+        anchors.fill: parent
+        visible: !root.wide && !root.disc
+        radius: Math.min(root.corner, height / 2)
+        color: root.hovered ? ColorUtils.mix(IrisTone.card, IrisTone.key, 0.4) : IrisTone.card
+        Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
         Column {
             anchors.centerIn: parent
-            spacing: Math.round(2 * root.d)
-            Glyph {
+            spacing: Math.round(4 * root.d)
+            Drop {
                 anchors.horizontalCenter: parent.horizontalCenter
-                iconSize: Math.round(root.disc ? drop.height * 0.48 : Math.min(20 * root.d, drop.height * 0.5))
+                width: Math.round(Math.min(root.named ? 30 * root.d : 36 * root.d, tile.height - 12 * root.d))
+                height: width
+                radius: width / 2
+                Glyph { anchors.centerIn: parent; iconSize: Math.round(parent.height * 0.56) }
             }
             AlbumWords {
                 visible: root.named
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: Math.min(implicitWidth, drop.width - Math.round(8 * root.d))
+                width: Math.min(implicitWidth, tile.width - Math.round(8 * root.d))
                 voice: "small"
                 text: root.control.label ?? ""
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: IrisStyle.typeCaption
-                color: !root.ready ? IrisTone.ink3 : root.lit ? IrisStyle.onTintFor(root.tint) : IrisTone.ink2
+                color: !root.ready ? IrisTone.ink3 : root.lit ? IrisTone.ink : IrisTone.ink2
             }
         }
     }
@@ -92,7 +104,7 @@ Item {
             y: inset
             width: root.data_.key || Math.round(34 * root.d)
             height: width
-            radius: Math.min(width / 2, Math.max(IrisStyle.radiusMicro, parent.radius - inset))
+            radius: width / 2
             Glyph { anchors.centerIn: parent; iconSize: Math.round(key.height * 0.52) }
         }
         Column {

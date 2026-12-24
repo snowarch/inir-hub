@@ -412,7 +412,7 @@ ColumnLayout {
                                 anchors.leftMargin: -Math.round(6 * root.d)
                                 visible: !groupRow.skinned
                                 radius: IrisStyle.concentric(root.blockRadius, 8 * root.d, IrisStyle.radiusChip)
-                                color: rowHover.hovered && !root.editing ? IrisStyle.fillHover : "transparent"
+                                color: !rowHover.hovered || root.editing ? "transparent" : IrisDesign.album ? IrisTone.card : IrisStyle.fillHover
                                 Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                             }
                             HoverHandler { id: rowHover; cursorShape: root.editing ? Qt.ArrowCursor : Qt.PointingHandCursor }

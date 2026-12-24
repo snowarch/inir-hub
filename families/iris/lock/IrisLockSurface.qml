@@ -11,6 +11,7 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.glyph
 import qs.modules.iris.style
+import qs.modules.iris.components
 import qs.modules.iris.background
 
 Item {
@@ -315,6 +316,16 @@ Item {
             visible: root.dim > 0.001
             color: Qt.rgba(0, 0, 0, root.dim) // iris-literal: user dim, black by definition
         }
+    }
+
+    // A Design may stand the lock in the song's air (`lockAir`).
+    Item {
+        id: songAir
+        anchors.fill: parent
+        visible: root.painted && !root.designed
+        opacity: root.presence
+        readonly property bool sings: IrisLockOptions.enabled("media")
+        IrisSkin { part: "lockAir"; host: songAir }
     }
 
     // An explicit texture: handing the scene to MultiEffect directly hides the scene itself.

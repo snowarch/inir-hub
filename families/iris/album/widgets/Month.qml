@@ -1,4 +1,5 @@
 import QtQuick
+import qs.modules.iris.style
 import qs.services
 import qs.modules.iris.widgets
 
@@ -7,7 +8,7 @@ Item {
     id: root
     required property var leaf
     property var today: new Date()
-    readonly property int first: Translation.locale.firstDayOfWeek
+    readonly property int first: IrisStyle.weekStart
     readonly property int lead: (new Date(root.today.getFullYear(), root.today.getMonth(), 1).getDay() - root.first + 7) % 7
     readonly property int days: new Date(root.today.getFullYear(), root.today.getMonth() + 1, 0).getDate()
     readonly property int rows: Math.ceil((root.lead + root.days) / 7) + 1

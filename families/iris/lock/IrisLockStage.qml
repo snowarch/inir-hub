@@ -739,8 +739,15 @@ Item {
                 return String(IrisLockOptions.entry("media")?.style ?? "card") === "bare"
             }
             readonly property bool previewing: root.arranging && root.selected === "media"
-            implicitWidth: card.active ? Math.round(380 * root.d) : 0
-            implicitHeight: card.item?.implicitHeight ?? 0
+            // A Design may set the song its own way (`lockMedia`); the plate is then its own too.
+            readonly property bool wanted: media.playing || media.previewing
+            // What the middle of the screen has left between what stands above and below it.
+            readonly property real roomHeight: root.height - 2 * root.margin - 2 * Math.round(24 * root.d)
+                - (root.zoneHeights["top"] ?? 0) - (root.zoneHeights["bottom"] ?? 0)
+            readonly property bool skinned: mediaSkin.active
+            implicitWidth: media.skinned ? (mediaSkin.item?.implicitWidth ?? 0) : card.active ? Math.round(380 * root.d) : 0
+            implicitHeight: media.skinned ? (mediaSkin.item?.implicitHeight ?? 0) : card.item?.implicitHeight ?? 0
+            IrisSkin { id: mediaSkin; part: "lockMedia"; host: media; wanted: media.wanted && !media.bare }
             Glass {
                 anchors.fill: parent
                 visible: card.active && !media.bare
@@ -749,7 +756,7 @@ Item {
             Loader {
                 id: card
                 anchors.fill: parent
-                active: media.playing || media.previewing
+                active: media.wanted && !media.skinned
                 sourceComponent: IrisMediaCard {
                     active: media.playing
                     showBackground: false

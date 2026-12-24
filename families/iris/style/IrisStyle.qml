@@ -1690,6 +1690,9 @@ QtObject {
     // else, so a hover, a key, a clip, a blur and a morph all follow from it. A body or a sheet is an open body, a plate
     // or a card its card, a tile the piece on a card, a row or a chip what sits on a tile.
     // The rungs are the worn Design's (shape.ladder in its design.json; iRiS's own is Ricelin's).
+    // The day every calendar of the family starts its weeks on: the one chosen for the Calendar widget.
+    readonly property int weekStart: Number(Config.options?.background?.widgets?.monthCalendar?.weekStart ?? Translation.locale.firstDayOfWeek) % 7
+
     readonly property int radiusPanel: root.corner(IrisDesign.rung("panel"))   // Control Center, Settings frame
     readonly property int radiusSheet: root.corner(IrisDesign.rung("sheet"))   // Spotlight, media card, wallpaper picker
     readonly property int radiusPlate: root.corner(IrisDesign.rung("plate"))   // widget and lock plates, dialogs, blocks

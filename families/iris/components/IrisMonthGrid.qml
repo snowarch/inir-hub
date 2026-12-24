@@ -13,7 +13,7 @@ FocusScope {
     readonly property bool rounded: IrisDesign.album
     property real cellHeight: Math.round((root.rounded ? 30 : 34) * IrisStyle.density)
     readonly property date month: new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
-    readonly property int weekStart: Translation.locale.firstDayOfWeek % 7
+    readonly property int weekStart: IrisStyle.weekStart
     readonly property int offset: (month.getDay() - weekStart + 7) % 7
     signal dateSelected(date value)
     implicitHeight: grid.implicitHeight
@@ -80,6 +80,10 @@ FocusScope {
                 selected: date.toDateString() === root.selectedDate.toDateString()
                 toggled: day.selected && !day.today
                 emphasized: day.today
+                // Album marks the day in the picture's colour, as its widgets do; white stays for what was chosen.
+                readonly property bool sparked: root.rounded && day.today
+                Binding on colBackground { when: day.sparked; value: IrisTone.spark }
+                Binding on colBackgroundHover { when: day.sparked; value: IrisTone.spark }
                 buttonRadius: IrisStyle.capsule(root.cellHeight)
                 buttonRadiusPressed: buttonRadius
                 activeFocusOnTab: activeFocus || day.selected
@@ -88,7 +92,7 @@ FocusScope {
                 IrisText {
                     anchors.centerIn: parent
                     text: String(day.date.getDate())
-                    color: day.today || day.selected ? day.foreground : day.inMonth ? IrisStyle.text : IrisStyle.muted
+                    color: day.sparked ? IrisTone.solidInk : day.today || day.selected ? day.foreground : day.inMonth ? IrisStyle.text : IrisStyle.muted
                     font.family: IrisStyle.fontNumbers
                     font.pixelSize: IrisStyle.typeLabel
                     font.weight: IrisStyle.weight(day.today || day.selected ? Font.Bold : Font.Medium)
