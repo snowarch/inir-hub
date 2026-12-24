@@ -158,8 +158,10 @@ Item {
                             return chip.blockId.length > 0 && !IrisLockOptions.enabled(chip.blockId)
                         }
                         text: Translation.tr(chip.modelData)
-                        quiet: chip.off && !chip.current
-                        emphasized: chip.current
+                        // Album: one of a set is a word, the line only under the page you are on.
+                        quiet: chip.albumed || (chip.off && !chip.current)
+                        selected: chip.albumed && chip.current
+                        emphasized: chip.current && !chip.albumed
                         implicitHeight: Math.round(30 * root.d)
                         buttonRadius: IrisStyle.capsule(height)
                         opacity: chip.off && !chip.current ? 0.55 : 1

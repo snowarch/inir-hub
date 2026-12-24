@@ -712,7 +712,7 @@ Item {
             Chip {
                 visible: Boolean(glance.entry?.events ?? true) && glance.nextEvent !== null
                 glyph: "event"
-                tint: IrisStyle.identity.red
+                tint: IrisDesign.wears("lock") ? IrisStyle.onMedia : IrisStyle.identity.red
                 label: glance.nextEvent ? IrisFaceData.eventTitle(glance.nextEvent) + " · "
                     + IrisFaceData.eventWhen(glance.nextEvent, DateTime.clock.date) : ""
                 ruby: glance.nextEvent ? IrisFaceData.eventWhen(glance.nextEvent, DateTime.clock.date) : ""
