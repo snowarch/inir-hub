@@ -116,9 +116,12 @@ Singleton {
         const loud = led ? 1 : Math.min(1, chroma / 0.022) // iris-literal: a hue at full voice, none where the picture has none
         // iris-literal: a paper carries its hue as a wash, never as white with a cast; a night is black that leans to it, and its colour lives in the glow
         const most = (light ? 0.075 : 0.03) * (0.2 + 1.35 * root.strength)
-        const kept = Math.min(most, chroma) / Math.max(1e-6, Math.hypot(best[0], best[1]))
+        // An orange or an amber is only itself while it is bright: this dark it is brown, this pale it is cardboard. Its page
+        // keeps the cast and leaves the colour to the picture, the glow and the marks.
+        const earthy = Math.exp(-Math.pow((((hue - 62) % 360 + 540) % 360 - 180) / 40, 2)) // iris-literal: the stretch of the wheel that has no dark of its own
+        const kept = Math.min(most, chroma) * (1 - (light ? 0.5 : 0.62) * earthy) / Math.max(1e-6, Math.hypot(best[0], best[1]))
         // iris-literal: a paper page as light as the picture lets it, so its colour has room, and a night one near black: what stands on it is lit
-        const l = light ? (lightSide ? Math.max(0.85, Math.min(0.945, mean)) : 0.9) : lightSide ? 0.165 : Math.max(0.135, Math.min(0.165, 0.09 + mean * 0.2))
+        const l = light ? (lightSide ? Math.max(0.85 + 0.05 * earthy, Math.min(0.945, mean + 0.03 * earthy)) : 0.9 + 0.03 * earthy) : lightSide ? 0.165 : Math.max(0.135, Math.min(0.165, 0.09 + mean * 0.2))
         return [l, best[0] * kept, best[1] * kept, led ? hue : second, led ? second : hue, loud]
     }
     readonly property real plainLight: root.held === "light" || root.held === "" && !Appearance.m3colors.darkmode ? 0.9 : 0.15 // iris-literal: the accent's page, paper or night
