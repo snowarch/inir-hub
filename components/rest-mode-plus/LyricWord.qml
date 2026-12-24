@@ -101,6 +101,9 @@ Item {
         return dir * s
     }
 
+    // How much of that is on its left: the letters sung first swell first
+    readonly property real lead: word.grow.length > 0 ? word.grow[0] / 2 - word.push(0) : 0
+
     // Room around it for the swell and the glow, which a layer would otherwise cut off
     readonly property real pad: word.lettered ? Math.round(0.4 * word.pixel) : 0
 

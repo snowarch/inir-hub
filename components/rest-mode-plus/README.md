@@ -2,13 +2,13 @@
 
 Does everything iNiR's idle screen can, but better!
 
-![Rest Mode+ with music: bars cut out of a softened sunset, a clock above and the song below](preview.webp)
+![Rest Mode+ with music: bars cut out of a softened sunset, a round clock above and a glass player below](preview.webp)
 
 **What is it?**\
 A better looking and friendlier rest screen that matches iNiR's style.
 
 **What do I get?**\
-Two rest screens. Normally, a clear clock over your blurred wallpaper, like the ii-pixel SDDM theme. With music, the clock on top, a visualizer in the middle, and song, brightness and volume controls at the bottom.
+Two rest screens. Normally, a clear clock over your blurred wallpaper, like the ii-pixel SDDM theme. With music, a visualizer over a glass player, or the cover large beside the lyrics, with song, volume and brightness controls.
 
 **Can I change when it opens?**\
 Yes! Pick how long it waits, turn it off, or only let it open when you're not focused on a window.
@@ -23,10 +23,11 @@ Lyrics, live wallpapers & more!
 
 1. Open **Rest Mode+** in your app launcher (or run `inir rest-mode-plus toggle`).
 2. Press **Preview** to see it right away.
-3. Pick how long it waits. That is all: any key, or a click beside the cards, brings your desktop back.
+3. Pick how long it waits. That is all: any key, or a click beside the controls, brings your desktop back.
 
 | Option | What it does |
 |---|---|
+| Look | New: the cover beside the lyrics, one glass player under the bars, round clocks. Classic: how it was before 1.3.0 |
 | Rest screen time | How long to wait without music. 2 minutes at first |
 | Don't open when focused on a window | It only opens on the empty desktop. Only for the time above |
 | Rest screen time (when listening to music) | How long to wait while music plays. 30 seconds at first |
@@ -44,7 +45,8 @@ for it. Twitch, Kick and other video sites never do.
 - Open it with a key: `Mod+Shift+M { spawn "inir" "rest-mode-plus" "show"; }`
 - Music apps are known by the name they announce (MPRIS), never by their package, so every build of Spotify works.
 - iNiR has a simpler rest screen of its own (`idle.restTimeout`). Leave that one on **Never**.
-- Scroll up on the volume card to go past 100 %, up to 150 % or iNiR's own volume limit, whichever is lower. Dragging stops at 100 %.
+- With lyrics, move the mouse for the controls: they come under the song's name and go away again.
+- Scroll up on the volume to go past 100 %, up to 150 % or iNiR's own volume limit, whichever is lower. Dragging stops at 100 %.
 - Scroll over the lyrics to read ahead or back. Five seconds after you stop, they go back to the line being sung.
 - Slowed and sped up songs get lyrics too, at the song's speed: when the title (or album) says "slowed", "sped up",
   nightcore or daycore, the original's lyrics come from [LRCLIB](https://lrclib.net), and the speed from how much

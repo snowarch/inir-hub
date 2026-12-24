@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 
-// One line of the lyrics, centred, sung word by word (LyricWord), or three dots where nobody sings. It finds its own place:
+// One line of the lyrics, from the left (a right-to-left script from the right), sung word by word (LyricWord), or three dots where nobody sings. It finds its own place:
 // when the sung line changes it springs there, a moment after the line above it, so the lines move as a wave.
 
 import QtQuick
@@ -13,6 +13,7 @@ Item {
     id: line
 
     property real d: 1
+    property bool classic: false // its rows centred
     property var entry: null
     property int distance: 0     // lines after the sung one; negative: sung already
     property bool near: false    // close enough to the sung line to be drawn
@@ -99,7 +100,7 @@ Item {
         font.hintingPreference: Font.PreferNoHinting
     }
     readonly property var parts: Backing.parts(line.text)
-    // The words in centred rows, right to left in a right-to-left script: [{text, from, to, x, y, w, row, back, rowH}].
+    // The words in rows, right to left in a right-to-left script: [{text, from, to, x, y, w, row, back, rowH}].
     // The line's words first, then the backing ones under them, without their brackets. A word runs up to the next
     // one of its kind, so its punctuation comes with it; a space after it stays a space.
     readonly property var layout: {
@@ -128,7 +129,7 @@ Item {
                 x += w + (/\s$/.test(raw) ? m.advanceWidth(" ") : 0)
             }
             for (const p of placed) {
-                const left = (line.width - widths[p.at]) / 2
+                const room = line.width - widths[p.at], left = line.classic ? room / 2 : line.rtl ? room : 0
                 p.x = line.rtl ? left + widths[p.at] - p.x - p.w : left + p.x
                 out.push(p)
             }
@@ -151,7 +152,7 @@ Item {
         width: parent.width
         height: line.layout.height
         visible: !line.gap && line.near
-        transformOrigin: Item.Top
+        transformOrigin: line.classic ? Item.Top : line.rtl ? Item.TopRight : Item.TopLeft
         scale: 0.96 + 0.04 * line.lit
         layer.enabled: words.visible && line.blur > 0.02
         layer.effect: MultiEffect {
@@ -160,16 +161,17 @@ Item {
             blurMax: 24
         }
 
-        // A swelling word takes the room it needs: the words before it in its row move out one way, the ones after
-        // it the other, by half of it each, so the row stays centred and nothing overlaps
+        // A swelling word takes the room it needs: it and the words after it in its row move on, so the row keeps its
+        // start and nothing overlaps. Classic: half of it each way, so the row stays centred
         function shift(index: int): real {
             void sung.count // again once every word is there
             const all = line.layout.words, row = all[index].row
             let s = 0
             for (let j = 0; j < all.length; j++) {
-                if (j === index || all[j].row !== row) continue
-                const e = sung.itemAt(j)?.extra ?? 0
-                s += (j < index ? e : -e) / 2
+                if (all[j].row !== row) continue
+                const e = sung.itemAt(j)
+                if (line.classic) s += j === index ? 0 : (j < index ? 0.5 : -0.5) * (e?.extra ?? 0)
+                else if (j <= index) s += (j === index ? e?.lead : e?.extra) ?? 0
             }
             return line.rtl ? -s : s
         }
@@ -198,12 +200,12 @@ Item {
     // ── Nobody sings: three dots light up in turn while they breathe, then shrink away as the singing comes back ──
     Row {
         id: trio
-        x: (line.width - trio.width) / 2
+        x: line.classic ? (line.width - trio.width) / 2 : line.rtl ? line.width - trio.width : 0
         y: (line.extent - trio.height) / 2
         visible: line.gap && line.dots > 0.01
         opacity: line.dots
         spacing: line.dot * 0.7
-        transformOrigin: Item.Center
+        transformOrigin: line.classic ? Item.Center : line.rtl ? Item.Right : Item.Left
         readonly property real part: line.gap && line.entry.until > line.entry.time
             ? Math.max(0, Math.min(1, (line.songTime - line.entry.time) / (line.entry.until - line.entry.time))) : 0
         readonly property real leaving: line.gap ? LyricsMath.smooth(1 - (line.entry.until - line.songTime) / 0.6) : 0

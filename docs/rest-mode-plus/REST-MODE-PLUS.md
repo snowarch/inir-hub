@@ -2,13 +2,13 @@
 
 Does everything iNiR's idle screen can, but better!
 
-![The desktop fades into Rest Mode+: bars move with the music over a live wallpaper, then the lyrics take their place](demo.webp)
+![The desktop fades into Rest Mode+: bars move with the music over a live wallpaper, then the cover and the lyrics take their place](demo.webp)
 
 **What is it?**\
 A better looking and friendlier rest screen that matches iNiR's style.
 
 **What do I get?**\
-Two rest screens. Normally, a clear clock over your blurred wallpaper, like the ii-pixel SDDM theme. With music, the clock on top, a visualizer in the middle, and song, brightness and volume controls at the bottom.
+Two rest screens. Normally, a clear clock over your blurred wallpaper, like the ii-pixel SDDM theme. With music, a visualizer over a glass player, or the cover large beside the lyrics, with song, volume and brightness controls.
 
 **Can I change when it opens?**\
 Yes! Pick how long it waits, turn it off, or only let it open when you're not focused on a window.
@@ -25,7 +25,7 @@ Lyrics, live wallpapers & more!
 2. Open **Rest Mode+** in your app launcher.
 3. Press **Preview** to see it right away, and pick how long it should wait.
 
-That is all. Any key, or a click beside the cards, brings your desktop back.
+That is all. Any key, or a click beside the controls, brings your desktop back.
 
 ## What you get
 
@@ -33,20 +33,21 @@ That is all. Any key, or a click beside the cards, brings your desktop back.
 
 The bars are windows: through them you see your sharp wallpaper, live wallpapers included.
 
-![Bars cut out of a softened sunset, with a clock above and the song below](shots/bars.webp)
+![Bars cut out of a softened sunset, with a round clock above and a glass player below](shots/bars.webp)
 
-The card at the bottom pauses and skips, and you can drag its bar to any point of the song. Hover the two small squares
-and they unfold: **brightness** on the left, **volume** on the right. Scroll up on the volume card to go past 100 %, up
-to 150 % (or iNiR's own volume limit, if that is lower); the slider stays full and the number shows how far.
+The glass player at the bottom pauses and skips, and you can drag its bar to any point of the song. Under it are the
+**volume** and the **brightness**. Scroll up on the volume to go past 100 %, up to 150 % (or iNiR's own volume limit, if
+that is lower); the slider stays full and the number shows how far.
 
 ### Lyrics that sing along
 
-Press the last button on the song card to swap the bars for lyrics. They fill in word by word as the song is sung,
+Press the last button on the player to swap the bars for the cover and the lyrics. Move the mouse and the controls come
+under the song's name; leave it still and they go again. The lyrics fill in word by word as the song is sung,
 and each word swells letter by letter: a word the singer holds swells slower, and keeps going until it ends even
 when the next line has come. Backing vocals (the words in brackets) sing along in a smaller row under the line. A
 pause of two seconds or more shows three breathing dots. Scroll to read ahead or back; five seconds after you stop,
-the lyrics return to the line being sung. Click a line to play the song from there. No lyrics for a song? The bars
-come back by themselves.
+the lyrics return to the line being sung. Click a line to play the song from there. No lyrics for a song? The cover
+moves to the middle until the next one.
 
 Slowed and sped up songs sing along too, on Spotify, YouTube or Apple Music. When a song's title (or album) says
 "slowed", "sped up", nightcore or daycore, Rest Mode+ finds the original's lyrics on [LRCLIB](https://lrclib.net) and
@@ -54,7 +55,7 @@ plays them at the song's speed: a slowed copy that lasts 4:22 of a 3:30 song run
 
 With the Music Speed widget from the hub, the lyrics of a song on Spotify follow the speed you set there.
 
-![Lyrics in the middle of the screen, the current line filling in](shots/lyrics.webp)
+![The cover with its controls on the left, the lyrics on the right, the current line filling in](shots/lyrics.webp)
 
 ### A calm clock without music
 
@@ -66,6 +67,7 @@ With the Music Speed widget from the hub, the lyrics of a song on Spotify follow
 
 | Option | What it does |
 |---|---|
+| **Look** | New, as in the pictures here. Classic: how it was before 1.3.0, with the lyrics in the middle and three cards at the bottom |
 | **Rest screen time** | How long to wait without music. 2 minutes at first |
 | **Rest screen time (when listening to music)** | How long to wait while music plays. 30 seconds at first |
 | **Don't open when focused on a window** | On: it only opens on the empty desktop. Off: it opens over your windows too. Each time has its own |
@@ -103,4 +105,4 @@ Run `inir rest-mode-plus status` in a terminal. It tells you what it is waiting 
 
 In Niri: `Mod+Shift+M { spawn "inir" "rest-mode-plus" "show"; }`
 
-Made with Claude, an AI model. The wallpaper in the pictures was drawn for this page, and the song is Auld Lang Syne.
+Made with Claude, an AI model. The wallpaper in the pictures was drawn for this page, and the song in them is made up.
