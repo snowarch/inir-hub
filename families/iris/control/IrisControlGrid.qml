@@ -441,7 +441,7 @@ Item {
         colBackgroundHover: discButton.skinned || !discButton.control.ready ? discButton.colBackground
             : discButton.control.lit ? ColorUtils.mix(discButton.control.tint, IrisStyle.text, 0.85) : IrisStyle.fillHover
         skinPart: root.designed ? "controlTile" : "button"
-        skinData: ({ control: discButton.control, shape: "disc", loose: discButton.loose })
+        skinData: ({ control: discButton.control, shape: "disc", panel: true, loose: discButton.loose })
         gloss: discButton.control.lit
         Accessible.name: discButton.control.label
         Accessible.checkable: true
@@ -644,14 +644,17 @@ Item {
             // Named tiles: each connection is a line, its disc and its name beside it, so no name is cut under a disc.
             readonly property bool lines: !platter.inRow && !root.designed && IrisControlOptions.labelled && !IrisControlOptions.roundControls
             readonly property int count: Math.max(1, IrisControlOptions.platterIds.length)
-            readonly property real pad: Math.round(8 * root.d)
+            // Album lays no plate, so its keys stand on the grid's own cells, set left like everything on the page.
+            readonly property bool open: IrisDesign.album && !platter.inRow
+            readonly property real pad: IrisDesign.album ? 0 : Math.round(8 * root.d)
             // Names follow the panel's own switch: a platter beside unnamed tiles is only its discs.
             readonly property real captionHeight: IrisControlOptions.labelled ? Math.round(14 * root.d) : 0
-            readonly property real rowGap: Math.round(4 * root.d)
-            readonly property real slotWidth: platter.lines ? platter.width - 2 * platter.pad : platter.inRow ? (platter.width - 2 * platter.pad) / platter.count
+            readonly property real rowGap: platter.open ? root.gap : Math.round(4 * root.d)
+            readonly property real slotWidth: platter.open ? (platter.width - root.gap) / 2 : platter.lines ? platter.width - 2 * platter.pad : platter.inRow ? (platter.width - 2 * platter.pad) / platter.count
                 : (platter.width - 2 * platter.pad) / 2
             readonly property real discSize: platter.lines
                 ? Math.round(Math.min(root.keySide, (platter.height - 2 * platter.pad - (platter.count - 1) * platter.rowGap) / platter.count))
+                : platter.open ? Math.round(Math.min(36 * root.d, root.unit - platter.captionHeight - 6 * root.d))
                 : Math.round(Math.min(root.discMost, platter.slotWidth - 12 * root.d,
                 platter.inRow ? platter.height - 2 * platter.pad - platter.captionHeight
                     : (platter.height - 2 * platter.pad - platter.rowGap) / 2 - platter.captionHeight))
@@ -662,6 +665,7 @@ Item {
             Grid {
                 anchors.centerIn: parent
                 columns: platter.lines ? 1 : platter.inRow ? platter.count : 2
+                columnSpacing: platter.open ? root.gap : 0
                 rowSpacing: platter.lines && platter.count > 1
                     ? Math.min(Math.round(12 * root.d), (platter.height - 2 * platter.pad - platter.count * platter.discSize) / (platter.count - 1)) : platter.rowGap
                 Repeater {
@@ -670,7 +674,8 @@ Item {
                         id: platterSlot
                         required property string modelData
                         width: platter.slotWidth
-                        height: platter.discSize + (platter.lines ? 0 : platter.captionHeight)
+                        height: platter.open ? root.unit : platter.discSize + (platter.lines ? 0 : platter.captionHeight)
+                        readonly property real lead: platter.open ? Math.round((height - platter.discSize - platter.captionHeight - Math.round(3 * root.d)) / 2) : 0
                         ControlState { id: slotControl; moduleId: platterSlot.modelData }
                         // The name acts as its disc does; the disc is the one the keyboard reaches.
                         MouseArea {
@@ -686,12 +691,13 @@ Item {
                             id: slotDisc
                             control: slotControl
                             size: platter.discSize
-                            x: platter.lines ? root.keyInset - platter.pad + Math.round((root.keySide - width) / 2) : Math.round((parent.width - width) / 2)
+                            y: platterSlot.lead
+                            x: platter.open ? 0 : platter.lines ? root.keyInset - platter.pad + Math.round((root.keySide - width) / 2) : Math.round((parent.width - width) / 2)
                         }
                         DiscCaption {
                             control: slotControl
-                            x: platter.lines ? root.keyInset - platter.pad + root.keySide + root.keyGap : Math.round((parent.width - width) / 2)
-                            y: platter.lines ? Math.round((parent.height - height) / 2) : parent.height - height
+                            x: platter.open ? 0 : platter.lines ? root.keyInset - platter.pad + root.keySide + root.keyGap : Math.round((parent.width - width) / 2)
+                            y: platter.lines ? Math.round((parent.height - height) / 2) : parent.height - height - platterSlot.lead
                             width: platter.lines ? parent.width - x : Math.min(implicitWidth, platterSlot.width)
                             horizontalAlignment: platter.lines ? Text.AlignLeft : Text.AlignHCenter
                             font.pixelSize: platter.lines ? IrisStyle.typeMeta : IrisStyle.typeFootnote
@@ -841,7 +847,7 @@ Item {
                 visible: !nowPlaying.hasPlayer
                 buttonRadius: nowPlaying.radius
                 buttonRadiusPressed: nowPlaying.radius
-                colBackground: IrisStyle.fillQuiet
+                colBackground: nowPlaying.drawn ? "transparent" : IrisStyle.fillQuiet
                 readonly property bool live: nowPlaying.offersMusic && !root.editing && IrisPieces.musicLaunch !== "opening"
                 colBackgroundHover: openMusic.live ? IrisStyle.fillHover : openMusic.colBackground
                 pointingHandCursor: openMusic.live

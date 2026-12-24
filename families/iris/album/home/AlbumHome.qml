@@ -300,7 +300,7 @@ PanelWindow {
                 id: key
                 ink: IrisTone.ink
                 size: Math.round(21 * root.d)
-                Rectangle { anchors.fill: parent; z: -1; radius: width / 2; color: Qt.alpha(IrisTone.ground, 0.6) }
+                Rectangle { anchors.fill: parent; z: -1; radius: Math.round(width * 0.28); color: Qt.alpha(IrisTone.ground, 0.6) }
                 Loader { anchors.fill: parent; active: true; sourceComponent: StyledToolTip { text: key.label; position: "bottom"; extraVisibleCondition: key.containsMouse } }
             }
             Key { visible: !root.finding; glyph: root.arranging ? "check" : "swap_vert"; label: root.arranging ? Translation.tr("Done") : Translation.tr("Arrange the shelves"); onClicked: root.arranging = !root.arranging }

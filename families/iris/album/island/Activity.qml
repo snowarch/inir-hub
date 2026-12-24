@@ -14,8 +14,8 @@ import qs.modules.iris.bar.island
 import qs.modules.shared.mediaControls.components
 import qs.modules.iris.album.kit
 
-// What is running, in Album's Island: the timer and the recording are sleeves with their figure printed large, every job a
-// line of its own, the song a plate of its own colour, and who is using the microphone, the camera or the screen last.
+// What is running, in Album's Island: the timer and the recording with their figure printed large on the page, every job a
+// line of its own, the song under a hairline, and who is using the microphone, the camera or the screen last.
 Column {
     id: page
 
@@ -30,8 +30,8 @@ Column {
     readonly property int count: (page.recording ? 1 : 0) + (page.timer.length > 0 ? 1 : 0) + page.jobs.length
     spacing: Math.round(8 * page.d)
 
-    // A sleeve: what it is, its figure, its keys, and its line or its steps along the foot.
-    component Sleeve: AlbumField {
+    // What it is, its figure, its keys, and its line or its steps along the foot.
+    component Sleeve: Item {
         id: sleeve
         property string title: ""
         property string meta: ""
@@ -40,13 +40,13 @@ Column {
         property real progress: -1
         default property alias keys: keyRow.data
         property alias steps: stepRow.data
-        readonly property real pad: Math.round(14 * page.d)
+        readonly property color ink: IrisTone.ink
+        readonly property real pad: Math.round(4 * page.d)
         readonly property bool footed: sleeve.progress >= 0 || stepRow.children.length > 0
         width: parent.width
-        height: Math.round((sleeve.footed ? 116 : 98) * page.d)
-        radius: IrisStyle.radiusTile
-        AlbumWords { id: called; x: sleeve.pad; y: Math.round(11 * page.d); width: parent.width - 2 * x; text: sleeve.title; color: sleeve.ink }
-        AlbumWords { x: sleeve.pad; y: called.y + called.height; width: called.width; voice: "detail"; text: sleeve.meta; color: sleeve.faint }
+        height: Math.round((sleeve.footed ? 108 : 90) * page.d)
+        AlbumWords { id: called; x: sleeve.pad; y: Math.round(2 * page.d); width: parent.width - 2 * x; text: sleeve.title; color: sleeve.ink }
+        AlbumWords { x: sleeve.pad; y: called.y + called.height; width: called.width; voice: "detail"; text: sleeve.meta }
         Column {
             x: sleeve.pad
             width: parent.width - 2 * x
@@ -69,26 +69,25 @@ Column {
             Rectangle {
                 visible: sleeve.progress >= 0
                 width: parent.width
-                height: Math.round(4 * page.d)
+                height: Math.round(2 * page.d)
                 radius: height / 2
-                color: Qt.alpha(sleeve.ink, 0.26)
+                color: IrisTone.line
                 Rectangle { width: Math.max(height, Math.round(parent.width * Math.min(1, Math.max(0, sleeve.progress)))); height: parent.height; radius: height / 2; color: sleeve.ink }
             }
             Row { id: stepRow; width: parent.width; visible: children.length > 0; spacing: Math.round(4 * page.d) }
         }
     }
-    // A sleeve's key: the one that matters printed solid, the other a step off the paper.
+    // Its key: the one that matters solid, the other bare.
     component Key: Rectangle {
         id: key
         property string glyph: ""
         property string label: ""
         property bool lead: false
-        property color paper: IrisTone.voice
         signal clicked()
         width: Math.round(38 * page.d)
         height: width
         radius: width / 2
-        color: key.lead ? "white" : Qt.alpha("white", tap.containsMouse ? 0.32 : 0.2) // iris-literal: print on a sleeve
+        color: key.lead ? IrisTone.solid : tap.containsMouse ? IrisTone.hover : "transparent"
         scale: tap.pressed ? IrisStyle.pressScale(0.9) : 1
         Behavior on scale { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
         activeFocusOnTab: true
@@ -97,15 +96,15 @@ Column {
         Accessible.onPressAction: key.clicked()
         Keys.onReturnPressed: key.clicked()
         Keys.onSpacePressed: key.clicked()
-        Rectangle { anchors.fill: parent; anchors.margins: -Math.round(3 * page.d); visible: key.activeFocus; radius: width / 2; color: "transparent"; border.width: 2; border.color: "white" } // iris-literal: print on a sleeve
-        MaterialSymbol { anchors.centerIn: parent; text: key.glyph; fill: 1; iconSize: Math.round(21 * page.d); color: key.lead ? key.paper : "white" } // iris-literal: print on a sleeve
+        Rectangle { anchors.fill: parent; anchors.margins: -Math.round(3 * page.d); visible: key.activeFocus; radius: width / 2; color: "transparent"; border.width: 2; border.color: IrisTone.ink }
+        MaterialSymbol { anchors.centerIn: parent; text: key.glyph; fill: 1; iconSize: Math.round(21 * page.d); color: key.lead ? IrisTone.solidInk : IrisTone.ink }
         MouseArea { id: tap; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: key.clicked() }
     }
     // A plate's row: a mark, two lines, and what stands at its end.
     component Line: Item {
         id: line
         property string glyph: ""
-        property color tint: IrisTone.spark
+        property color tint: IrisTone.ink
         property string title: ""
         property string meta: ""
         default property alias end: endRow.data
@@ -115,9 +114,9 @@ Column {
             id: disc
             width: Math.round(34 * page.d)
             height: width
-            radius: width / 2
+            radius: Math.round(width * 0.28) // iris-literal: a tile's corner in Album
             anchors.verticalCenter: parent.verticalCenter
-            color: Qt.alpha(line.tint, 0.16) // iris-literal: a disc in its glyph's own colour
+            color: Qt.alpha(line.tint, 0.14) // iris-literal: a tile in its glyph's own colour
             MaterialSymbol { anchors.centerIn: parent; text: line.glyph; fill: 1; iconSize: Math.round(18 * page.d); color: line.tint }
         }
         Column {
@@ -137,15 +136,13 @@ Column {
         readonly property int cycles: Math.max(1, Number(TimerService.cyclesBeforeLongBreak) || 4)
         readonly property int cycle: Math.max(0, Number(TimerService.pomodoroCycle) || 0) % clock.cycles
         visible: page.timer.length > 0
-        glyph: String(page.island?.timerGlyph ?? "timer")
-        turn: clock.pomodoro && TimerService.pomodoroBreak ? 40 : -20 // iris-literal: a step of the wheel, a rest's and the work's
         title: String(page.island?.timerLabel ?? "")
         meta: page.paused ? Translation.tr("Paused") : clock.pomodoro ? Translation.tr("Cycle %1 of %2").arg(clock.cycle + 1).arg(clock.cycles) : Translation.tr("Running")
         figure: page.island?.clockText(page.island.timerSeconds) ?? ""
         countDown: page.timer !== "stopwatch"
         progress: page.timer === "stopwatch" || clock.pomodoro ? -1 : Number(page.island?.timerProgress ?? 0)
         Key { glyph: "close"; label: Translation.tr("Stop"); onClicked: TimerService.stopTimer(page.timer) }
-        Key { lead: true; paper: clock.low; glyph: page.paused ? "play_arrow" : "pause"; label: page.paused ? Translation.tr("Resume") : Translation.tr("Pause"); onClicked: TimerService.toggleTimer(page.timer) }
+        Key { lead: true; glyph: page.paused ? "play_arrow" : "pause"; label: page.paused ? Translation.tr("Resume") : Translation.tr("Pause"); onClicked: TimerService.toggleTimer(page.timer) }
         // A pomodoro's stages, a focus three times a break; the one running fills with the time spent in it.
         steps: Repeater {
             id: stages
@@ -157,10 +154,10 @@ Column {
                 readonly property real fill: stage.index < stage.here ? 1 : stage.index === stage.here ? Number(page.island?.timerProgress ?? 0) : 0
                 readonly property real unit: (clock.width - 2 * clock.pad - (stages.count - 1) * Math.round(4 * page.d)) / (clock.cycles * 4)
                 width: Math.floor(stage.unit * (stage.index % 2 === 1 ? 1 : 3))
-                height: Math.round(6 * page.d)
+                height: Math.round(3 * page.d)
                 radius: height / 2
-                color: Qt.alpha("white", 0.26) // iris-literal: print on a sleeve
-                Rectangle { visible: stage.fill > 0; width: Math.max(height, Math.round(parent.width * Math.min(1, stage.fill))); height: parent.height; radius: height / 2; color: "white" } // iris-literal: print on a sleeve
+                color: IrisTone.line
+                Rectangle { visible: stage.fill > 0; width: Math.max(height, Math.round(parent.width * Math.min(1, stage.fill))); height: parent.height; radius: height / 2; color: IrisTone.ink }
             }
         }
     }
@@ -168,8 +165,6 @@ Column {
     Sleeve {
         id: tape
         visible: page.recording
-        glyph: "videocam"
-        own: IrisStyle.oklchHue(IrisTone.danger)
         title: Translation.tr("Screen recording")
         meta: RecorderStatus.effectiveAudioMode === "none" ? Translation.tr("No audio")
             : RecorderStatus.effectiveAudioMode === "microphone" ? Translation.tr("Microphone")
@@ -177,7 +172,6 @@ Column {
         figure: page.island?.clockText(RecorderStatus.elapsedSeconds) ?? ""
         Key {
             lead: true
-            paper: tape.low
             glyph: "stop"
             label: Translation.tr("Stop")
             onClicked: {
@@ -206,7 +200,7 @@ Column {
                 spacing: Math.round(8 * page.d)
                 Line {
                     glyph: job.failed ? "error" : job.ended ? "check" : String(job.modelData.glyph ?? "bolt")
-                    tint: job.failed ? IrisTone.danger : IrisTone.spark
+                    tint: job.failed ? IrisTone.danger : IrisTone.ink
                     title: String(job.modelData.title ?? "")
                     meta: [job.app !== title ? job.app : "", String(job.modelData.detail ?? "")].filter(part => part.length > 0).join(" · ")
                     Figure {
@@ -219,7 +213,7 @@ Column {
                     id: rail
                     visible: !job.ended
                     width: parent.width
-                    height: Math.round(4 * page.d)
+                    height: Math.round(2 * page.d)
                     radius: height / 2
                     color: IrisTone.line
                     clip: true
@@ -228,7 +222,7 @@ Column {
                         width: job.value >= 0 ? Math.max(height, Math.round(parent.width * Math.min(1, job.value))) : Math.round(parent.width * 0.3)
                         height: parent.height
                         radius: height / 2
-                        color: IrisTone.spark
+                        color: IrisTone.ink
                         Behavior on width { enabled: job.value >= 0; NumberAnimation { duration: IrisStyle.duration(320); easing.type: Easing.OutCubic } }
                         SequentialAnimation on x {
                             running: !job.ended && job.value < 0 && rail.visible && (page.island?.visualExpanded ?? false) && IrisStyle.motionEnabled
@@ -260,32 +254,30 @@ Column {
     }
 
     // The song goes on beside the rest: a tap opens its page.
-    Rectangle {
+    Item {
         id: song
-        readonly property var tone: IrisTone.song
-        visible: page.count > 0 && (page.island?.hasMedia ?? false) && song.tone !== null
+        visible: page.count > 0 && (page.island?.hasMedia ?? false)
         width: parent.width
         height: Math.round(60 * page.d)
-        radius: IrisStyle.radiusTile
-        color: song.tone?.card ?? IrisTone.card
+        Rectangle { x: Math.round(4 * page.d); width: parent.width - 2 * x; height: 1; color: IrisTone.line }
         PlayerBase { id: media; player: page.island?.player ?? null }
         TapHandler { onTapped: page.island.page = "media" }
         HoverHandler { cursorShape: Qt.PointingHandCursor }
-        IrisArtwork { id: sleeveArt; x: Math.round(8 * page.d); y: x; width: Math.round(44 * page.d); height: width; source: MediaArtwork.displaySource; radius: IrisStyle.concentric(IrisStyle.radiusTile, Math.round(8 * page.d), IrisStyle.radiusRow) }
+        IrisArtwork { id: sleeveArt; x: Math.round(4 * page.d); y: Math.round(10 * page.d); width: Math.round(40 * page.d); height: width; source: MediaArtwork.displaySource; radius: Math.round(6 * page.d) }
         Column {
             x: sleeveArt.x + sleeveArt.width + Math.round(10 * page.d)
             width: songKeys.x - x - Math.round(4 * page.d)
             anchors.verticalCenter: parent.verticalCenter
-            AlbumWords { width: parent.width; text: StringUtils.cleanMusicTitle(page.island?.title ?? ""); font.pixelSize: IrisStyle.typeLabel; color: song.tone?.ink ?? IrisTone.ink }
-            AlbumWords { width: parent.width; voice: "detail"; color: song.tone?.ink2 ?? IrisTone.ink2; text: page.island?.ytMusic ? YtMusic.currentArtist : String(MprisController.artistOf(page.island?.player) ?? "") }
+            AlbumWords { width: parent.width; text: StringUtils.cleanMusicTitle(page.island?.title ?? ""); font.pixelSize: IrisStyle.typeLabel; color: IrisTone.ink }
+            AlbumWords { width: parent.width; voice: "detail"; color: IrisTone.ink2; text: page.island?.ytMusic ? YtMusic.currentArtist : String(MprisController.artistOf(page.island?.player) ?? "") }
         }
         Row {
             id: songKeys
             anchors.right: parent.right
             anchors.rightMargin: Math.round(6 * page.d)
             anchors.verticalCenter: parent.verticalCenter
-            AlbumMark { ink: song.tone?.ink ?? IrisTone.ink; size: Math.round(24 * page.d); glyph: page.island?.playing ? "pause" : "play_arrow"; label: page.island?.playing ? Translation.tr("Pause") : Translation.tr("Play"); onClicked: media.togglePlaying() }
-            AlbumMark { anchors.verticalCenter: parent.verticalCenter; ink: song.tone?.ink ?? IrisTone.ink; size: Math.round(19 * page.d); glyph: "fast_forward"; label: Translation.tr("Next track"); enabled: media.effectiveCanGoNext; onClicked: media.next() }
+            AlbumMark { ink: IrisTone.ink; size: Math.round(24 * page.d); glyph: page.island?.playing ? "pause" : "play_arrow"; label: page.island?.playing ? Translation.tr("Pause") : Translation.tr("Play"); onClicked: media.togglePlaying() }
+            AlbumMark { anchors.verticalCenter: parent.verticalCenter; ink: IrisTone.ink; size: Math.round(19 * page.d); glyph: "fast_forward"; label: Translation.tr("Next track"); enabled: media.effectiveCanGoNext; onClicked: media.next() }
         }
     }
 
@@ -317,7 +309,7 @@ Column {
                     id: cast
                     required property var modelData
                     glyph: "screen_share"
-                    tint: IrisTone.spark
+                    tint: IrisTone.ink
                     title: Translation.tr("Screen")
                     meta: [Privacy.castViewer(cast.modelData), Privacy.castTarget(cast.modelData)].filter(part => part.length > 0).join(" · ") || Translation.tr("An app")
                     IrisButton {
@@ -336,7 +328,7 @@ Column {
                     required property var modelData
                     readonly property real level: Number(device.modelData.battery ?? 0)
                     glyph: BluetoothStatus.iconForDevice(device.modelData)
-                    tint: device.level <= 0.2 ? IrisTone.danger : IrisTone.spark
+                    tint: device.level <= 0.2 ? IrisTone.danger : IrisTone.ink
                     title: String(device.modelData.name ?? "")
                     meta: Translation.tr("Connected")
                     Figure { text: Math.round(device.level * 100) + "%" }

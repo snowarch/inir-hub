@@ -2,7 +2,7 @@ import QtQuick
 import qs.modules.iris.style
 import qs.modules.iris.components
 
-// A thing to do, said in words: a capsule. The one that leads is the page's solid key; the rest stand a step off the page.
+// A thing to do, said in words. The one that leads is the page's solid key; the rest are words over a line.
 Rectangle {
     id: root
 
@@ -13,9 +13,9 @@ Rectangle {
     signal clicked()
 
     implicitHeight: Math.round(44 * root.d)
-    implicitWidth: words.implicitWidth + Math.round(44 * root.d)
+    implicitWidth: words.implicitWidth + (root.lead ? Math.round(44 * root.d) : 0)
     radius: height / 2
-    color: root.lead ? (hand.containsMouse ? Qt.alpha(IrisTone.solid, 0.88) : IrisTone.solid) : hand.pressed || hand.containsMouse ? IrisTone.hover : IrisTone.key
+    color: root.lead ? (hand.containsMouse ? Qt.alpha(IrisTone.solid, 0.88) : IrisTone.solid) : "transparent"
     Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
@@ -23,10 +23,18 @@ Rectangle {
     Accessible.onPressAction: root.clicked()
     Keys.onReturnPressed: root.clicked()
     Keys.onSpacePressed: root.clicked()
-    Rectangle { anchors.fill: parent; anchors.margins: -Math.round(3 * root.d); visible: root.activeFocus; radius: height / 2; color: "transparent"; border.width: 2; border.color: IrisTone.spark }
+    Rectangle { anchors.fill: parent; anchors.margins: -Math.round(3 * root.d); visible: root.activeFocus; radius: root.lead ? height / 2 : IrisStyle.radiusChip; color: "transparent"; border.width: 2; border.color: IrisTone.ink }
+    Rectangle {
+        visible: !root.lead
+        y: root.width > words.width + 2 ? root.height - 1 : words.y + words.height + Math.round(2 * root.d)
+        width: root.width
+        height: 1
+        color: hand.containsMouse ? IrisTone.ink : IrisTone.line
+    }
     AlbumWords {
         id: words
-        anchors.centerIn: parent
+        x: root.lead ? Math.round((root.width - width) / 2) : 0
+        anchors.verticalCenter: parent.verticalCenter
         text: root.text
         color: root.lead ? IrisTone.solidInk : IrisTone.ink
     }

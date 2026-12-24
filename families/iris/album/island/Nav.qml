@@ -7,8 +7,8 @@ import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.album.kit
 
-// Album's page buttons: glyphs in a line, and the one you are on says its name. The plate under it glides as the name
-// opens: the page's one solid key, as in Settings.
+// Album's page buttons: glyphs in a line, and the one you are on says its name in full ink over a line of it, as the
+// words of a page of Settings do.
 Item {
     id: root
     property var island: null
@@ -18,8 +18,7 @@ Item {
     // Now Playing is in the song's colours, its row too.
     readonly property bool sung: root.island?.effectivePage === "media" && IrisTone.song !== null && (Config.options?.iris?.player?.artworkBackground ?? true)
     readonly property color ink: root.sung ? IrisTone.song.ink : IrisStyle.text
-    readonly property color solid: root.sung ? IrisTone.song.solid : IrisTone.solid
-    readonly property color quiet: root.sung ? IrisTone.song.ink3 : IrisStyle.textTertiary
+    readonly property color quiet: root.sung ? IrisTone.song.ink2 : IrisTone.ink2 // it lies on the page's picture
     implicitHeight: root.key + Math.round(4 * root.d)
 
     Row {
@@ -38,7 +37,6 @@ Item {
                 required property var modelData
                 readonly property bool on: (tab.modelData.page ?? "").length > 0 && tab.modelData.page === root.island?.effectivePage
                 readonly property real said: tab.on ? root.key + name.implicitWidth + Math.round(12 * root.d) : 0
-                readonly property color voice: root.sung ? IrisTone.song.solidInk : IrisTone.solidInk
                 width: tab.on ? tab.said : row.cell
                 height: root.key
                 hoverEnabled: true
@@ -50,10 +48,12 @@ Item {
                 Behavior on width { enabled: IrisStyle.motionEnabled; NumberAnimation { duration: IrisStyle.duration(300); easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.moveCurve } }
                 clip: true
                 Rectangle {
-                    anchors.fill: parent
-                    radius: height / 2
-                    color: tab.on ? root.solid : root.ink
-                    opacity: tab.on ? 1 : tab.containsMouse ? 0.08 : 0
+                    x: Math.round((root.key - 16 * root.d) / 2)
+                    y: parent.height - height
+                    width: Math.max(0, tab.width - x - Math.round(12 * root.d))
+                    height: Math.max(1, Math.round(2 * root.d))
+                    color: root.ink
+                    opacity: tab.on ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
                 }
                 MaterialSymbol {
@@ -62,14 +62,14 @@ Item {
                     text: tab.modelData.glyph ?? ""
                     fill: tab.on ? 1 : 0
                     iconSize: Math.round(16 * root.d)
-                    color: tab.on ? tab.voice : tab.containsMouse ? root.ink : root.quiet
+                    color: tab.on || tab.containsMouse ? root.ink : root.quiet
                 }
                 AlbumWords {
                     id: name
                     x: root.key
                     anchors.verticalCenter: parent.verticalCenter
                     text: Translation.tr(tab.modelData.label ?? "")
-                    color: tab.voice
+                    color: root.ink
                     font.pixelSize: IrisStyle.typeMeta
                     opacity: tab.on ? 1 : 0
                     visible: opacity > 0

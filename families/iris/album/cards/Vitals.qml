@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Shapes
-import Quickshell.Widgets
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
@@ -10,7 +9,7 @@ import qs.modules.iris.style
 import qs.modules.iris.components
 import qs.modules.iris.album.kit
 
-// What the machine is doing: the processor's last minute drawn on a sleeve, and the rest as a list with a line each.
+// What the machine is doing: the processor's last minute drawn on the page, and the rest as a list with a line each.
 Column {
     id: root
     property var card: null
@@ -18,21 +17,21 @@ Column {
     spacing: 0
     ResourceUsageMonitor { target: root; active: root.card?.contentActive ?? false }
 
-    ClippingRectangle {
+    Item {
         id: sleeve
         readonly property var history: Array.from(ResourceUsage.cpuUsageHistory ?? [])
         readonly property real average: sleeve.history.length > 0 ? sleeve.history.reduce((a, b) => a + b, 0) / sleeve.history.length : 0
         width: parent.width
         height: Math.round(112 * root.d)
-        radius: IrisStyle.radiusTile
-        color: field.low
-        AlbumField { id: field; anchors.fill: parent; turn: 10; from: "right" } // iris-literal: a step of the wheel
+        readonly property real edge: Math.round(4 * root.d)
         Shape {
             id: line
             visible: sleeve.history.length > 2
             anchors.bottom: parent.bottom
-            width: parent.width
-            height: Math.round(52 * root.d)
+            anchors.bottomMargin: Math.round(4 * root.d)
+            x: sleeve.edge
+            width: parent.width - 2 * x
+            height: Math.round(48 * root.d)
             preferredRendererType: Shape.CurveRenderer
             // Scaled to the minute's own peak (never under a quarter), so a quiet machine still draws its shape.
             readonly property real ceiling: Math.max(0.25, Math.min(1, Math.max(...sleeve.history, 0) * 1.3))
@@ -42,13 +41,13 @@ Column {
                 strokeColor: "transparent"
                 fillGradient: LinearGradient {
                     x1: 0; y1: 0; x2: 0; y2: line.height
-                    GradientStop { position: 0; color: Qt.alpha(field.ink, 0.34) } // iris-literal: the line's own light on the sleeve
-                    GradientStop { position: 1; color: Qt.alpha(field.ink, 0.02) } // iris-literal: and its end
+                    GradientStop { position: 0; color: Qt.alpha(IrisTone.ink, 0.2) } // iris-literal: the line's own light on the page
+                    GradientStop { position: 1; color: Qt.alpha(IrisTone.ink, 0) } // iris-literal: and its end
                 }
                 PathSvg { path: line.trace.length > 0 ? line.trace + " L " + line.width + " " + line.height + " L 0 " + line.height + " Z" : "" }
             }
             ShapePath {
-                strokeColor: field.ink
+                strokeColor: IrisTone.ink
                 strokeWidth: Math.max(2, 2 * root.d)
                 fillColor: "transparent"
                 joinStyle: ShapePath.RoundJoin
@@ -57,33 +56,31 @@ Column {
             }
         }
         Column {
-            x: Math.round(14 * root.d)
-            y: Math.round(10 * root.d)
-            AlbumWords { text: Translation.tr("Processor"); color: field.ink }
-            IrisNumber { text: Math.round(ResourceUsage.cpuUsage * 100) + "%"; pixelSize: Math.round(30 * root.d); weight: Font.Bold; color: field.ink }
+            x: sleeve.edge
+            AlbumWords { voice: "detail"; text: Translation.tr("Processor") }
+            IrisNumber { text: Math.round(ResourceUsage.cpuUsage * 100) + "%"; pixelSize: Math.round(30 * root.d); weight: Font.Bold; color: IrisTone.ink }
         }
         Column {
             anchors.right: parent.right
-            anchors.rightMargin: Math.round(14 * root.d)
-            y: Math.round(12 * root.d)
+            anchors.rightMargin: sleeve.edge
+            y: Math.round(2 * root.d)
             AlbumWords {
                 anchors.right: parent.right
                 visible: ResourceUsage.cpuFrequencyMhz > 0
                 voice: "small"
-                color: field.ink
                 text: Translation.tr("%1 cores · %2 GHz").arg(ResourceUsage.cpuCoreUsage.length).arg((ResourceUsage.cpuFrequencyMhz / 1000).toFixed(1))
             }
             AlbumWords {
                 anchors.right: parent.right
                 visible: sleeve.history.length > 2
                 voice: "small"
-                color: field.ink
                 text: Translation.tr("avg %1%").arg(Math.round(sleeve.average * 100))
                 font.features: ({ "tnum": 1 })
             }
         }
     }
     AlbumSlab {
+        ruled: true
         width: parent.width
         Column {
             width: parent.width
@@ -105,7 +102,7 @@ Column {
                         : { label: Translation.tr("Swap"), level: ResourceUsage.swapUsedPercentage, value: Math.round(ResourceUsage.swapUsedPercentage * 100) + "%",
                             detail: ResourceUsage.kbToGbString(ResourceUsage.swapUsed) + " / " + ResourceUsage.maxAvailableSwapString, warn: 0.85 }
                     readonly property real level: Math.max(0, Math.min(1, Number(meter.reading.level) || 0))
-                    readonly property color ink: meter.level >= meter.reading.warn ? IrisStyle.danger : IrisTone.spark
+                    readonly property color ink: meter.level >= meter.reading.warn ? IrisStyle.danger : IrisTone.ink
                     width: parent.width
                     height: name.height + Math.round(10 * root.d)
                     AlbumWords { id: name; text: meter.reading.label }
@@ -120,7 +117,7 @@ Column {
                     Rectangle {
                         anchors.bottom: parent.bottom
                         width: parent.width
-                        height: Math.round(4 * root.d)
+                        height: Math.round(2 * root.d)
                         radius: height / 2
                         color: IrisTone.line
                         Rectangle {

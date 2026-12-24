@@ -1,11 +1,10 @@
 import QtQuick
-import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.album.kit
 
-// A level (`meter`): a well in the page and a neutral light rising in it, its glyph at the foot. The hand and the
-// wheel stay with the capsule that hosts it; under them the well opens a little and says its figure.
+// A level (`meter`): the page's rail, a thin line as long as the control with the part that is on in full ink, its glyph
+// beside the foot and its figure over it. The hand and the wheel stay with the capsule that hosts it.
 Item {
     id: root
     property Item host: null
@@ -13,62 +12,46 @@ Item {
     readonly property bool muted: root.host?.muted ?? false
     readonly property bool alive: (root.host?.hovered ?? false) || (root.host?.held ?? false)
     readonly property real d: IrisStyle.density
-    readonly property real corner: root.host?.corner ?? height / 2
-    // Neutral whatever its host asks: a level at full is the largest plate of its panel, and colour there outshouts what is on.
-    readonly property color fill: Qt.tint(IrisTone.key, Qt.alpha(IrisTone.ink, root.muted ? 0.16 : 0.34)) // iris-literal: a level's step over its well
-    readonly property real span: root.upright ? root.height : root.width
-    readonly property real pocket: root.host?.pocket ?? Math.min(root.width, root.height)
+    readonly property real level: Math.max(0, Math.min(1, root.host?.shownValue ?? 0))
+    readonly property real side: Math.round(18 * root.d)
+    readonly property real thick: Math.max(2, Math.round((root.alive ? 6 : 3) * root.d))
+    readonly property real gap: Math.round(8 * root.d)
+    readonly property bool figured: root.host?.readout ?? false
 
+    // The line keeps its middle while it thickens, so nothing beside it moves.
     Rectangle {
-        id: well
-        anchors.fill: parent
-        radius: root.corner
-        color: root.alive ? IrisTone.hover : IrisTone.key
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
-        Print { ink: IrisTone.ink2 }
-        Item {
-            id: tide
-            clip: true
-            property real length: root.span * (root.host?.shownValue ?? 0)
+        id: rail
+        readonly property real middle: root.upright ? Math.round(3 * root.d) : Math.round(root.height - 8 * root.d)
+        x: root.upright ? middle - Math.floor(width / 2) : 0
+        y: root.upright ? 0 : middle - Math.floor(height / 2)
+        width: root.upright ? root.thick : root.width
+        height: root.upright ? root.height : root.thick
+        color: IrisTone.hover
+        Rectangle {
+            property real length: Math.round((root.upright ? rail.height : rail.width) * root.level)
             Behavior on length { enabled: !(root.host?.held ?? false); NumberAnimation { duration: IrisStyle.duration(160); easing.type: Easing.OutCubic } }
-            y: root.upright ? well.height - length : 0
-            width: root.upright ? well.width : length
-            height: root.upright ? length : well.height
-            Rectangle {
-                y: -tide.y
-                width: well.width
-                height: well.height
-                radius: root.corner
-                gradient: Gradient {
-                    orientation: root.upright ? Gradient.Vertical : Gradient.Horizontal
-                    GradientStop { position: root.upright ? 0 : 1; color: ColorUtils.mix(root.fill, "white", 0.78) } // iris-literal: the light on the level's far end
-                    GradientStop { position: root.upright ? 1 : 0; color: root.fill }
-                }
-                Print { ink: IrisStyle.onTintFor(root.fill) }
-            }
-        }
-        MaterialSymbol {
-            x: Math.round(root.upright ? (well.width - width) / 2 : (root.pocket - width) / 2)
-            y: Math.round(root.upright ? well.height - root.pocket + (root.pocket - height) / 2 : (well.height - height) / 2)
-            text: root.host?.icon ?? ""
-            fill: 1
-            iconSize: Math.round(18 * root.d)
-            color: tide.length >= root.pocket * 0.72 ? IrisStyle.onTintFor(root.fill) : root.muted ? IrisTone.ink3 : IrisTone.ink
-            Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
+            y: root.upright ? rail.height - length : 0
+            width: root.upright ? rail.width : length
+            height: root.upright ? length : rail.height
+            color: root.muted ? IrisTone.ink3 : IrisTone.ink
         }
     }
-
-    component Print: AlbumWords {
-        property color ink
-        readonly property real inset: Math.round(12 * root.d)
-        visible: opacity > 0.01
-        opacity: (root.host?.readout ?? false) && root.alive ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
-        x: root.upright ? Math.round((well.width - width) / 2) : well.width - width - inset
-        y: root.upright ? inset : Math.round((well.height - height) / 2)
-        text: Math.round((root.host?.shownValue ?? 0) * 100)
-        color: ink
-        font.pixelSize: IrisStyle.typeMeta
+    MaterialSymbol {
+        id: glyph
+        x: root.upright ? rail.middle + root.gap : 0
+        y: root.upright ? root.height - height : rail.middle - Math.round(7 * root.d) - height
+        text: root.host?.icon ?? ""
+        fill: 1
+        iconSize: root.side
+        color: root.muted ? IrisTone.ink3 : IrisTone.ink
+    }
+    AlbumWords {
+        visible: root.figured
+        x: root.upright ? glyph.x + Math.round((glyph.width - width) / 2) : root.width - width
+        y: root.upright ? glyph.y - height - Math.round(4 * root.d) : glyph.y + Math.round((glyph.height - height) / 2)
+        voice: "small"
+        color: root.alive ? IrisTone.ink : IrisTone.ink3
+        text: Math.round(root.level * 100)
         font.features: ({ "tnum": 1 })
     }
 }

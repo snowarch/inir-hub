@@ -359,7 +359,9 @@ Item {
                                     // Album: the answer a sender puts first is the solid key.
                                     readonly property bool main: IrisDesign.album && actionButton.index === 0
                                     implicitHeight: Math.round(28 * root.d)
-                                    implicitWidth: actionLabel.implicitWidth + 24 * root.d
+                                    // The rest are words over a line, as everywhere in Album.
+                                    text: IrisDesign.album && !actionButton.main ? actionLabel.text : ""
+                                    implicitWidth: actionLabel.implicitWidth + (actionButton.bare ? 12 : 24) * root.d
                                     buttonRadius: IrisStyle.capsule(height)
                                     buttonRadiusPressed: IrisStyle.capsule(height)
                                     colBackground: actionButton.main ? IrisTone.solid : IrisStyle.fill
@@ -368,6 +370,7 @@ Item {
                                     onClicked: Notifications.attemptInvokeAction(banner.notification.notificationId, actionButton.modelData.identifier)
                                     IrisText {
                                         id: actionLabel
+                                        visible: !actionButton.bare
                                         anchors.centerIn: parent
                                         text: String(actionButton.modelData.text ?? "")
                                         color: actionButton.main ? IrisTone.solidInk : IrisStyle.text

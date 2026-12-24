@@ -7,7 +7,7 @@ import qs.modules.iris.style
 import qs.modules.iris.components
 import qs.modules.iris.album.kit
 
-// Where Home listens: one capsule that always has the keys, so opening it and typing is the whole of launching something.
+// Where Home listens: one line that always has the keys, so opening it and typing is the whole of launching something.
 FocusScope {
     id: root
 
@@ -19,9 +19,10 @@ FocusScope {
 
     height: Math.round(44 * root.d)
     Rectangle {
-        anchors.fill: parent
-        radius: height / 2
-        color: !IrisTone.light && (hand.containsMouse || LauncherSearch.query.length > 0) ? IrisTone.veilHover : IrisTone.veil
+        anchors.bottom: parent.bottom
+        width: parent.width
+        height: 1
+        color: hand.containsMouse || LauncherSearch.query.length > 0 ? IrisTone.ink : IrisTone.ink3
         Behavior on color { ColorAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
     }
 
@@ -41,12 +42,12 @@ FocusScope {
     MouseArea { id: hand; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.IBeamCursor; onClicked: input.forceActiveFocus() }
     MaterialSymbol {
         id: glass
-        x: Math.round(16 * root.d)
+        x: 0
         anchors.verticalCenter: parent.verticalCenter
         text: root.mode?.glyph ?? "search"
         fill: root.mode ? 1 : 0
         iconSize: Math.round(20 * root.d)
-        color: root.mode ? IrisTone.spark : IrisTone.ink2
+        color: root.mode ? IrisTone.ink : IrisTone.ink2
     }
     TextInput {
         id: input
@@ -86,14 +87,14 @@ FocusScope {
     Row {
         id: side
         anchors.right: parent.right
-        anchors.rightMargin: Math.round(10 * root.d)
+        anchors.rightMargin: 0
         anchors.verticalCenter: parent.verticalCenter
         AlbumWords {
             anchors.verticalCenter: parent.verticalCenter
             visible: root.mode !== null
             rightPadding: Math.round(8 * root.d)
             text: root.mode?.label ?? ""
-            color: IrisTone.spark
+            color: IrisTone.ink
         }
         AlbumMark {
             visible: input.text.length > 0

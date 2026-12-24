@@ -84,8 +84,8 @@ Item {
     ShaderEffect {
         width: root.width
         height: root.height + root.tail
-        visible: root.ready && root.here > 0
-        opacity: root.here
+        // By opacity alone: under a hidden layer (the Island's page material) Qt never draws a child whose `visible` turns.
+        opacity: root.ready ? root.here : 0
         property var source: soft
         readonly property real from: root.from
         readonly property real to: root.to

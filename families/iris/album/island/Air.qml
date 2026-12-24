@@ -3,16 +3,44 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.iris.style
+import qs.modules.iris.components
 import qs.modules.iris.album.kit
 
-// What every page of the Island is made of: Now Playing, its cover's own colours moving into each other; any other page,
-// Album's black with the picture's light coming over its head. One turns into the other in place.
+// What every page of the Island is made of: Now Playing, its cover's own colours moving into each other; any other page
+// opens with the wallpaper melting into Album's ground, whole on the desktop's page and blurred on the rest. One turns into
+// the other in place.
 Item {
     id: root
     property var island: null
     readonly property bool sung: root.island?.effectivePage === "media" && MediaArtwork.displaySource.length > 0
         && (Config.options?.iris?.player?.artworkBackground ?? true)
     Rectangle { anchors.fill: parent; color: IrisTone.ground }
+    component Cover: IrisMelt {
+        property bool on: false
+        width: parent.width
+        art: opacity > 0 ? IrisTone.wallpaper : ""
+        opacity: on ? 1 : 0
+        Behavior on opacity { enabled: root.island?.visualExpanded ?? false; NumberAnimation { duration: IrisStyle.duration(360); easing.type: Easing.InOutQuad } }
+    }
+    readonly property bool desk: root.island?.effectivePage === "desktop" && String(root.island?.options?.desktopBanner ?? "wallpaper") === "wallpaper"
+    readonly property real over: Math.max(0, root.island?.barAcross ?? 0)
+    Cover {
+        on: root.desk
+        height: Math.min(parent.height, root.over + Math.round(230 * IrisStyle.density))
+        from: 0.24
+        to: 1
+        wash: IrisTone.light ? 0.58 : 0.24 // iris-literal: the page over its picture
+    }
+    Cover {
+        on: !root.desk && !root.sung
+        height: Math.min(parent.height, root.over + Math.round(190 * IrisStyle.density))
+        from: 0
+        to: 1
+        least: 48 * IrisStyle.density
+        wash: IrisTone.light ? 0.76 : 0.46 // iris-literal: the page over its picture
+        grain: 0.25
+    }
+    // Over the pictures: they end in the plain page, and light under them would stop at their edge.
     AlbumGlow { anchors.fill: parent; strength: IrisTone.light ? 0.24 : 0.5 }
     AlbumMesh {
         id: song
@@ -29,7 +57,7 @@ Item {
         readonly property real bar: root.island?.barAcross ?? -1
         readonly property string edge: String(root.island?.edge ?? "top")
         readonly property bool upright: root.island?.vertical ?? false
-        readonly property real depth: Math.round(seam.bar + 128 * IrisStyle.density)
+        readonly property real depth: Math.round(seam.bar + (root.sung ? 128 : 44) * IrisStyle.density)
         function past(share: real): real { return (seam.bar + (seam.depth - seam.bar) * share) / seam.depth }
         visible: bar >= 0
         width: upright ? seam.depth : parent.width

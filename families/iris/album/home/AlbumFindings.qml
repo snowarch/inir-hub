@@ -25,6 +25,7 @@ Item {
     readonly property var chosen: root.search.keyedResults[root.search.selectedIndex] ?? null
     function take(index: int): void { root.search.selectedIndex = index; root.search.executeSelected() }
 
+    Rectangle { width: 1; height: Math.min(list.height, list.contentHeight - Math.round(30 * root.d)); y: Math.round(30 * root.d); visible: list.count > 0; color: IrisTone.line }
     ListView {
         id: list
         width: root.wide ? Math.round(root.width - 456 * root.d) : root.width
@@ -62,8 +63,9 @@ Item {
                 y: cell.from
                 width: parent.width
                 height: parent.height - cell.from
-                radius: IrisStyle.radiusCard
-                color: IrisTone.veil
+                color: "transparent"
+                // The rail marks where you are, as in Settings.
+                Rectangle { width: Math.round(3 * root.d); height: parent.height; color: IrisTone.ink }
                 opacity: root.search.selectedIndex === cell.at ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
             }
@@ -91,8 +93,8 @@ Item {
         font.pixelSize: IrisStyle.typeHeadline
     }
 
-    // The chosen one, whole: the thing itself on its light, its name, and everything it can do.
-    ClippingRectangle {
+    // The chosen one, whole: the thing itself, its name, and everything it can do, on the page.
+    Item {
         id: stage
         readonly property var entry: root.chosen
         readonly property bool app: stage.entry?.iconType === LauncherSearchResult.IconType.System
@@ -102,25 +104,22 @@ Item {
         y: Math.round(30 * root.d)
         width: root.width - x
         height: Math.min(root.height - y - Math.round(40 * root.d), told.y + told.height + Math.round(26 * root.d))
-        radius: IrisStyle.radiusPanel
-        color: IrisTone.veil
-        AlbumGlow { width: parent.width; height: Math.round(300 * root.d); strength: IrisTone.light ? 0.5 : 0.75; reach: 1.1 }
         Item {
             id: figure
             width: parent.width
-            height: Math.round((stage.image || stage.app ? 230 : 180) * root.d)
+            height: Math.round((stage.image || stage.app ? 168 : 120) * root.d)
             Loader {
-                anchors.centerIn: parent
+                anchors.verticalCenter: parent.verticalCenter
                 active: stage.app && !root.search.clipboardMode
                 sourceComponent: AlbumAppIcon { icon: stage.entry?.iconName ?? ""; name: stage.entry?.name ?? ""; size: Math.round(132 * root.d) }
             }
             Loader {
-                anchors.centerIn: parent
+                anchors.verticalCenter: parent.verticalCenter
                 active: stage.image
-                sourceComponent: CliphistImage { entry: String(stage.entry?.rawValue ?? ""); maxWidth: figure.width - Math.round(48 * root.d); maxHeight: figure.height - Math.round(40 * root.d); color: "transparent"; radius: IrisStyle.radiusCard }
+                sourceComponent: CliphistImage { entry: String(stage.entry?.rawValue ?? ""); maxWidth: figure.width; maxHeight: figure.height - Math.round(24 * root.d); color: "transparent"; radius: IrisStyle.radiusCard }
             }
             MaterialSymbol {
-                anchors.centerIn: parent
+                anchors.verticalCenter: parent.verticalCenter
                 visible: !stage.app && !stage.image && stage.entry?.iconType !== LauncherSearchResult.IconType.Text
                 text: root.search.clipboardMode ? root.search.clipMark(String(stage.entry?.name ?? "")).glyph : stage.entry?.iconName || "search"
                 fill: 1
@@ -128,7 +127,7 @@ Item {
                 color: IrisTone.ink
             }
             IrisText {
-                anchors.centerIn: parent
+                anchors.verticalCenter: parent.verticalCenter
                 visible: stage.entry?.iconType === LauncherSearchResult.IconType.Text
                 text: stage.entry?.iconName ?? ""
                 font.pixelSize: Math.round(96 * root.d)
@@ -136,9 +135,8 @@ Item {
         }
         Column {
             id: told
-            x: Math.round(28 * root.d)
             y: figure.height
-            width: parent.width - 2 * x
+            width: parent.width
             spacing: Math.round(4 * root.d)
             AlbumWords {
                 width: parent.width

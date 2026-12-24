@@ -3,10 +3,11 @@ import qs.services
 import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.iris.style
+import qs.modules.iris.control
 import qs.modules.iris.album.kit
 
-// One control of the Control Center (`controlTile`), of its library and of its widget. Off it is paper: a card, or a key where
-// it lies on one. On, only its round key takes the picture's colour: the card stays paper, so four lit controls never outweigh the panel.
+// One control of the Control Center (`controlTile`), of its library and of its widget: its key and its name on the page
+// itself, no card under them. On, the key is the page's solid; off, a step of the ladder.
 Item {
     id: root
     property Item host: null
@@ -18,7 +19,11 @@ Item {
     readonly property bool ready: root.control.ready ?? true
     readonly property bool hovered: root.ready && (root.host?.buttonHovered ?? root.host?.hovered ?? false)
     readonly property bool down: root.ready && (root.host?.down ?? false)
-    readonly property color tint: root.control.tint ?? IrisTone.voice
+    // On the desktop's widget a key keeps its colour; in the panel it is ink, as every control of Album's pages.
+    readonly property bool panel: !root.disc || (root.data_.panel ?? false)
+    readonly property color tint: root.panel ? IrisTone.solid : root.control.tint ?? IrisTone.voice
+    readonly property color tintInk: root.panel ? IrisTone.solidInk : IrisStyle.onTintFor(root.tint)
+    function keyRadius(side: real): real { return IrisControlOptions.roundControls ? side / 2 : Math.round(side * 0.28) } // iris-literal: a key's corner, a share of its side
     readonly property real d: IrisStyle.density
     readonly property real corner: root.host?.buttonRadius ?? root.host?.radius ?? IrisStyle.iconRadius(root.width)
     readonly property bool named: !root.wide && !root.disc && !(root.data_.bare ?? false) && (root.data_.named ?? false)
@@ -26,13 +31,14 @@ Item {
     component Drop: Rectangle {
         property color rest: IrisTone.key
         readonly property color over: root.lit ? root.tint : root.hovered ? IrisTone.hover : rest
-        color: root.lit && root.hovered ? ColorUtils.mix(root.tint, "white", 0.9) : over // iris-literal: a lit key under the pointer
+        color: root.lit && root.hovered ? ColorUtils.mix(root.tint, root.tintInk, 0.88) : over // iris-literal: a lit key under the pointer
+        Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
     }
     component Glyph: MaterialSymbol {
         property bool lit: root.lit
         text: root.control.glyph ?? ""
         fill: lit ? 1 : 0
-        color: !root.ready ? IrisTone.ink3 : lit ? IrisStyle.onTintFor(root.tint) : IrisTone.ink
+        color: !root.ready ? IrisTone.ink3 : lit ? root.tintInk : IrisTone.ink
         scale: root.down ? 0.88 : 1
         Behavior on scale { NumberAnimation { duration: IrisStyle.duration(160); easing.type: Easing.OutBack } }
     }
@@ -44,39 +50,35 @@ Item {
         radius: root.corner + Math.round(3 * root.d)
         color: "transparent"
         border.width: 2
-        border.color: IrisTone.spark
+        border.color: IrisTone.ink
     }
 
     // A disc: the whole of it is the drop.
     Drop {
         anchors.fill: parent
         visible: root.disc
-        rest: root.data_.loose ? IrisTone.card : IrisTone.key
-        radius: Math.min(root.corner, Math.min(width, height) / 2)
+        rest: root.data_.loose && !root.panel ? IrisTone.card : IrisTone.key
+        radius: root.panel ? root.keyRadius(height) : Math.min(root.corner, Math.min(width, height) / 2)
         Glyph { anchors.centerIn: parent; iconSize: Math.round(parent.height * 0.48) }
     }
-    // A small tile: a card, its key and its name under it.
-    Rectangle {
+    // A small one: its key and its name under it.
+    Item {
         id: tile
         anchors.fill: parent
         visible: !root.wide && !root.disc
-        radius: Math.min(root.corner, height / 2)
-        color: root.hovered ? ColorUtils.mix(IrisTone.card, IrisTone.key, 0.4) : IrisTone.card
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
         Column {
-            anchors.centerIn: parent
+            anchors.verticalCenter: parent.verticalCenter
+            x: root.data_.bare ? Math.round((parent.width - width) / 2) : 0
             spacing: Math.round(4 * root.d)
             Drop {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: Math.round(Math.min(root.named ? 30 * root.d : 36 * root.d, tile.height - 12 * root.d))
+                width: Math.round(Math.min(36 * root.d, tile.height - (root.named ? 20 : 12) * root.d))
                 height: width
-                radius: width / 2
-                Glyph { anchors.centerIn: parent; iconSize: Math.round(parent.height * 0.56) }
+                radius: root.keyRadius(width)
+                Glyph { anchors.centerIn: parent; iconSize: Math.round(parent.height * 0.5) }
             }
             AlbumWords {
                 visible: root.named
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: Math.min(implicitWidth, tile.width - Math.round(8 * root.d))
+                width: Math.min(implicitWidth, tile.width)
                 voice: "small"
                 text: root.control.label ?? ""
                 fontSizeMode: Text.HorizontalFit
@@ -86,21 +88,16 @@ Item {
         }
     }
 
-    // A wide one: a card with its key and its words.
-    Rectangle {
+    // A wide one: its key and its words, in a line.
+    Item {
         anchors.fill: parent
         visible: root.wide
-        radius: Math.min(root.corner, height / 2)
-        color: root.hovered ? ColorUtils.mix(IrisTone.card, IrisTone.key, 0.4) : IrisTone.card
-        Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
         Drop {
             id: key
-            readonly property real inset: Math.round((parent.height - height) / 2)
-            x: inset
-            y: inset
+            y: Math.round((parent.height - height) / 2)
             width: root.data_.key || Math.round(34 * root.d)
             height: width
-            radius: width / 2
+            radius: root.keyRadius(width)
             Glyph { anchors.centerIn: parent; iconSize: Math.round(key.height * 0.52) }
         }
         Column {
@@ -128,11 +125,10 @@ Item {
             visible: root.data_.chevron ?? false
             anchors.verticalCenter: parent.verticalCenter
             anchors.right: parent.right
-            anchors.rightMargin: Math.round(10 * root.d)
             text: "chevron_right"
             rotation: root.data_.open ? 90 : 0
             iconSize: Math.round(16 * root.d)
-            color: root.data_.open ? IrisTone.spark : IrisTone.ink3
+            color: root.data_.open ? IrisTone.ink : IrisTone.ink3
             Behavior on rotation { NumberAnimation { duration: IrisStyle.duration(200); easing.type: Easing.OutCubic } }
         }
     }

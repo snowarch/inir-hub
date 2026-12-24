@@ -1,9 +1,14 @@
 import QtQuick
 import qs.modules.iris.style
 
-// The plate a group of controls stands on (`controlPlate`): Album's card, at the host's own corner.
-Rectangle {
+// What parts a group of controls from the one above (`controlPlate`): a line of the page over the notices, nothing under
+// the controls or the song. Album lays no card in the panel.
+Item {
     property Item host: null
-    radius: host?.radius ?? IrisStyle.radiusTile
-    color: IrisTone.card
+    Rectangle {
+        visible: parent.host?.plateKind === "block"
+        width: parent.width
+        height: 1
+        color: IrisTone.line
+    }
 }

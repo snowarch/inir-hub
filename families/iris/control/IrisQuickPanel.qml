@@ -87,7 +87,7 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        Layout.leftMargin: 4 * root.d
+        Layout.leftMargin: IrisDesign.album ? 0 : 4 * root.d
         Layout.rightMargin: 2 * root.d
         spacing: 8 * root.d
         ColumnLayout {
@@ -325,8 +325,9 @@ ColumnLayout {
                     anchors.right: parent.right
                     anchors.top: parent.top
                     anchors.margins: 10 * root.d
-                    anchors.leftMargin: 14 * root.d
-                    anchors.rightMargin: 10 * root.d
+                    // Album stands them on the panel itself, in line with its title.
+                    anchors.leftMargin: (IrisDesign.album ? 0 : 14) * root.d
+                    anchors.rightMargin: (IrisDesign.album ? 0 : 10) * root.d
                     spacing: 0
                     RowLayout {
                         Layout.fillWidth: true
@@ -345,15 +346,15 @@ ColumnLayout {
                         }
                         Rectangle {
                             visible: !notificationColumn.empty && !IrisDesign.has("badge")
-                            implicitWidth: Math.max(implicitHeight, totalLabel.implicitWidth + Math.round(10 * root.d))
+                            implicitWidth: IrisDesign.album ? totalLabel.implicitWidth : Math.max(implicitHeight, totalLabel.implicitWidth + Math.round(10 * root.d))
                             implicitHeight: Math.round(17 * root.d)
                             radius: IrisStyle.capsule(height)
-                            color: IrisStyle.tintFill(IrisStyle.secondaryAccent)
+                            color: IrisDesign.album ? "transparent" : IrisStyle.tintFill(IrisStyle.secondaryAccent)
                             IrisText {
                                 id: totalLabel
                                 anchors.centerIn: parent
                                 text: Notifications.list.length
-                                color: IrisStyle.secondaryAccent
+                                color: IrisDesign.album ? IrisTone.ink3 : IrisStyle.secondaryAccent
                                 font.family: IrisStyle.fontNumbers
                                 font.features: ({ "tnum": 1 })
                                 font.weight: IrisStyle.weight(Font.DemiBold)
@@ -458,7 +459,7 @@ ColumnLayout {
                                             implicitWidth: Math.max(implicitHeight, countLabel.implicitWidth + Math.round(10 * root.d))
                                             implicitHeight: Math.round(16 * root.d)
                                             radius: IrisStyle.capsule(height)
-                                            color: IrisStyle.fill
+                                            color: IrisDesign.album ? "transparent" : IrisStyle.fill
                                             IrisText {
                                                 id: countLabel
                                                 anchors.centerIn: parent

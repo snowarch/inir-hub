@@ -57,8 +57,7 @@ Item {
                 text: root.clip ? root.search.clipMark(String(root.entry?.name ?? "")).glyph : root.entry?.iconName || "search"
                 fill: 1
                 iconSize: Math.round(art.width * 0.54)
-                color: root.clip ? root.search.clipMark(String(root.entry?.name ?? "")).tint
-                    : root.entry?.tint ?? root.search.kindTint(String(root.entry?.type ?? ""))
+                color: IrisTone.ink
             }
         }
         Loader {
@@ -130,7 +129,7 @@ Item {
             visible: Boolean(root.entry?.pick) && root.switches && root.entry.isOn()
             text: "check"
             iconSize: Math.round(20 * root.d)
-            color: IrisTone.spark
+            color: IrisTone.ink
         }
         IrisSwitch {
             anchors.verticalCenter: parent.verticalCenter

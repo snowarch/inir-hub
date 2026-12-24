@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell.Widgets
 import qs
 import qs.services
 import qs.modules.common
@@ -16,8 +15,8 @@ import qs.modules.iris.prism.controls
 import qs.modules.iris.bar.island
 import qs.modules.iris.album.kit
 
-// The desktop's page in Album's Island: the picture on the desktop as a sleeve with the hour printed on it, and what the
-// person chose to see under it, a line each on the page itself. Arranging the blocks is the engine's page.
+// The desktop's page in Album's Island: the picture on the desktop melting under its head (`Air`), the hour written where it is gone,
+// and what the person chose to see under it, a line each on the page itself. Arranging the blocks is the engine's page.
 Column {
     id: page
 
@@ -38,55 +37,26 @@ Column {
 
     component Key: AlbumMark { size: Math.round(17 * page.d); implicitWidth: Math.round(30 * page.d) }
 
-    ClippingRectangle {
+    Item {
         id: sleeve
         width: parent.width
         height: Math.round((page.pictured ? 112 : 72) * page.d)
-        radius: IrisStyle.radiusTile
-        color: IrisTone.card
-        readonly property color ink: page.pictured ? IrisStyle.onMedia : IrisTone.ink
-
-        Loader {
-            anchors.fill: parent
-            active: page.pictured && page.island !== null
-            sourceComponent: Item {
-                IrisWallpaperView {
-                    readonly property real share: (page.island.targetScreen?.height ?? 1080) / Math.max(1, page.island.targetScreen?.width ?? 1920)
-                    reuseBackdrop: true
-                    width: parent.width
-                    height: Math.max(parent.height, Math.round(parent.width * share))
-                    // Heads and skies sit in a picture's upper third.
-                    y: -Math.round((height - parent.height) * 0.3)
-                    screen: page.island.targetScreen
-                    live: page.open
-                    decodeSize: Qt.size(page.island.heroDecodeWidth, 0)
-                }
-                // The light taken down where the words stand, so they read on any picture.
-                Rectangle {
-                    anchors.fill: parent
-                    gradient: Gradient {
-                        GradientStop { position: 0; color: Qt.alpha("black", 0.16) } // iris-literal: over a picture, whatever the page
-                        GradientStop { position: 0.4; color: Qt.alpha("black", 0.2) } // iris-literal: over a picture
-                        GradientStop { position: 1; color: Qt.alpha("black", 0.68) } // iris-literal: over a picture
-                    }
-                }
-            }
-        }
+        readonly property real edge: Math.round(4 * page.d)
         Column {
             anchors.left: parent.left
-            anchors.leftMargin: Math.round(14 * page.d)
+            anchors.leftMargin: sleeve.edge
             anchors.bottom: parent.bottom
             anchors.bottomMargin: Math.round(10 * page.d)
             AlbumWords {
                 text: Translation.locale.toString(DateTime.clock.date, "dddd d MMMM")
                 voice: "detail"
-                color: page.pictured ? sleeve.ink : IrisTone.ink2
+                color: IrisTone.ink2
             }
             IrisClock {
                 id: clock
-                pixelSize: Math.round(32 * page.d)
-                color: sleeve.ink
-                separatorColor: page.pictured ? sleeve.ink : IrisTone.spark
+                pixelSize: Math.round(40 * page.d)
+                color: IrisTone.ink
+                separatorColor: IrisTone.ink2
                 opacity: page.island?.clockFlightItem?.hides(clock) ? 0 : 1
                 Component.onCompleted: if (page.island) page.island.heroClock = clock
                 Connections { target: page; function onIslandChanged(): void { if (page.island) page.island.heroClock = clock } }
@@ -95,7 +65,7 @@ Column {
         Column {
             visible: page.facts?.weatherReady ?? false
             anchors.right: parent.right
-            anchors.rightMargin: Math.round(14 * page.d)
+            anchors.rightMargin: sleeve.edge
             anchors.bottom: parent.bottom
             anchors.bottomMargin: Math.round(14 * page.d)
             Row {
@@ -106,11 +76,11 @@ Column {
                     text: Icons.getWeatherIcon(Weather.data?.wCode, Weather.isNightNow()) ?? "cloud"
                     fill: 1
                     iconSize: Math.round(18 * page.d)
-                    color: sleeve.ink
+                    color: IrisTone.ink
                 }
                 AlbumWords {
                     text: String(Weather.data?.temp ?? "")
-                    color: sleeve.ink
+                    color: IrisTone.ink
                     font.pixelSize: IrisStyle.typeTitle
                 }
             }
@@ -119,17 +89,17 @@ Column {
                 width: Math.min(implicitWidth, Math.round(150 * page.d))
                 text: Weather.withRain(Weather.data?.description, true)
                 voice: "small"
-                color: page.pictured ? sleeve.ink : IrisTone.ink2
+                color: IrisTone.ink2
             }
         }
         Row {
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: Math.round(8 * page.d)
+            anchors.topMargin: Math.round(4 * page.d)
             spacing: Math.round(2 * page.d)
             Key {
                 visible: page.pictured
-                ink: sleeve.ink
+                ink: IrisTone.ink
                 glyph: "wallpaper"
                 label: Translation.tr("Change wallpaper")
                 onClicked: {
@@ -138,7 +108,7 @@ Column {
                 }
             }
             Key {
-                ink: sleeve.ink
+                ink: IrisTone.ink
                 glyph: "edit"
                 label: Translation.tr("Arrange this page")
                 onClicked: { page.island.pinned = true; IrisState.arrange = true }
@@ -239,7 +209,7 @@ Column {
                         spacing: Math.round(2 * page.d)
                         Accessible.name: hour.modelData.label + ", " + hour.modelData.temp
                         AlbumWords { anchors.horizontalCenter: parent.horizontalCenter; voice: "small"; level: hour.index === 0 ? 1 : 3; text: hour.index === 0 ? Translation.tr("Now") : String(hour.modelData.label).slice(0, 2); font.features: ({ "tnum": 1 }) }
-                        MaterialSymbol { anchors.horizontalCenter: parent.horizontalCenter; text: hour.glyph; fill: 1; iconSize: Math.round(18 * page.d); color: hour.index === 0 ? IrisTone.spark : IrisTone.ink2 }
+                        MaterialSymbol { anchors.horizontalCenter: parent.horizontalCenter; text: hour.glyph; fill: 1; iconSize: Math.round(18 * page.d); color: hour.index === 0 ? IrisTone.ink : IrisTone.ink2 }
                         AlbumWords { anchors.horizontalCenter: parent.horizontalCenter; text: String(hour.modelData.temp); font.features: ({ "tnum": 1 }) }
                     }
                 }
@@ -310,14 +280,12 @@ Column {
                         AlbumWords { text: one.reading.value; font.features: ({ "tnum": 1 }) }
                         Rectangle {
                             width: parent.width
-                            height: Math.round(4 * page.d)
-                            radius: height / 2
+                            height: Math.max(2, Math.round(2 * page.d))
                             color: IrisTone.line
                             Rectangle {
                                 width: Math.max(height, Math.round(parent.width * one.level))
                                 height: parent.height
-                                radius: height / 2
-                                color: one.level >= one.reading.warn ? IrisStyle.danger : IrisTone.spark
+                                color: one.level >= one.reading.warn ? IrisStyle.danger : IrisTone.ink
                                 Behavior on width { enabled: page.open; NumberAnimation { duration: IrisStyle.morphDuration; easing.type: Easing.OutCubic } }
                             }
                         }
