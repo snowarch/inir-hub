@@ -25,7 +25,7 @@ Print {
             Accessible.onPressAction: page.face.toggle(piece.timer.key)
             Mark {
                 leaf: sheet
-                x: -page.face.dp(3)
+                flush: true
                 text: piece.live ? "pause" : "play_arrow"
                 fill: 1
                 size: page.face.large && piece.marked ? 44 : 30

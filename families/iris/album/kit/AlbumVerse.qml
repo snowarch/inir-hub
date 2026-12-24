@@ -77,7 +77,7 @@ Item {
                 id: words
                 width: parent.width
                 // A line dissolves before the edge would cut it.
-                opacity: Math.max(0, Math.min(1, Math.min(line.y - list.contentY, list.contentY + list.height - line.y - line.height) / root.size + 0.2))
+                opacity: Math.max(0, Math.min(1, Math.min(line.y - list.contentY, list.contentY + list.height - line.y - line.height) / root.size))
                 wrapMode: Text.WordWrap
                 text: String(line.modelData?.text ?? "").length > 0 ? line.modelData.text : "♪"
                 color: root.ink

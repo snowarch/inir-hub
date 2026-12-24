@@ -25,7 +25,7 @@ Print {
             visible: page.first !== null
             width: page.face.medium && page.rest.length > 0 ? Math.round(page.width * 0.44) : page.width
             height: page.height - (page.face.large && page.rest.length > 0 ? page.rest.length * page.line + page.face.dp(12) : 0)
-            Mark { leaf: sheet; text: page.first?.isDay ? "light_mode" : "dark_mode"; size: page.face.large ? 44 : 28 }
+            Mark { leaf: sheet; flush: true; text: page.first?.isDay ? "light_mode" : "dark_mode"; size: page.face.large ? 44 : 28 }
             Rule { leaf: sheet; visible: page.face.large; y: lead.y - page.face.dp(22); width: parent.width; value: page.at >= 0 ? page.gone(page.at) : 0 }
             Lead {
                 id: lead

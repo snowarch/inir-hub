@@ -15,6 +15,14 @@ IrisWidgetFace {
     readonly property color pencil: root.accent
     readonly property int words: String(root.widget.noteText ?? "").trim().split(/\s+/).filter(word => word.length > 0).length
 
+    // The engine writes the page: it starts on this face's margin (a base before `faceTextSide` keeps its own).
+    Binding {
+        target: root.widget
+        property: "faceTextSide"
+        value: root.padding
+        when: root.widget.faceTextSide !== undefined
+    }
+
     FaceHeader {
         face: root
         anchors.left: parent.left

@@ -35,8 +35,9 @@ Print {
             title: Translation.tr("Screen Time")
             detail: page.face.idle ? Translation.tr("Nothing yet today") : page.face.small && page.face.topApps.length > 0 ? String(page.face.topApps[0].name ?? "") : Translation.tr("Today")
         }
-        Rest { visible: !page.face.on; leaf: sheet; glyph: "hourglass"; title: ""; detail: "" }
-        AlbumButton { visible: !page.face.on; y: page.height - height; text: Translation.tr("Turn on"); lead: true; onClicked: Config.setNestedValue("screenTime.enable", true) }
+        Mark { visible: !page.face.on; leaf: sheet; flush: true; text: "hourglass_empty"; size: page.face.large ? 40 : 28 }
+        Foot { visible: !page.face.on; leaf: sheet; y: turnOn.y - height - page.face.dp(10); width: parent.width; title: Translation.tr("Screen Time"); detail: page.face.small ? "" : Translation.tr("See where your day goes") }
+        AlbumButton { id: turnOn; visible: !page.face.on; y: page.height - height; text: Translation.tr("Turn on"); lead: true; onClicked: Config.setNestedValue("screenTime.enable", true) }
         Repeater {
             model: page.listed
             Item {

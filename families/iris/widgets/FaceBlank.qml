@@ -26,6 +26,20 @@ ColumnLayout {
     readonly property bool plain: blank.face.album && !blank.face.designed
     // Where it stands in a room `space` tall: at the foot under Album, else where the face puts it.
     function restY(space: real, own: real): real { return blank.plain ? Math.round(space - blank.implicitHeight) : own }
+    // Under Album, its glyph at the head of the face, as the printed widgets rest; not where a header already names it.
+    property bool marked: false
+    MaterialSymbol {
+        id: blankMark
+        parent: blank.parent
+        visible: blank.plain && blank.marked && blank.visible
+        x: -Math.round((iconSize - drawn.advanceWidth) / 2 + drawn.tightBoundingRect.x)
+        y: -Math.round(iconSize * 0.1) // iris-literal: the air every glyph carries over it
+        text: blank.glyph
+        iconSize: blank.face.px(blank.face.large ? 40 : 28)
+        font.weight: 300
+        color: blank.face.ink
+        TextMetrics { id: drawn; font: blankMark.font; text: blank.glyph }
+    }
     readonly property bool lit: !blank.plain && !blank.face.small && !blank.face.nothing && !blank.face.stocked && !blank.face.designed
     Loader {
         visible: blank.lit
@@ -63,7 +77,7 @@ ColumnLayout {
         Layout.fillWidth: true
         horizontalAlignment: blank.plain ? Text.AlignLeft : Text.AlignHCenter
         text: IrisFaceData.unwidowed(blank.title)
-        size: blank.plain ? 15 : blank.face.small ? 13 : 14
+        size: blank.plain ? 14.5 : blank.face.small ? 13 : 14
         weight: Font.DemiBold
         wrapMode: Text.Wrap
         maximumLineCount: 2

@@ -26,13 +26,15 @@ Item {
         y: root.upright ? 0 : middle - Math.floor(height / 2)
         width: root.upright ? root.thick : root.width
         height: root.upright ? root.height : root.thick
-        color: IrisTone.hover
+        radius: root.thick / 2
+        color: Qt.alpha(IrisTone.ink, IrisTone.light ? 0.13 : 0.2) // iris-literal: a line's empty part, as a widget's Rule
         Rectangle {
             property real length: Math.round((root.upright ? rail.height : rail.width) * root.level)
             Behavior on length { enabled: !(root.host?.held ?? false); NumberAnimation { duration: IrisStyle.duration(160); easing.type: Easing.OutCubic } }
             y: root.upright ? rail.height - length : 0
             width: root.upright ? rail.width : length
             height: root.upright ? length : rail.height
+            radius: rail.radius
             color: root.muted ? IrisTone.ink3 : IrisTone.ink
         }
     }

@@ -17,9 +17,8 @@ IrisWidgetFace {
     readonly property bool ready: Weather.enabled && !String(Weather.data?.temp ?? "--").startsWith("--")
     readonly property string glyph: Icons.getWeatherIcon(Weather.data?.wCode, Weather.isNightNow()) ?? "cloud"
     readonly property color sky: root.skyOf(root.glyph)
-    // The town, not its province: "Avellaneda, Bueno…" told less than "Avellaneda". Large has the room for both.
-    readonly property string city: Weather.showVisibleCity
-        ? (root.large ? Weather.visibleCity : String(Weather.visibleCity).split(",")[0].trim()) : ""
+    // The town, not its province: "Avellaneda, Bueno…" told less than "Avellaneda", in every size.
+    readonly property string city: Weather.showVisibleCity ? String(Weather.visibleCity).split(",")[0].trim() : ""
     readonly property string condition: IrisFaceData.capitalized(String(Weather.data?.description ?? ""))
     readonly property string range: {
         const high = root.degrees(Weather.data?.tempMax)
@@ -308,7 +307,7 @@ IrisWidgetFace {
             Layout.fillWidth: true
             spacing: root.dp(12)
             Now { Layout.fillWidth: true; Layout.alignment: Qt.AlignTop }
-            Condition { Layout.preferredWidth: root.contentWidth * 0.42; Layout.alignment: Qt.AlignBottom }
+            Condition { trailing: true; Layout.preferredWidth: root.contentWidth * 0.42; Layout.alignment: Qt.AlignTop }
         }
         Hours { Layout.fillWidth: true }
         // The air as three facts: humidity, the wind with an arrow to where it goes, the UV index in a word.

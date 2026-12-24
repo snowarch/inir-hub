@@ -36,7 +36,7 @@ Item {
                 size: root.size
                 weight: cell.now ? Font.Bold : Font.DemiBold
                 font.features: ({ "tnum": 1 })
-                color: cell.now ? (root.leaf.bare ? root.leaf.face.knockout : root.leaf.tone.ground) : cell.head ? root.leaf.ink3 : cell.day < root.today.getDate() ? root.leaf.ink2 : root.leaf.ink
+                color: cell.now ? root.leaf.knock : cell.head ? root.leaf.ink3 : cell.day < root.today.getDate() ? root.leaf.ink2 : root.leaf.ink
             }
         }
     }

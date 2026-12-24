@@ -19,9 +19,10 @@ Item {
     // The one mark that lives on a widget (the second hand, the sun, now): the picture's hue. Everything else is ink.
     readonly property color spark: root.bare ? root.face.accent : root.tone.voice
     readonly property color key: Qt.alpha(root.ink, root.tone.light ? 0.13 : 0.2) // iris-literal: a line's empty part on a cover
+    // What is said on a fill of ink (today's disc, a done task's check).
+    readonly property color knock: root.bare ? root.face.knockout : root.tone.solidInk
     readonly property color danger: root.face?.danger ?? IrisStyle.danger
-    // Clear of the corner, and the same on every widget, so a desk of them shares its margins.
-    readonly property real pad: root.face ? Math.max(root.face.dp(18), Math.round(root.face.radius * 0.66)) : 0
+    readonly property real pad: root.face?.edgePad ?? 0
     anchors.fill: parent
 
     Loader {

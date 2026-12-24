@@ -35,7 +35,7 @@ RowLayout {
         Layout.fillWidth: true
         text: root.label ? root.text.toUpperCase() : root.text
         color: root.label ? root.face.inkSecondary : root.face.ink
-        size: root.label ? 10.5 : root.word ? 15 : 12.5
+        size: root.label ? 10.5 : root.word ? 14.5 : 12.5
         weight: root.label ? Font.Medium : Font.DemiBold
         font.family: root.label ? root.face.fontLabel : root.face.fontMain
         font.letterSpacing: root.label ? root.face.px(10.5) * 0.08 : 0

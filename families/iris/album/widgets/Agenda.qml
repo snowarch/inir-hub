@@ -14,7 +14,7 @@ Print {
         readonly property real line: page.face.dp(page.face.large ? 44 : 40)
         readonly property real side: page.face.medium ? Math.round(page.width * 0.42) : page.width
         function place(event: var): string { return page.face.widget.showLocation ? String(event?.location ?? "") : "" }
-        Mark { visible: !page.face.large && page.face.small; leaf: sheet; text: page.free ? "event_available" : "event"; size: 28 }
+        Mark { visible: page.face.small; leaf: sheet; flush: true; text: page.free ? "event_available" : "event"; size: 28 }
         Lead {
             id: lead
             leaf: sheet
@@ -26,10 +26,12 @@ Print {
             detail: page.free ? Translation.tr("Nothing scheduled") : [page.face.dayLabel(page.next, true), page.place(page.next)].filter(part => part.length > 0).join(" · ")
         }
         // The week, today on its disc and a mark under the days that hold something.
-        Row {
+        Item {
             id: week
             visible: !page.face.small && (page.free || page.face.large)
-            readonly property real cell: width / 7
+            // The first day starts on the margin and the last ends on the other, as the words under them do.
+            readonly property real cell: page.face.dp(28)
+            implicitHeight: page.face.dp(58)
             readonly property var busy: page.face.events.map(event => IrisFaceData.eventDate(event).toDateString())
             x: page.width - width
             y: page.face.large ? 0 : page.height - height
@@ -39,14 +41,16 @@ Print {
                 Item {
                     id: day
                     required property var modelData
+                    required property int index
+                    x: Math.round(day.index * (week.width - week.cell) / 6)
                     readonly property bool now: day.modelData.toDateString() === page.face.today.toDateString()
                     readonly property bool past: !day.now && day.modelData < page.face.today
                     width: week.cell
                     height: page.face.dp(58)
                     FaceText { face: page.face; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: Translation.locale.dayName(day.modelData.getDay(), Locale.NarrowFormat); size: 12; weight: Font.DemiBold; color: sheet.ink2 }
                     Rectangle { x: Math.round((parent.width - width) / 2); y: page.face.dp(21); width: Math.min(page.face.dp(28), parent.width); height: width; radius: width / 2; visible: day.now; color: sheet.ink }
-                    FaceText { face: page.face; width: parent.width; y: page.face.dp(35) - Math.round(height / 2); horizontalAlignment: Text.AlignHCenter; text: day.modelData.getDate(); size: 14; weight: Font.DemiBold; font.features: ({ "tnum": 1 }); color: day.now ? (sheet.bare ? page.face.knockout : sheet.tone.ground) : day.past ? sheet.ink3 : sheet.ink }
-                    Rectangle { visible: week.busy.includes(day.modelData.toDateString()); x: Math.round((parent.width - width) / 2); y: page.face.dp(53); width: page.face.dp(4); height: width; radius: width / 2; color: sheet.spark }
+                    FaceText { face: page.face; width: parent.width; y: page.face.dp(35) - Math.round(height / 2); horizontalAlignment: Text.AlignHCenter; text: day.modelData.getDate(); size: 14; weight: Font.DemiBold; font.features: ({ "tnum": 1 }); color: day.now ? sheet.knock : day.past ? sheet.ink3 : sheet.ink }
+                    Rectangle { visible: week.busy.includes(day.modelData.toDateString()); x: Math.round((parent.width - width) / 2); y: page.face.dp(53); width: page.face.dp(4); height: width; radius: width / 2; color: sheet.ink }
                 }
             }
         }

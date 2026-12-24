@@ -8,6 +8,6 @@ Item {
     property string title: ""
     property string detail: ""
     anchors.fill: parent
-    Mark { leaf: root.leaf; text: root.glyph; size: root.leaf.face.large ? 40 : 28 }
+    Mark { leaf: root.leaf; flush: true; text: root.glyph; size: root.leaf.face.large ? 40 : 28 }
     Foot { leaf: root.leaf; y: parent.height - height; width: parent.width; lines: 2; title: root.title; detail: root.detail }
 }

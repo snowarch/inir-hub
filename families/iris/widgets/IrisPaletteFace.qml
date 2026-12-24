@@ -55,7 +55,7 @@ IrisWidgetFace {
         border.width: 1
         border.color: IrisStyle.hairlineStrong
         transformOrigin: Item.Center
-        scale: chipTap.pressed ? IrisStyle.pressScale(0.94) : chipHover.hovered ? 1.05 : 1
+        scale: chipTap.pressed ? IrisStyle.pressScale(0.94) : chipHover.hovered ? 1 + root.dp(4) / Math.max(1, chip.width, chip.height) : 1
         Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
         Behavior on color {
             SequentialAnimation {
@@ -125,20 +125,23 @@ IrisWidgetFace {
         property string glyph: ""
         property string label: ""
         property bool on: false
+        // All the keys of a row say their word or none does (German's third one is longer than the row).
+        property bool worded: true
+        readonly property real wordedWidth: keyGlyph.implicitWidth + root.dp(5) + Math.ceil(keyName.implicitWidth) + root.dp(20)
         signal activated()
         Layout.fillWidth: true
-        Layout.preferredWidth: 1
+        Layout.preferredWidth: key.worded ? key.wordedWidth : 1
         implicitHeight: root.dp(30)
         radius: IrisStyle.capsule(height)
-        color: key.on ? root.fillActive : keyHover.hovered ? root.fillHover : root.fill
+        color: key.on ? root.fillActive : keyHover.hovered ? root.fillHover : root.album ? Qt.alpha(root.fill, 0) : root.fill
         scale: keyTap.pressed ? IrisStyle.pressScale(0.95) : 1
         Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
         Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
         Row {
             anchors.centerIn: parent
             spacing: root.dp(5)
-            width: Math.min(implicitWidth, key.width - root.dp(12))
             MaterialSymbol {
+                id: keyGlyph
                 anchors.verticalCenter: parent.verticalCenter
                 text: key.glyph
                 fill: key.on ? 1 : 0
@@ -146,8 +149,10 @@ IrisWidgetFace {
                 color: key.on ? root.ink : root.inkSecondary
             }
             FaceText {
+                id: keyName
                 face: root
                 anchors.verticalCenter: parent.verticalCenter
+                visible: key.worded
                 text: key.label
                 color: key.on ? root.ink : root.inkSecondary
                 size: 11.5
@@ -190,13 +195,16 @@ IrisWidgetFace {
         }
 
         RowLayout {
+            id: sourceKeys
             Layout.fillHeight: false
             visible: root.large
             Layout.fillWidth: true
             spacing: root.dp(4)
+            readonly property bool roomy: Array.from(children).reduce((sum, key) => sum + (key.wordedWidth ?? 0), 0) + 2 * spacing <= width
             Repeater {
                 model: root.sources
                 Key {
+                    worded: sourceKeys.roomy
                     required property var modelData
                     glyph: modelData.glyph
                     label: modelData.label
@@ -242,21 +250,29 @@ IrisWidgetFace {
         }
 
         RowLayout {
+            id: actKeys
             Layout.fillHeight: false
             visible: root.large
             Layout.fillWidth: true
             spacing: root.dp(4)
+            readonly property bool roomy: shuffleKey.wordedWidth + copyKey.wordedWidth + (accentKey.visible ? accentKey.wordedWidth + spacing : 0) + spacing <= width
             Key {
+                id: shuffleKey
+                worded: actKeys.roomy
                 glyph: "shuffle"
                 label: Translation.tr("Shuffle")
                 onActivated: root.widget.shuffle()
             }
             Key {
+                id: copyKey
+                worded: actKeys.roomy
                 glyph: root.copiedAll ? "check" : "content_copy"
                 label: root.copiedAll ? Translation.tr("Copied") : Translation.tr("Copy all")
                 onActivated: root.copyAll()
             }
             Key {
+                id: accentKey
+                worded: actKeys.roomy
                 visible: root.canUseAccent
                 glyph: root.accentBefore ? "undo" : "format_paint"
                 label: root.accentBefore ? Translation.tr("Undo") : Translation.tr("Use as accent")

@@ -27,19 +27,34 @@ Print {
         IrisArtwork {
             visible: sheet.whole
             width: parent.width
-            height: sheet.face.small ? parent.height : Math.round(parent.height * 0.74)
+            height: sheet.face.small ? parent.height : Math.round(parent.height * 0.78)
             source: sheet.whole ? sheet.art : ""
             circular: false
             radius: 0
             decodeSize: Math.ceil(parent.width * 2)
         }
+        // The page comes over the cover along one eased ramp: straight stops left a line where each began.
         Rectangle {
+            id: shade
             visible: sheet.whole
             anchors.fill: parent
+            readonly property real from: sheet.face.small ? 0.14 : 0.18
+            readonly property real to: sheet.face.small ? 0.92 : 0.74
+            component Step: GradientStop {
+                required property real t
+                position: shade.from + (shade.to - shade.from) * t
+                color: Qt.alpha(sheet.tone.ground, t * t * t * (t * (t * 6 - 15) + 10))
+            }
             gradient: Gradient {
-                GradientStop { position: sheet.face.small ? 0.3 : 0.34; color: Qt.alpha(sheet.tone.ground, 0) }
-                GradientStop { position: sheet.face.small ? 0.68 : 0.58; color: Qt.alpha(sheet.tone.ground, 0.72) }
-                GradientStop { position: sheet.face.small ? 1 : 0.74; color: sheet.tone.ground }
+                Step { t: 0 }
+                Step { t: 0.12 }
+                Step { t: 0.24 }
+                Step { t: 0.36 }
+                Step { t: 0.48 }
+                Step { t: 0.6 }
+                Step { t: 0.72 }
+                Step { t: 0.86 }
+                Step { t: 1 }
             }
         }
     }
@@ -66,14 +81,14 @@ Print {
             IrisArtwork { anchors.fill: parent; visible: sheet.art.length > 0; source: frame.visible ? sheet.art : ""; circular: false; radius: page.face.dp(page.face.medium ? 16 : 12); decodeSize: Math.ceil(frame.width * 2) }
             AlbumPlate { anchors.fill: parent; visible: sheet.art.length === 0; share: 0.14 }
         }
-        Mark { visible: page.known && sheet.art.length === 0 && !frame.visible; leaf: sheet; text: "music_note"; size: page.face.large ? 44 : 28 }
+        Mark { visible: page.known && sheet.art.length === 0 && !frame.visible; leaf: sheet; flush: true; text: "music_note"; size: page.face.large ? 44 : 28 }
         Column {
             id: words
             visible: page.known
             x: frame.visible ? frame.width + page.face.dp(18) : 0
             width: page.width - x - (page.face.small && !sheet.resting ? page.face.dp(26) : 0)
             y: page.face.small ? page.height - height : page.verse ? Math.round((frame.height - height) / 2) : page.face.medium ? 0 : foot.y - height - page.face.dp(10)
-            FaceText { face: page.face; width: parent.width; text: page.title; size: page.face.small ? 14.5 : page.face.medium ? 17 : 21; weight: Font.Bold; color: sheet.ink; wrapMode: page.face.medium && !page.face.playing ? Text.Wrap : Text.NoWrap; maximumLineCount: page.face.medium ? 2 : 1 }
+            FaceText { face: page.face; width: parent.width; text: page.title; size: page.face.small ? 14.5 : page.face.medium ? 17 : 21; weight: Font.Bold; color: sheet.ink; wrapMode: page.verse || page.face.small || page.face.medium && !sheet.resting ? Text.NoWrap : Text.Wrap; maximumLineCount: wrapMode === Text.NoWrap ? 1 : 2 }
             FaceText { face: page.face; width: parent.width; visible: text.length > 0; text: page.artist; size: page.face.small ? 12 : page.face.medium ? 13.5 : 15; weight: Font.DemiBold; color: sheet.ink2 }
         }
         AlbumMusic {

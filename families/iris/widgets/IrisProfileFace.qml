@@ -123,22 +123,27 @@ IrisWidgetFace {
     }
 
     ColumnLayout {
+        id: smallFace
         visible: root.small
         anchors.fill: parent
         spacing: root.dp(1)
 
-        Item { Layout.fillHeight: true }
+        // Album sets the picture at the head and the words at the foot, on the margin; iRiS centres both.
+        readonly property int side: root.album ? Text.AlignLeft : Text.AlignHCenter
+
+        Item { visible: !root.album; Layout.fillHeight: true }
         FaceAvatar {
-            Layout.alignment: Qt.AlignHCenter
+            Layout.alignment: root.album ? Qt.AlignLeft : Qt.AlignHCenter
             Layout.preferredWidth: root.dp(68)
             Layout.preferredHeight: root.dp(68)
             Layout.bottomMargin: root.dp(8)
             visible: root.widget.showAvatar
         }
+        Item { visible: root.album; Layout.fillHeight: true }
         FaceText {
             face: root
             Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
+            horizontalAlignment: smallFace.side
             text: root.name
             size: 15
             weight: Font.DemiBold
@@ -146,12 +151,12 @@ IrisWidgetFace {
         FaceText {
             face: root
             Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
+            horizontalAlignment: smallFace.side
             text: root.host.length > 0 ? root.host : root.uptime
             color: root.inkSecondary
             size: 12
         }
-        Item { Layout.fillHeight: true }
+        Item { visible: !root.album; Layout.fillHeight: true }
     }
 
     // Medium: who, then the keys along the bottom. Large: who, the machine as the Day's fact rows (and the weather,

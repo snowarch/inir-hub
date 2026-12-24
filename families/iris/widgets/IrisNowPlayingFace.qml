@@ -96,7 +96,7 @@ IrisWidgetFace {
             face: root
             implicitWidth: transport.disc
             tint: transport.overMedia ? IrisStyle.onMedia : root.ink
-            color: transport.overMedia ? IrisStyle.onMediaFill : root.fill
+            plate: transport.overMedia ? IrisStyle.onMediaFill : null
             glyph: "skip_previous"
             name: Translation.tr("Previous")
             enabled: media.effectiveCanGoPrevious
@@ -109,14 +109,14 @@ IrisWidgetFace {
             glyph: root.playing ? "pause" : "play_arrow"
             name: root.playing ? Translation.tr("Pause") : Translation.tr("Play")
             tint: root.playing ? root.onFill(root.accent) : transport.overMedia ? IrisStyle.onMedia : root.ink
-            color: root.playing ? root.accent : transport.overMedia ? IrisStyle.onMediaFill : root.fill
+            plate: root.playing ? root.accent : transport.overMedia ? IrisStyle.onMediaFill : null
             onActivated: media.togglePlaying()
         }
         FaceAction {
             face: root
             implicitWidth: transport.disc
             tint: transport.overMedia ? IrisStyle.onMedia : root.ink
-            color: transport.overMedia ? IrisStyle.onMediaFill : root.fill
+            plate: transport.overMedia ? IrisStyle.onMediaFill : null
             glyph: "skip_next"
             name: Translation.tr("Next")
             enabled: media.effectiveCanGoNext
@@ -470,7 +470,7 @@ IrisWidgetFace {
                         glyph: root.playing ? "pause" : "play_arrow"
                         name: root.playing ? Translation.tr("Pause") : Translation.tr("Play")
                         tint: IrisStyle.onMedia
-                        color: IrisStyle.onMediaFill
+                        plate: IrisStyle.onMediaFill
                         onActivated: media.togglePlaying()
                     }
                 }

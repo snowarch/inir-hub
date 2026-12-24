@@ -37,7 +37,7 @@ Print {
             font.features: ({ "tnum": 1 })
             color: sheet.ink2
         }
-        Mark { visible: page.wide; leaf: sheet; text: page.face.empty ? "task_alt" : "checklist"; size: 28 }
+        Mark { visible: page.wide; leaf: sheet; flush: true; text: page.face.empty ? "task_alt" : "checklist"; size: 28 }
         Lead {
             visible: page.counted
             leaf: sheet
@@ -70,18 +70,19 @@ Print {
             y: page.listTop
             width: page.width - x
             Repeater {
-                model: page.face.entries.slice(0, page.room)
+                model: Math.min(page.face.entries.length, page.room)
                 Item {
                     id: task
-                    required property var modelData
+                    required property int index
+                    readonly property var modelData: page.face.entries[task.index] ?? page.face.noTask
                     readonly property bool done: task.modelData.done
                     width: parent.width
                     height: page.line
                     activeFocusOnTab: true
-                    function turn(): void { if (task.done) Todo.markUnfinished(task.modelData.originalIndex); else Todo.markDone(task.modelData.originalIndex) }
+                    function turn(): void { page.face.turn(task.modelData) }
                     Keys.onReturnPressed: task.turn()
                     Keys.onSpacePressed: task.turn()
-                    Keys.onDeletePressed: Todo.deleteItem(task.modelData.originalIndex)
+                    Keys.onDeletePressed: { page.face.settle(); Todo.deleteItem(task.modelData.originalIndex) }
                     Accessible.role: Accessible.CheckBox
                     Accessible.checked: task.done
                     Accessible.name: task.modelData.content
@@ -100,12 +101,12 @@ Print {
                             border.width: task.done ? 0 : Math.max(1, page.face.dp(1.5))
                             border.color: sheet.ink2
                             Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
-                            MaterialSymbol { anchors.centerIn: parent; visible: task.done; text: "check"; iconSize: page.face.px(12); font.weight: 700; color: sheet.bare ? page.face.knockout : sheet.tone.ground }
+                            MaterialSymbol { anchors.centerIn: parent; visible: task.done; text: "check"; iconSize: page.face.px(12); font.weight: 700; color: sheet.knock }
                         }
                         HoverHandler { id: check; cursorShape: Qt.PointingHandCursor }
                         TapHandler { gesturePolicy: TapHandler.WithinBounds; onTapped: task.turn() }
                     }
-                    FaceText { face: page.face; x: page.face.dp(26); width: parent.width - x - (drop.visible ? drop.width : 0); anchors.verticalCenter: parent.verticalCenter; text: task.modelData.content; size: page.face.large ? 15 : 13.5; weight: Font.Medium; font.strikeout: task.done; color: task.done ? sheet.ink3 : sheet.ink }
+                    FaceText { face: page.face; x: page.face.dp(26); width: parent.width - x - (page.face.small ? 0 : drop.width); anchors.verticalCenter: parent.verticalCenter; text: task.modelData.content; size: page.face.large ? 15 : 13.5; weight: Font.Medium; font.strikeout: task.done; color: task.done ? sheet.ink3 : sheet.ink }
                     MaterialSymbol {
                         id: drop
                         visible: over.hovered && !page.face.small
@@ -115,7 +116,7 @@ Print {
                         iconSize: page.face.px(15)
                         color: dropOver.hovered ? sheet.danger : sheet.ink3
                         HoverHandler { id: dropOver; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: Todo.deleteItem(task.modelData.originalIndex) }
+                        TapHandler { onTapped: { page.face.settle(); Todo.deleteItem(task.modelData.originalIndex) } }
                         Accessible.role: Accessible.Button
                         Accessible.name: Translation.tr("Delete")
                     }
@@ -145,7 +146,7 @@ Print {
                 verticalAlignment: TextInput.AlignVCenter
                 color: sheet.ink
                 selectionColor: sheet.ink
-                selectedTextColor: sheet.tone.ground
+                selectedTextColor: sheet.knock
                 font.family: page.face.fontMain
                 font.pixelSize: page.face.px(13.5)
                 cursorDelegate: TextCursor { accent: sheet.ink }

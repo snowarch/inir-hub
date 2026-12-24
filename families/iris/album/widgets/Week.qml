@@ -28,7 +28,7 @@ Item {
                 text: Translation.locale.dayName(day.weekday, Locale.NarrowFormat)
                 size: 12
                 weight: Font.DemiBold
-                color: day.now ? (root.leaf.bare ? root.leaf.face.knockout : root.leaf.tone.ground) : root.leaf.ink2
+                color: day.now ? root.leaf.knock : root.leaf.ink2
             }
         }
     }

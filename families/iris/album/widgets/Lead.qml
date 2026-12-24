@@ -15,6 +15,6 @@ Item {
     implicitWidth: Math.max(figure.implicitWidth, foot.implicitWidth)
     implicitHeight: figure.implicitHeight + root.leaf.face.dp(10) + foot.implicitHeight
     height: implicitHeight
-    Figure { id: figure; leaf: root.leaf; parts: root.parts; text: root.text; size: root.size; rolls: root.rolls; tone: root.tone }
+    Figure { id: figure; leaf: root.leaf; parts: root.parts; text: root.text; size: root.size; room: root.width; rolls: root.rolls; tone: root.tone }
     Foot { id: foot; leaf: root.leaf; y: figure.implicitHeight + root.leaf.face.dp(10); width: root.width; title: root.title; detail: root.detail }
 }

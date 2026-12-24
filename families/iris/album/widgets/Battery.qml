@@ -19,16 +19,16 @@ Print {
             visible: page.first !== null
             width: page.face.medium && page.rest.length > 0 ? Math.round(page.width * 0.42) : page.width
             height: page.face.large ? page.height - page.rest.length * page.line - (page.rest.length > 0 ? page.face.dp(18) : 0) : page.height
-            Mark { leaf: sheet; text: page.first?.charging ? "bolt" : page.first?.glyph ?? "battery_full"; size: page.face.large ? 44 : 28 }
+            Mark { leaf: sheet; flush: true; text: page.first?.charging ? "bolt" : page.first?.glyph ?? "battery_full"; size: page.face.large ? 44 : 28 }
             Rule { leaf: sheet; y: lead.y + lead.figureTop - height - page.face.dp(14); width: parent.width; value: page.first?.level ?? 0; tint: page.tint(page.first) }
             Lead { id: lead; leaf: sheet; y: parent.height - height; width: parent.width; parts: [{ value: Math.round((page.first?.level ?? 0) * 100), unit: "%" }]; size: page.face.large ? 84 : 46; tone: page.tint(page.first); title: page.first?.name ?? ""; detail: page.face.small && page.rest.length > 0 ? page.rest[0].name + " " + Math.round(page.rest[0].level * 100) + "%" : page.state(page.first) }
         }
         Repeater {
-            model: page.face.small ? [] : page.rest
+            model: page.face.small ? 0 : page.rest.length
             Item {
                 id: row
-                required property var modelData
                 required property int index
+                readonly property var modelData: page.rest[row.index] ?? page.first
                 x: page.width - width
                 y: page.height - (page.rest.length - row.index) * page.line
                 width: page.face.medium ? Math.round(page.width * 0.5) : page.width

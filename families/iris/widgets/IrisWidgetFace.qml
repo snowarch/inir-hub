@@ -39,7 +39,8 @@ Item {
     // Content clears the corner (DI29): a chip in the corner keeps a concentric curve only while the padding is at least
     // the card's radius less the chip's (10), so a rounder card pushes its content in. A fixed 16 left the weather's
     // icon touching a 30 px corner.
-    readonly property real edgePad: Math.max(root.dp(16), Math.round(root.radius - root.dp(10)))
+    // Album keeps one margin on every widget, printed or dressed, so a desk of them lines up.
+    readonly property real edgePad: root.album ? Math.max(root.dp(18), Math.round(root.radius * 0.66)) : Math.max(root.dp(16), Math.round(root.radius - root.dp(10)))
     property real padding: root.edgePad
     default property alias content: body.data
 
@@ -677,10 +678,9 @@ Item {
     }
 
     // A stack holds its page while the pointer is on it or the widget is being carried.
-    HoverHandler {
-        id: stackHover
-        enabled: root.stacked
-    }
+    HoverHandler { id: stackHover }
+    // The pointer is over the widget. A handler written in a face lands in its hidden body when a Design draws it.
+    readonly property bool pointed: stackHover.hovered
     readonly property bool _holding: root.stacked && root.widget.stackShown && (stackHover.hovered || root.widget.containsPress)
     on_HoldingChanged: if (root.stacked) DesktopWidgetStacks.setHovered(root.widget.stack.id, root._holding)
 }

@@ -194,9 +194,15 @@ IrisWidgetFace {
                 Layout.preferredHeight: root.dp(22)
                 stroke: root.dp(1.5)
             }
-            Reading {
-                key: line.entry.key
-                figureSize: root.large ? 17 : 15
+            Item {
+                Layout.preferredWidth: line.traced ? Math.max(reading.implicitWidth, root.px(46)) : reading.implicitWidth
+                Layout.preferredHeight: reading.implicitHeight
+                Reading {
+                    id: reading
+                    x: parent.width - width
+                    key: line.entry.key
+                    figureSize: root.large ? 17 : 15
+                }
             }
         }
     }

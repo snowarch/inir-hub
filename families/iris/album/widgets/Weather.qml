@@ -19,7 +19,7 @@ Print {
             visible: page.face.ready
             width: page.face.medium ? Math.round(page.width * 0.4) : page.width
             height: page.face.large ? hours.y - page.face.dp(18) : page.height
-            Mark { id: sky; leaf: sheet; text: page.face.glyph; size: page.face.large ? 48 : 34; x: page.face.large ? parent.width - width : -page.face.dp(2) }
+            Mark { id: sky; leaf: sheet; flush: !page.face.large; text: page.face.glyph; size: page.face.large ? 48 : 34; x: page.face.large ? parent.width - width : 0 }
             Lead {
                 leaf: sheet
                 y: parent.height - height
@@ -28,7 +28,7 @@ Print {
                 size: page.face.large ? 72 : 48
                 title: page.face.small && page.face.city.length > 0 ? page.face.city : page.face.condition
                 detail: page.face.small ? [page.face.city.length > 0 ? page.face.condition : page.face.range, page.face.city.length > 0 ? "" : Weather.rainChance].filter(part => part.length > 0).join(" · ")
-                    : [page.face.large ? page.face.city : "", page.face.range].filter(part => part.length > 0).join(" · ")
+                    : [page.face.range, page.face.large ? page.face.city : ""].filter(part => part.length > 0).join(" · ")
             }
         }
         Row {

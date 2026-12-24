@@ -99,7 +99,6 @@ IrisWidgetFace {
                     }
                     RowLayout {
                         Layout.fillHeight: false
-                        visible: root.widget.showMeta || storyHover.hovered
                         Layout.fillWidth: true
                         spacing: root.dp(6)
                         FaceText {
@@ -120,7 +119,8 @@ IrisWidgetFace {
                             size: 10
                         }
                         MaterialSymbol {
-                            visible: storyHover.hovered
+                            opacity: storyHover.hovered ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
                             text: "open_in_new"
                             iconSize: root.px(14)
                             color: openHover.hovered ? root.accent : root.inkTertiary

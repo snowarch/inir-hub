@@ -329,7 +329,8 @@ IrisWidgetFace {
                     Layout.fillHeight: true
                     Layout.fillWidth: root.small
                     // As wide as today's total, so "13h 46m" is never cut; the bars take the rest.
-                    Layout.preferredWidth: root.medium ? Math.max(root.dp(96), totalFigure.implicitWidth) : -1
+                    Layout.minimumWidth: root.medium ? Math.max(root.dp(96), totalFigure.implicitWidth) : 0
+                    Layout.preferredWidth: root.medium ? Layout.minimumWidth : -1
                     visible: !root.large
                     spacing: root.dp(2)
 
@@ -340,7 +341,7 @@ IrisWidgetFace {
                         Layout.fillWidth: true
                         text: root.shortDuration(root.total)
                         size: root.small ? 32 : 30
-                        elide: Text.ElideRight
+                        room: root.small ? root.contentWidth : 0
                     }
                     RowLayout {
                         Layout.fillHeight: false

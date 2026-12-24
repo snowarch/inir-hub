@@ -45,11 +45,19 @@ IrisWidgetFace {
             tint: root.nothing ? (TimerService.countdownRunning && !TimerService.countdownPaused ? root.signal : root.ink) : root.accent
         }
     ]
-    readonly property var lead: {
+    // The one that leads: running, then held, then the countdown. It changes once the pointer is off the widget: starting
+    // one moved it from under the finger, and a second press fell on another timer.
+    readonly property string due: {
         const active = root.timers.filter(timer => timer.running && !timer.paused)
         const held = root.timers.filter(timer => timer.running || timer.paused)
-        return active[0] ?? held[0] ?? root.timers[2]
+        return (active[0] ?? held[0] ?? root.timers[2]).key
     }
+    property string leading: "countdown"
+    readonly property var lead: root.timers.find(timer => timer.key === root.leading) ?? root.timers[2]
+    function follow(): void { if (!root.pointed) root.leading = root.due }
+    onDueChanged: root.follow()
+    onPointedChanged: root.follow()
+    Component.onCompleted: root.follow()
 
     function toggle(key: string): void {
         if (key === "focus") TimerService.togglePomodoro()
@@ -165,11 +173,12 @@ IrisWidgetFace {
             Layout.preferredWidth: 1
             Layout.fillHeight: true
             Repeater {
-                model: root.medium ? root.others : []
+                // By place, not by value: the values tick, and a list of them made every key anew each second, under the press.
+                model: root.medium ? root.others.length : 0
                 Item {
                     id: other
-                    required property var modelData
                     required property int index
+                    readonly property var modelData: root.others[other.index] ?? root.lead
                     readonly property real pitch: otherColumn.height / Math.max(1, root.others.length)
                     y: Math.round(other.index * other.pitch)
                     width: otherColumn.width
@@ -225,11 +234,11 @@ IrisWidgetFace {
             tint: root.accent
         }
         Repeater {
-            model: root.large ? root.timers : []
+            model: root.large ? root.timers.length : 0
             ColumnLayout {
                 id: row
-                required property var modelData
                 required property int index
+                readonly property var modelData: root.timers[row.index]
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 spacing: 0

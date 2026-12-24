@@ -242,7 +242,7 @@ Item {
         FaceAction {
             face: view.face
             implicitWidth: view.face.dp(34)
-            color: "transparent"
+            plate: "transparent"
             glyph: "skip_previous"
             name: Translation.tr("Previous")
             enabled: view.media.effectiveCanGoPrevious
@@ -255,13 +255,13 @@ Item {
             glyph: view.face.playing ? "pause" : "play_arrow"
             name: view.face.playing ? Translation.tr("Pause") : Translation.tr("Play")
             tint: view.face.onFill(view.songLight)
-            color: view.songLight
+            plate: view.songLight
             onActivated: view.media.togglePlaying()
         }
         FaceAction {
             face: view.face
             implicitWidth: view.face.dp(34)
-            color: "transparent"
+            plate: "transparent"
             glyph: "skip_next"
             name: Translation.tr("Next")
             enabled: view.media.effectiveCanGoNext

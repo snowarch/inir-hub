@@ -12,6 +12,9 @@ Rectangle {
     property string name: ""
     property color tint: root.face.ink
     property bool danger: false
+    // What it stands on, when that is not the face's own fill (a picture, a lit key). Set this, never `color`: that is the
+    // key's state, and a key given one had no hover left.
+    property var plate: null
     // Its name beside the glyph whenever the key is wide enough to hold both.
     property bool worded: false
     // How wide the key is with its name, so a row can give each key its own word's room.
@@ -24,7 +27,8 @@ Rectangle {
     implicitWidth: root.face.dp(32)
     implicitHeight: implicitWidth
     radius: IrisStyle.capsule(height)
-    color: tap.pressed ? root.face.fillActive : hover.hovered || root.activeFocus ? (root.danger ? IrisStyle.tintFill(root.face.danger) : root.face.fillHover) : root.bare ? Qt.alpha(root.face.fill, 0) : root.face.fill
+    color: root.plate !== null ? Qt.tint(root.plate, Qt.alpha(root.tint, tap.pressed ? 0.26 : hover.hovered || root.activeFocus ? 0.14 : 0)) // iris-literal: a wash of its own glyph
+        : tap.pressed ? root.face.fillActive : hover.hovered || root.activeFocus ? (root.danger ? IrisStyle.tintFill(root.face.danger) : root.face.fillHover) : root.bare ? Qt.alpha(root.face.fill, 0) : root.face.fill
     Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
 
     Row {

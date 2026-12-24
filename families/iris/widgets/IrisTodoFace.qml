@@ -15,6 +15,7 @@ IrisWidgetFace {
     readonly property int capacity: root.small ? 3 : root.medium ? 4 : 7
     readonly property var entries: {
         const pending = root.widget.taskEntries.filter(entry => !entry.done)
+            .map(entry => entry.originalIndex === root.leaving ? Object.assign({}, entry, { done: true }) : entry)
         const done = root.widget.showCompleted ? root.widget.taskEntries.filter(entry => entry.done) : []
         return pending.concat(done).slice(0, root.capacity)
     }
@@ -27,6 +28,33 @@ IrisWidgetFace {
     readonly property string figure: root.progressStyle ? root.finished + "/" + root.total : String(root.pending)
     readonly property bool figureShown: root.progressStyle ? root.total > 0 : root.pending > 0
     readonly property bool empty: !root.adding && root.entries.length === 0
+
+    // Rows are kept by place: a list of tasks made every row anew at each change, and one that is born passes under the
+    // pointer on its way down and stays lit.
+    readonly property var noTask: ({ content: "", done: false, originalIndex: -1 })
+    // A ticked task stays a moment with its mark, where it was: it vanished under the pointer and the next one took its
+    // place. A second tap in that moment takes the mark back.
+    property int leaving: -1
+    property string leavingText: ""
+    function turn(entry: var): void {
+        const back = entry.originalIndex === root.leaving
+        if (back) { root.leaving = -1; leave.stop(); return }
+        root.settle()
+        if (entry.done) { Todo.markUnfinished(entry.originalIndex); return }
+        root.leavingText = entry.content
+        root.leaving = entry.originalIndex
+        leave.restart()
+    }
+    function settle(): void {
+        if (root.leaving < 0) return
+        const at = Todo.list[root.leaving]?.content === root.leavingText ? root.leaving
+            : Todo.list.findIndex(item => !item.done && item.content === root.leavingText)
+        root.leaving = -1
+        leave.stop()
+        Todo.markDone(at)
+    }
+    Timer { id: leave; interval: 700; onTriggered: root.settle() }
+    Component.onDestruction: root.settle()
 
     function beginAdding(): void {
         root.adding = true
@@ -44,7 +72,8 @@ IrisWidgetFace {
 
     component Task: RowLayout {
         id: task
-        required property var modelData
+        required property int index
+        readonly property var modelData: root.entries[task.index] ?? root.noTask
         spacing: root.dp(root.large ? 12 : 9)
         HoverHandler { id: taskHover }
         Rectangle {
@@ -64,8 +93,7 @@ IrisWidgetFace {
             HoverHandler { id: checkHover; cursorShape: Qt.PointingHandCursor }
             TapHandler {
                 gesturePolicy: TapHandler.WithinBounds
-                onTapped: task.modelData.done ? Todo.markUnfinished(task.modelData.originalIndex)
-                    : Todo.markDone(task.modelData.originalIndex)
+                onTapped: root.turn(task.modelData)
             }
             Accessible.role: Accessible.CheckBox
             Accessible.checked: task.modelData.done
@@ -85,7 +113,7 @@ IrisWidgetFace {
             iconSize: root.px(15)
             color: removeHover.hovered ? root.danger : root.inkTertiary
             HoverHandler { id: removeHover; cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: Todo.deleteItem(task.modelData.originalIndex) }
+            TapHandler { onTapped: { root.settle(); Todo.deleteItem(task.modelData.originalIndex) } }
             Accessible.role: Accessible.Button
             Accessible.name: Translation.tr("Delete")
         }
@@ -104,7 +132,7 @@ IrisWidgetFace {
             }
         }
         Repeater {
-            model: root.adding ? [] : root.entries
+            model: root.adding ? 0 : root.entries.length
             Task { Layout.fillWidth: true; Layout.fillHeight: false }
         }
         // Nothing left: a done mark and how to start again, centred in the room the list would take.

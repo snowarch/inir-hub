@@ -17,7 +17,8 @@ IrisWidgetFace {
     readonly property bool adjacent: root.widget.showAdjacentDays
     readonly property var upcoming: IrisFaceData.upcomingEvents(root.today, 7)
     // Only the weeks the month reaches (the engine drops the rest).
-    readonly property var cells: root.widget.monthCells()
+    // Medium has the height for the whole month; two weeks of it stood far apart in the same room.
+    readonly property var cells: root.medium ? Array.from(root.widget.weeks).filter(week => week.some(cell => cell.currentMonth)).reduce((all, week) => all.concat(week), []) : root.widget.monthCells()
     // A picked day (click it in the month) takes the place of today in the readout; click it again, or the big day,
     // to let go. The wheel over the month turns the page.
     property var picked: null
@@ -56,7 +57,7 @@ IrisWidgetFace {
         }
         FaceText {
             face: root
-            visible: root.viewing.getFullYear() !== root.today.getFullYear() || head.size > 14
+            visible: root.viewing.getFullYear() !== root.today.getFullYear() || root.large
             text: root.viewing.getFullYear()
             color: root.inkTertiary
             size: head.size
@@ -84,7 +85,7 @@ IrisWidgetFace {
         MonthHead {
             id: gridHead
             visible: grid.header
-            size: 12
+            size: root.album ? 14.5 : 12
         }
         WheelHandler {
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
@@ -359,7 +360,7 @@ IrisWidgetFace {
                 width: dayColumn.width
                 text: root.weekday
                 color: root.accent
-                size: 12
+                size: root.album ? 14.5 : 12
                 weight: Font.Bold
             }
             FaceFigure {
@@ -436,7 +437,7 @@ IrisWidgetFace {
                     Layout.preferredWidth: root.dp(28)
                     Layout.preferredHeight: root.dp(28)
                     radius: IrisStyle.capsule(width)
-                    color: navHover.hovered ? root.fillHover : root.fillQuiet
+                    color: navHover.hovered ? root.fillHover : root.album ? Qt.alpha(root.fillQuiet, 0) : root.fillQuiet
                     MaterialSymbol {
                         anchors.centerIn: parent
                         text: navButton.modelData.glyph
