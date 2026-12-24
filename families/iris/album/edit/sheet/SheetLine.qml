@@ -30,7 +30,7 @@ Item {
     property alias under: underBox.data
     readonly property bool hovered: root.tappable && hover.hovered
     signal tapped()
-    // The mark a changed line leads with puts its factory value back.
+    // The mark after a changed line's name puts its factory value back.
     signal restore()
 
     Layout.fillWidth: true
@@ -65,13 +65,14 @@ Item {
 
         Item {
             id: figure
-            width: visible ? PrismTheme.dp(24) : 0
+            // After the name's last word, so a changed line starts where every other does.
+            x: Math.min(called.implicitWidth, called.width) + PrismTheme.dp(2)
+            y: Math.round(name.y + (called.height - height) / 2)
+            width: PrismTheme.dp(24)
             height: PrismTheme.dp(24)
             visible: root.changed
-            anchors.verticalCenter: parent.verticalCenter
             PrismGlyph {
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
+                anchors.centerIn: parent
                 text: "restart_alt"
                 iconSize: PrismTheme.dp(16)
                 color: restoreHover.hovered || figure.activeFocus ? PrismTheme.ink : PrismTheme.accent
@@ -88,12 +89,13 @@ Item {
         }
         Column {
             id: name
-            anchors.left: figure.right
+            anchors.left: parent.left
             anchors.right: control.left
-            anchors.rightMargin: PrismTheme.dp(12)
+            anchors.rightMargin: PrismTheme.dp(12) + (root.changed ? PrismTheme.dp(24) : 0)
             anchors.verticalCenter: parent.verticalCenter
             spacing: PrismTheme.dp(1)
             PrismText {
+                id: called
                 width: parent.width
                 text: root.label
                 color: root.danger ? PrismTheme.tint("red") : PrismTheme.ink

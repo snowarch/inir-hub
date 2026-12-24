@@ -116,9 +116,9 @@ PanelWindow {
                 visible: ground.solidAt > 0
                 gradient: Gradient {
                     Melt { position: 0 }
-                    Melt { position: 0.28; held: 0.16 }
-                    Melt { position: 0.55; held: 0.58 }
-                    Melt { position: 0.8; held: 0.92 }
+                    Melt { position: 0.28; held: IrisTone.light ? 0.5 : 0.16 }
+                    Melt { position: 0.5; held: IrisTone.light ? 0.94 : 0.56 }
+                    Melt { position: 0.8; held: IrisTone.light ? 1 : 0.92 }
                     GradientStop { position: 1; color: ground.lit }
                 }
             }
@@ -143,7 +143,7 @@ PanelWindow {
             AlbumGlow {
                 width: parent.width
                 height: parent.height
-                strength: (IrisTone.light ? 0.4 : 0.62) * root.turned
+                strength: (IrisTone.light ? 0.2 : 0.26) * root.turned
             }
         }
 

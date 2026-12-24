@@ -150,8 +150,6 @@ ColumnLayout {
         choices: root.pages
         current: root.page
         room: Number.POSITIVE_INFINITY
-        thumbFill: PrismTheme.accent
-        thumbInk: PrismTheme.inkAccent
         onPicked: value => root.widget._quickTab = value
         Accessible.name: Translation.tr("Quick controls")
     }

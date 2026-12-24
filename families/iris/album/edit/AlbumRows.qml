@@ -245,8 +245,6 @@ ColumnLayout {
                     Component {
                         id: choiceKind
                         PrismChoice {
-                            thumbFill: PrismTheme.accent
-                            thumbInk: PrismTheme.inkAccent
                             Accessible.name: line.label
                             choices: IrisOptions.choicesOf(line.spec)
                             current: line.value
@@ -270,7 +268,6 @@ ColumnLayout {
                             to: Number(line.spec.max ?? 100)
                             stepSize: Number(line.spec.step ?? 1)
                             value: Number(line.value ?? line.spec.fallback ?? 0)
-                            glyph: String(line.spec.glyph ?? "")
                             label: line.mixed && !level.held ? Translation.tr("Mixed") : IrisOptions.rangeText(line.spec, level.live)
                             // A widget's own option is also previewed on the widget itself: its keys may live in the
                             // screen's record, where a Config preview does not reach it.

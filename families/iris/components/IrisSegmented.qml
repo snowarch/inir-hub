@@ -131,7 +131,7 @@ Rectangle {
     function chosenness(index: int): real { return root.selectedIndex < 0 ? 0 : Math.max(0, 1 - Math.abs(root.thumbAt - index)) }
     function inkFor(index: int): color {
         return ColorUtils.mix(root.nothing ? IrisStyle.selectionLabel : root.synth ? IrisStyle.synthInkOnCap
-            : root.gel ? IrisStyle.inkOnGel : root.prism ? IrisStyle.inkOnPrism : IrisStyle.appleAccent, IrisStyle.subtext, root.chosenness(index))
+            : root.gel ? IrisStyle.inkOnGel : root.prism ? (IrisTone.live ? IrisTone.ink : IrisStyle.inkOnPrism) : IrisStyle.appleAccent, IrisStyle.subtext, root.chosenness(index))
     }
     RectangularShadow {
         visible: thumb.visible && !root.nothing && !root.gel && !root.prism
@@ -149,7 +149,7 @@ Rectangle {
         x: Math.round(root.edgeAt(root.thumbAt))
         width: Math.round(root.edgeAt(root.thumbAt + 1)) - x
         radius: root.thumbRadius
-        color: root.nothing ? IrisStyle.selectionFill : root.prism ? IrisStyle.prismSolid : IrisStyle.raised
+        color: root.nothing ? IrisStyle.selectionFill : root.prism ? (IrisTone.live ? IrisTone.thumb : IrisStyle.prismSolid) : IrisStyle.raised
         Loader {
             active: root.gel
             anchors.fill: parent

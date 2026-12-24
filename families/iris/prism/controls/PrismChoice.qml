@@ -3,7 +3,7 @@ import qs.services
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.model
 
-// One of a few (B · Carpeta): the names on a dark track, the chosen one on a white thumb that glides there. Past four
+// One of a few (B · Carpeta): the names on a dark track, the chosen one on a thumb that glides there. Past four
 // choices or past its room it folds to a value pill, the chosen name and the up and down marks; `open` then asks the
 // row to lay the choices out under it, in place.
 Item {
@@ -14,9 +14,6 @@ Item {
     property bool open: false
     // How many choices stand side by side before they fold to a pill.
     property int most: 4
-    // The chosen segment: the white solid of Settings, or what a host outside it marks its choices with.
-    property color thumbFill: PrismTheme.solid
-    property color thumbInk: PrismTheme.inkSolid
     signal picked(var value)
     signal toggleOpen()
 
@@ -58,7 +55,7 @@ Item {
         Behavior on color { ColorAnimation { duration: PrismTheme.ms(120); easing.type: Easing.OutCubic } }
     }
 
-    // Unfolded: the segments, a white thumb sliding under the chosen one.
+    // Unfolded: the segments, a thumb sliding under the chosen one.
     Item {
         id: segments
         visible: !root.folded
@@ -74,7 +71,7 @@ Item {
             width: (segments.widths[root.chosen] ?? 0) * segments.scaleX
             height: parent.height
             radius: height / 2
-            color: root.thumbFill
+            color: PrismTheme.thumb
             Behavior on x { NumberAnimation { duration: PrismTheme.ms(240); easing.type: Easing.OutCubic } }
             Behavior on width { NumberAnimation { duration: PrismTheme.ms(240); easing.type: Easing.OutCubic } }
         }
@@ -110,7 +107,7 @@ Item {
                     text: parent.modelData
                     font.pixelSize: PrismTheme.small
                     font.weight: Font.DemiBold
-                    color: parent.index === root.chosen ? root.thumbInk : segArea.containsMouse ? PrismTheme.ink : PrismTheme.ink2
+                    color: parent.index === root.chosen ? PrismTheme.inkThumb : segArea.containsMouse ? PrismTheme.ink : PrismTheme.ink2
                 }
                 MouseArea {
                     id: segArea

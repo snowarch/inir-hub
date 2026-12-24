@@ -37,7 +37,7 @@ AlbumPull {
         width: parent.width
         height: root.side
         radius: IrisStyle.radiusCard
-        color: root.hot ? IrisTone.key : IrisTone.card
+        color: root.hot ? IrisTone.key : IrisTone.light ? IrisTone.ground : IrisTone.card
         opacity: root.lifted ? 0.4 : 1
         Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
         IrisImage {

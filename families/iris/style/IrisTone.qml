@@ -203,6 +203,8 @@ Singleton {
     // A pane that floats in a window or over the desktop's page (a sidebar, a tray, an inspector): half a card's step off
     // the ground at night, white paper by day, with the cards inside it still a step above.
     readonly property color pane: root.light ? root.card : Qt.tint(root.ground, Qt.alpha(root.card, 0.6)) // iris-literal: the half step
+    // The chosen one of a few, side by side on a track of keys: a plate raised off it.
+    readonly property color thumb: root.light ? "white" : Qt.tint(root.key, Qt.alpha(root.ink, 0.2)) // iris-literal: a segment's step off its track
     readonly property color hover: root.now.hover
     // A plate over the page's own light: at night a fixed one reads as a stain on it, so it lets the light through.
     readonly property color veil: root.light ? root.card : Qt.alpha(root.ink, 0.085) // iris-literal: a card's step, as light

@@ -127,6 +127,9 @@ Singleton {
     readonly property color solid: root.tones?.solid ?? root.ink
     readonly property color inkSolid: root.tones ? root.tones.solidInk : root.light ? "#ffffff" : "#000000" // iris-literal: ink on that pill
 
+    // The chosen one of a few, side by side on a track: a plate raised off it where a page's own greys rule.
+    readonly property color thumb: root.tones ? IrisTone.thumb : root.solid
+    readonly property color inkThumb: root.tones ? root.tones.ink : root.inkSolid
     readonly property color accent: root.tones?.voice ?? IrisStyle.accent
     readonly property color inkAccent: root.tones?.voiceInk ?? IrisStyle.inkOnAccent
     readonly property color accentSolid: ColorUtils.ensureReadable(root.accent, root.solid, 3)

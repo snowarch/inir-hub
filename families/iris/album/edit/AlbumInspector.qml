@@ -105,8 +105,6 @@ Item {
                     choices: album.controls?.pages ?? []
                     current: album.controls?.page ?? "widget"
                     room: Number.POSITIVE_INFINITY
-                    thumbFill: PrismTheme.solid
-                    thumbInk: PrismTheme.inkSolid
                     onPicked: value => album.widget._quickTab = value
                     Accessible.name: Translation.tr("Quick controls")
                 }

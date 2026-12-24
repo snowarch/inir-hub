@@ -341,8 +341,9 @@ Singleton {
             pieceShape: String(v["iris.appearance.theme.pieceShape"]),
             lines: Number(v["iris.appearance.theme.lines"]) / 100,
             rim: Boolean(v["iris.appearance.theme.rim"]),
-            titleFont: IrisStyle.face("iris.appearance.titleFontFamily", v["iris.appearance.titleFontFamily"]),
-            numbersFont: IrisStyle.face("iris.appearance.numbersFontFamily", v["iris.appearance.numbersFontFamily"]),
+            // A look that is the Design worn is drawn in that Design's own faces, as the shell is.
+            titleFont: v["iris.appearance.design"] === IrisDesign.current && IrisDesign.font("title") || IrisStyle.face("iris.appearance.titleFontFamily", v["iris.appearance.titleFontFamily"]),
+            numbersFont: v["iris.appearance.design"] === IrisDesign.current && IrisDesign.font("numbers") || IrisStyle.face("iris.appearance.numbersFontFamily", v["iris.appearance.numbersFontFamily"]),
             figureWeight: ({ light: Font.Light, regular: Font.Normal })[v["iris.appearance.figureWeight"]] ?? Font.Bold,
             framed: Boolean(v["iris.surround.enable"]),
             notch: Boolean(v["iris.bar.notch"]),

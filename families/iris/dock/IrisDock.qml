@@ -1161,7 +1161,8 @@ Item {
                     return nameLabel.target ? nameLabel.target.mapToItem(window, nameLabel.target.width / 2, nameLabel.target.height / 2) : Qt.point(0, 0)
                 }
                 visible: opacity > 0.01
-                opacity: nameLabel.shown && !window.menuOpen && window.revealed ? 1 : 0
+                // The slot it names can go while it is pointed at (its last window closed): so does the name.
+                opacity: nameLabel.shown && nameLabel.target && !window.menuOpen && window.revealed ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                 width: tagSkin.active ? (tagSkin.item?.implicitWidth ?? 0) : labelText.implicitWidth + 22 * root.d
                 height: Math.round(28 * root.d)

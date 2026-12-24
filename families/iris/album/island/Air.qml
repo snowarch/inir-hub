@@ -13,7 +13,7 @@ Item {
     readonly property bool sung: root.island?.effectivePage === "media" && MediaArtwork.displaySource.length > 0
         && (Config.options?.iris?.player?.artworkBackground ?? true)
     Rectangle { anchors.fill: parent; color: IrisTone.ground }
-    AlbumGlow { anchors.fill: parent; strength: IrisTone.light ? 0.24 : 0.5 }
+    AlbumGlow { anchors.fill: parent; strength: IrisTone.light ? 0.14 : 0.24 }
     AlbumMesh {
         id: song
         anchors.fill: parent

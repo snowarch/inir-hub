@@ -25,14 +25,14 @@ Item {
         id: sheet
         anchors.fill: parent
         radius: root.radius
-        color: root.tone.light ? root.tone.card : root.tone.ground
+        color: root.tone.light ? root.tone.card : Qt.tint(root.tone.ground, Qt.alpha(root.tone.card, 0.5)) // iris-literal: a pane's step off the black
         Behavior on color { ColorAnimation { duration: IrisStyle.duration(420); easing.type: Easing.InOutQuad } }
         AlbumGlow {
             anchors.fill: parent
             lead: root.tone.glow
             second: root.tone.glow2
             reach: 1.35
-            strength: (root.tone.light ? 0.55 : 0.92) * root.light // iris-literal: a wash by day, a lamp at night
+            strength: (root.tone.light ? 0.2 : 0.26) * root.light // iris-literal: a wash by day, a lamp at night
         }
     }
 }

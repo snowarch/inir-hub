@@ -422,7 +422,6 @@ Item {
                 stepSize: Number(root.spec.step ?? 1)
                 value: Number(root.value ?? 0)
                 home: root.reading ? root.retain("home", PrismModel.home(root.row)) : root.retained.home
-                glyph: root.row.glyph ?? ""
                 label: PrismModel.figure(root.row, slider.live)
                 onMoved: value => PrismModel.preview(root.row, value)
                 onCommitted: value => PrismModel.write(root.row, value)

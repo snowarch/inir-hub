@@ -8,7 +8,7 @@ import qs.modules.iris.style
 import qs.modules.iris.album.kit
 
 // What plays, in the Control Center (`controlMedia`): the tile is its cover, melting into the cover's own colour where the
-// words and the keys stand. With nothing playing it is a sleeve that offers the music app.
+// words and the keys stand. With nothing playing it is a card that offers the music app.
 Item {
     id: root
     property Item host: null
@@ -27,7 +27,7 @@ Item {
         anchors.fill: parent
         visible: !root.playing
         radius: root.corner
-        turn: 18
+        id: rest
         glyph: "music_note"
         opacity: IrisPieces.musicLaunch === "opening" ? 0.7 : 1
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(200); easing.type: IrisStyle.feedbackEasing } }
@@ -36,8 +36,8 @@ Item {
             x: root.pad
             width: parent.width - 2 * root.pad
             y: root.row ? Math.round((parent.height - height) / 2) : parent.height - height - root.pad
-            AlbumWords { width: parent.width; text: Translation.tr("Not playing"); font.pixelSize: IrisStyle.typeLabel; color: "white" } // iris-literal: print on a sleeve
-            AlbumWords { width: parent.width; voice: "detail"; text: IrisPieces.musicDetail; color: Qt.alpha("white", 0.82) } // iris-literal: print on a sleeve
+            AlbumWords { width: parent.width; text: Translation.tr("Not playing"); font.pixelSize: IrisStyle.typeLabel; color: rest.ink }
+            AlbumWords { width: parent.width; voice: "detail"; text: IrisPieces.musicDetail; color: rest.faint }
         }
         AlbumAppIcon {
             visible: !root.row && IrisPieces.musicAppIcon.length > 0

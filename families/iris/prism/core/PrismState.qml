@@ -45,7 +45,6 @@ Singleton {
     }
 
     // The section Home's cards last opened, and how far down Home stood then: the way back returns to that card.
-    property string openedChapter: ""
     property real homeAt: 0
     // Said before the page changes, while what is on screen can still be measured.
     signal leaving(string next, bool back)
