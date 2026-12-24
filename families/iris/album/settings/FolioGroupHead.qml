@@ -6,10 +6,9 @@ import qs.modules.iris.prism.core
 import qs.modules.iris.prism.model
 import qs.modules.iris.prism.controls
 
-// A group's head, said once (his 11-18: "Signal" over "Signal" was a basic error of hierarchy). The group's name, and
-// under it what the group is for, taken from its master row: the first row named as the group (Clock › Clock), or the
-// group's only row. A master that is a switch stands at the head's end and turns the whole group on or off; any other
-// master gives the head its words and keeps only its control below (FolioSection.headlessKey).
+// A group's head: its name, and what it is for on hover. A master switch (the first row named as the group, or the
+// group's only row) stands at the head's end and turns the whole group on or off. A choice named as its group is laid out
+// under the head without saying the name twice (FolioSection.headlessKey); every other row keeps its own name.
 Item {
     id: root
     property bool ready: false
@@ -31,15 +30,14 @@ Item {
     // A group that opens on "Enable panel" is turned on by it: that switch is the group's, so it stands in the head.
     function enabler(row: var): bool { return String(row?.kind) === "switch" && /^enable\b/i.test(String(row?.label ?? "")) }
     function same(a: string, b: string): bool { return String(a ?? "").trim().toLowerCase() === String(b ?? "").trim().toLowerCase() }
-    // A group whose master went to the page's lead (FolioLead) promotes no other row to its head.
-    readonly property var master: root.leadMaster !== null || root.rows.length === 0 ? null
+    readonly property var master: root.rows.length === 0 ? null
         : root.same(root.rows[0].label, root.title) || root.enabler(root.rows[0]) || root.rows.length === 1 ? root.rows[0] : null
     readonly property bool masterSwitch: root.master !== null && String(root.master.kind) === "switch"
     // The rows under the head: a master switch lives in the head; another master stays, without its name.
     readonly property var bodyRows: root.masterSwitch ? root.rows.slice(1) : root.rows
-    readonly property string headlessKey: root.master !== null && !root.masterSwitch ? String(root.master.key ?? "") : ""
+    readonly property string headlessKey: root.master !== null && String(root.master.kind) === "choice" && root.same(root.master.label, root.title) ? String(root.master.key ?? "") : ""
     readonly property string line: {
-        const said = root.master ?? root.leadMaster
+        const said = root.master
         if (!said) return ""
         const about = String(said.spec?.description ?? said.detail ?? "")
         // Said once: a line the page's own head already says (Login › Login screen) is not said again under it.
@@ -54,16 +52,15 @@ Item {
     readonly property string note: {
         if (!root.reading) return root.retained.note
         const _ = PrismModel.revision
-        const row = root.master ?? root.leadMaster
+        const row = root.master
         root.retained.note = row ? PrismModel.note(row) || (PrismModel.locked(row) ? Translation.tr("Unavailable") : "") : ""
         return root.retained.note
     }
 
-    readonly property var leadMaster: root.entry?.lead ?? null
     readonly property bool on: {
         if (!root.reading) return root.retained.on
         const _ = PrismModel.revision
-        root.retained.on = root.masterSwitch ? Boolean(PrismModel.read(root.master)) : root.leadMaster ? Boolean(PrismModel.read(root.leadMaster)) : true
+        root.retained.on = root.masterSwitch ? Boolean(PrismModel.read(root.master)) : true
         return root.retained.on
     }
 
@@ -75,7 +72,7 @@ Item {
     // that card.
     readonly property bool alone: root.masterSwitch && root.bodyRows.length === 0
     readonly property real pad: PrismTheme.cardPad
-    readonly property real rise: root.alone ? PrismTheme.dp(13) : 0
+    readonly property real rise: root.alone ? PrismTheme.dp(11) : 0
     implicitHeight: Math.max(words.implicitHeight, root.ending ? root.ending.height : 0) + 2 * root.rise
 
     FolioSlab {
@@ -94,6 +91,9 @@ Item {
             id: name
             width: parent.width
             text: Translation.tr(root.title)
+            Accessible.description: root.line
+            HoverHandler { id: asked }
+            PrismHint { say: root.line; extraVisibleCondition: asked.hovered }
             color: Qt.tint(PrismTheme.ink, Qt.alpha(IrisTone.spark, root.glow))
             font.pixelSize: root.alone ? PrismTheme.row : root.size
             font.weight: root.alone ? Font.Medium : Font.Bold
@@ -101,12 +101,6 @@ Item {
             wrapMode: Text.WordWrap
             maximumLineCount: undefined
             elide: Text.ElideNone
-        }
-        PrismText {
-            visible: text.length > 0
-            width: parent.width
-            text: root.line
-            prose: true
         }
         PrismText {
             visible: text.length > 0

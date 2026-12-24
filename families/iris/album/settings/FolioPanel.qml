@@ -100,24 +100,19 @@ Item {
     readonly property bool home: !PrismState.searching && root.pageId === "general"
     // A page iRiS draws as a view of its own (Community Hub, Keyboard shortcuts, About) scrolls its own column.
     readonly property bool hosted: !PrismState.searching && String(root.page.view ?? "").length > 0
-    // The page's lead (FolioLead) says some rows itself: they leave the groups, and a group it stands for whole goes.
-    readonly property var lead: PrismModel.leads[root.pageId] ?? null
+    // What a page shows live before its groups (FolioLead): the mixer, the charge, a scene, a switch of the moment. A group
+    // it stands for whole goes; every setting stays in its own group, said once.
+    readonly property var lead: {
+        const lead = PrismModel.leads[root.pageId]
+        return lead && (lead.live || lead.scene || Array.from(lead.tiles ?? []).some(tile => tile[0].startsWith("live:"))) ? lead : null
+    }
     readonly property var sections: root.active ? root.sectionsForPage() : root.retained.sections
     function sectionsForPage(): var {
         const all = PrismState.searching || root.hosted ? [] : PrismModel.sectionsOf(root.pageId)
         const shared = all.length > 0 ? PrismModel.essentialsOf(root.pageId) : []
         if (shared.length > 0) all.splice(all.findIndex(group => group.title === PrismModel.essentials[root.pageId].after) + 1, 0, ...shared)
-        const owned = Array.from(root.lead?.tiles ?? []).map(tile => tile[0])
         const gone = Array.from(root.lead?.groups ?? [])
-        const next = all.filter(group => !gone.includes(group.title)).map(group => {
-            const kept = group.rows.filter(row => !owned.includes(row.path))
-            if (kept.length === group.rows.length) return group
-            const first = group.rows[0]
-            // The group's own master (named as it) went to the lead: the group still dims by it.
-            const named = String(first.label ?? "").trim().toLowerCase() === String(group.title ?? "").trim().toLowerCase()
-            const master = named && owned.includes(first.path) && String(first.kind) === "switch" ? first : null
-            return { title: group.title, glyph: group.glyph, rows: kept, lead: master }
-        }).filter(group => group.rows.length > 0)
+        const next = all.filter(group => !gone.includes(group.title) && group.rows.length > 0)
         const previous = root.retained.sections
         if (next.length === previous.length && next.every((group, i) => group.title === previous[i].title
             && group.glyph === previous[i].glyph && group.lead === previous[i].lead
@@ -414,7 +409,7 @@ Item {
     readonly property real sideWidth: root.sideCompact ? sidebar.thinWidth : sidebar.fullWidth
     // Keep the resting measure. Expanding either host gives the page itself more room, up to a readable line length.
     readonly property real measure: Math.min(centre.width - 2 * PrismTheme.dp(32),
-        Math.max(PrismTheme.dp(1040), Math.min(Math.round(centre.width * 0.86), PrismTheme.dp(1280))))
+        Math.max(PrismTheme.dp(940), Math.min(Math.round(centre.width * 0.8), PrismTheme.dp(1160))))
 
     // The right column (FolioAside): open where the page keeps a comfortable measure beside it; the person may open or
     // close it (iris.appearance.settingsRail: auto | open | closed). A page iRiS draws itself takes the whole room.
@@ -443,6 +438,8 @@ Item {
             .filter(part => part.groups.length > 0)
     }
     readonly property bool indexed: root.parts.length > 1 && shelf.visible
+    // At rest the page starts on its own first group; the index comes to its top once the groups pass under it.
+    readonly property bool indexDue: root.indexed && centre.contentY > content.y + shelf.y - index.rest
     // What stands over the page's top once it scrolls: a part asked for stops under it.
     readonly property real clear: root.indexed ? index.rest + index.height + PrismTheme.dp(6) : centreEdge.reach + PrismTheme.dp(8)
     // A group pressed in the index is the one read while the page rests where it glided to; a scroll away lets the
@@ -630,7 +627,7 @@ Item {
             Column {
                 id: content
                 x: Math.round((centre.width - width) / 2)
-                y: PrismTheme.dp(24)
+                y: PrismTheme.dp(18)
                 width: root.measure
                 spacing: 0
 
@@ -639,6 +636,7 @@ Item {
                     width: content.width
                     opacity: root.turning ? 1 : root.enter
                     plain: root.hosted || PrismState.searching
+                    tight: content.x < PrismTheme.dp(52)
                     person: root.home
                     eyebrow: root.home ? root.machine : ""
                     cover: root.chapter
@@ -657,7 +655,7 @@ Item {
                     onAction: id => root.act(id)
                     onPictureAsked: root.chooseAvatar()
                 }
-                Item { width: 1; height: PrismTheme.dp(20) }
+                Item { width: 1; height: PrismTheme.dp(18) }
                 Loader {
                     id: heroBox
                     active: root.hero !== null
@@ -667,7 +665,6 @@ Item {
                     sourceComponent: root.hero
                 }
                 Item { visible: heroBox.active && shelf.visible; width: 1; height: PrismTheme.dp(14) }
-                Item { id: indexRoom; visible: root.indexed; width: 1; height: index.height + PrismTheme.dp(6) }
                 FolioShelf {
                     id: shelf
                     visible: !PrismState.searching && shelf.groups.length > 0
@@ -792,23 +789,22 @@ Item {
             bottomRightRadius: root.asideOpen ? 0 : body.radius
         }
 
-        // The index rides the page to its top and rests there, on one line with the window's keys.
+        // The index stands at the page's top once it scrolls, on one line with the window's keys.
         FolioIndex {
             id: index
             readonly property real rest: PrismTheme.dp(13)
-            readonly property real own: content.y + indexRoom.y - centre.contentY
-            readonly property bool stuck: visible && index.own <= index.rest
+            readonly property bool stuck: root.indexDue
             // Under the map opened over the page from the narrow column.
             z: 1
-            enabled: !sidebar.peeking
-            visible: root.indexed && !root.hosted
-            opacity: root.enter
-            // Its names start on the page's edge; at the top they clear the way back and the window's keys, on the same line.
-            readonly property real side: index.stuck ? Math.max(content.x - PrismTheme.dp(12), PrismTheme.dp(50)) : content.x - PrismTheme.dp(12)
-            readonly property real farSide: index.stuck && !root.asideOpen ? centre.x + centre.width - chrome.x + PrismTheme.dp(12) : content.x - PrismTheme.dp(12)
+            enabled: !sidebar.peeking && index.stuck
+            visible: !root.hosted && index.opacity > 0
+            opacity: index.stuck ? root.enter : 0
+            Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+            // Its names start on the page's edge and clear the way back and the window's keys, on the same line.
+            readonly property real side: Math.max(content.x - PrismTheme.dp(12), PrismTheme.dp(50))
+            readonly property real farSide: root.asideOpen ? content.x - PrismTheme.dp(12) : centre.x + centre.width - chrome.x + PrismTheme.dp(12)
             x: centre.x + index.side
-            Behavior on x { enabled: index.visible && PrismTheme.motion && root.enter === 1; NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
-            y: Math.round(Math.max(index.rest, index.own))
+            y: index.rest
             width: centre.width - index.side - index.farSide
             parts: root.indexed ? root.parts : []
             reading: root.reading

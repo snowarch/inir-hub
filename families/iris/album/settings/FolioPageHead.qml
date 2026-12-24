@@ -5,8 +5,8 @@ import qs.modules.iris.style
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.controls
 
-// A section opens as a record does: its cover, its name beside it, how it is set, what it is for and what it does, then
-// its pages on one line. The cover and the name stay where they are from page to page; only what follows changes.
+// A section opens as a record does: its cover, its name beside it and its pages under the name, all one low line, so the
+// page's own settings start at once. The cover and the name stay where they are from page to page.
 Item {
     id: root
     property string title: ""
@@ -37,12 +37,13 @@ Item {
 
     readonly property bool told: root.fact !== null && String(root.fact?.say ?? "").length > 0
     readonly property string where: root.eyebrow === root.title ? "" : root.eyebrow
-    readonly property real side: root.covered ? PrismTheme.dp(128) : root.person ? PrismTheme.dp(56) : 0
-    // Under the window's keys, so a long name never runs into them; Home and a search stand level with them.
-    readonly property real lead: root.person || root.plain ? PrismTheme.dp(4) : PrismTheme.dp(34)
+    readonly property real side: root.covered ? PrismTheme.dp(84) : root.person ? PrismTheme.dp(56) : 0
+    // Level with the window's keys; where the page has no margin for the way back, under it.
+    property bool tight: false
+    readonly property real lead: root.tight && root.covered ? PrismTheme.dp(32) : PrismTheme.dp(4)
     readonly property real nameSize: root.person || root.plain ? PrismTheme.title : PrismTheme.poster
     readonly property real headHeight: Math.max(root.side, words.implicitHeight)
-    implicitHeight: root.lead + root.headHeight + (tabs.visible ? PrismTheme.dp(20) + tabs.implicitHeight : 0)
+    implicitHeight: root.lead + root.headHeight
 
     Loader {
         id: art
@@ -92,13 +93,13 @@ Item {
     }
     Column {
         id: words
-        x: root.side > 0 ? root.side + PrismTheme.dp(root.covered ? 24 : 16) : 0
+        x: root.side > 0 ? root.side + PrismTheme.dp(root.covered ? 20 : 16) : 0
         y: root.lead + Math.round((root.headHeight - height) / 2)
-        // Home's name shares its line with the window's keys.
-        width: root.width - x - (root.person || root.plain ? PrismTheme.dp(150) : 0)
-        spacing: PrismTheme.dp(3)
+        width: root.width - x
+        spacing: PrismTheme.dp(root.covered ? 10 : 3)
         PrismText {
-            width: parent.width
+            // The name shares its line with the window's keys.
+            width: parent.width - PrismTheme.dp(150)
             text: root.title
             font.pixelSize: root.nameSize
             font.weight: Font.Bold
@@ -109,7 +110,7 @@ Item {
             elide: Text.ElideNone
         }
         PrismText {
-            visible: text.length > 0
+            visible: text.length > 0 && !root.covered
             width: parent.width
             text: [root.where, root.told ? [root.fact.label, root.fact.say].filter(part => String(part ?? "").length > 0).join(" ") : ""].filter(part => part.length > 0).join("  ·  ")
             color: root.person ? PrismTheme.ink2 : IrisTone.spark
@@ -118,37 +119,36 @@ Item {
             elide: Text.ElideRight
         }
         PrismText {
-            visible: root.line.length > 0 && !root.person
+            visible: root.line.length > 0 && root.plain
             width: Math.min(parent.width, PrismTheme.dp(620))
             text: root.line
             prose: true
         }
-        Item { visible: keys.visible; width: 1; height: PrismTheme.dp(6) }
-        Flow {
-            id: keys
-            visible: root.actions.length > 0
-            width: parent.width
-            spacing: PrismTheme.dp(6)
-            Repeater {
-                model: root.actions
-                delegate: PrismPill {
-                    required property var modelData
-                    required property int index
-                    tone: index === 0 ? "solid" : "quiet"
-                    glyph: String(modelData.glyph ?? "")
-                    text: Translation.tr(String(modelData.text ?? ""))
-                    onClicked: root.action(String(modelData.id))
-                }
-            }
+        FolioTabs {
+            id: tabs
+            visible: root.pages.length > 1 && root.covered
+            width: parent.width - (keys.visible ? keys.width + PrismTheme.dp(16) : 0)
+            pages: visible ? root.pages : []
+            current: root.page
+            onPicked: page => root.pageAsked(page)
         }
     }
-    FolioTabs {
-        id: tabs
-        visible: root.pages.length > 1 && !root.plain && !root.person
-        y: root.lead + root.headHeight + PrismTheme.dp(20)
-        width: root.width
-        pages: visible ? root.pages : []
-        current: root.page
-        onPicked: page => root.pageAsked(page)
+    // What the page does, at the far end of the line its pages stand on.
+    Row {
+        id: keys
+        visible: root.actions.length > 0
+        anchors.right: parent.right
+        y: words.y + (tabs.visible ? tabs.y : words.height - height) - Math.round((height - PrismTheme.dp(30)) / 2)
+        spacing: PrismTheme.dp(6)
+        Repeater {
+            model: root.actions
+            delegate: PrismPill {
+                required property var modelData
+                tone: "quiet"
+                glyph: String(modelData.glyph ?? "")
+                text: Translation.tr(String(modelData.text ?? ""))
+                onClicked: root.action(String(modelData.id))
+            }
+        }
     }
 }

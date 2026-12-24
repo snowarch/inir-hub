@@ -10,8 +10,9 @@ import qs.modules.iris.prism.core
 import qs.modules.iris.prism.model
 import qs.modules.iris.prism.controls
 
-// The Island's designs as themselves: each one alive in a small Island hanging from a strip of the person's own
-// wallpaper, its name and what it shows over it. The worn one stands on Prism's solid card; a press wears it. The faces are the shell's own (bar/island/designs/<id>/Face.qml), never a drawing of them.
+// The Island's designs as themselves: each one alive in a small Island on a strip of the person's own wallpaper, its name
+// under it, as any picture of a choice here. A press wears it; what it shows is said when its card is asked. The faces are the
+// shell's own (bar/island/designs/<id>/Face.qml), never a drawing of them.
 Item {
     id: root
     property var choices: []
@@ -19,19 +20,20 @@ Item {
     property bool compact: false
     signal picked(var value)
 
-    readonly property real gap: PrismTheme.dp(10)
-    readonly property int columns: root.width >= PrismTheme.dp(600) ? 3 : 2
-    readonly property real cardWidth: Math.floor((root.width - (root.columns - 1) * root.gap) / root.columns)
-    property int lines: 2
-    readonly property real head: PrismTheme.dp(46) + Math.ceil(detailMetrics.height * root.lines)
-    readonly property real cardHeight: root.head + PrismTheme.dp(root.compact ? 54 : 84)
-    FontMetrics { id: detailMetrics; font.family: PrismTheme.fontMain; font.pixelSize: PrismTheme.caption }
+    readonly property real gap: PrismTheme.dp(12)
+    readonly property int columns: root.compact ? 2 : Math.max(2, Math.min(4, Math.floor((root.width + root.gap) / (PrismTheme.dp(208) + root.gap))))
+    // The worn one's ring stands off its picture, inside the room these are given.
+    readonly property real ring: PrismTheme.dp(4)
+    readonly property real cardWidth: Math.floor((root.width - 2 * root.ring - (root.columns - 1) * root.gap) / root.columns)
+    readonly property real sceneHeight: PrismTheme.dp(root.compact ? 52 : 62)
+    readonly property real cardHeight: root.sceneHeight + PrismTheme.dp(8) + Math.ceil(nameMetrics.height)
+    FontMetrics { id: nameMetrics; font.family: PrismTheme.fontMain; font.pixelSize: PrismTheme.small }
     readonly property url wallpaper: Wallpapers.stillUrlFor(String(Wallpapers.effectiveWallpaperPath ?? ""))
     function step(from: int, by: int): void {
         const to = from + by
         if (to >= 0 && to < root.choices.length) cards.itemAt(to)?.forceActiveFocus()
     }
-    implicitHeight: Math.max(0, Math.ceil(root.choices.length / root.columns) * (root.cardHeight + root.gap) - root.gap)
+    implicitHeight: 2 * root.ring + Math.max(0, Math.ceil(root.choices.length / root.columns) * (root.cardHeight + root.gap) - root.gap)
 
     // What a face reads of the Island, at a card's size.
     QtObject {
@@ -68,16 +70,16 @@ Item {
             required property var modelData
             required property int index
             readonly property bool chosen: PrismModel.same(card.modelData.value, root.current)
-            x: (card.index % root.columns) * (root.cardWidth + root.gap)
-            y: Math.floor(card.index / root.columns) * (root.cardHeight + root.gap)
+            x: root.ring + (card.index % root.columns) * (root.cardWidth + root.gap)
+            y: root.ring + Math.floor(card.index / root.columns) * (root.cardHeight + root.gap)
             width: root.cardWidth
             height: root.cardHeight
-            readonly property bool awake: card.chosen || press.containsMouse || card.activeFocus
-            readonly property color ink: PrismTheme.tones ? PrismTheme.ink : IrisStyle.onMedia
+            readonly property bool awake: press.containsMouse || card.activeFocus
             function pick(): void { if (!card.chosen) root.picked(card.modelData.value) }
             activeFocusOnTab: true
             Accessible.role: Accessible.RadioButton
             Accessible.name: Translation.tr(card.modelData.label)
+            Accessible.description: Translation.tr(String(card.modelData.detail ?? ""))
             Accessible.checked: card.chosen
             Accessible.onPressAction: card.pick()
             Keys.onReturnPressed: card.pick()
@@ -87,18 +89,15 @@ Item {
             Keys.onUpPressed: root.step(card.index, -root.columns)
             Keys.onDownPressed: root.step(card.index, root.columns)
 
-            // A strip of the person's screen running off the card, the Island hanging from its top edge as it does on
-            // theirs.
             ClippingRectangle {
-                anchors.fill: parent
-                radius: PrismTheme.dp(18)
-                color: PrismTheme.step(PrismTheme.tones?.key ?? IrisStyle.posterGround, card.ink, press.pressed ? 0.09 : press.containsMouse ? 0.045 : 0)
-                Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
+                id: strip
+                width: parent.width
+                height: root.sceneHeight
+                radius: PrismTheme.dp(12)
+                color: PrismTheme.night
                 Item {
                     id: screen
-                    y: root.head
-                    width: parent.width
-                    height: parent.height - y
+                    anchors.fill: parent
                     Image {
                         id: backdrop
                         anchors.fill: parent
@@ -121,8 +120,8 @@ Item {
                         id: body
                         readonly property real want: (face.item?.contentWidth ?? PrismTheme.dp(110)) + PrismTheme.dp(24)
                         anchors.horizontalCenter: parent.horizontalCenter
-                        y: PrismTheme.dp(9)
-                        readonly property real fit: root.compact ? Math.max(0, Math.min(1, (body.width - PrismTheme.dp(6)) / Math.max(1, body.want))) : 1
+                        anchors.verticalCenter: parent.verticalCenter
+                        readonly property real fit: Math.max(0, Math.min(1, (body.width - PrismTheme.dp(6)) / Math.max(1, body.want)))
                         width: Math.min(screen.width - PrismTheme.dp(16), body.want)
                         height: sample.compactHeight
                         radius: height / 2
@@ -132,7 +131,7 @@ Item {
                         Loader {
                             id: face
                             anchors.centerIn: parent
-                            width: root.compact ? Math.max(body.width, body.want) : body.width
+                            width: Math.max(body.width, body.want)
                             height: body.height
                             scale: body.fit
                             asynchronous: true
@@ -146,45 +145,29 @@ Item {
                     }
                 }
             }
+            // Worn, the ring stands off the picture, as any picked picture's does here.
             Rectangle {
-                visible: card.activeFocus
-                anchors.fill: parent
-                radius: PrismTheme.dp(18)
+                visible: card.chosen || card.activeFocus
+                anchors.fill: strip
+                anchors.margins: -PrismTheme.dp(3)
+                radius: strip.radius + PrismTheme.dp(3)
                 color: "transparent"
                 border.width: PrismTheme.dp(2)
-                border.color: PrismTheme.accent
+                border.color: card.activeFocus && !card.chosen ? PrismTheme.ink : PrismTheme.accent
             }
             PrismText {
-                id: label
-                x: PrismTheme.dp(14)
-                y: PrismTheme.dp(11)
-                width: card.width - 2 * x - (tick.visible ? PrismTheme.dp(22) : 0)
+                y: root.sceneHeight + PrismTheme.dp(8)
+                width: card.width
+                horizontalAlignment: Text.AlignHCenter
                 text: Translation.tr(card.modelData.label)
-                font.pixelSize: PrismTheme.row
-                font.weight: Font.DemiBold
-                color: card.ink
-            }
-            PrismGlyph {
-                id: tick
-                visible: card.chosen
-                x: card.width - width - PrismTheme.dp(12)
-                anchors.verticalCenter: label.verticalCenter
-                text: "check"
-                iconSize: PrismTheme.dp(17)
-                color: PrismTheme.tones ? PrismTheme.accentInk : IrisStyle.accentOnMedia
-            }
-            PrismText {
-                anchors.top: label.bottom
-                anchors.topMargin: PrismTheme.dp(2)
-                x: label.x
-                width: card.width - 2 * x
-                text: Translation.tr(String(card.modelData.detail ?? ""))
-                color: PrismTheme.tones ? PrismTheme.ink2 : IrisStyle.onMediaSecondary
-                font.pixelSize: PrismTheme.caption
-                wrapMode: Text.WordWrap
-                maximumLineCount: 3
+                font.pixelSize: PrismTheme.small
+                font.weight: card.chosen ? Font.DemiBold : Font.Medium
+                color: card.chosen || card.awake ? PrismTheme.ink : PrismTheme.ink2
                 elide: Text.ElideRight
-                onLineCountChanged: root.lines = Math.max(root.lines, lineCount)
+            }
+            PrismHint {
+                say: Translation.tr(String(card.modelData.detail ?? ""))
+                extraVisibleCondition: press.containsMouse
             }
             MouseArea {
                 id: press

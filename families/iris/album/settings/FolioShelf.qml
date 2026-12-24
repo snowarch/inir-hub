@@ -71,6 +71,7 @@ Column {
             width: root.width
             entry: modelData
             first: index === 0
+            follows: index > 0 && cardsRepeater.count >= index && (cardsRepeater.itemAt(index - 1)?.alone ?? false)
             flashPath: root.flashPath
         }
     }

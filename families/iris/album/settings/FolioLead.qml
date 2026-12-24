@@ -12,9 +12,8 @@ import qs.modules.iris.prism.model
 import qs.modules.iris.prism.controls
 import qs.modules.iris.preview
 
-// A page's lead (his 11-19: "cada página tratada por lo que es"): what the page is, before its groups. The thing itself
-// where it has one (Sound's mixer, the charge), then the page's own switches people flip most as tiles, each said once
-// here (FolioPanel takes their rows out of the groups). PrismModel.leads says what each page leads with.
+// What a page shows live before its groups: Sound's mixer, the charge, a scene, a switch of the moment. PrismModel.leads
+// says what each page leads with.
 Column {
     id: root
     property bool ready: false
@@ -23,20 +22,9 @@ Column {
     property string page: ""
     readonly property var lead: PrismModel.leads[root.page] ?? ({})
     readonly property string live: String(root.lead.live ?? "")
-    readonly property var retained: ({ tiles: [] })
-    readonly property var tiles: {
-        if (!root.reading) return root.retained.tiles
-        const _ = PrismModel.revision
-        root.retained.tiles = Array.from(root.lead.tiles ?? []).map(([path, glyph]) => {
-            if (path.startsWith("live:")) {
-                const live = IrisOptions.dailySwitches.find(entry => entry.id === path.slice(5))
-                return live ? { key: path, glyph: glyph, live: live, label: live.label } : null
-            }
-            const row = PrismModel.find(path)
-            return row && PrismModel.shown(row) ? { key: path, glyph: glyph, row: row, label: row.label } : null
-        }).filter(tile => tile !== null)
-        return root.retained.tiles
-    }
+    // The switches of the moment (Game mode): no setting of theirs, so no group holds them.
+    readonly property var switches: Array.from(root.lead.tiles ?? []).filter(([path]) => path.startsWith("live:"))
+        .map(([path]) => IrisOptions.dailySwitches.find(entry => entry.id === path.slice(5))).filter(entry => entry !== undefined)
     spacing: PrismTheme.dp(14)
 
     Loader {
@@ -47,89 +35,46 @@ Column {
         sourceComponent: ({ sound: soundLive, battery: batteryLive })[root.live] ?? null
     }
 
-    Rectangle {
-        id: plate
-        // A lead that names its scene shows it beside the tiles: what they switch, seen as it switches.
+    IrisGroupPreview {
         readonly property bool staged: String(root.lead.scene ?? "").length > 0
-        // Tiles stand on the page, each its own wash, and a scene beside them stands there too: nothing boxed.
-        readonly property real pad: 0
-        // The air between the scene and its tiles, now that no plate holds them together.
-        readonly property real gap: PrismTheme.dp(20)
-        readonly property bool side: plate.staged && root.width >= PrismTheme.dp(620)
-        visible: root.tiles.length > 0
-        width: root.width
-        height: plate.side ? Math.max(scene.height, grid.implicitHeight) + 2 * plate.pad
-            : (plate.staged ? scene.height + plate.gap : 0) + grid.implicitHeight + 2 * plate.pad
-        radius: PrismTheme.cardRadius
-        color: "transparent"
-        IrisGroupPreview {
-            id: scene
-            visible: plate.staged
-            x: plate.pad
-            y: plate.pad
-            width: !plate.staged ? 0 : plate.side ? Math.round((root.width - plate.gap) * 0.6) : root.width - 2 * plate.pad
-            height: Math.round(scene.width / 2)
-            radius: PrismTheme.dp(12)
-            section: String(root.lead.scene ?? "")
-            holdsStill: true
-            framed: false
-            captionOutside: true
-            playing: plate.staged && root.visible
-        }
-        Flow {
-            id: grid
-            x: plate.side ? scene.x + scene.width + plate.gap : plate.pad
-            // Beside the scene the tiles start at its top edge, read first, like a caption.
-            y: plate.side ? plate.pad
-                : plate.staged ? scene.y + scene.height + plate.gap : plate.pad
-            width: plate.side ? root.width - grid.x - plate.pad : root.width - 2 * plate.pad
-            spacing: PrismTheme.dp(8)
-            // Keep short rows at tile width. Balance wrapped rows so four tiles sit in two pairs.
-            readonly property int capacity: plate.side ? 1 : Math.max(1, Math.floor((width + spacing) / (PrismTheme.dp(196) + spacing)))
-            readonly property int columns: root.tiles.length > capacity
-                ? Math.ceil(root.tiles.length / Math.ceil(root.tiles.length / capacity))
-                : Math.min(capacity, Math.max(2, root.tiles.length))
-            readonly property real tileWidth: Math.floor((width - (columns - 1) * spacing) / columns)
-            // Every tile as tall as the tallest, so a two-line name never leaves a ragged row.
-            property real rowHeight: PrismTheme.dp(56)
-            function measure(): void {
-                let tallest = PrismTheme.dp(56)
-                for (const child of grid.children) if (child.need !== undefined) tallest = Math.max(tallest, child.need)
-                grid.rowHeight = tallest
+        visible: staged
+        width: Math.min(root.width, PrismTheme.dp(560))
+        height: Math.round(width / 2.4)
+        radius: PrismTheme.rowRadius
+        section: String(root.lead.scene ?? "")
+        holdsStill: true
+        framed: false
+        captionOutside: true
+        playing: staged && root.visible
+    }
+    Repeater {
+        model: root.switches
+        delegate: FolioSlab {
+            id: line
+            required property var modelData
+            readonly property bool on: {
+                const _ = PrismModel.revision
+                return Boolean(line.modelData.state())
             }
-            Repeater {
-                model: ScriptModel { objectProp: "key"; values: root.tiles }
-                // A tile gone (its row hidden) may have been the tallest.
-                onItemRemoved: Qt.callLater(grid.measure)
-                delegate: FolioTile {
-                    id: tile
-                    required property var modelData
-                    readonly property var retained: ({ value: undefined, says: "" })
-                    readonly property var value: {
-                        if (tile.visible || !root.ready) {
-                            const _ = PrismModel.revision
-                            tile.retained.value = tile.modelData.live ? tile.modelData.live.state() : PrismModel.read(tile.modelData.row)
-                        }
-                        return tile.retained.value
-                    }
-                    readonly property bool flips: Boolean(tile.modelData.live) || String(tile.modelData.row?.kind) === "switch"
-                    width: grid.tileWidth
-                    height: grid.rowHeight
-                    onNeedChanged: grid.measure()
-                    Component.onCompleted: grid.measure()
-                    on: tile.flips && Boolean(tile.value)
-                    isSwitch: tile.flips
-                    glyph: tile.modelData.glyph
-                    label: Translation.tr(tile.modelData.label)
-                    says: {
-                        if (tile.visible || !root.ready) tile.retained.says = tile.modelData.live ? (tile.value ? Translation.tr("On") : Translation.tr("Off")) : PrismModel.sayNow(tile.modelData.row)
-                        return tile.retained.says
-                    }
-                    onClicked: {
-                        if (tile.modelData.live) tile.modelData.live.set(!tile.value)
-                        else if (tile.flips) PrismModel.write(tile.modelData.row, !Boolean(tile.value))
-                    }
-                }
+            width: root.width
+            height: PrismTheme.dp(46)
+            radius: PrismTheme.rowRadius
+            PrismText {
+                x: PrismTheme.cardPad
+                anchors.verticalCenter: parent.verticalCenter
+                text: Translation.tr(line.modelData.label)
+                font.pixelSize: PrismTheme.row
+                font.weight: Font.Medium
+                HoverHandler { id: asked }
+                PrismHint { say: Translation.tr(String(line.modelData.description ?? "")); extraVisibleCondition: asked.hovered }
+            }
+            PrismSwitch {
+                anchors.right: parent.right
+                anchors.rightMargin: PrismTheme.cardPad
+                anchors.verticalCenter: parent.verticalCenter
+                Accessible.name: Translation.tr(line.modelData.label)
+                checked: line.on
+                onToggled: value => line.modelData.set(value)
             }
         }
     }
@@ -300,7 +245,7 @@ Column {
         FolioSlab {
             id: charge
             readonly property real share: Math.max(0, Math.min(1, Battery.percentage))
-            implicitHeight: PrismTheme.dp(158)
+            implicitHeight: PrismTheme.dp(122)
             radius: PrismTheme.cardRadius
             PrismText {
                 id: big
@@ -308,9 +253,9 @@ Column {
                 y: PrismTheme.dp(12)
                 text: Math.round(charge.share * 100) + "%"
                 figures: true
-                font.pixelSize: PrismTheme.dp(68)
+                font.pixelSize: PrismTheme.dp(48)
                 font.weight: Font.Bold
-                font.letterSpacing: -PrismTheme.dp(68) * 0.03
+                font.letterSpacing: -PrismTheme.dp(48) * 0.03
             }
             PrismText {
                 anchors.left: big.right

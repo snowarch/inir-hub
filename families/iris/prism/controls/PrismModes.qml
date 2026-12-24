@@ -18,8 +18,12 @@ Column {
     property var choices: []
     property var current
     property bool wide: false
+    // A narrow page (Edit Mode's side): smaller pictures, more of them on a line.
+    property bool compact: false
     signal picked(var value)
     property int pointed: -1
+    // Album's pick: the picture ringed, its name under its middle, and nothing else said until it is asked.
+    readonly property bool plain: PrismTheme.tones !== null && PrismTheme.tones !== undefined && !root.patterns
     spacing: PrismTheme.dp(10)
 
     // The key these choices set: a place, an edge or a movement is drawn as what it does.
@@ -39,7 +43,7 @@ Column {
     readonly property real gap: PrismTheme.dp(10)
     readonly property real inset: PrismTheme.dp(5)
     readonly property real aspect: root.renderers ? 0.52 : root.patterns ? (root.across < 6 ? 0.36 : 0.52) : root.wide ? 0.34 : 0.62
-    readonly property real least: root.patterns ? PrismTheme.dp(108) * IrisStyle.typeScale : root.wide ? PrismTheme.dp(176) : PrismTheme.dp(112)
+    readonly property real least: root.patterns ? PrismTheme.dp(108) * IrisStyle.typeScale : root.wide ? PrismTheme.dp(176) : PrismTheme.dp(root.compact ? 86 : 112)
     readonly property real most: root.wide ? PrismTheme.dp(250) : PrismTheme.dp(168)
     property real named: PrismTheme.dp(16)
     readonly property int fit: Math.max(1, Math.floor((root.width + root.gap) / (root.least + root.gap)))
@@ -123,6 +127,8 @@ Column {
                 activeFocusOnTab: true
                 Accessible.role: Accessible.RadioButton
                 Accessible.name: words.text
+                Accessible.description: Translation.tr(String(card.modelData.detail ?? ""))
+                PrismHint { say: root.plain ? Translation.tr(String(card.modelData.detail ?? "")) : ""; extraVisibleCondition: area.containsMouse }
                 Accessible.checked: card.chosen
                 Accessible.onPressAction: card.pick()
                 Keys.onReturnPressed: card.pick()
@@ -139,6 +145,7 @@ Column {
                 Rectangle {
                     anchors.fill: parent
                     radius: PrismTheme.dp(15)
+                    visible: !root.plain
                     color: area.pressed ? PrismTheme.fillPress : card.awake ? PrismTheme.fillHover : "transparent"
                     Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
                 }
@@ -146,7 +153,7 @@ Column {
                 Rectangle {
                     anchors.fill: parent
                     radius: PrismTheme.dp(15)
-                    opacity: card.chosen ? 1 : 0
+                    opacity: card.chosen && !root.plain ? 1 : 0
                     visible: opacity > 0
                     gradient: Gradient {
                         GradientStop { position: 0; color: PrismTheme.wash(PrismTheme.accent) }
@@ -259,18 +266,28 @@ Column {
                     }
                 }
                 Rectangle {
-                    visible: card.activeFocus
+                    visible: card.activeFocus && !root.plain
                     anchors.fill: parent
                     radius: PrismTheme.dp(15)
                     color: "transparent"
                     border.width: PrismTheme.dp(2)
                     border.color: PrismTheme.accent
                 }
+                Rectangle {
+                    visible: root.plain && (card.chosen || card.activeFocus)
+                    anchors.fill: well
+                    anchors.margins: -PrismTheme.dp(3)
+                    radius: well.radius + PrismTheme.dp(3)
+                    color: "transparent"
+                    border.width: PrismTheme.dp(2)
+                    border.color: card.activeFocus && !card.chosen ? PrismTheme.ink2 : PrismTheme.accent
+                }
                 PrismText {
                     id: words
-                    x: PrismTheme.dp(11)
+                    x: root.plain ? 0 : PrismTheme.dp(11)
+                    horizontalAlignment: root.plain ? Text.AlignHCenter : Text.AlignLeft
                     y: well.y + well.height + PrismTheme.dp(8)
-                    width: card.width - x - (tick.visible && !root.patterns ? PrismTheme.dp(30) : PrismTheme.dp(9))
+                    width: root.plain ? card.width : card.width - x - (tick.visible && !root.patterns ? PrismTheme.dp(30) : PrismTheme.dp(9))
                     text: Translation.tr(String(card.modelData.label ?? ""))
                     color: card.chosen || card.awake ? PrismTheme.ink : PrismTheme.ink2
                     font.pixelSize: PrismTheme.small
@@ -282,7 +299,7 @@ Column {
                 }
                 Rectangle {
                     id: tick
-                    visible: card.chosen
+                    visible: card.chosen && !root.plain
                     x: card.width - width - PrismTheme.dp(9)
                     y: root.patterns ? well.y + PrismTheme.dp(4) : words.y + Math.round((Math.min(words.height, PrismTheme.dp(16)) - height) / 2)
                     width: PrismTheme.dp(17)
@@ -315,7 +332,7 @@ Column {
     Item {
         width: root.width
         height: childrenRect.height
-        visible: root.choices.some(choice => String(choice.detail ?? "").length > 0)
+        visible: !root.plain && root.choices.some(choice => String(choice.detail ?? "").length > 0)
         Repeater {
             model: root.choices
             delegate: PrismText {

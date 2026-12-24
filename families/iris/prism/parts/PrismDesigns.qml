@@ -22,7 +22,9 @@ Item {
     readonly property int columns: Math.max(1, Math.min(root.choices.length, root.width >= PrismTheme.dp(640) ? 4 : 2))
     readonly property real cardWidth: Math.floor((root.width - (root.columns - 1) * root.gap) / root.columns)
     readonly property real cardHeight: Math.round(root.cardWidth * 0.6)
-    readonly property real wordsHeight: PrismTheme.dp(12) + Math.ceil(nameMetrics.height + 2 * detailMetrics.height)
+    // Album says a Design's name; its line comes when the picture is asked.
+    readonly property bool plain: PrismTheme.tones !== null && PrismTheme.tones !== undefined
+    readonly property real wordsHeight: PrismTheme.dp(12) + Math.ceil(nameMetrics.height + (root.plain ? 0 : 2 * detailMetrics.height))
     FontMetrics { id: nameMetrics; font.family: PrismTheme.fontMain; font.pixelSize: PrismTheme.body }
     FontMetrics { id: detailMetrics; font.family: PrismTheme.fontMain; font.pixelSize: PrismTheme.caption }
     readonly property real cardsHeight: Math.max(0, Math.ceil(root.choices.length / root.columns) * (root.cardHeight + root.wordsHeight + root.gap))
@@ -86,7 +88,7 @@ Item {
                     anchors { right: parent.right; top: parent.top; margins: PrismTheme.dp(10) }
                     width: PrismTheme.dp(26); height: width; radius: width / 2
                     color: PrismTheme.solid
-                    scale: card.chosen ? 1 : 0
+                    scale: card.chosen && !root.plain ? 1 : 0
                     visible: scale > 0
                     Behavior on scale { NumberAnimation { duration: PrismTheme.ms(260); easing.type: Easing.OutCubic } }
                     MaterialSymbol {
@@ -97,6 +99,16 @@ Item {
                     }
                 }
             }
+            Rectangle {
+                visible: root.plain && card.chosen
+                anchors.fill: picture
+                anchors.margins: -PrismTheme.dp(4)
+                radius: picture.radius + PrismTheme.dp(4)
+                color: "transparent"
+                border.width: PrismTheme.dp(2)
+                border.color: PrismTheme.accent
+            }
+            PrismHint { say: root.plain ? Translation.tr(String(card.modelData.detail ?? "")) : ""; extraVisibleCondition: press.containsMouse }
             Column {
                 y: root.cardHeight + PrismTheme.dp(8)
                 width: parent.width
@@ -104,13 +116,14 @@ Item {
                     width: parent.width
                     text: card.modelData.label
                     font.pixelSize: PrismTheme.body
+                    horizontalAlignment: root.plain ? Text.AlignHCenter : Text.AlignLeft
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }
                 PrismText {
                     width: parent.width
                     text: Translation.tr(String(card.modelData.detail ?? ""))
-                    visible: text.length > 0
+                    visible: text.length > 0 && !root.plain
                     color: PrismTheme.ink2
                     font.pixelSize: PrismTheme.caption
                     wrapMode: Text.WordWrap

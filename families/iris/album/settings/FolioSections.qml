@@ -16,14 +16,14 @@ Grid {
     property bool reading: true
 
     readonly property var chapters: PrismModel.homeChapters
-    readonly property real gap: PrismTheme.dp(20)
+    readonly property real gap: PrismTheme.dp(16)
     // The card the keys are on, or the one last opened.
     property int current: Math.max(0, root.chapters.indexOf(PrismState.openedChapter))
     // The card whose cover is on its way to a page or back from it: it leaves its frame empty.
     property string away: ""
 
     // As many as keep a cover between a hand's and a page's size.
-    readonly property int across: Math.max(2, Math.min(6, Math.round((root.width + root.gap) / (PrismTheme.dp(178) + root.gap))))
+    readonly property int across: Math.max(2, Math.min(8, Math.round((root.width + root.gap) / (PrismTheme.dp(136) + root.gap))))
     readonly property int cell: Math.floor((root.width + root.gap) / root.across - root.gap)
     columns: root.across
     columnSpacing: root.gap

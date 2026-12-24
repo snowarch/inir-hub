@@ -24,14 +24,13 @@ Singleton {
     readonly property real density: IrisStyle.settingsDensity
     // Prism's own measure (his 11-19: "todo es demasiado grande"): every distance inside the panel a step under iRiS's
     // density, so a page holds more at a calmer size. The window itself keeps its room (`room`).
-    // Album's page is a step smaller still (his 12-23: "prefiero que las cosas no sean tan grandes").
-    readonly property real fine: root.tones ? 0.8 : 0.88
+    readonly property real fine: 0.88
     function dp(value: real): real { return Math.round(value * root.density * root.fine) }
     function room(value: real): real { return Math.round(value * root.density) }
     // Prism's resting size on a screen this many points across and down: the room it was drawn for, growing with a
     // larger screen up to a comfortable reach (on a 27″ screen at 100 % it sat as a small island in the middle).
-    function restWidth(across: real): real { return root.tones ? Math.round(Math.max(root.room(1040), Math.min(across * 0.58, root.room(1240)))) : Math.round(Math.max(root.room(1280), Math.min(across * 0.72, root.room(1560)))) }
-    function restHeight(down: real): real { return root.tones ? Math.round(Math.max(root.room(680), Math.min(down * 0.7, root.room(840)))) : Math.round(Math.max(root.room(840), Math.min(down * 0.82, root.room(1040)))) }
+    function restWidth(across: real): real { return root.tones ? Math.round(Math.max(root.room(1000), Math.min(across * 0.66, root.room(1400)))) : Math.round(Math.max(root.room(1280), Math.min(across * 0.72, root.room(1560)))) }
+    function restHeight(down: real): real { return root.tones ? Math.round(Math.max(root.room(640), Math.min(down * 0.8, root.room(960)))) : Math.round(Math.max(root.room(840), Math.min(down * 0.82, root.room(1040)))) }
 
     // The panel's material follows the shell's glass (Settings › Glass; his 11-16, and 11-20: "tiene que respetar la
     // shell"), over the desktop and as a window alike: Blur lays a veil of the canvas over what the compositor blurs
@@ -229,15 +228,15 @@ Singleton {
     // the next in size or weight: a page's name (display) over its groups' names (head) over a row's name (row, Medium)
     // over what the row does (small, ink2). Long languages wrap a row or shrink a page's name to its width; nothing is cut.
     // A desktop settings app's sizes (his 11-19: everything was too big): a row's name at 13.5, what it does at 11.5.
-    readonly property real caption: 10.5 * IrisStyle.typeScale
-    readonly property real small: 11.5 * IrisStyle.typeScale
-    readonly property real body: 12.5 * IrisStyle.typeScale
-    readonly property real row: (root.tones ? 13 : 13.5) * IrisStyle.typeScale
-    readonly property real head: (root.tones ? 15 : 16) * IrisStyle.typeScale
+    readonly property real caption: (root.tones ? 11 : 10.5) * IrisStyle.typeScale
+    readonly property real small: (root.tones ? 12 : 11.5) * IrisStyle.typeScale
+    readonly property real body: (root.tones ? 13 : 12.5) * IrisStyle.typeScale
+    readonly property real row: (root.tones ? 14 : 13.5) * IrisStyle.typeScale
+    readonly property real head: 16 * IrisStyle.typeScale
     // A group's name on an Album page: a step over a card's, so the parts are found from across it.
-    readonly property real headline: (root.tones ? 15 : 19) * IrisStyle.typeScale
-    readonly property real title: (root.tones ? 20 : 24) * IrisStyle.typeScale
-    readonly property real display: (root.tones ? 26 : 32) * IrisStyle.typeScale
+    readonly property real headline: (root.tones ? 16 : 19) * IrisStyle.typeScale
+    readonly property real title: (root.tones ? 22 : 24) * IrisStyle.typeScale
+    readonly property real display: (root.tones ? 28 : 32) * IrisStyle.typeScale
     // A page's name on its poster (the posters' titles: one big word over the art's calm floor).
     readonly property real poster: (root.tones ? 28 : 44) * IrisStyle.typeScale
 

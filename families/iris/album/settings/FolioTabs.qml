@@ -35,8 +35,8 @@ Flow {
             required property int index
             readonly property bool here: tab.index === root.here
             readonly property bool off: PrismModel.isOff(String(tab.modelData.pageId))
-            width: word.implicitWidth + PrismTheme.dp(30)
-            height: PrismTheme.dp(34)
+            width: word.implicitWidth + PrismTheme.dp(26)
+            height: PrismTheme.dp(30)
             radius: height / 2
             color: tab.here ? IrisTone.solid : area.pressed ? IrisTone.hover : area.containsMouse ? IrisTone.key : IrisTone.card
             Behavior on color { ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }

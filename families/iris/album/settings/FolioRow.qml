@@ -29,7 +29,7 @@ Item {
     // A narrow card (a folder on the shelf): a field's control goes under its name, a switch stays at the line's end,
     // and the line's end only holds what it shows.
     property bool compact: false
-    // The group's master row under a head that already says its name: the control alone, the row's whole width.
+    // The choice named as its group, under the head that says the name: laid out, the row's whole width.
     property bool headless: false
     // One half of two switches sharing a line: the names stand on one level and each switch beside its name's first line,
     // so a half with a description and one without still read as one line.
@@ -113,9 +113,8 @@ Item {
         if (root.kind === "text") return "text"
         if (root.kind === "action") return "action"
         if (root.kind === "zone") return "zone"
-        if (root.kind === "choice" && root.spec.cards === "island" && root.choices.length > 0) return "now"
-        if (root.below === "designs") return ""
-        if (root.below === "palettes") return "now"
+        // The pictures under the line say which one is worn.
+        if (["faces", "designs", "palettes"].includes(root.below)) return ""
         // A face's whole installed list stays one press away at the end; a pairing is only its cards.
         if (root.below === "typefaces") return root.spec.installedFonts === true ? "fonts" : "now"
         if (root.paletted) return ""
@@ -153,6 +152,14 @@ Item {
     readonly property real inner: root.width - 2 * PrismTheme.cardPad
     implicitHeight: Math.ceil(Math.max(root.need, root.floor))
     HoverHandler { id: hover }
+    // F1 on the row says what it is for, as the pointer resting on its name does.
+    property bool explained: false
+    Keys.onPressed: event => {
+        if (event.key !== Qt.Key_F1 || root.about.length === 0) return
+        root.explained = !root.explained
+        event.accepted = true
+    }
+    onActiveFocusChanged: if (!root.activeFocus) root.explained = false
     // Only a search result's label acts as a link, so only its line answers the pointer; the control and its pin/reset
     // own their feedback. A row just found is lit once.
     FolioSlab {
@@ -174,7 +181,7 @@ Item {
         width: root.inner
         // The control fills a flat line's height and sets a tall one's, so the flat height stands on its own: read through
         // the line, a row turning tall as its width shrinks (a colour pick's discs no longer fitting) re-entered it.
-        readonly property real base: PrismTheme.dp(52)
+        readonly property real base: PrismTheme.dp(46)
         // The name's first line, and where it stands in a pair: centred in the base line, whatever follows under it.
         readonly property real firstLine: label.implicitHeight / Math.max(1, label.lineCount)
         readonly property real pairTop: Math.round((line.base - line.firstLine) / 2)
@@ -216,18 +223,19 @@ Item {
                 // Room after the name for the pin and the way back, so they never stand on the control.
                 width: parent.width - tail.room
                 text: Translation.tr(root.row.label)
+                Accessible.description: Translation.tr(root.about)
+                HoverHandler { id: asked }
+                PrismHint {
+                    say: root.about.length > 0 ? Translation.tr(root.about) : ""
+                    extraVisibleCondition: asked.hovered
+                    alternativeVisibleCondition: root.explained
+                }
                 font.pixelSize: PrismTheme.row
                 font.weight: Font.Medium
                 // A long language takes a second line, never a cut name ("Apps em tela cheia desenham direto…", 11-14).
                 wrapMode: Text.Wrap
                 maximumLineCount: undefined
                 elide: Text.ElideNone
-            }
-            PrismText {
-                width: parent.width
-                visible: text.length > 0
-                text: Translation.tr(root.about)
-                prose: true
             }
             Loader {
                 active: root.note.length > 0
@@ -417,46 +425,20 @@ Item {
     }
     Component {
         id: rangeKind
-        // A group that is this level alone (Night Light's warmth, the Dock's icon size): its figure stands large over a
-        // fader as wide as the card, the B · Carpeta study's "5600 K". Anywhere else, the fader with its figure at the end.
-        Column {
-            id: level
-            readonly property bool figured: root.headless
-            readonly property string said: PrismModel.figure(root.row, slider.live)
-            // "6000 K" reads as the number, large, and its unit beside it, small.
-            readonly property var parts: /^([−+-]?[\d.,\s]*\d)\s*(.*)$/.exec(said) ?? [said, said, ""]
-            width: figured ? control.width : slider.width
-            spacing: PrismTheme.dp(4)
-            Row {
-                visible: parent.figured
-                spacing: PrismTheme.dp(6)
-                PrismText {
-                    id: big
-                    text: level.parts[1]
-                    figures: true
-                    font.pixelSize: PrismTheme.dp(34)
-                    font.weight: Font.Bold
-                    font.letterSpacing: -PrismTheme.dp(34) * 0.02
-                }
-                PrismText {
-                    anchors.baseline: big.baseline
-                    text: level.parts[2]
-                    color: IrisTone.spark
-                    font.pixelSize: PrismTheme.body
-                    font.weight: Font.DemiBold
-                }
-            }
+        Item {
+            width: slider.width
+            height: slider.height
             PrismSlider {
                 id: slider
                 Accessible.name: Translation.tr(root.row.label)
-                width: parent.figured ? parent.width : root.tall ? root.controlWidth : Math.min(PrismTheme.dp(240), root.controlWidth)
+                width: root.tall ? root.controlWidth : Math.min(PrismTheme.dp(240), root.controlWidth)
                 from: Number(root.spec.min ?? 0)
                 to: Number(root.spec.max ?? 100)
                 stepSize: Number(root.spec.step ?? 1)
                 value: Number(root.value ?? 0)
                 home: root.reading ? root.retain("home", PrismModel.home(root.row)) : root.retained.home
-                glyph: parent.figured ? "" : root.row.glyph ?? ""
-                label: parent.figured ? "" : PrismModel.figure(root.row, slider.live)
+                glyph: root.row.glyph ?? ""
+                label: PrismModel.figure(root.row, slider.live)
                 onMoved: value => PrismModel.preview(root.row, value)
                 onCommitted: value => PrismModel.write(root.row, value)
             }
