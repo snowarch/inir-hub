@@ -37,7 +37,7 @@ Item {
         // The state's words never make a tool wider than this.
         readonly property real most: Math.round(104 * root.d)
         implicitWidth: 2 * tool.pad + Math.round(tool.form === "glyphs" ? 24 * root.d
-            : Math.max(44 * root.d, name.implicitWidth, tool.form === "full" ? Math.min(tool.most, note.implicitWidth) : 0))
+            : Math.max(44 * root.d, Math.ceil(name.implicitWidth) + 1, tool.form === "full" ? Math.min(tool.most, Math.ceil(note.implicitWidth) + 1) : 0))
         width: implicitWidth
         height: root.height
         hoverEnabled: true

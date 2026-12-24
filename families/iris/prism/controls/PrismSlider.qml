@@ -16,6 +16,8 @@ Item {
     // The figures it can say at its ends: the longest one's room is kept from the start, so the track never changes
     // length under the hand that drags it.
     property var labels: []
+    // The least it keeps for one, so the tracks of a page end together.
+    property real figureLeast: PrismTheme.dp(56)
     signal moved(real value)
     signal committed(real value)
 
@@ -87,7 +89,7 @@ Item {
         const _ = figures.font
         return Array.from(root.labels).reduce((most, said) => Math.max(most, Math.ceil(figures.advanceWidth(String(said)))), 0)
     }
-    readonly property real figureRoom: root.label.length > 0 ? Math.max(PrismTheme.dp(56), root.figureWidest, figure.implicitWidth) + PrismTheme.dp(12) : 0
+    readonly property real figureRoom: root.label.length > 0 ? Math.max(root.figureLeast, root.figureWidest, figure.implicitWidth) + PrismTheme.dp(12) : 0
     FontMetrics { id: figures; font: figure.font }
     // A glyph, when given (the home deck's volume), leads before the track.
     readonly property real lead: root.glyph.length > 0 ? PrismTheme.dp(26) : 0
