@@ -83,7 +83,7 @@ Singleton {
         for (const path of keep ?? []) delete updates[path]
         // The widget design goes through its owner so every widget follows the theme and the looks
         // it replaces can be undone.
-        const design = String(updates["iris.widgets.design"] ?? "iris")
+        const design = String(updates["iris.widgets.design"] ?? "auto")
         delete updates["iris.widgets.design"]
         updates["iris.appearance.themeId"] = String(theme.id ?? "")
         Config.setNestedValues(updates)

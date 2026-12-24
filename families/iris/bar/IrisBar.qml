@@ -260,7 +260,7 @@ Scope {
         /// `open`, `close` or `toggle` Home, Album's launcher and page over the desktop (iRiS's own face opens Spotlight), and
         /// say whether it is open
         function home(action: string): string {
-            if (!IrisDesign.album) {
+            if (!IrisDesign.wears("home")) {
                 if (!["open", "close", "toggle", ""].includes(action)) return "Choose open, close or toggle"
                 GlobalStates.searchOpen = action === "open" || action !== "close" && !GlobalStates.searchOpen
                 return GlobalStates.searchOpen ? "open" : "closed"
@@ -928,7 +928,10 @@ Scope {
                 property bool lingering: false
                 active: GlobalStates.widgetEditMode || editDeskLoader.lingering
                 onActiveChanged: if (GlobalStates.widgetEditMode) editDeskLoader.lingering = true
-                Component.onCompleted: editDeskLoader.setSource(Qt.resolvedUrl(IrisDesign.album ? "../album/edit/AlbumDesk.qml" : "../edit/IrisEditDesk.qml"), { screen: windowLoader.modelData })
+                readonly property string desk: Qt.resolvedUrl(IrisDesign.wears("edit") ? "../album/edit/AlbumDesk.qml" : "../edit/IrisEditDesk.qml").toString()
+                function furnish(): void { editDeskLoader.setSource(editDeskLoader.desk, { screen: windowLoader.modelData }) }
+                Component.onCompleted: editDeskLoader.furnish()
+                onDeskChanged: Qt.callLater(editDeskLoader.furnish)
                 Connections {
                     target: editDeskLoader.item
                     function onGone() { editDeskLoader.lingering = false }
@@ -1367,7 +1370,7 @@ Scope {
                     const framed = shape => (Array.isArray(shape.joins) ? shape.joins : [shape.joins]).length === 1
                         && (Array.isArray(shape.joins) ? shape.joins[0] : shape.joins) === "frame" && !!shape.id
                     // On Album's card there is no edge to run along: a bar across the whole of it ends round, a body of the page.
-                    const page = IrisDesign.album && barWindow.carded && !IrisFrame.framed ? barWindow.editCard.p : 0
+                    const page = IrisDesign.wears("edit") && barWindow.carded && !IrisFrame.framed ? barWindow.editCard.p : 0
                     const joined = island.concat(hung).map(shape => {
                         if (page <= 0 || shape.id !== "island") return shape
                         const across = shape.width >= barWindow.width - 2, upright = shape.height >= barWindow.height - 2
@@ -1409,7 +1412,7 @@ Scope {
                     Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
                     // On the card the frame ends where the card does: the screen's square corners are cut to the card's own
                     // round ones, by the cut the desktop under it takes (Background).
-                    layer.enabled: IrisDesign.album && barWindow.carded && chassisField.framed
+                    layer.enabled: IrisDesign.wears("edit") && barWindow.carded && chassisField.framed
                     layer.smooth: true
                     layer.effect: ShaderEffect {
                         property variant source

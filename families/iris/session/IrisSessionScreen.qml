@@ -178,7 +178,7 @@ Variants {
                     opacity: 0
                     screen: window.modelData
                     // The window maps at height 0: decoding before it has its size read the picture at 1×1 and 480×1 first.
-                    active: stage.width > 0 && stage.height > 0 && !IrisDesign.album // Album's scene brings its own picture
+                    active: stage.width > 0 && stage.height > 0 && !IrisDesign.wears("session") // Album's scene brings its own picture
                     live: window.presentationShown
                     provideTexture: true
                     decodeSize: Qt.size(Math.max(1, Math.round(stage.width / 4)), Math.max(1, Math.round(stage.height / 4)))

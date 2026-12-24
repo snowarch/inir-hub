@@ -12,41 +12,33 @@ Print {
             : ((page.face.fraction - page.face.sunset + 1) % 1) / Math.max(0.01, page.night)
         readonly property int until: Math.max(0, Math.round((page.face.daytime ? page.face.sunset - page.face.fraction : (page.face.sunrise - page.face.fraction + 1) % 1) * 1440))
         Sun {
-            id: sun
             leaf: sheet
             share: page.share
             day: page.face.daytime
             width: page.face.medium ? Math.round(page.width * 0.5) : page.width
-            height: page.face.medium ? page.height - page.face.dp(6) : page.face.large ? Math.round(page.height * 0.56) : page.height - foot.height - page.face.dp(12)
-            x: page.face.medium ? page.width - width : 0
+            height: page.face.medium ? Math.min(page.height, Math.round(width / 2) + page.face.dp(12)) : lead.y - page.face.dp(page.face.small ? 10 : 26)
+            x: page.width - width
+            y: page.face.medium ? page.height - height : 0
         }
-        Figure {
-            visible: page.face.small
-            face: page.face
-            anchors.horizontalCenter: sun.horizontalCenter
-            y: sun.height - height + page.face.dp(4)
-            text: page.face.figureParts.main
-            size: 27
-            tone: sheet.ink
-        }
-        Column {
-            visible: !page.face.small
-            y: page.face.large ? sun.height + page.face.dp(20) : 0
-            FaceText { face: page.face; text: page.face.figureName; size: 14.5; weight: Font.Bold; color: sheet.spark }
-            Row {
-                spacing: page.face.dp(5)
-                Figure { id: big; face: page.face; text: page.face.figureParts.main; size: page.face.large ? 58 : 46; tone: sheet.ink }
-                FaceText { face: page.face; anchors.baseline: big.baseline; text: page.face.figureParts.suffix; size: 16; weight: Font.DemiBold; color: sheet.ink2 }
-            }
-            FaceText { face: page.face; visible: page.face.sunKnown; text: Translation.tr("in %1").arg(page.face.span(page.until)); size: 13; color: sheet.ink2 }
+        Lead {
+            id: lead
+            leaf: sheet
+            y: page.height - height
+            width: page.face.medium ? Math.round(page.width * 0.46) : page.width
+            parts: [{ value: page.face.figureParts.main, unit: page.face.figureParts.suffix }]
+            size: page.face.small ? (page.face.figureParts.suffix.length > 0 ? 34 : 42) : page.face.medium ? 48 : 76
+            title: page.face.figureName
+            detail: page.face.sunKnown ? Translation.tr("in %1").arg(page.face.span(page.until)) : ""
         }
         Foot {
-            id: foot
+            visible: page.face.large && page.face.sunKnown
             leaf: sheet
-            width: page.face.medium ? Math.round(page.width * 0.46) : page.width
+            trailing: true
+            width: Math.round(page.width * 0.45)
+            x: page.width - width
             y: page.height - height
-            title: page.face.small ? page.face.figureName : page.face.other.name + " " + page.face.other.time
-            detail: page.face.small && page.face.sunKnown ? Translation.tr("in %1").arg(page.face.span(page.until)) : ""
+            title: page.face.other.time
+            detail: page.face.other.name
         }
     }
 }

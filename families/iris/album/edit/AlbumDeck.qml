@@ -50,8 +50,10 @@ Item {
         { value: "presets", label: Translation.tr("Presets"), glyph: "dashboard_customize", form: "shelf" },
         { value: "bar", label: Translation.tr("Island"), glyph: "toolbar", form: "side", section: "bar", only: false, order: [] },
         { value: "dock", label: Translation.tr("Dock"), glyph: "dock_to_bottom", form: "side", section: "dock", only: false, order: ["Visibility", "Look", "Icons", "Apps"] },
+        { value: "panels", label: Translation.tr("Panels"), glyph: "web_asset", form: "side", section: "controlCenter", sections: ["controlCenter", "bubbles", "player", "sidebars", "notifications", "sound", "spotlight"], only: true,
+            order: ["Control Center", "Size", "On the contour", "Cards", "Card contents", "Joining", "Player", "Visualizer", "Panel look", "Banners", "Feedback", "Spotlight"] },
         { value: "appearance", label: Translation.tr("Style"), glyph: "palette", form: "side", section: "appearance", only: true,
-            order: ["Design", "Scheme", "Accent", "Faces", "Text", "Material", "Glass", "Shape", "Texture", "Frame"] }
+            order: ["Design", "Album", "Surfaces", "Scheme", "Accent", "Highlight", "Intensity", "Faces", "Text", "Icons", "Material", "Glass", "Edges", "Light", "Shape", "Texture", "Frame", "Menus"] }
     ]
     // How each tool's own thing stands now, said under its name.
     readonly property var notes: {
@@ -68,6 +70,7 @@ Item {
                 bare ? "clear" : String(Config.options?.iris?.widgets?.material ?? "glass")),
             bar: of(IrisOptions.islandLayouts, String(Config.options?.iris?.bar?.layout ?? "island")),
             dock: !(dock?.enable ?? true) ? Translation.tr("Off") : dock?.autoHide ?? true ? Translation.tr("Auto-hide") : Translation.tr("On"),
+            panels: IrisOptions.surfaceLooks.find(look => look.value === IrisDesign.lookOf("controls") && look.value !== "auto")?.label ?? IrisDesign.name,
             appearance: Translation.tr(({ dark: "Dark", ink: "Ink", light: "Light" })[IrisStyle.scheme] ?? "Dark")
         }
     }

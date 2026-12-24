@@ -8,7 +8,7 @@ import qs.modules.iris.style
 
 IrisWidgetFace {
     id: root
-    designFace: IrisDesign.skin("widgetTimers")
+    designFace: root.printFor("widgetTimers")
 
     readonly property var timers: [
         {

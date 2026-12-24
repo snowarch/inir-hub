@@ -9,7 +9,7 @@ import qs.modules.iris.style
 
 IrisWidgetFace {
     id: root
-    designFace: IrisDesign.skin("widgetTodo")
+    designFace: root.printFor("widgetTodo")
 
     property bool adding: false
     readonly property int capacity: root.small ? 3 : root.medium ? 4 : 7
@@ -117,7 +117,7 @@ IrisWidgetFace {
                 id: done
                 face: root
                 // Large has room to lose it in: there it waits right under its head, where the first row would be.
-                y: root.large ? root.dp(24) : Math.round((parent.height - height) / 2)
+                y: restY(parent.height, root.large ? root.dp(24) : Math.round((parent.height - height) / 2))
                 width: parent.width
                 glyph: "check"
                 title: Translation.tr("All done")

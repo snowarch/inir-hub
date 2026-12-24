@@ -8,7 +8,7 @@ import qs.modules.iris.style
 
 IrisWidgetFace {
     id: root
-    designFace: IrisDesign.skin("widgetNotes")
+    designFace: root.printFor("widgetNotes")
 
     // Nothing written and nobody writing: the page says what it is for instead of one grey line on an empty card.
     readonly property bool blank: String(root.widget.noteText ?? "").length === 0 && !root.widget.editing
@@ -32,7 +32,7 @@ IrisWidgetFace {
         visible: root.blank
         anchors.horizontalCenter: parent.horizontalCenter
         // Large: where the first line would be, not lost in the middle of the page.
-        y: root.large ? root.dp(52) : Math.round((parent.height - height) / 2) + root.dp(10)
+        y: restY(parent.height, root.large ? root.dp(52) : Math.round((parent.height - height) / 2) + root.dp(10))
         width: parent.width
         glyph: "edit"
         glyphFill: true

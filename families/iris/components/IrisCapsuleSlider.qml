@@ -36,6 +36,7 @@ Item {
     signal iconClicked()
     // A Design may draw the level its own way (AIRISU: the twenty-segment meter); drag, wheel and pocket stay here.
     readonly property bool skinned: meterSkin.active
+    property alias album: meterSkin.album
 
     property real dragValue: -1
     readonly property real shownValue: Math.max(0, Math.min(1, root.dragValue >= 0 ? root.dragValue : (Number.isFinite(root.value) ? root.value : 0)))

@@ -9,7 +9,7 @@ import qs.modules.iris.style
 IrisWidgetFace {
     id: root
     readonly property bool weekStyle: String(root.widget.familyOption("face", "month")) === "week"
-    designFace: root.weekStyle ? "" : IrisDesign.skin("widgetCalendar")
+    designFace: root.weekStyle ? "" : root.printFor("widgetCalendar")
 
     readonly property var today: DateTime.clock.date
     readonly property var viewing: root.widget.viewingDate

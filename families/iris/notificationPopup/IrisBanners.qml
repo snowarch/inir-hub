@@ -357,10 +357,10 @@ Item {
                                     required property var modelData
                                     required property int index
                                     // Album: the answer a sender puts first is the solid key.
-                                    readonly property bool main: IrisDesign.album && actionButton.index === 0
+                                    readonly property bool main: IrisDesign.wears("cards") && actionButton.index === 0
                                     implicitHeight: Math.round(28 * root.d)
                                     // The rest are words over a line, as everywhere in Album.
-                                    text: IrisDesign.album && !actionButton.main ? actionLabel.text : ""
+                                    text: IrisDesign.wears("cards") && !actionButton.main ? actionLabel.text : ""
                                     implicitWidth: actionLabel.implicitWidth + (actionButton.bare ? 12 : 24) * root.d
                                     buttonRadius: IrisStyle.capsule(height)
                                     buttonRadiusPressed: IrisStyle.capsule(height)

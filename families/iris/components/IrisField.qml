@@ -9,6 +9,7 @@ import qs.modules.iris.style
 MaterialTextField {
     cursorDelegate: TextCursor { accent: IrisStyle.accent }
     id: root
+    readonly property bool albumed: IrisDesign.albumAt(root)
 
     enableSettingsSearch: false
     placeholderTextColor: "transparent"
@@ -16,8 +17,8 @@ MaterialTextField {
     selectedTextColor: IrisStyle.inkOnAccentContainer
     font.family: IrisStyle.fontTitle
     font.pixelSize: IrisStyle.typeHeadline
-    leftPadding: IrisDesign.album ? 0 : 14 * IrisStyle.density
-    rightPadding: IrisDesign.album ? 0 : 14 * IrisStyle.density
+    leftPadding: root.albumed ? 0 : 14 * IrisStyle.density
+    rightPadding: root.albumed ? 0 : 14 * IrisStyle.density
     // Material insets the background for a floating label iRiS never shows, which drops the box below its text.
     topInset: 0
     bottomInset: 0
@@ -49,11 +50,11 @@ MaterialTextField {
     background: Rectangle {
         radius: IrisStyle.radiusSmall
         // Album writes on a line of the page, in full ink while it is written on.
-        color: IrisDesign.album ? "transparent" : IrisStyle.field
-        border.width: root.activeFocus && !IrisDesign.album ? 1 : 0
+        color: root.albumed ? "transparent" : IrisStyle.field
+        border.width: root.activeFocus && !root.albumed ? 1 : 0
         border.color: IrisStyle.hairlineStrong
         Rectangle {
-            visible: IrisDesign.album
+            visible: root.albumed
             anchors.bottom: parent.bottom
             width: parent.width
             height: 1

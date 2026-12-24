@@ -1,4 +1,6 @@
 {
+  "Search online in the wallpaper picker": "البحث عبر الإنترنت في أداة اختيار الخلفية",
+  "Pictures and live wallpapers beside your folders": "صور وخلفيات متحركة بجانب مجلداتك",
   "Expanded": "موسّعة",
   "Move to front": "نقل إلى البداية",
   "Pin apps from All apps": "ثبّت التطبيقات من جميع التطبيقات",
@@ -594,7 +596,5 @@
   "Volume, sound pack and event sounds": "مستوى الصوت وحزمة الأصوات وأصوات الأحداث",
   "Recommended settings": "الإعدادات الموصى بها",
   "View all devices": "عرض كل الأجهزة",
-  "Resolution, scale, refresh rate": "الدقة والمقياس ومعدل التحديث",
-  "Pictures and live wallpapers beside your folders": "صور وخلفيات متحركة بجانب مجلداتك",
-  "Search online in the wallpaper picker": "البحث عبر الإنترنت في أداة اختيار الخلفية"
+  "Resolution, scale, refresh rate": "الدقة والمقياس ومعدل التحديث"
 }

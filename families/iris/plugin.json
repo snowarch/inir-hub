@@ -93,8 +93,9 @@
     "faceLabel": "iRiS",
     "ignores": ["borderOpacity", "borderWidth"],
     "plain": "material",
-    "choices": ["iris", "prism", "material", "instrument", "readout"],
-    "faces": [{"value": "prism", "label": "Prism", "glyph": "flare", "part": "widgetPrism", "ignores": ["showBorder", "borderOpacity", "borderWidth", "showWeather"]}]
+    "choices": ["auto", "iris", "album", "prism", "material", "instrument", "readout"],
+    "faces": [{"value": "album", "label": "Album", "glyph": "gradient", "dresses": true, "ignores": ["showBorder", "borderOpacity", "borderWidth"]},
+      {"value": "prism", "label": "Prism", "glyph": "flare", "part": "widgetPrism", "ignores": ["showBorder", "borderOpacity", "borderWidth", "showWeather"]}]
   },
   "flags": {
     "lockSurfaceSync": true,

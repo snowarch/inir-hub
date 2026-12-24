@@ -19,7 +19,7 @@ Item {
     signal closeAsked()
     property bool active: true
 
-    readonly property color words: IrisDesign.album ? IrisTone.ink : "#f4f4f6" // iris-literal: words on the poster's night, the same in every scheme
+    readonly property color words: IrisDesign.wears("settings") ? IrisTone.ink : "#f4f4f6" // iris-literal: words on the poster's night, the same in every scheme
     readonly property real pad: PrismTheme.dp(24)
     readonly property bool narrow: root.width < PrismTheme.dp(620)
     readonly property var tried: PrismState.triedLook
@@ -43,7 +43,7 @@ Item {
         anchors.fill: parent
         radius: PrismTheme.cardRadius
         // Under Album the picture melts into the page itself.
-        color: IrisDesign.album ? IrisTone.deep : PrismTheme.night
+        color: IrisDesign.wears("settings") ? IrisTone.deep : PrismTheme.night
 
         Item {
             id: desk
@@ -80,7 +80,7 @@ Item {
             spacing: PrismTheme.dp(5)
             PrismText {
                 width: parent.width
-                text: root.tried ? String(root.tried.name) : IrisDesign.album ? IrisDesign.name : IrisThemes.active ? String(IrisThemes.active.name) : Translation.tr("Your own")
+                text: root.tried ? String(root.tried.name) : IrisDesign.wears("settings") ? IrisDesign.name : IrisThemes.active ? String(IrisThemes.active.name) : Translation.tr("Your own")
                 color: root.words
                 font.family: root.look.titleFont
                 font.pixelSize: PrismTheme.display
@@ -92,7 +92,7 @@ Item {
             }
             PrismText {
                 width: parent.width
-                text: root.tried ? Translation.tr("Press it to wear it") : IrisDesign.album ? Translation.tr("Every page takes its colour from your picture") : root.own && IrisThemes.active ? Translation.tr("With your changes") : root.facts
+                text: root.tried ? Translation.tr("Press it to wear it") : IrisDesign.wears("settings") ? Translation.tr("Every page takes its colour from your picture") : root.own && IrisThemes.active ? Translation.tr("With your changes") : root.facts
                 color: Qt.alpha(root.words, 0.66)
                 font.pixelSize: PrismTheme.body
                 wrapMode: Text.WordWrap
@@ -126,7 +126,7 @@ Item {
             anchors.bottomMargin: PrismTheme.dp(20)
             spacing: PrismTheme.dp(8)
             PrismPill {
-                tone: IrisDesign.album ? "solid" : "art"
+                tone: IrisDesign.wears("settings") ? "solid" : "art"
                 glyph: "touch_app"
                 text: Translation.tr("Edit on the desktop")
                 onClicked: {
@@ -136,7 +136,7 @@ Item {
             }
             PrismPill {
                 visible: root.own
-                tone: IrisDesign.album ? "quiet" : "dark"
+                tone: IrisDesign.wears("settings") ? "quiet" : "dark"
                 glyph: "bookmark_add"
                 text: Translation.tr("Save this look")
                 onClicked: IrisThemes.save(Translation.tr("My theme %1").arg(IrisThemes.user.length + 1), "")
@@ -144,8 +144,8 @@ Item {
             PrismRound {
                 id: share
                 property bool done: false
-                overArt: !IrisDesign.album
-                smoked: !IrisDesign.album
+                overArt: !IrisDesign.wears("settings")
+                smoked: !IrisDesign.wears("settings")
                 implicitWidth: PrismTheme.dp(34)
                 glyph: share.done ? "check" : "ios_share"
                 activeFocusOnTab: true

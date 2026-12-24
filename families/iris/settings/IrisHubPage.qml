@@ -214,11 +214,11 @@ Flickable {
                 Layout.fillWidth: true
                 implicitHeight: Math.round(34 * root.d)
                 radius: IrisStyle.capsule(height)
-                color: IrisDesign.album ? "transparent" : searchField.activeFocus ? IrisStyle.fill : IrisStyle.fillQuiet
-                border.width: searchField.activeFocus && !IrisDesign.album ? 1 : 0
+                color: IrisDesign.wears("settings") ? "transparent" : searchField.activeFocus ? IrisStyle.fill : IrisStyle.fillQuiet
+                border.width: searchField.activeFocus && !IrisDesign.wears("settings") ? 1 : 0
                 border.color: IrisStyle.tintBorder(IrisStyle.accent)
                 Rectangle {
-                    visible: IrisDesign.album
+                    visible: IrisDesign.wears("settings")
                     anchors.bottom: parent.bottom
                     width: parent.width
                     height: 1
@@ -227,7 +227,7 @@ Flickable {
                 MaterialSymbol {
                     id: searchGlyph
                     anchors.left: parent.left
-                    anchors.leftMargin: IrisDesign.album ? 0 : Math.round(12 * root.d)
+                    anchors.leftMargin: IrisDesign.wears("settings") ? 0 : Math.round(12 * root.d)
                     anchors.verticalCenter: parent.verticalCenter
                     text: "search"
                     iconSize: Math.round(16 * root.d)
@@ -646,7 +646,7 @@ Flickable {
         text: action.plan.text
         // Album keeps its one solid key for the page of the item; in a list the action is a word.
         property bool lone: false
-        emphasized: Boolean(action.plan.strong) && (action.lone || !IrisDesign.album)
+        emphasized: Boolean(action.plan.strong) && (action.lone || !IrisDesign.wears("settings"))
         danger: Boolean(action.plan.danger)
         quiet: typeof action.plan.run !== "function"
         enabled: typeof action.plan.run === "function"
@@ -775,8 +775,8 @@ Flickable {
         required property var modelData
         width: root.tileWidth
         height: cardColumn.implicitHeight
-        radius: IrisDesign.album ? 0 : IrisStyle.radiusTile
-        color: IrisDesign.album ? "transparent" : cardHover.hovered ? IrisStyle.fillHover : IrisStyle.readingCard
+        radius: IrisDesign.wears("settings") ? 0 : IrisStyle.radiusTile
+        color: IrisDesign.wears("settings") ? "transparent" : cardHover.hovered ? IrisStyle.fillHover : IrisStyle.readingCard
 
         HoverHandler { id: cardHover; cursorShape: Qt.PointingHandCursor }
         TapHandler { onTapped: root.openId = card.modelData.id }
@@ -788,14 +788,14 @@ Flickable {
             Preview {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.round(card.width * 10 / 16)
-                radius: IrisDesign.album ? IrisStyle.radiusChip : 0
-                opacity: IrisDesign.album && cardHover.hovered ? 0.86 : 1
+                radius: IrisDesign.wears("settings") ? IrisStyle.radiusChip : 0
+                opacity: IrisDesign.wears("settings") && cardHover.hovered ? 0.86 : 1
                 item: card.modelData
             }
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.margins: Math.round(10 * root.d)
-                Layout.leftMargin: IrisDesign.album ? 0 : Math.round(10 * root.d)
+                Layout.leftMargin: IrisDesign.wears("settings") ? 0 : Math.round(10 * root.d)
                 Layout.rightMargin: Layout.leftMargin
                 spacing: 0
                 IrisText {

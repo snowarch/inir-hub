@@ -294,7 +294,7 @@ IrisWidgetFace {
         visible: !root.singing
         // a large face would lose it in the middle: it waits under the head, where the first line goes
         x: Math.round((parent.width - width) / 2)
-        y: root.large ? header.height + root.dp(24) : Math.round((parent.height - height) / 2)
+        y: restY(parent.height, root.large ? header.height + root.dp(24) : Math.round((parent.height - height) / 2))
         width: root.contentWidth
         face: root
         glyph: root.mode === "offline" ? "wifi_off" : root.mode === "instrumental" ? "music_note"

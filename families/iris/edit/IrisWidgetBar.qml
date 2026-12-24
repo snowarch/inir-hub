@@ -53,12 +53,14 @@ Item {
             order: ["Design", "Accents", "Material", "Legibility"] },
         { value: "bar", label: Translation.tr("Island"), glyph: "toolbar", section: "bar", only: false, order: [] },
         { value: "dock", label: Translation.tr("Dock"), glyph: "dock_to_bottom", section: "dock", only: false, order: ["Visibility", "Look", "Icons", "Apps"] },
+        { value: "panels", label: Translation.tr("Panels"), glyph: "web_asset", section: "controlCenter", sections: ["controlCenter", "bubbles", "player", "sidebars", "notifications", "sound", "spotlight"], only: true,
+            order: ["Control Center", "Size", "On the contour", "Cards", "Card contents", "Joining", "Player", "Visualizer", "Panel look", "Banners", "Feedback", "Spotlight"] },
         { value: "appearance", label: Translation.tr("Style"), glyph: "palette", section: "appearance", only: true,
-            order: ["Design", "Scheme", "Accent", "Faces", "Text", "Material", "Glass", "Shape", "Texture", "Frame"] },
+            order: ["Design", "Album", "Surfaces", "Scheme", "Accent", "Highlight", "Intensity", "Faces", "Text", "Icons", "Material", "Glass", "Edges", "Light", "Shape", "Texture", "Frame", "Menus"] },
         { value: "presets", label: Translation.tr("Presets"), glyph: "dashboard_customize" }
     ]
     readonly property var currentPageDef: root.pages.find(entry => entry.value === root.page) ?? root.pages[0]
-    readonly property bool onOptionsPage: ["look", "bar", "dock", "appearance"].includes(root.page)
+    readonly property bool onOptionsPage: ["look", "bar", "dock", "panels", "appearance"].includes(root.page)
 
     readonly property var inspectedWidget: {
         const ins = DesktopEditStage.inspected

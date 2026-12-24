@@ -11,7 +11,7 @@ import qs.modules.iris.bar.island
 // A ring, its percentage and the time left all said the same value three times.
 IrisWidgetFace {
     id: root
-    designFace: IrisDesign.skin("widgetDay")
+    designFace: root.printFor("widgetDay")
 
     readonly property real fraction: root.widget.dayFraction
     readonly property real sunriseAt: IrisFaceData.dayShare(Weather.data?.sunrise)

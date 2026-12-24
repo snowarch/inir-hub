@@ -1,4 +1,5 @@
 {
+  "The catalogs beside your wallpapers. Live ones are videos.": "Die Kataloge neben deinen Hintergrundbildern. Animierte Hintergründe sind Videos.",
   "Top tabs": "Tabs oben",
   "Choose the edge the glass bar sits on and how it meets it.": "Wähle den Rand, an dem die Glasleiste sitzt, und wie sie daran anschließt.",
   "Lock every widget": "Alle Widgets fixieren",
@@ -310,6 +311,5 @@
   "Search line over the workspaces": "Suchleiste über den Arbeitsflächen",
   "Tab walks the windows": "Fensterreihenfolge mit Tab",
   "On the dock's own edge the dock stays and the dash steps aside": "Am selben Rand bleibt das Dock stehen und das Dash weicht aus",
-  "A page of the dashboard": "Eine Dashboard-Seite öffnen",
-  "The catalogs beside your wallpapers. Live ones are videos.": "Die Kataloge neben deinen Hintergrundbildern. Animierte Hintergründe sind Videos."
+  "A page of the dashboard": "Eine Dashboard-Seite öffnen"
 }

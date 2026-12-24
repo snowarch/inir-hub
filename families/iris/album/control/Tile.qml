@@ -57,7 +57,7 @@ Item {
     Drop {
         anchors.fill: parent
         visible: root.disc
-        rest: root.data_.loose && !root.panel ? IrisTone.card : IrisTone.key
+        rest: root.panel ? IrisTone.key : root.data_.loose ? IrisTone.card : Qt.alpha(IrisTone.ink, 0.1) // iris-literal: a key at rest on a cover
         radius: root.panel ? root.keyRadius(height) : Math.min(root.corner, Math.min(width, height) / 2)
         Glyph { anchors.centerIn: parent; iconSize: Math.round(parent.height * 0.48) }
     }

@@ -96,7 +96,7 @@ Item {
         }
     }
     // The page closes over what goes on past its foot.
-    AlbumShore { flick: view; horizontal: false; head: false }
+    AlbumShore { flick: view; horizontal: false; head: false; side: 0.22 }
 
     component Corner: AlbumKey {
         y: Math.round(18 * root.d)

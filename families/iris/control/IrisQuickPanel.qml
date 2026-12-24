@@ -87,7 +87,7 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        Layout.leftMargin: IrisDesign.album ? 0 : 4 * root.d
+        Layout.leftMargin: IrisDesign.wears("controls") ? 0 : 4 * root.d
         Layout.rightMargin: 2 * root.d
         spacing: 8 * root.d
         ColumnLayout {
@@ -133,7 +133,7 @@ ColumnLayout {
                         text: Qt.formatDate(DateTime.clock.date, "d")
                         role: IrisText.Title
                         // The day is the clock's figure: the accent the person chose for it, as on the Island.
-                        color: IrisStyle.clockAccent
+                        color: IrisDesign.wears("controls") ? IrisStyle.text : IrisStyle.clockAccent
                         font.family: IrisStyle.fontNumbers
                         font.weight: IrisStyle.figureWeight
                         font.features: ({ "tnum": 1 })
@@ -326,8 +326,8 @@ ColumnLayout {
                     anchors.top: parent.top
                     anchors.margins: 10 * root.d
                     // Album stands them on the panel itself, in line with its title.
-                    anchors.leftMargin: (IrisDesign.album ? 0 : 14) * root.d
-                    anchors.rightMargin: (IrisDesign.album ? 0 : 10) * root.d
+                    anchors.leftMargin: (IrisDesign.wears("controls") ? 0 : 14) * root.d
+                    anchors.rightMargin: (IrisDesign.wears("controls") ? 0 : 10) * root.d
                     spacing: 0
                     RowLayout {
                         Layout.fillWidth: true
@@ -346,15 +346,15 @@ ColumnLayout {
                         }
                         Rectangle {
                             visible: !notificationColumn.empty && !IrisDesign.has("badge")
-                            implicitWidth: IrisDesign.album ? totalLabel.implicitWidth : Math.max(implicitHeight, totalLabel.implicitWidth + Math.round(10 * root.d))
+                            implicitWidth: IrisDesign.wears("controls") ? totalLabel.implicitWidth : Math.max(implicitHeight, totalLabel.implicitWidth + Math.round(10 * root.d))
                             implicitHeight: Math.round(17 * root.d)
                             radius: IrisStyle.capsule(height)
-                            color: IrisDesign.album ? "transparent" : IrisStyle.tintFill(IrisStyle.secondaryAccent)
+                            color: IrisDesign.wears("controls") ? "transparent" : IrisStyle.tintFill(IrisStyle.secondaryAccent)
                             IrisText {
                                 id: totalLabel
                                 anchors.centerIn: parent
                                 text: Notifications.list.length
-                                color: IrisDesign.album ? IrisTone.ink3 : IrisStyle.secondaryAccent
+                                color: IrisDesign.wears("controls") ? IrisTone.ink3 : IrisStyle.secondaryAccent
                                 font.family: IrisStyle.fontNumbers
                                 font.features: ({ "tnum": 1 })
                                 font.weight: IrisStyle.weight(Font.DemiBold)
@@ -413,7 +413,7 @@ ColumnLayout {
                                 anchors.leftMargin: -Math.round(6 * root.d)
                                 visible: !groupRow.skinned
                                 radius: IrisStyle.concentric(root.blockRadius, 8 * root.d, IrisStyle.radiusChip)
-                                color: !rowHover.hovered || root.editing ? "transparent" : IrisDesign.album ? IrisTone.card : IrisStyle.fillHover
+                                color: !rowHover.hovered || root.editing ? "transparent" : IrisDesign.wears("controls") ? IrisTone.card : IrisStyle.fillHover
                                 Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                             }
                             HoverHandler { id: rowHover; cursorShape: root.editing ? Qt.ArrowCursor : Qt.PointingHandCursor }
@@ -459,7 +459,7 @@ ColumnLayout {
                                             implicitWidth: Math.max(implicitHeight, countLabel.implicitWidth + Math.round(10 * root.d))
                                             implicitHeight: Math.round(16 * root.d)
                                             radius: IrisStyle.capsule(height)
-                                            color: IrisDesign.album ? "transparent" : IrisStyle.fill
+                                            color: IrisDesign.wears("controls") ? "transparent" : IrisStyle.fill
                                             IrisText {
                                                 id: countLabel
                                                 anchors.centerIn: parent

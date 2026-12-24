@@ -27,7 +27,7 @@ IrisWidgetFace {
     ownBody: root.prismStyle
     // What a face of its own reads at rest (the song paused, the one that played last).
     readonly property alias restState: rest
-    designFace: root.ownStyle ? "" : IrisDesign.skin("widgetNowPlaying")
+    designFace: root.ownStyle ? "" : root.printFor("widgetNowPlaying")
     readonly property bool hasPlayer: root.player !== null && root.player !== undefined
     readonly property bool playing: root.hasPlayer && media.effectiveIsPlaying
     readonly property bool restsWhenPaused: Boolean(root.widget.familyOption("rest", false))

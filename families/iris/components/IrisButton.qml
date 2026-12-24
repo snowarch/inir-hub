@@ -8,6 +8,7 @@ import qs.modules.iris.style
 
 RippleButton {
     id: root
+    readonly property bool albumed: IrisDesign.albumAt(root)
 
     default property alias contentData: customContent.data
     property bool selected: false
@@ -16,7 +17,7 @@ RippleButton {
     property bool danger: false
     // Words on the page, no key under them, over a line: a hairline says it can be pressed, a full one that it is chosen,
     // none that it is one of a set (`quiet`). It is how Album sets every word that is not the surface's one solid key.
-    property bool bare: IrisDesign.album && root.text.length > 0 && !root.emphasized && !root.skinned
+    property bool bare: root.albumed && root.text.length > 0 && !root.emphasized && !root.skinned
     // Gel: whether the light cap shows (the act, a lit tile).
     property bool gloss: root.emphasized && !root.danger
     // Which of the Design's parts dresses it, and what that part needs to know: a control in the Control Center is
@@ -46,7 +47,7 @@ RippleButton {
     readonly property bool synth: root.look === "synth" && !root.skinned
     readonly property bool gel: root.look === "gel" && !root.skinned
     // Prism: the one act is a white pill, the rest smoked pills; the chosen one is the solid too.
-    readonly property bool prism: (root.look === "prism" || IrisDesign.album) && !root.skinned
+    readonly property bool prism: (root.look === "prism" || root.albumed) && !root.skinned
 
     implicitWidth: Math.max(34 * IrisStyle.density,
         root.text.length > 0 ? label.implicitWidth + (root.bare ? 12 : 22) * IrisStyle.density : 34 * IrisStyle.density)

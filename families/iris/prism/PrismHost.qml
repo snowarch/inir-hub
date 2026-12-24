@@ -17,7 +17,7 @@ FocusScope {
         id: body
         anchors.fill: parent
         focus: true
-        sourceComponent: IrisDesign.album ? folio : prism
+        sourceComponent: IrisDesign.wears("settings") ? folio : prism
     }
     Component {
         id: prism

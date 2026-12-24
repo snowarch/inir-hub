@@ -159,7 +159,7 @@ Singleton {
     // a hot corner, IPC) opens Home there and Spotlight in iRiS's own face, with no setting to follow. Asked not to be, it
     // still searches by itself while it is up.
     property bool homeOpen: false
-    readonly property bool homeLaunches: IrisDesign.album && (homeOpen || (Config.options?.iris?.home?.launcher ?? true))
+    readonly property bool homeLaunches: IrisDesign.wears("home") && (homeOpen || (Config.options?.iris?.home?.launcher ?? true))
     function closeHome(): void {
         GlobalStates.searchOpen = false
         homeOpen = false

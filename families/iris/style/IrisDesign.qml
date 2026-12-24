@@ -156,7 +156,7 @@ Singleton {
     readonly property int motionDuration: Number(root.ownToken("motion.duration") ?? 0)
     readonly property string look: String(root.ownToken("look.look") ?? "")
     // The design every desktop widget wears while this Design is on (`DesktopWidgetDesign.worn`); a widget's own pick stays.
-    readonly property string widgets: String(root.ownToken("look.widgets") ?? "")
+    readonly property string widgets: root.album ? "album" : String(root.ownToken("look.widgets") ?? "")
     // The light of the widgets' Prism faces while this Design is on: "white" or "spectrum"; empty keeps the person's.
     readonly property string light: String(root.ownToken("look.light") ?? "")
     // How the Design reads, as traits any surface honours: marks "glyph" (no tinted squircles), selection "plate" (the
@@ -186,12 +186,43 @@ Singleton {
         cardWeather: "cards/Weather.qml", cardVitals: "cards/Vitals.qml",
         widgetStock: "widgets/Stock.qml", widgetClock: "widgets/Clock.qml", widgetDate: "widgets/Today.qml", widgetDay: "widgets/Day.qml",
         widgetWeather: "widgets/Weather.qml", widgetVitals: "widgets/Vitals.qml", widgetUptime: "widgets/Uptime.qml", widgetBattery: "widgets/Battery.qml",
-        widgetScreenTime: "widgets/Hours.qml", widgetNowPlaying: "widgets/Song.qml", widgetTimers: "widgets/Timers.qml" })
-    readonly property var dress: root.album ? root.albumParts : null
+        widgetScreenTime: "widgets/Hours.qml", widgetNowPlaying: "widgets/Song.qml", widgetTimers: "widgets/Timers.qml",
+        widgetWorldClock: "widgets/World.qml", widgetTodo: "widgets/Tasks.qml", widgetAgenda: "widgets/Agenda.qml" })
+    // Each surface wears the look of the Design on, or the one the person gave it (`iris.looks`): Album's under any Design, or
+    // iRiS's own under Album. What a part belongs to is said once, here.
+    readonly property var surfaceOf: ({ editStage: "edit", widgetOutfit: "edit", session: "session", lockAir: "lock", lockMedia: "lock",
+        islandFace: "island", islandNav: "island", islandDesktop: "island", islandMedia: "island", islandActivity: "island", islandArtBackdrop: "island",
+        controlTile: "controls", controlPlate: "controls", controlMedia: "controls", meter: "controls", cardWeather: "cards", cardVitals: "cards" })
+    readonly property var surfaces: ["island", "dock", "controls", "cards", "home", "edit", "session", "lock", "settings"]
+    function lookOf(surface: string): string {
+        const pick = String(Config.options?.iris?.looks?.[surface] ?? "auto")
+        return ["iris", "album"].includes(pick) ? pick : "auto"
+    }
+    function wears(surface: string): bool {
+        const look = root.lookOf(surface)
+        return look === "auto" ? root.album : look === "album"
+    }
+    // Whether a shared control is drawn by Album: by the surface it stands on (its root names it, `irisPlace`), a widget's by
+    // the widget.
+    readonly property var placeSurfaces: ({ island: "island", dock: "dock", control: "controls", osd: "controls", notifications: "cards", spotlight: "home", lock: "lock", settings: "settings" })
+    readonly property bool surfacesDiffer: root.surfaces.some(surface => root.wears(surface) !== root.album)
+    function albumAt(item: var): bool {
+        for (let p = item; p; p = p.parent) {
+            if (typeof p.irisPlace !== "string") continue
+            if (p.irisPlace === "widgets") return p.album === true
+            return root.surfacesDiffer && root.placeSurfaces[p.irisPlace] ? root.wears(root.placeSurfaces[p.irisPlace]) : root.album
+        }
+        return root.album
+    }
+    // Album's palette is made while anything wears it.
+    readonly property bool albumSomewhere: root.album || root.surfaces.some(surface => root.lookOf(surface) === "album")
+    readonly property var dress: root.wears("edit") ? root.albumParts : null
     onDressChanged: Plugins.dress("iris", root.dress)
     Component.onCompleted: Plugins.dress("iris", root.dress)
     function brings(part: string): string {
-        if (root.album) return root.albumSkins[part] ? Qt.resolvedUrl(`../album/${root.albumSkins[part]}`).toString() : ""
+        const surface = root.surfaceOf[part] ?? ""
+        if (surface.length > 0 ? root.wears(surface) : root.album) return root.albumSkins[part] ? Qt.resolvedUrl(`../album/${root.albumSkins[part]}`).toString() : ""
+        if (surface.length > 0 && root.lookOf(surface) === "iris") return ""
         return root.custom && root.partNames.includes(part) ? Plugins.part(root.current, part) : ""
     }
     // The resting Island is the person's to choose: a Design's face is worn until they turn it off (`iris.bar.designFace`).
@@ -200,6 +231,11 @@ Singleton {
         return root.brings(part)
     }
     function has(part: string): bool { return root.skin(part).length > 0 }
+    // A desktop widget is dressed by the design it wears, not by the shell's: Album's under any Design, iRiS's own under Album.
+    function widgetSkin(part: string, album: bool): string {
+        if (album) return root.albumSkins[part] ? Qt.resolvedUrl(`../album/${root.albumSkins[part]}`).toString() : ""
+        return root.album ? "" : root.brings(part)
+    }
 
     // Every Design installed, with its name and its picture for Settings › Style › Design.
     readonly property var catalogue: root.known.map(id => ({
@@ -242,7 +278,7 @@ Singleton {
         case "iris.appearance.accent": return root.fixedRole("accent") || String(root.ownToken("colour.accent") ?? "").length > 0
         case "iris.appearance.highlight": return root.fixedRole("highlight") || String(root.ownToken("colour.highlight") ?? "").length > 0
         case "iris.appearance.theme.surface": return root.fixedRole("surface")
-        case "iris.widgets.design": return root.widgets.length > 0
+        case "iris.widgets.design": return !root.album && root.widgets.length > 0
         case "iris.widgets.prismLight": return root.light.length > 0
         // A Design that draws the resting Island decides its design and the time's accent; a bar across the edge still
         // shows the engine's clock in its zones.

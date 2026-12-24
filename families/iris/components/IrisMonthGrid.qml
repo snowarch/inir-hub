@@ -8,9 +8,10 @@ import qs.modules.iris.style
 // The same month, selection and event marks in a sidebar and the dashboard.
 FocusScope {
     id: root
+    readonly property bool albumed: IrisDesign.albumAt(root)
     property date selectedDate: DateTime.clock.date
     // Album's days are round and stand a little closer.
-    readonly property bool rounded: IrisDesign.album
+    readonly property bool rounded: root.albumed
     property real cellHeight: Math.round((root.rounded ? 30 : 34) * IrisStyle.density)
     readonly property date month: new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
     readonly property int weekStart: IrisStyle.weekStart

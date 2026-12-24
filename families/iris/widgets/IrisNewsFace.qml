@@ -9,7 +9,7 @@ import qs.modules.iris.style
 
 IrisWidgetFace {
     id: root
-    designFace: IrisDesign.skin("widgetNews")
+    designFace: root.printFor("widgetNews")
 
     readonly property int capacity: root.small ? 1 : root.medium ? 2 : 4
     readonly property var stories: {
@@ -44,7 +44,7 @@ IrisWidgetFace {
             Layout.fillHeight: true
             FaceBlank {
                 face: root
-                anchors.centerIn: parent
+                y: restY(parent.height, Math.round((parent.height - height) / 2))
                 width: parent.width
                 glyph: blankNews.offline ? "cloud_off" : blankNews.failed ? "sync_problem" : "newspaper"
                 title: blankNews.offline ? Translation.tr("Offline")

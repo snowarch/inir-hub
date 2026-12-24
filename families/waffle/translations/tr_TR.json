@@ -1,4 +1,6 @@
 {
+  "Search online in the wallpaper picker": "Duvar kâğıdı seçicide çevrimiçi ara",
+  "Pictures and live wallpapers beside your folders": "Klasörlerinizin yanında görseller ve canlı duvar kâğıtları",
   "Expanded": "Genişletilmiş",
   "Move to front": "Başa taşı",
   "Pin apps from All apps": "Tüm uygulamalar listesinden uygulama sabitleyin",
@@ -594,7 +596,5 @@
   "Volume, sound pack and event sounds": "Ses düzeyi, ses paketi ve olay sesleri",
   "Recommended settings": "Önerilen ayarlar",
   "View all devices": "Tüm cihazları göster",
-  "Resolution, scale, refresh rate": "Çözünürlük, ölçek, yenileme hızı",
-  "Pictures and live wallpapers beside your folders": "Klasörlerinizin yanında görseller ve canlı duvar kâğıtları",
-  "Search online in the wallpaper picker": "Duvar kâğıdı seçicide çevrimiçi ara"
+  "Resolution, scale, refresh rate": "Çözünürlük, ölçek, yenileme hızı"
 }

@@ -1,34 +1,44 @@
 import QtQuick
+import Quickshell.Widgets
 import qs.modules.iris.style
 
-// One of Album's own widgets: its card, and what the widget says on it. `face` is the family's face for the same widget, whose
-// readings and options it draws. Drawn bare (its background off), only the words are left, in the ink the wallpaper asks for.
+// One of Album's own widgets: its cover, and what the widget says on it. `face` is the family's face for the same widget, whose
+// readings and options it draws. The words stand at the foot, where the page is; the head is the picture's and a drawing's.
+// Drawn bare (its background off), only the words are left, in the ink the wallpaper asks for.
 Item {
     id: root
 
     property var face: null
     property var tone: IrisTone.now
-    property real light: 1
     property Component backdrop: null
     property Component body: null
     readonly property bool bare: root.face?.clear ?? false
     readonly property color ink: root.bare ? root.face.ink : root.tone.ink
     readonly property color ink2: root.bare ? root.face.inkSecondary : root.tone.ink2
     readonly property color ink3: root.bare ? root.face.inkTertiary : root.tone.ink3
-    readonly property color spark: root.bare ? root.face.accent : root.tone.spark
-    readonly property color spark2: root.bare ? root.face.accent2 : root.tone.spark2
-    readonly property color key: root.bare ? root.face.fill : Qt.alpha(root.tone.ink, root.tone.light ? 0.08 : 0.13) // iris-literal: a mark's empty track on a lit card
+    // The one mark that lives on a widget (the second hand, the sun, now): the picture's hue. Everything else is ink.
+    readonly property color spark: root.bare ? root.face.accent : root.tone.voice
+    readonly property color key: Qt.alpha(root.ink, root.tone.light ? 0.13 : 0.2) // iris-literal: a line's empty part on a cover
+    readonly property color danger: root.face?.danger ?? IrisStyle.danger
     // Clear of the corner, and the same on every widget, so a desk of them shares its margins.
-    readonly property real pad: root.face ? Math.max(root.face.dp(18), Math.round(root.face.radius * 0.72)) : 0
+    readonly property real pad: root.face ? Math.max(root.face.dp(18), Math.round(root.face.radius * 0.66)) : 0
     anchors.fill: parent
 
-    Plate {
+    Loader {
         anchors.fill: parent
-        visible: root.face !== null && !root.bare && root.face.plated
-        radius: root.face?.radius ?? 0
-        tone: root.tone
-        light: root.light
-        Loader { anchors.fill: parent; active: root.face !== null && root.backdrop !== null; sourceComponent: root.backdrop }
+        active: root.face !== null && !root.bare && root.face.plated
+        sourceComponent: Plate {
+            face: root.face
+            tone: root.tone
+            bringsOwn: root.backdrop !== null
+            ClippingRectangle {
+                anchors.fill: parent
+                visible: root.backdrop !== null
+                radius: root.face.radius
+                color: "transparent"
+                Loader { anchors.fill: parent; active: root.backdrop !== null; sourceComponent: root.backdrop }
+            }
+        }
     }
     Loader {
         anchors.fill: parent

@@ -118,9 +118,10 @@ PanelWindow {
                 visible: ground.solidAt > 0
                 gradient: Gradient {
                     Melt { position: 0; held: ground.washed }
-                    Melt { position: 0.28; held: IrisTone.light ? 0.88 : 0.16 }
-                    Melt { position: 0.5; held: IrisTone.light ? 0.96 : 0.56 }
-                    Melt { position: 0.8; held: IrisTone.light ? 1 : 0.92 }
+                    Melt { position: 0.24; held: IrisTone.light ? 0.88 : 0.26 }
+                    // The date stands about here: a picture with writing of its own must be gone under it.
+                    Melt { position: 0.42; held: IrisTone.light ? 0.96 : 0.72 }
+                    Melt { position: 0.7; held: IrisTone.light ? 1 : 0.92 }
                     GradientStop { position: 1; color: ground.lit }
                 }
             }
@@ -190,7 +191,7 @@ PanelWindow {
                         AlbumWords {
                             width: parent.width
                             text: IrisFaceData.capitalized(Translation.locale.toString(parent.at, "dddd d MMMM"))
-                            color: IrisTone.ink2
+                            color: IrisTone.ink
                             font.pixelSize: IrisStyle.typeHeadline
                         }
                         AlbumWords {

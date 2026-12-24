@@ -27,7 +27,10 @@ Item {
     readonly property bool designed: root.designFace.length > 0
     // A Design that dresses every widget it does not print whole (`widgetStock`): its stock replaces the plate, shadow,
     // glass and leak, and the face's ink is the stock's.
-    readonly property string stockSkin: root.designed ? "" : IrisDesign.skin("widgetStock")
+    readonly property string stockSkin: root.designed ? "" : root.printFor("widgetStock")
+    // Worn as Album (`iris.widgets.design`), whichever Design the shell wears.
+    readonly property bool album: String(root.widget.familyFaceDesign ?? "") === "album"
+    function printFor(part: string): string { return IrisDesign.widgetSkin(part, root.album) }
     readonly property bool stocked: root.stockSkin.length > 0
     // A face that draws its own body (Now Playing's Prism: a folder of glass, not a card): no plate, shadow or light
     // under it; glass lends it the blurred wall as `frost`, as to a Design.
@@ -258,6 +261,14 @@ Item {
     // Under a Design's own plate the blur is lent to it (`frost`), cut by its die: AIRISU's clear lacquer read as a film
     // over the raw wall, no glass at all.
     readonly property Item frost: glassLoader.item?.frost ?? null
+    // The same picture in focus, and where the face stands in it (shares of the copy), for a plate that melts it itself.
+    readonly property var wall: {
+        const pane = glassLoader.item
+        if (!pane || !pane.needsCrop) return null
+        const cut = pane.cut, into = pane.into
+        return { item: pane.copy, at: Qt.vector4d(into.x / Math.max(1, cut.width), into.y / Math.max(1, cut.height),
+            root.width / Math.max(1, cut.width), root.height / Math.max(1, cut.height)) }
+    }
     Loader {
         id: glassLoader
         anchors.fill: parent
@@ -285,6 +296,8 @@ Item {
             }
             // Parallax and Afterglow's fade run up to about a second after the bump that announced them.
             Timer { id: settling; interval: 1500 }
+            // A pane born on a live desktop (a Design changed) took its one copy before the scene had drawn, and stayed empty.
+            Component.onCompleted: if (glassPane.needsCrop) settling.restart()
             onLayerRevisionChanged: if (glassPane.needsCrop) { crop.scheduleUpdate(); settling.restart() }
             onAtChanged: if (glassPane.needsCrop) crop.scheduleUpdate()
             onWidthChanged: crop.scheduleUpdate()

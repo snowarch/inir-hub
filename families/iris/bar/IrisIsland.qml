@@ -111,7 +111,7 @@ Item {
         return own.length > 0 || !(root.designParts[root.design] ?? []).includes(file) ? own : Qt.resolvedUrl("island/designs/" + root.design + "/" + file)
     }
     // iRiS's own faces stand on a side edge too; one a Design of the Hub brings is a row.
-    readonly property string faceUrl: root.vertical && IrisDesign.skin("islandFace").length > 0 && !IrisDesign.album ? ""
+    readonly property string faceUrl: root.vertical && IrisDesign.skin("islandFace").length > 0 && !IrisDesign.wears("island") ? ""
         : root.skinOf(IrisDesign.skin("islandFace"), "Face.qml")
     // The face shows at rest wherever the Island is worn; a bar that also carries the time keeps it for when none does.
     readonly property bool faceRests: root.faceUrl.length > 0 && (!designFace.item?.modes || designFace.item.modes.includes("idle"))
@@ -210,7 +210,7 @@ Item {
     readonly property var task: root.tasks[0] ?? null
     // Album speaks in the picture's colour: what a thing is, its glyph says. Only what is well, or wrong, keeps its own hue.
     function hueOf(name: string): color {
-        return IrisDesign.album && !["green", "red"].includes(name) ? IrisTone.spark : IrisStyle.identityColor(name)
+        return IrisDesign.wears("island") && !["green", "red"].includes(name) ? IrisTone.spark : IrisStyle.identityColor(name)
     }
     readonly property color taskTint: root.nothingLook ? IrisStyle.text : root.hueOf(String(root.task?.tint ?? "lavender"))
     // Priority, as Live Activities, in the person's order (factory: what records you, then what counts down, then
@@ -862,7 +862,7 @@ Item {
     }
     readonly property color artTint: IrisStyle.artTintOf(tintQuantizer.colors)
     // Whether the record is laid under the media page, so a Design's page sets its inks on it.
-    readonly property bool artBehind: artBackdrop.active && artBackdrop.sung && (!IrisDesign.album || root.effectivePage === "media")
+    readonly property bool artBehind: artBackdrop.active && artBackdrop.sung && (!IrisDesign.wears("island") || root.effectivePage === "media")
 
     readonly property bool visualExpanded: root.expanded && details.status === Loader.Ready
     readonly property real bubble: root.compactHeight
@@ -3398,13 +3398,13 @@ Item {
             anchors.fill: parent
             // Album's every page has air of its own; elsewhere only the song's page has a picture under it.
             readonly property bool sung: MediaArtwork.displaySource.length > 0 && (Config.options?.iris?.player?.artworkBackground ?? true)
-            property real shown: IrisDesign.album || root.effectivePage === "media" ? 1 : 0
+            property real shown: IrisDesign.wears("island") || root.effectivePage === "media" ? 1 : 0
             Behavior on shown {
                 enabled: root.visualExpanded && details.opacity >= 1
                 NumberAnimation { duration: IrisStyle.morphDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.moveCurve }
             }
             active: details.active && !IrisStyle.glassy
-                && (IrisDesign.album || (root.effectivePage === "media" || artBackdrop.shown > 0) && artBackdrop.sung)
+                && (IrisDesign.wears("island") || (root.effectivePage === "media" || artBackdrop.shown > 0) && artBackdrop.sung)
             opacity: details.opacity * artBackdrop.shown
             // Never drawn here: the field paints it as the page body's material, so the cover follows the silhouette.
             visible: false

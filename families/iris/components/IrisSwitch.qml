@@ -6,6 +6,7 @@ import qs.modules.iris.style
 
 Rectangle {
     id: root
+    readonly property bool albumed: IrisDesign.albumAt(root)
 
     property bool on: false
     property string name: ""
@@ -49,7 +50,7 @@ Rectangle {
     readonly property real stroke: Math.max(1, Math.round(1.5 * root.d * 2) / 2)
     readonly property color ring: IrisStyle.ringInk
     // Album: ink on, as every control of the page; the accent stays with what is told.
-    readonly property bool inked: root.look === "apple" && IrisDesign.album
+    readonly property bool inked: root.look === "apple" && root.albumed
     // Off is a control's ground, not a fill to tune away: Fills at 30 % left the track at 1.1:1 on a light plate. Fills
     // scales it down to iOS's light off track (~1.2:1), never under.
     readonly property color offTrack: Qt.rgba(IrisStyle.fillHover.r, IrisStyle.fillHover.g, IrisStyle.fillHover.b, Math.max(IrisStyle.fillHover.a, 0.1))

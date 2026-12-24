@@ -21,8 +21,10 @@ RowLayout {
 
     // Nothing's Label voice (DESIGN.md S2): mono caps in ink, no glyph; the header names the widget, it never colours it.
     readonly property bool label: root.face.nothing ?? false
+    // Album names a widget with its word alone.
+    readonly property bool word: (root.face.album ?? false) && !root.face.designed
     MaterialSymbol {
-        visible: root.glyph.length > 0 && !root.label
+        visible: root.glyph.length > 0 && !root.label && !root.word
         text: root.glyph
         fill: 1
         iconSize: root.face.px(15)
@@ -33,7 +35,7 @@ RowLayout {
         Layout.fillWidth: true
         text: root.label ? root.text.toUpperCase() : root.text
         color: root.label ? root.face.inkSecondary : root.face.ink
-        size: root.label ? 10.5 : 12.5
+        size: root.label ? 10.5 : root.word ? 15 : 12.5
         weight: root.label ? Font.Medium : Font.DemiBold
         font.family: root.label ? root.face.fontLabel : root.face.fontMain
         font.letterSpacing: root.label ? root.face.px(10.5) * 0.08 : 0

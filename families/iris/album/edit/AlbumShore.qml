@@ -13,12 +13,14 @@ Item {
     property real reach: Math.round(56 * IrisStyle.density)
     // Shorter over the near end, where a run is led to: what starts there is read whole.
     property real headReach: root.reach
+    // The page's open side, 0..1 of the width.
+    property real side: 0
     anchors.fill: parent
     z: 5
 
-    component Bank: Rectangle {
+    component Bank: ShaderEffect {
         property bool on: false
-        property bool far: false
+        property real far: 0
         x: root.horizontal && far ? root.width - width : 0
         y: !root.horizontal && far ? root.height - height : 0
         readonly property real deep: far ? root.reach : root.headReach
@@ -27,12 +29,11 @@ Item {
         opacity: on ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
-        gradient: Gradient {
-            orientation: root.horizontal ? Gradient.Horizontal : Gradient.Vertical
-            GradientStop { position: far ? 1 : 0; color: IrisTone.ground }
-            GradientStop { position: far ? 0 : 1; color: Qt.alpha(IrisTone.ground, 0) }
-        }
+        readonly property real across: root.horizontal ? 1 : 0
+        readonly property real side: root.side
+        readonly property color ground: IrisTone.groundNow
+        fragmentShader: Qt.resolvedUrl("AlbumShore.frag.qsb")
     }
     Bank { on: root.head && (root.horizontal ? !root.flick.atXBeginning : !root.flick.atYBeginning) }
-    Bank { far: true; on: root.horizontal ? !root.flick.atXEnd : !root.flick.atYEnd }
+    Bank { far: 1; on: root.horizontal ? !root.flick.atXEnd : !root.flick.atYEnd }
 }

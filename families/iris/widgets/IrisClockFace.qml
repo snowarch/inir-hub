@@ -32,7 +32,7 @@ IrisWidgetFace {
     readonly property string longDate: Translation.locale.toString(root.now, "d MMMM")
 
     // A Design may print its own clock (AIRISU's date stamp): the dial and the figures step aside for it.
-    designFace: root.hourStyle || root.greetingStyle || root.posterStyle ? "" : IrisDesign.skin("widgetClock")
+    designFace: root.hourStyle || root.greetingStyle || root.posterStyle ? "" : root.printFor("widgetClock")
     padding: root.analog && root.small ? root.dp(8) : root.edgePad
 
     SystemClock {

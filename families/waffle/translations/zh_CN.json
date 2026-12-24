@@ -1,4 +1,6 @@
 {
+  "Search online in the wallpaper picker": "在壁纸选择器中在线搜索",
+  "Pictures and live wallpapers beside your folders": "文件夹旁的图片与动态壁纸",
   "Expanded": "展开",
   "Move to front": "移至最前",
   "Pin apps from All apps": "从所有应用中固定应用",
@@ -594,7 +596,5 @@
   "Volume, sound pack and event sounds": "音量、声音包和事件声音",
   "Recommended settings": "推荐设置",
   "View all devices": "查看所有设备",
-  "Resolution, scale, refresh rate": "分辨率、缩放、刷新率",
-  "Search online in the wallpaper picker": "在壁纸选择器中在线搜索",
-  "Pictures and live wallpapers beside your folders": "文件夹旁的图片与动态壁纸"
+  "Resolution, scale, refresh rate": "分辨率、缩放、刷新率"
 }

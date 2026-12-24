@@ -1,4 +1,6 @@
 {
+  "Search online in the wallpaper picker": "Пошук онлайн у вікні вибору шпалер",
+  "Pictures and live wallpapers beside your folders": "Зображення й живі шпалери поруч із вашими теками",
   "Expanded": "Розгорнута",
   "Move to front": "Перемістити на початок",
   "Pin apps from All apps": "Закріплюйте програми зі списку всіх програм",
@@ -594,7 +596,5 @@
   "Volume, sound pack and event sounds": "Гучність, набір звуків і звуки подій",
   "Recommended settings": "Рекомендовані налаштування",
   "View all devices": "Показати всі пристрої",
-  "Resolution, scale, refresh rate": "Роздільність, масштаб, частота оновлення",
-  "Pictures and live wallpapers beside your folders": "Зображення й живі шпалери поруч із вашими теками",
-  "Search online in the wallpaper picker": "Пошук онлайн у вікні вибору шпалер"
+  "Resolution, scale, refresh rate": "Роздільність, масштаб, частота оновлення"
 }

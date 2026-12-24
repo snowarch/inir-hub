@@ -46,7 +46,7 @@ IrisWidgetFace {
         Layout.preferredWidth: root.tiles ? 1 : root.cell
         Layout.preferredHeight: root.tiles ? root.dp(root.large ? 46 : 40) : root.disc + root.nameHeight
         opacity: toggle.available || discSkinned ? 1 : 0.4
-        readonly property bool discSkinned: IrisDesign.has("controlTile")
+        readonly property bool discSkinned: IrisDesign.has("controlTile") && (root.album || !IrisDesign.album)
 
         // The tile behind a wide control: the whole of it is the key.
         Rectangle {
@@ -55,7 +55,7 @@ IrisWidgetFace {
             anchors.fill: parent
             radius: Math.min(root.innerRadius, height / 2)
             // a chamfered Design cuts the tile with its die, as every plate on its bodies
-            readonly property color fill: tap.pressed ? root.fillActive : hover.hovered ? root.fillHover : root.fillQuiet
+            readonly property color fill: tap.pressed ? root.fillActive : hover.hovered ? root.fillHover : root.album ? Qt.alpha(root.fillQuiet, 0) : root.fillQuiet
             color: tilePlate.fill
             scale: tap.pressed ? IrisStyle.pressScale(0.97) : 1
             Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
@@ -101,7 +101,7 @@ IrisWidgetFace {
             readonly property bool visualFocus: false
             readonly property var skinData: ({ shape: "disc", control: ({ lit: toggle.on, ready: toggle.available, glyph: toggle.glyph,
                 label: toggle.label, tint: toggle.tint }) })
-            IrisSkin { id: discSkin; part: "controlTile"; host: disc }
+            IrisSkin { id: discSkin; part: toggle.discSkinned ? "controlTile" : ""; host: disc }
             Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
             Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
 
@@ -218,6 +218,7 @@ IrisWidgetFace {
         }
 
         IrisCapsuleSlider {
+            album: root.album
             visible: !root.small && root.sliders
             Layout.fillWidth: true
             Layout.preferredHeight: root.dp(34)
@@ -232,6 +233,7 @@ IrisWidgetFace {
             onIconClicked: Audio.toggleMute()
         }
         IrisCapsuleSlider {
+            album: root.album
             visible: root.large && root.monitor !== null && root.sliders
             Layout.fillWidth: true
             Layout.preferredHeight: root.dp(34)

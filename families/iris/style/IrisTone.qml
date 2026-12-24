@@ -18,11 +18,14 @@ Singleton {
 
     readonly property bool worn: Plugins.active === "iris"
     readonly property bool live: root.worn && IrisDesign.album
+    // Album's widgets and surfaces wear the page under any Design: a widget counts itself while it is drawn.
+    property int readers: 0
+    readonly property bool reads: root.worn && (IrisDesign.albumSomewhere || root.readers > 0)
     readonly property var options: Config.options?.iris?.album ?? ({})
 
     // ── Whose colour ──
     readonly property string choice: String(root.options?.colour ?? "wallpaper")
-    readonly property string cover: root.live ? String(MediaArtwork.displaySource ?? "") : ""
+    readonly property string cover: root.reads ? String(MediaArtwork.displaySource ?? "") : ""
     readonly property bool singable: root.cover.length > 0 && MprisController.activePlayer !== null
     readonly property string source: root.choice === "accent" ? "accent"
         : root.choice === "song" && root.singable ? "song"
@@ -36,9 +39,15 @@ Singleton {
     // How much of the picture's colour the page takes, 0..1.
     readonly property real strength: Math.max(0, Math.min(100, Number(root.options?.strength ?? 60))) / 100
 
+    // How the picture sits on a page: melting into it, whole under a veil, or left out; how soon it melts and its film grain, 0..1.
+    readonly property string picture: ["whole", "none"].includes(String(root.options?.picture ?? "melt")) ? String(root.options.picture) : "melt"
+    readonly property real melt: Math.max(0, Math.min(100, Number(root.options?.melt ?? 50))) / 100
+    readonly property real film: Math.max(0, Math.min(100, Number(root.options?.grain ?? 0))) / 100
+
     // ── Its light ──
     readonly property string schemeAsked: String(Config.options?.iris?.appearance?.scheme ?? "auto")
-    readonly property string held: root.schemeAsked === "dark" ? "dark" : ["light", "ink"].includes(root.schemeAsked) ? "light" : ""
+    // Worn by some surfaces of another Design, the page is as light or as dark as the shell round it.
+    readonly property string held: !root.live ? (IrisStyle.light ? "light" : "dark") : root.schemeAsked === "dark" ? "dark" : ["light", "ink"].includes(root.schemeAsked) ? "light" : ""
     // The mode a picture gives the shell, for the apps and the shared panels; empty when a scheme or the system decides.
     readonly property string mode: !root.live || root.held !== "" || root.source === "accent" ? "" : root.light ? "light" : "dark"
     // The person's accent, before any face: read from the solve itself.
@@ -58,13 +67,13 @@ Singleton {
 
     ColorQuantizer {
         id: swatches
-        source: root.live && root.source !== "accent" ? root.art : ""
+        source: root.reads && root.source !== "accent" ? root.art : ""
         depth: 3
         rescaleSize: 64
     }
     ColorQuantizer {
         id: songSwatches
-        source: root.live && root.singable && root.source !== "song" ? root.plainFile(root.cover) : ""
+        source: root.reads && root.singable && root.source !== "song" ? root.plainFile(root.cover) : ""
         depth: 3
         rescaleSize: 64
     }
@@ -121,14 +130,14 @@ Singleton {
     property string settled: ""
     readonly property bool light: root.held4[0] >= 0.6
     onPageChanged: root.settle()
-    onLiveChanged: root.settle()
+    onReadsChanged: root.settle()
     function settle(): void {
-        if (!root.live || !root.page) return
+        if (!root.reads || !root.page) return
         const next = root.page
         const cause = [root.source, root.art, root.held].join("|")
         const wear = () => { root.held4 = next; root.settled = cause }
         // The strength under someone's finger follows it; another picture is a turn of the shell.
-        if (cause === root.settled) wear()
+        if (cause === root.settled || root.settled === "" && !root.live) wear()
         else Recolour.turn("iris.tone", wear)
     }
 
@@ -271,5 +280,5 @@ Singleton {
         })
     }
     // The controls inside a page of options are Prism's: they wear the same ladder (PrismTheme.tones).
-    readonly property var sheet: root.live ? root.now : null
+    readonly property var sheet: root.live || root.worn && IrisDesign.wears("settings") ? root.now : null
 }

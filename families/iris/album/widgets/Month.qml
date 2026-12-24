@@ -1,5 +1,6 @@
 import QtQuick
 import qs.services
+import qs.modules.iris.style
 import qs.modules.iris.widgets
 
 // The month in small: its days in their weeks, today on a disc, the days gone by a step quieter.
@@ -7,7 +8,7 @@ Item {
     id: root
     required property var leaf
     property var today: new Date()
-    readonly property int first: Translation.locale.firstDayOfWeek
+    readonly property int first: IrisStyle.weekStart
     readonly property int lead: (new Date(root.today.getFullYear(), root.today.getMonth(), 1).getDay() - root.first + 7) % 7
     readonly property int days: new Date(root.today.getFullYear(), root.today.getMonth() + 1, 0).getDate()
     readonly property int rows: Math.ceil((root.lead + root.days) / 7) + 1
@@ -27,7 +28,7 @@ Item {
             width: Math.round(root.colW)
             height: Math.round(root.rowH)
             visible: cell.head || cell.day >= 1 && cell.day <= root.days
-            Rectangle { anchors.centerIn: parent; width: Math.min(root.leaf.face.dp(30), Math.round(Math.max(root.rowH, root.colW * 0.86))); height: width; radius: width / 2; visible: cell.now; color: root.leaf.spark }
+            Rectangle { anchors.centerIn: parent; width: Math.min(root.leaf.face.dp(30), Math.round(Math.max(root.rowH, root.colW * 0.86))); height: width; radius: width / 2; visible: cell.now; color: root.leaf.ink }
             FaceText {
                 anchors.centerIn: parent
                 face: root.leaf.face
@@ -35,7 +36,7 @@ Item {
                 size: root.size
                 weight: cell.now ? Font.Bold : Font.DemiBold
                 font.features: ({ "tnum": 1 })
-                color: cell.now ? root.leaf.tone.solidInk : cell.head ? root.leaf.ink3 : cell.day < root.today.getDate() ? root.leaf.ink2 : root.leaf.ink
+                color: cell.now ? (root.leaf.bare ? root.leaf.face.knockout : root.leaf.tone.ground) : cell.head ? root.leaf.ink3 : cell.day < root.today.getDate() ? root.leaf.ink2 : root.leaf.ink
             }
         }
     }

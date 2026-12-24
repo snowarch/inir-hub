@@ -13,7 +13,7 @@ import qs.modules.iris.style
 // and an empty frame that asks for a picture to be dropped on it.
 IrisWidgetFace {
     id: root
-    designFace: IrisDesign.skin("widgetPhoto")
+    designFace: root.printFor("widgetPhoto")
 
     readonly property bool empty: String(root.widget.currentPath ?? "").length === 0
     readonly property bool failed: !root.empty && Boolean(root.widget.activeFailed)
@@ -104,7 +104,7 @@ IrisWidgetFace {
     FaceBlank {
         face: root
         visible: !root.showsPicture
-        y: root.large ? blankHead.height + root.dp(24) : Math.round((parent.height - height) / 2)
+        y: restY(parent.height, root.large ? blankHead.height + root.dp(24) : Math.round((parent.height - height) / 2))
         width: parent.width
         glyph: root.dropping ? "download" : root.failed ? "broken_image" : "add_photo_alternate"
         tint: root.tint

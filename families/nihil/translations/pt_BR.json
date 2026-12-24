@@ -1,4 +1,5 @@
 {
+  "The catalogs beside your wallpapers. Live ones are videos.": "Os catálogos junto aos seus papéis de parede. Os animados são vídeos.",
   "Top tabs": "Abas superiores",
   "Choose the edge the glass bar sits on and how it meets it.": "Escolha a borda onde fica a barra de vidro e como ela se encaixa nela.",
   "Lock every widget": "Bloquear todos os widgets",
@@ -310,6 +311,5 @@
   "Search line over the workspaces": "Barra de pesquisa acima dos espaços",
   "Tab walks the windows": "Ordem das janelas com Tab",
   "On the dock's own edge the dock stays and the dash steps aside": "Na mesma borda, o dock fica no lugar e o dash se desloca",
-  "A page of the dashboard": "Abrir uma página do painel",
-  "The catalogs beside your wallpapers. Live ones are videos.": "Os catálogos junto aos seus papéis de parede. Os animados são vídeos."
+  "A page of the dashboard": "Abrir uma página do painel"
 }

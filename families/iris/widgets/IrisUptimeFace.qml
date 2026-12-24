@@ -9,7 +9,7 @@ import qs.modules.iris.style
 // The time on is the one figure; when it started is a fact beside it, never a second count of the same hours.
 IrisWidgetFace {
     id: root
-    designFace: IrisDesign.skin("widgetUptime")
+    designFace: root.printFor("widgetUptime")
 
     readonly property int total: root.widget.sessionSeconds
     readonly property int days: Math.floor(root.total / 86400)

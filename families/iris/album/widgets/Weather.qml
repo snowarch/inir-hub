@@ -4,106 +4,70 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.iris.widgets
 
+// The sky: its drawing at the head, how warm it is at the foot; wide, the hours ahead; large, the days too.
 Print {
     id: sheet
     body: Item {
         id: page
         readonly property var face: sheet.face
-        FaceBlank {
-            visible: !page.face.ready
-            face: page.face
-            width: parent.width
-            anchors.verticalCenter: parent.verticalCenter
-            glyph: "cloud_off"
-            tint: sheet.spark
-            title: Weather.enabled ? Translation.tr("Set up weather") : Translation.tr("Weather is off")
-            detail: page.face.small ? "" : Translation.tr("Enable weather in Settings to see your forecast.")
-        }
-        Figure {
-            id: figure
+        readonly property var coming: page.face.small ? [] : page.face.hours.slice(0, page.face.medium ? 4 : 6)
+        readonly property var ahead: page.face.large ? page.face.days : []
+        readonly property real dayLine: page.face.dp(26)
+        Rest { visible: !page.face.ready; leaf: sheet; glyph: "cloud_off"; title: Weather.enabled ? Translation.tr("Set up weather") : Translation.tr("Weather is off"); detail: page.face.small ? "" : Translation.tr("Enable weather in Settings to see your forecast.") }
+        Item {
+            id: words
             visible: page.face.ready
-            face: page.face
-            y: -page.face.dp(10)
-            x: -page.face.dp(2)
-            text: page.face.figure + "°"
-            size: page.face.large ? 84 : page.face.small ? 54 : 62
-            tone: sheet.ink
-        }
-        MaterialSymbol {
-            id: sky
-            visible: page.face.ready
-            x: page.face.small ? page.width - width : figure.width + page.face.dp(10)
-            y: page.face.small ? page.face.dp(2) : Math.round(figure.y + (figure.height - height) / 2)
-            text: page.face.glyph
-            fill: 1
-            iconSize: page.face.px(page.face.small ? 34 : 44)
-            color: ["clear_day", "partly_cloudy_day"].includes(page.face.glyph) ? sheet.spark : sheet.ink
-        }
-        Foot {
-            id: foot
-            visible: page.face.ready
-            leaf: sheet
-            trailing: !page.face.small
-            width: page.face.small ? page.width : page.width - x
-            x: page.face.small ? 0 : sky.x + sky.width + page.face.dp(10)
-            y: page.face.small ? page.height - height : page.face.dp(4)
-            title: page.face.small && page.face.city.length > 0 ? page.face.city : page.face.condition
-            detail: page.face.small ? [page.face.city.length > 0 ? page.face.condition : page.face.range, Weather.rainChance].filter(part => part.length > 0).join(" · ") : [page.face.city, page.face.range].filter(part => part.length > 0).join(" · ")
+            width: page.face.medium ? Math.round(page.width * 0.4) : page.width
+            height: page.face.large ? hours.y - page.face.dp(18) : page.height
+            Mark { id: sky; leaf: sheet; text: page.face.glyph; size: page.face.large ? 48 : 34; x: page.face.large ? parent.width - width : -page.face.dp(2) }
+            Lead {
+                leaf: sheet
+                y: parent.height - height
+                width: parent.width
+                text: page.face.figure + "°"
+                size: page.face.large ? 72 : 48
+                title: page.face.small && page.face.city.length > 0 ? page.face.city : page.face.condition
+                detail: page.face.small ? [page.face.city.length > 0 ? page.face.condition : page.face.range, page.face.city.length > 0 ? "" : Weather.rainChance].filter(part => part.length > 0).join(" · ")
+                    : [page.face.large ? page.face.city : "", page.face.range].filter(part => part.length > 0).join(" · ")
+            }
         }
         Row {
             id: hours
             visible: page.face.ready && !page.face.small
-            width: parent.width
-            y: page.face.large ? figure.y + figure.height + page.face.dp(6) : page.height - height
+            readonly property real cell: Math.floor(width / Math.max(1, page.coming.length))
+            width: page.face.large ? page.width + page.face.dp(20) : Math.round(page.width * 0.56)
+            x: page.face.large ? -page.face.dp(10) : page.width - width + page.face.dp(6)
+            y: page.height - height - (page.face.large ? page.ahead.length * page.dayLine + page.face.dp(14) : 0)
             Repeater {
-                model: page.face.hours
+                model: page.coming
                 Column {
                     id: hour
                     required property var modelData
                     required property int index
-                    width: Math.floor(hours.width / Math.max(1, page.face.hours.length))
-                    spacing: page.face.dp(4)
-                    FaceText { face: page.face; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: hour.index === 0 ? Translation.tr("Now") : String(hour.modelData.label).slice(0, 2); size: 11.5; color: sheet.ink2 }
-                    MaterialSymbol { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: Icons.getWeatherIcon(hour.modelData.code, Boolean(hour.modelData.isNight)) ?? "cloud"; fill: 1; iconSize: page.face.px(20); color: sheet.ink }
-                    FaceText { face: page.face; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: page.face.degrees(hour.modelData.temp); size: 13.5; weight: Font.DemiBold; color: sheet.ink }
+                    width: hours.cell
+                    spacing: page.face.dp(6)
+                    FaceText { face: page.face; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: page.face.degrees(hour.modelData.temp); size: 14.5; weight: Font.DemiBold; color: sheet.ink }
+                    Mark { leaf: sheet; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: Icons.getWeatherIcon(hour.modelData.code, Boolean(hour.modelData.isNight)) ?? "cloud"; size: 20 }
+                    FaceText { face: page.face; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: hour.index === 0 ? Translation.tr("Now") : String(hour.modelData.label).slice(0, 2); size: 12; color: sheet.ink2 }
                 }
             }
         }
         // The days ahead, each its span within the week's.
-        Column {
-            visible: page.face.ready && page.face.large
-            width: parent.width
-            y: page.height - height
-            spacing: page.face.dp(8)
-            Repeater {
-                model: page.face.large ? page.face.days.slice(0, 5) : []
-                Item {
-                    id: day
-                    required property var modelData
-                    readonly property real week: Math.max(1, page.face.weekHigh - page.face.weekLow)
-                    width: parent.width
-                    height: page.face.dp(20)
-                    FaceText { face: page.face; anchors.verticalCenter: parent.verticalCenter; width: page.face.dp(74); text: IrisFaceData.capitalized(String(day.modelData.dayName ?? "")); size: 13.5; weight: Font.DemiBold; color: sheet.ink }
-                    MaterialSymbol { x: page.face.dp(82); anchors.verticalCenter: parent.verticalCenter; text: Icons.getWeatherIcon(day.modelData.code, false) ?? "cloud"; fill: 1; iconSize: page.face.px(19); color: sheet.ink }
-                    FaceText { id: low; face: page.face; x: page.face.dp(116); anchors.verticalCenter: parent.verticalCenter; width: page.face.dp(34); horizontalAlignment: Text.AlignRight; text: page.face.degrees(day.modelData.lo); size: 13; color: sheet.ink2 }
-                    Rectangle {
-                        id: track
-                        x: low.x + low.width + page.face.dp(10)
-                        width: parent.width - x - page.face.dp(44)
-                        height: page.face.dp(6)
-                        anchors.verticalCenter: parent.verticalCenter
-                        radius: height / 2
-                        color: sheet.key
-                        Rectangle {
-                            x: Math.round(parent.width * (Number(day.modelData.loVal) - page.face.weekLow) / day.week)
-                            width: Math.max(height, Math.round(parent.width * (Number(day.modelData.hiVal) - Number(day.modelData.loVal)) / day.week))
-                            height: parent.height
-                            radius: height / 2
-                            gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: sheet.spark2 } GradientStop { position: 1; color: sheet.spark } }
-                        }
-                    }
-                    FaceText { face: page.face; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: page.face.degrees(day.modelData.hi); size: 13; weight: Font.DemiBold; color: sheet.ink }
-                }
+        Repeater {
+            model: page.face.ready ? page.ahead : []
+            Item {
+                id: day
+                required property var modelData
+                required property int index
+                readonly property real week: Math.max(1, page.face.weekHigh - page.face.weekLow)
+                y: page.height - (page.ahead.length - day.index) * page.dayLine + page.face.dp(4)
+                width: page.width
+                height: page.dayLine
+                FaceText { face: page.face; anchors.verticalCenter: parent.verticalCenter; width: page.face.dp(74); text: IrisFaceData.capitalized(String(day.modelData.dayName ?? "")); size: 13.5; weight: Font.DemiBold; color: sheet.ink }
+                Mark { leaf: sheet; x: page.face.dp(82); anchors.verticalCenter: parent.verticalCenter; text: Icons.getWeatherIcon(day.modelData.code, false) ?? "cloud"; size: 19 }
+                FaceText { id: low; face: page.face; x: page.face.dp(116); anchors.verticalCenter: parent.verticalCenter; width: page.face.dp(34); horizontalAlignment: Text.AlignRight; text: page.face.degrees(day.modelData.lo); size: 13; color: sheet.ink2 }
+                Rule { leaf: sheet; x: low.x + low.width + page.face.dp(12); width: parent.width - x - page.face.dp(44); anchors.verticalCenter: parent.verticalCenter; from: (Number(day.modelData.loVal) - page.face.weekLow) / day.week; value: (Number(day.modelData.hiVal) - page.face.weekLow) / day.week }
+                FaceText { face: page.face; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: page.face.degrees(day.modelData.hi); size: 13; weight: Font.DemiBold; color: sheet.ink }
             }
         }
     }

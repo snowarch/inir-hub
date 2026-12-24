@@ -25,18 +25,22 @@ Item {
     property real tail: 0
     // The part of a taller picture that is kept: Image.AlignTop, AlignVCenter or AlignBottom.
     property int keep: Image.AlignVCenter
+    // It fills its page to every edge: the only one that may stay whole (`iris.album.picture`).
+    property bool full: false
+    readonly property bool whole: root.full && IrisTone.picture === "whole"
     // Pixels read for each one shown.
     property real grain: 0.5
     readonly property bool ready: picture.status === Image.Ready
+    readonly property string wanted: IrisTone.picture === "none" ? "" : root.art
 
     property string shown: ""
     property real here: 0
     function turn(): void {
-        if (root.shown === root.art) return
-        if (root.shown.length === 0 || root.here < 0.01) root.shown = root.art
+        if (root.shown === root.wanted) return
+        if (root.shown.length === 0 || root.here < 0.01) root.shown = root.wanted
         else leave.restart()
     }
-    onArtChanged: root.turn()
+    onWantedChanged: root.turn()
     Component.onCompleted: root.turn()
     onReadyChanged: if (root.ready && !leave.running) arrive.restart()
     NumberAnimation { id: arrive; target: root; property: "here"; to: 1; duration: IrisStyle.duration(420); easing.type: Easing.InOutQuad }
@@ -44,7 +48,7 @@ Item {
         id: leave
         ScriptAction { script: arrive.stop() }
         NumberAnimation { target: root; property: "here"; to: 0; duration: IrisStyle.duration(240); easing.type: Easing.InOutQuad }
-        ScriptAction { script: root.shown = root.art }
+        ScriptAction { script: root.shown = root.wanted }
         onFinished: if (root.ready) arrive.restart()
     }
 
@@ -70,7 +74,7 @@ Item {
         visible: false
         property var source: picture
         readonly property real from: 0
-        readonly property real to: Math.max(0.05, root.to)
+        readonly property real to: root.whole ? 3 : Math.max(0.05, root.to)
         readonly property real least: root.least
         readonly property real most: root.most
         readonly property size size: Qt.size(Math.max(1, soft.width), Math.max(1, soft.height))
@@ -87,9 +91,11 @@ Item {
         // By opacity alone: under a hidden layer (the Island's page material) Qt never draws a child whose `visible` turns.
         opacity: root.ready ? root.here : 0
         property var source: soft
-        readonly property real from: root.from
-        readonly property real to: root.to
-        readonly property real wash: root.wash
+        // The person's melt moves where it starts; where it is gone never passes the picture's own edge.
+        readonly property real from: root.whole ? 8 : Math.min(root.to - 0.05, root.from + (0.5 - IrisTone.melt) * 0.6)
+        readonly property real to: root.whole ? 9 : root.to - Math.max(0, IrisTone.melt - 0.5) * 0.5 * (root.to - root.from)
+        readonly property real wash: root.whole ? Math.max(root.wash, IrisTone.light ? 0.56 : 0.46) : root.wash // iris-literal: what keeps an ink legible on a whole picture
+        readonly property real film: IrisTone.film * 0.17 // iris-literal: a fast film's grain at its most
         readonly property real mute: root.mute
         readonly property real side: root.side
         readonly property real tall: (root.height + root.tail) / Math.max(1, root.height)

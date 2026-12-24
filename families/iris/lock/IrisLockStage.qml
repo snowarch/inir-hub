@@ -633,7 +633,7 @@ Item {
         implicitHeight: chip.skinned ? (chipSkin.item?.implicitHeight ?? 0) : Math.round(40 * root.d)
         Glass {
             anchors.fill: parent
-            visible: !IrisDesign.album // Album says it on the picture itself
+            visible: !IrisDesign.wears("lock") // Album says it on the picture itself
             radius: IrisStyle.capsule(height)
         }
         IrisSkin { id: chipSkin; part: "lockChip"; host: chip }
@@ -939,7 +939,7 @@ Item {
                 width: Math.round(Math.max(160, Number(session.entry?.width ?? 248)) * root.d)
                 height: Math.round(44 * root.d)
                 // Album: what is typed stands on a line, red when it was wrong.
-                readonly property bool lined: IrisDesign.album
+                readonly property bool lined: IrisDesign.wears("lock")
                 Rectangle {
                     visible: capsule.lined
                     y: parent.height - height

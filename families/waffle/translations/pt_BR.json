@@ -1,4 +1,6 @@
 {
+  "Search online in the wallpaper picker": "Pesquisar online no seletor de papéis de parede",
+  "Pictures and live wallpapers beside your folders": "Imagens e papéis de parede animados junto às suas pastas",
   "Expanded": "Expandida",
   "Move to front": "Mover para o início",
   "Pin apps from All apps": "Fixe apps em Todos os apps",
@@ -594,7 +596,5 @@
   "Volume, sound pack and event sounds": "Volume, pacote de sons e sons de eventos",
   "Recommended settings": "Configurações recomendadas",
   "View all devices": "Ver todos os dispositivos",
-  "Resolution, scale, refresh rate": "Resolução, escala, taxa de atualização",
-  "Pictures and live wallpapers beside your folders": "Imagens e papéis de parede animados junto às suas pastas",
-  "Search online in the wallpaper picker": "Pesquisar online no seletor de papéis de parede"
+  "Resolution, scale, refresh rate": "Resolução, escala, taxa de atualização"
 }

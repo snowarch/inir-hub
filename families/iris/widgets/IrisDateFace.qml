@@ -9,7 +9,7 @@ import qs.modules.iris.style
 // (a bar beside "Day 296" said the same value twice).
 IrisWidgetFace {
     id: root
-    designFace: IrisDesign.skin("widgetDate")
+    designFace: root.printFor("widgetDate")
 
     readonly property var today: root.widget.today
     readonly property int dayOfYear: root.widget.dayOfYear

@@ -13,7 +13,7 @@ import qs.modules.iris.pieces
 IrisWidgetFace {
     id: root
     readonly property bool ribbonStyle: String(root.widget.familyOption("face", "curve")) === "ribbon"
-    designFace: root.ribbonStyle ? "" : IrisDesign.skin("widgetScreenTime")
+    designFace: root.ribbonStyle ? "" : root.printFor("widgetScreenTime")
 
     property int revision: 0
     readonly property bool on: ScreenTime.enabled

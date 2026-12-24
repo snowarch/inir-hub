@@ -145,11 +145,11 @@ Flickable {
             Layout.fillWidth: true
             implicitHeight: Math.round(36 * root.d)
             radius: IrisStyle.capsule(height)
-            color: IrisDesign.album ? "transparent" : filter.activeFocus ? IrisStyle.fill : IrisStyle.readingCard
-            border.width: filter.activeFocus && !IrisDesign.album ? 1 : 0
+            color: IrisDesign.wears("settings") ? "transparent" : filter.activeFocus ? IrisStyle.fill : IrisStyle.readingCard
+            border.width: filter.activeFocus && !IrisDesign.wears("settings") ? 1 : 0
             border.color: IrisStyle.tintBorder(IrisStyle.accent)
             Rectangle {
-                visible: IrisDesign.album
+                visible: IrisDesign.wears("settings")
                 anchors.bottom: parent.bottom
                 width: parent.width
                 height: 1
@@ -158,7 +158,7 @@ Flickable {
             MaterialSymbol {
                 id: filterGlyph
                 anchors.left: parent.left
-                anchors.leftMargin: IrisDesign.album ? 0 : 14 * root.d
+                anchors.leftMargin: IrisDesign.wears("settings") ? 0 : 14 * root.d
                 anchors.verticalCenter: parent.verticalCenter
                 text: "search"
                 iconSize: Math.round(17 * root.d)
@@ -192,7 +192,7 @@ Flickable {
 
         IrisText {
             Layout.fillWidth: true
-            Layout.leftMargin: IrisDesign.album ? 0 : 16 * root.d
+            Layout.leftMargin: IrisDesign.wears("settings") ? 0 : 16 * root.d
             Layout.topMargin: -6 * root.d
             text: root.statusMsg.length > 0 ? root.statusMsg
                 : !root.isNiri ? Translation.tr("Shortcuts are only available on Niri.")

@@ -12,7 +12,7 @@ IrisWidgetFace {
     id: root
     // A second reading (Poster, Week) draws its own face; the Design's print steps aside for it.
     readonly property string faceChoice: String(root.widget.familyOption("face", "classic"))
-    designFace: root.faceChoice === "classic" ? IrisDesign.skin("widgetWeather") : ""
+    designFace: root.faceChoice === "classic" ? root.printFor("widgetWeather") : ""
 
     readonly property bool ready: Weather.enabled && !String(Weather.data?.temp ?? "--").startsWith("--")
     readonly property string glyph: Icons.getWeatherIcon(Weather.data?.wCode, Weather.isNightNow()) ?? "cloud"

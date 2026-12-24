@@ -8,7 +8,7 @@ IrisWidgetFace {
     id: root
     // Offset (his 11-06 reference): its own face over the same cities; the Design's print steps aside for it.
     readonly property bool offsetStyle: String(root.widget.familyOption("face", "classic")) === "offset"
-    designFace: root.offsetStyle ? "" : IrisDesign.skin("widgetWorldClock")
+    designFace: root.offsetStyle ? "" : root.printFor("widgetWorldClock")
 
     readonly property var cities: Array.from(root.widget.cities ?? []).slice(0, 4)
     readonly property int localOffset: -WorldClock.now.getTimezoneOffset()

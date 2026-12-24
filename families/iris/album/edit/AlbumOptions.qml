@@ -26,6 +26,8 @@ ColumnLayout {
     property var page: ({})
     readonly property real d: IrisStyle.density
     readonly property string section: String(root.page.section ?? "")
+    // A page may gather the groups it names from several areas (Panels).
+    readonly property var sections: root.page.sections ?? [root.section]
     readonly property bool only: Boolean(root.page.only)
     readonly property var order: root.page.order ?? []
     readonly property var drawn: ["switch", "choice", "range", "text", "action"]
@@ -35,7 +37,7 @@ ColumnLayout {
         const order = Array.from(root.order)
         const rank = spec => { const at = order.indexOf(String(spec.group ?? "")); return at < 0 ? order.length : at }
         const specs = IrisOptions.settings
-            .filter(spec => spec.section === root.section
+            .filter(spec => root.sections.includes(spec.section)
                 && (!root.only || order.includes(String(spec.group ?? "")))
                 && !spec.mirror && spec.shelf !== false
                 && (root.drawn.includes(spec.kind) || (root.section === "dock" && spec.kind === "list")) && IrisOptions.shown(spec))

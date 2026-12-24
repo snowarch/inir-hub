@@ -8,7 +8,7 @@ import qs.modules.iris.style
 
 IrisWidgetFace {
     id: root
-    designFace: IrisDesign.skin("widgetAgenda")
+    designFace: root.printFor("widgetAgenda")
 
     readonly property var today: DateTime.clock.date
     readonly property var events: Array.from(root.widget.upcomingEvents ?? [])
@@ -294,7 +294,7 @@ IrisWidgetFace {
                 face: root
                 // Large has room to lose it in: there it waits right under its head, where the first row would be.
                 // Placed by y, never by anchors switched per size (they left faces at the old size, 10-23).
-                y: root.large ? root.dp(24) : Math.round((parent.height - height) / 2)
+                y: restY(parent.height, root.large ? root.dp(24) : Math.round((parent.height - height) / 2))
                 width: parent.width
                 glyph: "event_available"
                 title: Translation.tr("Nothing scheduled")

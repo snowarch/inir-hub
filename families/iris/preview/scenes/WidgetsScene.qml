@@ -26,8 +26,9 @@ PreviewScene {
     readonly property bool on: widgetsRoot.opt("iris.modules.desktopWidgets", true)
     readonly property string design: DesktopWidgetDesign.current
     // A design drawn by the family's own faces (Prism) wears iRiS's plates: its slabs are the same frosted glass.
-    readonly property bool faced: DesktopWidgetDesign.faceDesigns.some(face => face.value === widgetsRoot.design)
-    readonly property bool iris: widgetsRoot.design === "iris" || widgetsRoot.faced
+    readonly property bool album: widgetsRoot.design === "album"
+    readonly property bool faced: !widgetsRoot.album && DesktopWidgetDesign.faceDesigns.some(face => face.value === widgetsRoot.design)
+    readonly property bool iris: widgetsRoot.design === "iris" || widgetsRoot.album || widgetsRoot.faced
     readonly property bool instrument: widgetsRoot.design === "instrument"
     readonly property bool bare: widgetsRoot.instrument || widgetsRoot.design === "readout"
     readonly property string material: String(widgetsRoot.opt("iris.widgets.material", "glass"))
@@ -286,7 +287,9 @@ PreviewScene {
     }
     // A Design that prints the clock and the weather shows its own prints here, on stand-in faces fed by the live clock
     // and forecast (the widgets themselves are not instantiated).
-    readonly property bool printed: widgetsRoot.design === "iris" && IrisDesign.has("widgetClock") && IrisDesign.has("widgetWeather")
+    readonly property string clockPrint: widgetsRoot.album || widgetsRoot.design === "iris" ? IrisDesign.widgetSkin("widgetClock", widgetsRoot.album) : ""
+    readonly property string weatherPrint: widgetsRoot.album || widgetsRoot.design === "iris" ? IrisDesign.widgetSkin("widgetWeather", widgetsRoot.album) : ""
+    readonly property bool printed: widgetsRoot.clockPrint.length > 0 && widgetsRoot.weatherPrint.length > 0
     readonly property var standIn: ({
         small: true, medium: false, large: false,
         dp: v => Math.round(v * widgetsRoot.d), px: v => Math.round(v * widgetsRoot.d * IrisStyle.typeScale),
@@ -300,15 +303,17 @@ PreviewScene {
         ready: true, city: String(Weather.visibleCity ?? "").split(",")[0], condition: Weather.withRain(Weather.data?.description, true),
         glyph: Icons.getWeatherIcon(Weather.data?.wCode, Weather.isNightNow()) ?? "cloud", range: "", hours: [], days: [],
         weekLow: 0, weekHigh: 1, degrees: v => String(v ?? ""),
-        widget: ({ temperatureText: String(Weather.data?.temp ?? "18°") }) })
+        figureWeight: IrisStyle.figureWeight, fontNumbers: IrisStyle.fontNumbers, radius: widgetsRoot.plateRadius, frost: null, wall: null,
+        week: [], figure: String(Weather.data?.temp ?? "18°").replace(/[CF]$/, ""),
+        widget: ({ posing: widgetsRoot.album, regionBrightness: 0.5, temperatureText: String(Weather.data?.temp ?? "18°") }) })
     Loader {
         active: widgetsRoot.on && widgetsRoot.printed
         x: widgetsRoot.plateX
         y: widgetsRoot.plateY
         width: widgetsRoot.wide
         height: widgetsRoot.unit
-        source: IrisDesign.skin("widgetClock")
-        onLoaded: item.face = Qt.binding(() => widgetsRoot.standIn)
+        source: widgetsRoot.clockPrint
+        onLoaded: item.face = Qt.binding(() => Object.assign({}, widgetsRoot.standIn, { small: false, medium: true }))
     }
     Loader {
         active: widgetsRoot.on && widgetsRoot.printed
@@ -316,7 +321,7 @@ PreviewScene {
         y: widgetsRoot.plateY
         width: widgetsRoot.unit
         height: widgetsRoot.unit
-        source: IrisDesign.skin("widgetWeather")
+        source: widgetsRoot.weatherPrint
         onLoaded: item.face = Qt.binding(() => widgetsRoot.standIn)
     }
     OffState { visible: !widgetsRoot.on; text: Translation.tr("Desktop widgets off") }

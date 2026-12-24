@@ -47,8 +47,8 @@ Item {
     readonly property int columns: IrisControlOptions.columns
     readonly property real gap: Math.round(8 * root.d)
     // Album sets its controls a size smaller: the keys are drops of colour, not buttons.
-    readonly property real unit: Math.round((IrisDesign.album ? (IrisControlOptions.labelled ? 62 : 54) : IrisControlOptions.labelled ? 70 : 64) * root.d)
-    readonly property real discMost: Math.round((IrisDesign.album ? 40 : 46) * root.d)
+    readonly property real unit: Math.round((root.leaf ? (IrisControlOptions.labelled ? 62 : 54) : IrisControlOptions.labelled ? 70 : 64) * root.d)
+    readonly property real discMost: Math.round((root.leaf ? 40 : 46) * root.d)
     readonly property real cell: Math.max(1, (root.width - (root.columns - 1) * root.gap) / root.columns)
     // Set by the panel: the tiles are concentric with the body they lie in.
     property real plateRadius: IrisStyle.radiusTile
@@ -56,13 +56,15 @@ Item {
     // A Design that draws the controls itself (AIRISU: boxes on a printed form) gets each one's state; the grid keeps
     // the clicks, the lists, the carrying and the sizes.
     readonly property bool designed: IrisDesign.has("controlTile")
+    // Worn with Album's look: no boxes, smaller marks.
+    readonly property bool leaf: IrisDesign.wears("controls")
     // The solid accent belongs to a disc: a whole tile that is on wears its wash, so two lit tiles never outweigh the
     // rest of the panel. The looks whose lit plate is their own matter (Prism's white, Gel, Synth, Nothing) keep it.
     readonly property bool washed: !root.designed && IrisStyle.wornAt("control") === "apple"
     // On is a state, not a fill: it stays readable however faint Fills makes the resting plates.
     function litWash(tint: color, level: real): color { return ColorUtils.applyAlpha(tint, level) }
     // Where a wide tile's disc stands and its name starts; the platter's lines keep to the same two columns.
-    readonly property real keySide: Math.round(Math.min((IrisDesign.album ? 34 : 38) * root.d, root.unit - 16 * root.d))
+    readonly property real keySide: Math.round(Math.min((root.leaf ? 34 : 38) * root.d, root.unit - 16 * root.d))
     readonly property real keyInset: Math.round((root.unit - root.keySide) / 2)
     readonly property real keyGap: Math.round(10 * root.d)
 
@@ -434,7 +436,7 @@ Item {
         implicitWidth: discButton.size
         implicitHeight: discButton.size
         // Control shape names every switch, the platter's too: tiles and discs never mix.
-        readonly property real shape: IrisControlOptions.roundControls || IrisDesign.album ? IrisStyle.capsule(height) : IrisStyle.formOf(discButton.size)
+        readonly property real shape: IrisControlOptions.roundControls || root.leaf ? IrisStyle.capsule(height) : IrisStyle.formOf(discButton.size)
         buttonRadius: discButton.shape
         buttonRadiusPressed: discButton.shape
         colBackground: discButton.skinned ? "transparent" : discButton.control.lit ? discButton.control.tint : IrisStyle.fill
@@ -645,8 +647,8 @@ Item {
             readonly property bool lines: !platter.inRow && !root.designed && IrisControlOptions.labelled && !IrisControlOptions.roundControls
             readonly property int count: Math.max(1, IrisControlOptions.platterIds.length)
             // Album lays no plate, so its keys stand on the grid's own cells, set left like everything on the page.
-            readonly property bool open: IrisDesign.album && !platter.inRow
-            readonly property real pad: IrisDesign.album ? 0 : Math.round(8 * root.d)
+            readonly property bool open: root.leaf && !platter.inRow
+            readonly property real pad: root.leaf ? 0 : Math.round(8 * root.d)
             // Names follow the panel's own switch: a platter beside unnamed tiles is only its discs.
             readonly property real captionHeight: IrisControlOptions.labelled ? Math.round(14 * root.d) : 0
             readonly property real rowGap: platter.open ? root.gap : Math.round(4 * root.d)
@@ -763,7 +765,7 @@ Item {
     }
 
     readonly property real capsule: root.discMost
-    readonly property real bar: Math.round((IrisDesign.album ? 38 : 44) * root.d)
+    readonly property real bar: Math.round((root.leaf ? 38 : 44) * root.d)
 
     Component {
         id: levelModule
@@ -787,11 +789,11 @@ Item {
             property string moduleId: "levels"
             readonly property var ids: IrisControlOptions.levelIds.filter(id => id !== "microphone" || Audio.source !== null)
             readonly property int count: Math.max(1, group.ids.length)
-            readonly property real space: IrisControlOptions.roundControls && !IrisDesign.album ? Math.round(10 * root.d) : root.gap
+            readonly property real space: IrisControlOptions.roundControls && !root.leaf ? Math.round(10 * root.d) : root.gap
             readonly property bool upright: group.height >= group.width * 0.6
             readonly property bool stacked: !group.upright && group.height >= group.count * Math.round(30 * root.d) + (group.count - 1) * group.space
             // Beside tiles a level is as wide as they are; beside discs it stays a slim capsule.
-            readonly property real along: group.upright ? Math.min(IrisControlOptions.roundControls ? (IrisDesign.album ? root.cell : root.capsule) : root.cell, (group.width - (group.count - 1) * group.space) / group.count)
+            readonly property real along: group.upright ? Math.min(IrisControlOptions.roundControls ? (root.leaf ? root.cell : root.capsule) : root.cell, (group.width - (group.count - 1) * group.space) / group.count)
                 : group.stacked ? Math.min(root.bar, (group.height - (group.count - 1) * group.space) / group.count)
                 : (group.width - (group.count - 1) * group.space) / group.count
             Grid {

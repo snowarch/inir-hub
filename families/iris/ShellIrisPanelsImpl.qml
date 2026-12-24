@@ -106,7 +106,7 @@ Item {
     Binding {
         target: DesktopWidgetDesign
         property: "worn"
-        value: ({ family: "iris", design: IrisDesign.widgets })
+        value: ({ family: "iris", design: IrisDesign.widgets, offered: IrisDesign.album })
         restoreMode: Binding.RestoreNone
     }
 

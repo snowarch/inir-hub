@@ -11,7 +11,7 @@ IrisWidgetFace {
     id: root
     // A Design may print its own vitals (AIRISU's chart recorder).
     readonly property bool barsStyle: String(root.widget.familyOption("face", "trend")) === "bars"
-    designFace: root.barsStyle ? "" : IrisDesign.skin("widgetVitals")
+    designFace: root.barsStyle ? "" : root.printFor("widgetVitals")
 
     readonly property var resources: Array.from(root.widget._resourceModel ?? [])
     readonly property var loads: root.resources.filter(entry => ["cpu", "mem", "gpu"].includes(entry.key))

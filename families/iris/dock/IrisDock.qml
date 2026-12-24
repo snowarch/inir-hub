@@ -54,7 +54,7 @@ Item {
     readonly property bool autoHide: !root.rail && (root.options?.autoHide ?? true)
     readonly property bool reserveSpace: root.rail || (root.options?.reserveSpace ?? true)
     // Album's Dock is a shelf of covers: every app on the plate Home shows it on, one size, close together.
-    readonly property bool covers: IrisDesign.album
+    readonly property bool covers: IrisDesign.wears("dock")
     readonly property bool magnify: !root.rail && (root.options?.magnification ?? true) && IrisStyle.motionEnabled
     readonly property bool badges: root.options?.badges ?? true
     readonly property bool revealOnEmpty: root.options?.revealOnEmpty ?? true
@@ -725,8 +725,8 @@ Item {
                                 }
                                 MaterialSymbol {
                                     anchors.centerIn: parent
-                                    visible: window.spotlightHere || IrisState.homeLaunches
-                                    text: window.spotlightHere ? "close" : "home"
+                                    visible: window.spotlightHere || IrisState.homeLaunches || root.covers
+                                    text: window.spotlightHere ? "close" : IrisState.homeLaunches ? "home" : "apps"
                                     fill: 1
                                     iconSize: Math.round(launcherGlyph.width * (window.spotlightHere || root.covers ? 0.5 : 0.72))
                                     color: homeCover.item ? homeCover.item.ink : launcherArea.containsMouse ? IrisStyle.text : IrisStyle.textStrong

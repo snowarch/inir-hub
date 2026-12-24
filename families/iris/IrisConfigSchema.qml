@@ -35,7 +35,7 @@ JsonObject {
         property int opacity: 100
         property string tint: "wallpaper" // accents: "wallpaper", "system" (iRiS), "spectrum" or "mono"
         property bool legibleAlways: false // Lume backs every widget as if the wallpaper under it were bright and busy
-        property string design: "iris" // "iris" faces, "prism", "material" (each widget's own style), "instrument" or "readout"
+        property string design: "auto" // "auto" (the Design's own), "iris" faces, "album", "prism", "material" (each widget's own style), "instrument" or "readout"
         property string prism: "quiet" // Prism's cut for every widget that keeps "auto": "quiet", "beam", "folder", "pocket", "archive", "smoked" or "board"
         property string prismLight: "white" // Prism's beam: "white", or "spectrum" (it splits into its colours)
         property int prismGrain: 100 // percentage of Prism's factory grain, shared by faces that inherit it
@@ -49,8 +49,23 @@ JsonObject {
     // The Album face (iris.appearance.design: "album"), a whole second look of iRiS made from a picture.
     property JsonObject album: JsonObject {
         property string colour: "wallpaper" // Where its colour comes from: "wallpaper", "song" (the wallpaper while none plays) or "accent"
-        property int strength: 20 // How much of that colour the pages take, 0..100
+        property int strength: 60 // How much of that colour the pages take, 0..100
+        property string picture: "melt" // How the picture sits on a page: "melt" (into it), "whole" (under a veil) or "none"
+        property int melt: 50 // How soon it melts, 0 (low on the page) .. 100 (at once)
+        property int grain: 0 // Film grain on the picture, 0..100
         property bool lyrics: false // Now Playing opens on the song's words
+    }
+    // Which look each surface wears: "auto" (the Design's), "iris" or "album", under any Design (IrisDesign.wears).
+    property JsonObject looks: JsonObject {
+        property string island: "auto"
+        property string dock: "auto"
+        property string controls: "auto"
+        property string cards: "auto"
+        property string home: "auto"
+        property string edit: "auto"
+        property string session: "auto"
+        property string lock: "auto"
+        property string settings: "auto"
     }
     // Home, the page of shelves over the desktop (album/home): their order and the ones put away.
     property JsonObject home: JsonObject {
@@ -102,7 +117,7 @@ JsonObject {
         property string controlPlate: "none" // rows of round controls: "none", "veil", "glass" or "solid" (IrisControlPlate)
         // What the material is drawn as: "solid" (Ricelin's card), "aurora", "angel", "regalia", "flat", "afterglow", "leak" or "streak".
         property string texture: "flat"
-        property int factoryLook: 5 // the factory look a file was moved to (ConfigMigrations.js)
+        property int factoryLook: 6 // the factory look a file was moved to (ConfigMigrations.js)
         // Afterglow: grade "dusk", "cyber", "fog", "acid" or "wallpaper"; the rest 0..100 %; wallpaper grades the desktop too.
         property JsonObject afterglow: JsonObject {
             property string grade: "dusk"

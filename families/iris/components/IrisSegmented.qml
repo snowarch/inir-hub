@@ -13,6 +13,7 @@ import qs.modules.iris.style
 // tile; `glyphOnly` draws square glyph segments sized by the track height.
 Rectangle {
     id: root
+    readonly property bool albumed: IrisDesign.albumAt(root)
 
     property var options: []
     property var current
@@ -29,9 +30,9 @@ Rectangle {
     readonly property bool synth: root.look === "synth" && !root.skinned
     readonly property bool gel: root.look === "gel" && !root.skinned
     // Prism: the chosen part is the white solid with its reverse printed on it, never a raised or outlined thumb.
-    readonly property bool prism: (root.look === "prism" || IrisDesign.album) && !root.skinned
+    readonly property bool prism: (root.look === "prism" || root.albumed) && !root.skinned
     // Album: words on the page, the chosen one in full ink over a line that travels to it; no track and no thumb.
-    readonly property bool words: IrisDesign.album && !root.skinned
+    readonly property bool words: root.albumed && !root.skinned
     readonly property int inset: 2
     readonly property int count: Math.max(1, root.options.length)
     readonly property int selectedIndex: root.options.findIndex(option => option.value === root.current)
@@ -145,7 +146,7 @@ Rectangle {
     function inkFor(index: int): color {
         if (root.words) return ColorUtils.mix(IrisStyle.text, root.hoveredIndex === index ? IrisStyle.text : IrisStyle.subtext, root.chosenness(index))
         return ColorUtils.mix(root.nothing ? IrisStyle.selectionLabel : root.synth ? IrisStyle.synthInkOnCap
-            : root.gel ? IrisStyle.inkOnGel : root.prism ? (IrisTone.live ? IrisTone.ink : IrisStyle.inkOnPrism) : IrisStyle.appleAccent, IrisStyle.subtext, root.chosenness(index))
+            : root.gel ? IrisStyle.inkOnGel : root.prism ? (root.albumed && IrisTone.live ? IrisTone.ink : IrisStyle.inkOnPrism) : IrisStyle.appleAccent, IrisStyle.subtext, root.chosenness(index))
     }
     RectangularShadow {
         visible: thumb.visible && !root.nothing && !root.gel && !root.prism
@@ -163,7 +164,7 @@ Rectangle {
         x: Math.round(root.edgeAt(root.thumbAt))
         width: Math.round(root.edgeAt(root.thumbAt + 1)) - x
         radius: root.thumbRadius
-        color: root.nothing ? IrisStyle.selectionFill : root.prism ? (IrisTone.live ? IrisTone.thumb : IrisStyle.prismSolid) : IrisStyle.raised
+        color: root.nothing ? IrisStyle.selectionFill : root.prism ? (root.albumed && IrisTone.live ? IrisTone.thumb : IrisStyle.prismSolid) : IrisStyle.raised
         Loader {
             active: root.gel
             anchors.fill: parent

@@ -26,7 +26,7 @@ Item {
         shapes: [{ id: "island", x: 0, y: 0, width: pill.width, height: pill.height, radius: pill.radius }]
     }
     // A Design that draws the Island's face shows it here at rest, on a stand-in Island.
-    readonly property string faceUrl: pill.vertical && !IrisDesign.album ? "" : IrisDesign.skin("islandFace")
+    readonly property string faceUrl: pill.vertical && !IrisDesign.wears("island") ? "" : IrisDesign.skin("islandFace")
     Loader {
         id: face
         anchors.fill: parent

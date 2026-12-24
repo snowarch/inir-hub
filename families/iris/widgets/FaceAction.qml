@@ -17,12 +17,14 @@ Rectangle {
     // How wide the key is with its name, so a row can give each key its own word's room.
     readonly property real wordedWidth: keyGlyph.implicitWidth + keyRow.spacing + keyName.implicitWidth + root.face.dp(20)
     readonly property bool namesItself: root.worded && root.name.length > 0 && root.wordedWidth <= root.width + 0.5
+    // Album's keys are their glyph and word; the plate comes with the pointer or the focus.
+    readonly property bool bare: (root.face.album ?? false) && !root.face.designed
     signal activated()
 
     implicitWidth: root.face.dp(32)
     implicitHeight: implicitWidth
     radius: IrisStyle.capsule(height)
-    color: tap.pressed ? root.face.fillActive : hover.hovered || root.activeFocus ? (root.danger ? IrisStyle.tintFill(root.face.danger) : root.face.fillHover) : root.face.fill
+    color: tap.pressed ? root.face.fillActive : hover.hovered || root.activeFocus ? (root.danger ? IrisStyle.tintFill(root.face.danger) : root.face.fillHover) : root.bare ? Qt.alpha(root.face.fill, 0) : root.face.fill
     Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
 
     Row {

@@ -6,7 +6,7 @@ import qs.modules.iris.style
 
 IrisButton {
     id: chip
-    bare: IrisDesign.album && !chip.emphasized && !chip.skinned
+    bare: IrisDesign.albumAt(chip) && !chip.emphasized && !chip.skinned
     quiet: chip.bare
     property string glyph: ""
     property string label: ""

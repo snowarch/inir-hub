@@ -16,7 +16,7 @@ Print {
     readonly property bool whole: sheet.art.length > 0 && sheet.face !== null && !sheet.face.medium && !(sheet.face.large && sheet.face.lyricsReady && !sheet.resting)
     tone: !sheet.resting && sheet.art.length > 0 ? IrisTone.song : IrisTone.now
 
-    backdrop: Item {
+    readonly property Component sleeve: Item {
         AlbumMesh {
             anchors.fill: parent
             visible: sheet.art.length > 0 && !sheet.whole
@@ -43,6 +43,8 @@ Print {
             }
         }
     }
+    // With no cover yet it stands on the desktop's picture like the rest.
+    backdrop: sheet.art.length > 0 ? sheet.sleeve : null
     body: Item {
         id: page
         readonly property var face: sheet.face
@@ -52,26 +54,27 @@ Print {
         readonly property string title: StringUtils.cleanMusicTitle(sheet.resting ? sheet.rest?.title ?? "" : page.media.effectiveTitle || page.face.source)
         readonly property string artist: sheet.resting ? [sheet.rest?.detail ?? "", page.face.small ? "" : sheet.rest?.when ?? ""].filter(part => part.length > 0).join(" · ") : page.media.effectiveArtist ?? ""
 
-        FaceBlank { visible: !page.known; face: page.face; width: parent.width; anchors.verticalCenter: parent.verticalCenter; glyph: "music_note"; glyphFill: true; tint: sheet.spark; title: Translation.tr("Not playing"); detail: page.face.small ? "" : Translation.tr("Play something and it shows here") }
+        Rest { visible: !page.known; leaf: sheet; glyph: "music_note"; title: Translation.tr("Not playing"); detail: page.face.small ? "" : Translation.tr("Play something and it shows here") }
 
         TapHandler { enabled: page.known && (page.face.small || (sheet.rest?.tappable ?? false)); onTapped: sheet.resting && !page.face.hasPlayer ? MprisController.resumeLast() : page.media.togglePlaying() }
 
         Item {
             id: frame
-            visible: page.known && !sheet.whole
+            visible: page.known && !sheet.whole && (page.face.medium || page.verse)
             width: page.face.medium ? page.height : page.face.dp(60)
             height: width
             IrisArtwork { anchors.fill: parent; visible: sheet.art.length > 0; source: frame.visible ? sheet.art : ""; circular: false; radius: page.face.dp(page.face.medium ? 16 : 12); decodeSize: Math.ceil(frame.width * 2) }
             AlbumPlate { anchors.fill: parent; visible: sheet.art.length === 0; share: 0.14 }
         }
+        Mark { visible: page.known && sheet.art.length === 0 && !frame.visible; leaf: sheet; text: "music_note"; size: page.face.large ? 44 : 28 }
         Column {
             id: words
             visible: page.known
-            x: sheet.whole ? 0 : frame.width + page.face.dp(18)
+            x: frame.visible ? frame.width + page.face.dp(18) : 0
             width: page.width - x - (page.face.small && !sheet.resting ? page.face.dp(26) : 0)
             y: page.face.small ? page.height - height : page.verse ? Math.round((frame.height - height) / 2) : page.face.medium ? 0 : foot.y - height - page.face.dp(10)
             FaceText { face: page.face; width: parent.width; text: page.title; size: page.face.small ? 14.5 : page.face.medium ? 17 : 21; weight: Font.Bold; color: sheet.ink; wrapMode: page.face.medium && !page.face.playing ? Text.Wrap : Text.NoWrap; maximumLineCount: page.face.medium ? 2 : 1 }
-            FaceText { face: page.face; width: parent.width; visible: text.length > 0; text: page.artist; size: page.face.small ? 12 : page.face.medium ? 13.5 : 15; weight: Font.DemiBold; color: page.face.small ? sheet.ink2 : sheet.spark }
+            FaceText { face: page.face; width: parent.width; visible: text.length > 0; text: page.artist; size: page.face.small ? 12 : page.face.medium ? 13.5 : 15; weight: Font.DemiBold; color: sheet.ink2 }
         }
         AlbumMusic {
             visible: page.face.small && !sheet.resting && page.known
