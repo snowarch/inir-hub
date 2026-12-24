@@ -14,7 +14,6 @@ import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
 import qs.modules.iris.state
-import qs.modules.iris.album.kit
 
 Variants {
     id: root
@@ -179,7 +178,7 @@ Variants {
                     opacity: 0
                     screen: window.modelData
                     // The window maps at height 0: decoding before it has its size read the picture at 1×1 and 480×1 first.
-                    active: stage.width > 0 && stage.height > 0
+                    active: stage.width > 0 && stage.height > 0 && !IrisDesign.album // Album's scene brings its own picture
                     live: window.presentationShown
                     provideTexture: true
                     decodeSize: Qt.size(Math.max(1, Math.round(stage.width / 4)), Math.max(1, Math.round(stage.height / 4)))
@@ -200,24 +199,13 @@ Variants {
                         blurEnabled: true
                         blur: 1
                         blurMax: 48
-                        saturation: IrisDesign.album ? 0.45 : 0.1 // iris-literal: Album keeps the picture's colour under its veil
+                        saturation: 0.1
                     }
                     Rectangle {
                         anchors.fill: parent
                         visible: backdropImage.ready
                         color: ColorUtils.applyAlpha(IrisStyle.sceneSurface, stage.veilAlpha)
                     }
-                    // Album closes the picture into its own page at both ends, and the words stand in the light between.
-                    Rectangle {
-                        anchors.fill: parent
-                        visible: IrisDesign.album
-                        gradient: Gradient {
-                            GradientStop { position: 0; color: ColorUtils.applyAlpha(IrisStyle.sceneSurface, 0.5) } // iris-literal: a fade's end, not a plate
-                            GradientStop { position: 0.35; color: ColorUtils.applyAlpha(IrisStyle.sceneSurface, 0.1) } // iris-literal: the clearest part of the fade
-                            GradientStop { position: 1; color: ColorUtils.applyAlpha(IrisStyle.sceneSurface, 0.94) } // iris-literal: the fade closes into the page
-                        }
-                    }
-                    Loader { anchors.fill: parent; active: IrisDesign.album; sourceComponent: AlbumGlow { from: "bottom"; strength: IrisTone.light ? 0.4 : 0.6 } }
                 }
                 MouseArea {
                     anchors.fill: parent

@@ -96,6 +96,14 @@ PanelWindow {
             color: IrisStyle.surfaceOpaque
             opacity: Math.max(entrance.warmth, root.shown)
         }
+        // Album opens every page with the picture, melting into it before the words begin.
+        Loader {
+            width: parent.width
+            height: Math.round(380 * root.d)
+            active: IrisDesign.album
+            opacity: root.shown
+            sourceComponent: IrisMelt { art: root.visible ? IrisTone.wallpaper : ""; from: 0; to: 0.94; least: Math.round(6 * root.d); wash: IrisTone.light ? 0.66 : 0.34 } // iris-literal: the page over its picture
+        }
         Loader { anchors.fill: parent; active: IrisDesign.album; opacity: root.shown; sourceComponent: AlbumGlow { strength: IrisTone.light ? 0.4 : 0.62 } }
         MouseArea { anchors.fill: parent; onClicked: root.close() }
 
@@ -126,14 +134,14 @@ PanelWindow {
                 Row {
                     id: body
                     y: Math.round(12 * root.d)
-                    spacing: Math.round(16 * root.d)
+                    spacing: Math.round((IrisDesign.album ? 40 : 16) * root.d)
                     Repeater {
                         model: root.columns
                         Column {
                             id: stack
                             required property int index
                             width: Math.floor((root.wide - (root.columns - 1) * body.spacing) / root.columns)
-                            spacing: body.spacing
+                            spacing: Math.round((IrisDesign.album ? 24 : 16) * root.d)
                             Repeater {
                                 model: ScriptModel { values: root.stacks[stack.index] ?? []; objectProp: "name" }
                                 IrisKeyCard { required property var modelData; width: stack.width; group: modelData }
@@ -178,8 +186,9 @@ PanelWindow {
                     width: Math.min(Math.round(460 * root.d), parent.width * 0.42)
                     height: Math.round(48 * root.d)
                     radius: height / 2
-                    color: IrisStyle.fill
-                    MaterialSymbol { id: glass; x: Math.round(18 * root.d); anchors.verticalCenter: parent.verticalCenter; text: "search"; iconSize: Math.round(22 * root.d); color: IrisStyle.textSecondary }
+                    color: IrisDesign.album ? "transparent" : IrisStyle.fill
+                    Rectangle { visible: IrisDesign.album; y: parent.height - Math.round(4 * root.d); width: parent.width; height: 1; color: field.text.length > 0 ? IrisStyle.text : IrisStyle.textTertiary }
+                    MaterialSymbol { id: glass; x: IrisDesign.album ? 0 : Math.round(18 * root.d); anchors.verticalCenter: parent.verticalCenter; text: "search"; iconSize: Math.round(22 * root.d); color: IrisStyle.textSecondary }
                     TextInput {
                         id: field
                         anchors { left: glass.right; right: parent.right; leftMargin: Math.round(10 * root.d); rightMargin: Math.round(18 * root.d); verticalCenter: parent.verticalCenter }

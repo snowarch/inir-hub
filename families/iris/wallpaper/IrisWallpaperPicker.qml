@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Widgets
 import qs
 import qs.services
 import qs.modules.common
@@ -167,6 +168,26 @@ Item {
         onSettledChanged: if (surface.settled && surface.open) layoutLoader.item?.focusSearch()
 
         MouseArea { anchors.fill: parent }
+
+        // Album: the wallpaper in front opens the page, out of focus, and melts into it.
+        Loader {
+            anchors.fill: parent
+            active: IrisDesign.album && keep.warm
+            sourceComponent: ClippingRectangle {
+                radius: surface.radius
+                color: "transparent"
+                IrisMelt {
+                    width: parent.width
+                    height: parent.height
+                    art: IrisTone.wallpaper
+                    grain: 0.25
+                    from: 0
+                    to: 0.96
+                    least: Math.round(40 * root.d)
+                    wash: IrisTone.light ? 0.76 : 0.4 // iris-literal: the page over its picture
+                }
+            }
+        }
 
         // Laid out once at its own size; the body grows or shrinks around it.
         Loader {

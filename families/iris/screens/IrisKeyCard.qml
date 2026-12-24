@@ -11,7 +11,9 @@ Rectangle {
     id: root
     required property var group
     readonly property real d: IrisStyle.density
-    readonly property real pad: Math.round(20 * root.d)
+    // Album sets it on the page itself: a name, a line under it, and the rows.
+    readonly property bool bare: IrisDesign.album
+    readonly property real pad: root.bare ? 0 : Math.round(20 * root.d)
     readonly property var glyphs: ({
         "System": "settings_power", "iNiR Shell": "dashboard", "ii Shell": "dashboard", "Window Switcher": "swap_horiz",
         "Region Tools": "screenshot_region", "Applications": "apps", "Window Management": "select_window",
@@ -19,14 +21,14 @@ Rectangle {
         "Screenshots": "screenshot_monitor", "Media": "music_note", "Brightness": "brightness_medium",
         "Layout": "view_quilt", "Resize": "aspect_ratio", "Monitors": "monitor", "Other": "more_horiz"
     })
-    height: rows.height + 2 * Math.round(16 * root.d)
+    height: rows.height + (root.bare ? 1 : 2) * Math.round(16 * root.d)
     radius: IrisStyle.radiusPlate
-    color: IrisStyle.fillQuiet
+    color: root.bare ? "transparent" : IrisStyle.fillQuiet
 
     Column {
         id: rows
         x: root.pad
-        y: Math.round(16 * root.d)
+        y: root.bare ? 0 : Math.round(16 * root.d)
         width: root.width - 2 * root.pad
         Item {
             width: parent.width
@@ -37,7 +39,7 @@ Rectangle {
                 text: root.glyphs[root.group.name] ?? "keyboard"
                 fill: 1
                 iconSize: Math.round(20 * root.d)
-                color: IrisStyle.accent
+                color: root.bare ? IrisStyle.text : IrisStyle.accent
             }
             IrisText {
                 anchors.verticalCenter: parent.verticalCenter
@@ -51,6 +53,7 @@ Rectangle {
                 font.weight: IrisStyle.weight(Font.Bold)
                 elide: Text.ElideRight
             }
+            Rectangle { visible: root.bare; y: parent.height - 1; width: parent.width; height: 1; color: IrisStyle.hairline }
         }
         Repeater {
             model: root.group.keys

@@ -633,6 +633,7 @@ Item {
         implicitHeight: chip.skinned ? (chipSkin.item?.implicitHeight ?? 0) : Math.round(40 * root.d)
         Glass {
             anchors.fill: parent
+            visible: !IrisDesign.album // Album says it on the picture itself
             radius: IrisStyle.capsule(height)
         }
         IrisSkin { id: chipSkin; part: "lockChip"; host: chip }
@@ -937,13 +938,24 @@ Item {
                 anchors.horizontalCenter: column.horizontalCenter
                 width: Math.round(Math.max(160, Number(session.entry?.width ?? 248)) * root.d)
                 height: Math.round(44 * root.d)
+                // Album: what is typed stands on a line, red when it was wrong.
+                readonly property bool lined: IrisDesign.album
+                Rectangle {
+                    visible: capsule.lined
+                    y: parent.height - height
+                    width: parent.width
+                    height: Math.max(1, Math.round((passwordInput.text.length > 0 || root.context.showFailure ? 2 : 1) * root.d))
+                    color: root.context.showFailure ? IrisStyle.dangerOnMedia : passwordInput.text.length > 0 ? IrisStyle.onMedia : IrisStyle.onMediaSecondary
+                }
                 Glass {
                     anchors.fill: parent
+                    visible: !capsule.lined
                     radius: IrisStyle.capsule(height)
                     outline: true
                 }
                 Rectangle {
                     anchors.fill: parent
+                    visible: !capsule.lined
                     radius: IrisStyle.capsule(height)
                     color: passwordInput.activeFocus ? IrisStyle.onMediaFill : "transparent"
                     border.width: root.context.showFailure ? Math.max(1, Math.round(1.5 * root.d)) : 0
@@ -973,7 +985,7 @@ Item {
                     width: Math.round(32 * root.d)
                     height: width
                     radius: IrisStyle.capsule(width)
-                    color: root.oskVisible || keyboardArea.containsMouse ? IrisStyle.onMediaFillHover : IrisStyle.onMediaFill
+                    color: root.oskVisible || keyboardArea.containsMouse ? IrisStyle.onMediaFillHover : capsule.lined ? "transparent" : IrisStyle.onMediaFill
                     Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                     MaterialSymbol {
                         anchors.centerIn: parent
