@@ -20,7 +20,6 @@
             "tile": 0.27
         },
         "material": {
-            "glass": "refuse",
             "texture": "flat",
             "edge": "none",
             "edgeWidth": 0,

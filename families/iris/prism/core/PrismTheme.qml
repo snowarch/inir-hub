@@ -48,13 +48,14 @@ Singleton {
     readonly property bool glassWallpaper: root.wantsGlass && !root.windowHost && !IrisStyle.glassCompositor && Appearance.effectsEnabled
     // Settings window › Corners: Auto is Prism's own round.
     readonly property real corner: IrisStyle.surfaceRadius("settings", root.dp(28))
-    readonly property bool glass: !root.tones && (root.glassBlur || root.glassWallpaper)
+    readonly property bool glass: root.glassBlur || root.glassWallpaper
     readonly property bool liquid: root.glassWallpaper && IrisStyle.liquidGlass
     readonly property string fillMaterial: !root.glass ? "solid" : root.liquid || IrisStyle.rinLiquid ? "liquid" : root.glassBlur ? "blur" : "glass"
     // Settings is read, not glanced at (macOS keeps System Settings near opaque): over glass its body never goes
     // thinner than a reading floor, so a bright patch of wallpaper cannot sit under a description. The shell's own
     // tint still rules above it.
-    readonly property real veil: root.glass ? Math.max(IrisStyle.glassTint, root.light ? 0.82 : 0.76) : 1
+    // Album has no sheets between the glass and its words, so its own floor sits a little lower than theirs would.
+    readonly property real veil: root.glass ? Math.max(IrisStyle.glassTint, root.tones ? (root.light ? 0.78 : 0.7) : root.light ? 0.82 : 0.76) : 1
 
     // The three columns, each a step apart as in the reference. Dark, the steps climb from the shell's surface toward
     // its raised one: the side rails a touch lighter than the middle. Light (Ink too), the ground sinks toward the
@@ -64,14 +65,14 @@ Singleton {
     // a white frost. No layer has an outline: its fill alone sets it off (his 11-16: "bordes slop").
     readonly property color canvas: root.tones ? root.tones.ground : root.light ? root.step(root.shellSurface, root.shellHighest, 0.35) : root.shellSurface
     readonly property color rail: root.tones ? root.tones.ground : root.light ? root.step(root.shellSurface, root.shellHighest, 0.75) : root.step(root.shellSurface, root.shellHigh, 0.55)
-    readonly property color railGlass: root.glass ? (IrisStyle.classicFills ? (root.light ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0.086, 0.086, 0.094, 0.5)) : IrisStyle.materialSheet(root.light ? root.canvas : root.step(root.shellSurface, root.shellHigh, 0.55), root.light ? 0.34 : 0.42, root.fillMaterial)) // iris-literal: preserve the original Classic recipe
+    readonly property color railGlass: root.glass && root.tones ? "transparent" : root.glass ? (IrisStyle.classicFills ? (root.light ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0.086, 0.086, 0.094, 0.5)) : IrisStyle.materialSheet(root.light ? root.canvas : root.step(root.shellSurface, root.shellHigh, 0.55), root.light ? 0.34 : 0.42, root.fillMaterial)) // iris-literal: preserve the original Classic recipe
         : ColorUtils.applyAlpha(root.rail, root.light ? 0.78 : 0.7) // iris-literal: the side column without glass, its rail a touch see-through
-    readonly property color raised: root.glass ? (IrisStyle.classicFills ? (root.light ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0.118, 0.118, 0.13, 0.62)) : IrisStyle.materialSheet(root.light ? root.step(root.shellSurface, "white", 0.55) : root.shellHigh, root.light ? 0.62 : 0.44, root.fillMaterial)) // iris-literal: preserve the original Classic recipe
+    readonly property color raised: root.glass && root.tones ? root.tones.key : root.glass ? (IrisStyle.classicFills ? (root.light ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0.118, 0.118, 0.13, 0.62)) : IrisStyle.materialSheet(root.light ? root.step(root.shellSurface, "white", 0.55) : root.shellHigh, root.light ? 0.62 : 0.44, root.fillMaterial)) // iris-literal: preserve the original Classic recipe
         : root.light ? root.card : root.shellHigh
-    readonly property color sunk: root.tones ? root.tones.key : root.glass ? (root.light ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(0, 0, 0, 0.32)) // iris-literal: a track cut into frosted glass
+    readonly property color sunk: root.tones ? (root.glass ? Qt.alpha(root.tones.ink, 0.1) : root.tones.key) : root.glass ? (root.light ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(0, 0, 0, 0.32)) // iris-literal: a track cut into frosted glass
         : root.light ? root.step(root.shellHighest, root.ink, 0.05) : root.step(root.shellSurface, "black", 0.55)
     // A control's track (a switch off, the segments' ground, a level's groove): a step under the card.
-    readonly property color track: root.tones ? root.tones.hover : !root.light ? Qt.rgba(0.47, 0.47, 0.5, root.glass ? 0.36 : 0.32) // iris-literal: a grey fill that reads on black, a card and smoked glass alike
+    readonly property color track: root.tones ? (root.glass ? Qt.alpha(root.tones.ink, 0.16) : root.tones.hover) : !root.light ? Qt.rgba(0.47, 0.47, 0.5, root.glass ? 0.36 : 0.32) // iris-literal: a grey fill that reads on black, a card and smoked glass alike
         : root.glass ? Qt.rgba(0, 0, 0, 0.09) : root.step(root.shellHighest, root.ink, 0.04) // iris-literal: a track under frosted glass
     readonly property color knobOff: root.light || root.tones ? "white" : root.step(root.shellHighest, root.ink, 0.2)
     // What the hand moves on a track: white in every scheme where a palette of its own rules, the solid key elsewhere.
@@ -89,7 +90,7 @@ Singleton {
     // The column where an Album page sets its groups' names, beside their rows.
     readonly property real groupMargin: root.dp(204)
     // A folder on the shelf: under the page's sheet, over the ground (B · Carpeta: the drawer sits lower than the page).
-    readonly property color folder: root.glass ? (IrisStyle.classicFills ? (root.light ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(0.09, 0.09, 0.1, 0.62)) : IrisStyle.materialSheet(root.light ? root.step(root.canvas, root.shellSurface, 0.75) : root.step(root.shellSurface, root.shellHigh, 0.35), root.light ? 0.42 : 0.38, root.fillMaterial)) // iris-literal: preserve the original Classic recipe
+    readonly property color folder: root.glass && root.tones ? "transparent" : root.glass ? (IrisStyle.classicFills ? (root.light ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(0.09, 0.09, 0.1, 0.62)) : IrisStyle.materialSheet(root.light ? root.step(root.canvas, root.shellSurface, 0.75) : root.step(root.shellSurface, root.shellHigh, 0.35), root.light ? 0.42 : 0.38, root.fillMaterial)) // iris-literal: preserve the original Classic recipe
         : root.light ? root.step(root.canvas, root.card, 0.75) : root.step(root.shellSurface, root.shellHigh, 0.35)
     // The bar that rows pass under (the strip): denser glass, so what scrolls beneath it never reads through.
     readonly property color bar: root.glass ? ColorUtils.applyAlpha(root.canvas, Math.min(0.94, root.veil + 0.3)) : root.raised

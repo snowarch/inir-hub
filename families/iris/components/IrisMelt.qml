@@ -25,9 +25,17 @@ Item {
     property real tail: 0
     // The part of a taller picture that is kept: Image.AlignTop, AlignVCenter or AlignBottom.
     property int keep: Image.AlignVCenter
+    // Under glass it melts into the pane it lies on, and not into a colour of its own.
+    property bool open: false
+    // Out of a bar it comes in slowly: the edge the bar is at (0 top, 1 bottom, 2 left, 3 right), where it ends and where all of it is there, 0..1.
+    property int hem: 0
+    property real bar: 0
+    property real lead: 0
+    // The same open side at the right.
+    property real far: 0
     // It fills its page to every edge: the only one that may stay whole (`iris.album.picture`).
     property bool full: false
-    readonly property bool whole: root.full && IrisTone.picture === "whole"
+    readonly property bool whole: root.full && (IrisTone.picture === "whole" || IrisTone.glassy)
     // Pixels read for each one shown.
     property real grain: 0.5
     readonly property bool ready: picture.status === Image.Ready
@@ -98,6 +106,11 @@ Item {
         readonly property real film: IrisTone.film * 0.17 // iris-literal: a fast film's grain at its most
         readonly property real mute: root.mute
         readonly property real side: root.side
+        readonly property real open: root.open ? 1 : 0
+        readonly property real hem: root.hem
+        readonly property real bar: root.bar
+        readonly property real lead: root.lead
+        readonly property real far: root.far
         readonly property real tall: (root.height + root.tail) / Math.max(1, root.height)
         readonly property color ground: root.ground
         fragmentShader: Qt.resolvedUrl("IrisMelt.frag.qsb")

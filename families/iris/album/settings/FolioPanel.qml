@@ -529,13 +529,15 @@ Item {
             color: "transparent"
             topLeftRadius: body.radius
             topRightRadius: body.radius
-            visible: !PrismTheme.glass && opacity > 0
+            visible: opacity > 0
             opacity: PrismState.searching ? 0 : 1 - Math.max(0, Math.min(1, cover.scrolled / (cover.height * 0.6)))
             IrisMelt {
                 width: parent.width
                 height: PrismTheme.dp(420)
                 y: 0
                 art: root.active ? IrisTone.art : ""
+                open: PrismTheme.glass
+                far: PrismTheme.glass ? (root.asideBase + PrismTheme.dp(120)) / Math.max(1, width) * aside.opacity : 0
                 from: 0
                 to: Math.min(0.96, cover.height / height * 0.94)
                 least: PrismTheme.dp(cover.wide ? 2 : 26)
@@ -552,7 +554,7 @@ Item {
                 width: parent.width - x
                 height: parent.height
                 opacity: aside.opacity
-                visible: opacity > 0
+                visible: opacity > 0 && !PrismTheme.glass
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
                     GradientStop { position: 0; color: Qt.alpha(PrismTheme.canvas, 0) }

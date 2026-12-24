@@ -10,6 +10,10 @@ layout(std140, binding = 0) uniform buf {
     float strength;
     float day;
     float aspect;
+    float open; // over glass: how much of it stays, 0 for a page of its own
+    float hem;
+    float bar;
+    float lead;
     vec4 ground;
 };
 layout(binding = 1) uniform sampler2D source;
@@ -50,5 +54,8 @@ void main() {
     c = mix(ground.rgb, mix(night, paper, day), strength);
     float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
     c += grain / 160.0;
-    fragColor = vec4(clamp(c, 0.0, 1.0), 1.0) * qt_Opacity;
+    float alpha = open > 0.0 ? open : 1.0;
+    float away = hem > 2.5 ? 1.0 - qt_TexCoord0.x : hem > 1.5 ? qt_TexCoord0.x : hem > 0.5 ? 1.0 - qt_TexCoord0.y : qt_TexCoord0.y;
+    if (lead > bar) alpha *= smoothstep(bar, lead, away);
+    fragColor = vec4(clamp(c, 0.0, 1.0) * alpha, alpha) * qt_Opacity;
 }

@@ -13,6 +13,11 @@ layout(std140, binding = 0) uniform buf {
     float side;
     float tall;
     float film; // the picture's own grain, gone with it
+    float open;
+    float hem;
+    float bar;
+    float lead;
+    float far;
     vec4 ground;
 };
 layout(binding = 1) uniform sampler2D source;
@@ -32,8 +37,14 @@ void main() {
     float t = smoothstep(from, to, y);
     float seed = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
     c += (seed - 0.5) * film * (0.35 + 0.65 * (1.0 - abs(l * 2.0 - 1.0)));
-    c = mix(c, ground.rgb, max(wash, t));
+    // On glass the page is what lies under it, so the picture gives way by thinning.
+    float gone = max(wash, t);
+    c = mix(c, ground.rgb, gone * (1.0 - open));
     c += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;
     float alpha = side > 0.0 ? smoothstep(0.0, side, qt_TexCoord0.x) : 1.0;
+    if (far > 0.0) alpha *= smoothstep(0.0, far, 1.0 - qt_TexCoord0.x);
+    float away = hem > 2.5 ? 1.0 - qt_TexCoord0.x : hem > 1.5 ? qt_TexCoord0.x : hem > 0.5 ? 1.0 - qt_TexCoord0.y : qt_TexCoord0.y;
+    if (lead > bar) alpha *= smoothstep(bar, lead, away);
+    alpha *= mix(1.0, 1.0 - gone, open);
     fragColor = vec4(clamp(c, 0.0, 1.0) * alpha, alpha) * qt_Opacity;
 }

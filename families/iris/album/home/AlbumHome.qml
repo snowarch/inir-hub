@@ -99,12 +99,21 @@ PanelWindow {
             source: IrisTone.wallpaper
             opacity: Math.max(entrance.warmth, Math.min(1, root.risen * 3))
         }
+        // Under glass the page is the same picture out of focus, seen through a thinner ground.
+        Loader {
+            anchors.fill: parent
+            active: IrisTone.glassy
+            opacity: ground.opacity > 0 ? Math.min(1, root.risen * 2) : 0
+            sourceComponent: IrisMelt { art: root.visible ? IrisTone.wallpaper : ""; full: true; grain: 0.25; mute: 0; least: Math.round(48 * root.d) }
+        }
         Item {
             id: ground
+            readonly property real thick: IrisTone.glassy ? Math.max(IrisStyle.glassTint, IrisTone.light ? 0.62 : 0.5) : 1 // iris-literal: with the picture's own wash, what an ink needs
+            layer.enabled: IrisTone.glassy
             width: root.width
             height: root.height
             y: Math.round((1 - root.risen) * root.height * 0.6)
-            opacity: Math.max(entrance.warmth, Math.min(1, root.risen * 2))
+            opacity: Math.max(entrance.warmth, Math.min(1, root.risen * 2)) * ground.thick
             // Where the picture ends its colour goes on in the page for a while, and then the page is its own.
             readonly property color lit: Qt.tint(IrisTone.ground, Qt.alpha(IrisTone.glow, (IrisTone.light ? 0.22 : 0.3) * (1 - root.turned)))
             // By day the picture is washed in paper from its top: a dark one melting into white leaves a band of dirt.

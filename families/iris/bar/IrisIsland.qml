@@ -3403,7 +3403,7 @@ Item {
                 enabled: root.visualExpanded && details.opacity >= 1
                 NumberAnimation { duration: IrisStyle.morphDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.moveCurve }
             }
-            active: details.active && !IrisStyle.glassy
+            active: details.active && (!IrisStyle.glassy || IrisDesign.wears("island"))
                 && (IrisDesign.wears("island") || (root.effectivePage === "media" || artBackdrop.shown > 0) && artBackdrop.sung)
             opacity: details.opacity * artBackdrop.shown
             // Never drawn here: the field paints it as the page body's material, so the cover follows the silhouette.

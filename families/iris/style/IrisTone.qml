@@ -44,6 +44,9 @@ Singleton {
     readonly property real melt: Math.max(0, Math.min(100, Number(root.options?.melt ?? 50))) / 100
     readonly property real film: Math.max(0, Math.min(100, Number(root.options?.grain ?? 0))) / 100
 
+    // The person's glass (Style › Glass): a page has no ground of its own then, its picture melts into the pane.
+    readonly property bool glassy: root.worn && IrisStyle.glassy
+
     // ── Its light ──
     readonly property string schemeAsked: String(Config.options?.iris?.appearance?.scheme ?? "auto")
     // Worn by some surfaces of another Design, the page is as light or as dark as the shell round it.
@@ -206,12 +209,12 @@ Singleton {
     Behavior on groundNow { enabled: Recolour.armed; ColorAnimation { duration: Recolour.duration; easing.type: Easing.InOutSine } }
     readonly property color deep: root.now.deep
     readonly property color card: root.now.card
-    readonly property color key: root.now.key
+    readonly property color key: root.glassy ? Qt.alpha(root.ink, 0.1) : root.now.key // iris-literal: a step of the ladder, as light on glass
     // A pane that floats in a window (a sidebar): half a card's step off the ground at night, white paper by day.
     readonly property color pane: root.light ? root.card : Qt.tint(root.ground, Qt.alpha(root.card, 0.6)) // iris-literal: the half step
     // The chosen one of a few, side by side on a track of keys: a plate raised off it.
     readonly property color thumb: root.light ? "white" : Qt.tint(root.key, Qt.alpha(root.ink, 0.2)) // iris-literal: a segment's step off its track
-    readonly property color hover: root.now.hover
+    readonly property color hover: root.glassy ? Qt.alpha(root.ink, 0.16) : root.now.hover // iris-literal: a step of the ladder, as light on glass
     // A plate over the page's own light: at night a fixed one reads as a stain on it, so it lets the light through.
     readonly property color veil: root.light ? root.card : Qt.alpha(root.ink, 0.085) // iris-literal: a card's step, as light
     readonly property color veilHover: root.light ? root.key : Qt.alpha(root.ink, 0.13) // iris-literal: a key's step, as light

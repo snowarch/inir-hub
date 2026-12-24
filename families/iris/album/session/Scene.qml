@@ -27,9 +27,21 @@ Item {
         anchors.fill: parent
         art: IrisTone.wallpaper
         full: true
+        least: IrisTone.glassy ? Math.round(48 * root.d) : 0
         from: 0.2
         to: 0.8
         wash: IrisTone.light ? 0.2 : 0.12 // iris-literal: the page over its picture
+    }
+    // Glass keeps the picture to the foot, out of focus: the words stand on a last veil of the ground.
+    Rectangle {
+        width: parent.width
+        height: Math.round(parent.height * 0.7)
+        y: parent.height - height
+        visible: IrisTone.glassy
+        gradient: Gradient {
+            GradientStop { position: 0; color: Qt.alpha(IrisTone.ground, 0) }
+            GradientStop { position: 1; color: Qt.alpha(IrisTone.ground, Math.max(IrisStyle.glassTint, IrisTone.light ? 0.7 : 0.58)) }
+        }
     }
     AlbumGlow { anchors.fill: parent; from: "bottom"; strength: IrisTone.light ? 0.2 : 0.4 }
     MouseArea {

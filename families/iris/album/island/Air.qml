@@ -14,10 +14,21 @@ Item {
     property var island: null
     readonly property bool sung: root.island?.effectivePage === "media" && MediaArtwork.displaySource.length > 0
         && (Config.options?.iris?.player?.artworkBackground ?? true)
-    Rectangle { anchors.fill: parent; color: IrisTone.ground }
+    Rectangle { anchors.fill: parent; visible: !IrisTone.glassy; color: IrisTone.ground }
+    // Glass is one pane through the bar and its page, so what is on the page comes in past the bar and nothing is painted over it.
+    readonly property real bar: root.island?.barAcross ?? -1
+    readonly property bool leads: IrisTone.glassy && root.bar >= 0
+    readonly property bool upright: root.island?.vertical ?? false
+    readonly property int hem: root.upright ? (String(root.island?.edge ?? "left") === "right" ? 3 : 2) : String(root.island?.edge ?? "top") === "bottom" ? 1 : 0
+    function past(px: real, across: real): real { return (root.bar + px * IrisStyle.density) / Math.max(1, across) }
     component Cover: IrisMelt {
         property bool on: false
         width: parent.width
+        open: IrisTone.glassy
+        hem: root.hem
+        // A picture that hangs from the top never reaches a bar at the foot.
+        bar: root.leads && root.hem !== 1 ? root.past(0, root.upright ? width : height) : 0
+        lead: root.leads && root.hem !== 1 ? root.past(44, root.upright ? width : height) : 0
         art: opacity > 0 ? IrisTone.wallpaper : ""
         opacity: on ? 1 : 0
         Behavior on opacity { enabled: root.island?.visualExpanded ?? false; NumberAnimation { duration: IrisStyle.duration(360); easing.type: Easing.InOutQuad } }
@@ -29,7 +40,7 @@ Item {
         height: Math.min(parent.height, root.over + Math.round(230 * IrisStyle.density))
         from: 0.24
         to: 1
-        wash: IrisTone.light ? 0.58 : 0.24 // iris-literal: the page over its picture
+        wash: IrisTone.light ? 0.58 : IrisTone.glassy ? 0.52 : 0.24 // iris-literal: the page over its picture
     }
     Cover {
         on: !root.desk && !root.sung
@@ -37,7 +48,7 @@ Item {
         from: 0
         to: 1
         least: 48 * IrisStyle.density
-        wash: IrisTone.light ? 0.76 : 0.46 // iris-literal: the page over its picture
+        wash: IrisTone.light ? 0.76 : IrisTone.glassy ? 0.66 : 0.46 // iris-literal: the page over its picture
         grain: 0.25
     }
     // Over the pictures: they end in the plain page, and light under them would stop at their edge.
@@ -45,6 +56,10 @@ Item {
     AlbumMesh {
         id: song
         anchors.fill: parent
+        open: IrisTone.glassy
+        hem: root.hem
+        bar: root.leads ? root.past(0, root.upright ? width : height) : 0
+        lead: root.leads ? root.past(128, root.upright ? width : height) : 0
         opacity: root.sung ? 1 : 0
         Behavior on opacity { enabled: root.island?.visualExpanded ?? false; NumberAnimation { duration: IrisStyle.duration(360); easing.type: Easing.InOutQuad } }
         source: MediaArtwork.displaySource
@@ -59,7 +74,7 @@ Item {
         readonly property bool upright: root.island?.vertical ?? false
         readonly property real depth: Math.round(seam.bar + (root.sung ? 128 : 44) * IrisStyle.density)
         function past(share: real): real { return (seam.bar + (seam.depth - seam.bar) * share) / seam.depth }
-        visible: bar >= 0
+        visible: bar >= 0 && !IrisTone.glassy
         width: upright ? seam.depth : parent.width
         height: upright ? parent.height : seam.depth
         x: edge === "right" ? parent.width - width : 0

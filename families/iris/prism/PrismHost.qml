@@ -39,6 +39,8 @@ FocusScope {
             focus: true
             active: root.active
             windowed: root.windowed
+            backdrop: root.backdrop
+            screenAt: root.screenAt
             visible: root.active || !root.windowed && root.opacity > 0
             onCloseRequested: root.closeRequested()
             onMinimizeRequested: root.minimizeRequested()

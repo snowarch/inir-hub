@@ -179,12 +179,13 @@ Item {
                 IrisMelt {
                     width: parent.width
                     height: parent.height
+                    open: IrisTone.glassy
                     art: IrisTone.wallpaper
                     grain: 0.25
                     from: 0
                     to: 0.96
                     least: Math.round(40 * root.d)
-                    wash: IrisTone.light ? 0.76 : 0.4 // iris-literal: the page over its picture
+                    wash: IrisTone.light ? 0.76 : IrisTone.glassy ? 0.7 : 0.4 // iris-literal: the page over its picture
                 }
             }
         }

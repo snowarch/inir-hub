@@ -35,7 +35,7 @@ Item {
             maskThresholdMin: 0.5
             maskSpreadAtMin: 1
         }
-        Rectangle { anchors.fill: parent; color: root.tone.ground }
+        Rectangle { anchors.fill: parent; visible: !PrismTheme.glass; color: root.tone.ground }
         IrisArtwork {
             width: parent.width
             height: Math.round(parent.height * 0.82)
