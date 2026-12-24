@@ -12,8 +12,9 @@ import qs.modules.iris.frame
 // Where the desktop rests while it is arranged: an album's page in the colour of its own wallpaper (IrisTone). The
 // wallpaper goes on past the desktop, out of focus, and melts down into the page (AlbumBackdrop); `inside` melts the
 // desktop's own the same way under its widgets, so there is no card to see, only a picture that becomes a page. An option
-// page lifts the desktop off it (IrisTone.lifts): whole, with its frame, its edge (`over`) and its shadow. `inside` also
-// draws the accent rims on the bodies a carried widget snaps to.
+// page keeps the desktop whole down to its foot (IrisTone.lifts), and still without an edge: the Island and the corner
+// pieces stand a few pixels from where the screen ends, and any frame there ran into them. `inside` also draws the accent
+// rims on the bodies a carried widget snaps to.
 Item {
     id: root
 
@@ -37,16 +38,17 @@ Item {
     readonly property real cardW: root.width * root.card.s
     readonly property real cardH: root.height * root.card.s
     // The frame lies on the card's edge: its outer corner is concentric with the one the frame draws inside.
-    readonly property real cornerSize: Math.round((IrisFrame.framed ? IrisFrame.cardCorner * root.card.s : IrisStyle.radiusPanel) * root.p)
-    readonly property color ground: IrisTone.ground
+    readonly property real cornerSize: IrisFrame.framed ? Math.round(IrisFrame.cardCorner * root.card.s * root.p) : 0
+    readonly property color ground: IrisTone.groundNow
     readonly property real lift: IrisTone.liftOf(root.output)
-    readonly property real melted: root.p * (1 - root.lift)
+    // The page is whole from the first steps of the way in to the last of the way out: past the desktop there is only it.
+    readonly property real present: Math.min(1, root.p * 8)
 
     // The ground is there from the first frame; the picture over it arrives when it is decoded.
     Rectangle {
         anchors.fill: parent
         visible: root.side === "under" && root.p > 0.001
-        color: ColorUtils.applyAlpha(root.ground, root.p)
+        color: ColorUtils.applyAlpha(root.ground, root.present)
     }
 
     Loader {
@@ -56,7 +58,7 @@ Item {
         asynchronous: true
         sourceComponent: Item {
             anchors.fill: parent
-            opacity: Math.min(1, root.p * 1.6)
+            opacity: root.present
 
             AlbumBackdrop {
                 anchors.fill: parent
@@ -64,19 +66,8 @@ Item {
                 still: root.still
                 card: Qt.rect(root.cardX, root.cardY, root.cardW, root.cardH)
                 corner: root.cornerSize
+                amount: root.p
                 lift: root.lift
-            }
-            IrisBodyShadow {
-                visible: root.lift > 0.01
-                opacity: root.lift
-                x: root.cardX
-                y: root.cardY + 16 * root.d * root.p
-                width: root.cardW
-                height: root.cardH
-                radius: root.cornerSize
-                blur: 60 * root.d
-                spread: -8 * root.d
-                color: ColorUtils.applyAlpha(IrisTone.shadow, Math.min(0.9, IrisTone.shadow.a * 1.8) * root.p) // iris-literal: the cover's own lift
             }
         }
     }
@@ -96,28 +87,16 @@ Item {
         }
     }
 
-    Rectangle {
-        visible: root.side === "over" && root.p > 0.005
-        x: root.cardX
-        y: root.cardY
-        width: root.cardW
-        height: root.cardH
-        radius: root.cornerSize
-        color: "transparent"
-        border.width: 1
-        border.color: IrisTone.line
-        opacity: root.p * root.lift
-    }
-
     Loader {
         anchors.fill: parent
-        active: root.side === "inside" && root.melted > 0.001
+        active: root.side === "inside" && root.p > 0.001 && root.lift < 0.999
         sourceComponent: AlbumBackdrop {
             anchors.fill: parent
             inside: true
             picture: root.picture
             still: root.still
-            amount: root.melted
+            amount: root.p
+            lift: root.lift
             scaleNow: root.card.s
         }
     }
