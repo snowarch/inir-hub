@@ -181,7 +181,7 @@ Singleton {
     // What Album draws its own way: parts the base loads by name (plugin.json `parts`) and parts iRiS asks a Design for.
     readonly property var albumParts: ({ editStage: "album/edit/AlbumStage.qml", widgetOutfit: "album/edit/AlbumOutfit.qml" })
     readonly property var albumSkins: ({ islandFace: "island/Face.qml", islandNav: "island/Nav.qml", islandDesktop: "island/Desktop.qml", islandMedia: "island/Media.qml", islandActivity: "island/Activity.qml", islandArtBackdrop: "island/Air.qml",
-        controlTile: "control/Tile.qml", controlPlate: "control/Plate.qml", controlMedia: "control/Song.qml", meter: "control/Meter.qml",
+        controlTile: "control/Tile.qml", controlPlate: "control/Plate.qml", controlMedia: "control/Song.qml", mediaCard: "cards/Song.qml", meter: "control/Meter.qml",
         lockAir: "lock/Air.qml", lockMedia: "lock/Player.qml",
         cardWeather: "cards/Weather.qml", cardVitals: "cards/Vitals.qml",
         widgetStock: "widgets/Stock.qml", widgetClock: "widgets/Clock.qml", widgetDate: "widgets/Today.qml", widgetDay: "widgets/Day.qml",

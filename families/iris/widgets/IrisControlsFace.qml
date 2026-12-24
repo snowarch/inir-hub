@@ -37,7 +37,7 @@ IrisWidgetFace {
         property string glyph: ""
         property string label: ""
         property bool on: false
-        property color tint: root.accent
+        property color tint: root.lit
         property bool available: true
         property string status: toggle.on ? Translation.tr("On") : Translation.tr("Off")
         signal toggled()
@@ -153,7 +153,7 @@ IrisWidgetFace {
                 on: Network.ethernet || Network.wifiEnabled
                 status: Network.ethernet ? Translation.tr("Connected") : Network.wifiEnabled
                     ? (Network.networkName || Translation.tr("Not connected")) : Translation.tr("Off")
-                tint: root.accent
+                tint: root.lit
                 onToggled: Network.toggleWifi()
             }
             Toggle {
@@ -163,7 +163,7 @@ IrisWidgetFace {
                 status: !BluetoothStatus.enabled ? Translation.tr("Off") : (BluetoothStatus.activeDeviceSummary() || Translation.tr("On"))
                 on: BluetoothStatus.enabled
                 available: BluetoothStatus.available
-                tint: root.accent
+                tint: root.lit
                 onToggled: { if (Bluetooth.defaultAdapter) Bluetooth.defaultAdapter.enabled = !Bluetooth.defaultAdapter.enabled }
             }
             Toggle {
@@ -171,7 +171,7 @@ IrisWidgetFace {
                 glyph: Notifications.manualDndActive ? "do_not_disturb_on" : "do_not_disturb_off"
                 label: Translation.tr("Focus")
                 on: Notifications.manualDndActive
-                tint: root.accent
+                tint: root.lit
                 onToggled: Notifications.toggleSilent()
             }
             Toggle {
@@ -179,7 +179,7 @@ IrisWidgetFace {
                 glyph: "nightlight"
                 label: Translation.tr("Night light")
                 on: Hyprsunset.active
-                tint: root.accent
+                tint: root.lit
                 onToggled: Hyprsunset.toggle()
             }
             Toggle {
@@ -187,7 +187,7 @@ IrisWidgetFace {
                 glyph: "coffee"
                 label: Translation.tr("Keep awake")
                 on: Idle.inhibit
-                tint: root.accent
+                tint: root.lit
                 onToggled: Idle.toggleInhibit()
             }
             Toggle {
@@ -195,7 +195,7 @@ IrisWidgetFace {
                 glyph: "sports_esports"
                 label: Translation.tr("Game mode")
                 on: GameMode.active
-                tint: root.accent
+                tint: root.lit
                 onToggled: GameMode.toggle()
             }
             Toggle {
@@ -204,7 +204,7 @@ IrisWidgetFace {
                 label: Translation.tr("Microphone")
                 on: Audio.source !== null && !Audio.micMuted
                 available: Audio.source !== null
-                tint: root.accent
+                tint: root.lit
                 onToggled: Audio.toggleMicMute()
             }
             Toggle {
@@ -212,7 +212,7 @@ IrisWidgetFace {
                 glyph: Appearance.m3colors.darkmode ? "dark_mode" : "light_mode"
                 label: Translation.tr("Dark mode")
                 on: Appearance.m3colors.darkmode
-                tint: root.accent
+                tint: root.lit
                 onToggled: Appearance.toggleDarkMode()
             }
         }
@@ -225,8 +225,8 @@ IrisWidgetFace {
             icon: muted ? "volume_off" : (Audio.value ?? 0) < 0.34 ? "volume_mute" : (Audio.value ?? 0) < 0.67 ? "volume_down" : "volume_up"
             value: Math.min(1, Audio.value ?? 0)
             // the level wears the widget's accent, as the discs that are on do; Nothing keeps its ink
-            fillColor: root.nothing ? root.ink : root.accent
-            inkOnFill: root.nothing ? root.knockout : root.onFill(root.accent)
+            fillColor: root.nothing ? root.ink : root.lit
+            inkOnFill: root.nothing ? root.knockout : root.onFill(root.lit)
             Accessible.name: Translation.tr("Volume")
             onMoved: next => Audio.setSinkVolume(next)
             onIconClicked: Audio.toggleMute()
@@ -237,8 +237,8 @@ IrisWidgetFace {
             Layout.preferredHeight: root.dp(34)
             icon: "light_mode"
             value: root.monitor?.brightness ?? 0
-            fillColor: root.nothing ? root.ink : root.accent
-            inkOnFill: root.nothing ? root.knockout : root.onFill(root.accent)
+            fillColor: root.nothing ? root.ink : root.lit
+            inkOnFill: root.nothing ? root.knockout : root.onFill(root.lit)
             Accessible.name: Translation.tr("Brightness")
             onMoved: next => root.monitor?.setBrightness(next)
         }

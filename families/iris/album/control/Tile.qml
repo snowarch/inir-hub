@@ -18,7 +18,7 @@ Item {
     readonly property bool ready: root.control.ready ?? true
     readonly property bool hovered: root.ready && (root.host?.buttonHovered ?? root.host?.hovered ?? false)
     readonly property bool down: root.ready && (root.host?.down ?? false)
-    readonly property color tint: root.control.tint ?? IrisTone.voice
+    readonly property color tint: root.control.tint ?? IrisTone.solid
     readonly property real d: IrisStyle.density
     readonly property real corner: root.host?.buttonRadius ?? root.host?.radius ?? IrisStyle.iconRadius(root.width)
     readonly property bool named: !root.wide && !root.disc && !(root.data_.bare ?? false) && (root.data_.named ?? false)

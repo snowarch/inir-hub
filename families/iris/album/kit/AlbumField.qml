@@ -18,14 +18,14 @@ ClippingRectangle {
     // What is drawn on it (a chart's line, a bar): the page's colour, or the print's own on a hue.
     readonly property color mark: root.tinted ? root.ink : IrisTone.spark
     color: root.low
-    // On the page's own card the mark is drawn in light, as on the widgets; on a hue it is a print in the plate's stock.
+    // On the page's own card the mark is drawn in its ink, as on the widgets; on a hue it is a print in the plate's stock.
     Loader {
         active: root.glyph.length > 0 && !root.tinted
         width: Math.round(root.height * 1.12)
         height: width
         x: root.width - Math.round(width * 1.12)
         y: Math.round(root.height * 0.12)
-        sourceComponent: IrisLight { glyph: root.glyph; paper: IrisTone.light; tint: IrisTone.spark; warmth: IrisTone.spark2; interactive: false; reach: 1 }
+        sourceComponent: IrisLight { glyph: root.glyph; reach: 1; leaves: true; way: 30 }
     }
     MaterialSymbol {
         visible: root.glyph.length > 0 && root.tinted

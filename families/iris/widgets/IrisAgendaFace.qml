@@ -16,7 +16,7 @@ IrisWidgetFace {
     readonly property var shown: root.events.slice(0, root.capacity)
 
     // Today as the month calendar marks it: the accent's solid fill under its own ink.
-    readonly property color todayFill: root.nothing ? root.signal : root.accent
+    readonly property color todayFill: root.nothing ? root.signal : root.lit
     readonly property color todayInk: root.onFill(root.todayFill)
     readonly property var next: root.shown[0] ?? null
     readonly property var nextTime: root.next && !root.next.allDay ? IrisFaceData.timeParts(IrisFaceData.clockText(IrisFaceData.eventDate(root.next))) : null

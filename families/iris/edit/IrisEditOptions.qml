@@ -132,7 +132,7 @@ Item {
                         radius: IrisStyle.radiusTile
                         color: block.open ? IrisStyle.fillQuiet : block.hovered ? IrisStyle.fillHover : "transparent"
                         border.width: headArea.activeFocus ? 1 : 0
-                        border.color: IrisStyle.accent
+                        border.color: IrisStyle.caret
                         Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
 
                         ColumnLayout {
@@ -167,14 +167,14 @@ Item {
                                         Layout.preferredHeight: Layout.preferredWidth
                                         glyph: block.modelData.name === "Every widget" ? "widgets"
                                             : IrisOptions.groupGlyphs[block.modelData.name] ?? "tune"
-                                        tint: IrisStyle.accent
+                                        tint: IrisStyle.caret
                                         plain: true
-                                        ink: block.open ? IrisStyle.accent : IrisStyle.textSecondary
+                                        ink: block.open ? IrisStyle.caret : IrisStyle.textSecondary
                                     }
                                     IrisText {
                                         Layout.fillWidth: true
                                         text: block.modelData.name.length > 0 ? Translation.tr(block.modelData.name) : Translation.tr("General")
-                                        color: block.open || block.hovered ? IrisStyle.accent : IrisStyle.text
+                                        color: block.open || block.hovered ? IrisStyle.caret : IrisStyle.text
                                         font.pixelSize: IrisStyle.typeBody
                                         font.weight: IrisStyle.weight(Font.DemiBold)
                                         elide: Text.ElideRight
@@ -183,7 +183,7 @@ Item {
                                         visible: !root.searching
                                         text: "expand_more"
                                         iconSize: Math.round(18 * root.d)
-                                        color: block.open ? IrisStyle.accent : IrisStyle.textSecondary
+                                        color: block.open ? IrisStyle.caret : IrisStyle.textSecondary
                                         rotation: block.open ? 180 : 0
                                         Behavior on rotation { NumberAnimation { duration: IrisStyle.duration(200); easing.type: IrisStyle.feedbackEasing } }
                                     }

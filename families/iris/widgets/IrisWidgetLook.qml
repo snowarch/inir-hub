@@ -46,13 +46,13 @@ WidgetLook {
     tagInk: IrisStyle.text
     tagSize: IrisStyle.typeFootnote
     guideRadius: Math.round(Math.max(0, Math.min(40, look.options.radius ?? 22)) * IrisStyle.density)
-    guideFill: IrisStyle.tintFill(IrisStyle.accent)
+    guideFill: IrisStyle.wash
     function rowFill(hovered: bool): color { return hovered ? IrisStyle.fillHover : IrisStyle.fillQuiet }
     function markRadius(size: real): real { return IrisStyle.iconRadius(size) }
     function chipInk(selected: bool): color { return selected ? IrisStyle.text : IrisStyle.textSecondary }
     function chipGlyphInk(selected: bool): color { return selected ? IrisStyle.accent : look.chipInk(selected) }
     function chipFill(selected: bool, hovered: bool): color {
-        return selected ? IrisStyle.tintFill(IrisStyle.accent) : hovered ? IrisStyle.fillHover : IrisStyle.fill
+        return selected ? IrisStyle.wash : hovered ? IrisStyle.fillHover : IrisStyle.fill
     }
 
     // Widgets keep the black Island material but can borrow the wallpaper: its generated hues are lifted into a range

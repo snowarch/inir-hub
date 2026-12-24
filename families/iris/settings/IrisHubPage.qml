@@ -227,7 +227,7 @@ Flickable {
                     color: IrisStyle.muted
                 }
                 TextInput {
-                    cursorDelegate: TextCursor { accent: IrisStyle.accent }
+                    cursorDelegate: TextCursor { accent: IrisStyle.caret }
                     id: searchField
                     anchors.left: searchGlyph.right
                     anchors.leftMargin: Math.round(6 * root.d)
@@ -476,7 +476,7 @@ Flickable {
                     radius: IrisStyle.radiusRow
                     color: sourceInput.activeFocus ? IrisStyle.fill : IrisStyle.fillQuiet
                     TextInput {
-                        cursorDelegate: TextCursor { accent: IrisStyle.accent }
+                        cursorDelegate: TextCursor { accent: IrisStyle.caret }
                         id: sourceInput
                         anchors.left: parent.left
                         anchors.right: addSource.left
@@ -1451,7 +1451,7 @@ Flickable {
                     }
                     TextInput {
                         id: search
-                        cursorDelegate: TextCursor { accent: IrisStyle.accent }
+                        cursorDelegate: TextCursor { accent: IrisStyle.caret }
                         anchors.left: searchMark.right
                         anchors.leftMargin: Math.round(6 * root.d)
                         anchors.right: parent.right

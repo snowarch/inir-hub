@@ -51,7 +51,7 @@ JsonObject {
         property string colour: "wallpaper" // Where its colour comes from: "wallpaper", "song" (the wallpaper while none plays) or "accent"
         property int strength: 20 // How much of that colour the pages take, 0..100
         property bool lyrics: false // Now Playing opens on the song's words
-        property bool glow: true // What a widget draws in light shines on the black round it
+        property bool glow: false // What a widget draws in light shines on the black round it
     }
     // Home, the page of shelves over the desktop (album/home): their order and the ones put away.
     property JsonObject home: JsonObject {

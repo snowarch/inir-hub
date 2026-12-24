@@ -236,7 +236,7 @@ ColumnLayout {
             width: Math.round(44 * root.d)
             height: width
             radius: IrisStyle.iconRadius(width)
-            color: piece.lit ? IrisStyle.tintFill(IrisStyle.accent) : piece.containsMouse ? IrisStyle.fillHover : IrisStyle.fill
+            color: piece.lit ? IrisStyle.wash : piece.containsMouse ? IrisStyle.fillHover : IrisStyle.fill
             Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
             Image {
                 id: icon

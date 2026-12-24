@@ -71,7 +71,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 implicitHeight: Math.round(40 * root.d)
                 radius: root.rowRadius
-                color: page.shown ? IrisStyle.tintFill(IrisStyle.accent)
+                color: page.shown ? IrisStyle.wash
                     : pageHover.hovered ? IrisStyle.fillHover : IrisStyle.fillQuiet
                 Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
 

@@ -331,6 +331,7 @@ Singleton {
         // swapped as IrisStyle swaps them: each takes the other's colour, solved again for its role
         const swapped = Boolean(v["iris.appearance.swapAccents"] ?? false) && String(v["iris.appearance.highlight"] ?? "orange") !== "accent"
         return {
+            design: String(v["iris.appearance.design"] ?? "iris"),
             surface: IrisStyle.materialSwatch(String(IrisDesign.surfaceChoice && v["iris.appearance.design"] === IrisDesign.current
                 ? v["iris.appearance.theme.designSurface"] : v["iris.appearance.theme.surface"])),
             accent: swapped ? IrisStyle.vivid(IrisStyle.readableAccent(highlight), false) : accent,

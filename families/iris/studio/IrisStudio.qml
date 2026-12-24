@@ -219,7 +219,7 @@ PanelWindow {
                         color: searchField.text.length > 0 ? IrisStyle.accent : IrisStyle.muted
                     }
                     TextInput {
-                        cursorDelegate: TextCursor { accent: IrisStyle.accent }
+                        cursorDelegate: TextCursor { accent: IrisStyle.caret }
                         id: searchField
                         Layout.fillWidth: true
                         verticalAlignment: TextInput.AlignVCenter
@@ -339,7 +339,7 @@ PanelWindow {
                             buttonRadius: IrisStyle.capsule(height)
                             // The way back in the accent, as each changed row's dot: seen at once.
                             foreground: skinned ? IrisStyle.text : IrisStyle.accent
-                            colBackgroundHover: skinned ? "transparent" : IrisStyle.tintFillHover(IrisStyle.accent)
+                            colBackgroundHover: skinned ? "transparent" : IrisStyle.washHover
                             text: Translation.tr("Reset %1").arg(changed)
                             Accessible.name: Translation.tr("Reset what changed here")
                             onClicked: root.resetArea()

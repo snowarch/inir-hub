@@ -6,7 +6,7 @@ import qs.modules.iris.style
 import qs.modules.iris.components
 
 // The gallery's one large card: the widget the hand is on. What it is at its head, the sizes it comes in at its foot, and
-// between them the widget itself where this desktop has a picture of it, else its glyph in light, off the card's corner.
+// between them the widget itself where this desktop has a picture of it, else its glyph in ink, clear of both.
 // One gives way to the next in place. It can be pulled onto the desktop from here as from its row.
 AlbumPull {
     id: root
@@ -60,12 +60,8 @@ AlbumPull {
                 visible: !face.pictured
                 anchors.fill: parent
                 glyph: face.said?.glyph ?? ""
-                centre: Qt.point(0.72, 0.62)
-                reach: 1.12
-                interactive: false
-                awake: root.containsMouse
-                tint: IrisTone.spark
-                warmth: IrisTone.spark2
+                centre: Qt.point(0.7, 0.47)
+                reach: 0.8
             }
             IrisImage {
                 visible: face.pictured

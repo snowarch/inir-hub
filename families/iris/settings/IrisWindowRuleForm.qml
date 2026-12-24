@@ -210,7 +210,7 @@ ColumnLayout {
                 width: label.implicitWidth + Math.round(24 * root.d)
                 height: Math.round(30 * root.d)
                 radius: height / 2
-                color: chip.chosen ? IrisStyle.tintFill(IrisStyle.accent) : tap.containsMouse ? IrisStyle.fillHover : IrisStyle.fill
+                color: chip.chosen ? IrisStyle.wash : tap.containsMouse ? IrisStyle.fillHover : IrisStyle.fill
                 Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
                 IrisText {
                     id: label

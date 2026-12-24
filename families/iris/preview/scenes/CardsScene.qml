@@ -73,7 +73,7 @@ PreviewScene {
                         required property int index
                         width: devLabel.implicitWidth + Math.round(20 * cardRoot.d); height: Math.round(26 * cardRoot.d)
                         radius: IrisStyle.capsule(height)
-                        color: index === 0 ? IrisStyle.tintFill(IrisStyle.accent) : IrisStyle.fillQuiet
+                        color: index === 0 ? IrisStyle.wash : IrisStyle.fillQuiet
                         IrisText { id: devLabel; anchors.centerIn: parent; text: parent.modelData; color: parent.index === 0 ? IrisStyle.accent : IrisStyle.subtext; font.pixelSize: Math.round((IrisStyle.typeMeta) / Math.max(1, IrisStyle.typeScale))}
                     }
                 }

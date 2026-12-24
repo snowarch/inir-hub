@@ -97,7 +97,7 @@ Column {
             width: (ghost.rect?.width ?? 0) * root.unit
             height: (ghost.rect?.height ?? 0) * root.unit
             radius: Math.round(5 * root.d) // iris-literal: a drawn monitor's bezel, not a shell surface
-            color: IrisStyle.tintFillHover(IrisStyle.accent)
+            color: IrisStyle.washHover
         }
 
         Repeater {
@@ -271,7 +271,7 @@ Column {
                     width: label.implicitWidth + Math.round(20 * root.d)
                     height: Math.round(28 * root.d)
                     radius: height / 2
-                    color: chip.chosen ? IrisStyle.tintFillHover(IrisStyle.accent) : IrisStyle.fill
+                    color: chip.chosen ? IrisStyle.washHover : IrisStyle.fill
                     opacity: chip.chosen || tap.containsMouse ? 1 : 0.8
                     IrisText {
                         id: label

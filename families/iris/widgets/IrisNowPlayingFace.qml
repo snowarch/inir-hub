@@ -108,8 +108,8 @@ IrisWidgetFace {
             implicitWidth: Math.round(transport.disc * 1.2)
             glyph: root.playing ? "pause" : "play_arrow"
             name: root.playing ? Translation.tr("Pause") : Translation.tr("Play")
-            tint: root.playing ? root.onFill(root.accent) : transport.overMedia ? IrisStyle.onMedia : root.ink
-            color: root.playing ? root.accent : transport.overMedia ? IrisStyle.onMediaFill : root.fill
+            tint: root.playing ? root.onFill(root.lit) : transport.overMedia ? IrisStyle.onMedia : root.ink
+            color: root.playing ? root.lit : transport.overMedia ? IrisStyle.onMediaFill : root.fill
             onActivated: media.togglePlaying()
         }
         FaceAction {

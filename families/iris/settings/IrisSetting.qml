@@ -45,9 +45,9 @@ Item {
     function pickFill(selected: bool, hovered: bool): color {
         if (selected && root.platePick)
             return ColorUtils.mix(IrisStyle.text, IrisStyle.surfaceOpaque, 0.12) // iris-literal: one step of ink
-        return selected ? IrisStyle.tintFill(IrisStyle.accent) : hovered ? IrisStyle.fillHover : IrisStyle.fillQuiet
+        return selected ? IrisStyle.wash : hovered ? IrisStyle.fillHover : IrisStyle.fillQuiet
     }
-    function pickInk(selected: bool): color { return !selected || root.platePick ? IrisStyle.text : IrisStyle.accent }
+    function pickInk(selected: bool): color { return !selected || root.platePick ? IrisStyle.text : IrisStyle.caret }
     function pickDetail(selected: bool): color { return IrisStyle.muted }
     // The seal's rule round a picked card under a plate-selecting Design.
     function pickRule(selected: bool): color { return selected && root.platePick ? IrisStyle.accentFill : "transparent" }
@@ -185,7 +185,7 @@ Item {
                 anchors.margins: Math.round(4 * root.d)
                 // Concentric with the group's card; cut like it under a chamfer (the plate above).
                 radius: IrisStyle.concentric(IrisStyle.radiusTile, glow.anchors.margins, IrisStyle.radiusRow)
-                color: IrisStyle.tintFillHover(IrisStyle.accent)
+                color: IrisStyle.washHover
                 opacity: 0
                 SequentialAnimation {
                     running: true
@@ -253,13 +253,13 @@ Item {
                                     width: resetArea.containsMouse ? resetMark.width : Math.round(7 * root.d)
                                     height: width
                                     radius: IrisStyle.capsule(width)
-                                    color: resetArea.containsMouse ? IrisStyle.tintFill(IrisStyle.accent) : IrisStyle.accent
+                                    color: resetArea.containsMouse ? IrisStyle.wash : IrisStyle.caret
                                     Behavior on width { NumberAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
                                     MaterialSymbol {
                                         anchors.centerIn: parent
                                         text: "undo"
                                         iconSize: Math.round(12 * root.d)
-                                        color: IrisStyle.accent
+                                        color: IrisStyle.caret
                                         opacity: resetArea.containsMouse ? 1 : 0
                                     }
                                 }
@@ -314,12 +314,12 @@ Item {
                             Layout.alignment: Qt.AlignTop
                             text: root.locked ? "link" : "info"
                             iconSize: Math.round(14 * root.d)
-                            color: IrisStyle.accent
+                            color: IrisStyle.caret
                         }
                         IrisText {
                             Layout.fillWidth: true
                             text: root.noteText
-                            color: IrisStyle.accent
+                            color: IrisStyle.caret
                             font.pixelSize: IrisStyle.typeMeta
                             wrapMode: Text.WordWrap
                         }
@@ -494,7 +494,7 @@ Item {
                             radius: IrisStyle.radiusChip
                             color: figure.editing ? IrisStyle.fill : figureHover.hovered ? IrisStyle.quietHover : "transparent"
                             border.width: figure.editing ? 1 : 0
-                            border.color: IrisStyle.tintBorder(IrisStyle.accent)
+                            border.color: IrisStyle.tintBorder(IrisStyle.caret)
                             Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
                         }
                         IrisText {
@@ -512,7 +512,7 @@ Item {
                             font.weight: IrisStyle.figureWeight
                         }
                         TextInput {
-                            cursorDelegate: TextCursor { accent: IrisStyle.accent }
+                            cursorDelegate: TextCursor { accent: IrisStyle.caret }
                             id: figureInput
                             anchors.fill: parent
                             visible: figure.editing
@@ -719,7 +719,7 @@ Item {
                 text: Translation.tr(IrisOptions.rangeText(root.spec, root.shownValue)) } : null
             Accessible.name: Translation.tr(root.spec.label)
             stepSize: (root.spec.step ?? 1) / Math.max(1, root.spec.max - root.spec.min)
-            fillColor: IrisStyle.accent
+            fillColor: IrisStyle.caret
             trackColor: IrisStyle.fill
             value: root.spec.kind === "range" ? (Number(root.shownValue) - root.spec.min) / (root.spec.max - root.spec.min) : 0
             onMoved: next => {
@@ -1018,7 +1018,7 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: "check"
                                     iconSize: Math.round(16 * root.d)
-                                    color: IrisStyle.accent
+                                    color: IrisStyle.caret
                                     opacity: tile.selected ? 1 : 0
                                     scale: tile.selected ? 1 : 0.6
                                     Behavior on opacity { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
@@ -1124,9 +1124,9 @@ Item {
                         anchors.fill: parent
                         radius: IrisStyle.radiusTile
                         lit: faceCard.selected
-                        color: faceTap.pressed ? IrisStyle.fillActive : faceCard.selected && faceHover.hovered ? IrisStyle.tintFillHover(IrisStyle.accent) : root.pickFill(faceCard.selected, faceHover.hovered)
+                        color: faceTap.pressed ? IrisStyle.fillActive : faceCard.selected && faceHover.hovered ? IrisStyle.washHover : root.pickFill(faceCard.selected, faceHover.hovered)
                         border.width: faceCard.activeFocus ? Math.max(1, Math.round(root.d)) : 0
-                        border.color: IrisStyle.accent
+                        border.color: IrisStyle.caret
                         Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }
                     }
                     ClippingRectangle {
@@ -1177,7 +1177,7 @@ Item {
                                 height: parent.height
                                 radius: IrisStyle.capsule(height)
                                 lit: faceCard.selected
-                                color: faceCard.selected ? IrisStyle.tintFillHover(IrisStyle.accent) : "transparent"
+                                color: faceCard.selected ? IrisStyle.washHover : "transparent"
                                 Behavior on color { ColorAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
                             }
                             IrisText {
@@ -1209,7 +1209,7 @@ Item {
                         visible: faceCard.selected
                         text: "check_circle"
                         iconSize: Math.round(16 * root.d)
-                        color: IrisStyle.accent
+                        color: IrisStyle.caret
                     }
                     HoverHandler { id: faceHover; cursorShape: Qt.PointingHandCursor }
                     TapHandler { id: faceTap; onTapped: root.commit(faceCard.modelData.value) }
@@ -1321,7 +1321,7 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: "add"
                         iconSize: Math.round(Math.min(26 * root.d, designs.cardWidth * 0.16))
-                        color: IrisStyle.accent
+                        color: IrisStyle.caret
                     }
                     IrisText {
                         width: parent.width
@@ -1457,7 +1457,7 @@ Item {
                                 width: Math.round(10 * root.d)
                                 height: width
                                 radius: IrisStyle.capsule(width)
-                                color: IrisStyle.accent
+                                color: IrisStyle.caret
                             }
                         }
                         // The picture's own edge, so a light paper never melts into a light card.
@@ -1486,7 +1486,7 @@ Item {
                             MaterialSymbol {
                                 text: "check"
                                 iconSize: Math.round(16 * root.d)
-                                color: IrisStyle.accent
+                                color: IrisStyle.caret
                                 opacity: card.selected ? 1 : 0
                                 scale: card.selected ? 1 : 0.6
                                 Behavior on opacity { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
@@ -1659,7 +1659,7 @@ Item {
                                 MaterialSymbol {
                                     text: "check"
                                     iconSize: Math.round(16 * root.d)
-                                    color: IrisStyle.accent
+                                    color: IrisStyle.caret
                                     opacity: source.selected ? 1 : 0
                                     scale: source.selected ? 1 : 0.6
                                     Behavior on opacity { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
@@ -1801,7 +1801,7 @@ Item {
                     ctx.beginPath(); ctx.moveTo(curve.px(0), curve.py(0)); ctx.lineTo(curve.px(p[0]), curve.py(p[1])); ctx.stroke()
                     ctx.beginPath(); ctx.moveTo(curve.px(1), curve.py(1)); ctx.lineTo(curve.px(p[2]), curve.py(p[3])); ctx.stroke()
                     ctx.lineWidth = Math.max(2, 2.5 * root.d)
-                    ctx.strokeStyle = IrisStyle.accent
+                    ctx.strokeStyle = IrisStyle.caret
                     ctx.beginPath()
                     ctx.moveTo(curve.px(0), curve.py(0))
                     ctx.bezierCurveTo(curve.px(p[0]), curve.py(p[1]), curve.px(p[2]), curve.py(p[3]), curve.px(1), curve.py(1))
@@ -1820,7 +1820,7 @@ Item {
                     y: curve.py(curve.points[handle.index * 2 + 1]) - height / 2
                     color: IrisStyle.text
                     border.width: Math.max(2, Math.round(2 * root.d))
-                    border.color: IrisStyle.accent
+                    border.color: IrisStyle.caret
                     scale: curve.dragging === handle.index ? 1.2 : 1
                     Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
                 }
@@ -1900,7 +1900,7 @@ Item {
                 color: Qt.hsla(hue.fraction, 0.8, 0.62, 1) // iris-literal: the hue itself
                 border.width: Math.max(2, Math.round(2.5 * root.d))
                 // Focus from the keyboard shows on the knob: ← and → step the hue.
-                border.color: hue.activeFocus && !hueArea.pressed ? IrisStyle.accent : IrisStyle.text
+                border.color: hue.activeFocus && !hueArea.pressed ? IrisStyle.caret : IrisStyle.text
                 scale: hueArea.pressed ? 1.12 : 1
                 Behavior on scale { NumberAnimation { duration: IrisStyle.feedbackDuration; easing.type: IrisStyle.feedbackEasing } }
             }
@@ -2047,7 +2047,7 @@ Item {
                         color: iconTile.selected ? IrisStyle.fillActive
                             : iconTile.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet
                         border.width: iconTile.activeFocus ? 1 : 0
-                        border.color: IrisStyle.accent
+                        border.color: IrisStyle.caret
                         Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                     }
                     MaterialSymbol {
@@ -2055,7 +2055,7 @@ Item {
                         text: iconTile.glyph
                         iconSize: Math.round(20 * root.d)
                         fill: iconTile.selected ? 1 : 0
-                        color: iconTile.selected ? IrisStyle.accent
+                        color: iconTile.selected ? IrisStyle.caret
                             : iconTile.isDefault ? IrisStyle.muted : IrisStyle.subtext
                     }
                     Rectangle {
@@ -2066,7 +2066,7 @@ Item {
                         width: Math.round(10 * root.d)
                         height: Math.max(1, Math.round(1.5 * root.d))
                         radius: IrisStyle.capsule(height)
-                        color: iconTile.selected ? IrisStyle.accent : IrisStyle.muted
+                        color: iconTile.selected ? IrisStyle.caret : IrisStyle.muted
                     }
                 }
             }

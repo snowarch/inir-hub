@@ -7,7 +7,7 @@ import qs.modules.common.widgets
 import qs.modules.iris.style
 
 MaterialTextField {
-    cursorDelegate: TextCursor { accent: IrisStyle.accent }
+    cursorDelegate: TextCursor { accent: IrisStyle.caret }
     id: root
 
     enableSettingsSearch: false

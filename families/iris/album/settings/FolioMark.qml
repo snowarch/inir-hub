@@ -22,13 +22,13 @@ Rectangle {
             media: "music_note", hub: "storefront", foot: "info" })[root.chapter] ?? PrismModel.chapterGlyph(root.chapter)
     }
     radius: Math.round(root.height * 0.27)
-    color: root.current ? IrisTone.voice : IrisTone.light ? IrisTone.key : IrisTone.hover
+    color: root.current ? IrisTone.solid : IrisTone.light ? IrisTone.key : IrisTone.hover
     Behavior on color { ColorAnimation { duration: PrismTheme.ms(180); easing.type: Easing.OutCubic } }
     PrismGlyph {
         anchors.centerIn: parent
         text: root.glyph
         filled: true
         iconSize: Math.max(1, Math.round(root.height * 0.64))
-        color: root.current ? IrisTone.voiceInk : IrisTone.ink
+        color: root.current ? IrisTone.solidInk : IrisTone.ink
     }
 }

@@ -254,7 +254,7 @@ Item {
         width: rowColumn.width
         height: Math.max(cardText.implicitHeight, card.miniHeight) + Math.round(24 * root.d)
         radius: panel.plateRadius
-        color: card.current ? IrisStyle.tintFill(IrisStyle.accent) : cardArea.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet
+        color: card.current ? IrisStyle.wash : cardArea.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet
         Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
 
         Rectangle {

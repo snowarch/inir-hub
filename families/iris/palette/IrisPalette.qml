@@ -234,7 +234,7 @@ IrisSearchModel {
                             height: Math.round(26 * stage.d)
                             width: modeRow.implicitWidth + Math.round(20 * stage.d)
                             radius: IrisStyle.capsule(height)
-                            color: IrisStyle.tintFill(IrisStyle.accent)
+                            color: IrisStyle.wash
                             Row {
                                 id: modeRow
                                 anchors.centerIn: parent
@@ -256,7 +256,7 @@ IrisSearchModel {
                             }
                         }
                         TextInput {
-                            cursorDelegate: TextCursor { accent: IrisStyle.accent }
+                            cursorDelegate: TextCursor { accent: IrisStyle.caret }
                             id: input
                             anchors.left: parent.left
                             anchors.leftMargin: head.look ? Number(head.look.inputLeft ?? 0) : searchGlyph.x + searchGlyph.width + 12 * stage.d
@@ -515,7 +515,7 @@ IrisSearchModel {
                                             Layout.preferredWidth: Math.max(20 * stage.d, keyText.implicitWidth + 8 * stage.d)
                                             Layout.preferredHeight: Math.round(20 * stage.d)
                                             radius: IrisStyle.radiusMicro
-                                            color: IrisStyle.lineMarks ? "transparent" : hint.buttonHovered ? IrisStyle.tintFillHover(IrisStyle.accent) : IrisStyle.fill
+                                            color: IrisStyle.lineMarks ? "transparent" : hint.buttonHovered ? IrisStyle.washHover : IrisStyle.fill
                                             border.width: IrisStyle.lineMarks ? Math.max(1, Math.round(stage.d)) : 0
                                             border.color: hint.buttonHovered ? IrisStyle.text : IrisStyle.textTertiary
                                             Behavior on color { ColorAnimation { duration: IrisStyle.duration(110); easing.type: IrisStyle.feedbackEasing } }

@@ -697,7 +697,7 @@ ColumnLayout {
             height: width
             radius: IrisStyle.iconRadius(width)
             color: tileSkin.active ? "transparent"
-                : tile.on ? (tileArea.containsMouse ? IrisStyle.tintFillHover(IrisStyle.accent) : IrisStyle.tintFill(IrisStyle.accent))
+                : tile.on ? (tileArea.containsMouse ? IrisStyle.washHover : IrisStyle.wash)
                 : tileArea.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet
             scale: tileArea.pressed && !tileSkin.active ? IrisStyle.pressScale(0.92) : 1
             Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
@@ -792,7 +792,7 @@ ColumnLayout {
         height: Math.max(cardText.implicitHeight, card.miniHeight) + Math.round(24 * root.d)
         radius: root.blockRadius
         color: presetSkin.active ? "transparent"
-            : card.current ? IrisStyle.tintFill(IrisStyle.accent) : cardArea.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet
+            : card.current ? IrisStyle.wash : cardArea.containsMouse ? IrisStyle.fillHover : IrisStyle.fillQuiet
         Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
 
         IrisSkin {

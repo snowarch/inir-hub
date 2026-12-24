@@ -28,7 +28,7 @@ Item {
             width: Math.round(root.colW)
             height: Math.round(root.rowH)
             visible: cell.head || cell.day >= 1 && cell.day <= root.days
-            Rectangle { anchors.centerIn: parent; width: Math.min(root.leaf.face.dp(30), Math.round(Math.max(root.rowH, root.colW * 0.86))); height: width; radius: width / 2; visible: cell.now; color: root.leaf.spark }
+            Rectangle { anchors.centerIn: parent; width: Math.min(root.leaf.face.dp(30), Math.round(Math.max(root.rowH, root.colW * 0.86))); height: width; radius: width / 2; visible: cell.now; color: root.leaf.tone.solid }
             FaceText {
                 anchors.centerIn: parent
                 face: root.leaf.face

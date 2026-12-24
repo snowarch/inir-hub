@@ -417,7 +417,7 @@ PanelWindow {
                                 anchors.rightMargin: 16 * root.d
                                 verticalAlignment: TextInput.AlignVCenter
                                 color: IrisStyle.text
-                                selectionColor: IrisStyle.tintFillHover(IrisStyle.accent)
+                                selectionColor: IrisStyle.washHover
                                 font.family: IrisStyle.fontMain
                                 font.pixelSize: IrisStyle.typeBody
                                 clip: true

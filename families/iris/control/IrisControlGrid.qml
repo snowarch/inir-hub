@@ -209,7 +209,7 @@ Item {
         width: landing.area.width
         height: landing.area.height
         radius: IrisControlOptions.roundControls ? Math.min(width, height) / 2 : root.tileRadius
-        color: IrisStyle.tintFillHover(IrisStyle.accent)
+        color: IrisStyle.washHover
         border.width: 0
     }
 

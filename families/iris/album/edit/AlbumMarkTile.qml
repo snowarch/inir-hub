@@ -2,8 +2,8 @@ import QtQuick
 import qs.modules.iris.style
 import qs.modules.iris.components
 
-// What a widget is known by in the gallery: its glyph in light on a small black card, one for each and all alike. By day it
-// is ink on paper. In colour while it is out on the desktop or under the hand, graphite while it waits.
+// What a widget is known by in the gallery: its glyph in ink on a small card, one for each and all alike: full while it is
+// out on the desktop or under the hand, let into the card while it waits.
 Rectangle {
     id: root
     property string glyph: ""
@@ -15,13 +15,9 @@ Rectangle {
     IrisLight {
         anchors.fill: parent
         glyph: root.glyph || "widgets"
-        interactive: false
-        apart: 0
         reach: root.reach
         centre: root.centre
-        tint: root.lit ? IrisTone.spark : IrisTone.ink3
-        warmth: root.lit ? IrisTone.spark2 : IrisTone.ink3
-        awake: root.lit
+        present: root.lit
     }
     Rectangle {
         anchors.fill: parent

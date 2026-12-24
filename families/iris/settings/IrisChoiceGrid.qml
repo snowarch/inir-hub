@@ -77,7 +77,7 @@ Item {
             color: IrisStyle.muted
         }
         TextInput {
-            cursorDelegate: TextCursor { accent: IrisStyle.accent }
+            cursorDelegate: TextCursor { accent: IrisStyle.caret }
             id: filterInput
             anchors.left: filterGlyph.right
             anchors.leftMargin: Math.round(8 * root.d)
@@ -85,7 +85,7 @@ Item {
             anchors.rightMargin: root.lead
             anchors.verticalCenter: parent.verticalCenter
             color: IrisStyle.text
-            selectionColor: IrisStyle.tintFillHover(IrisStyle.accent)
+            selectionColor: IrisStyle.washHover
             font.family: IrisStyle.fontMain
             font.pixelSize: IrisStyle.typeLabel
             clip: true

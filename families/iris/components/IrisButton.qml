@@ -78,9 +78,9 @@ RippleButton {
             ? (root.nothing || !IrisStyle.mono ? IrisStyle.accentHover : ColorUtils.mix(IrisStyle.appleAccent, IrisStyle.appleInkOnAccentFill, 0.9))
             : root.nothing || root.quiet ? IrisStyle.fillHover : IrisStyle.surfaceHighest
     colBackgroundToggled: root.skinned ? "transparent" : root.prism ? IrisStyle.prismSolid : root.nothing ? IrisStyle.selectionFill : IrisStyle.tintFill(IrisStyle.appleAccent)
-    colBackgroundToggledHover: root.skinned ? "transparent" : root.prism ? ColorUtils.mix(IrisStyle.prismSolid, IrisStyle.inkOnPrism, 0.88) : root.nothing ? (IrisStyle.invertSelection ? IrisStyle.accentHover : IrisStyle.tintFillHover(IrisStyle.accent)) : IrisStyle.tintFillHover(IrisStyle.appleAccent)
+    colBackgroundToggledHover: root.skinned ? "transparent" : root.prism ? ColorUtils.mix(IrisStyle.prismSolid, IrisStyle.inkOnPrism, 0.88) : root.nothing ? (IrisStyle.invertSelection ? IrisStyle.accentHover : IrisStyle.washHover) : IrisStyle.tintFillHover(IrisStyle.appleAccent)
     colRipple: root.skinned ? "transparent" : IrisStyle.tintFill((root.danger ? IrisStyle.danger : IrisStyle.accent))
-    colRippleToggled: root.skinned ? "transparent" : IrisStyle.tintFill(IrisStyle.accent)
+    colRippleToggled: root.skinned ? "transparent" : IrisStyle.wash
     // A skinned button draws nothing of its own, whatever colours a caller handed it (they were for iRiS's anatomy).
     buttonColor: root.skinned ? "transparent" : root.toggled
         ? (root.buttonHovered ? root.colBackgroundToggledHover : root.colBackgroundToggled)

@@ -62,7 +62,7 @@ Flow {
             Rectangle {
                 anchors.fill: parent
                 radius: IrisStyle.radiusTile
-                color: tile.chosen ? IrisStyle.tintFillHover(IrisStyle.accent) : IrisStyle.fill
+                color: tile.chosen ? IrisStyle.washHover : IrisStyle.fill
                 opacity: tile.chosen ? 1 : press.containsMouse || tile.activeFocus ? 1 : 0.6
                 Behavior on opacity { NumberAnimation { duration: 120; easing.type: IrisStyle.feedbackEasing } }
                 Behavior on color { ColorAnimation { duration: 160; easing.type: IrisStyle.feedbackEasing } }

@@ -160,7 +160,7 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         radius: Math.min(IrisStyle.radiusRow, height / 2)
-                        color: tileTap.focused ? IrisStyle.tintFill(IrisStyle.accent)
+                        color: tileTap.focused ? IrisStyle.wash
                             : tileTap.containsMouse || tileTap.cursor ? IrisStyle.fillHover : IrisStyle.fill
                         border.width: tileTap.cursor ? 2 : tileTap.focused ? 1 : 0
                         border.color: IrisStyle.accent

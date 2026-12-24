@@ -212,8 +212,8 @@ ColumnLayout {
         IrisButton {
             visible: root.link.length > 0
             text: Translation.tr("Add %1").arg(root.nameFor(root.link))
-            colBackground: IrisStyle.tintFill(IrisStyle.accent)
-            colBackgroundHover: IrisStyle.tintFillHover(IrisStyle.accent)
+            colBackground: IrisStyle.wash
+            colBackgroundHover: IrisStyle.washHover
             foreground: IrisStyle.accent
             onClicked: root.add()
         }

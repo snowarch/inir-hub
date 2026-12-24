@@ -704,7 +704,7 @@ Item {
                         Layout.preferredWidth: Math.round(44 * root.d)
                         Layout.preferredHeight: Layout.preferredWidth
                         radius: IrisStyle.tileRadius(width)
-                        color: workspaceRow.modelData.is_active ? IrisStyle.tintFill(IrisStyle.accent) : IrisStyle.fillQuiet
+                        color: workspaceRow.modelData.is_active ? IrisStyle.wash : IrisStyle.fillQuiet
                         IrisText {
                             anchors.centerIn: parent
                             text: workspaceRow.modelData.idx ?? "–"

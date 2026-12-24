@@ -177,7 +177,7 @@ Item {
             width: Math.round(26 * column.d)
             height: width
             radius: IrisStyle.capsule(width)
-            color: IrisStyle.tintFill(IrisStyle.accent)
+            color: IrisStyle.wash
             Glyph {
                 anchors.centerIn: parent
                 text: "edit"

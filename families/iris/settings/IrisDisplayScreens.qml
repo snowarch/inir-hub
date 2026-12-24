@@ -68,7 +68,7 @@ Flow {
                 visible: root.picks
                 radius: IrisStyle.radiusTile
                 // The chosen one is a fill, never a ring.
-                color: tile.chosen ? IrisStyle.tintFillHover(IrisStyle.accent) : IrisStyle.fill
+                color: tile.chosen ? IrisStyle.washHover : IrisStyle.fill
                 opacity: tile.chosen ? 1 : press.containsMouse || tile.activeFocus ? 0.55 : 0
                 Behavior on opacity { NumberAnimation { duration: 120; easing.type: IrisStyle.feedbackEasing } }
             }

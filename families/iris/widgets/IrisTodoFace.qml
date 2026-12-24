@@ -51,15 +51,15 @@ IrisWidgetFace {
             Layout.preferredWidth: root.dp(root.large ? 22 : 18)
             Layout.preferredHeight: root.dp(root.large ? 22 : 18)
             radius: IrisStyle.capsule(width)
-            color: task.modelData.done ? root.accent : "transparent"
+            color: task.modelData.done ? root.lit : "transparent"
             border.width: task.modelData.done ? 0 : Math.max(1.5, root.dp(1.6))
-            border.color: checkHover.hovered ? root.accent : root.fillActive
+            border.color: checkHover.hovered ? root.lit : root.fillActive
             MaterialSymbol {
                 anchors.centerIn: parent
                 visible: task.modelData.done
                 text: "check"
                 iconSize: parent.width * 0.78
-                color: root.onFill(root.accent)
+                color: root.onFill(root.lit)
             }
             HoverHandler { id: checkHover; cursorShape: Qt.PointingHandCursor }
             TapHandler {
@@ -138,8 +138,8 @@ IrisWidgetFace {
                 anchors.rightMargin: root.dp(10)
                 verticalAlignment: TextInput.AlignVCenter
                 color: root.ink
-                selectionColor: root.accent
-                selectedTextColor: root.onFill(root.accent)
+                selectionColor: root.lit
+                selectedTextColor: root.onFill(root.lit)
                 font.family: root.fontMain
                 font.pixelSize: root.px(13)
                 clip: true

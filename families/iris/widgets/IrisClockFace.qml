@@ -428,7 +428,7 @@ IrisWidgetFace {
                 Layout.fillWidth: true
                 implicitHeight: root.dp(20)
                 radius: height / 2
-                readonly property color todayFill: root.nothing ? root.signal : root.accent
+                readonly property color todayFill: root.nothing ? root.signal : root.lit
                 color: weekday.today ? weekday.todayFill : "transparent"
                 FaceText {
                     face: root

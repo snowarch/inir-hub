@@ -80,10 +80,10 @@ FocusScope {
                 selected: date.toDateString() === root.selectedDate.toDateString()
                 toggled: day.selected && !day.today
                 emphasized: day.today
-                // Album marks the day in the picture's colour, as its widgets do; white stays for what was chosen.
+                // Album marks the day in its ink, as its widgets do.
                 readonly property bool sparked: root.rounded && day.today
-                Binding on colBackground { when: day.sparked; value: IrisTone.spark }
-                Binding on colBackgroundHover { when: day.sparked; value: IrisTone.spark }
+                Binding on colBackground { when: day.sparked; value: IrisTone.solid }
+                Binding on colBackgroundHover { when: day.sparked; value: IrisTone.solid }
                 buttonRadius: IrisStyle.capsule(root.cellHeight)
                 buttonRadiusPressed: buttonRadius
                 activeFocusOnTab: activeFocus || day.selected

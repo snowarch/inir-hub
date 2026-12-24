@@ -191,7 +191,7 @@ PanelWindow {
                         font.family: IrisStyle.fontRead
                         font.pixelSize: IrisStyle.typeHeadline
                         font.weight: IrisStyle.weight(Font.Medium)
-                        cursorDelegate: TextCursor { accent: IrisStyle.accent }
+                        cursorDelegate: TextCursor { accent: IrisStyle.caret }
                         Accessible.name: Translation.tr("Search")
                         onTextChanged: { root.words = text; if (text.length > 0 && root.page !== 0) root.turnTo(0); flick.contentY = 0 }
                         IrisText {

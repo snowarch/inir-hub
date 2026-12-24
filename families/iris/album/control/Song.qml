@@ -64,9 +64,12 @@ Item {
         radius: root.corner
         circular: false
         melt: 1
+        ground: root.tone.ground
         way: root.row ? 0 : 90
-        start: root.row ? 0.5 : 0.36
-        end: 1
+        // Tall, it is its colour already where the words begin.
+        readonly property real clear: root.row ? 1 : Math.max(0.4, Math.min(1, (words.y + 14 * root.d) / Math.max(1, height)))
+        start: root.row ? 0.5 : clear - 0.46
+        end: clear
     }
     Item {
         visible: root.playing
@@ -88,7 +91,7 @@ Item {
             enabled: root.host?.live ?? true
             component Key: AlbumMark { anchors.verticalCenter: parent.verticalCenter; implicitWidth: keys.side; ink: root.tone.ink; size: Math.round(18 * root.d) }
             Key { glyph: "fast_rewind"; label: Translation.tr("Previous"); enabled: root.media?.effectiveCanGoPrevious ?? false; onClicked: root.media.previous() }
-            Key { glyph: root.media?.effectiveIsPlaying ? "pause" : "play_arrow"; label: root.media?.effectiveIsPlaying ? Translation.tr("Pause") : Translation.tr("Play"); size: Math.round(24 * root.d); implicitWidth: Math.round(36 * root.d); onClicked: root.media.togglePlaying() }
+            Key { glyph: root.media?.effectiveIsPlaying ? "pause" : "play_arrow"; label: root.media?.effectiveIsPlaying ? Translation.tr("Pause") : Translation.tr("Play"); solid: true; ink: root.tone.solid; cut: root.tone.solidInk; size: Math.round(19 * root.d); implicitWidth: Math.round(32 * root.d); onClicked: root.media.togglePlaying() }
             Key { glyph: "fast_forward"; label: Translation.tr("Next"); enabled: root.media?.effectiveCanGoNext ?? false; onClicked: root.media.next() }
         }
     }

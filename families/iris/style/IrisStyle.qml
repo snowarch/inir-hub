@@ -366,7 +366,8 @@ QtObject {
     readonly property var places: root.appearance?.places ?? ({})
     readonly property var placeNames: ["island", "dock", "control", "settings", "spotlight", "orbit", "lock", "widgets", "notifications", "osd"]
     function wornAt(place: string): string {
-        const own = String(root.places?.[place] ?? "")
+        // Album is one page: a place in another look would be a hole in it.
+        const own = IrisDesign.album ? "" : String(root.places?.[place] ?? "")
         return place.length > 0 && own.length > 0 ? root.lookAllowed(own) : root.look
     }
     readonly property bool placesDiffer: root.placeNames.some(place => root.wornAt(place) !== root.look)
@@ -1083,6 +1084,11 @@ QtObject {
     function oklchHue(c: color): real { return root.oklchOf(c)[2] }
     // Under Signal the accent is the ink itself: what was an accent mark reads as ink, and an accent fill with its
     // own ink on it turns into the inverted plate (ink fill, paper word), Nothing's "chosen".
+    // What marks a row, a card or a place softly: the accent's own wash, or a film of the ink where a Design keeps its colour
+    // for what is live (Album). The text cursor follows the same rule.
+    readonly property color wash: IrisDesign.album ? ColorUtils.applyAlpha(root.text, 0.1) : root.tintFill(root.accent)
+    readonly property color washHover: IrisDesign.album ? ColorUtils.applyAlpha(root.text, 0.16) : root.tintFillHover(root.accent)
+    readonly property color caret: IrisDesign.album ? root.text : root.accent
     readonly property color accent: root.animeEnabled
         ? root.animeAccent(root.baseAccent, root.animePaletteName, root.animeStrength) : root.signalChosen ? root.signalInk : root.mono ? root.text
         : root.glassMarkLevel >= 0 ? Lume.mark(root.baseAccent, root.glassMarkLevel, 0, root.light, 4.5) : root.baseAccent
@@ -1827,8 +1833,8 @@ QtObject {
     // `selectionInk` marks (the chosen glyph, a check), `selectionLabel` the label on it.
     // Signal: chosen is inverted in every Design (ink plate, paper word); the current row of a list is one step of ink.
     readonly property bool invertSelection: root.plateSelection || root.mono
-    readonly property color selectionFill: root.invertSelection ? root.lookPlate : root.tintFill(root.accent)
-    readonly property color selectionInk: root.invertSelection ? root.inkOnLookPlate : root.accent
+    readonly property color selectionFill: root.invertSelection ? root.lookPlate : root.wash
+    readonly property color selectionInk: root.invertSelection ? root.inkOnLookPlate : root.caret
     readonly property color selectionLabel: root.invertSelection ? root.inkOnLookPlate : root.text
     // A detail on the chosen row (its comment, its verb): the second tone of the plate's ink in a plate Design.
     readonly property color selectionDetail: root.invertSelection ? ColorUtils.mix(root.inkOnLookPlate, root.lookPlate, 0.72) : root.subtext

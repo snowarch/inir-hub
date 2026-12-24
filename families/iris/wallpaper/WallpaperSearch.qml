@@ -92,7 +92,7 @@ Rectangle {
         }
     }
     TextInput {
-        cursorDelegate: TextCursor { accent: IrisStyle.accent }
+        cursorDelegate: TextCursor { accent: IrisStyle.caret }
         id: field
         anchors.left: pivot.visible ? pivot.right : glyph.right
         anchors.leftMargin: Math.round(8 * root.d)

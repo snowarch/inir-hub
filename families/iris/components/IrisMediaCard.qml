@@ -346,7 +346,7 @@ Item {
     }
 
     // The dashboard's tall cell keeps its anatomy; a Design still supplies its colours and type.
-    IrisSkin { id: cardSkin; part: "mediaCard"; host: root; wanted: !root.portrait }
+    IrisSkin { id: cardSkin; part: "mediaCard"; host: root; wanted: !root.portrait && !root.overMedia }
 
     component CardTime: IrisText {
         Layout.minimumWidth: Math.round(30 * IrisStyle.density)

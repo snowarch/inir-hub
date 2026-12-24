@@ -57,7 +57,7 @@ Grid {
                 text: String(tile.modelData.glyph ?? "add")
                 fill: 1
                 iconSize: Math.round(18 * root.d)
-                color: IrisStyle.accent
+                color: IrisTone.ink
             }
             IrisText {
                 id: name

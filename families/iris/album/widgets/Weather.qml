@@ -3,23 +3,12 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.iris.widgets
+import qs.modules.iris.components
 
 Print {
     id: sheet
-    readonly property real sky: sheet.face?.ready ? sheet.face.dp(sheet.face.small ? 104 : sheet.face.medium ? 112 : 172) : 0
-    // The sky as it is, in light, off the card's own corner.
-    backdrop: Item {
-        Art {
-            visible: sheet.face.ready
-            leaf: sheet
-            x: parent.width - width + sheet.face.dp(sheet.face.small ? 22 : 10)
-            y: sheet.face.dp(sheet.face.small ? 34 : -12)
-            width: sheet.sky
-            height: sheet.sky
-            reach: 1.02
-            glyph: sheet.face.glyph
-        }
-    }
+    // The sky as one whole drawing: at the card's foot where the card is small, at its head where there is width for it.
+    readonly property real sky: sheet.face?.ready ? sheet.face.dp(sheet.face.small ? 52 : sheet.face.medium ? 58 : 84) : 0
     body: Item {
         id: page
         readonly property var face: sheet.face
@@ -33,10 +22,20 @@ Print {
             title: Weather.enabled ? Translation.tr("Set up weather") : Translation.tr("Weather is off")
             detail: page.face.small ? "" : Translation.tr("Enable weather in Settings to see your forecast.")
         }
+        IrisLight {
+            visible: page.face.ready
+            x: page.width - width + page.face.dp(2)
+            y: page.face.small ? page.height - height + page.face.dp(4) : -page.face.dp(6)
+            width: sheet.sky
+            height: sheet.sky
+            reach: 1.2
+            ink: sheet.ink
+            glyph: page.face.glyph
+        }
         Head {
             id: head
             leaf: sheet
-            width: page.face.small ? page.width : page.width - sheet.sky * 0.7
+            width: page.face.small ? page.width : page.width - sheet.sky - page.face.dp(8)
             title: page.face.small ? page.face.condition : page.face.city.length > 0 ? page.face.city : page.face.condition
         }
         FaceText {
@@ -45,7 +44,7 @@ Print {
             visible: page.face.ready
             x: page.face.medium ? figure.width + page.face.dp(10) : 0
             y: page.face.medium ? figure.y + Math.round((figure.height - height) / 2) : head.height + page.face.dp(1)
-            width: page.width - x - (page.face.small ? 0 : sheet.sky * 0.7)
+            width: page.width - x - (page.face.small ? 0 : sheet.sky + page.face.dp(8))
             text: page.face.small ? page.face.city : [page.face.city.length > 0 ? page.face.condition : "", page.face.range, Weather.rainChance].filter(part => part.length > 0).join(" · ")
             size: 12.5
             color: sheet.ink3
@@ -65,7 +64,7 @@ Print {
             face: page.face
             visible: page.face.ready && page.face.small
             y: page.height - height
-            width: Math.round(page.width * 0.6)
+            width: page.width - sheet.sky
             text: page.face.range
             size: 12
             color: sheet.ink2

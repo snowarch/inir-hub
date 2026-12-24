@@ -411,7 +411,7 @@ Item {
         height: zones.vertical ? plate.extent : plate.across
         radius: IrisStyle.capsule(Math.min(width, height))
         lit: plate.receiving
-        color: plate.receiving ? IrisStyle.tintFillHover(IrisStyle.accent)
+        color: plate.receiving ? IrisStyle.washHover
             : plate.aimed ? (plate.normalPlate && zones.plates && !plate.empty
                 ? IrisStyle.fillHoverOf(zones.inkOn(plate.group.light))
                 : IrisStyle.fillQuietOf(zones.inkOn(plate.group.light)))
@@ -446,7 +446,7 @@ Item {
         height: zones.vertical ? seat.entry.height : zones.seatAcross
         radius: zones.seatRadius(width, height, seat.entry.item?.inline ?? false)
         readonly property color ink: zones.inkOn(seat.entry.item?.light ?? false)
-        color: seat.pressed ? IrisStyle.fillActiveOf(seat.ink) : seat.picked || seat.placed ? IrisStyle.tintFillHover(IrisStyle.accent)
+        color: seat.pressed ? IrisStyle.fillActiveOf(seat.ink) : seat.picked || seat.placed ? IrisStyle.washHover
             : seat.hovered ? IrisStyle.fillHoverOf(seat.ink)
             : zones.tonal ? IrisPieces.barTone(seat.entry.modelData) : IrisStyle.fillQuiet
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
@@ -945,7 +945,7 @@ Item {
                             width: zones.named ? space.extent - Math.round(2 * zones.d) : zones.vertical ? strip.dot : along
                             height: zones.named ? Math.min(chip, zones.lane - Math.round(6 * zones.d)) : zones.vertical ? along : strip.dot
                             radius: height / 2
-                            color: zones.named ? (space.modelData.active ? (zones.tonal ? IrisStyle.accent : zones.clear ? IrisStyle.fillActiveOf(strip.ink) : IrisStyle.tintFill(IrisStyle.accent)) : spaceHover.hovered ? IrisStyle.fillHoverOf(strip.ink) : "transparent")
+                            color: zones.named ? (space.modelData.active ? (zones.tonal ? IrisStyle.accent : zones.clear ? IrisStyle.fillActiveOf(strip.ink) : IrisStyle.wash) : spaceHover.hovered ? IrisStyle.fillHoverOf(strip.ink) : "transparent")
                                 : space.modelData.active ? IrisStyle.markOn(IrisStyle.accent, strip.backdrop, strip.light, 3)
                                 : space.modelData.urgent ? IrisStyle.markOn(IrisStyle.secondaryAccent, strip.backdrop, strip.light, 3)
                                 : spaceHover.hovered ? strip.ink
