@@ -1,6 +1,10 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.0.0",
+    "version": "1.1.0",
+    "changes": {
+        "1.1.0": ["A Prism style, picked in the widget's settings", "A wider number on the iRiS card"],
+        "1.0.1": ["The music changes speed while you drag, not only when you let go"]
+    },
     "summary": "Slow down or speed up the music that plays, like turning a record",
     "authors": ["moon-cross"],
     "license": "MIT",

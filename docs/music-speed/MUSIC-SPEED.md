@@ -9,14 +9,14 @@ It changes the app the current player belongs to, such as Spotify or a browser. 
 | Family | Where |
 | --- | --- |
 | Material | A card on the desktop |
-| iRiS desktop | The same card on iRiS's own plate |
+| iRiS desktop | The same card in the iRiS or the Prism style; pick one in the widget's settings |
 | iRiS Island | A slider on the Island's Desktop page |
 
 Add the card by editing the desktop and picking Music Speed. For the Island, turn it on in iRiS Settings › Island › Desktop page › Your modules.
 
 ## Using it
 
-- Drag the slider, or scroll on it. It catches at 100 percent.
+- Drag the slider, or scroll on it: the music follows as you move. It catches at 100 percent.
 - The round arrow on the card, or a tap on the Island's percentage, goes back to normal speed.
 - **Medium** shows the speed, the song and the app. **Small** shows the speed only.
 
