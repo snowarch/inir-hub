@@ -17,14 +17,14 @@ Item {
     property color tint: "transparent"
     readonly property bool tinted: root.tint.a > 0
     property real share: 0.2
-    readonly property alias painted: cover.painted
+    readonly property bool painted: root.source.length > 0 && !cover.bare
 
     implicitWidth: Math.round(34 * IrisStyle.density)
     implicitHeight: implicitWidth
 
     Rectangle {
         anchors.fill: parent
-        visible: !cover.painted
+        visible: !root.painted
         radius: Math.round(root.width * root.share)
         color: root.tinted ? root.tint : root.live ? IrisStyle.accentFill : IrisStyle.surfaceHighest
         MaterialSymbol {
@@ -37,9 +37,8 @@ Item {
     }
     IrisArtwork {
         id: cover
-        readonly property bool painted: root.source.length > 0
         anchors.fill: parent
-        visible: painted
+        visible: root.painted
         source: root.source
         radius: Math.round(root.width * root.share)
         decodeSize: Math.ceil(root.width * 2)
