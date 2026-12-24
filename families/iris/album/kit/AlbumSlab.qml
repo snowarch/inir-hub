@@ -8,9 +8,7 @@ Item {
     default property alias content: inside.data
     property bool ruled: false
     property real pad: Math.round(10 * IrisStyle.density)
-    readonly property real edge: Math.round(4 * IrisStyle.density)
-    readonly property real room: root.width - 2 * root.edge
     implicitHeight: inside.childrenRect.height + 2 * root.pad
-    Rectangle { visible: root.ruled; x: root.edge; width: root.room; height: 1; color: IrisTone.line }
-    Item { id: inside; x: root.edge; y: root.pad; width: root.room; height: parent.height - 2 * root.pad }
+    Rectangle { visible: root.ruled; width: root.width; height: 1; color: IrisTone.line }
+    Item { id: inside; y: root.pad; width: root.width; height: parent.height - 2 * root.pad }
 }

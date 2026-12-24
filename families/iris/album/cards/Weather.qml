@@ -25,8 +25,7 @@ Column {
         height: now.height + Math.round(10 * root.d)
         Column {
             id: now
-            x: Math.round(4 * root.d)
-            width: parent.width - 2 * x
+            width: parent.width
             AlbumWords {
                 width: parent.width - refresh.width
                 voice: "detail"
@@ -49,7 +48,6 @@ Column {
         MaterialSymbol {
             id: sky
             anchors.right: parent.right
-            anchors.rightMargin: Math.round(4 * root.d)
             anchors.bottom: now.bottom
             visible: root.known
             text: root.glyph
@@ -60,6 +58,7 @@ Column {
         AlbumMark {
             id: refresh
             anchors.right: parent.right
+            anchors.rightMargin: -refresh.air
             y: -Math.round(6 * root.d)
             size: Math.round(17 * root.d)
             ink: IrisTone.ink2
@@ -93,7 +92,8 @@ Column {
                         required property var modelData
                         required property int index
                         readonly property bool first: hour.index === 0
-                        readonly property string glyph: Icons.getWeatherIcon(hour.modelData.code, hour.modelData.isNight) ?? "cloud"
+                        // Now is the sky the page opens with, whatever the hour's forecast said of it.
+                        readonly property string glyph: hour.first ? root.glyph : Icons.getWeatherIcon(hour.modelData.code, hour.modelData.isNight) ?? "cloud"
                         width: strip.width / strip.shown
                         spacing: Math.round(4 * root.d)
                         Accessible.name: hour.modelData.label + ", " + hour.modelData.temp

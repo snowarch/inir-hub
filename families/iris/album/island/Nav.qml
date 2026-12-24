@@ -23,7 +23,10 @@ Item {
 
     Row {
         id: row
-        width: parent.width
+        // The first glyph starts and the last one ends where the page's text does.
+        readonly property real air: Math.round((root.key - 16 * root.d) / 2)
+        x: -row.air
+        width: parent.width + 2 * row.air
         // What the names leave is shared between the glyphs, so the row fills the page whatever it holds.
         readonly property real named: children.reduce((sum, child) => sum + (child.said ?? 0), 0)
         // A long name in a full row takes its room from the glyphs, never past the page's edge.
@@ -48,7 +51,7 @@ Item {
                 Behavior on width { enabled: IrisStyle.motionEnabled; NumberAnimation { duration: IrisStyle.duration(300); easing.type: Easing.BezierSpline; easing.bezierCurve: IrisStyle.moveCurve } }
                 clip: true
                 Rectangle {
-                    x: Math.round((root.key - 16 * root.d) / 2)
+                    x: row.air
                     y: parent.height - height
                     width: Math.max(0, tab.width - x - Math.round(12 * root.d))
                     height: Math.max(1, Math.round(2 * root.d))
