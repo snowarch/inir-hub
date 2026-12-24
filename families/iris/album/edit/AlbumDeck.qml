@@ -13,10 +13,10 @@ import qs.modules.iris.settings
 import qs.modules.iris.components
 import qs.modules.iris.widgets
 
-// What floats under the desktop while it is arranged (AlbumLine), and the page it opens over itself: for the widgets,
-// the wallpapers and the saved desktops a low row stands on the ground, bare, and the desktop makes room for it, so the
-// whole desktop stays in view while something is put on it; Look, Island, Dock and Style open the page at the side
-// (AlbumInspector). The place a tool was picked from never moves: it closes where it opened.
+// What floats under the desktop while it is arranged (AlbumLine), and what a tool opens: for the widgets, the
+// wallpapers and the saved desktops a low row on the ground, and the desktop makes room for it, so the whole desktop
+// stays in view while something is put on it; for the widgets (what all of them share), Island, Dock and Style a page
+// at the side (AlbumInspector). The place a tool was picked from never moves: it closes where it opened.
 // It also owns what arranging needs on this output: the stage, the keys, and the widgets' pictures and places.
 Item {
     id: root
@@ -43,14 +43,13 @@ Item {
 
     // ── The tools ──
     readonly property var pages: [
-        { value: "widgets", label: Translation.tr("Widgets"), glyph: "widgets", form: "shelf" },
+        { value: "widgets", label: Translation.tr("Widgets"), glyph: "widgets", form: "shelf", title: "Every widget", section: "desktop", only: true,
+            order: ["Design", "Accents", "Material", "Legibility"] },
         { value: "wallpaper", label: Translation.tr("Wallpaper"), glyph: "wallpaper", form: "shelf" },
         { value: "presets", label: Translation.tr("Presets"), glyph: "dashboard_customize", form: "shelf" },
-        { value: "look", label: Translation.tr("Look"), glyph: "opacity", form: "side", section: "desktop", only: true,
-            order: ["Design", "Accents", "Material", "Legibility"] },
-        { value: "bar", label: Translation.tr("Island"), glyph: "toolbar", form: "side", section: "bar", only: false, order: [] },
-        { value: "dock", label: Translation.tr("Dock"), glyph: "dock_to_bottom", form: "side", section: "dock", only: false, order: ["Visibility", "Look", "Icons", "Apps"] },
-        { value: "appearance", label: Translation.tr("Style"), glyph: "palette", form: "side", section: "appearance", only: true,
+        { value: "bar", label: Translation.tr("Island"), glyph: "toolbar", form: "side", title: "Island", section: "bar", only: false, order: [] },
+        { value: "dock", label: Translation.tr("Dock"), glyph: "dock_to_bottom", form: "side", title: "Dock", section: "dock", only: false, order: ["Visibility", "Look", "Icons", "Apps"] },
+        { value: "appearance", label: Translation.tr("Style"), glyph: "palette", form: "side", title: "Style", section: "appearance", only: true,
             order: ["Design", "Scheme", "Accent", "Faces", "Text", "Material", "Glass", "Shape", "Texture", "Frame"] }
     ]
     // How each tool's own thing stands now, said under its name.
@@ -59,13 +58,10 @@ Item {
         const of = (choices, value) => { const found = choices.find(choice => choice.value === value); return found ? Translation.tr(found.label) : "" }
         const picture = decodeURIComponent(String(Wallpapers.internalPreviewPath || Wallpapers.effectiveWallpaperPath || "")).split("/").pop()
         const dock = Config.options?.iris?.dock
-        const bare = DesktopWidgetOptions.everyState("showBackground") === "false"
         return {
             widgets: String(root.enabledCount),
             wallpaper: picture.replace(/\.[^.]+$/, ""),
             presets: root.present ? DesktopPresets.find(DesktopPresets.wornId())?.name || Translation.tr("Custom") : "",
-            look: of([{ value: "glass", label: "Glass" }, { value: "clear", label: "Transparent" }, { value: "solid", label: "Solid" }, { value: "tinted", label: "Tinted" }],
-                bare ? "clear" : String(Config.options?.iris?.widgets?.material ?? "glass")),
             bar: of(IrisOptions.islandLayouts, String(Config.options?.iris?.bar?.layout ?? "island")),
             dock: !(dock?.enable ?? true) ? Translation.tr("Off") : dock?.autoHide ?? true ? Translation.tr("Auto-hide") : Translation.tr("On"),
             appearance: Translation.tr(({ dark: "Dark", ink: "Ink", light: "Light" })[IrisStyle.scheme] ?? "Dark")
@@ -74,7 +70,11 @@ Item {
     property string page: ""
     readonly property var pageDef: root.pages.find(entry => entry.value === root.page) ?? null
     readonly property string form: root.present ? root.pageDef?.form ?? "" : ""
-    readonly property var sidePage: root.form === "side" ? root.pageDef : null
+    // The page at the side: a tool's own, and beside the gallery what every widget shares.
+    readonly property var sidePage: root.present && root.pageDef?.section ? root.pageDef : null
+    // The widget in hand takes that place while the gallery is open, and gives it back when it is let go.
+    readonly property Item inHand: DesktopEditStage.chosen?.output === root.outputName ? DesktopEditStage.chosen.widget : null
+    onInHandChanged: if (root.gallery && root.inHand) Qt.callLater(() => { if (root.gallery) root.inHand?.openQuickControls(root.inHand._quickTab) })
     // What the body last grew into, kept while it shrinks back.
     property string bodyPage: ""
     // Going on with the desktop answers the question the way back asked.
@@ -107,7 +107,7 @@ Item {
     function toggle(page: string): void { root.page = root.page === page ? "" : page }
 
     function takeAskedPage(): void {
-        const asked = GlobalStates.desktopShelfPage
+        const asked = GlobalStates.desktopShelfPage === "look" ? "widgets" : GlobalStates.desktopShelfPage
         if (asked.length === 0 || !root.pages.some(entry => entry.value === asked)) return
         root.page = asked
         GlobalStates.desktopShelfPage = ""
@@ -134,8 +134,7 @@ Item {
 
     Component.onCompleted: {
         DesktopEditStage.setSheetHost(root.outputName, true)
-        // A desktop with nothing on it opens on what can go there.
-        if (root.enabledCount === 0) root.page = "widgets"
+        root.page = "widgets"
         root.takeAskedPage()
         root.takeAskedSearch()
         root.prepare()
@@ -174,7 +173,8 @@ Item {
             if (DesktopEditHistory.exitPending) { DesktopEditHistory.requestClose(); return }
             if (root.gallery && root.leaveSearch()) return
             if (bodyLoader.item?.stepBack?.()) return
-            if (DesktopEditStage.inspected?.output === root.outputName) root.closeControls()
+            if (root.gallery && root.selecting) GlobalStates.clearDesktopWidgetSelection()
+            else if (DesktopEditStage.inspected?.output === root.outputName) root.closeControls()
             else if (root.form === "side" && root.sideStepBack()) return
             else if (root.page.length > 0) root.page = ""
             else if (root.selecting) GlobalStates.clearDesktopWidgetSelection()
@@ -264,8 +264,10 @@ Item {
     readonly property string look: (IrisStyle.light ? "light" : "dark") + "-" + IrisDesign.current
     onLookChanged: if (root.present) DesktopEditStage.look = root.look
     onPresentChanged: {
-        if (root.present) root.prepare()
-        else root.page = ""
+        if (root.present) {
+            root.prepare()
+            if (root.page.length === 0) root.page = "widgets"
+        } else root.page = ""
         tilesLater.restart()
     }
     function prepare(): void {

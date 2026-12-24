@@ -245,6 +245,8 @@ Item {
         Item { width: Math.round(8 * root.d); height: 1 }
         Row {
             id: handKeys
+            // Its page holds them all.
+            visible: !(hand.widget?.quickControlsOpen ?? false)
             anchors.verticalCenter: parent.verticalCenter
             spacing: Math.round(4 * root.d)
             AlbumSizes { anchors.verticalCenter: parent.verticalCenter; widget: hand.widget }

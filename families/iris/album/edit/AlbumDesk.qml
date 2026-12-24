@@ -120,10 +120,10 @@ PanelWindow {
         present: deck.present
         page: deck.sidePage
         floor: deck.floor
-        pictureOf: deck.pictureOf
         onClosed: {
-            if (inspector.inspected) deck.closeControls()
-            else deck.page = ""
+            if (!inspector.inspected) deck.page = ""
+            else if (deck.gallery) GlobalStates.clearDesktopWidgetSelection()
+            else deck.closeControls()
         }
     }
     // What is in the hand passes over everything.

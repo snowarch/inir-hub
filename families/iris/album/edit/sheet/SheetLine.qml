@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.modules.common.widgets
 import qs.services
+import qs.modules.iris.style
 import qs.modules.iris.prism.core
 import qs.modules.iris.prism.controls
 
@@ -12,7 +13,14 @@ Item {
     id: root
     property string label: ""
     property string detail: ""
+    // What it is for, said when the name is pointed at.
+    property string about: ""
     property bool changed: false
+    // Named as the group it opens: it is that group's head.
+    property bool leads: false
+    // What it lays under itself is a set of pictures: they take the whole line and need no rule over them.
+    property bool pictured: false
+    property bool nameless: false
     property bool tappable: false
     property bool danger: false
     property string glyph: ""
@@ -52,7 +60,8 @@ Item {
     Item {
         id: line
         width: parent.width
-        height: Math.max(PrismTheme.dp(46), name.implicitHeight + PrismTheme.dp(16))
+        visible: !root.nameless
+        height: root.nameless ? 0 : Math.max(PrismTheme.dp(42), name.implicitHeight + PrismTheme.dp(14))
 
         Item {
             id: figure
@@ -88,10 +97,13 @@ Item {
                 width: parent.width
                 text: root.label
                 color: root.danger ? PrismTheme.tint("red") : PrismTheme.ink
-                font.pixelSize: PrismTheme.body
-                font.weight: Font.DemiBold
+                font.pixelSize: root.leads ? IrisStyle.typeHeadline : PrismTheme.body
+                font.weight: root.leads ? Font.Bold : Font.Medium
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2
+                Accessible.description: root.about
+                HoverHandler { id: asked; enabled: root.about.length > 0 }
+                PrismHint { say: root.about; extraVisibleCondition: asked.hovered }
             }
             PrismText {
                 width: parent.width
@@ -124,7 +136,7 @@ Item {
             color: root.danger ? PrismTheme.tint("red") : root.hovered ? PrismTheme.ink : PrismTheme.ink2
         }
         Rectangle {
-            visible: root.rule
+            visible: root.rule && !root.pictured
             anchors.left: name.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
@@ -136,8 +148,8 @@ Item {
         id: underBox
         anchors.top: line.bottom
         anchors.topMargin: PrismTheme.dp(4)
-        x: name.x
-        width: root.width - name.x
+        x: root.pictured ? 0 : name.x
+        width: root.width - x
         height: root.underHeight
     }
 }
