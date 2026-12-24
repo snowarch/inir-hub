@@ -1,0 +1,10 @@
+GlassPane 1.0 GlassPane.qml
+GlassScreen 1.0 GlassScreen.qml
+NiriRule 1.0 NiriRule.qml
+OptionPart 1.0 OptionPart.qml
+Panel 1.0 Panel.qml
+SettingsWindow 1.0 SettingsWindow.qml
+ZenProfile 1.0 ZenProfile.qml
+ZenOptions 1.0 ZenOptions.qml
+ResetButton 1.0 ResetButton.qml
+DesktopCover 1.0 DesktopCover.qml
