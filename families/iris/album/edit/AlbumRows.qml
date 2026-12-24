@@ -115,11 +115,10 @@ ColumnLayout {
                         if (line.mixed && line.spec.kind !== "range") return Translation.tr("Mixed")
                         if (line.spec.picks) return DesktopWidgetOptions.captionOf(line.spec, root.outputName)
                         if (!line.available && line.spec.note) return String(line.spec.note() ?? "")
-                        if (line.spec.caption) return Translation.tr(String(line.spec.caption))
-                        if (root.optionPage && line.spec.description) return Translation.tr(String(line.spec.description))
                         return line.widgetRow && Quickshell.screens.length > 1 && !DesktopWidgetOptions.instanceOption(line.spec)
                             ? Translation.tr("All monitors") : ""
                     }
+                    hint: Translation.tr(String(line.spec.caption ?? line.spec.description ?? ""))
                     onRestore: {
                         if (line.widgetRow) DesktopEditHistory.revertOption(line.optionId)
                         else if (line.available) {
@@ -169,6 +168,7 @@ ColumnLayout {
                     Component {
                         id: chipsUnder
                         PrismChips {
+                            bare: true
                             choices: IrisOptions.choicesOf(line.spec)
                             current: line.value
                             onPicked: value => root.commit(line.spec, value)
@@ -227,8 +227,7 @@ ColumnLayout {
                     Component {
                         id: choiceKind
                         PrismChoice {
-                            thumbFill: PrismTheme.accent
-                            thumbInk: PrismTheme.inkAccent
+                            bare: true
                             Accessible.name: line.label
                             choices: IrisOptions.choicesOf(line.spec)
                             current: line.value
@@ -247,7 +246,9 @@ ColumnLayout {
                             wheelEnabled: false
                             id: level
                             Accessible.name: line.label
-                            implicitWidth: PrismTheme.dp(150)
+                            implicitWidth: PrismTheme.dp(176)
+                            figureLeast: PrismTheme.dp(38)
+                            labels: [line.spec.min ?? 0, line.spec.max ?? 100].map(end => IrisOptions.rangeText(line.spec, end))
                             from: Number(line.spec.min ?? 0)
                             to: Number(line.spec.max ?? 100)
                             stepSize: Number(line.spec.step ?? 1)
@@ -348,7 +349,7 @@ ColumnLayout {
                         PrismField {
                             implicitWidth: PrismTheme.dp(150)
                             textSize: line.wideText ? PrismTheme.body : PrismTheme.small
-                            outlined: true
+                            bare: true
                             Accessible.name: line.label
                             secret: line.spec.secret === true
                             text: String(line.value ?? "")

@@ -11,7 +11,11 @@ import qs.modules.iris.prism.controls
 Item {
     id: root
     property string label: ""
+    // What stands under the name: how things are, never what the setting is for.
     property string detail: ""
+    // What it is for, said when it is asked: the name under the pointer, or F1.
+    property string hint: ""
+    property bool explained: false
     property bool changed: false
     property bool tappable: false
     property bool danger: false
@@ -36,6 +40,12 @@ Item {
     Behavior on implicitHeight { NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic } }
 
     HoverHandler { id: hover; enabled: root.tappable; cursorShape: Qt.PointingHandCursor }
+    Keys.onPressed: event => {
+        if (event.key !== Qt.Key_F1 || root.hint.length === 0) return
+        root.explained = !root.explained
+        event.accepted = true
+    }
+    onActiveFocusChanged: if (!root.activeFocus) root.explained = false
     Rectangle {
         anchors.fill: line
         anchors.leftMargin: -PrismTheme.dp(4)
@@ -52,17 +62,24 @@ Item {
     Item {
         id: line
         width: parent.width
-        height: Math.max(PrismTheme.dp(46), name.implicitHeight + PrismTheme.dp(16))
+        height: Math.max(PrismTheme.dp(44), name.implicitHeight + PrismTheme.dp(16))
 
         Item {
             id: figure
-            width: visible ? PrismTheme.dp(24) : 0
+            width: PrismTheme.dp(24)
             height: PrismTheme.dp(24)
             visible: root.changed
-            anchors.verticalCenter: parent.verticalCenter
+            x: Math.round(Math.min(said.implicitWidth, said.width)) + PrismTheme.dp(2)
+            y: name.y + Math.round((Math.min(said.height, PrismTheme.dp(20)) - height) / 2)
+            Rectangle {
+                anchors.fill: parent
+                radius: width / 2
+                color: restoreHover.hovered ? PrismTheme.fillHover : "transparent"
+                border.width: figure.activeFocus ? PrismTheme.dp(2) : 0
+                border.color: PrismTheme.ink
+            }
             PrismGlyph {
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
+                anchors.centerIn: parent
                 text: "restart_alt"
                 iconSize: PrismTheme.dp(16)
                 color: restoreHover.hovered || figure.activeFocus ? PrismTheme.ink : PrismTheme.accent
@@ -79,19 +96,24 @@ Item {
         }
         Column {
             id: name
-            anchors.left: figure.right
+            anchors.left: parent.left
             anchors.right: control.left
             anchors.rightMargin: PrismTheme.dp(12)
             anchors.verticalCenter: parent.verticalCenter
             spacing: PrismTheme.dp(1)
             PrismText {
-                width: parent.width
+                id: said
+                // The way back has its place from the start: nothing moves when a value leaves its own.
+                width: parent.width - (root.tappable ? 0 : PrismTheme.dp(26))
                 text: root.label
+                Accessible.description: root.hint
+                HoverHandler { id: asked }
+                PrismHint { say: root.hint; extraVisibleCondition: asked.hovered; alternativeVisibleCondition: root.explained }
                 color: root.danger ? PrismTheme.tint("red") : PrismTheme.ink
                 font.pixelSize: PrismTheme.body
                 font.weight: Font.DemiBold
                 wrapMode: Text.WordWrap
-                maximumLineCount: 2
+                maximumLineCount: 3
             }
             PrismText {
                 width: parent.width
