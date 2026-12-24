@@ -32,7 +32,7 @@ IrisWidgetFace {
         readonly property var days: [-24, 0, 24].map(shift => ({ from: Math.max(6 + shift, band.hour - 12),
             to: Math.min(18 + shift, band.hour + 12), noon: 12 + shift })).filter(span => span.to - span.from > 0.05)
         function glow(at: real, noon: real): color {
-            return Qt.alpha(root.warm, 0.3 + 0.55 * (1 - Math.min(1, Math.abs(at - noon) / 6)))
+            return root.stockInk ? root.warm : Qt.alpha(root.warm, 0.3 + 0.55 * (1 - Math.min(1, Math.abs(at - noon) / 6)))
         }
         height: root.dp(6)
         Rectangle {

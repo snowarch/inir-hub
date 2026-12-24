@@ -202,6 +202,12 @@ Item {
         const rightOf = edgeSide => g && side === "right" ? right : root.width - Math.max(edgeOn("right"), edgeOn(edgeSide))
         const cornerLeftOf = edgeSide => along && along.lo < leftOf(edgeSide) + half ? Math.max(leftOf(edgeSide), along.hi + gapBeside) : leftOf(edgeSide)
         const cornerRightOf = edgeSide => along && along.hi > rightOf(edgeSide) - half ? Math.min(rightOf(edgeSide), along.lo - gapBeside) : rightOf(edgeSide)
+        // On a side edge the corner it stands in is its own the same way: the top or bottom line starts beside it, and the side
+        // line past its far end.
+        const upright = g && !g.fullWidth && (side === "left" || side === "right") ? { lo: g.y, hi: g.y + g.height } : null
+        const holdsTop = upright && upright.lo < top + half, holdsBottom = upright && upright.hi > bottom - half
+        const besideLeft = (held, x) => held && side === "left" ? Math.max(x, g.x + g.width + gapBeside) : x
+        const besideRight = (held, x) => held && side === "right" ? Math.min(x, g.x - gapBeside) : x
         // A side line starts a bubble's step clear of its corner only when the top or bottom line there holds it; alone, the
         // corner is its own (read from the places people set: what the Island absorbs depends on these points). Then it
         // carries that line on round the corner: its bubbles stand on the corner bubble's axis, one line step after it,
@@ -213,16 +219,16 @@ Item {
             ? root.size + root.barGap : bodyHalf(zone) + root.looseGap + pad(zone.split("-")[1] + "-" + zone.split("-")[0]) + root.size / 2)
         const armX = (corner, base, inward) => count(corner) > 0 ? base + inward * (pad(corner) - pad(corner.split("-")[1] + "-" + corner.split("-")[0])) : base
         const at = {
-            "top-left": { x: side === "top" ? cornerLeftOf("top") : leftOf("top"), y: top },
-            "top-right": { x: side === "top" ? cornerRightOf("top") : rightOf("top"), y: top },
+            "top-left": { x: side === "top" ? cornerLeftOf("top") : besideLeft(holdsTop, leftOf("top")), y: top },
+            "top-right": { x: side === "top" ? cornerRightOf("top") : besideRight(holdsTop, rightOf("top")), y: top },
             "left": { x: left, y: root.height / 2 },
             "right": { x: right, y: root.height / 2 },
-            "bottom-left": { x: side === "bottom" ? cornerLeftOf("bottom") : leftOf("bottom"), y: bottom },
-            "bottom-right": { x: side === "bottom" ? cornerRightOf("bottom") : rightOf("bottom"), y: bottom },
-            "left-top": { x: armX("top-left", left, 1), y: top + clear("top-left") },
-            "left-bottom": { x: armX("bottom-left", left, 1), y: bottom - clear("bottom-left") },
-            "right-top": { x: armX("top-right", right, -1), y: top + clear("top-right") },
-            "right-bottom": { x: armX("bottom-right", right, -1), y: bottom - clear("bottom-right") }
+            "bottom-left": { x: side === "bottom" ? cornerLeftOf("bottom") : besideLeft(holdsBottom, leftOf("bottom")), y: bottom },
+            "bottom-right": { x: side === "bottom" ? cornerRightOf("bottom") : besideRight(holdsBottom, rightOf("bottom")), y: bottom },
+            "left-top": { x: armX("top-left", left, 1), y: holdsTop && side === "left" ? upright.hi + gapBeside : top + clear("top-left") },
+            "left-bottom": { x: armX("bottom-left", left, 1), y: holdsBottom && side === "left" ? upright.lo - gapBeside : bottom - clear("bottom-left") },
+            "right-top": { x: armX("top-right", right, -1), y: holdsTop && side === "right" ? upright.hi + gapBeside : top + clear("top-right") },
+            "right-bottom": { x: armX("bottom-right", right, -1), y: holdsBottom && side === "right" ? upright.lo - gapBeside : bottom - clear("bottom-right") }
         }
         return IrisPieces.zones.map(zone => ({ zone: zone, x: at[zone].x, y: at[zone].y }))
     }
@@ -730,6 +736,8 @@ Item {
     readonly property bool fromCorner: root.attached && (root.options?.fromCorner ?? true)
     function towardCorner(shape: var, zone: string, lone: bool): var {
         if (!root.fromCorner || !IrisPieces.cornerZones.includes(zone)) return shape
+        // Floating off its own edge it floats off the side one too: run to the wall, its round end was cut by the screen.
+        if (!IrisFrame.meltsOn(IrisFrame.edgeOf(zone))) return shape
         const words = zone.split("-")
         const wall = IrisFrame.vertical(words[0]) ? words[1] : words[1] === "left" ? "left" : "right"
         // The Island or the Dock on that wall keeps its stretch of it: the line reaches the corner only clear of them.

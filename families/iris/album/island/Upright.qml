@@ -28,6 +28,7 @@ Column {
         anchors.horizontalCenter: parent.horizontalCenter
         width: stack.tile
         height: stack.tile
+        share: 0.5
         source: String(stack.subject?.art ?? "")
         glyph: String(stack.subject?.glyph ?? "")
         live: stack.subject?.live ?? false

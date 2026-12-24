@@ -26,11 +26,7 @@ Item {
     component Drop: Rectangle {
         property color rest: IrisTone.key
         readonly property color over: root.lit ? root.tint : root.hovered ? IrisTone.hover : rest
-        readonly property color high: root.lit ? ColorUtils.mix(root.tint, "white", root.hovered ? 0.72 : 0.82) : over // iris-literal: the light on a lit key
-        gradient: Gradient {
-            GradientStop { position: 0; color: high }
-            GradientStop { position: 1; color: over }
-        }
+        color: root.lit && root.hovered ? ColorUtils.mix(root.tint, "white", 0.9) : over // iris-literal: a lit key under the pointer
     }
     component Glyph: MaterialSymbol {
         property bool lit: root.lit

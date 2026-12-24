@@ -693,6 +693,7 @@ Item {
                                 height: width
                                 // Album opens Home from the desktop's own cover.
                                 Loader {
+                                    id: homeCover
                                     anchors.fill: parent
                                     active: root.covers
                                     sourceComponent: AlbumHomeCover { lit: launcherArea.containsMouse }
@@ -728,7 +729,7 @@ Item {
                                     text: window.spotlightHere ? "close" : "home"
                                     fill: 1
                                     iconSize: Math.round(launcherGlyph.width * (window.spotlightHere || root.covers ? 0.5 : 0.72))
-                                    color: root.covers ? "white" : launcherArea.containsMouse ? IrisStyle.text : IrisStyle.textStrong
+                                    color: homeCover.item ? homeCover.item.ink : launcherArea.containsMouse ? IrisStyle.text : IrisStyle.textStrong
                                 }
                             }
                         }

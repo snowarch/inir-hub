@@ -35,6 +35,8 @@ Singleton {
     function pick(source: string): void { Config.setNestedValue("iris.album.colour", source) }
     // How much of the picture's colour the page takes, 0..1.
     readonly property real strength: Math.max(0, Math.min(100, Number(root.options?.strength ?? 20))) / 100
+    // Whether what a widget draws in light shines on the black round it.
+    readonly property bool shines: root.options?.glow ?? true
     // The same as a share of the most a page may take. Low down it is graphite and paper with a cast nobody names, and
     // colour is left to what acts and to what is somebody's own (a cover, an app, a calendar); it opens up towards the top.
     readonly property real tinge: 0.12 + 1.4 * Math.pow(root.strength, 1.5) // iris-literal: the curve of that share
@@ -107,7 +109,7 @@ Singleton {
         const led = second !== hue && chroma < 0.035 // iris-literal: under it a hue is a cast, not a colour
         const loud = led ? 1 : Math.min(1, chroma / 0.022) // iris-literal: a hue at full voice, none where the picture has none
         // iris-literal: a paper is white that leans to its hue, a night black that does; the colour itself lives in the glow, the marks and the fills
-        const most = (light ? 0.012 : 0.022) * share
+        const most = (light ? 0.01 : 0.012) * share
         const kept = Math.min(most, chroma) / Math.max(1e-6, Math.hypot(best[0], best[1]))
         // iris-literal: a clean sheet by day, never a mid tone (it reads as dirt on the screen and in the apps), and near black by night
         const l = light ? (lightSide ? Math.max(0.945, Math.min(0.968, 0.87 + mean * 0.1)) : 0.95) : lightSide ? 0.165 : Math.max(0.135, Math.min(0.165, 0.09 + mean * 0.2))
@@ -117,7 +119,7 @@ Singleton {
     readonly property var page: {
         if (root.source !== "accent") return root.pageOf(swatches.colors, root.held, root.source === "song" ? root.sung : root.tinge)
         const c = IrisStyle.oklchOf(root.accentSeed)
-        const chroma = Math.min(root.plainLight > 0.5 ? 0.014 : 0.024, c[1] * 0.6) * root.tinge // iris-literal: the accent's hue, muted to a page
+        const chroma = Math.min(root.plainLight > 0.5 ? 0.011 : 0.013, c[1] * 0.6) * root.tinge // iris-literal: the accent's hue, muted to a page
         return [root.plainLight, chroma * Math.cos(c[2] * Math.PI / 180), chroma * Math.sin(c[2] * Math.PI / 180), c[2], c[2], Math.min(1, c[1] / 0.04), Math.min(1, root.tinge)] // iris-literal: a grey accent has no voice
     }
     // Held while a picture is read, so the page never blinks grey between two.
@@ -134,6 +136,18 @@ Singleton {
         // The strength under someone's finger follows it; another picture is a turn of the shell.
         if (cause === root.settled) wear()
         else Recolour.turn("iris.tone", wear)
+    }
+
+    // iris-literal: [hue, lightness, chroma] of the HIG's system colours on black, 2025-06 values
+    readonly property var pigments: [[16, 0.66, 0.232], [25, 0.66, 0.225], [57, 0.76, 0.167], [95, 0.88, 0.182], [147, 0.76, 0.208], [182, 0.8, 0.143],
+        [203, 0.79, 0.134], [222, 0.81, 0.135], [251, 0.65, 0.192], [275, 0.64, 0.193], [322, 0.66, 0.279]]
+    // Where a hue stands between its two neighbours there: [lightness, chroma].
+    function pigmentAt(hue: real): var {
+        const all = root.pigments
+        const next = all.findIndex(entry => entry[0] >= hue)
+        const b = all[next < 0 ? 0 : next], a = all[(next <= 0 ? all.length : next) - 1]
+        const t = ((hue - a[0] + 360) % 360) / Math.max(1, (b[0] - a[0] + 360) % 360)
+        return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
     }
 
     // ── The ladder ──
@@ -155,10 +169,14 @@ Singleton {
         const ink = tint(mix(0.985, 0.2), mix(0.18, 0.7))
         const voice = mix(0.145, 0.125) * loudness // iris-literal: a hue spoken, not shouted: the black and the paper round it carry it
         const lit = (from, most) => from + (most - from) * (0.12 + 0.88 * air) // iris-literal: the least light a page keeps, so its black has depth
+        // By night a mark stands where its own hue holds most colour, and no lower than reads as text on a key: one
+        // lightness for every hue turned the reds into salmon.
         const loud = (light, hue) => IrisStyle.oklch(light, voice, hue)
-        const mark = Math.max(inkOn(keyL, 4.6), mix(0.735, 0)) // iris-literal: a mark reads as text on a key, and keeps its colour
-        const paperMark = Math.min(inkOn(keyL, 4.6), 0.5)
-        const markL = day > 0.5 ? paperMark : mark
+        const spoken = hue => {
+            const own = root.pigmentAt((hue % 360 + 360) % 360)
+            if (day > 0.5) return IrisStyle.oklch(Math.min(inkOn(keyL, 4.6), 0.56), own[1] * 0.88 * loudness, hue) // iris-literal: as bright as still reads on a key, and as full
+            return IrisStyle.oklch(Math.max(inkOn(keyL, 4.6), own[0]), own[1] * 0.94 * loudness, hue) // iris-literal: just under a phone's own red
+        }
         // A fill in the page's hue: deep under white words, but a yellow or an amber is only itself while it is bright.
         const sunny = Math.exp(-Math.pow((((lead - 88) % 360 + 540) % 360 - 180) / 34, 2)) // iris-literal: the yellows' stretch of the wheel
         const fillL = mix(0.565, 0.52) + (0.83 - mix(0.565, 0.52)) * sunny
@@ -172,8 +190,8 @@ Singleton {
             solid: tint(mix(0.985, 0.165), mix(0.2, 0.6)), solidInk: tint(mix(0.16, 0.965), mix(0.9, 0.35)),
             ink: ink, ink2: tint(inkOn(mix(cardL, l), 7), 0.7), ink3: tint(inkOn(mix(cardL, l), 4.7), 0.75),
             line: Qt.alpha(ink, mix(0.13, 0.14)),
-            spark: loud(markL, lead), spark2: loud(markL, second),
-            voice: loud(fillL, lead), voiceInk: tint(fillL > 0.575 ? 0.16 : 0.985, 0.5), // iris-literal: where white stops reading on a fill
+            spark: spoken(lead), spark2: spoken(second),
+            voice: IrisStyle.oklch(fillL, root.pigmentAt((lead % 360 + 360) % 360)[1] * 0.88 * loudness, lead), voiceInk: tint(fillL > 0.575 ? 0.16 : 0.985, 0.5), // iris-literal: where white stops reading on a fill
             wash: IrisStyle.oklch(l + mix(0.17, -0.075), voice * mix(0.36, 0.26), lead), washInk: loud(day > 0.5 ? 0.36 : 0.88, lead),
             // The page's air: its hues as light behind the words, brightest where nothing has to be read.
             glow: IrisStyle.oklch(lit(l, mix(0.45, 0.84)), mix(0.15, 0.08) * loudness * lit(0, 1), lead),

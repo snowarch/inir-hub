@@ -218,7 +218,7 @@ Item {
     readonly property color hairline: root.ownInk ? IrisStyle.hairlineOf(root.ink) : IrisStyle.hairline
     // Ink on a filled accent: light on the deep accents of a light face, the Island's dark otherwise.
     function onFill(tint: color): color { return IrisStyle.onTintFor(tint) }
-    readonly property int figureWeight: root.widget.widgetTitleWeight
+    readonly property int figureWeight: root.stockInk ? Math.min(800, root.widget.widgetTitleWeight + (stockLoader.item.bolder ?? 0)) : root.widget.widgetTitleWeight
     readonly property string fontMain: IrisStyle.fontMain
     readonly property string fontNumbers: IrisStyle.fontNumbers
     readonly property string fontLabel: IrisStyle.fontLabel

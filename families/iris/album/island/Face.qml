@@ -94,6 +94,7 @@ IslandFace {
             anchors.verticalCenter: parent.verticalCenter
             width: root.tile
             height: root.tile
+            share: 0.5
             source: String(track.said?.art ?? "")
             glyph: String(track.said?.glyph ?? "")
             live: track.said?.live ?? false

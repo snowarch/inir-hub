@@ -22,3 +22,5 @@ AlbumSizes 1.0 AlbumSizes.qml
 AlbumDiscs 1.0 AlbumDiscs.qml
 AlbumOutfit 1.0 AlbumOutfit.qml
 AlbumWidgetControls 1.0 AlbumWidgetControls.qml
+AlbumMarkTile 1.0 AlbumMarkTile.qml
+AlbumSleeve 1.0 AlbumSleeve.qml

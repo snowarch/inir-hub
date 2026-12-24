@@ -13,43 +13,32 @@ Print {
         id: page
         readonly property var face: sheet.face
         readonly property real hours: Math.floor(page.face.total / 3600)
-        Row {
+        Head {
+            id: head
+            leaf: sheet
+            width: page.face.medium && !page.face.idle ? bars.width : page.width
+            title: Translation.tr("Screen Time")
+            state: !page.face.on ? "" : page.face.small ? "" : page.face.idle ? Translation.tr("Nothing yet today") : Translation.tr("Today")
+        }
+        Spans {
             id: lead
             visible: page.face.on
-            x: -page.face.dp(2)
-            y: -page.face.dp(6)
-            spacing: page.face.dp(7)
-            Repeater {
-                model: page.hours > 0 ? [[page.hours, Translation.tr("h")], [Math.floor(page.face.total % 3600 / 60), Translation.tr("min")]] : [[Math.floor(page.face.total / 60), Translation.tr("min")]]
-                Row {
-                    id: part
-                    required property var modelData
-                    spacing: page.face.dp(2)
-                    Figure { id: figure; face: page.face; text: part.modelData[0]; size: page.face.small ? 44 : page.face.medium ? 52 : 72; tone: sheet.ink }
-                    FaceText { face: page.face; anchors.baseline: figure.baseline; text: part.modelData[1]; size: page.face.small ? 15 : 18; weight: Font.Bold; color: sheet.spark }
-                }
-            }
+            leaf: sheet
+            y: head.height + page.face.dp(page.face.large ? 8 : 2)
+            size: page.face.small ? (page.hours > 9 ? 34 : 40) : page.face.medium ? 46 : 68
+            parts: page.hours > 0 ? [{ value: page.hours, unit: Translation.tr("h") }, { value: Math.floor(page.face.total % 3600 / 60), unit: Translation.tr("min") }] : [{ value: Math.floor(page.face.total / 60), unit: Translation.tr("min") }]
         }
         Pills {
             id: bars
             visible: page.face.on
             leaf: sheet
-            width: page.face.medium ? Math.round(page.width * 0.56) : page.width
-            y: lead.height + page.face.dp(4)
-            height: (page.face.large ? Math.round(page.height * 0.52) : foot.y) - y - page.face.dp(12)
+            width: page.face.medium && !page.face.idle ? Math.round(page.width * 0.56) : page.width
+            y: lead.y + lead.height + page.face.dp(page.face.large ? 12 : 6)
+            height: (page.face.large && !page.face.idle ? Math.round(page.height * 0.52) : page.height) - y
             hour: page.face.hourNow
             levels: page.face.hourly.map(seconds => seconds / page.face.hourPeak)
         }
-        Foot {
-            id: foot
-            visible: !page.face.large
-            leaf: sheet
-            width: page.face.medium ? bars.width : parent.width
-            y: page.height - height
-            title: Translation.tr("Screen Time")
-            detail: !page.face.on ? "" : page.face.idle ? Translation.tr("Nothing yet today") : page.face.small && page.face.topApps.length > 0 ? String(page.face.topApps[0].name ?? "") : Translation.tr("Today")
-        }
-        AlbumButton { visible: !page.face.on; text: Translation.tr("Turn on"); lead: true; onClicked: Config.setNestedValue("screenTime.enable", true) }
+        AlbumButton { visible: !page.face.on; y: page.height - height; text: Translation.tr("Turn on"); lead: true; onClicked: Config.setNestedValue("screenTime.enable", true) }
         Column {
             visible: page.face.on && !page.face.small
             x: page.face.medium ? page.width - width : 0

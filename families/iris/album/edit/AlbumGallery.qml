@@ -10,8 +10,9 @@ import qs.modules.iris.style
 import qs.modules.iris.settings
 import qs.modules.iris.components
 
-// The widgets as they look: one row of pictures, each as wide as the widget it is of, a kind after another, on a tray under
-// the desktop. What each is is seen before it is read.
+// The widgets, as a list of tracks: columns of rows that are all alike (a glyph, the name, what it shows), an aisle after
+// another, and at the row's left one sleeve with the picture of whichever the hand is on. So what each one is called is
+// read in the same place every time, and what it looks like is seen large, one at a time.
 // A click puts one on the desktop, a pull puts it where the hand lets go, and the list stays for the next one. Typing
 // anywhere in it searches, in the field at its head's end, which the Deck holds: it is asked for before the gallery is there.
 FocusScope {
@@ -41,6 +42,10 @@ FocusScope {
     signal searchLeft()
     signal searchWanted()
     readonly property real d: IrisStyle.density
+    // As many rows as fit at a height the hand hits without aiming; the rest of the height goes to them.
+    readonly property int rows: Math.max(2, Math.floor(view.height / (46 * root.d)))
+    readonly property real rowHeight: Math.floor(view.height / root.rows)
+    readonly property real columnWidth: Math.round(262 * root.d)
     // `byKeys`: taken with Enter, so the arrows stay with the row.
     signal taken(Item tile, bool byKeys)
     signal putBack(Item tile)
@@ -137,7 +142,18 @@ FocusScope {
         onFinished: root.settled()
     }
 
-    onSectionsChanged: root.settled()
+    // The one the sleeve shows: under the hand, else the last one looked at.
+    property var subject: null
+    readonly property var shownSubject: root.entries.find(entry => entry.key === root.subject?.key) ?? root.sections[0]?.entries[0] ?? null
+    // The hand crossing the list on its way elsewhere does not turn the sleeve at every row.
+    property var asked: null
+    function look(entry: var, now: bool): void {
+        root.asked = entry
+        if (now) { dwell.stop(); root.subject = entry }
+        else dwell.restart()
+    }
+    Timer { id: dwell; interval: 70; onTriggered: root.subject = root.asked }
+    onSectionsChanged: { root.settled(); if (root.finding && root.sections.length > 0) root.look(root.sections[0].entries[0], true) }
 
     // Every tile on show, in reading order.
     function tiles(): var {
@@ -159,9 +175,24 @@ FocusScope {
         const from = slide.running ? slide.to : view.contentX
         root.slideTo(Math.max(x + tile.width + pad - view.width, Math.min(from, x - pad)))
     }
+    // Up and down run through the list as it reads; to a side, the row at the same height of the next column.
     function walk(from: Item, step: int): void {
         const all = root.tiles()
         root.go(all[all.indexOf(from) + step] ?? null)
+    }
+    function cross(from: Item, side: int): void {
+        const at = item => item.mapToItem(view.contentItem, 0, 0)
+        const here = at(from)
+        let best = null
+        let cost = Infinity
+        for (const tile of root.tiles()) {
+            const there = at(tile)
+            const away = (there.x - here.x) * side
+            if (away < 8) continue
+            const c = away * 10 + Math.abs(there.y - here.y)
+            if (c < cost) { cost = c; best = tile }
+        }
+        root.go(best)
     }
     function go(tile: Item): void {
         if (!tile) return
@@ -187,8 +218,9 @@ FocusScope {
             anchors.centerIn: parent
             color: aisle.selected ? IrisTone.ink : aisle.buttonHovered ? IrisTone.ink2 : IrisTone.ink3
             Behavior on color { ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }
-            font.pixelSize: IrisStyle.typeBody
-            font.weight: IrisStyle.weight(Font.DemiBold)
+            font.family: IrisStyle.fontTitle
+            font.pixelSize: IrisStyle.typeTitle
+            font.weight: IrisStyle.weight(Font.Bold)
         }
     }
 
@@ -199,7 +231,7 @@ FocusScope {
 
     RowLayout {
         id: head
-        x: Math.round(root.edge - 10 * root.d)
+        x: Math.round(view.x + view.lead - 10 * root.d)
         width: parent.width - x - root.edge - root.fieldRoom
         height: Math.round(32 * root.d)
         spacing: Math.round(6 * root.d)
@@ -237,7 +269,7 @@ FocusScope {
                 root.cleared()
             }
         }
-        // What is out on the desktop: the check its pictures carry, how many, and the words in full ink while the row holds only them.
+        // What is out on the desktop: its check, how many, and the words in full ink while the row holds only them.
         MouseArea {
             id: out
             readonly property bool lit: root.onlyOut && !root.finding
@@ -273,13 +305,12 @@ FocusScope {
                 id: outRow
                 anchors.centerIn: parent
                 spacing: Math.round(8 * root.d)
-                Rectangle {
+                MaterialSymbol {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: Math.round(18 * root.d)
-                    height: width
-                    radius: width / 2
-                    color: IrisTone.voice
-                    MaterialSymbol { anchors.centerIn: parent; text: "check"; iconSize: Math.round(13 * root.d); font.weight: IrisStyle.weight(Font.Bold); color: IrisTone.voiceInk }
+                    text: "check"
+                    iconSize: Math.round(17 * root.d)
+                    font.weight: IrisStyle.weight(Font.Bold)
+                    color: IrisTone.spark
                 }
                 IrisText {
                     anchors.verticalCenter: parent.verticalCenter
@@ -300,9 +331,10 @@ FocusScope {
 
     Flickable {
         id: view
-        // It runs from edge to edge of its tray.
-        readonly property real lead: root.edge
-        y: head.height + Math.round(8 * root.d)
+        // It runs from edge to edge of the screen, and starts where the line does.
+        readonly property real lead: Math.round(18 * root.d)
+        x: sleeve.x + sleeve.width
+        y: head.height + Math.round(6 * root.d)
         width: root.width - x
         height: root.height - y
         contentWidth: row.width + 2 * lead
@@ -348,36 +380,54 @@ FocusScope {
                     required property int index
                     readonly property Item run: tileRow
                     // Aisles stand apart by a longer rest.
-                    readonly property real lead: section.index > 0 ? Math.round(26 * root.d) : 0
+                    readonly property real lead: section.index > 0 ? Math.round(28 * root.d) : 0
                     width: section.lead + tileRow.width
                     height: row.height
-                    Row {
+                    Grid {
                         id: tileRow
                         x: section.lead
-                        spacing: Math.round(10 * root.d)
+                        flow: Grid.TopToBottom
+                        rows: root.rows
+                        columnSpacing: Math.round(12 * root.d)
                         Repeater {
                             model: ScriptModel { objectProp: "key"; values: section.modelData.entries }
                             delegate: AlbumTile {
                                 id: tile
                                 required property int index
-                                stop: tile.index === 0
-                                height: row.height
+                                width: root.columnWidth
+                                height: root.rowHeight
+                                ruled: tile.index % root.rows > 0
                                 pictureUrl: root.portraits?.url(tile.key) ?? ""
                                 on: root.enabledOf(tile.key)
                                 marked: root.finding && root.searching && tile.index === 0
                                 carrier: root.carrier
                                 ghostLayer: root.ghostLayer
+                                onLooked: now => root.look(tile.modelData, now)
                                 onTaken: byKeys => root.taken(tile, byKeys)
                                 onPutBack: if (tile.on) root.putBack(tile)
-                                Keys.onUpPressed: root.searchWanted()
-                                Keys.onLeftPressed: root.walk(tile, -1)
-                                Keys.onRightPressed: root.walk(tile, 1)
+                                Keys.onUpPressed: if (tile.index % root.rows === 0) root.searchWanted(); else root.walk(tile, -1)
+                                Keys.onDownPressed: root.walk(tile, 1)
+                                Keys.onLeftPressed: root.cross(tile, -1)
+                                Keys.onRightPressed: root.cross(tile, 1)
                             }
                         }
                     }
                 }
             }
         }
+    }
+    AlbumSleeve {
+        id: sleeve
+        width: Math.round(height * 1.3)
+        x: root.edge
+        height: root.height
+        entry: root.shownSubject
+        pictureOf: key => root.portraits?.url(key) ?? ""
+        on: root.enabledOf(root.shownSubject?.key ?? "")
+        carrier: root.carrier
+        ghostLayer: root.ghostLayer
+        onTaken: byKeys => root.taken(sleeve, byKeys)
+        onPutBack: if (sleeve.on) root.putBack(sleeve)
     }
     AlbumShore {
         anchors.fill: view

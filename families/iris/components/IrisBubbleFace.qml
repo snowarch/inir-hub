@@ -618,7 +618,7 @@ Item {
                     FaceText {
                         visible: weatherFace.ready
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: Weather.withRain(weatherFace.degrees, true)
+                        text: weatherFace.degrees // a disc holds one figure; the chance of rain is in its card
                         width: Math.max(1, root.width - 4 * root.d)
                         fontSizeMode: Text.HorizontalFit
                         minimumPixelSize: Math.round(8 * root.d)

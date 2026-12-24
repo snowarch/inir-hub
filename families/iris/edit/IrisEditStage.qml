@@ -32,7 +32,7 @@ Item {
     readonly property real cardY: root.card.y
     readonly property real cardW: root.width * root.card.s
     readonly property real cardH: root.height * root.card.s
-    readonly property real cornerSize: Math.round(IrisStyle.radiusPanel * root.p)
+    readonly property real cornerSize: Math.round(IrisStyle.radiusTile * root.p) // what rests in the desktop's corners stays whole inside it
     readonly property color paper: IrisStyle.paper
 
     // Immediate tinted scrim so frame 0 is smooth, layered under the async blurred wallpaper.

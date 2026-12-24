@@ -36,8 +36,9 @@ Item {
     readonly property real cardY: root.card.y
     readonly property real cardW: root.width * root.card.s
     readonly property real cardH: root.height * root.card.s
+    // A tighter corner than a panel's: what rests in the desktop's own corners stays whole inside it.
     // The frame lies on the card's edge: its outer corner is concentric with the one the frame draws inside.
-    readonly property real cornerSize: Math.round((IrisFrame.framed ? IrisFrame.cardCorner * root.card.s : IrisStyle.radiusPanel) * root.p)
+    readonly property real cornerSize: Math.round((IrisFrame.framed ? IrisFrame.cardCorner * root.card.s : IrisStyle.radiusTile) * root.p)
     readonly property color ground: IrisTone.ground
     readonly property real lift: IrisTone.liftOf(root.output)
     readonly property real melted: root.p * (1 - root.lift)

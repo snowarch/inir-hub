@@ -1874,8 +1874,11 @@ Item {
             for (const [id, area, start] of [["podStart", barZones.startArea, true], ["podEnd", barZones.endArea, false]]) {
                 if (area.width < 1) continue
                 const at = barZones.mapToItem(root.QsWindow.window?.contentItem, area.x, 0)
-                const left = start ? at.x - air + (wall - at.x + air) * melt : at.x - air
-                const right = start ? at.x + area.width + air : at.x + area.width + air + (span - wall - at.x - area.width - air) * melt
+                // Floating, a pod keeps the Island's own margin from the side wall.
+                const clear = bandInset + IrisFrame.islandMargin * (1 - melt)
+                const near = Math.max(clear, at.x - air), far = Math.min(span - clear, at.x + area.width + air)
+                const left = start ? near + (wall - near) * melt : near
+                const right = start ? far : far + (span - wall - far) * melt
                 out.push({ x: left, y: body.y, width: right - left, height: body.height, radius: r,
                     corners: melt > 0.01 ? corners(start ? "right" : "left") : null,
                     paints: true, fuse: fuse, id: id, joins: welded.concat(["island"]) })
