@@ -21,6 +21,7 @@ import qs.modules.iris.settings
 
 Item {
     id: root
+    readonly property string irisPlace: "cards"
 
     required property var modelData
     readonly property string screenName: root.modelData?.name ?? ""
@@ -2036,6 +2037,22 @@ Item {
             bottomLeftRadius: card.bodyRect.corners.bl
             bottomRightRadius: card.bodyRect.corners.br
             color: "transparent"
+
+            // Album: the picture opens the card, out of focus, and thins into whatever the body is made of.
+            Loader {
+                width: parent.width
+                height: Math.min(parent.height, Math.round(180 * root.d))
+                active: root.cardPresent && IrisDesign.wears("cards") && !["media", "visualizer"].includes(root.cardKind)
+                sourceComponent: IrisMelt {
+                    art: IrisTone.wallpaper
+                    open: true
+                    grain: 0.25
+                    from: 0
+                    to: 1
+                    least: Math.round(40 * root.d)
+                    wash: IrisTone.light ? 0.7 : 0.64 // iris-literal: the page over its picture
+                }
+            }
 
             Flickable {
                 IrisScrollFeel {}

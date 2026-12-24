@@ -24,7 +24,7 @@ RowLayout {
         IrisSkin { id: headSkin; part: "cardHeader"; host: header }
     }
     IrisPlate {
-        visible: !headSkin.active && header.glyph.length > 0
+        visible: !headSkin.active && header.glyph.length > 0 && !IrisDesign.wears("cards")
         implicitWidth: Math.round(30 * IrisStyle.density)
         implicitHeight: implicitWidth
         radius: IrisStyle.iconRadius(width)

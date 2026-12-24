@@ -204,7 +204,7 @@ Singleton {
     }
     // Whether a shared control is drawn by Album: by the surface it stands on (its root names it, `irisPlace`), a widget's by
     // the widget.
-    readonly property var placeSurfaces: ({ island: "island", dock: "dock", control: "controls", osd: "controls", notifications: "cards", spotlight: "home", lock: "lock", settings: "settings" })
+    readonly property var placeSurfaces: ({ island: "island", dock: "dock", control: "controls", osd: "controls", notifications: "cards", cards: "cards", spotlight: "home", lock: "lock", settings: "settings" })
     readonly property bool surfacesDiffer: root.surfaces.some(surface => root.wears(surface) !== root.album)
     function albumAt(item: var): bool {
         for (let p = item; p; p = p.parent) {

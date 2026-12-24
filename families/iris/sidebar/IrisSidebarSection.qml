@@ -32,6 +32,8 @@ Loader {
     // Notices lie at the section's pad inside that corner (bare, the corner of the body the section fills).
     readonly property real noticeRadius: IrisStyle.concentric(root.plateRadius, root.pad, IrisStyle.radiusRow)
     readonly property real d: IrisStyle.density
+    // Album's sections lie on the page: no plate, a line between one and the next.
+    readonly property bool flat: IrisDesign.wears("cards")
     signal navigate()
     signal toggleRequested()
     sourceComponent: {
@@ -81,8 +83,9 @@ Loader {
         Binding { target: root; property: "morphing"; value: morph.running }
         implicitHeight: section.shownHeight
         radius: root.bare ? 0 : root.plateRadius
-        color: root.bare ? "transparent" : IrisStyle.surfaceHigh
+        color: root.bare || root.flat ? "transparent" : IrisStyle.surfaceHigh
         clip: true
+        Rectangle { visible: root.flat && !root.bare; x: section.pad; width: parent.width - 2 * x; height: 1; color: IrisStyle.hairline }
 
         MouseArea {
             id: header
@@ -106,7 +109,7 @@ Loader {
                     antialiasing: false
                 }
                 Rectangle {
-                    visible: section.glyph.length > 0 && !IrisStyle.lineSections
+                    visible: section.glyph.length > 0 && !IrisStyle.lineSections && !root.flat
                     implicitWidth: Math.round(24 * root.d)
                     implicitHeight: implicitWidth
                     radius: IrisStyle.iconRadius(width)
@@ -200,7 +203,8 @@ Loader {
         function open(): void { Notifications.open(notice.notification.notificationId); root.navigate() }
         implicitHeight: notice.skinned ? (noticeSkin.item?.implicitHeight ?? 0) : noticeBody.implicitHeight + 20 * root.d
         radius: root.noticeRadius
-        color: notice.skinned ? "transparent" : IrisStyle.surfaceHighest
+        color: notice.skinned || root.flat ? "transparent" : IrisStyle.surfaceHighest
+        Rectangle { visible: root.flat && !notice.skinned; width: parent.width; height: 1; color: IrisStyle.hairline }
         IrisSkin { id: noticeSkin; part: "noticeCard"; host: notice; z: 1 }
 
         TapHandler {
@@ -216,6 +220,8 @@ Loader {
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: 10 * root.d
+            anchors.leftMargin: root.flat ? 0 : 10 * root.d
+            anchors.rightMargin: root.flat ? 0 : 10 * root.d
             spacing: 3 * root.d
             RowLayout {
                 Layout.fillWidth: true
@@ -320,7 +326,7 @@ Loader {
         // Only what shows below the card is drawn: under a translucent material a plate tucked behind
         // the card reads through it and the stack looks mixed into the card.
         Item {
-            visible: stack.folded
+            visible: stack.folded && !root.flat
             clip: true
             Layout.fillWidth: true
             Layout.topMargin: -stack.spacing
@@ -787,7 +793,8 @@ Loader {
                     && new Date(entry.dateTime ?? entry.startDate) >= DateTime.clock.date) ?? null
                 readonly property int minutes: nextBand.next
                     ? Math.max(0, Math.round((new Date(nextBand.next.dateTime ?? nextBand.next.startDate) - DateTime.clock.date) / 60000)) : 0
-                visible: nextBand.next !== null && calendar.selectedDate.toDateString() === DateTime.clock.date.toDateString()
+                // Album says it in the list itself.
+                visible: !root.flat && nextBand.next !== null && calendar.selectedDate.toDateString() === DateTime.clock.date.toDateString()
                 Layout.fillWidth: true
                 implicitHeight: Math.round(44 * root.d)
                 radius: height / 2
@@ -838,11 +845,11 @@ Loader {
                         width: parent.width
                         spacing: 10 * root.d
                         Rectangle {
-                            implicitWidth: Math.round(26 * root.d)
-                            implicitHeight: implicitWidth
+                            implicitWidth: Math.round((root.flat ? 3 : 26) * root.d)
+                            implicitHeight: Math.round(26 * root.d)
                             radius: width / 2
-                            color: IrisStyle.tintFill(entryRow.ink)
-                            MaterialSymbol { anchors.centerIn: parent; text: entryRow.modelData.allDay ? "event" : "schedule"; fill: 1; iconSize: Math.round(15 * root.d); color: entryRow.ink }
+                            color: root.flat ? entryRow.modelData.color || IrisTone.ink : IrisStyle.tintFill(entryRow.ink)
+                            MaterialSymbol { visible: !root.flat; anchors.centerIn: parent; text: entryRow.modelData.allDay ? "event" : "schedule"; fill: 1; iconSize: Math.round(15 * root.d); color: entryRow.ink }
                         }
                         IrisText {
                             Layout.fillWidth: true
@@ -853,7 +860,8 @@ Loader {
                         }
                         IrisText {
                             text: entryRow.soon ? (entryRow.minutes < 60 ? Translation.tr("%1m").arg(entryRow.minutes)
-                                : Translation.tr("%1h").arg(Math.floor(entryRow.minutes / 60))) : calendar.timeOf(entryRow.modelData)
+                                : Translation.tr("%1h").arg(Math.floor(entryRow.minutes / 60))
+                                    + (root.flat && entryRow.minutes % 60 > 0 ? " " + Translation.tr("%1m").arg(entryRow.minutes % 60) : "")) : calendar.timeOf(entryRow.modelData)
                             color: entryRow.soon ? IrisStyle.text : IrisStyle.subtext
                             font.family: IrisStyle.fontNumbers
                             font.pixelSize: IrisStyle.typeBody

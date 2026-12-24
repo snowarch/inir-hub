@@ -40,8 +40,11 @@ Item {
     readonly property real plateRadius: IrisStyle.concentric(root.bodyRadius, root.edgeInset, IrisStyle.radiusRow)
     // The pickers' rows reach 6 px past the content's edge.
     readonly property real listRadius: IrisStyle.concentric(root.bodyRadius, root.edgeInset - 6 * root.d, IrisStyle.radiusRow)
-    readonly property bool bleeds: ["weather", "notifications", "media", "visualizer"].includes(root.kind)
-        || root.kind === "media" || root.kind === "calendar"
+    // Album sets a card on the page: no plate in it, lines between its parts.
+    readonly property bool flat: IrisDesign.wears("cards")
+    // A card drawn by the Design keeps no room of its own, so the body keeps it.
+    readonly property bool bleeds: body.designUrl.length === 0 && (["weather", "notifications", "media", "visualizer"].includes(root.kind)
+        || root.kind === "media" || root.kind === "calendar")
     readonly property real contentHeight: body.item?.implicitHeight ?? 0
     readonly property color light: {
         switch (root.kind) {
@@ -259,13 +262,13 @@ Item {
         }
         IrisPlate {
             Layout.fillWidth: true
-            implicitHeight: levelContent.implicitHeight + Math.round(24 * root.d)
+            implicitHeight: levelContent.implicitHeight + (root.flat ? 0 : Math.round(24 * root.d))
             radius: root.plateRadius
-            color: IrisStyle.fillQuiet
+            color: root.flat ? "transparent" : IrisStyle.fillQuiet
             ColumnLayout {
                 id: levelContent
                 anchors.fill: parent
-                anchors.margins: Math.round(12 * root.d)
+                anchors.margins: root.flat ? 0 : Math.round(12 * root.d)
                 spacing: Math.round(10 * root.d)
                 RowLayout {
                     Layout.fillWidth: true
@@ -284,6 +287,8 @@ Item {
                         }
                     }
                     IrisIconButton {
+                        // On the page the line under it carries the same key.
+                        visible: !root.flat
                         materialIcon: level.glyph
                         selected: !level.muted
                         implicitWidth: Math.round(44 * root.d)
