@@ -1,10 +1,52 @@
 import QtQuick
 import qs.services
+import qs.modules.common
 import qs.modules.common.functions
 
 // ANSi's tokens under the names shared surfaces read (the base's FamilyStyle), so what no family draws for itself still
 // sits on the same ground, in the same face, with square corners.
 QtObject {
+    id: root
+
+    // What the apps wear: the panes' ground, their ink and the accent, whole colours.
+    readonly property bool forApps: Boolean(Tui.opt("forApps", true))
+    readonly property bool overTheme: Tui.palette !== "terminal" || Tui.accentName !== "wallpaper"
+    function layer(share: real): color { return ColorUtils.mix(Tui.rawGround, Tui.rawInk, share) }
+    readonly property var appPalette: root.forApps ? ({
+        colLayer0Base: Tui.rawGround, colLayer1Base: root.layer(0.95), colLayer2Base: root.layer(0.91),
+        colLayer3Base: root.layer(0.87), colLayer4Base: root.layer(0.83),
+        colOnLayer0: Tui.rawInk, colOnLayer1: Tui.rawInk, colOnLayer2: Tui.rawInk, colOnLayer3: Tui.rawInk, colOnLayer4: Tui.rawInk,
+        colOutline: root.layer(0.58), colOutlineVariant: root.layer(0.78),
+        colPrimary: Tui.rawAccent, colOnPrimary: Tui.inkOn(Tui.rawAccent),
+        colPrimaryContainer: ColorUtils.mix(Tui.rawGround, Tui.rawAccent, 0.74), colOnPrimaryContainer: Tui.rawInk
+    }) : null
+    // The generated sixteen are already the terminals' own; a palette of one ink is written over them.
+    readonly property var terminalPalette: {
+        if (!root.forApps || Tui.palette === "terminal") return null
+        const night = Tui.dark || Boolean(Config.options?.appearance?.wallpaperTheming?.terminalGenerationProps?.forceDarkMode)
+        const made = Tui.madeFor(Tui.palette, night)
+        const step = share => ColorUtils.mix(made.ink, made.ground, share)
+        const hues = made.phosphor ? made.hues : [0.7, 0.84, 0.93, 0.66, 0.76, 0.88].map(step)
+        const bright = hues.map(hue => ColorUtils.mix(hue, made.ink, 0.5))
+        const all = [made.ground].concat(hues, [step(0.88), step(0.62)], bright, [made.ink])
+        const out = {}
+        all.forEach((tone, i) => out["term" + i] = String(tone))
+        return out
+    }
+    // The desktop's picture in cells (background/AnsiWallpaper.qml), and what is left of a sample of it. The shell's own
+    // glyphs, when the person turned them on, are drawn from the picture and not from the cells.
+    readonly property string wallpaperTexture: Tui.wallpaper === "picture" || Wallpapers.glyphs ? "" : "cells"
+    readonly property string backdropTexture: root.wallpaperTexture
+    function textured(sample: var): var {
+        const ink = Tui.phosphor || Tui.palette === "mono" || Tui.pictureColours === "ink"
+        const share = Tui.wallpaper === "halves" ? 1 : Tui.wallpaper === "shades" ? 0.7 : 0.45
+        const level = Tui.dark ? sample.level : 1 - sample.level
+        const mark = ink ? ColorUtils.mix(Tui.rawAccent, Tui.rawGround, Math.min(1, level * 1.15)) : sample.color
+        const colour = ColorUtils.mix(mark, Tui.rawGround, share)
+        const luminance = ColorUtils.relativeLuminance(colour)
+        return { level: Math.pow(luminance, 1 / 2.2), spread: sample.spread * share, color: colour, luminance: luminance }
+    }
+
     readonly property string glyphFont: "Material Symbols Sharp"
     readonly property bool light: !Tui.dark
     readonly property bool glassy: true

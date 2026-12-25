@@ -190,5 +190,10 @@
   "lower case": "小文字",
   "Until empty": "空になるまで",
   "Solid bars": "棒",
-  "Thin bar": "縦線"
+  "Thin bar": "縦線",
+  "Like the pictures": "画像と同じ",
+  "Cells of the wallpaper": "壁紙のセル",
+  "One is a letter of the desktop; smaller ones show more of the picture": "1 はデスクトップの 1 文字分。小さいほど絵がよく見えます",
+  "Apps wear them too": "アプリにも使う",
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "ターミナル、GTK、Qt、ブラウザーがこの配色とアクセントを使います"
 }

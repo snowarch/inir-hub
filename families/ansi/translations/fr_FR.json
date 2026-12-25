@@ -190,5 +190,10 @@
   "lower case": "minuscules",
   "Until empty": "Avant la décharge",
   "Solid bars": "Barres pleines",
-  "Thin bar": "Trait"
+  "Thin bar": "Trait",
+  "Like the pictures": "Comme les images",
+  "Cells of the wallpaper": "Cellules du fond d'écran",
+  "One is a letter of the desktop; smaller ones show more of the picture": "Un vaut une lettre du bureau ; plus petites, elles montrent mieux l'image",
+  "Apps wear them too": "Les applis les portent aussi",
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "Les terminaux, GTK, Qt et les navigateurs prennent cette palette et cet accent"
 }

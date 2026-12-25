@@ -190,5 +190,10 @@
   "lower case": "малі літери",
   "Until empty": "До розрядження",
   "Solid bars": "Суцільні стовпці",
-  "Thin bar": "Риска"
+  "Thin bar": "Риска",
+  "Like the pictures": "Як картинки",
+  "Cells of the wallpaper": "Клітинки шпалер",
+  "One is a letter of the desktop; smaller ones show more of the picture": "Одиниця — це літера стільниці; що менші, то більше видно",
+  "Apps wear them too": "Застосунки теж у цих кольорах",
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "Термінали, GTK, Qt і браузери беруть цю палітру й акцент"
 }

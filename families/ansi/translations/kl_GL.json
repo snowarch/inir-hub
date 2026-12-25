@@ -190,5 +190,10 @@
   "lower case": "naqinnerit mikisut",
   "Until empty": "Nungunnissaanut",
   "Solid bars": "Pylit ulikkaartut",
-  "Thin bar": "Titarneq"
+  "Thin bar": "Titarneq",
+  "Like the pictures": "Assitut",
+  "Cells of the wallpaper": "Assip tunuliaqutaasup immikkoortui",
+  "One is a letter of the desktop; smaller ones show more of the picture": "Ataaseq tassaavoq naqinneq ataaseq; mikinerusut assi ersarinnerulersittarpaat",
+  "Apps wear them too": "Appit aamma atortarpaat",
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "Terminalit, GTK, Qt browserillu qalipaatit tamakku atortarpaat"
 }

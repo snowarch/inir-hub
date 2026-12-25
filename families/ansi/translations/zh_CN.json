@@ -190,5 +190,10 @@
   "lower case": "小写",
   "Until empty": "直到耗尽",
   "Solid bars": "实心柱",
-  "Thin bar": "竖线"
+  "Thin bar": "竖线",
+  "Like the pictures": "与图片相同",
+  "Cells of the wallpaper": "壁纸的单元格",
+  "One is a letter of the desktop; smaller ones show more of the picture": "1 等于桌面的一个字符；越小越能看清画面",
+  "Apps wear them too": "应用也使用",
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "终端、GTK、Qt 和浏览器采用此配色与强调色"
 }

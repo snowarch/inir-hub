@@ -24,6 +24,7 @@
     "control.segmented": "style/TSegmented.qml",
     "lockSurface": "lock/AnsiLockSurface.qml",
     "desktopMenu": "background/AnsiDesktopMenu.qml",
+    "wallpaper.cells": "background/AnsiWallpaper.qml",
     "settingsApp": "settings/AnsiSettingsApp.qml",
     "settingsHost": "settings/AnsiSettingsHost.qml",
     "widgetLook": "widgets/AnsiWidgetLook.qml",
@@ -80,6 +81,7 @@
     "iiOnScreenKeyboard",
     "iiOverlay",
     "iiRegionSelector",
+    "iiRecordingOsd",
     "iiShellUpdate",
     "iiMascotCompanion"
   ],

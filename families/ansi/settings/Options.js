@@ -22,7 +22,8 @@ var pages = [
                 choice("look.scheme", "Scheme", [["auto", "Automatic"], ["dark", "Dark"], ["light", "Light"]]),
                 drawn("palette", choice("look.palette", "Palette", [["terminal", "Terminal"], ["mono", "One ink"], ["amber", "Amber"], ["green", "Green"], ["ice", "Ice"]], "Terminal takes the sixteen colours your wallpaper gives your terminals")),
                 when(drawn("accent", choice("look.accent", "Accent", [["wallpaper", "Wallpaper"], ["red", "Red"], ["green", "Green"], ["yellow", "Yellow"], ["blue", "Blue"], ["magenta", "Magenta"], ["cyan", "Cyan"], ["ink", "Ink"]])), "ansi.look.palette!=amber & ansi.look.palette!=green & ansi.look.palette!=ice"),
-                toggle("look.heat", "Levels warm up", "They turn yellow and red as they rise")
+                toggle("look.heat", "Levels warm up", "They turn yellow and red as they rise"),
+                toggle("look.forApps", "Apps wear them too", "Terminals, GTK, Qt and the browsers take this palette and accent")
             ] },
             { title: "Lines", rows: [
                 drawn("frame", choice("look.frame", "Frame", [["round", "Round"], ["light", "Thin"], ["heavy", "Heavy"], ["double", "Double"], ["dashed", "Dashed"], ["ascii", "ASCII"], ["block", "Block"], ["none", "None"]])),
@@ -44,6 +45,8 @@ var pages = [
                 drawn("digits", choice("look.digits", "Big figures", [["block", "Block"], ["outline", "Outline"], ["dots", "Dots"], ["shade", "Shade"], ["thin", "Thin"]])),
                 drawn("picture", choice("look.pictures", "Pictures", [["halves", "Half blocks"], ["braille", "Braille"], ["letters", "Letters"], ["shades", "Shades"], ["picture", "Picture"]], "Covers and wallpapers clear into the real picture under the pointer")),
                 when(drawn("colours", choice("look.pictureColours", "Their colours", [["own", "Their own"], ["sixteen", "Sixteen"], ["ink", "One ink"]])), "ansi.look.pictures!=picture"),
+                drawn("picture", choice("look.wallpaper", "Wallpaper", [["look", "Like the pictures"], ["halves", "Half blocks"], ["braille", "Braille"], ["letters", "Letters"], ["shades", "Shades"], ["picture", "As it is"]])),
+                when(level("look.wallpaperGrain", "Cells of the wallpaper", 0.25, 2, 0.25, "times", "One is a letter of the desktop; smaller ones show more of the picture"), "ansi.look.wallpaper!=picture"),
                 choice("look.appIcons", "App icons", [["icon", "Icon"], ["letters", "Two letters"]])
             ] },
             { title: "Glass", rows: [

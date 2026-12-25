@@ -18,6 +18,8 @@ Item {
     property bool see: false
     // How fine the cells are, against the grid's own.
     property real grain: 1
+    // The pixels of a `from` on the screen, for one of its own.
+    property real density: 1
     property color ground: Tui.bg
     property color ink: Tui.accent
     // The colours "sixteen" picks from: six hues, the ink and a quiet ink.
@@ -63,7 +65,14 @@ Item {
         property real resolve: root.resolve
         property vector2d box: Qt.vector2d(root.width, root.height)
         // Whole pixels, or the seams between cells show.
-        property vector2d cell: root.grain === 1 ? Qt.vector2d(Tui.cw, Tui.ch) : Qt.vector2d(Math.max(1, Math.round(Tui.cw * root.grain)), Math.max(2, Math.round(Tui.ch * root.grain / 2) * 2))
+        // Letters are near square, two to a row of the grid as in a text mode of fifty lines, and never too small to read.
+        property vector2d cell: {
+            const wide = Math.max(1, Math.round(Tui.cw * root.grain))
+            if (root.kind === "letters") return root.grain === 1 ? Qt.vector2d(Tui.cw, Tui.ch / 2) : Qt.vector2d(Math.max(6, wide), Math.max(7, Math.round(Tui.ch * root.grain / 2)))
+            // Two dots across and four down, whole pixels each.
+            if (root.kind === "braille" && root.grain !== 1) return Qt.vector2d(Math.max(6, Math.round(wide / 2) * 2), Math.max(12, Math.round(wide / 2) * 4))
+            return root.grain === 1 ? Qt.vector2d(Tui.cw, Tui.ch) : Qt.vector2d(wide, Math.max(2, Math.round(Tui.ch * root.grain / 2) * 2))
+        }
         property vector2d eye: Qt.vector2d(root.eye.x, root.eye.y)
         property vector2d crop: {
             if (root.from !== null) return Qt.vector2d(1, 1)
@@ -82,6 +91,8 @@ Item {
         property color c7: root.light
         property color c8: root.weak
         property real see: root.see ? 1 : 0
+        property vector2d dense: root.from !== null ? Qt.vector2d(root.density, root.density)
+            : Qt.vector2d(picture.implicitWidth / Math.max(1, root.width), picture.implicitHeight / Math.max(1, root.height))
         fragmentShader: Qt.resolvedUrl("cells.frag.qsb")
     }
 }

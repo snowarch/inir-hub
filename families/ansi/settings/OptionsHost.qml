@@ -52,10 +52,11 @@ FocusScope {
 
     // ── Rows ────────────────────────────────────────────────────────────
     // Conditions joined by " & ": a path on ("path"), off ("!path"), at a value ("path=value") or away from one
-    // ("path!=value"), or more than one screen ("#screens").
+    // ("path!=value"), more than one screen ("#screens") or Niri ("#niri").
     function holds(when: string): bool {
         if (when.length === 0) return true
         if (when === "#screens") return Quickshell.screens.length > 1
+        if (when === "#niri") return CompositorService.isNiri
         const away = when.indexOf("!=")
         if (away > 0) return String(Config.getNestedValue(when.slice(0, away), "")) !== when.slice(away + 2)
         if (when.startsWith("!")) return Config.getNestedValue(when.slice(1), false) !== true

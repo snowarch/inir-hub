@@ -190,5 +190,10 @@
   "lower case": "chữ thường",
   "Until empty": "Đến khi hết",
   "Solid bars": "Cột đặc",
-  "Thin bar": "Vạch"
+  "Thin bar": "Vạch",
+  "Like the pictures": "Giống các hình ảnh",
+  "Cells of the wallpaper": "Ô của hình nền",
+  "One is a letter of the desktop; smaller ones show more of the picture": "Một là một chữ cái của màn hình; ô nhỏ hơn cho thấy nhiều hơn",
+  "Apps wear them too": "Ứng dụng cũng dùng chúng",
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "Terminal, GTK, Qt và trình duyệt dùng bảng màu và màu nhấn này"
 }

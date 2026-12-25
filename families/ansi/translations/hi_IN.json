@@ -190,5 +190,10 @@
   "lower case": "छोटे अक्षर",
   "Until empty": "ख़त्म होने तक",
   "Solid bars": "भरी पट्टियाँ",
-  "Thin bar": "खड़ी रेखा"
+  "Thin bar": "खड़ी रेखा",
+  "Like the pictures": "चित्रों की तरह",
+  "Cells of the wallpaper": "वॉलपेपर की कोशिकाएँ",
+  "One is a letter of the desktop; smaller ones show more of the picture": "एक डेस्कटॉप के एक अक्षर जितना है; छोटी कोशिकाएँ चित्र ज़्यादा दिखाती हैं",
+  "Apps wear them too": "ऐप भी इन्हें पहनते हैं",
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "टर्मिनल, GTK, Qt और ब्राउज़र यही पैलेट और एक्सेंट लेते हैं"
 }

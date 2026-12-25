@@ -1,2 +1,3 @@
 module qs.modules.ansi.background
 AnsiDesktopMenu 1.0 AnsiDesktopMenu.qml
+AnsiWallpaper 1.0 AnsiWallpaper.qml

@@ -42,6 +42,12 @@ JsonObject {
         property string pictures: "halves"
         // "own", "sixteen" or "ink".
         property string pictureColours: "own"
+        // What the desktop's wallpaper is written in: "look" (as `pictures`), one of its values, or "picture" as it is.
+        property string wallpaper: "look"
+        // Its cells, against the grid's own.
+        property real wallpaperGrain: 0.75
+        // The apps and the terminals wear the palette, the ground and the accent too.
+        property bool forApps: true
         // "icon" or "letters".
         property string appIcons: "icon"
         property real opacity: 0.9

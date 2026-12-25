@@ -190,5 +190,10 @@
   "lower case": "소문자",
   "Until empty": "방전까지",
   "Solid bars": "막대",
-  "Thin bar": "세로선"
+  "Thin bar": "세로선",
+  "Like the pictures": "그림과 같게",
+  "Cells of the wallpaper": "배경화면의 칸",
+  "One is a letter of the desktop; smaller ones show more of the picture": "1은 데스크톱의 글자 하나이며, 작을수록 그림이 더 잘 보입니다",
+  "Apps wear them too": "앱에도 적용",
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "터미널, GTK, Qt, 브라우저가 이 팔레트와 강조색을 씁니다"
 }

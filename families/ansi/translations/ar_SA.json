@@ -190,5 +190,10 @@
   "lower case": "أحرف صغيرة",
   "Until empty": "حتى النفاد",
   "Solid bars": "أعمدة ممتلئة",
-  "Thin bar": "خط رأسي"
+  "Thin bar": "خط رأسي",
+  "Like the pictures": "مثل الصور",
+  "Cells of the wallpaper": "خلايا الخلفية",
+  "One is a letter of the desktop; smaller ones show more of the picture": "الواحد حرف من سطح المكتب؛ والأصغر تُظهر المزيد من الصورة",
+  "Apps wear them too": "التطبيقات ترتديها أيضًا",
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "تأخذ الطرفيات وGTK وQt والمتصفحات هذه اللوحة ولون التمييز"
 }

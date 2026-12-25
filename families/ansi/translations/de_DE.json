@@ -190,5 +190,10 @@
   "lower case": "kleinbuchstaben",
   "Until empty": "Bis leer",
   "Solid bars": "Volle Balken",
-  "Thin bar": "Strich"
+  "Thin bar": "Strich",
+  "Like the pictures": "Wie die Bilder",
+  "Cells of the wallpaper": "Zellen des Hintergrundbilds",
+  "One is a letter of the desktop; smaller ones show more of the picture": "Eins ist ein Buchstabe des Desktops; kleinere zeigen mehr vom Bild",
+  "Apps wear them too": "Apps tragen sie auch",
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "Terminals, GTK, Qt und die Browser übernehmen diese Palette und den Akzent"
 }

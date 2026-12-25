@@ -134,7 +134,7 @@ FocusScope {
             model: side.rows.length
             readonly property int at: side.rows.findIndex(row => row.page === root.pageId)
             onAtChanged: side.currentIndex = side.at
-            onRowsChanged: Qt.callLater(() => side.currentIndex = side.at)
+            onCountChanged: side.currentIndex = side.at
             Accessible.role: Accessible.List
             Accessible.name: Translation.tr("Pages") + ", " + Translation.tr(root.page.title)
             Keys.onPressed: event => {

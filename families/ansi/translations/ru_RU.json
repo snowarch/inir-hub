@@ -190,5 +190,10 @@
   "lower case": "строчные",
   "Until empty": "До полной разрядки",
   "Solid bars": "Сплошные столбцы",
-  "Thin bar": "Черта"
+  "Thin bar": "Черта",
+  "Like the pictures": "Как картинки",
+  "Cells of the wallpaper": "Ячейки обоев",
+  "One is a letter of the desktop; smaller ones show more of the picture": "Единица — это буква рабочего стола; чем мельче, тем больше видно",
+  "Apps wear them too": "Приложения тоже в этих цветах",
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "Терминалы, GTK, Qt и браузеры берут эту палитру и акцент"
 }

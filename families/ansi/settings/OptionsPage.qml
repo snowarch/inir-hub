@@ -49,8 +49,10 @@ TList {
     Keys.onPressed: event => event.accepted = root.key(event)
     // What the list is about: another page or another search starts from its first row.
     property string topic: ""
-    onTopicChanged: Qt.callLater(root.start)
-    onEntriesChanged: Qt.callLater(root.settle)
+    onTopicChanged: { later.begin = true; later.restart() }
+    onEntriesChanged: later.restart()
+    // Once the rows are in; it goes with the page, where a delayed call outlived it.
+    Timer { id: later; property bool begin: false; interval: 0; onTriggered: { if (later.begin) root.start(); else root.settle(); later.begin = false } }
     // A row that left takes the cursor to the nearest one.
     function settle(): void {
         if (root.entries.length === 0 || !root.passes(root.currentIndex)) return

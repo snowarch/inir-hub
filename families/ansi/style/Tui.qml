@@ -58,9 +58,11 @@ Singleton {
 
     // ── Colour ──────────────────────────────────────────────────────────
     readonly property bool dark: Appearance.m3colors?.darkmode ?? true
+    // The generator's sixteen, beside the palette they were made with (terminal.json is what the apps read, and may hold
+    // this family's own).
     property var terminal: ({})
     FileView {
-        path: root.worn ? Directories.generatedTerminalPalettePath : ""
+        path: root.worn ? Directories.generatedMaterialThemePath : ""
         watchChanges: true
         printErrors: false
         onFileChanged: settle.restart()
@@ -80,7 +82,6 @@ Singleton {
     readonly property bool phosphor: root.phosphors[root.palette] !== undefined
     function term(n: int, fallback: color): color {
         const value = root.terminal["term" + n]
-        // Written for the other scheme (the file lands a moment after the switch): the fallback stands meanwhile.
         return value ? Qt.color(value) : fallback
     }
     readonly property bool terminalFits: {
@@ -88,14 +89,15 @@ Singleton {
         return (ColorUtils.relativeLuminance(Qt.color(root.terminal.term0)) < 0.18) === root.dark
     }
     // A palette's ground, its ink and its six hues (red, green, yellow, blue, magenta, cyan), as this wallpaper makes it.
-    function made(name: string): var {
+    function made(name: string): var { return root.madeFor(name, root.dark) }
+    function madeFor(name: string, dark: bool): var {
         const lit = root.phosphors[name]
         if (lit) {
             const ink = Qt.color(lit)
-            const shades = root.dark ? [0.62, 0.7, 0.78, 0.6, 0.66, 0.74] : [0.3, 0.26, 0.24, 0.34, 0.3, 0.28]
+            const shades = dark ? [0.62, 0.7, 0.78, 0.6, 0.66, 0.74] : [0.3, 0.26, 0.24, 0.34, 0.3, 0.28]
             return {
-                ground: Qt.hsla(ink.hslHue, root.dark ? 0.35 : 0.4, root.dark ? 0.045 : 0.94, 1),
-                ink: root.dark ? ink : Qt.hsla(ink.hslHue, 0.7, 0.2, 1),
+                ground: Qt.hsla(ink.hslHue, dark ? 0.35 : 0.4, dark ? 0.045 : 0.94, 1),
+                ink: dark ? ink : Qt.hsla(ink.hslHue, 0.7, 0.2, 1),
                 hues: shades.map(shade => Qt.hsla(ink.hslHue, ink.hslSaturation, shade, 1)), phosphor: true
             }
         }
@@ -121,6 +123,7 @@ Singleton {
     }
     readonly property color rawGround: root.wearing.ground
     readonly property color rawInk: root.wearing.ink
+    readonly property color rawAccent: root.accentOf(root.accentName, root.wearing)
     component Travel: Behavior {
         enabled: root.worn && root.motion > 0
         ColorAnimation { duration: 320; easing.type: Easing.OutCubic }
@@ -147,7 +150,7 @@ Singleton {
 
     readonly property var accents: ["wallpaper", "red", "green", "yellow", "blue", "magenta", "cyan", "ink"]
     readonly property string accentName: root.oneOf(root.opt("accent", "wallpaper"), root.accents)
-    property color accent: root.accentOf(root.accentName, root.wearing)
+    property color accent: root.rawAccent
     Travel on accent {}
     function inkOn(c: color): color { return ColorUtils.contrastRatio(root.rawGround, c) >= ColorUtils.contrastRatio(root.rawInk, c) ? root.rawGround : root.rawInk }
     readonly property color inkOnAccent: root.inkOn(root.accent)
@@ -215,6 +218,12 @@ Singleton {
     readonly property var pictureStyles: ["halves", "braille", "letters", "shades", "picture"]
     readonly property string pictures: root.oneOf(root.opt("pictures", "halves"), root.pictureStyles)
     readonly property string pictureColours: root.oneOf(root.opt("pictureColours", "own"), ["own", "sixteen", "ink"])
+    // The desktop's own picture: as the look writes its pictures, or in a way of its own.
+    readonly property string wallpaper: {
+        const asked = root.oneOf(root.opt("wallpaper", "look"), ["look"].concat(root.pictureStyles))
+        return asked === "look" ? root.pictures : asked
+    }
+    readonly property real wallpaperGrain: root.clamp(Number(root.opt("wallpaperGrain", 0.75)), 0.25, 2)
     readonly property real scanlines: Appearance.effectsEnabled ? root.clamp(Number(root.opt("scanlines", 0)), 0, 1) : 0
     readonly property string cursor: root.oneOf(root.opt("cursor", "block"), ["block", "bar", "underline"])
     readonly property bool blink: Boolean(root.opt("blink", true)) && root.motion > 0

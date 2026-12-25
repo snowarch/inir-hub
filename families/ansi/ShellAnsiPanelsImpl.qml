@@ -57,6 +57,16 @@ Item {
     OnDemandPanelLoader { identifier: "aBackground"; open: GlobalStates.widgetEditMode; closeGraceMs: 500; source: "./edit/AnsiEditDesk.qml" }
     OnDemandPanelLoader { identifier: "aRest"; requireEnabledPanel: false; open: GlobalStates.restOpen; source: "./lock/AnsiRest.qml" }
     DeferredPanelLoader { identifier: "aLock"; component: Lock {} }
+    // The wallpaper around the workspaces in the overview, or the whole desktop when only it is wanted.
+    LazyLoader {
+        id: backdrop
+        readonly property bool wanted: Config.ready && GlobalStates.deferredPanelsReady && CompositorService.isNiri && (Config.options?.background?.backdrop?.enable ?? false)
+        property bool used: false
+        onWantedChanged: if (backdrop.wanted) backdrop.used = true
+        Component.onCompleted: backdrop.used = backdrop.used || backdrop.wanted
+        source: backdrop.used ? Plugins.baseUrl("modules/shared/background/Backdrop.qml") : ""
+        activeAsync: backdrop.wanted && backdrop.source !== ""
+    }
 
     // The welcome at startup is the plugin.json part `greeting`: the base builds it first, before these.
     OnDemandPanelLoader { identifier: "iiCheatsheet"; open: GlobalStates.cheatsheetOpen; source: Plugins.baseUrl("modules/shared/cheatsheet/Cheatsheet.qml") }

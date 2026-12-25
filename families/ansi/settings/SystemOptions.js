@@ -208,6 +208,13 @@ var pages = [
                 system("background.videoPause", "Pause live wallpapers", "choice", "covered", { options: [["never", "Never"], ["fullscreen", "Behind fullscreen"], ["covered", "When covered"]] }),
                 system("background.pauseAnimationOnBattery", "Pause on battery", "switch", true)
             ] },
+            { title: "Overview backdrop", rows: [
+                system("background.backdrop.enable", "Wallpaper behind the overview", "switch", true, { when: "#niri" }),
+                system("background.backdrop.blurRadius", "Blur", "level", 40, { from: 0, to: 100, step: 5, unit: "px", when: "background.backdrop.enable" }),
+                system("background.backdrop.dim", "Dim", "level", 0, { from: 0, to: 100, step: 5, unit: "share", when: "background.backdrop.enable" }),
+                system("background.backdrop.enableAnimation", "Animate in the overview", "switch", false, { when: "background.backdrop.enable" }),
+                system("background.backdrop.hideWallpaper", "Only the backdrop on the desktop", "switch", false, { when: "background.backdrop.enable" })
+            ] },
             { title: "Apps take the colours", rows: [
                 system("appearance.wallpaperTheming.enableAppsAndShell", "GTK and KDE apps", "switch", true),
                 system("appearance.wallpaperTheming.enableQtApps", "Qt apps", "switch", true, { when: "appearance.wallpaperTheming.enableAppsAndShell" }),

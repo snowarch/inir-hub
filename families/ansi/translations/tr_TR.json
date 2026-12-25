@@ -190,5 +190,10 @@
   "lower case": "küçük harf",
   "Until empty": "Boşalana kadar",
   "Solid bars": "Dolu çubuklar",
-  "Thin bar": "İnce çizgi"
+  "Thin bar": "İnce çizgi",
+  "Like the pictures": "Resimler gibi",
+  "Cells of the wallpaper": "Duvar kâğıdının hücreleri",
+  "One is a letter of the desktop; smaller ones show more of the picture": "Bir, masaüstünün bir harfidir; küçükleri resmi daha çok gösterir",
+  "Apps wear them too": "Uygulamalar da bunları giyer",
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "Terminaller, GTK, Qt ve tarayıcılar bu paleti ve vurguyu alır"
 }

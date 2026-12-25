@@ -24,6 +24,7 @@ AnsiFace {
         ["sky", root.large && root.sky ? Weather.withRain(Weather.data?.temp, true) : ""]
     ].filter(fact => String(fact[1] ?? "").length > 0)
 
+    Timer { id: next; interval: 0; onTriggered: root.at++ }
     TPicture {
         id: picture
         visible: root.pictured && picture.ready
@@ -32,7 +33,7 @@ AnsiFace {
         width: Math.round(height / Tui.cw) * Tui.cw
         source: Directories.avatarSourceAt(root.at)
         grain: 0.5
-        onFailedChanged: if (picture.failed && root.at + 1 < Directories.userAvatarPaths.length) Qt.callLater(() => root.at++)
+        onFailedChanged: if (picture.failed && root.at + 1 < Directories.userAvatarPaths.length) next.restart()
     }
     TBig {
         visible: root.pictured && !picture.ready
