@@ -1393,6 +1393,8 @@ Loader {
                     IrisImage {
                         Layout.preferredWidth: Math.round(26 * root.d)
                         Layout.preferredHeight: Layout.preferredWidth
+                        decodeWidth: Layout.preferredWidth
+                        decodeHeight: Layout.preferredWidth
                         source: stream.modelData ? MprisController.streamIconSource(stream.modelData, "audio-x-generic") : ""
                         opacity: stream.muted ? 0.45 : 1
                     }

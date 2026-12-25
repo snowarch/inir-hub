@@ -698,10 +698,11 @@ Item {
                         }
                         DiscCaption {
                             control: slotControl
-                            x: platter.open ? 0 : platter.lines ? root.keyInset - platter.pad + root.keySide + root.keyGap : Math.round((parent.width - width) / 2)
+                            x: platter.lines ? root.keyInset - platter.pad + root.keySide + root.keyGap : 0
                             y: platter.lines ? Math.round((parent.height - height) / 2) : parent.height - height - platterSlot.lead
-                            width: platter.lines ? parent.width - x : Math.min(implicitWidth, platterSlot.width)
-                            horizontalAlignment: platter.lines ? Text.AlignLeft : Text.AlignHCenter
+                            // Never its own implicitWidth: fitting changes that, and the width would chase itself.
+                            width: platterSlot.width - x
+                            horizontalAlignment: platter.lines || platter.open ? Text.AlignLeft : Text.AlignHCenter
                             font.pixelSize: platter.lines ? IrisStyle.typeMeta : IrisStyle.typeFootnote
                             fontSizeMode: Text.HorizontalFit
                             minimumPixelSize: IrisStyle.typeCaption
