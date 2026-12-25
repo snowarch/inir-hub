@@ -31,9 +31,26 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         visible: root.lent
         part: "control.scrubber"
-        // iRiS calls the name `voice`; each takes what it knows. The wheel is the page's.
-        props: ({ knob: true, wheelEnabled: false, fillColor: FamilyStyle.accent, name: root.name, voice: root.name,
-            stepSize: root.stepSize / root.span, value: (root.value - root.from) / root.span })
+        props: ({ knob: true, fillColor: FamilyStyle.accent, stepSize: root.stepSize / root.span, value: (root.value - root.from) / root.span })
+        // The wheel is the page's, where the family's slider takes it. iRiS calls the name `voice`.
+        Binding {
+            target: own.item
+            property: "wheelEnabled"
+            value: false
+            when: own.item !== null && "wheelEnabled" in own.item
+        }
+        Binding {
+            target: own.item
+            property: "voice"
+            value: root.name
+            when: own.item !== null && "voice" in own.item
+        }
+        Binding {
+            target: own.item
+            property: "name"
+            value: root.name
+            when: own.item !== null && "name" in own.item
+        }
         Connections {
             target: own.item
             function onMoved(value: real): void { root.told(root.from + value * root.span) }
