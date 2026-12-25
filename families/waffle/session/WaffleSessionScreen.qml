@@ -17,6 +17,9 @@ Scope {
     property bool shown: false
     property bool closing: false
     property int currentIndex: 0
+    // A pointer resting where the dialog opens leaves the keys' choice alone.
+    property bool pointed: false
+    property point pointerRest: Qt.point(-1, -1)
 
     readonly property var focusedScreen: GlobalStates.focusedScreen
 
@@ -54,6 +57,8 @@ Scope {
         closeTimer.stop()
         root.closing = false
         root.currentIndex = 0
+        root.pointed = false
+        root.pointerRest = Qt.point(-1, -1)
         SessionWarnings.refresh()
         Qt.callLater(() => root.shown = GlobalStates.sessionOpen)
     }
@@ -91,13 +96,13 @@ Scope {
         readonly property int slot: offset + index
         Layout.fillWidth: true
         Layout.minimumWidth: 0
-        Layout.preferredWidth: 1
+        Layout.preferredWidth: implicitWidth
         implicitHeight: Lattice.rowHeight
         activeFocusOnTab: false
         text: modelData.label
         icon: modelData.icon
         kind: root.currentIndex === slot ? "accent" : offset ? "subtle" : "standard"
-        onHoveredChanged: if (hovered) root.currentIndex = slot
+        onHoveredChanged: if (hovered && root.pointed) root.currentIndex = slot
         onClicked: root.choose(slot)
     }
 
@@ -165,6 +170,14 @@ Scope {
                 id: content
                 anchors.fill: parent
                 focus: true
+                HoverHandler {
+                    onPointChanged: {
+                        const at = point.scenePosition
+                        if (root.pointed || !hovered) return
+                        if (root.pointerRest.x < 0) root.pointerRest = at
+                        else if (Math.abs(at.x - root.pointerRest.x) + Math.abs(at.y - root.pointerRest.y) > 2) root.pointed = true
+                    }
+                }
                 opacity: root.shown ? 1 : 0
                 scale: root.shown ? 1 : 1.05
                 Behavior on opacity {
@@ -198,7 +211,7 @@ Scope {
                 LSurface {
                     id: panel
                     anchors.centerIn: parent
-                    width: Math.min(content.width - Lattice.space8, Lattice.s(760))
+                    width: Math.min(content.width - Lattice.space8, Lattice.s(820))
                     height: actions.implicitHeight + 2 * Lattice.space7
                     color: Lattice.dialog
                     MouseArea { anchors.fill: parent }

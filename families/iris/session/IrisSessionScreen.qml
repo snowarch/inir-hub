@@ -8,6 +8,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs
 import qs.services
+import qs.services.deferred
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
@@ -40,6 +41,7 @@ Variants {
             switch (action) {
             case "lock": Session.lock(); break
             case "suspend": Session.suspend(); break
+            case "hibernate": Session.hibernate(); break
             case "logout": Session.logout(); break
             case "reboot": Session.reboot(); break
             case "poweroff": Session.poweroff(); break
@@ -86,12 +88,18 @@ Variants {
                 id: stage
                 readonly property real d: IrisStyle.density
                 readonly property var actions: [
-                    { id: "suspend", icon: "bedtime", label: Translation.tr("Sleep"), confirm: false },
+                    { id: "suspend", icon: "bedtime", label: Translation.tr("Sleep"), confirm: false }
+                ].concat(Session.showHibernateAction ? [{ id: "hibernate", icon: "mode_cool", label: Translation.tr("Hibernate"), confirm: false }] : [], [
                     { id: "reboot", icon: "restart_alt", label: Translation.tr("Restart"), confirm: true },
                     { id: "poweroff", icon: "power_settings_new", label: Translation.tr("Shut Down"), confirm: true },
                     { id: "lock", icon: "lock", label: Translation.tr("Lock"), confirm: false },
                     { id: "logout", icon: "logout", label: Translation.tr("Log Out"), confirm: true }
-                ]
+                ])
+                // The quiet line: the wait for a second press, then what leaving now would cut short, then the uptime.
+                readonly property string warning: SessionWarnings.packageManagerRunning ? Translation.tr("Your package manager is running")
+                    : SessionWarnings.downloadRunning ? Translation.tr("There might be a download in progress") : ""
+                readonly property string line: stage.pendingAction ? Translation.tr("Press %1 again to continue").arg(stage.pendingAction.label)
+                    : stage.warning || Translation.tr("Up %1").arg(DateTime.uptimeDisplay ?? DateTime.uptime)
                 // Lume reads the wallpaper where the clock and the row sit: a bright one gets a thicker veil.
                 readonly property var backdropSample: Lume.read(String(window.modelData?.name ?? ""),
                     stage.width * 0.3, stage.height * 0.3, stage.width * 0.4, stage.height * 0.4)
@@ -116,6 +124,7 @@ Variants {
                 }
 
                 function selectRequestedAction(): void {
+                    SessionWarnings.refresh()
                     const index = stage.actions.findIndex(action => action.id === IrisState.sessionActionRequest)
                     stage.focusIndex = Math.max(0, index)
                     stage.keyboardNavigation = false
@@ -300,6 +309,12 @@ Variants {
                                     anchors.top: disc.bottom
                                     anchors.topMargin: 10 * stage.d
                                     anchors.horizontalCenter: parent.horizontalCenter
+                                    // Its share of the row: a long name takes two lines, never its neighbour's room.
+                                    width: Math.round(action.width + 28 * stage.d)
+                                    horizontalAlignment: Text.AlignHCenter
+                                    wrapMode: Text.WordWrap
+                                    maximumLineCount: 2
+                                    elide: Text.ElideRight
                                     text: action.armed ? Translation.tr("Confirm") : action.modelData.label
                                     color: action.armed ? IrisStyle.dangerOnScene : IrisStyle.onScene
                                     font.pixelSize: IrisStyle.typeLabel
@@ -322,10 +337,8 @@ Variants {
                     IrisText {
                         Layout.alignment: Qt.AlignHCenter
                         Layout.topMargin: 22 * stage.d
-                        text: stage.pendingAction
-                            ? Translation.tr("Press %1 again to continue").arg(stage.pendingAction.label)
-                            : Translation.tr("Up %1").arg((DateTime.uptimeDisplay ?? DateTime.uptime))
-                        color: stage.pendingAction ? IrisStyle.onScene : IrisStyle.onSceneTertiary
+                        text: stage.line
+                        color: stage.pendingAction || stage.warning ? IrisStyle.onScene : IrisStyle.onSceneSecondary
                         font.pixelSize: IrisStyle.typeLabel
                     }
                 }

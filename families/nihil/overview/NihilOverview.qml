@@ -144,8 +144,14 @@ Scope {
             anchors { top: true; bottom: true; left: true; right: true }
             mask: Region {}
 
-            onReachedChanged: {
-                if (!popup.here || NihilState.overviewOpen) return
+            // Only a move from one workspace to another shows it: the first one known, as the desktop is built, is none.
+            readonly property int current: popup.workspaces[popup.reached]?.id ?? -1
+            property int seen: -1
+            onCurrentChanged: {
+                if (popup.current === -1) return
+                const moved = popup.seen !== -1
+                popup.seen = popup.current
+                if (!moved || !popup.here || NihilState.overviewOpen) return
                 popup.showing = true
                 hide.restart()
             }

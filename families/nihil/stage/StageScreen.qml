@@ -12,6 +12,7 @@ import qs.modules.nihil.state
 import qs.modules.nihil.bar
 import qs.modules.nihil.dashboard
 import qs.modules.nihil.osd
+import qs.modules.nihil.power
 import qs.modules.nihil.notifications
 
 // What NiHiL stands on one screen: the bar along its edge, the dashboard beside it while a page is open, the level and
@@ -74,15 +75,14 @@ Scope {
     readonly property bool powerAsked: NihilState.powerOpen && stage.panelOn("nPower")
     onPowerAskedChanged: stage.powerHere = stage.powerAsked && stage.asksHere
 
-    readonly property bool interactive: stage.page.length > 0 || stage.powerHere
+    readonly property bool interactive: stage.page.length > 0
     // The overview's keys stay on this surface, with no input taken from the pointer.
     readonly property bool overviewHere: NihilState.overviewOpen && NihilState.view === "windows" && stage.here
     onOverviewHereChanged: if (stage.overviewHere) overviewKeys.forceActiveFocus()
     // The sheet keeps one layer while it holds the overview's keys: a change of layer, or the compositor's own overview
     // closing over a sheet on the overlay, takes the keys away for a moment, and what is typed meanwhile reaches the
     // window under it. Only a fullscreen window lifts it to the overlay.
-    readonly property bool overlaid: stage.powerHere
-        || ((stage.interactive || stage.overviewHere || osd.wanted || banners.wanted) && stage.fullscreen
+    readonly property bool overlaid: ((stage.interactive || stage.overviewHere || osd.wanted || banners.wanted) && stage.fullscreen
             && !(NiriService.inOverview && CompositorConfig.overviewTopTakesKeys))
 
     // Holds the bar's room while the surface itself stays clear of the desktop's layout.
@@ -137,12 +137,7 @@ Scope {
         BackgroundEffect.blurRegion: CompositorService.blurRegions && NihilStyle.nativeBlurAvailable ? glassZone : null
         Region {
             id: glassZone
-            regions: [bar.glass.region].concat(bar.islandRegions, [dashboardShown.blurs ? (dashboardLoader.item?.glass?.region ?? null) : null, osdGlass.region, bannerGlass.region, veilZone])
-        }
-        Region {
-            id: veilZone
-            width: ringShown.value > 0.5 && NihilStyle.backendFor("panels") === "compositor" ? veil.width : 0
-            height: ringShown.value > 0.5 && NihilStyle.backendFor("panels") === "compositor" ? veil.height : 0
+            regions: [bar.glass.region].concat(bar.islandRegions, [dashboardShown.blurs ? (dashboardLoader.item?.glass?.region ?? null) : null, osdGlass.region, bannerGlass.region])
         }
 
         // The bar slides out of its edge and back.
@@ -163,7 +158,7 @@ Scope {
             Keys.onPressed: event => NihilState.overviewKey(stage.output, event)
         }
 
-        // A click beside the dashboard or the ring closes it.
+        // A click beside the dashboard closes it.
         MouseArea {
             anchors.fill: parent
             enabled: stage.interactive
@@ -413,26 +408,54 @@ Scope {
                 font.weight: Font.Medium
             }
         }
+    }
 
-        // The way out: the ring over the whole screen, on a veil that keeps the desktop out of its words.
-        NSpring { id: ringShown; to: stage.powerHere ? 1 : 0; pace: 12 }
-        Rectangle {
-            id: veil
-            anchors.fill: parent
-            visible: powerLoader.active
-            color: NihilStyle.scrim
-            opacity: ringShown.value
-        }
-        Loader {
-            id: powerLoader
-            anchors.fill: parent
-            active: stage.powerHere || ringShown.value > 0.01
-            source: "../power/NihilPower.qml"
-            opacity: ringShown.value
-            onLoaded: {
-                powerLoader.item.flipped = Qt.binding(() => stage.edge === "bottom")
-                powerLoader.item.open = Qt.binding(() => stage.powerHere)
-                powerLoader.item.forceActiveFocus()
+    // The way out: the ring over the whole screen, on a surface of its own over everything. It carries the wallpaper out of
+    // focus and all of it fades as one: the compositor's blur can only be on or off, and the liquid and clear glass have none.
+    property bool powerDrawn: false
+    NSpring { id: ringShown; to: stage.powerHere && stage.powerDrawn ? 1 : 0; pace: 12 }
+    Loader {
+        active: stage.powerHere || ringShown.value > 0.01
+        onActiveChanged: if (!active) stage.powerDrawn = false
+        sourceComponent: PanelWindow {
+            screen: stage.modelData
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            anchors { top: true; bottom: true; left: true; right: true }
+            WlrLayershell.namespace: "quickshell:nihil-power"
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.keyboardFocus: stage.powerHere && !PolkitService.active ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+            // The first frame builds the page and its picture; the fade starts once that one is drawn.
+            Connections {
+                target: page.Window.window
+                enabled: !stage.powerDrawn
+                function onFrameSwapped(): void { if (backdrop.ready) stage.powerDrawn = true }
+            }
+            Timer { interval: 160; running: !stage.powerDrawn; onTriggered: stage.powerDrawn = true }
+
+            Item {
+                id: page
+                anchors.fill: parent
+                opacity: Math.max(stage.powerDrawn ? 0 : 0.004, ringShown.value)
+                Rectangle { anchors.fill: parent; color: NihilStyle.background }
+                WallpaperFrostView {
+                    id: backdrop
+                    anchors.fill: parent
+                    saturation: -0.1
+                    brightness: NihilStyle.dark ? -0.2 : 0.08
+                }
+                Rectangle { anchors.fill: parent; color: NihilStyle.scrim }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.AllButtons
+                    onPressed: NihilState.dismiss()
+                }
+                NihilPower {
+                    anchors.fill: parent
+                    flipped: stage.edge === "bottom"
+                    open: stage.powerHere
+                }
             }
         }
     }
