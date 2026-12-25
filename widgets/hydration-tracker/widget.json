@@ -1,0 +1,118 @@
+{
+  "name": "Hydration tracker",
+  "icon": "water_drop",
+  "version": "1.0.0",
+  "author": "R4E08",
+  "description": "Log water with one click, review your personal goal and pace, and explore private daily, calendar and trend history in a native Material window.",
+  "category": "today",
+  "main": "HydrationTracker.qml",
+  "defaultConfig": {
+    "placementStrategy": "free",
+    "widgetScale": 100,
+    "widgetOpacity": 100,
+    "colorMode": "auto",
+    "dim": 0,
+    "x": 80,
+    "y": 240,
+    "showBackground": true,
+    "backgroundOpacity": 0.18,
+    "borderWidth": 1,
+    "borderOpacity": 0.16,
+    "cornerRadius": -1,
+    "useBlur": false,
+    "style": "shape",
+    "goalMl": 2000,
+    "startHour": 8,
+    "endHour": 22,
+    "customMl": 100,
+    "language": "en",
+    "paletteStyle": "theme"
+  },
+  "configKeys": {
+    "goalMl": {
+      "type": "int",
+      "default": 2000,
+      "min": 250,
+      "max": 5000,
+      "step": 250,
+      "label": "Personal goal (ml)"
+    },
+    "startHour": {
+      "type": "int",
+      "default": 8,
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "label": "Tracking start (hour)"
+    },
+    "endHour": {
+      "type": "int",
+      "default": 22,
+      "min": 13,
+      "max": 24,
+      "step": 1,
+      "label": "Tracking end (hour)"
+    },
+    "customMl": {
+      "type": "int",
+      "default": 100,
+      "min": 1,
+      "max": 1000,
+      "step": 1,
+      "label": "Custom intake (ml)"
+    },
+    "language": {
+      "type": "string",
+      "default": "en",
+      "label": "Language / Idioma",
+      "options": [
+        {
+          "label": "English",
+          "value": "en"
+        },
+        {
+          "label": "Español",
+          "value": "es"
+        }
+      ]
+    },
+    "style": {
+      "type": "string",
+      "default": "shape",
+      "label": "Style",
+      "options": [
+        {
+          "label": "Material",
+          "value": "shape"
+        },
+        {
+          "label": "Instrument",
+          "value": "instrument"
+        }
+      ]
+    },
+    "paletteStyle": {
+      "type": "string",
+      "default": "theme",
+      "label": "Accent palette",
+      "options": [
+        {
+          "label": "Follow iNiR theme",
+          "value": "theme"
+        },
+        {
+          "label": "Water (cyan)",
+          "value": "water"
+        }
+      ]
+    }
+  },
+  "resizableAxes": {
+    "uniform": "widgetScale"
+  },
+  "defaultSize": {
+    "width": 330,
+    "height": 286
+  },
+  "keyboardFocus": true
+}
