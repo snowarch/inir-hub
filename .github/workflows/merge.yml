@@ -6,8 +6,8 @@ name: Merge
 #   - A colour theme or an iRiS theme: data, nothing in it runs. Merges on Check and ownership alone.
 #   - An update by an established author with unchanged reach can merge on an exact, current Check.
 #   - Anything else from an established author or a new self-authored item (new code, more permissions, a web app's address): the
-#     reviewer reads it (Gemini, free tier, one request with no tools: .github/review.md and the hub's rules as its
-#     instructions, the item as data). Its findings are advisory; new executable items or expanded reach require
+#     reviewer reads it (.github/review.py: Gemini, free tier, no tools; the hub's rules as its instructions, the item
+#     as data) and sends only findings a second reading proved. They are advisory; new executable items or expanded reach require
 #     explicit maintainer acceptance into prerelease and a tested immutable package before stable promotion.
 #   - The families, the tools, schema/, templates/, .github/, several items at once: a maintainer merges it.
 #   - A maintainer's `/review` comment runs all of this again now, on the pull request's last push (Check must have
@@ -156,7 +156,7 @@ jobs:
     needs: decide
     if: needs.decide.outputs.next == 'review'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     permissions:
       contents: read
       pull-requests: read
@@ -173,6 +173,23 @@ jobs:
           sparse-checkout: |
             .github
             .claude/rules
+      # What the item will run on: the reviewer takes the names each module holds from here, not from memory.
+      - uses: actions/checkout@v7
+        with:
+          path: review/base
+          ref: ${{ needs.decide.outputs.base_sha }}
+          persist-credentials: false
+          sparse-checkout: families
+      - uses: actions/checkout@v7
+        with:
+          repository: snowarch/iNiR
+          path: review/inir
+          ref: ${{ needs.decide.outputs.base }}
+          persist-credentials: false
+          sparse-checkout: |
+            services
+            modules/common
+            modules/shared/background/widgets
       - name: Review
         id: read
         env:
@@ -203,27 +220,13 @@ jobs:
           gh pr diff "$PR" --repo "$REPO" > diff.txt
           current_pr || { echo "state=failed" >> "$GITHUB_OUTPUT"; exit 0; }
           if [ "$(wc -c < diff.txt)" -gt 400000 ]; then echo "state=toobig" >> "$GITHUB_OUTPUT"; echo "diff over 400 KB"; exit 0; fi
-          kind=${ITEM%%/*} id=${ITEM#*/}
-          case "$kind" in iris-themes) kind=themes ;; esac # no hub-iris-themes.md: an iRiS theme reads hub-themes.md
-          # instructions: review.md and the hub's rules for this kind, from main
-          {
-            cat hub/.github/review.md
-            for f in AGENTS.md CONTRIBUTING.md .claude/rules/hub-items.md .claude/rules/hub-qml.md \
-                     ".claude/rules/hub-$kind.md" .claude/rules/hub-scripts.md; do
-              [ -f "hub/$f" ] || continue
-              printf '\n\n===== %s (the hub rules) =====\n' "$f"; cat "hub/$f"
-            done
-            # A maintainer's earlier requests on this pull request are instructions too (trusted by who wrote them):
-            # without them the reviewer could merge a push that met the rules it reads but not what was asked (11-13).
-            asks=$(gh api --paginate "repos/$REPO/issues/$PR/comments" --jq '.[]
-              | select(.user.type != "Bot" and (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR")))
-              | select(.body | startswith("/review") | not)
-              | "--- \(.user.login), \(.created_at):\n\(.body)\n"')
-            if [ -n "$asks" ]; then
-              printf '\n\n===== Maintainers'"'"' requests on this pull request (each one not met by the last push is an issue) =====\n%s\n' "$asks"
-            fi
-          } > system.txt
-          # data: the pull request as its author wrote it, the diff, every text file of the item with line numbers
+          # A maintainer's earlier requests on this pull request are instructions too (trusted by who wrote them):
+          # without them the reviewer could pass a push that met the rules it reads but not what was asked (11-13).
+          gh api --paginate "repos/$REPO/issues/$PR/comments" --jq '.[]
+            | select(.user.type != "Bot" and (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR")))
+            | select(.body | startswith("/review") | not)
+            | "--- \(.user.login), \(.created_at):\n\(.body)\n"' > requests.txt
+          # data: the pull request as its author wrote it, and the diff; review.py adds the item's files
           {
             echo "===== Pull request #$PR ====="
             gh api "repos/$REPO/pulls/$PR" --jq '"Author: \(.user.login)\nTitle: \(.title)\nDescription:\n\(.body // "")"'
@@ -233,53 +236,9 @@ jobs:
             gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | "- \(.status) \(.filename) (+\(.additions) -\(.deletions))"'
             echo; echo "===== Diff ====="
             cat diff.txt
-            find "pr/$ITEM" "pr/docs/$id" -type f 2>/dev/null | sort | while read -r f; do
-              grep -Iq . "$f" || continue
-              printf '\n===== %s =====\n' "${f#pr/}"; cat -n "$f" | head -c 200000
-            done
-          } > input.txt
-          jq -n --rawfile t input.txt '[{type: "text", text: $t}]' > parts.json
-          find "pr/$ITEM" "pr/docs/$id" -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.webp' \) \
-              -size -3M 2>/dev/null | sort | head -n 4 | while read -r f; do
-            case "$f" in *.png) m=image/png ;; *.webp) m=image/webp ;; *) m=image/jpeg ;; esac
-            base64 -w0 "$f" > img.b64
-            jq --arg p "${f#pr/}" --arg m "$m" --rawfile d img.b64 \
-              '. + [{type: "text", text: ("Image " + $p)}, {type: "image", mime_type: $m, data: $d}]' parts.json > parts.next
-            mv parts.next parts.json
-          done
-          jq -n --rawfile s system.txt --slurpfile p parts.json --slurpfile schema hub/.github/review.schema.json '{
-            model: "gemini-3.8-flash", store: false, system_instruction: $s, input: $p[0],
-            generation_config: {thinking_level: "high"},
-            response_format: {type: "text", mime_type: "application/json", schema: $schema[0]}}' > request.json
-          rm -f img.b64 parts.json
-          # The free tier answers 503 when a model is busy (the newest flash models for hours at a time) and 429 past a
-          # key's quota: each model with each key, newest first, rounds a minute apart for up to 13 minutes, so the
-          # job ends inside its timeout and the comment says what happened.
-          result="" round=0
-          while [ -z "$result" ] && [ "$SECONDS" -lt 780 ]; do
-            round=$((round + 1))
-            for model in gemini-3.8-flash gemini-3.6-flash gemini-3.5-flash gemini-3-flash-preview; do
-              for key in "$GEMINI_API_KEY" "$GEMINI_API_KEY_2"; do
-                [ -n "$key" ] || continue
-                [ "$SECONDS" -lt 780 ] || break 2
-                jq --arg m "$model" '.model = $m' request.json > request.try
-                code=$(curl -sS --max-time 240 -o out.json -w '%{http_code}' \
-                  -X POST https://generativelanguage.googleapis.com/v1beta/interactions \
-                  -H "x-goog-api-key: $key" -H 'Content-Type: application/json' -H 'Api-Revision: 2026-05-20' \
-                  --data-binary @request.try || true)
-                echo "round $round, $model: HTTP $code"
-                result=$(jq -c '[.steps[]? | select(.type == "model_output") | .content[]? | select(.type == "text") | .text]
-                  | last | fromjson | select(.verdict == "ready" or .verdict == "needs-changes" or .verdict == "reject")' \
-                  out.json 2>/dev/null || true)
-                [ -z "$result" ] || break 2
-              done
-            done
-            [ -n "$result" ] || [ "$SECONDS" -ge 780 ] || sleep 60
-          done
-          if [ -z "$result" ]; then
-            echo "state=failed" >> "$GITHUB_OUTPUT"
-            echo "HTTP $code: $(jq -c '.error // .status // empty' out.json 2>/dev/null | head -c 400)"
-            exit 0
+          } > about.txt
+          if ! result=$(python3 hub/.github/review.py "$ITEM" about.txt requests.txt pr inir base); then
+            echo "state=failed" >> "$GITHUB_OUTPUT"; exit 0
           fi
           echo "state=done" >> "$GITHUB_OUTPUT"
           echo "$result" | jq -r '"verdict: \(.verdict)\n\(.summary)"'
@@ -344,7 +303,7 @@ jobs:
             if [ "$verdict" != ready ]; then
               fix=$(lines blocker; lines issue)
               if [ "$verdict" = reject ]; then tail="It can't merge as it is; a maintainer reads it."
-              else tail="Push the fixes on this branch: Check and the reviewer run again."; fi
+              else tail="Push the fixes on this branch: Check and the reviewer run again. If a point is wrong, say so here and a maintainer decides."; fi
               say "Check passed. The reviewer read $ITEM: $summary
 
           $(printf '%s\n' "$fix" | sed '/^$/d')
