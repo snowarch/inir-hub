@@ -1,4 +1,5 @@
 {
+  "Framed": "Framed",
   "Headlines": "Headlines",
   "Window title": "Window title",
   "%1 options": "%1 options",
@@ -200,5 +201,17 @@
   "Apps as": "Apps as",
   "Icons in cells": "Icons in cells",
   "On an empty workspace": "On an empty workspace",
-  "At the pointer": "At the pointer"
+  "At the pointer": "At the pointer",
+  "Along it": "Along it",
+  "Distance to the edge": "Distance to the edge",
+  "Space between apps": "Space between apps",
+  "Fine": "Fine",
+  "Coarse": "Coarse",
+  "Which apps": "Which apps",
+  "Kept and open": "Kept and open",
+  "Drag a kept app to move it": "Drag a kept app to move it",
+  "Name under the pointer": "Name under the pointer",
+  "Dock settings": "Dock settings",
+  "Only kept": "Only kept",
+  "Only open": "Only open"
 }

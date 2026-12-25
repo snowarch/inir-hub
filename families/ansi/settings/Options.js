@@ -90,10 +90,25 @@ var pages = [
         sections: [
             { title: "Dock", rows: [
                 toggle("dock.enable", "Dock"),
-                when(choice("dock.style", "Apps as", [["icons", "Icons in cells"], ["names", "Names"]]), "ansi.dock.enable"),
-                when(level("dock.size", "Icon size", 2, 5, 1, "cells"), "ansi.dock.enable"),
                 when(choice("dock.visibility", "Shown", [["desktop", "On an empty workspace"], ["always", "Always"], ["hover", "At the pointer"]]), "ansi.dock.enable"),
+                when(choice("dock.edge", "Edge", [["bottom", "Bottom"], ["left", "Left"], ["right", "Right"]]), "ansi.dock.enable"),
+                when(choice("dock.align", "Along it", [["start", "Start"], ["center", "Centre"], ["end", "End"]]), "ansi.dock.enable"),
+                when(level("dock.margin", "Distance to the edge", 0, 40, 2, "px"), "ansi.dock.enable"),
                 when(screens("dock.screenList", "Screens", "With none marked it shows on all of them"), "ansi.dock.enable")
+            ] },
+            { title: "Drawings", rows: [
+                when(drawn("dockStyle", choice("dock.style", "Apps as", [["icons", "Icons in cells"], ["clear", "Icon"], ["letters", "Two letters"], ["names", "Names"]])), "ansi.dock.enable"),
+                when(drawn("dockGround", choice("dock.ground", "Frame", [["frame", "Framed"], ["bare", "Ground"], ["none", "None"]])), "ansi.dock.enable"),
+                when(drawn("dockMarks", choice("dock.marks", "Open windows", [["line", "Line"], ["dots", "Dots"], ["fill", "Reverse"], ["none", "None"]])), "ansi.dock.enable"),
+                when(level("dock.iconSize", "Icon size", 2, 8, 1, "cells"), "ansi.dock.enable & ansi.dock.style!=names & ansi.dock.style!=letters"),
+                when(level("dock.gap", "Space between apps", 0, 4, 1, "cells"), "ansi.dock.enable"),
+                when(choice("dock.grain", "Cells", [["fine", "Fine"], ["medium", "Medium"], ["coarse", "Coarse"]]), "ansi.dock.enable & ansi.dock.style=icons"),
+                when(choice("dock.colours", "Their colours", [["look", "Like the pictures"], ["own", "Their own"], ["ink", "One ink"]]), "ansi.dock.enable & ansi.dock.style=icons")
+            ] },
+            { title: "Apps", rows: [
+                when(choice("dock.show", "Which apps", [["all", "Kept and open"], ["kept", "Only kept"], ["open", "Only open"]], "Drag a kept app to move it"), "ansi.dock.enable"),
+                when(toggle("dock.names", "Name under the pointer"), "ansi.dock.enable & ansi.dock.style!=names"),
+                when(toggle("dock.launcher", "Launcher"), "ansi.dock.enable")
             ] }
         ]
     },

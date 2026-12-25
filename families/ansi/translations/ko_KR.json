@@ -1,4 +1,5 @@
 {
+  "Framed": "액자",
   "Headlines": "헤드라인",
   "Window title": "창 제목",
   "%1 options": "옵션 %1개",
@@ -200,5 +201,17 @@
   "Apps as": "앱 표시",
   "Icons in cells": "칸으로 그린 아이콘",
   "On an empty workspace": "빈 작업 공간에서",
-  "At the pointer": "포인터가 닿을 때"
+  "At the pointer": "포인터가 닿을 때",
+  "Along it": "정렬",
+  "Distance to the edge": "가장자리와의 거리",
+  "Space between apps": "앱 사이 간격",
+  "Fine": "곱게",
+  "Coarse": "거칠게",
+  "Which apps": "표시할 앱",
+  "Kept and open": "고정 및 열린 앱",
+  "Drag a kept app to move it": "고정한 앱을 끌어서 옮기기",
+  "Name under the pointer": "포인터 아래 이름",
+  "Dock settings": "독 설정",
+  "Only kept": "고정한 앱만",
+  "Only open": "열린 앱만"
 }

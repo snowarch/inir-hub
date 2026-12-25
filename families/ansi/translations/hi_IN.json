@@ -1,4 +1,5 @@
 {
+  "Framed": "फ़्रेमयुक्त",
   "Headlines": "सुर्खियाँ",
   "Window title": "विंडो का शीर्षक",
   "%1 options": "%1 विकल्प",
@@ -200,5 +201,17 @@
   "Apps as": "ऐप इस रूप में",
   "Icons in cells": "कोशिकाओं के आइकन",
   "On an empty workspace": "खाली वर्कस्पेस पर",
-  "At the pointer": "पॉइंटर पास आने पर"
+  "At the pointer": "पॉइंटर पास आने पर",
+  "Along it": "संरेखण",
+  "Distance to the edge": "किनारे से दूरी",
+  "Space between apps": "ऐप के बीच जगह",
+  "Fine": "बारीक",
+  "Coarse": "मोटी",
+  "Which apps": "कौन से ऐप",
+  "Kept and open": "पिन किए और खुले",
+  "Drag a kept app to move it": "पिन किए ऐप को खींचकर हटाएँ",
+  "Name under the pointer": "पॉइंटर के नीचे नाम",
+  "Dock settings": "डॉक सेटिंग",
+  "Only kept": "केवल पिन किए",
+  "Only open": "केवल खुले"
 }

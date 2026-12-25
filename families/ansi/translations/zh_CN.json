@@ -1,4 +1,5 @@
 {
+  "Framed": "带框",
   "Headlines": "头条",
   "Window title": "窗口标题",
   "%1 options": "%1 个选项",
@@ -200,5 +201,17 @@
   "Apps as": "应用显示为",
   "Icons in cells": "单元格图标",
   "On an empty workspace": "在空工作区",
-  "At the pointer": "指针靠近时"
+  "At the pointer": "指针靠近时",
+  "Along it": "对齐",
+  "Distance to the edge": "与边缘的距离",
+  "Space between apps": "应用间距",
+  "Fine": "细",
+  "Coarse": "粗",
+  "Which apps": "显示哪些应用",
+  "Kept and open": "固定和已打开",
+  "Drag a kept app to move it": "拖动固定的应用以移动它",
+  "Name under the pointer": "指针下的名称",
+  "Dock settings": "程序坞设置",
+  "Only kept": "仅固定",
+  "Only open": "仅已打开"
 }

@@ -1,4 +1,5 @@
 {
+  "Framed": "Có khung",
   "Headlines": "Tin chính",
   "Window title": "Tiêu đề cửa sổ",
   "%1 options": "%1 tùy chọn",
@@ -200,5 +201,17 @@
   "Apps as": "Ứng dụng dạng",
   "Icons in cells": "Biểu tượng bằng ô",
   "On an empty workspace": "Trên không gian trống",
-  "At the pointer": "Khi đưa con trỏ tới"
+  "At the pointer": "Khi đưa con trỏ tới",
+  "Along it": "Căn chỉnh",
+  "Distance to the edge": "Khoảng cách tới mép",
+  "Space between apps": "Khoảng cách giữa các ứng dụng",
+  "Fine": "Mịn",
+  "Coarse": "Thô",
+  "Which apps": "Ứng dụng nào",
+  "Kept and open": "Đã ghim và đang mở",
+  "Drag a kept app to move it": "Kéo ứng dụng đã ghim để di chuyển",
+  "Name under the pointer": "Tên dưới con trỏ",
+  "Dock settings": "Cài đặt dock",
+  "Only kept": "Chỉ ứng dụng đã ghim",
+  "Only open": "Chỉ ứng dụng đang mở"
 }

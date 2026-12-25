@@ -18,6 +18,8 @@ Item {
     property bool see: false
     // How fine the cells are, against the grid's own.
     property real grain: 1
+    // A cell of half blocks as so many pixels across, for a picture too small for the grid's.
+    property int pixel: 0
     // The pixels of a `from` on the screen, for one of its own.
     property real density: 1
     property color ground: Tui.bg
@@ -67,6 +69,7 @@ Item {
         // Whole pixels, or the seams between cells show.
         // Letters are near square, two to a row of the grid as in a text mode of fifty lines, and never too small to read.
         property vector2d cell: {
+            if (root.pixel > 0) return Qt.vector2d(root.pixel, root.pixel * 2)
             const wide = Math.max(1, Math.round(Tui.cw * root.grain))
             if (root.kind === "letters") return root.grain === 1 ? Qt.vector2d(Tui.cw, Tui.ch / 2) : Qt.vector2d(Math.max(6, wide), Math.max(7, Math.round(Tui.ch * root.grain / 2)))
             // Two dots across and four down, whole pixels each.

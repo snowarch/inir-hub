@@ -1,4 +1,5 @@
 {
+  "Framed": "Çerçeveli",
   "Headlines": "Başlıklar",
   "Window title": "Pencere başlığı",
   "%1 options": "%1 seçenek",
@@ -200,5 +201,17 @@
   "Apps as": "Uygulamalar",
   "Icons in cells": "Hücrelerden simgeler",
   "On an empty workspace": "Boş çalışma alanında",
-  "At the pointer": "İmleç yaklaşınca"
+  "At the pointer": "İmleç yaklaşınca",
+  "Along it": "Hizalama",
+  "Distance to the edge": "Kenara uzaklık",
+  "Space between apps": "Uygulamalar arası boşluk",
+  "Fine": "İnce",
+  "Coarse": "Kaba",
+  "Which apps": "Hangi uygulamalar",
+  "Kept and open": "Sabitlenenler ve açık olanlar",
+  "Drag a kept app to move it": "Taşımak için sabitlenmiş bir uygulamayı sürükle",
+  "Name under the pointer": "İmlecin altındaki ad",
+  "Dock settings": "Dock ayarları",
+  "Only kept": "Yalnızca sabitlenenler",
+  "Only open": "Yalnızca açık olanlar"
 }

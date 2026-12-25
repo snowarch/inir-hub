@@ -1,4 +1,5 @@
 {
+  "Framed": "Frame-ilik",
   "Headlines": "Qulequtat",
   "Window title": "Igalaap qulequtaa",
   "%1 options": "%1 qinigassat",
@@ -200,5 +201,17 @@
   "Apps as": "Appit imatut",
   "Icons in cells": "Ikonit immikkoortunit",
   "On an empty workspace": "Sulliffimmi imaqanngitsumi",
-  "At the pointer": "Tikkuut qanillippat"
+  "At the pointer": "Tikkuut qanillippat",
+  "Along it": "Inissisimaffia",
+  "Distance to the edge": "Sinaanut ungasissusaa",
+  "Space between apps": "Appit akornanni inissaq",
+  "Fine": "Saattut",
+  "Coarse": "Issusuut",
+  "Which apps": "Appit suut",
+  "Kept and open": "Ikkussukkat ammasullu",
+  "Drag a kept app to move it": "Appi ikkussugaq nuunniarukku kalikkuk",
+  "Name under the pointer": "Atia tikkuutip ataani",
+  "Dock settings": "Dockip aaqqissuussaanera",
+  "Only kept": "Ikkussukkat kisimik",
+  "Only open": "Ammasut kisimik"
 }

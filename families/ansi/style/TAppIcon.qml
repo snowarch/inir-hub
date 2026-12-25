@@ -7,8 +7,9 @@ Item {
     property string icon: ""
     property string name: ""
     property real size: Math.min(Tui.ch, Tui.cw * 2)
-    readonly property string style: Tui.oneOf(Tui.opt("appIcons", "icon"), ["icon", "letters"])
-    readonly property color letterTone: Tui.hues[Array.from(root.name).reduce((sum, c) => sum + c.charCodeAt(0), 0) % 6]
+    property string style: Tui.oneOf(Tui.opt("appIcons", "icon"), ["icon", "letters"])
+    property color letterTone: root.hue
+    readonly property color hue: Tui.hues[Array.from(root.name).reduce((sum, c) => sum + c.charCodeAt(0), 0) % 6]
     implicitWidth: root.size
     implicitHeight: root.size
     Image {

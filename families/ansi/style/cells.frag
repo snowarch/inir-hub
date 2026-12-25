@@ -105,7 +105,7 @@ void main() {
         vec3 mark = colours > 1.5 ? (halves ? mix(back.rgb, ink.rgb, 0.24 + 0.76 * lit_) : ink.rgb) : colours > 0.5 ? nearest(own) : own;
         if (colours > 0.5 && colours < 1.5 && distance(mark, back.rgb) < 0.02) mark = mix(back.rgb, c8.rgb, 0.6);
         // Half blocks are on or off: an icon in cells has no half-lit edge.
-        float cover = halves ? step(0.4, s.a) : s.a;
+        float cover = halves ? step(0.62, s.a) : s.a;
         if (kind > 1.5 && kind < 2.5) {
             vec2 grid = vec2(2.0, 4.0);
             vec2 dot_ = floor(in_ * grid);

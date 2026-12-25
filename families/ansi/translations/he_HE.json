@@ -1,4 +1,5 @@
 {
+  "Framed": "ממוסגר",
   "Headlines": "כותרות",
   "Window title": "כותרת החלון",
   "%1 options": "%1 אפשרויות",
@@ -200,5 +201,17 @@
   "Apps as": "אפליקציות בתור",
   "Icons in cells": "סמלים בתאים",
   "On an empty workspace": "בסביבת עבודה ריקה",
-  "At the pointer": "כשהסמן מתקרב"
+  "At the pointer": "כשהסמן מתקרב",
+  "Along it": "יישור",
+  "Distance to the edge": "מרחק מהקצה",
+  "Space between apps": "רווח בין אפליקציות",
+  "Fine": "עדינים",
+  "Coarse": "גסים",
+  "Which apps": "אילו אפליקציות",
+  "Kept and open": "מוצמדות ופתוחות",
+  "Drag a kept app to move it": "גררו אפליקציה מוצמדת כדי להזיז אותה",
+  "Name under the pointer": "שם מתחת לסמן",
+  "Dock settings": "הגדרות המעגן",
+  "Only kept": "מוצמדות בלבד",
+  "Only open": "פתוחות בלבד"
 }

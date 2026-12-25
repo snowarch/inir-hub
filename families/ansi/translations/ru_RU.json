@@ -1,4 +1,5 @@
 {
+  "Framed": "В рамке",
   "Headlines": "Заголовки",
   "Window title": "Заголовок окна",
   "%1 options": "Вариантов: %1",
@@ -200,5 +201,17 @@
   "Apps as": "Приложения как",
   "Icons in cells": "Значки из ячеек",
   "On an empty workspace": "На пустом рабочем месте",
-  "At the pointer": "При наведении"
+  "At the pointer": "При наведении",
+  "Along it": "Выравнивание",
+  "Distance to the edge": "Отступ от края",
+  "Space between apps": "Расстояние между приложениями",
+  "Fine": "Мелкие",
+  "Coarse": "Крупные",
+  "Which apps": "Какие приложения",
+  "Kept and open": "Закреплённые и открытые",
+  "Drag a kept app to move it": "Перетащите закреплённое приложение, чтобы переместить его",
+  "Name under the pointer": "Имя под указателем",
+  "Dock settings": "Настройки дока",
+  "Only kept": "Только закреплённые",
+  "Only open": "Только открытые"
 }

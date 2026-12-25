@@ -1,4 +1,5 @@
 {
+  "Framed": "枠つき",
   "Headlines": "ヘッドライン",
   "Window title": "ウィンドウのタイトル",
   "%1 options": "%1 件のオプション",
@@ -200,5 +201,17 @@
   "Apps as": "アプリの表示",
   "Icons in cells": "セルのアイコン",
   "On an empty workspace": "空のワークスペースで",
-  "At the pointer": "ポインターを寄せたとき"
+  "At the pointer": "ポインターを寄せたとき",
+  "Along it": "配置",
+  "Distance to the edge": "端からの距離",
+  "Space between apps": "アプリの間隔",
+  "Fine": "細かい",
+  "Coarse": "粗い",
+  "Which apps": "表示するアプリ",
+  "Kept and open": "固定と起動中",
+  "Drag a kept app to move it": "固定したアプリをドラッグして移動",
+  "Name under the pointer": "ポインター下の名前",
+  "Dock settings": "Dock の設定",
+  "Only kept": "固定のみ",
+  "Only open": "起動中のみ"
 }

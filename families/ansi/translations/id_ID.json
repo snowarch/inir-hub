@@ -1,4 +1,5 @@
 {
+  "Framed": "Berbingkai",
   "Headlines": "Berita utama",
   "Window title": "Judul jendela",
   "%1 options": "%1 opsi",
@@ -200,5 +201,17 @@
   "Apps as": "Aplikasi sebagai",
   "Icons in cells": "Ikon dari sel",
   "On an empty workspace": "Di ruang kerja kosong",
-  "At the pointer": "Saat pointer mendekat"
+  "At the pointer": "Saat pointer mendekat",
+  "Along it": "Perataan",
+  "Distance to the edge": "Jarak ke tepi",
+  "Space between apps": "Jarak antaraplikasi",
+  "Fine": "Halus",
+  "Coarse": "Kasar",
+  "Which apps": "Aplikasi mana",
+  "Kept and open": "Disematkan dan terbuka",
+  "Drag a kept app to move it": "Seret aplikasi yang disematkan untuk memindahkannya",
+  "Name under the pointer": "Nama di bawah pointer",
+  "Dock settings": "Pengaturan dock",
+  "Only kept": "Hanya yang disematkan",
+  "Only open": "Hanya yang terbuka"
 }

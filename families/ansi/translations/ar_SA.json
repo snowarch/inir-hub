@@ -1,4 +1,5 @@
 {
+  "Framed": "مؤطّر",
   "Headlines": "العناوين",
   "Window title": "عنوان النافذة",
   "%1 options": "%1 خيارات",
@@ -200,5 +201,17 @@
   "Apps as": "التطبيقات على شكل",
   "Icons in cells": "أيقونات من خلايا",
   "On an empty workspace": "على مساحة عمل فارغة",
-  "At the pointer": "عند اقتراب المؤشر"
+  "At the pointer": "عند اقتراب المؤشر",
+  "Along it": "المحاذاة",
+  "Distance to the edge": "المسافة عن الحافة",
+  "Space between apps": "المسافة بين التطبيقات",
+  "Fine": "دقيقة",
+  "Coarse": "خشنة",
+  "Which apps": "أي التطبيقات",
+  "Kept and open": "المثبّتة والمفتوحة",
+  "Drag a kept app to move it": "اسحب تطبيقًا مثبّتًا لنقله",
+  "Name under the pointer": "الاسم تحت المؤشر",
+  "Dock settings": "إعدادات الشريط",
+  "Only kept": "المثبّتة فقط",
+  "Only open": "المفتوحة فقط"
 }

@@ -1,4 +1,5 @@
 {
+  "Framed": "Emoldurado",
   "Headlines": "Manchetes",
   "Window title": "Título da janela",
   "%1 options": "%1 opções",
@@ -200,5 +201,17 @@
   "Apps as": "Apps como",
   "Icons in cells": "Ícones em células",
   "On an empty workspace": "Em um espaço vazio",
-  "At the pointer": "Ao aproximar o ponteiro"
+  "At the pointer": "Ao aproximar o ponteiro",
+  "Along it": "Alinhamento",
+  "Distance to the edge": "Distância até a borda",
+  "Space between apps": "Espaço entre apps",
+  "Fine": "Finas",
+  "Coarse": "Grossas",
+  "Which apps": "Quais apps",
+  "Kept and open": "Fixados e abertos",
+  "Drag a kept app to move it": "Arraste um app fixado para movê-lo",
+  "Name under the pointer": "Nome sob o ponteiro",
+  "Dock settings": "Configurações do dock",
+  "Only kept": "Só fixados",
+  "Only open": "Só abertos"
 }

@@ -1,4 +1,5 @@
 {
+  "Framed": "З рамкою",
   "Headlines": "Заголовки",
   "Window title": "Заголовок вікна",
   "%1 options": "Варіантів: %1",
@@ -200,5 +201,17 @@
   "Apps as": "Застосунки як",
   "Icons in cells": "Значки з клітинок",
   "On an empty workspace": "На порожньому просторі",
-  "At the pointer": "При наведенні"
+  "At the pointer": "При наведенні",
+  "Along it": "Вирівнювання",
+  "Distance to the edge": "Відступ від краю",
+  "Space between apps": "Відстань між застосунками",
+  "Fine": "Дрібні",
+  "Coarse": "Великі",
+  "Which apps": "Які застосунки",
+  "Kept and open": "Закріплені й відкриті",
+  "Drag a kept app to move it": "Перетягніть закріплений застосунок, щоб перемістити його",
+  "Name under the pointer": "Назва під вказівником",
+  "Dock settings": "Налаштування дока",
+  "Only kept": "Лише закріплені",
+  "Only open": "Лише відкриті"
 }

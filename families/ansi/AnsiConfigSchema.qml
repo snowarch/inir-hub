@@ -129,12 +129,29 @@ JsonObject {
     }
     property JsonObject dock: JsonObject {
         property bool enable: true
-        // "icons" written in cells, or "names" as the jobs of a terminal.
-        property string style: "icons"
-        // Rows an icon takes, 2 to 5.
-        property int size: 2
+        // "bottom", "left" or "right"; along it "start", "center" or "end", this many pixels from the edge.
+        property string edge: "bottom"
+        property string align: "center"
+        property int margin: 6
         // "desktop" (on an empty workspace), "always" (keeps its room) or "hover".
         property string visibility: "desktop"
+        // "frame", "bare" (its ground alone) or "none" (the apps on the wallpaper).
+        property string ground: "frame"
+        // "icons" written in cells, "clear" as they are, "letters" (two) or "names".
+        property string style: "icons"
+        // Cells across an icon, 2 to 8, and between two.
+        property int iconSize: 4
+        property int gap: 1
+        // The cells of an icon: "fine", "medium" or "coarse"; in the colours of the "look", its "own" or one "ink".
+        property string grain: "fine"
+        property string colours: "look"
+        // Open windows: "line", "dots", "fill" (reverse) or "none".
+        property string marks: "line"
+        // "all", "kept" or "open".
+        property string show: "all"
+        // The name of the app under the pointer, and a key to the launcher.
+        property bool names: true
+        property bool launcher: false
         property list<string> screenList: []
     }
     property JsonObject osd: JsonObject {

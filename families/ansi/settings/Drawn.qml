@@ -5,6 +5,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.ansi.style
 import qs.modules.ansi.bar
+import qs.modules.ansi.dock
 
 // The looks of one option side by side, each drawn as what it gives, on your wallpaper where a picture is the subject.
 Flow {
@@ -21,7 +22,7 @@ Flow {
 
     // Cells across and down of a sample.
     readonly property var room: ({ palette: [14, 2], accent: [8, 1], frame: [12, 3], title: [17, 3], gauge: [14, 1], graph: [16, 3], digits: [15, 3], clock: [15, 3], picture: [18, 5],
-        colours: [18, 5], cursor: [11, 1], bar: [20, 3], separator: [13, 1], workspaces: [14, 1] })[root.art] ?? [12, 1]
+        colours: [18, 5], cursor: [11, 1], bar: [20, 3], separator: [13, 1], workspaces: [14, 1], dockStyle: [18, 3], dockGround: [18, 3], dockMarks: [18, 3] })[root.art] ?? [12, 1]
     readonly property var wave: Array.from({ length: 64 }, (_, i) => 0.42 + 0.3 * Math.sin(i / 4) + 0.2 * Math.sin(i / 1.7))
     rightPadding: 0
     spacing: Tui.cw * 2
@@ -46,7 +47,7 @@ Flow {
                 height: root.room[1] * Tui.ch
                 property string value: tile.value
                 sourceComponent: ({ palette: palette, accent: accent, frame: frame, title: title, gauge: gauge, graph: graph, digits: digits, clock: clock, picture: picture,
-                    colours: colours, cursor: cursor, bar: bar, separator: separator, workspaces: workspaces })[root.art] ?? null
+                    colours: colours, cursor: cursor, bar: bar, separator: separator, workspaces: workspaces, dockStyle: dock, dockGround: dock, dockMarks: dock })[root.art] ?? null
                 onLoaded: item.value = Qt.binding(() => tile.value)
             }
             Rectangle {
@@ -114,6 +115,26 @@ Flow {
             y: Math.round(side.value === "strip" ? side.tall / 2 - 2 : Tui.ch * 0.8 - 2)
             spacing: Tui.cw * 5
             Repeater { model: 3; Rectangle { width: Tui.cw * 2; height: 4; color: Tui.accent } }
+        }
+    } }
+    // The dock itself with three of its apps, on the wallpaper.
+    Component { id: dock; Sample {
+        id: shelf
+        TPicture { anchors.fill: parent; source: Wallpapers.effectiveWallpaperUrl; kind: "picture"; answers: false; opacity: 0.6 }
+        DockShelf {
+            anchors.centerIn: parent
+            width: implicitWidth
+            height: implicitHeight
+            enabled: false
+            edge: "bottom"
+            room: parent.width - Tui.cw
+            cells: 3
+            most: look === "names" ? 1 : 3
+            prompt: false
+            sample: true
+            look: root.art === "dockStyle" ? shelf.value : "icons"
+            ground: root.art === "dockGround" ? shelf.value : "frame"
+            marks: root.art === "dockMarks" ? shelf.value : "line"
         }
     } }
     Component { id: separator; Sample {
