@@ -50,6 +50,7 @@ QtObject {
     readonly property string fontMain: Lattice.font
     readonly property string fontNumbers: Lattice.font
     readonly property string fontTitle: Lattice.font
+    readonly property var fontKeys: ({ text: "waffles.theming.font.family" })
     readonly property real typeScale: Lattice.scale
     readonly property int typeFootnote: Lattice.s(11)
     readonly property int typeMeta: Lattice.caption

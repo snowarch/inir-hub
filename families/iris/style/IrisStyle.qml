@@ -268,6 +268,12 @@ QtObject {
         const configured = String(value ?? "")
         return configured.length > 0 ? configured : (root.defaultFaces[path] ?? root.faceText)
     }
+    // The faces a person may set; one the worn Design fixes is not offered.
+    readonly property var fontKeys: ({
+        text: IrisDesign.font("text") ? "" : "iris.appearance.fontFamily",
+        title: IrisDesign.font("title") ? "" : "iris.appearance.titleFontFamily",
+        numbers: IrisDesign.font("dot") || IrisDesign.font("numbers") ? "" : "iris.appearance.numbersFontFamily"
+    })
     // A Design's type is part of it (AIRISU: Archivo to read, Archivo SemiExpanded for titles and figures).
     readonly property string fontMain: IrisDesign.font("text") || root.face("iris.appearance.fontFamily", root.appearance?.fontFamily)
     // A look sets titles in its own face unless the person chose one: Synth's label mono, Gel's round Rubik.
