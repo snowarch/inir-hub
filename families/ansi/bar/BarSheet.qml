@@ -32,7 +32,15 @@ Item {
         y: root.edge === "top" ? AnsiBars.margin : 0
         height: AnsiBars.thickness
     }
+    // A press at the very edge of the screen reaches the part it is level with.
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+        onClicked: mouse => line.partAt(mouse.x - line.x)?.used(mouse.button)
+        onWheel: wheel => { const part = line.partAt(wheel.x - line.x); if (part && wheel.angleDelta.y !== 0) part.turned(wheel.angleDelta.y > 0 ? 1 : -1) }
+    }
     BarLine {
+        id: line
         x: root.strip ? Tui.cw : AnsiBars.style === "float" ? box.x + Tui.cw * 2 : AnsiBars.margin + Tui.cw
         width: Tui.snapW(parent.width - x * 2)
         height: Tui.ch

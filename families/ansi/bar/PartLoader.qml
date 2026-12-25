@@ -47,7 +47,9 @@ Loader {
         names: (root.bar?.names ?? "word") === "word"
         gauges: root.bar?.gauges ?? true
         open: AnsiState.isOpen(root.spec?.opens ?? "") && (AnsiState.output === root.output)
-        onUsed: button => root.open(root.spec?.opens ?? "")
+        // A part with an answer of its own replaces this one: a second `onUsed` would run beside it, and close what it opens.
+        property var press: button => root.open(root.spec?.opens ?? "")
+        onUsed: button => press(button)
     }
     // Reads the machine while it is on the line.
     component Meter: Part {
@@ -65,7 +67,7 @@ Loader {
     Component { id: clock; Part {
         value: (root.bar?.date ?? true ? Tui.say(Translation.locale.toString(DateTime.clock.date, "ddd d MMM")) + "  " : "") + DateTime.timeDisplay
         strong: true
-        onUsed: button => root.open(button === Qt.RightButton ? "clock" : "calendar")
+        press: button => root.open(button === Qt.RightButton ? "clock" : "calendar")
     } }
     Component { id: title; Part {
         id: named
@@ -164,7 +166,7 @@ Loader {
         name: MprisController.isPlaying ? "|>" : "||"
         value: [MprisController.titleOf(player), MprisController.artistOf(player)].filter(s => s).join(" - ")
         tone: MprisController.isPlaying ? Tui.fg : Tui.dim
-        onUsed: button => button === Qt.LeftButton ? root.open("media") : MprisController.togglePlaying()
+        press: button => button === Qt.LeftButton ? root.open("media") : MprisController.togglePlaying()
         onTurned: by => by > 0 ? MprisController.previous() : MprisController.next()
     } }
     Component { id: spectrum; Part {
@@ -186,14 +188,14 @@ Loader {
         value: Network.ethernet ? Tui.say("eth") : !Network.wifiEnabled ? Tui.say("off") : Network.networkName.length > 0 ? Network.networkName.slice(0, 14) : "--"
         gauge: Network.ethernet || !Network.wifiEnabled || !Network.active ? -1 : Network.active.strength / 100
         tone: !Network.ethernet && !named ? Tui.dim : Network.online ? Tui.fg : Tui.yellow
-        onUsed: button => button === Qt.LeftButton ? root.open("network") : Network.toggleWifi()
+        press: button => button === Qt.LeftButton ? root.open("network") : Network.toggleWifi()
     } }
     Component { id: bluetooth; Part {
         wanted: BluetoothStatus.available
         name: "bt"
         value: !BluetoothStatus.enabled ? Tui.say("off") : BluetoothStatus.activeDeviceCount > 0 ? String(BluetoothStatus.firstActiveDevice?.name ?? BluetoothStatus.activeDeviceCount).slice(0, 14) : Tui.say("on")
         tone: BluetoothStatus.activeDeviceCount > 0 ? Tui.fg : Tui.dim
-        onUsed: button => button === Qt.LeftButton ? root.open("bluetooth") : BluetoothStatus.toggle()
+        press: button => button === Qt.LeftButton ? root.open("bluetooth") : BluetoothStatus.toggle()
     } }
     Component { id: volume; Part {
         readonly property bool muted: Audio.sink?.audio?.muted ?? false
@@ -202,7 +204,7 @@ Loader {
         gaugeTone: muted ? Tui.dim : Tui.accent
         value: muted ? Tui.say("mute") : Tui.padLeft(Math.round(Audio.value * 100), 2) + "%"
         tone: muted ? Tui.dim : Tui.fg
-        onUsed: button => button === Qt.LeftButton ? root.open("audio") : Audio.toggleMute()
+        press: button => button === Qt.LeftButton ? root.open("audio") : Audio.toggleMute()
         onTurned: by => by > 0 ? Audio.incrementVolume() : Audio.decrementVolume()
     } }
     Component { id: brightness; Part {
@@ -234,7 +236,7 @@ Loader {
         value: Notifications.silent ? Tui.say("off") : String(Notifications.unread)
         tone: Notifications.silent ? Tui.dim : Notifications.unread > 0 ? Tui.accent : Tui.soft
         strong: Notifications.unread > 0
-        onUsed: button => button === Qt.LeftButton ? root.open("notices") : Notifications.toggleSilent()
+        press: button => button === Qt.LeftButton ? root.open("notices") : Notifications.toggleSilent()
     } }
     Component { id: todo; Part {
         readonly property int undone: Array.from(Todo.list ?? []).filter(task => !task.done).length
@@ -253,11 +255,11 @@ Loader {
         wanted: NiriService.hasMultipleKeyboardLayouts
         name: "kbd"
         value: String(NiriService.keyboardLayoutNames[NiriService.currentKeyboardLayoutIndex] ?? "").slice(0, 2).toLowerCase()
-        onUsed: button => button === Qt.RightButton ? NiriService.switchLayoutPrevious() : NiriService.switchLayout()
+        press: button => button === Qt.RightButton ? NiriService.switchLayoutPrevious() : NiriService.switchLayout()
         onTurned: by => by > 0 ? NiriService.switchLayoutPrevious() : NiriService.switchLayout()
     } }
     Component { id: updates; Part { wanted: Updates.available && Updates.count > 0; name: "upd"; value: String(Updates.count); tone: Updates.updateStronglyAdvised ? Tui.red : Updates.updateAdvised ? Tui.yellow : Tui.fg
-        onUsed: button => Quickshell.execDetached(["bash", "-c", Config.options?.apps?.update ?? ""]) } }
+        press: button => Quickshell.execDetached(["bash", "-c", Config.options?.apps?.update ?? ""]) } }
     Component { id: uptime; Part { name: "up"; value: String(DateTime.uptimeDisplay).replace(/ /g, "").replace(/,/g, " "); tone: Tui.soft } }
     Component { id: controls; Part { value: Tui.say("ctl"); tone: Tui.soft } }
     Component { id: power; Part { value: Tui.say("exit"); tone: Tui.soft; open: AnsiState.powerOpen } }

@@ -24,6 +24,14 @@ Item {
 
     // The three groups, for the compositor's blur when each part stands alone.
     readonly property var groups: [start, center, end]
+    // The part over or under a point of the bar, its letters or the air around them.
+    function partAt(x: real): var {
+        for (const zone of root.groups) for (const slot of zone.on) {
+            const from = slot.mapToItem(root, slot.part.x, 0).x
+            if (x >= from - Tui.cw && x < from + slot.part.width + Tui.cw) return slot.part.item
+        }
+        return null
+    }
 
     function need(zone: Item, level: int): int { return zone.need(level) }
     readonly property int middle: center.need(root.level)
