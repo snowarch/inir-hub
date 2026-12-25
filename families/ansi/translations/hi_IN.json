@@ -195,5 +195,10 @@
   "Cells of the wallpaper": "वॉलपेपर की कोशिकाएँ",
   "One is a letter of the desktop; smaller ones show more of the picture": "एक डेस्कटॉप के एक अक्षर जितना है; छोटी कोशिकाएँ चित्र ज़्यादा दिखाती हैं",
   "Apps wear them too": "ऐप भी इन्हें पहनते हैं",
-  "Terminals, GTK, Qt and the browsers take this palette and accent": "टर्मिनल, GTK, Qt और ब्राउज़र यही पैलेट और एक्सेंट लेते हैं"
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "टर्मिनल, GTK, Qt और ब्राउज़र यही पैलेट और एक्सेंट लेते हैं",
+  "The apps you keep and the ones that are open": "पिन किए गए और खुले ऐप",
+  "Apps as": "ऐप इस रूप में",
+  "Icons in cells": "कोशिकाओं के आइकन",
+  "On an empty workspace": "खाली वर्कस्पेस पर",
+  "At the pointer": "पॉइंटर पास आने पर"
 }

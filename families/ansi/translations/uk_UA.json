@@ -195,5 +195,10 @@
   "Cells of the wallpaper": "Клітинки шпалер",
   "One is a letter of the desktop; smaller ones show more of the picture": "Одиниця — це літера стільниці; що менші, то більше видно",
   "Apps wear them too": "Застосунки теж у цих кольорах",
-  "Terminals, GTK, Qt and the browsers take this palette and accent": "Термінали, GTK, Qt і браузери беруть цю палітру й акцент"
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "Термінали, GTK, Qt і браузери беруть цю палітру й акцент",
+  "The apps you keep and the ones that are open": "Закріплені й відкриті застосунки",
+  "Apps as": "Застосунки як",
+  "Icons in cells": "Значки з клітинок",
+  "On an empty workspace": "На порожньому просторі",
+  "At the pointer": "При наведенні"
 }

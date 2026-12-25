@@ -195,5 +195,10 @@
   "Cells of the wallpaper": "Células do papel de parede",
   "One is a letter of the desktop; smaller ones show more of the picture": "Um é uma letra da área de trabalho; as menores mostram mais da imagem",
   "Apps wear them too": "Os apps também usam",
-  "Terminals, GTK, Qt and the browsers take this palette and accent": "Terminais, GTK, Qt e navegadores usam esta paleta e este destaque"
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "Terminais, GTK, Qt e navegadores usam esta paleta e este destaque",
+  "The apps you keep and the ones that are open": "Os apps fixados e os que estão abertos",
+  "Apps as": "Apps como",
+  "Icons in cells": "Ícones em células",
+  "On an empty workspace": "Em um espaço vazio",
+  "At the pointer": "Ao aproximar o ponteiro"
 }

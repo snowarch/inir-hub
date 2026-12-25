@@ -195,5 +195,10 @@
   "Cells of the wallpaper": "Sel wallpaper",
   "One is a letter of the desktop; smaller ones show more of the picture": "Satu sama dengan satu huruf desktop; yang lebih kecil menampilkan lebih banyak gambar",
   "Apps wear them too": "Aplikasi juga memakainya",
-  "Terminals, GTK, Qt and the browsers take this palette and accent": "Terminal, GTK, Qt, dan peramban memakai palet dan aksen ini"
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "Terminal, GTK, Qt, dan peramban memakai palet dan aksen ini",
+  "The apps you keep and the ones that are open": "Aplikasi yang disematkan dan yang terbuka",
+  "Apps as": "Aplikasi sebagai",
+  "Icons in cells": "Ikon dari sel",
+  "On an empty workspace": "Di ruang kerja kosong",
+  "At the pointer": "Saat pointer mendekat"
 }

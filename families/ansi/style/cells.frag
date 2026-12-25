@@ -100,7 +100,10 @@ void main() {
         vec2 unit = halves ? vec2(at.x, at.y * 2.0 + step(0.5, in_.y)) : at;
         vec4 s = whole4(unit * size, size);
         vec3 own = s.a > 0.01 ? s.rgb / s.a : back.rgb;
-        vec3 mark = colours > 1.5 ? ink.rgb : colours > 0.5 ? nearest(own) : own;
+        // A whole cell says light and dark by its tone, and never the ground's own: a dark icon would leave a hole.
+        float lit_ = light ? 1.0 - luma(own) : luma(own);
+        vec3 mark = colours > 1.5 ? (halves ? mix(back.rgb, ink.rgb, 0.24 + 0.76 * lit_) : ink.rgb) : colours > 0.5 ? nearest(own) : own;
+        if (colours > 0.5 && colours < 1.5 && distance(mark, back.rgb) < 0.02) mark = mix(back.rgb, c8.rgb, 0.6);
         // Half blocks are on or off: an icon in cells has no half-lit edge.
         float cover = halves ? step(0.4, s.a) : s.a;
         if (kind > 1.5 && kind < 2.5) {

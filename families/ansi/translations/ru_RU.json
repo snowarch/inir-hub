@@ -195,5 +195,10 @@
   "Cells of the wallpaper": "Ячейки обоев",
   "One is a letter of the desktop; smaller ones show more of the picture": "Единица — это буква рабочего стола; чем мельче, тем больше видно",
   "Apps wear them too": "Приложения тоже в этих цветах",
-  "Terminals, GTK, Qt and the browsers take this palette and accent": "Терминалы, GTK, Qt и браузеры берут эту палитру и акцент"
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "Терминалы, GTK, Qt и браузеры берут эту палитру и акцент",
+  "The apps you keep and the ones that are open": "Закреплённые и открытые приложения",
+  "Apps as": "Приложения как",
+  "Icons in cells": "Значки из ячеек",
+  "On an empty workspace": "На пустом рабочем месте",
+  "At the pointer": "При наведении"
 }

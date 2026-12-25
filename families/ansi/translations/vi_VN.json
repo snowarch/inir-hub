@@ -195,5 +195,10 @@
   "Cells of the wallpaper": "Ô của hình nền",
   "One is a letter of the desktop; smaller ones show more of the picture": "Một là một chữ cái của màn hình; ô nhỏ hơn cho thấy nhiều hơn",
   "Apps wear them too": "Ứng dụng cũng dùng chúng",
-  "Terminals, GTK, Qt and the browsers take this palette and accent": "Terminal, GTK, Qt và trình duyệt dùng bảng màu và màu nhấn này"
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "Terminal, GTK, Qt và trình duyệt dùng bảng màu và màu nhấn này",
+  "The apps you keep and the ones that are open": "Ứng dụng đã ghim và đang mở",
+  "Apps as": "Ứng dụng dạng",
+  "Icons in cells": "Biểu tượng bằng ô",
+  "On an empty workspace": "Trên không gian trống",
+  "At the pointer": "Khi đưa con trỏ tới"
 }

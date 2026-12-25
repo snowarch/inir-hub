@@ -195,5 +195,10 @@
   "Cells of the wallpaper": "خلايا الخلفية",
   "One is a letter of the desktop; smaller ones show more of the picture": "الواحد حرف من سطح المكتب؛ والأصغر تُظهر المزيد من الصورة",
   "Apps wear them too": "التطبيقات ترتديها أيضًا",
-  "Terminals, GTK, Qt and the browsers take this palette and accent": "تأخذ الطرفيات وGTK وQt والمتصفحات هذه اللوحة ولون التمييز"
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "تأخذ الطرفيات وGTK وQt والمتصفحات هذه اللوحة ولون التمييز",
+  "The apps you keep and the ones that are open": "التطبيقات المثبّتة والمفتوحة",
+  "Apps as": "التطبيقات على شكل",
+  "Icons in cells": "أيقونات من خلايا",
+  "On an empty workspace": "على مساحة عمل فارغة",
+  "At the pointer": "عند اقتراب المؤشر"
 }

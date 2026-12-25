@@ -127,6 +127,16 @@ JsonObject {
         property int maxVisible: 4
         property int width: 48
     }
+    property JsonObject dock: JsonObject {
+        property bool enable: true
+        // "icons" written in cells, or "names" as the jobs of a terminal.
+        property string style: "icons"
+        // Rows an icon takes, 2 to 5.
+        property int size: 2
+        // "desktop" (on an empty workspace), "always" (keeps its room) or "hover".
+        property string visibility: "desktop"
+        property list<string> screenList: []
+    }
     property JsonObject osd: JsonObject {
         // "off", "top", "center" or "bottom".
         property string position: "bottom"

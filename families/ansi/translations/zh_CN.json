@@ -195,5 +195,10 @@
   "Cells of the wallpaper": "壁纸的单元格",
   "One is a letter of the desktop; smaller ones show more of the picture": "1 等于桌面的一个字符；越小越能看清画面",
   "Apps wear them too": "应用也使用",
-  "Terminals, GTK, Qt and the browsers take this palette and accent": "终端、GTK、Qt 和浏览器采用此配色与强调色"
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "终端、GTK、Qt 和浏览器采用此配色与强调色",
+  "The apps you keep and the ones that are open": "固定的应用和已打开的应用",
+  "Apps as": "应用显示为",
+  "Icons in cells": "单元格图标",
+  "On an empty workspace": "在空工作区",
+  "At the pointer": "指针靠近时"
 }

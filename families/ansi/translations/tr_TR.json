@@ -195,5 +195,10 @@
   "Cells of the wallpaper": "Duvar kâğıdının hücreleri",
   "One is a letter of the desktop; smaller ones show more of the picture": "Bir, masaüstünün bir harfidir; küçükleri resmi daha çok gösterir",
   "Apps wear them too": "Uygulamalar da bunları giyer",
-  "Terminals, GTK, Qt and the browsers take this palette and accent": "Terminaller, GTK, Qt ve tarayıcılar bu paleti ve vurguyu alır"
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "Terminaller, GTK, Qt ve tarayıcılar bu paleti ve vurguyu alır",
+  "The apps you keep and the ones that are open": "Sabitlediğin ve açık olan uygulamalar",
+  "Apps as": "Uygulamalar",
+  "Icons in cells": "Hücrelerden simgeler",
+  "On an empty workspace": "Boş çalışma alanında",
+  "At the pointer": "İmleç yaklaşınca"
 }

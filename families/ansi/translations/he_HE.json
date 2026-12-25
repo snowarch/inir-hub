@@ -195,5 +195,10 @@
   "Cells of the wallpaper": "תאי הטפט",
   "One is a letter of the desktop; smaller ones show more of the picture": "אחד הוא אות של שולחן העבודה; קטנים יותר מראים יותר מהתמונה",
   "Apps wear them too": "גם האפליקציות לובשות אותם",
-  "Terminals, GTK, Qt and the browsers take this palette and accent": "הטרמינלים, GTK, Qt והדפדפנים לוקחים את הפלטה וההדגשה האלה"
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "הטרמינלים, GTK, Qt והדפדפנים לוקחים את הפלטה וההדגשה האלה",
+  "The apps you keep and the ones that are open": "האפליקציות שהצמדת ואלה שפתוחות",
+  "Apps as": "אפליקציות בתור",
+  "Icons in cells": "סמלים בתאים",
+  "On an empty workspace": "בסביבת עבודה ריקה",
+  "At the pointer": "כשהסמן מתקרב"
 }

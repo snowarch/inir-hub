@@ -1,0 +1,4 @@
+module qs.modules.ansi.dock
+AnsiDock 1.0 AnsiDock.qml
+DockShelf 1.0 DockShelf.qml
+DockTile 1.0 DockTile.qml

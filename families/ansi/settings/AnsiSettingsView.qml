@@ -165,6 +165,9 @@ FocusScope {
                 Accessible.name: entry.row.title ?? ""
                 Accessible.selected: entry.here
                 Rectangle { anchors.fill: parent; color: entry.here ? (side.activeFocus ? Tui.accent : Tui.cursorRow) : entry.over ? Tui.hover : "transparent" }
+                // The page on show is held by a bar of the accent; the group's name runs into a line.
+                Rectangle { visible: entry.here && !side.activeFocus; width: Math.max(2, Math.round(Tui.cw / 3)); height: parent.height; color: Tui.accent }
+                Rectangle { visible: entry.row.head !== undefined; x: Tui.cw * (String(entry.row.head ?? "").length + 2); y: Math.floor(Tui.ch / 2); width: Math.max(0, parent.width - x - Tui.cw); height: 1; color: Tui.line }
                 TText {
                     x: Tui.cw * (entry.row.section !== undefined ? 4 : entry.isPage ? 2 : 1)
                     width: parent.width - x
@@ -184,11 +187,51 @@ FocusScope {
             x: (root.sideCols + 1) * Tui.cw
             width: Tui.snapW(parent.width - x)
             height: parent.height
-            TText { id: head; x: Tui.cw * 2; label: true; say: root.searching ? Translation.tr("Results") : Translation.tr(root.page.title); font.bold: true; color: Tui.fg }
+            // The page opens with the wallpaper in the look's cells and its name built out of them. A low window keeps the line.
+            Item {
+                id: cover
+                readonly property int rows: root.searching || root.height < Tui.ch * 38 ? 0 : 7
+                readonly property string word: Translation.tr(root.page.title).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                readonly property bool built: /^[A-Za-z0-9 .:%-]+$/.test(cover.word) && big.width < parent.width - Tui.cw * 6
+                visible: cover.rows > 0
+                x: Tui.cw * 0.5 - Math.floor(Tui.cw / 2) + 1
+                width: parent.width - x
+                height: cover.rows * Tui.ch
+                TPicture {
+                    anchors.fill: parent
+                    source: cover.visible ? Wallpapers.effectiveWallpaperUrl : ""
+                    kind: Tui.pictures === "picture" ? "halves" : Tui.pictures
+                    grain: Tui.wallpaperGrain
+                    answers: false
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: Tui.bg }
+                        GradientStop { position: 0.3; color: Qt.alpha(Tui.bg, 0.94) }
+                        GradientStop { position: 0.75; color: Qt.alpha(Tui.bg, 0.25) }
+                        GradientStop { position: 1; color: Qt.alpha(Tui.bg, 0) }
+                    }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    gradient: Gradient {
+                        GradientStop { position: 0.12; color: Tui.bg }
+                        GradientStop { position: 0.4; color: Qt.alpha(Tui.bg, 0) }
+                        GradientStop { position: 0.6; color: Qt.alpha(Tui.bg, 0) }
+                        GradientStop { position: 1; color: Tui.bg }
+                    }
+                }
+                TBig { id: big; visible: cover.built; x: Tui.cw * 2; y: Tui.ch * 2; text: cover.word; tone: Tui.accent }
+                TText { visible: !cover.built; x: Tui.cw * 2; y: Tui.ch * 3; label: true; say: Translation.tr(root.page.title); color: Tui.accent; font.bold: true }
+                TText { x: Tui.cw * 2; y: Tui.ch * 5; width: parent.width - Tui.cw * 4; say: Translation.tr(root.page.summary); color: Tui.fg }
+            }
+            TText { id: head; visible: cover.rows === 0; x: Tui.cw * 2; label: true; say: root.searching ? Translation.tr("Results") : Translation.tr(root.page.title); font.bold: true; color: Tui.fg }
             TText {
                 x: head.x + head.implicitWidth + Tui.cw * 2
                 width: Math.max(0, ways.x - x - Tui.cw)
-                visible: width > Tui.cw * 12
+                visible: cover.rows === 0 && width > Tui.cw * 12
                 say: !root.searching ? Translation.tr(root.page.summary) : root.found.length === 0 ? "" : Translation.tr("%1 options").arg(root.found.reduce((sum, section) => sum + section.rows.length, 0))
                 color: Tui.dim
             }
@@ -201,7 +244,7 @@ FocusScope {
             }
             Loader {
                 id: body
-                y: Tui.ch * 2
+                y: Tui.ch * (cover.rows > 0 ? cover.rows : 2)
                 width: parent.width
                 height: Tui.snapH(parent.height - y - Tui.ch * 3)
                 focus: true

@@ -57,6 +57,7 @@ Item {
     OnDemandPanelLoader { identifier: "aBackground"; open: GlobalStates.widgetEditMode; closeGraceMs: 500; source: "./edit/AnsiEditDesk.qml" }
     OnDemandPanelLoader { identifier: "aRest"; requireEnabledPanel: false; open: GlobalStates.restOpen; source: "./lock/AnsiRest.qml" }
     DeferredPanelLoader { identifier: "aLock"; component: Lock {} }
+    LazyLoader { activeAsync: Config.ready && GlobalStates.deferredPanelsReady && (Config.options?.ansi?.dock?.enable ?? true); source: "./dock/AnsiDock.qml" }
     // The wallpaper around the workspaces in the overview, or the whole desktop when only it is wanted.
     LazyLoader {
         id: backdrop

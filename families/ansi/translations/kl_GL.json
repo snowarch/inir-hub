@@ -195,5 +195,10 @@
   "Cells of the wallpaper": "Assip tunuliaqutaasup immikkoortui",
   "One is a letter of the desktop; smaller ones show more of the picture": "Ataaseq tassaavoq naqinneq ataaseq; mikinerusut assi ersarinnerulersittarpaat",
   "Apps wear them too": "Appit aamma atortarpaat",
-  "Terminals, GTK, Qt and the browsers take this palette and accent": "Terminalit, GTK, Qt browserillu qalipaatit tamakku atortarpaat"
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "Terminalit, GTK, Qt browserillu qalipaatit tamakku atortarpaat",
+  "The apps you keep and the ones that are open": "Appit ikkussukkatit ammasullu",
+  "Apps as": "Appit imatut",
+  "Icons in cells": "Ikonit immikkoortunit",
+  "On an empty workspace": "Sulliffimmi imaqanngitsumi",
+  "At the pointer": "Tikkuut qanillippat"
 }

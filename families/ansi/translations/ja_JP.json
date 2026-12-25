@@ -195,5 +195,10 @@
   "Cells of the wallpaper": "壁紙のセル",
   "One is a letter of the desktop; smaller ones show more of the picture": "1 はデスクトップの 1 文字分。小さいほど絵がよく見えます",
   "Apps wear them too": "アプリにも使う",
-  "Terminals, GTK, Qt and the browsers take this palette and accent": "ターミナル、GTK、Qt、ブラウザーがこの配色とアクセントを使います"
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "ターミナル、GTK、Qt、ブラウザーがこの配色とアクセントを使います",
+  "The apps you keep and the ones that are open": "固定したアプリと開いているアプリ",
+  "Apps as": "アプリの表示",
+  "Icons in cells": "セルのアイコン",
+  "On an empty workspace": "空のワークスペースで",
+  "At the pointer": "ポインターを寄せたとき"
 }

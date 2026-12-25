@@ -16,6 +16,11 @@ colours your terminal takes from the wallpaper. Everything here is set in **ANSi
   `inir ansi toggle board`.
 - **Desktop**: every widget is drawn as a pane. Right click › **Arrange the desktop** places widgets, both lines,
   notifications and levels by hand, with undo and cancel.
+- **Dock**: the apps you keep and the ones that are open, as icons drawn in cells that clear under the pointer, or as
+  names. It shows on an empty workspace, always, or when the pointer reaches the edge.
+- **Wallpaper**: your picture, GIF or video written the way the look writes its pictures, behind the overview too. Its
+  cells can be finer or coarser, or it can stay as it is.
+- **Apps**: terminals, GTK, Qt and the browsers wear the look's palette and accent.
 - **Lock screen**: your wallpaper written in characters behind a login prompt.
 
 ## The board

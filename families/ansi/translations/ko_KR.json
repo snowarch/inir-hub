@@ -195,5 +195,10 @@
   "Cells of the wallpaper": "배경화면의 칸",
   "One is a letter of the desktop; smaller ones show more of the picture": "1은 데스크톱의 글자 하나이며, 작을수록 그림이 더 잘 보입니다",
   "Apps wear them too": "앱에도 적용",
-  "Terminals, GTK, Qt and the browsers take this palette and accent": "터미널, GTK, Qt, 브라우저가 이 팔레트와 강조색을 씁니다"
+  "Terminals, GTK, Qt and the browsers take this palette and accent": "터미널, GTK, Qt, 브라우저가 이 팔레트와 강조색을 씁니다",
+  "The apps you keep and the ones that are open": "고정한 앱과 열린 앱",
+  "Apps as": "앱 표시",
+  "Icons in cells": "칸으로 그린 아이콘",
+  "On an empty workspace": "빈 작업 공간에서",
+  "At the pointer": "포인터가 닿을 때"
 }

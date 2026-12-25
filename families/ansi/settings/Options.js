@@ -86,6 +86,18 @@ var pages = [
         ]
     },
     {
+        id: "dock", title: "Dock", summary: "The apps you keep and the ones that are open",
+        sections: [
+            { title: "Dock", rows: [
+                toggle("dock.enable", "Dock"),
+                when(choice("dock.style", "Apps as", [["icons", "Icons in cells"], ["names", "Names"]]), "ansi.dock.enable"),
+                when(level("dock.size", "Icon size", 2, 5, 1, "cells"), "ansi.dock.enable"),
+                when(choice("dock.visibility", "Shown", [["desktop", "On an empty workspace"], ["always", "Always"], ["hover", "At the pointer"]]), "ansi.dock.enable"),
+                when(screens("dock.screenList", "Screens", "With none marked it shows on all of them"), "ansi.dock.enable")
+            ] }
+        ]
+    },
+    {
         id: "board", title: "Board", summary: "The tiled desk of modules, and your own commands",
         sections: [
             { title: "Pages", rows: [
