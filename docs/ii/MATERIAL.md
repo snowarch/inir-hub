@@ -98,7 +98,7 @@ Desktop widgets lie on the wallpaper's own surface, so a widget with **Blur** on
 
 **Settings › Themes › Global Style** changes the whole family at once: Material, Cards, Aurora, Liquid, Inir, Angel,
 Regalia, ZZZ, Cookie Shapes or [Editorial](EDITORIAL_STYLE.md). Some styles bring their own editor on the same page.
-Liquid bends what is behind a surface the way a lens does, as Rin's own liquid glass: soft, clear, with a thin colour
+Liquid bends what is behind a surface the way a lens does: soft, clear, with a thin colour
 split on its rim. Its editor picks a recipe (Liquid, Clear glass, Soft, Frosted, Drop) and every part of the lens: blur,
 tint, bevel, depth, refractive index, dispersion, dome and rim. It bends the wallpaper; with **Windows, blurred**
 it lies over the windows, which the compositor blurs (Niri). Colours follow the wallpaper or a colour theme: [Colours and themes](THEMING_PRESETS.md).

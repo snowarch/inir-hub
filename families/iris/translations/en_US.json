@@ -1,4 +1,5 @@
 {
+  "Optical thickness of the liquid glass edge refraction.": "Optical thickness of the liquid glass edge refraction.",
   "Customize Desktop": "Customize Desktop",
   "Commons": "Commons",
   "Search live wallpapers": "Search live wallpapers",
@@ -23,8 +24,6 @@
   "Middle": "Middle",
   "Show all": "Show all",
   "Gaps": "Gaps",
-  "Glass style": "Glass style",
-  "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).",
   "Mute the microphone": "Mute the microphone",
   "Legibility": "Legibility",
   "Use as accent": "Use as accent",
@@ -2539,7 +2538,6 @@
   "The accent takes the highlight's colour, and the highlight the accent's.": "The accent takes the highlight's colour, and the highlight the accent's.",
   "Control Center sliders filled in grey or in one of your colours.": "Control Center sliders filled in grey or in one of your colours.",
   "The artwork's, one of your colours, the wallpaper's or ink.": "The artwork's, one of your colours, the wallpaper's or ink.",
-  "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin runs its own keys until iNiR's are in: a change here puts them in",
   "Back to widgets": "Back to widgets",
   "Arrange it here": "Arrange it here",
   "Drag the clock, the player and the field.": "Drag the clock, the player and the field.",

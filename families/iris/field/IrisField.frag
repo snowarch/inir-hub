@@ -157,7 +157,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 trail5; vec4 trail6; vec4 trail7; vec4 trail8; vec4 trail9; 
     vec4 trail10; vec4 trail11; vec4 trail12; vec4 trail13; vec4 trail14; 
     vec4 trail15; vec4 trail16; vec4 trail17; vec4 trail18; vec4 trail19;
-    // Liquid glass, Rin's lens (the base's LiquidStyle). x: the bevel, how far in from the silhouette it reaches; y: depth,
+    // Liquid glass, the lens (the base's LiquidStyle). x: the bevel, how far in from the silhouette it reaches; y: depth,
     // how far the rim throws its picture; z: 1 - 1 / refractive index; w: dispersion.
     vec4 lens;
     // x: the dome, y: how much the tint thickens where it and what is behind clash.
@@ -237,7 +237,7 @@ float bayer4(vec2 p) {
 
 #ifdef FIELD_LIQUID
 // Which way is out of the box, for the same corners squircleBox draws. The quartic's own gradient past the corner's reach,
-// and Rin's bevel normal inside it, so the direction turns smoothly and never flips along a diagonal.
+// and the bevel normal inside it, so the direction turns smoothly and never flips along a diagonal.
 vec2 boxOut(vec2 p, vec2 centre, vec2 halfSize, float radius) {
     vec2 d = p - centre;
     float m = min(halfSize.x, halfSize.y);
@@ -254,7 +254,7 @@ vec2 bodyOut(vec2 p, vec4 s, vec4 corners) {
     return boxOut(p, s.xy, s.zw, d.y < 0.0 ? (d.x < 0.0 ? corners.x : corners.y) : (d.x < 0.0 ? corners.w : corners.z));
 }
 
-// How near a body is to bend a point, as Rin weighs its panes.
+// How near a body is to bend a point.
 float bendWeight(float d) {
     return exp2(-max(d, 0.0) * 0.25);
 }

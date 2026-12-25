@@ -1,4 +1,5 @@
 {
+  "Carousel": "Carrusel",
   "Search online in the wallpaper picker": "Buscar online en el selector de fondos",
   "Pictures and live wallpapers beside your folders": "Imágenes y fondos animados junto a tus carpetas",
   "Expanded": "Expandida",
@@ -9,7 +10,6 @@
   "Accent color": "Color de acento",
   "Weather, media and quick actions": "Clima, multimedia y acciones rápidas",
   "Display information": "Información de la pantalla",
-  "Compositor blur, liquid glass refraction, and blur radius": "Desenfoque del compositor, refracción de vidrio líquido y radio de desenfoque",
   "%1\nInternet access": "%1\nacceso a internet",
   "%1 mins": "%1 minutos",
   "%1 notification(s)": "%1 notificaciones",

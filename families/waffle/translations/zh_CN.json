@@ -1,4 +1,5 @@
 {
+  "Carousel": "轮播",
   "Search online in the wallpaper picker": "在壁纸选择器中在线搜索",
   "Pictures and live wallpapers beside your folders": "文件夹旁的图片与动态壁纸",
   "Expanded": "展开",
@@ -9,7 +10,6 @@
   "Accent color": "强调色",
   "Weather, media and quick actions": "天气、媒体和快捷操作",
   "Display information": "显示器信息",
-  "Compositor blur, liquid glass refraction, and blur radius": "合成器模糊、液态玻璃折射与模糊半径",
   "%1\nInternet access": "%1\n互联网接入",
   "%1 mins": "%1 分钟",
   "%1 notification(s)": "%1 条通知",

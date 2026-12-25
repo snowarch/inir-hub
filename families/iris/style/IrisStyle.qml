@@ -570,10 +570,9 @@ QtObject {
 
     readonly property var glassOptions: root.appearance?.glass ?? ({})
     // The flat plate follows the selected material without requiring compositor blur.
-    // Liquid is the shell's own lens over the wallpaper; on Rin it is the compositor's, which bends the windows too.
+    // Liquid is the shell's own lens over the wallpaper.
     readonly property string glassMode: String(root.glassOptions?.mode ?? "")
-    readonly property string glassRequested: root.glassMode === "liquid" && CompositorService.isRin ? "compositor"
-        : ["wallpaper", "compositor", "liquid"].includes(root.glassMode) ? root.glassMode : "off"
+    readonly property string glassRequested: ["wallpaper", "compositor", "liquid"].includes(root.glassMode) ? root.glassMode : "off"
     // Blur is the compositor's or nothing (his 11-07): where Niri cannot blur, the body is the flat plate, never the
     // wallpaper's glass standing in for it. Glass on the wallpaper is only ever the person's own pick.
     readonly property bool compositorGlassReady: root.glassRequested === "compositor" && IrisCompositorBlur.active
@@ -592,9 +591,9 @@ QtObject {
     // worn Design's (his 11-21: under glass every Design looked the same, the wallpaper showing through each alike).
     readonly property real wallpaperGlassTint: {
         const chosen = Math.max(0.12, IrisDesign.glassTint, Math.min(0.96, root.bodyRecipe.tint * Number(root.glassOptions?.tint ?? 58) / 100))
-        // Liquid glass, the shell's or Rin's, is one material: a body wears the veil a widget wears (liquidVeil), so the lens shows the same
+        // Liquid glass is one material: a body wears the veil a widget wears (liquidVeil), so the lens shows the same
         // on the bar, the dock, menus and widgets. The factory tint (58) gives the widgets' own default.
-        if (root.rinLiquid || root.liquidGlass) return root.liquidVeil(root.bodyRecipe.tint * Number(root.glassOptions?.tint ?? 58) / 58, "panel",
+        if (root.liquidGlass) return root.liquidVeil(root.bodyRecipe.tint * Number(root.glassOptions?.tint ?? 58) / 58, "panel",
             IrisMood.sampled ? IrisMood.luminance : -1, IrisMood.contrast * 0.5, root.light)
         const needed = IrisMood.sampled ? root.legibleVeil("panel", IrisMood.luminance, IrisMood.contrast * 0.5, 1) : 0
         return Math.max(chosen, Math.min(0.9, needed))
@@ -603,9 +602,7 @@ QtObject {
     // and the accent keep the wallpaper's tint, or every window opened would regenerate every app theme. 4.5:1 there,
     // not 7: an always-thick Blur left nothing to see through.
     readonly property bool bodiesCovered: root.glassCompositor && Lume.covered(root.placeOutput)
-    readonly property bool rinLiquid: CompositorService.isRin && root.glassRequested === "compositor"
-        && IrisCompositorBlur.background === "liquid"
-    // How thick liquid glass is: a share of the factory's thin veil (1), thin enough for Rin's lens to read, thickened
+    // How thick liquid glass is: a share of the factory's thin veil (1), thin enough for the lens to read, thickened
     // only as far as its ink needs the material's contrast over the brightest (frosted: darkest) part of what it sits on.
     // A thin veil alone left white labels unread over a bright patch.
     function liquidVeil(share: real, material: string, level: real, spread: real, frosted: bool): real {
@@ -621,10 +618,8 @@ QtObject {
             ? Lume.frost(level, spread, 1, root.light ? root.surfaceOpaque : root.frost, root.light ? root.text : root.inkOnLight, contrast, thin, 0.72, group)
             : Lume.veil(level, spread, 1, root.surfaceOpaque, root.text, contrast, thin, 0.72, group)
     }
-    readonly property real glassTint: root.rinLiquid
-        ? root.wallpaperGlassTint
-        : root.bodiesCovered
-            ? Math.max(root.wallpaperGlassTint, Math.min(0.9, root.legibleVeil("glass", 0.72, 0.18, 1))) : root.wallpaperGlassTint
+    readonly property real glassTint: root.bodiesCovered
+        ? Math.max(root.wallpaperGlassTint, Math.min(0.9, root.legibleVeil("glass", 0.72, 0.18, 1))) : root.wallpaperGlassTint
     // What the apps wear: the paper itself, solved with the shell's palette (IrisWashi `apps`). Frost over the wallpaper
     // changes with every window behind it; an app window is opaque, so it wears the paper the frost is held to.
     readonly property string appsOutput: String(Quickshell.screens[0]?.name ?? "")
@@ -1262,7 +1257,7 @@ QtObject {
     }
     readonly property bool classicFills: root.fillStyle === "classic"
     readonly property string fillMaterial: !root.glassy ? "solid"
-        : root.liquidGlass || root.rinLiquid ? "liquid" : root.glassCompositor ? "blur" : "glass"
+        : root.liquidGlass ? "liquid" : root.glassCompositor ? "blur" : "glass"
     readonly property color materialPigment: {
         const seed = root.baseAccent
         const [l, c, h] = root.oklchOf(seed)

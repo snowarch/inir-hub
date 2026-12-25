@@ -1,4 +1,5 @@
 {
+  "Carousel": "Carosello",
   "Search online in the wallpaper picker": "Cerca online nel selettore degli sfondi",
   "Pictures and live wallpapers beside your folders": "Immagini e sfondi animati accanto alle tue cartelle",
   "Expanded": "Espansa",
@@ -9,7 +10,6 @@
   "Accent color": "Colore accento",
   "Weather, media and quick actions": "Meteo, media e azioni rapide",
   "Display information": "Informazioni sullo schermo",
-  "Compositor blur, liquid glass refraction, and blur radius": "Sfocatura compositore, rifrazione vetro liquido e raggio sfocatura",
   "%1\nInternet access": "%1\nAccesso a Internet",
   "%1 mins": "%1 min",
   "%1 notification(s)": "%1 notifica(e)",

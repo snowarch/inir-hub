@@ -21,10 +21,8 @@ WidgetPlate {
     readonly property real frostLevel: plate.look.legibleAlways ? Math.min(0.5, plate.surface.regionBrightness) : plate.surface.regionBrightness
     readonly property real readSpread: plate.look.legibleAlways ? Math.max(0.24, Number(plate.widget?.regionBrightnessSpread ?? 0)) : Number(plate.widget?.regionBrightnessSpread ?? 0)
     readonly property string readMaterial: plate.look.legibleAlways ? "panel" : plate.material
-    readonly property bool rinLiquid: plate.compositorGlass && IrisCompositorBlur.background === "liquid"
     readonly property real glassAlpha: plate.clear ? 0
-        : plate.rinLiquid || plate.liquid ? IrisStyle.liquidVeil(plate.share, plate.readMaterial, plate.readLevel, plate.readSpread, plate.lightBackdrop)
-        : plate.compositorGlass ? Math.max(0.14, Math.min(0.46, plate.share * 0.44))
+        : plate.liquid ? IrisStyle.liquidVeil(plate.share, plate.readMaterial, plate.readLevel, plate.readSpread, plate.lightBackdrop)
         : (plate.paper ? IrisStyle.legibleVeil(plate.readMaterial, plate.frostLevel, plate.readSpread, 1)
             : plate.lightBackdrop ? IrisStyle.legibleFrost(plate.readMaterial, plate.frostLevel, plate.readSpread, 1)
             : IrisStyle.legibleVeil(plate.readMaterial, plate.readLevel, plate.readSpread, 1))
@@ -47,7 +45,7 @@ WidgetPlate {
 
     Rectangle {
         anchors.fill: parent
-        visible: plate.glass && !(plate.liquid && !plate.compositorGlass)
+        visible: plate.glass && !plate.liquid
         radius: plate.radius
         color: plate.fill
     }
