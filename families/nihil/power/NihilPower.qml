@@ -3,11 +3,13 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs
 import qs.services
+import qs.services.deferred
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.nihil.style
+import qs.modules.nihil.state
 
-// The way out: a selector you turn. Five ways stand round a ring and the light follows the chosen one; its name is at the
+// The way out: a selector you turn. The ways stand round a ring and the light follows the chosen one; its name is at the
 // heart. The pointer, the wheel or the arrows turn it, Enter or a click goes.
 FocusScope {
     id: root
@@ -17,11 +19,14 @@ FocusScope {
 
     readonly property var ways: [
         { id: "lock", glyph: "lock", word: Translation.tr("Lock") },
-        { id: "suspend", glyph: "bedtime", word: Translation.tr("Sleep") },
+        { id: "suspend", glyph: "bedtime", word: Translation.tr("Sleep") }
+    ].concat(Session.showHibernateAction ? [{ id: "hibernate", glyph: "snow", word: Translation.tr("Hibernate") }] : [], [
         { id: "logout", glyph: "logout", word: Translation.tr("Sign out") },
         { id: "reboot", glyph: "restart", word: Translation.tr("Restart") },
         { id: "poweroff", glyph: "power_settings_new", word: Translation.tr("Shut down") }
-    ]
+    ])
+    readonly property string warning: SessionWarnings.packageManagerRunning ? Translation.tr("Your package manager is running")
+        : SessionWarnings.downloadRunning ? Translation.tr("There might be a download in progress") : ""
     readonly property real stride: Math.PI * 2 / root.ways.length
     property int current: 0
     // Keeps turning the short way round, past the top as well.
@@ -32,13 +37,15 @@ FocusScope {
     readonly property real keySide: Math.round(root.ringRadius * 0.28)
     readonly property real orbit: root.ringRadius + root.keySide / 2 + NihilStyle.s(46)
 
-    onOpenChanged: {
-        if (!root.open) return
+    onOpenChanged: if (root.open) root.begin()
+    Component.onCompleted: if (root.open) root.begin()
+    function begin(): void {
         root.current = 0
         root.pointer = 0
+        NihilState.forgetPointer()
+        SessionWarnings.refresh()
         root.forceActiveFocus()
     }
-    Component.onCompleted: if (root.open) root.forceActiveFocus()
 
     function choose(index: int): void {
         const whole = Math.PI * 2
@@ -51,6 +58,7 @@ FocusScope {
         GlobalStates.sessionOpen = false
         if (id === "lock") Session.lock()
         else if (id === "suspend") Session.suspend()
+        else if (id === "hibernate") Session.hibernate()
         else if (id === "logout") Session.logout()
         else if (id === "reboot") Session.reboot()
         else if (id === "poweroff") Session.poweroff()
@@ -99,9 +107,10 @@ FocusScope {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             visible: text.length > 0
-            text: (DateTime.uptimeDisplay ?? DateTime.uptime) ? Translation.tr("Up for %1").arg((DateTime.uptimeDisplay ?? DateTime.uptime)) : ""
+            wrapMode: Text.WordWrap
+            text: root.warning || ((DateTime.uptimeDisplay ?? DateTime.uptime) ? Translation.tr("Up for %1").arg((DateTime.uptimeDisplay ?? DateTime.uptime)) : "")
             font.pixelSize: NihilStyle.s(15)
-            color: NihilStyle.textSecondary
+            color: root.warning ? NihilStyle.text : NihilStyle.textSecondary
         }
     }
 
@@ -123,7 +132,7 @@ FocusScope {
             cursorShape: Qt.PointingHandCursor
             Accessible.role: Accessible.Button
             Accessible.name: way.modelData.word
-            onEntered: root.choose(way.index)
+            onPositionChanged: mouse => { if (NihilState.pointerMoved(way, mouse.x, mouse.y) && !way.chosen) root.choose(way.index) }
             onClicked: root.take(way.modelData.id)
 
             Rectangle {
@@ -150,7 +159,7 @@ FocusScope {
                 text: way.modelData.word
                 font.pixelSize: NihilStyle.textSmall
                 font.weight: way.chosen ? Font.Medium : Font.Normal
-                color: way.chosen ? NihilStyle.text : NihilStyle.textSecondary
+                color: NihilStyle.text
             }
         }
     }
