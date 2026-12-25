@@ -66,9 +66,8 @@ Item {
         }
         AlbumWords {
             width: parent.width
-            level: root.asked ? 1 : 2
-            text: root.asked ? Translation.tr("Press %1 again to continue").arg(root.asked.label)
-                : Translation.tr("Up %1").arg((DateTime.uptimeDisplay ?? DateTime.uptime))
+            level: root.asked || root.host?.warning ? 1 : 2
+            text: root.host?.line ?? ""
         }
         Item { width: 1; height: Math.round(24 * root.d) }
         Rectangle { width: parent.width; height: 1; color: IrisTone.line }
