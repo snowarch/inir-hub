@@ -72,6 +72,9 @@ QtObject {
     readonly property string fontMain: NihilStyle.fontFamily
     readonly property string fontNumbers: NihilStyle.fontFamily
     readonly property string fontTitle: NihilStyle.titleFontFamily
+    // A face of the person's own is the system one here; Geist stands until it is asked for.
+    readonly property var fontKeys: ({ text: "appearance.typography.mainFont" })
+    readonly property var fontWear: ({ "nihil.look.font": "system", "nihil.look.titleFont": "system" })
     readonly property real typeScale: NihilStyle.scale
     readonly property int typeFootnote: NihilStyle.textCaption - 1
     readonly property int typeMeta: NihilStyle.textCaption
