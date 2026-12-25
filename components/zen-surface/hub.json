@@ -1,0 +1,20 @@
+{
+    "$schema": "../../schema/hub.schema.json",
+    "version": "1.0.0",
+    "summary": "The shell's own glass behind a see-through Zen Browser, in every panel family",
+    "authors": [
+        "yeggis"
+    ],
+    "license": "MIT",
+    "tags": [
+        "niri",
+        "glass",
+        "blur",
+        "transparency",
+        "zen"
+    ],
+    "permissions": ["process", "files"],
+    "minInir": "3.2.1",
+    "provides": "modules/zen-surface",
+    "preview": "preview.webp"
+}
