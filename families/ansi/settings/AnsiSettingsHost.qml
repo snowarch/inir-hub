@@ -1,0 +1,78 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import qs
+import qs.services
+import qs.modules.common
+import qs.modules.ansi.style
+import "Options.js" as Options
+
+// Settings over the desktop, and its page names for whoever opens one by name.
+Scope {
+    id: root
+
+    readonly property bool overlay: Config.options?.ansi?.settings?.overlay ?? true
+    property bool held: false       // kept until it has folded away
+    Connections {
+        target: GlobalStates
+        function onSettingsOverlayOpenChanged(): void { if (GlobalStates.settingsOverlayOpen) root.held = true }
+    }
+    Binding { target: GlobalStates; property: "settingsPageKeys"; value: Options.pages.map(page => page.id) }
+    Component.onDestruction: GlobalStates.settingsPageKeys = []
+
+    LazyLoader {
+        active: root.overlay && (GlobalStates.settingsOverlayOpen || root.held)
+        component: TWindow {
+            id: window
+            open: GlobalStates.settingsOverlayOpen
+            namespace: "ansi-settings"
+            screen: GlobalStates.focusedScreen ?? Quickshell.screens[0]
+            veil: 0.3
+            shown: open || reveal.shown
+            blurs: reveal.blurs ? [reveal.region] : []
+            onDismissed: GlobalStates.settingsOverlayOpen = false
+            onOpenChanged: if (!window.open) view.remember()
+
+            // A page asked for by name or number; taken once, so a plain opening later comes back where it was left.
+            function follow(): void {
+                const key = GlobalStates.settingsOverlayRequestedKey
+                const page = GlobalStates.settingsOverlayRequestedPage
+                if (key.length === 0 && page < 0) return
+                view.goTo(key.length > 0 ? key : page)
+                GlobalStates.settingsOverlayRequestedKey = ""
+                GlobalStates.settingsOverlayRequestedPage = -1
+            }
+            Component.onCompleted: { view.recall(); window.follow() }
+            Connections {
+                target: GlobalStates
+                function onSettingsOverlayRequestedKeyChanged(): void { window.follow() }
+                function onSettingsOverlayRequestedPageChanged(): void { window.follow() }
+            }
+            Binding { target: GlobalStates; property: "settingsOverlayCurrentPage"; value: view.pageIndex }
+            TReveal {
+                id: reveal
+                open: window.open
+                width: Math.min(Tui.cw * 150, Tui.snapW(parent.width - Tui.cw * 6))
+                height: Math.min(Tui.ch * 44, Tui.snapH(parent.height - Tui.ch * 5))
+                x: Math.round((parent.width - width) / 2)
+                y: Math.round((parent.height - height) / 2)
+                focus: true
+                onGone: root.held = false
+                MouseArea { anchors.fill: parent }
+                AnsiSettingsView {
+                    id: view
+                    anchors.fill: parent
+                    windowed: false
+                    focus: true
+                    onCloseRequested: GlobalStates.settingsOverlayOpen = false
+                    onWindowRequested: key => {
+                        Quickshell.execDetached(["env", "QS_SETTINGS_PAGE=" + key, Quickshell.shellPath("scripts/inir"), "settings-window"])
+                        GlobalStates.setSettingsOverlay(false)
+                        GlobalStates.settingsOverlayOpen = false
+                    }
+                }
+            }
+        }
+    }
+}

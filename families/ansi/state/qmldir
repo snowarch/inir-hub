@@ -1,0 +1,2 @@
+module qs.modules.ansi.state
+singleton AnsiState 1.0 AnsiState.qml

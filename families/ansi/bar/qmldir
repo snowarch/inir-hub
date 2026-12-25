@@ -1,0 +1,8 @@
+module qs.modules.ansi.bar
+AnsiBar 1.0 AnsiBar.qml
+singleton AnsiBars 1.0 AnsiBars.qml
+BarLine 1.0 BarLine.qml
+BarPart 1.0 BarPart.qml
+BarSheet 1.0 BarSheet.qml
+PartLoader 1.0 PartLoader.qml
+TrayMenu 1.0 TrayMenu.qml

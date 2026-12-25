@@ -1,0 +1,113 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import qs.services
+import qs.modules.common
+import qs.modules.common.functions
+import qs.modules.ansi.style
+
+// The folder on the left; on the right the picture under the cursor, written in cells until it is looked at.
+Pane {
+    id: root
+    readonly property string words: find.text.trim().toLowerCase()
+    readonly property string folder: String(Wallpapers.effectiveDirectory ?? "").replace(/\/+$/, "")
+    readonly property var lines: [{ up: true }]
+        .concat((Wallpapers.folders ?? []).filter(path => root.fits(path)).map(path => ({ folder: true, path })))
+        .concat((Wallpapers.wallpapers ?? []).filter(path => root.fits(path)).map(path => ({ path })))
+    readonly property var here: root.lines[list.currentIndex] ?? null
+    readonly property string picture: root.here && !root.here.folder && !root.here.up ? root.here.path : ""
+    property string shown: Wallpapers.effectiveWallpaperPath
+    readonly property int listCols: Math.max(24, Math.min(38, Math.floor(root.cols * 0.32)))
+    title: ""
+    status: root.nameOf(root.folder)
+    rawStatus: true
+    hints: "⏎ " + Translation.tr("Wear") + "  ^r " + Translation.tr("Random") + "  ^d " + Translation.tr("Dark or light")
+
+    function nameOf(path: string): string { return String(path).split("/").pop() }
+    function fits(path: string): bool { return root.words.length === 0 || root.nameOf(path).toLowerCase().includes(root.words) }
+    function use(line: var): void {
+        if (!line) return
+        if (line.up) { find.clear(); Wallpapers.navigateUp() }
+        else if (line.folder) { find.clear(); Wallpapers.setDirectory(line.path) }
+        else Wallpapers.select(line.path)
+    }
+    onPictureChanged: if (root.picture.length > 0) wait.restart()
+    Timer { id: wait; interval: 90; onTriggered: { root.shown = root.picture; settled.steady = false; settled.restart() } }
+    // The cells clear into the picture once the cursor rests.
+    Timer { id: settled; property bool steady: false; interval: 420; running: true; onTriggered: steady = true }
+    onFolderChanged: list.currentIndex = 0
+    onLinesChanged: root.aim()
+    property bool _aimed: false
+    function aim(): void {
+        if (root._aimed) return
+        const at = root.lines.findIndex(line => line.path === Wallpapers.effectiveWallpaperPath)
+        if (at > 0) { root._aimed = true; list.currentIndex = at }
+    }
+    Component.onCompleted: { Wallpapers.load(); Wallpapers.generateThumbnail("large"); root.aim() }
+    onActiveChanged: if (root.active) find.input.forceActiveFocus()
+    function key(event: var): bool {
+        root._aimed = true
+        if (event.modifiers & Qt.ControlModifier) {
+            if (event.key === Qt.Key_R) { Wallpapers.randomFromCurrentFolder(); return true }
+            if (event.key === Qt.Key_D) { MaterialThemeLoader.setDarkMode(!Appearance.m3colors.darkmode); return true }
+            return false
+        }
+        if ([Qt.Key_Down, Qt.Key_Up, Qt.Key_PageDown, Qt.Key_PageUp, Qt.Key_Return, Qt.Key_Enter].includes(event.key)) return list.key(event)
+        if (event.key === Qt.Key_Backspace && find.text.length === 0) { Wallpapers.navigateUp(); return true }
+        if (event.text.length > 0 && event.text >= " ") { find.input.forceActiveFocus(); find.input.insert(find.input.length, event.text); return true }
+        return false
+    }
+
+    TField {
+        id: find
+        width: root.listCols * Tui.cw
+        placeholder: Translation.tr("Search this folder")
+        onEdited: { root._aimed = true; list.currentIndex = text.length > 0 ? Math.min(1, root.lines.length - 1) : 0 }
+        onEntered: root.use(root.here)
+        onStepped: by => { root._aimed = true; list.step(by) }
+        input.Keys.onPressed: event => {
+            if (event.modifiers & Qt.ControlModifier || event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp || (event.key === Qt.Key_Backspace && find.text.length === 0))
+                event.accepted = root.key(event)
+        }
+    }
+    TList {
+        id: list
+        y: Tui.ch * 2
+        width: root.listCols * Tui.cw
+        height: parent.height - y
+        active: root.active
+        model: root.lines.length
+        onUsed: index => { root._aimed = true; root.use(root.lines[index]) }
+        delegate: TRow {
+            readonly property var line: root.lines[index] ?? ({})
+            readonly property bool worn: line.path !== undefined && line.path === Wallpapers.effectiveWallpaperPath
+            words: line.up ? "../" : root.nameOf(line.path ?? "") + (line.folder ? "/" : "")
+            tone: worn ? Tui.accent : line.folder || line.up ? Tui.blue : Tui.fg
+            strong: worn || (line.folder ?? false)
+            end: worn ? "*" : ""
+            endTone: Tui.accent
+        }
+    }
+    TPicture {
+        x: (root.listCols + 2) * Tui.cw
+        width: root.width - x
+        height: (root.rows - 2) * Tui.ch
+        source: root.shown.length > 0 ? Wallpapers.stillUrlFor(root.shown) : ""
+        clear: settled.steady
+    }
+    TText {
+        x: (root.listCols + 2) * Tui.cw
+        y: (root.rows - 1) * Tui.ch
+        width: root.width - x - Tui.cw * 22
+        say: root.nameOf(root.shown)
+        color: Tui.soft
+    }
+    TButton {
+        anchors.right: parent.right
+        y: (root.rows - 1) * Tui.ch
+        focusable: false
+        enabled: root.picture.length > 0 && root.picture !== Wallpapers.effectiveWallpaperPath
+        label: root.picture === Wallpapers.effectiveWallpaperPath ? Translation.tr("Worn") : Translation.tr("Wear it")
+        onClicked: root.use(root.here)
+    }
+}

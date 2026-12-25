@@ -1,0 +1,3 @@
+module qs.modules.ansi.board
+Board 1.0 Board.qml
+ModulePicker 1.0 ModulePicker.qml

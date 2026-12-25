@@ -1,0 +1,42 @@
+# ANSi
+
+ANSi is a desktop family for iNiR: the whole desktop as a terminal draws it.
+
+## The idea
+
+- **One grid.** Every surface sits on the same cells of one monospaced face: the status lines, the board, the menus,
+  the lock screen, the widgets. Change the face or its size and the whole desktop follows.
+- **Your terminal's colours.** The sixteen colours come from the wallpaper, the same ones your terminal gets. Or one
+  ink, or the phosphor of an old tube.
+- **One module, one pane.** The calendar, the mixer, the processes or a command of your own is the same pane wherever it
+  opens: under its part of the status line, on the board, or on the desktop as a widget.
+- **Words and drawings, no icons.** A part says its name; levels are gauges, histories are graphs, and pictures are
+  written in half blocks, braille or letters until the pointer rests on them.
+- **Keys first.** Each pane writes its own keys along its lower line. The pointer reaches everything too.
+
+## Using it
+
+Pick ANSi in the family switcher. Super opens the command line: write to find apps, windows, files, settings and
+actions. The board key at the start of the status line opens the board. Every part of the line opens its module with a
+click, and its own menu with the other button.
+
+On the board, the arrows move between panes, **Tab** and the numbers turn the page, and **e** starts arranging: split a
+pane, change what it holds, swap two of them, resize, or add a page. The mouse does the same by dragging lines and titles.
+
+`inir ansi toggle NAME` opens any of it by name (`board`, `launcher`, `power`, or a module such as `calendar`),
+`inir ansi preset NAME` wears a look (`box`, `monitor`, `commander`, `teletype`, `tube` or `quiet`).
+
+## Making it yours
+
+- **Looks**: six to start from, each drawn as itself in Settings. Keep your own, let chance deal one, or copy yours as a
+  line of text to give away.
+- **Appearance**: the palette and accent, eight frames, five ways to write a title, the face and its size, gauges,
+  graphs, figures, how pictures are written, glass, scan lines, the cursor and how surfaces open.
+- **Status lines**: one or two, along the edge, floating or in separate blocks, with any part in any place.
+- **Board**: your own pages and panes, and any command as a module with its own refresh.
+- **Desktop**: right click › Arrange the desktop. Widgets, looks, both lines and the places of notifications and levels,
+  moved by hand on the live desktop, with undo and cancel.
+
+## License
+
+GPL-3.0-only.

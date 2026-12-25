@@ -1,0 +1,160 @@
+{
+	"id": "ansi",
+	"edit": "https://github.com/snowarch/inir-hub/edit/main/docs/ansi/",
+	"order": 5,
+	"groups": [
+		{
+			"label": "Families",
+			"pages": [
+				"ANSI"
+			]
+		}
+	],
+	"shots": {
+		"ansi-looks": {
+			"family": "ansi",
+			"alt": "The ANSi desktop with the board open",
+			"choose": {
+				"label": "Look",
+				"options": [
+					{
+						"key": "box",
+						"label": "Box",
+						"wallpaper": "wallhaven-qdjg57.png",
+						"steps": [
+							[
+								"ipc",
+								"ansi",
+								"preset",
+								"box"
+							],
+							[
+								"wait",
+								800
+							],
+							[
+								"ipc",
+								"ansi",
+								"toggle",
+								"board"
+							],
+							[
+								"wait",
+								2500
+							]
+						],
+						"after": [
+							[
+								"ipc",
+								"ansi",
+								"close"
+							]
+						]
+					},
+					{
+						"key": "commander",
+						"label": "Commander",
+						"wallpaper": "wallhaven-qdjg57.png",
+						"steps": [
+							[
+								"ipc",
+								"ansi",
+								"preset",
+								"commander"
+							],
+							[
+								"wait",
+								800
+							],
+							[
+								"ipc",
+								"ansi",
+								"toggle",
+								"board"
+							],
+							[
+								"wait",
+								2500
+							]
+						],
+						"after": [
+							[
+								"ipc",
+								"ansi",
+								"close"
+							]
+						]
+					},
+					{
+						"key": "teletype",
+						"label": "Teletype",
+						"wallpaper": "wallhaven-qdjg57.png",
+						"steps": [
+							[
+								"ipc",
+								"ansi",
+								"preset",
+								"teletype"
+							],
+							[
+								"wait",
+								800
+							],
+							[
+								"ipc",
+								"ansi",
+								"toggle",
+								"board"
+							],
+							[
+								"wait",
+								2500
+							]
+						],
+						"after": [
+							[
+								"ipc",
+								"ansi",
+								"close"
+							]
+						]
+					},
+					{
+						"key": "tube",
+						"label": "Tube",
+						"wallpaper": "wallhaven-qdjg57.png",
+						"steps": [
+							[
+								"ipc",
+								"ansi",
+								"preset",
+								"tube"
+							],
+							[
+								"wait",
+								800
+							],
+							[
+								"ipc",
+								"ansi",
+								"toggle",
+								"board"
+							],
+							[
+								"wait",
+								2500
+							]
+						],
+						"after": [
+							[
+								"ipc",
+								"ansi",
+								"close"
+							]
+						]
+					}
+				]
+			}
+		}
+	}
+}

@@ -24,4 +24,4 @@ body:
     attributes:
       label: Family
       multiple: true
-      options: [Material, iRiS, Waffle, NiHiL, Any]
+      options: [Material, iRiS, Waffle, NiHiL, ANSi, Any]

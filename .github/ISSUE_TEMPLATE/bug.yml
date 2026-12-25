@@ -13,7 +13,7 @@ body:
     id: version
     attributes:
       label: iNiR version and family
-      description: "`inir version`, family (Material, iRiS, Waffle or NiHiL), compositor and runtime version."
+      description: "`inir version`, family (Material, iRiS, Waffle, NiHiL or ANSi), compositor and runtime version."
     validations:
       required: true
   - type: textarea

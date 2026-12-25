@@ -4,7 +4,7 @@
 
 **What it does:**
 
-**Tried on:** iNiR and runtime versions, compositor, family (Material / iRiS / Waffle / NiHiL), the looks and states you went through
+**Tried on:** iNiR and runtime versions, compositor, family (Material / iRiS / Waffle / NiHiL / ANSi), the looks and states you went through
 
 - [ ] `inir hub check` prints `nothing to fix`
 - [ ] tried running the way people get it (`inir hub install` from a local build, or `inir hub link` for a family), and `inir logs --issues` shows nothing new

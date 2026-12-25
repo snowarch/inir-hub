@@ -1,0 +1,148 @@
+import QtQuick
+import Quickshell.Io
+
+// ANSi's part of the shell config (`ansi.*`). `look` is how everything is drawn; the rest is what stands where.
+JsonObject {
+    // The preset last worn; "" once something was changed by hand.
+    property string preset: "box"
+    // Looks the person kept: [{ name, values }], with the keys of a preset (Presets.js).
+    property var saved: []
+    property JsonObject look: JsonObject {
+        // "auto" follows the shell, or "dark" and "light".
+        property string scheme: "auto"
+        // "terminal" (the sixteen colours of the terminals), "mono" (one ink and the accent), "amber", "green" or "ice".
+        property string palette: "terminal"
+        // "wallpaper", "red", "green", "yellow", "blue", "magenta", "cyan" or "ink".
+        property string accent: "wallpaper"
+        property string font: "JetBrains Mono"
+        property int fontSize: 13
+        // How tall a row is, in lines of the font.
+        property real leading: 1.1
+        // The shell's own words: "lower", "upper" or "asis".
+        property string letterCase: "lower"
+        // "round", "light", "heavy", "double", "dashed", "ascii", "block" or "none".
+        property string frame: "round"
+        // How a title sits in the line: "line", "tab", "bracket", "inverse" or "plain".
+        property string title: "line"
+        property string titleAlign: "left"
+        // Cells between the panes of the board.
+        property int gap: 0
+        // "blocks", "line", "dots", "bricks", "shades" or "ascii".
+        property string gauge: "blocks"
+        // "braille", "blocks", "line" or "bars".
+        property string graph: "braille"
+        // Levels turn yellow and red as they rise.
+        property bool heat: true
+        // "block", "outline", "dots", "shade" or "thin".
+        property string digits: "block"
+        // How the clock tells the time: "digits", "binary" or "bars".
+        property string clock: "digits"
+        property bool clockSeconds: false
+        // What pictures are written in: "halves", "braille", "letters", "shades", or the "picture" itself.
+        property string pictures: "halves"
+        // "own", "sixteen" or "ink".
+        property string pictureColours: "own"
+        // "icon" or "letters".
+        property string appIcons: "icon"
+        property real opacity: 0.9
+        property bool blur: true
+        // The dark lines of a tube over every surface, 0 for none.
+        property real scanlines: 0
+        // "block", "bar" or "underline".
+        property string cursor: "block"
+        property bool blink: true
+        // How a surface comes: "draw", "dissolve", "fade" or "none".
+        property string opening: "draw"
+        property real speed: 1
+    }
+    // Two status lines, each with what it holds from its start, its centre and its end (Modules.js names them).
+    property JsonObject bar: JsonObject {
+        // "strip" runs the whole side, "float" stands clear of it in a frame, "blocks" gives each part its own.
+        property string style: "strip"
+        // Between parts: "space", "pipe", "slash", "dot" or "bracket".
+        property string separator: "pipe"
+        // How a part says what it is: "word" or "none".
+        property string names: "word"
+        property bool gauges: true
+        // Pixels from the screen's edge for "float" and "blocks".
+        property int margin: 8
+        // Pixels added above and below the row.
+        property int padding: 4
+        property list<string> screenList: []
+        property JsonObject top: JsonObject {
+            property bool enable: true
+            property list<string> start: ["logo", "workspaces", "title"]
+            property list<string> center: ["clock"]
+            property list<string> end: ["media", "tray", "network", "volume", "battery", "notices", "power"]
+        }
+        property JsonObject bottom: JsonObject {
+            property bool enable: false
+            property list<string> start: ["windows"]
+            property list<string> center: []
+            property list<string> end: ["cpu", "memory", "temperature", "weather", "uptime"]
+        }
+        // "names", "numbers" or "dots".
+        property string workspaceStyle: "numbers"
+        property int titleLength: 48
+        property int trayMax: 8
+        property bool date: true
+        // What the board key says; empty for "iNiR".
+        property string mark: ""
+    }
+    // The tiled board. Each page is a tree: { name, root }, a node { dir: "h" or "v", sizes: [], kids: [] } or a
+    // { module }. Empty means the pages ANSi ships (Layouts.js).
+    property JsonObject board: JsonObject {
+        property var pages: []
+        property int page: 0
+        // Shares of the screen.
+        property real width: 0.78
+        property real height: 0.74
+        // "center", "drop" (hangs from the status line) or "full".
+        property string place: "center"
+        // How much the desktop darkens behind what is open.
+        property real veil: 0.3
+        property bool hints: true
+    }
+    // Modules of the person's own: [{ id, title, command, interval }]. What the command prints is the pane.
+    property var commands: []
+    property JsonObject launcher: JsonObject {
+        // "center", "top" or "bottom".
+        property string place: "center"
+        property int width: 96
+        property int rows: 14
+        property bool preview: true
+        // What it lists before a word is written: "recent" or "windows".
+        property string home: "recent"
+        property var usage: ({})
+    }
+    property JsonObject notifications: JsonObject {
+        // "topLeft", "top", "topRight", "bottomLeft", "bottom", "bottomRight" or "off".
+        property string position: "topRight"
+        property int maxVisible: 4
+        property int width: 48
+    }
+    property JsonObject osd: JsonObject {
+        // "off", "top", "center" or "bottom".
+        property string position: "bottom"
+        property int holdMs: 1300
+    }
+    property JsonObject lock: JsonObject {
+        // What the wallpaper is written in behind it: as `look.pictures`, or "look" to follow it.
+        property string picture: "letters"
+        property real dim: 0.45
+        property bool facts: true
+    }
+    property JsonObject processes: JsonObject {
+        // "cpu" or "memory".
+        property string sort: "cpu"
+    }
+    property JsonObject widgets: JsonObject {
+        property string design: "ansi"
+        // The ground under a desktop pane, 0 to 1; never less than its words need to be read.
+        property real opacity: 0.9
+    }
+    property JsonObject settings: JsonObject {
+        // Settings opens over the desktop, inside the shell, instead of in its own window.
+        property bool overlay: true
+    }
+}

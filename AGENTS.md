@@ -76,5 +76,5 @@ If a public contract prevents an item implementation, choose a supported design 
 
 ## Maintainers
 
-Material, iRiS, Waffle and NiHiL under `families/` change only from the hub's maintainers (CI knows who they are):
+Material, iRiS, Waffle, NiHiL and ANSi under `families/` change only from the hub's maintainers (CI knows who they are):
 `CONTRIBUTING.md › Changing a family` holds them to more. Everyone else builds a component worn with a family.

@@ -1,0 +1,110 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import qs.modules.common
+import qs.modules.ansi.style
+import qs.modules.ansi.modules
+
+// A status line's three groups on one row of cells. The centre stays in the centre; what does not fit gives up its
+// gauges first, then its names, and the parts that can shrink share what is left.
+Item {
+    id: root
+
+    property string output: ""
+    property var screen: null
+    property string edge: "top"
+    readonly property var bar: Config.options?.ansi?.bar
+    readonly property var side: root.edge === "bottom" ? root.bar?.bottom : root.bar?.top
+    readonly property bool blocks: (root.bar?.style ?? "strip") === "blocks"
+    readonly property string separator: root.blocks ? "block" : Tui.oneOf(root.bar?.separator ?? "pipe", ["space", "pipe", "slash", "dot", "bracket"])
+    // Cells between two parts.
+    readonly property int between: root.separator === "block" ? 4 : root.separator === "space" ? 3 : root.separator === "bracket" ? 5 : 3
+    readonly property int cols: Tui.cols(root.width)
+    signal menu(var item, real at)
+
+    // The three groups, for the compositor's blur when each part stands alone.
+    readonly property var groups: [start, center, end]
+
+    function need(zone: Item, level: int): int { return zone.need(level) }
+    readonly property int middle: center.need(root.level)
+    function fits(level: int): bool {
+        const mid = center.need(level)
+        const a = start.need(level)
+        const b = end.need(level)
+        return mid > 0 ? Math.max(a, b) <= Math.floor((root.cols - mid) / 2) - 2 : a + b <= root.cols - 2
+    }
+    readonly property int level: root.fits(0) ? 0 : root.fits(1) ? 1 : 2
+    readonly property int sideRoom: root.middle > 0 ? Math.floor((root.cols - root.middle) / 2) - 2 : root.cols - 2
+
+    component Zone: Row {
+        id: zone
+        property var parts: []
+        property int room: 0
+        spacing: 0
+        readonly property var items: {
+            const list = []
+            for (let i = 0; i < rep.count; i++) { const item = rep.itemAt(i); if (item) list.push(item) }
+            return list
+        }
+        readonly property var on: zone.items.filter(item => item.wanted)
+        function need(level: int): int { return zone.on.reduce((sum, item) => sum + item.part.colsAt(level), 0) + Math.max(0, zone.on.length - 1) * root.between + (root.blocks ? 2 : root.separator === "bracket" ? 2 : 0) }
+        readonly property int loose: zone.on.filter(item => item.part.elastic).length
+        // What every part that can grow may take.
+        readonly property int share: {
+            if (zone.loose === 0) return 0
+            const fixed = zone.on.filter(item => !item.part.elastic).reduce((sum, item) => sum + item.part.colsAt(root.level), 0) + Math.max(0, zone.on.length - 1) * root.between + 2
+            return Math.max(0, Math.floor((zone.room - fixed) / zone.loose))
+        }
+        Repeater {
+            id: rep
+            model: zone.parts
+            Item {
+                id: slot
+                required property string modelData
+                required property int index
+                readonly property alias part: part
+                readonly property bool wanted: part.wanted
+                readonly property bool first: zone.on.length > 0 && zone.on[0] === slot
+                readonly property int before: !slot.wanted ? 0 : slot.first ? (root.blocks || root.separator === "bracket" ? 1 : 0) : root.between
+                readonly property int after: slot.wanted && zone.on.length > 0 && zone.on[zone.on.length - 1] === slot && (root.blocks || root.separator === "bracket") ? 1 : 0
+                visible: slot.wanted
+                width: slot.wanted ? part.width + (slot.before + slot.after) * Tui.cw : 0
+                height: Tui.ch
+                // Its own frame, one cell of desktop between two.
+                TBox {
+                    visible: root.blocks
+                    tight: true
+                    x: part.x - Tui.cw * 1.5
+                    width: part.width + Tui.cw * 3
+                    y: Math.round((Tui.ch - height) / 2)
+                    height: Tui.ch + Math.round(Tui.cw * 1.4)
+                }
+                Rectangle {
+                    visible: root.separator === "pipe" && !slot.first
+                    x: Math.floor(Tui.cw * 1.5)
+                    y: Math.round(Tui.ch * 0.14)
+                    width: 1
+                    height: Math.round(Tui.ch * 0.72)
+                    color: Tui.line
+                }
+                TText { visible: !slot.first && (root.separator === "slash" || root.separator === "dot"); x: Tui.cw; say: root.separator === "slash" ? "/" : "·"; color: Tui.line }
+                TText { visible: root.separator === "bracket"; x: part.x - Tui.cw; say: "["; color: Tui.line }
+                TText { visible: root.separator === "bracket"; x: part.x + part.width; say: "]"; color: Tui.line }
+                PartLoader {
+                    id: part
+                    x: slot.before * Tui.cw
+                    modelData: slot.modelData
+                    output: root.output
+                    screen: root.screen
+                    edge: root.edge
+                    level: root.level
+                    room: zone.share
+                    onMenu: (item, at) => root.menu(item, at)
+                }
+            }
+        }
+    }
+    Zone { id: start; parts: Array.from(root.side?.start ?? []); room: root.middle > 0 ? root.sideRoom : root.cols - end.need(root.level) - 2 }
+    Zone { id: center; parts: Array.from(root.side?.center ?? []); room: root.cols - 4; x: Math.round((root.cols - center.width / Tui.cw) / 2) * Tui.cw }
+    Zone { id: end; parts: Array.from(root.side?.end ?? []); room: root.middle > 0 ? root.sideRoom : root.cols - start.width / Tui.cw - 2; x: root.cols * Tui.cw - width }
+}

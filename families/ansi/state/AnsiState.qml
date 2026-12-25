@@ -1,0 +1,148 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import qs
+import qs.modules.common
+import qs.modules.ansi.modules
+import qs.services
+import "Layouts.js" as Layouts
+import "Presets.js" as Presets
+
+// What is open in ANSi, and the board's pages.
+Singleton {
+    id: root
+
+    readonly property bool worn: Plugins.active === "ansi"
+    readonly property var ansi: Config.options?.ansi
+
+    // "", "board", "launcher" or "pane" (one module alone, beside the part of the bar that asked for it).
+    property string view: ""
+    property string pane: ""
+    property string output: ""
+    property real anchor: -1        // the middle of what asked, along the bar; below 0 the screen's centre
+    property string edge: "top"
+    property string query: ""
+    property bool arranging: false  // the board opens in its edit mode
+    readonly property bool powerOpen: GlobalStates.sessionOpen
+
+    function panelOn(id: string): bool { return (Config.options?.enabledPanels ?? []).includes(id) }
+    function screenName(): string { return GlobalStates.focusedScreen?.name ?? Quickshell.screens[0]?.name ?? "" }
+
+    function show(view: string, pane: string, output: string, anchor: real, edge: string): void {
+        root.output = output.length > 0 ? output : root.screenName()
+        root.anchor = anchor
+        root.edge = edge
+        root.pane = pane
+        root.view = view
+    }
+    function arrange(): void { root.arranging = true; root.open("board") }
+    function close(): void {
+        root.view = ""
+        GlobalStates.sessionOpen = false
+    }
+    // A name from the bar, a key or the command line: a view, or any module by its id.
+    function known(name: string): bool { return ["board", "launcher", "power"].includes(name) || ModuleList.has(name) }
+    function isOpen(name: string): bool {
+        return name === "power" ? root.powerOpen : name === "board" || name === "launcher" ? root.view === name : root.view === "pane" && root.pane === name
+    }
+    function toggle(name: string): void { root.isOpen(name) ? root.close() : root.open(name) }
+    function open(name: string): void {
+        if (name === "power") { root.view = ""; GlobalStates.sessionOpen = true; return }
+        if (name === "board" || name === "launcher") { root.query = ""; root.show(name, "", "", -1, root.edge); return }
+        if (ModuleList.has(name)) root.show("pane", name, "", -1, root.edge)
+    }
+    function fromBar(name: string, output: string, anchor: real, edge: string): void {
+        if (root.isOpen(name) && root.output === output) { root.close(); return }
+        if (name === "power") { root.output = output; root.open(name); return }
+        if (name === "board" || name === "launcher") root.show(name, "", output, -1, edge)
+        else if (ModuleList.has(name)) root.show("pane", name, output, anchor, edge)
+    }
+
+    // The shell's shared flags and what is open here say the same thing.
+    onViewChanged: root.publish()
+    onPaneChanged: root.publish()
+    function publish(): void {
+        if (!root.worn) return
+        const clips = root.view === "pane" && root.pane === "clipboard"
+        const walls = root.view === "pane" && root.pane === "wallpapers"
+        const launcher = root.view === "launcher"
+        if (GlobalStates.clipboardOpen !== clips) GlobalStates.clipboardOpen = clips
+        if (GlobalStates.wallpaperSelectorOpen !== walls) GlobalStates.wallpaperSelectorOpen = walls
+        if (GlobalStates.overviewOpen !== launcher) GlobalStates.overviewOpen = launcher
+        if (!launcher && GlobalStates.searchOpen) GlobalStates.searchOpen = false
+        if (root.view.length > 0) {
+            GlobalStates.settingsOverlayOpen = false
+            GlobalStates.sessionOpen = false
+        }
+    }
+    function follow(flag: bool, name: string): void {
+        if (flag && !root.isOpen(name)) root.open(name)
+        else if (!flag && root.isOpen(name)) root.close()
+    }
+    Connections {
+        target: GlobalStates
+        enabled: root.worn
+        function onClipboardOpenChanged(): void { root.follow(GlobalStates.clipboardOpen, "clipboard") }
+        function onWallpaperSelectorOpenChanged(): void { root.follow(GlobalStates.wallpaperSelectorOpen, "wallpapers") }
+        function onWallpaperLauncherOpenChanged(): void { if (GlobalStates.wallpaperLauncherOpen) { GlobalStates.wallpaperLauncherOpen = false; root.open("wallpapers") } }
+        function onCoverflowSelectorOpenChanged(): void { if (GlobalStates.coverflowSelectorOpen) { GlobalStates.coverflowSelectorOpen = false; root.open("wallpapers") } }
+        function onOverviewOpenChanged(): void { root.follow(GlobalStates.overviewOpen, "launcher") }
+        function onSearchOpenChanged(): void { if (GlobalStates.searchOpen) root.open("launcher") }
+        function onSessionOpenChanged(): void { if (GlobalStates.sessionOpen) root.view = "" }
+        function onScreenLockedChanged(): void { if (GlobalStates.screenLocked) root.close() }
+    }
+
+    // ── The board ───────────────────────────────────────────────────────
+    readonly property var pages: Layouts.pagesOf(root.ansi?.board?.pages)
+    readonly property int page: Math.max(0, Math.min(root.pages.length - 1, root.ansi?.board?.page ?? 0))
+    readonly property var tree: root.pages[root.page]?.root ?? ({ module: "clock" })
+    function setPage(at: int): void { Config.setNestedValue("ansi.board.page", (at + root.pages.length) % root.pages.length) }
+    function writePages(pages: var): void { Config.setNestedValue("ansi.board.pages", pages) }
+    function writeTree(tree: var): void {
+        if (!tree) return
+        root.writePages(root.pages.map((page, i) => i === root.page ? { name: page.name, root: tree } : page))
+    }
+    function addPage(name: string, module: string): void {
+        const pages = root.pages.concat([{ name: name.length > 0 ? name : String(root.pages.length + 1), root: { module: module.length > 0 ? module : "clock" } }])
+        Config.setNestedValues({ "ansi.board.pages": pages, "ansi.board.page": pages.length - 1 })
+    }
+    function removePage(at: int): void {
+        if (root.pages.length < 2) return
+        Config.setNestedValues({ "ansi.board.pages": root.pages.filter((page, i) => i !== at), "ansi.board.page": Math.max(0, at - 1) })
+    }
+    function renamePage(at: int, name: string): void {
+        if (name.trim().length > 0) root.writePages(root.pages.map((page, i) => i === at ? { name: name.trim(), root: page.root } : page))
+    }
+    function resetPages(): void { Config.setNestedValues({ "ansi.board.pages": [], "ansi.board.page": 0 }) }
+
+    // ── Presets ─────────────────────────────────────────────────────────
+    readonly property var presets: Presets.list
+    function presetValues(id: string): var { return Presets.values(id) }
+    function wearPreset(id: string): bool {
+        const values = Presets.values(id)
+        if (!values) return false
+        const updates = { "ansi.preset": id }
+        for (const key in values) updates["ansi." + key] = values[key]
+        Config.setNestedValues(updates)
+        return true
+    }
+    readonly property var saved: Array.from(root.ansi?.saved ?? [])
+    function wearSaved(look: var): void {
+        const values = Object.assign({}, Presets.base, look?.values ?? {}), updates = {}
+        for (const key in values) updates["ansi." + key] = values[key]
+        Config.setNestedValues(updates)
+    }
+    // The preset on show, or "" when a hand changed one of its keys since.
+    readonly property string preset: {
+        const id = String(root.ansi?.preset ?? "")
+        const values = Presets.values(id)
+        if (!values) return ""
+        for (const key in values) {
+            const now = key.split(".").reduce((node, part) => node?.[part], root.ansi)
+            if (typeof values[key] === "number" ? Math.abs(Number(now) - values[key]) > 0.001 : now !== values[key]) return ""
+        }
+        return id
+    }
+    Component.onCompleted: if (root.worn) root.publish()
+}

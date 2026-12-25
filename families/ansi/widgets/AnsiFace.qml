@@ -1,0 +1,111 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import qs
+import qs.services
+import qs.modules.shared.background.widgets
+import qs.modules.ansi.style
+import qs.modules.ansi.modules
+import qs.modules.ansi.state
+
+// A desktop widget as ANSi draws it: a pane of the board standing on the wallpaper. With its background off, only the
+// cells that hold something keep a ground. A press on its title opens the module with the keys on it.
+Item {
+    id: root
+
+    required property var widget
+    // The module it shows, or "" for a face that draws itself.
+    property string module: ""
+    property string title: ""
+    property string status: ""
+    property bool raw: false
+    property int padX: 1
+    default property alias content: frame.content
+
+    readonly property string size: root.widget.sizeClass
+    readonly property bool small: root.size === "small"
+    readonly property bool large: root.size === "large"
+    readonly property int cols: frame.cols
+    readonly property int rows: frame.rows
+    // Seen: the desktop under it is on show. Anything that ticks follows this.
+    readonly property bool moving: root.widget.powerActive && root.widget.visible && root.widget.motionActive
+    readonly property bool plated: root.widget.showBackground !== false
+    readonly property bool framed: root.widget.showBorder !== false && Tui.frame !== "none"
+    function pick(key: string, fallback: var): var { return root.widget._readConfigKey(key) ?? fallback }
+
+    // What the shared card decks ask of a face.
+    readonly property color ink: Tui.fg
+    readonly property color inkSecondary: Tui.dim
+    readonly property color accent: Tui.accent
+    readonly property string fontMain: Tui.fontFamily
+    readonly property real deckInset: root.framed ? Tui.ch : 0
+    readonly property real deckCorner: 0
+
+    opacity: root.widget.widgetOpacity * root.widget.dimOpacity
+
+    readonly property bool stacked: root.widget.stacked
+    readonly property real slide: root.widget.stackPos
+
+    Item {
+        id: page
+        width: root.width
+        height: root.height
+        // A stack turns by whole rows.
+        y: Math.round(root.slide * root.height * 0.5 / Tui.ch) * Tui.ch
+        opacity: 1 - Math.pow(Math.min(1, Math.abs(root.slide)), 1.5)
+
+        ModuleHost {
+            id: frame
+            anchors.fill: parent
+            module: root.module
+            widget: root.widget
+            live: root.moving
+            desk: true
+            padX: root.padX
+            kind: root.framed ? Tui.frame : "none"
+            ground: root.plated
+            groundColor: Tui.deskGround
+            focused: root.widget.stackDropHint
+            raw: root.raw
+            title: !root.framed ? "" : root.module.length > 0 ? frame.named : root.title
+            status: !root.framed ? "" : root.module.length > 0 ? frame.said : root.status
+        }
+        THand {
+            visible: root.framed && root.module.length > 0 && !GlobalStates.widgetEditMode && !GlobalStates.screenLocked
+            width: parent.width
+            height: Tui.ch
+            Accessible.role: Accessible.Button
+            Accessible.name: frame.title
+            onClicked: AnsiState.show("pane", root.module, root.widget.outputName, root.mapToItem(null, root.width / 2, 0).x, AnsiState.edge)
+        }
+        Loader {
+            anchors.fill: parent
+            active: !root.plated
+            sourceComponent: TBacked { from: frame; ground: Tui.deskGround; offset: frame.slack }
+        }
+    }
+
+    // The wheel over a stack turns one page for each gesture; the page that comes waits for the wheel to go quiet.
+    readonly property bool turning: root.stacked && root.widget.stackShown
+    property real travel: 0
+    onTurningChanged: { root.travel = 0; if (root.turning) hold.restart() }
+    Timer { id: hold; interval: 360 }
+    Timer { id: rest; interval: 260; onTriggered: root.travel = 0 }
+    WheelHandler {
+        enabled: root.turning
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onWheel: event => {
+            if (hold.running) { hold.restart(); return }
+            root.travel += event.angleDelta.y
+            rest.restart()
+            if (Math.abs(root.travel) < 120) return
+            const by = root.travel < 0 ? 1 : -1
+            root.travel = 0
+            hold.restart()
+            DesktopWidgetStacks.step(root.widget.outputName, root.widget.stack.id, by)
+        }
+    }
+    HoverHandler { id: over; enabled: root.stacked }
+    readonly property bool held: root.turning && (over.hovered || root.widget.containsPress)
+    onHeldChanged: if (root.stacked) DesktopWidgetStacks.setHovered(root.widget.stack.id, root.held)
+}

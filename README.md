@@ -1,6 +1,6 @@
 # iNiR Hub
 
-iNiR's four families, plus components, Designs, widgets, colour themes, iRiS themes and web apps for [iNiR](https://github.com/snowarch/iNiR), made by the people who use it.
+iNiR's five families, plus components, Designs, widgets, colour themes, iRiS themes and web apps for [iNiR](https://github.com/snowarch/iNiR), made by the people who use it.
 
 Browse them at **[inir.space/hub](https://inir.space/hub)**, or from your desktop (Settings, or `inir hub list`).
 
@@ -32,7 +32,7 @@ An install puts the item where iNiR already reads it (your widgets, themes and s
 
 | Kind | Folder | Shows up in |
 | --- | --- | --- |
-| Family | [`families/`](families) | The whole shell: Material, Waffle, iRiS. Setup installs the ones your config uses |
+| Family | [`families/`](families) | The whole shell: Material, Waffle, iRiS, NiHiL, ANSi. Setup installs the ones your config uses |
 | Widget | [`widgets/`](widgets) | The Material desktop and sidebars, the iRiS Island, Waffle's Widgets panel (one widget can have a face for each) |
 | Colour theme | [`themes/`](themes) | Material and Waffle, and the apps iNiR themes |
 | iRiS theme | [`iris-themes/`](iris-themes) | A whole iRiS look: material, colour, shape, motion |

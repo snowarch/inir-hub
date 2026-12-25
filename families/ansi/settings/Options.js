@@ -1,0 +1,143 @@
+.pragma library
+.import "Rows.js" as Rows
+.import "SystemOptions.js" as System
+
+// Every option ANSi offers, page by page. Settings draws its rows from this list and nothing else, so an option exists
+// for people the moment it is written here.
+var toggle = Rows.toggle
+var choice = Rows.choice
+var level = Rows.level
+var text = Rows.text
+var drawn = Rows.drawn
+var when = Rows.when
+var screens = Rows.screens
+var action = Rows.action
+
+var pages = [
+    { id: "looks", title: "Looks", summary: "A whole look at once, yours included", view: "looks" },
+    {
+        id: "appearance", title: "Appearance", summary: "Colours, lines, letters and how things are drawn",
+        sections: [
+            { title: "Colour", rows: [
+                choice("look.scheme", "Scheme", [["auto", "Automatic"], ["dark", "Dark"], ["light", "Light"]]),
+                drawn("palette", choice("look.palette", "Palette", [["terminal", "Terminal"], ["mono", "One ink"], ["amber", "Amber"], ["green", "Green"], ["ice", "Ice"]], "Terminal takes the sixteen colours your wallpaper gives your terminals")),
+                when(drawn("accent", choice("look.accent", "Accent", [["wallpaper", "Wallpaper"], ["red", "Red"], ["green", "Green"], ["yellow", "Yellow"], ["blue", "Blue"], ["magenta", "Magenta"], ["cyan", "Cyan"], ["ink", "Ink"]])), "ansi.look.palette!=amber & ansi.look.palette!=green & ansi.look.palette!=ice"),
+                toggle("look.heat", "Levels warm up", "They turn yellow and red as they rise")
+            ] },
+            { title: "Lines", rows: [
+                drawn("frame", choice("look.frame", "Frame", [["round", "Round"], ["light", "Thin"], ["heavy", "Heavy"], ["double", "Double"], ["dashed", "Dashed"], ["ascii", "ASCII"], ["block", "Block"], ["none", "None"]])),
+                drawn("title", choice("look.title", "Title", [["line", "In the line"], ["tab", "Tab"], ["bracket", "Brackets"], ["inverse", "Reverse"], ["plain", "Plain"]])),
+                choice("look.titleAlign", "Titles sit", [["left", "Left"], ["center", "Centre"], ["right", "Right"]]),
+                Object.assign(choice("look.letterCase", "Letters", [["lower", "lower case"], ["upper", "UPPER CASE"], ["asis", "As Written"]], "What the shell says itself; your own words are never touched"), { raw: true }),
+                level("look.gap", "Space between panes", 0, 3, 1, "cells")
+            ] },
+            { title: "Typography", rows: [
+                { type: "choice", key: "look.font", label: "Font", note: "Every font of one width on this computer", options: [], source: "fonts" },
+                level("look.fontSize", "Size", 9, 24, 1, "px", "Everything grows with it: the whole desktop is measured in letters"),
+                level("look.leading", "Row height", 0.9, 1.8, 0.05, "times")
+            ] },
+            { title: "Drawings", rows: [
+                drawn("gauge", choice("look.gauge", "Gauges", [["blocks", "Blocks"], ["line", "Line"], ["dots", "Dots"], ["bricks", "Bricks"], ["shades", "Shades"], ["ascii", "ASCII"]])),
+                drawn("graph", choice("look.graph", "Graphs", [["braille", "Braille"], ["blocks", "Blocks"], ["line", "Line"], ["bars", "Solid bars"]])),
+                drawn("clock", choice("look.clock", "Clock", [["digits", "Figures"], ["binary", "Binary"], ["bars", "Solid bars"]])),
+                toggle("look.clockSeconds", "Seconds"),
+                drawn("digits", choice("look.digits", "Big figures", [["block", "Block"], ["outline", "Outline"], ["dots", "Dots"], ["shade", "Shade"], ["thin", "Thin"]])),
+                drawn("picture", choice("look.pictures", "Pictures", [["halves", "Half blocks"], ["braille", "Braille"], ["letters", "Letters"], ["shades", "Shades"], ["picture", "Picture"]], "Covers and wallpapers clear into the real picture under the pointer")),
+                when(drawn("colours", choice("look.pictureColours", "Their colours", [["own", "Their own"], ["sixteen", "Sixteen"], ["ink", "One ink"]])), "ansi.look.pictures!=picture"),
+                choice("look.appIcons", "App icons", [["icon", "Icon"], ["letters", "Two letters"]])
+            ] },
+            { title: "Glass", rows: [
+                level("look.opacity", "Ground", 0, 1, 0.05, "percent", "Never thinner than the words need over your wallpaper"),
+                level("widgets.opacity", "Ground of the widgets", 0, 1, 0.05, "percent", "The panes on the desktop; each one can also go without"),
+                toggle("look.blur", "Blur what is behind"),
+                level("look.scanlines", "Scanlines", 0, 1, 0.05, "percent")
+            ] },
+            { title: "Motion", rows: [
+                choice("look.opening", "Surfaces come", [["draw", "Row by row"], ["dissolve", "Out of loose cells"], ["fade", "Faded in"], ["none", "At once"]]),
+                when(level("look.speed", "Length", 0.25, 3, 0.05, "times", "Under one is faster"), "ansi.look.opening!=none"),
+                drawn("cursor", choice("look.cursor", "Cursor", [["block", "Block"], ["bar", "Thin bar"], ["underline", "Underline"]])),
+                toggle("look.blink", "The cursor blinks")
+            ] }
+        ]
+    },
+    {
+        id: "bar", title: "Status lines", summary: "What each line holds, and how it is written",
+        sections: [
+            { title: "What they hold", arrange: true, rows: [] },
+            { title: "Look", rows: [
+                drawn("bar", choice("bar.style", "Style", [["strip", "Whole side"], ["float", "Floating"], ["blocks", "Apart"]])),
+                when(drawn("separator", choice("bar.separator", "Between parts", [["pipe", "Line"], ["space", "Space"], ["slash", "Slash"], ["dot", "Dot"], ["bracket", "Brackets"]])), "ansi.bar.style!=blocks"),
+                choice("bar.names", "Names", [["word", "In words"], ["none", "Hidden"]]),
+                toggle("bar.gauges", "Gauges"),
+                level("bar.padding", "Air above and below", 0, 16, 1, "px"),
+                when(level("bar.margin", "Space from the edge", 0, 40, 1, "px"), "ansi.bar.style!=strip"),
+                text("bar.mark", "Board key says", "iNiR")
+            ] },
+            { title: "Parts", rows: [
+                drawn("workspaces", choice("bar.workspaceStyle", "Workspaces", [["numbers", "Numbers"], ["names", "Names"], ["dots", "Dots"]])),
+                toggle("bar.date", "Date beside the clock"),
+                level("bar.titleLength", "Longest window title", 10, 120, 2, "cells"),
+                level("bar.trayMax", "Tray icons", 1, 16, 1),
+                screens("bar.screenList", "Screens", "With none marked it shows on all of them")
+            ] }
+        ]
+    },
+    {
+        id: "board", title: "Board", summary: "The tiled desk of modules, and your own commands",
+        sections: [
+            { title: "Pages", rows: [
+                action("arrangeBoard", "Panes and pages", "Split, resize, swap and change panes in place", "Arrange"),
+                action("resetBoard", "The pages ANSi came with", "", "Bring back")
+            ] },
+            { title: "Room", rows: [
+                choice("board.place", "Place", [["center", "Centre"], ["drop", "Under the bar"], ["full", "Whole screen"]]),
+                when(level("board.width", "Width", 0.4, 1, 0.02, "percent"), "ansi.board.place!=full"),
+                when(level("board.height", "Height", 0.4, 1, 0.02, "percent"), "ansi.board.place!=full"),
+                level("board.veil", "Dim the desktop behind", 0, 0.9, 0.05, "percent"),
+                toggle("board.hints", "Keys written on the pane in use")
+            ] },
+            { title: "Your commands", commands: true, note: "What a command prints becomes a module: for the board, the bar and the desktop", rows: [] },
+            { title: "Modules", rows: [
+                choice("processes.sort", "Processes in order of", [["cpu", "Processor"], ["memory", "Memory"]])
+            ] }
+        ]
+    },
+    {
+        id: "surfaces", title: "Launcher and alerts", summary: "The command line, what arrives and what just changed",
+        sections: [
+            { title: "Launcher", rows: [
+                choice("launcher.place", "Place", [["center", "Centre"], ["top", "Top"], ["bottom", "Bottom"]]),
+                level("launcher.width", "Width", 48, 160, 2, "cells"),
+                level("launcher.rows", "Rows", 6, 30, 1),
+                toggle("launcher.preview", "Preview beside the list"),
+                choice("launcher.home", "Before you write", [["recent", "Used most"], ["windows", "Open windows"]])
+            ] },
+            { title: "Notifications", rows: [
+                choice("notifications.position", "Position", [["topRight", "Top right"], ["top", "Top"], ["topLeft", "Top left"], ["bottomRight", "Bottom right"], ["bottom", "Bottom"], ["bottomLeft", "Bottom left"], ["off", "Off"]]),
+                when(level("notifications.maxVisible", "Shown at once", 1, 8, 1), "ansi.notifications.position!=off"),
+                when(level("notifications.width", "Width", 28, 80, 2, "cells"), "ansi.notifications.position!=off")
+            ] },
+            { title: "Volume and brightness", rows: [
+                choice("osd.position", "Position", [["bottom", "Bottom"], ["center", "Centre"], ["top", "Top"], ["off", "Off"]]),
+                when(level("osd.holdMs", "Stays for", 400, 5000, 100, "ms"), "ansi.osd.position!=off")
+            ] }
+        ]
+    },
+    { id: "widgets", title: "Widgets", summary: "What lives on the desktop", view: "widgets" },
+    { id: "hub", title: "Hub", summary: "Widgets, themes and web apps made by people who use iNiR", view: "hub" }
+].concat(System.pages, [
+    { id: "about", title: "About", summary: "The family, and what you changed", view: "about" }
+])
+
+function find(id) { return pages.find(function (page) { return page.id === id }) }
+
+// Every row of every page, each knowing the page it lives on.
+function allRows() {
+    var rows = []
+    pages.forEach(function (page) {
+        (page.sections || []).forEach(function (section) {
+            section.rows.forEach(function (row) { rows.push(Object.assign({ page: page.title, section: section.title }, row)) })
+        })
+    })
+    return rows
+}

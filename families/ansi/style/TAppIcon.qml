@@ -1,0 +1,31 @@
+import QtQuick
+import qs.services
+
+// An app's own icon in a square of whole pixels, or two letters of its name.
+Item {
+    id: root
+    property string icon: ""
+    property string name: ""
+    property real size: Math.min(Tui.ch, Tui.cw * 2)
+    readonly property string style: Tui.oneOf(Tui.opt("appIcons", "icon"), ["icon", "letters"])
+    readonly property color letterTone: Tui.hues[Array.from(root.name).reduce((sum, c) => sum + c.charCodeAt(0), 0) % 6]
+    implicitWidth: root.size
+    implicitHeight: root.size
+    Image {
+        anchors.fill: parent
+        visible: root.style === "icon"
+        source: root.style === "icon" ? AppSearch.getIconSource(root.icon || root.name, "application-x-executable") : ""
+        sourceSize: Qt.size(Math.round(root.size * 2), Math.round(root.size * 2))
+        asynchronous: true
+        smooth: true
+    }
+    TText {
+        anchors.centerIn: parent
+        visible: root.style === "letters"
+        width: Tui.cw * 2
+        say: Tui.pad(root.name.replace(/[^\p{L}\p{N}]/gu, "").toLowerCase(), 2)
+        color: root.letterTone
+        font.bold: true
+        elide: Text.ElideNone
+    }
+}

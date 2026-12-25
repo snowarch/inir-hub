@@ -1,0 +1,145 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import qs.services
+import qs.modules.common
+import qs.modules.ansi.style
+import qs.modules.ansi.bar
+
+// The looks of one option side by side, each drawn as what it gives, on your wallpaper where a picture is the subject.
+Flow {
+    id: root
+
+    property string art: ""
+    property var options: []
+    property var current
+    property string name: ""
+    property bool lit: false
+    signal picked(var value)
+    Accessible.role: Accessible.List
+    Accessible.name: root.name
+
+    // Cells across and down of a sample.
+    readonly property var room: ({ palette: [14, 2], accent: [8, 1], frame: [12, 3], title: [17, 3], gauge: [14, 1], graph: [16, 3], digits: [15, 3], clock: [15, 3], picture: [18, 5],
+        colours: [18, 5], cursor: [11, 1], bar: [20, 3], separator: [13, 1], workspaces: [14, 1] })[root.art] ?? [12, 1]
+    readonly property var wave: Array.from({ length: 64 }, (_, i) => 0.42 + 0.3 * Math.sin(i / 4) + 0.2 * Math.sin(i / 1.7))
+    rightPadding: 0
+    spacing: Tui.cw * 2
+
+    Repeater {
+        model: root.options
+        THand {
+            id: tile
+            required property var modelData
+            readonly property string value: String(tile.modelData.value)
+            readonly property bool on: tile.value === String(root.current)
+            width: Math.max(root.room[0], tile.modelData.label.length + 2) * Tui.cw
+            height: (root.room[1] + 1) * Tui.ch
+            onClicked: root.picked(tile.modelData.value)
+            Accessible.role: Accessible.RadioButton
+            Accessible.name: tile.modelData.label
+            Accessible.checked: tile.on
+            Rectangle { anchors.fill: parent; color: tile.over && !tile.on ? Tui.hover : "transparent" }
+            Loader {
+                x: Math.floor((parent.width / Tui.cw - root.room[0]) / 2) * Tui.cw
+                width: root.room[0] * Tui.cw
+                height: root.room[1] * Tui.ch
+                property string value: tile.value
+                sourceComponent: ({ palette: palette, accent: accent, frame: frame, title: title, gauge: gauge, graph: graph, digits: digits, clock: clock, picture: picture,
+                    colours: colours, cursor: cursor, bar: bar, separator: separator, workspaces: workspaces })[root.art] ?? null
+                onLoaded: item.value = Qt.binding(() => tile.value)
+            }
+            Rectangle {
+                y: root.room[1] * Tui.ch
+                width: parent.width
+                height: Tui.ch
+                color: tile.on ? Tui.accent : "transparent"
+            }
+            TText {
+                y: root.room[1] * Tui.ch
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                label: true
+                elide: Text.ElideNone
+                say: tile.modelData.label
+                color: tile.on ? Tui.inkOnAccent : tile.over ? Tui.fg : Tui.soft
+                font.bold: tile.on
+                font.underline: tile.on && root.lit
+            }
+        }
+    }
+
+    component Sample: Item { property string value: "" }
+    Component { id: palette; Sample {
+        id: tones
+        readonly property var made: Tui.made(tones.value.length > 0 ? tones.value : "terminal")
+        Rectangle { anchors.fill: parent; color: tones.made.ground }
+        TText { x: Tui.cw; say: "$ ansi"; color: tones.made.ink }
+        Row { x: Tui.cw; y: Tui.ch; Repeater { model: tones.made.hues; Rectangle { required property color modelData; width: Tui.cw * 2; height: Math.round(Tui.ch * 0.6); color: modelData } } }
+    } }
+    Component { id: accent; Sample { id: tone; Rectangle { anchors.fill: parent; anchors.topMargin: 2; anchors.bottomMargin: 2; color: Tui.accentOf(tone.value, Tui.wearing) } } }
+    Component { id: frame; Sample { id: kind; TFrame { anchors.fill: parent; kind: kind.value; tone: Tui.soft; TText { say: kind.value === "none" ? "ls -l" : "ls"; color: Tui.dim } } } }
+    Component { id: title; Sample { id: head; TFrame { anchors.fill: parent; titleKind: head.value; tone: Tui.soft; titleTone: Tui.fg; title: Translation.tr("Clock") } } }
+    Component { id: gauge; Sample { id: level; TGauge { width: parent.width; kind: level.value; value: 0.62 } } }
+    Component { id: graph; Sample { id: line; TGraph { anchors.fill: parent; kind: line.value; values: root.wave } } }
+    Component { id: digits; Sample { id: figure; TBig { anchors.centerIn: parent; kind: figure.value; text: "12:4" } } }
+    Component { id: clock; Sample {
+        id: time
+        TBig { visible: time.value === "digits"; anchors.centerIn: parent; text: "12:4" }
+        Grid {
+            visible: time.value === "binary"
+            anchors.centerIn: parent
+            columns: 4
+            spacing: 3
+            // 12:47, each figure down its column.
+            Repeater { model: [0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1]; Rectangle { required property int modelData; width: Tui.cw * 2; height: Math.floor(Tui.ch * 0.6); color: modelData ? Tui.accent : Tui.track } }
+        }
+        Column { visible: time.value === "bars"; anchors.centerIn: parent; spacing: Math.round(Tui.ch / 2); Repeater { model: [0.5, 0.78]; TGauge { required property real modelData; width: Tui.cw * 14; value: modelData } } }
+    } }
+    Component { id: picture; Sample { id: cells; TPicture { anchors.fill: parent; source: Wallpapers.effectiveWallpaperUrl; kind: cells.value === "look" ? Tui.pictures : cells.value || "halves"; answers: false } } }
+    Component { id: colours; Sample { id: inks; TPicture { anchors.fill: parent; source: Wallpapers.effectiveWallpaperUrl; colours: inks.value || "own"; answers: false } } }
+    Component { id: cursor; Sample { id: block; TText { id: typed; x: Tui.cw * 2; say: "$ ls"; color: Tui.soft } TCursor { x: Tui.cw * 7; y: Tui.lead; kind: block.value; running: false } } }
+    Component { id: bar; Sample {
+        id: side
+        readonly property int tall: Math.round(Tui.ch * 0.8)
+        TPicture { anchors.fill: parent; source: Wallpapers.effectiveWallpaperUrl; kind: "picture"; answers: false; opacity: 0.6 }
+        Rectangle { visible: side.value === "strip"; width: parent.width; height: side.tall; color: Tui.bg }
+        TBox { visible: side.value === "float"; tight: true; x: Tui.cw; y: Math.round(Tui.ch * 0.3); width: parent.width - Tui.cw * 2; height: Tui.ch; paint: Tui.bg; tone: Tui.soft }
+        Repeater {
+            model: side.value === "blocks" ? [[1, 4], [8, 4], [15, 4]] : []
+            TBox { required property var modelData; tight: true; x: modelData[0] * Tui.cw; width: modelData[1] * Tui.cw; y: Math.round(Tui.ch * 0.3); height: Tui.ch; paint: Tui.bg; tone: Tui.soft }
+        }
+        Row {
+            x: Tui.cw * 2
+            y: Math.round(side.value === "strip" ? side.tall / 2 - 2 : Tui.ch * 0.8 - 2)
+            spacing: Tui.cw * 5
+            Repeater { model: 3; Rectangle { width: Tui.cw * 2; height: 4; color: Tui.accent } }
+        }
+    } }
+    Component { id: separator; Sample {
+        id: seam
+        readonly property var ends: ({ pipe: "cpu | mem", space: "cpu   mem", slash: "cpu / mem", dot: "cpu · mem", bracket: "[ cpu ][ mem ]" })
+        TText { anchors.horizontalCenter: parent.horizontalCenter; elide: Text.ElideNone; say: seam.ends[seam.value] ?? ""; color: Tui.fg }
+    } }
+    Component { id: workspaces; Sample {
+        id: spaces
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: spaces.value === "dots" ? Tui.cw : 0
+            Repeater {
+                model: spaces.value === "names" ? ["web", "dev"] : ["1", "2", "3"]
+                Rectangle {
+                    required property string modelData
+                    required property int index
+                    readonly property bool here: index === 0
+                    readonly property bool dot: spaces.value === "dots"
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: dot ? (here ? 3 : 1) * Tui.cw : (modelData.length + 2) * Tui.cw
+                    height: dot ? Math.round(Tui.ch * 0.4) : Tui.ch
+                    color: here ? Tui.accent : dot ? Tui.line : "transparent"
+                    TText { visible: !parent.dot; x: Tui.cw; elide: Text.ElideNone; say: parent.modelData; color: parent.here ? Tui.inkOnAccent : Tui.soft }
+                }
+            }
+        }
+    } }
+}

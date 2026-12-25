@@ -1,0 +1,41 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs
+import qs.modules.common
+import qs.modules.shared.background
+import qs.modules.ansi.bar
+import qs.modules.ansi.stage
+import qs.modules.ansi.state
+
+// ANSi's first frame: the status lines, the desktop, and the stage its surfaces open on.
+Item {
+    id: root
+
+    AnsiVerbs {}
+
+    /// ANSi's surfaces: `board`, `launcher`, `power`, and every module by its name (`clock`, `calendar`, `agenda`, `day`, `weather`, `media`, `visualizer`, `lyrics`, `audio`, `system`, `processes`, `network`, `bluetooth`, `battery`, `controls`, `notices`, `workspaces`, `clipboard`, `wallpapers`, `todo`, `notes`, `timer`, `news`, `world`, `screentime`, `fetch`, and your commands as `cmd:ID`).
+    ///
+    /// ```kdl
+    /// Mod+D { spawn "inir" "ansi" "toggle" "board"; }
+    /// ```
+    IpcHandler {
+        target: "ansi"
+        /// Open or close the board, the launcher, the power menu or one module by name
+        function toggle(name: string): void { AnsiState.toggle(name) }
+        /// Close whatever is open
+        function close(): void { AnsiState.close() }
+        /// Go to a page of the board by its number, and open it
+        function page(number: int): void { AnsiState.setPage(number - 1); if (AnsiState.view !== "board") AnsiState.open("board") }
+        /// Open the board ready to be arranged
+        function arrange(): void { AnsiState.arrange() }
+        /// Wear a preset (`box`, `monitor`, `commander`, `teletype`, `tube`, `quiet`)
+        function preset(id: string): string { return AnsiState.wearPreset(id) ? "ok" : "unknown preset: " + id }
+    }
+
+    LazyLoader { active: Config.ready; component: AnsiBar {} }
+    LazyLoader { active: Config.ready; component: AnsiStage {} }
+    LazyLoader { active: Config.ready && (Config.options?.enabledPanels ?? []).includes("aBackground"); component: Background { family: "ansi" } }
+}

@@ -5,7 +5,7 @@ paths:
 
 # Families are not contributions
 
-`families/` holds Material (`ii`), iRiS, Waffle and NiHiL: the desktops iNiR installs wear. Only the hub's maintainers change
+`families/` holds Material (`ii`), iRiS, Waffle, NiHiL and ANSi: the desktops iNiR installs wear. Only the hub's maintainers change
 them, and CI refuses a pull request from anyone else that touches this folder.
 
 - A feature for a family: build a component or a widget worn with it (`hub-components.md`, `hub-widgets.md`). Read the
@@ -17,7 +17,7 @@ them, and CI refuses a pull request from anyone else that touches this folder.
 ## Each family looks like itself
 
 Every surface and component a family shows is built from its own kit, tokens and idiom (`DESIGN.md`): Material's
-tonal containers, iRiS's glass and squircles, Waffle's Fluent controls, NiHiL's hairlines. Nothing generic.
+tonal containers, iRiS's glass and squircles, Waffle's Fluent controls, NiHiL's hairlines, ANSi's character cells. Nothing generic.
 
 - State and selection use the family's fills and elevation. No outline or accent ring added to say "on" or
   "selected"; an outline only where the family already draws one, or for keyboard focus.

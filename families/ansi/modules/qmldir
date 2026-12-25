@@ -1,0 +1,32 @@
+module qs.modules.ansi.modules
+AgendaPane 1.0 AgendaPane.qml
+AudioPane 1.0 AudioPane.qml
+BatteryPane 1.0 BatteryPane.qml
+BluetoothPane 1.0 BluetoothPane.qml
+CalendarPane 1.0 CalendarPane.qml
+ClipboardPane 1.0 ClipboardPane.qml
+ClockPane 1.0 ClockPane.qml
+CommandPane 1.0 CommandPane.qml
+ControlsPane 1.0 ControlsPane.qml
+DayPane 1.0 DayPane.qml
+singleton Diary 1.0 Diary.qml
+FetchPane 1.0 FetchPane.qml
+LyricsPane 1.0 LyricsPane.qml
+MediaPane 1.0 MediaPane.qml
+ModuleHost 1.0 ModuleHost.qml
+singleton ModuleList 1.0 ModuleList.qml
+NetworkPane 1.0 NetworkPane.qml
+NewsPane 1.0 NewsPane.qml
+NotesPane 1.0 NotesPane.qml
+NoticesPane 1.0 NoticesPane.qml
+Pane 1.0 Pane.qml
+ProcessesPane 1.0 ProcessesPane.qml
+ScreenTimePane 1.0 ScreenTimePane.qml
+SpectrumPane 1.0 SpectrumPane.qml
+SystemPane 1.0 SystemPane.qml
+TimerPane 1.0 TimerPane.qml
+TodoPane 1.0 TodoPane.qml
+WallpapersPane 1.0 WallpapersPane.qml
+WeatherPane 1.0 WeatherPane.qml
+WindowsPane 1.0 WindowsPane.qml
+WorldPane 1.0 WorldPane.qml
