@@ -1,9 +1,14 @@
 {
+    "Couldn't look up the popular speed": "Couldn't look up the popular speed",
+    "Finding the popular speed…": "Finding the popular speed…",
+    "Match the popular version's speed": "Match the popular version's speed",
+    "No popular version found": "No popular version found",
     "Normal speed": "Normal speed",
     "PipeWire refused the new speed": "PipeWire refused the new speed",
     "Play something to change its speed": "Play something to change its speed",
     "Slowed": "Slowed",
     "Sped up": "Sped up",
     "Speed": "Speed",
-    "pw-cli isn't installed. It comes with PipeWire": "pw-cli isn't installed. It comes with PipeWire"
+    "pw-cli isn't installed. It comes with PipeWire": "pw-cli isn't installed. It comes with PipeWire",
+    "yt-dlp isn't installed. Popular speeds need it": "yt-dlp isn't installed. Popular speeds need it"
 }

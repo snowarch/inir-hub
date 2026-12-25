@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Io
 import qs
 import qs.services
+import "versions.js" as Versions
 
 // The speed every face shows and sets. PipeWire resamples an app's stream at the rate it is given, so the app plays
 // slower or faster with its pitch, as a record does. Nothing polls: it acts on a new stream or a new speed.
@@ -36,6 +37,7 @@ Singleton {
         return kept && typeof kept === "object" ? Object.assign({}, kept) : {}
     }
     function rateOf(app: string): real {
+        if (app === root.app && root.asIs) return 1
         const rate = Number(root.rates[app] ?? 1)
         return rate >= root.least && rate <= root.most ? rate : 1
     }
@@ -46,16 +48,80 @@ Singleton {
     }
     function choose(rate: real): void {
         if (!root.usable) return
+        root.moved = root.title
+        root.problem = ""
+        root.give(rate)
+        look.restart()
+    }
+    function give(rate: real): void {
         const next = Object.assign({}, root.rates)
         const snapped = root.snap(rate)
         if (snapped === 1) delete next[root.app]
         else next[root.app] = snapped
         root.rates = next
-        root.problem = ""
         root.sync()
         keep.restart()
     }
     Timer { id: keep; interval: 600; onTriggered: CustomWidgets.setConfigValue("music-speed", "rates", root.rates) }
+
+    // ── The popular version's speed (the "auto" option) ──
+    // Below normal speed a song gets the speed of its most viewed slowed version on YouTube, above it that of its most
+    // viewed sped up one. At normal speed nothing is asked. With no version found the speed stays as it was.
+    readonly property bool auto: Quickshell.screens.some(screen =>
+        DesktopWidgetLayout.value(screen.name, "custom.music-speed", "auto", false) === true)
+    readonly property string artist: String(MprisController.artistOf(root.player) ?? "")
+    readonly property real length: MprisController.lengthOf(root.player)
+    // A song that is such a version already plays as it is, until the slider is moved.
+    property string moved: ""
+    readonly property bool asIs: root.auto && root.moved !== root.title && Versions.kindOf(root.title).length > 0
+    onAsIsChanged: root.sync()
+    readonly property string side: root.rate < 1 ? "slowed" : root.rate > 1 ? "sped" : ""
+    // The song and side to ask for; empty when there is nothing to ask. Past ten minutes it is a mix or a video.
+    readonly property string question: root.auto && root.usable && !root.retired && root.side.length > 0
+        && root.length > 30 && root.length < 600 && Versions.kindOf(root.title).length === 0
+        ? [root.side, Math.round(root.length), root.title, root.artist].join("\n") : ""
+    property var answers: ({}) // question -> its version's speed, 0 for none
+    onQuestionChanged: look.restart()
+    // Waits for the slider to rest and for a new song's details to arrive.
+    Timer { id: look; interval: 700; onTriggered: root.ask() }
+    function ask(): void {
+        if (root.question.length === 0 || finder.running) return
+        const known = root.answers[root.question]
+        if (known !== undefined) {
+            if (known > 0 && known !== root.rate) root.give(known)
+            return
+        }
+        finder.question = root.question
+        finder.title = root.title
+        finder.length = root.length
+        finder.side = root.side
+        finder.words = root.artist + " " + Versions.nameOf(root.title) + (root.side === "slowed" ? " slowed" : " sped up")
+        finder.running = true
+    }
+    Process {
+        id: finder
+        property string question: ""
+        property string title: ""
+        property real length: 0
+        property string side: ""
+        property string words: ""
+        command: ["timeout", "20", "yt-dlp", "--ignore-config", "--no-warnings", "--flat-playlist", "-J", "ytsearch15:" + finder.words]
+        stdout: StdioCollector { id: found }
+        onExited: code => {
+            let answer = 0
+            root.searchProblem = code === 127 ? Translation.tr("yt-dlp isn't installed. Popular speeds need it")
+                : code !== 0 ? Translation.tr("Couldn't look up the popular speed") : ""
+            if (code === 0) {
+                try { answer = Versions.pick(JSON.parse(found.text).entries, finder.title, finder.length, finder.side) } catch (e) {}
+                const next = Object.keys(root.answers).length < 100 ? Object.assign({}, root.answers) : {}
+                next[finder.question] = answer
+                root.answers = next
+            }
+            // Asked again only for another song: a failed search is not repeated for this one.
+            if (code === 0 || finder.question !== root.question) look.restart()
+        }
+    }
+    property string searchProblem: ""
 
     // ── In words ──
     property string problem: ""
@@ -65,6 +131,9 @@ Singleton {
     }
     readonly property string line: root.problem.length > 0 ? root.problem
         : !root.usable ? Translation.tr("Play something to change its speed")
+        : finder.running ? Translation.tr("Finding the popular speed…")
+        : root.question.length > 0 && root.searchProblem.length > 0 ? root.searchProblem
+        : root.question.length > 0 && root.answers[root.question] === 0 ? Translation.tr("No popular version found")
         : root.title.length > 0 ? root.title : root.app
 
     // ── On the streams ──
