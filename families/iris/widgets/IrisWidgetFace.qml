@@ -427,6 +427,8 @@ Item {
                 onTextureSizeChanged: refreshCopy()
                 onSourceItemChanged: refreshCopy()
                 onMipmapChanged: refreshCopy()
+                // Taking a Design that draws its own plate moves the copy out of the rounded cut, and its texture stays behind.
+                onParentChanged: refreshCopy()
                 readonly property int grain: root.lensed && glassPane.blur < 8 ? 1 : 2
                 textureSize: Qt.size(Math.max(1, Math.round(crop.width / crop.grain)), Math.max(1, Math.round(crop.height / crop.grain)))
                 smooth: true
