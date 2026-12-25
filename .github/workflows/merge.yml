@@ -344,7 +344,7 @@ jobs:
             if [ "$verdict" != ready ]; then
               fix=$(lines blocker; lines issue)
               if [ "$verdict" = reject ]; then tail="It can't merge as it is; a maintainer reads it."
-              else tail="Push the fixes on this branch: Check and the reviewer run again."; fi
+              else tail="This is an automatic reading and it can be wrong. Push what you agree with; if a point is wrong, say so here and a maintainer decides."; fi
               say "Check passed. The reviewer read $ITEM: $summary
 
           $(printf '%s\n' "$fix" | sed '/^$/d')

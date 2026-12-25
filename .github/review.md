@@ -34,7 +34,8 @@ repeat it. Read every file of the item, scripts included, and judge what no chec
    translation that keeps the item's look and behaviour; anything else is an issue that asks its authors first.
 
 Only report what you confirmed in the files. Not sure: leave it out. Something defined in iNiR or a family that you
-can't see here (a service, a kit part, a token) is not a finding.
+can't see here (a service, a kit part, a token) is not a finding. Neither is "Qt, QML or JavaScript does not have this"
+from memory: the author ran it, so report it only when the files themselves show it failing.
 
 Severities. blocker: unsafe or broken (anything in 1, code that cannot run). issue: must be fixed before it merges
 (anything in 2 to 5 that is wrong). note: fine to merge over, the author fixes it in a later version (a hardcoded
