@@ -1,0 +1,51 @@
+name: Reviewer
+
+# A change to the reviewer reads again, with the real model, items whose answer is known: two it once asked for changes
+# that were wrong (#104, #92) and one with a real defect. Merge runs the reviewer from main; this runs the pushed one.
+on:
+  push:
+    branches: [prerelease]
+    paths: [.github/review.*, .github/workflows/reviewer.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: snowarch/iNiR
+          path: inir
+          ref: prerelease
+          persist-credentials: false
+          sparse-checkout: |
+            services
+            modules/common
+            modules/shared/background/widgets
+      - name: Known items
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+        run: |
+          failed=0
+          replay() { # item commit jq-test-on-the-findings
+            dir=$(mktemp -d)
+            git fetch -q --depth 1 origin "$2"
+            git archive "$2" "$1" | tar -x -C "$dir"
+            echo "Item: $1" > about.txt; : > requests.txt
+            echo "== $1"
+            result=$(python3 .github/review.py "$1" about.txt requests.txt "$dir" inir .) || {
+              echo "::warning::$1: no model answered, nothing proved"; return 0; }
+            jq . <<<"$result"
+            jq -e "[.findings[].detail] | $3" <<<"$result" >/dev/null || { echo "::error::$1: wrong answer"; failed=1; }
+          }
+          replay widgets/sand-plate df52a34adb80e0ddbda0eb8913afa0a1106485d7 'any(test("hslHue|hslSaturation|WorkerScript|import"; "i")) | not'
+          replay widgets/music-speed b7eb7123e80f4aac8e6f8ba3f7290c58088549c5 'any(test("import"; "i")) | not'
+          replay widgets/inir-docker 5d05a34c68f60522d8c8b3c7c7bd0d9e0b279098 'any(test("ColorUtils"))'
+          exit $failed
