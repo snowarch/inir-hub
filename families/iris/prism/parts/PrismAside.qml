@@ -53,7 +53,6 @@ Item {
         const count = ({})
         let total = 0
         for (const row of PrismModel.changes) {
-            if (!PrismModel.shown(row)) continue
             count[row.page] = (count[row.page] ?? 0) + 1
             total++
         }
@@ -150,7 +149,7 @@ Item {
     readonly property var differs: {
         if (root.everywhere || root.pageId.length === 0) return []
         const listed = root.changes
-        return PrismModel.changes.filter(row => row.page === root.pageId && PrismModel.shown(row) && !listed.includes(row))
+        return PrismModel.changes.filter(row => row.page === root.pageId && !listed.includes(row))
     }
     readonly property var differSections: root.sectionsOf(root.differs)
     property bool differsOpen: false

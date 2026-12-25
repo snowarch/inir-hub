@@ -497,9 +497,11 @@ Singleton {
     // so it is read only while Prism is on screen and once a burst of writes settles: as a binding it ran on every write
     // anywhere in the shell, Prism closed or not, and on every wheel notch (11-07).
     property bool watching: false
+    // Only rows this machine shows: read here once, not by each list that draws them (a binding that walked them all kept
+    // some 20,000 property records for every list, live while Settings was).
     property var changes: []
     function refreshChanges(): void {
-        const next = root.rows.filter(row => root.changed(row))
+        const next = root.rows.filter(row => root.changed(row) && root.shown(row))
         const previous = root.changes
         // Rows are replaced when their registry changes. Compare references,
         // not keys: an updated row must reach its consumers even at the same path.

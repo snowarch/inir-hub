@@ -171,13 +171,30 @@ Item {
     // (what a drop is measured against), and `zones`, which also counts the place it is about to land on, so a corner
     // line it starts already pushes the side line there one step along while it is carried.
     // What the Island and the Dock absorb is read from the places as set (`configZones`): carrying a bubble never moves them.
-    function placeCount(zone: string, except: string): int {
-        return root.allSlots.filter(slot => slot !== except && root.baseKindOf(slot).length > 0 && root.configuredPlace(slot) === zone).length
+    // Counted apart from the tables: those follow the Island's geometry, the counts only what people set.
+    function placeCounts(except: string): var {
+        const out = {}
+        for (const slot of root.allSlots) {
+            if (slot === except || root.baseKindOf(slot).length === 0) continue
+            const zone = root.configuredPlace(slot)
+            out[zone] = (out[zone] ?? 0) + 1
+        }
+        return out
     }
-    readonly property var configZones: root.zoneTable(zone => root.placeCount(zone, ""))
-    readonly property var baseZones: root.lifted.length === 0 ? root.configZones : root.zoneTable(zone => root.placeCount(zone, root.lifted))
-    readonly property var zones: root.previewZone.length === 0 ? root.baseZones
-        : root.zoneTable(zone => (zone === root.previewZone ? 1 : 0) + root.placeCount(zone, root.lifted))
+    readonly property var configCounts: root.placeCounts("")
+    readonly property var baseCounts: root.lifted.length === 0 ? root.configCounts : root.placeCounts(root.lifted)
+    readonly property var configZones: { const counts = root.configCounts; return root.zoneTable(zone => counts[zone] ?? 0) }
+    readonly property var baseZones: {
+        if (root.lifted.length === 0) return root.configZones
+        const counts = root.baseCounts
+        return root.zoneTable(zone => counts[zone] ?? 0)
+    }
+    readonly property var zones: {
+        const landing = root.previewZone
+        if (landing.length === 0) return root.baseZones
+        const counts = root.baseCounts
+        return root.zoneTable(zone => (zone === landing ? 1 : 0) + (counts[zone] ?? 0))
+    }
     function zoneTable(count: var): var {
         const half = root.size / 2
         const edgeOn = wall => (root.attached ? IrisFrame.pieceInsetOn(wall) : root.margin + IrisFrame.wallOn(wall) - IrisFrame.band) + half
@@ -315,7 +332,8 @@ Item {
     readonly property var dropTables: {
         const out = {}
         if (!root.dragging) return out
-        for (const z of root.baseZones) out[z.zone] = root.zoneTable(zone => (zone === z.zone ? 1 : 0) + root.placeCount(zone, root.lifted))
+        const counts = root.baseCounts
+        for (const z of root.baseZones) out[z.zone] = root.zoneTable(zone => (zone === z.zone ? 1 : 0) + (counts[zone] ?? 0))
         return out
     }
     function lineOf(zone: string): var { return root.lines[zone] ?? [] }

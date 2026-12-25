@@ -62,7 +62,6 @@ Item {
     readonly property var changedAt: {
         const out = ({})
         for (const row of PrismModel.changes) {
-            if (!PrismModel.shown(row)) continue
             out[row.page] = true
             out[row.page + "|" + row.section] = true
         }
