@@ -242,6 +242,13 @@ AbstractBackgroundWidget {
         root.pendingWrites = root.pendingWrites.slice(1)
         writeProc.running = true
     }
+    // A widget-owned timer cannot dispatch queued writes after the widget is unloaded.
+    Timer {
+        id: dispatchTimer
+        interval: 0
+        repeat: false
+        onTriggered: root.dispatchNext()
+    }
     Process {
         id: writeProc
         property var request: ({action: "read"})
@@ -265,7 +272,7 @@ AbstractBackgroundWidget {
                 else root.savingError = true
             }
             if (root.activeJournal && !root.pendingWrites.length) journal.reload()
-            Qt.callLater(root.dispatchNext)
+            dispatchTimer.restart()
         }
     }
     WidgetSurface {

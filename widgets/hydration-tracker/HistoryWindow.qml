@@ -52,7 +52,15 @@ FloatingWindow {
     implicitHeight: Object.keys(journalDays).some(day => H.total(journalDays, day) > 0) ? 650 : 630
     minimumSize: Qt.size(420, 400)
     color: root.backdrop
-    onClosed: root.dismissed()
+    onClosed: dismissTimer.restart()
+
+    // Unloading the LazyLoader inside a close-button handler destroys its sender.
+    Timer {
+        id: dismissTimer
+        interval: 0
+        repeat: false
+        onTriggered: root.dismissed()
+    }
 
     function changePeriod(size: int): void {
         root.period = size
@@ -90,7 +98,7 @@ FloatingWindow {
                 StyledText { Layout.fillWidth: true; text: T.tr("Your hydration", root.language); font.family: Appearance.font.family.reading; font.pixelSize: Appearance.font.pixelSize.huge; font.weight: Font.Bold; color: root.readable(root.ink, root.backdrop); elide: Text.ElideRight }
                 StyledText { font.family: Appearance.font.family.reading; Layout.fillWidth: true; text: T.tr("Wellbeing · Personal history", root.language); color: root.readable(root.muted, root.backdrop); font.pixelSize: Appearance.font.pixelSize.small; elide: Text.ElideRight }
             }
-            HistoryAction { theme: root; variant: "quiet"; accent: root.water; iconName: "close"; Accessible.name: T.tr("Close", root.language); onClicked: root.dismissed() }
+            HistoryAction { theme: root; variant: "quiet"; accent: root.water; iconName: "close"; Accessible.name: T.tr("Close", root.language); onClicked: dismissTimer.restart() }
         }
         Rectangle {
             Layout.fillWidth: true
