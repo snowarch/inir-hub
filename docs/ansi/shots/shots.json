@@ -1,0 +1,39 @@
+{
+ "ansi-looks": {
+  "alt": "The ANSi desktop with the board open",
+  "label": "Look",
+  "width": 1600,
+  "height": 900,
+  "variants": [
+   {
+    "key": "box",
+    "label": "Box",
+    "file": "ansi-looks-box.webp",
+    "family": "ansi"
+   },
+   {
+    "key": "commander",
+    "label": "Commander",
+    "file": "ansi-looks-commander.webp",
+    "family": "ansi"
+   },
+   {
+    "key": "teletype",
+    "label": "Teletype",
+    "file": "ansi-looks-teletype.webp",
+    "family": "ansi"
+   },
+   {
+    "key": "tube",
+    "label": "Tube",
+    "file": "ansi-looks-tube.webp",
+    "family": "ansi"
+   }
+  ],
+  "made": {
+   "base": "21856f320",
+   "ansi": "f6e4e2c8"
+  },
+  "spec": "{\"alt\": \"The ANSi desktop with the board open\", \"choose\": {\"label\": \"Look\", \"options\": [{\"after\": [[\"ipc\", \"ansi\", \"close\"]], \"key\": \"box\", \"label\": \"Box\", \"steps\": [[\"ipc\", \"ansi\", \"preset\", \"box\"], [\"wait\", 800], [\"ipc\", \"ansi\", \"toggle\", \"board\"], [\"wait\", 2500]]}, {\"after\": [[\"ipc\", \"ansi\", \"close\"]], \"key\": \"commander\", \"label\": \"Commander\", \"steps\": [[\"ipc\", \"ansi\", \"preset\", \"commander\"], [\"wait\", 800], [\"ipc\", \"ansi\", \"toggle\", \"board\"], [\"wait\", 2500]]}, {\"after\": [[\"ipc\", \"ansi\", \"close\"]], \"key\": \"teletype\", \"label\": \"Teletype\", \"steps\": [[\"ipc\", \"ansi\", \"preset\", \"teletype\"], [\"wait\", 800], [\"ipc\", \"ansi\", \"toggle\", \"board\"], [\"wait\", 2500]]}, {\"after\": [[\"ipc\", \"ansi\", \"close\"]], \"key\": \"tube\", \"label\": \"Tube\", \"steps\": [[\"ipc\", \"ansi\", \"preset\", \"tube\"], [\"wait\", 800], [\"ipc\", \"ansi\", \"toggle\", \"board\"], [\"wait\", 2500]]}]}, \"family\": \"ansi\", \"steps\": [[\"config\", \"ansi.board.pages\", [{\"name\": \"main\", \"root\": {\"dir\": \"h\", \"kids\": [{\"dir\": \"v\", \"kids\": [{\"module\": \"clock\"}, {\"module\": \"calendar\"}, {\"module\": \"weather\"}], \"sizes\": [34, 38, 28]}, {\"dir\": \"v\", \"kids\": [{\"module\": \"media\"}, {\"module\": \"system\"}], \"sizes\": [52, 48]}, {\"dir\": \"v\", \"kids\": [{\"module\": \"todo\"}, {\"module\": \"notices\"}], \"sizes\": [42, 58]}], \"sizes\": [32, 40, 28]}}, {\"name\": \"system\", \"root\": {\"module\": \"system\"}}, {\"name\": \"desk\", \"root\": {\"module\": \"notes\"}}]], [\"run\", \"notify-send\", \"-a\", \"Calendar\", \"Design review in 15 minutes\", \"Room 2, with Aiko and Ren\"], [\"run\", \"notify-send\", \"-a\", \"Firefox\", \"Download complete\", \"tokyo-night-walls.zip, 48 MB\"], [\"run\", \"notify-send\", \"-a\", \"Telegram\", \"Aiko\", \"The train leaves at 9, see you there\"], [\"wait\", 9000]], \"wallpaper\": \"wallhaven-qdjg57.png\"}"
+ }
+}

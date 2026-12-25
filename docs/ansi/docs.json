@@ -20,7 +20,6 @@
 					{
 						"key": "box",
 						"label": "Box",
-						"wallpaper": "wallhaven-qdjg57.png",
 						"steps": [
 							[
 								"ipc",
@@ -54,7 +53,6 @@
 					{
 						"key": "commander",
 						"label": "Commander",
-						"wallpaper": "wallhaven-qdjg57.png",
 						"steps": [
 							[
 								"ipc",
@@ -88,7 +86,6 @@
 					{
 						"key": "teletype",
 						"label": "Teletype",
-						"wallpaper": "wallhaven-qdjg57.png",
 						"steps": [
 							[
 								"ipc",
@@ -122,7 +119,6 @@
 					{
 						"key": "tube",
 						"label": "Tube",
-						"wallpaper": "wallhaven-qdjg57.png",
 						"steps": [
 							[
 								"ipc",
@@ -154,7 +150,118 @@
 						]
 					}
 				]
-			}
+			},
+			"wallpaper": "wallhaven-qdjg57.png",
+			"steps": [
+				[
+					"config",
+					"ansi.board.pages",
+					[
+						{
+							"name": "main",
+							"root": {
+								"dir": "h",
+								"sizes": [
+									32,
+									40,
+									28
+								],
+								"kids": [
+									{
+										"dir": "v",
+										"sizes": [
+											34,
+											38,
+											28
+										],
+										"kids": [
+											{
+												"module": "clock"
+											},
+											{
+												"module": "calendar"
+											},
+											{
+												"module": "weather"
+											}
+										]
+									},
+									{
+										"dir": "v",
+										"sizes": [
+											52,
+											48
+										],
+										"kids": [
+											{
+												"module": "media"
+											},
+											{
+												"module": "system"
+											}
+										]
+									},
+									{
+										"dir": "v",
+										"sizes": [
+											42,
+											58
+										],
+										"kids": [
+											{
+												"module": "todo"
+											},
+											{
+												"module": "notices"
+											}
+										]
+									}
+								]
+							}
+						},
+						{
+							"name": "system",
+							"root": {
+								"module": "system"
+							}
+						},
+						{
+							"name": "desk",
+							"root": {
+								"module": "notes"
+							}
+						}
+					]
+				],
+				[
+					"run",
+					"notify-send",
+					"-a",
+					"Calendar",
+					"Design review in 15 minutes",
+					"Room 2, with Aiko and Ren"
+				],
+				[
+					"run",
+					"notify-send",
+					"-a",
+					"Firefox",
+					"Download complete",
+					"tokyo-night-walls.zip, 48 MB"
+				],
+				[
+					"run",
+					"notify-send",
+					"-a",
+					"Telegram",
+					"Aiko",
+					"The train leaves at 9, see you there"
+				],
+				[
+					"wait",
+					9000
+				]
+			]
 		}
 	}
 }
