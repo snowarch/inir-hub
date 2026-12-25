@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/hub.schema.json",
+  "version": "1.0.0",
+  "summary": "Track home exercise and private daily goals",
+  "authors": [
+    "R4E08"
+  ],
+  "license": "MIT",
+  "tags": [
+    "exercise",
+    "habits",
+    "productivity",
+    "health"
+  ],
+  "permissions": [
+    "process",
+    "files"
+  ],
+  "minInir": "3.2.1",
+  "preview": "preview.webp",
+  "description": "Log daily home exercise, manage your own catalogue and explore private history.",
+  "changes": {
+    "1.0.0": [
+      "Track reps or seconds with editable personal targets and custom exercises.",
+      "Private history, reversible archiving and explicit custom-record deletion; English and Spanish."
+    ]
+  }
+}
