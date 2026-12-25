@@ -7,6 +7,7 @@ import Quickshell
 import qs
 import qs.services
 import qs.modules.common
+import qs.modules.common.functions
 import qs.modules.common.pill
 
 /**
@@ -86,7 +87,7 @@ Item {
     readonly property real restCorner: PillTheme.cardCorner * s
     readonly property real openCorner: PillTheme.openCorner * s
 
-    readonly property real powerW: 330 * s
+    readonly property real powerW: (Session.showHibernateAction ? 410 : 330) * s
     readonly property real powerH: 150 * s
     readonly property real mediaW: (PillPlayers.pickable.length > 1 ? 480 : 420) * s
     readonly property real mediaH: 164 * s

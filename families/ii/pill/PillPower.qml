@@ -9,7 +9,7 @@ import qs.modules.common.pill
 
 /**
  * Power surface: a row of hand-drawn session glyphs split by a hairline into a
- * safe group (lock, logout, sleep; fire on tap) and a destructive group (restart,
+ * safe group (lock, logout, sleep, hibernate; fire on tap) and a destructive group (restart,
  * shutdown; press-and-hold). Holding a destructive tile ramps a bottom-up heat
  * fill, releasing early drains it, so a stray click can never reboot the machine.
  * Only the hovered or held action shows its label.
@@ -46,18 +46,20 @@ PillSurface {
     readonly property var actions: [
         { key: "lock",     glyph: "lock",     label: Translation.tr("Lock"),     confirm: false },
         { key: "logout",   glyph: "logout",   label: Translation.tr("Logout"),   confirm: true },
-        { key: "suspend",  glyph: "suspend",  label: Translation.tr("Sleep"),    confirm: false },
+        { key: "suspend",  glyph: "suspend",  label: Translation.tr("Sleep"),    confirm: false }
+    ].concat(Session.showHibernateAction ? [{ key: "hibernate", glyph: "hibernate", label: Translation.tr("Hibernate"), confirm: false }] : [], [
         { key: "reboot",   glyph: "reboot",   label: Translation.tr("Restart"),  confirm: true },
         { key: "shutdown", glyph: "shutdown", label: Translation.tr("Shutdown"), confirm: true }
-    ]
+    ])
 
-    readonly property int splitAfter: 2
+    readonly property int splitAfter: root.actions.findIndex(action => action.key === "reboot")
 
     function run(a) {
         switch (a.key) {
         case "lock": Session.lock(); break;
         case "logout": Session.logout(); break;
         case "suspend": Session.suspend(); break;
+        case "hibernate": Session.hibernate(); break;
         case "reboot": Session.reboot(); break;
         case "shutdown": Session.poweroff(); break;
         }
