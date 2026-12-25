@@ -324,7 +324,8 @@ QtObject {
         : root.colourTheme === "iris-ink" ? "ink" : Appearance.m3colors.darkmode ? "dark" : "light"
     property string schemeLanded: ""
     readonly property string schemeWanted: root.schemeLanded || root.schemeAsked
-    onSchemeAskedChanged: { const next = root.schemeAsked; Recolour.turn("iris.scheme", () => root.schemeLanded = next) }
+    // The first answer is the scheme it starts in, and nothing turns: written here it came back into the binding asking.
+    onSchemeAskedChanged: { const next = root.schemeAsked; if (root.schemeLanded) Recolour.turn("iris.scheme", () => root.schemeLanded = next) }
     // A Design drawn for some schemes only (paper, a night cockpit) shows its first where the person's isn't one of them.
     readonly property string scheme: IrisDesign.schemes.includes(root.schemeWanted) ? root.schemeWanted : IrisDesign.schemes[0]
     // With a colour theme chosen and the shell asked to match it, the accent, the highlight and the material are the theme's.
@@ -648,6 +649,13 @@ QtObject {
         streak: { top: 0.12, foot: 0.04, edge: "light", sheen: 0.4, tint: 0.9, cast: 0.8 }
     })
     readonly property string textureName: String(IrisDesign.worn("material.texture", root.appearance?.texture))
+    // The one the desktop's wallpaper wears too (Background loads the part `wallpaper.<name>`).
+    readonly property string wallpaperTexture: {
+        const chosen = String(root.appearance?.texture ?? "solid")
+        if (chosen === "afterglow") return root.appearance?.afterglow?.wallpaper ?? true ? chosen : ""
+        const leak = root.appearance?.leak
+        return chosen === "leak" && (Number(leak?.wallpaper ?? 50) > 0 || leak?.backdrop === "light") ? chosen : ""
+    }
     readonly property var bodyRecipe: root.bodyRecipes[root.textureName] ?? root.bodyRecipes.flat
     function bodyLean(ink: color, amount: real): vector4d {
         return root.selfLit ? Qt.vector4d(0, 0, 0, 0) : Qt.vector4d(ink.r, ink.g, ink.b, amount)
@@ -1910,7 +1918,7 @@ QtObject {
         if (root.due) root.startArrival()
         else { root.arrive.stop(); root.arrival = 0 }
     }
-    Component.onCompleted: if (root.due) root.startArrival()
+    Component.onCompleted: { root.schemeLanded = root.schemeAsked; if (root.due) root.startArrival() }
     function duration(ms: int): int {
         return root.motionEnabled ? Appearance.calcEffectiveDuration(ms) : 0
     }

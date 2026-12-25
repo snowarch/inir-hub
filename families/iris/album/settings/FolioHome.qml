@@ -117,13 +117,13 @@ Item {
                 Layout.fillHeight: true
                 offer: Boolean(tile.modelData.offer)
                 on: {
-                    if (tile.visible || !root.ready) tile.retained.on = !tile.offer && root.isOn(tile.modelData)
+                    if (root && (tile.visible || !root.ready)) tile.retained.on = !tile.offer && root.isOn(tile.modelData)
                     return tile.retained.on
                 }
                 glyph: tile.modelData.glyph
                 label: Translation.tr(tile.modelData.label)
                 says: {
-                    if (tile.visible || !root.ready) tile.retained.says = String(tile.offer ? root.whereOf(tile.modelData) : root.says(tile.modelData))
+                    if (root && (tile.visible || !root.ready)) tile.retained.says = String(tile.offer ? root.whereOf(tile.modelData) : root.says(tile.modelData))
                     return tile.retained.says
                 }
                 isSwitch: tile.modelData.kind === "switch"
