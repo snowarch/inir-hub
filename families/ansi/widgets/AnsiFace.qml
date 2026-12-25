@@ -81,7 +81,7 @@ Item {
         Loader {
             anchors.fill: parent
             active: !root.plated
-            sourceComponent: TBacked { from: frame; ground: Tui.deskGround; offset: frame.slack }
+            sourceComponent: TBacked { from: frame; ground: Tui.deskGround; offset: frame.slack; rim: root.framed ? 1 : 0 }
         }
     }
 

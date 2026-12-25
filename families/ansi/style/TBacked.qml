@@ -7,6 +7,8 @@ Item {
 
     required property Item from
     property color ground: Tui.ground
+    // The columns its frame takes at each side.
+    property int rim: 0
     // Where the first row of cells starts.
     property int offset: 0
     readonly property vector2d many: Qt.vector2d(Math.max(1, Math.ceil(root.width / Tui.cw)), Math.max(1, Math.ceil(root.height / Tui.ch)))
@@ -42,6 +44,7 @@ Item {
         property vector2d cell: root.cell
         property vector2d origin: root.origin
         property color ground: root.ground
+        property real rim: root.rim
         fragmentShader: Qt.resolvedUrl("backed.frag.qsb")
     }
 }

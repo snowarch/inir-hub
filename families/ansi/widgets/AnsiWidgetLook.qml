@@ -54,6 +54,8 @@ WidgetLook {
     function controlRadius(widget: var): real { return 0 }
     function cardRadius(widget: var): real { return Tui.frameRadius(Tui.frame) }
     function plateColor(widget: var): color { return Tui.bg }
+    // A pane stands on its ground until the person takes it away.
+    function plateByDefault(widget: var): bool { return !widget.bare || Boolean(widget.familyFaced) }
     function readsRegion(widget: var): bool { return !widget.familyFaced && widget.showBackground === false }
     function semanticSet(widget: var, role: string): var {
         if (role === "surface") return { color: Tui.fg, onColor: Tui.bg, container: Tui.bg, onContainer: Tui.fg }
