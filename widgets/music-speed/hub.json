@@ -1,7 +1,8 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "changes": {
+        "1.2.0": ["Optional: give each song the speed of its most viewed slowed or sped up version on YouTube (needs yt-dlp)"],
         "1.1.0": ["A Prism style, picked in the widget's settings", "A wider number on the iRiS card"],
         "1.0.1": ["The music changes speed while you drag, not only when you let go"]
     },
@@ -9,7 +10,8 @@
     "authors": ["moon-cross"],
     "license": "MIT",
     "tags": ["music", "speed", "slowed", "nightcore", "spotify", "audio"],
-    "permissions": ["process"],
+    "permissions": ["process", "network"],
+    "hosts": ["youtube.com"],
     "minInir": "3.1.0",
     "preview": "preview.webp"
 }
