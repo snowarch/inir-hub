@@ -1,7 +1,15 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.182",
+  "version": "2.33.183",
   "changes": {
+    "2.33.183": [
+      "Album, a second face of iRiS made from your wallpaper or song: Style › Design. Each face keeps its own arrangement",
+      "In Album, Home is the launcher: apps, windows, wallpapers, your day and files on one page",
+      "Edit Mode is rebuilt: a gallery of widgets with search, Tidy up, and options beside what they change",
+      "Capsule, a new bar layout: one body, no longer than what it carries",
+      "Every calendar starts on the day you chose; Hibernate and long names fit in the power menu",
+      "Colour changes keep text and controls sharp, and Settings uses less memory"
+    ],
     "2.33.182": ["Clarify Simplified Chinese labels and descriptions."],
     "2.33.181": ["Keep Settings evenly blurred on Hyprland at display scales below 100%."],
     "2.33.180": ["Show rain chances and keep a single sidebar open while the pointer rests on the edge."],

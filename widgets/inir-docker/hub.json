@@ -1,6 +1,6 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "summary": "Docker containers with live CPU and memory",
   "authors": [
     "yukazakiri"
@@ -18,6 +18,11 @@
   "preview": "preview.webp",
   "minInir": "3.0.0",
   "changes": {
+    "0.6.2": [
+      "Tiles show the colour of paused containers",
+      "A RAM or CPU limit is kept when Docker refreshes right after you move it",
+      "The first reading arrives even behind a window"
+    ],
     "0.6.0": [
       "Layout switch in the widget header, layout IPC and a visual layout picker"
     ]

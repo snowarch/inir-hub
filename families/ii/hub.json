@@ -1,7 +1,12 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.36.41",
+    "version": "2.36.42",
     "changes": {
+    "2.36.42": [
+      "The power menu is one sheet with every name in sight, Hibernate included",
+      "Colour changes keep text and controls sharp and usable",
+      "About has a short line on supporting the project"
+    ],
       "2.36.41": ["Clarify Simplified Chinese labels and descriptions."],
       "2.36.40": ["Show rain chances, align fractional-scale monitors and translate settings and battery labels."],
     "2.36.39": ["The rest clock moves its marker once a minute and leaves room for long song titles. Hide playback details in Settings."],
