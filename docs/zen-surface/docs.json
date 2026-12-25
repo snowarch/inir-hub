@@ -1,0 +1,13 @@
+{
+	"id": "zen-surface",
+	"edit": "https://github.com/snowarch/inir-hub/edit/main/docs/zen-surface/",
+	"order": 31,
+	"groups": [
+		{
+			"label": "Components",
+			"pages": [
+				"ZEN-SURFACE"
+			]
+		}
+	]
+}
