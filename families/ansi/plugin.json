@@ -24,6 +24,8 @@
     "control.segmented": "style/TSegmented.qml",
     "lockSurface": "lock/AnsiLockSurface.qml",
     "desktopMenu": "background/AnsiDesktopMenu.qml",
+    "closeConfirm": "closeConfirm/AnsiCloseConfirm.qml",
+    "regionToolbar": "regionSelector/AnsiRegionToolbar.qml",
     "wallpaper.cells": "background/AnsiWallpaper.qml",
     "settingsApp": "settings/AnsiSettingsApp.qml",
     "settingsHost": "settings/AnsiSettingsHost.qml",
