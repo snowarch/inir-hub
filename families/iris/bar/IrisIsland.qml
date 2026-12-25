@@ -1002,7 +1002,10 @@ Item {
     // A page growing out of a capsule spreads it: the sides step clear of the page and come back with it.
     readonly property real partingTarget: root.hug && root.grownPage ? Math.max(0, extension.targetWidth + 2 * root.joinFillet - root.heartTarget) : 0
     readonly property real fullChassisWidth: root.hug ? Math.min(root.reachWidth,
-        barZones.hugAlong(root.heartTarget + (root.extensionOpen ? root.partingTarget : 0))) : root.reachWidth
+        Math.max(root.bearing, barZones.hugAlong(root.heartTarget + (root.extensionOpen ? root.partingTarget : 0)))) : root.reachWidth
+    // Upright, the page stands beside the capsule: it reaches past both of the page's fillets, so its end never cuts one.
+    readonly property real bearing: root.vertical && root.extensionOpen && root.extensionRole === "page"
+        ? extension.targetHeight + 2 * (chassis.radius + root.joinFillet) : 0
     readonly property bool anchored: root.fullWidth || root.vertical
     // A page is the Island itself growing, on every edge; only a full bar hangs its page beside the strip. On a
     // side edge compact activities (a level, an event) still ride beside the upright capsule.
@@ -1703,7 +1706,7 @@ Item {
         width: Math.round((root.bubble - Math.round(8 * root.d) * root.notchness) * root.satelliteScale)
         height: width
         z: -1
-        readonly property real acrossCentre: root.rightEdge ? chassis.x + root.compactHeight / 2
+        readonly property real acrossCentre: root.rightEdge ? chassis.x + chassis.width - chassis.rightInset - root.compactHeight / 2
             : chassis.x + chassis.leftInset + root.compactHeight / 2
         y: root.vertical ? (satellite.leftSide
                 ? chassis.y + (-root.satelliteOffset - height) * satellite.emerge
@@ -1927,7 +1930,9 @@ Item {
                 // into the strip or the band it is welded to.
                 art: artBackdrop.item && artBackdrop.opacity > 0 ? artBackdrop : null, artShow: artBackdrop.opacity,
                 artRise: Math.round(44 * root.d),
-                fuse: root.detachedFeedback ? 0 : grown ? IrisStyle.fuseEdge : IrisStyle.fuseDeep,
+                fuse: root.detachedFeedback ? 0 : grown ? IrisStyle.fuseEdge
+                    // Beside an upright Island: no deeper than the Island, or the join swells its far side too.
+                    : shelved && root.vertical ? Math.min(IrisStyle.fuseEdge, root.compactHeight) : IrisStyle.fuseDeep,
                 // Inline, the page is the chassis rectangle itself: a smooth union of two equal shapes swells the contour by fuse / 4.
                 joins: root.detachedFeedback ? "" : root.pagesHang && !floating ? (root.clearStrip ? "islandnotch" : "island")
                     : !extension.anchoredShape || floating ? "" : grown && root.clearStrip ? (IrisFrame.framed ? "frame" : "edge")
