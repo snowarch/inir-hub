@@ -23,6 +23,10 @@ Singleton {
     function stands(edge: string, output: string): bool { return root.placed.includes(edge) && (root.outputs.length === 0 || root.outputs.includes(output)) }
     function on(edge: string, output: string): bool { return root.stands(edge, output) && !GlobalStates.widgetEditMode }
     function room(edge: string, output: string): int { return root.on(edge, output) ? root.space : 0 }
+    // What the dock covers over that room while it is out, by screen; what floats at the foot stands on it.
+    property var docks: ({})
+    function setDock(output: string, height: int): void { if ((root.docks[output] ?? 0) !== height) root.docks = Object.assign({}, root.docks, { [output]: height }) }
+    function foot(output: string): int { return root.room("bottom", output) + Math.max(Tui.ch * 2, (root.docks[output] ?? 0) + Tui.ch) }
     // Each line goes to the other edge with everything on it.
     function swap(): void {
         const updates = {}

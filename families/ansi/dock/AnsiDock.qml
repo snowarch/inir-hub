@@ -51,7 +51,9 @@ Scope {
             readonly property var body: dock.blocked && !GlobalStates.widgetEditMode || shelf.empty ? [] : [{ id: "dock", name: Translation.tr("Dock"), x: reveal.x,
                 y: dock.modelData.height - AnsiBars.room("bottom", dock.output) - dock.space, w: reveal.width, h: reveal.height, radius: 0 }]
             onBodyChanged: DesktopArrange.setBodies(dock.output, "dock", dock.body)
-            Component.onDestruction: DesktopArrange.setBodies(dock.output, "dock", [])
+            readonly property int out: dock.here ? dock.space : 0
+            onOutChanged: AnsiBars.setDock(dock.output, dock.out)
+            Component.onDestruction: { DesktopArrange.setBodies(dock.output, "dock", []); AnsiBars.setDock(dock.output, 0) }
 
             Item {
                 anchors.fill: parent

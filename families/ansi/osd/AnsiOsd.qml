@@ -60,7 +60,7 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             anchors { top: root.position === "top"; bottom: root.position === "bottom" }
             readonly property string output: window.screen?.name ?? ""
-            margins { top: AnsiBars.room("top", window.output) + Tui.ch; bottom: AnsiBars.room("bottom", window.output) + Tui.ch * 2 }
+            margins { top: AnsiBars.room("top", window.output) + Tui.ch; bottom: AnsiBars.foot(window.output) }
             implicitWidth: Tui.cw * 44
             implicitHeight: Tui.ch * 3
             WlrLayershell.layer: WlrLayer.Overlay
