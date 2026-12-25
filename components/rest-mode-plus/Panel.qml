@@ -32,6 +32,7 @@ Scope {
             property bool restOnlyOnDesktop: true  // not while a window has the focus
             property bool musicOnlyOnDesktop: true // the same for the music timer
             property bool lyrics: false
+            property string look: "new" // or "classic"
         }
     }
 
@@ -93,6 +94,7 @@ Scope {
             clock: slowed
             copy: songCopy
             lyrics: options.lyrics
+            classic: options.look === "classic"
             mayRest: root.byHand || (options.restSeconds > 0 && rules.mayRest)
             onLyricsRequested: on => options.lyrics = on
             onCloseRequested: root.open = false

@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 
-// The lyrics as they are sung, the way Apple Music shows them: one column of bold lines, centred, the sung one
+// The lyrics as they are sung, the way Apple Music shows them: one column of bold lines beside the cover, the sung one
 // lit and the others faint and softly out of focus. When the sung line changes every line springs to its new place,
 // each a moment after the one above it, so the column moves as a wave. The shell's LyricsService finds the lyrics
 // and keeps the song's clock; its LyricsMath says when each word is sung.
@@ -17,6 +17,7 @@ Item {
 
     property real d: 1
     property bool wanted: false
+    property bool classic: false // centred in the middle of the screen, not beside the cover
     property real previewAt: -1 // while the song's bar is dragged
     property var clock: null    // SlowedClock: where a slowed copy of a song really is
     property var copy: null     // SlowedSong: a slowed or sped up copy of a song, sung with the original's lyrics
@@ -97,8 +98,8 @@ Item {
 
     readonly property int pixel: Math.round(58 * root.d)
     readonly property real spacing: Math.round(0.42 * root.pixel)
-    readonly property real columnWidth: Math.min(root.width, Math.round(1180 * root.d))
-    readonly property real anchor: Math.round(root.height * 0.3) // where the sung line's top rests
+    readonly property real columnWidth: root.classic ? Math.min(root.width, Math.round(1180 * root.d)) : root.width
+    readonly property real anchor: Math.round(root.height * (root.classic ? 0.3 : 0.4)) // where the sung line's top rests
 
     // The line under a point of this item, which a click plays from; -1 beside the lines
     property int hovered: -1
@@ -194,6 +195,7 @@ Item {
                 required property int index
                 required property var modelData
                 d: root.d
+                classic: root.classic
                 x: Math.round((root.width - root.columnWidth) / 2)
                 width: root.columnWidth
                 entry: one.modelData
@@ -218,7 +220,10 @@ Item {
     }
 
     Text {
-        anchors.centerIn: parent
+        y: root.classic ? Math.round((root.height - height) / 2) : root.anchor
+        width: root.width
+        horizontalAlignment: root.classic ? Text.AlignHCenter : Text.AlignLeft
+        wrapMode: Text.Wrap
         visible: !root.singing
         text: root.instrumental ? Translation.tr("Instrumental")
             : root.status === "offline" ? Translation.tr("Lyrics need an internet connection")

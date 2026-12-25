@@ -102,6 +102,14 @@ PanelWindow {
 
                 Choice {
                     width: parent.width
+                    label: Translation.tr("Look")
+                    detail: Translation.tr("New: the cover beside the lyrics and round clocks. Classic: how it was before.")
+                    answers: [{ text: Translation.tr("New"), value: "new" }, { text: Translation.tr("Classic"), value: "classic" }]
+                    value: window.options.look
+                    onPicked: v => window.options.look = v
+                }
+                Choice {
+                    width: parent.width
                     label: Translation.tr("Rest screen time")
                     detail: (Config.options?.idle?.restTimeout ?? 0) > 0
                         ? Translation.tr("iNiR's own rest screen is on too. Set it to Never in Settings to see only this one.") : ""
@@ -136,7 +144,7 @@ PanelWindow {
                 Choice {
                     width: parent.width
                     label: Translation.tr("Music from")
-                    detail: Translation.tr("Browsers and video players never count as music.")
+                    detail: Translation.tr("Music sites in a browser count too, and YouTube when the song has lyrics. Other videos don't.")
                     answers: [{ text: Translation.tr("Any music app"), value: "any" }, { text: Translation.tr("Only Spotify"), value: "spotify" }]
                     value: window.options.source
                     onPicked: v => window.options.source = v

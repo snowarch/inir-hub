@@ -1,7 +1,15 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.2.1",
+    "version": "1.3.0",
     "changes": {
+        "1.3.0": [
+            "A new look: with lyrics, the cover large beside them; with bars, one glass player; round see-through clocks",
+            "Rewind, pause, forward, volume and brightness under the song's name when you move the mouse",
+            "Prefer how it was? Set Look to Classic in its settings"
+        ],
+        "1.2.2": [
+            "The text under \"Music from\" now says that music sites in a browser count as music too"
+        ],
         "1.2.1": [
             "Lyrics stay in time on Spotify when the Music Speed widget slows a song down or speeds it up"
         ],
@@ -22,7 +30,7 @@
         ]
     },
     "summary": "Does everything iNiR's idle screen can, but better!",
-    "description": "What is it? A better looking and friendlier rest screen that matches iNiR's style.\nWhat do I get? Two rest screens. Normally, a clear clock over your blurred wallpaper, like the ii-pixel SDDM theme. With music, the clock on top, a visualizer in the middle, and song, brightness and volume controls at the bottom.\nCan I change when it opens? Yes! Pick how long it waits, turn it off, or only let it open when you're not focused on a window.\nWill it interrupt my games? No, it never opens over full screen apps.\nAnything else? Lyrics, live wallpapers & more!",
+    "description": "What is it? A better looking and friendlier rest screen that matches iNiR's style.\nWhat do I get? Two rest screens. Normally, a clear clock over your blurred wallpaper, like the ii-pixel SDDM theme. With music, a visualizer over a glass player, or the cover large beside the lyrics, with song, volume and brightness controls.\nCan I change when it opens? Yes! Pick how long it waits, turn it off, or only let it open when you're not focused on a window.\nWill it interrupt my games? No, it never opens over full screen apps.\nAnything else? Lyrics, live wallpapers & more!",
     "authors": [
         "moon-cross"
     ],
