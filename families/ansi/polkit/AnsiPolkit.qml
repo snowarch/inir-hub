@@ -8,7 +8,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.ansi.style
 
-// The system asks for a password, the way sudo does.
+// The system asks for a password, on one line of a prompt.
 Scope {
     id: root
     property var targetScreen: null
