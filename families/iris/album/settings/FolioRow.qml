@@ -370,10 +370,13 @@ Item {
     // What is laid out under the line folds open inside its own clip, so the row itself never clips its hover plate.
     Item {
         id: fold
-        x: root.pad
-        y: line.height
-        width: root.inner
-        height: Math.max(0, root.need - line.height)
+        // The ring round a chosen card stands outside it: the clip leaves it room.
+        readonly property real halo: PrismTheme.dp(6)
+        readonly property real room: Math.max(0, root.need - line.height)
+        x: root.pad - fold.halo
+        y: line.height - fold.halo
+        width: root.inner + 2 * fold.halo
+        height: fold.room > 0 ? fold.room + fold.halo : 0
         clip: true
         Loader {
             id: slot
@@ -381,12 +384,13 @@ Item {
             enabled: root.writable
             opacity: root.writable ? 1 : 0.55
             anchors.top: parent.top
+            anchors.topMargin: fold.halo
             anchors.left: parent.left
             // A gallery of faces or whole looks takes the row's whole width (twice the columns, half the scroll);
             // everything else sits under the row's name.
             readonly property bool full: ["faces", "designs", "themes", "palettes", "typefaces", "widgets"].includes(root.below)
-            anchors.leftMargin: slot.full ? 0 : name.x
-            width: slot.full ? parent.width : parent.width - name.x
+            anchors.leftMargin: fold.halo + (slot.full ? 0 : name.x)
+            width: root.inner - (slot.full ? 0 : name.x)
             height: item ? item.implicitHeight : 0
             sourceComponent: ({ pieces: piecesBelow, modes: modesBelow, faces: facesBelow, designs: designsBelow, swatches: swatchesBelow, chips: chipsBelow, palette: paletteBelow,
                 palettes: palettesBelow, typefaces: typefacesBelow,

@@ -42,7 +42,8 @@ void main() {
     float seed = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
     c += (seed - 0.5) * film * (0.35 + 0.65 * (1.0 - abs(l * 2.0 - 1.0)));
     // On glass the page is what lies under it, so the picture gives way by thinning.
-    float gone = max(wash, t);
+    // Both add up smoothly: where the larger simply won, the slope broke and read as a band of light.
+    float gone = wash + t - wash * t;
     c = mix(c, ground.rgb, gone * (1.0 - open));
     c += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;
     float alpha = side > 0.0 ? smoothstep(0.0, side, qt_TexCoord0.x) : 1.0;

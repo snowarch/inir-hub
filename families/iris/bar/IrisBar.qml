@@ -1429,7 +1429,9 @@ Scope {
                         readonly property var bodies: barWindow.fieldShapes.filter(shape => shape.width > 0
                             && (Array.isArray(shape.joins) ? shape.joins : [shape.joins]).includes("frame"))
                         function stands(shape: var): bool {
-                            return shape.x < band || shape.y < band || shape.x + shape.width > size.x - band || shape.y + shape.height > size.y - band
+                            // A welded Island starts on the band's own line: it hangs from it as much as one that crosses it.
+                            const line = band + 0.5
+                            return shape.x < line || shape.y < line || shape.x + shape.width > size.x - line || shape.y + shape.height > size.y - line
                         }
                         function bodyAt(at: int): vector4d {
                             const body = bodies[at]

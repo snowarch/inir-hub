@@ -35,8 +35,8 @@ float held(vec2 p, vec4 body) {
         float r = min(span.x, span.y);
         return clamp(1.0 - (length(max(q + r, 0.0)) - r) / edge, 0.0, 1.0);
     }
-    // Whole under its shoulders, then thinning out along the edge.
-    return 1.0 - smoothstep(fuse, fuse + reach, length(max(q, 0.0)));
+    // Whole under its shoulders, then thinning out along the edge, no further than the body's own size asks for.
+    return 1.0 - smoothstep(fuse, fuse + min(reach, 1.5 * max(span.x, span.y)), length(max(q, 0.0)));
 }
 void main() {
     vec2 p = qt_TexCoord0 * size;
