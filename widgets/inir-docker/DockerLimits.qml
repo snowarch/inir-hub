@@ -24,6 +24,7 @@ ColumnLayout {
     property real cpuValue: 0
     property int memPending: -1
     property real cpuPending: -1
+    property string shownId: ""
 
     spacing: Math.round(3 * root.scaleFactor)
 
@@ -32,7 +33,19 @@ ColumnLayout {
         root.cpuValue = root.backend.cpuLimit(root.container)
     }
 
+    function refreshValues(): void {
+        if (!memSlider.pressed && root.memPending < 0) root.memValue = root.backend.memoryLimitMb(root.container)
+        if (!cpuSlider.pressed && root.cpuPending < 0) root.cpuValue = root.backend.cpuLimit(root.container)
+    }
+
+    // Every poll brings the same container as a new object: only another container drops a change still waiting.
     onContainerChanged: {
+        const id = String(root.container?.fullId ?? "")
+        if (id === root.shownId) {
+            root.refreshValues()
+            return
+        }
+        root.shownId = id
         root.memPending = -1
         root.cpuPending = -1
         memDebounce.stop()
@@ -50,10 +63,7 @@ ColumnLayout {
         function onCpuOverridesChanged() {
             if (!cpuSlider.pressed && root.cpuPending < 0) root.cpuValue = root.backend.cpuLimit(root.container)
         }
-        function onSnapshotChanged() {
-            if (!memSlider.pressed && root.memPending < 0) root.memValue = root.backend.memoryLimitMb(root.container)
-            if (!cpuSlider.pressed && root.cpuPending < 0) root.cpuValue = root.backend.cpuLimit(root.container)
-        }
+        function onSnapshotChanged() { root.refreshValues() }
     }
 
     Timer {

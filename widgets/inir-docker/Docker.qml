@@ -50,7 +50,7 @@ AbstractBackgroundWidget {
 
     DockerBackend {
         id: backend
-        active: root.visible && (root.motionActive || root.snapshot === null)
+        active: root.visible && (root.motionActive || backend.snapshot === null)
     }
 
     function _findContainer(id): var {
