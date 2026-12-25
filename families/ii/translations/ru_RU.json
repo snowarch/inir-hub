@@ -543,7 +543,6 @@
   "Extra wallpaper zoom (%)": "Дополнительный масштаб обоев (%)",
   "Extra wallpaper zoom after fit-to-cover. 100% keeps the default parallax headroom; lower values zoom out, higher values zoom in.": "Дополнительный масштаб обоев после их установки на обложку.100 % сохраняет запас параллакса по умолчанию;более низкие значения уменьшают масштаб, более высокие значения увеличивают.",
   "Extract palette from image": "Извлечь палитру из изображения",
-  "Extras": "Дополнительно",
   "Failed to apply display change.": "Не удалось применить изменение отображения.",
   "Failed to load": "Не удалось загрузить",
   "Failed to parse %1 response.": "Не удалось проанализировать ответ %1.",

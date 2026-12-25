@@ -543,7 +543,6 @@
   "Extra wallpaper zoom (%)": "Додаткове збільшення шпалер (%)",
   "Extra wallpaper zoom after fit-to-cover. 100% keeps the default parallax headroom; lower values zoom out, higher values zoom in.": "Додаткове збільшення шпалер після підгонки до обкладинки.100% зберігає стандартний запас паралакса;нижчі значення зменшують, вищі значення збільшують.",
   "Extract palette from image": "Вилучити палітру із зображення",
-  "Extras": "Додатково",
   "Failed to apply display change.": "Не вдалося застосувати зміну дисплея.",
   "Failed to load": "Не вдалося завантажити",
   "Failed to parse %1 response.": "Не вдалося розібрати відповідь %1.",

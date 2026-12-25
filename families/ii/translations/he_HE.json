@@ -543,7 +543,6 @@
   "Extra wallpaper zoom (%)": "הגדלת רקע (%)",
   "Extra wallpaper zoom after fit-to-cover. 100% keeps the default parallax headroom; lower values zoom out, higher values zoom in.": "זום טפט נוסף לאחר התאמה לכריכה.100% שומר על מרווח הפרלקס המוגדר כברירת מחדל;הגדלה של ערכים נמוכים יותר, התקרבות לערכים גבוהים יותר.",
   "Extract palette from image": "חלץ פלטה מהתמונה",
-  "Extras": "תוספות",
   "Failed to apply display change.": "החלת שינוי התצוגה נכשלה.",
   "Failed to load": "הטעינה נכשלה",
   "Failed to parse %1 response.": "ניתוח התגובה %1 נכשל.",

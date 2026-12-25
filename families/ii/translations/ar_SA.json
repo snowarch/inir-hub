@@ -543,7 +543,6 @@
   "Extra wallpaper zoom (%)": "تكبير/تصغير إضافي للخلفية (%)",
   "Extra wallpaper zoom after fit-to-cover. 100% keeps the default parallax headroom; lower values zoom out, higher values zoom in.": "تكبير إضافي للخلفية بعد الملاءمة للغطاء.100% يحافظ على ارتفاع المنظر الافتراضي؛يتم تصغير القيم المنخفضة، وتكبير القيم الأعلى.",
   "Extract palette from image": "استخراج لوحة من الصورة",
-  "Extras": "إضافات",
   "Failed to apply display change.": "فشل تطبيق تغيير العرض.",
   "Failed to load": "فشل التحميل",
   "Failed to parse %1 response.": "فشل تحليل استجابة %1.",

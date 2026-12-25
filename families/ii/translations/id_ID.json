@@ -543,7 +543,6 @@
   "Extra wallpaper zoom (%)": "Zoom wallpaper tambahan (%)",
   "Extra wallpaper zoom after fit-to-cover. 100% keeps the default parallax headroom; lower values zoom out, higher values zoom in.": "Zoom wallpaper tambahan setelah fit-to-cover. 100% mempertahankan ruang paralaks default; nilai lebih rendah memperkecil, nilai lebih tinggi memperbesar.",
   "Extract palette from image": "Ekstrak palet dari gambar",
-  "Extras": "Tambahan",
   "Failed to apply display change.": "Gagal menerapkan perubahan tampilan.",
   "Failed to load": "Gagal memuat",
   "Failed to parse %1 response.": "Gagal mengurai respons %1.",

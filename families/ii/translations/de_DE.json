@@ -543,7 +543,6 @@
   "Extra wallpaper zoom (%)": "Zusätzlicher Hintergrundzoom (%)",
   "Extra wallpaper zoom after fit-to-cover. 100% keeps the default parallax headroom; lower values zoom out, higher values zoom in.": "Zusätzlicher Zoom des Hintergrundbilds nach dem bildfüllenden Einpassen. 100 % behält den standardmäßigen Spielraum für den Parallaxeffekt bei; niedrigere Werte zoomen heraus, höhere hinein.",
   "Extract palette from image": "Palette aus Bild extrahieren",
-  "Extras": "Extras",
   "Failed to apply display change.": "Anzeigeänderung konnte nicht übernommen werden.",
   "Failed to load": "Laden fehlgeschlagen",
   "Failed to parse %1 response.": "%1 Antwort konnte nicht analysiert werden.",

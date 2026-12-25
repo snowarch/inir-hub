@@ -543,7 +543,6 @@
   "Extra wallpaper zoom (%)": "Thu phóng hình nền bổ sung (%)",
   "Extra wallpaper zoom after fit-to-cover. 100% keeps the default parallax headroom; lower values zoom out, higher values zoom in.": "Thu phóng hình nền bổ sung sau khi vừa vặn.100% giữ khoảng không thị sai mặc định;giá trị thấp hơn sẽ thu nhỏ, giá trị cao hơn sẽ phóng to.",
   "Extract palette from image": "Trích xuất bảng màu từ hình ảnh",
-  "Extras": "Tiện ích bổ sung",
   "Failed to apply display change.": "Không thể áp dụng thay đổi hiển thị.",
   "Failed to load": "Không tải được",
   "Failed to parse %1 response.": "Không thể phân tích phản hồi %1.",

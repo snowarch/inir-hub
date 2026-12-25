@@ -543,7 +543,6 @@
   "Extra wallpaper zoom (%)": "Zoom extra do papel de parede (%)",
   "Extra wallpaper zoom after fit-to-cover. 100% keeps the default parallax headroom; lower values zoom out, higher values zoom in.": "Zoom extra do papel de parede após ajuste à capa.100% mantém o espaço de paralaxe padrão;valores mais baixos diminuem o zoom, valores mais altos aumentam o zoom.",
   "Extract palette from image": "Extrair paleta da imagem",
-  "Extras": "Extras",
   "Failed to apply display change.": "Falha ao aplicar a alteração de exibição.",
   "Failed to load": "Falha ao carregar",
   "Failed to parse %1 response.": "Falha ao analisar a resposta %1.",

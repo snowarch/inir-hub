@@ -543,7 +543,6 @@
   "Extra wallpaper zoom (%)": "额外壁纸缩放 (%)",
   "Extra wallpaper zoom after fit-to-cover. 100% keeps the default parallax headroom; lower values zoom out, higher values zoom in.": "适合覆盖后额外的壁纸缩放。100%保持默认视差净空；较低的值会缩小，较高的值会放大。",
   "Extract palette from image": "从图像中提取调色板",
-  "Extras": "附加功能",
   "Failed to apply display change.": "无法应用显示更改。",
   "Failed to load": "加载失败",
   "Failed to parse %1 response.": "无法解析 %1 响应。",

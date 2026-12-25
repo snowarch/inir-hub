@@ -543,7 +543,6 @@
   "Extra wallpaper zoom (%)": "追加の壁紙ズーム (%)",
   "Extra wallpaper zoom after fit-to-cover. 100% keeps the default parallax headroom; lower values zoom out, higher values zoom in.": "カバーに合わせた後の追加の壁紙ズーム。100% はデフォルトの視差ヘッドルームを維持します。値を小さくするとズームアウトし、値を大きくするとズームインします。",
   "Extract palette from image": "画像からパレットを抽出",
-  "Extras": "エクストラ",
   "Failed to apply display change.": "表示変更の適用に失敗しました。",
   "Failed to load": "ロードに失敗しました",
   "Failed to parse %1 response.": "%1 応答の解析に失敗しました。",

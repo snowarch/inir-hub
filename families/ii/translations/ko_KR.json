@@ -543,7 +543,6 @@
   "Extra wallpaper zoom (%)": "추가 배경화면 확대/축소(%)",
   "Extra wallpaper zoom after fit-to-cover. 100% keeps the default parallax headroom; lower values zoom out, higher values zoom in.": "커버에 맞춘 후 추가 배경 화면 확대/축소.100%는 기본 시차 헤드룸을 유지합니다. 값이 낮을수록 축소되고, 값이 클수록 확대됩니다.",
   "Extract palette from image": "이미지에서 팔레트 추출",
-  "Extras": "엑스트라",
   "Failed to apply display change.": "디스플레이 변경 사항을 적용하지 못했습니다.",
   "Failed to load": "로드하지 못했습니다.",
   "Failed to parse %1 response.": "%1 응답을 구문 분석하지 못했습니다.",
