@@ -1,4 +1,5 @@
 {
+  "Optical thickness of the liquid glass edge refraction.": "リキッドガラス端の屈折の光学的な厚み。",
   "Customize Desktop": "デスクトップをカスタマイズ",
   "Commons": "Commons",
   "Search live wallpapers": "ライブ壁紙を検索",
@@ -23,8 +24,6 @@
   "Middle": "中央",
   "Show all": "すべて表示",
   "Gaps": "間隔",
-  "Glass style": "ガラスのスタイル",
-  "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "オーバービューの配置（Mod+Tab、1〜4で即時切替）。",
   "Mute the microphone": "マイクをミュート",
   "Legibility": "読みやすさ",
   "Use as accent": "アクセントにする",
@@ -2539,7 +2538,6 @@
   "The accent takes the highlight's colour, and the highlight the accent's.": "アクセントがハイライトの色に、ハイライトがアクセントの色になります。",
   "Control Center sliders filled in grey or in one of your colours.": "コントロールセンターのスライダーをグレーか、あなたの色のひとつで塗ります。",
   "The artwork's, one of your colours, the wallpaper's or ink.": "ジャケット、あなたの色のひとつ、壁紙、またはインクの色。",
-  "Rin runs its own keys until iNiR's are in: a change here puts them in": "iNiR のキーが入るまで Rin は独自のキーを使います。ここで変更するとそれらが入ります",
   "Back to widgets": "ウィジェットに戻る",
   "Arrange it here": "ここで配置",
   "Drag the clock, the player and the field.": "時計、プレーヤー、入力欄をドラッグします。",

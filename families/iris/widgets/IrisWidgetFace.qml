@@ -64,63 +64,8 @@ Item {
     readonly property bool glass: root.material === "glass"
     readonly property bool clear: root.material === "clear"
     readonly property bool opaque: !root.glass && !root.clear
-    // On Rin, desktop widgets sit in Background's Bottom layer above the Background wallpaper layer
-    // (awww or rinWallpaperHost), so Rin's chosen GPU Blur or Liquid Glass blurs and refracts static,
-    // shader, GIF and live video wallpapers natively with zero per-widget Qt blur FBOs.
-    readonly property var _hostWindow: root.QsWindow?.window ?? null
-    readonly property bool rinBlurUsable: CompositorService.isRin
-        && IrisCompositorBlur.usable
-        && IrisCompositorBlur.background !== "solid"
-        && IrisCompositorBlur.background !== "none"
-    readonly property bool compositorGlass: root.glass && !root.ownPlate
-        && Boolean(root._hostWindow?.compositorWidgetGlass)
-        && (IrisStyle.glassCompositor || root.rinBlurUsable)
-    readonly property bool rinLiquid: root.compositorGlass && IrisCompositorBlur.background === "liquid"
     // Liquid: the plate is the shell's lens over the wallpaper's own copy.
-    readonly property bool lensed: root.glass && !root.compositorGlass && IrisStyle.liquidGlass
-    readonly property string _blurKey: String(root.widget.configEntryName ?? root.widget.objectName ?? "") + "@" + String(root)
-    function _syncCompositorBlur(): void {
-        const win = root._hostWindow
-        if (!win || typeof win.setWidgetBlurRect !== "function") return
-        if (!root.compositorGlass || !root.plated || !root.visible || !(root.width >= 8) || !(root.height >= 8)) {
-            win.clearWidgetBlurRect(root._blurKey)
-            return
-        }
-        const pos = root.mapToItem(win.contentItem, 0, 0)
-        win.setWidgetBlurRect(root._blurKey, {
-            item: root, x: pos.x, y: pos.y, width: root.width, height: root.height, radius: root.radius
-        })
-    }
-    onCompositorGlassChanged: root._syncCompositorBlur()
-    onPlatedChanged: root._syncCompositorBlur()
-    onVisibleChanged: root._syncCompositorBlur()
-    onWidthChanged: if (root.compositorGlass) root._syncCompositorBlur()
-    onHeightChanged: if (root.compositorGlass) root._syncCompositorBlur()
-    onRadiusChanged: if (root.compositorGlass) root._syncCompositorBlur()
-    Connections {
-        target: root.widget
-        ignoreUnknownSignals: true
-        function onXChanged(): void { if (root.compositorGlass) root._syncCompositorBlur() }
-        function onYChanged(): void { if (root.compositorGlass) root._syncCompositorBlur() }
-        function onVisibleChanged(): void { root._syncCompositorBlur() }
-    }
-    Connections {
-        target: root.widget?.parent ?? null
-        ignoreUnknownSignals: true
-        function onXChanged(): void { if (root.compositorGlass) root._syncCompositorBlur() }
-        function onYChanged(): void { if (root.compositorGlass) root._syncCompositorBlur() }
-    }
-    Timer {
-        id: blurSettleTimer
-        interval: 80
-        repeat: false
-        onTriggered: if (root.compositorGlass) root._syncCompositorBlur()
-    }
-    Component.onCompleted: if (root.compositorGlass) { Qt.callLater(root._syncCompositorBlur); blurSettleTimer.restart() }
-    Component.onDestruction: {
-        const win = root._hostWindow
-        if (win && typeof win.clearWidgetBlurRect === "function") win.clearWidgetBlurRect(root._blurKey)
-    }
+    readonly property bool lensed: root.glass && IrisStyle.liquidGlass
     readonly property real strength: root.widget.look.surfaceOpacity(root.widget)
     // Glass and transparent faces over a light region turn over: frost and near-black ink instead of
     // a veil darkened until the glass is gone. An opaque plate keeps its own polarity.
@@ -143,8 +88,7 @@ Item {
     // A worn Design's glass keeps at least its own share of the plate, as every body's does (IrisDesign.glassTint).
     readonly property real veil: root.opaque ? root.strength
         : root.clear ? 0
-        : root.rinLiquid || root.lensed ? IrisStyle.liquidVeil(root.strength, root.readMaterial, root.readLevel, root.readSpread, root.lightBackdrop)
-        : root.compositorGlass ? Math.max(0.14, Math.min(0.46, root.strength * 0.44))
+        : root.lensed ? IrisStyle.liquidVeil(root.strength, root.readMaterial, root.readLevel, root.readSpread, root.lightBackdrop)
         : Math.max(IrisDesign.glassTint * root.strength, (root.paper ? IrisStyle.legibleVeil(root.readMaterial, root.frostLevel, root.readSpread, 1)
             : root.lightBackdrop ? IrisStyle.legibleFrost(root.readMaterial, root.frostLevel, root.readSpread, 1)
             : IrisStyle.legibleVeil(root.readMaterial, root.readLevel, root.readSpread, 1))
@@ -273,7 +217,7 @@ Item {
     Loader {
         id: glassLoader
         anchors.fill: parent
-        active: root.glass && !root.compositorGlass && !(CompositorService.isRin && GlobalStates.widgetEditMode)
+        active: root.glass
         visible: root.plated
         sourceComponent: Item {
             id: glassPane

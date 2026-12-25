@@ -50,7 +50,7 @@ Singleton {
     readonly property real corner: IrisStyle.surfaceRadius("settings", root.dp(28))
     readonly property bool glass: root.glassBlur || root.glassWallpaper
     readonly property bool liquid: root.glassWallpaper && IrisStyle.liquidGlass
-    readonly property string fillMaterial: !root.glass ? "solid" : root.liquid || IrisStyle.rinLiquid ? "liquid" : root.glassBlur ? "blur" : "glass"
+    readonly property string fillMaterial: !root.glass ? "solid" : root.liquid ? "liquid" : root.glassBlur ? "blur" : "glass"
     // Settings is read, not glanced at (macOS keeps System Settings near opaque): over glass its body never goes
     // thinner than a reading floor, so a bright patch of wallpaper cannot sit under a description. The shell's own
     // tint still rules above it.

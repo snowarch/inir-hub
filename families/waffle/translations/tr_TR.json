@@ -1,4 +1,5 @@
 {
+  "Carousel": "Döngü",
   "Search online in the wallpaper picker": "Duvar kâğıdı seçicide çevrimiçi ara",
   "Pictures and live wallpapers beside your folders": "Klasörlerinizin yanında görseller ve canlı duvar kâğıtları",
   "Expanded": "Genişletilmiş",
@@ -9,7 +10,6 @@
   "Accent color": "Vurgu rengi",
   "Weather, media and quick actions": "Hava durumu, medya ve hızlı eylemler",
   "Display information": "Ekran bilgileri",
-  "Compositor blur, liquid glass refraction, and blur radius": "Birleştirici bulanıklık, sıvı cam kırılması ve bulanıklık yarıçapı",
   "%1\nInternet access": "%1\nİnternet erişimi",
   "%1 mins": "%1 dk",
   "%1 notification(s)": "%1 bildirim",

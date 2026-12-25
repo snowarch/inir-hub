@@ -1,4 +1,5 @@
 {
+  "Optical thickness of the liquid glass edge refraction.": "लिक्विड ग्लास किनारे के अपवर्तन की ऑप्टिकल मोटाई।",
   "Customize Desktop": "डेस्कटॉप कस्टमाइज़ करें",
   "Commons": "Commons",
   "Search live wallpapers": "लाइव वॉलपेपर खोजें",
@@ -23,8 +24,6 @@
   "Middle": "बीच में",
   "Show all": "सब दिखाओ",
   "Gaps": "अंतर",
-  "Glass style": "ग्लास का अंदाज",
-  "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "नेटिव ओवरव्यू विंडो कैसे व्यवस्थित करता है (Mod+Tab; 1–4 से तुरंत बदलें)।",
   "Mute the microphone": "माइक्रोफ़ोन म्यूट करें",
   "Legibility": "सुपाठ्यता",
   "Use as accent": "एक्सेंट के रूप में उपयोग करें",
@@ -2539,7 +2538,6 @@
   "The accent takes the highlight's colour, and the highlight the accent's.": "एक्सेंट हाइलाइट का रंग लेता है, और हाइलाइट एक्सेंट का।",
   "Control Center sliders filled in grey or in one of your colours.": "कंट्रोल सेंटर के स्लाइडर धूसर या आपके किसी रंग में भरे जाते हैं।",
   "The artwork's, one of your colours, the wallpaper's or ink.": "आर्टवर्क का, आपका कोई रंग, वॉलपेपर का या स्याही।",
-  "Rin runs its own keys until iNiR's are in: a change here puts them in": "जब तक iNiR की कुंजियाँ नहीं जुड़तीं, Rin अपनी कुंजियाँ चलाता है: यहाँ एक बदलाव उन्हें जोड़ देता है",
   "Back to widgets": "विजेट्स पर वापस जाएँ",
   "Arrange it here": "यहाँ व्यवस्थित करें",
   "Drag the clock, the player and the field.": "घड़ी, प्लेयर और इनपुट फ़ील्ड को खींचें।",

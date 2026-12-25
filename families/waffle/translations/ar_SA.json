@@ -1,4 +1,5 @@
 {
+  "Carousel": "دائري",
   "Search online in the wallpaper picker": "البحث عبر الإنترنت في أداة اختيار الخلفية",
   "Pictures and live wallpapers beside your folders": "صور وخلفيات متحركة بجانب مجلداتك",
   "Expanded": "موسّعة",
@@ -9,7 +10,6 @@
   "Accent color": "لون التمييز",
   "Weather, media and quick actions": "الطقس والوسائط والإجراءات السريعة",
   "Display information": "معلومات الشاشة",
-  "Compositor blur, liquid glass refraction, and blur radius": "تمويه المؤلف وانكسار الزجاج السائل ونصف قطر التمويه",
   "%1\nInternet access": "%1\nالوصول إلى الإنترنت",
   "%1 mins": "%1 دقيقة",
   "%1 notification(s)": "%1 إعلام (إعلامات)",

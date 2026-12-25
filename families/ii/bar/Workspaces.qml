@@ -562,7 +562,7 @@ Item {
                             animation: NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                         }
                     }
-                    Rectangle { // A window here asks for attention (Niri, Rin): Material's small badge
+                    Rectangle { // A window here asks for attention (Niri): Material's small badge
                         readonly property bool urgent: workspaceButtonBackground.niriWorkspace?.is_urgent ?? false
                         z: 4
                         anchors.centerIn: parent

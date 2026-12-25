@@ -1,4 +1,5 @@
 {
+  "Optical thickness of the liquid glass edge refraction.": "העובי האופטי של שבירת האור בקצות הזכוכית הנוזלית.",
   "Customize Desktop": "התאמה אישית של שולחן העבודה",
   "Commons": "Commons",
   "Search live wallpapers": "חיפוש טפטים חיים",
@@ -23,8 +24,6 @@
   "Middle": "באמצע",
   "Show all": "הצג הכל",
   "Gaps": "רווחים",
-  "Glass style": "סגנון זכוכית",
-  "How the native compositor overview arranges windows (Mod+Tab; 1–4 switches live).": "כיצד תצוגת־העל מסדרת חלונות (Mod+Tab; 1–4 מחליף מיד).",
   "Mute the microphone": "השתקת המיקרופון",
   "Legibility": "קריאות",
   "Use as accent": "השתמש כצבע הדגשה",
@@ -2539,7 +2538,6 @@
   "The accent takes the highlight's colour, and the highlight the accent's.": "צבע ההדגשה מקבל את צבע הסימון, והסימון את צבע ההדגשה.",
   "Control Center sliders filled in grey or in one of your colours.": "המחוונים של מרכז הבקרה מתמלאים באפור או באחד מהצבעים שלך.",
   "The artwork's, one of your colours, the wallpaper's or ink.": "של העטיפה, אחד מהצבעים שלך, של הטפט או הדיו.",
-  "Rin runs its own keys until iNiR's are in: a change here puts them in": "Rin משתמש במקשים שלו עד שהמקשים של iNiR נכנסים: שינוי כאן מכניס אותם",
   "Back to widgets": "חזרה לווידג'טים",
   "Arrange it here": "לסדר כאן",
   "Drag the clock, the player and the field.": "גררו את השעון, הנגן ושדה הקלט.",
