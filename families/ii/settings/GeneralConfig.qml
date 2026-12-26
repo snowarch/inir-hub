@@ -1323,7 +1323,8 @@ ContentPage {
                         { displayName: Translation.tr("Classic"), icon: "lock", value: "classic" },
                         { displayName: Translation.tr("iRiS"), icon: "blur_on", value: "iris" },
                         { displayName: Translation.tr("Waffle"), icon: "grid_view", value: "waffle" },
-                        { displayName: Translation.tr("NiHiL"), icon: "blur_circular", value: "nihil" }
+                        { displayName: Translation.tr("NiHiL"), icon: "blur_circular", value: "nihil" },
+                        { displayName: "ANSi", icon: "terminal", value: "ansi" }
                     ]
                     onSelected: (newValue) => Config.setNestedValue("lock.loginScreen", newValue)
                 }

@@ -698,7 +698,8 @@ WSettingsPage {
                 { value: "classic", displayName: Translation.tr("Classic") },
                 { value: "iris", displayName: Translation.tr("iRiS") },
                 { value: "waffle", displayName: Translation.tr("Waffle") },
-                { value: "nihil", displayName: Translation.tr("NiHiL") }
+                { value: "nihil", displayName: Translation.tr("NiHiL") },
+                { value: "ansi", displayName: "ANSi" }
             ]
             onSelected: newValue => Config.setNestedValue("lock.loginScreen", newValue)
         }

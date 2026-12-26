@@ -33,9 +33,9 @@ PreviewScene {
     }
 
     Caption {
-        glyph: login.screen === "nihil" ? "schedule" : login.screen === "classic" ? "lock_clock" : login.screen === "waffle" ? "grid_view"
+        glyph: login.screen === "ansi" ? "terminal" : login.screen === "nihil" ? "schedule" : login.screen === "classic" ? "lock_clock" : login.screen === "waffle" ? "grid_view"
             : login.style === "cover" ? "wallpaper" : login.style === "frame" ? "frame_inspect" : "blur_on"
-        text: login.screen === "nihil" ? "NiHiL" : login.screen === "classic" ? Translation.tr("Classic: the clock, then your password")
+        text: login.screen === "ansi" ? "ANSi" : login.screen === "nihil" ? "NiHiL" : login.screen === "classic" ? Translation.tr("Classic: the clock, then your password")
             : login.screen === "waffle" ? Translation.tr("Waffle: the clock, then your face and password")
             : login.style === "cover" ? Translation.tr("Cover: your picture, sharp")
             : login.style === "frame" ? Translation.tr("Frame: your picture, hung in a mat")
