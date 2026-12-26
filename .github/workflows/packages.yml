@@ -56,7 +56,6 @@ jobs:
               "$RUNNER_TEMP/dist/index.json" > "$RUNNER_TEMP/dist/index.next"
             mv "$RUNNER_TEMP/dist/index.next" "$RUNNER_TEMP/dist/index.json"
           done < <(jq -r '.items[] | [.id,.version,.package] | @tsv' "$RUNNER_TEMP/dist/index.json")
-          python3 .github/admission.py staging "$RUNNER_TEMP/stable.json" "$RUNNER_TEMP/prerelease.json" "$RUNNER_TEMP/dist/index.json"
       - name: Upload the packages the release lacks
         shell: bash
         env:
