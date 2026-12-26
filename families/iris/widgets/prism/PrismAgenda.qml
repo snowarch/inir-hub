@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs.modules.common.widgets
 import qs.services
 import qs.modules.iris.widgets
 
@@ -63,6 +64,7 @@ PrismFolder {
         width: root.width - root.inset - x
         y: Math.round(root.paneMiddle - height / 2)
         text: root.next ? IrisFaceData.eventTitle(root.next) : ""
+        CalendarEventTip { entry: root.next ?? null }
         size: root.type(14, 16, 20)
         weight: Font.DemiBold
         wrapMode: Text.WordWrap
@@ -90,6 +92,7 @@ PrismFolder {
         width: root.innerWidth
         y: Math.round(root.footTop + (root.footHeight - height) / 2 - root.dp(2))
         text: root.next ? IrisFaceData.eventTitle(root.next) : Translation.tr("The next seven days are free")
+        CalendarEventTip { entry: root.next ?? null }
         color: root.next ? root.ink : root.inkSecondary
         size: root.next ? 14 : 12.5
         weight: root.next ? Font.DemiBold : Font.Medium

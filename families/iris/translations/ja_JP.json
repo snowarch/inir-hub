@@ -2576,5 +2576,8 @@
   "Edit Mode look": "編集モードの見た目",
   "Session screen look": "セッション画面の見た目",
   "Lock screen look": "ロック画面の見た目",
-  "Settings window look": "設定ウィンドウの見た目"
+  "Settings window look": "設定ウィンドウの見た目",
+  "Battery icon": "バッテリーアイコン",
+  "Battery in menus": "メニューのバッテリー表示",
+  "Detailed": "詳細"
 }

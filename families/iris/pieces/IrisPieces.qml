@@ -264,15 +264,15 @@ QtObject {
     // The bar's groups, in the order its arrangement lists them. A piece's tonal plate takes its group's tone of the
     // accent, so a bar reads by group and never as one colour per piece.
     readonly property var barGroups: [
-        { id: "place", label: "Time and place", tone: 0, kinds: ["island", "workspaces", "window", "time", "clock", "calendar", "weather", "divider", "leftPanel", "rightPanel"] },
+        { id: "place", label: "Time and place", tone: 0, kinds: ["island", "workspaces", "window", "time", "clock", "calendar", "weather", "divider", "spacer", "leftPanel", "rightPanel"] },
         { id: "status", label: "Status", tone: 0.5, kinds: ["notifications", "controls", "sound", "mic", "network", "bluetooth", "vpn",
             "battery", "keyboard", "vitals", "updates", "shellUpdate", "traffic"] },
         { id: "tools", label: "Media and tools", tone: 1, kinds: ["media", "visualizer", "tray", "tools", "focus", "awake", "nightLight",
             "capture", "wallpaper", "power", "anime", "watching", "dockApps"] }
     ]
     // Each copy keeps its own ID when the person moves or removes it. Existing unsuffixed IDs stay valid.
-    function barKind(id: string): string { return id.replace(/^(visualizer|divider):[0-9]+$/, "$1") }
-    function repeatable(kind: string): bool { return kind === "divider" || kind === "visualizer" }
+    function barKind(id: string): string { return id.replace(/^(visualizer|divider|spacer):[0-9]+$/, "$1") }
+    function repeatable(kind: string): bool { return kind === "spacer" || kind === "divider" || kind === "visualizer" }
     function nextBarId(kind: string, placed: var): string {
         if (!root.repeatable(kind) || !placed.includes(kind)) return kind
         let copy = 2
@@ -284,6 +284,7 @@ QtObject {
     // What the bar's zones can hold beyond the extras: the Island itself, the focused window and the time as text.
     readonly property var barOwn: [
         { id: "divider", label: "Divider", description: "" },
+        { id: "spacer", label: "Flexible space", description: "" },
         { id: "leftPanel", label: "Focus panel", description: "Focus panel" },
         { id: "rightPanel", label: "Today panel", description: "Today panel" },
         { id: "traffic", label: "Traffic", description: "Network" },
@@ -295,7 +296,7 @@ QtObject {
     function barLabel(kind: string): string { return root.barOwn.find(piece => piece.id === root.barKind(kind))?.label ?? root.labelOf(root.barKind(kind)) }
     // The glyph that names a piece in a list (Edit Mode's library, the bar's arrangement): the one chosen for it, else
     // its own. A list keeps it still; the bar's face may turn with the piece's state.
-    readonly property var listGlyphs: ({ divider: "horizontal_distribute", leftPanel: "left_panel_open", rightPanel: "right_panel_open", traffic: "network_check", dockApps: "apps", island: "pill", window: "select_window", time: "nest_clock_farsight_digital",
+    readonly property var listGlyphs: ({ spacer: "open_in_full", divider: "horizontal_distribute", leftPanel: "left_panel_open", rightPanel: "right_panel_open", traffic: "network_check", dockApps: "apps", island: "pill", window: "select_window", time: "nest_clock_farsight_digital",
         weather: "wb_sunny", notifications: "notifications", controls: "tune", sound: "volume_up", mic: "mic", tools: "timer",
         media: "play_circle", visualizer: "graphic_eq", tray: "widgets", calendar: "calendar_month", clock: "schedule",
         battery: "battery_full", focus: "bedtime", awake: "coffee", nightLight: "nightlight", capture: "screenshot_region",
@@ -305,18 +306,23 @@ QtObject {
     function listGlyph(kind: string): string {
         const base = root.barKind(kind)
         const chosen = root.chosenGlyph(base)
-        return chosen.length > 0 ? chosen : String(root.listGlyphs[base] ?? "circle")
+        return chosen.length > 0 && chosen !== "distro" ? chosen : String(root.listGlyphs[base] ?? "circle")
     }
     function dependencyHint(id: string): string {
         if (id === "watching" && !(AnimeWatch.enabled && AnimeWatch.detected)) return ""
         return root.available(id) ? "" : String(root.dependencyHints[id] ?? "")
     }
 
-    // Pieces whose resting face is a glyph, so it can be chosen. Pieces that draw a
-    // figure, a ring or a count (clock, battery, sound, network strength…) are left
-    // out: their face carries state, not an affordance.
+    function menuBattery(place: string): string {
+        const mode = Config.options?.iris?.bar?.batteryMenus ?? "off"
+        if ((mode !== "both" && mode !== place) || !Battery.available) return ""
+        return "  ·  " + Math.round(Battery.percentage * 100) + "%"
+    }
+
+    // A blank override always restores the live face.
     readonly property var iconKinds: ["controls", "tools", "focus", "notifications", "bluetooth", "updates", "anime", "watching",
-        "awake", "nightLight", "capture", "power"]
+        "awake", "nightLight", "capture", "power", "leftPanel", "rightPanel", "weather", "calendar",
+        "network", "mic", "sound", "clock", "vpn", "keyboard", "vitals", "wallpaper", "shellUpdate"]
     readonly property var icons: Config.options?.iris?.pieces?.icons ?? []
     function defaultGlyph(kind: string): string {
         if (kind === "controls") return "tune"
@@ -331,7 +337,7 @@ QtObject {
         if (kind === "nightLight") return "nightlight"
         if (kind === "capture") return "screenshot_region"
         if (kind === "power") return "power_settings_new"
-        return ""
+        return String(root.listGlyphs[kind] ?? "circle")
     }
     // stateGlyph is the piece's own variant for the state it is in; a chosen glyph
     // replaces it, since the state stays legible in the fill, tint or count beside it.
@@ -341,7 +347,7 @@ QtObject {
     function glyphOf(kind: string, stateGlyph: string): string {
         const base = root.barKind(kind)
         const chosen = root.chosenGlyph(base)
-        if (chosen.length > 0) return chosen
+        if (chosen.length > 0 && chosen !== "distro") return chosen
         const state = String(stateGlyph ?? "")
         return state.length > 0 ? state : root.defaultGlyph(kind)
     }
@@ -439,7 +445,7 @@ QtObject {
         const bar = Config.options?.iris?.bar ?? ({})
         const upright = ["left", "right"].includes(String(bar.position ?? "top"))
         const zoned = ["full", "capsule"].includes(String(bar.layout)) || !upright && ["pods", "menubar"].includes(String(bar.layout))
-        if (zoned && [bar.fullStart, bar.fullCenter, bar.fullEnd].some(list => Array.from(list ?? []).includes(id))) return true
+        if (zoned && [bar.fullStart, bar.fullCenterLeft, bar.fullCenter, bar.fullCenterRight, bar.fullEnd].some(list => Array.from(list ?? []).includes(id))) return true
         return Array.from(bar.pieces ?? []).map(entry => String(entry)).includes(id)
     }
     function floats(options: var, id: string): bool {

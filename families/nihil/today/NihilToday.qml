@@ -15,7 +15,7 @@ Item {
     property bool open: false
     property bool slim: false
 
-    readonly property bool narrow: root.slim || root.width < NihilStyle.s(600)
+    readonly property bool narrow: root.slim || root.width < NihilStyle.s(600) || root.height < NihilStyle.s(456)
     readonly property real side: NihilStyle.s(16)
     readonly property var notices: [...Notifications.list].sort((a, b) => b.time - a.time)
     readonly property real idealWidth: NihilStyle.s(348)
@@ -30,8 +30,9 @@ Item {
 
     TodayCalendar {
         id: calendar
-        x: root.side
-        y: root.narrow ? root.side - stream.contentY : root.side
+        parent: root.narrow ? calendarSlot : root
+        x: root.narrow ? 0 : root.side
+        y: root.narrow ? 0 : root.side
         width: root.narrow ? root.width - root.side * 2 : Math.round(NihilStyle.clamp(root.width * 0.42, NihilStyle.s(280), NihilStyle.s(340)))
         height: implicitHeight
         cell: root.narrow ? NihilStyle.s(34) : NihilStyle.s(40)
@@ -44,7 +45,7 @@ Item {
         width: root.width - x
         height: root.height
         sidePad: root.side
-        topPad: root.narrow ? root.side + calendar.height + NihilStyle.s(18) : root.side
+        topPad: root.side
         bottomPad: root.side
 
         Column {
@@ -52,6 +53,18 @@ Item {
             width: parent.width
             spacing: NihilStyle.s(6)
 
+            Item {
+                id: calendarSlot
+                width: parent.width
+                visible: root.narrow
+                height: root.narrow ? calendar.height + NihilStyle.s(10) : 0
+            }
+            TodayAgenda {
+                id: agenda
+                width: parent.width
+                selected: calendar.selected
+                entries: calendar.entries
+            }
             NHead {
                 id: head
                 width: parent.width
@@ -82,7 +95,7 @@ Item {
             Item {
                 width: parent.width
                 height: Math.max(emptyState.implicitHeight + NihilStyle.s(8), root.narrow ? NihilStyle.s(88)
-                    : stream.height - stream.topPad - stream.bottomPad - head.height - stack.spacing)
+                    : stream.height - stream.topPad - stream.bottomPad - agenda.height - head.height - stack.spacing * 2)
                 visible: root.notices.length === 0
                 NEmpty {
                     id: emptyState

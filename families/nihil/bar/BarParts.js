@@ -11,7 +11,11 @@ var list = [
     { id: "tray", label: "Tray", glyph: "category", zone: "end" },
     { id: "status", label: "Status", glyph: "wifi", zone: "end", note: "Network, Bluetooth, sound and battery" },
     { id: "clock", label: "Clock", glyph: "clock", zone: "end" },
-    { id: "power", label: "Power", glyph: "power", zone: "end" }
+    { id: "power", label: "Power", glyph: "power", zone: "end" },
+    { id: "weather", label: "Weather", glyph: "partly_cloudy", zone: "off" },
+    { id: "notifications", label: "Notifications", glyph: "bell", zone: "off" },
+    { id: "spacer", label: "Flexible space", glyph: "expand", zone: "off" },
+    { id: "spacer2", label: "Flexible space", glyph: "expand", zone: "off" }
 ]
 
 var ids = list.map(function (part) { return part.id })
@@ -29,5 +33,5 @@ function arranged(asked) {
 
 function placeOf(asked, id) {
     var place = asked === undefined || asked === null ? (find(id) || { zone: "off" }).zone : String(asked)
-    return ["start", "center", "end"].indexOf(place) >= 0 ? place : "off"
+    return ["start", "centerLeft", "center", "centerRight", "end"].indexOf(place) >= 0 ? place : "off"
 }

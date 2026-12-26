@@ -2600,7 +2600,6 @@
   "Panels · Terminal · Modules · Interface": "패널 · 터미널 · 모듈 · 인터페이스",
   "Peels the outgoing wallpaper away to expose the next one.": "기존 배경화면을 벗겨내듯 전환하여 다음 배경화면을 드러냅니다.",
   "Per-surface glyph overrides": "표면별 글리프 재정의",
-  "Percentage": "백분율",
   "Percentage of the monitor size used by each workspace preview": "각 워크스페이스 미리보기에 사용할 모니터 크기의 비율",
   "Percentage of the output reserved by Focus Studio": "Focus Studio가 차지할 출력 영역의 비율",
   "Persistent bar mode": "바 항상 표시 모드",

@@ -47,7 +47,8 @@ FocusScope {
         { id: "media", glyph: "music", name: Translation.tr("Media"), on: dashboard.modules?.media ?? true },
         { id: "focus", glyph: "timer", name: Translation.tr("Focus"), on: dashboard.modules?.focus ?? true },
         { id: "clipboard", glyph: "clipboard", name: Translation.tr("Clipboard"), on: dashboard.panelOn("nClipboard") },
-        { id: "wallpapers", glyph: "image", name: Translation.tr("Wallpapers"), on: dashboard.panelOn("nWallpapers") }
+        { id: "wallpapers", glyph: "image", name: Translation.tr("Wallpapers"), on: dashboard.panelOn("nWallpapers") },
+        { id: "weather", glyph: "partly_cloudy", name: Translation.tr("Weather"), on: Weather.enabled }
     ].filter(entry => entry.on)
     FontMetrics {
         id: nameMetrics
@@ -62,7 +63,8 @@ FocusScope {
         media: "../media/NihilMedia.qml",
         focus: "../focus/NihilFocus.qml",
         clipboard: "../clipboard/NihilClipboard.qml",
-        wallpapers: "../wallpapers/NihilWallpapers.qml"
+        wallpapers: "../wallpapers/NihilWallpapers.qml",
+        weather: "../today/NihilWeather.qml"
     })
 
     // What the pane holds: it keeps the last page while it folds away.

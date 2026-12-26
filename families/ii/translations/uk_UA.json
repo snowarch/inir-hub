@@ -2600,7 +2600,6 @@
   "Panels · Terminal · Modules · Interface": "Панелі · Термінал · Модулі · Інтерфейс",
   "Peels the outgoing wallpaper away to expose the next one.": "Відшаровує поточні шпалери, відкриваючи наступні.",
   "Per-surface glyph overrides": "Перевизначення гліфів для окремих поверхонь",
-  "Percentage": "Відсоток",
   "Percentage of the monitor size used by each workspace preview": "Частка розміру монітора у відсотках для кожного попереднього перегляду робочого простору",
   "Percentage of the output reserved by Focus Studio": "Частка виходу у відсотках, зарезервована для Focus Studio",
   "Persistent bar mode": "Постійний режим панелі",

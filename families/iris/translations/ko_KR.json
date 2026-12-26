@@ -2576,5 +2576,8 @@
   "Edit Mode look": "편집 모드 모양",
   "Session screen look": "세션 화면 모양",
   "Lock screen look": "잠금 화면 모양",
-  "Settings window look": "설정 창 모양"
+  "Settings window look": "설정 창 모양",
+  "Battery icon": "배터리 아이콘",
+  "Battery in menus": "메뉴의 배터리 표시",
+  "Detailed": "자세히"
 }

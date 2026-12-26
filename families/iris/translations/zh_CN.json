@@ -2576,5 +2576,8 @@
   "Edit Mode look": "编辑模式外观",
   "Session screen look": "会话屏幕外观",
   "Lock screen look": "锁屏外观",
-  "Settings window look": "设置窗口外观"
+  "Settings window look": "设置窗口外观",
+  "Battery icon": "电池图标",
+  "Battery in menus": "在菜单中显示电量",
+  "Detailed": "详细"
 }

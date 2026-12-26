@@ -2576,5 +2576,8 @@
   "Edit Mode look": "Düzenleme modu görünümü",
   "Session screen look": "Oturum ekranı görünümü",
   "Lock screen look": "Kilit ekranı görünümü",
-  "Settings window look": "Ayarlar penceresi görünümü"
+  "Settings window look": "Ayarlar penceresi görünümü",
+  "Battery icon": "Pil simgesi",
+  "Battery in menus": "Menülerde pil",
+  "Detailed": "Ayrıntılı"
 }

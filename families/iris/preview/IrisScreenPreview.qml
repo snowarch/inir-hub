@@ -213,7 +213,7 @@ ClippingRectangle {
     readonly property var zoneLists: {
         if (!root.island.fullWidth && root.layout !== "capsule" || !["full", "capsule", "menubar", "pods"].includes(root.layout)) return [[], []]
         const zones = IrisOptions.barZonesFor(root.screenName)
-        return [zones[0], zones[2]]
+        return [zones[0].concat(zones[1]), zones[3].concat(zones[4])]
     }
     readonly property bool dockNotch: Boolean(root.dockOptions?.notch ?? false)
     readonly property var apps: (TaskbarApps.apps ?? []).filter(app => app && !app.separator && String(app.appId ?? "").length > 0 && app.appId !== "SEPARATOR")

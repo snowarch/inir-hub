@@ -142,6 +142,8 @@ var pages = [
         id: "bar", summary: "Where the bar sits and what it holds", title: "Bar", glyph: "bar",
         sections: [
             { title: "Bar", module: "modules.panel", rows: [
+                toggle("panel.transparent", "Transparent shell"),
+                level("panel.vignette", "Screen vignette", 0, 85, 5, "%"),
                 choice("panel.position", "Edge", [["left", "Left"], ["right", "Right"], ["top", "Top"], ["bottom", "Bottom"]]),
                 choice("panel.style", "Style", [["float", "Floating"], ["islands", "Islands"], ["edge", "Attached"]]),
                 level("panel.thickness", "Thickness", 40, 72, 1, "px"),
@@ -160,11 +162,24 @@ var pages = [
                   keywords: Parts.list.map(function (part) { return part.label }) }
             ] },
             { title: "Behaviour", module: "modules.panel", rows: [
+                choice("panel.clickAction", "Bar click", [["none", "Default"], ["focus", "Focus"], ["today", "Today"], ["split", "Both sides"]]),
+                toggle("panel.unread", "Unread indicator"),
                 when(choice("panel.workspaceStyle", "Workspaces as", [["dots", "Dots"], ["numbers", "Numbers"]]), "nihil.panel.parts.workspaces!=off"),
                 when(level("panel.windowsMax", "Windows shown", 1, 16, 1, "", "Fewer when the bar has no room"), "nihil.panel.parts.windows!=off"),
                 when(level("panel.trayMax", "Tray icons shown", 1, 16, 1, "", "The rest wait behind one key"), "nihil.panel.parts.tray!=off"),
                 when(toggle("panel.date", "Date beside the time", "On a horizontal bar"), "nihil.panel.parts.clock!=off")
-            ] }
+            ] },
+            { title: "Module icons", module: "modules.panel", rows: [
+                ["panel.icons.logo", "logo"], ["panel.icons.media", "media"],
+                ["panel.icons.focus", "focus"], ["panel.icons.clipboard", "clipboard"],
+                ["panel.icons.wallpapers", "wallpapers"], ["panel.icons.weather", "weather"],
+                ["panel.icons.notifications", "notifications"], ["panel.icons.status", "status"],
+                ["panel.icons.clock", "clock"], ["panel.icons.power", "power"]
+            ].map(function (entry) {
+                return choice(entry[0], Parts.find(entry[1]).label, [["", "Default"], ["distro", "Distribution logo"],
+                    ["apps", "Apps"], ["star", "Star"], ["heart", "Heart"], ["moon", "Moon"], ["sun", "Sun"],
+                    ["calendar", "Calendar"], ["bell", "Notifications"], ["tune", "Control"], ["power", "Power"]])
+            }) }
         ]
     },
     {
@@ -603,6 +618,7 @@ var pages = [
                 system("weather.enable", "Weather", "switch", true),
                 system("weather.city", "Place", "text", "", { when: "weather.enable", placeholder: "Buenos Aires" }),
                 system("weather.enableGPS", "Use GPS when there is one", "switch", false, { when: "weather.enable" }),
+                system("weather.hideLocation", "Hide location", "switch", false, { when: "weather.enable" }),
                 system("weather.useUSCS", "Fahrenheit", "switch", false, { when: "weather.enable" }),
                 system("weather.fetchInterval", "Check every", "level", 10, { from: 5, to: 60, step: 5, unit: "min", when: "weather.enable" })
             ] },

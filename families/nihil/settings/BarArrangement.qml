@@ -12,7 +12,7 @@ Item {
 
     required property var host
 
-    readonly property var zones: ["start", "center", "end", "off"]
+    readonly property var zones: ["start", "centerLeft", "center", "centerRight", "end", "off"]
     readonly property var order: Parts.arranged(root.host.read("panel.order"))
     readonly property var places: {
         const found = {}
@@ -24,7 +24,9 @@ Item {
         media: Config.options?.nihil?.modules?.media ?? true,
         focus: Config.options?.nihil?.modules?.focus ?? true,
         clipboard: (Config.options?.enabledPanels ?? []).includes("nClipboard"),
-        wallpapers: (Config.options?.enabledPanels ?? []).includes("nWallpapers")
+        wallpapers: (Config.options?.enabledPanels ?? []).includes("nWallpapers"),
+        weather: Weather.enabled,
+        notifications: (Config.options?.enabledPanels ?? []).includes("nToday")
     })
 
     property string held: ""
@@ -54,6 +56,8 @@ Item {
 
     function zoneName(zone: string): string {
         if (zone === "off") return Translation.tr("Hidden")
+        if (zone === "centerLeft") return NihilStyle.barVertical ? Translation.tr("Upper centre") : Translation.tr("Centre left")
+        if (zone === "centerRight") return NihilStyle.barVertical ? Translation.tr("Lower centre") : Translation.tr("Centre right")
         if (zone === "center") return Translation.tr("Centre")
         if (NihilStyle.barVertical) return zone === "start" ? Translation.tr("Top") : Translation.tr("Bottom")
         return zone === "start" ? Translation.tr("Left") : Translation.tr("Right")
@@ -259,7 +263,7 @@ Item {
     }
 
     Repeater {
-        model: ["center", "end"]
+        model: root.zones.slice(1, -1)
         delegate: Rectangle {
             required property string modelData
             x: root.pad
@@ -326,6 +330,7 @@ Item {
             id: chip
             required property var modelData
             readonly property string part: chip.modelData.id
+            readonly property string chosen: String(Config.options?.nihil?.panel?.icons?.[chip.part] ?? "")
             readonly property bool lifted: root.held === chip.part
             readonly property bool dragged: chip.lifted && !root.heldByKeys
             readonly property bool hidden: root.places[chip.part] === "off"
@@ -364,15 +369,20 @@ Item {
                         width: NihilStyle.s(16)
                         height: width
                         NLogo {
-                            visible: chip.part === "logo"
+                            visible: chip.part === "logo" && !chip.chosen
                             anchors.centerIn: parent
                             size: NihilStyle.s(17)
                             ink: chip.lifted ? NihilStyle.accentText : "transparent"
                         }
-                        NIcon {
-                            visible: chip.part !== "logo"
+                        Loader {
                             anchors.centerIn: parent
-                            text: chip.modelData.glyph
+                            active: chip.chosen === "distro"
+                            sourceComponent: DistributionMark { size: NihilStyle.s(16); ink: chip.ink }
+                        }
+                        NIcon {
+                            visible: chip.chosen !== "distro" && (chip.chosen.length > 0 || chip.part !== "logo")
+                            anchors.centerIn: parent
+                            text: chip.chosen || chip.modelData.glyph
                             size: NihilStyle.s(16)
                             color: chip.ink
                         }

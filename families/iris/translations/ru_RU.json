@@ -2576,5 +2576,8 @@
   "Edit Mode look": "Вид режима правки",
   "Session screen look": "Вид экрана сеанса",
   "Lock screen look": "Вид экрана блокировки",
-  "Settings window look": "Вид окна настроек"
+  "Settings window look": "Вид окна настроек",
+  "Battery icon": "Значок батареи",
+  "Battery in menus": "Батарея в меню",
+  "Detailed": "Подробный"
 }

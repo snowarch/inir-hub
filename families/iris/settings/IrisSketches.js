@@ -74,13 +74,13 @@ function zone(ids, from, towards) {
 }
 
 function barArrangement(zones) {
-    const centre = zones[1] ?? []
+    const centre = zones[2] ?? []
     const span = centre.reduce((sum, id) => sum + widthOf(id), 0) + 0.014 * Math.max(0, centre.length - 1)
     return [
         { x: 0, y: 0, w: 1, h: 1, a: 0.07, r: 0.03 },
         { x: 0.1, y: 0.62, w: 0.8, h: 0.38, a: 0.1, r: 0.02 },
         { x: 0, y: 0, w: 1, h: 0.34, a: 0.2 }
-    ].concat(zone(zones[0] ?? [], 0.025, 1), zone(centre, 0.5 - span / 2, 1), zone(zones[2] ?? [], 0.975, -1))
+    ].concat(zone(zones[0] ?? [], 0.025, 1), zone(zones[1] ?? [], 0.23, 1), zone(centre, 0.5 - span / 2, 1), zone(zones[3] ?? [], 0.77, -1), zone(zones[4] ?? [], 0.975, -1))
 }
 
 // Where a thing lands on the screen, drawn on it: the Dock or the Island on an edge, a notice in a corner, how a picture

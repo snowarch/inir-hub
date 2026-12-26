@@ -23,6 +23,7 @@ IslandFace {
     readonly property var headset: (Bluetooth.devices?.values ?? []).find(device => device?.connected && device?.batteryAvailable) ?? null
     readonly property bool sky: Weather.enabled && Weather.hasData
     readonly property var options: Config.options?.iris?.bar?.faces?.status ?? ({})
+    readonly property string batteryMode: root.carry === "battery" ? (Config.options?.iris?.bar?.batteryStyle ?? "detail") : "detail"
     readonly property string wanted: String(root.options.carry ?? "auto")
     // What the capsule carries: "battery", "headset", "sky" or "day".
     readonly property string carry: root.wanted === "battery" && Battery.available ? "battery"
@@ -90,7 +91,21 @@ IslandFace {
                 iconSize: Math.round(15 * root.d)
                 color: IrisStyle.textSecondary
             }
+            IrisBatteryMark {
+                visible: root.batteryMode === "icon"
+                level: root.level
+                tint: root.pill
+            }
+            IrisText {
+                visible: root.batteryMode === "percent"
+                text: root.pillText + "%"
+                color: root.pill
+                font.pixelSize: Math.round(13 * root.d)
+                font.weight: IrisStyle.weight(Font.DemiBold)
+                font.features: ({ "tnum": 1 })
+            }
             Row {
+                visible: root.batteryMode === "detail"
                 spacing: Math.max(1, Math.round(1 * root.d))
                 Rectangle {
                     width: Math.max(Math.round(30 * root.d), pillLabel.implicitWidth + Math.round(12 * root.d))

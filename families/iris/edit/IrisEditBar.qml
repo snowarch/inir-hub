@@ -147,7 +147,7 @@ Item {
     Shortcut { sequences: ["Ctrl+Shift+Z", "Ctrl+Y"]; enabled: root.present; onActivated: IrisEditHistory.redo() }
     readonly property bool islandInspector: root.selectedId === "island" || root.selectedId === "bar:island"
     readonly property string barSelection: root.selectedId.startsWith("bar:") ? root.selectedId.slice(4) : ""
-    readonly property var barLists: root.barSelection.length ? IrisOptions.barZonesFor(root.screenData?.name ?? "") : [[], [], []]
+    readonly property var barLists: root.barSelection.length ? IrisOptions.barZonesFor(root.screenData?.name ?? "") : [[], [], [], [], []]
     readonly property int barZone: root.barLists.findIndex(list => list.includes(root.barSelection))
     readonly property int barIndex: root.barZone < 0 ? -1 : root.barLists[root.barZone].indexOf(root.barSelection)
     onBarZoneChanged: validateBarSelection.restart()
@@ -506,7 +506,7 @@ Item {
                         rowSpacing: Math.round(4 * root.d)
                         IrisSegmented {
                             Layout.fillWidth: true
-                            options: (root.vertical ? ["Top", "Middle", "Bottom"] : ["Left", "Centre", "Right"]).map((label, value) => ({ label: label, value: value }))
+                            options: (root.vertical ? ["Top", "Upper centre", "Middle", "Lower centre", "Bottom"] : ["Left", "Centre left", "Centre", "Centre right", "Right"]).map((label, value) => ({ label: label, value: value }))
                             current: root.barZone
                             accessibleName: Translation.tr("Zones")
                             onPicked: value => { if (Number(value) !== root.barZone) root.moveBarPiece(Number(value), "") }

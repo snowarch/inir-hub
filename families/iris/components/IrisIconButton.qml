@@ -15,7 +15,13 @@ IrisButton {
     implicitHeight: implicitWidth
     quiet: true
 
+    Loader {
+        anchors.centerIn: parent
+        active: root.materialIcon === "distro"
+        sourceComponent: DistributionMark { size: root.iconSize; ink: root.foreground }
+    }
     MaterialSymbol {
+        visible: root.materialIcon !== "distro"
         anchors.centerIn: parent
         text: root.materialIcon
         iconSize: root.iconSize

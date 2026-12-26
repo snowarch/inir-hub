@@ -13,6 +13,14 @@ position, frame, material and motion.
 uses six columns on a wide Island; a custom arrangement or a narrower screen reflows into two columns or one scrolling
 stack. Music controls share the existing player, and the calendar shares the sidebar's dates and event markers.
 Use arrow keys to move by day or week, Page Up/Down to change month, and Home to return to today.
+Rest the pointer on an event to read its full title, date, time, location and notes.
+
+With the Island pinned open, **Alt+1** through **Alt+9** select pages in navigation order. The **Shelf** holds copied items.
+**Bar click** lets the resting Island or empty bar space open Focus or Today. **Both sides** uses the first half for Focus and the second for Today. The unread dot can show when a side panel holds notifications and the bar has no notification piece.
+
+Shelf, Pods and Menu bar offer five zones, including **Centre left** and **Centre right**. Use **Flexible space** to spread pieces apart. **Module icons** can use the distribution logo. **Battery icon** offers a detailed gauge, the icon alone or a percentage. **Battery in menus** adds the charge to Control Center, the side panels or both.
+
+**Transparent shell** clears the resting Island, bar, Dock and frame. Open panels keep their reading surface. **Screen vignette** independently darkens the four screen edges. Set it to zero to turn it off.
 
 <!-- preview shot=iris-edge -->
 
@@ -23,7 +31,7 @@ Use arrow keys to move by day or week, Page Up/Down to change month, and Home to
   - **Corner left** and **Corner right** dock it in one corner, melted into both walls.
   - **Shelf** spans the whole edge, the Island rising from it.
   - **Capsule** carries what the Shelf carries in one body, no longer than it needs. A page opened from it spreads the sides apart and they close again with it.
-  - **Pods** sets three bodies on one line that melt where they meet.
+  - **Pods** sets the occupied zones on one line that melt where they meet.
   - **Menu bar** makes a thin strip with the Island hanging from it as a notch. Its strip is Transparent or Band (Menu bar strip).
   - The Island design you wear shows in every layout, Halo included. While a song plays, its cover and its moving bars sit at the design's sides, as on Apple's Dynamic Island, and the design stays in the middle; paused, the cover dims and stays.
 - Island shape (Settings › Island › Shape › Island shape): Auto, Round, Squircle or Square.

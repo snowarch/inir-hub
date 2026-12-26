@@ -709,7 +709,7 @@ Loader {
             function eventsOn(date): var {
                 Events.list; CalendarSync.events
                 return Events.getAllEventsForDate(date)
-                    .concat(CalendarSync.getEventsForDate(date))
+                    .concat(CalendarSync.enabled ? CalendarSync.getEventsForDate(date) : [])
                     .sort((a, b) => new Date(a.dateTime ?? a.startDate) - new Date(b.dateTime ?? b.startDate))
             }
             function timeOf(entry): string {
@@ -785,7 +785,9 @@ Loader {
                 IrisText {
                     Layout.fillWidth: true
                     text: calendar.todayEntries.length === 0 ? Translation.tr("Nothing scheduled today")
-                        : calendar.timeOf(calendar.todayEntries[0]) + "  ·  " + (calendar.todayEntries[0].title ?? "")
+                        : calendar.timeOf(calendar.todayEntries[0]) + "  ·  " + (calendar.todayEntries[0].title || calendar.todayEntries[0].summary || "")
+                    textFormat: Text.PlainText
+                    CalendarEventTip { entry: calendar.todayEntries[0] ?? null }
                     color: calendar.todayEntries.length === 0 ? IrisStyle.muted : IrisStyle.subtext
                     font.pixelSize: IrisStyle.typeMeta
                     elide: Text.ElideRight
@@ -849,7 +851,9 @@ Loader {
                     MaterialSymbol { text: "schedule"; fill: 1; iconSize: Math.round(18 * root.d); color: IrisStyle.onTintFor(IrisStyle.accent) }
                     IrisText {
                         Layout.fillWidth: true
-                        text: nextBand.next?.title ?? ""
+                        text: nextBand.next?.title || nextBand.next?.summary || ""
+                        textFormat: Text.PlainText
+                        CalendarEventTip { entry: nextBand.next ?? null }
                         color: IrisStyle.onTintFor(IrisStyle.accent)
                         font.pixelSize: IrisStyle.typeBody
                         font.weight: IrisStyle.weight(Font.DemiBold)
@@ -895,7 +899,9 @@ Loader {
                         }
                         IrisText {
                             Layout.fillWidth: true
-                            text: entryRow.modelData.title ?? ""
+                            text: entryRow.modelData.title || entryRow.modelData.summary || ""
+                            textFormat: Text.PlainText
+                            CalendarEventTip { entry: entryRow.modelData ?? null }
                             elide: Text.ElideRight
                             font.pixelSize: IrisStyle.typeBody
                             font.weight: IrisStyle.weight(Font.Medium)

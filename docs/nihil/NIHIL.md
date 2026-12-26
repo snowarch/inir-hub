@@ -12,14 +12,16 @@ in the catalogue, with their supported families named. `inir hub open ITEM_ID` o
 
 ## On your screen
 
-- **Bar**: on the left by default, or the right, top or bottom; floating or on the edge. It has start, centre and end
-  zones: the workspaces as dots or numbers, the windows, what plays, the tray, the status, the clock and power. Each
-  key names itself on hover. **NiHiL Settings** drags each part into a zone, or hides it, by pointer or keys.
+- Drag parts into five **Bar** zones or hide them. Use the two **Flexible space** pieces to separate groups. **Module icons** can use the distribution logo.
+- **Transparent shell** clears the bar and dock. **Screen vignette** darkens the edges independently and turns off at zero.
+- **Bar click** opens the Focus or Today sidebar from empty bar space. **Both sides** uses the first half for Focus and the second for Today. The unread dot stays on the clock or dashboard key when the notifications key is hidden.
 - **Dashboard**: one frame beside the bar with a sidebar of pages: Apps, Control, Today, Media, Focus, Clipboard and
-  Wallpapers. **Alt** and a number, or **Ctrl+Tab**, move between them, and the frame keeps one size for every page.
+  Wallpapers, plus Weather when enabled. **Alt** and a number, or **Ctrl+Tab**, move between them, and the frame keeps one size for every page.
   Settings can open each page as its own glass panel at the bar instead.
 - **Control**: the sound, microphone and brightness dials, the radios and the cover of what plays.
-- **Today**: the month, your events and every notification.
+  Control also offers game mode, an on-screen keyboard and a colour picker.
+- **Today** lets you select a date, add, edit or remove local events with notes, and read notifications. Synced events appear on every day they span. Rest the pointer on a title for the full name, time, place and notes. Use the arrows to move by day or week, Page Up/Down to change month and Home to return to today.
+- **Weather** shows the current conditions, the next hours and the daily forecast. It uses the system weather and location privacy settings.
 - **Media**: the cover, the timeline, the controls and every player.
 - **Focus**: tasks, a Pomodoro or a countdown, and a note.
 - **Overview**: the compositor's own on Niri and Umbriel, with NiHiL's search over it: typing searches.

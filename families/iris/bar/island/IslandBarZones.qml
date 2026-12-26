@@ -28,7 +28,9 @@ Item {
     property real laneTop: 0
     property real lane: zones.height
     property var start: []
+    property var centerLeft: []
     property var center: []
+    property var centerRight: []
     property var end: []
     property var absorbed: []
     property string screenName: ""
@@ -46,9 +48,12 @@ Item {
     property real reach: zones.length
     // How long the capsule is with the heart at `heart`: what each side carries, and a step between them.
     function hugAlong(heart: real): real {
-        const sides = [startGroup, endGroup].map(group => Math.max(zones.alongOf(group), zones.arranging ? zones.faceBox : 0))
-        const middle = zones.alongOf(centerGroup) - zones.heartLength - zones.parting + heart
-        return middle + sides.reduce((sum, side) => sum + (side > 1 ? zones.endInset + side + 2 * zones.gap : zones.bareInset), 0)
+        // The unstretched lengths: the runs below are cut from the length this gives.
+        const middle = centerGroup.natural - zones.heartLength - zones.parting + heart
+        return middle + [[startGroup, midStartGroup], [endGroup, midEndGroup]].reduce((sum, [edge, inner]) => {
+            const side = [Math.max(edge.natural, zones.arranging ? zones.faceBox : 0), inner.natural].filter(size => size > 1)
+            return sum + (side.length ? zones.endInset + side.reduce((all, size) => all + size + 2 * zones.gap, 0) : zones.bareInset)
+        }, 0)
     }
     // A menu bar names its app and numbers its workspaces the same way, without plates: its strip is too thin to hold them.
     property bool menuBar: false
@@ -109,7 +114,7 @@ Item {
     }
     readonly property var liveEntries: {
         const seen = []
-        const out = [zones.start, zones.center, zones.end].map(list => Array.from(list ?? []).filter(kind => {
+        const out = [zones.start, zones.centerLeft, zones.center, zones.centerRight, zones.end].map(list => Array.from(list ?? []).filter(kind => {
             const id = String(kind)
             if (id === "|") return true
             // The Island's own face already tells the time.
@@ -118,7 +123,7 @@ Item {
             seen.push(id)
             return true
         }).filter((kind, i, list) => kind !== "|" || (i > 0 && i < list.length - 1 && list[i - 1] !== "|")))
-        if (!seen.includes("island")) out[1].unshift("island")
+        if (!seen.includes("island")) out[2].unshift("island")
         return out
     }
     property var heldEntries: null
@@ -197,15 +202,11 @@ Item {
         const reach = Math.round(zones.pieceSize * 0.65)
         if (along < -reach || along > zones.length + reach || across < -reach || across > span + reach)
             return { zone: -1, before: "", mark: 0 }
-        const ends = [startGroup, centerGroup, endGroup].map(group => zones.vertical ? [group.y, group.y + group.height] : [group.x, group.x + group.width])
-        const splitA = Math.min(zones.length / 2, (ends[0][1] + ends[1][0]) / 2)
-        const splitB = Math.max(zones.length / 2, (ends[1][1] + ends[2][0]) / 2)
-        const zone = along < splitA ? 0 : along > splitB ? 2 : 1
+        const ends = zones.groups.map(group => zones.vertical ? [group.y, group.y + group.height] : [group.x, group.x + group.width])
+        let zone = 0
+        while (zone < ends.length - 1 && along > (ends[zone][1] + ends[zone + 1][0]) / 2) zone++
         let before = ""
-        let mark = ends[zone][0] === ends[zone][1]
-            ? zone === 0 ? zones.endInset + zones.faceBox / 2
-                : zone === 2 ? zones.length - zones.endInset - zones.faceBox / 2 : zones.length / 2
-            : zone === 0 ? ends[0][0] : zone === 2 ? ends[2][1] : (ends[1][0] + ends[1][1]) / 2
+        let mark = (ends[zone][0] + ends[zone][1]) / 2
         for (const id of zones.entries[zone]) {
             const item = id === "|" || id === kind ? null : zones.itemFor(id)
             if (!item) continue
@@ -299,14 +300,36 @@ Item {
     }
 
     function alongOf(group: Item): real { return zones.vertical ? group.height : group.width }
-    readonly property real startEnd: zones.endInset + zones.alongOf(startGroup)
-    readonly property real endStart: zones.length - zones.endInset - zones.alongOf(endGroup)
+    readonly property var groups: [startGroup, midStartGroup, centerGroup, midEndGroup, endGroup]
+    function insetOf(edge: Item, inner: Item): real { return edge.natural > 1 || inner.natural > 1 || edge.springs + inner.springs > 0 ? zones.endInset : zones.bareInset }
+    readonly property real leadInset: zones.insetOf(startGroup, midStartGroup)
+    readonly property var runs: BarGeometry.arrange(zones.length - zones.leadInset - zones.insetOf(endGroup, midEndGroup),
+        zones.groups.map(group => group.natural), zones.groups.map(group => group.springs), 2 * zones.gap)
+    readonly property rect midStartArea: Qt.rect(midStartGroup.x, midStartGroup.y, midStartGroup.width, midStartGroup.height)
+    readonly property rect midEndArea: Qt.rect(midEndGroup.x, midEndGroup.y, midEndGroup.width, midEndGroup.height)
     readonly property rect startArea: Qt.rect(startGroup.x, startGroup.y, startGroup.width, startGroup.height)
     readonly property rect endArea: Qt.rect(endGroup.x, endGroup.y, endGroup.width, endGroup.height)
 
     component Group: Grid {
         id: group
-        property var kinds: []
+        required property int slotIndex
+        readonly property var kinds: zones.entries[slotIndex]
+        readonly property int springs: group.kinds.filter(id => IrisPieces.barKind(id) === "spacer").length
+        // Measure the unexpanded faces. Measuring the Grid after stretching would feed back into the springs.
+        readonly property real natural: {
+            let length = 0
+            for (let i = 0; i < faces.count; i++) {
+                const entry = faces.itemAt(i)
+                const size = entry?.compactEdit ? entry.compactSize : (entry?.naturalAlong ?? 0)
+                if (size > 0) length += size + (length ? zones.gap : 0)
+            }
+            return length
+        }
+        readonly property var placement: zones.runs[group.slotIndex]
+        readonly property real origin: zones.leadInset + group.placement.pos
+        width: zones.vertical ? implicitWidth : group.placement.size
+        height: zones.vertical ? group.placement.size : implicitHeight
+        clip: group.placement.size < Math.floor(group.natural)
         property bool light: false
         readonly property var backdrop: {
             void (zones.x + zones.y + group.x + group.y + group.width + (zones.parent?.x ?? 0) + (zones.parent?.y ?? 0))
@@ -320,15 +343,17 @@ Item {
         spacing: zones.gap
         verticalItemAlignment: Grid.AlignVCenter
         horizontalItemAlignment: Grid.AlignHCenter
-        x: zones.vertical ? Math.round((zones.width - width) / 2) : 0
-        y: zones.vertical ? 0 : Math.round(zones.laneTop + (zones.lane - height) / 2 + zones.liftY)
+        x: zones.vertical ? Math.round((zones.width - width) / 2) : group.origin
+        y: zones.vertical ? group.origin : Math.round(zones.laneTop + (zones.lane - height) / 2 + zones.liftY)
         Repeater {
+            id: faces
             model: ScriptModel { values: group.kinds }
             delegate: Loader {
                 id: entry
                 required property string modelData
                 readonly property string kind: IrisPieces.barKind(entry.modelData)
-                readonly property bool seated: entry.kind !== "divider" && entry.modelData !== "|" && entry.modelData !== "island"
+                readonly property real stretch: entry.kind === "spacer" ? Math.floor(group.placement.extra / Math.max(1, group.springs)) : 0
+                readonly property bool seated: entry.kind !== "spacer" && entry.kind !== "divider" && entry.modelData !== "|" && entry.modelData !== "island"
                 readonly property real naturalAlong: zones.vertical ? (item?.implicitHeight ?? 0) : (item?.implicitWidth ?? 0)
                 readonly property bool missing: zones.arranging && entry.modelData !== "island" && entry.modelData !== "|"
                     && (!zones.usable(entry.kind) || entry.naturalAlong < 1)
@@ -336,11 +361,21 @@ Item {
                     && (entry.missing || zones.crowded && entry.naturalAlong > zones.compactAlong)
                 readonly property real compactSize: Math.max(1, Math.min(zones.faceBox, zones.crowded ? zones.compactAlong : zones.faceBox))
                 width: zones.vertical ? entry.compactEdit ? zones.pieceSize : (item?.implicitWidth ?? 0)
-                    : entry.compactEdit ? entry.compactSize : (item?.implicitWidth ?? 0)
-                height: zones.vertical ? entry.compactEdit ? entry.compactSize : (item?.implicitHeight ?? 0)
+                    : entry.compactEdit ? entry.compactSize : entry.stretch + (item?.implicitWidth ?? 0)
+                height: zones.vertical ? entry.compactEdit ? entry.compactSize : entry.stretch + (item?.implicitHeight ?? 0)
                     : entry.compactEdit ? zones.pieceSize : (item?.implicitHeight ?? 0)
                 visible: entry.compactEdit || ((item?.implicitWidth ?? 0) > 0.5 && (item?.implicitHeight ?? 0) > 0.5)
-                opacity: zones.lifted === entry.modelData ? 0.32 : 1
+                // The expanding page crosses interior zones. Keep their seats in the layout,
+                // but leave their marks and hit targets out of the page's navigation strip.
+                readonly property bool covered: {
+                    if (!zones.island.grownPage || zones.arranging) return false
+                    const page = zones.island.extensionArea
+                    if (page.width < 1) return false
+                    const left = group.x + entry.x + zones.x + zones.island.chassisItem.x
+                    return left + entry.width > page.x && left < page.x + page.width
+                }
+                enabled: !entry.covered
+                opacity: entry.covered ? 0 : zones.lifted === entry.modelData ? 0.32 : 1
                 Binding { target: entry.item; property: "opacity"; when: entry.item !== null && entry.compactEdit; value: 0 }
                 Binding { target: entry.item; property: "enabled"; when: entry.item !== null && zones.arranging; value: false }
                 MaterialSymbol {
@@ -352,7 +387,7 @@ Item {
                 }
                 Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                 Seat { entry: entry }
-                sourceComponent: entry.modelData === "|" || entry.kind === "divider" ? breathEntry
+                sourceComponent: entry.modelData === "|" || entry.kind === "divider" || entry.kind === "spacer" ? breathEntry
                     : entry.modelData === "island" ? heartSlot
                     : entry.modelData === "workspaces" ? workspacesEntry
                     : entry.modelData === "window" ? windowEntry
@@ -405,7 +440,7 @@ Item {
         readonly property bool empty: plate.groupAlong <= 1
         readonly property real extent: plate.empty ? Math.round(94 * zones.d) : Math.max(0, plate.groupAlong - 2 * plate.lead)
         readonly property real origin: plate.empty
-            ? plate.zoneIndex === 0 ? zones.endInset : plate.zoneIndex === 2 ? zones.length - zones.endInset - plate.extent : (zones.length - plate.extent) / 2
+            ? Math.max(zones.endInset, Math.min(zones.length - zones.endInset - plate.extent, plate.group.origin - plate.extent / 2))
             : (zones.vertical ? plate.group.y : plate.group.x) + plate.lead
         opacity: plate.aimed || (plate.normalPlate && zones.plates && !plate.empty) ? 1 : 0
         visible: plate.opacity > 0
@@ -426,7 +461,7 @@ Item {
             anchors.centerIn: parent
             visible: plate.empty && plate.aimed
             rotation: zones.vertical ? 90 : 0
-            text: Translation.tr((zones.vertical ? ["Top", "Middle", "Bottom"] : ["Left", "Centre", "Right"])[plate.zoneIndex])
+            text: Translation.tr((zones.vertical ? ["Top", "Upper centre", "Middle", "Lower centre", "Bottom"] : ["Left", "Centre left", "Centre", "Centre right", "Right"])[plate.zoneIndex])
             font.pixelSize: IrisStyle.typeMeta
             color: plate.receiving ? IrisStyle.accent : IrisStyle.subtext
         }
@@ -535,7 +570,7 @@ Item {
     Loader {
         id: spectrum
         readonly property string mode: String(Config.options?.iris?.bar?.spectrum ?? "off")
-        active: zones.shelf && zones.visible && zones.island.playing && ["bars", "wave", "organic"].includes(mode)
+        active: zones.shelf && !zones.clear && zones.visible && zones.island.playing && ["bars", "wave", "organic"].includes(mode)
             && !GameMode.visualizersSuppressed && IrisStyle.motionEnabled
         anchors.centerIn: parent
         width: zones.vertical ? zones.height : zones.width
@@ -573,31 +608,16 @@ Item {
     }
 
     GroupPlate { group: startGroup; zoneIndex: 0 }
-    GroupPlate { group: centerGroup; zoneIndex: 1; normalPlate: false }
-    GroupPlate { group: endGroup; zoneIndex: 2 }
+    GroupPlate { group: midStartGroup; zoneIndex: 1 }
+    GroupPlate { group: centerGroup; zoneIndex: 2; normalPlate: false }
+    GroupPlate { group: midEndGroup; zoneIndex: 3 }
+    GroupPlate { group: endGroup; zoneIndex: 4 }
 
-    Group {
-        id: startGroup
-        kinds: zones.entries[0]
-        x: zones.vertical ? Math.round((zones.width - width) / 2) : zones.endInset
-        y: zones.vertical ? zones.endInset : Math.round(zones.laneTop + (zones.lane - height) / 2 + zones.liftY)
-    }
-    Group {
-        id: endGroup
-        kinds: zones.entries[2]
-        x: zones.vertical ? Math.round((zones.width - width) / 2) : Math.round(zones.width - zones.endInset - width)
-        y: zones.vertical ? Math.round(zones.height - zones.endInset - height) : Math.round(zones.laneTop + (zones.lane - height) / 2 + zones.liftY)
-    }
-    Group {
-        id: centerGroup
-        kinds: zones.entries[1]
-        readonly property real size: zones.alongOf(centerGroup)
-        readonly property real from: zones.alongOf(startGroup) > 1 ? zones.startEnd + 2 * zones.gap : zones.bareInset
-        readonly property real to: zones.alongOf(endGroup) > 1 ? zones.endStart - 2 * zones.gap : zones.length - zones.bareInset
-        readonly property real along: Math.round(Math.max(centerGroup.from, Math.min(centerGroup.to - size, (zones.length - size) / 2)))
-        x: zones.vertical ? Math.round((zones.width - width) / 2) : centerGroup.along
-        y: zones.vertical ? centerGroup.along : Math.round(zones.laneTop + (zones.lane - height) / 2 + zones.liftY)
-    }
+    Group { id: startGroup; slotIndex: 0 }
+    Group { id: midStartGroup; slotIndex: 1 }
+    Group { id: centerGroup; slotIndex: 2 }
+    Group { id: midEndGroup; slotIndex: 3 }
+    Group { id: endGroup; slotIndex: 4 }
 
     Rectangle {
         id: caret
@@ -733,7 +753,7 @@ Item {
                 anchors.fill: parent
                 foreground: zones.inkOn(panel.light)
                 tooltip: Accessible.name
-                materialIcon: IrisPieces.listGlyph(panel.kind)
+                materialIcon: IrisPieces.chosenGlyph(panel.kind) === "distro" ? "distro" : IrisPieces.listGlyph(panel.kind)
                 colBackgroundHover: "transparent"
                 colRipple: "transparent"
                 pressScaleEnabled: false
@@ -854,7 +874,7 @@ Item {
                 anchors.fill: parent
                 screenName: zones.screenName
                 kind: piece.kind
-                plated: true
+                plated: !zones.island.bareShell
                 lane: !zones.vertical
                 contentInset: Math.round((zones.pieceSize - zones.faceBox) / 2)
                 plateInset: zones.vertical ? 0 : zones.seatInset
@@ -989,7 +1009,7 @@ Item {
                             width: zones.named ? space.extent - Math.round(2 * zones.d) : zones.vertical ? strip.dot : along
                             height: zones.named ? Math.min(Math.round(26 * zones.d), zones.seatAcross) : zones.vertical ? along : strip.dot
                             radius: height / 2
-                            color: zones.named ? (space.modelData.active ? (zones.tonal ? IrisStyle.accent : zones.clear ? IrisStyle.fillActiveOf(strip.ink) : IrisStyle.tintFill(IrisStyle.accent)) : spaceHover.hovered ? IrisStyle.fillHoverOf(strip.ink) : "transparent")
+                            color: zones.named && zones.island.bareShell ? "transparent" : zones.named ? (space.modelData.active ? (zones.tonal ? IrisStyle.accent : zones.clear ? IrisStyle.fillActiveOf(strip.ink) : IrisStyle.tintFill(IrisStyle.accent)) : spaceHover.hovered ? IrisStyle.fillHoverOf(strip.ink) : "transparent")
                                 : space.modelData.active ? IrisStyle.markOn(IrisStyle.accent, strip.backdrop, strip.light, 3)
                                 : space.modelData.urgent ? IrisStyle.markOn(IrisStyle.secondaryAccent, strip.backdrop, strip.light, 3)
                                 : spaceHover.hovered ? strip.ink
@@ -1004,7 +1024,7 @@ Item {
                             font.pixelSize: IrisStyle.typeMeta
                             font.weight: IrisStyle.weight(space.modelData.active ? Font.Bold : Font.DemiBold)
                             font.features: { "tnum": 1 }
-                            color: space.modelData.active ? (zones.tonal ? IrisStyle.inkOnAccent : zones.clear ? strip.ink : IrisStyle.markOn(IrisStyle.accent, strip.backdrop, strip.light, 4.5))
+                            color: space.modelData.active ? (zones.tonal && !zones.island.bareShell ? IrisStyle.inkOnAccent : zones.clear && !zones.island.bareShell ? strip.ink : IrisStyle.markOn(IrisStyle.accent, strip.backdrop, strip.light, 4.5))
                                 : space.modelData.urgent ? IrisStyle.secondaryAccent
                                 : space.modelData.used || spaceHover.hovered ? strip.ink : zones.inkFaintOn(strip.light)
                             Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } }

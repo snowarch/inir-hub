@@ -251,5 +251,8 @@
   "Search line over the workspaces": "Barra de búsqueda sobre los espacios",
   "Tab walks the windows": "Orden de las ventanas con Tab",
   "On the dock's own edge the dock stays and the dash steps aside": "Si comparten borde, el dock conserva su lugar y el dash se desplaza",
-  "A page of the dashboard": "Abrir una página del panel"
+  "A page of the dashboard": "Abrir una página del panel",
+  "Star": "Estrella",
+  "Sun": "Sol",
+  "Weather unavailable": "Clima no disponible"
 }

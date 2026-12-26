@@ -12,6 +12,7 @@ import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.iris.components
+import qs.modules.iris.pieces
 import qs.modules.iris.frame
 import qs.modules.iris.style
 import qs.modules.iris.field as Field
@@ -313,9 +314,9 @@ PanelWindow {
                     IrisText {
                         Layout.fillWidth: true
                         text: root.editing ? Translation.tr("Choose sections and their order")
-                            : root.pinned ? Translation.tr("Kept open")
+                            : (root.pinned ? Translation.tr("Kept open")
                             : root.left ? (SystemInfo.displayName || SystemInfo.username || "")
-                            : Translation.locale.toString(DateTime.clock.date, "MMMM yyyy")
+                            : Translation.locale.toString(DateTime.clock.date, "MMMM yyyy")) + IrisPieces.menuBattery("panels")
                         role: IrisText.Meta
                         elide: Text.ElideRight
                     }
