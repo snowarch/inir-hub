@@ -101,44 +101,6 @@ class AdmissionTest(unittest.TestCase):
             other["files"][0]["filename"] = name
             self.assertFalse(admission.verified(run, [job], moved, current, "widgets/clock", (), compare))
 
-    def test_nihil_reset_requires_exact_staging(self):
-        def doc(item): return {"schema": 1, "items": [item]}
-        old = dict(id="nihil", kind="family", version="4.9.6", sha256="a"*64)
-        new = dict(old, version="1.4.0", versionEpoch=1, minInir="3.2.1", sha256="b"*64)
-        admission.check_staging(doc(old), doc(new), doc(new))
-        with self.assertRaisesRegex(ValueError, "version reset"):
-            admission.check_staging(doc(old), doc(old), doc(new))
-        with self.assertRaisesRegex(ValueError, "version reset"):
-            admission.check_staging(doc(old), doc(new), doc(dict(new, sha256="c"*64)))
-
-    def test_stable_admission(self):
-        def item(**kwargs):
-            return dict(dict(id="clock", kind="widget", version="1.0.0", sha256="a" * 64,
-                             permissions=[], hosts=[], requires=[], authors=["alice"], minInir="3.1.0"), **kwargs)
-
-        def catalogue(*items):
-            return {"schema": 1, "items": list(items)}
-
-        old = item()
-        candidate = item(version="1.0.1", sha256="b" * 64, permissions=["network"], hosts=["example.com"])
-        check = admission.check_staging
-        check(catalogue(old), catalogue(candidate), catalogue(candidate))
-        check(catalogue(), catalogue(candidate), catalogue(candidate))
-        check(catalogue(old), catalogue(), catalogue(item(version="1.0.1", sha256="c" * 64)))
-        check(catalogue(), catalogue(), catalogue(item(kind="theme"), item(id="ii", kind="family")))
-        for staged in [catalogue(), catalogue(dict(candidate, sha256="c" * 64)),
-                       catalogue(dict(candidate, version="1.0.2")), catalogue(dict(candidate, hosts=["other.com"])),
-                       catalogue(dict(candidate, authors=["bob"])), catalogue(dict(candidate, minInir="3.2.0"))]:
-            with self.subTest(staged=staged), self.assertRaisesRegex(ValueError, "exact prerelease"):
-                check(catalogue(old), staged, catalogue(candidate))
-        with self.assertRaisesRegex(ValueError, "new executable"):
-            check(catalogue(), catalogue(), catalogue(old))
-        with self.assertRaisesRegex(ValueError, "requires"):
-            check(catalogue(old), catalogue(), catalogue(item(version="1.0.1", requires=["other"])))
-        web = item(kind="webapp", url="https://example.com")
-        with self.assertRaisesRegex(ValueError, "address"):
-            check(catalogue(web), catalogue(), catalogue(dict(web, url="https://other.com", version="1.0.1")))
-
 
 class OwnershipTest(unittest.TestCase):
     def test_new_item(self):

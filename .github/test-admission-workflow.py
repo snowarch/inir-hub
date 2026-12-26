@@ -129,19 +129,19 @@ class Workflow(unittest.TestCase):
         out, _ = self.run_step("land", REQUIRES='["other"]')
         self.assertNotIn("merged=true", out)
 
-    def test_new_code_needs_prerelease_and_human_acceptance(self):
+    def test_new_code_is_read_and_waits_for_a_maintainer(self):
         self.fixture["old"] = None
-        out, calls = self.run_step("decide")
-        self.assertNotIn("next=", out)
-        self.assertIn("retarget the PR to prerelease", calls)
-        self.fixture["pr"]["base"]["ref"] = "prerelease"
-        self.fixture["jobs"][0]["steps"][0]["name"] = f"Verified PR 42 prerelease {BASE} {HEAD}"
         out, _ = self.run_step("decide")
         self.assertIn("next=review", out)
-        out, calls = self.run_step("land", NEXT="review", BASE="prerelease", STATE="done",
+        out, calls = self.run_step("land", NEXT="review", STATE="done",
                                    RESULT=json.dumps({"verdict": "ready", "summary": "OK", "footprint": "Draws only"}))
         self.assertNotIn("merged=true", out)
-        self.assertIn("explicitly accept this into prerelease", calls)
+        self.assertNotIn('"merge"', calls)
+        self.assertIn("a maintainer tries it and merges it", calls)
+        self.fixture["old"] = {"authors": ["alice"], "permissions": []}
+        self.fixture["new"]["permissions"] = ["network"]
+        out, _ = self.run_step("decide")
+        self.assertIn("next=review", out)
 
     def test_stale_check_rename_and_existing_branch_policy(self):
         self.fixture["jobs"][0]["steps"] = []
