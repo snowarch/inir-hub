@@ -93,7 +93,7 @@ THand {
         }
         TAppIcon {
             anchors.centerIn: parent
-            visible: root.shelf.look === "letters"
+            visible: root.shelf.look === "letters" || icon.wanted && (icon.source.toString().length === 0 || icon.failed)
             style: "letters"
             name: root.title
             letterTone: root.filled ? Tui.inkOnAccent : root.windows.length > 0 || root.over ? hue : Tui.dim

@@ -27,6 +27,18 @@ QtObject {
     readonly property real typeMeta: Tui.fontSize
     readonly property real typeBody: Tui.fontSize
     readonly property real plateRadius: 0
+    readonly property real discRadius: 0
+    // Signs in letters; a widget nobody has seen yet stands by the first one of its name.
+    readonly property Component mark: Component {
+        Item {
+            readonly property var sign: parent
+            readonly property bool big: (sign?.name ?? "").length > 0
+            implicitWidth: big ? letter.width : word.implicitWidth
+            implicitHeight: big ? letter.height : word.implicitHeight
+            TBig { id: letter; visible: parent.big; text: visible ? String(parent.sign?.name ?? "").slice(0, 1) : ""; tone: Tui.dim }
+            TText { id: word; visible: !parent.big; say: ({ check: "x", add: "+", edit: "~", close: "x", "delete": "x" })[parent.sign?.symbol] ?? "·"; color: parent.sign?.ink ?? Tui.fg; font.bold: true }
+        }
+    }
     readonly property var morphCurve: [0.2, 0, 0, 1, 1, 1]
     readonly property int feedbackEasing: Easing.OutCubic
     function duration(ms: int): int { return Tui.ms(ms) }

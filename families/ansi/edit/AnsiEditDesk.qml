@@ -207,7 +207,7 @@ Scope {
                 }
                 pressScaleFor: value => 1
                 durationFor: value => Tui.ms(value)
-                palette: ({ accent: Tui.accent, inkOnAccent: Tui.inkOnAccent, onMedia: Tui.fg, onMediaFill: Tui.line, onMediaTertiary: Tui.soft, veil: Tui.bg, veilStrong: Tui.bg })
+                palette: ({ discRadius: 0, accent: Tui.accent, inkOnAccent: Tui.inkOnAccent, onMedia: Tui.fg, onMediaFill: Tui.line, onMediaTertiary: Tui.soft, veil: Tui.bg, veilStrong: Tui.bg })
             }
 
             // ── What the widgets wear, over the card at true size ───────
