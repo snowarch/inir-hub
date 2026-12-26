@@ -110,6 +110,10 @@ Singleton {
         const clips = root.view === "pane" && root.pane === "clipboard"
         const walls = root.isOpen("wallpapers")
         const launcher = root.view === "launcher"
+        const keys = root.view === "pane" && root.pane === "keys"
+        const version = root.view === "pane" && root.pane === "version"
+        if (ShellUpdates.overlayOpen !== version) ShellUpdates.overlayOpen = version
+        if (GlobalStates.cheatsheetOpen !== keys) GlobalStates.cheatsheetOpen = keys
         if (GlobalStates.clipboardOpen !== clips) GlobalStates.clipboardOpen = clips
         if (GlobalStates.wallpaperSelectorOpen !== walls) GlobalStates.wallpaperSelectorOpen = walls
         if (GlobalStates.overviewOpen !== launcher) GlobalStates.overviewOpen = launcher
@@ -123,10 +127,12 @@ Singleton {
         if (flag && !root.isOpen(name)) root.open(name)
         else if (!flag && root.isOpen(name)) root.close()
     }
+    Connections { target: ShellUpdates; enabled: root.worn; function onOverlayOpenChanged(): void { root.follow(ShellUpdates.overlayOpen, "version") } }
     Connections {
         target: GlobalStates
         enabled: root.worn
         function onClipboardOpenChanged(): void { root.follow(GlobalStates.clipboardOpen, "clipboard") }
+        function onCheatsheetOpenChanged(): void { if (root.panelOn("iiCheatsheet") || !GlobalStates.cheatsheetOpen) root.follow(GlobalStates.cheatsheetOpen, "keys") }
         function onWallpaperSelectorSourceChanged(): void { root.takeAsked() }
         function onWallpaperSelectorOpenChanged(): void { root.follow(GlobalStates.wallpaperSelectorOpen, "wallpapers") }
         function onWallpaperLauncherOpenChanged(): void { if (GlobalStates.wallpaperLauncherOpen) { GlobalStates.wallpaperLauncherOpen = false; root.open("wallpapers") } }

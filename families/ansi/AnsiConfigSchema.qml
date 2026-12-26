@@ -90,7 +90,7 @@ JsonObject {
             property bool enable: true
             property list<string> start: ["logo", "workspaces", "title"]
             property list<string> center: ["clock"]
-            property list<string> end: ["media", "tray", "network", "volume", "battery", "notices", "power"]
+            property list<string> end: ["media", "tray", "network", "volume", "battery", "release", "notices", "power"]
         }
         property JsonObject bottom: JsonObject {
             property bool enable: false

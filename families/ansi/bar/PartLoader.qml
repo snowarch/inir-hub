@@ -38,7 +38,7 @@ Loader {
     sourceComponent: ({ logo: logo, workspaces: workspaces, title: title, windows: windows, clock: clock, media: media, spectrum: spectrum, cpu: cpu, memory: memory,
         temperature: temperature, disk: disk, network: network, bluetooth: bluetooth, volume: volume, brightness: brightness, battery: battery, weather: weather,
         notices: notices, todo: todo, timer: timer, keyboard: keyboard, updates: updates, uptime: uptime, tray: tray, controls: controls, power: power,
-        speed: speed, gpu: gpu, lyrics: lyrics, privacy: privacy, record: record, awake: awake, scheme: scheme, caps: caps, vpn: vpn, launcher: launcher })[root.modelData]
+        speed: speed, gpu: gpu, lyrics: lyrics, privacy: privacy, record: record, awake: awake, scheme: scheme, caps: caps, vpn: vpn, launcher: launcher, release: release })[root.modelData]
         ?? (root.modelData.startsWith("cmd:") ? command : null)
 
     component Part: BarPart {
@@ -258,8 +258,9 @@ Loader {
         press: button => button === Qt.RightButton ? NiriService.switchLayoutPrevious() : NiriService.switchLayout()
         onTurned: by => by > 0 ? NiriService.switchLayoutPrevious() : NiriService.switchLayout()
     } }
-    Component { id: updates; Part { wanted: Updates.available && Updates.count > 0; name: "upd"; value: String(Updates.count); tone: Updates.updateStronglyAdvised ? Tui.red : Updates.updateAdvised ? Tui.yellow : Tui.fg
-        press: button => Quickshell.execDetached(["bash", "-c", Config.options?.apps?.update ?? ""]) } }
+    Component { id: updates; Part { wanted: Updates.available && Updates.count > 0; name: "upd"; value: String(Updates.count); tone: Updates.updateStronglyAdvised ? Tui.red : Updates.updateAdvised ? Tui.yellow : Tui.fg } }
+    Component { id: release; Part { wanted: ShellUpdates.showUpdate || ShellUpdates.isUpdating; name: "inir"; tone: Tui.accent
+        value: ShellUpdates.isUpdating ? "…" : "↑" + (ShellUpdates.remoteVersion !== ShellUpdates.localVersion ? ShellUpdates.remoteVersion : ShellUpdates.commitsBehind) } }
     Component { id: uptime; Part { name: "up"; value: String(DateTime.uptimeDisplay).replace(/ /g, "").replace(/,/g, " "); tone: Tui.soft } }
     Component { id: gpu; Meter { name: "gpu"; wanted: ResourceUsage.gpuUsage > 0 || ResourceUsage.gpuPower >= 0; reading: ResourceUsage.gpuUsage } }
     Component { id: speed; Part {

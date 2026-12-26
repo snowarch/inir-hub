@@ -297,5 +297,22 @@
   "By color": "По цвету",
   "Run through": "Пролистать",
   "Favorites": "Избранное",
-  "Pictures in order of": "Порядок изображений"
+  "Pictures in order of": "Порядок изображений",
+  "A click on the app in front minimizes it": "Щелчок по активному приложению сворачивает его",
+  "Captures": "Захват",
+  "Screenshots, text in pictures and screen recording": "Снимки экрана, текст на картинках и запись экрана",
+  "Hide the controls while it records": "Скрывать управление во время записи",
+  "They come back under the pointer": "Возвращается под указателем",
+  "The terminal's sixteen colours": "Шестнадцать цветов терминала",
+  "No surface names your city, for streams and sharing": "Ваш город нигде не показывается: для стримов и показа экрана",
+  "Other calendars": "Другие календари",
+  "Google, Outlook and iCal feeds beside your own events": "Google, Outlook и ссылки iCal рядом с вашими событиями",
+  "What this computer runs and what is new": "Какая версия на этом компьютере и что нового",
+  "Look for packages every": "Проверять пакеты каждые",
+  "What updates the packages, in your terminal": "Что обновляет пакеты в вашем терминале",
+  "New version": "Новая версия",
+  "Add a calendar": "Добавить календарь",
+  "Copy diagnostics": "Скопировать диагностику",
+  "On top": "Поверх",
+  "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "Пробел включает или выключает, Enter переименовывает, Delete удаляет. Новый добавляется по ссылке iCal."
 }

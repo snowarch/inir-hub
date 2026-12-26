@@ -37,6 +37,8 @@ var list = [
     { id: "packages", title: "Packages", file: "PackagesPane.qml", cols: 76, rows: 22 },
     { id: "disks", title: "Disks", file: "DisksPane.qml", cols: 54, rows: 14 },
     { id: "year", title: "Year", file: "YearPane.qml", cols: 70, rows: 16 },
+    { id: "elements", title: "Elements", file: "ElementsPane.qml", cols: 76, rows: 22 },
+    { id: "version", title: "Version", file: "VersionPane.qml", cols: 78, rows: 26 },
     { id: "snake", title: "Snake", file: "SnakePane.qml", cols: 60, rows: 20 }
 ]
 function find(id) { return list.find(function (item) { return item.id === id }) || null }
@@ -52,13 +54,14 @@ var parts = [
     { id: "brightness", label: "Brightness", opens: "controls" }, { id: "battery", label: "Battery", opens: "battery" },
     { id: "weather", label: "Weather", opens: "weather" }, { id: "notices", label: "Notifications", opens: "notices" },
     { id: "todo", label: "To do", opens: "todo" }, { id: "timer", label: "Timer", opens: "timer" },
-    { id: "keyboard", label: "Keyboard layout", opens: "" }, { id: "updates", label: "Updates", opens: "" },
+    { id: "keyboard", label: "Keyboard layout", opens: "" }, { id: "updates", label: "Updates", opens: "packages" },
     { id: "uptime", label: "Uptime", opens: "fetch" }, { id: "tray", label: "Tray", opens: "" },
     { id: "controls", label: "Controls", opens: "controls" }, { id: "power", label: "Power", opens: "power" },
     { id: "speed", label: "Network speed", opens: "network" }, { id: "gpu", label: "GPU", opens: "system" },
     { id: "lyrics", label: "Lyrics", opens: "lyrics" }, { id: "privacy", label: "Privacy", opens: "" },
     { id: "record", label: "Screen recording", opens: "" }, { id: "awake", label: "Keep awake", opens: "" },
     { id: "scheme", label: "Dark or light", opens: "" }, { id: "caps", label: "Caps Lock", opens: "" },
+    { id: "release", label: "New version", opens: "version" },
     { id: "vpn", label: "VPN", opens: "network" }, { id: "launcher", label: "Launcher", opens: "launcher" }
 ]
 function part(id) { return parts.find(function (item) { return item.id === id }) || null }

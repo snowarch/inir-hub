@@ -297,5 +297,22 @@
   "By color": "За кольором",
   "Run through": "Прогорнути",
   "Favorites": "Вибране",
-  "Pictures in order of": "Порядок зображень"
+  "Pictures in order of": "Порядок зображень",
+  "A click on the app in front minimizes it": "Клацання по активній програмі згортає її",
+  "Captures": "Захоплення",
+  "Screenshots, text in pictures and screen recording": "Знімки екрана, текст на зображеннях і запис екрана",
+  "Hide the controls while it records": "Ховати керування під час запису",
+  "They come back under the pointer": "Повертається під вказівником",
+  "The terminal's sixteen colours": "Шістнадцять кольорів термінала",
+  "No surface names your city, for streams and sharing": "Ваше місто ніде не показується: для стримів і показу екрана",
+  "Other calendars": "Інші календарі",
+  "Google, Outlook and iCal feeds beside your own events": "Google, Outlook і посилання iCal поруч із вашими подіями",
+  "What this computer runs and what is new": "Яка версія на цьому комп'ютері та що нового",
+  "Look for packages every": "Перевіряти пакунки кожні",
+  "What updates the packages, in your terminal": "Що оновлює пакунки у вашому терміналі",
+  "New version": "Нова версія",
+  "Add a calendar": "Додати календар",
+  "Copy diagnostics": "Скопіювати діагностику",
+  "On top": "Поверх",
+  "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "Пробіл вмикає або вимикає, Enter перейменовує, Delete вилучає. Новий додається за посиланням iCal."
 }

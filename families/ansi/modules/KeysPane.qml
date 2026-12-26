@@ -53,7 +53,7 @@ Pane {
         total: root.lines.length
         passes: index => !root.lines[index]?.keys
         // The first row is a head.
-        onModelChanged: list.currentIndex = Math.min(1, Math.max(0, list.count - 1))
+        onCountChanged: list.currentIndex = Math.min(1, Math.max(0, list.count - 1))
         delegate: TRow {
             id: row
             readonly property var line: root.lines[index] ?? ({})

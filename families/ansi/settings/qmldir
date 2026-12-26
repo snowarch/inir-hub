@@ -4,6 +4,7 @@ AnsiSettingsApp 1.0 AnsiSettingsApp.qml
 AnsiSettingsHost 1.0 AnsiSettingsHost.qml
 AnsiSettingsView 1.0 AnsiSettingsView.qml
 BarArrangement 1.0 BarArrangement.qml
+CalendarsEditor 1.0 CalendarsEditor.qml
 CommandsEditor 1.0 CommandsEditor.qml
 Drawn 1.0 Drawn.qml
 HubItem 1.0 HubItem.qml

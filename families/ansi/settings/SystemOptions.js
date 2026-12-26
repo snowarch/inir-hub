@@ -1,5 +1,6 @@
 .pragma library
 .import "Rows.js" as Rows
+.import "CaptureOptions.js" as Capture
 
 // The pages of the computer itself: the same settings whichever family is worn.
 var toggle = Rows.toggle
@@ -77,6 +78,17 @@ var pages = [
                 system("notifications.maxPopupLifetime", "Longest a banner stays", "level", 30000,
                        { from: 0, to: 120000, step: 5000, unit: "s", fit: 0, fitLabel: "No limit" })
             ] },
+            { title: "Connections", rows: [
+                system("osd.connections.enable", "Connection notices", "switch", true, { note: "When something connects or disconnects.", keywords: ["bluetooth", "usb", "wifi"] }),
+                system("osd.connections.network", "Network", "switch", true, { when: "osd.connections.enable" }),
+                system("osd.connections.internet", "Internet", "switch", true, { when: "osd.connections.enable" }),
+                system("osd.connections.bluetooth", "Bluetooth devices", "switch", true, { when: "osd.connections.enable" }),
+                system("osd.connections.usb", "USB devices", "switch", true, { when: "osd.connections.enable" }),
+                system("osd.connections.drives", "Drives and memory cards", "switch", true, { when: "osd.connections.enable" }),
+                system("osd.connections.displays", "Displays", "switch", true, { when: "osd.connections.enable" }),
+                system("osd.connections.audio", "Sound output", "switch", true, { when: "osd.connections.enable" }),
+                system("osd.connections.power", "Charger", "switch", true, { when: "osd.connections.enable" })
+            ] },
             { title: "Sound pack", rows: [
                 system("sounds.pack", "Sound pack", "choice", "orbit", { source: "soundPacks" }),
                 action("previewSoundPack", "Preview", "", "Preview"),
@@ -99,6 +111,7 @@ var pages = [
             ] }
         ]
     },
+    Capture.page,
     {
         id: "power", summary: "Battery, sleep, lock and game mode", title: "Power and lock",
         sections: [
@@ -232,6 +245,13 @@ var pages = [
                 system("appearance.wallpaperTheming.enableNeovim", "Neovim", "switch", false),
                 system("appearance.wallpaperTheming.enableCava", "Cava", "switch", true)
             ] },
+            { title: "The terminal's sixteen colours", rows: [
+                system("appearance.wallpaperTheming.terminalGenerationProps.forceDarkMode", "Terminals always dark", "switch", false, { when: "appearance.wallpaperTheming.enableTerminal", keywords: ["kitty", "foot"] }),
+                system("appearance.wallpaperTheming.terminalColorAdjustments.saturation", "Terminal colour", "level", 0.65, { from: 0.1, to: 0.8, step: 0.05, unit: "percent", when: "appearance.wallpaperTheming.enableTerminal", note: "How saturated the sixteen colours are." }),
+                system("appearance.wallpaperTheming.terminalColorAdjustments.brightness", "Terminal brightness", "level", 0.6, { from: 0.35, to: 0.75, step: 0.05, unit: "percent", when: "appearance.wallpaperTheming.enableTerminal" }),
+                system("appearance.wallpaperTheming.terminalColorAdjustments.harmony", "Lean toward the accent", "level", 0.4, { from: 0, to: 1, step: 0.05, unit: "percent", when: "appearance.wallpaperTheming.enableTerminal" }),
+                system("appearance.wallpaperTheming.terminalColorAdjustments.backgroundBrightness", "Terminal background", "level", 0.5, { from: 0.1, to: 0.9, step: 0.05, unit: "percent", when: "appearance.wallpaperTheming.enableTerminal", note: "Lower is darker; 50 matches the shell's surfaces." })
+            ] },
             { title: "Icons and fonts", rows: [
                 system("appearance.iconTheme", "Icons", "choice", "", { source: "iconThemes" }),
                 system("appearance.typography.syncWithSystem", "Apps use the shell's font", "switch", true)
@@ -240,7 +260,14 @@ var pages = [
     },
     {
         id: "startup", summary: "The apps and commands that open when you sign in", title: "Autostart",
-        sections: [{ title: "When you sign in", autostart: true, rows: [] }]
+        sections: [
+            { title: "When you sign in", autostart: true, rows: [] },
+            { title: "Welcome", rows: [
+                system("bootGreeting.enable", "Welcome at startup", "switch", true, { keywords: ["greeting", "boot", "bienvenida"] }),
+                system("bootGreeting.showDate", "Date", "switch", true, { when: "bootGreeting.enable" }),
+                system("bootGreeting.showWeather", "Weather", "switch", true, { when: "bootGreeting.enable" })
+            ] }
+        ]
     },
     {
         id: "system", summary: "Language, clock, apps, weather and updates", title: "System",
@@ -261,14 +288,29 @@ var pages = [
             { title: "Weather", rows: [
                 system("weather.enable", "Weather", "switch", true),
                 system("weather.city", "Place", "text", "", { when: "weather.enable", placeholder: "Buenos Aires" }),
+                system("weather.hideLocation", "Hide location", "switch", false, { when: "weather.enable", note: "No surface names your city, for streams and sharing", keywords: ["privacy", "privacidad"] }),
+                system("weather.manualLat", "Latitude", "text", "", { when: "weather.enable", numeric: true, placeholder: "-34.6037" }),
+                system("weather.manualLon", "Longitude", "text", "", { when: "weather.enable", numeric: true, placeholder: "-58.3816" }),
                 system("weather.enableGPS", "Use GPS when there is one", "switch", false, { when: "weather.enable" }),
                 system("weather.useUSCS", "Fahrenheit", "switch", false, { when: "weather.enable" }),
                 system("weather.fetchInterval", "Check every", "level", 10, { from: 5, to: 60, step: 5, unit: "min", when: "weather.enable" })
             ] },
+            { title: "Other calendars", calendars: true, note: "Google, Outlook and iCal feeds beside your own events", rows: [
+                system("calendar.externalSync.enable", "Bring in other calendars", "switch", false, { keywords: ["google calendar", "outlook", "ical", "ics", "caldav"] }),
+                system("calendar.externalSync.refreshMinutes", "Refresh every", "level", 15, { from: 5, to: 120, step: 5, unit: "min", when: "calendar.externalSync.enable" })
+            ] },
+            { title: "System readings", rows: [
+                system("resources.updateInterval", "Read every", "level", 3000, { from: 500, to: 10000, step: 250, unit: "ms", keywords: ["cpu", "memory", "ram"] }),
+                system("resources.monitorGpu", "Read the GPU", "switch", true)
+            ] },
             { title: "Updates", rows: [
+                action("version", "Version", "What this computer runs and what is new", "Open"),
                 system("shellUpdates.enabled", "Watch for new iNiR versions", "switch", true),
                 system("shellUpdates.checkIntervalMinutes", "Check every", "level", 360, { from: 60, to: 1440, step: 60, unit: "min", when: "shellUpdates.enabled" }),
-                system("shellUpdates.openTerminalOnUpdate", "Update in a terminal", "switch", true, { when: "shellUpdates.enabled" })
+                system("shellUpdates.remindDays", "Say it again after", "level", 3, { from: 0, to: 30, step: 1, unit: "days", fit: 0, fitLabel: "Only once", when: "shellUpdates.enabled" }),
+                system("shellUpdates.openTerminalOnUpdate", "Update in a terminal", "switch", true, { when: "shellUpdates.enabled" }),
+                system("updates.checkInterval", "Look for packages every", "level", 120, { from: 15, to: 720, step: 15, unit: "min" }),
+                system("apps.update", "Update command", "text", "", { placeholder: "yay -Syu", note: "What updates the packages, in your terminal" })
             ] }
         ]
     }

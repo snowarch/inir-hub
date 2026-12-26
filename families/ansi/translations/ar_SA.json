@@ -297,5 +297,22 @@
   "By color": "حسب اللون",
   "Run through": "تصفح متتابع",
   "Favorites": "المفضلة",
-  "Pictures in order of": "ترتيب الصور حسب"
+  "Pictures in order of": "ترتيب الصور حسب",
+  "A click on the app in front minimizes it": "النقر على التطبيق الأمامي يصغّره",
+  "Captures": "الالتقاط",
+  "Screenshots, text in pictures and screen recording": "لقطات الشاشة والنص في الصور وتسجيل الشاشة",
+  "Hide the controls while it records": "إخفاء أدوات التحكم أثناء التسجيل",
+  "They come back under the pointer": "تعود تحت المؤشر",
+  "The terminal's sixteen colours": "ألوان الطرفية الستة عشر",
+  "No surface names your city, for streams and sharing": "لا تذكر أي واجهة مدينتك، للبث والمشاركة",
+  "Other calendars": "تقاويم أخرى",
+  "Google, Outlook and iCal feeds beside your own events": "روابط Google وOutlook وiCal بجانب أحداثك",
+  "What this computer runs and what is new": "إصدار هذا الحاسوب وما الجديد",
+  "Look for packages every": "البحث عن الحزم كل",
+  "What updates the packages, in your terminal": "ما يحدّث الحزم في طرفيتك",
+  "New version": "إصدار جديد",
+  "Add a calendar": "إضافة تقويم",
+  "Copy diagnostics": "نسخ التشخيص",
+  "On top": "في الأعلى",
+  "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "المسافة تشغّله أو توقفه، وEnter يعيد تسميته، وDelete يزيله. التقويم الجديد هو رابط iCal الخاص به."
 }

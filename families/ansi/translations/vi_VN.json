@@ -297,5 +297,22 @@
   "By color": "Theo màu",
   "Run through": "Lướt qua",
   "Favorites": "Yêu thích",
-  "Pictures in order of": "Sắp xếp ảnh theo"
+  "Pictures in order of": "Sắp xếp ảnh theo",
+  "A click on the app in front minimizes it": "Nhấp vào ứng dụng phía trước để thu nhỏ",
+  "Captures": "Chụp và ghi",
+  "Screenshots, text in pictures and screen recording": "Ảnh chụp màn hình, chữ trong ảnh và quay màn hình",
+  "Hide the controls while it records": "Ẩn nút điều khiển khi đang quay",
+  "They come back under the pointer": "Hiện lại khi đưa con trỏ tới",
+  "The terminal's sixteen colours": "Mười sáu màu của terminal",
+  "No surface names your city, for streams and sharing": "Không nơi nào ghi tên thành phố của bạn, để phát trực tiếp và chia sẻ",
+  "Other calendars": "Lịch khác",
+  "Google, Outlook and iCal feeds beside your own events": "Google, Outlook và liên kết iCal bên cạnh sự kiện của bạn",
+  "What this computer runs and what is new": "Máy này chạy phiên bản nào và có gì mới",
+  "Look for packages every": "Tìm gói mỗi",
+  "What updates the packages, in your terminal": "Lệnh cập nhật các gói trong terminal của bạn",
+  "New version": "Phiên bản mới",
+  "Add a calendar": "Thêm lịch",
+  "Copy diagnostics": "Sao chép chẩn đoán",
+  "On top": "Trên cùng",
+  "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "Phím cách bật hoặc tắt, Enter đổi tên, Delete xóa. Lịch mới là liên kết iCal của nó."
 }

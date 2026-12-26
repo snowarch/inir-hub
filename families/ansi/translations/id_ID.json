@@ -297,5 +297,22 @@
   "By color": "Menurut warna",
   "Run through": "Putar semua",
   "Favorites": "Favorit",
-  "Pictures in order of": "Urutan gambar"
+  "Pictures in order of": "Urutan gambar",
+  "A click on the app in front minimizes it": "Klik pada aplikasi di depan akan meminimalkannya",
+  "Captures": "Tangkapan",
+  "Screenshots, text in pictures and screen recording": "Tangkapan layar, teks dalam gambar, dan rekaman layar",
+  "Hide the controls while it records": "Sembunyikan kontrol selama merekam",
+  "They come back under the pointer": "Muncul lagi di bawah penunjuk",
+  "The terminal's sixteen colours": "Enam belas warna terminal",
+  "No surface names your city, for streams and sharing": "Tidak ada tampilan yang menyebut kotamu, untuk siaran dan berbagi",
+  "Other calendars": "Kalender lain",
+  "Google, Outlook and iCal feeds beside your own events": "Tautan Google, Outlook, dan iCal di samping acaramu",
+  "What this computer runs and what is new": "Versi di komputer ini dan apa yang baru",
+  "Look for packages every": "Cari paket setiap",
+  "What updates the packages, in your terminal": "Yang memperbarui paket, di terminalmu",
+  "New version": "Versi baru",
+  "Add a calendar": "Tambah kalender",
+  "Copy diagnostics": "Salin diagnostik",
+  "On top": "Di atas",
+  "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "Spasi menyalakan atau mematikan, Enter mengganti nama, Delete menghapus. Yang baru berupa tautan iCal."
 }

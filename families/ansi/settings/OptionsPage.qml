@@ -27,7 +27,7 @@ TList {
         const list = []
         root.sections.forEach((section, i) => {
             const rows = root.host.sectionRows(section)
-            const block = section.arrange ? "arrange" : section.commands ? "commands" : section.autostart ? (Autostart.isNiri ? "autostart" : "") : section.own ? "own" : ""
+            const block = section.arrange ? "arrange" : section.commands ? "commands" : section.calendars ? "calendars" : section.autostart ? (Autostart.isNiri ? "autostart" : "") : section.own ? "own" : ""
             const jay = CompositorConfig.jayActive && (section.screenPicker || section.group === "Layout")
             if (rows.length === 0 && block.length === 0 && !jay) return
             if (list.length > 0) list.push({ uid: i + ":gap", kind: "gap" })
@@ -78,7 +78,7 @@ TList {
             id: body
             focus: true
             width: parent.width
-            sourceComponent: ({ head: head, row: row, gap: gap, arrange: arrange, commands: commands, autostart: autostart, keep: keep, outputs: outputs, jay: jay, own: own })[cell.modelData.kind] ?? null
+            sourceComponent: ({ head: head, row: row, gap: gap, arrange: arrange, commands: commands, calendars: calendars, autostart: autostart, keep: keep, outputs: outputs, jay: jay, own: own })[cell.modelData.kind] ?? null
         }
         Component { id: gap; Item { implicitHeight: Tui.ch } }
         Component { id: head; Item {
@@ -100,6 +100,7 @@ TList {
         } }
         Component { id: arrange; BarArrangement { focus: true; host: root.host; active: cell.here && root.active; onPointed: root.currentIndex = cell.index } }
         Component { id: commands; CommandsEditor { focus: true; active: cell.here && root.active; onPointed: root.currentIndex = cell.index } }
+        Component { id: calendars; CalendarsEditor { focus: true; active: cell.here && root.active; onPointed: root.currentIndex = cell.index } }
         Component { id: autostart; AutostartEditor { focus: true; active: cell.here && root.active; onPointed: root.currentIndex = cell.index } }
         // Which screen the rows under it set.
         Component { id: outputs; Row {

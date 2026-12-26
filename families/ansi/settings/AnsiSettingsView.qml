@@ -276,7 +276,7 @@ FocusScope {
                 height: Tui.ch * 2
                 wrapMode: Text.Wrap
                 maximumLineCount: 2
-                say: help.option ? help.option.note || help.option.label + ": " + help.option.said : body.item?.help ?? ""
+                say: help.option ? help.option.note || help.option.label + (help.option.said.length > 0 ? ": " + help.option.said : "") : body.item?.help ?? ""
                 color: help.option && !help.option.note ? Tui.dim : Tui.soft
             }
         }

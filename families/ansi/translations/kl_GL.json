@@ -297,5 +297,22 @@
   "By color": "Qalipaat malillugu",
   "Run through": "Tulleriiaarlugit takukkit",
   "Favorites": "Nuannarisat",
-  "Pictures in order of": "Assit tulleriiaarneri"
+  "Pictures in order of": "Assit tulleriiaarneri",
+  "A click on the app in front minimizes it": "App siulleq tooruk minimererniarlugu",
+  "Captures": "Assiliinerit",
+  "Screenshots, text in pictures and screen recording": "Skærmimik assiliinerit, assini allagartat immiussinerlu",
+  "Hide the controls while it records": "Immiussinermi aqutissat tortikkit",
+  "They come back under the pointer": "Pointerip ataani uteqqittarput",
+  "The terminal's sixteen colours": "Terminalip qalipaatai 16-it",
+  "No surface names your city, for streams and sharing": "Illoqarfiit sumiluunniit allanneqassanngilaq, streamernermut avitsinermullu",
+  "Other calendars": "Ullorsiutit allat",
+  "Google, Outlook and iCal feeds beside your own events": "Google, Outlook iCal-ilu linkii pisassavit saniani",
+  "What this computer runs and what is new": "Computerip versionia nutaallu",
+  "Look for packages every": "Poortukkat ujartarnerat",
+  "What updates the packages, in your terminal": "Poortukkat nutartertarpai, terminalinni",
+  "New version": "Version nutaaq",
+  "Add a calendar": "Ullorsiut ilannguguk",
+  "Copy diagnostics": "Diagnostik kopieruk",
+  "On top": "Qulliulluni",
+  "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "Space-ip ikittarpaa qamittarlugulu, Enter-ip atsertarpaa, Delete-p piiartarpaa. Nutaaq tassaavoq iCal-ip linkia."
 }

@@ -297,5 +297,22 @@
   "By color": "Por cor",
   "Run through": "Percorrer",
   "Favorites": "Favoritos",
-  "Pictures in order of": "Imagens em ordem de"
+  "Pictures in order of": "Imagens em ordem de",
+  "A click on the app in front minimizes it": "Um clique no app da frente o minimiza",
+  "Captures": "Capturas",
+  "Screenshots, text in pictures and screen recording": "Capturas de tela, texto em imagens e gravação",
+  "Hide the controls while it records": "Ocultar os controles durante a gravação",
+  "They come back under the pointer": "Eles voltam sob o ponteiro",
+  "The terminal's sixteen colours": "As dezesseis cores do terminal",
+  "No surface names your city, for streams and sharing": "Nenhuma superfície mostra sua cidade, para transmitir e compartilhar",
+  "Other calendars": "Outros calendários",
+  "Google, Outlook and iCal feeds beside your own events": "Google, Outlook e links iCal ao lado dos seus eventos",
+  "What this computer runs and what is new": "Qual versão este computador usa e o que há de novo",
+  "Look for packages every": "Procurar pacotes a cada",
+  "What updates the packages, in your terminal": "O que atualiza os pacotes, no seu terminal",
+  "New version": "Nova versão",
+  "Add a calendar": "Adicionar um calendário",
+  "Copy diagnostics": "Copiar o diagnóstico",
+  "On top": "No topo",
+  "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "Espaço liga ou desliga, Enter renomeia, Delete remove. Um novo é o seu link iCal."
 }

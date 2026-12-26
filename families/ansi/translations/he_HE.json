@@ -297,5 +297,22 @@
   "By color": "לפי צבע",
   "Run through": "דפדוף רציף",
   "Favorites": "מועדפים",
-  "Pictures in order of": "סדר התמונות לפי"
+  "Pictures in order of": "סדר התמונות לפי",
+  "A click on the app in front minimizes it": "לחיצה על האפליקציה הקדמית ממזערת אותה",
+  "Captures": "לכידות",
+  "Screenshots, text in pictures and screen recording": "צילומי מסך, טקסט בתמונות והקלטת מסך",
+  "Hide the controls while it records": "הסתרת הפקדים בזמן ההקלטה",
+  "They come back under the pointer": "הם חוזרים מתחת לסמן",
+  "The terminal's sixteen colours": "שישה עשר הצבעים של המסוף",
+  "No surface names your city, for streams and sharing": "אף משטח לא מציג את העיר שלך, לשידורים ולשיתוף",
+  "Other calendars": "לוחות שנה אחרים",
+  "Google, Outlook and iCal feeds beside your own events": "קישורי Google,‏ Outlook ו-iCal לצד האירועים שלך",
+  "What this computer runs and what is new": "איזו גרסה פועלת במחשב הזה ומה חדש",
+  "Look for packages every": "חיפוש חבילות כל",
+  "What updates the packages, in your terminal": "מה מעדכן את החבילות, במסוף שלך",
+  "New version": "גרסה חדשה",
+  "Add a calendar": "הוספת לוח שנה",
+  "Copy diagnostics": "העתקת האבחון",
+  "On top": "מעל הכול",
+  "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "רווח מפעיל או מכבה, Enter משנה שם, Delete מסיר. לוח חדש הוא קישור ה-iCal שלו."
 }

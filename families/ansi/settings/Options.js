@@ -151,7 +151,19 @@ var pages = [
                 level("launcher.width", "Width", 48, 160, 2, "cells"),
                 level("launcher.rows", "Rows", 6, 30, 1),
                 toggle("launcher.preview", "Preview beside the list"),
-                choice("launcher.home", "Before you write", [["recent", "Used most"], ["windows", "Open windows"]])
+                choice("launcher.home", "Before you write", [["recent", "Used most"], ["windows", "Open windows"]]),
+                system("search.engineBaseUrl", "Search the web with", "choice", "https://www.google.com/search?q=", { options: [["https://www.google.com/search?q=", "Google"], ["https://duckduckgo.com/?q=", "DuckDuckGo"],
+                    ["https://search.brave.com/search?q=", "Brave"], ["https://www.bing.com/search?q=", "Bing"], ["https://www.startpage.com/do/search?q=", "Startpage"]], keywords: ["buscador", "search engine"] }),
+                system("search.sloppy", "Forgive typos", "switch", false)
+            ] },
+            { title: "Prefixes", rows: [
+                system("search.prefix.app", "Apps only", "text", ">", { short: true, placeholder: ">", note: "Typed first, leaves out everything but apps." }),
+                system("search.prefix.action", "Actions", "text", "/", { short: true, placeholder: "/" }),
+                system("search.prefix.clipboard", "Clipboard", "text", ";", { short: true, placeholder: ";" }),
+                system("search.prefix.emojis", "Emoji", "text", ":", { short: true, placeholder: ":" }),
+                system("search.prefix.math", "Calculator", "text", "=", { short: true, placeholder: "=" }),
+                system("search.prefix.shellCommand", "Command", "text", "$", { short: true, placeholder: "$" }),
+                system("search.prefix.webSearch", "Web", "text", "?", { short: true, placeholder: "?" })
             ] },
             { title: "Window switcher", rows: [
                 Object.assign(drawn("switcher", choice("switcher.look", "Alt+Tab", [["panes", "Panes"], ["list", "List"], ["stack", "Stack"], ["line", "Status line"], ["none", "Nothing drawn"]])), { source: "switcher" }),

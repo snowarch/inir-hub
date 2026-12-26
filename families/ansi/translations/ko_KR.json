@@ -297,5 +297,22 @@
   "By color": "색상순",
   "Run through": "차례로 보기",
   "Favorites": "즐겨찾기",
-  "Pictures in order of": "이미지 정렬 기준"
+  "Pictures in order of": "이미지 정렬 기준",
+  "A click on the app in front minimizes it": "앞에 있는 앱을 클릭하면 최소화",
+  "Captures": "캡처",
+  "Screenshots, text in pictures and screen recording": "스크린샷, 그림 속 글자, 화면 녹화",
+  "Hide the controls while it records": "녹화 중 컨트롤 숨기기",
+  "They come back under the pointer": "포인터를 가져가면 다시 나타납니다",
+  "The terminal's sixteen colours": "터미널의 16색",
+  "No surface names your city, for streams and sharing": "방송과 공유를 위해 어디에도 도시 이름을 표시하지 않습니다",
+  "Other calendars": "다른 캘린더",
+  "Google, Outlook and iCal feeds beside your own events": "내 일정 옆에 Google, Outlook, iCal 링크",
+  "What this computer runs and what is new": "이 컴퓨터의 버전과 새로운 점",
+  "Look for packages every": "패키지 확인 간격",
+  "What updates the packages, in your terminal": "터미널에서 패키지를 업데이트하는 명령",
+  "New version": "새 버전",
+  "Add a calendar": "캘린더 추가",
+  "Copy diagnostics": "진단 복사",
+  "On top": "맨 위",
+  "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "스페이스로 켜고 끄기, Enter로 이름 변경, Delete로 제거. 새 캘린더는 iCal 링크를 입력하세요."
 }

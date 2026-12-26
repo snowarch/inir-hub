@@ -26,6 +26,8 @@ ProcessesPane 1.0 ProcessesPane.qml
 ScenePane 1.0 ScenePane.qml
 ScreenTimePane 1.0 ScreenTimePane.qml
 SkyPane 1.0 SkyPane.qml
+ElementsPane 1.0 ElementsPane.qml
+VersionPane 1.0 VersionPane.qml
 SnakePane 1.0 SnakePane.qml
 SpectrumPane 1.0 SpectrumPane.qml
 SystemPane 1.0 SystemPane.qml

@@ -297,5 +297,22 @@
   "By color": "रंग के अनुसार",
   "Run through": "एक-एक कर देखें",
   "Favorites": "पसंदीदा",
-  "Pictures in order of": "चित्रों का क्रम"
+  "Pictures in order of": "चित्रों का क्रम",
+  "A click on the app in front minimizes it": "सामने वाले ऐप पर क्लिक उसे छोटा करता है",
+  "Captures": "कैप्चर",
+  "Screenshots, text in pictures and screen recording": "स्क्रीनशॉट, चित्रों में टेक्स्ट और स्क्रीन रिकॉर्डिंग",
+  "Hide the controls while it records": "रिकॉर्डिंग के दौरान कंट्रोल छिपाएँ",
+  "They come back under the pointer": "पॉइंटर के नीचे वे लौट आते हैं",
+  "The terminal's sixteen colours": "टर्मिनल के सोलह रंग",
+  "No surface names your city, for streams and sharing": "स्ट्रीम और शेयर के लिए कहीं भी आपके शहर का नाम नहीं दिखता",
+  "Other calendars": "दूसरे कैलेंडर",
+  "Google, Outlook and iCal feeds beside your own events": "आपके इवेंट के साथ Google, Outlook और iCal लिंक",
+  "What this computer runs and what is new": "इस कंप्यूटर का संस्करण और नया क्या है",
+  "Look for packages every": "पैकेज जाँचने का अंतराल",
+  "What updates the packages, in your terminal": "आपके टर्मिनल में पैकेज अपडेट करने वाला कमांड",
+  "New version": "नया संस्करण",
+  "Add a calendar": "कैलेंडर जोड़ें",
+  "Copy diagnostics": "डायग्नोस्टिक कॉपी करें",
+  "On top": "सबसे ऊपर",
+  "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "स्पेस चालू या बंद करता है, Enter नाम बदलता है, Delete हटाता है। नया कैलेंडर उसका iCal लिंक है।"
 }

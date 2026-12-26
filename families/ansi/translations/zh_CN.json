@@ -297,5 +297,22 @@
   "By color": "按颜色",
   "Run through": "依次浏览",
   "Favorites": "收藏",
-  "Pictures in order of": "图片排序方式"
+  "Pictures in order of": "图片排序方式",
+  "A click on the app in front minimizes it": "点击最前面的应用可将其最小化",
+  "Captures": "捕获",
+  "Screenshots, text in pictures and screen recording": "截图、图片中的文字和录屏",
+  "Hide the controls while it records": "录制时隐藏控件",
+  "They come back under the pointer": "指针靠近时重新出现",
+  "The terminal's sixteen colours": "终端的十六种颜色",
+  "No surface names your city, for streams and sharing": "直播和分享时，任何界面都不显示你的城市",
+  "Other calendars": "其他日历",
+  "Google, Outlook and iCal feeds beside your own events": "Google、Outlook 和 iCal 链接与你的日程并列",
+  "What this computer runs and what is new": "这台电脑的版本和新内容",
+  "Look for packages every": "检查软件包间隔",
+  "What updates the packages, in your terminal": "在终端中更新软件包的命令",
+  "New version": "新版本",
+  "Add a calendar": "添加日历",
+  "Copy diagnostics": "复制诊断信息",
+  "On top": "置顶",
+  "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "空格键开启或关闭，回车重命名，Delete 移除。新日历请输入其 iCal 链接。"
 }

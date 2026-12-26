@@ -29,7 +29,8 @@ Scope {
     readonly property var screen: GlobalStates.focusedScreen ?? Quickshell.screens[0]
     readonly property var light: Brightness.getMonitorForScreen(root.screen) ?? null
     readonly property bool worded: root.kind === "media" || root.kind === "layout" || root.kind === "told"
-    property var told: ({ title: "", words: "" })
+    property var told: ({ title: "", words: "", value: -1 })
+    readonly property real charge: root.kind === "told" ? root.told.value / 100 : -1
     readonly property string words: root.kind === "told" ? root.told.words : root.kind === "layout" ? String(NiriService.keyboardLayoutNames[NiriService.currentKeyboardLayoutIndex] ?? "")
         : [MprisController.titleOf(MprisController.activePlayer), MprisController.artistOf(MprisController.activePlayer)].filter(part => part).join(" - ")
     readonly property bool muted: root.kind === "volume" ? Audio.sink?.audio?.muted ?? false : root.kind === "mic" ? Audio.micMuted : false
@@ -51,7 +52,14 @@ Scope {
         function onVolumeChanged(): void { if (Audio.ready) root.show("volume") }
         function onMutedChanged(): void { if (Audio.ready) root.show("volume") }
     }
-    Connections { target: AnsiState; function onTold(title: string, words: string): void { root.told = { title, words }; root.show("told") } }
+    Connections { target: AnsiState; function onTold(title: string, words: string): void { root.told = { title, words, value: -1 }; root.show("told") } }
+    // Something plugged in, paired or lost.
+    Connections { target: DeviceEvents; function onHappened(event: var): void {
+        if (GameMode.active) return
+        // A name of a device is written as it is.
+        root.told = event.detail ? { title: event.title, words: String(event.detail), raw: true, value: event.value ?? -1 } : { title: "", words: event.title, value: event.value ?? -1 }
+        root.show("told")
+    } }
     Connections { target: Brightness; function onBrightnessChanged(): void { root.show("brightness") } }
     Connections {
         target: GlobalStates
@@ -88,7 +96,10 @@ Scope {
                     ground: true
                     padX: 1
                     title: root.title
-                    TText { visible: root.worded; width: parent.width; say: root.words; font.bold: true }
+                    raw: root.kind === "told" && root.told.raw === true
+                    TText { visible: root.worded; width: parent.width - (charge.visible ? Tui.cw * 17 : 0); say: root.words; font.bold: true }
+                    TGauge { id: charge; visible: root.charge >= 0; anchors.right: parent.right; anchors.rightMargin: Tui.cw * 6; width: Tui.cw * 10; value: root.charge }
+                    TText { visible: charge.visible; anchors.right: parent.right; elide: Text.ElideNone; say: Math.round(root.charge * 100) + "%"; font.bold: true }
                     TSlider {
                         visible: !root.worded
                         width: parent.width - Tui.cw * 6

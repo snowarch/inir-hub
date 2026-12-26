@@ -297,5 +297,22 @@
   "By color": "Renge göre",
   "Run through": "Sırayla göster",
   "Favorites": "Favoriler",
-  "Pictures in order of": "Resim sırası"
+  "Pictures in order of": "Resim sırası",
+  "A click on the app in front minimizes it": "Öndeki uygulamaya tıklamak onu küçültür",
+  "Captures": "Yakalamalar",
+  "Screenshots, text in pictures and screen recording": "Ekran görüntüleri, resimlerdeki metin ve ekran kaydı",
+  "Hide the controls while it records": "Kayıt sırasında denetimleri gizle",
+  "They come back under the pointer": "İşaretçinin altında geri gelirler",
+  "The terminal's sixteen colours": "Terminalin on altı rengi",
+  "No surface names your city, for streams and sharing": "Yayın ve paylaşım için hiçbir yüzey şehrinizi yazmaz",
+  "Other calendars": "Diğer takvimler",
+  "Google, Outlook and iCal feeds beside your own events": "Etkinliklerinizin yanında Google, Outlook ve iCal bağlantıları",
+  "What this computer runs and what is new": "Bu bilgisayardaki sürüm ve yenilikler",
+  "Look for packages every": "Paketleri denetleme aralığı",
+  "What updates the packages, in your terminal": "Paketleri terminalinizde güncelleyen komut",
+  "New version": "Yeni sürüm",
+  "Add a calendar": "Takvim ekle",
+  "Copy diagnostics": "Tanılamayı kopyala",
+  "On top": "Üstte",
+  "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "Boşluk açar veya kapatır, Enter yeniden adlandırır, Delete kaldırır. Yenisi için iCal bağlantısını yazın."
 }

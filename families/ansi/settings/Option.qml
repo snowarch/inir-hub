@@ -59,6 +59,12 @@ QtObject {
             return [same].concat(IconThemeService.availableThemes.map(name => ({ value: String(name), label: String(name).replace(/[_-]/g, " ") })))
         case "screens": return [{ value: "", label: Translation.tr("Automatic") }].concat(Quickshell.screens.map(screen => ({ value: screen.name, label: screen.name })))
         case "soundEvents": return Audio.eventPackChoices(root.row.soundEvent)
+        // A recording takes a system sound from an output's monitor.
+        case "soundOutputs": return [{ value: "", label: Translation.tr("Default output") }].concat(Audio.outputDevices.map(node => ({ value: node.name + ".monitor", label: Audio.friendlyDeviceName(node) })))
+        case "microphones": return [{ value: "", label: Translation.tr("Default microphone") }].concat(Audio.inputDevices.map(node => ({ value: String(node.name), label: Audio.friendlyDeviceName(node) })))
+        case "videoCodecs":
+            Qt.callLater(RecorderStatus.requestRecordingCapabilities)
+            return [{ value: "auto", label: Translation.tr("Auto") }].concat(RecorderStatus.recordingVideoCodecs.map(codec => ({ value: codec, label: ({ h264: "H.264", hevc: "H.265 / HEVC", av1: "AV1" })[codec] ?? codec })))
         case "soundPacks": return Audio.packChoices.map(pack => ({ value: pack, label: Audio.packLabel(pack) }))
         // The compositor's own, where it has one, among ANSi's.
         case "switcher": return (CompositorService.niriNative ? [{ value: "niri", label: "Niri" }] : []).concat(said(root.row.options))
@@ -77,6 +83,8 @@ QtObject {
         }
         if (root.spec) { CompositorConfig.revision; return CompositorConfig.value(root.spec) }
         if (root.row.source === "switcher" && CompositorService.niriNative && NiriKeybinds.altTabSource === "niri") return "niri"
+        // A figure never written is an empty field, not a nought.
+        if (root.row.numeric) { const figure = Number(Config.getNestedValue(root.row.key, 0)); return figure === 0 ? "" : figure }
         return root.base ? root.host.plain(Config.getNestedValue(root.row.key, root.row.fallback)) : root.host.read(root.row.key)
     }
     readonly property var factory: root.kind === "action" ? undefined
@@ -106,7 +114,11 @@ QtObject {
             // Who answers the key is the compositor's to say; a key bound by hand stays as it is.
             if (NiriKeybinds.altTabSource !== "custom") NiriKeybinds.setAltTabSource(next === "niri" ? "niri" : "inir")
             if (next !== "niri") root.host.write(root.row.key, next)
-        } else if (root.base) Config.setNestedValue(root.row.key, next)
+        } else if (root.row.key === "screenRecord.qualityPreset") RecorderStatus.applyQualityPreset(String(next))
+        else if (root.row.key === "screenRecord.audioMode") RecorderStatus.setConfiguredAudioMode(String(next))
+        else if (root.row.key === "screenRecord.systemAudioSource") RecorderStatus.setConfiguredSystemAudioSource(next)
+        else if (root.row.key === "screenRecord.microphoneSource") RecorderStatus.setConfiguredMicrophoneSource(next)
+        else if (root.base) Config.setNestedValue(root.row.key, root.row.numeric ? Number(next) || 0 : next)
         else root.host.write(root.row.key, next)
     }
     function restore(): void { if (root.changed) root.write(root.factory) }
@@ -127,6 +139,7 @@ QtObject {
     // What was written, if the setting can take it.
     function put(text: string): bool {
         const next = text.trim()
+        if (root.row.numeric && !Number.isFinite(Number(next))) return false
         const fine = root.spec?.accepts ?? null
         if (fine && next.length > 0 && !(typeof fine === "function" ? fine(next) : new RegExp(fine).test(next))) return false
         if (next !== String(root.value ?? "")) root.write(next)
@@ -159,6 +172,7 @@ QtObject {
         case "s": return Math.round(value / 1000) + " s"
         case "times": return "x" + value.toFixed(2)
         case "cells": return Math.round(value) + " ch"
+        case "days": return Translation.tr("%1 days").arg(Math.round(value))
         case "px": case "ms": case "min": case "K": return Math.round(value) + " " + root.row.unit
         }
         return String(Math.round(value * 100) / 100)

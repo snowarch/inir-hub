@@ -164,7 +164,7 @@ FocusScope {
         Rectangle { y: Tui.ch - 1; width: field.width + Tui.cw; height: 1; color: line.refused ? Tui.red : field.input.activeFocus ? Tui.accent : Tui.line }
         TField {
             id: field
-            width: Math.min(Tui.cw * 44, root.controlW - Tui.cw)
+            width: Math.min(Tui.cw * (option.row?.short ? 5 : 44), root.controlW - Tui.cw)
             prompt: ""
             placeholder: option.placeholder
             raw: true

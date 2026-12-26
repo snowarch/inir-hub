@@ -297,5 +297,22 @@
   "By color": "色順",
   "Run through": "順に表示",
   "Favorites": "お気に入り",
-  "Pictures in order of": "画像の並び順"
+  "Pictures in order of": "画像の並び順",
+  "A click on the app in front minimizes it": "手前のアプリをクリックすると最小化",
+  "Captures": "キャプチャ",
+  "Screenshots, text in pictures and screen recording": "スクリーンショット、画像内の文字、画面録画",
+  "Hide the controls while it records": "録画中は操作を隠す",
+  "They come back under the pointer": "ポインターを近づけると戻ります",
+  "The terminal's sixteen colours": "ターミナルの16色",
+  "No surface names your city, for streams and sharing": "配信や共有のため、どこにも市区町村名を出しません",
+  "Other calendars": "ほかのカレンダー",
+  "Google, Outlook and iCal feeds beside your own events": "Google、Outlook、iCal のリンクを自分の予定と並べて表示",
+  "What this computer runs and what is new": "このコンピューターのバージョンと新着情報",
+  "Look for packages every": "パッケージの確認間隔",
+  "What updates the packages, in your terminal": "ターミナルでパッケージを更新するコマンド",
+  "New version": "新しいバージョン",
+  "Add a calendar": "カレンダーを追加",
+  "Copy diagnostics": "診断をコピー",
+  "On top": "最前面",
+  "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "スペースでオン/オフ、Enter で名前を変更、Delete で削除。新しいものは iCal のリンクを入力します。"
 }
