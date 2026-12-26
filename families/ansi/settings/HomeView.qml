@@ -81,7 +81,7 @@ FocusScope {
             { name: Translation.tr("Dock"), what: Tui.say(Translation.tr(root.host.read("dock.enable") ? ({ left: "Left", right: "Right" })[root.host.read("dock.edge")] ?? "Bottom" : "Off")), page: "dock", note: Translation.tr("The apps you keep and the ones that are open") },
             { name: Translation.tr("Board"), what: root.some(AnsiState.pages.map(page => page.name)), page: "board", note: Translation.tr("The tiled desk of modules, and your own commands") },
             { name: Translation.tr("Widgets"), what: root.some(root.held) || Tui.say(Translation.tr("None")), page: "widgets", note: Translation.tr("What lives on the desktop") },
-            { name: Translation.tr("What you changed"), what: Tui.say(Translation.tr("%1 options")).arg(root.changed), page: "about", note: Translation.tr("The family, and what you changed") },
+            { name: Translation.tr("What you changed"), what: String(root.changed), page: "about", note: Translation.tr("The family, and what you changed") },
             { name: Translation.tr("Arrange the desktop"), what: "", act: "editWidgets", note: Translation.tr("Carry them, size them, dress them, all on the desktop itself") }
         ]
     }
@@ -126,11 +126,21 @@ FocusScope {
         TText { visible: root.built.length === 0; width: parent.width; say: root.name; font.bold: true; color: Tui.accent }
         Item { width: 1; height: Math.round(Tui.ch / 2) }
         TText { width: parent.width; say: root.today; color: Tui.soft }
-        Row {
+        Item {
             visible: root.headRows > 7
-            TText { say: "$ "; color: Tui.accent; font.bold: true }
-            TText { id: motd; elide: Text.ElideNone; say: root.message.slice(0, Math.round(root.message.length * root.written)); color: Tui.fg }
-            TCursor { y: Math.round((Tui.ch - height) / 2) }
+            width: parent.width
+            height: motd.height
+            TText { say: "$"; color: Tui.accent; font.bold: true }
+            TText {
+                id: motd
+                x: Tui.cw * 2
+                width: parent.width - x - Tui.cw
+                wrapMode: Text.WordWrap
+                maximumLineCount: 2
+                say: root.message.slice(0, Math.round(root.message.length * root.written))
+                color: Tui.fg
+            }
+            TCursor { visible: motd.lines === 1; x: motd.x + motd.contentWidth; y: Math.round((Tui.ch - height) / 2) }
         }
     }
 
