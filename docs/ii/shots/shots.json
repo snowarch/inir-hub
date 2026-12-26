@@ -25,8 +25,8 @@
    }
   ],
   "made": {
-   "base": "878aa737c",
-   "ii": "950c3fe6"
+   "base": "7f4f9c299",
+   "ii": "8d35277c"
   },
   "spec": "{\"alt\": \"Material's bar on each edge\", \"choose\": {\"label\": \"Bar\", \"options\": [{\"key\": \"top\", \"label\": \"Top\", \"wallpaper\": \"wallhaven-vpzv5l.jpg\"}, {\"key\": \"bottom\", \"label\": \"Bottom\", \"steps\": [[\"config\", \"material.bar.bottom\", true]], \"wallpaper\": \"wallhaven-vpz2kp.jpg\"}, {\"key\": \"vertical\", \"label\": \"Vertical\", \"steps\": [[\"config\", \"material.bar.bottom\", false], [\"config\", \"material.bar.vertical\", true]], \"wallpaper\": \"wallhaven-gwdqw7.jpg\"}]}, \"family\": \"ii\"}"
  },
@@ -50,8 +50,8 @@
    }
   ],
   "made": {
-   "base": "878aa737c",
-   "ii": "950c3fe6"
+   "base": "7f4f9c299",
+   "ii": "8d35277c"
   },
   "spec": "{\"alt\": \"Material's two sidebars\", \"choose\": {\"label\": \"Sidebar\", \"options\": [{\"after\": [[\"ipc\", \"sidebarLeft\", \"close\"]], \"key\": \"left\", \"label\": \"Left\", \"steps\": [[\"ipc\", \"sidebarLeft\", \"open\"]], \"wallpaper\": \"wallhaven-e89yow.jpg\"}, {\"after\": [[\"ipc\", \"sidebarRight\", \"close\"]], \"key\": \"right\", \"label\": \"Right\", \"steps\": [[\"ipc\", \"sidebarRight\", \"open\"]], \"wallpaper\": \"wallhaven-6l5eel.jpg\"}]}, \"config\": {\"background.widgets.clock.enable\": false}, \"family\": \"ii\"}"
  }

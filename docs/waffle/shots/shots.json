@@ -19,8 +19,8 @@
    }
   ],
   "made": {
-   "base": "878aa737c",
-   "waffle": "950c3fe6"
+   "base": "7f4f9c299",
+   "waffle": "ad15ff96"
   },
   "spec": "{\"alt\": \"Waffle's Action Center and Notification Center\", \"choose\": {\"label\": \"Panel\", \"options\": [{\"after\": [[\"ipc\", \"wactionCenter\", \"close\"]], \"key\": \"action\", \"label\": \"Action Center\", \"steps\": [[\"ipc\", \"network\", \"simulateLink\", \"ethernet\"], [\"ipc\", \"wactionCenter\", \"open\"]], \"wallpaper\": \"wallhaven-9ogmjw.jpg\"}, {\"after\": [[\"ipc\", \"wnotificationCenter\", \"close\"], [\"ipc\", \"notifications\", \"clearAll\"]], \"key\": \"notifications\", \"label\": \"Notifications\", \"steps\": [[\"ipc\", \"wnotificationCenter\", \"open\"], [\"wait\", 1200], [\"run\", \"notify-send\", \"-a\", \"Firefox\", \"-i\", \"firefox\", \"Download complete\", \"Your wallpaper is ready.\"]], \"wallpaper\": \"wallhaven-gwdqw7.jpg\"}]}, \"family\": \"waffle\"}"
  },
@@ -44,8 +44,8 @@
    }
   ],
   "made": {
-   "base": "878aa737c",
-   "waffle": "950c3fe6"
+   "base": "7f4f9c299",
+   "waffle": "ad15ff96"
   },
   "spec": "{\"alt\": \"Waffle's Start menu\", \"choose\": {\"label\": \"Taskbar\", \"options\": [{\"after\": [[\"ipc\", \"search\", \"close\"]], \"key\": \"center\", \"label\": \"Centered\", \"steps\": [[\"ipc\", \"search\", \"open\"]], \"wallpaper\": \"wallhaven-ly2l2p.jpg\"}, {\"after\": [[\"ipc\", \"search\", \"close\"]], \"key\": \"left\", \"label\": \"Left\", \"steps\": [[\"config\", \"waffles.bar.leftAlignApps\", true], [\"wait\", 800], [\"ipc\", \"search\", \"open\"]], \"wallpaper\": \"wallhaven-d8dxzm.jpg\"}]}, \"config\": {\"background.widgets.clock.enable\": false}, \"family\": \"waffle\"}"
  }
