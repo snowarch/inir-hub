@@ -3,18 +3,18 @@
 
 var shipped = [
     { name: "main", root: { dir: "h", sizes: [32, 40, 28], kids: [
-        { dir: "v", sizes: [34, 38, 28], kids: [{ module: "clock" }, { module: "calendar" }, { module: "weather" }] },
-        { dir: "v", sizes: [56, 44], kids: [{ module: "media" }, { module: "system" }] },
-        { dir: "v", sizes: [42, 58], kids: [{ module: "controls" }, { module: "notices" }] }
+        { dir: "v", sizes: [22, 36, 42], kids: [{ module: "clock" }, { module: "calendar" }, { module: "weather" }] },
+        { dir: "v", sizes: [30, 70], kids: [{ module: "media" }, { module: "system" }] },
+        { dir: "v", sizes: [58, 42], kids: [{ module: "controls" }, { module: "notices" }] }
     ] } },
     { name: "system", root: { dir: "v", sizes: [46, 54], kids: [
         { dir: "h", sizes: [64, 36], kids: [{ module: "system" }, { module: "fetch" }] },
-        { dir: "h", sizes: [50, 26, 24], kids: [{ module: "processes" }, { module: "network" }, { module: "audio" }] }
+        { dir: "h", sizes: [64, 36], kids: [{ module: "processes" }, { dir: "v", sizes: [60, 40], kids: [{ module: "network" }, { module: "audio" }] }] }
     ] } },
     { name: "desk", root: { dir: "h", sizes: [30, 40, 30], kids: [
         { dir: "v", sizes: [62, 38], kids: [{ module: "todo" }, { module: "timer" }] },
         { module: "notes" },
-        { dir: "v", sizes: [52, 48], kids: [{ module: "workspaces" }, { module: "clipboard" }] }
+        { dir: "v", sizes: [36, 64], kids: [{ module: "workspaces" }, { module: "clipboard" }] }
     ] } }
 ]
 
