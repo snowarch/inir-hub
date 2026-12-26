@@ -6,6 +6,7 @@ import Quickshell.Io
 import qs.modules.common
 import qs.modules.common.functions
 import qs.services
+import "Palettes.js" as Palettes
 
 // Every colour, measure and stroke of ANSi, all of it driven by `ansi.look`. Two things hold it together: a grid of
 // character cells everything sits on (`cw` by `ch`), and the sixteen colours the shell already makes for the terminals,
@@ -76,10 +77,11 @@ Singleton {
     }
     Timer { id: settle; interval: 60; onTriggered: paletteFile.reload() }
 
-    readonly property var palettes: ["terminal", "mono", "amber", "green", "ice"]
+    readonly property var palettes: Palettes.names
     readonly property string palette: root.oneOf(root.opt("palette", "terminal"), root.palettes)
-    readonly property var phosphors: ({ amber: "#FFB454", green: "#7CF29A", ice: "#9FD8FF" })
-    readonly property bool phosphor: root.phosphors[root.palette] !== undefined
+    readonly property bool phosphor: Palettes.lights[root.palette] !== undefined
+    // A colour written by hand ("#88c0d0"), or the one in its place.
+    function hand(key: string, otherwise: color): color { const asked = String(root.opt(key, "")).trim(); return /^#?[0-9a-f]{6}$/i.test(asked) ? "#" + asked.replace("#", "") : otherwise }
     function term(n: int, fallback: color): color {
         const value = root.terminal["term" + n]
         return value ? Qt.color(value) : fallback
@@ -91,7 +93,7 @@ Singleton {
     // A palette's ground, its ink and its six hues (red, green, yellow, blue, magenta, cyan), as this wallpaper makes it.
     function made(name: string): var { return root.madeFor(name, root.dark) }
     function madeFor(name: string, dark: bool): var {
-        const lit = root.phosphors[name]
+        const lit = Palettes.lights[name]
         if (lit) {
             const ink = Qt.color(lit)
             const shades = dark ? [0.62, 0.7, 0.78, 0.6, 0.66, 0.74] : [0.3, 0.26, 0.24, 0.34, 0.3, 0.28]
@@ -101,7 +103,18 @@ Singleton {
                 hues: shades.map(shade => Qt.hsla(ink.hslHue, ink.hslSaturation, shade, 1)), phosphor: true
             }
         }
+        const pen = Palettes.written[name]?.[dark ? "night" : "day"]?.map(c => Qt.color(c))
+        if (pen) return { ground: pen[0], ink: pen[1], phosphor: false, written: true, hues: pen.slice(2).map(c => root.readable(c, pen[0], pen[1])) }
         const m3 = Appearance.m3colors
+        if (name === "own") {
+            // Two colours of the person's. In the other scheme they trade places.
+            const a = root.hand("ground", "#10131A")
+            const b = root.hand("ink", "#E6E1D6")
+            const aDarker = ColorUtils.relativeLuminance(a) <= ColorUtils.relativeLuminance(b)
+            const ground = aDarker === dark ? a : b
+            const ink = aDarker === dark ? b : a
+            return { ground: ground, ink: ink, phosphor: false, written: true, hues: Array.from({ length: 6 }, (_, i) => root.readable(root.term(i + 1, ink), ground, ink)) }
+        }
         const ground = root.terminalFits ? root.term(0, m3.m3background) : m3.m3background
         const ink = root.terminalFits ? root.term(15, m3.m3onBackground) : m3.m3onBackground
         const own = [m3.m3error, "#7BD88F", "#E5C07B", m3.m3primary, m3.m3tertiary, m3.m3secondary]
@@ -113,7 +126,7 @@ Singleton {
         if (name === "own") return root.readable(root.ownAccent, from.ground, from.ink)
         const at = ["red", "green", "yellow", "blue", "magenta", "cyan"].indexOf(name)
         const primary = Appearance.colors.colPrimary
-        return root.readable(at < 0 || !root.terminalFits ? primary : root.term(at + 1, primary), from.ground, from.ink)
+        return root.readable(at < 0 ? primary : from.written ? from.hues[at] : root.terminalFits ? root.term(at + 1, primary) : primary, from.ground, from.ink)
     }
     readonly property var wearing: root.made(root.palette)
     // The colour, moved towards the ink until it reads 4.5:1 on the ground.
@@ -151,7 +164,7 @@ Singleton {
 
     readonly property var accents: ["wallpaper", "red", "green", "yellow", "blue", "magenta", "cyan", "ink", "own"]
     // One written by hand; what does not read as a colour is the wallpaper's.
-    readonly property color ownAccent: { const asked = String(root.opt("accentOwn", "")).trim(); return /^#?[0-9a-f]{6}$/i.test(asked) ? "#" + asked.replace("#", "") : Appearance.colors.colPrimary }
+    readonly property color ownAccent: root.hand("accentOwn", Appearance.colors.colPrimary)
     readonly property string accentName: root.oneOf(root.opt("accent", "wallpaper"), root.accents)
     property color accent: root.rawAccent
     Travel on accent {}
@@ -159,6 +172,9 @@ Singleton {
     function isWord(c: string): bool { const at = c.charCodeAt(0); return /[0-9]/.test(c) || c.toLowerCase() !== c.toUpperCase() || at >= 0x590 && at < 0xd800 && !(at >= 0x2000 && at < 0x3040) }
     function inkOn(c: color): color { return ColorUtils.contrastRatio(root.rawGround, c) >= ColorUtils.contrastRatio(root.rawInk, c) ? root.rawGround : root.rawInk }
     readonly property color inkOnAccent: root.inkOn(root.accent)
+    // What a picture of one ink is written in: the accent, or the palette's own ink where it brings one.
+    function penOf(from: var, accent: color): color { return from.written ? from.ink : accent }
+    readonly property color pen: root.wearing.written ? root.fg : root.accent
 
     // Words of less weight, and lines. `dim` still reads 4.5:1 on the ground once the wallpaper shows through it.
     readonly property real quiet: {

@@ -18,10 +18,13 @@ Pane {
     readonly property string picture: root.here && !root.here.folder && !root.here.up ? root.here.path : ""
     property string shown: Wallpapers.effectiveWallpaperPath
     readonly property int listCols: Math.max(24, Math.min(38, Math.floor(root.cols * 0.32)))
+    // The catalogs of the web instead of the folder.
+    property bool online: false
+    onOnlineChanged: if (!root.online) Qt.callLater(() => find.input.forceActiveFocus())
     title: ""
-    status: root.nameOf(root.folder)
+    status: root.online ? Wallhaven.providerName(web.item?.provider ?? "wallhaven") : root.nameOf(root.folder)
     rawStatus: true
-    hints: "⏎ " + Translation.tr("Wear") + "  ^r " + Translation.tr("Random") + "  ^d " + Translation.tr("Dark or light")
+    hints: "⏎ " + Translation.tr("Wear") + "  ^w " + (root.online ? Translation.tr("Folder") + "  ^←→ " + Translation.tr("Source") : Translation.tr("Web") + "  ^r " + Translation.tr("Random")) + "  ^d " + Translation.tr("Dark or light")
 
     function nameOf(path: string): string { return String(path).split("/").pop() }
     function fits(path: string): bool { return root.words.length === 0 || root.nameOf(path).toLowerCase().includes(root.words) }
@@ -47,6 +50,8 @@ Pane {
     onActiveChanged: if (root.active) find.input.forceActiveFocus()
     function key(event: var): bool {
         root._aimed = true
+        if (event.modifiers & Qt.ControlModifier && event.key === Qt.Key_W) { root.online = !root.online; return true }
+        if (root.online) return event.key === Qt.Key_D && event.modifiers & Qt.ControlModifier ? (MaterialThemeLoader.setDarkMode(!Appearance.m3colors.darkmode), true) : web.item?.key(event) ?? false
         if (event.modifiers & Qt.ControlModifier) {
             if (event.key === Qt.Key_R) { Wallpapers.randomFromCurrentFolder(); return true }
             if (event.key === Qt.Key_D) { MaterialThemeLoader.setDarkMode(!Appearance.m3colors.darkmode); return true }
@@ -58,56 +63,68 @@ Pane {
         return false
     }
 
-    TField {
-        id: find
-        width: root.listCols * Tui.cw
-        placeholder: Translation.tr("Search this folder")
-        onEdited: { root._aimed = true; list.currentIndex = text.length > 0 ? Math.min(1, root.lines.length - 1) : 0 }
-        onEntered: root.use(root.here)
-        onStepped: by => { root._aimed = true; list.step(by) }
-        input.Keys.onPressed: event => {
-            if (event.modifiers & Qt.ControlModifier || event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp || (event.key === Qt.Key_Backspace && find.text.length === 0))
-                event.accepted = root.key(event)
+
+    Loader {
+        id: web
+        active: root.online
+        focus: active
+        anchors.fill: parent
+        sourceComponent: WebWallpapers { focus: true; active: root.active; listCols: root.listCols }
+    }
+    Item {
+        anchors.fill: parent
+        visible: !root.online
+        TField {
+            id: find
+            width: root.listCols * Tui.cw
+            placeholder: Translation.tr("Search this folder")
+            onEdited: { root._aimed = true; list.currentIndex = text.length > 0 ? Math.min(1, root.lines.length - 1) : 0 }
+            onEntered: root.use(root.here)
+            onStepped: by => { root._aimed = true; list.step(by) }
+            input.Keys.onPressed: event => {
+                if (event.modifiers & Qt.ControlModifier || event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp || (event.key === Qt.Key_Backspace && find.text.length === 0))
+                    event.accepted = root.key(event)
+            }
         }
-    }
-    TList {
-        id: list
-        y: Tui.ch * 2
-        width: root.listCols * Tui.cw
-        height: parent.height - y
-        active: root.active
-        total: root.lines.length
-        onUsed: index => { root._aimed = true; root.use(root.lines[index]) }
-        delegate: TRow {
-            readonly property var line: root.lines[index] ?? ({})
-            readonly property bool worn: line.path !== undefined && line.path === Wallpapers.effectiveWallpaperPath
-            words: line.up ? "../" : root.nameOf(line.path ?? "") + (line.folder ? "/" : "")
-            tone: worn ? Tui.accent : line.folder || line.up ? Tui.blue : Tui.fg
-            strong: worn || (line.folder ?? false)
-            end: worn ? "*" : ""
-            endTone: Tui.accent
+        TList {
+            id: list
+            y: Tui.ch * 2
+            width: root.listCols * Tui.cw
+            height: parent.height - y
+            active: root.active
+            total: root.lines.length
+            onUsed: index => { root._aimed = true; root.use(root.lines[index]) }
+            delegate: TRow {
+                readonly property var line: root.lines[index] ?? ({})
+                readonly property bool worn: line.path !== undefined && line.path === Wallpapers.effectiveWallpaperPath
+                words: line.up ? "../" : root.nameOf(line.path ?? "") + (line.folder ? "/" : "")
+                tone: worn ? Tui.accent : line.folder || line.up ? Tui.blue : Tui.fg
+                strong: worn || (line.folder ?? false)
+                end: worn ? "*" : ""
+                endTone: Tui.accent
+            }
         }
-    }
-    TPicture {
-        x: (root.listCols + 2) * Tui.cw
-        width: root.width - x
-        height: (root.rows - 2) * Tui.ch
-        source: root.shown.length > 0 ? Wallpapers.stillUrlFor(root.shown) : ""
-        clear: settled.steady
-    }
-    TText {
-        x: (root.listCols + 2) * Tui.cw
-        y: (root.rows - 1) * Tui.ch
-        width: root.width - x - Tui.cw * 22
-        say: root.nameOf(root.shown)
-        color: Tui.soft
-    }
-    TButton {
-        anchors.right: parent.right
-        y: (root.rows - 1) * Tui.ch
-        focusable: false
-        enabled: root.picture.length > 0 && root.picture !== Wallpapers.effectiveWallpaperPath
-        label: root.picture === Wallpapers.effectiveWallpaperPath ? Translation.tr("Worn") : Translation.tr("Wear it")
-        onClicked: root.use(root.here)
+        TPicture {
+            x: (root.listCols + 2) * Tui.cw
+            width: root.width - x
+            height: (root.rows - 2) * Tui.ch
+            source: root.shown.length > 0 ? Wallpapers.stillUrlFor(root.shown) : ""
+            clear: settled.steady
+        }
+        TText {
+            x: (root.listCols + 2) * Tui.cw
+            y: (root.rows - 1) * Tui.ch
+            width: root.width - x - Tui.cw * 22
+            say: root.nameOf(root.shown)
+            color: Tui.soft
+        }
+        TButton {
+            anchors.right: parent.right
+            y: (root.rows - 1) * Tui.ch
+            focusable: false
+            enabled: root.picture.length > 0 && root.picture !== Wallpapers.effectiveWallpaperPath
+            label: root.picture === Wallpapers.effectiveWallpaperPath ? Translation.tr("Worn") : Translation.tr("Wear it")
+            onClicked: root.use(root.here)
+        }
     }
 }

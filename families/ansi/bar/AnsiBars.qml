@@ -9,6 +9,8 @@ import qs.modules.ansi.style
 // Where the status lines stand and the room they take, for them and for whatever opens beside them.
 Singleton {
     id: root
+    // What just moved, told on the line itself: { output, title, words, level, muted }.
+    property var said: null
     readonly property var bar: Config.options?.ansi?.bar
     readonly property string style: Tui.oneOf(root.bar?.style ?? "strip", ["strip", "float", "blocks"])
     readonly property int padding: Math.round(Tui.clamp(Number(root.bar?.padding ?? 4), 0, 16))

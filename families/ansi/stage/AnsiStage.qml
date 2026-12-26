@@ -33,8 +33,8 @@ Scope {
             screen: Quickshell.screens.find(screen => screen.name === root.heldOutput) ?? Quickshell.screens[0]
             namespace: "ansi-stage"
             shown: root.held.length > 0
-            veil: AnsiState.view === "pane" ? 0 : Tui.clamp(Number(window.board?.veil ?? 0.3), 0, 0.9)
-            blurs: root.held === "board" ? boardRegions : root.held === "launcher" ? (launcher.item?.blurs ? [launcher.item.region] : []) : pane.item?.blurs ? [pane.item.region] : []
+            veil: AnsiState.view === "pane" || AnsiState.view === "leader" ? 0 : Tui.clamp(Number(window.board?.veil ?? 0.3), 0, 0.9)
+            blurs: root.held === "board" ? boardRegions : root.held === "launcher" ? (launcher.item?.blurs ? [launcher.item.region] : []) : root.held === "leader" ? (leader.item?.blurs ? [leader.item.region] : []) : pane.item?.blurs ? [pane.item.region] : []
             readonly property var boardRegions: board.item ? board.item.reveals.filter(item => item.blurs).map(item => item.region) : []
             onDismissed: AnsiState.close()
 
@@ -63,6 +63,17 @@ Scope {
                 focus: active
                 anchors.fill: parent
                 sourceComponent: Launcher { open: window.asked && root.view === "launcher"; top0: window.roomTop; bottom0: window.roomBottom; onFinished: AnsiState.close() }
+                onLoaded: item.forceActiveFocus()
+            }
+            Loader {
+                id: leader
+                active: root.held === "leader"
+                focus: active
+                x: Tui.cw
+                y: window.roomTop
+                width: Tui.snapW(window.width - Tui.cw * 2)
+                height: window.roomHeight - (AnsiBars.on("bottom", window.output) ? 0 : Math.round(Tui.ch / 2))
+                sourceComponent: LeaderStrip { open: window.asked && root.view === "leader"; onFinished: AnsiState.close() }
                 onLoaded: item.forceActiveFocus()
             }
             Loader {

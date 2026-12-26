@@ -26,7 +26,7 @@ QtObject {
         const night = Tui.dark || Boolean(Config.options?.appearance?.wallpaperTheming?.terminalGenerationProps?.forceDarkMode)
         const made = Tui.madeFor(Tui.palette, night)
         const step = share => ColorUtils.mix(made.ink, made.ground, share)
-        const hues = made.phosphor ? made.hues : [0.7, 0.84, 0.93, 0.66, 0.76, 0.88].map(step)
+        const hues = Tui.palette !== "mono" ? made.hues : [0.7, 0.84, 0.93, 0.66, 0.76, 0.88].map(step)
         const bright = hues.map(hue => ColorUtils.mix(hue, made.ink, 0.5))
         const all = [made.ground].concat(hues, [step(0.88), step(0.62)], bright, [made.ink])
         const out = {}
@@ -41,7 +41,7 @@ QtObject {
         const ink = Tui.phosphor || Tui.palette === "mono" || Tui.pictureColours === "ink"
         const share = Tui.wallpaper === "halves" ? 1 : Tui.wallpaper === "shades" ? 0.7 : 0.45
         const level = Tui.dark ? sample.level : 1 - sample.level
-        const mark = ink ? ColorUtils.mix(Tui.rawAccent, Tui.rawGround, Math.min(1, level * 1.15)) : sample.color
+        const mark = ink ? ColorUtils.mix(Tui.penOf(Tui.wearing, Tui.rawAccent), Tui.rawGround, Math.min(1, level * 1.15)) : sample.color
         const colour = ColorUtils.mix(mark, Tui.rawGround, share)
         const luminance = ColorUtils.relativeLuminance(colour)
         return { level: Math.pow(luminance, 1 / 2.2), spread: sample.spread * share, color: colour, luminance: luminance }

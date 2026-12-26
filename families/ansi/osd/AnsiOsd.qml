@@ -7,12 +7,20 @@ import qs
 import qs.services
 import qs.modules.common
 import qs.modules.ansi.style
+import qs.modules.ansi.state
 import qs.modules.ansi.bar
 
 // What just moved, on one row: a level with its gauge and its number, what plays, or the keyboard's layout.
 Scope {
     id: root
-    readonly property string position: Tui.oneOf(Config.options?.ansi?.osd?.position ?? "bottom", ["bottom", "top", "center", "off"])
+    readonly property string position: Tui.oneOf(Config.options?.ansi?.osd?.position ?? "bottom", ["bottom", "top", "center", "line", "off"])
+    // On the status line, when this screen has one that is there to be read.
+    readonly property bool inline: root.position === "line" && AnsiBars.keeps && AnsiBars.enabledEdges.some(edge => AnsiBars.on(edge, root.screen?.name ?? ""))
+    readonly property string title: root.kind === "told" ? root.told.title : root.kind === "brightness" ? Translation.tr("Brightness") : root.kind === "mic" ? Translation.tr("Microphone")
+        : root.kind === "media" ? (MprisController.isPlaying ? Translation.tr("Playing") : Translation.tr("Paused")) : root.kind === "layout" ? Translation.tr("Keyboard layout") : Translation.tr("Volume")
+    readonly property var message: !root.inline || !root.shown ? null : { output: root.screen?.name ?? "", title: root.title, words: root.words, level: root.worded ? -1 : root.level, muted: root.muted }
+    onMessageChanged: AnsiBars.said = root.message
+    Component.onDestruction: AnsiBars.said = null
     readonly property int holdMs: Math.max(400, Number(Config.options?.ansi?.osd?.holdMs ?? 1300))
     property string kind: "volume"
     property bool shown: false
@@ -20,8 +28,9 @@ Scope {
     property bool held: false
     readonly property var screen: GlobalStates.focusedScreen ?? Quickshell.screens[0]
     readonly property var light: Brightness.getMonitorForScreen(root.screen) ?? null
-    readonly property bool worded: root.kind === "media" || root.kind === "layout"
-    readonly property string words: root.kind === "layout" ? String(NiriService.keyboardLayoutNames[NiriService.currentKeyboardLayoutIndex] ?? "")
+    readonly property bool worded: root.kind === "media" || root.kind === "layout" || root.kind === "told"
+    property var told: ({ title: "", words: "" })
+    readonly property string words: root.kind === "told" ? root.told.words : root.kind === "layout" ? String(NiriService.keyboardLayoutNames[NiriService.currentKeyboardLayoutIndex] ?? "")
         : [MprisController.titleOf(MprisController.activePlayer), MprisController.artistOf(MprisController.activePlayer)].filter(part => part).join(" - ")
     readonly property bool muted: root.kind === "volume" ? Audio.sink?.audio?.muted ?? false : root.kind === "mic" ? Audio.micMuted : false
     readonly property real level: root.kind === "brightness" ? Number(root.light?.brightness ?? 0) : root.kind === "mic" ? Audio.micVolume : Audio.value
@@ -30,7 +39,7 @@ Scope {
         if (root.position === "off" || !root.ready || GlobalStates.screenLocked || GameMode.suppressNiriToast) return
         if (kind === "brightness" && !Number.isFinite(Number(root.light?.brightness))) return
         root.kind = kind
-        root.held = true
+        root.held = !root.inline
         root.shown = true
         hide.restart()
     }
@@ -42,6 +51,7 @@ Scope {
         function onVolumeChanged(): void { if (Audio.ready) root.show("volume") }
         function onMutedChanged(): void { if (Audio.ready) root.show("volume") }
     }
+    Connections { target: AnsiState; function onTold(title: string, words: string): void { root.told = { title, words }; root.show("told") } }
     Connections { target: Brightness; function onBrightnessChanged(): void { root.show("brightness") } }
     Connections {
         target: GlobalStates
@@ -58,7 +68,7 @@ Scope {
             screen: root.screen
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
-            anchors { top: root.position === "top"; bottom: root.position === "bottom" }
+            anchors { top: root.position === "top"; bottom: root.position === "bottom" || root.position === "line" }
             readonly property string output: window.screen?.name ?? ""
             margins { top: AnsiBars.kept("top", window.output) + Tui.ch; bottom: AnsiBars.foot(window.output) }
             implicitWidth: Tui.cw * 44
@@ -71,14 +81,13 @@ Scope {
                 id: reveal
                 anchors.fill: parent
                 open: root.shown
-                upward: root.position === "bottom"
+                upward: root.position === "bottom" || root.position === "line"
                 onGone: root.held = false
                 TFrame {
                     anchors.fill: parent
                     ground: true
                     padX: 1
-                    title: root.kind === "brightness" ? Translation.tr("Brightness") : root.kind === "mic" ? Translation.tr("Microphone")
-                        : root.kind === "media" ? (MprisController.isPlaying ? Translation.tr("Playing") : Translation.tr("Paused")) : root.kind === "layout" ? Translation.tr("Keyboard layout") : Translation.tr("Volume")
+                    title: root.title
                     TText { visible: root.worded; width: parent.width; say: root.words; font.bold: true }
                     TSlider {
                         visible: !root.worded

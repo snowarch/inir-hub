@@ -23,7 +23,7 @@ Flow {
 
     // Cells across and down of a sample.
     readonly property var room: ({ palette: [14, 2], accent: [8, 1], frame: [12, 3], title: [17, 3], gauge: [14, 1], graph: [16, 3], digits: [15, 3], clock: [15, 3], picture: [18, 5],
-        colours: [18, 5], cursor: [11, 1], bar: [20, 3], separator: [13, 1], workspaces: [14, 1], dockStyle: [18, 3], dockGround: [18, 3], dockMarks: [18, 3], motion: [18, 5], scene: [16, 5] })[root.art] ?? [12, 1]
+        colours: [18, 5], cursor: [11, 1], bar: [20, 3], separator: [13, 1], workspaces: [14, 1], dockStyle: [18, 3], dockGround: [18, 3], dockMarks: [18, 3], motion: [18, 5], scene: [16, 5], switcher: [16, 5] })[root.art] ?? [12, 1]
     readonly property var wave: Array.from({ length: 64 }, (_, i) => 0.42 + 0.3 * Math.sin(i / 4) + 0.2 * Math.sin(i / 1.7))
     rightPadding: 0
     spacing: Tui.cw * 2
@@ -48,7 +48,7 @@ Flow {
                 height: root.room[1] * Tui.ch
                 property string value: tile.value
                 sourceComponent: ({ palette: palette, accent: accent, frame: frame, title: title, gauge: gauge, graph: graph, digits: digits, clock: clock, picture: picture,
-                    colours: colours, cursor: cursor, bar: bar, separator: separator, workspaces: workspaces, dockStyle: dock, dockGround: dock, dockMarks: dock, motion: motion, scene: scene })[root.art] ?? null
+                    colours: colours, cursor: cursor, bar: bar, separator: separator, workspaces: workspaces, dockStyle: dock, dockGround: dock, dockMarks: dock, motion: motion, scene: scene, switcher: switcher })[root.art] ?? null
                 onLoaded: item.value = Qt.binding(() => tile.value)
             }
             Rectangle {
@@ -108,6 +108,43 @@ Flow {
         id: view
         TPicture { anchors.fill: parent; visible: view.value === "none"; source: Wallpapers.effectiveWallpaperUrl; kind: "letters"; answers: false }
         TScene { anchors.fill: parent; visible: view.value.length > 0 && view.value !== "none"; scene: view.value; grain: 0.5 }
+    } }
+    // Three windows as each one lays them out.
+    Component { id: switcher; Sample {
+        id: tab
+        readonly property int u: Math.floor(Tui.ch / 2)
+        component Leaf: Rectangle {
+            property bool on: false
+            color: on ? Tui.accent : Tui.bg
+            border.width: 1
+            border.color: on ? Tui.accent : Tui.soft
+        }
+        TPicture { anchors.fill: parent; source: Wallpapers.effectiveWallpaperUrl; kind: "picture"; answers: false; opacity: 0.6 }
+        Repeater {
+            model: tab.value === "panes" ? 4 : 0
+            Leaf { required property int index; on: index === 1; x: (index % 2 ? 8.25 : 1.75) * Tui.cw; y: tab.u * (index < 2 ? 1 : 5.25); width: Tui.cw * 6; height: tab.u * 3.75 }
+        }
+        Leaf { visible: tab.value === "list"; x: Tui.cw * 2; y: tab.u; width: parent.width - Tui.cw * 4; height: tab.u * 8 }
+        Repeater {
+            model: tab.value === "list" ? 3 : 0
+            Rectangle { required property int index; x: Tui.cw * 3; y: tab.u * (2 + index * 2.25); width: Tui.cw * (index === 1 ? 10 : [5, 0, 7][index]); height: Math.round(tab.u * 1.3); color: index === 1 ? Tui.accent : Tui.dim }
+        }
+        Repeater {
+            model: tab.value === "stack" ? 3 : 0
+            Leaf { required property int index; on: index === 2; x: Tui.cw * (5.5 - index * 1.75); y: tab.u * (1 + index * 1.25); width: Tui.cw * 8.5; height: tab.u * 5.5 }
+        }
+        Rectangle { visible: tab.value === "line"; width: parent.width; height: Tui.ch; color: Tui.bg }
+        Repeater {
+            model: tab.value === "line" ? 3 : 0
+            Rectangle { required property int index; x: Tui.cw * (1 + index * 5); y: Math.round((Tui.ch - height) / 2); width: Tui.cw * 4; height: Math.round(tab.u * 1.1); color: index === 1 ? Tui.accent : Tui.dim }
+        }
+        Leaf { visible: tab.value === "none"; on: true; anchors.centerIn: parent; width: Tui.cw * 10; height: tab.u * 6.5 }
+        // Niri's: a row of the windows themselves, the one chosen on a light.
+        Rectangle { visible: tab.value === "niri"; x: Tui.cw * 5; y: tab.u * 2.25; width: Tui.cw * 6; height: tab.u * 5.5; radius: 5; color: Qt.alpha(Tui.accent, 0.6) }
+        Repeater {
+            model: tab.value === "niri" ? 3 : 0
+            Rectangle { required property int index; x: Tui.cw * (0.5 + index * 5); y: tab.u * 3; width: Tui.cw * 5 - 4; height: tab.u * 4; radius: 3; color: Tui.bg; border.width: 1; border.color: Tui.soft }
+        }
     } }
     Component { id: colours; Sample { id: inks; TPicture { anchors.fill: parent; source: Wallpapers.effectiveWallpaperUrl; colours: inks.value || "own"; answers: false } } }
     Component { id: cursor; Sample { id: block; TText { id: typed; x: Tui.cw * 2; say: "$ ls"; color: Tui.soft } TCursor { x: Tui.cw * 7; y: Tui.lead; kind: block.value; running: false } } }

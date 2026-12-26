@@ -31,6 +31,12 @@ var list = [
     { id: "keys", title: "Shortcuts", file: "KeysPane.qml", cols: 72, rows: 26 },
     { id: "journal", title: "Journal", file: "JournalPane.qml", cols: 110, rows: 24 },
     { id: "scene", title: "Scene", file: "ScenePane.qml", cols: 72, rows: 22 },
+    { id: "assistant", title: "Assistant", file: "AssistantPane.qml", cols: 76, rows: 26 },
+    { id: "characters", title: "Characters", file: "CharactersPane.qml", cols: 82, rows: 20 },
+    { id: "calculator", title: "Calculator", file: "CalculatorPane.qml", cols: 48, rows: 16 },
+    { id: "packages", title: "Packages", file: "PackagesPane.qml", cols: 76, rows: 22 },
+    { id: "disks", title: "Disks", file: "DisksPane.qml", cols: 54, rows: 14 },
+    { id: "year", title: "Year", file: "YearPane.qml", cols: 70, rows: 16 },
     { id: "snake", title: "Snake", file: "SnakePane.qml", cols: 60, rows: 20 }
 ]
 function find(id) { return list.find(function (item) { return item.id === id }) || null }
@@ -41,7 +47,7 @@ var parts = [
     { id: "clock", label: "Clock", opens: "calendar" }, { id: "media", label: "What plays", opens: "media" },
     { id: "spectrum", label: "Spectrum", opens: "visualizer" }, { id: "cpu", label: "Processor", opens: "system" },
     { id: "memory", label: "Memory", opens: "processes" }, { id: "temperature", label: "Temperature", opens: "system" },
-    { id: "disk", label: "Disk", opens: "system" }, { id: "network", label: "Network", opens: "network" },
+    { id: "disk", label: "Disk", opens: "disks" }, { id: "network", label: "Network", opens: "network" },
     { id: "bluetooth", label: "Bluetooth", opens: "bluetooth" }, { id: "volume", label: "Volume", opens: "audio" },
     { id: "brightness", label: "Brightness", opens: "controls" }, { id: "battery", label: "Battery", opens: "battery" },
     { id: "weather", label: "Weather", opens: "weather" }, { id: "notices", label: "Notifications", opens: "notices" },

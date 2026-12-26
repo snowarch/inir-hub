@@ -37,7 +37,7 @@ Item {
                     plain: true
                     on: here
                     raw: true
-                    label: (index < shell.wizard.currentStep ? "x" : String(index + 1)) + (roomy || here ? " " + Tui.say(modelData.title) : "")
+                    label: (index < shell.wizard.currentStep ? "✓" : String(index + 1)) + (roomy || here ? " " + Tui.say(modelData.title) : "")
                     name: modelData.title
                     enabled: index <= shell.wizard.currentStep
                     onClicked: shell.wizard.go(index)

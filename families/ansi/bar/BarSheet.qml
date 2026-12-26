@@ -39,8 +39,31 @@ Item {
         onClicked: mouse => line.partAt(mouse.x - line.x)?.used(mouse.button)
         onWheel: wheel => { const part = line.partAt(wheel.x - line.x); if (part && wheel.angleDelta.y !== 0) part.turned(wheel.angleDelta.y > 0 ? 1 : -1) }
     }
+    // An editor's message: for a moment the line tells what just moved, and nothing else.
+    Item {
+        id: message
+        readonly property var said: AnsiBars.said?.output === root.output && AnsiBars.enabledEdges[0] === root.edge ? AnsiBars.said : null
+        readonly property bool level: message.said !== null && (message.said.level ?? -1) >= 0
+        visible: message.said !== null
+        x: line.x
+        y: line.y
+        width: line.width
+        height: Tui.ch
+        Rectangle { anchors.fill: parent; visible: root.ground === null; color: Tui.ground }
+        TText { id: told; label: true; say: message.said?.title ?? ""; color: Tui.accent; font.bold: true }
+        TGauge {
+            visible: message.level
+            x: Math.max(12, Math.ceil(told.implicitWidth / Tui.cw) + 2) * Tui.cw
+            width: Math.max(0, Tui.snapW(parent.width - x - Tui.cw * 6))
+            value: message.said?.level ?? 0
+            tone: message.said?.muted ? Tui.dim : Tui.accent
+        }
+        TText { x: Math.max(12, Math.ceil(told.implicitWidth / Tui.cw) + 2) * Tui.cw; width: parent.width - x; visible: !message.level; say: message.said?.words ?? "" }
+        TText { visible: message.level; anchors.right: parent.right; say: message.said?.muted ? "mute" : Math.round((message.said?.level ?? 0) * 100) + "%"; font.bold: true }
+    }
     BarLine {
         id: line
+        opacity: message.visible ? 0 : 1
         x: root.strip ? Tui.cw : AnsiBars.style === "float" ? box.x + Tui.cw * 2 : AnsiBars.margin + Tui.cw
         width: Tui.snapW(parent.width - x * 2)
         height: Tui.ch

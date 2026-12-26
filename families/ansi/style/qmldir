@@ -16,6 +16,7 @@ TGraph 1.0 TGraph.qml
 THand 1.0 THand.qml
 TList 1.0 TList.qml
 TMenu 1.0 TMenu.qml
+TPieces 1.0 TPieces.qml
 TPicture 1.0 TPicture.qml
 TReveal 1.0 TReveal.qml
 TRow 1.0 TRow.qml

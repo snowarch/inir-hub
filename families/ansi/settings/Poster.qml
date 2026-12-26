@@ -63,7 +63,7 @@ THand {
             kind: String(root.values["look.pictures"] ?? "halves")
             colours: root.made.phosphor || root.values["look.palette"] === "mono" ? "ink" : String(root.values["look.pictureColours"] ?? "own")
             ground: root.made.ground
-            ink: root.accent
+            ink: Tui.penOf(root.made, root.accent)
             hues: root.made.hues
             light: root.made.ink
             weak: root.soft

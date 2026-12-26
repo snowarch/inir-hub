@@ -10,9 +10,10 @@ Item {
     property real size: Tui.fontSize
     property color color: Tui.fg
     readonly property string sign: ({
-        check: "x", done: "x", close: "x", cancel: "x", add: "+", remove: "-", expand_more: "v", keyboard_arrow_down: "v", arrow_drop_down: "v", arrow_downward: "v",
+        check: "✓", done: "✓", close: "x", cancel: "x", add: "+", remove: "-", expand_more: "v", keyboard_arrow_down: "v", arrow_drop_down: "v", arrow_downward: "v",
         expand_less: "^", keyboard_arrow_up: "^", arrow_upward: "^", chevron_right: ">", arrow_forward: ">", navigate_next: ">", chevron_left: "<", arrow_back: "<",
-        navigate_before: "<", search: "/", terminal: "$", info: "i", help: "?", question_mark: "?", priority_high: "!", warning: "!", error: "!", more_horiz: "..", more_vert: ":"
+        navigate_before: "<", search: "/", terminal: "$", info: "i", help: "?", question_mark: "?", priority_high: "!", warning: "!", error: "!", more_horiz: "..", more_vert: ":",
+        tune: "≡", settings: "*", content_paste: "¶", wallpaper: "▓", keyboard: "⌨", language: "@", speed: "»"
     })[root.text] ?? ""
 
     implicitWidth: root.size

@@ -15,6 +15,7 @@ import qs.modules.ansi.polkit
 import qs.modules.ansi.power
 import qs.modules.ansi.osd
 import qs.modules.ansi.notifications
+import qs.modules.ansi.switcher
 
 // What ANSi loads after the first frame: levels, notifications, the way out, Polkit, the lock and the shared tools it
 // wears as they are.
@@ -53,6 +54,7 @@ Item {
     DeferredPanelLoader { identifier: "aNotices"; component: AnsiNotices {} }
     DeferredPanelLoader { identifier: "aPower"; component: AnsiPower {} }
     DeferredPanelLoader { identifier: "aPolkit"; component: AnsiPolkit {} }
+    AnsiSwitcher {}
     // Arranging the desktop; held a beat after Done so what is on it can leave.
     OnDemandPanelLoader { identifier: "aBackground"; open: GlobalStates.widgetEditMode; closeGraceMs: 500; source: "./edit/AnsiEditDesk.qml" }
     OnDemandPanelLoader { identifier: "aRest"; requireEnabledPanel: false; open: GlobalStates.restOpen; source: "./lock/AnsiRest.qml" }

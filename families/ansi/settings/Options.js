@@ -12,6 +12,9 @@ var drawn = Rows.drawn
 var when = Rows.when
 var screens = Rows.screens
 var action = Rows.action
+var system = Rows.system
+// The palettes of one light have no accent to choose.
+var hued = "ansi.look.palette!=amber & ansi.look.palette!=green & ansi.look.palette!=ice & ansi.look.palette!=night"
 
 var pages = [
     { id: "looks", title: "Looks", summary: "A whole look at once, yours included", view: "looks" },
@@ -20,9 +23,11 @@ var pages = [
         sections: [
             { title: "Colour", rows: [
                 choice("look.scheme", "Scheme", [["auto", "Automatic"], ["dark", "Dark"], ["light", "Light"]]),
-                drawn("palette", choice("look.palette", "Palette", [["terminal", "Terminal"], ["mono", "One ink"], ["amber", "Amber"], ["green", "Green"], ["ice", "Ice"]], "Terminal takes the sixteen colours your wallpaper gives your terminals")),
-                when(drawn("accent", choice("look.accent", "Accent", [["wallpaper", "Wallpaper"], ["red", "Red"], ["green", "Green"], ["yellow", "Yellow"], ["blue", "Blue"], ["magenta", "Magenta"], ["cyan", "Cyan"], ["ink", "Ink"], ["own", "Custom"]])), "ansi.look.palette!=amber & ansi.look.palette!=green & ansi.look.palette!=ice"),
-                when(text("look.accentOwn", "Custom", "#88c0d0"), "ansi.look.accent=own & ansi.look.palette!=amber & ansi.look.palette!=green & ansi.look.palette!=ice"),
+                drawn("palette", choice("look.palette", "Palette", [["terminal", "Terminal"], ["mono", "One ink"], ["amber", "Amber"], ["green", "Green"], ["ice", "Ice"], ["night", "Darkroom"], ["vga", "VGA"], ["cga", "CGA"], ["paper", "Paper"], ["own", "Custom"]], "Terminal takes the sixteen colours your wallpaper gives your terminals")),
+                when(text("look.ground", "Ground", "#10131a"), "ansi.look.palette=own"),
+                when(text("look.ink", "Ink", "#e6e1d6"), "ansi.look.palette=own"),
+                when(drawn("accent", choice("look.accent", "Accent", [["wallpaper", "Wallpaper"], ["red", "Red"], ["green", "Green"], ["yellow", "Yellow"], ["blue", "Blue"], ["magenta", "Magenta"], ["cyan", "Cyan"], ["ink", "Ink"], ["own", "Custom"]])), hued),
+                when(text("look.accentOwn", "Custom", "#88c0d0"), "ansi.look.accent=own & " + hued),
                 toggle("look.heat", "Levels warm up", "They turn yellow and red as they rise"),
                 toggle("look.forApps", "Apps wear them too", "Terminals, GTK, Qt and the browsers take this palette and accent")
             ] },
@@ -113,7 +118,8 @@ var pages = [
             { title: "Apps", rows: [
                 when(choice("dock.show", "Which apps", [["all", "Kept and open"], ["kept", "Only kept"], ["open", "Only open"]], "Drag a kept app to move it"), "ansi.dock.enable"),
                 when(toggle("dock.names", "Name under the pointer"), "ansi.dock.enable & ansi.dock.style!=names"),
-                when(toggle("dock.launcher", "Launcher"), "ansi.dock.enable")
+                when(toggle("dock.launcher", "Launcher"), "ansi.dock.enable"),
+                when(toggle("dock.clickMinimizes", "A click on the app in front minimizes it"), "ansi.dock.enable")
             ] }
         ]
     },
@@ -147,13 +153,18 @@ var pages = [
                 toggle("launcher.preview", "Preview beside the list"),
                 choice("launcher.home", "Before you write", [["recent", "Used most"], ["windows", "Open windows"]])
             ] },
+            { title: "Window switcher", rows: [
+                Object.assign(drawn("switcher", choice("switcher.look", "Alt+Tab", [["panes", "Panes"], ["list", "List"], ["stack", "Stack"], ["line", "Status line"], ["none", "Nothing drawn"]])), { source: "switcher" }),
+                when(choice("switcher.scope", "Windows of", [["all", "Every workspace"], ["workspace", "This workspace"]]), "ansi.switcher.look!=none"),
+                system("altSwitcher.useMostRecentFirst", "Last used first", "switch", true)
+            ] },
             { title: "Notifications", rows: [
                 choice("notifications.position", "Position", [["topRight", "Top right"], ["top", "Top"], ["topLeft", "Top left"], ["bottomRight", "Bottom right"], ["bottom", "Bottom"], ["bottomLeft", "Bottom left"], ["off", "Off"]]),
                 when(level("notifications.maxVisible", "Shown at once", 1, 8, 1), "ansi.notifications.position!=off"),
                 when(level("notifications.width", "Width", 28, 80, 2, "cells"), "ansi.notifications.position!=off")
             ] },
             { title: "Volume and brightness", rows: [
-                choice("osd.position", "Position", [["bottom", "Bottom"], ["center", "Centre"], ["top", "Top"], ["off", "Off"]]),
+                choice("osd.position", "Position", [["bottom", "Bottom"], ["center", "Centre"], ["top", "Top"], ["line", "On the status line"], ["off", "Off"]]),
                 when(level("osd.holdMs", "Stays for", 400, 5000, 100, "ms"), "ansi.osd.position!=off")
             ] }
         ]

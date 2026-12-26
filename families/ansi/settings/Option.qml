@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.services
+import qs.services.deferred
 import qs.modules.common
 import qs.modules.shared.background.widgets
 import qs.modules.ansi.modules
@@ -59,6 +60,8 @@ QtObject {
         case "screens": return [{ value: "", label: Translation.tr("Automatic") }].concat(Quickshell.screens.map(screen => ({ value: screen.name, label: screen.name })))
         case "soundEvents": return Audio.eventPackChoices(root.row.soundEvent)
         case "soundPacks": return Audio.packChoices.map(pack => ({ value: pack, label: Audio.packLabel(pack) }))
+        // The compositor's own, where it has one, among ANSi's.
+        case "switcher": return (CompositorService.niriNative ? [{ value: "niri", label: "Niri" }] : []).concat(said(root.row.options))
         case "families": return Plugins.families.map(id => ({ value: id, label: String(Plugins.manifests[id]?.name ?? id) }))
         }
         return said(root.row.options)
@@ -73,6 +76,7 @@ QtObject {
             return spec.invert ? !Boolean(read) : root.host.plain(read)
         }
         if (root.spec) { CompositorConfig.revision; return CompositorConfig.value(root.spec) }
+        if (root.row.source === "switcher" && CompositorService.niriNative && NiriKeybinds.altTabSource === "niri") return "niri"
         return root.base ? root.host.plain(Config.getNestedValue(root.row.key, root.row.fallback)) : root.host.read(root.row.key)
     }
     readonly property var factory: root.kind === "action" ? undefined
@@ -98,7 +102,11 @@ QtObject {
             Quickshell.execDetached([Quickshell.shellPath("scripts/inir"), "panelFamily", "set", String(next)])
         } else if (root.row.soundEvent) Audio.chooseEventPack(root.row.soundEvent, String(next))
         else if (root.row.key === "sounds.pack") Audio.choosePack(String(next))
-        else if (root.base) Config.setNestedValue(root.row.key, next)
+        else if (root.row.source === "switcher") {
+            // Who answers the key is the compositor's to say; a key bound by hand stays as it is.
+            if (NiriKeybinds.altTabSource !== "custom") NiriKeybinds.setAltTabSource(next === "niri" ? "niri" : "inir")
+            if (next !== "niri") root.host.write(root.row.key, next)
+        } else if (root.base) Config.setNestedValue(root.row.key, next)
         else root.host.write(root.row.key, next)
     }
     function restore(): void { if (root.changed) root.write(root.factory) }

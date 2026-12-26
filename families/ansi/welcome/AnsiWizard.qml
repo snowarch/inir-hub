@@ -5,7 +5,7 @@ import qs.modules.ansi.style
 import qs.modules.ansi.settings
 import "../state/Presets.js" as Presets
 
-// ANSi in the first run: its tokens for the shared pages, its frame and keys, and its six looks to start from.
+// ANSi in the first run: its tokens for the shared pages, its frame and keys, and its looks to start from.
 Item {
     visible: false
 

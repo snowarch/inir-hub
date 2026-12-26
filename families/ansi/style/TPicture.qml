@@ -23,7 +23,7 @@ Item {
     // The pixels of a `from` on the screen, for one of its own.
     property real density: 1
     property color ground: Tui.bg
-    property color ink: Tui.accent
+    property color ink: Tui.pen
     // The colours "sixteen" picks from: six hues, the ink and a quiet ink.
     property var hues: Tui.hues
     property color light: Tui.fg

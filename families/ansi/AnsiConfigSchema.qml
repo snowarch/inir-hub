@@ -10,8 +10,11 @@ JsonObject {
     property JsonObject look: JsonObject {
         // "auto" follows the shell, or "dark" and "light".
         property string scheme: "auto"
-        // "terminal" (the sixteen colours of the terminals), "mono" (one ink and the accent), "amber", "green" or "ice".
+        // "terminal" (the sixteen colours of the terminals), "mono" (one ink and the accent), one light ("amber", "green",
+        // "ice", "night"), sixteen of its own ("vga", "cga", "paper") or "own" (`ground` and `ink`, "#rrggbb").
         property string palette: "terminal"
+        property string ground: ""
+        property string ink: ""
         // "wallpaper", "red", "green", "yellow", "blue", "magenta", "cyan", "ink" or "own" (`accentOwn`, "#rrggbb").
         property string accent: "wallpaper"
         property string accentOwn: ""
@@ -129,6 +132,13 @@ JsonObject {
         property string home: "recent"
         property var usage: ({})
     }
+    // Alt+Tab, when the shell and not the compositor answers it.
+    property JsonObject switcher: JsonObject {
+        // "panes", "list", "stack", "line" (the status line turns into them) or "none" (nothing drawn).
+        property string look: "panes"
+        // "all" the windows, or the ones of this "workspace".
+        property string scope: "all"
+    }
     property JsonObject notifications: JsonObject {
         // "topLeft", "top", "topRight", "bottomLeft", "bottom", "bottomRight" or "off".
         property string position: "topRight"
@@ -160,10 +170,12 @@ JsonObject {
         // The name of the app under the pointer, and a key to the launcher.
         property bool names: true
         property bool launcher: false
+        // A click on the app in front puts its window away.
+        property bool clickMinimizes: true
         property list<string> screenList: []
     }
     property JsonObject osd: JsonObject {
-        // "off", "top", "center" or "bottom".
+        // "off", "top", "center", "bottom" or "line" (the status line tells it).
         property string position: "bottom"
         property int holdMs: 1300
     }
@@ -179,6 +191,14 @@ JsonObject {
     property JsonObject scene: JsonObject {
         // The one the Scene pane shows.
         property string name: "globe"
+    }
+    property JsonObject characters: JsonObject {
+        // The last signs copied from the character map.
+        property var recent: []
+    }
+    property JsonObject calculator: JsonObject {
+        // [{ of, is }]
+        property var tape: []
     }
     property JsonObject snake: JsonObject {
         property int best: 0

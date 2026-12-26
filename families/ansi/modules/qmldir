@@ -35,3 +35,10 @@ WallpapersPane 1.0 WallpapersPane.qml
 WeatherPane 1.0 WeatherPane.qml
 WindowsPane 1.0 WindowsPane.qml
 WorldPane 1.0 WorldPane.qml
+WebWallpapers 1.0 WebWallpapers.qml
+AssistantPane 1.0 AssistantPane.qml
+CalculatorPane 1.0 CalculatorPane.qml
+CharactersPane 1.0 CharactersPane.qml
+DisksPane 1.0 DisksPane.qml
+PackagesPane 1.0 PackagesPane.qml
+YearPane 1.0 YearPane.qml

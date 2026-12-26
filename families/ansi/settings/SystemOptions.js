@@ -105,7 +105,7 @@ var pages = [
             { title: "Login screen", rows: [
                 action("editLogin", "Edit login screen (experimental)", "Early experimental feature. Changes may affect sign-in. Keep your working SDDM theme and a recovery method; not recommended for everyday use.", "Edit"),
                 system("lock.loginScreen", "Login screen", "choice", "auto", {
-                    options: [["auto", "Automatic"], ["classic", "Classic"], ["iris", "iRiS"], ["waffle", "Waffle"], ["nihil", "NiHiL"]],
+                    options: [["auto", "Automatic"], ["classic", "Classic"], ["iris", "iRiS"], ["waffle", "Waffle"], ["nihil", "NiHiL"], ["ansi", "ANSi"]],
                     keywords: ["SDDM", "greeter", "login", "boot"],
                     note: "Where you sign in after starting the computer. Automatic wears the look of the family you use."
                 }),
@@ -237,6 +237,10 @@ var pages = [
                 system("appearance.typography.syncWithSystem", "Apps use the shell's font", "switch", true)
             ] }
         ]
+    },
+    {
+        id: "startup", summary: "The apps and commands that open when you sign in", title: "Autostart",
+        sections: [{ title: "When you sign in", autostart: true, rows: [] }]
     },
     {
         id: "system", summary: "Language, clock, apps, weather and updates", title: "System",

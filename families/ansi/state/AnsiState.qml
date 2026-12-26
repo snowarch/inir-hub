@@ -16,7 +16,7 @@ Singleton {
     readonly property bool worn: Plugins.active === "ansi"
     readonly property var ansi: Config.options?.ansi
 
-    // "", "board", "launcher" or "pane" (one module alone, beside the part of the bar that asked for it).
+    // "", "board", "launcher", "leader" (a letter for everything) or "pane" (one module alone, beside the part of the bar that asked for it).
     property string view: ""
     property string pane: ""
     property string output: ""
@@ -42,21 +42,34 @@ Singleton {
         GlobalStates.sessionOpen = false
     }
     // A name from the bar, a key or the command line: a view, or any module by its id.
-    function known(name: string): bool { return ["board", "launcher", "power"].includes(name) || ModuleList.has(name) }
+    function known(name: string): bool { return ["board", "launcher", "leader", "power"].includes(name) || ModuleList.has(name) }
     function isOpen(name: string): bool {
-        return name === "power" ? root.powerOpen : name === "board" || name === "launcher" ? root.view === name : root.view === "pane" && root.pane === name
+        return name === "power" ? root.powerOpen : ["board", "launcher", "leader"].includes(name) ? root.view === name : root.view === "pane" && root.pane === name
     }
     function toggle(name: string): void { root.isOpen(name) ? root.close() : root.open(name) }
     function open(name: string): void {
         if (name === "power") { root.view = ""; GlobalStates.sessionOpen = true; return }
-        if (name === "board" || name === "launcher") { root.query = ""; root.show(name, "", "", -1, root.edge); return }
+        if (["board", "launcher", "leader"].includes(name)) { root.query = ""; root.show(name, "", "", -1, root.edge); return }
         if (ModuleList.has(name)) root.show("pane", name, "", -1, root.edge)
     }
     function fromBar(name: string, output: string, anchor: real, edge: string): void {
         if (root.isOpen(name) && root.output === output) { root.close(); return }
         if (name === "power") { root.output = output; root.open(name); return }
-        if (name === "board" || name === "launcher") root.show(name, "", output, -1, edge)
+        if (["board", "launcher", "leader"].includes(name)) root.show(name, "", output, -1, edge)
         else if (ModuleList.has(name)) root.show("pane", name, output, anchor, edge)
+    }
+
+    // ── Alt+Tab ─────────────────────────────────────────────────────────
+    readonly property var switchers: ["panes", "list", "stack", "line", "none"]
+    readonly property string switcher: root.switchers.includes(root.ansi?.switcher?.look) ? root.ansi.switcher.look : "panes"
+    signal switcherAsked(string name, var list)
+    // One row said on screen where the levels are: what an order did, what was copied.
+    signal told(string title, string words)
+    // With nothing to draw the shell steps from window to window itself.
+    function askSwitcher(name: string, list: var): bool {
+        if (root.switcher === "none") return false
+        root.switcherAsked(name, list)
+        return true
     }
 
     // The shell's shared flags and what is open here say the same thing.

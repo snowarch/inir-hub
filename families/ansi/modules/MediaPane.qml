@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Services.Mpris
 import qs.services
+import qs.services.deferred
 import qs.modules.common
 import qs.modules.ansi.style
 
@@ -22,11 +23,16 @@ Pane {
     readonly property bool narrow: root.cols < 24
     readonly property int coverRows: root.upright ? Math.max(0, Math.min(Math.floor(root.cols * Tui.cw / Tui.ch), root.rows - 5)) : Math.min(root.rows, Math.floor(root.cols * 0.44 * Tui.cw / Tui.ch))
     readonly property bool covered: root.art.length > 0 && root.coverRows >= 3
-    empty: root.player ? "" : Translation.tr("Nothing playing")
+    // With no player, the microphone hears what plays in the room.
+    readonly property string named: [SongRec.recognizedTrack?.title, SongRec.recognizedTrack?.subtitle].filter(part => part).join(" - ")
+    function listen(): void { SongRec.toggleMonitorSource(root.player ? SongRec.MonitorSource.Monitor : SongRec.MonitorSource.Input); SongRec.toggleRunning(!SongRec.running) }
+    empty: root.player ? "" : SongRec.running ? Translation.tr("Listening…") : root.named.length > 0 ? root.named : Translation.tr("Nothing playing")
+    cure: root.player || root.desk ? "" : SongRec.running ? Translation.tr("Stop") : Translation.tr("Name this song")
+    onCured: root.listen()
     emptyArt: [".------------------.", "| .--------------. |", "| | A  iNiR C-60 | |", "| |  (*)====(*)  | |", "| '--------------' |", "|   o  .____.  o   |", "'-----/------\\-----'"]
     rawStatus: true
-    status: root.player ? MprisController.playerDisplayName(root.player) : ""
-    hints: "␣ " + Translation.tr("Play") + "  n/p " + Translation.tr("Next, previous") + "  ←→ " + Translation.tr("Seek")
+    status: !root.player ? "" : SongRec.running ? Tui.say(Translation.tr("Listening…")) : MprisController.playerDisplayName(root.player)
+    hints: "␣ " + Translation.tr("Play") + "  n/p " + Translation.tr("Next, previous") + "  ←→ " + Translation.tr("Seek") + "  r " + Translation.tr("Name this song")
 
     function clockOf(seconds: real): string {
         const s = Math.max(0, Math.floor(seconds || 0))
@@ -36,6 +42,7 @@ Pane {
     function read(): void { root.position = root.player ? MprisController.positionOf(root.player) : 0 }
     function seek(to: real): void { MprisController.seek(root.player, Tui.clamp(to, 0, root.length)); root.position = to }
     function key(event: var): bool {
+        if (event.key === Qt.Key_R) { root.listen(); return true }
         if (!root.player) return false
         switch (event.key) {
         case Qt.Key_Space: case Qt.Key_Return: MprisController.togglePlaying(); return true
