@@ -51,7 +51,7 @@ JsonObject {
         property string motion: "none"
         property real motionStrength: 0.8
         // The real picture shows under the pointer on the desktop.
-        property bool lens: true
+        property bool lens: false
         // The apps and the terminals wear the palette, the ground and the accent too.
         property bool forApps: true
         // "icon" or "letters".

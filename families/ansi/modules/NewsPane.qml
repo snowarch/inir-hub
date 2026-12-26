@@ -27,7 +27,7 @@ Pane {
         id: list
         anchors.fill: parent
         active: root.active
-        model: root.lines.length
+        total: root.lines.length
         onUsed: index => { NewsService.openArticle(root.lines[index]); root.done() }
         delegate: TRow {
             readonly property var story: root.lines[index] ?? null

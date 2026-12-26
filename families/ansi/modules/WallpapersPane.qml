@@ -76,7 +76,7 @@ Pane {
         width: root.listCols * Tui.cw
         height: parent.height - y
         active: root.active
-        model: root.lines.length
+        total: root.lines.length
         onUsed: index => { root._aimed = true; root.use(root.lines[index]) }
         delegate: TRow {
             readonly property var line: root.lines[index] ?? ({})

@@ -10,9 +10,23 @@ ListView {
     property bool wraps: false
     // Rows the cursor passes over: heads and notes.
     property var passes: index => false
+    // How many rows there are. They stay as it changes and only say something else: a list being searched would build all
+    // of them again with each letter.
+    property int total: 0
+    onTotalChanged: root.stockUp()
+    function stockUp(): void {
+        const more = root.total - stock.count
+        if (more > 0) stock.append(Array.from({ length: more }, () => ({ row: 0 })))
+        else if (more < 0) stock.remove(root.total, -more)
+        if (root.currentIndex < 0 && root.total > 0) root.currentIndex = 0
+    }
+    // Another search, another list: back to its first row.
+    function begin(): void { root.currentIndex = 0; root.positionViewAtBeginning() }
     signal used(int index)
     signal middle(int index)
 
+    model: ListModel { id: stock }
+    cacheBuffer: Tui.ch * 4
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     highlightFollowsCurrentItem: false

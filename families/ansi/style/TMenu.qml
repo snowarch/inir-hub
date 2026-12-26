@@ -70,7 +70,7 @@ FocusScope {
             anchors.fill: parent
             wraps: true
             passes: index => root.rows[index]?.line === true || root.rows[index]?.enabled === false
-            model: root.rows.length
+            total: root.rows.length
             onUsed: index => root.take(root.rows[index])
             delegate: Item {
                 id: cell

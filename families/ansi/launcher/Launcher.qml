@@ -66,6 +66,8 @@ FocusScope {
     }
     readonly property var rows: root.words.length === 0 ? root.home : root.found
     readonly property var here: root.rows[list.currentIndex] ?? null
+    onRowsChanged: if (root.words !== root.asked) { root.asked = root.words; list.begin() }
+    property string asked: ""
     readonly property var deeds: Array.from(root.here?.entry?.actions ?? [])
 
     onOpenChanged: if (root.open) root.begin()
@@ -74,7 +76,7 @@ FocusScope {
     function begin(): void {
         line.text = AnsiState.query
         LauncherSearch.query = AnsiState.query
-        list.currentIndex = 0
+        list.begin()
         line.input.forceActiveFocus()
     }
     function use(row: var): void {
@@ -125,7 +127,7 @@ FocusScope {
                 y: root.rising ? (reveal.rows + 1) * Tui.ch : 0
                 width: frame.body.width - Tui.cw * 2
                 placeholder: Translation.tr("Type an app, a sum, a command")
-                onEdited: text => { LauncherSearch.query = text; list.currentIndex = 0 }
+                onEdited: text => LauncherSearch.query = text
                 onEntered: root.use(root.here)
                 onStepped: by => list.step(root.rising ? -by : by)
                 input.Keys.onPressed: event => {
@@ -150,7 +152,7 @@ FocusScope {
                 width: reveal.listCols * Tui.cw
                 height: reveal.rows * Tui.ch
                 verticalLayoutDirection: root.rising ? ListView.BottomToTop : ListView.TopToBottom
-                model: root.rows.length
+                total: root.rows.length
                 onUsed: index => root.use(root.rows[index])
                 delegate: TRow {
                     id: row
@@ -174,7 +176,7 @@ FocusScope {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: row.entry?.kind === "app" || row.entry?.kind === "window"
                         icon: visible ? row.entry.icon ?? "" : ""
-                        name: row.entry?.name ?? ""
+                        name: visible ? row.entry.name ?? "" : ""
                     }
                     TText {
                         parent: row
@@ -207,13 +209,18 @@ FocusScope {
                 readonly property string kind: root.here?.kind ?? ""
                 readonly property bool iconic: preview.kind === "app" || preview.kind === "window"
                 readonly property int artRows: Math.min(8, reveal.rows - 6)
+                // The picture waits for the cursor to rest: one passing over twenty apps draws one icon and not twenty.
+                property var rested: null
+                readonly property var passing: preview.iconic ? root.here : null
+                onPassingChanged: if (preview.passing && !preview.rested) preview.rested = preview.passing; else rest.restart()
+                Timer { id: rest; interval: 70; onTriggered: preview.rested = preview.passing }
                 TPicture {
                     id: art
                     visible: preview.iconic && preview.artRows >= 3
                     height: preview.artRows * Tui.ch
                     width: Math.round(height / Tui.cw) * Tui.cw
                     anchors.horizontalCenter: parent.horizontalCenter
-                    source: preview.iconic ? AppSearch.getIconSource(root.here.icon || root.here.name, "application-x-executable") : ""
+                    source: preview.rested ? AppSearch.resolveIcon(preview.rested.icon ?? "", "application-x-executable") : ""
                     grain: 0.5
                     see: true
                 }

@@ -50,7 +50,7 @@ FocusScope {
         activeFocusOnTab: true
         Accessible.role: Accessible.List
         Accessible.name: Translation.tr("Widgets") + ", " + (root.widgets[list.currentIndex]?.name ?? "")
-        model: root.widgets.length
+        total: root.widgets.length
         onActiveFocusChanged: if (list.activeFocus) root.inside = false
         onUsed: root.enter()
         Keys.onPressed: event => {

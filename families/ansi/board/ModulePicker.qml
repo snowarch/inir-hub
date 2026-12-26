@@ -27,7 +27,7 @@ FocusScope {
             id: list
             anchors.fill: parent
             focus: true
-            model: ModuleList.all.length
+            total: ModuleList.all.length
             onUsed: index => root.picked(ModuleList.all[index].id)
             delegate: TRow { words: ModuleList.title(ModuleList.all[index]?.id ?? ""); label: !(ModuleList.all[index]?.own ?? false); end: ModuleList.all[index]?.id === root.current ? "*" : "" }
         }

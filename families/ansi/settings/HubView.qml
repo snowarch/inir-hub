@@ -28,6 +28,10 @@ FocusScope {
     readonly property var listed: Hub.sorted(Hub.items.filter(item => Hub.matches(item, root.kind, root.query, root.filter === "installed")
         && (root.filter !== "updates" || Hub.stateOf(item) === "update" || Boolean(item.reachReview))), root.order)
     readonly property var entry: root.sources ? null : root.picked.length > 0 ? Hub.find(root.picked) : root.listed[list.currentIndex] ?? null
+    // The page beside the list waits for the cursor to rest: it brings pictures and a long text.
+    property var rested: null
+    onEntryChanged: if (root.entry === null || root.rested === null || root.inside) { rest.stop(); root.rested = root.entry } else rest.restart()
+    Timer { id: rest; interval: 90; onTriggered: root.rested = root.entry }
     readonly property var kinds: [{ value: "", label: Translation.tr("Everything") }].concat(Hub.kinds.map(entry => ({ value: entry.id, label: Translation.tr(entry.label) })))
     readonly property var orders: Hub.sorts.map(entry => ({ value: entry.id, label: Translation.tr(entry.label) }))
     function pickFrom(title: string, list: var, current: string, anchor: Item, write: var): void {
@@ -53,7 +57,7 @@ FocusScope {
     }
 
     // ── Moving about ────────────────────────────────────────────────────
-    function enter(): void { root.inside = true; page.item?.forceActiveFocus() }
+    function enter(): void { rest.stop(); root.rested = root.entry; root.inside = true; page.item?.forceActiveFocus() }
     function back(): bool {
         if (search.text.length > 0 && search.input.activeFocus) { search.clear(); root.query = "" }
         else if (!root.inside && !root.sources && root.picked.length === 0 && !search.input.activeFocus) return false
@@ -79,7 +83,7 @@ FocusScope {
             prompt: "/ "
             placeholder: Translation.tr("Search the hub")
             input.activeFocusOnTab: true
-            onEdited: text => { root.query = text.trim(); list.currentIndex = 0 }
+            onEdited: text => { root.query = text.trim(); list.begin() }
             onEntered: if (root.listed.length > 0) root.enter()
             onStepped: by => { if (by > 0) list.forceActiveFocus() }
         }
@@ -110,7 +114,7 @@ FocusScope {
         activeFocusOnTab: true
         Accessible.role: Accessible.List
         Accessible.name: Translation.tr("Hub") + ", " + (root.entry?.name ?? "")
-        model: root.listed.length
+        total: root.listed.length
         onCurrentIndexChanged: { root.picked = ""; root.sources = false }
         onActiveFocusChanged: if (list.activeFocus) root.inside = false
         onUsed: root.enter()
@@ -159,10 +163,10 @@ FocusScope {
         x: root.wide ? list.width + Tui.cw : 0
         width: root.width - x
         height: parent.height
-        sourceComponent: root.sources ? places : root.entry ? item : null
+        sourceComponent: root.sources ? places : root.rested ? item : null
         onActiveFocusChanged: if (page.activeFocus) root.inside = true
         onLoaded: if (root.inside) page.item.forceActiveFocus()
     }
-    Component { id: item; HubItem { entry: root.entry; onAsked: id => root.show(id) } }
+    Component { id: item; HubItem { entry: root.rested; onAsked: id => root.show(id) } }
     Component { id: places; HubSources {} }
 }

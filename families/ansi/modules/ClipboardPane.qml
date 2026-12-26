@@ -54,7 +54,7 @@ Pane {
         id: find
         width: root.listCols * Tui.cw
         placeholder: Translation.tr("Search what you copied")
-        onEdited: list.currentIndex = 0
+        onEdited: list.begin()
         onEntered: root.use(root.here)
         onStepped: by => list.step(by)
         input.Keys.onPressed: event => {
@@ -67,7 +67,7 @@ Pane {
         width: root.listCols * Tui.cw
         height: parent.height - y
         active: root.active
-        model: root.lines.length
+        total: root.lines.length
         onUsed: index => root.use(root.lines[index])
         onMiddle: index => root.drop(root.lines[index])
         delegate: TRow {

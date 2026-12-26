@@ -44,7 +44,8 @@ TList {
     model: ScriptModel { values: root.entries; objectProp: "uid" }
     active: root.activeFocus
     activeFocusOnTab: true
-    cacheBuffer: 4000
+    // Rows are tall and full of controls: only the ones a page away wait built.
+    cacheBuffer: Math.round(root.height)
     reuseItems: false
     Keys.onPressed: event => event.accepted = root.key(event)
     // What the list is about: another page or another search starts from its first row.

@@ -30,28 +30,33 @@ FocusScope {
     readonly property bool maximized: root.Window.window?.visibility === Window.Maximized
 
     // ── Search ──────────────────────────────────────────────────────────
+    // Every option with the words that find it, put together once: soon after Settings opens, or at the first letter.
+    property bool ready: false
+    Timer { running: true; interval: 700; onTriggered: root.ready = true }
     readonly property var everyRow: {
-        if (!root.searching) return []
+        if (!root.searching && !root.ready) return []
         CompositorConfig.revision
         const rows = Options.allRows().concat(host.soundEventRows.map(row => Object.assign({ page: "Sound and alerts", section: "Event sounds" }, row)))
         for (const page of root.pages) for (const section of page.sections ?? []) if (section.group)
             for (const spec of CompositorSettingRows.of(section.group)) rows.push({ type: "compositor", spec: spec, label: "", note: "", said: spec.label + " " + (spec.description ?? ""), page: page.title, section: section.title })
-        return rows.concat(host.widgetRows).filter(row => host.shown(row))
+        const said = {}
+        const tr = text => said[text] ?? (said[text] = Translation.tr(text))
+        return rows.concat(host.widgetRows).map(row => {
+            const keywords = (row.widgetSpec?.keywords ?? []).concat(row.keywords ?? [])
+            return { row: row, title: tr(row.page) + " / " + tr(row.section), text: [row.said ?? "", row.label, row.page, row.key ?? "", tr(row.label), row.note ? tr(row.note) : "", tr(row.section), tr(row.page)]
+                .concat(keywords, keywords.map(word => tr(word.charAt(0).toUpperCase() + word.slice(1))), (row.options ?? []).map(option => tr(option.label ?? ""))).join(" ").toLowerCase() }
+        })
     }
     readonly property var found: {
+        if (!root.searching) return []
         const words = root.query.trim().toLowerCase().split(/\s+/)
-        const sections = []
-        for (const row of root.everyRow) {
-            const keywords = (row.widgetSpec?.keywords ?? []).concat(row.keywords ?? [])
-            const text = [row.said ?? "", row.label, row.page, row.key ?? "", Translation.tr(row.label), row.note ? Translation.tr(row.note) : "", Translation.tr(row.section), Translation.tr(row.page)]
-                .concat(keywords, keywords.map(word => Translation.tr(word.charAt(0).toUpperCase() + word.slice(1))), (row.options ?? []).map(option => Translation.tr(option.label))).join(" ").toLowerCase()
-            if (!words.every(word => text.includes(word))) continue
-            const title = Translation.tr(row.page) + " / " + Translation.tr(row.section)
-            let section = sections.find(item => item.title === title)
-            if (!section) { section = { title: title, raw: true, rows: [] }; sections.push(section) }
-            section.rows.push(row)
+        const sections = {}
+        for (const entry of root.everyRow) {
+            if (!words.every(word => entry.text.includes(word)) || !host.shown(entry.row)) continue
+            const section = sections[entry.title] ?? (sections[entry.title] = { title: entry.title, raw: true, rows: [] })
+            section.rows.push(entry.row)
         }
-        return sections
+        return Object.values(sections)
     }
 
     // ── Moving about ────────────────────────────────────────────────────
@@ -109,10 +114,12 @@ FocusScope {
             focus: false
             placeholder: Translation.tr("Search")
             activeFocusOnTab: true
-            onEdited: text => root.query = text
+            onEdited: typed.restart()
             onEntered: root.takeBody()
             onStepped: by => { if (by > 0) root.takeBody() }
         }
+        // One search for letters typed in a run.
+        Timer { id: typed; interval: 50; onTriggered: root.query = search.text }
         // The pages, and the sections of the one on show.
         TList {
             id: side
@@ -131,7 +138,7 @@ FocusScope {
                 }
                 return list
             }
-            model: side.rows.length
+            total: side.rows.length
             readonly property int at: side.rows.findIndex(row => row.page === root.pageId)
             onAtChanged: side.currentIndex = side.at
             onCountChanged: side.currentIndex = side.at

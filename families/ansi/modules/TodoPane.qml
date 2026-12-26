@@ -27,7 +27,7 @@ Pane {
         width: parent.width
         height: parent.height - (root.desk ? 0 : Tui.ch * 2)
         active: root.active && !add.input.activeFocus
-        model: root.lines.length
+        total: root.lines.length
         onUsed: index => root.flip(root.lines[index])
         onMiddle: index => Todo.deleteItem(root.lines[index].at)
         delegate: TRow {

@@ -45,7 +45,7 @@ Pane {
         id: list
         anchors.fill: parent
         active: root.active
-        model: root.lines.length
+        total: root.lines.length
         onUsed: index => root.use(root.lines[index])
         onMiddle: index => root.shut(root.lines[index])
         delegate: TRow {

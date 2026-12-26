@@ -44,7 +44,7 @@ Pane {
         id: list
         anchors.fill: parent
         active: root.active
-        model: root.log.length
+        total: root.log.length
         delegate: THand {
             id: row
             required property int index

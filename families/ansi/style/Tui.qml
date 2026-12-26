@@ -231,7 +231,7 @@ Singleton {
     readonly property real wallpaperGrain: root.clamp(Number(root.opt("wallpaperGrain", 0.75)), 0.25, 2)
     readonly property string wallpaperMotion: root.oneOf(root.opt("motion", "none"), ["none", "rain", "swell", "stars", "sound"])
     readonly property real wallpaperStrength: root.clamp(Number(root.opt("motionStrength", 0.8)), 0.1, 1)
-    readonly property bool wallpaperLens: Boolean(root.opt("lens", true))
+    readonly property bool wallpaperLens: Boolean(root.opt("lens", false))
     readonly property var scenes: ["rain", "fire", "stars", "plasma", "ring", "globe", "lava", "sea"]
     readonly property real scanlines: Appearance.effectsEnabled ? root.clamp(Number(root.opt("scanlines", 0)), 0, 1) : 0
     readonly property string cursor: root.oneOf(root.opt("cursor", "block"), ["block", "bar", "underline"])

@@ -124,7 +124,7 @@ FocusScope {
                 id: list
                 anchors.fill: parent
                 interactive: contentHeight > height
-                model: column.held.length
+                total: column.held.length
                 currentIndex: root.col === column.index ? root.at : -1
                 active: root.active && root.col === column.index
                 delegate: THand {

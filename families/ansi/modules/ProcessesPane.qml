@@ -89,7 +89,7 @@ Pane {
         width: parent.width
         height: parent.height - Tui.ch
         active: root.active
-        model: root.procs.length
+        total: root.procs.length
         delegate: TRow {
             id: row
             readonly property var entry: root.procs[index] ?? ({ pid: 0, name: "", cpu: 0, mem: 0 })

@@ -97,7 +97,7 @@ Pane {
         width: root.width
         height: parent.height - y - (said.visible ? said.height + Tui.ch : 0)
         active: root.active && !find.input.activeFocus
-        model: root.shown.length
+        total: root.shown.length
         onMovementEnded: root.follows = list.atYEnd
         delegate: TRow {
             id: row

@@ -75,7 +75,7 @@ Scope {
                             width: parent.width
                             height: window.ways.length * 2 * Tui.ch
                             interactive: false
-                            model: window.ways.length
+                            total: window.ways.length
                             onUsed: index => window.go(index)
                             delegate: Item {
                                 id: way

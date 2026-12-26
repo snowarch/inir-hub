@@ -50,7 +50,7 @@ Pane {
         width: root.width
         height: parent.height - y
         active: root.active && !find.input.activeFocus
-        model: root.lines.length
+        total: root.lines.length
         passes: index => !root.lines[index]?.keys
         // The first row is a head.
         onModelChanged: list.currentIndex = Math.min(1, Math.max(0, list.count - 1))
