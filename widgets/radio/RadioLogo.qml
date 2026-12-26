@@ -45,7 +45,7 @@ Rectangle {
     Text {
         anchors.centerIn: parent
         visible: !root.shows && root.station !== null
-        text: String(root.station?.name ?? "").replace(/^[^\p{L}\p{N}]+/u, "").charAt(0).toUpperCase()
+        text: String(root.station?.name ?? "").replace(/^[\u0000-\u002f\u003a-\u0040\u005b-\u0060\u007b-\u00bf\u2000-\u2fff]+/, "").charAt(0).toUpperCase()
         font.family: root.look?.font ?? ""
         font.pixelSize: Math.round(root.size * 0.42)
         font.weight: Font.DemiBold
