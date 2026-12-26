@@ -301,7 +301,10 @@ Item {
 
     function alongOf(group: Item): real { return zones.vertical ? group.height : group.width }
     readonly property var groups: [startGroup, midStartGroup, centerGroup, midEndGroup, endGroup]
-    function insetOf(edge: Item, inner: Item): real { return edge.natural > 1 || inner.natural > 1 || edge.springs + inner.springs > 0 ? zones.endInset : zones.bareInset }
+    // Across a whole edge both ends keep one inset, so the Island stays on the screen's centre; a capsule closes on it.
+    function insetOf(edge: Item, inner: Item): real {
+        return !zones.hug || edge.natural > 1 || inner.natural > 1 || edge.springs + inner.springs > 0 ? zones.endInset : zones.bareInset
+    }
     readonly property real leadInset: zones.insetOf(startGroup, midStartGroup)
     readonly property var runs: BarGeometry.arrange(zones.length - zones.leadInset - zones.insetOf(endGroup, midEndGroup),
         zones.groups.map(group => group.natural), zones.groups.map(group => group.springs), 2 * zones.gap)
