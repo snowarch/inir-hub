@@ -1,15 +1,16 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import qs.services
 import QtQuick.Layouts
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
-import "I18n.js" as T
 import "HistoryMath.js" as H
 
 ColumnLayout {
     id: root
     required property var model
+    function cancelPendingRemoval(): bool { return dayDetail.cancelPendingRemoval() }
     readonly property var values: H.series(root.model.journalDays, root.model.endDay, root.model.period)
     readonly property var summary: H.stats(values, root.model.goalMl)
     readonly property int ceiling: H.chartCeiling(root.values, root.model.goalMl)
@@ -23,25 +24,25 @@ ColumnLayout {
         rowSpacing: 8
         HistoryMetric {
             theme: root.model
-            label: T.tr("Period total", root.model.language)
-            value: H.amount(root.summary.total, root.model.language)
-            description: T.tr("{count} days logged", root.model.language, { count: root.summary.logged })
+            label: Translation.tr("Period total")
+            value: H.amount(root.summary.total, Qt.locale())
+            description: Translation.tr("%1 days logged").arg(root.summary.logged)
             glyph: "water_drop"
             accent: root.model.water
         }
         HistoryMetric {
             theme: root.model
-            label: T.tr("Daily average", root.model.language)
-            value: H.amount(root.summary.average, root.model.language)
-            description: T.tr("Includes days without intakes", root.model.language)
+            label: Translation.tr("Daily average")
+            value: H.amount(root.summary.average, Qt.locale())
+            description: Translation.tr("Includes days without intakes")
             glyph: "bar_chart"
             accent: root.model.violet
         }
         HistoryMetric {
             theme: root.model
-            label: T.tr("Goal days", root.model.language)
+            label: Translation.tr("Goal days")
             value: root.summary.completed + "/" + root.model.period
-            description: T.tr("Out of {count} days", root.model.language, { count: root.model.period })
+            description: Translation.tr("Out of %1 days").arg(root.model.period)
             glyph: "check_circle"
             accent: root.model.good
         }
@@ -59,10 +60,10 @@ ColumnLayout {
             Layout.alignment: Qt.AlignTop
             RowLayout {
                 Layout.fillWidth: true
-                StyledText { font.family: Appearance.font.family.reading; Layout.fillWidth: true; text: T.tr("Daily water intake", root.model.language); font.pixelSize: Appearance.font.pixelSize.large; font.weight: Font.DemiBold; color: root.model.ink }
-                StyledText { font.family: Appearance.font.family.reading; text: H.dateLabel(root.model.selectedDay, root.model.language, true); color: root.model.water; font.pixelSize: Appearance.font.pixelSize.small }
+                StyledText { font.family: Appearance.font.family.reading; Layout.fillWidth: true; text: Translation.tr("Daily water intake"); font.pixelSize: Appearance.font.pixelSize.large; font.weight: Font.DemiBold; color: root.model.ink }
+                StyledText { font.family: Appearance.font.family.reading; text: H.dateLabel(root.model.selectedDay, Qt.locale(), true); color: root.model.water; font.pixelSize: Appearance.font.pixelSize.small }
             }
-            StyledText { font.family: Appearance.font.family.reading; Layout.fillWidth: true; text: T.tr("Select a bar to explore your intakes.", root.model.language); color: root.model.muted; font.pixelSize: Appearance.font.pixelSize.small; wrapMode: Text.WordWrap }
+            StyledText { font.family: Appearance.font.family.reading; Layout.fillWidth: true; text: Translation.tr("Select a bar to explore your intakes."); color: root.model.muted; font.pixelSize: Appearance.font.pixelSize.small; wrapMode: Text.WordWrap }
             RowLayout {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 180
@@ -70,7 +71,7 @@ ColumnLayout {
                 Column {
                     Layout.alignment: Qt.AlignTop
                     height: plot.height
-                    StyledText { font.family: Appearance.font.family.reading; text: H.amount(root.ceiling, root.model.language); color: root.model.muted; font.pixelSize: Appearance.font.pixelSize.smaller }
+                    StyledText { font.family: Appearance.font.family.reading; text: H.amount(root.ceiling, Qt.locale()); color: root.model.muted; font.pixelSize: Appearance.font.pixelSize.smaller }
                     Item { width: 1; height: Math.max(0, plot.height - 2 * Appearance.font.pixelSize.small - 8) }
                     StyledText { font.family: Appearance.font.family.reading; text: "0 ml"; color: root.model.muted; font.pixelSize: Appearance.font.pixelSize.smaller }
                 }
@@ -84,7 +85,7 @@ ColumnLayout {
                         Keys.onLeftPressed: root.model.selectedDay = H.shift(root.model.selectedDay, -1) < root.values[0].day ? root.values[0].day : H.shift(root.model.selectedDay, -1)
                         Keys.onRightPressed: root.model.selectedDay = H.shift(root.model.selectedDay, 1) > root.model.endDay ? root.model.endDay : H.shift(root.model.selectedDay, 1)
                         Accessible.role: Accessible.Pane
-                        Accessible.name: T.tr("Daily water intake", root.model.language)
+                        Accessible.name: Translation.tr("Daily water intake")
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.top: parent.top
@@ -155,11 +156,11 @@ ColumnLayout {
                                     onClicked: { plot.forceActiveFocus(); root.model.selectedDay = dayBar.modelData.day }
                                 }
                                 Accessible.role: Accessible.Button
-                                Accessible.name: H.dateLabel(dayBar.modelData.day, root.model.language, false) + " · " + H.amount(dayBar.modelData.ml, root.model.language)
+                                Accessible.name: H.dateLabel(dayBar.modelData.day, Qt.locale(), false) + " · " + H.amount(dayBar.modelData.ml, Qt.locale())
                                 Accessible.onPressAction: root.model.selectedDay = dayBar.modelData.day
                             }
                         }
-                        StyledText { anchors.centerIn: parent; visible: root.summary.logged === 0; text: T.tr("No intakes in this period", root.model.language); color: root.model.readable(root.model.muted, root.model.plotBase); font.family: Appearance.font.family.reading; font.pixelSize: Appearance.font.pixelSize.small; z: 3 }
+                        StyledText { anchors.centerIn: parent; visible: root.summary.logged === 0; text: Translation.tr("No intakes in this period"); color: root.model.readable(root.model.muted, root.model.plotBase); font.family: Appearance.font.family.reading; font.pixelSize: Appearance.font.pixelSize.small; z: 3 }
                     }
                     Repeater {
                         model: root.values
@@ -169,21 +170,21 @@ ColumnLayout {
                             visible: index === root.values.length - 1 || index % Math.ceil(root.values.length / 5) === 0
                             x: Math.max(0, Math.min(chartArea.width - width, plot.width * (index + 0.5) / root.values.length - width / 2))
                             anchors.bottom: chartArea.bottom
-                            text: H.dateLabel(modelData.day, root.model.language, true)
+                            text: H.dateLabel(modelData.day, Qt.locale(), true)
                             font.pixelSize: Appearance.font.pixelSize.smaller
                             color: root.model.muted
                         }
                     }
                 }
             }
-            StyledText { font.family: Appearance.font.family.reading; Layout.fillWidth: true; visible: H.capped(root.values, root.ceiling); text: T.tr("Chart capped at {amount}; higher values are marked. Totals remain exact.", root.model.language, { amount: H.amount(root.ceiling, root.model.language) }); color: root.model.muted; font.pixelSize: Appearance.font.pixelSize.small; wrapMode: Text.WordWrap }
+            StyledText { font.family: Appearance.font.family.reading; Layout.fillWidth: true; visible: H.capped(root.values, root.ceiling); text: Translation.tr("Chart capped at %1; higher values are marked. Totals remain exact.").arg(H.amount(root.ceiling, Qt.locale())); color: root.model.muted; font.pixelSize: Appearance.font.pixelSize.small; wrapMode: Text.WordWrap }
             RowLayout {
                 Layout.fillWidth: true
-                StyledText { font.family: Appearance.font.family.reading; Layout.fillWidth: true; text: T.tr("● Water", root.model.language); color: root.model.water; font.pixelSize: Appearance.font.pixelSize.smaller }
-                StyledText { font.family: Appearance.font.family.reading; Layout.fillWidth: true; text: T.tr("● Goal reached", root.model.language); color: root.model.good; font.pixelSize: Appearance.font.pixelSize.smaller }
-                StyledText { font.family: Appearance.font.family.reading; text: T.tr("┄ Current goal", root.model.language); color: root.model.amber; font.pixelSize: Appearance.font.pixelSize.smaller }
+                StyledText { font.family: Appearance.font.family.reading; Layout.fillWidth: true; text: Translation.tr("● Water"); color: root.model.water; font.pixelSize: Appearance.font.pixelSize.smaller }
+                StyledText { font.family: Appearance.font.family.reading; Layout.fillWidth: true; text: Translation.tr("● Goal reached"); color: root.model.good; font.pixelSize: Appearance.font.pixelSize.smaller }
+                StyledText { font.family: Appearance.font.family.reading; text: Translation.tr("┄ Current goal"); color: root.model.amber; font.pixelSize: Appearance.font.pixelSize.smaller }
             }
         }
-        HistoryDayDetail { model: root.model; Layout.alignment: Qt.AlignTop; Layout.preferredWidth: 270 }
+        HistoryDayDetail { id: dayDetail; model: root.model; Layout.alignment: Qt.AlignTop; Layout.preferredWidth: 270 }
     }
 }

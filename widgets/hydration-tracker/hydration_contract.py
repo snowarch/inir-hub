@@ -1,4 +1,4 @@
-"""Hydration's version-1 journal contract and replaceable backend interface.
+"""Hydration's local journal validation and types.
 
 Pure Python: no filesystem, UI, HTTP, credentials or background activity.
 """
@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import datetime as dt
 import re
-from typing import Protocol, TypedDict
+from typing import TypedDict
 
 SCHEMA_VERSION = 1
 MIN_INTAKE_ML = 1
@@ -44,20 +44,6 @@ class Journal(TypedDict):
     days: dict[str, list[Intake]]
 
 
-class JournalBackend(Protocol):
-    """Minimal UI-facing operations.
-
-    Implementations return the complete versioned projection after a change.
-    A future sync/API adapter must implement equivalent operations and should
-    translate local undo into a stable entry-ID deletion, never blind remote undo.
-    """
-
-    def read(self) -> Journal: ...
-    def add(self, ml: int, *, now: dt.datetime | None = None, request_id: str | None = None) -> Journal: ...
-    def undo_today(self, *, now: dt.datetime | None = None) -> Journal: ...
-    def remove_intake(self, day: str, index: int, timestamp: str, ml: int, entry_id: str = "") -> Journal: ...
-
-
 def empty_journal() -> Journal:
     return {"version": SCHEMA_VERSION, "days": {}}
 
@@ -69,16 +55,10 @@ def validate_amount(ml: object) -> int:
 
 
 def validate_journal(document: object) -> Journal:
-    """Check the existing v1 format without normalizing or removing any fields.
-
-    Historic v1 timestamps were checked only as strings. Keep that compatibility:
-    analytics can exclude unparseable hours while preserving the amounts.
-    New locally-created entries always use ISO 8601 timestamps.
-    """
+    """Validate the local snapshot without modifying its content."""
     if not isinstance(document, dict) or document.get("version") != SCHEMA_VERSION or not isinstance(document.get("days"), dict):
         raise ValueError("Invalid hydration journal; preserved, not overwritten")
     for day, entries in document["days"].items():
-        # Keep v1's original date parser for historical compatibility.
         dt.date.fromisoformat(day)
         if not isinstance(entries, list):
             raise ValueError("Invalid daily entries")

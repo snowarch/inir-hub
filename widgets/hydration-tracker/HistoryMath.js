@@ -84,17 +84,17 @@ function monthGrid(value, days, today) {
         return { day, ml: total(days, day), inMonth: day.slice(0, 7) === first.slice(0, 7), future: day > today }
     })
 }
-function amount(ml, language) {
-    if (ml < 1000)
-        return ml + " ml"
-    const value = (ml / 1000).toFixed(2).replace(/\.?0+$/, "")
-    return (language === "es" ? value.replace(".", ",") : value) + " L"
+function amount(ml, locale) {
+    if (ml < 1000) return ml + " ml"
+    const digits = ml % 1000 === 0 ? 0 : ml % 100 === 0 ? 1 : ml % 10 === 0 ? 2 : 3
+    return (ml / 1000).toLocaleString(locale, "f", digits) + " L"
 }
-function dateLabel(value, language, short) {
+function dateLabel(value, locale, short) {
     const d = date(value)
-    const month = String(d.getMonth() + 1).padStart(2, "0")
-    const day = String(d.getDate()).padStart(2, "0")
-    return (language === "es" ? day + "/" + month : month + "/" + day) + (short ? "" : "/" + d.getFullYear())
+    const format = locale.dateFormat(1) // QLocale::ShortFormat
+    // Keep the compact chart label readable while preserving regional order.
+    const monthFirst = format.indexOf("M") < format.indexOf("d")
+    return Qt.formatDate(d, short ? (monthFirst ? "MM/dd" : "dd/MM") : format)
 }
 function timeLabel(value) {
     const match = /T(\d\d:[0-5]\d)/.exec(String(value))

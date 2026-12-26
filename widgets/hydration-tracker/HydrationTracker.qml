@@ -9,7 +9,7 @@ import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.shared.background.widgets
-import "I18n.js" as T
+import "HistoryMath.js" as H
 
 AbstractBackgroundWidget {
     id: root
@@ -19,7 +19,7 @@ AbstractBackgroundWidget {
         dim: 0, x: 80, y: 240, showBackground: true, backgroundOpacity: 0.18,
         borderWidth: 1, borderOpacity: 0.16, cornerRadius: -1, useBlur: false,
         style: "shape", paletteStyle: "theme", goalMl: 2000, startHour: 8,
-        endHour: 22, customMl: 100, language: "en"
+        endHour: 22, customMl: 100
     })
     implicitWidth: root.px(330)
     implicitHeight: root.px(286)
@@ -33,8 +33,6 @@ AbstractBackgroundWidget {
         || String(root._readConfigKey("style") ?? "shape") === "instrument"
     widgetSurfaceEnabled: !root.instrument
     function px(value: real): int { return Math.round(value * root.scaleFactor) }
-    readonly property string language: String(root._readConfigKey("language") ?? "en") === "es" ? "es" : "en"
-    function tr(source, values = ({})) { return T.tr(source, root.language, values) }
     readonly property int goalMl: Math.max(250, Math.min(5000, Number(root._readConfigKey("goalMl") ?? 2000)))
     readonly property int startHour: Math.max(0, Math.min(12, Number(root._readConfigKey("startHour") ?? 8)))
     readonly property int endHour: Math.max(root.startHour + 1, Math.min(24, Number(root._readConfigKey("endHour") ?? 22)))
@@ -42,7 +40,11 @@ AbstractBackgroundWidget {
     readonly property bool interactable: !GlobalStates.widgetEditMode && !GlobalStates.screenLocked
     property bool settingsOpen: false
     property bool historyOpen: false
-    readonly property bool activeJournal: root.visible || root.historyOpen
+    readonly property bool desktopActive: root.visible && root.motionActive
+    readonly property bool historyActive: root.historyOpen && (historyLoader.item?.historyVisible ?? true)
+    readonly property bool activeJournal: root.desktopActive || root.historyActive
+    // Keep an initial read even when the desktop is covered, then sleep until needed.
+    readonly property bool journalDemand: !root.loaded || root.activeJournal
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
@@ -54,6 +56,8 @@ AbstractBackgroundWidget {
     readonly property real expectedFraction: Math.max(0, Math.min(1, (root.minute - root.startHour * 60) / ((root.endHour - root.startHour) * 60)))
     readonly property int expectedMl: Math.round(root.goalMl * root.expectedFraction / 50) * 50
     property var days: ({})
+    property string acceptedText: ""
+    property string acceptedDaysText: "{}"
     property bool loaded: false
     property bool loadingError: false
     property bool journalPresent: false
@@ -95,15 +99,15 @@ AbstractBackgroundWidget {
     readonly property bool canLog: root.loaded && !root.loadingError && root.interactable && root.pendingCount < 20 && !root.historyEditInFlight
     readonly property bool canUndo: root.canLog && (root.writing ? root.projectedAmounts.length : root.entries.length) > 0
     readonly property string status: {
-        if (!root.loaded) return root.tr("Loading journal…")
-        if (root.savingError) return root.tr("Not saved: {count}", ({count: root.unsavedCount}))
-        if (root.notice.length) return root.notice
-        if (root.writing) return root.tr("Saving {count}…", ({count: root.pendingCount}))
-        if (root.loadingError) return root.tr("Could not read the journal")
-        if (root.complete) return root.tr("Goal reached")
-        if (root.upcoming) return root.tr("Before tracking")
-        if (root.finished) return root.tr("Goal pending")
-        return root.behind ? root.tr("Behind schedule") : root.tr("On track")
+        if (!root.loaded) return Translation.tr("Loading journal…")
+        if (root.savingError) return Translation.tr("Not saved: %1").arg(root.unsavedCount)
+        if (root.notice.length) return Translation.tr(root.notice)
+        if (root.writing) return Translation.tr("Saving %1…").arg(root.pendingCount)
+        if (root.loadingError) return Translation.tr("Could not read the journal")
+        if (root.complete) return Translation.tr("Goal reached")
+        if (root.upcoming) return Translation.tr("Before tracking")
+        if (root.finished) return Translation.tr("Goal pending")
+        return root.behind ? Translation.tr("Behind schedule") : Translation.tr("On track")
     }
     readonly property var trend: {
         const base = new Date(root.dayKey + "T12:00:00")
@@ -114,17 +118,13 @@ AbstractBackgroundWidget {
             const key = Qt.formatDate(day, "yyyy-MM-dd")
             const logs = root.days[key] ?? []
             result.push({
-                key: key, label: root.tr("S|M|T|W|T|F|S").split("|")[day.getDay()], today: offset === 0,
+                key: key, label: Translation.tr("S|M|T|W|T|F|S").split("|")[day.getDay()], today: offset === 0,
                 ml: Array.isArray(logs) ? logs.reduce((sum, e) => sum + Math.max(0, Number(e.ml) || 0), 0) : 0
             })
         }
         return result
     }
-    function mlText(amount: int): string {
-        if (amount < 1000) return amount + " ml"
-        const value = (amount / 1000).toFixed(2).replace(/0+$/, "").replace(/\.$/, "")
-        return (root.language === "es" ? value.replace(".", ",") : value) + " L"
-    }
+    function mlText(amount: int): string { return H.amount(amount, Qt.locale()) }
     function hourText(hour: int): string { return String(hour).padStart(2, "0") + ":00" }
     function lastTime(value: string): string {
         const date = new Date(value)
@@ -140,11 +140,10 @@ AbstractBackgroundWidget {
         root._setOutputValue("customMl", amount)
         return true
     }
-    function chooseLanguage(value: string): void {
-        if (root.interactable && (value === "es" || value === "en")) root._setOutputValue("language", value)
-    }
     function openHistory(): void {
-        if (root.interactable) root.historyOpen = true
+        if (!root.interactable) return
+        if (root.historyOpen) historyLoader.item?.bringToCurrentWorkspace()
+        else root.historyOpen = true
     }
     Connections {
         target: GlobalStates
@@ -156,8 +155,10 @@ AbstractBackgroundWidget {
     readonly property string dataPath: Directories.stateUserPath + "/hydration-tracker/journal.json"
     readonly property string scriptPath: FileUtils.trimFileProtocol(String(Qt.resolvedUrl("hydration_store.py")))
     function acceptDocument(text: string): void {
+        const normalized = text.trim()
+        if (root.loaded && !root.loadingError && normalized === root.acceptedText) return
         try {
-            const document = JSON.parse(text)
+            const document = JSON.parse(normalized)
             if (document.version !== 1 || typeof document.days !== "object" || document.days === null || Array.isArray(document.days))
                 throw new Error("invalid journal")
             for (const [day, entries] of Object.entries(document.days)) {
@@ -165,7 +166,14 @@ AbstractBackgroundWidget {
                     || entries.some(entry => !entry || !Number.isInteger(entry.ml) || entry.ml < 1 || entry.ml > 1000 || typeof entry.time !== "string"))
                     throw new Error("invalid journal entry")
             }
-            root.days = document.days
+            // The helper prints JSON with different whitespace from the atomic file.
+            // Avoid replacing the projection on either identical reads or formatting-only edits.
+            const nextDaysText = JSON.stringify(document.days)
+            if (nextDaysText !== root.acceptedDaysText) {
+                root.days = document.days
+                root.acceptedDaysText = nextDaysText
+            }
+            root.acceptedText = normalized
             root.loaded = true
             root.loadingError = false
         } catch (_) {
@@ -175,7 +183,7 @@ AbstractBackgroundWidget {
     }
     FileView {
         id: journal
-        path: root.activeJournal ? root.dataPath : ""
+        path: root.journalDemand ? root.dataPath : ""
         // Do not request a filesystem watcher on a missing parent directory at
         // first launch. A successful read or write enables it; fallback read
         // still discovers an externally created journal.
@@ -187,22 +195,37 @@ AbstractBackgroundWidget {
         }
         onFileChanged: if (root.activeJournal) journal.reload()
         onLoadFailed: error => {
-            if (!root.activeJournal) return
+            if (!root.journalDemand) return
             root.journalPresent = false
             root.loaded = true
             root.loadingError = error !== FileViewError.FileNotFound
-            if (!root.loadingError) root.days = ({})
+            if (!root.loadingError) {
+                root.acceptedText = ""
+                if (root.acceptedDaysText !== "{}") {
+                    root.days = ({})
+                    root.acceptedDaysText = "{}"
+                }
+            }
         }
     }
-    // A visible-only local read covers file replacement by another face.
+    // A watcher already covers existing files. Retry only while the widget can
+    // be seen and the first journal has not appeared (e.g. another output creates it).
     Timer {
+        id: retryMissingJournal
         interval: 60000
-        running: root.activeJournal
+        running: (root.desktopActive || root.historyActive) && !root.journalPresent
         repeat: true
         onTriggered: if (!writeProc.running) journal.reload()
     }
     Timer { id: noticeTimer; interval: 3500; onTriggered: root.notice = "" }
-    function showNotice(message: string): void { root.notice = root.tr(message); noticeTimer.restart() }
+    onDesktopActiveChanged: {
+        if (!root.desktopActive) { noticeTimer.stop(); root.notice = "" }
+        else if (root.notice.length) noticeTimer.restart()
+    }
+    function showNotice(message: string): void {
+        root.notice = message
+        if (root.desktopActive) noticeTimer.restart()
+    }
     function requestId(): string { return Date.now() + "-" + (++root.requestSequence) + "-" + Math.floor(Math.random() * 1e9) }
     function change(action: string, amount: int): void {
         if (!root.canLog || !root.visible || (action === "undo" && !root.canUndo)) return
@@ -242,7 +265,8 @@ AbstractBackgroundWidget {
         root.pendingWrites = root.pendingWrites.slice(1)
         writeProc.running = true
     }
-    // A widget-owned timer cannot dispatch queued writes after the widget is unloaded.
+    // Complete user-requested writes even if the desktop becomes covered. This
+    // one-shot timer is not polling; its lifetime prevents dispatch after unload.
     Timer {
         id: dispatchTimer
         interval: 0
@@ -271,8 +295,8 @@ AbstractBackgroundWidget {
                 else if (exitCode === 4) root.showNotice("Intake changed; select it again")
                 else root.savingError = true
             }
-            if (root.activeJournal && !root.pendingWrites.length) journal.reload()
-            dispatchTimer.restart()
+            if (root.journalDemand && !root.pendingWrites.length) journal.reload()
+            if (root.pendingWrites.length) dispatchTimer.restart()
         }
     }
     WidgetSurface {
@@ -285,12 +309,13 @@ AbstractBackgroundWidget {
         controller: root
     }
     LazyLoader {
+        id: historyLoader
         active: root.historyOpen
         HistoryWindow {
             visible: true
             journalDays: root.days
             goalMl: root.goalMl
-            language: root.language
+            sourceOutput: root.outputName
             today: root.now
             waterPalette: root.waterPalette
             historyBusy: root.writing

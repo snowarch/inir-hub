@@ -25,7 +25,6 @@
     "startHour": 8,
     "endHour": 22,
     "customMl": 100,
-    "language": "en",
     "paletteStyle": "theme"
   },
   "configKeys": {
@@ -60,21 +59,6 @@
       "max": 1000,
       "step": 1,
       "label": "Custom intake (ml)"
-    },
-    "language": {
-      "type": "string",
-      "default": "en",
-      "label": "Language / Idioma",
-      "options": [
-        {
-          "label": "English",
-          "value": "en"
-        },
-        {
-          "label": "Español",
-          "value": "es"
-        }
-      ]
     },
     "style": {
       "type": "string",

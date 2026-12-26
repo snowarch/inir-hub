@@ -1,19 +1,19 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import qs.services
 import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
-import "I18n.js" as T
 import "HistoryMath.js" as H
 
 FloatingWindow {
     id: root
     required property var journalDays
     required property int goalMl
-    required property string language
+    property string sourceOutput: ""
     required property date today
     readonly property string todayKey: H.key(today)
     property int period: 7
@@ -46,7 +46,23 @@ FloatingWindow {
     property string historyNotice: ""
     signal removeRequested(string day, int index, string timestamp, int ml, string entryId)
     signal dismissed()
-    title: T.tr("Hydration · History", language)
+    title: Translation.tr("Hydration · History") + (root.sourceOutput.length ? " · " + root.sourceOutput : "")
+    // Match the native surface, not another app or another output's widget.
+    readonly property var niriWindow: (NiriService.windows ?? []).find(w => w.title === root.title && Number(w.pid) === Quickshell.processId) ?? null
+    readonly property bool historyVisible: root.visible && (!root.niriWindow || (!root.niriWindow.is_minimized &&
+        (NiriService.allWorkspaces ?? []).some(ws => ws.id === root.niriWindow.workspace_id && ws.is_active)))
+    property bool activationPending: true
+    function bringToCurrentWorkspace(): void {
+        const target = (NiriService.allWorkspaces ?? []).find(ws => ws.is_active && ws.output === root.sourceOutput)
+            ?? (NiriService.allWorkspaces ?? []).find(ws => ws.is_focused)
+        const surface = root.niriWindow
+        if (!surface) { root.activationPending = true; return }
+        root.activationPending = false
+        if (target && surface.workspace_id !== target.id)
+            NiriService.moveWindowToWorkspaceById(surface.id, target.id, true)
+        NiriService.focusWindow(surface.id)
+    }
+    onNiriWindowChanged: if (root.niriWindow && root.activationPending) root.bringToCurrentWorkspace()
     visible: true
     implicitWidth: 850
     implicitHeight: Object.keys(journalDays).some(day => H.total(journalDays, day) > 0) ? 650 : 630
@@ -73,6 +89,15 @@ FloatingWindow {
         root.selectedDay = root.endDay
     }
 
+    // Escape first cancels the visible page's pending removal, then closes the window.
+    Shortcut {
+        sequence: "Escape"
+        enabled: root.visible
+        onActivated: {
+            if (pageLoader.item?.cancelPendingRemoval?.()) return
+            dismissTimer.restart()
+        }
+    }
     onPageChanged: scroll.contentY = 0
 
     ColumnLayout {
@@ -95,10 +120,10 @@ FloatingWindow {
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
-                StyledText { Layout.fillWidth: true; text: T.tr("Your hydration", root.language); font.family: Appearance.font.family.reading; font.pixelSize: Appearance.font.pixelSize.huge; font.weight: Font.Bold; color: root.readable(root.ink, root.backdrop); elide: Text.ElideRight }
-                StyledText { font.family: Appearance.font.family.reading; Layout.fillWidth: true; text: T.tr("Wellbeing · Personal history", root.language); color: root.readable(root.muted, root.backdrop); font.pixelSize: Appearance.font.pixelSize.small; elide: Text.ElideRight }
+                StyledText { Layout.fillWidth: true; text: Translation.tr("Your hydration"); font.family: Appearance.font.family.reading; font.pixelSize: Appearance.font.pixelSize.huge; font.weight: Font.Bold; color: root.readable(root.ink, root.backdrop); elide: Text.ElideRight }
+                StyledText { font.family: Appearance.font.family.reading; Layout.fillWidth: true; text: Translation.tr("Wellbeing · Personal history"); color: root.readable(root.muted, root.backdrop); font.pixelSize: Appearance.font.pixelSize.small; elide: Text.ElideRight }
             }
-            HistoryAction { theme: root; variant: "quiet"; accent: root.water; iconName: "close"; Accessible.name: T.tr("Close", root.language); onClicked: dismissTimer.restart() }
+            HistoryAction { theme: root; variant: "quiet"; accent: root.water; iconName: "close"; Accessible.name: Translation.tr("Close"); onClicked: dismissTimer.restart() }
         }
         Rectangle {
             Layout.fillWidth: true
@@ -113,7 +138,7 @@ FloatingWindow {
                 anchors.margins: 5
                 spacing: 3
                 Repeater {
-                    model: ["Overview", "Calendar", "Trends"]
+                    model: [Translation.tr("Overview"), Translation.tr("Calendar"), Translation.tr("Trends")]
                     delegate: HistoryAction {
                         theme: root
                         variant: "segment"
@@ -121,7 +146,7 @@ FloatingWindow {
                         required property string modelData
                         Layout.fillWidth: true
                         Layout.preferredWidth: 120
-                        caption: T.tr(modelData, root.language)
+                        caption: modelData
                         accent: root.water
                         iconName: root.width > 540 ? ["dashboard", "calendar_month", "monitoring"][index] : ""
                         selected: root.page === index
@@ -154,7 +179,7 @@ FloatingWindow {
                             required property int modelData
                             Layout.fillWidth: true
                             Layout.preferredWidth: 80
-                            caption: T.tr("{count} days", root.language, { count: modelData })
+                            caption: Translation.tr("%1 days").arg(modelData)
                             accent: root.water
                             selected: root.period === modelData
                             onClicked: root.changePeriod(modelData)
@@ -174,16 +199,16 @@ FloatingWindow {
                     anchors.fill: parent
                     anchors.margins: 4
                     spacing: 2
-                    HistoryAction { theme: root; variant: "navigation"; iconName: "chevron_left"; Accessible.name: T.tr("Previous period", root.language); enabled: H.shift(root.endDay, 1 - root.period) > root.earliest; onClicked: root.navigate(-1) }
-                    HistoryAction { theme: root; variant: "navigation"; caption: T.tr("Today", root.language); iconName: root.width > 650 ? "today" : ""; onClicked: { root.endDay = root.todayKey; root.selectedDay = root.todayKey } }
-                    HistoryAction { theme: root; variant: "navigation"; iconName: "chevron_right"; Accessible.name: T.tr("Next period", root.language); enabled: root.endDay < root.todayKey; onClicked: root.navigate(1) }
+                    HistoryAction { theme: root; variant: "navigation"; iconName: "chevron_left"; Accessible.name: Translation.tr("Previous period"); enabled: H.shift(root.endDay, 1 - root.period) > root.earliest; onClicked: root.navigate(-1) }
+                    HistoryAction { theme: root; variant: "navigation"; caption: Translation.tr("Today"); iconName: root.width > 650 ? "today" : ""; onClicked: { root.endDay = root.todayKey; root.selectedDay = root.todayKey } }
+                    HistoryAction { theme: root; variant: "navigation"; iconName: "chevron_right"; Accessible.name: Translation.tr("Next period"); enabled: root.endDay < root.todayKey; onClicked: root.navigate(1) }
                 }
             }
         }
         StyledText { font.family: Appearance.font.family.reading;
             Layout.fillWidth: true
             visible: root.page !== 1
-            text: H.dateLabel(H.shift(root.endDay, 1 - root.period), root.language, false) + " — " + H.dateLabel(root.endDay, root.language, false)
+            text: H.dateLabel(H.shift(root.endDay, 1 - root.period), Qt.locale(), false) + " — " + H.dateLabel(root.endDay, Qt.locale(), false)
             font.pixelSize: Appearance.font.pixelSize.small
             color: root.readable(root.muted, root.backdrop)
         }

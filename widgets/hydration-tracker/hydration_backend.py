@@ -1,4 +1,4 @@
-"""Default local backend. This is the boundary a future sync adapter replaces."""
+"""Local hydration journal with locked atomic writes."""
 from __future__ import annotations
 
 import datetime as dt
@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import tempfile
 
-from hydration_contract import (Journal, JournalBackend, JournalLimitError, JournalConflictError,
+from hydration_contract import (Journal, JournalLimitError, JournalConflictError,
     MAX_DAY_ML, MAX_DAY_ENTRIES, empty_journal, local_now, new_intake, validate_journal,
     validate_amount, validate_request_id)
 
@@ -39,7 +39,7 @@ def save(path: Path | str, document: Journal) -> None:
             os.unlink(tmp)
 
 
-class LocalJournalBackend:
+class JournalStore:
     """Serialized local writers with a stable single-file snapshot for QML.
 
     Reading never touches storage; add/undo preserve the exact v1 shape and
@@ -99,13 +99,3 @@ class LocalJournalBackend:
             else:
                 raise ValueError("Unsupported action")
             return journal
-
-
-def open_backend(path: Path | str) -> JournalBackend:
-    """Single backend selection point; only the offline local implementation exists.
-
-    A future authenticated service adapter can implement JournalBackend here
-    with a compatible local snapshot for the QML watcher. Do not select one
-    implicitly; enabling sync is a separate, explicit future feature.
-    """
-    return LocalJournalBackend(path)

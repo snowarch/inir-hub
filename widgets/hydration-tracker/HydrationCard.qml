@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import qs.services
 import QtQuick.Layouts
 import qs.modules.common
 import qs.modules.common.functions
@@ -34,7 +35,7 @@ Item {
             StyledText {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
-                text: face.c.settingsOpen ? face.c.tr("Hydration settings") : face.c.tr("Hydration")
+                text: face.c.settingsOpen ? Translation.tr("Hydration settings") : Translation.tr("Hydration")
                 color: face.c.ink
                 font.pixelSize: face.c.px(15)
                 minimumPixelSize: face.c.px(11)
@@ -45,7 +46,7 @@ Item {
             }
             StyledText {
                 visible: !face.c.settingsOpen && content.width >= face.c.px(285)
-                text: Qt.formatDate(face.c.now, face.c.language === "en" ? "MM/dd" : "dd/MM")
+                text: Qt.formatDate(face.c.now, Qt.locale().dateFormat(Locale.ShortFormat).indexOf("M") < Qt.locale().dateFormat(Locale.ShortFormat).indexOf("d") ? "MM/dd" : "dd/MM")
                 color: face.c.muted
                 font.family: face.c.widgetBodyFamily
                 font.pixelSize: face.c.px(10)
@@ -54,7 +55,7 @@ Item {
             }
             HydrationButton {
                 visible: !face.c.settingsOpen
-                label: face.c.tr("History")
+                label: Translation.tr("History")
                 glyph: "history"; showLabel: true; compact: true; selected: true
                 buttonWidth: 79; buttonHeight: 26; labelSize: 10; glyphSize: 15; labelWeight: Font.DemiBold
                 scaleFactor: face.c.scaleFactor
@@ -64,7 +65,7 @@ Item {
                 onClicked: face.c.openHistory()
             }
             HydrationButton {
-                label: face.c.settingsOpen ? face.c.tr("Close settings") : face.c.tr("Settings")
+                label: face.c.settingsOpen ? Translation.tr("Close settings") : Translation.tr("Settings")
                 glyph: face.c.settingsOpen ? "check" : "settings"; compact: true
                 buttonWidth: 26; buttonHeight: 26; glyphSize: 17
                 scaleFactor: face.c.scaleFactor
@@ -152,7 +153,7 @@ Item {
                         spacing: face.c.px(1)
                         StyledText {
                             Layout.fillWidth: true
-                            text: face.c.tr("LOGGED TODAY")
+                            text: Translation.tr("LOGGED TODAY")
                             color: face.c.muted
                             font.family: face.c.widgetBodyFamily
                             font.pixelSize: face.c.px(9)
@@ -182,8 +183,8 @@ Item {
                         }
                         StyledText {
                             Layout.fillWidth: true
-                            text: face.c.complete ? face.c.tr("{goal} goal reached", ({goal: face.c.mlText(face.c.goalMl)}))
-                                : face.c.tr("{remaining} left to reach {goal}", ({remaining: face.c.mlText(face.c.remainingMl), goal: face.c.mlText(face.c.goalMl)}))
+                            text: face.c.complete ? Translation.tr("%1 goal reached").arg(face.c.mlText(face.c.goalMl))
+                                : Translation.tr("%1 left to reach %2").arg(face.c.mlText(face.c.remainingMl)).arg(face.c.mlText(face.c.goalMl))
                             color: face.c.complete ? face.c.goodInk : face.c.waterInk
                             font.family: face.c.widgetBodyFamily
                             font.pixelSize: face.c.px(10)
@@ -227,7 +228,7 @@ Item {
                         }
                         StyledText {
                             visible: face.c.loaded && !face.c.loadingError && !face.c.savingError && !face.c.notice.length && !face.c.writing && !face.c.complete
-                            text: face.c.upcoming ? face.c.tr("From {hour}", ({hour: face.c.hourText(face.c.startHour)})) : face.c.tr("{amount} expected", ({amount: face.c.mlText(face.c.expectedMl)}))
+                            text: face.c.upcoming ? Translation.tr("From %1").arg(face.c.hourText(face.c.startHour)) : Translation.tr("%1 expected").arg(face.c.mlText(face.c.expectedMl))
                             color: face.c.muted
                             font.family: face.c.widgetNumbersFamily
                             font.pixelSize: face.c.px(10)
@@ -299,12 +300,12 @@ Item {
                             ink: face.c.ink; accent: face.c.waterInk; backdrop: face.c.accentBackdrop
                             selected: true
                             enabled: face.c.canLog
-                            Accessible.name: face.c.tr("Log {ml} ml", ({ml: modelData}))
+                            Accessible.name: Translation.tr("Log %1 ml").arg(modelData)
                             onClicked: face.c.change("add", modelData)
                         }
                     }
                     HydrationButton {
-                        label: face.c.tr("Undo last intake"); glyph: "undo"
+                        label: Translation.tr("Undo last intake"); glyph: "undo"
                         buttonWidth: 34; buttonHeight: 33; glyphSize: 15
                         scaleFactor: face.c.scaleFactor
                         ink: face.c.ink; accent: face.c.waterInk; backdrop: face.c.accentBackdrop
@@ -334,7 +335,7 @@ Item {
                         spacing: face.c.px(3)
                         StyledText {
                             Layout.fillWidth: true
-                            text: face.c.tr(face.c.entries.length === 1 ? "{count} intake today" : "{count} intakes today", ({count: face.c.entries.length}))
+                            text: (face.c.entries.length === 1 ? Translation.tr("%1 intake today") : Translation.tr("%1 intakes today")).arg(face.c.entries.length)
                             color: face.c.ink
                             font.family: face.c.widgetBodyFamily
                             font.pixelSize: face.c.px(11)
@@ -343,7 +344,7 @@ Item {
                         }
                         StyledText {
                             Layout.fillWidth: true
-                            text: face.c.lastEntry ? face.c.tr("Last: +{ml} ml · {time}", ({ml: face.c.lastEntry.ml, time: face.c.lastTime(face.c.lastEntry.time)})) : face.c.tr("No intakes logged")
+                            text: face.c.lastEntry ? Translation.tr("Last: +%1 ml · %2").arg(face.c.lastEntry.ml).arg(face.c.lastTime(face.c.lastEntry.time)) : Translation.tr("No intakes logged")
                             color: face.c.muted
                             font.family: face.c.widgetBodyFamily
                             font.pixelSize: face.c.px(10)
@@ -353,7 +354,7 @@ Item {
                     Row {
                         Layout.alignment: Qt.AlignVCenter
                         spacing: face.c.px(3)
-                        Accessible.name: face.c.tr("Progress over the last seven days")
+                        Accessible.name: Translation.tr("Progress over the last seven days")
                         Repeater {
                             model: face.c.trend
                             Column {

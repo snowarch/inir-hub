@@ -2,27 +2,12 @@
 from __future__ import annotations
 
 import argparse
-import datetime as dt
 import json
 import sys
 from pathlib import Path
 
-# Preserve Python-level compatibility for any existing local callers/tests.
-from hydration_backend import load, save, open_backend
-from hydration_contract import Journal, JournalLimitError, JournalConflictError
-
-
-def update(path: Path | str, action: str, ml: int | None = None, now: dt.datetime | None = None, *, request_id: str | None = None, day: str = "", index: int = -1, timestamp: str = "", entry_id: str = "") -> Journal:
-    backend = open_backend(path)
-    if action == "read":
-        return backend.read()
-    if action == "add":
-        return backend.add(ml, now=now, request_id=request_id)
-    if action == "undo":
-        return backend.undo_today(now=now)
-    if action == "remove":
-        return backend.remove_intake(day, index, timestamp, ml, entry_id)
-    raise ValueError("Unsupported action")
+from hydration_backend import JournalStore
+from hydration_contract import JournalLimitError, JournalConflictError
 
 
 def main():
@@ -37,8 +22,16 @@ def main():
     parser.add_argument("--entry-id", default="")
     args = parser.parse_args()
     try:
-        print(json.dumps(update(args.file, args.action, args.ml, request_id=args.request_id, day=args.day,
-            index=args.index, timestamp=args.timestamp, entry_id=args.entry_id), ensure_ascii=False))
+        store = JournalStore(args.file)
+        if args.action == "read":
+            journal = store.read()
+        elif args.action == "add":
+            journal = store.add(args.ml, request_id=args.request_id)
+        elif args.action == "undo":
+            journal = store.undo_today()
+        else:
+            journal = store.remove_intake(args.day, args.index, args.timestamp, args.ml, args.entry_id)
+        print(json.dumps(journal, ensure_ascii=False))
     except JournalLimitError as error:
         print(str(error), file=sys.stderr)
         return 3

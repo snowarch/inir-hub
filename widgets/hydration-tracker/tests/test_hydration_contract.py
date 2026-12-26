@@ -9,9 +9,8 @@ import sys
 import tempfile
 import unittest
 
-from hydration_backend import LocalJournalBackend, open_backend
+from hydration_backend import JournalStore
 from hydration_contract import SCHEMA_VERSION, empty_journal, validate_journal, JournalLimitError, JournalConflictError, MAX_DAY_ML, MAX_DAY_ENTRIES
-from hydration_store import update
 
 
 UTC_PLUS_2 = dt.timezone(dt.timedelta(hours=2))
@@ -23,7 +22,7 @@ class ContractTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.path = Path(self.temp.name) / "nested" / "fixture.json"
-        self.backend = open_backend(self.path)
+        self.backend = JournalStore(self.path)
 
     def test_read_missing_has_no_side_effects(self):
         self.assertEqual(self.backend.read(), empty_journal())
@@ -71,7 +70,7 @@ class ContractTests(unittest.TestCase):
                 self.backend.add(250, now=BASE)
             self.assertEqual(self.path.read_bytes(),data)
 
-    def test_cli_compatibility_and_atomic_concurrent_writers(self):
+    def test_cli_and_atomic_concurrent_writers(self):
         # Same Python command shape used by QML; several app instances can act concurrently.
         import hydration_store
         script = Path(hydration_store.__file__)
@@ -155,13 +154,20 @@ class ContractTests(unittest.TestCase):
         for child in children: child.communicate(timeout=10)
         self.assertTrue(all(child.returncode == 0 for child in children))
         self.assertEqual(sum(e["ml"] for e in self.backend.read()["days"][day]),MAX_DAY_ML)
-
-    def test_python_legacy_wrapper(self):
-        result=update(self.path,"add",100,now=BASE)
-        self.assertEqual(result,self.backend.read())
-        with self.assertRaises(ValueError):
-            update(self.path,"unexpected")
-        self.assertEqual(LocalJournalBackend(self.path).read(),result)
+    def test_cli_removal_and_stale_identity(self):
+        import hydration_store
+        self.backend.add(250, now=BASE, request_id="correct")
+        day = BASE.date().isoformat()
+        entry = self.backend.read()["days"][day][0]
+        cmd = [sys.executable, "-B", str(Path(hydration_store.__file__)), "--file", str(self.path),
+               "remove", "250", "--day=" + day, "--index=0", "--timestamp=" + entry["time"]]
+        original = self.path.read_bytes()
+        failed = subprocess.run(cmd + ["--entry-id=other"], capture_output=True, text=True)
+        self.assertEqual(failed.returncode, 4)
+        self.assertEqual(self.path.read_bytes(), original)
+        succeeded = subprocess.run(cmd + ["--entry-id=correct"], check=True, capture_output=True, text=True)
+        self.assertEqual(json.loads(succeeded.stdout), self.backend.read())
+        self.assertEqual(self.backend.read()["days"][day], [])
 
 
 if __name__=="__main__":

@@ -1,19 +1,19 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import qs.services
 import QtQuick.Layouts
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
-import "I18n.js" as T
 import "HistoryMath.js" as H
 
 GridLayout {
     id: root
     required property var model
+    function cancelPendingRemoval(): bool { return dayDetail.cancelPendingRemoval() }
     readonly property var days: H.monthGrid(root.model.monthDay, root.model.journalDays, root.model.todayKey)
     readonly property var visibleDays: root.days.filter(v => v.inMonth && !v.future)
     readonly property var summary: H.stats(root.visibleDays, root.model.goalMl)
-    readonly property var monthNames: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
     readonly property date monthDate: H.date(root.model.monthDay)
     columns: width < 690 ? 1 : 2
     columnSpacing: 10
@@ -28,16 +28,16 @@ GridLayout {
             Layout.fillWidth: true
             StyledText { font.family: Appearance.font.family.reading;
                 Layout.fillWidth: true
-                text: T.tr(root.monthNames[root.monthDate.getMonth()], root.model.language) + " " + root.monthDate.getFullYear()
+                text: Translation.locale.monthName(root.monthDate.getMonth(), Locale.LongFormat) + " " + root.monthDate.getFullYear()
                 font.pixelSize: Appearance.font.pixelSize.large
                 font.weight: Font.Bold
                 color: root.model.ink
             }
-            HistoryAction { theme: root.model; accent: root.model.water; variant: "navigation"; iconName: "chevron_left"; caption: ""; Accessible.name: T.tr("Previous month", root.model.language); enabled: root.model.monthDay > H.monthStart(root.model.earliest); onClicked: { root.model.monthDay = H.moveMonth(root.model.monthDay, -1); root.model.calendarDay = root.model.monthDay } }
-            HistoryAction { theme: root.model; accent: root.model.water; variant: "navigation"; caption: T.tr("Today", root.model.language); onClicked: { root.model.monthDay = H.monthStart(root.model.todayKey); root.model.calendarDay = root.model.todayKey } }
-            HistoryAction { theme: root.model; accent: root.model.water; variant: "navigation"; iconName: "chevron_right"; caption: ""; Accessible.name: T.tr("Next month", root.model.language); enabled: root.model.monthDay < H.monthStart(root.model.todayKey); onClicked: { root.model.monthDay = H.moveMonth(root.model.monthDay, 1); root.model.calendarDay = root.model.monthDay } }
+            HistoryAction { theme: root.model; accent: root.model.water; variant: "navigation"; iconName: "chevron_left"; caption: ""; Accessible.name: Translation.tr("Previous month"); enabled: root.model.monthDay > H.monthStart(root.model.earliest); onClicked: { root.model.monthDay = H.moveMonth(root.model.monthDay, -1); root.model.calendarDay = root.model.monthDay } }
+            HistoryAction { theme: root.model; accent: root.model.water; variant: "navigation"; caption: Translation.tr("Today"); onClicked: { root.model.monthDay = H.monthStart(root.model.todayKey); root.model.calendarDay = root.model.todayKey } }
+            HistoryAction { theme: root.model; accent: root.model.water; variant: "navigation"; iconName: "chevron_right"; caption: ""; Accessible.name: Translation.tr("Next month"); enabled: root.model.monthDay < H.monthStart(root.model.todayKey); onClicked: { root.model.monthDay = H.moveMonth(root.model.monthDay, 1); root.model.calendarDay = root.model.monthDay } }
         }
-        StyledText { font.family: Appearance.font.family.reading; Layout.fillWidth: true; text: T.tr("{total} logged · {count}/{elapsed} days logged · Current goal {goal}", root.model.language, { total: H.amount(root.summary.total, root.model.language), count: root.summary.logged, elapsed: root.visibleDays.length, goal: H.amount(root.model.goalMl, root.model.language) }); color: root.model.muted; font.pixelSize: Appearance.font.pixelSize.small; wrapMode: Text.WordWrap }
+        StyledText { font.family: Appearance.font.family.reading; Layout.fillWidth: true; text: Translation.tr("%1 logged · %2/%3 days logged · Current goal %4").arg(H.amount(root.summary.total, Qt.locale())).arg(root.summary.logged).arg(root.visibleDays.length).arg(H.amount(root.model.goalMl, Qt.locale())); color: root.model.muted; font.pixelSize: Appearance.font.pixelSize.small; wrapMode: Text.WordWrap }
         GridLayout {
             id: calendarGrid
             Layout.fillWidth: true
@@ -45,12 +45,12 @@ GridLayout {
             columnSpacing: 3
             rowSpacing: 3
             Repeater {
-                model: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+                model: [1, 2, 3, 4, 5, 6, 0]
                 delegate: StyledText { font.family: Appearance.font.family.reading;
-                    required property string modelData
+                    required property int modelData
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
-                    text: T.tr(modelData, root.model.language)
+                    text: Translation.locale.dayName(modelData, Locale.ShortFormat)
                     color: root.model.muted
                     font.pixelSize: Appearance.font.pixelSize.small
                 }
@@ -72,7 +72,7 @@ GridLayout {
                     border.width: !modelData.inMonth || modelData.future ? 0 : modelData.day === root.model.calendarDay || activeFocus ? 2 : 1
                     border.color: modelData.day === root.model.calendarDay || activeFocus ? ColorUtils.ensureReadable(root.model.water, cell.color, 3.0) : root.model.tint(cell.color, root.model.ink, 0.12)
                     Accessible.role: Accessible.Button
-                    Accessible.name: H.dateLabel(modelData.day, root.model.language, false) + " · " + H.amount(modelData.ml, root.model.language)
+                    Accessible.name: H.dateLabel(modelData.day, Qt.locale(), false) + " · " + H.amount(modelData.ml, Qt.locale())
                     Accessible.onPressAction: if (cell.modelData.inMonth && !cell.modelData.future) root.model.calendarDay = cell.modelData.day
                     Keys.onReturnPressed: if (cell.modelData.inMonth && !cell.modelData.future) root.model.calendarDay = cell.modelData.day
                     Keys.onSpacePressed: if (cell.modelData.inMonth && !cell.modelData.future) root.model.calendarDay = cell.modelData.day
@@ -91,7 +91,7 @@ GridLayout {
                         StyledText { font.family: Appearance.font.family.reading;
                             width: parent.width
                             horizontalAlignment: Text.AlignHCenter
-                            text: cell.modelData.ml > 0 ? H.amount(cell.modelData.ml, root.model.language) : "—"
+                            text: cell.modelData.ml > 0 ? H.amount(cell.modelData.ml, Qt.locale()) : "—"
                             color: cell.ink
                             font.pixelSize: Appearance.font.pixelSize.smaller
                             elide: Text.ElideRight
@@ -107,7 +107,7 @@ GridLayout {
                 }
             }
         }
-        StyledText { font.family: Appearance.font.family.reading; Layout.fillWidth: true; text: T.tr("Stronger color = higher share of your current personal goal.", root.model.language); color: root.model.muted; font.pixelSize: Appearance.font.pixelSize.smaller; wrapMode: Text.WordWrap }
+        StyledText { font.family: Appearance.font.family.reading; Layout.fillWidth: true; text: Translation.tr("Stronger color = higher share of your current personal goal."); color: root.model.muted; font.pixelSize: Appearance.font.pixelSize.smaller; wrapMode: Text.WordWrap }
     }
-    HistoryDayDetail { model: root.model; selectedDay: root.model.calendarDay; Layout.alignment: Qt.AlignTop; Layout.preferredWidth: 270 }
+    HistoryDayDetail { id: dayDetail; model: root.model; selectedDay: root.model.calendarDay; Layout.alignment: Qt.AlignTop; Layout.preferredWidth: 270 }
 }
