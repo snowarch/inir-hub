@@ -32,12 +32,22 @@ Item {
         ? Math.max(0, Math.min(1, MprisController.positionOf(root.player) / MprisController.lengthOf(root.player))) : 0
     // Bare on the wallpaper (a clear menu bar), `backdrop` is Lume's reading under the face: the ink flips with
     // `lightBackdrop`, identity turns to ink as a template glyph does, and state colours keep their hue at a legible depth.
-    property bool lightBackdrop: false
+    property bool lightBackdrop: root.sensedLight
     // Bare over a dark one: light ink, though the scheme be light.
-    property bool darkBackdrop: false
-    property var backdrop: null
+    property bool darkBackdrop: root.sensed !== null && !root.sensedLight
+    property var backdrop: root.sensed
     readonly property bool bare: root.backdrop !== null
     readonly property bool bareShell: Config.options?.iris?.bar?.transparent ?? false
+    // In a transparent shell a bubble or a Dock piece has no body: it reads the picture under itself.
+    property bool sensedLight: false
+    readonly property var sensed: {
+        void (root.x + root.y + root.width + (root.parent?.x ?? 0) + (root.parent?.y ?? 0) + (root.parent?.parent?.x ?? 0) + (root.parent?.parent?.y ?? 0))
+        const ground = root.bareShell && root.screenName.length > 0 ? root.QsWindow.window?.contentItem : null
+        if (!ground || root.width < 1) return null
+        const at = root.mapToItem(ground, 0, 0)
+        return Lume.read(root.screenName, at.x, at.y, root.width, root.height)
+    }
+    onSensedChanged: root.sensedLight = root.sensed ? Lume.lightAfter(root.sensed.luminance, root.sensedLight, 0.30, 0.21) : false
     readonly property string chosenMark: IrisPieces.chosenGlyph(root.kind)
     // Stateful glyph faces already apply their own override alongside counts and colours.
     readonly property bool overrideMark: root.chosenMark === "distro" || (root.chosenMark.length > 0

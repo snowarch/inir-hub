@@ -2353,17 +2353,32 @@ Item {
                 id: heartSeat
                 readonly property bool rests: root.seated && barZones.plating !== "none"
                 readonly property bool pointed: heartHover.hovered || compactPress.pressed
+                // A transparent shell leaves the face on the picture: where that swallows the scheme's ink, it keeps a body.
+                property bool overLight: false
+                readonly property var backdrop: {
+                    void (root.x + root.y + chassis.x + chassis.y + (root.parent?.x ?? 0) + (root.parent?.y ?? 0))
+                    if (!root.bareShell || heartSeat.along < 1) return null
+                    const start = root.zoned ? barZones.heartAlong : 0
+                    const at = compactLayer.mapToItem(root.QsWindow.window?.contentItem, root.vertical ? 0 : start, root.vertical ? start : 0)
+                    return Lume.read(root.targetScreen?.name ?? "", at.x, at.y, root.vertical ? compactLayer.width : heartSeat.along,
+                        root.vertical ? heartSeat.along : compactLayer.height)
+                }
+                onBackdropChanged: heartSeat.overLight = heartSeat.backdrop ? Lume.lightAfter(heartSeat.backdrop.luminance, heartSeat.overLight, 0.30, 0.21) : false
+                readonly property bool bodied: !!heartSeat.backdrop && heartSeat.overLight !== IrisStyle.light
                 // Where the Island is a body of its own the plate stands inside it, clear of its rim.
-                readonly property real inset: heartSeat.rests ? 0 : Math.round(4 * root.d)
-                opacity: root.zoned && (heartSeat.rests || heartSeat.pointed) && root.heartShown && root.heartLength > 1 ? root.heartUncovered : 0
+                readonly property real inset: heartSeat.rests || heartSeat.bodied ? 0 : Math.round(4 * root.d)
+                opacity: (heartSeat.bodied || root.zoned && (heartSeat.rests || heartSeat.pointed)) && root.heartShown && (!root.zoned || root.heartLength > 1) ? root.heartUncovered : 0
                 visible: opacity > 0
-                Behavior on opacity { enabled: !heartSeat.rests; NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
-                x: root.vertical ? Math.round((parent.width - width) / 2) : Math.round(barZones.heartAlong) + heartSeat.inset
-                y: root.vertical ? Math.round(barZones.heartAlong) + heartSeat.inset : Math.round((parent.height - height) / 2) + designFace.bandShift
-                width: (root.vertical ? root.faceDepth : Math.round(root.heartLength)) - 2 * heartSeat.inset
-                height: (root.vertical ? Math.round(root.heartLength) : root.faceDepth) - 2 * heartSeat.inset
+                Behavior on opacity { enabled: !heartSeat.rests && !heartSeat.bodied; NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                x: root.vertical ? Math.round((parent.width - width) / 2) : (root.zoned ? Math.round(barZones.heartAlong) : 0) + heartSeat.inset
+                y: root.vertical ? (root.zoned ? Math.round(barZones.heartAlong) : 0) + heartSeat.inset : Math.round((parent.height - height) / 2) + designFace.bandShift
+                readonly property real along: root.zoned ? Math.round(root.heartLength) : root.vertical ? parent.height : parent.width
+                width: (root.vertical ? root.faceDepth : heartSeat.along) - 2 * heartSeat.inset
+                height: (root.vertical ? heartSeat.along : root.faceDepth) - 2 * heartSeat.inset
                 radius: IrisStyle.capsule(Math.min(width, height))
-                color: compactPress.pressed ? IrisStyle.fillActive : heartSeat.pointed ? IrisStyle.fillHover : heartSeat.rests ? IrisStyle.fillQuiet : IrisStyle.fillHover
+                readonly property color fill: compactPress.pressed ? IrisStyle.fillActive : heartSeat.pointed ? IrisStyle.fillHover
+                    : heartSeat.rests && !heartSeat.bodied ? IrisStyle.fillQuiet : heartSeat.bodied ? "transparent" : IrisStyle.fillHover
+                color: heartSeat.bodied ? Lume.stack(IrisStyle.surfaceOpaque, heartSeat.fill) : heartSeat.fill
                 Behavior on color { ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
             }
 
