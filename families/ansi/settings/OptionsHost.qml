@@ -68,6 +68,7 @@ FocusScope {
     }
 
     // ── Rows ────────────────────────────────────────────────────────────
+    LiveRows { id: live; host: root }
     // Conditions joined by " & ": a path on ("path"), off ("!path"), at a value ("path=value") or away from one
     // ("path!=value"), more than one screen ("#screens") or Niri ("#niri").
     function holds(when: string): bool {
@@ -97,7 +98,8 @@ FocusScope {
         let rows = []
         if (section.screenPicker && CompositorConfig.has("display", "scale"))
             rows.push({ type: "compositor", spec: { comp: "display", key: "scale", kind: "choice", label: Translation.tr("Scale"), fallback: 1 } })
-        if (section.group) rows = rows.concat(CompositorSettingRows.of(section.group).map(spec => ({ type: "compositor", spec: spec })))
+        if (section.group) rows = rows.concat(CompositorSettingRows.of(section.group).map(spec => ({ type: "compositor", spec: spec, draw: spec.comp === "layout" && spec.key === "mode" ? "tiling" : "" })))
+        if (section.live) rows = rows.concat(live.of(section.live))
         return rows.concat(section.soundEvents ? root.soundEventRows : section.rows).filter(row => root.shown(row))
     }
     // What one widget offers: on one screen while it is arranged there, everywhere from Settings.

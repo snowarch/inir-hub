@@ -26,7 +26,7 @@ QtObject {
     readonly property bool login: root.row.key === "lock.loginScreen" || root.row.key === "lock.loginStyle"
     readonly property bool missing: root.login && !MaterialThemeLoader.loginScreenInstalled
     // The words of a compositor row come translated from the base.
-    readonly property string label: root.spec && !root.row.label ? String(root.spec.label) : Translation.tr(root.row.label ?? "") + (root.row.key === "lock.loginScreen" ? " · SDDM" : "")
+    readonly property string label: root.row.live ? root.row.title : root.spec && !root.row.label ? String(root.spec.label) : Translation.tr(root.row.label ?? "") + (root.row.key === "lock.loginScreen" ? " · SDDM" : "")
     readonly property string note: root.missing ? Translation.tr("Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.")
         : root.spec && !root.row.label ? String(root.spec.description ?? "")
         : root.widgetSpec?.picks ? Translation.tr(DesktopWidgetOptions.captionOf(root.widgetSpec, root.output)) : (root.row.note ?? "").length > 0 ? Translation.tr(root.row.note) : ""
@@ -77,6 +77,7 @@ QtObject {
 
     readonly property var value: {
         if (root.kind === "action") return undefined
+        if (root.row.get) return root.row.get()
         if (root.widgetSpec) {
             Config.revision
             const spec = root.widgetSpec
@@ -89,7 +90,7 @@ QtObject {
         if (root.row.numeric) { const figure = Number(Config.getNestedValue(root.row.key, 0)); return figure === 0 ? "" : figure }
         return root.base ? root.host.plain(Config.getNestedValue(root.row.key, root.row.fallback)) : root.host.read(root.row.key)
     }
-    readonly property var factory: root.kind === "action" ? undefined
+    readonly property var factory: root.kind === "action" ? undefined : root.row.live ? root.row.fallback
         : root.widgetSpec ? (root.widgetSpec.invert ? !Boolean(root.widgetSpec.fallback) : root.widgetSpec.fallback)
         : root.spec ? (CompositorConfig.factory(root.spec) ?? root.spec.fallback) : root.base ? root.row.fallback : root.host.factory(root.row.key)
     // A screen's own mode and the family worn have nothing to go back to.
@@ -101,6 +102,7 @@ QtObject {
 
     function write(next: var): void {
         if (root.missing || root.kind === "action") return
+        if (root.row.put) { root.row.put(next); return }
         if (root.widgetSpec) {
             const value = root.widgetSpec.invert ? !Boolean(next) : next
             if (root.widgetSpec.widget) DesktopWidgetOptions.write(root.widgetSpec, value, root.output)

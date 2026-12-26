@@ -33,7 +33,7 @@ Pane {
     function key(event: var): bool {
         if (find.input.activeFocus) return false
         if (event.text === "/") { find.input.forceActiveFocus(); return true }
-        if (event.key === Qt.Key_E) { GlobalStates.openSettingsAt("input", undefined); root.done(); return true }
+        if (event.key === Qt.Key_E) { GlobalStates.openSettingsAt("shortcuts", undefined); root.done(); return true }
         return list.key(event)
     }
     TField {

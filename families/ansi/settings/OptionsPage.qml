@@ -28,20 +28,20 @@ TList {
         const list = []
         root.sections.forEach((section, i) => {
             const rows = root.host.sectionRows(section)
-            const block = section.arrange ? "arrange" : section.commands ? "commands" : section.calendars ? "calendars" : section.autostart ? (Autostart.isNiri ? "autostart" : "") : section.own ? "own" : ""
+            const block = section.arrange ? "arrange" : section.commands ? "commands" : section.calendars ? "calendars" : section.autostart ? (Autostart.isNiri ? "autostart" : "") : section.own ? "own" : section.sound && rows.length > 0 ? "sound" : ""
             const jay = CompositorConfig.jayActive && (section.screenPicker || section.group === "Layout")
             if (rows.length === 0 && block.length === 0 && !jay) return
             if (list.length > 0) list.push({ uid: i + ":gap", kind: "gap" })
             if (section.title) list.push({ uid: i + ":head", kind: "head", title: section.raw ? section.title : Translation.tr(section.title), note: section.note ?? "" })
             if (jay) list.push({ uid: i + ":jay", kind: "jay" })
-            if (section.screenPicker && CompositorConfig.outputs.length > 1) list.push({ uid: i + ":outputs", kind: "outputs" })
+            if (section.screenPicker) list.push({ uid: i + ":outputs", kind: "outputs" })
             if (section.screenPicker) list.push({ uid: i + ":keep", kind: "keep" })
             if (block.length > 0) list.push({ uid: i + ":" + block, kind: block, own: section.own })
             for (const row of rows) list.push({ uid: i + ":" + (row.spec ? row.spec.comp + "." + row.spec.key : row.widgetSpec ? (row.widgetSpec.widget ?? "") + "." + (row.widgetSpec.key ?? row.widgetSpec.path ?? "") + row.label : (row.key ?? row.act)), kind: "row", row: row })
         })
         return list
     }
-    passes: index => ["gap", "head", "jay", "own"].includes(root.entries[index]?.kind ?? "gap") || root.entries[index]?.kind === "keep" && CompositorConfig.pending === null
+    passes: index => ["gap", "head", "jay", "own", "sound"].includes(root.entries[index]?.kind ?? "gap") || root.entries[index]?.kind === "outputs" && CompositorConfig.outputs.length < 2 || root.entries[index]?.kind === "keep" && CompositorConfig.pending === null
     model: ScriptModel { values: root.entries; objectProp: "uid" }
     active: root.activeFocus
     activeFocusOnTab: true
@@ -54,7 +54,7 @@ TList {
     onTopicChanged: { later.begin = true; later.restart() }
     onEntriesChanged: later.restart()
     // Once the rows are in; it goes with the page, where a delayed call outlived it.
-    Timer { id: later; property bool begin: false; interval: 0; onTriggered: { if (later.begin) root.start(); else root.settle(); later.begin = false } }
+    Timer { id: later; property bool begin: false; interval: 0; onTriggered: { if (later.begin || root.untouched()) root.start(); else root.settle(); later.begin = false } }
     // A row that left takes the cursor to the nearest one.
     function settle(): void {
         if (root.entries.length === 0 || !root.passes(root.currentIndex)) return
@@ -62,7 +62,10 @@ TList {
             if (at >= 0 && at < root.entries.length && !root.passes(at)) { root.currentIndex = at; return }
     }
     Component.onCompleted: root.start()
-    function start(): void { const first = root.entries.findIndex((entry, i) => !root.passes(i)); root.currentIndex = Math.max(0, first); root.positionViewAtBeginning() }
+    function start(): void { const first = root.entries.findIndex((entry, i) => !root.passes(i)); root.currentIndex = Math.max(0, first); root.begun = root.entries[root.currentIndex]?.uid ?? ""; root.positionViewAtBeginning() }
+    // Still where the page began, and rows that were being read came in before it.
+    property string begun: ""
+    function untouched(): bool { return root.begun === root.entries[root.currentIndex]?.uid && root.entries.findIndex((entry, i) => !root.passes(i)) < root.currentIndex }
     // The first row brings the head over it back in sight.
     onCurrentIndexChanged: if (root.entries.slice(0, root.currentIndex).every((entry, i) => root.passes(i))) root.positionViewAtBeginning()
 
@@ -79,7 +82,7 @@ TList {
             id: body
             focus: true
             width: parent.width
-            sourceComponent: ({ head: head, row: row, gap: gap, arrange: arrange, commands: commands, calendars: calendars, autostart: autostart, keep: keep, outputs: outputs, jay: jay, own: own })[cell.modelData.kind] ?? null
+            sourceComponent: ({ head: head, row: row, gap: gap, arrange: arrange, commands: commands, calendars: calendars, autostart: autostart, keep: keep, outputs: outputs, jay: jay, own: own, sound: sound })[cell.modelData.kind] ?? null
         }
         Component { id: gap; Item { implicitHeight: Tui.ch } }
         Component { id: head; Item {
@@ -100,23 +103,18 @@ TList {
             implicitHeight: controls.implicitHeight
             Loader { id: controls; x: Tui.cw * 2; width: parent.width - x; sourceComponent: cell.modelData.own }
         } }
+        // The wallpaper as the options under it leave it, with what plays or, in silence, with a made up song.
+        Component { id: sound; Item {
+            implicitHeight: Tui.ch * 9
+            TPicture { id: below; x: Tui.cw * 2; width: Tui.snapW(parent.width - x - Tui.cw); height: Tui.ch * 8; source: Wallpapers.effectiveWallpaperUrl; kind: Tui.wallpaper; grain: Tui.wallpaperGrain; answers: false }
+            TAlive { anchors.fill: below; written: below; motion: "sound"; strength: Tui.wallpaperStrength; sample: !MprisController.isPlaying }
+        } }
         Component { id: arrange; BarArrangement { focus: true; host: root.host; active: cell.here && root.active; onPointed: root.currentIndex = cell.index } }
         Component { id: commands; CommandsEditor { focus: true; active: cell.here && root.active; onPointed: root.currentIndex = cell.index } }
         Component { id: calendars; CalendarsEditor { focus: true; active: cell.here && root.active; onPointed: root.currentIndex = cell.index } }
         Component { id: autostart; AutostartEditor { focus: true; active: cell.here && root.active; onPointed: root.currentIndex = cell.index } }
         // Which screen the rows under it set.
-        Component { id: outputs; Row {
-            leftPadding: Tui.cw * 2
-            readonly property string help: Translation.tr("The screen these settings are for")
-            TSegmented {
-                focus: true
-                focusable: false
-                options: CompositorConfig.outputs.map(output => ({ value: output.name, label: CompositorConfig.screenName(output) }))
-                current: CompositorConfig.output?.name
-                accessibleName: Translation.tr("Screen")
-                onPicked: value => CompositorConfig.applyDisplay("screen", value)
-            }
-        } }
+        Component { id: outputs; ScreensDesk { focus: true; active: cell.here && root.active; onPointed: root.currentIndex = cell.index } }
         // A screen change that may have left nothing to see goes back by itself unless it is kept.
         Component { id: keep; Item {
             visible: CompositorConfig.pending !== null || CompositorConfig.jayActive && CompositorConfig.error.length > 0

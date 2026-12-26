@@ -46,7 +46,7 @@ FocusScope {
         // A page, and a block that is no row (what the bar holds, the person's commands), is found as the way into it.
         for (const page of root.pages) {
             rows.push(root.wayTo(page, page.title, page.summary, page.heading ?? "", page.keywords))
-            for (const section of page.sections ?? []) if (section.arrange || section.commands || section.calendars || section.autostart || section.own)
+            for (const section of page.sections ?? []) if (section.arrange || section.commands || section.calendars || section.autostart || section.own || section.live || section.screenPicker)
                 rows.push(root.wayTo(page, section.title, section.note ?? page.summary, page.title, section.keywords))
         }
         return rows.concat(host.widgetRows).map(row => {
@@ -112,7 +112,9 @@ FocusScope {
     }
 
     focus: true
-    Component.onCompleted: { CompositorConfig.ensure(); root.takeBody() }
+    // The first page waits for whoever opened this to say which, so Home is not made to be thrown away.
+    property bool landed: false
+    Component.onCompleted: { CompositorConfig.ensure(); root.takeBody(); Qt.callLater(() => root.landed = true) }
     Keys.onPressed: event => {
         const control = event.modifiers & Qt.ControlModifier
         if (event.key === Qt.Key_Escape) {
@@ -138,7 +140,7 @@ FocusScope {
         onHinted: (words, sign) => { if (sign === "/") search.take(); else body.item?.hinted?.(sign) }
         footer: Tui.say(host.menuOpen ? Translation.tr("Write to find") : root.home && body.item?.editing ? Translation.tr("Arrows move") + "  " + Translation.tr("Shift resize") + "  m " + Translation.tr("Module") + "  h " + Translation.tr("Header") + "  l " + Translation.tr("Layouts") + "  esc " + Translation.tr("Done")
             : root.home && !side.activeFocus ? "⏎ " + Translation.tr("Open it") + "  tab " + Translation.tr("Next pane") + "  e " + Translation.tr("Edit") : side.activeFocus ? Translation.tr("Arrows change page") + "   enter " + Translation.tr("Open it")
-            : Translation.tr("Arrows move and change") + "   enter " + Translation.tr("List") + "   u " + Translation.tr("Undo") + "   p " + Translation.tr("On Home") + "   tab " + Translation.tr("Pages")) + "   / " + Tui.say(Translation.tr("Search"))
+            : body.item?.hints ? body.item.hints : Translation.tr("Arrows move and change") + "   enter " + Translation.tr("List") + "   u " + Translation.tr("Undo") + "   p " + Translation.tr("On Home") + "   tab " + Translation.tr("Pages")) + "   / " + Tui.say(Translation.tr("Search"))
 
         TField {
             id: search
@@ -266,7 +268,8 @@ FocusScope {
                 width: parent.width
                 height: Tui.snapH(parent.height - y - Tui.ch * 3)
                 focus: true
-                sourceComponent: root.searching ? foundPage : ({ home: home, looks: looks, about: about, widgets: widgets, hub: hub })[root.page.view] ?? options
+                active: root.landed
+                sourceComponent: root.searching ? foundPage : ({ home: home, looks: looks, about: about, widgets: widgets, hub: hub, shortcuts: shortcuts })[root.page.view] ?? options
                 onLoaded: if (body.activeFocus) body.item.forceActiveFocus()
             }
             TText {
@@ -292,6 +295,7 @@ FocusScope {
             }
         }
     }
+    Component { id: shortcuts; ShortcutsView { focus: true; host: host } }
     Component { id: options; OptionsPage { focus: true; host: host; topic: root.pageId; sections: root.page.sections ?? [] } }
     Component { id: foundPage; OptionsPage { focus: true; host: host; topic: root.query; sections: root.found } }
     Component { id: home; HomeView { focus: true; host: host; onPageAsked: id => { root.goTo(id); root.takeBody() } } }

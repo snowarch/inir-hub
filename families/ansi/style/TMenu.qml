@@ -57,7 +57,7 @@ FocusScope {
         if (at >= 0) root.take(root.rows[at])
         return at >= 0
     }
-    function point(at: int): void { if (at >= 0 && at < root.rows.length) { list.currentIndex = at; list.positionViewAtIndex(at, ListView.Center) } }
+    function point(at: int): void { if (at >= 0 && at < root.rows.length) { list.currentIndex = at; list.centre(at) } }
 
     readonly property int cols: Math.max(14, Math.min(46, root.rows.reduce((most, row) => Math.max(most, String(row.text ?? "").length + (row.sub || row.handle ? 3 : 0)), root.title.length) + (root.marks ? 4 : 0) + (root.images ? 3 : 0) + 3))
     // It never gets narrower while it is open: a menu that says the time, or a deeper one, would move under the pointer.

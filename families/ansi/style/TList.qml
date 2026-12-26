@@ -22,6 +22,8 @@ ListView {
         if (more > 0 && kept >= 0 && kept < root.total) root.currentIndex = kept
         if (root.currentIndex < 0 && root.total > 0) root.currentIndex = 0
     }
+    // A row to the middle, with the others still on the grid.
+    function centre(at: int): void { root.positionViewAtIndex(at, ListView.Center); root.contentY = root.originY + Math.round((root.contentY - root.originY) / Tui.ch) * Tui.ch }
     // Another search, another list: back to its first row.
     function begin(): void { root.currentIndex = 0; root.positionViewAtBeginning() }
     signal used(int index)

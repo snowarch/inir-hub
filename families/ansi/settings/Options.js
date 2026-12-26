@@ -32,6 +32,13 @@ function dress(part, title, keywords) {
 function called(row, words) { row.keywords = (row.keywords || []).concat(words); return row }
 function toDress(section) { return called(action("dress:" + section, "Frame and colours of its own", "", "Open it"), ["color", "border", "outline", "background"]) }
 
+// What the sound draws on the wallpaper; a picture torn or in pieces has no columns.
+var columned = "ansi.sound.form!=tear & ansi.sound.form!=mosaic"
+function heard(rows) {
+    rows.forEach(function (row) { when(row, "ansi.look.motion=sound"); row.keywords = (row.keywords || []).concat(["music", "visualizer", "equalizer", "wallpaper"]) })
+    return rows
+}
+
 var pages = [
     { id: "home", title: "Home", summary: "", view: "home", sections: [
         { title: "Header", rows: [
@@ -41,7 +48,7 @@ var pages = [
             when(choice("home.big", "Written tall", [["name", "Your name"], ["time", "The time"], ["host", "This computer"], ["words", "Your words"]]), "ansi.home.head!=none"),
             when(text("home.words", "Your words", ""), "ansi.home.big=words & ansi.home.head!=none"),
             when(choice("home.line", "Line under it", [["day", "One a day"], ["own", "Your words"], ["none", "None"]]), "ansi.home.head!=none"),
-            when(text("home.lineOwn", "Your line", ""), "ansi.home.line=own & ansi.home.head!=none"),
+            when(text("home.lineOwn", "Your words", ""), "ansi.home.line=own & ansi.home.head!=none"),
             when(toggle("home.wallpaper", "Wallpaper behind"), "ansi.home.head!=none"),
             toggle("home.families", "Families"),
             action("resetHome", "Home as it came", "", "Bring back")
@@ -106,6 +113,24 @@ var pages = [
                 toggle("look.lens", "The pointer clears the wallpaper"),
                 choice("look.appIcons", "App icons", [["icon", "Icon"], ["letters", "Two letters"]])
             ] },
+            { title: "Wallpaper sound", sound: true, rows: heard([
+                drawn("sound", choice("sound.form", "Drawn as", [["columns", "Columns"], ["wave", "Waves"], ["ring", "Ring"], ["ripples", "Ripples"], ["tear", "Torn"], ["mosaic", "Mosaic"]])),
+                when(drawn("sound", choice("sound.fill", "Made of", [["light", "Light"], ["solid", "Solid"], ["shades", "Shades"], ["dots", "Dots"], ["letters", "Letters"], ["line", "Outline"]])), columned),
+                when(drawn("sound", choice("sound.edge", "Comes from", [["bottom", "Bottom"], ["top", "Top"], ["left", "Left"], ["right", "Right"], ["both", "Top and bottom"], ["middle", "Middle"]])), columned),
+                drawn("sound", choice("sound.tint", "Colours", [["picture", "The picture's"], ["accent", "Accent"], ["ink", "One ink"], ["heat", "By loudness"], ["hues", "Six colours"], ["own", "Your own"]])),
+                when(tone("sound.low", "Quiet end"), "ansi.sound.tint=own"),
+                when(tone("sound.high", "Loud end"), "ansi.sound.tint=own"),
+                when(choice("sound.bass", "Bass", [["middle", "In the middle"], ["first", "At the beginning"], ["last", "At the end"], ["ends", "At both ends"]]), columned + " & ansi.sound.form!=ripples"),
+                level("sound.reach", "Reach", 0.1, 1, 0.02, "percent"),
+                when(level("sound.wide", "Width", 1, 12, 1, "cells"), "ansi.sound.form!=mosaic"),
+                when(level("sound.space", "Space between them", 0, 8, 1, "cells"), "ansi.sound.form!=mosaic & ansi.sound.form!=wave"),
+                when(toggle("sound.peaks", "Peaks that fall behind"), columned + " & ansi.sound.form!=ripples & ansi.sound.form!=wave"),
+                level("sound.fall", "Falls slowly", 0, 1, 0.05, "percent"),
+                level("sound.gain", "Sensitivity", 0.25, 4, 0.05, "times"),
+                level("sound.beat", "The bass lights the picture", 0, 1, 0.05, "percent"),
+                level("sound.rate", "Smoothness", 10, 60, 5, "fps", "More steps cost more; it only draws while something sounds and the desktop shows"),
+                toggle("sound.breathes", "Breathes in silence")
+            ]) },
             { title: "Glass", rows: [
                 Object.assign(level("look.opacity", "Ground", 0, 1, 0.05, "percent", "Never thinner than the words need over your wallpaper"), { keywords: ["transparency", "opacity"] }),
                 level("widgets.opacity", "Ground of the widgets", 0, 1, 0.05, "percent", "The panes on the desktop; each one can also go without"),

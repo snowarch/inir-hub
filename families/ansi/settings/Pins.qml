@@ -13,7 +13,7 @@ Singleton {
 
     readonly property var ids: Array.from(Config.options?.ansi?.home?.options ?? []).map(id => String(id))
     function idOf(row: var): string {
-        if (!row || row.widgetSpec || row.run) return ""
+        if (!row || row.widgetSpec || row.run || row.live) return ""
         if (row.spec) return "wm." + row.spec.comp + "." + row.spec.key
         return row.key ? (row.base ? "" : "ansi.") + row.key : row.act ? "do." + row.act : ""
     }

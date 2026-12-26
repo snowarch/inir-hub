@@ -16,7 +16,7 @@ Pane {
     cure: Translation.tr("Add")
     onCured: root.add()
     status: root.rows.length > 0 ? String(root.rows.length) : ""
-    hints: "a " + Translation.tr("Add") + "  x " + Translation.tr("Take off") + "  [/] " + Translation.tr("Move")
+    hints: "a " + Translation.tr("Add") + "  x " + Translation.tr("Take out") + "  [/] " + Translation.tr("Move")
 
     function step(by: int): void {
         const row = page.currentItem?.modelData.row
