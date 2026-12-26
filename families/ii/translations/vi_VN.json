@@ -1505,7 +1505,6 @@
   "Visible sections": "Phần hiển thị",
   "Visual tuning": "Điều chỉnh trực quan",
   "Visualize region": "Trực quan hóa vùng",
-  "Voice Search": "Tìm kiếm bằng giọng nói",
   "Voice search with Gemini | Requires API key": "Tìm kiếm bằng giọng nói với Gemini |Yêu cầu khóa API",
   "Volume and brightness OSD settings": "Cài đặt OSD âm lượng và độ sáng",
   "Volume button": "Nút âm lượng",
@@ -1778,7 +1777,6 @@
   "Choose what she reacts to, and which pose each event uses": "Chọn nội dung cô ấy phản ứng và tư thế mà mỗi sự kiện sử dụng",
   "Clear day": "Ngày rõ ràng",
   "Clear monitor restrictions for this whole group.": "Xóa các hạn chế giám sát đối với toàn bộ nhóm này.",
-  "Clear notifications": "Xóa thông báo",
   "Click again to restore this widget's defaults": "Nhấp lại để khôi phục tiện ích này mặc định",
   "Click feedback and fast reactive transitions": "Phản hồi nhấp chuột và chuyển tiếp phản ứng nhanh",
   "Clipboard search": "Tìm kiếm bảng tạm",
@@ -3141,6 +3139,5 @@
   "Add to %1": "Thêm vào %1",
   "Already bound to: %1": "Đã được gán cho: %1",
   "Removed: %1": "Đã xóa: %1",
-  "Invalid JSON format: %1": "Định dạng JSON không hợp lệ: %1",
-  "Saved: %1": "Đã lưu: %1"
+  "Invalid JSON format: %1": "Định dạng JSON không hợp lệ: %1"
 }

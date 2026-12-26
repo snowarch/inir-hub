@@ -7,6 +7,7 @@ import qs.modules.ansi.state
 QtObject {
     id: root
     readonly property var verbs: ({
+        wallpaperSelector: { online: source => { AnsiState.asked = { source: source === "live" ? "motionbgs" : source, words: "" }; AnsiState.browseWeb() } },
         owner: "ansi",
         dev: { close: () => AnsiState.close() },
         controlPanel: { toggle: () => AnsiState.toggle("controls"), open: () => AnsiState.open("controls"), close: () => AnsiState.close() },

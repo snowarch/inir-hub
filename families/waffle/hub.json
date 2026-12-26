@@ -1,7 +1,8 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.34.61",
+    "version": "2.34.62",
     "changes": {
+    "2.34.62": ["Settings › Shortcuts: everything the shell can do, found in plain words, to try and to put on a key"],
     "2.34.61": [
       "Settings gains Night light, shuffle, the theme schedule, the focus timer, search prefixes, updates and more that only other families had",
       "Escape no longer writes in the Settings search"

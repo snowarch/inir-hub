@@ -160,9 +160,11 @@ FocusScope {
             groups[name].push({ text: root.does(bind), run: () => root.give(raw, String(bind.options ?? ""), root.does(bind)) })
         }
         const apps = AppSearch.list.map(entry => ({ text: String(entry.name), raw: true, run: () => root.give(root.opens(Array.from(entry.command ?? [])), "", String(entry.name)) }))
-        root.host.openMenu(one ? Translation.tr("What it does") : Translation.tr("New shortcut"), [{ text: Translation.tr("Open an app"), sub: apps }, { text: Translation.tr("Run a command"), run: () => { root.stage = "command"; Qt.callLater(() => typed.take()) } }, { line: true }]
+        root.host.openMenu(one ? Translation.tr("What it does") : Translation.tr("New shortcut"), [{ text: Translation.tr("Something iNiR does"), sub: ShellCommands.actions.filter(one => one.args.length === 0).map(one => ({ text: one.name, raw: true, run: () => root.give(ShellCommands.bindAction(one.words), "", one.name) })) }, { text: Translation.tr("Open an app"), sub: apps }, { text: Translation.tr("Run a command"), run: () => { root.stage = "command"; Qt.callLater(() => typed.take()) } }, { line: true }]
             .concat(Object.keys(groups).map(name => ({ text: name, sub: groups[name] }))), card, 0)
     }
+    // What was picked on the page of the commands waits for its keys.
+    function begin(action: string, does: string): void { root.given = null; root.fresh = ""; if (root.able) root.give(action, "", does) }
     function opens(words: var): string { return NiriKeybinds.tomlBinds ? "spawn " + words.join(" ") : "spawn " + words.map(word => JSON.stringify(word)).join(" ") }
     function give(action: string, options: string, does: string): void {
         if (root.given) { root.apply([{ combo: String(root.given.key_combo), action: action, options: options }]); root.leave(); return }

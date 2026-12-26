@@ -140,5 +140,7 @@ Item {
     }
     Zone { id: start; parts: Array.from(root.side?.start ?? []); room: root.middle > 0 ? root.sideRoom : root.cols - end.need(root.level) - 2 }
     Zone { id: center; both: true; parts: Array.from(root.side?.center ?? []); room: root.cols - 4; x: Math.round((root.cols - center.width / Tui.cw) / 2) * Tui.cw }
-    Zone { id: end; back: true; parts: Array.from(root.side?.end ?? []); room: root.middle > 0 ? root.sideRoom : root.cols - start.width / Tui.cw - 2; x: root.cols * Tui.cw - width }
+    // While the screen is recorded the first line says so and stops it, also when nobody gave that part a place.
+    readonly property bool tells: AnsiBars.enabledEdges[0] === root.edge && ![root.bar?.top, root.bar?.bottom].some(side => ["start", "center", "end"].some(zone => Array.from(side?.[zone] ?? []).includes("record")))
+    Zone { id: end; back: true; parts: (root.tells ? ["record"] : []).concat(Array.from(root.side?.end ?? [])); room: root.middle > 0 ? root.sideRoom : root.cols - start.width / Tui.cw - 2; x: root.cols * Tui.cw - width }
 }

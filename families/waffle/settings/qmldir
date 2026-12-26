@@ -3,6 +3,7 @@ module qs.modules.waffle.settings
 WSettingsPage 1.0 WSettingsPage.qml
 WWidgetPoster 1.0 WWidgetPoster.qml
 WSettingsCard 1.0 WSettingsCard.qml
+WCommandRow 1.0 WCommandRow.qml
 WSettingsRow 1.0 WSettingsRow.qml
 WSoundEventRow 1.0 WSoundEventRow.qml
 WSettingsSwitch 1.0 WSettingsSwitch.qml

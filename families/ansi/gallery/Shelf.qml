@@ -7,6 +7,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.ansi.style
+import qs.modules.ansi.state
 
 // What every picker browses: the pictures of one folder, of everything inside it, the ones kept with a heart or the last
 // ones worn; the words that narrow them, the one marked, and the small copies they are drawn from. What is marked is a
@@ -28,7 +29,12 @@ Item {
     readonly property string folder: String(Wallpapers.effectiveDirectory ?? "").replace(/\/+$/, "") || "/"
     readonly property var folders: Wallpapers.folders ?? []
     readonly property var own: Wallpapers.wallpapers ?? []
-    readonly property var hearts: Wallpapers.favorites.map(entry => String(entry.path ?? "")).filter(path => path.length > 0)
+    // What has a heart, by where it is; one of the web that was never fetched goes by its key.
+    readonly property var kept: { const out = {}; for (const entry of Wallpapers.favorites) { const at = String(entry.path || entry.key); if (!out[at]) out[at] = entry } return out }
+    readonly property var hearts: Object.keys(root.kept)
+    function far(path: string): bool { return path.length > 0 && !path.startsWith("/") }
+    function still(path: string): string { return path.length === 0 ? "" : root.far(path) ? String(root.kept[path]?.preview ?? "") : String(Wallpapers.stillUrlFor(path)) }
+    function hearted(path: string): bool { return root.kept[path] !== undefined }
     readonly property var recent: Array.from(Wallpapers.recentWallpapers ?? [])
     readonly property var wanted: root.words.trim().toLowerCase().split(/\s+/).filter(word => word.length > 0)
     // A folder with nothing but folders shows what they hold.
@@ -45,7 +51,7 @@ Item {
     property bool landing: true
 
     // ── Names and paths ─────────────────────────────────────────────────
-    function nameOf(path: string): string { return String(path).split("/").pop() }
+    function nameOf(path: string): string { return root.far(path) ? String(root.kept[path]?.title || path.split(":").pop()) : String(path).split("/").pop() }
     readonly property string base: root.folder === "/" ? "/" : root.folder + "/"
     // As it is called from here: one inside a folder says which.
     function labelOf(path: string): string { return path.startsWith(root.base) ? path.slice(root.base.length) : root.nameOf(path) }
@@ -74,11 +80,39 @@ Item {
     function dice(): void { if (root.files.length > 1) root.go((Math.max(0, root.at) + 1 + Math.floor(Math.random() * (root.files.length - 1))) % root.files.length) }
     function wear(stays: bool): void {
         if (root.at < 0) return
+        if (root.far(root.here)) { root.bring(root.kept[root.here], stays); return }
         Wallpapers.select(root.here, Appearance.m3colors.darkmode, root.monitor)
         root.worn(stays)
     }
-    function heart(): void { if (root.at >= 0) Wallpapers.toggleFavorite({ key: root.here, path: root.here, title: root.nameOf(root.here), video: Wallpapers.isVideoFile(root.here) }) }
+    function heart(): void { if (root.at >= 0) root.love(root.here) }
+    function love(path: string): void {
+        const entry = root.kept[path]
+        if (entry) Wallpapers.removeFavorite(entry.key)
+        else Wallpapers.toggleFavorite({ key: path, path: path, title: root.nameOf(path), video: Wallpapers.isVideoFile(path) })
+    }
+    // One of the web is fetched to the folder of wallpapers and worn.
+    property string waiting: ""
+    property bool _stays: false
+    function bring(entry: var, stays: bool): void {
+        if (!entry || Wallhaven.fetchingKey.length > 0) return
+        root.waiting = String(entry.key)
+        root._stays = stays
+        Wallhaven.fetch(entry, true)
+    }
+    Connections {
+        target: Wallhaven
+        enabled: root.waiting.length > 0
+        function onFetched(key: string, path: string): void {
+            if (key !== root.waiting) return
+            root.waiting = ""
+            Wallpapers.select(path, Appearance.m3colors.darkmode, root.monitor)
+            root.worn(root._stays)
+        }
+        function onFetchFailed(key: string): void { if (key === root.waiting) { root.waiting = ""; AnsiState.told(Translation.tr("Wallpapers"), Translation.tr("Download failed")) } }
+    }
     property string cameFrom: ""    // the folder just come out of
+    // The name a source goes by outside: "favorites" is what has a heart.
+    function kindOf(source: string): string { return source === "favorites" ? "hearts" : ["hearts", "recent", "below"].includes(source) ? source : "" }
     function show(kind: string): void { root.landing = true; root.aimed = ""; root.kind = kind }
     function enter(path: string): void {
         root.cameFrom = root.folder.startsWith(path === "/" ? path : path + "/") ? root.folder : ""
@@ -177,8 +211,11 @@ Item {
     property var _asked: ({})       // small copy → picture
     function ask(list: var): void {
         if (!root.copies) return
+        const near = {}
+        for (const path of list) if (root.far(path) && !root.small[path]) near[path] = root.still(path)
+        if (Object.keys(near).length > 0) root.small = Object.assign({}, root.small, near)
         for (const path of list) {
-            if (root.small[path]) continue
+            if (root.small[path] || root.far(path)) continue
             const copy = Wallpapers.isVideoFile(path) ? Wallpapers.videoFramePath(path) : Wallpapers.getExpectedThumbnailPath(path, "large")
             root._asked[copy] = path
             Wallpapers.requestThumbnailCheck(copy, path)

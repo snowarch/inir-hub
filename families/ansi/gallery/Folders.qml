@@ -207,7 +207,7 @@ Item {
                 required property string modelData
                 width: parent.cells * Tui.cw
                 height: root.sampleRows * Tui.ch
-                source: root.shelf.small[modelData] ?? Wallpapers.stillUrlFor(modelData)
+                source: root.shelf.small[modelData] ?? root.shelf.still(modelData)
                 most: 480
                 clear: true
                 answers: false

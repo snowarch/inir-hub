@@ -190,7 +190,8 @@ FocusScope {
         if (!ctrl && (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)) {
             const many = root.place.leaves.length
             const next = root.at + (event.key === Qt.Key_Backtab || shift ? -1 : 1)
-            if (!root.loops && !root.editing && (next < 0 || next >= many)) return false
+            // Left by one end, it is come back to by the other.
+            if (!root.loops && !root.editing && (next < 0 || next >= many)) { root.at = next < 0 ? many - 1 : 0; return false }
             root.at = (next + many) % many
             return true
         }
@@ -244,6 +245,8 @@ FocusScope {
                 readonly property var leaf: root.place.leaves[slot.index] ?? ({ x: 0, y: 0, w: 4, h: 3, module: "", tone: "", frame: "", path: [] })
                 readonly property color own: slot.leaf.tone ? Tui.accentOf(slot.leaf.tone, Tui.wearing) : Tui.accent
                 readonly property bool here: root.at === slot.index
+                // Its line says focus: none does while the keys are somewhere else on the page.
+                readonly property bool lit: slot.here && (root.loops || root.activeFocus)
                 readonly property bool full: root.zoomed && slot.here
                 readonly property alias host: host
                 x: (slot.full ? 0 : slot.leaf.x) * Tui.cw
@@ -271,13 +274,13 @@ FocusScope {
                     part: root.part
                     within: root.within
                     kind: slot.leaf.frame || host.wear.frame
-                    tone: slot.here ? slot.own : slot.leaf.tone ? ColorUtils.mix(slot.own, Tui.bg, 0.55) : host.wear.line
-                    titleTone: slot.here || slot.leaf.tone ? slot.own : host.wear.title
+                    tone: slot.lit ? slot.own : slot.leaf.tone ? ColorUtils.mix(slot.own, Tui.bg, 0.55) : host.wear.line
+                    titleTone: slot.lit || slot.leaf.tone ? slot.own : host.wear.title
                     module: root.choosing && slot.here && picker.hovered.length > 0 ? picker.hovered : slot.leaf.module
                     live: root.open && (!root.zoomed || slot.here)
-                    focused: slot.here
+                    focused: slot.lit
                     beside: root.place.leaves.length > 1
-                    footerRight: !slot.here || root.editing || !root.hints ? "" : Tui.say(host.pane?.hints ?? "")
+                    footerRight: !slot.lit || root.editing || !root.hints ? "" : Tui.say(host.pane?.hints ?? "")
                     onLetGo: root.take()
                     onDone: root.finished()
                 }
@@ -338,7 +341,7 @@ FocusScope {
 
         // The lines between panes, for a hand.
         Repeater {
-            model: root.zoomed || !root.movable ? 0 : root.place.seams.length
+            model: !root.editing || root.zoomed || !root.movable ? 0 : root.place.seams.length
             MouseArea {
                 id: seam
                 required property int index

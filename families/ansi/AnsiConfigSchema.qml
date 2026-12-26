@@ -240,6 +240,8 @@ JsonObject {
         property string look: "slats"
         // The map goes by "colour" or as the "folder" has them.
         property string order: "colour"
+        // The web's go by "top" (of the month), "hot", "newest", "favorites" or "random", where the catalog can.
+        property string webOrder: "top"
     }
     // Alt+Tab, when the shell and not the compositor answers it.
     property JsonObject switcher: JsonObject {

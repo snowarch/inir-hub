@@ -48,7 +48,20 @@ TList {
     // Rows are tall and full of controls: only the ones a page away wait built.
     cacheBuffer: Math.round(root.height)
     reuseItems: false
-    Keys.onPressed: event => event.accepted = root.key(event)
+    Keys.onPressed: event => {
+        const leap = event.modifiers & Qt.ControlModifier ? (event.key === Qt.Key_Down ? 1 : event.key === Qt.Key_Up ? -1 : 0) : 0
+        event.accepted = leap !== 0 ? root.leap(leap) : root.key(event)
+    }
+    // To the first row of the next section, or of this one and then the one before.
+    function leap(by: int): bool {
+        const heads = []
+        root.entries.forEach((entry, i) => { if (entry.kind === "head") heads.push(i) })
+        const now = heads.filter(at => at < root.currentIndex).length - 1
+        const inside = now >= 0 && root.entries.slice(heads[now] + 1, root.currentIndex).some((entry, i) => !root.passes(heads[now] + 1 + i))
+        const to = heads[by > 0 ? now + 1 : inside ? now : now - 1]
+        if (to !== undefined) root.showSection(parseInt(root.entries[to].uid))
+        return true
+    }
     // What the list is about: another page or another search starts from its first row.
     property string topic: ""
     onTopicChanged: { later.begin = true; later.restart() }

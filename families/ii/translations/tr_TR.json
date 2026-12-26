@@ -1505,7 +1505,6 @@
   "Visible sections": "Görünür bölümler",
   "Visual tuning": "Görsel ayarlama",
   "Visualize region": "Bölgeyi görselleştir",
-  "Voice Search": "Sesli Arama",
   "Voice search with Gemini | Requires API key": "Gemini ile sesli arama | API anahtarı gerektirir",
   "Volume and brightness OSD settings": "Ses ve parlaklık OSD ayarları",
   "Volume button": "Ses düğmesi",
@@ -1778,7 +1777,6 @@
   "Choose what she reacts to, and which pose each event uses": "Neye tepki vereceğini ve her olayda hangi pozu kullanacağını seçin",
   "Clear day": "Açık hava",
   "Clear monitor restrictions for this whole group.": "Bu grubun tamamındaki monitör kısıtlamalarını kaldırın.",
-  "Clear notifications": "Bildirimleri temizle",
   "Click again to restore this widget's defaults": "Bu araç takımının varsayılanlarını geri yüklemek için yeniden tıklayın",
   "Click feedback and fast reactive transitions": "Tıklama geri bildirimi ve hızlı tepkisel geçişler",
   "Clipboard search": "Pano araması",
@@ -3141,6 +3139,5 @@
   "Add to %1": "%1 bölümüne ekle",
   "Already bound to: %1": "Zaten atanmış: %1",
   "Removed: %1": "Kaldırıldı: %1",
-  "Invalid JSON format: %1": "Geçersiz JSON biçimi: %1",
-  "Saved: %1": "Kaydedildi: %1"
+  "Invalid JSON format: %1": "Geçersiz JSON biçimi: %1"
 }

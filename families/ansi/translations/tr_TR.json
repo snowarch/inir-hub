@@ -1,4 +1,7 @@
 {
+  "Something iNiR does": "iNiR'in yaptığı bir şey",
+  "More of this colour": "Bu renkten daha fazlası",
+  "Ideas": "Fikirler",
   "Tall": "Uzun",
   "C changes its colour.": "C rengini değiştirir.",
   "Frame and colours of its own": "Kendi çerçevesi ve renkleri",
@@ -114,7 +117,6 @@
   "Nothing a printer could not write": "Bir yazıcının yazamayacağı hiçbir şey yok",
   "Nothing coming up": "Yaklaşan bir şey yok",
   "Nothing counted yet": "Henüz sayılan bir şey yok",
-  "Nothing like that": "Öyle bir şey yok",
   "Nothing to do": "Yapılacak bir şey yok",
   "One ink": "Tek mürekkep",
   "One minute less": "Bir dakika eksik",
@@ -268,7 +270,6 @@
   "Arrange the board": "Panoyu düzenle",
   "Ask": "Sor",
   "Ask something": "Bir şey sorun",
-  "buy milk": "süt al",
   "Chats": "Sohbetler",
   "Correct it": "Düzelt",
   "Correct the writing of this, and give me only the result:": "Bunun yazımını düzelt ve yalnızca sonucu ver:",

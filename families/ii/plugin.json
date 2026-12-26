@@ -44,7 +44,7 @@
   "icon": "dashboard",
   "art": "bloom",
   "glyph": "coin",
-  "version": "2.36.46",
+  "version": "2.36.47",
   "provides": "modules/ii",
   "parts": {
     "critical": "critical/ShellIiCriticalPanels.qml",

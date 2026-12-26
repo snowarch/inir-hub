@@ -440,7 +440,7 @@ Item {
         { key: "about", home: "general", label: "About iNiR", detail: "Version, updates and the people behind it", icon: "info",
             get tint() { return IrisStyle.identity.lavender }, keywords: ["about", "version", "update", "credits", "acerca"] },
         { key: "shortcuts", home: "general", label: "Keyboard shortcuts", detail: "Every keybind, searchable", icon: "keyboard",
-            get tint() { return IrisStyle.identity.indigo }, keywords: ["shortcuts", "keybinds", "hotkeys", "binds", "atajos"] }
+            get tint() { return IrisStyle.identity.indigo }, keywords: ["shortcuts", "keybinds", "hotkeys", "binds", "commands", "ipc", "terminal", "record", "atajos", "comandos"] }
     ].filter(entry => root.pages.some(page => page.key === entry.key))
     readonly property var pageMatches: {
         const terms = root.query.toLowerCase().split(/\s+/).filter(term => term.length > 0)

@@ -5,6 +5,7 @@ import qs.services
 import qs.services.deferred
 import qs.modules.common
 import qs.modules.common.functions
+import qs.modules.common.models
 import qs.modules.common.widgets
 import qs.modules.ii.kit
 
@@ -27,6 +28,9 @@ ContentPage {
         "Left": "←", "Right": "→", "Up": "↑", "Down": "↓",
         "Page_Up": "PgUp", "Page_Down": "PgDn", "Home": "Home", "End": "End"
     })
+
+    readonly property var commands: sheet
+    property string commandKind: "tools"
 
     // ── Status feedback state ────────────────────────────────────────────────
     property string _statusMsg: ""
@@ -157,6 +161,49 @@ ContentPage {
                 color: Appearance.colors.colSubtext
                 font.pixelSize: Appearance.font.pixelSize.smaller
                 wrapMode: Text.WordWrap
+            }
+        }
+    }
+
+    // ── Everything iNiR can be told, to try and to put on a key ──────────────
+    CommandSheet { id: sheet; query: commandSearch.text }
+    SettingsCardSection {
+        Layout.fillWidth: true
+        icon: "terminal"
+        title: Translation.tr("Commands")
+        SettingsGroup {
+            Layout.fillWidth: true
+            MaterialTextField {
+                id: commandSearch
+                Layout.fillWidth: true
+                enableSettingsSearch: false
+                placeholderText: Translation.tr("What do you want to do?")
+            }
+            Flow {
+                Layout.fillWidth: true
+                visible: sheet.query.trim().length === 0
+                spacing: 4
+                Repeater {
+                    model: sheet.groups
+                    delegate: FilterChip {
+                        id: kindChip
+                        required property var modelData
+                        text: kindChip.modelData.name
+                        chipIcon: kindChip.modelData.icon
+                        selected: root.commandKind === kindChip.modelData.kind
+                        onClicked: { sheet.close(); root.commandKind = kindChip.modelData.kind }
+                    }
+                }
+            }
+            Repeater {
+                model: (sheet.query.trim().length > 0 ? sheet.groups[0] : sheet.groups.find(group => group.kind === root.commandKind))?.rows ?? []
+                delegate: CommandRow {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    command: modelData
+                    sheet: root.commands
+                    keySubstitutions: root.keySubstitutions
+                }
             }
         }
     }

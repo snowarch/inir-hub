@@ -650,6 +650,7 @@ Item {
                 : root.page.view === "profiles" ? profilesPage
                 : root.page.view === "about" ? aboutPage
                 : root.page.view === "widgets" ? widgetsPage
+                : root.page.view === "commands" ? commandsPage
                 : root.page.view === "hub" ? hubPage : optionsPage
         }
 
@@ -665,6 +666,10 @@ Item {
     Component {
         id: widgetsPage
         WidgetsView { host: root; selectedSection: root.subsection }
+    }
+    Component {
+        id: commandsPage
+        CommandsView {}
     }
     Component {
         id: hubPage

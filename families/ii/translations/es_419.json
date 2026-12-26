@@ -1505,7 +1505,6 @@
   "Visible sections": "Secciones visibles",
   "Visual tuning": "Ajustes visuales",
   "Visualize region": "Visualizar región",
-  "Voice Search": "Búsqueda por voz",
   "Voice search with Gemini | Requires API key": "Búsqueda por voz con Gemini | Requiere clave API",
   "Volume and brightness OSD settings": "Configuración OSD de volumen y brillo",
   "Volume button": "Botón de volumen",
@@ -1778,7 +1777,6 @@
   "Choose what she reacts to, and which pose each event uses": "Elige a qué reacciona y qué pose usa cada evento",
   "Clear day": "Día despejado",
   "Clear monitor restrictions for this whole group.": "Quitar las restricciones de monitor de todo este grupo.",
-  "Clear notifications": "Borrar notificaciones",
   "Click again to restore this widget's defaults": "Haz clic otra vez para restaurar los valores predeterminados de este widget",
   "Click feedback and fast reactive transitions": "Respuesta al hacer clic y transiciones reactivas rápidas",
   "Clipboard search": "Búsqueda en el portapapeles",
@@ -3141,6 +3139,5 @@
   "Add to %1": "Agregar a «%1»",
   "Already bound to: %1": "Ya asignado a: %1",
   "Removed: %1": "Eliminado: %1",
-  "Invalid JSON format: %1": "Formato JSON no válido: %1",
-  "Saved: %1": "Guardado: %1"
+  "Invalid JSON format: %1": "Formato JSON no válido: %1"
 }

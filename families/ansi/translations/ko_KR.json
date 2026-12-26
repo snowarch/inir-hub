@@ -1,4 +1,7 @@
 {
+  "Something iNiR does": "iNiR이 하는 일",
+  "More of this colour": "이 색상 더 보기",
+  "Ideas": "아이디어",
   "Tall": "키가 큰",
   "C changes its colour.": "C 키로 색을 바꿉니다.",
   "Frame and colours of its own": "고유한 테두리와 색",
@@ -114,7 +117,6 @@
   "Nothing a printer could not write": "프린터가 못 찍을 글자는 없습니다",
   "Nothing coming up": "예정된 일정 없음",
   "Nothing counted yet": "아직 집계된 것이 없습니다",
-  "Nothing like that": "그런 항목이 없습니다",
   "Nothing to do": "할 일 없음",
   "One ink": "한 가지 잉크",
   "One minute less": "1분 줄이기",
@@ -268,7 +270,6 @@
   "Arrange the board": "보드 정리",
   "Ask": "묻기",
   "Ask something": "무엇이든 물어보세요",
-  "buy milk": "우유 사기",
   "Chats": "채팅",
   "Correct it": "고치기",
   "Correct the writing of this, and give me only the result:": "이 글을 고치고 결과만 알려 줘:",

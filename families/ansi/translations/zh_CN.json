@@ -1,4 +1,7 @@
 {
+  "Something iNiR does": "iNiR 能做的事",
+  "More of this colour": "更多这种颜色",
+  "Ideas": "灵感",
   "Tall": "高",
   "C changes its colour.": "按 C 更改颜色。",
   "Frame and colours of its own": "独立的边框和颜色",
@@ -114,7 +117,6 @@
   "Nothing a printer could not write": "没有打印机写不出的东西",
   "Nothing coming up": "没有即将到来的事项",
   "Nothing counted yet": "还没有统计数据",
-  "Nothing like that": "没有类似的内容",
   "Nothing to do": "没有待办",
   "One ink": "单色墨水",
   "One minute less": "减少一分钟",
@@ -268,7 +270,6 @@
   "Arrange the board": "整理面板",
   "Ask": "提问",
   "Ask something": "问点什么",
-  "buy milk": "买牛奶",
   "Chats": "对话",
   "Correct it": "改正",
   "Correct the writing of this, and give me only the result:": "改正这段文字，只给我结果：",

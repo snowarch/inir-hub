@@ -1,4 +1,7 @@
 {
+  "Something iNiR does": "iNiR がすること",
+  "More of this colour": "この色をもっと見る",
+  "Ideas": "アイデア",
   "Tall": "背が高い",
   "C changes its colour.": "C で色を変えます。",
   "Frame and colours of its own": "専用の枠と色",
@@ -114,7 +117,6 @@
   "Nothing a printer could not write": "プリンターで打てない文字は使いません",
   "Nothing coming up": "予定はありません",
   "Nothing counted yet": "まだ記録がありません",
-  "Nothing like that": "該当なし",
   "Nothing to do": "やることはありません",
   "One ink": "単色",
   "One minute less": "1 分減らす",
@@ -268,7 +270,6 @@
   "Arrange the board": "ボードを並べ替え",
   "Ask": "質問する",
   "Ask something": "何か聞いてください",
-  "buy milk": "牛乳を買う",
   "Chats": "チャット",
   "Correct it": "直す",
   "Correct the writing of this, and give me only the result:": "この文章を直して、結果だけを返してください:",

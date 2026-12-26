@@ -188,7 +188,7 @@ Item {
                 id: shown
                 width: parent.width
                 height: root.pictureRows * Tui.ch
-                source: rest.path.length > 0 ? Wallpapers.stillUrlFor(rest.path) : ""
+                source: rest.path.length > 0 ? root.shelf.still(rest.path) : ""
                 clear: settled.steady
             }
             // The colours it brings.

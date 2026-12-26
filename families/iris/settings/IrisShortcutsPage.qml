@@ -221,7 +221,25 @@ Flickable {
         }
 
         IrisText {
-            visible: root.query.length > 0 && root.shownCategories.length === 0
+            visible: commands.any
+            Layout.leftMargin: root.bare ? 0 : 16 * root.d
+            Layout.topMargin: 8 * root.d
+            text: Translation.tr("Everything the shell can do, to try and to put on a key")
+            color: IrisStyle.muted
+            font.pixelSize: IrisStyle.typeMeta
+        }
+        IrisCommandList {
+            id: commands
+            Layout.fillWidth: true
+            visible: commands.any
+            query: root.query
+            bare: root.bare
+            markInset: root.markInset
+            capText: key => root.capText(key)
+        }
+
+        IrisText {
+            visible: root.query.length > 0 && root.shownCategories.length === 0 && !commands.any
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: 18 * root.d
             text: Translation.tr("No shortcut matches “%1”").arg(root.query)

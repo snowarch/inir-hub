@@ -4,6 +4,7 @@ singleton SettingsArrangement 1.0 SettingsArrangement.qml
 QuickWallpaperItem 1.0 QuickWallpaperItem.qml
 ThemePresetCard 1.0 ThemePresetCard.qml
 ColorPickerRow 1.0 ColorPickerRow.qml
+CommandRow 1.0 CommandRow.qml
 WaffleConfig 1.0 WaffleConfig.qml
 AutostartConfig 1.0 AutostartConfig.qml
 WorkspaceStripConfig 1.0 WorkspaceStripConfig.qml

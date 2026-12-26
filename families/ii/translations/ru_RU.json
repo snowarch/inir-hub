@@ -1505,7 +1505,6 @@
   "Visible sections": "Видимые разделы",
   "Visual tuning": "Визуальный тюнинг",
   "Visualize region": "Визуализация региона",
-  "Voice Search": "Голосовой поиск",
   "Voice search with Gemini | Requires API key": "Голосовой поиск с Gemini |Требуется ключ API",
   "Volume and brightness OSD settings": "Настройки громкости и яркости экранного меню",
   "Volume button": "Кнопка громкости",
@@ -1778,7 +1777,6 @@
   "Choose what she reacts to, and which pose each event uses": "Выберите, на что она реагирует и какую позу использует каждое событие",
   "Clear day": "Ясный день",
   "Clear monitor restrictions for this whole group.": "Снять ограничения по мониторам для всей этой группы.",
-  "Clear notifications": "Очистить уведомления",
   "Click again to restore this widget's defaults": "Щёлкните ещё раз, чтобы вернуть этому виджету значения по умолчанию",
   "Click feedback and fast reactive transitions": "Отклик на щелчок и быстрые отзывчивые переходы",
   "Clipboard search": "Поиск по буферу обмена",
@@ -3141,6 +3139,5 @@
   "Add to %1": "Добавить в раздел «%1»",
   "Already bound to: %1": "Уже назначено: %1",
   "Removed: %1": "Удалено: %1",
-  "Invalid JSON format: %1": "Неверный формат JSON: %1",
-  "Saved: %1": "Сохранено: %1"
+  "Invalid JSON format: %1": "Неверный формат JSON: %1"
 }

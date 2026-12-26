@@ -21,6 +21,8 @@ Rectangle {
     readonly property alias text: input.text
     readonly property bool typing: input.activeFocus
     property alias echoMode: input.echoMode
+    // For keys the line hears before it is written in (Keys.forwardTo).
+    property alias input: input
     signal edited(string text)
     signal committed(string text)
     // Enter, and the arrows for a list the field steers (the clipboard's, a search's).

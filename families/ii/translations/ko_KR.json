@@ -1505,7 +1505,6 @@
   "Visible sections": "보이는 섹션",
   "Visual tuning": "시각적 튜닝",
   "Visualize region": "지역 시각화",
-  "Voice Search": "음성 검색",
   "Voice search with Gemini | Requires API key": "Gemini를 사용한 음성 검색 |API 키가 필요합니다",
   "Volume and brightness OSD settings": "볼륨 및 밝기 OSD 설정",
   "Volume button": "볼륨 버튼",
@@ -1778,7 +1777,6 @@
   "Choose what she reacts to, and which pose each event uses": "그녀가 무엇에 반응할지, 각 이벤트에 어떤 포즈를 쓸지 고르세요",
   "Clear day": "맑음",
   "Clear monitor restrictions for this whole group.": "이 그룹 전체의 모니터 제한을 해제합니다.",
-  "Clear notifications": "알림 지우기",
   "Click again to restore this widget's defaults": "한 번 더 클릭하면 이 위젯의 기본값이 복원됩니다",
   "Click feedback and fast reactive transitions": "클릭 반응과 빠르고 민감한 전환",
   "Clipboard search": "클립보드 검색",
@@ -3141,6 +3139,5 @@
   "Add to %1": "%1에 추가",
   "Already bound to: %1": "이미 할당됨: %1",
   "Removed: %1": "삭제됨: %1",
-  "Invalid JSON format: %1": "잘못된 JSON 형식: %1",
-  "Saved: %1": "저장됨: %1"
+  "Invalid JSON format: %1": "잘못된 JSON 형식: %1"
 }

@@ -12,6 +12,7 @@ IrisWallpaperCard 1.0 IrisWallpaperCard.qml
 IrisHomeEditor 1.0 IrisHomeEditor.qml
 IrisSettingsIsland 1.0 IrisSettingsIsland.qml
 IrisAboutPage 1.0 IrisAboutPage.qml
+IrisCommandList 1.0 IrisCommandList.qml
 IrisShortcutsPage 1.0 IrisShortcutsPage.qml
 IrisGameModeCard 1.0 IrisGameModeCard.qml
 IrisNiriMotionGallery 1.0 IrisNiriMotionGallery.qml

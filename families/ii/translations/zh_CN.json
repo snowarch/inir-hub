@@ -1505,7 +1505,6 @@
   "Visible sections": "可见部分",
   "Visual tuning": "视觉调整",
   "Visualize region": "可视化区域",
-  "Voice Search": "语音搜索",
   "Voice search with Gemini | Requires API key": "使用 Gemini 进行语音搜索 |需要 API 密钥",
   "Volume and brightness OSD settings": "音量和亮度 OSD 设置",
   "Volume button": "音量按钮",
@@ -1778,7 +1777,6 @@
   "Choose what she reacts to, and which pose each event uses": "选择她对什么做出反应，以及每个事件使用哪种姿势",
   "Clear day": "晴朗",
   "Clear monitor restrictions for this whole group.": "清除整组的显示器限制。",
-  "Clear notifications": "清除通知",
   "Click again to restore this widget's defaults": "再点一次恢复此小部件的默认值",
   "Click feedback and fast reactive transitions": "点击反馈与快速的响应式过渡",
   "Clipboard search": "剪贴板搜索",
@@ -3141,6 +3139,5 @@
   "Add to %1": "添加到“%1”",
   "Already bound to: %1": "已绑定到：%1",
   "Removed: %1": "已移除：%1",
-  "Invalid JSON format: %1": "JSON 格式无效：%1",
-  "Saved: %1": "已保存：%1"
+  "Invalid JSON format: %1": "JSON 格式无效：%1"
 }

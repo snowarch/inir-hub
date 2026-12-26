@@ -1505,7 +1505,6 @@
   "Visible sections": "दृश्यमान अनुभाग",
   "Visual tuning": "दृश्य ट्यूनिंग",
   "Visualize region": "क्षेत्र को विज़ुअलाइज़ करें",
-  "Voice Search": "ध्वनि खोज",
   "Voice search with Gemini | Requires API key": "Gemini के साथ ध्वनि खोज |API कुंजी की आवश्यकता है",
   "Volume and brightness OSD settings": "वॉल्यूम और चमक ओएसडी सेटिंग्स",
   "Volume button": "वॉल्यूम बटन",
@@ -1778,7 +1777,6 @@
   "Choose what she reacts to, and which pose each event uses": "चुनें कि वह किस पर प्रतिक्रिया करती है, और प्रत्येक घटना किस मुद्रा का उपयोग करती है",
   "Clear day": "साफ़ दिन",
   "Clear monitor restrictions for this whole group.": "इस पूरे समूह के लिए मॉनिटर प्रतिबंध साफ़ करें।",
-  "Clear notifications": "सूचनाएँ साफ़ करें",
   "Click again to restore this widget's defaults": "इस विजेट के डिफ़ॉल्ट को पुनर्स्थापित करने के लिए फिर से क्लिक करें",
   "Click feedback and fast reactive transitions": "फीडबैक और तेज़ प्रतिक्रियाशील बदलाव पर क्लिक करें",
   "Clipboard search": "क्लिपबोर्ड खोज",
@@ -3141,6 +3139,5 @@
   "Add to %1": "%1 में जोड़ें",
   "Already bound to: %1": "पहले से जुड़ा है: %1",
   "Removed: %1": "हटाया गया: %1",
-  "Invalid JSON format: %1": "अमान्य JSON प्रारूप: %1",
-  "Saved: %1": "सहेजा गया: %1"
+  "Invalid JSON format: %1": "अमान्य JSON प्रारूप: %1"
 }

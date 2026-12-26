@@ -1505,7 +1505,6 @@
   "Visible sections": "表示されるセクション",
   "Visual tuning": "ビジュアルチューニング",
   "Visualize region": "領域を可視化",
-  "Voice Search": "音声検索",
   "Voice search with Gemini | Requires API key": "Gemini による音声検索 |APIキーが必要です",
   "Volume and brightness OSD settings": "音量と明るさのOSD設定",
   "Volume button": "音量ボタン",
@@ -1778,7 +1777,6 @@
   "Choose what she reacts to, and which pose each event uses": "何に反応するか、そして各イベントでどのポーズを使うかを選びます",
   "Clear day": "快晴",
   "Clear monitor restrictions for this whole group.": "このグループ全体のモニター制限を解除します。",
-  "Clear notifications": "通知を消去",
   "Click again to restore this widget's defaults": "もう一度クリックでこのウィジェットを既定値に戻します",
   "Click feedback and fast reactive transitions": "クリックの手応えと、素早く反応する遷移",
   "Clipboard search": "クリップボードの検索",
@@ -3141,6 +3139,5 @@
   "Add to %1": "%1 に追加",
   "Already bound to: %1": "割り当て済み：%1",
   "Removed: %1": "削除しました：%1",
-  "Invalid JSON format: %1": "無効な JSON 形式：%1",
-  "Saved: %1": "保存しました：%1"
+  "Invalid JSON format: %1": "無効な JSON 形式：%1"
 }

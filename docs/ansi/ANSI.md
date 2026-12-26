@@ -35,6 +35,8 @@ writing its name, undo with **U**, and keep the arrangements you like under **La
 - **Alt+Tab**: panes with the windows inside, a reel, a stack, the apps' icons, a list, a tree of the workspaces or a line
   in place of the status line. It can also draw nothing and step from window to window, or be Niri's own on Niri. While it
   is open **S** goes to the next style. **Settings › Window switcher** draws them all, with their size and what they dim.
+- **Commands**: **Settings › Commands** finds everything the shell can do in plain words, tries it and puts it on a key.
+- **Record**: **Super+Alt+R** records the whole screen with sound, and the same key stops it. The status line shows the time.
 - **While you record the screen**: a strip with the time, the way to stop and what is heard. Drag it by its title, fold
   it to one word, or let it hide until the pointer comes. **Settings › Captures** has its quality, sound and folder.
 - **What you connect**: headphones, a drive or a network say their name for a moment where the volume shows.
@@ -89,6 +91,10 @@ The line at the start says where you are, and finds the rest:
 - **Write or paste a path** and it goes there: `~/Pictures/` lists what it holds, **Tab** completes it. The path of a
   picture goes to that picture.
 - **Press a part of the path** to go to that folder. The last part opens the folders, and so does **Tab**.
+
+At the top of every picker: **Folder**, **Favorites**, **Recent** and **Web**. **Ctrl+Tab** goes through them, **Ctrl+H**
+goes to your favorites and **Ctrl+W** to the web, where a wall of pictures has their size, colors and tags beside it.
+**Tab** goes through the ideas, **Ctrl+O** changes the order, and a color or a tag looks for more like it.
 
 The folders show your favorites, the last ones worn, the usual places, the folders you pinned (**Ctrl+P**) and the ones
 inside, each with how many pictures it holds. **Everything inside** puts them all together. The right arrow goes in and

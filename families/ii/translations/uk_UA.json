@@ -1505,7 +1505,6 @@
   "Visible sections": "Видимі розділи",
   "Visual tuning": "Візуальна настройка",
   "Visualize region": "Візуалізуйте область",
-  "Voice Search": "Голосовий пошук",
   "Voice search with Gemini | Requires API key": "Голосовий пошук за допомогою Gemini |Потрібен ключ API",
   "Volume and brightness OSD settings": "Налаштування гучності та яскравості екранного меню",
   "Volume button": "Кнопка гучності",
@@ -1778,7 +1777,6 @@
   "Choose what she reacts to, and which pose each event uses": "Виберіть, на що вона реагує та яку позу використовує кожна подія",
   "Clear day": "Ясний день",
   "Clear monitor restrictions for this whole group.": "Очистити обмеження монітора для всієї цієї групи.",
-  "Clear notifications": "Очистити сповіщення",
   "Click again to restore this widget's defaults": "Натисніть ще раз, щоб відновити параметри цього віджета за замовчуванням",
   "Click feedback and fast reactive transitions": "Натисніть зворотний зв’язок і швидкі реактивні переходи",
   "Clipboard search": "Пошук у буфері обміну",
@@ -3141,6 +3139,5 @@
   "Add to %1": "Додати до розділу «%1»",
   "Already bound to: %1": "Уже призначено: %1",
   "Removed: %1": "Видалено: %1",
-  "Invalid JSON format: %1": "Недійсний формат JSON: %1",
-  "Saved: %1": "Збережено: %1"
+  "Invalid JSON format: %1": "Недійсний формат JSON: %1"
 }

@@ -1505,7 +1505,6 @@
   "Visible sections": "Bagian yang terlihat",
   "Visual tuning": "Penyesuaian visual",
   "Visualize region": "Visualisasikan wilayah",
-  "Voice Search": "Pencarian Suara",
   "Voice search with Gemini | Requires API key": "Pencarian suara dengan Gemini | Memerlukan kunci API",
   "Volume and brightness OSD settings": "Pengaturan OSD volume dan kecerahan",
   "Volume button": "Tombol volume",
@@ -1778,7 +1777,6 @@
   "Choose what she reacts to, and which pose each event uses": "Pilih apa yang dia reaksikan, dan pose mana yang digunakan setiap acara",
   "Clear day": "Hari cerah",
   "Clear monitor restrictions for this whole group.": "Hapus batasan monitor untuk seluruh grup ini.",
-  "Clear notifications": "Bersihkan notifikasi",
   "Click again to restore this widget's defaults": "Klik lagi untuk mengembalikan default widget ini",
   "Click feedback and fast reactive transitions": "Umpan balik klik dan transisi reaktif yang cepat",
   "Clipboard search": "Pencarian papan klip",
@@ -3141,6 +3139,5 @@
   "Add to %1": "Tambahkan ke %1",
   "Already bound to: %1": "Sudah ditetapkan ke: %1",
   "Removed: %1": "Dihapus: %1",
-  "Invalid JSON format: %1": "Format JSON tidak valid: %1",
-  "Saved: %1": "Tersimpan: %1"
+  "Invalid JSON format: %1": "Format JSON tidak valid: %1"
 }

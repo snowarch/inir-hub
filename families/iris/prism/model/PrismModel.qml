@@ -70,7 +70,7 @@ Singleton {
         anime: { glyph: "live_tv", tint: "pink" },
         notifications: { glyph: "notifications", tint: "red" },
         sound: { name: "Sound", glyph: "volume_up", tint: "orange" },
-        shortcuts: { subtitle: "Every key and what it does", name: "Keyboard shortcuts", glyph: "keyboard_command_key", tint: "indigo", view: "IrisShortcutsPage.qml", cluster: 5, order: 6, after: "keyboard" },
+        shortcuts: { known: ["commands", "record", "terminal", "ipc", "hotkeys", "comandos", "atajos"], subtitle: "Every key and what it does", name: "Keyboard shortcuts", glyph: "keyboard_command_key", tint: "indigo", view: "IrisShortcutsPage.qml", cluster: 5, order: 6, after: "keyboard" },
         battery: { glyph: "battery_full", tint: "green", needs: "battery" },
         gaming: { name: "Gaming", glyph: "sports_esports", tint: "teal" },
         lock: { name: "Lock", glyph: "lock", tint: "indigo" },
@@ -611,7 +611,7 @@ Singleton {
         const pageNames = {}
         const pages = root.pages.map(page => {
             pageNames[page.pageId] = both(String(page.name ?? ""))
-            return { page: page, name: pageNames[page.pageId] }
+            return { page: page, name: [pageNames[page.pageId]].concat(page.known ?? []).join(" ") }
         })
         const groups = []
         const groupAt = {}

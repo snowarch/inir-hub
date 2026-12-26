@@ -78,16 +78,18 @@ FocusScope {
     readonly property var found: {
         if (!root.searching) return []
         Config.revision
-        const sections = {}
+        // The pages that go by those words come first, whatever their options weigh.
+        const sections = {}, ways = []
         let shown = 0
         for (const entry of Find.among(root.everyRow, root.query)) {
             const row = root.standIn(entry)
             if (!row) continue
+            if (row.section === "Pages") { if (ways.length < 6) ways.push(row); continue }
             if (++shown > 90) break
             const section = sections[entry.title] ?? (sections[entry.title] = { title: entry.title, raw: true, rows: [] })
             section.rows.push(row)
         }
-        return Object.values(sections)
+        return (ways.length > 0 ? [{ title: "Pages", rows: ways }] : []).concat(Object.values(sections))
     }
 
     // ── Moving about ────────────────────────────────────────────────────
@@ -97,10 +99,32 @@ FocusScope {
         if (!next) return
         search.clear()
         root.query = ""
+        if (next.id === root.pageId) return
+        if (root.landed) root.trail = root.trail.slice(-20).concat([root.pageId])
         root.pageId = next.id
+    }
+    // The pages come through, for the way back.
+    property var trail: []
+    function retrace(): void {
+        const was = root.trail[root.trail.length - 1]
+        if (!was) return
+        const rest = root.trail.slice(0, -1)
+        root.goTo(was)
+        root.trail = rest
+        root.takeBody()
+    }
+    // The page that goes by what is written opens at once; anything else is looked through.
+    function enterFound(): void {
+        typed.stop()
+        root.query = search.text
+        const asked = Find.fold(root.query).trim(), first = root.found[0]?.title === "Pages" ? root.found[0].rows : []
+        const way = asked.length < 2 ? null : first.find(row => [row.label, Translation.tr(row.label)].some(name => Find.fold(name).startsWith(asked)))
+        way ? way.run() : root.takeBody()
     }
     function stepPage(by: int): void { root.goTo(root.pages[(Math.max(0, root.pageIndex) + by + root.pages.length) % root.pages.length].id) }
     function takeBody(): void { body.forceActiveFocus() }
+    // Something found among the commands goes on to be given its keys.
+    function bind(action: string, does: string): void { root.goTo("shortcuts"); root.takeBody(); Qt.callLater(() => body.item?.begin?.(action, does)) }
     // Where Settings was left: opened again within five minutes it comes back to that page.
     FileView { id: memory; path: Directories.stateUserPath + "/ansi-settings.json"; blockLoading: true; blockWrites: true; printErrors: false }
     function remember(): void { memory.setText(JSON.stringify({ page: root.pageId, at: Date.now() })) }
@@ -128,6 +152,9 @@ FocusScope {
             else if (search.activeFocus) root.takeBody()
             else if (!root.stepOut()) root.closeRequested()
         } else if (event.text === "/" && !control || control && event.key === Qt.Key_F) { if (!body.item?.find?.()) search.take() }
+        else if (event.modifiers & Qt.AltModifier && event.key === Qt.Key_Left) root.retrace()
+        else if (control && event.key === Qt.Key_O) root.windowed ? root.overlayRequested(root.pageIndex) : root.windowRequested(root.pageId)
+        else if (event.key === Qt.Key_F11 && root.windowed) root.Window.window.visibility = root.maximized ? Window.Windowed : Window.Maximized
         else if (control && (event.key === Qt.Key_Tab || event.key === Qt.Key_PageDown)) root.stepPage(1)
         else if (control && (event.key === Qt.Key_Backtab || event.key === Qt.Key_PageUp)) root.stepPage(-1)
         else return
@@ -146,7 +173,7 @@ FocusScope {
         onHinted: (words, sign) => { if (sign === "/") search.take(); else body.item?.hinted?.(sign) }
         footer: Tui.say(host.menuOpen ? Translation.tr("Write to find") : root.home && body.item?.editing ? "a " + Translation.tr("Add") + "  m " + Translation.tr("Module") + "  x " + Translation.tr("Take out") + "  u " + Translation.tr("Undo") + "  h " + Translation.tr("Header") + "  l " + Translation.tr("Layouts") + "  esc " + Translation.tr("Done")
             : root.home && !side.activeFocus ? "⏎ " + Translation.tr("Open it") + "  tab " + Translation.tr("Next pane") + "  e " + Translation.tr("Edit") : side.activeFocus ? Translation.tr("Arrows change page") + "   enter " + Translation.tr("Open it")
-            : body.item?.hints ? body.item.hints : Translation.tr("Arrows move and change") + "   enter " + Translation.tr("List") + "   u " + Translation.tr("Undo") + "   p " + Translation.tr("On Home") + "   tab " + Translation.tr("Pages")) + "   / " + Tui.say(Translation.tr("Search"))
+            : body.item?.hints ? body.item.hints : Translation.tr("Arrows move and change") + "   ^↑↓ " + Translation.tr("Sections") + "   enter " + Translation.tr("List") + "   u " + Translation.tr("Undo") + "   p " + Translation.tr("On Home") + "   tab " + Translation.tr("Pages")) + "   / " + Tui.say(Translation.tr("Search"))
 
         TField {
             id: search
@@ -157,7 +184,7 @@ FocusScope {
             placeholder: Translation.tr("Search")
             activeFocusOnTab: true
             onEdited: typed.restart()
-            onEntered: root.takeBody()
+            onEntered: root.enterFound()
             onStepped: by => { if (by > 0) root.takeBody() }
         }
         // One search for letters typed in a run.
@@ -264,7 +291,7 @@ FocusScope {
                 z: 1
                 anchors.right: parent.right
                 TButton { visible: root.home; focusable: false; plain: true; label: body.item?.editing ? Translation.tr("Done") : Translation.tr("Edit"); on: body.item?.editing ?? false; onClicked: body.item.edit() }
-                TButton { focusable: false; plain: true; label: root.windowed ? Translation.tr("Over the desktop") : Translation.tr("As a window"); onClicked: root.windowed ? root.overlayRequested(root.pageIndex) : root.windowRequested(root.pageId) }
+                TButton { focusable: false; plain: true; label: "^o " + (root.windowed ? Translation.tr("Over the desktop") : Translation.tr("As a window")); name: root.windowed ? Translation.tr("Over the desktop") : Translation.tr("As a window"); onClicked: root.windowed ? root.overlayRequested(root.pageIndex) : root.windowRequested(root.pageId) }
                 TButton { focusable: false; plain: true; visible: root.windowed; label: root.maximized ? Translation.tr("Restore") : Translation.tr("Maximize"); onClicked: root.Window.window.visibility = root.maximized ? Window.Windowed : Window.Maximized }
                 TButton { focusable: false; plain: true; label: "x"; name: Translation.tr("Close"); onClicked: root.closeRequested() }
             }
@@ -275,7 +302,7 @@ FocusScope {
                 height: Tui.snapH(parent.height - y - Tui.ch * 3)
                 focus: true
                 active: root.landed
-                sourceComponent: root.searching ? foundPage : ({ home: home, looks: looks, about: about, widgets: widgets, hub: hub, shortcuts: shortcuts })[root.page.view] ?? options
+                sourceComponent: root.searching ? foundPage : ({ home: home, looks: looks, about: about, widgets: widgets, hub: hub, shortcuts: shortcuts, commands: commands })[root.page.view] ?? options
                 onLoaded: if (body.activeFocus) body.item.forceActiveFocus()
             }
             TText {
@@ -302,6 +329,7 @@ FocusScope {
         }
     }
     Component { id: shortcuts; ShortcutsView { focus: true; host: host } }
+    Component { id: commands; CommandsView { focus: true; host: host; onPlaced: (action, does) => root.bind(action, does) } }
     Component { id: options; OptionsPage { focus: true; host: host; topic: root.pageId; sections: root.page.sections ?? [] } }
     Component { id: foundPage; OptionsPage { focus: true; host: host; topic: root.query; sections: root.found } }
     Component { id: home; HomeView { focus: true; host: host; onPageAsked: id => { root.goTo(id); root.takeBody() } } }

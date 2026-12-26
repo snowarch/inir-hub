@@ -430,6 +430,10 @@ var pages = [
         ]
     },
     {
+        id: "commands", summary: "Everything the shell can do, to try and to put on a key", title: "Commands", glyph: "bolt", view: "commands",
+        keywords: ["shortcuts", "keybinds", "keys", "record", "ipc", "terminal", "atajos", "comandos"]
+    },
+    {
         id: "sound", summary: "Do Not Disturb, alerts and ear protection", title: "Sound and alerts", glyph: "bell",
         sections: [
             { title: "Notifications", rows: [

@@ -1,4 +1,7 @@
 {
+  "Something iNiR does": "iNiR का कोई काम",
+  "More of this colour": "इस रंग के और",
+  "Ideas": "सुझाव",
   "Tall": "लंबा",
   "C changes its colour.": "C इसका रंग बदलता है।",
   "Frame and colours of its own": "अपना फ़्रेम और रंग",
@@ -114,7 +117,6 @@
   "Nothing a printer could not write": "ऐसा कुछ नहीं जो प्रिंटर न लिख सके",
   "Nothing coming up": "कुछ आने वाला नहीं",
   "Nothing counted yet": "अभी कुछ गिना नहीं गया",
-  "Nothing like that": "ऐसा कुछ नहीं",
   "Nothing to do": "करने को कुछ नहीं",
   "One ink": "एक स्याही",
   "One minute less": "एक मिनट कम",
@@ -268,7 +270,6 @@
   "Arrange the board": "बोर्ड सजाएँ",
   "Ask": "पूछें",
   "Ask something": "कुछ पूछें",
-  "buy milk": "दूध ख़रीदना",
   "Chats": "चैट",
   "Correct it": "सुधारें",
   "Correct the writing of this, and give me only the result:": "इसकी लिखाई सुधारो और मुझे केवल परिणाम दो:",

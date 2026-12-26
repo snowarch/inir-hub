@@ -6,6 +6,7 @@ import Quickshell
 import qs.services
 import qs.services.deferred
 import qs.modules.common
+import qs.modules.common.models
 import qs.modules.common.widgets
 import qs.modules.waffle.looks
 import qs.modules.waffle.settings
@@ -70,6 +71,39 @@ WSettingsPage {
         message: Translation.tr("Shortcuts are only available when running on Niri compositor.")
     }
     
+    // Everything iNiR can be told, to try and to put on a key
+    CommandSheet { id: sheet }
+    readonly property var commands: sheet
+    WSettingsCard {
+        title: Translation.tr("Commands")
+        WSettingsTextField {
+            label: Translation.tr("What do you want to do?")
+            icon: "search"
+            searchKeywords: ["commands", "record", "ipc", "terminal", "actions", "comandos", "atajos"]
+            onTextEdited: newText => sheet.query = newText
+        }
+    }
+    Repeater {
+        model: sheet.groups
+        delegate: WSettingsCard {
+            id: commandGroup
+            required property var modelData
+            title: commandGroup.modelData.name
+            description: String(commandGroup.modelData.rows.length)
+            collapsible: true
+            expanded: sheet.query.trim().length > 0
+            Repeater {
+                model: commandGroup.expanded ? commandGroup.modelData.rows : []
+                delegate: WCommandRow {
+                    required property var modelData
+                    command: modelData
+                    sheet: root.commands
+                    keySubstitutions: root.keySubstitutions
+                }
+            }
+        }
+    }
+
     // Categories
     Repeater {
         model: root.categories

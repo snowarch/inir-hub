@@ -1505,7 +1505,6 @@
   "Visible sections": "أقسام مرئية",
   "Visual tuning": "ضبط بصري",
   "Visualize region": "تصور المنطقة",
-  "Voice Search": "البحث الصوتي",
   "Voice search with Gemini | Requires API key": "البحث الصوتي مع Gemini |يتطلب مفتاح API",
   "Volume and brightness OSD settings": "إعدادات OSD لمستوى الصوت والسطوع",
   "Volume button": "زر مستوى الصوت",
@@ -1778,7 +1777,6 @@
   "Choose what she reacts to, and which pose each event uses": "اختر ما تتفاعل معه، وأي وضعية يستخدمها كل حدث",
   "Clear day": "يوم صافٍ",
   "Clear monitor restrictions for this whole group.": "إزالة قيود الشاشة لهذه المجموعة بأكملها.",
-  "Clear notifications": "مسح الإشعارات",
   "Click again to restore this widget's defaults": "انقر مرة أخرى لاستعادة إعدادات هذه الودجة الافتراضية",
   "Click feedback and fast reactive transitions": "استجابة النقر وانتقالات سريعة تفاعلية",
   "Clipboard search": "بحث في الحافظة",
@@ -3141,6 +3139,5 @@
   "Add to %1": "إضافة إلى %1",
   "Already bound to: %1": "مُعيّن مسبقًا إلى: %1",
   "Removed: %1": "تمت الإزالة: %1",
-  "Invalid JSON format: %1": "تنسيق JSON غير صالح: %1",
-  "Saved: %1": "تم الحفظ: %1"
+  "Invalid JSON format: %1": "تنسيق JSON غير صالح: %1"
 }

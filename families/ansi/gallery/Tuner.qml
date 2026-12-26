@@ -19,7 +19,7 @@ Item {
     signal wrote(string text)
     readonly property var blurs: dial.blurs ? [dial.region] : []
     readonly property string here: root.shelf?.here ?? ""
-    readonly property url backdrop: tuned.path.length > 0 ? Wallpapers.stillUrlFor(tuned.path) : ""
+    readonly property url backdrop: tuned.path.length > 0 ? root.shelf.still(tuned.path) : ""
     readonly property bool noisy: true
     readonly property int count: root.shelf?.files.length ?? 0
     readonly property int digits: Math.max(2, String(root.count).length)

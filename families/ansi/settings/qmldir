@@ -8,6 +8,7 @@ CalendarsEditor 1.0 CalendarsEditor.qml
 Cover 1.0 Cover.qml
 HomeView 1.0 HomeView.qml
 CommandsEditor 1.0 CommandsEditor.qml
+CommandsView 1.0 CommandsView.qml
 Drawn 1.0 Drawn.qml
 HubItem 1.0 HubItem.qml
 HubSources 1.0 HubSources.qml

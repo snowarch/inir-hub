@@ -14,8 +14,7 @@ Pane {
     readonly property var lines: {
         const inside = shelf.kind.length > 0
         const known = inside ? [] : shelf.wanted.length === 0 ? shelf.folders : shelf.folders.concat(Object.keys(shelf.holds).filter(path => !shelf.folders.includes(path)))
-        return [{ up: true }].concat(inside || shelf.wanted.length > 0 || shelf.hearts.length === 0 ? [] : [{ hearts: true }])
-            .concat(known.filter(path => shelf.fits(shelf.labelOf(path))).map(path => ({ folder: true, path: path })))
+        return [{ up: true }].concat(known.filter(path => shelf.fits(shelf.labelOf(path))).map(path => ({ folder: true, path: path })))
             .concat(shelf.files.map(path => ({ path: path })))
     }
     readonly property Item pictures: shelf
@@ -23,23 +22,17 @@ Pane {
     readonly property string picture: root.here && !root.here.folder && root.here.path ? root.here.path : ""
     property string shown: Wallpapers.effectiveWallpaperPath
     readonly property int listCols: Math.max(24, Math.min(40, Math.floor(root.cols * 0.34)))
-    // The catalogs of the web instead of the folder.
-    property bool online: false
-    Component.onDestruction: AnsiState.online = false
-    onOnlineChanged: if (!root.online) Qt.callLater(() => find.input.forceActiveFocus())
     title: ""
-    status: root.online ? Wallhaven.providerName(web.item?.provider ?? "wallhaven") : String(shelf.files.length)
+    status: String(shelf.files.length)
     rawStatus: true
     pressable: true
-    hints: root.online ? "⏎ " + Translation.tr("Wear") + "  ^w " + Translation.tr("Folder") + "  ^←→ " + Translation.tr("Source") + "  ^s " + Translation.tr("Style") + "  ^d " + Translation.tr("Dark or light")
-        : root.drawer ? "⏎ " + Translation.tr("Open") + "  " + (root.pathy ? "⇥ " + Translation.tr("Complete the path") : "^p " + (folders.pinned ? Translation.tr("Unpin") : Translation.tr("Pin"))) + "  esc " + Translation.tr("Close")
-        : "⏎ " + (root.picture.length > 0 ? Translation.tr("Wear") : Translation.tr("Open")) + (root.beside ? "" : "  ⇥ " + Translation.tr("Folders")) + "  ^f " + (Wallpapers.isFavorite(root.picture) ? "-" : "+") + "♥  ^r " + Translation.tr("Random") + (AnsiState.webOffered ? "  ^w " + Translation.tr("Web") : "") + "  ^d " + Translation.tr("Dark or light") + "  ^s " + Translation.tr("Style")
+    hints: root.drawer ? "⏎ " + Translation.tr("Open") + "  " + (root.pathy ? "⇥ " + Translation.tr("Complete the path") : "^p " + (folders.pinned ? Translation.tr("Unpin") : Translation.tr("Pin"))) + "  esc " + Translation.tr("Close")
+        : "⏎ " + (root.picture.length > 0 ? Translation.tr("Wear") : Translation.tr("Open")) + (root.beside ? "" : "  ⇥ " + Translation.tr("Folders")) + "  ^f " + (shelf.hearted(root.picture) ? "-" : "+") + "♥  ^h ♥ " + Translation.tr("Favorites") + (AnsiState.webOffered ? "  ^w " + Translation.tr("Web") : "") + "  ^r " + Translation.tr("Random") + "  ^d " + Translation.tr("Dark or light") + "  ^s " + Translation.tr("Style")
     function hinted(words: string): void {
         const key = words.split(" ")[0]
-        if (key === "⏎") root.online ? web.item?.enter() : root.drawer ? folders.use(folders.here, false) : root.use(root.here)
+        if (key === "⏎") root.drawer ? folders.use(folders.here, false) : root.use(root.here)
         else if (key === "⇥") root.tab()
         else if (key === "esc") root.away()
-        else if (key === "^←→") web.item?.turn(1)
         else root.control(key[1])
     }
 
@@ -48,7 +41,7 @@ Pane {
     // ── The folders ─────────────────────────────────────────────────────
     property bool asked: false
     readonly property bool pathy: shelf.pathy(find.text)
-    readonly property bool drawer: !root.online && (root.asked || root.pathy)
+    readonly property bool drawer: root.asked || root.pathy
     function wrote(text: string): void {
         shelf.words = shelf.pathy(text) ? "" : text
         if (!root.pathy) { root._begun = false; root.aim() }
@@ -57,7 +50,7 @@ Pane {
     function tab(): void { if (root.pathy) folders.complete(); else root.asked = !root.asked }
     // True while there was something of its own to close.
     function away(): bool {
-        if (root.online || find.text.length === 0 && !root.asked) return false
+        if (find.text.length === 0 && !root.asked) return false
         if (find.text.length > 0) root.write("")
         else root.asked = false
         return true
@@ -65,10 +58,9 @@ Pane {
 
     function use(line: var): void {
         if (!line) return
-        if (line.path && !line.folder) { Wallpapers.select(line.path, Appearance.m3colors.darkmode, shelf.monitor); return }
+        if (line.path && !line.folder) { shelf.mark(line.path); shelf.wear(true); return }
         root.write("")
         if (line.up) shelf.leave()
-        else if (line.hearts) shelf.show("hearts")
         else shelf.enter(line.path)
         root._begun = false
         root.aim()
@@ -87,6 +79,7 @@ Pane {
     Connections {
         target: shelf
         function onFolderChanged(): void { root._begun = false; Qt.callLater(root.aim) }
+        function onKindChanged(): void { root._begun = false; Qt.callLater(root.aim) }
         function onFound(path: string): void { Qt.callLater(() => { root._aimed = true; list.currentIndex = Math.max(0, root.lines.findIndex(line => line.path === path)) }) }
     }
     onLinesChanged: root.aim()
@@ -100,22 +93,21 @@ Pane {
     }
     function take(): void {
         const asked = AnsiState.asked
-        root.online = AnsiState.online
-        if (!asked || root.online) return
+        if (!asked || AnsiState.view === "gallery") return
         AnsiState.asked = null
-        shelf.show(asked.source === "favorites" ? "hearts" : "")
+        shelf.show(shelf.kindOf(asked.source))
         root.write(asked.words)
     }
     Connections { target: AnsiState; enabled: AnsiState.isOpen("wallpapers"); function onAskedChanged(): void { Qt.callLater(root.take) } }
     Component.onCompleted: { root.take(); root.aim() }
     onActiveChanged: { if (root.active) find.input.forceActiveFocus(); else if (find.input.activeFocus) root.letGo() }
     function control(letter: string): bool {
-        if (letter === "w") { root.online = !root.online && AnsiState.webOffered; return true }
+        if (letter === "w") { AnsiState.browseWeb(); return true }
+        if (letter === "h") { sources.flip("hearts"); return true }
         if (letter === "s") { AnsiState.wearGallery(AnsiState.galleries[1]); return true }
         if (letter === "d") { MaterialThemeLoader.setDarkMode(!Appearance.m3colors.darkmode); return true }
-        if (root.online) return false
         switch (letter) {
-        case "f": if (root.picture.length > 0) Wallpapers.toggleFavorite({ key: root.picture, path: root.picture, title: shelf.nameOf(root.picture), video: Wallpapers.isVideoFile(root.picture) }); return true
+        case "f": if (root.picture.length > 0) shelf.love(root.picture); return true
         case "r": if (shelf.files.length > 0) list.currentIndex = root.lines.length - shelf.files.length + Math.floor(Math.random() * shelf.files.length); return true
         case "p": if (root.drawer) folders.pin(); return root.drawer
         }
@@ -126,7 +118,7 @@ Pane {
         const ctrl = event.modifiers & Qt.ControlModifier
         if (event.key === Qt.Key_Escape) return root.away()
         if (ctrl && event.key >= Qt.Key_A && event.key <= Qt.Key_Z && root.control(String.fromCharCode(event.key).toLowerCase())) return true
-        if (root.online) return web.item?.key(event) ?? false
+        if (ctrl && (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)) { sources.turn(event.key === Qt.Key_Backtab ? -1 : 1); return true }
         if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) { if (root.beside && !root.pathy) return false; root.tab(); return true }
         if (event.modifiers & Qt.AltModifier) switch (event.key) {
         case Qt.Key_Up: shelf.leave(); return true
@@ -143,17 +135,8 @@ Pane {
         return false
     }
 
-
-    Loader {
-        id: web
-        active: root.online
-        focus: active
-        anchors.fill: parent
-        sourceComponent: WebWallpapers { focus: true; active: root.active; listCols: root.listCols }
-    }
     Item {
         anchors.fill: parent
-        visible: !root.online
         Where {
             id: where
             shelf: root.pictures
@@ -171,9 +154,10 @@ Pane {
             input.Keys.forwardTo: [hands]
             Item { id: hands; Keys.onPressed: event => event.accepted = root.key(event) }
         }
+        Sources { id: sources; y: Tui.ch; shelf: root.pictures; brief: root.cols < 60 }
         TList {
             id: list
-            y: Tui.ch * 2
+            y: Tui.ch * 3
             width: root.listCols * Tui.cw
             height: parent.height - y
             visible: !root.drawer
@@ -183,16 +167,16 @@ Pane {
             delegate: TRow {
                 readonly property var line: root.lines[index] ?? ({})
                 readonly property bool worn: line.path !== undefined && line.path === Wallpapers.effectiveWallpaperPath
-                words: line.up ? "../" : line.hearts ? "♥/" : line.folder ? shelf.labelOf(line.path) + "/" : shelf.nameOf(line.path ?? "")
-                tone: worn ? Tui.accent : line.folder || line.up || line.hearts ? Tui.blue : Tui.fg
+                words: line.up ? "../" : line.folder ? shelf.labelOf(line.path) + "/" : shelf.nameOf(line.path ?? "")
+                tone: worn ? Tui.accent : line.folder || line.up ? Tui.blue : Tui.fg
                 strong: worn || (line.folder ?? false)
-                end: worn ? "*" : line.hearts ? String(shelf.hearts.length) : !line.folder ? "" : shelf.holds[line.path] ? String(shelf.holds[line.path].count) : shelf.seen === shelf.folder ? "-" : ""
+                end: worn ? "*" : !line.folder ? "" : shelf.holds[line.path] ? String(shelf.holds[line.path].count) : shelf.seen === shelf.folder ? "-" : ""
                 endTone: worn ? Tui.accent : Tui.dim
             }
         }
         Folders {
             id: folders
-            y: Tui.ch * 2
+            y: Tui.ch * 3
             width: root.listCols * Tui.cw
             height: parent.height - y
             visible: root.drawer
@@ -207,7 +191,7 @@ Pane {
             y: Tui.ch * 2
             width: root.width - x
             height: (root.rows - 4) * Tui.ch
-            source: root.shown.length > 0 ? Wallpapers.stillUrlFor(root.shown) : ""
+            source: root.shown.length > 0 ? shelf.still(root.shown) : ""
             clear: settled.steady
         }
         TText {

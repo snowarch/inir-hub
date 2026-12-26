@@ -17,7 +17,7 @@ Item {
     readonly property int spare: around.y - Tui.ch
     signal pressed(string words)
     readonly property var blurs: []
-    readonly property url backdrop: root.shelf ? Wallpapers.stillUrlFor(rest.path) : ""
+    readonly property url backdrop: root.shelf ? root.shelf.still(rest.path) : ""
     readonly property bool noisy: false
 
     // Cells of the open one, and how wide each slat is by its distance to it.
@@ -139,7 +139,7 @@ Item {
                         width: root.wide * Tui.cw
                         height: root.tall * Tui.ch
                         active: slat.far === 0 && rest.path === slat.modelData
-                        sourceComponent: TPicture { source: Wallpapers.stillUrlFor(slat.modelData); answers: false; clear: settled.steady }
+                        sourceComponent: TPicture { source: root.shelf.still(slat.modelData); answers: false; clear: settled.steady }
                     }
                     Rectangle { anchors.fill: parent; color: Tui.bg; opacity: Math.min(0.6, slat.off * 0.1) }
                 }

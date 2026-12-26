@@ -51,12 +51,14 @@ Singleton {
     function open(name: string): void {
         if (name === "power") { root.view = ""; GlobalStates.sessionOpen = true; return }
         if (["board", "launcher", "leader"].includes(name)) { root.query = ""; root.show(name, "", "", -1, root.edge); return }
+        if (name === "wallpapers") root.online = false
         if (ModuleList.has(name)) root.show(root.viewOf(name), name, "", -1, root.edge)
     }
     function viewOf(name: string): string { return name === "wallpapers" && root.gallery !== "list" ? "gallery" : "pane" }
     function fromBar(name: string, output: string, anchor: real, edge: string): void {
         if (root.isOpen(name) && root.output === output) { root.close(); return }
         if (name === "power") { root.output = output; root.open(name); return }
+        root.online = false
         if (["board", "launcher", "leader"].includes(name)) root.show(name, "", output, -1, edge)
         else if (ModuleList.has(name)) root.show(root.viewOf(name), name, output, anchor, edge)
     }
@@ -66,14 +68,21 @@ Singleton {
     readonly property var galleries: ["list", "slats", "map", "tuner"]
     readonly property var galleryNames: ({ list: Translation.tr("List"), slats: Translation.tr("Slats"), map: Translation.tr("Map"), tuner: Translation.tr("Tuner") })
     readonly property string gallery: root.galleries.includes(root.ansi?.wallpapers?.look) ? root.ansi.wallpapers.look : "slats"
-    property bool online: false     // the list opens on the catalogs of the web
+    property bool online: false     // the pictures are the web's: over the whole screen, with any style
     readonly property bool webOffered: Config.options?.wallhaven?.enable ?? true
     property var asked: null        // what a picker opens with, when something asked for it: { source, words }
     function wearGallery(name: string): void {
         Config.setNestedValue("ansi.wallpapers.look", name)
+        root.online = false
         if (root.isOpen("wallpapers")) root.show(name === "list" ? "pane" : "gallery", "wallpapers", root.output, -1, root.edge)
     }
-    function browseWeb(): void { if (root.webOffered) { root.online = true; root.show("pane", "wallpapers", root.output, -1, root.edge) } }
+    function browseWeb(): void { if (root.webOffered) { root.online = true; root.show("gallery", "wallpapers", root.output, -1, root.edge) } }
+    // Back to the folder, to the ones kept or to the last ones worn, in the style of the person's.
+    function leaveWeb(kind: string): void {
+        root.online = false
+        root.asked = { source: kind, words: "" }
+        if (root.gallery === "list") root.show("pane", "wallpapers", root.output, -1, root.edge)
+    }
     // `inir wallpaperSelector browse`: the library, what has a heart or a catalog, with a search or a folder.
     function takeAsked(): void {
         const wanted = GlobalStates.wallpaperSelectorSource

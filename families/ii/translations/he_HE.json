@@ -1505,7 +1505,6 @@
   "Visible sections": "קטעים גלויים",
   "Visual tuning": "כוונון ויזואלי",
   "Visualize region": "הדמיית אזור",
-  "Voice Search": "חיפוש קולי",
   "Voice search with Gemini | Requires API key": "חיפוש קולי עם Gemini |דורש מפתח API",
   "Volume and brightness OSD settings": "הגדרות עוצמת הקול והבהירות של OSD",
   "Volume button": "כפתור עוצמת הקול",
@@ -1778,7 +1777,6 @@
   "Choose what she reacts to, and which pose each event uses": "בחר למה היא מגיבה ואיזו תנוחה משתמשת בכל אירוע",
   "Clear day": "יום ברור",
   "Clear monitor restrictions for this whole group.": "נקה מגבלות צג עבור כל הקבוצה הזו.",
-  "Clear notifications": "נקה התראות",
   "Click again to restore this widget's defaults": "לחץ שוב כדי לשחזר את ברירות המחדל של הווידג'ט הזה",
   "Click feedback and fast reactive transitions": "משוב לחיצה ומעברים תגובה מהירים",
   "Clipboard search": "חיפוש בלוח",
@@ -3141,6 +3139,5 @@
   "Add to %1": "הוספה ל־%1",
   "Already bound to: %1": "כבר משויך ל־%1",
   "Removed: %1": "הוסר: %1",
-  "Invalid JSON format: %1": "פורמט JSON לא חוקי: %1",
-  "Saved: %1": "נשמר: %1"
+  "Invalid JSON format: %1": "פורמט JSON לא חוקי: %1"
 }

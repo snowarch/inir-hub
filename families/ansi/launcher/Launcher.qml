@@ -56,6 +56,7 @@ FocusScope {
             .concat(AnsiState.saved.map(item => ({ kind: "look", name: String(item.name ?? ""), id: "", type: Translation.tr("Look"), values: Object.assign(AnsiState.presetValues("box"), item.values ?? {}), execute: () => AnsiState.wearSaved(item) })))
             .filter(item => (item.name + " " + item.id + " " + item.type).toLowerCase().includes(low)).slice(0, low === Translation.tr("Look").toLowerCase() ? 20 : 3)
         const orders = !plain ? [] : Orders.read(query).map(order => ({ kind: "order", name: order.name, type: order.type, fill: order.fill ?? "", execute: order.run }))
+        const deeds = !plain || low.length < 3 ? [] : ShellCommands.likely(query).slice(0, 4).map(one => ({ kind: "do", name: one.name, type: Translation.tr("Action"), comment: ShellCommands.keysOf(one) || ShellCommands.line(one.words), execute: () => ShellCommands.run(one.words) }))
         const given = orders.filter(order => order.fill.length === 0)
         const rest = LauncherSearch.results.map(result => ({
             kind: result.iconType === LauncherSearchResult.IconType.System ? "app" : result.iconType === LauncherSearchResult.IconType.Text ? "emoji" : result.type === Translation.tr("Math") ? "math" : result.type === Translation.tr("Command") ? "sh" : result.type === Translation.tr("Web") ? "web" : "do",
@@ -64,7 +65,7 @@ FocusScope {
             entry: result.iconType === LauncherSearchResult.IconType.System ? AppSearch.lookupDesktopEntry(result.id ?? "") : null
         }))
         const best = rest.length > 0 && rest[0].kind === "app" && rest[0].name.toLowerCase().startsWith(low) ? 1 : rest.length > 0 && rest[0].kind === "math" ? 1 : 0
-        return given.concat(rest.slice(0, best), windows, panes, orders.filter(order => order.fill.length > 0), looks, rest.slice(best)).slice(0, 80)
+        return given.concat(rest.slice(0, best), windows, panes, deeds, orders.filter(order => order.fill.length > 0), looks, rest.slice(best)).slice(0, 80)
     }
     readonly property var rows: root.words.length === 0 ? root.home : root.found
     readonly property var here: root.rows[list.currentIndex] ?? null

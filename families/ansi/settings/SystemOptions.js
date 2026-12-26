@@ -66,6 +66,7 @@ var pages = [
             compositorGroup("Touch screen", "Touch screen")
         ]
     },
+    { id: "commands", title: "Commands", summary: "Everything the shell can do, to try and to put on a key", view: "commands", keywords: ["inir", "ipc", "cli", "terminal", "actions", "record", "keybind", "atajos", "comandos"] },
     { id: "shortcuts", title: "Shortcuts", summary: "What every key does, drawn on a keyboard", view: "shortcuts", keywords: ["keybinds", "keybindings", "hotkeys", "keyboard shortcuts", "atajos"] },
     {
         id: "sound", summary: "Devices, volume of each app, alerts and ear protection", title: "Sound and alerts",
