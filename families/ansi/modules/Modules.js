@@ -35,6 +35,7 @@ var list = [
     { id: "sky", of: "Time", title: "Sky", file: "SkyPane.qml", cols: 66, rows: 12 },
     { id: "keys", of: "Desktop", title: "Shortcuts", file: "KeysPane.qml", cols: 72, rows: 26 },
     { id: "journal", of: "System", title: "Journal", file: "JournalPane.qml", cols: 110, rows: 24 },
+    { id: "city", of: "Desktop", title: "City", file: "CityPane.qml", cols: 72, rows: 15 },
     { id: "scene", of: "Media", title: "Scene", file: "ScenePane.qml", cols: 72, rows: 22 },
     { id: "assistant", of: "Tools", title: "Assistant", file: "AssistantPane.qml", cols: 76, rows: 26 },
     { id: "characters", of: "Tools", title: "Characters", file: "CharactersPane.qml", cols: 82, rows: 20 },
