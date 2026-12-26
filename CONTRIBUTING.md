@@ -330,7 +330,9 @@ Quickshell reads those instead of scanning your plugin at every start, and trust
 - 1280×800 (16:10), the size of every card in the Hub and on inir.space; `inir hub validate` holds it and `inir hub
   preview` makes exactly that. WebP (or PNG or JPEG), under 700 KB.
 - The item large enough to read when the card is small. Crop around it.
-- A wallpaper that leaves it readable, and nothing private: no messages, notifications, names, places or file paths.
+- A wallpaper of its own: not the one iNiR starts with, nor one a neighbouring card wears. The
+  [pack](https://snowarch.github.io/iNiR-Walls/) has plenty.
+- One that leaves it readable, and nothing private: no messages, notifications, names, places or file paths.
 
 ## Permissions
 
