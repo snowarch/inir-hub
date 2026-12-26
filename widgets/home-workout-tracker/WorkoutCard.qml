@@ -5,6 +5,7 @@ import QtQuick.Controls
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
+import "WorkoutHistoryMath.js" as H
 
 Item {
     id: face
@@ -66,7 +67,7 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     Label {
-                        text: face.c.tr("Today") + " · " + Qt.formatDate(face.c.now,face.c.language==="es"?"dd/MM":"MM/dd")
+                        text: face.c.tr("Today") + " · " + H.dateLabel(H.key(face.c.now),Qt.locale(),true)
                         color: face.c.muted; font.pixelSize: face.c.px(10); font.weight: Font.DemiBold
                         Layout.fillWidth: true
                     }

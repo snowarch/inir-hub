@@ -181,12 +181,6 @@ ColumnLayout {
         Label { visible: form.c.activeExercises.length>0; Layout.fillWidth: true; textFormat: Text.PlainText; text: form.c.tr("Settings for")+": "+form.c.name(form.c.settingsExercise); font.weight: Font.DemiBold; color: form.c.accent(form.c.settingsExercise) }
         SettingRow { visible: form.c.activeExercises.length>0; caption: form.c.tr("Personal goal"); key: "goal_"+form.c.settingsExercise; current: form.c.goals[form.c.settingsExercise] ?? 1 }
         SettingRow { visible: form.c.activeExercises.length>0; caption: form.c.tr("Amount per tap"); key: "step_"+form.c.settingsExercise; current: form.c.steps[form.c.settingsExercise] ?? 1 }
-        RowLayout {
-            Layout.fillWidth: true
-            Label { Layout.fillWidth: true; text: form.c.tr("Language") }
-            Action { label: "Español"; selected: form.c.language==="es"; buttonWidth: 75; onClicked: form.c._setOutputValue("language","es") }
-            Action { label: "English"; selected: form.c.language==="en"; buttonWidth: 75; onClicked: form.c._setOutputValue("language","en") }
-        }
         Label {
             visible: form.c.activeExercises.length===0
             Layout.fillWidth:true; text:form.c.tr("No active exercises. Add or restore one.")

@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
+import qs.services
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
@@ -13,14 +14,13 @@ FloatingWindow {
     required property var journalDays
     required property var goals
     required property var exercises
-    required property string language
     required property date today
     readonly property string todayKey: H.key(today)
-    readonly property var catalog: H.catalogue(exercises,journalDays)
+    readonly property var catalog: H.catalogue(exercises,journalDays).map(item=>Object.assign({},item,{label:item.custom?item.name:Translation.tr(item.name)}))
     property string exercise: catalog[0]?.id ?? "pushups"
     readonly property var selectedExercise: catalog.find(item=>item.id===exercise) ?? catalog[0]
     readonly property string unit: selectedExercise?.unit ?? "reps"
-    readonly property string exerciseLabel: H.display(selectedExercise,language)
+    readonly property string exerciseLabel: selectedExercise?.label ?? "—"
     onCatalogChanged: if (!catalog.some(item=>item.id===exercise) && catalog.length>0) selectExercise(catalog[0].id)
     property int period: 7
     property string endDay: todayKey
@@ -44,12 +44,14 @@ FloatingWindow {
     readonly property color goalInk: contrast(Appearance.colors.colTertiary,panel)
     readonly property color borderInk: tint(panel,ink,0.15)
     signal dismissed()
-    title: H.tr("Workout history",language)
+    title: Translation.tr("Workout history")
     visible: true
     implicitWidth: 850
     implicitHeight: 650
     minimumSize: Qt.size(420,420)
     color: backdrop
+    function unitAmount(n: real, units: string): string { return Math.round(n) + " " + Translation.tr(units==="seconds"?"sec":"reps") }
+    Shortcut { sequence: "Escape"; onActivated: dismissTimer.restart() }
     onClosed: dismissTimer.restart()
     Timer { id: dismissTimer; interval: 0; onTriggered: root.dismissed() }
     function selectExercise(id:string):void { if (!catalog.some(item=>item.id===id)) return; exercise=id; endDay=todayKey; selectedDay=todayKey }
@@ -117,10 +119,10 @@ FloatingWindow {
             Rectangle { Layout.preferredWidth: 42; Layout.preferredHeight: 42; radius: Appearance.rounding.large; color: root.tint(root.panel,root.accent,0.15); MaterialSymbol { anchors.centerIn: parent; text: "fitness_center"; iconSize: Appearance.font.pixelSize.huge; color: root.contrast(root.accent,parent.color) } }
             ColumnLayout {
                 Layout.fillWidth: true; spacing: 2
-                StyledText { Layout.fillWidth: true; text: H.tr("Workout history",root.language); font.family: Appearance.font.family.reading; font.pixelSize: Appearance.font.pixelSize.huge; font.weight: Font.Bold; color: root.ink; elide: Text.ElideRight }
-                StyledText { Layout.fillWidth: true; text: H.tr("Home exercise · Your activity",root.language); font.family: Appearance.font.family.reading; font.pixelSize: Appearance.font.pixelSize.small; color: root.muted; elide: Text.ElideRight }
+                StyledText { Layout.fillWidth: true; text: Translation.tr("Workout history"); font.family: Appearance.font.family.reading; font.pixelSize: Appearance.font.pixelSize.huge; font.weight: Font.Bold; color: root.ink; elide: Text.ElideRight }
+                StyledText { Layout.fillWidth: true; text: Translation.tr("Home exercise · Your activity"); font.family: Appearance.font.family.reading; font.pixelSize: Appearance.font.pixelSize.small; color: root.muted; elide: Text.ElideRight }
             }
-            Action { glyph: "close"; Accessible.name: H.tr("Close",root.language); onClicked: dismissTimer.restart() }
+            Action { glyph: "close"; Accessible.name: Translation.tr("Close"); onClicked: dismissTimer.restart() }
         }
         GridLayout {
             Layout.fillWidth: true; visible: root.catalog.length<=5; columns: root.width<600?3:5; uniformCellWidths: true; rowSpacing: 4; columnSpacing: 4
@@ -129,7 +131,7 @@ FloatingWindow {
                 delegate: Action {
                     required property var modelData
                     Layout.fillWidth: true; Layout.preferredWidth: 95
-                    caption: root.width<600 && modelData.id==="bridge" ? (root.language==="es"?"Puente":"Bridge") : H.display(modelData,root.language); glyph: root.width>=730?modelData.icon:""
+                    caption: modelData.label; glyph: root.width>=730?modelData.icon:""
                     selected: root.exercise===modelData.id; onClicked: root.selectExercise(modelData.id)
                 }
             }
@@ -138,7 +140,7 @@ FloatingWindow {
             Layout.fillWidth: true
             visible: root.catalog.length>5
             spacing: 8
-            StyledText { text: H.tr("Exercise",root.language); font.family: Appearance.font.family.reading; color: root.muted; font.pixelSize: Appearance.font.pixelSize.small }
+            StyledText { text: Translation.tr("Exercise"); font.family: Appearance.font.family.reading; color: root.muted; font.pixelSize: Appearance.font.pixelSize.small }
             ComboBox {
                 id: chooser
                 objectName: "workout-exercise-chooser"
@@ -146,13 +148,13 @@ FloatingWindow {
                 Layout.minimumWidth: 0
                 implicitHeight: 40
                 model: root.catalog
-                textRole: root.language==="es"?"es":"en"
+                textRole: "label"
                 valueRole: "id"
                 currentIndex: root.catalog.findIndex(item=>item.id===root.exercise)
                 onActivated: index => { if (index>=0) root.selectExercise(root.catalog[index].id) }
                 font.family: Appearance.font.family.reading
                 font.pixelSize: Appearance.font.pixelSize.small
-                Accessible.name: H.tr("Exercise",root.language)
+                Accessible.name: Translation.tr("Exercise")
                 leftPadding: 12; rightPadding: 38
                 background: Rectangle { radius: Appearance.rounding.small; color: root.plate; border.width: chooser.activeFocus?2:1; border.color: chooser.activeFocus?root.accent:root.borderInk }
                 contentItem: StyledText { text: root.exerciseLabel; color: root.ink; font.family: Appearance.font.family.reading; font.pixelSize: Appearance.font.pixelSize.small; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
@@ -166,8 +168,8 @@ FloatingWindow {
                     background: Rectangle { radius: Appearance.rounding.small; color: root.tint(root.plate,root.accent,choice.highlighted||choice.modelData.id===root.exercise?0.12:0); border.width: choice.modelData.id===root.exercise?1:0; border.color: root.accent }
                     contentItem: RowLayout {
                         MaterialSymbol { text: choice.modelData.icon; iconSize: Appearance.font.pixelSize.normal; color: root.muted }
-                        StyledText { Layout.fillWidth: true; text: H.display(choice.modelData,root.language); color: root.ink; font.family: Appearance.font.family.reading; font.pixelSize: Appearance.font.pixelSize.small; elide: Text.ElideRight }
-                        StyledText { text: H.tr(choice.modelData.unit==="seconds"?"sec":"reps",root.language); color: root.muted; font.family: Appearance.font.family.reading; font.pixelSize: Appearance.font.pixelSize.small }
+                        StyledText { Layout.fillWidth: true; text: choice.modelData.label; color: root.ink; font.family: Appearance.font.family.reading; font.pixelSize: Appearance.font.pixelSize.small; elide: Text.ElideRight }
+                        StyledText { text: Translation.tr(choice.modelData.unit==="seconds"?"sec":"reps"); color: root.muted; font.family: Appearance.font.family.reading; font.pixelSize: Appearance.font.pixelSize.small }
                     }
                 }
                 popup: Popup {
@@ -180,14 +182,14 @@ FloatingWindow {
         }
         RowLayout {
             Layout.fillWidth: true; spacing: 4
-            Action { Layout.fillWidth: true; caption: H.tr("7 days",root.language); selected: root.period===7; onClicked: root.changePeriod(7) }
-            Action { Layout.fillWidth: true; caption: H.tr("30 days",root.language); selected: root.period===30; onClicked: root.changePeriod(30) }
+            Action { Layout.fillWidth: true; caption: Translation.tr("7 days"); selected: root.period===7; onClicked: root.changePeriod(7) }
+            Action { Layout.fillWidth: true; caption: Translation.tr("30 days"); selected: root.period===30; onClicked: root.changePeriod(30) }
             Item { Layout.fillWidth: root.width>600 }
-            Action { glyph: "chevron_left"; Accessible.name: H.tr("Previous period",root.language); enabled: H.shift(root.endDay,1-root.period)>root.earliest; onClicked: root.navigate(-1) }
-            Action { caption: H.tr("Today",root.language); onClicked: {root.endDay=root.todayKey; root.selectedDay=root.todayKey} }
-            Action { glyph: "chevron_right"; Accessible.name: H.tr("Next period",root.language); enabled: root.endDay<root.todayKey; onClicked: root.navigate(1) }
+            Action { glyph: "chevron_left"; Accessible.name: Translation.tr("Previous period"); enabled: H.shift(root.endDay,1-root.period)>root.earliest; onClicked: root.navigate(-1) }
+            Action { caption: Translation.tr("Today"); onClicked: {root.endDay=root.todayKey; root.selectedDay=root.todayKey} }
+            Action { glyph: "chevron_right"; Accessible.name: Translation.tr("Next period"); enabled: root.endDay<root.todayKey; onClicked: root.navigate(1) }
         }
-        StyledText { Layout.fillWidth: true; text: H.dateLabel(H.shift(root.endDay,1-root.period),root.language)+" — "+H.dateLabel(root.endDay,root.language); font.family: Appearance.font.family.reading; color: root.muted; font.pixelSize: Appearance.font.pixelSize.small }
+        StyledText { Layout.fillWidth: true; text: H.dateLabel(H.shift(root.endDay,1-root.period),Qt.locale())+" — "+H.dateLabel(root.endDay,Qt.locale()); font.family: Appearance.font.family.reading; color: root.muted; font.pixelSize: Appearance.font.pixelSize.small }
     }
     Flickable {
         id: scroll
@@ -199,16 +201,16 @@ FloatingWindow {
             id: body; width: Math.max(0,scroll.width-14); spacing: 10
             GridLayout {
                 Layout.fillWidth: true; columns: body.width<480?1:3; uniformCellWidths: true; columnSpacing: 8; rowSpacing: 8
-                Tile { Layout.fillWidth: true; Layout.fillHeight: true; caption: H.tr("Total",root.language); value: H.unitAmount(root.summary.total,root.unit,root.language) }
-                Tile { Layout.fillWidth: true; Layout.fillHeight: true; caption: H.tr("Daily average",root.language); value: H.unitAmount(root.summary.total/root.period,root.unit,root.language); tintColor: root.goalInk }
-                Tile { Layout.fillWidth: true; Layout.fillHeight: true; caption: H.tr("Goal days",root.language); value: root.summary.goalDays+"/"+root.period; tintColor: root.success }
+                Tile { Layout.fillWidth: true; Layout.fillHeight: true; caption: Translation.tr("Total"); value: root.unitAmount(root.summary.total,root.unit) }
+                Tile { Layout.fillWidth: true; Layout.fillHeight: true; caption: Translation.tr("Daily average"); value: root.unitAmount(root.summary.total/root.period,root.unit); tintColor: root.goalInk }
+                Tile { Layout.fillWidth: true; Layout.fillHeight: true; caption: Translation.tr("Goal days"); value: root.summary.goalDays+"/"+root.period; tintColor: root.success }
             }
             GridLayout {
                 Layout.fillWidth: true; columns: body.width<680?1:2; columnSpacing:10; rowSpacing:10
                 Panel {
                     Layout.fillWidth: true; Layout.preferredWidth:440; Layout.alignment: Qt.AlignTop
-                    Text { renderType: Text.NativeRendering; text: H.tr("Daily activity",root.language)+" · "+root.exerciseLabel; font.family: Appearance.font.family.reading; font.pixelSize: Appearance.font.pixelSize.large; font.weight: Font.DemiBold; color: root.ink; Layout.fillWidth: true; Layout.minimumWidth: 0; elide: Text.ElideRight }
-                    StyledText { Layout.fillWidth: true; text: H.tr("Select a day to see your sets.",root.language); font.family: Appearance.font.family.reading; color: root.muted; font.pixelSize: Appearance.font.pixelSize.small; wrapMode: Text.WordWrap }
+                    Text { renderType: Text.NativeRendering; text: Translation.tr("Daily activity")+" · "+root.exerciseLabel; font.family: Appearance.font.family.reading; font.pixelSize: Appearance.font.pixelSize.large; font.weight: Font.DemiBold; color: root.ink; Layout.fillWidth: true; Layout.minimumWidth: 0; elide: Text.ElideRight }
+                    StyledText { Layout.fillWidth: true; text: Translation.tr("Select a day to see your sets."); font.family: Appearance.font.family.reading; color: root.muted; font.pixelSize: Appearance.font.pixelSize.small; wrapMode: Text.WordWrap }
                     RowLayout {
                         Layout.fillWidth: true; Layout.preferredHeight: 180; spacing:4
                         Column { Layout.alignment: Qt.AlignTop; height: plot.height; StyledText {text:Math.round(root.ceiling); font.family:Appearance.font.family.reading; color:root.muted; font.pixelSize:Appearance.font.pixelSize.smaller} Item {width:1;height:Math.max(1,plot.height-34)} StyledText {text:"0";font.family:Appearance.font.family.reading; color:root.muted;font.pixelSize:Appearance.font.pixelSize.smaller} }
@@ -216,7 +218,7 @@ FloatingWindow {
                             id: chartArea; Layout.fillWidth:true; Layout.fillHeight:true
                             Item {
                                 id: plot; anchors.fill:parent; anchors.bottomMargin:19; clip:true; activeFocusOnTab:true
-                                Accessible.role: Accessible.Pane; Accessible.name: H.tr("Daily activity",root.language)
+                                Accessible.role: Accessible.Pane; Accessible.name: Translation.tr("Daily activity")
                                 Keys.onLeftPressed: root.selectedDay=root.values[Math.max(0,root.values.findIndex(v=>v.day===root.selectedDay)-1)].day
                                 Keys.onRightPressed: root.selectedDay=root.values[Math.min(root.values.length-1,root.values.findIndex(v=>v.day===root.selectedDay)+1)].day
                                 Rectangle { anchors.fill:parent;color:root.plate;radius:Appearance.rounding.small;border.width:plot.activeFocus?2:0;border.color:root.accent }
@@ -229,29 +231,29 @@ FloatingWindow {
                                         Rectangle { anchors.fill:parent;visible:bar.modelData.day===root.selectedDay&&root.summary.logged>0;color:ColorUtils.applyAlpha(root.accent,0.07) }
                                         Rectangle { anchors.bottom:parent.bottom; anchors.horizontalCenter:parent.horizontalCenter; visible:bar.modelData.amount>0; width:Math.max(2,Math.min(38,parent.width*0.68));height:Math.max(2,parent.height*bar.modelData.amount/root.ceiling); radius:Math.min(width/2,Appearance.rounding.verysmall);color:bar.modelData.amount>=root.goal&&root.goal>0?root.success:root.accent }
                                         MouseArea { anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:{plot.forceActiveFocus();root.selectedDay=bar.modelData.day} }
-                                        Accessible.role:Accessible.Button;Accessible.name:H.dateLabel(bar.modelData.day,root.language)+" · "+H.unitAmount(bar.modelData.amount,root.unit,root.language);Accessible.onPressAction:root.selectedDay=bar.modelData.day
+                                        Accessible.role:Accessible.Button;Accessible.name:H.dateLabel(bar.modelData.day,Qt.locale())+" · "+root.unitAmount(bar.modelData.amount,root.unit);Accessible.onPressAction:root.selectedDay=bar.modelData.day
                                     }
                                 }
                                 Repeater { model: root.goal>0?Math.ceil(plot.width/12):0; delegate: Rectangle { required property int index; x:index*12;width:7;height:1.5;y:Math.min(plot.height-height,Math.max(0,plot.height*(1-root.goal/root.ceiling)));color:root.goalInk;z:2 } }
-                                StyledText { anchors.centerIn:parent;visible:root.summary.logged===0;text:H.tr("No sets in this period",root.language);font.family:Appearance.font.family.reading;color:root.muted;font.pixelSize:Appearance.font.pixelSize.small;z:3 }
+                                StyledText { anchors.centerIn:parent;visible:root.summary.logged===0;text:Translation.tr("No sets in this period");font.family:Appearance.font.family.reading;color:root.muted;font.pixelSize:Appearance.font.pixelSize.small;z:3 }
                             }
-                            Repeater { model:root.values; delegate:StyledText { required property int index;required property var modelData;visible:index===root.values.length-1||index%Math.ceil(root.values.length/5)===0;anchors.bottom:chartArea.bottom;x:Math.max(0,Math.min(chartArea.width-width,plot.width*(index+0.5)/root.values.length-width/2));text:H.dateLabel(modelData.day,root.language,true);font.family:Appearance.font.family.reading;font.pixelSize:Appearance.font.pixelSize.smaller;color:root.muted } }
+                            Repeater { model:root.values; delegate:StyledText { required property int index;required property var modelData;visible:index===root.values.length-1||index%Math.ceil(root.values.length/5)===0;anchors.bottom:chartArea.bottom;x:Math.max(0,Math.min(chartArea.width-width,plot.width*(index+0.5)/root.values.length-width/2));text:H.dateLabel(modelData.day,Qt.locale(),true);font.family:Appearance.font.family.reading;font.pixelSize:Appearance.font.pixelSize.smaller;color:root.muted } }
                         }
                     }
-                    RowLayout { Layout.fillWidth:true; StyledText {text:"● "+H.tr("Recorded",root.language);font.family:Appearance.font.family.reading;color:root.accent;font.pixelSize:Appearance.font.pixelSize.smaller;Layout.fillWidth:true} StyledText {text:"● "+H.tr("Completed",root.language);font.family:Appearance.font.family.reading;color:root.success;font.pixelSize:Appearance.font.pixelSize.smaller;Layout.fillWidth:true} StyledText {text:"┄ "+H.tr("Current goal",root.language);font.family:Appearance.font.family.reading;color:root.goalInk;font.pixelSize:Appearance.font.pixelSize.smaller} }
+                    RowLayout { Layout.fillWidth:true; StyledText {text:"● "+Translation.tr("Recorded");font.family:Appearance.font.family.reading;color:root.accent;font.pixelSize:Appearance.font.pixelSize.smaller;Layout.fillWidth:true} StyledText {text:"● "+Translation.tr("Completed");font.family:Appearance.font.family.reading;color:root.success;font.pixelSize:Appearance.font.pixelSize.smaller;Layout.fillWidth:true} StyledText {text:"┄ "+Translation.tr("Current goal");font.family:Appearance.font.family.reading;color:root.goalInk;font.pixelSize:Appearance.font.pixelSize.smaller} }
                 }
                 Panel {
                     Layout.fillWidth:true;Layout.preferredWidth:270;Layout.alignment:Qt.AlignTop
-                    Text {renderType:Text.NativeRendering;text:H.dateLabel(root.selectedDay,root.language);font.family:Appearance.font.family.reading;font.pixelSize:Appearance.font.pixelSize.large;font.weight:Font.DemiBold;color:root.ink;Layout.fillWidth:true}
-                    Text {renderType:Text.NativeRendering;text:H.unitAmount(H.total(root.journalDays,root.selectedDay,root.exercise),root.unit,root.language);font.family:Appearance.font.family.reading;font.pixelSize:Appearance.font.pixelSize.huge;font.weight:Font.Bold;color:root.accent;Layout.fillWidth:true}
-                    StyledText {text:H.tr("Sets",root.language)+": "+root.rows.length+" · "+H.tr("Goal",root.language)+": "+H.unitAmount(root.goal,root.unit,root.language);font.family:Appearance.font.family.reading;color:root.muted;font.pixelSize:Appearance.font.pixelSize.small;Layout.fillWidth:true;wrapMode:Text.WordWrap}
-                    StyledText {text:H.tr("No sets on this day",root.language);visible:root.rows.length===0;font.family:Appearance.font.family.reading;color:root.muted;Layout.fillWidth:true;wrapMode:Text.WordWrap}
+                    Text {renderType:Text.NativeRendering;text:H.dateLabel(root.selectedDay,Qt.locale());font.family:Appearance.font.family.reading;font.pixelSize:Appearance.font.pixelSize.large;font.weight:Font.DemiBold;color:root.ink;Layout.fillWidth:true}
+                    Text {renderType:Text.NativeRendering;text:root.unitAmount(H.total(root.journalDays,root.selectedDay,root.exercise),root.unit);font.family:Appearance.font.family.reading;font.pixelSize:Appearance.font.pixelSize.huge;font.weight:Font.Bold;color:root.accent;Layout.fillWidth:true}
+                    StyledText {text:Translation.tr("Sets")+": "+root.rows.length+" · "+Translation.tr("Goal")+": "+root.unitAmount(root.goal,root.unit);font.family:Appearance.font.family.reading;color:root.muted;font.pixelSize:Appearance.font.pixelSize.small;Layout.fillWidth:true;wrapMode:Text.WordWrap}
+                    StyledText {text:Translation.tr("No sets on this day");visible:root.rows.length===0;font.family:Appearance.font.family.reading;color:root.muted;Layout.fillWidth:true;wrapMode:Text.WordWrap}
                     ListView {
                         id:setList; Layout.fillWidth:true;Layout.preferredHeight:Math.min(root.rows.length*39,195);visible:root.rows.length>0;clip:true;spacing:4;boundsBehavior:Flickable.StopAtBounds;model:root.rows
                         ScrollBar.vertical:ScrollBar {policy:ScrollBar.AsNeeded}
                         delegate:Rectangle {
                             id:setRow;required property var modelData;width:Math.max(0,setList.width-10);height:35;color:root.plate;radius:Appearance.rounding.small
-                            RowLayout {anchors.fill:parent;anchors.margins:6;MaterialSymbol{text:"schedule";iconSize:Appearance.font.pixelSize.normal;color:root.muted} StyledText{text:H.timeLabel(setRow.modelData.time);font.family:Appearance.font.family.reading;color:root.ink;Layout.fillWidth:true} StyledText{text:"+"+H.unitAmount(Number(setRow.modelData.amount),root.unit,root.language);font.family:Appearance.font.family.reading;color:root.accent;font.weight:Font.DemiBold} }
+                            RowLayout {anchors.fill:parent;anchors.margins:6;MaterialSymbol{text:"schedule";iconSize:Appearance.font.pixelSize.normal;color:root.muted} StyledText{text:H.timeLabel(setRow.modelData.time);font.family:Appearance.font.family.reading;color:root.ink;Layout.fillWidth:true} StyledText{text:"+"+root.unitAmount(Number(setRow.modelData.amount),root.unit);font.family:Appearance.font.family.reading;color:root.accent;font.weight:Font.DemiBold} }
                         }
                     }
                 }
