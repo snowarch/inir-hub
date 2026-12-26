@@ -18,13 +18,36 @@ var shipped = [
     ] } }
 ]
 
+// What a new page can start as.
+var templates = [{ name: "blank", root: { module: "clock" } }].concat(shipped, [
+    { name: "logs", root: { dir: "h", sizes: [62, 38], kids: [
+        { module: "journal" },
+        { dir: "v", sizes: [56, 44], kids: [{ module: "processes" }, { module: "network" }] }
+    ] } },
+    { name: "outside", root: { dir: "v", sizes: [46, 54], kids: [
+        { dir: "h", sizes: [60, 40], kids: [{ module: "sky" }, { module: "weather" }] },
+        { dir: "h", sizes: [30, 30, 40], kids: [{ module: "world" }, { module: "agenda" }, { module: "news" }] }
+    ] } },
+    { name: "break", root: { dir: "h", sizes: [58, 42], kids: [
+        { dir: "v", sizes: [64, 36], kids: [{ module: "snake" }, { module: "visualizer" }] },
+        { dir: "v", sizes: [42, 26, 32], kids: [{ module: "scene" }, { module: "media" }, { module: "lyrics" }] }
+    ] } }
+])
+
+// A pane: its module, and the colour and the line it wears when they are its own.
+function leafOf(node, module) {
+    var leaf = { module: module }
+    if (typeof node.tone === "string" && node.tone.length > 0) leaf.tone = node.tone
+    if (typeof node.frame === "string" && node.frame.length > 0) leaf.frame = node.frame
+    return leaf
+}
 function copy(value) { return JSON.parse(JSON.stringify(value)) }
 function plain(value) { try { return copy(value) } catch (e) { return null } }
 
 // Repairs whatever a hand-edited config holds: a node with one kid is the kid, sizes match the kids.
 function clean(node, depth) {
     if (!node || (depth || 0) > 8) return null
-    if (typeof node.module === "string") return { module: node.module }
+    if (typeof node.module === "string") return leafOf(node, node.module)
     var kids = Array.from(node.kids || []).map(function (kid) { return clean(kid, (depth || 0) + 1) }).filter(function (kid) { return kid !== null })
     if (kids.length === 0) return null
     if (kids.length === 1) return kids[0]
@@ -43,7 +66,7 @@ function pagesOf(stored) {
 function place(root, cols, rows, gap) {
     var leaves = [], seams = []
     function walk(node, path, x, y, w, h) {
-        if (node.module !== undefined) { leaves.push({ path: path, module: node.module, x: x, y: y, w: w, h: h }); return }
+        if (node.module !== undefined) { leaves.push({ path: path, module: node.module, tone: node.tone || "", frame: node.frame || "", x: x, y: y, w: w, h: h }); return }
         var along = node.dir === "h" ? w : h
         var free = along - gap * (node.kids.length - 1)
         var at = 0, used = 0
@@ -77,7 +100,9 @@ function change(root, path, how) {
     else parent.kids[i] = made
     return clean(next)
 }
-function setModule(root, path, module) { return change(root, path, function () { return { module: module } }) }
+function setModule(root, path, module) { return change(root, path, function (leaf) { return leafOf(leaf, module) }) }
+// One pane's colour (`tone`) or line (`frame`); "" gives it back the look's.
+function dress(root, path, key, value) { return change(root, path, function (leaf) { var next = copy(leaf); next[key] = value; return next }) }
 function split(root, path, dir, module) {
     // Beside a sibling in the same direction it joins the row instead of nesting.
     var parent = path.length ? at(root, path.slice(0, -1)) : null
@@ -97,9 +122,8 @@ function swap(root, a, b) {
     var next = copy(root)
     var one = at(next, a), two = at(next, b)
     if (!one || !two || one.module === undefined || two.module === undefined) return next
-    var held = one.module
-    one.module = two.module
-    two.module = held
+    var held = copy(one)
+    ;["module", "tone", "frame"].forEach(function (key) { one[key] = two[key]; two[key] = held[key] })
     return next
 }
 // Moves the seam after `index` by a share of the row, never squeezing a side under 8%.

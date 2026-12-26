@@ -181,6 +181,19 @@
     ]
   },
   "widgetOptions": {
+    "*": [
+      {
+        "key": "ansi.module",
+        "label": "Shows",
+        "type": "choice",
+        "default": "",
+        "when": {
+          "wears": "ansi"
+        },
+        "choicesFrom": "ansiModules",
+        "keywords": ["module", "command", "módulo", "comando"]
+      }
+    ],
     "clock": [
       {
         "key": "ansi.clock",

@@ -26,7 +26,7 @@ FocusScope {
     property string typed: ""
     Timer { id: pause; interval: 900; onTriggered: root.typed = "" }
     function seek(text: string): bool {
-        if (!root.tall || !/^[\p{L}\p{N} ]$/u.test(text)) return false
+        if (!root.tall || text.length !== 1 || text !== " " && !Tui.isWord(text)) return false
         root.typed += text.toLowerCase()
         pause.restart()
         const said = row => String(row.text ?? "").toLowerCase()

@@ -63,16 +63,20 @@ void main() {
                 col = mix(col, back.rgb, 0.45 * trail * amount);
                 col = mix(col, tint, mark * pow(trail, 0.7) * amount);
             }
-        } else if (kind < 2.5) {
+        } else {
+        // On the picture itself: a dark cell is lit and a bright one is inked, whatever the theme.
+        paper = luma(whole) > 0.55;
+        vec3 ink = (luma(ink.rgb) < luma(back.rgb)) == paper ? ink.rgb : back.rgb;
+        if (kind < 2.5) {
             float h = (sin(at.x * 0.06 + time * 0.9) + sin(at.y * 0.15 - time * 0.7) + sin(at.x * 0.035 + at.y * 0.1 + time * 0.5)) / 3.0;
             h = floor(h * 4.0 + 0.5) / 4.0 * amount;
-            col = clamp(col * (1.0 + 0.55 * h) + (paper ? -0.05 : 0.09) * max(h, 0.0) * (paper ? vec3(1.0) : ink.rgb), 0.0, 1.0);
+            col = clamp(col * (1.0 + 0.55 * h) + (paper ? -0.05 : 0.09) * max(h, 0.0) * (paper ? vec3(1.0) : ink), 0.0, 1.0);
         } else if (kind < 3.5) {
             float seed = hash(at * 1.7 + 0.5);
             if (seed > 0.982) {
                 float beat = pow(max(0.0, sin(time * mix(0.5, 1.5, hash(at + 9.0)) + hash(at + 3.0) * 6.283)), 3.0);
                 int n = seed > 0.996 && beat > 0.6 ? 4357252 : seed > 0.989 && beat > 0.35 ? 145536 : 4096;
-                vec3 tint = paper ? ink.rgb * 0.6 : mix(lift(whole), vec3(1.0), 0.55);
+                vec3 tint = paper ? ink * 0.6 : mix(lift(whole), vec3(1.0), 0.55);
                 col = mix(col, tint, letter(n, in_) * beat * amount);
             }
         } else {
@@ -80,10 +84,11 @@ void main() {
             float tall = level((at.x + 0.5) / grid.x) * grid.y * 0.62;
             if (up <= tall) {
                 float share = up / max(tall, 1.0);
-                vec3 lit = paper ? col * 0.62 + ink.rgb * 0.12 : min(col * 1.55 + ink.rgb * 0.16, 1.0);
-                if (up > tall - 1.0) lit = mix(lit, ink.rgb, 0.7);
+                vec3 lit = paper ? col * 0.62 + ink * 0.12 : min(col * 1.55 + ink * 0.16, 1.0);
+                if (up > tall - 1.0) lit = mix(lit, ink, 0.7);
                 col = mix(col, lit, (0.45 + 0.55 * share) * amount);
             }
+        }
         }
     }
     if (lens > 1.0 && distance(middle, eye) / lens + (hash(at) - 0.5) * 0.4 < 1.0) col = texture(real, qt_TexCoord0).rgb;

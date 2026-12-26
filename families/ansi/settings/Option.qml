@@ -3,6 +3,7 @@ import Quickshell
 import qs.services
 import qs.modules.common
 import qs.modules.shared.background.widgets
+import qs.modules.ansi.modules
 
 // One option: what it is called, what it holds, what it may hold and how it is written, wherever it lives: ANSi's own
 // config, the shell's, the compositor's, or a desktop widget's.
@@ -39,6 +40,7 @@ QtObject {
         if (root.kind === "screens") return Quickshell.screens.map(screen => ({ value: screen.name, label: screen.name }))
         if (root.kind !== "choice" && root.kind !== "pieces") return []
         const said = list => Array.from(list ?? []).map(pick => ({ value: pick.value, label: Translation.tr(String(pick.label)) }))
+        if (root.widgetSpec?.choicesFrom === "ansiModules") return [{ value: "", label: Translation.tr("Its own") }].concat(ModuleList.all.map(item => ({ value: item.id, label: ModuleList.title(item.id) })))
         if (root.widgetSpec) return said(root.widgetSpec.choicesFrom ? DesktopWidgetOptions.choicesFor(root.widgetSpec.choicesFrom) : root.widgetSpec.choices)
         if (root.spec) {
             CompositorConfig.revision

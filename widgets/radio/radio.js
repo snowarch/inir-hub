@@ -109,7 +109,7 @@ function quality(s) {
 
 // A name as a title: the directory keeps genres and languages lowercase ("bossa nova", "english").
 function title(text) {
-    return String(text ?? "").replace(/(^|[\s\-\/])(\p{L})/gu, (m, a, b) => a + b.toUpperCase())
+    return String(text ?? "").replace(/(^|[\s\-\/])(\S)/g, (m, a, b) => a + b.toUpperCase())
 }
 
 // The stations a list keeps once: the same station is often listed twice, under the same name.

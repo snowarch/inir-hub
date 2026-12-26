@@ -24,7 +24,7 @@ Item {
         anchors.centerIn: parent
         visible: root.style === "letters"
         width: Tui.cw * 2
-        say: Tui.pad(root.name.replace(/[^\p{L}\p{N}]/gu, "").toLowerCase(), 2)
+        say: Tui.pad(Array.from(root.name).filter(c => Tui.isWord(c)).join("").toLowerCase(), 2)
         color: root.letterTone
         font.bold: true
         elide: Text.ElideNone

@@ -31,7 +31,8 @@ The public import boundary applies to extensions; family maintainers use their o
   `inir hub validate --fix` writes a folder's missing qmldir; a qmldir that misses a type is fixed by hand.
 - Names that Qt 6.10 and older reserve are not property, function or id names: `long`, `int`, `short`, `char`, `float`,
   `double`, `native`. Never an `id` called `scale` or `state`, nor own properties named `left`, `top` or `baseline`.
-- The JavaScript engine has no `Object.fromEntries`, `Array.flat`, `flatMap`, `at`, `replaceAll` or `structuredClone`.
+- The JavaScript engine has no `Object.fromEntries`, `Array.flat`, `flatMap`, `at`, `replaceAll` or `structuredClone`,
+  and its patterns never match `\p{L}` and the like.
 - A typed parameter has no default: `force: bool = false` stops the file loading. Left out by the caller, a `bool`
   arrives as `false` and an `int` as `0`, but a `string` arrives as the text `"undefined"`: pass every string.
 - No `Qt5Compat.GraphicalEffects` (use `QtQuick.Effects`), no `Qt.createQmlObject`, no `eval`, no QML from a URL.

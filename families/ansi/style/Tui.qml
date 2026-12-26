@@ -155,6 +155,8 @@ Singleton {
     readonly property string accentName: root.oneOf(root.opt("accent", "wallpaper"), root.accents)
     property color accent: root.rawAccent
     Travel on accent {}
+    // A letter or a digit of any script: the engine's patterns do not know \p{L}.
+    function isWord(c: string): bool { const at = c.charCodeAt(0); return /[0-9]/.test(c) || c.toLowerCase() !== c.toUpperCase() || at >= 0x590 && at < 0xd800 && !(at >= 0x2000 && at < 0x3040) }
     function inkOn(c: color): color { return ColorUtils.contrastRatio(root.rawGround, c) >= ColorUtils.contrastRatio(root.rawInk, c) ? root.rawGround : root.rawInk }
     readonly property color inkOnAccent: root.inkOn(root.accent)
 

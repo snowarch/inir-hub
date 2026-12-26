@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import qs.services
 import qs.modules.common
+import qs.modules.common.functions
 import qs.modules.ansi.style
 import qs.modules.ansi.state
 import qs.modules.ansi.modules
@@ -20,6 +21,7 @@ FocusScope {
     property bool zoomed: false
     property bool choosing: false
     property bool naming: false
+    property bool adding: false     // choosing what a new page starts as
     readonly property var here: root.place.leaves[root.at] ?? root.place.leaves[0] ?? null
     signal finished()
 
@@ -35,7 +37,7 @@ FocusScope {
         return list
     }
 
-    onOpenChanged: if (root.open) { root.editing = AnsiState.arranging; AnsiState.arranging = false; root.zoomed = false; root.choosing = false; root.naming = false; root.take() }
+    onOpenChanged: if (root.open) { root.editing = AnsiState.arranging; AnsiState.arranging = false; root.zoomed = false; root.choosing = false; root.naming = false; root.adding = false; root.take() }
     Component.onCompleted: { root.at = 0; root.take() }
     function take(): void { keys.forceActiveFocus() }
     function paneAt(i: int): var { return panes.itemAt(i)?.host ?? null }
@@ -65,6 +67,12 @@ FocusScope {
         AnsiState.writeTree(Layouts.remove(AnsiState.tree, root.here.path))
         root.at = Math.max(0, root.at - 1)
     }
+    function dress(key: string, names: var): void {
+        const now = names.indexOf(root.here?.[key] ?? "")
+        AnsiState.writeTree(Layouts.dress(AnsiState.tree, root.here.path, key, names[(now + 1) % names.length]))
+    }
+    function recolour(): void { root.dress("tone", ["", "red", "green", "yellow", "blue", "magenta", "cyan", "ink"]) }
+    function reline(): void { root.dress("frame", [""].concat(Tui.frames)) }
     function turn(by: int): void { root.at = 0; root.zoomed = false; AnsiState.setPage(AnsiState.page + by) }
 
     function pressed(event: var): bool {
@@ -100,7 +108,9 @@ FocusScope {
             case "-": case "s": root.split("v"); return true
             case "x": root.shut(); return true
             case "m": root.choosing = true; return true
-            case "n": root.at = 0; AnsiState.addPage("", "clock"); root.choosing = true; return true
+            case "c": root.recolour(); return true
+            case "b": root.reline(); return true
+            case "n": root.adding = true; return true
             case "r": root.naming = true; name.text = AnsiState.pages[AnsiState.page].name; name.take(); return true
             case "d": root.at = 0; AnsiState.removePage(AnsiState.page); return true
             case "[": root.turn(-1); return true
@@ -135,7 +145,8 @@ FocusScope {
             TReveal {
                 id: slot
                 required property int index
-                readonly property var leaf: root.place.leaves[slot.index] ?? ({ x: 0, y: 0, w: 4, h: 3, module: "", path: [] })
+                readonly property var leaf: root.place.leaves[slot.index] ?? ({ x: 0, y: 0, w: 4, h: 3, module: "", tone: "", frame: "", path: [] })
+                readonly property color own: slot.leaf.tone ? Tui.accentOf(slot.leaf.tone, Tui.wearing) : Tui.accent
                 readonly property bool here: root.at === slot.index
                 readonly property bool full: root.zoomed && slot.here
                 readonly property alias host: host
@@ -154,6 +165,9 @@ FocusScope {
                     width: parent.width
                     height: parent.height
                     ground: true
+                    kind: slot.leaf.frame || Tui.frame
+                    tone: slot.here ? slot.own : slot.leaf.tone ? ColorUtils.mix(slot.own, Tui.bg, 0.55) : Tui.line
+                    titleTone: slot.here || slot.leaf.tone ? slot.own : Tui.soft
                     module: root.choosing && slot.here && picker.hovered.length > 0 ? picker.hovered : slot.leaf.module
                     live: root.open && (!root.zoomed || slot.here)
                     focused: slot.here
@@ -206,6 +220,8 @@ FocusScope {
                             TButton { focusable: false; hot: tools.brief ? "" : "m"; plain: tools.brief; label: tools.brief ? "m" : Translation.tr("Module"); name: Translation.tr("Change the module"); onClicked: root.choosing = true }
                             TButton { focusable: false; plain: true; raw: true; label: "|"; name: Translation.tr("Split side by side"); onClicked: root.split("h") }
                             TButton { focusable: false; plain: true; raw: true; label: "-"; name: Translation.tr("Split one over the other"); onClicked: root.split("v") }
+                            TButton { focusable: false; plain: true; raw: true; label: "c"; name: Translation.tr("Colour"); onClicked: root.recolour() }
+                            TButton { focusable: false; plain: true; raw: true; label: "b"; name: Translation.tr("Frame"); onClicked: root.reline() }
                             TButton { focusable: false; plain: true; raw: true; label: "x"; danger: true; enabled: root.place.leaves.length > 1; name: Translation.tr("Close the pane"); onClicked: root.shut() }
                         }
                     }
@@ -262,6 +278,11 @@ FocusScope {
         readonly property alias region: foot.region
         MouseArea { anchors.fill: parent }
         Rectangle { anchors.fill: parent; color: Tui.ground }
+        WheelHandler {
+            property real travel: 0
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            onWheel: event => { travel += event.angleDelta.y; if (Math.abs(travel) < 120) return; root.turn(travel < 0 ? 1 : -1); travel = 0 }
+        }
         Row {
             visible: !root.naming
             Repeater {
@@ -276,7 +297,7 @@ FocusScope {
                     onClicked: { root.at = 0; AnsiState.setPage(index) }
                 }
             }
-            TButton { visible: root.editing; plain: true; raw: true; focusable: false; label: "+"; name: Translation.tr("New page"); onClicked: { root.at = 0; AnsiState.addPage("", "clock"); root.choosing = true } }
+            TButton { visible: root.editing; plain: true; raw: true; focusable: false; label: "+"; name: Translation.tr("New page"); onClicked: root.adding = true }
         }
         TField {
             id: name
@@ -319,6 +340,18 @@ FocusScope {
             onHoveredChanged: picker.hovered = hovered
             onPicked: module => { AnsiState.writeTree(Layouts.setModule(AnsiState.tree, root.here.path, module)); root.choosing = false }
             onFinished: root.choosing = false
+        }
+    }
+    Loader {
+        active: root.adding
+        z: 6
+        onActiveChanged: if (!active) root.take()
+        x: Tui.snapW((root.width - width) / 2)
+        y: Tui.snapH(Math.max(0, (root.rows * Tui.ch - height) / 2))
+        width: Tui.cw * (Math.max(1, Math.min(4, Math.floor((root.cols - 2) / 24))) * 24 + 2)
+        sourceComponent: PagePicker {
+            onPicked: page => { root.at = 0; AnsiState.addPage(page); root.adding = false }
+            onFinished: root.adding = false
         }
     }
     QtObject { id: picker; property string hovered: "" }

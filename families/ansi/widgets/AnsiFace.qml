@@ -16,11 +16,14 @@ Item {
     required property var widget
     // The module it shows, or "" for a face that draws itself.
     property string module: ""
+    // Any other module put in its place by hand.
+    readonly property string other: String(root.pick("ansi.module", ""))
+    readonly property string shows: ModuleList.has(root.other) ? root.other : root.module
     property string title: ""
     property string status: ""
     property bool raw: false
     property int padX: 1
-    default property alias content: frame.content
+    default property alias content: drawn.data
 
     readonly property string size: root.widget.sizeClass
     readonly property bool small: root.size === "small"
@@ -57,7 +60,7 @@ Item {
         ModuleHost {
             id: frame
             anchors.fill: parent
-            module: root.module
+            module: root.shows
             widget: root.widget
             live: root.moving
             desk: true
@@ -67,16 +70,18 @@ Item {
             groundColor: Tui.deskGround
             focused: root.widget.stackDropHint
             raw: root.raw
-            title: !root.framed ? "" : root.module.length > 0 ? frame.named : root.title
-            status: !root.framed ? "" : root.module.length > 0 ? frame.said : root.status
+            title: !root.framed ? "" : root.shows.length > 0 ? frame.named : root.title
+            status: !root.framed ? "" : root.shows.length > 0 ? frame.said : root.status
+            // What a face draws by itself.
+            Item { id: drawn; anchors.fill: parent; visible: root.shows.length === 0 }
         }
         THand {
-            visible: root.framed && root.module.length > 0 && !GlobalStates.widgetEditMode && !GlobalStates.screenLocked
+            visible: root.framed && root.shows.length > 0 && !GlobalStates.widgetEditMode && !GlobalStates.screenLocked
             width: parent.width
             height: Tui.ch
             Accessible.role: Accessible.Button
             Accessible.name: frame.title
-            onClicked: AnsiState.show("pane", root.module, root.widget.outputName, root.mapToItem(null, root.width / 2, 0).x, AnsiState.edge)
+            onClicked: AnsiState.show("pane", root.shows, root.widget.outputName, root.mapToItem(null, root.width / 2, 0).x, AnsiState.edge)
         }
         Loader {
             anchors.fill: parent

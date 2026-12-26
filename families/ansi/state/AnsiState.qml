@@ -103,8 +103,12 @@ Singleton {
         if (!tree) return
         root.writePages(root.pages.map((page, i) => i === root.page ? { name: page.name, root: tree } : page))
     }
-    function addPage(name: string, module: string): void {
-        const pages = root.pages.concat([{ name: name.length > 0 ? name : String(root.pages.length + 1), root: { module: module.length > 0 ? module : "clock" } }])
+    // A page as one of the templates, under a name nothing else has.
+    readonly property var templates: Layouts.templates
+    function addPage(from: var): void {
+        const taken = name => root.pages.some(page => page.name === name)
+        const name = from.name === "blank" || taken(from.name) ? String(root.pages.length + 1) : from.name
+        const pages = root.pages.concat([{ name: name, root: from.root }])
         Config.setNestedValues({ "ansi.board.pages": pages, "ansi.board.page": pages.length - 1 })
     }
     function removePage(at: int): void {

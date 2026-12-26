@@ -26,7 +26,7 @@ FocusScope {
     // Drawings and long lists of marks take the rows under the name.
     readonly property bool under: root.drawn || (root.several && root.markCols > root.controlW / Tui.cw)
     // Names of fonts, themes and places keep their case; the shell's own words follow the chosen one.
-    readonly property bool named: root.row.raw === true || Boolean(root.row.source ?? root.row.widgetSpec?.choicesFrom)
+    readonly property bool named: root.row.raw === true || Boolean(root.row.source ?? root.row.widgetSpec?.choicesFrom) && root.row.widgetSpec?.choicesFrom !== "ansiModules"
     readonly property int markCols: option.choices.reduce((sum, pick) => sum + pick.label.length + 6, 0)
     readonly property bool wide: option.choices.reduce((sum, pick) => sum + pick.label.length + 2, 0) * Tui.cw > root.controlW || option.choices.length > 6
     implicitHeight: Math.max(Math.ceil(name.height / Tui.ch) * Tui.ch, root.under ? 0 : control.height) + (root.under ? control.height + (root.drawn ? Tui.ch : 0) : 0)

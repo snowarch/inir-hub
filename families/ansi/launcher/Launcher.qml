@@ -11,6 +11,7 @@ import qs.modules.common.models
 import qs.modules.ansi.style
 import qs.modules.ansi.state
 import qs.modules.ansi.modules
+import qs.modules.ansi.settings
 
 // The command line: type and what matches is listed, with the one under the cursor told beside it. The shell's prefixes
 // work as everywhere (> apps, = sums, $ commands, ? web, : emoji, ; clipboard, / actions).
@@ -47,10 +48,13 @@ FocusScope {
         const query = LauncherSearch.settledQuery
         if (query.length === 0) return []
         const low = query.toLowerCase()
-        const plain = /^[\p{L}\p{N}]/u.test(query)
+        const plain = Tui.isWord(query.charAt(0))
         const windows = !plain ? [] : root.windows.filter(win => (String(win.title) + " " + AppSearch.appName(win.app_id ?? "")).toLowerCase().includes(low)).slice(0, 4).map(win => root.windowRow(win))
         const panes = !plain || low.length < 2 ? [] : ModuleList.all.filter(item => item.id.includes(low) || ModuleList.title(item.id).toLowerCase().includes(low)).slice(0, 3)
             .map(item => ({ kind: "pane", name: ModuleList.title(item.id), type: Translation.tr("Pane"), module: item.id, execute: () => AnsiState.open(item.id) }))
+        const looks = !plain || low.length < 2 ? [] : AnsiState.presets.map(item => ({ kind: "look", name: Translation.tr(item.label), id: item.id, type: Translation.tr("Look"), comment: Translation.tr(item.note), values: AnsiState.presetValues(item.id), execute: () => AnsiState.wearPreset(item.id) }))
+            .concat(AnsiState.saved.map(item => ({ kind: "look", name: String(item.name ?? ""), id: "", type: Translation.tr("Look"), values: Object.assign(AnsiState.presetValues("box"), item.values ?? {}), execute: () => AnsiState.wearSaved(item) })))
+            .filter(item => (item.name + " " + item.id + " " + item.type).toLowerCase().includes(low)).slice(0, low === Translation.tr("Look").toLowerCase() ? 20 : 3)
         const rest = LauncherSearch.results.map(result => ({
             kind: result.iconType === LauncherSearchResult.IconType.System ? "app" : result.iconType === LauncherSearchResult.IconType.Text ? "emoji" : result.type === Translation.tr("Math") ? "math" : result.type === Translation.tr("Command") ? "sh" : result.type === Translation.tr("Web") ? "web" : "do",
             id: result.id ?? "", name: String(result.name ?? ""), type: result.iconType === LauncherSearchResult.IconType.System ? result.genericName ?? "" : result.type ?? "",
@@ -58,7 +62,7 @@ FocusScope {
             entry: result.iconType === LauncherSearchResult.IconType.System ? AppSearch.lookupDesktopEntry(result.id ?? "") : null
         }))
         const best = rest.length > 0 && rest[0].kind === "app" && rest[0].name.toLowerCase().startsWith(low) ? 1 : rest.length > 0 && rest[0].kind === "math" ? 1 : 0
-        return rest.slice(0, best).concat(windows, panes, rest.slice(best)).slice(0, 80)
+        return rest.slice(0, best).concat(windows, panes, looks, rest.slice(best)).slice(0, 80)
     }
     readonly property var rows: root.words.length === 0 ? root.home : root.found
     readonly property var here: root.rows[list.currentIndex] ?? null
@@ -177,7 +181,7 @@ FocusScope {
                         x: Tui.cw * 2
                         visible: row.entry !== null && row.entry.kind !== "app" && row.entry.kind !== "window"
                         elide: Text.ElideNone
-                        say: ({ emoji: row.entry?.icon ?? "", math: "=", pane: "#", sh: "$", web: "?", "do": "/" })[row.entry?.kind ?? ""] ?? ""
+                        say: ({ emoji: row.entry?.icon ?? "", math: "=", pane: "#", look: "%", sh: "$", web: "?", "do": "/" })[row.entry?.kind ?? ""] ?? ""
                         color: Tui.accent
                         font.bold: true
                     }
@@ -227,8 +231,14 @@ FocusScope {
                     text: root.here?.icon ?? ""
                     font.pixelSize: preview.artRows * Tui.ch * 0.75
                 }
+                Loader {
+                    active: preview.kind === "look"
+                    width: parent.width
+                    height: Math.min(9, reveal.rows - 3) * Tui.ch
+                    sourceComponent: Poster { enabled: false; name: root.here?.name ?? ""; values: root.here?.values ?? ({}) }
+                }
                 Column {
-                    y: preview.iconic || preview.kind === "emoji" || preview.kind === "math" ? (preview.artRows + 1) * Tui.ch : 0
+                    y: preview.kind === "look" ? Math.min(10, reveal.rows - 2) * Tui.ch : preview.iconic || preview.kind === "emoji" || preview.kind === "math" ? (preview.artRows + 1) * Tui.ch : 0
                     width: parent.width
                     TText { width: parent.width; horizontalAlignment: Text.AlignHCenter; say: root.here?.name ?? ""; font.bold: true; wrapMode: Text.Wrap; maximumLineCount: preview.iconic ? 1 : 6 }
                     TText { width: parent.width; horizontalAlignment: Text.AlignHCenter; visible: say.length > 0; say: root.here?.comment || root.here?.type || ""; color: Tui.soft; wrapMode: Text.Wrap; maximumLineCount: 2 }
