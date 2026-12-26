@@ -19,6 +19,11 @@ Canvas {
         return Math.max(1, Math.min(Math.floor(width / Math.max(1, root.dots * Tui.cw)), Math.floor(height / (Math.round(Tui.ch / 2) * 5))))
     }
 
+    // Here and not a closure per letter in onPaint: Qt 6.12.0 could crash making its scope.
+    function lit(glyph: var, x: int, y: int): bool {
+        return y >= 0 && y < 5 && x >= 0 && x < glyph[0].length && glyph[y][x] === "#"
+    }
+
     width: Math.max(1, root.dots * root.unitW)
     height: root.unitH * 5
     readonly property var watched: [root.text, root.tone, root.kind, root.unitW, root.unitH]
@@ -37,10 +42,9 @@ Canvas {
         ctx.fillStyle = root.tone
         ctx.strokeStyle = root.tone
         for (const glyph of root.glyphs) {
-            const on = (x, y) => y >= 0 && y < 5 && x >= 0 && x < glyph[0].length && glyph[y][x] === "#"
             for (let y = 0; y < 5; y++) {
                 for (let x = 0; x < glyph[0].length; x++) {
-                    if (!on(x, y)) continue
+                    if (!root.lit(glyph, x, y)) continue
                     const px = (left + x) * w
                     const py = y * h
                     if (root.kind === "dots") {
@@ -50,21 +54,21 @@ Canvas {
                         ctx.fill()
                     } else if (root.kind === "outline") {
                         const t = Math.max(1, Math.round(w / 7))
-                        if (!on(x, y - 1)) ctx.fillRect(px, py, w, t)
-                        if (!on(x, y + 1)) ctx.fillRect(px, py + h - t, w, t)
-                        if (!on(x - 1, y)) ctx.fillRect(px, py, t, h)
-                        if (!on(x + 1, y)) ctx.fillRect(px + w - t, py, t, h)
-                        if (on(x - 1, y) && on(x, y - 1) && !on(x - 1, y - 1)) ctx.fillRect(px, py, t, t)
-                        if (on(x + 1, y) && on(x, y - 1) && !on(x + 1, y - 1)) ctx.fillRect(px + w - t, py, t, t)
-                        if (on(x - 1, y) && on(x, y + 1) && !on(x - 1, y + 1)) ctx.fillRect(px, py + h - t, t, t)
-                        if (on(x + 1, y) && on(x, y + 1) && !on(x + 1, y + 1)) ctx.fillRect(px + w - t, py + h - t, t, t)
+                        if (!root.lit(glyph, x, y - 1)) ctx.fillRect(px, py, w, t)
+                        if (!root.lit(glyph, x, y + 1)) ctx.fillRect(px, py + h - t, w, t)
+                        if (!root.lit(glyph, x - 1, y)) ctx.fillRect(px, py, t, h)
+                        if (!root.lit(glyph, x + 1, y)) ctx.fillRect(px + w - t, py, t, h)
+                        if (root.lit(glyph, x - 1, y) && root.lit(glyph, x, y - 1) && !root.lit(glyph, x - 1, y - 1)) ctx.fillRect(px, py, t, t)
+                        if (root.lit(glyph, x + 1, y) && root.lit(glyph, x, y - 1) && !root.lit(glyph, x + 1, y - 1)) ctx.fillRect(px + w - t, py, t, t)
+                        if (root.lit(glyph, x - 1, y) && root.lit(glyph, x, y + 1) && !root.lit(glyph, x - 1, y + 1)) ctx.fillRect(px, py + h - t, t, t)
+                        if (root.lit(glyph, x + 1, y) && root.lit(glyph, x, y + 1) && !root.lit(glyph, x + 1, y + 1)) ctx.fillRect(px + w - t, py + h - t, t, t)
                     } else if (root.kind === "thin") {
                         const t = Math.max(2, Math.round(w / 4))
                         const cx = px + Math.round((w - t) / 2)
                         const cy = py + Math.round((h - t) / 2)
                         ctx.fillRect(cx, cy, t, t)
-                        if (on(x + 1, y)) ctx.fillRect(cx, cy, w, t)
-                        if (on(x, y + 1)) ctx.fillRect(cx, cy, t, h)
+                        if (root.lit(glyph, x + 1, y)) ctx.fillRect(cx, cy, w, t)
+                        if (root.lit(glyph, x, y + 1)) ctx.fillRect(cx, cy, t, h)
                     } else if (root.kind === "shade") {
                         // Lit from above: solid rows, then thinner and thinner dots.
                         const step = Math.max(2, Math.round(w / 4))
