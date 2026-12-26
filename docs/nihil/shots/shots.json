@@ -19,9 +19,9 @@
    }
   ],
   "made": {
-   "base": "ce9d69fea",
-   "nihil": "d6fbaaad"
+   "base": "878aa737c",
+   "nihil": "950c3fe6"
   },
-  "spec": "{\"alt\": \"NiHiL's bar and dashboard\", \"choose\": {\"label\": \"Page\", \"options\": [{\"after\": [[\"ipc\", \"nihil\", \"close\"], [\"ipc\", \"notifications\", \"clearAll\"]], \"key\": \"today\", \"label\": \"Today\", \"steps\": [[\"ipc\", \"notifications\", \"test\"], [\"wait\", 1500], [\"ipc\", \"nihil\", \"toggle\", \"today\"], [\"wait\", 1500]], \"wallpaper\": \"wallhaven-k8r7o6.png\"}, {\"after\": [[\"ipc\", \"nihil\", \"close\"]], \"key\": \"media\", \"label\": \"Media\", \"steps\": [[\"ipc\", \"nihil\", \"toggle\", \"media\"], [\"wait\", 1500]], \"wallpaper\": \"wallhaven-vp2g55.png\"}]}, \"family\": \"nihil\"}"
+  "spec": "{\"alt\": \"NiHiL's bar and dashboard\", \"choose\": {\"label\": \"Page\", \"options\": [{\"after\": [[\"ipc\", \"nihil\", \"close\"], [\"ipc\", \"notifications\", \"clearAll\"]], \"key\": \"today\", \"label\": \"Today\", \"steps\": [[\"run\", \"notify-send\", \"-a\", \"Calendar\", \"Design review in 15 minutes\", \"Room 2, with Aiko and Ren\"], [\"run\", \"notify-send\", \"-a\", \"Firefox\", \"-i\", \"firefox\", \"Download complete\", \"tokyo-night-walls.zip, 48 MB\"], [\"run\", \"notify-send\", \"-a\", \"Telegram\", \"Aiko\", \"The train leaves at 9, see you there\"], [\"wait\", 2500], [\"ipc\", \"nihil\", \"toggle\", \"today\"], [\"wait\", 1500]], \"wallpaper\": \"wallhaven-21oqrg.jpg\"}, {\"after\": [[\"ipc\", \"nihil\", \"close\"]], \"key\": \"media\", \"label\": \"Media\", \"steps\": [[\"ipc\", \"nihil\", \"toggle\", \"media\"], [\"wait\", 1500]], \"wallpaper\": \"wallhaven-gw2r2e.jpg\"}]}, \"config\": {\"background.widgets.clock.enable\": false}, \"family\": \"nihil\"}"
  }
 }
