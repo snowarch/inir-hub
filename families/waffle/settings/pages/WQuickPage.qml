@@ -249,6 +249,9 @@ WSettingsPage {
         }
     }
 
+    WSettingsSection { title: Translation.tr("Families") }
+    WFamilyRow {}
+
     WSettingsSection { title: Translation.tr("Recommended settings") }
     WSettingsCard {
         WSettingsRow {

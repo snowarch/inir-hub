@@ -308,6 +308,21 @@ ColumnLayout {
         }
     }
 
+    // ── Families ── the whole shell another way, and the round the switch shortcut makes
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 8
+
+        StyledText {
+            Layout.leftMargin: SettingsMaterialPreset.tilePaddingX
+            text: Translation.tr("Families")
+            font.pixelSize: SettingsMaterialPreset.subheaderSize
+            font.weight: Font.Medium
+            color: SettingsMaterialPreset.subheaderColor
+        }
+        FamilyPicker {}
+    }
+
     // ── Style ── the looks themselves: "Regalia" or "ZZZ" in a list of names said nothing
     ColumnLayout {
         Layout.fillWidth: true

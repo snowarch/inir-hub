@@ -728,13 +728,9 @@ QtObject {
     }
     // The state of what this row depends on, said where the person is looking, so a row never reads as broken.
     // A Design with its own palette offers its colour first (AIRISU's vermilion seal, its kerria amber).
-    // The three built-in families first, then every other installed family by its manifest name (a
-    // person's own), so a family added from the Hub can be picked here without editing this list.
+    // Every installed family by its own name and screenshot, one added from the Hub included.
     function familyChoices(): var {
-        const known = [{label:"iRiS",value:"iris",glyph:"visibility"},{label:"Material",value:"ii",glyph:"dashboard"},{label:"Windows 11",value:"waffle",glyph:"window"}]
-        const extra = Plugins.families.filter(id => !known.some(family => family.value === id))
-            .map(id => ({ label: String(Plugins.manifests[id]?.name ?? id), value: id, glyph: String(Plugins.manifests[id]?.icon ?? "deployed_code") }))
-        return known.concat(extra)
+        return Plugins.families.map(id => ({ label: Plugins.nameOf(id), value: id, picture: Plugins.picture(id), glyph: String(Plugins.manifests[id].icon ?? "deployed_code") }))
     }
     function designChoice(table: string): var {
         return IrisDesign.palette.length > 0 ? [{ label: IrisDesign.name, value: "design", get swatch() { return IrisStyle[table].design } }] : []
@@ -1885,10 +1881,10 @@ QtObject {
         { section: "general", group: "Settings window", label: "Player", description: "The cover large, or one line with its keys.", path: "iris.appearance.settingsPlayer", kind: "choice", tune: true, fallback: "cover", showIf: () => String(Config.options?.iris?.appearance?.settingsPanel ?? "prism") === "prism" && Array.from(Config.options?.iris?.appearance?.settingsAside ?? ["player"]).includes("player"), choices: [{ label: "Cover", value: "cover", glyph: "album" }, { label: "Bar", value: "bar", glyph: "view_agenda" }], keywords: ["player", "music", "media", "now playing", "cover", "compact", "bar", "reproductor"] },
         { section: "general", group: "Settings window", label: "Layout", description: "How Settings lays out its areas.", path: "iris.appearance.settingsLayout", kind: "choice", tune: true, fallback: "classic", showIf: () => IrisDesign.skin("settingsPage").length === 0, choices: [{ label: "Classic", value: "classic", glyph: "view_sidebar", detail: "A sidebar of areas beside the page." }, { label: "Folio", value: "folio", glyph: "article", detail: "Reads like a page." }], keywords: ["settings", "layout", "classic", "sidebar", "folio", "deck", "console", "pliego", "baraja", "consola", "cards", "tiles"] },
         { section: "general", group: "Settings window", label: "Original design", description: "The Settings of v2.33 with today's options.", path: "iris.appearance.settingsOriginal", kind: "switch", tune: true, fallback: false, showIf: () => IrisDesign.skin("settingsPage").length === 0, keywords: ["settings", "design", "original", "old", "classic", "v2.33", "list", "tiles", "plates", "viejo", "anterior", "clásico", "lista", "diseño"] },
-        { section: "general", group: "Shell", label: "Family", description: "The whole shell's look.", path: "panelFamily", kind: "choice", fallback: "ii", get choices() { return root.familyChoices() }, keywords: ["family", "material", "waffle", "windows", "ii", "switch", "familia"] },
+        { section: "general", group: "Families", label: "Family", description: "The whole shell's look.", path: "panelFamily", kind: "choice", tiles: true, fallback: "ii", get choices() { return root.familyChoices() }, keywords: ["family", "material", "waffle", "windows", "ii", "nihil", "ansi", "terminal", "switch", "familia"] },
         { section: "general", group: "Shell", label: "Low power", description: "Turns glass, blur and heavy effects off.", path: "performance.lowPower", kind: "switch", fallback: false, keywords: ["performance", "battery", "effects", "glass", "blur", "rendimiento"] },
-        { section: "general", group: "Shell", label: "Switch shortcut goes through", description: "The families the switch shortcut steps through.", path: "familyCycle", kind: "pieces", tune: true, fallback: ["ii", "waffle", "iris"], get choices() { return root.familyChoices().map(family => ({ label: family.label, value: family.value })) }, keywords: ["family", "cycle", "shortcut", "keybind", "switch"] },
-        { section: "general", group: "Shell", label: "Animated switch", description: "A short transition instead of a cut.", path: "familyTransitionAnimation", kind: "switch", tune: true, fallback: true, keywords: ["family", "transition", "animation"] },
+        { section: "general", group: "Families", label: "Switch shortcut goes through", description: "The families the switch shortcut steps through.", path: "familyCycle", kind: "pieces", fallback: ["ii", "waffle", "iris", "nihil", "ansi"], get choices() { return root.familyChoices().map(family => ({ label: family.label, value: family.value })) }, keywords: ["family", "cycle", "shortcut", "keybind", "switch", "order", "orden", "atajo"] },
+        { section: "general", group: "Families", label: "Animated switch", description: "A short transition instead of a cut.", path: "familyTransitionAnimation", kind: "switch", tune: true, fallback: true, keywords: ["family", "transition", "animation"] },
 
         { section: "spotlight", group: "Web search", label: "Search the web with", description: "What ? and Search the web use in Spotlight.", path: "search.engineBaseUrl", kind: "choice", fallback: "https://www.google.com/search?q=",
             choices: [{label:"Google",value:"https://www.google.com/search?q="},{label:"DuckDuckGo",value:"https://duckduckgo.com/?q="},{label:"Brave",value:"https://search.brave.com/search?q="},{label:"Bing",value:"https://www.bing.com/search?q="},{label:"Startpage",value:"https://www.startpage.com/do/search?q="}],
@@ -2366,7 +2362,7 @@ QtObject {
     // Groups that are a set of kinds: folded, they say how many are on ("5 of 7"), not the first one's name.
     readonly property var countedGroups: ["Live activities"]
     readonly property var groupGlyphs: ({
-        "Shell family": "swap_horiz", "Shell": "swap_horiz", "Language & time": "language", "Apps & login": "rocket_launch", "Notch": "vertical_align_top",
+        "Families": "swap_horiz", "Shell": "energy_savings_leaf", "Language & time": "language", "Apps & login": "rocket_launch", "Notch": "vertical_align_top",
         "Wallpaper shuffle": "shuffle", "Transition": "transition_fade", "Library": "photo_album",
         "Behind windows": "blur_on", "Japanese lookup": "translate", "Parallax": "3d_rotation", "Scaling": "aspect_ratio", "Recording": "screen_record", "Snip": "screenshot_region",
         "Accent": "palette", "Accents": "palette", "Legibility": "contrast", "Visualizer": "graphic_eq", "Customize": "brush", "Themes": "style", "Presets": "auto_awesome_mosaic", "Settings window": "settings_applications", "Activity": "timer", "Adaptive": "auto_awesome", "App colours": "format_paint", "Airing": "live_tv", "Alert sounds": "music_note",
@@ -2411,7 +2407,7 @@ QtObject {
     // Each group's own hue as v2.33 named it, for Settings' Original design (IrisStyle.settingsOriginal); a group born
     // since takes its band's hue (groupTint).
     readonly property var originalGroupTints: ({
-        get "Shell family"() { return IrisStyle.identity.purple },
+        get "Families"() { return IrisStyle.identity.purple },
         get "Shell"() { return IrisStyle.identity.purple },
         get "Language & time"() { return IrisStyle.identity.teal },
         get "Apps & login"() { return IrisStyle.identity.pink },
@@ -2632,7 +2628,7 @@ QtObject {
     }
     readonly property var groupOrder: ({
         controlCenter: ["Control Center", "Hotspot", "VPN"],
-        general: ["Every day", "Language & time", "Apps & login", "Shell", "Settings window"],
+        general: ["Every day", "Families", "Language & time", "Apps & login", "Shell", "Settings window"],
         appearance: ["Design", "Album", "Surfaces", "Presets", "Scheme", "Accent", "Highlight", "Intensity", "Signal", "Look", "Colour theme", "Day and night", "App colours", "Wallpaper tint",
             "Dark look", "Ink look", "Light look", "Material", "Glass", "Texture", "Light", "Edges", "Shape",
             "Frame", "Text", "Faces", "Icons", "Menus", "Badges", "Glyph effect", "Pointer surfaces", "Customize", "Previews", "Adaptive"],

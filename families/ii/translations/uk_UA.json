@@ -3017,7 +3017,6 @@
   "iRiS is active": "iRiS активний",
   "iRiS is ready": "iRiS готовий",
   "iRiS keeps its monitor contract small: only the bar is selectable. Background remains per-output; transient iRiS surfaces follow focus.": "iRiS тримає правила моніторів компактними: вибирається лише панель. Тло лишається для кожного виходу; тимчасові поверхні iRiS ідуть за фокусом.",
-  "The switch shortcut goes through, in this order:": "Комбінація перемикання проходить у такому порядку:",
   "%1. Local models still work": "%1. Локальні моделі й далі працюють",
   "News loads when you're back online": "Новини завантажаться, коли ви знову будете в мережі",
   "Offline · from %1": "Не в мережі · з %1",

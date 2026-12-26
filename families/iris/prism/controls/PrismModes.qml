@@ -211,6 +211,17 @@ Column {
                             }
                         }
                     }
+                    Loader {
+                        anchors.fill: parent
+                        active: String(card.modelData.picture ?? "").length > 0
+                        sourceComponent: Image {
+                            source: card.modelData.picture
+                            sourceSize.width: PrismTheme.dp(480)
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            mipmap: true
+                        }
+                    }
                     PrismSketch {
                         visible: card.sketched || card.place !== null
                         anchors.fill: parent
@@ -254,7 +265,7 @@ Column {
                     }
                     Loader {
                         anchors.fill: parent
-                        active: sample.status !== Image.Ready && !card.sketched && !card.sheet && card.place === null && card.course.length === 0
+                        active: sample.status !== Image.Ready && !card.modelData.picture && !card.sketched && !card.sheet && card.place === null && card.course.length === 0
                         sourceComponent: PrismLight {
                             night: true
                             glyph: String(card.modelData.glyph ?? "radio_button_unchecked")

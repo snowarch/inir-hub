@@ -201,6 +201,22 @@ NScroller {
         }
     }
 
+    // The shell's families: the one worn, the others one press away, and the round the switch shortcut makes.
+    Column {
+        width: root.innerWidth
+        spacing: NihilStyle.s(10)
+
+        NDisplay {
+            x: NihilStyle.s(4)
+            text: Translation.tr("Families")
+            size: NihilStyle.s(20)
+            font.weight: Font.DemiBold
+        }
+        FamilyTiles {
+            x: NihilStyle.s(4)
+            width: parent.width - NihilStyle.s(8)
+        }
+    }
 
     // The look: scheme, material and blur, as Appearance sets them.
     Column {

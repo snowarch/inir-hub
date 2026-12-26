@@ -3017,7 +3017,6 @@
   "iRiS is active": "iRiS etkin",
   "iRiS is ready": "iRiS hazır",
   "iRiS keeps its monitor contract small: only the bar is selectable. Background remains per-output; transient iRiS surfaces follow focus.": "iRiS monitör kurallarını küçük tutar: yalnızca çubuk seçilebilir. Arka plan çıkış başına kalır; geçici iRiS yüzeyleri odağı izler.",
-  "The switch shortcut goes through, in this order:": "Geçiş kısayolu şu sırayla dolaşır:",
   "%1. Local models still work": "%1. Yerel modeller çalışmaya devam ediyor",
   "News loads when you're back online": "Haberler yeniden çevrimiçi olduğunuzda yüklenir",
   "Offline · from %1": "Çevrimdışı · %1 itibarıyla",

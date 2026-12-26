@@ -3017,7 +3017,6 @@
   "iRiS is active": "iRiS 已启用",
   "iRiS is ready": "iRiS 已就绪",
   "iRiS keeps its monitor contract small: only the bar is selectable. Background remains per-output; transient iRiS surfaces follow focus.": "iRiS 让显示器规则保持精简：只有栏可以选择。背景按输出区分；临时的 iRiS 表面跟随焦点。",
-  "The switch shortcut goes through, in this order:": "切换快捷键按以下顺序经过：",
   "%1. Local models still work": "%1。本地模型仍可使用",
   "News loads when you're back online": "恢复联网后会加载新闻",
   "Offline · from %1": "离线 · 自 %1",

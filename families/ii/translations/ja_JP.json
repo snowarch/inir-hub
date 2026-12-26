@@ -3017,7 +3017,6 @@
   "iRiS is active": "iRiS は有効です",
   "iRiS is ready": "iRiS の準備ができました",
   "iRiS keeps its monitor contract small: only the bar is selectable. Background remains per-output; transient iRiS surfaces follow focus.": "iRiS はモニターの取り決めを小さく保ちます：選べるのはバーだけ。背景は出力ごと、一時的な iRiS の表面はフォーカスに従います。",
-  "The switch shortcut goes through, in this order:": "切り替えショートカットはこの順で巡回します：",
   "%1. Local models still work": "%1。ローカルモデルは引き続き使えます",
   "News loads when you're back online": "オンラインに戻るとニュースを読み込みます",
   "Offline · from %1": "オフライン · %1 の時点",

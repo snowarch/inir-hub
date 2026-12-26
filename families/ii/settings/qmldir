@@ -69,3 +69,4 @@ SettingsHome 1.0 SettingsHome.qml
 BarModuleOrderEditor 1.0 BarModuleOrderEditor.qml
 SidebarHeightPreview 1.0 SidebarHeightPreview.qml
 SidebarLayoutEditor 1.0 SidebarLayoutEditor.qml
+FamilyPicker 1.0 FamilyPicker.qml

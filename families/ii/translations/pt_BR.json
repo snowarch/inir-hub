@@ -3017,7 +3017,6 @@
   "iRiS is active": "O iRiS está ativo",
   "iRiS is ready": "O iRiS está pronto",
   "iRiS keeps its monitor contract small: only the bar is selectable. Background remains per-output; transient iRiS surfaces follow focus.": "O iRiS mantém enxutas as regras de monitores: só a barra pode ser escolhida. O fundo continua por saída; superfícies temporárias do iRiS seguem o foco.",
-  "The switch shortcut goes through, in this order:": "O atalho de troca passa, nesta ordem, por:",
   "%1. Local models still work": "%1. Os modelos locais continuam funcionando",
   "News loads when you're back online": "As notícias carregam quando você voltar a ficar online",
   "Offline · from %1": "Offline · de %1",
