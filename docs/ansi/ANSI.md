@@ -12,20 +12,30 @@ colours your terminal takes from the wallpaper. Everything here is set in **ANSi
   the other button its menu, and the wheel changes what has a level. They can hide until the pointer reaches the edge, and
   their parts can stand in segments that point the way.
 - **Command line**: **Super** opens it. Write to find apps, windows, modules, looks, settings and actions; the preview beside the
-  list shows what is marked.
+  list shows what is marked. It takes orders too: `timer 10m`, `todo buy milk`, `volume 40`, `brightness 60` or
+  `ask` and a question for the assistant.
 - **Board**: tiled panes over the desktop, on pages of your own. It opens from the start of the status line or with
   `inir ansi toggle board`.
+- **Leader keys**: `inir ansi toggle leader` writes every module, action and look along the foot of the screen with a
+  letter each. Press the letter. **Tab** goes from one set to the next.
 - **Desktop**: every widget is drawn as a pane. Right click › **Arrange the desktop** places widgets, both lines,
   notifications and levels by hand, with undo and cancel.
 - **Dock**: the apps you keep and the ones that are open, on the foot or a side of the screen: icons drawn in cells that
   clear under the pointer, the icons themselves, two letters or names, with or without a frame. Drag a kept app to move
   it. It shows on an empty workspace, always, or when the pointer reaches the edge.
 - **Wallpaper**: your picture, GIF or video written the way the look writes its pictures, behind the overview too. Its
-  cells can be finer or coarser, or it can stay as it is. Rain, a swell, stars or the music can move in it, and the
-  pointer clears the picture around it. It rests under windows, on battery and in game mode.
+  cells can be finer or coarser, or it can stay as it is. Rain, a swell, stars or the music can move in it, and with
+  **The pointer clears the wallpaper** the real picture shows around the pointer. Both start off. The motion rests under
+  windows, on battery and in game mode.
+- **Alt+Tab**: panes with the windows inside, a list, a stack or a line in place of the status line. It can also draw
+  nothing and step from window to window, or be Niri's own on Niri. **Settings › Launcher and alerts › Window switcher**.
+- **While you record the screen**: a strip with the time, the way to stop and what is heard. Drag it by its title, fold
+  it to one word, or let it hide until the pointer comes. **Settings › Captures** has its quality, sound and folder.
+- **What you connect**: headphones, a drive or a network say their name for a moment where the volume shows.
+- **On-screen keyboard**: `inir osk toggle` opens it, drawn as a table. Drag it by its title to the head or the foot of the screen.
 - **Apps**: terminals, GTK, Qt and the browsers wear the look's palette and accent.
 - **Lock screen**: your wallpaper written in characters, or a scene (rain, fire, stars, a turning globe…), behind a
-  login prompt.
+  login prompt. The login screen before the session can match it: **Settings › Power and lock › Login screen**.
 
 ## The board
 
@@ -36,37 +46,70 @@ closes it. Each pane writes its own keys along its lower line.
 to resize, or add, name and delete pages. **c** gives a pane a colour of its own and **b** another border. A new page starts blank or
 as one of the drawn templates. **Settings › Board** brings back the pages ANSi came with.
 
-The modules are the clock, calendar, agenda, weather, world clocks, media, lyrics, spectrum, sound, controls, network,
-Bluetooth, battery, system, processes, windows, notifications, clipboard, wallpapers, tasks, notes, timer, news, screen
-time, a summary of this computer, the sky (sun and moon), your shortcuts, the system journal, a moving scene and a snake
-to play. The same module opens under its part of the status line, and any desktop widget can show any of them:
+What a pane can hold:
+
+- **Time**: clock, calendar, agenda, the day, the year, world clocks, timer, the sky (sun and moon).
+- **Media**: what plays, lyrics, spectrum, sound.
+- **This computer**: system, processes, disks, packages waiting for an update, the system journal, network, Bluetooth,
+  power, controls, a summary of the machine, screen time, the iNiR version and what the next one brings.
+- **Work**: windows, notifications, clipboard, tasks, notes, news, calculator, characters to copy, your shortcuts, the
+  assistant.
+- **And**: weather, wallpapers, the periodic table, a moving scene, and a snake to play.
+
+The same module opens under its part of the status line, and any desktop widget can show any of them:
 **Shows**, in the widget's options.
 
 **Settings › Board › Your commands** turns any command into a module: a name, the command and how often it runs. Its
 output keeps its colours.
 
+## Wallpapers
+
+**Ctrl+Alt+T** opens the picker. **Ctrl+S** goes from one style to the next, and **Settings › Launcher and alerts ›
+Wallpaper picker** draws all four.
+
+<!-- preview shot=ansi-wallpapers -->
+
+- **Slats**: the pictures stand like the slats of a blind and the marked one opens. The whole screen shows it as your
+  desktop would. The arrows, the wheel or a drag move along.
+- **Map**: every picture of the folder at once, sorted by colour. The more you narrow the search, the larger they get.
+  **Ctrl+O** puts them back in the order of the folder.
+- **Tuner**: a television with a channel for each picture. Up and down change channel, a number tunes one, **Space** runs
+  through them all. Left alone, only the picture stays.
+- **List**: the folder beside the picture, in a small pane.
+
+In all of them, writing searches the folder, **Tab** goes to other folders, **Enter** wears the picture, **Shift+Enter** wears it and
+stays, **Ctrl+F** keeps it with a heart, **Ctrl+R** picks one by chance, **Ctrl+D** changes between dark and light, and
+**Ctrl+W** searches the web.
+
 ## Looks
 
-**Settings › Looks** draws ten to start from: Box, System monitor, Commander, Teletype, Tube, Prompt, Bulletin board,
-Rain, Blueprint and Quiet. Write a look's name in the command line to wear it, or from a terminal,
-`inir ansi preset tube` wears one. Keep your own beside them, let chance deal one, or copy yours as a line of text and
-paste someone else's.
+**Settings › Looks** draws fourteen to start from: Box, System monitor, Commander, Teletype, Tube, Prompt, Bulletin
+board, Rain, Blueprint, Quiet, Editor, Newsprint, Darkroom and Arcade. Write a look's name in the command line to wear
+it, or from a terminal, `inir ansi preset tube` wears one. Keep your own beside them, let chance deal one, or copy yours
+as a line of text and paste someone else's.
 
-**Settings › Appearance** changes each part of a look: the palette and accent, the frame and its title, the typeface, its
-size and the letter case, gauges, graphs and figures, how pictures are written, glass, scan lines, the cursor and how
-surfaces open. Pictures show themselves whole while the pointer rests on them.
+**Settings › Appearance** changes each part of a look:
+
+- **Colours**: your terminal's, one ink, the phosphor of an old tube (amber, green or ice), the red light of a darkroom,
+  VGA, CGA, warm paper, or a ground and an ink of your own, with an accent to match.
+- **Lines and letters**: eight frames, five ways to write a title, any typeface of one width on your computer, its size
+  and the letter case.
+- **Drawings**: gauges, graphs, clocks and big figures, and how pictures are written. Pictures show themselves whole
+  while the pointer rests on them.
+- **Glass and motion**: how much shows through, scan lines, the cursor and how surfaces open.
 
 ## Keys
 
-The keys reach everything. In Settings the arrows move and change, **Enter** opens a list, **u** undoes one option,
+The keys reach everything. **Super+/** lists every shortcut of your desktop. In Settings the arrows move and change, **Enter** opens a list, **u** undoes one option,
 **Tab** goes through the pages and **/** searches. In lists **j** and **k** work too, and **/** filters.
 
 ## From a terminal
 
 | Command | Does |
 |---|---|
-| `inir ansi toggle NAME` | Opens or closes `board`, `launcher`, `power` or a module, such as `calendar` |
+| `inir ansi toggle NAME` | Opens or closes `board`, `launcher`, `leader`, `power` or a module, such as `calendar` |
 | `inir ansi page NUMBER` | Opens the board on a page |
 | `inir ansi arrange` | Opens the board ready to arrange |
-| `inir ansi preset NAME` | Wears `box`, `monitor`, `commander`, `teletype`, `tube`, `prompt`, `board`, `rain`, `blueprint` or `quiet` |
+| `inir ansi preset NAME` | Wears a look: `box`, `monitor`, `commander`, `teletype`, `tube`, `prompt`, `board`, `rain`, `blueprint`, `quiet`, `editor`, `print`, `darkroom` or `arcade` |
+| `inir ansi list` | Everything the other commands take, as JSON |
 | `inir ansi close` | Closes what is open |

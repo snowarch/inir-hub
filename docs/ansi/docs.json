@@ -51,6 +51,39 @@
 						]
 					},
 					{
+						"key": "monitor",
+						"label": "System monitor",
+						"steps": [
+							[
+								"ipc",
+								"ansi",
+								"preset",
+								"monitor"
+							],
+							[
+								"wait",
+								800
+							],
+							[
+								"ipc",
+								"ansi",
+								"toggle",
+								"board"
+							],
+							[
+								"wait",
+								2500
+							]
+						],
+						"after": [
+							[
+								"ipc",
+								"ansi",
+								"close"
+							]
+						]
+					},
+					{
 						"key": "commander",
 						"label": "Commander",
 						"steps": [
@@ -125,6 +158,105 @@
 								"ansi",
 								"preset",
 								"tube"
+							],
+							[
+								"wait",
+								800
+							],
+							[
+								"ipc",
+								"ansi",
+								"toggle",
+								"board"
+							],
+							[
+								"wait",
+								2500
+							]
+						],
+						"after": [
+							[
+								"ipc",
+								"ansi",
+								"close"
+							]
+						]
+					},
+					{
+						"key": "prompt",
+						"label": "Prompt",
+						"steps": [
+							[
+								"ipc",
+								"ansi",
+								"preset",
+								"prompt"
+							],
+							[
+								"wait",
+								800
+							],
+							[
+								"ipc",
+								"ansi",
+								"toggle",
+								"board"
+							],
+							[
+								"wait",
+								2500
+							]
+						],
+						"after": [
+							[
+								"ipc",
+								"ansi",
+								"close"
+							]
+						]
+					},
+					{
+						"key": "print",
+						"label": "Newsprint",
+						"steps": [
+							[
+								"ipc",
+								"ansi",
+								"preset",
+								"print"
+							],
+							[
+								"wait",
+								800
+							],
+							[
+								"ipc",
+								"ansi",
+								"toggle",
+								"board"
+							],
+							[
+								"wait",
+								2500
+							]
+						],
+						"after": [
+							[
+								"ipc",
+								"ansi",
+								"close"
+							]
+						]
+					},
+					{
+						"key": "arcade",
+						"label": "Arcade",
+						"steps": [
+							[
+								"ipc",
+								"ansi",
+								"preset",
+								"arcade"
 							],
 							[
 								"wait",
@@ -262,6 +394,174 @@
 					9000
 				]
 			]
+		},
+		"ansi-wallpapers": {
+			"family": "ansi",
+			"alt": "ANSi's wallpaper picker over a folder of pictures",
+			"choose": {
+				"label": "Style",
+				"options": [
+					{
+						"key": "slats",
+						"label": "Slats",
+						"steps": [
+							[
+								"config",
+								"ansi.wallpapers.look",
+								"slats"
+							],
+							[
+								"wait",
+								500
+							],
+							[
+								"ipc",
+								"wallpaperSelector",
+								"browse",
+								"library",
+								"$PACK"
+							],
+							[
+								"wait",
+								20000
+							],
+							[
+								"keys",
+								"right",
+								"right",
+								"right",
+								"right",
+								"right",
+								"right",
+								"right",
+								"right",
+								"right"
+							],
+							[
+								"wait",
+								3000
+							]
+						],
+						"after": [
+							[
+								"ipc",
+								"ansi",
+								"close"
+							]
+						]
+					},
+					{
+						"key": "map",
+						"label": "Map",
+						"steps": [
+							[
+								"config",
+								"ansi.wallpapers.look",
+								"map"
+							],
+							[
+								"wait",
+								500
+							],
+							[
+								"ipc",
+								"wallpaperSelector",
+								"browse",
+								"library",
+								"$PACK"
+							],
+							[
+								"wait",
+								20000
+							]
+						],
+						"after": [
+							[
+								"ipc",
+								"ansi",
+								"close"
+							]
+						]
+					},
+					{
+						"key": "tuner",
+						"label": "Tuner",
+						"steps": [
+							[
+								"config",
+								"ansi.wallpapers.look",
+								"tuner"
+							],
+							[
+								"wait",
+								500
+							],
+							[
+								"ipc",
+								"wallpaperSelector",
+								"browse",
+								"library",
+								"$PACK"
+							],
+							[
+								"wait",
+								9000
+							],
+							[
+								"keys",
+								"up",
+								"up",
+								"up"
+							],
+							[
+								"wait",
+								2200
+							]
+						],
+						"after": [
+							[
+								"ipc",
+								"ansi",
+								"close"
+							]
+						]
+					},
+					{
+						"key": "list",
+						"label": "List",
+						"steps": [
+							[
+								"config",
+								"ansi.wallpapers.look",
+								"list"
+							],
+							[
+								"wait",
+								500
+							],
+							[
+								"ipc",
+								"wallpaperSelector",
+								"browse",
+								"library",
+								"$PACK"
+							],
+							[
+								"wait",
+								5000
+							]
+						],
+						"after": [
+							[
+								"ipc",
+								"ansi",
+								"close"
+							]
+						]
+					}
+				]
+			},
+			"wallpaper": "wallhaven-qdjg57.png"
 		}
 	}
 }

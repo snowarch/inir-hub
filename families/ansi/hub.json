@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "changes": {
     "1.0.0": [
-      "First version: status lines, a tiled board of modules, a command line, ten looks and every desktop widget drawn in characters"
+      "First version: status lines, a tiled board of modules, a command line, fourteen looks and every desktop widget drawn in characters",
+      "Three wallpaper pickers over the whole screen: slats, a map by colour and a tuner",
+      "Four window switchers of its own, a leader key for everything and a login screen to match"
     ]
   },
   "summary": "The desktop as a terminal: status lines and a tiled board on one character grid.",
