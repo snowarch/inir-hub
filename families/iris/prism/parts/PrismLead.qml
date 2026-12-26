@@ -104,7 +104,7 @@ Column {
                     required property var modelData
                     readonly property var retained: ({ value: undefined, says: "" })
                     readonly property var value: {
-                        if (tile.visible || !root.ready) {
+                        if (root && (tile.visible || !root.ready)) {
                             const _ = PrismModel.revision
                             tile.retained.value = tile.modelData.live ? tile.modelData.live.state() : PrismModel.read(tile.modelData.row)
                         }
@@ -120,7 +120,7 @@ Column {
                     glyph: tile.modelData.glyph
                     label: Translation.tr(tile.modelData.label)
                     says: {
-                        if (tile.visible || !root.ready) tile.retained.says = tile.modelData.live ? (tile.value ? Translation.tr("On") : Translation.tr("Off")) : PrismModel.sayNow(tile.modelData.row)
+                        if (root && (tile.visible || !root.ready)) tile.retained.says = tile.modelData.live ? (tile.value ? Translation.tr("On") : Translation.tr("Off")) : PrismModel.sayNow(tile.modelData.row)
                         return tile.retained.says
                     }
                     onClicked: {
