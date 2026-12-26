@@ -3,10 +3,11 @@
   "version": "1.0.5",
   "changes": {
     "1.0.5": [
-      "Any colour of the palette, of each thing written and of each part of the status lines can be yours: pick it, write it or mix it",
-      "Every surface takes a frame, a line, a ground and a thickness of its own, in Settings › Each surface",
-      "Video wallpapers wear the rain, the swell, the stars, the sound and the pointer's lens",
-      "Settings finds options in plain words, Spanish included, and holds every setting the other families have"
+      "Any colour, frame, line and ground can be yours: the palette, each thing written, each surface and each part of the status lines",
+      "Video wallpapers wear the rain, the swell and the lens, and the sound one takes six shapes, six fills, any edge and your colours",
+      "Settings finds options in plain words, Spanish included, and its Home is yours to arrange, with any option pinned by P",
+      "Settings › Shortcuts draws your keyboard, to see, add, change or take out what each key does",
+      "Screens are dragged into place, each app opens the way you say, and Sound holds devices and the volume of each app"
     ],
     "1.0.4": [
       "Tray apps open with a click, from the icon to the edge of the screen, and those with only a menu show it",
