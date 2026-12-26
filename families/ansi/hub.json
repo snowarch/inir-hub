@@ -3,7 +3,8 @@
   "version": "1.0.2",
   "changes": {
     "1.0.2": [
-      "Settings opens with every family on one line, each with its turn on the switch shortcut"
+      "Settings opens with every family on one line, each with its turn on the switch shortcut",
+      "About tips its hat to Evoker Shell, by Imperiumjervi, which drew a desktop in characters first"
     ],
     "1.0.1": [
       "The big clock no longer takes the shell down now and then"

@@ -113,3 +113,9 @@ The keys reach everything. **Super+/** lists every shortcut of your desktop. In 
 | `inir ansi preset NAME` | Wears a look: `box`, `monitor`, `commander`, `teletype`, `tube`, `prompt`, `board`, `rain`, `blueprint`, `quiet`, `editor`, `print`, `darkroom` or `arcade` |
 | `inir ansi list` | Everything the other commands take, as JSON |
 | `inir ansi close` | Closes what is open |
+
+## Who got here first
+
+[Evoker Shell](https://github.com/Imperiumjervi/evoker-shell), by [Imperiumjervi](https://github.com/Imperiumjervi), drew a whole
+Niri desktop in characters before ANSi did, in pure Rust and under 9 MB. ANSi took the hint and got carried away. If you
+want a desktop like this that weighs next to nothing, go there.

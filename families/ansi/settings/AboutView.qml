@@ -40,12 +40,15 @@ FocusScope {
     TText { x: mark.x + mark.width + Tui.cw * 3; y: Tui.ch; say: root.version; color: Tui.soft }
     TText { id: words; x: Tui.cw * 2; y: Tui.ch * 3; width: Math.min(root.width - x - Tui.cw, Tui.cw * 90); wrapMode: Text.Wrap; color: Tui.soft
         say: Translation.tr("The whole desktop on one grid of characters, in the colours of your terminal.") }
+    TText { id: nod; x: words.x; y: words.y + words.height; width: words.width; wrapMode: Text.Wrap; color: Tui.soft
+        text: Translation.tr("A nod to %1: %2 drew a whole desktop in characters first.").arg("Evoker Shell").arg("Imperiumjervi") }
     Row {
         id: deeds
         x: Tui.cw * 2
-        y: words.y + words.height + Tui.ch
+        y: nod.y + nod.height + Tui.ch
         spacing: Tui.cw
         TButton { focus: true; label: Translation.tr("Support iNiR"); onClicked: Qt.openUrlExternally("https://github.com/sponsors/snowarch") }
+        TButton { label: "Evoker Shell"; onClicked: Qt.openUrlExternally("https://github.com/Imperiumjervi/evoker-shell") }
         TButton {
             danger: root.armed
             enabled: root.changed.length > 0

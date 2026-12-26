@@ -2519,7 +2519,6 @@
   "Main accent": "Colore principale",
   "Make Settings yours": "Personalizza le Impostazioni",
   "Manabi 2.7k · Japanese → English · vocabulary + sentences": "Manabi 2.7k · giapponese → inglese · vocabolario + frasi",
-  "Manage": "Gestisci",
   "Manage applications and custom startup commands separately; the guide explains exactly what iNiR writes to niri.": "Gestisci separatamente le applicazioni e i comandi di avvio personalizzati; la guida spiega esattamente cosa scrive iNiR nella configurazione di Niri.",
   "Manage the external ~/.config/cava/config block. Internal iNiR visualizers use the options below whether this switch is on or off.": "Gestisci il blocco esterno ~/.config/cava/config. I visualizzatori interni di iNiR usano le opzioni seguenti indipendentemente da questa impostazione.",
   "Match M3 colors": "Abbina i colori M3",

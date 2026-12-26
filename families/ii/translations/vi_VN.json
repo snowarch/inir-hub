@@ -2519,7 +2519,6 @@
   "Main accent": "Màu nhấn chính",
   "Make Settings yours": "Cá nhân hóa Cài đặt",
   "Manabi 2.7k · Japanese → English · vocabulary + sentences": "Manabi 2.7k · Tiếng Nhật → Tiếng Anh · từ vựng + câu",
-  "Manage": "Quản lý",
   "Manage applications and custom startup commands separately; the guide explains exactly what iNiR writes to niri.": "Quản lý riêng ứng dụng và lệnh khởi động tùy chỉnh; hướng dẫn giải thích chính xác nội dung iNiR ghi vào niri.",
   "Manage the external ~/.config/cava/config block. Internal iNiR visualizers use the options below whether this switch is on or off.": "Quản lý khối ~/.config/cava/config bên ngoài. Các trình trực quan hóa nội bộ của iNiR luôn dùng những tùy chọn bên dưới dù công tắc này bật hay tắt.",
   "Match M3 colors": "Khớp màu M3",

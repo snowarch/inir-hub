@@ -42,6 +42,11 @@ pane, change what it holds, swap two of them, resize, or add a page. The mouse d
 - **Desktop**: right click › Arrange the desktop. Widgets, looks, both lines and the places of notifications and levels,
   moved by hand on the live desktop, with undo and cancel. A widget can show any module.
 
+## Thanks
+
+[Evoker Shell](https://github.com/Imperiumjervi/evoker-shell), by [Imperiumjervi](https://github.com/Imperiumjervi), drew a
+whole Niri desktop in characters first, in pure Rust and 8.7 MB. ANSi took the hint and got carried away.
+
 ## License
 
 GPL-3.0-only.

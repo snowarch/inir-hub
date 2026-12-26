@@ -2519,7 +2519,6 @@
   "Main accent": "Accent pingaarneq",
   "Make Settings yours": "Settings nammineq iluarinngorlugu",
   "Manabi 2.7k · Japanese → English · vocabulary + sentences": "Manabi 2.7k · Japanese → English · oqaatsit + oqaaseqatigiit",
-  "Manage": "Manage-guk",
   "Manage applications and custom startup commands separately; the guide explains exactly what iNiR writes to niri.": "Applications aamma custom startup commands immikkut manage-gikkit; guide-i iNiR niri-mut suna allannerlugu erseqqissumik nassuiarpaa.",
   "Manage the external ~/.config/cava/config block. Internal iNiR visualizers use the options below whether this switch is on or off.": "External ~/.config/cava/config block manage-guk. Internal iNiR visualizer-it switch on/off apeqqutaatinnagu options ataaniittut atorpaat.",
   "Match M3 colors": "M3 colors match-gikkit",

@@ -314,5 +314,6 @@
   "Add a calendar": "Takvim ekle",
   "Copy diagnostics": "Tanılamayı kopyala",
   "On top": "Üstte",
-  "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "Boşluk açar veya kapatır, Enter yeniden adlandırır, Delete kaldırır. Yenisi için iCal bağlantısını yazın."
+  "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "Boşluk açar veya kapatır, Enter yeniden adlandırır, Delete kaldırır. Yenisi için iCal bağlantısını yazın.",
+  "A nod to %1: %2 drew a whole desktop in characters first.": "%1 için bir selam: bütün bir masaüstünü karakterlerle ilk çizen %2 oldu."
 }
