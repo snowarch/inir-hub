@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.SystemTray
 import qs.modules.common
+import qs.services
 import qs.modules.common.pill
 
 /**
@@ -97,7 +98,7 @@ Item {
                             tray.showMenu(slot.modelData, slot);
                         } else if (slot.modelData.onlyMenu) {
                             tray.showMenu(slot.modelData, slot);
-                        } else {
+                        } else if (!TrayService.smartToggle(slot.modelData)) {
                             slot.modelData.activate();
                         }
                     }

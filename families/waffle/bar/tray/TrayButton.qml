@@ -20,7 +20,8 @@ BarButton {
     tipWhen: !root.pointer.drag.active && !menu.open
     onClicked: {
         if (root.dragged) return
-        if (!TrayService.smartToggle(root.item)) root.item?.activate()
+        if (root.item?.onlyMenu && root.item.hasMenu) menu.popupFrom(root)
+        else if (!TrayService.smartToggle(root.item)) root.item?.activate()
     }
     onContextRequested: if (root.item?.hasMenu) menu.popupFrom(root)
 

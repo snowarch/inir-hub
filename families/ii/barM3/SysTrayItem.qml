@@ -28,7 +28,10 @@ MouseArea {
     onPressed: (event) => {
         switch (event.button) {
         case Qt.LeftButton:
-            item.activate();
+            if (item.onlyMenu && item.hasMenu)
+                menu.open();
+            else if (!TrayService.smartToggle(item))
+                item.activate();
             break;
         case Qt.RightButton:
             if (item.hasMenu)

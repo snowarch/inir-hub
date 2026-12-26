@@ -17,6 +17,12 @@ MouseArea {
     signal menuOpened(qsWindow: var)
     signal menuClosed()
 
+    function openMenu(): void {
+        // Close other tray menus first
+        if (trayParent) trayParent.closeAllTrayMenus();
+        menu.open();
+    }
+
     hoverEnabled: true
     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
     implicitWidth: 18
@@ -24,9 +30,9 @@ MouseArea {
     onPressed: (event) => {
         switch (event.button) {
         case Qt.LeftButton: {
-            // Smart toggle: click to show, click again to minimize
-            // Falls back to normal activate() if not handled
-            if (!TrayService.smartToggle(item)) {
+            if (item.onlyMenu && item.hasMenu) {
+                root.openMenu();
+            } else if (!TrayService.smartToggle(item)) {
                 item.activate();
             }
             break;
@@ -36,11 +42,7 @@ MouseArea {
             item.secondaryActivate();
             break;
         case Qt.RightButton:
-            if (item.hasMenu) {
-                // Close other tray menus first
-                if (trayParent) trayParent.closeAllTrayMenus();
-                menu.open();
-            }
+            if (item.hasMenu) root.openMenu();
             break;
         }
         event.accepted = true;
