@@ -3,12 +3,12 @@
   "version": "1.0.5",
   "changes": {
     "1.0.5": [
-      "Any colour, outline and thickness can be yours: everywhere, on one surface or on one part of the status lines",
+      "Any colour, outline, ground and thickness can be yours: the palette, each surface and each part of the status lines",
       "Alt+Tab has seven styles on a page of its own, S changes them while it is open, and the dock shows the windows of an app",
-      "The status line goes round all your players, and the mouse wheel turns sliders and choices in Settings",
-      "Tray menus answer when panes open at once, and tray icons are larger, at the size you say",
-      "Video wallpapers wear rain, swell, stars, sound and the pointer's lens, and the sound takes a shape and colours of its own",
-      "Settings has a Home you arrange and your compositor's options, and finds everything in plain words"
+      "The status line goes round all your players, tray icons are larger and their menus answer, and the wheel turns sliders and choices",
+      "Video wallpapers wear the rain, the swell and the lens, and the sound one takes six shapes, six fills, any edge and your colours",
+      "Settings finds options in plain words, Spanish included, and its Home is yours to arrange, with any option pinned by P",
+      "Settings › Shortcuts draws your keyboard, screens are dragged into place, and each app opens the way you say"
     ],
     "1.0.4": [
       "Tray apps open with a click, from the icon to the edge of the screen, and those with only a menu show it",
