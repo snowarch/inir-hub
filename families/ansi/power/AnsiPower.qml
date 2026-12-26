@@ -28,12 +28,12 @@ Scope {
             blurs: reveal.blurs ? [reveal.region] : []
             onDismissed: GlobalStates.sessionOpen = false
             readonly property var ways: [
-                { key: "l", word: Translation.tr("Lock"), run: () => Session.lock() },
-                { key: "s", word: Translation.tr("Sleep"), run: () => Session.suspend() }
-            ].concat(Session.showHibernateAction ? [{ key: "h", word: Translation.tr("Hibernate"), run: () => Session.hibernate() }] : [], [
-                { key: "o", word: Translation.tr("Sign out"), run: () => Session.logout() },
-                { key: "r", word: Translation.tr("Restart"), run: () => Session.reboot() },
-                { key: "p", word: Translation.tr("Shut down"), danger: true, run: () => Session.poweroff() }
+                { key: "l", drawing: "lock", word: Translation.tr("Lock"), run: () => Session.lock() },
+                { key: "s", drawing: "moon", word: Translation.tr("Sleep"), run: () => Session.suspend() }
+            ].concat(Session.showHibernateAction ? [{ key: "h", drawing: "snowflake", word: Translation.tr("Hibernate"), run: () => Session.hibernate() }] : [], [
+                { key: "o", drawing: "door", word: Translation.tr("Sign out"), run: () => Session.logout() },
+                { key: "r", drawing: "again", word: Translation.tr("Restart"), run: () => Session.reboot() },
+                { key: "p", drawing: "off", word: Translation.tr("Shut down"), danger: true, run: () => Session.poweroff() }
             ])
             readonly property string warning: SessionWarnings.packageManagerRunning ? Translation.tr("Your package manager is running")
                 : SessionWarnings.downloadRunning ? Translation.tr("There might be a download in progress") : ""
@@ -41,7 +41,9 @@ Scope {
             TReveal {
                 id: reveal
                 open: root.open
-                width: Tui.cw * 46
+                // The words, and beside them what the one in hand looks like.
+                readonly property int wordCols: Math.max(12, Math.min(26, window.ways.reduce((most, way) => Math.max(most, way.word.length), 0))) + 8
+                width: Tui.cw * Math.max(reveal.wordCols + 26, frame.title.length + frame.status.length + 11)
                 height: Tui.ch * (window.ways.length * 2 + (window.warning.length > 0 ? 6 : 4))
                 x: Math.round((window.width - width) / 2)
                 y: Math.round((window.height - height) / 2)
@@ -61,6 +63,7 @@ Scope {
                     }
                     MouseArea { anchors.fill: parent }
                     TFrame {
+                        id: frame
                         anchors.fill: parent
                         ground: true
                         focused: true
@@ -69,6 +72,8 @@ Scope {
                         title: SystemInfo.username + "@" + SystemInfo.hostname
                         status: Tui.say(Translation.tr("Up for %1")).arg(DateTime.uptimeDisplay)
                         footerRight: Tui.say("esc " + Translation.tr("Stay"))
+                        pressable: true
+                        onHinted: GlobalStates.sessionOpen = false
                         TList {
                             id: list
                             wraps: true
@@ -88,7 +93,7 @@ Scope {
                                 THand {
                                     id: hand
                                     x: Tui.cw * 3
-                                    width: parent.width - Tui.cw * 6
+                                    width: reveal.wordCols * Tui.cw
                                     height: Tui.ch
                                     y: Math.round(Tui.ch / 2)
                                     onMoved: list.currentIndex = way.index
@@ -100,6 +105,11 @@ Scope {
                                     TText { x: Tui.cw * 6; label: true; say: way.spec.word; font.bold: way.here; color: way.here ? Tui.inkOn(way.spec.danger ? Tui.red : Tui.accent) : Tui.fg }
                                 }
                             }
+                        }
+                        TSprite {
+                            x: (reveal.wordCols + 5) * Tui.cw
+                            y: Tui.snapH((list.height - height) / 2) + Math.round(Tui.ch / 2)
+                            name: window.ways[list.currentIndex]?.drawing ?? ""
                         }
                         TText { anchors.bottom: parent.bottom; width: parent.width; horizontalAlignment: Text.AlignHCenter; visible: window.warning.length > 0; label: true; say: window.warning; color: Tui.yellow }
                     }

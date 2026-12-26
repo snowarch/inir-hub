@@ -16,7 +16,7 @@ Item {
     property string status: ""
     property bool rawStatus: false  // the status is not the shell's own words
     property string hints: ""
-    property bool pressable: false  // its hints do what they say
+    property bool pressable: false  // it answers a press on its hints itself; the others get the key
     function hinted(words: string): void {}
     // Rows it needs when it stands alone beside the bar; 0 is what Modules.js says.
     property int wants: 0
@@ -28,22 +28,22 @@ Item {
 
     // Said in the middle when there is nothing to show.
     property string empty: ""
-    property var emptyArt: []
+    property string drawing: ""     // of Sprites.js, over it
     // What puts it right, as a button under those words (Enter does it too).
     property string cure: ""
     readonly property bool ailing: root.empty.length > 0 && root.cure.length > 0 && !root.desk
     signal cured()
-    Column {
+    // The rows it is given beside the bar.
+    readonly property int asks: root.empty.length > 0 && root.drawing.length > 0 ? 10 + (root.ailing ? 2 : 0) : root.wants
+    TEmpty {
         anchors.centerIn: parent
         visible: root.empty.length > 0
-        width: root.width
-        Repeater {
-            model: root.empty.length > 0 && root.rows >= root.emptyArt.length + 4 && root.cols >= 24 ? root.emptyArt : []
-            TText { required property string modelData; width: parent.width; horizontalAlignment: Text.AlignHCenter; say: modelData; color: Tui.line }
-        }
-        Item { width: 1; height: Tui.ch; visible: root.emptyArt.length > 0 }
-        TText { width: parent.width; horizontalAlignment: Text.AlignHCenter; label: true; say: root.empty; color: Tui.dim; wrapMode: Text.WordWrap; maximumLineCount: 3 }
-        Item { width: 1; height: Tui.ch; visible: root.ailing }
-        TButton { anchors.horizontalCenter: parent.horizontalCenter; visible: root.ailing; focusable: false; on: root.active; label: root.cure; onClicked: root.cured() }
+        cols: root.cols
+        rows: root.rows
+        say: root.empty
+        drawing: root.drawing
+        cure: root.ailing ? root.cure : ""
+        on: root.active
+        onCured: root.cured()
     }
 }

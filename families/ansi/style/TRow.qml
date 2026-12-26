@@ -18,6 +18,9 @@ THand {
     property bool strong: false
     default property alias content: extra.data
     property int indent: 0
+    // The letter that presses it, by its place in the words.
+    property int hot: -1
+    readonly property string said: root.label ? Tui.say(root.words) : root.words
     readonly property color ink: root.lit ? Tui.fg : root.tone
 
     width: root.list?.width ?? 0
@@ -42,12 +45,21 @@ THand {
         color: root.leadTone
     }
     TText {
+        id: face
         x: mark.x + (mark.visible ? mark.implicitWidth + Tui.cw : 0)
         width: Math.max(0, root.width - x - (tail.visible ? tail.width + Tui.cw * 2 : Tui.cw) - extra.width)
-        label: root.label
-        say: root.words
+        say: root.hot < 0 ? root.said : root.said.slice(0, root.hot) + " " + root.said.slice(root.hot + 1)
         color: root.ink
         font.bold: root.strong
+    }
+    TText {
+        visible: root.hot >= 0 && (root.hot + 1) * Tui.cw < face.width
+        x: face.x + root.hot * Tui.cw
+        elide: Text.ElideNone
+        say: root.said.charAt(root.hot)
+        color: Tui.accent
+        font.bold: true
+        font.underline: true
     }
     Row { id: extra; anchors.right: tail.visible ? tail.left : parent.right; anchors.rightMargin: children.length > 0 ? Tui.cw : 0; height: parent.height }
     TText {

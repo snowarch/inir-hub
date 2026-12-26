@@ -12,7 +12,7 @@ Pane {
     readonly property string sort: Tui.oneOf(Config.options?.ansi?.processes?.sort, ["cpu", "memory"])
     property var procs: []
     property var doomed: null
-    status: root.doomed ? "" : Translation.tr("by %1").arg(root.sort === "cpu" ? "cpu" : Translation.tr("Memory"))
+    status: root.doomed ? "" : "↓ " + (root.sort === "cpu" ? "cpu" : Translation.tr("Memory"))
     hints: "s " + Translation.tr("Sort") + "  x " + Translation.tr("End process")
     empty: root.procs.length === 0 ? Translation.tr("Reading…") : ""
 

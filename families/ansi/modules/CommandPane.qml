@@ -13,6 +13,7 @@ Pane {
     property bool failed: false
     readonly property bool wanted: root.live && root.visible && root.command.length > 0
     status: root.failed ? Translation.tr("Failed") : ""
+    drawing: "prompt"
     empty: root.command.length === 0 ? Translation.tr("No command yet") : root.printed.length === 0 && !run.running ? Translation.tr("It printed nothing") : ""
     hints: "r " + Translation.tr("Run again")
     function again(): void { if (root.wanted && !run.running && root.cols > 0) run.exec(["env", "COLUMNS=" + root.cols, "LINES=" + root.rows, "TERM=xterm-256color", "CLICOLOR_FORCE=1", "sh", "-c", root.command]) }

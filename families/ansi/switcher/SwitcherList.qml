@@ -30,6 +30,8 @@ Item {
             title: Translation.tr("Windows")
             status: (root.host.at + 1) + "/" + root.host.windows.length
             footerRight: "x " + Tui.say(Translation.tr("Close")) + "  esc " + Tui.say(Translation.tr("Cancel"))
+            pressable: true
+            onHinted: (words, sign) => sign === "x" ? root.host.shut(root.host.at) : root.host.finish()
             TList {
                 id: list
                 width: root.listCols * Tui.cw

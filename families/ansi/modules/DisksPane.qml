@@ -18,10 +18,11 @@ Pane {
         const last = disk.at === "/" ? "/" : disk.at.split("/").pop()
         return /^[0-9a-f]{4,8}-[0-9a-f-]{4,}$/i.test(last) ? root.labels[disk.from] || disk.from.split("/").pop() : last
     }
-    status: root.disks.length > 0 ? root.size(root.disks.reduce((sum, disk) => sum + disk.free, 0)) + " " + Tui.say(Translation.tr("free")) : ""
+    status: root.disks.length > 0 ? Tui.say(Translation.tr("%1 free")).arg(root.size(root.disks.reduce((sum, disk) => sum + disk.free, 0))) : ""
     rawStatus: true
     hints: "⏎ " + Translation.tr("Open")
     wants: Math.max(3, root.disks.length * 3 - 1)
+    drawing: "floppy"
     empty: root.disks.length === 0 && !read.running ? Translation.tr("No disks to show") : ""
     function size(bytes: real): string {
         const units = ["B", "K", "M", "G", "T", "P"]

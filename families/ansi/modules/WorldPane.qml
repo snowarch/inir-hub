@@ -19,6 +19,7 @@ Pane {
     Component.onDestruction: root.held.forEach(zone => WorldClock.release(zone))
     property var held: []
     function ask(zones: var): void { root.held = Array.from(zones); root.held.forEach(zone => WorldClock.want(zone)) }
+    drawing: "globe"
     empty: root.cities.length === 0 ? Translation.tr("No cities yet") : ""
     Column {
         anchors.verticalCenter: parent.verticalCenter

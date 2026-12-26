@@ -56,7 +56,7 @@ Pane {
         TText { y: (root.arcRows + 1) * Tui.ch; say: String(Weather.data?.sunrise ?? ""); color: Tui.soft }
         TText { y: (root.arcRows + 1) * Tui.ch; width: parent.width; horizontalAlignment: Text.AlignRight; say: String(Weather.data?.sunset ?? ""); color: Tui.soft }
     }
-    TText { anchors.centerIn: arc; visible: !root.known; width: arc.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; label: true; say: Translation.tr("No weather yet"); color: Tui.dim }
+    TEmpty { anchors.centerIn: arc; visible: !root.known; cols: Tui.cols(arc.width); rows: root.rows; say: Translation.tr("No weather yet"); drawing: "cloud" }
     Column {
         visible: root.both || !root.known
         x: root.width - width

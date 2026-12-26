@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.modules.ansi.style
+import "../style/KeySigns.js" as KeySigns
 
 // A module in its frame, wherever it stands: on the board, beside the bar, or on the desktop.
 TFrame {
@@ -22,8 +23,12 @@ TFrame {
 
     readonly property string named: root.pane && root.pane.title.length > 0 ? root.pane.title : ModuleList.title(root.module)
     readonly property string said: root.pane?.rawStatus ? root.pane.status : Tui.say(root.pane?.status ?? "")
-    pressable: root.pane?.pressable ?? false
-    onHinted: words => root.pane.hinted(words)
+    pressable: root.pane !== null
+    onHinted: (words, sign) => {
+        if (root.pane.pressable) { root.pane.hinted(words); return }
+        const press = KeySigns.event(sign)
+        if (press) root.key(press)
+    }
     title: root.named
     status: root.said
 

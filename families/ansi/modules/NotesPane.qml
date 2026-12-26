@@ -10,7 +10,7 @@ Pane {
     readonly property bool writing: page.activeFocus
     rawStatus: true
     status: (root.writing ? "-- " + Tui.say(Translation.tr("Writing")) + " --  " : "") + page.lineCount + "L " + page.length + "C"
-    hints: "i " + Translation.tr("Write") + "  tab " + Translation.tr("Next note") + "  n " + Translation.tr("New")
+    hints: "i " + Translation.tr("Write") + "  ←→ " + Translation.tr("Next note") + "  n " + Translation.tr("New")
     function key(event: var): bool {
         switch (event.key) {
         case Qt.Key_I: case Qt.Key_Return: case Qt.Key_Enter: page.forceActiveFocus(); return true
@@ -79,5 +79,5 @@ Pane {
             }
         }
     }
-    TText { y: scroll.y; x: Tui.cw; visible: page.text.length === 0 && !page.activeFocus; label: true; say: Translation.tr("Empty page"); color: Tui.dim }
+    TEmpty { anchors.centerIn: scroll; visible: page.text.length === 0 && !page.activeFocus; cols: root.cols; rows: Tui.rows(scroll.height); say: Translation.tr("Empty page"); drawing: "pencil" }
 }

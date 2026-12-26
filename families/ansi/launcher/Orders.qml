@@ -45,7 +45,7 @@ Singleton {
         const rest = cut < 0 ? "" : line.slice(cut + 1).trim()
         if (word.length < 2) return []
         return root.orders.filter(order => (order.word !== "ask" || (Config.options?.policies?.ai ?? 0) > 0) && (rest.length > 0 ? order.word === word || order.local.toLowerCase() === word : order.word.startsWith(word) || order.local.toLowerCase().startsWith(word))).map(order => {
-            if (rest.length === 0) return { name: (order.local.toLowerCase().startsWith(word) ? order.local.toLowerCase() : order.word) + " " + order.sample, type: Translation.tr("Order"), fill: (order.local.toLowerCase().startsWith(word) ? order.local.toLowerCase() : order.word) + " " }
+            if (rest.length === 0) return { name: (order.local.toLowerCase().startsWith(word) ? order.local.toLowerCase() : order.word) + " " + order.sample, type: Translation.tr("Action"), fill: (order.local.toLowerCase().startsWith(word) ? order.local.toLowerCase() : order.word) + " " }
             const given = order.read(rest)
             return given ? { name: given.name, type: order.local, run: given.run } : null
         }).filter(order => order)

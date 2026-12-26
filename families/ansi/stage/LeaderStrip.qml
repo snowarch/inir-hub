@@ -36,12 +36,31 @@ FocusScope {
     readonly property var items: root.lettered(root.page === "look" ? AnsiState.presets.map(look => ({ id: look.id, label: Translation.tr(look.label), on: AnsiState.preset === look.id, run: () => AnsiState.wearPreset(look.id) }))
         : root.page === "do" ? [{ id: "settings", label: Translation.tr("Settings"), run: () => GlobalStates.openSettings() }, { id: "arrange", label: Translation.tr("Arrange the board"), run: () => AnsiState.arrange() }]
             .concat(root.deeds.map(id => GlobalActions.allActions.find(action => action.id === id)).filter(action => action).map(action => ({ id: action.id.replace(/^(toggle|open|media)-/, ""), label: action.name, run: () => GlobalActions.runById(action.id, "") })))
-        : [{ id: "board", label: Translation.tr("Board"), run: () => AnsiState.open("board") }, { id: "launcher", label: Translation.tr("Launcher"), run: () => AnsiState.open("launcher") }, { id: "power", label: Translation.tr("Session"), run: () => AnsiState.open("power") }]
-            .concat(ModuleList.all.map(item => ({ id: item.id, label: ModuleList.title(item.id), run: () => AnsiState.open(item.id) }))))
+        : [{ id: "board", of: "Desktop", label: Translation.tr("Board"), run: () => AnsiState.open("board") }, { id: "launcher", of: "Desktop", label: Translation.tr("Launcher"), run: () => AnsiState.open("launcher") }, { id: "power", of: "Desktop", label: Translation.tr("Session"), run: () => AnsiState.open("power") }]
+            .concat(ModuleList.all.map(item => ({ id: item.id, of: item.of ?? "Tools", label: ModuleList.title(item.id), run: () => AnsiState.open(item.id) }))))
     // As wide as the longest of them asks, within reason.
-    readonly property int cellCols: Math.max(18, Math.min(34, root.items.reduce((most, item) => Math.max(most, String(item.label).length), 0) + 7))
-    readonly property int across: Math.max(1, Math.floor((Tui.cols(root.width) - 4) / root.cellCols))
-    readonly property int down: Math.ceil(root.items.length / root.across)
+    readonly property int cellCols: Math.max(17, Math.min(34, root.items.reduce((most, item) => Math.max(most, String(item.label).length), 0) + 5))
+    // What opens stands in lines by what it is of, each with its word before it; the other sets run on.
+    readonly property var kinds: root.page === "open" ? ["Desktop", "Time", "Media", "System", "Tools"].map(id => ({ id, label: Translation.tr(id) })) : [{ id: "", label: "" }]
+    readonly property int headCols: root.page === "open" ? Math.min(20, root.kinds.reduce((most, kind) => Math.max(most, kind.label.length), 0) + 3) : 0
+    readonly property var sorted: root.kinds.map(kind => ({ kind, items: root.items.filter(item => (item.of ?? "") === kind.id) }))
+    // As many columns as fit, each as wide as the longest thing in it.
+    readonly property var wide: {
+        const room = Tui.cols(root.width) - 4 - root.headCols
+        for (let many = 12; many > 1; many--) {
+            const cols = Array(many).fill(0)
+            for (const set of root.sorted) set.items.forEach((item, at) => cols[at % many] = Math.max(cols[at % many], Math.min(root.cellCols, String(item.label).length + 5)))
+            if (cols.reduce((sum, one) => sum + one, 0) <= room) return cols
+        }
+        return [room]
+    }
+    readonly property var lines: {
+        const out = []
+        for (const set of root.sorted)
+            for (let i = 0; i < set.items.length; i += root.wide.length) out.push({ head: i === 0 ? set.kind.label : "", items: set.items.slice(i, i + root.wide.length) })
+        return out
+    }
+    readonly property int down: root.lines.length
 
     function use(item: var): void {
         if (!item) return
@@ -74,21 +93,30 @@ FocusScope {
             title: root.pages.find(page => page.value === root.page)?.label ?? ""
             footerRight: Tui.say(root.pages.map(page => page.value === root.page ? "[" + page.label + "]" : page.label).join("  ") + "  tab")
             Repeater {
-                model: root.items
-                THand {
-                    id: cell
+                model: root.lines
+                Row {
+                    id: line
                     required property var modelData
                     required property int index
-                    x: Math.floor(cell.index / root.down) * root.cellCols * Tui.cw
-                    y: (cell.index % root.down) * Tui.ch
-                    width: (root.cellCols - 1) * Tui.cw
+                    y: line.index * Tui.ch
                     height: Tui.ch
-                    Accessible.role: Accessible.Button
-                    Accessible.name: cell.modelData.label
-                    onClicked: root.use(cell.modelData)
-                    Rectangle { anchors.fill: parent; color: cell.over ? Tui.hover : "transparent" }
-                    TText { say: " " + cell.modelData.key; color: Tui.accent; font.bold: true }
-                    TText { x: Tui.cw * 4; width: parent.width - x; label: true; say: cell.modelData.label; color: cell.modelData.on ? Tui.accent : cell.over ? Tui.fg : Tui.soft; font.bold: cell.modelData.on ?? false }
+                    TText { visible: root.headCols > 0; width: root.headCols * Tui.cw; label: true; say: line.modelData.head; color: Tui.dim }
+                    Repeater {
+                        model: line.modelData.items
+                        THand {
+                            id: cell
+                            required property var modelData
+                            required property int index
+                            width: root.wide[cell.index] * Tui.cw
+                            height: Tui.ch
+                            Accessible.role: Accessible.Button
+                            Accessible.name: cell.modelData.label
+                            onClicked: root.use(cell.modelData)
+                            Rectangle { width: parent.width - Tui.cw; height: parent.height; color: cell.over ? Tui.hover : "transparent" }
+                            TText { x: Tui.cw; elide: Text.ElideNone; say: cell.modelData.key; color: Tui.accent; font.bold: true }
+                            TText { x: Tui.cw * 3; width: parent.width - x - Tui.cw; label: true; say: cell.modelData.label; color: cell.modelData.on ? Tui.accent : cell.over ? Tui.fg : Tui.soft; font.bold: cell.modelData.on ?? false }
+                        }
+                    }
                 }
             }
         }

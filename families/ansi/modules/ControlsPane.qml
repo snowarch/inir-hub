@@ -65,13 +65,15 @@ Pane {
             readonly property string level: modelData.level ?? ""
             readonly property var toggle: modelData.toggle ?? null
             readonly property bool on: toggle?.toggled ?? false
+            // Somebody named it: a network, a device.
+            readonly property bool named: toggle === net || toggle === vpn || toggle === blue && BluetoothStatus.firstActiveDevice !== null
             readonly property bool muted: level === "volume" ? Audio.sink?.audio?.muted ?? false : level === "mic" ? Audio.micMuted : false
             lead: level.length > 0 ? "" : modelData.act ? " > " : on ? "[x]" : "[ ]"
             leadTone: on ? Tui.accent : Tui.dim
             words: Tui.say(level === "volume" ? Translation.tr("Volume") : level === "mic" ? Translation.tr("Microphone") : level === "light" ? Translation.tr("Brightness") : toggle?.name ?? "")
             tone: muted ? Tui.dim : on || level.length > 0 ? Tui.fg : Tui.soft
             strong: on
-            end: root.cols >= 30 && toggle && !modelData.act && toggle.hasStatusText && toggle.statusText ? Tui.say(Translation.tr(toggle.statusText)) : ""
+            end: root.cols >= 30 && toggle && !modelData.act && toggle.hasStatusText && toggle.statusText ? (named ? toggle.statusText : Tui.say(Translation.tr(toggle.statusText))) : ""
             Row {
                 visible: row.level.length > 0
                 spacing: Tui.cw

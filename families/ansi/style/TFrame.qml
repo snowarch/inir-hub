@@ -12,7 +12,7 @@ Item {
     property string footer: ""      // in the bottom line
     property string footerRight: ""
     property bool pressable: false  // the keys in the bottom line can be pressed
-    signal hinted(string words)
+    signal hinted(string words, string sign)
     property bool focused: false
     property bool ground: false
     property color groundColor: Tui.ground
@@ -92,21 +92,12 @@ Item {
             font.bold: tag.strong
         }
         property bool keys: false
-        Repeater {
-            model: tag.keys && tag.visible ? tag.words.split("  ") : []
-            THand {
-                id: one
-                required property string modelData
-                required property int index
-                x: (tag.words.split("  ").slice(0, one.index).join("  ").length + (one.index > 0 ? 2 : 0) + (root.titleKind === "bracket" ? 2 : root.titleKind === "inverse" ? 1 : 0)) * Tui.cw
-                width: one.modelData.length * Tui.cw
-                height: Tui.ch
-                Accessible.role: Accessible.Button
-                Accessible.name: one.modelData.slice(one.modelData.indexOf(" ") + 1)
-                onClicked: root.hinted(one.modelData)
-                Rectangle { anchors.fill: parent; visible: one.over; color: Tui.accent }
-                TText { width: parent.width; visible: one.over; say: one.modelData; color: Tui.inkOnAccent }
-            }
+        THints {
+            anchors.fill: parent
+            visible: tag.keys && tag.visible
+            words: tag.words
+            lead: root.titleKind === "bracket" ? 2 : root.titleKind === "inverse" ? 1 : 0
+            onHinted: (words, sign) => root.hinted(words, sign)
         }
     }
     // Hints that do not fit leave out whole keys, never half of one.

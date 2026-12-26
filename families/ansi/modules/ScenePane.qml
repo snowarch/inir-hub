@@ -10,7 +10,7 @@ Pane {
     readonly property string scene: Tui.oneOf(String(root.pick("ansi.scene", Config.options?.ansi?.scene?.name ?? "globe")), Tui.scenes)
     readonly property var names: ({ rain: "Rain", fire: "Fire", stars: "Stars", plasma: "Plasma", ring: "Ring", globe: "World", lava: "Lava", sea: "Ocean" })
     status: Translation.tr(root.names[root.scene])
-    hints: "←→ " + Tui.say(Translation.tr("Change")) + "   space " + Tui.say(root.held ? Translation.tr("Resume") : Translation.tr("Pause"))
+    hints: "←→ " + Tui.say(Translation.tr("Change")) + "  ␣ " + Tui.say(root.held ? Translation.tr("Resume") : Translation.tr("Pause"))
     function step(by: int): void {
         if (!root.widget) Config.setNestedValue("ansi.scene.name", Tui.scenes[(Tui.scenes.indexOf(root.scene) + by + Tui.scenes.length) % Tui.scenes.length])
     }

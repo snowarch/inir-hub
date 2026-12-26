@@ -99,7 +99,7 @@ Scope {
                     readonly property bool low: AnsiState.edge === "bottom"
                     // As tall as what it holds, drawn row by row when that changes.
                     readonly property int most: Tui.rows(window.roomHeight) - 3
-                    property int tall: Tui.clamp(host.pane?.wants > 0 ? host.pane.wants : reveal.spec?.rows ?? 12, 3, Math.min(reveal.most, 28))
+                    property int tall: Tui.clamp(host.pane?.asks > 0 ? host.pane.asks : reveal.spec?.rows ?? 12, 3, Math.min(reveal.most, 28))
                     Behavior on tall { enabled: reveal.shown && Tui.motion > 0; NumberAnimation { duration: Tui.ms(140); easing.type: Easing.OutCubic } }
                     open: window.asked && root.view === "pane" && host.pane !== null
                     upward: reveal.atBar && reveal.low

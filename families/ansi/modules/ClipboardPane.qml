@@ -78,7 +78,7 @@ Pane {
             tone: line?.image ? Tui.magenta : Tui.soft
         }
     }
-    TText { anchors.centerIn: list; visible: root.lines.length === 0; label: true; say: root.words.length > 0 ? Translation.tr("Nothing like that") : Translation.tr("Nothing copied yet"); color: Tui.dim }
+    TEmpty { anchors.centerIn: list; visible: root.lines.length === 0; cols: root.listCols; rows: Tui.rows(list.height); say: root.words.length > 0 ? Translation.tr("Nothing like that") : Translation.tr("Nothing copied yet"); drawing: root.words.length > 0 ? "ghost" : "clipboard" }
     Rectangle { visible: root.wide; x: root.listCols * Tui.cw + Math.floor(Tui.cw / 2); width: 1; height: parent.height; color: Tui.line }
     Item {
         id: preview
