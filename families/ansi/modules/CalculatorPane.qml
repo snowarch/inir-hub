@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 import qs.modules.common
+import qs.modules.common.functions
 import qs.modules.ansi.style
 import qs.modules.ansi.state
 
@@ -23,7 +24,7 @@ Pane {
     Timer {
         id: wait
         interval: 90
-        onTriggered: { now.asked = line.text; now.exec(["qalc", "-t", root.sum(line.text)]) }
+        onTriggered: { now.asked = line.text; now.exec(StringUtils.sumCommand(root.sum(line.text))) }
     }
     Process {
         id: now
@@ -41,7 +42,7 @@ Pane {
         const words = line.text.trim()
         if (words.length === 0 || root.answer.length === 0 && late.running) return
         if (root.answer.length > 0) root.write(words, root.answer)
-        else { late.asked = words; late.exec(["qalc", "-t", root.sum(words)]) }
+        else { late.asked = words; late.exec(StringUtils.sumCommand(root.sum(words))) }
         wait.stop()
         line.clear()
         root.answer = ""

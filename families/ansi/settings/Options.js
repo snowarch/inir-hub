@@ -99,7 +99,7 @@ var pages = [
                 choice("look.appIcons", "App icons", [["icon", "Icon"], ["letters", "Two letters"]])
             ] },
             { title: "Glass", rows: [
-                level("look.opacity", "Ground", 0, 1, 0.05, "percent", "Never thinner than the words need over your wallpaper"),
+                Object.assign(level("look.opacity", "Ground", 0, 1, 0.05, "percent", "Never thinner than the words need over your wallpaper"), { keywords: ["transparency", "opacity"] }),
                 level("widgets.opacity", "Ground of the widgets", 0, 1, 0.05, "percent", "The panes on the desktop; each one can also go without"),
                 toggle("look.blur", "Blur what is behind"),
                 level("look.scanlines", "Scanlines", 0, 1, 0.05, "percent")

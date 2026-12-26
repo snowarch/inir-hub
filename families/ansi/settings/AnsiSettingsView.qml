@@ -79,9 +79,11 @@ FocusScope {
         if (!root.searching) return []
         Config.revision
         const sections = {}
-        for (const entry of Find.among(root.everyRow, root.query).slice(0, 90)) {
+        let shown = 0
+        for (const entry of Find.among(root.everyRow, root.query)) {
             const row = root.standIn(entry)
             if (!row) continue
+            if (++shown > 90) break
             const section = sections[entry.title] ?? (sections[entry.title] = { title: entry.title, raw: true, rows: [] })
             section.rows.push(row)
         }

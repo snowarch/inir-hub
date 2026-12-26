@@ -1,7 +1,11 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.34.59",
+    "version": "2.34.60",
     "changes": {
+    "2.34.60": [
+      "Settings gains Night light, shuffle, the theme schedule, the focus timer, search prefixes, updates and more that only other families had",
+      "Escape no longer writes in the Settings search"
+    ],
     "2.34.59": [
       "Tray: apps with only a menu show it with a click"
     ],

@@ -1,7 +1,12 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "1.4.10",
+  "version": "1.4.11",
   "changes": {
+    "1.4.11": [
+      "Write a sum in the launcher and Enter copies the answer",
+      "A Calculator page with keys, the keyboard and what you worked out before, on the dashboard or the bar",
+      "Settings finds options in plain words, forgives a typo and holds every setting the other families have"
+    ],
     "1.4.10": [
       "Settings search no longer freezes at every letter",
       "Settings opens with every family, drawn: press one to wear it, press its number to change its turn on the switch shortcut"

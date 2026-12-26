@@ -131,9 +131,9 @@ Item {
     readonly property var found: {
         Config.revision
         const rows = []
-        for (const entry of Find.among(root.everyRow, root.query).slice(0, 90)) {
+        for (const entry of Find.among(root.everyRow, root.query)) {
             const row = root.standIn(entry.row)
-            if (row) rows.push({ title: entry.title, row: row })
+            if (row && rows.push({ title: entry.title, row: row }) >= 90) break
         }
         return rows
     }
