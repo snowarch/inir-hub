@@ -23,7 +23,7 @@ Flow {
 
     // Cells across and down of a sample.
     readonly property var room: ({ palette: [14, 2], accent: [8, 1], frame: [12, 3], title: [17, 3], gauge: [14, 1], graph: [16, 3], digits: [15, 3], clock: [15, 3], picture: [18, 5],
-        colours: [18, 5], cursor: [11, 1], bar: [20, 3], separator: [13, 1], workspaces: [14, 1], dockStyle: [18, 3], dockGround: [18, 3], dockMarks: [18, 3], motion: [18, 5], scene: [16, 5], switcher: [16, 5], gallery: [16, 5] })[root.art] ?? [12, 1]
+        colours: [18, 5], cursor: [11, 1], bar: [20, 3], separator: [13, 1], workspaces: [14, 1], dockStyle: [18, 3], dockGround: [18, 3], dockMarks: [18, 3], motion: [18, 5], scene: [16, 5], sprite: [8, 3], switcher: [16, 5], gallery: [16, 5] })[root.art] ?? [12, 1]
     readonly property var wave: Array.from({ length: 64 }, (_, i) => 0.42 + 0.3 * Math.sin(i / 4) + 0.2 * Math.sin(i / 1.7))
     rightPadding: 0
     spacing: Tui.cw * 2
@@ -48,7 +48,7 @@ Flow {
                 height: root.room[1] * Tui.ch
                 property string value: tile.value
                 sourceComponent: ({ palette: palette, accent: accent, frame: frame, title: title, gauge: gauge, graph: graph, digits: digits, clock: clock, picture: picture,
-                    colours: colours, cursor: cursor, bar: bar, separator: separator, workspaces: workspaces, dockStyle: dock, dockGround: dock, dockMarks: dock, motion: motion, scene: scene, switcher: switcher, gallery: gallery })[root.art] ?? null
+                    colours: colours, cursor: cursor, bar: bar, separator: separator, workspaces: workspaces, dockStyle: dock, dockGround: dock, dockMarks: dock, motion: motion, scene: scene, sprite: sprite, switcher: switcher, gallery: gallery })[root.art] ?? null
                 onLoaded: item.value = Qt.binding(() => tile.value)
             }
             Rectangle {
@@ -108,6 +108,12 @@ Flow {
         id: view
         TPicture { anchors.fill: parent; visible: view.value === "none"; source: Wallpapers.effectiveWallpaperUrl; kind: "letters"; answers: false }
         TScene { anchors.fill: parent; visible: view.value.length > 0 && view.value !== "none"; scene: view.value; grain: 0.5 }
+    } }
+    Component { id: sprite; Sample {
+        id: art
+        TPicture { anchors.fill: parent; anchors.margins: 1; visible: art.value === "you"; source: visible ? Directories.avatarSourceAt(0) : ""; grain: 0.5; kind: "halves"; answers: false }
+        TSprite { visible: !["you", "none"].includes(art.value); name: art.value; grain: 0.5 }
+        Rectangle { visible: art.value === "none"; anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 1; color: Tui.line }
     } }
     // Three windows as each one lays them out.
     Component { id: switcher; Sample {

@@ -20,9 +20,11 @@ Pane {
     readonly property int lead: (new Date(root.year, 0, 1).getDay() - root.firstDay + 7) % 7
     readonly property int across: root.months ? 31 : Math.ceil((root.lead + root.days) / 7)
     readonly property int down: root.months ? 12 : 7
+    // Rows under the days: the one that says the day in hand, and air.
+    readonly property int under: root.rows > 8 ? 2 : root.rows === 8 ? 1 : 0
     // A day is whole pixels wide, and as wide as fits.
     readonly property int dayW: Math.max(2, Math.min(Tui.cw * 3, Math.floor((root.width - Tui.cw * 4) / root.across)))
-    readonly property int dayH: root.months ? Tui.ch * (root.rows >= 28 ? 2 : 1) : Math.max(3, Math.min(Tui.ch, Math.floor((root.height - (root.rows > 8 ? Tui.ch * 2 : 0)) / 7)))
+    readonly property int dayH: root.months ? Tui.ch * (root.rows >= 28 ? 2 : 1) : Math.max(3, Math.min(Tui.ch, Math.floor((root.height - Tui.ch * root.under) / 7)))
     readonly property int over: Math.round((root.width - Tui.cw * 4 - root.dayW * root.across) / 2) + Tui.cw * 4
     readonly property color full: ColorUtils.mix(Tui.accent, Tui.bg, 0.5)
     readonly property color quiet: ColorUtils.mix(Tui.accent, Tui.bg, 0.32)
@@ -33,6 +35,7 @@ Pane {
         return Tui.say(Translation.locale.toString(root.cursor, "ddd d MMMM")) + "  " + root.dayOf(root.cursor) + "/" + root.days + (agenda.length > 0 ? "  " + agenda.map(item => item.title).join(", ") : "")
     }
     hints: "←→↑↓ " + Translation.tr("Day") + "  n/p " + Translation.tr("Year") + "  t " + Translation.tr("Today")
+    help: root.under > 0 ? "" : root.said
     wants: 16
     function dayOf(day: date): int { return Math.round((Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) - Date.UTC(day.getFullYear(), 0, 1)) / 86400000) + 1 }
     function go(day: date): void { root.cursor = day; root.year = day.getFullYear() }
@@ -114,8 +117,8 @@ Pane {
     }
     // The day in hand, and what is on it.
     TText {
-        visible: root.rows * Tui.ch >= root.down * root.dayH + Tui.ch * 2
-        y: root.down * root.dayH + Tui.ch
+        visible: root.under > 0 && root.rows * Tui.ch >= root.down * root.dayH + Tui.ch * root.under
+        y: root.down * root.dayH + Tui.ch * (root.under - 1)
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
         say: root.said

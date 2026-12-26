@@ -125,6 +125,7 @@ FocusScope {
         else if (name === "editLogin") MaterialThemeLoader.editLogin()
         else if (name === "previewSoundPack") Audio.previewEvent("notification", Audio.soundPack)
         else if (name === "resetBoard") Config.setNestedValues({ "ansi.board.pages": [], "ansi.board.page": 0 })
+        else if (name === "resetHome") { const came = {}; for (const key of ["head", "face", "big", "words", "line", "lineOwn", "wallpaper", "families", "options", "tree"]) came["home." + key] = root.factory("home." + key); root.writeAll(came) }
         else if (name === "resetTones") { const none = {}; for (const tone of Presets.tones) none["look.tones." + tone] = ""; root.writeAll(none) }
         else if (name.startsWith("dress:")) root.pageAsked("dress", name.slice(6))
         else if (name === "arrangeBoard") { root.closeAsked(); ShellExec.ipc("ansi", "arrange") }

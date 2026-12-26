@@ -1,7 +1,8 @@
 .pragma library
 // The keys as the panes write them in their lower line ("⏎ Copy  ^p Pin  n/p Month"), read back so they can be pressed.
 var named = { "⏎": Qt.Key_Return, "␣": Qt.Key_Space, "space": Qt.Key_Space, "⇥": Qt.Key_Tab, "tab": Qt.Key_Tab, "esc": Qt.Key_Escape,
-    "←": Qt.Key_Left, "→": Qt.Key_Right, "↑": Qt.Key_Up, "↓": Qt.Key_Down, "+": Qt.Key_Plus, "-": Qt.Key_Minus, "/": Qt.Key_Slash }
+    "←": Qt.Key_Left, "→": Qt.Key_Right, "↑": Qt.Key_Up, "↓": Qt.Key_Down, "+": Qt.Key_Plus, "-": Qt.Key_Minus, "/": Qt.Key_Slash,
+    "[": Qt.Key_BracketLeft, "]": Qt.Key_BracketRight, "|": Qt.Key_Bar }
 
 // The keys in one word: "←→" and "n/p" are two, "a-z" is none.
 function split(word) {

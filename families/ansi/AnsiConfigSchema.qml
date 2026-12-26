@@ -159,6 +159,24 @@ JsonObject {
         property real veil: 0.3
         property bool hints: true
     }
+    // Where Settings opens: what stands over it, and its panes.
+    property JsonObject home: JsonObject {
+        // "tall", "low" or "none".
+        property string head: "tall"
+        // "you" (the picture of the account), "none", or a drawing of Sprites.js.
+        property string face: "you"
+        // What is written tall: "name", "time", "host" or "words" of the person's own.
+        property string big: "name"
+        property string words: ""
+        // The line under it: one of the shell's a "day", "own" or "none".
+        property string line: "day"
+        property string lineOwn: ""
+        property bool wallpaper: true
+        property bool families: true
+        // The options at hand (Pins.qml), and the panes as the board keeps them; none is how it came.
+        property var options: ["ansi.look.scheme", "ansi.look.fontSize", "ansi.look.opacity", "ansi.dock.enable", "do.nextWallpaper"]
+        property var tree: ({})
+    }
     // Modules of the person's own: [{ id, title, command, interval }]. What the command prints is the pane.
     property var commands: []
     property JsonObject launcher: JsonObject {

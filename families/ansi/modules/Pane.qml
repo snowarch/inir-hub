@@ -12,6 +12,9 @@ Item {
     // The desktop widget it stands in, whose own options it follows.
     property var widget: null
     function pick(key: string, fallback: var): var { return root.widget ? root.widget._readConfigKey(key) ?? fallback : fallback }
+    // The surface it stands in, for a pane that works for that surface alone.
+    property var within: null
+    property string help: ""        // about the row in hand, where there is a line to say it
     property string title: ""       // instead of the module's own
     property string status: ""
     property bool rawStatus: false  // the status is not the shell's own words

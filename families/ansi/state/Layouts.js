@@ -34,6 +34,16 @@ var templates = [{ name: "blank", root: { module: "clock" } }].concat(shipped, [
     ] } }
 ])
 
+// What the home of Settings can be; the first is how it comes.
+var homes = [
+    { title: "As it came", root: { dir: "v", sizes: [58, 42], kids: [{ dir: "h", sizes: [56, 44], kids: [{ module: "desktop" }, { module: "fetch" }] }, { module: "year" }] } },
+    { title: "At hand", root: { dir: "h", sizes: [56, 44], kids: [{ module: "options" }, { dir: "v", sizes: [50, 50], kids: [{ module: "desktop" }, { module: "controls" }] }] } },
+    { title: "Machine", root: { dir: "v", sizes: [54, 46], kids: [{ dir: "h", sizes: [62, 38], kids: [{ module: "system" }, { module: "fetch" }] }, { dir: "h", sizes: [50, 50], kids: [{ module: "processes" }, { module: "desktop" }] }] } },
+    { title: "Day", root: { dir: "h", sizes: [36, 64], kids: [{ dir: "v", sizes: [44, 56], kids: [{ module: "clock" }, { module: "weather" }] }, { dir: "v", sizes: [54, 46], kids: [{ dir: "h", sizes: [50, 50], kids: [{ module: "agenda" }, { module: "todo" }] }, { module: "desktop" }] }] } },
+    { title: "Quiet", root: { dir: "v", sizes: [62, 38], kids: [{ module: "scene" }, { dir: "h", sizes: [50, 50], kids: [{ module: "media" }, { module: "options" }] }] } }
+]
+function homeOf(stored) { return clean(plain(stored)) || copy(homes[0].root) }
+
 // A pane: its module, and the colour and the line it wears when they are its own.
 function leafOf(node, module) {
     var leaf = { module: module }
@@ -87,6 +97,21 @@ function place(root, cols, rows, gap) {
     }
     walk(root, [], 0, 0, cols, rows)
     return { leaves: leaves, seams: seams }
+}
+// The panes that have the room they need: the last one that does not is left out until they all do.
+function fitted(root, cols, rows, gap, leastCols, leastRows) {
+    for (var now = root; ;) {
+        var leaves = place(now, cols, rows, gap).leaves
+        var tight = leaves.filter(function (leaf) { return leaf.w < leastCols || leaf.h < leastRows })
+        if (leaves.length < 2 || tight.length === 0) return now
+        now = remove(now, tight[tight.length - 1].path)
+    }
+}
+function holds(root, module) { return root.module === module || (root.kids || []).some(function (kid) { return holds(kid, module) }) }
+// A module in half of the biggest pane, cut across its long side; a cell is twice as tall as it is wide.
+function join(root, module, cols, rows) {
+    var big = place(root, cols, rows, 0).leaves.reduce(function (most, leaf) { return leaf.w * leaf.h > most.w * most.h ? leaf : most })
+    return split(root, big.path, big.w > big.h * 2 ? "h" : "v", module)
 }
 function at(root, path) { return path.reduce(function (node, i) { return node && node.kids ? node.kids[i] : null }, root) }
 function change(root, path, how) {

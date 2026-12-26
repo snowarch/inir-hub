@@ -1,4 +1,9 @@
 .pragma library
+// What only the home of Settings holds.
+var home = [
+    { id: "desktop", title: "Your desktop", file: "../settings/HomeLines.qml" },
+    { id: "options", title: "At hand", file: "../settings/HomeOptions.qml" }
+]
 // Every module there is, and what it is `of`. `cols` and `rows` are the room it asks for alone, beside the bar.
 var list = [
     { id: "clock", of: "Time", title: "Clock", file: "ClockPane.qml", cols: 38, rows: 11 },

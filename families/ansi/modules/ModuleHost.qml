@@ -12,6 +12,7 @@ TFrame {
     property bool desk: false
     property bool beside: false
     property var widget: null
+    property var within: null
     readonly property var spec: ModuleList.find(root.module)
     readonly property Pane pane: loader.item
     signal letGo()
@@ -44,6 +45,7 @@ TFrame {
             item.desk = Qt.binding(() => root.desk)
             item.beside = Qt.binding(() => root.beside)
             item.widget = root.widget
+            item.within = root.within
         }
     }
     Connections {

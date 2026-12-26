@@ -22,3 +22,7 @@ Tones 1.0 Tones.qml
 WidgetsView 1.0 WidgetsView.qml
 AutostartEditor 1.0 AutostartEditor.qml
 FamilyLine 1.0 FamilyLine.qml
+HomeHead 1.0 HomeHead.qml
+HomeLines 1.0 HomeLines.qml
+HomeOptions 1.0 HomeOptions.qml
+singleton Pins 1.0 Pins.qml

@@ -12,6 +12,7 @@ TList {
 
     required property var host
     property var sections: []
+    property bool housed: true      // its rows say whether they are on Home
     readonly property var option: root.currentItem?.body?.option ?? null
     // Which of the sections the row in hand is in.
     readonly property int section: parseInt(root.entries[root.currentIndex]?.uid ?? "-1")
@@ -31,7 +32,7 @@ TList {
             const jay = CompositorConfig.jayActive && (section.screenPicker || section.group === "Layout")
             if (rows.length === 0 && block.length === 0 && !jay) return
             if (list.length > 0) list.push({ uid: i + ":gap", kind: "gap" })
-            list.push({ uid: i + ":head", kind: "head", title: section.raw ? section.title : Translation.tr(section.title), note: section.note ?? "" })
+            if (section.title) list.push({ uid: i + ":head", kind: "head", title: section.raw ? section.title : Translation.tr(section.title), note: section.note ?? "" })
             if (jay) list.push({ uid: i + ":jay", kind: "jay" })
             if (section.screenPicker && CompositorConfig.outputs.length > 1) list.push({ uid: i + ":outputs", kind: "outputs" })
             if (section.screenPicker) list.push({ uid: i + ":keep", kind: "keep" })
@@ -90,6 +91,7 @@ TList {
             focus: true
             row: cell.modelData.row
             host: root.host
+            housed: root.housed
             here: cell.here
             active: root.active
             onPointed: root.currentIndex = cell.index

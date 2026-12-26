@@ -132,8 +132,11 @@ FocusScope {
         focused: true
         padX: 0
         title: Translation.tr("Settings")
-        footer: Tui.say(host.menuOpen ? Translation.tr("Write to find") : root.home && !side.activeFocus ? "enter " + Translation.tr("Open it") + "   tab " + Translation.tr("Families") + (body.item?.dated ? ", " + Translation.tr("Year") : "") : side.activeFocus ? Translation.tr("Arrows change page") + "   enter " + Translation.tr("Open it")
-            : Translation.tr("Arrows move and change") + "   enter " + Translation.tr("List") + "   u " + Translation.tr("Undo") + "   tab " + Translation.tr("Pages")) + "   / " + Tui.say(Translation.tr("Search"))
+        pressable: root.home && !side.activeFocus && !host.menuOpen
+        onHinted: (words, sign) => { if (sign === "/") search.take(); else body.item?.hinted?.(sign) }
+        footer: Tui.say(host.menuOpen ? Translation.tr("Write to find") : root.home && body.item?.editing ? Translation.tr("Arrows move") + "  " + Translation.tr("Shift resize") + "  m " + Translation.tr("Module") + "  h " + Translation.tr("Header") + "  l " + Translation.tr("Layouts") + "  esc " + Translation.tr("Done")
+            : root.home && !side.activeFocus ? "⏎ " + Translation.tr("Open it") + "  tab " + Translation.tr("Next pane") + "  e " + Translation.tr("Edit") : side.activeFocus ? Translation.tr("Arrows change page") + "   enter " + Translation.tr("Open it")
+            : Translation.tr("Arrows move and change") + "   enter " + Translation.tr("List") + "   u " + Translation.tr("Undo") + "   p " + Translation.tr("On Home") + "   tab " + Translation.tr("Pages")) + "   / " + Tui.say(Translation.tr("Search"))
 
         TField {
             id: search
@@ -250,6 +253,7 @@ FocusScope {
                 id: ways
                 z: 1
                 anchors.right: parent.right
+                TButton { visible: root.home; focusable: false; plain: true; label: body.item?.editing ? Translation.tr("Done") : Translation.tr("Edit"); on: body.item?.editing ?? false; onClicked: body.item.edit() }
                 TButton { focusable: false; plain: true; label: root.windowed ? Translation.tr("Over the desktop") : Translation.tr("As a window"); onClicked: root.windowed ? root.overlayRequested(root.pageIndex) : root.windowRequested(root.pageId) }
                 TButton { focusable: false; plain: true; visible: root.windowed; label: root.maximized ? Translation.tr("Restore") : Translation.tr("Maximize"); onClicked: root.Window.window.visibility = root.maximized ? Window.Windowed : Window.Maximized }
                 TButton { focusable: false; plain: true; label: "x"; name: Translation.tr("Close"); onClicked: root.closeRequested() }

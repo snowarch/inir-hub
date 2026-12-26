@@ -12,11 +12,14 @@ FocusScope {
     required property var row
     required property var host
     property bool here: false
+    property bool housed: true
     property bool active: false
     readonly property bool lit: root.here && root.active
     readonly property alias option: option
     signal pointed()
 
+    readonly property bool pinnable: Pins.idOf(root.row).length > 0
+    readonly property bool pinned: root.pinnable && Pins.has(root.row)
     readonly property int cols: Tui.cols(root.width)
     readonly property int nameCols: Math.max(16, Math.min(38, Math.floor(root.cols * 0.4)))
     readonly property int controlX: (root.nameCols + 3) * Tui.cw
@@ -46,6 +49,7 @@ FocusScope {
         case Qt.Key_Right: case Qt.Key_L: control.item?.walk ? control.item.walk(1) : option.nudge(1); return true
         case Qt.Key_Space: case Qt.Key_Return: case Qt.Key_Enter: root.use(); return true
         case Qt.Key_U: case Qt.Key_Delete: case Qt.Key_Backspace: option.restore(); return true
+        case Qt.Key_P: Pins.toggle(root.row); return root.pinnable
         }
         return false
     }
@@ -78,9 +82,23 @@ FocusScope {
         label: true
         wrapMode: Text.Wrap
         maximumLineCount: 3
-        say: option.label
+        say: option.label + (root.row.place ? " · " + Translation.tr(root.row.place) : "")
         color: option.missing ? Tui.dim : root.lit ? Tui.fg : option.changed ? Tui.fg : Tui.soft
         font.bold: root.lit
+    }
+
+    // The house every code page had: this one is on Home, or a press puts it there.
+    THand {
+        id: house
+        visible: root.housed && (root.pinned || root.pinnable && (root.here || house.over))
+        x: name.x + Math.min(Math.ceil(name.contentWidth / Tui.cw + 1) * Tui.cw, name.width)
+        width: Tui.cw
+        height: Tui.ch
+        onClicked: { root.pointed(); Pins.toggle(root.row) }
+        Accessible.role: Accessible.CheckBox
+        Accessible.name: Translation.tr("On Home")
+        Accessible.checked: root.pinned
+        TText { say: "⌂"; color: root.pinned ? Tui.accent : house.over ? Tui.fg : Tui.dim }
     }
 
     Loader {

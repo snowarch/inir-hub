@@ -31,7 +31,20 @@ function dress(part, title, keywords) {
 function toDress(section) { return Object.assign(action("dress:" + section, "Frame and colours of its own", "", "Open it"), { keywords: ["color", "border", "background"] }) }
 
 var pages = [
-    { id: "home", title: "Home", summary: "", view: "home" },
+    { id: "home", title: "Home", summary: "", view: "home", sections: [
+        { title: "Header", rows: [
+            choice("home.head", "Size", [["tall", "Tall"], ["low", "Low"], ["none", "None"]]),
+            Object.assign(when(drawn("sprite", choice("home.face", "Drawing", [["you", "Your picture"], ["none", "None"], ["ghost", "Ghost"], ["robot", "Robot"], ["cassette", "Cassette"], ["floppy", "Diskette"], ["palm", "Palm tree"],
+                ["mug", "Coffee"], ["moon", "Moon"], ["snowflake", "Snow"], ["globe", "Globe"], ["cloud", "Cloud"], ["hourglass", "Hourglass"], ["window", "Window"], ["prompt", "Prompt"]])), "ansi.home.head!=none"), { keywords: ["avatar", "picture"] }),
+            when(choice("home.big", "Written tall", [["name", "Your name"], ["time", "The time"], ["host", "This computer"], ["words", "Your words"]]), "ansi.home.head!=none"),
+            when(text("home.words", "Your words", ""), "ansi.home.big=words & ansi.home.head!=none"),
+            when(choice("home.line", "Line under it", [["day", "One a day"], ["own", "Your words"], ["none", "None"]]), "ansi.home.head!=none"),
+            when(text("home.lineOwn", "Your line", ""), "ansi.home.line=own & ansi.home.head!=none"),
+            when(toggle("home.wallpaper", "Wallpaper behind"), "ansi.home.head!=none"),
+            toggle("home.families", "Families"),
+            action("resetHome", "Home as it came", "", "Bring back")
+        ] }
+    ] },
     { id: "looks", title: "Looks", summary: "A whole look at once, yours included", view: "looks" },
     {
         id: "appearance", title: "Appearance", summary: "Colours, lines, letters and how things are drawn",

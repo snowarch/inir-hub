@@ -14,9 +14,10 @@ Singleton {
         .map(item => ({ id: "cmd:" + item.id, title: String(item.title || item.id), own: true, file: "CommandPane.qml", cols: 72, rows: 20,
             command: String(item.command ?? ""), interval: Math.max(1, Number(item.interval) || 30) }))
     readonly property var all: Modules.list.concat(root.commands)
+    readonly property var home: Modules.home.concat(root.all)
     readonly property var parts: Modules.parts.concat(root.commands.map(item => ({ id: item.id, label: item.title, own: true, opens: item.id })))
-    function find(id: string): var { return root.all.find(item => item.id === id) ?? null }
-    function has(id: string): bool { return root.find(id) !== null }
+    function find(id: string): var { return root.home.find(item => item.id === id) ?? null }
+    function has(id: string): bool { return root.all.some(item => item.id === id) }
     function title(id: string): string {
         const item = root.find(id)
         return !item ? id : item.own ? item.title : Translation.tr(item.title)
