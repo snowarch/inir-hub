@@ -10,7 +10,7 @@ desktop is made of, each line a way to its page, your computer, and your year a 
 ## On your screen
 
 - **Status lines**: one or two, along the edge, floating or in separate blocks. The workspaces, the window, the clock,
-  what plays, the tray, the network, the levels and power are words and gauges. A click opens a part's module under it,
+  what plays, the tray, the network, the levels and power are words and gauges. With several players a count goes round them. A click opens a part's module under it,
   the other button its menu, and the wheel changes what has a level. They can hide until the pointer reaches the edge, and
   their parts can stand in segments that point the way.
 - **Command line**: **Super** opens it. Write to find apps, windows, modules, looks, settings and actions; the preview beside the
@@ -24,13 +24,15 @@ desktop is made of, each line a way to its page, your computer, and your year a 
   notifications and levels by hand, with undo and cancel.
 - **Dock**: the apps you keep and the ones that are open, on the foot or a side of the screen: icons drawn in cells that
   clear under the pointer, the icons themselves, two letters or names, with or without a frame. Drag a kept app to move
-  it. It shows on an empty workspace, always, or when the pointer reaches the edge.
+  it. It shows on an empty workspace, always, or when the pointer reaches the edge. The pointer on an open app shows its
+  windows: press one to go to it, **x** to close it.
 - **Wallpaper**: your picture, GIF or video written the way the look writes its pictures, behind the overview too. Its
   cells can be finer or coarser, or it can stay as it is. Rain, a swell, stars or the music can move in it, and with
   **The pointer clears the wallpaper** the real picture shows around the pointer. Both start off. The motion rests under
   windows, on battery and in game mode.
-- **Alt+Tab**: panes with the windows inside, a list, a stack or a line in place of the status line. It can also draw
-  nothing and step from window to window, or be Niri's own on Niri. **Settings › Launcher and alerts › Window switcher**.
+- **Alt+Tab**: panes with the windows inside, a reel, a stack, the apps' icons, a list, a tree of the workspaces or a line
+  in place of the status line. It can also draw nothing and step from window to window, or be Niri's own on Niri. While it
+  is open **S** goes to the next style. **Settings › Window switcher** draws them all, with their size and what they dim.
 - **While you record the screen**: a strip with the time, the way to stop and what is heard. Drag it by its title, fold
   it to one word, or let it hide until the pointer comes. **Settings › Captures** has its quality, sound and folder.
 - **What you connect**: headphones, a drive or a network say their name for a moment where the volume shows.
@@ -66,8 +68,8 @@ output keeps its colours.
 
 ## Wallpapers
 
-**Ctrl+Alt+T** opens the picker. **Ctrl+S** goes from one style to the next, and **Settings › Launcher and alerts ›
-Wallpaper picker** draws all four.
+**Ctrl+Alt+T** opens the picker. **Ctrl+S** goes from one style to the next, and **Settings › Wallpaper and
+themes › Wallpaper picker** draws all four.
 
 <!-- preview shot=ansi-wallpapers -->
 
@@ -106,7 +108,7 @@ as a line of text and paste someone else's.
 - **Colours**: your terminal's, one ink, the phosphor of an old tube (amber, green or ice), the red light of a darkroom,
   VGA, CGA, warm paper, or a ground and an ink of your own, with an accent to match. Over any of them, each colour takes
   one of yours, and so does what each thing is written in: lines, titles, big figures, gauges, graphs, the selected row.
-- **Lines and letters**: eight frames, five ways to write a title, any typeface of one width on your computer, its size
+- **Outlines and letters**: eight frames, the colour and thickness of every line and of the one in use, five ways to write a title, any typeface of one width on your computer, its size
   and the letter case.
 - **Drawings**: gauges, graphs, clocks and big figures, and how pictures are written. Pictures show themselves whole
   while the pointer rests on them. Rain, swell, stars, sound and the pointer's lens go over pictures and videos alike.
@@ -119,7 +121,7 @@ Status lines**, **C** colours the part in hand.
 ## Keys
 
 The keys reach everything. **Super+/** lists every shortcut of your desktop. In Settings the arrows move and change, **Enter** opens a list, **u** undoes one option,
-**Tab** goes through the pages and **/** searches. In lists **j** and **k** work too, and **/** filters.
+**Tab** goes through the pages and **/** searches. The wheel turns the slider or the choice under the pointer. In lists **j** and **k** work too, and **/** filters.
 
 ## From a terminal
 

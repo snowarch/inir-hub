@@ -41,7 +41,9 @@ pane, change what it holds, swap two of them, resize, or add a page. The mouse d
 - **Wallpapers**: four ways to go through them. Slats that open, a map of the whole folder by colour, a tuner with a
   channel for each picture, or a list. **Ctrl+S** goes from one to the next.
 - **Video wallpapers** are written in characters too, with the same rain, swell, stars and pointer lens over them.
-- **Alt+Tab**: panes with the windows inside, a list, a stack, the status line itself, nothing, or Niri's own.
+- **Alt+Tab**: panes with the windows inside, a reel, a stack, icons, a list, a tree of the workspaces, the status line
+  itself, nothing, or Niri's own. **S** goes from one to the next while it is open.
+- **Dock**: the windows of an app under the pointer, in cells or as they are, as wide as you say.
 - **Board**: your own pages and panes, and any command as a module with its own refresh.
 - **Desktop**: right click › Arrange the desktop. Widgets, looks, both lines and the places of notifications and levels,
   moved by hand on the live desktop, with undo and cancel. A widget can show any module.

@@ -134,7 +134,7 @@ Scope {
                             footerRight: over.hovered ? "x " + Tui.say(Translation.tr("Close")) : ""
                             pressable: true
                             onHinted: pane.modelData.top.close()
-                            WindowPicture { anchors.fill: parent; win: pane.modelData; plain: root.options?.previewPictures === "picture"; chosen: over.hovered || pane.modelData.on }
+                            WindowPicture { anchors.fill: parent; win: pane.modelData; plain: (root.options?.previewPictures ?? "picture") === "picture"; chosen: over.hovered || pane.modelData.on }
                         }
                     }
                 }

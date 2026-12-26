@@ -292,7 +292,7 @@ JsonObject {
         // across, in "cells" or as the "picture" they are.
         property string previews: "open"
         property int previewWidth: 30
-        property string previewPictures: "cells"
+        property string previewPictures: "picture"
         property list<string> screenList: []
     }
     property JsonObject osd: JsonObject {

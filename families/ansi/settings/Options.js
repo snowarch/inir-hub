@@ -211,7 +211,7 @@ var pages = [
                 when(choice("dock.show", "Which apps", [["all", "Kept and open"], ["kept", "Only kept"], ["open", "Only open"]], "Drag a kept app to move it"), "ansi.dock.enable"),
                 when(called(choice("dock.previews", "Windows of the app under the pointer", [["open", "Any that is open"], ["several", "With several"], ["none", "None"]]), ["preview", "thumbnail"]), "ansi.dock.enable"),
                 when(called(level("dock.previewWidth", "Their width", 16, 60, 2, "cells"), ["preview"]), "ansi.dock.enable & ansi.dock.previews!=none"),
-                when(called(choice("dock.previewPictures", "Drawn", [["cells", "In cells"], ["picture", "As it is"]]), ["preview"]), "ansi.dock.enable & ansi.dock.previews!=none"),
+                when(called(choice("dock.previewPictures", "Drawn", [["picture", "As it is"], ["cells", "In cells"]]), ["preview"]), "ansi.dock.enable & ansi.dock.previews!=none"),
                 when(toggle("dock.names", "Name under the pointer"), "ansi.dock.enable & ansi.dock.style!=names"),
                 when(toggle("dock.launcher", "Launcher"), "ansi.dock.enable"),
                 when(toggle("dock.clickMinimizes", "A click on the app in front minimizes it"), "ansi.dock.enable")
