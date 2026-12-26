@@ -17,7 +17,7 @@ product decision cannot be inferred. Authorized family maintenance follows the f
 
 Inspect Git and the reported version. Eco maintainers use the existing development checkout or an isolated
 worktree when ownership conflicts. External contributors use the current appropriate upstream branch for their
-one-item PR: main for compatible established updates, prerelease for new executable items and expanded reach.
+one-item PR: main, new items included; prerelease only for an item that needs an iNiR not released yet.
 Do not switch branches, fetch unrelated repos or overwrite installed binaries as a routine precondition.
 
 Only for a new item:
@@ -76,5 +76,5 @@ The development CLI supports `submit --base` and checks the entire PR scope, inc
 
 ## After review
 
-After `inir hub check` passes, ownership and the submitted head are verified against the current item and shared contract. Eligible data themes and established-author updates merge automatically; new executable items and expanded reach need explicit acceptance into prerelease and a targeted isolated lifecycle check before stable promotion of the same package. Unrelated independent items do not force a recheck. Test the change, not every feature of the shell again. Keep functional reports with the item authors and preserve existing settings across versions. Do not reply to the reviewer inside the item's files. A later feature is a new branch and
+After `inir hub check` passes, ownership and the submitted head are verified against the current item and shared contract. Eligible data themes and established-author updates merge automatically; a maintainer tries new executable items and expanded reach and merges them into main. Unrelated independent items do not force a recheck. Test the change, not every feature of the shell again. Keep functional reports with the item authors and preserve existing settings across versions. Do not reply to the reviewer inside the item's files. A later feature is a new branch and
 a new pull request from current upstream, with `version` and its `changes` line raised in `hub.json` (and the native file's `version`). The item-specific issues list and author mentions remain the support channel; contributors need no repository write access to maintain their item through PRs.

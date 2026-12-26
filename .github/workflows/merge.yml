@@ -7,8 +7,8 @@ name: Merge
 #   - An update by an established author with unchanged reach can merge on an exact, current Check.
 #   - Anything else from an established author or a new self-authored item (new code, more permissions, a web app's address): the
 #     reviewer reads it (.github/review.py: Gemini, free tier, no tools; the hub's rules as its instructions, the item
-#     as data) and sends only findings a second reading proved. They are advisory; new executable items or expanded reach require
-#     explicit maintainer acceptance into prerelease and a tested immutable package before stable promotion.
+#     as data) and sends only findings a second reading proved. They are advisory: a maintainer tries the item and merges it,
+#     once, into main. prerelease is for the families and for an item that needs an iNiR not released yet.
 #   - The families, the tools, schema/, templates/, .github/, several items at once: a maintainer merges it.
 #   - A maintainer's `/review` comment runs all of this again now, on the pull request's last push (Check must have
 #     passed on it): for when the reviewer could not answer, without waiting for the author to push.
@@ -148,7 +148,6 @@ jobs:
             [ -n "$grown" ] || { echo "next=merge" >> "$GITHUB_OUTPUT"; exit 0; }
             why="It asks for more than $items had ($grown)"
           fi
-          [ "$base" = prerelease ] || hold "$why; retarget the PR to prerelease, update its branch, and run Check again"
           echo "why=$why" >> "$GITHUB_OUTPUT"
           echo "next=review" >> "$GITHUB_OUTPUT"
 
@@ -315,7 +314,7 @@ jobs:
 
           What it does on a desktop: $(jq -r '.footprint' <<<"$RESULT")
 
-          A maintainer must explicitly accept this into prerelease. Verify the installed package in an isolated profile before promoting its exact bytes to stable."
+          $WHY, so a maintainer tries it and merges it."
             exit 0
           fi
           pr_data=$(gh api "repos/$REPO/pulls/$PR")
