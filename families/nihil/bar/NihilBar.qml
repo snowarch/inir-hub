@@ -180,9 +180,9 @@ Item {
         Item { id: holder; anchors.fill: parent; visible: !k.custom }
         Rectangle {
             visible: bar.unread && k.part.length > 0 && k.part === bar.unreadHost
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: NihilStyle.s(3)
+            // On the glyph's shoulder; the clock has none, so on its corner.
+            x: k.part === "clock" ? parent.width - width - NihilStyle.s(3) : Math.round(parent.width / 2) + NihilStyle.s(4)
+            y: k.part === "clock" ? NihilStyle.s(3) : Math.round(parent.height / 2) - NihilStyle.s(11)
             width: NihilStyle.s(6)
             height: width
             radius: width / 2
@@ -267,9 +267,31 @@ Item {
             id: weatherKey
             part: "weather"
             name: [Weather.showVisibleCity ? Weather.visibleCity : "", Weather.data?.temp, Weather.data?.description].filter(Boolean).join(" · ") || Translation.tr("Weather")
-            glyph: Icons.getWeatherIcon(Weather.data?.wCode ?? "113", Weather.isNightNow()) || "cloud"
+            readonly property string sky: Icons.getWeatherIcon(Weather.data?.wCode ?? "113", Weather.isNightNow()) || "cloud"
+            readonly property string degrees: String(Weather.data?.temp ?? "")
+            readonly property bool wide: !bar.vertical && !weatherKey.custom && weatherKey.degrees.length > 0
+            glyph: weatherKey.wide ? "" : weatherKey.sky
+            implicitWidth: weatherKey.wide ? reading.implicitWidth + NihilStyle.s(20) : bar.key
             highlighted: bar.selected("weather", "")
             onClicked: bar.openPart("weather", weatherKey, "")
+            Row {
+                id: reading
+                anchors.centerIn: parent
+                visible: weatherKey.wide
+                spacing: NihilStyle.s(7)
+                NIcon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: weatherKey.sky
+                    size: NihilStyle.s(17)
+                    color: weatherKey.foreground
+                }
+                NText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: weatherKey.degrees
+                    figures: true
+                    color: weatherKey.foreground
+                }
+            }
         }
     }
     Component {
