@@ -111,6 +111,12 @@ FocusScope {
         } catch (error) {}
     }
 
+    // One step out of whatever is open over a page, or of what it is doing: a press beside Settings does only that.
+    function stepOut(): bool {
+        if (host.menuOpen) { host.closeMenu(); return true }
+        return body.item?.back?.() ?? false
+    }
+
     focus: true
     // The first page waits for whoever opened this to say which, so Home is not made to be thrown away.
     property bool landed: false
@@ -120,7 +126,7 @@ FocusScope {
         if (event.key === Qt.Key_Escape) {
             if (root.searching || search.text.length > 0) { search.clear(); root.query = ""; root.takeBody() }
             else if (search.activeFocus) root.takeBody()
-            else if (!body.item?.back?.()) root.closeRequested()
+            else if (!root.stepOut()) root.closeRequested()
         } else if (event.text === "/" && !control || control && event.key === Qt.Key_F) { if (!body.item?.find?.()) search.take() }
         else if (control && (event.key === Qt.Key_Tab || event.key === Qt.Key_PageDown)) root.stepPage(1)
         else if (control && (event.key === Qt.Key_Backtab || event.key === Qt.Key_PageUp)) root.stepPage(-1)
@@ -138,7 +144,7 @@ FocusScope {
         title: Translation.tr("Settings")
         pressable: root.home && !side.activeFocus && !host.menuOpen
         onHinted: (words, sign) => { if (sign === "/") search.take(); else body.item?.hinted?.(sign) }
-        footer: Tui.say(host.menuOpen ? Translation.tr("Write to find") : root.home && body.item?.editing ? Translation.tr("Arrows move") + "  " + Translation.tr("Shift resize") + "  m " + Translation.tr("Module") + "  h " + Translation.tr("Header") + "  l " + Translation.tr("Layouts") + "  esc " + Translation.tr("Done")
+        footer: Tui.say(host.menuOpen ? Translation.tr("Write to find") : root.home && body.item?.editing ? "a " + Translation.tr("Add") + "  m " + Translation.tr("Module") + "  x " + Translation.tr("Take out") + "  u " + Translation.tr("Undo") + "  h " + Translation.tr("Header") + "  l " + Translation.tr("Layouts") + "  esc " + Translation.tr("Done")
             : root.home && !side.activeFocus ? "⏎ " + Translation.tr("Open it") + "  tab " + Translation.tr("Next pane") + "  e " + Translation.tr("Edit") : side.activeFocus ? Translation.tr("Arrows change page") + "   enter " + Translation.tr("Open it")
             : body.item?.hints ? body.item.hints : Translation.tr("Arrows move and change") + "   enter " + Translation.tr("List") + "   u " + Translation.tr("Undo") + "   p " + Translation.tr("On Home") + "   tab " + Translation.tr("Pages")) + "   / " + Tui.say(Translation.tr("Search"))
 

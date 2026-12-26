@@ -3,7 +3,9 @@
 ANSi draws the whole desktop the way a terminal does: every surface stands on one grid of characters, in the sixteen
 colours your terminal takes from the wallpaper. Everything here is set in **ANSi Settings**, which opens on
 a Home of your own: your picture and your name in cells, the families with their turn on the switch shortcut, what your
-desktop is made of, each line a way to its page, your computer, and your year a day at a time.
+desktop is made of, each line a way to its page, your computer, and your year a day at a time. **E** or a right click
+arranges it: drop a pane in the middle of another to swap them or on its edge to stand beside it, find a module by
+writing its name, undo with **U**, and keep the arrangements you like under **Layouts**. The board is arranged the same way.
 
 <!-- preview shot=ansi-looks -->
 

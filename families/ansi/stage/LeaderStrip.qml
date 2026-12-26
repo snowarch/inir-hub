@@ -84,7 +84,7 @@ FocusScope {
         height: (root.down + 2) * Tui.ch
         y: root.height - height
         Behavior on height { enabled: reveal.shown && Tui.motion > 0; NumberAnimation { duration: Tui.ms(120); easing.type: Easing.OutCubic } }
-        MouseArea { anchors.fill: parent }
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
         TFrame {
             id: frame
             anchors.fill: parent

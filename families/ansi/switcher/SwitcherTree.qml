@@ -46,7 +46,7 @@ Item {
         height: (root.rows + 3) * Tui.ch
         x: Math.round((root.width - width) / 2)
         y: Math.round((root.height - height) * 0.45)
-        MouseArea { anchors.fill: parent }
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
         TFrame {
             anchors.fill: parent
             ground: true

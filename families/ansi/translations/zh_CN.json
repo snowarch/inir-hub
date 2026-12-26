@@ -137,7 +137,6 @@
   "Shade": "阴影",
   "Shades": "灰阶",
   "Shift and the arrows carry a part. Enter puts it on the line or takes it away.": "Shift 加方向键移动一个部分。Enter 将其放到状态行或移除。",
-  "Shift resize": "Shift 调整大小",
   "Silence": "静音",
   "Silenced": "已静音",
   "Sixteen": "十六色",
@@ -371,7 +370,6 @@
   "Comes from": "来自",
   "Devices, volume of each app, alerts and ear protection": "设备、每个应用的音量、提示音和听力保护",
   "Diskette": "软盘",
-  "Drag a title onto another pane and they change places. Drag the line between two to share the room.": "把标题拖到另一个窗格上，两者互换位置。拖动中间的线来分配空间。",
   "Drawn as": "画成",
   "Falls slowly": "缓慢落下",
   "Forget this app": "忘记此应用",
@@ -431,5 +429,10 @@
   "Words its title holds, for one kind of window of the app": "标题包含的文字，只针对该应用的某类窗口",
   "Written tall": "大字内容",
   "Your picture": "你的图片",
-  "Your words": "你的文字"
+  "Your words": "你的文字",
+  "Drop a pane in the middle of another to swap them, on an edge to stand beside it. Arrows choose, Shift resizes, Ctrl moves.": "把窗格放到另一个的中间可互换位置，放到边缘则并排。方向键选择，Shift 调整大小，Ctrl 移动。",
+  "Each open window is a building. The sky is the one outside, and the traffic is your network's.": "每个打开的窗口都是一栋楼。天空是窗外的天空，车流是你的网络流量。",
+  "Keep this one": "保留这个",
+  "As in the dock": "与 Dock 相同",
+  "As they come": "保持原样"
 }

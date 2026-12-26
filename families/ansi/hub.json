@@ -1,7 +1,14 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "changes": {
+    "1.0.7": [
+      "Home and the board are arranged by hand: drop a pane on an edge or in the middle, right click for its menu, U to undo",
+      "Keep your own Home layouts, and find a module by writing its name",
+      "City: a module where each open window is a building, under the sky outside, with your network as the traffic",
+      "Tray icons are drawn as the dock's are; Settings › Status lines › Tray has the other looks",
+      "A right click or a press beside what is open closes only that, not Settings or the board"
+    ],
     "1.0.6": [
       "Any colour, outline, ground and thickness can be yours: the palette, each surface and each part of the status lines",
       "Alt+Tab has seven styles on a page of its own, S changes them while it is open, and the dock shows the windows of an app",

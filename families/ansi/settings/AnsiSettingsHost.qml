@@ -31,7 +31,7 @@ Scope {
             veil: 0.3
             shown: open || reveal.shown
             blurs: reveal.blurs ? [reveal.region] : []
-            onDismissed: GlobalStates.settingsOverlayOpen = false
+            onDismissed: if (!view.stepOut()) GlobalStates.settingsOverlayOpen = false
             onOpenChanged: if (!window.open) view.remember()
 
             // A page asked for by name or number; taken once, so a plain opening later comes back where it was left.
@@ -59,7 +59,7 @@ Scope {
                 y: Math.round((parent.height - height) / 2)
                 focus: true
                 onGone: root.held = false
-                MouseArea { anchors.fill: parent }
+                MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
                 AnsiSettingsView {
                     id: view
                     anchors.fill: parent

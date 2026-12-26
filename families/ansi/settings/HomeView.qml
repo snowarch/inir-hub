@@ -11,7 +11,7 @@ import "../state/Layouts.js" as Layouts
 import "../style/KeySigns.js" as KeySigns
 
 // Where Settings opens: who sits here, the families, and under them panes tiled as the board's are, that the person
-// splits, fills and moves with the same keys.
+// adds, fills and moves the same way.
 FocusScope {
     id: root
 
@@ -22,8 +22,8 @@ FocusScope {
     property bool dressing: false   // the header's options are open
     property bool laying: false     // the layouts are
     readonly property var option: root.dressing ? sheet.item?.option ?? null : families.activeFocus || root.editing ? null : tiles.pane?.option ?? null
-    readonly property string help: families.activeFocus ? families.help : root.editing ? Translation.tr("Drag a title onto another pane and they change places. Drag the line between two to share the room.") : tiles.pane?.help ?? ""
-    function edit(): void { root.dressing = false; root.laying = false; tiles.zoomed = false; tiles.editing = !tiles.editing; tiles.take() }
+    readonly property string help: families.activeFocus ? families.help : root.editing ? tiles.told || Translation.tr("Drop a pane in the middle of another to swap them, on an edge to stand beside it. Arrows choose, Shift resizes, Ctrl moves.") : tiles.pane?.help ?? ""
+    function edit(): void { root.dressing = false; root.laying = false; tiles.zoomed = false; tiles.choosing = false; tiles.editing = !tiles.editing; tiles.take() }
     function back(): bool {
         if (root.dressing || root.laying) { root.dressing = false; root.laying = false; return true }
         return tiles.back()
@@ -38,8 +38,9 @@ FocusScope {
     function hinted(sign: string): void {
         const press = KeySigns.event(sign)
         if (!press) return
-        if (press.key === Qt.Key_Escape) root.back()
-        else if (!root.pressed(press)) tiles.pressed(press)
+        if (press.key === Qt.Key_Escape) { root.back(); return }
+        while ((root.dressing || root.laying || tiles.choosing || tiles.asking) && root.back()) {}
+        if (!root.pressed(press)) tiles.pressed(press)
     }
 
     readonly property int rows: Tui.rows(root.height)
@@ -54,7 +55,15 @@ FocusScope {
         width: parent.width
         height: Math.max(7, root.headRows) * Tui.ch
         host: root.host
-        THand { anchors.fill: parent; enabled: root.editing; Accessible.ignored: true; onClicked: root.dressing = !root.dressing }
+        THand {
+            id: headHand
+            anchors.fill: parent
+            visible: root.editing
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            Accessible.ignored: true
+            onClicked: root.dressing = !root.dressing
+            Rectangle { anchors.fill: parent; visible: headHand.over || root.dressing; color: Qt.alpha(Tui.accent, 0.15) }
+        }
     }
     TText { visible: !head.visible; x: Tui.cw * 2; label: true; say: Translation.tr("Home"); font.bold: true; color: Tui.fg }
     Row {
@@ -62,6 +71,8 @@ FocusScope {
         z: 1
         anchors { right: parent.right; rightMargin: Tui.cw }
         y: (head.visible ? root.headRows - 1 : 1) * Tui.ch
+        TButton { focusable: false; hot: "a"; label: Translation.tr("Add"); onClicked: { root.dressing = false; root.laying = false; tiles.add() } }
+        TButton { focusable: false; hot: "u"; label: Translation.tr("Undo"); enabled: tiles.past.length > 0; onClicked: tiles.undo() }
         TButton { focusable: false; hot: "h"; label: Translation.tr("Header"); on: root.dressing; onClicked: root.dressing = !root.dressing }
         TButton { focusable: false; hot: "l"; label: Translation.tr("Layouts"); on: root.laying; onClicked: root.laying = !root.laying }
     }
@@ -71,9 +82,13 @@ FocusScope {
         x: Tui.cw * 2
         y: root.headRows * Tui.ch
         width: root.width - x
+        // Part of the header while it is arranged: its switch is there.
+        enabled: !root.editing
+        opacity: root.editing ? 0.45 : 1
     }
     Tiles {
         id: tiles
+        z: tiles.choosing || tiles.asking ? 3 : 0     // over that press, its own is under its menu
         x: Tui.cw
         y: root.bodyRow * Tui.ch
         width: (root.cols - 1) * Tui.cw
@@ -91,6 +106,15 @@ FocusScope {
         onWritten: tree => Config.setNestedValue("ansi.home.tree", tree)
     }
 
+    // A press beside what is open only closes it.
+    MouseArea {
+        anchors.fill: parent
+        z: 2
+        visible: root.dressing || root.laying || tiles.choosing || tiles.asking
+        acceptedButtons: Qt.AllButtons
+        onPressed: root.back()
+        onWheel: wheel => wheel.accepted = true
+    }
     Loader {
         id: sheet
         active: root.dressing
@@ -103,7 +127,7 @@ FocusScope {
         onActiveChanged: if (!active) tiles.take()
         sourceComponent: FocusScope {
             readonly property alias option: page.option
-            MouseArea { anchors.fill: parent }
+            MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
             TFrame {
                 anchors.fill: parent
                 ground: true
@@ -119,16 +143,21 @@ FocusScope {
         }
     }
     Loader {
+        id: shelf
         active: root.laying
         z: 2
+        readonly property var homes: Layouts.homesWith(root.opts?.kept, tiles.tree)
         x: Tui.snapW((root.width - width) / 2)
-        y: root.bodyRow * Tui.ch
-        width: Tui.cw * (Math.max(1, Math.min(Layouts.homes.length, Math.floor((root.cols - 2) / 24))) * 24 + 2)
+        y: Math.max(0, Math.min(root.bodyRow, root.rows - Tui.rows(height))) * Tui.ch
+        width: Tui.cw * (Math.max(1, Math.min(homes.length, 4, Math.floor((root.cols - 2) / 24))) * 24 + 2)
+        height: Math.min(item?.implicitHeight ?? 0, root.rows * Tui.ch)
         onActiveChanged: if (!active) tiles.take()
         sourceComponent: PagePicker {
             title: Translation.tr("Layouts")
-            templates: Layouts.homes
-            onPicked: home => { tiles.reset(); Config.setNestedValue("ansi.home.tree", home.root); root.laying = false }
+            templates: shelf.homes
+            onKept: home => Config.setNestedValue("ansi.home.kept", Array.from(root.opts?.kept ?? []).concat([{ root: home }]))
+            onDropped: own => Config.setNestedValue("ansi.home.kept", Array.from(root.opts?.kept ?? []).filter((item, i) => i !== own))
+            onPicked: home => { tiles.at = 0; tiles.write(home.root); root.laying = false }
             onFinished: root.laying = false
         }
     }

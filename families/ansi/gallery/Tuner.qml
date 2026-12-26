@@ -134,7 +134,7 @@ Item {
         y: root.height - root.foot - height
         width: Tui.snapW(root.width) - Tui.cw * 2
         height: Tui.ch * 5
-        MouseArea { anchors.fill: parent }
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
         TFrame {
             anchors.fill: parent
             ground: true

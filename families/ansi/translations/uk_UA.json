@@ -137,7 +137,6 @@
   "Shade": "Тінь",
   "Shades": "Штрихування",
   "Shift and the arrows carry a part. Enter puts it on the line or takes it away.": "Shift зі стрілками переносить частину. Enter ставить її на рядок або прибирає.",
-  "Shift resize": "Shift змінює розмір",
   "Silence": "Тиша",
   "Silenced": "Без звуку",
   "Sixteen": "Шістнадцять",
@@ -371,7 +370,6 @@
   "Comes from": "Іде",
   "Devices, volume of each app, alerts and ear protection": "Пристрої, гучність програм, сповіщення та захист слуху",
   "Diskette": "Дискета",
-  "Drag a title onto another pane and they change places. Drag the line between two to share the room.": "Перетягніть заголовок на іншу панель, і вони поміняються місцями. Перетягніть лінію між двома, щоб поділити місце.",
   "Drawn as": "Малюється як",
   "Falls slowly": "Падає повільно",
   "Forget this app": "Забути цю програму",
@@ -431,5 +429,10 @@
   "Words its title holds, for one kind of window of the app": "Слова із заголовка, для одного виду вікон програми",
   "Written tall": "Написано великим",
   "Your picture": "Ваше зображення",
-  "Your words": "Ваші слова"
+  "Your words": "Ваші слова",
+  "Drop a pane in the middle of another to swap them, on an edge to stand beside it. Arrows choose, Shift resizes, Ctrl moves.": "Киньте панель у середину іншої — обмін, на край — стане поруч. Стрілки вибирають, Shift змінює розмір, Ctrl переміщує.",
+  "Each open window is a building. The sky is the one outside, and the traffic is your network's.": "Кожне відкрите вікно — будівля. Небо — те, що надворі, а рух — ваша мережа.",
+  "Keep this one": "Зберегти це",
+  "As in the dock": "Як у доку",
+  "As they come": "Як є"
 }

@@ -137,7 +137,6 @@
   "Shade": "छाया",
   "Shades": "छायाएँ",
   "Shift and the arrows carry a part. Enter puts it on the line or takes it away.": "Shift और तीर किसी हिस्से को ले जाते हैं। Enter उसे पंक्ति पर रखता या हटाता है।",
-  "Shift resize": "Shift आकार बदलता है",
   "Silence": "ख़ामोशी",
   "Silenced": "चुप",
   "Sixteen": "सोलह",
@@ -371,7 +370,6 @@
   "Comes from": "कहाँ से आए",
   "Devices, volume of each app, alerts and ear protection": "डिवाइस, हर ऐप की आवाज़, चेतावनियाँ और कानों की सुरक्षा",
   "Diskette": "डिस्केट",
-  "Drag a title onto another pane and they change places. Drag the line between two to share the room.": "किसी शीर्षक को दूसरे पैन पर खींचें और वे जगह बदल लेंगे। जगह बाँटने के लिए बीच की रेखा खींचें।",
   "Drawn as": "कैसे बने",
   "Falls slowly": "धीरे गिरे",
   "Forget this app": "इस ऐप को भूल जाएँ",
@@ -431,5 +429,10 @@
   "Words its title holds, for one kind of window of the app": "शीर्षक के शब्द, ऐप की एक ही तरह की विंडो के लिए",
   "Written tall": "बड़ा लिखा हुआ",
   "Your picture": "आपकी तस्वीर",
-  "Your words": "आपके शब्द"
+  "Your words": "आपके शब्द",
+  "Drop a pane in the middle of another to swap them, on an edge to stand beside it. Arrows choose, Shift resizes, Ctrl moves.": "अदला-बदली के लिए पेन को दूसरे के बीच में छोड़ें, बगल में रखने के लिए किनारे पर। तीर चुनते हैं, Shift आकार बदलता है, Ctrl ले जाता है।",
+  "Each open window is a building. The sky is the one outside, and the traffic is your network's.": "हर खुली विंडो एक इमारत है। आसमान बाहर वाला है, और यातायात आपके नेटवर्क का।",
+  "Keep this one": "इसे रखें",
+  "As in the dock": "Dock जैसा",
+  "As they come": "जैसे हैं वैसे"
 }

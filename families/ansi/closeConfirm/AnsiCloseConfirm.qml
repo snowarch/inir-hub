@@ -26,7 +26,7 @@ FocusScope {
         x: Math.round((root.width - width) / 2)
         y: Math.round((root.height - height) / 2)
         Component.onCompleted: open = true
-        MouseArea { anchors.fill: parent }
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
         TFrame {
             anchors.fill: parent
             ground: true

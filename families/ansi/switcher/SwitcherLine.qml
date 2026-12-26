@@ -24,7 +24,7 @@ Item {
         y: root.low ? root.height - height - root.margin : root.margin
         width: root.width - root.margin * 2
         height: AnsiBars.thickness
-        MouseArea { anchors.fill: parent }
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
         TBox { anchors.fill: parent; visible: AnsiBars.style !== "strip"; tight: true; paint: Tui.bg; tone: Tui.accent }
         Rectangle { anchors.fill: parent; visible: AnsiBars.style === "strip"; color: Tui.bg }
         Item {

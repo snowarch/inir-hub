@@ -137,7 +137,6 @@
   "Shade": "Alanngoq",
   "Shades": "Alanngut",
   "Shift and the arrows carry a part. Enter puts it on the line or takes it away.": "Shift-ip qarsullu immikkoortoq angallattarpaat. Enter-ip titarnermut ilisarpaa peertarluguluunniit.",
-  "Shift resize": "Shift-ip angissusaa allanngortittarpaa",
   "Silence": "Nipaanneq",
   "Silenced": "Nipaallisaq",
   "Sixteen": "Aqqaneq-pingasut sisamat",
@@ -371,7 +370,6 @@
   "Comes from": "Sumit aallarnersoq",
   "Devices, volume of each app, alerts and ear protection": "Atortut, app-it nipaat, kalerrisaarutit siutillu illersorneqarnerat",
   "Diskette": "Disketti",
-  "Drag a title onto another pane and they change places. Drag the line between two to share the room.": "Qulequtaq pane allamut kalikkukku inissinnik paarlaapput. Titarneq akornanniittoq kalikkukku inissaq avinneqassaaq.",
   "Drawn as": "Titartarneqarnera",
   "Falls slowly": "Arriitsumik nakkartarpoq",
   "Forget this app": "App una puiguruk",
@@ -431,5 +429,10 @@
   "Words its title holds, for one kind of window of the app": "Qulequtami oqaatsit, app-ip igalaavisa ilaannut ataatsimut",
   "Written tall": "Angisuumik allagaq",
   "Your picture": "Assit",
-  "Your words": "Oqaatsitit"
+  "Your words": "Oqaatsitit",
+  "Drop a pane in the middle of another to swap them, on an edge to stand beside it. Arrows choose, Shift resizes, Ctrl moves.": "Pane allap qeqqanut iperarukku paarlaapput, sinaanut saniliuppaa. Nalunaaqqutit toqqaapput, Shift angissusaa, Ctrl nuuttarpaa.",
+  "Each open window is a building. The sky is the one outside, and the traffic is your network's.": "Igalaaq ammasoq ataaseq illorsuuvoq. Qilak silamiittuuvoq, angallannerlu attaveqaatinnit pivoq.",
+  "Keep this one": "Una toqqoruk",
+  "As in the dock": "Dock-imisut",
+  "As they come": "Pissusaattut"
 }

@@ -68,7 +68,7 @@ Scope {
                         if (root.wide && [Qt.Key_Right, Qt.Key_L].includes(event.key)) { list.step(1); return }
                         list.key(event)
                     }
-                    MouseArea { anchors.fill: parent }
+                    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
                     TFrame {
                         id: frame
                         anchors.fill: parent

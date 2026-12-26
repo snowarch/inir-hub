@@ -37,7 +37,7 @@ Scope {
             veil: AnsiState.view === "pane" || AnsiState.view === "leader" || AnsiState.view === "gallery" && AnsiState.gallery !== "map" ? 0 : Tui.clamp(Number(window.board?.veil ?? 0.3), 0, 0.9)
             blurs: root.held === "board" ? boardRegions : root.held === "gallery" ? gallery.item?.blurs ?? [] : root.held === "launcher" ? (launcher.item?.blurs ? [launcher.item.region] : []) : root.held === "leader" ? (leader.item?.blurs ? [leader.item.region] : []) : pane.item?.blurs ? [pane.item.region] : []
             readonly property var boardRegions: board.item ? board.item.reveals.filter(item => item.blurs).map(item => item.region) : []
-            onDismissed: AnsiState.close()
+            onDismissed: if (!(root.view === "board" && board.item?.stepOut())) AnsiState.close()
             // Beside the line, the line stays in reach: one press goes from a pane to another.
             mask: root.held === "pane" ? offLines : null
             Region { id: offLines; y: window.roomTop; width: window.width; height: window.roomHeight }
@@ -116,7 +116,7 @@ Scope {
                             if (event.key === Qt.Key_Escape || (event.text === "q" && !(host.pane?.typing ?? false))) { AnsiState.close(); event.accepted = true; return }
                             event.accepted = host.key(event)
                         }
-                        MouseArea { anchors.fill: parent }
+                        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
                         ModuleHost {
                             id: host
                             anchors.fill: parent

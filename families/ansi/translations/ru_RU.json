@@ -137,7 +137,6 @@
   "Shade": "Тень",
   "Shades": "Штриховка",
   "Shift and the arrows carry a part. Enter puts it on the line or takes it away.": "Shift со стрелками переносит часть. Enter ставит её на строку или убирает.",
-  "Shift resize": "Shift меняет размер",
   "Silence": "Тишина",
   "Silenced": "Без звука",
   "Sixteen": "Шестнадцать",
@@ -371,7 +370,6 @@
   "Comes from": "Идёт",
   "Devices, volume of each app, alerts and ear protection": "Устройства, громкость приложений, оповещения и защита слуха",
   "Diskette": "Дискета",
-  "Drag a title onto another pane and they change places. Drag the line between two to share the room.": "Перетащите заголовок на другую панель, и они поменяются местами. Перетащите линию между двумя, чтобы поделить место.",
   "Drawn as": "Рисуется как",
   "Falls slowly": "Падает медленно",
   "Forget this app": "Забыть это приложение",
@@ -431,5 +429,10 @@
   "Words its title holds, for one kind of window of the app": "Слова из заголовка, для одного вида окон приложения",
   "Written tall": "Крупно написано",
   "Your picture": "Ваша картинка",
-  "Your words": "Ваши слова"
+  "Your words": "Ваши слова",
+  "Drop a pane in the middle of another to swap them, on an edge to stand beside it. Arrows choose, Shift resizes, Ctrl moves.": "Бросьте панель в середину другой — обмен, на край — встанет рядом. Стрелки выбирают, Shift меняет размер, Ctrl перемещает.",
+  "Each open window is a building. The sky is the one outside, and the traffic is your network's.": "Каждое открытое окно — здание. Небо — то, что за окном, а движение — ваша сеть.",
+  "Keep this one": "Сохранить это",
+  "As in the dock": "Как в доке",
+  "As they come": "Как есть"
 }

@@ -137,7 +137,6 @@
   "Shade": "Ombre",
   "Shades": "Ombres",
   "Shift and the arrows carry a part. Enter puts it on the line or takes it away.": "Maj et les flèches portent un élément. Entrée le met sur la ligne ou l'enlève.",
-  "Shift resize": "Maj redimensionne",
   "Silence": "Silence",
   "Silenced": "En silence",
   "Sixteen": "Seize",
@@ -371,7 +370,6 @@
   "Comes from": "Vient de",
   "Devices, volume of each app, alerts and ear protection": "Appareils, volume de chaque appli, alertes et protection auditive",
   "Diskette": "Disquette",
-  "Drag a title onto another pane and they change places. Drag the line between two to share the room.": "Faites glisser un titre sur un autre volet et ils échangent leur place. Faites glisser la ligne entre deux volets pour partager l'espace.",
   "Drawn as": "Dessiné en",
   "Falls slowly": "Retombe lentement",
   "Forget this app": "Oublier cette appli",
@@ -431,5 +429,10 @@
   "Words its title holds, for one kind of window of the app": "Mots de son titre, pour un seul type de fenêtre de l'appli",
   "Written tall": "Écrit en grand",
   "Your picture": "Votre image",
-  "Your words": "Vos mots"
+  "Your words": "Vos mots",
+  "Drop a pane in the middle of another to swap them, on an edge to stand beside it. Arrows choose, Shift resizes, Ctrl moves.": "Déposé au milieu d'un autre, un volet l'échange ; sur un bord, il se met à côté. Flèches : choisir, Maj : taille, Ctrl : déplacer.",
+  "Each open window is a building. The sky is the one outside, and the traffic is your network's.": "Chaque fenêtre ouverte est un immeuble. Le ciel est celui du dehors, et la circulation celle de votre réseau.",
+  "Keep this one": "Garder celle-ci",
+  "As in the dock": "Comme dans le dock",
+  "As they come": "Telles quelles"
 }

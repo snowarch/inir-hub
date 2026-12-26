@@ -25,7 +25,7 @@ Item {
         height: (root.down * root.tall + 4) * Tui.ch
         x: Math.round((root.width - width) / 2)
         y: Math.round((root.height - height) / 2)
-        MouseArea { anchors.fill: parent }
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
         TFrame {
             id: pane
             anchors.fill: parent

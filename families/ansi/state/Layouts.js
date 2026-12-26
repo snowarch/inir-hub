@@ -43,6 +43,16 @@ var homes = [
     { title: "Quiet", root: { dir: "v", sizes: [62, 38], kids: [{ module: "scene" }, { dir: "h", sizes: [50, 50], kids: [{ module: "media" }, { module: "options" }] }] } }
 ]
 function homeOf(stored) { return clean(plain(stored)) || copy(homes[0].root) }
+// Those, the ones the person kept, and the one in front of them when it is none of these.
+function homesWith(kept, tree) {
+    var mine = Array.from(plain(kept) || []).map(function (item, i) { return { own: i, root: clean(item && item.root) } }).filter(function (item) { return item.root !== null })
+    var all = homes.concat(mine)
+    return all.some(function (item) { return same(item.root, tree) }) ? all : all.concat([{ fresh: true, root: tree }])
+}
+function same(a, b) {
+    if (!a.kids || !b.kids) return !a.kids && !b.kids && a.module === b.module && (a.tone || "") === (b.tone || "") && (a.frame || "") === (b.frame || "")
+    return a.dir === b.dir && a.kids.length === b.kids.length && a.kids.every(function (kid, i) { return Math.abs(a.sizes[i] - b.sizes[i]) < 0.5 && same(kid, b.kids[i]) })
+}
 
 // A pane: its module, and the colour and the line it wears when they are its own.
 function leafOf(node, module) {
@@ -150,6 +160,38 @@ function swap(root, a, b) {
     var held = copy(one)
     ;["module", "tone", "frame"].forEach(function (key) { one[key] = two[key]; two[key] = held[key] })
     return next
+}
+// Where a carried pane lands on another: "" changes places with it, a side stands beside it. `x` and `y` are cells of the room.
+function sideOf(leaf, x, y) {
+    var far = { left: (x - leaf.x) / leaf.w, right: (leaf.x + leaf.w - x) / leaf.w, top: (y - leaf.y) / leaf.h, bottom: (leaf.y + leaf.h - y) / leaf.h }
+    var side = Object.keys(far).reduce(function (a, b) { return far[b] < far[a] ? b : a })
+    return far[side] < 0.27 ? side : ""
+}
+// A pane taken from its place and put at one side of another, with half of its room. `index` is where it stands now.
+function dock(root, from, to, side) {
+    var next = copy(root)
+    var one = at(next, from), two = at(next, to)
+    if (!one || !two || one === two || one.module === undefined) return { tree: next, index: 0 }
+    var left = at(next, from.slice(0, -1)), row = to.length ? at(next, to.slice(0, -1)) : null
+    var dir = side === "left" || side === "right" ? "h" : "v", after = side === "right" || side === "bottom"
+    var held = copy(one)
+    if (row && row.dir === dir) {
+        var i = row.kids.indexOf(two), half = row.sizes[i] / 2
+        row.sizes.splice(i, 1, half, half)
+        row.kids.splice(after ? i + 1 : i, 0, held)
+    } else {
+        var was = copy(two)
+        ;["module", "tone", "frame"].forEach(function (key) { delete two[key] })
+        two.dir = dir
+        two.sizes = [50, 50]
+        two.kids = after ? [was, held] : [held, was]
+    }
+    var gone = left.kids.indexOf(one)
+    left.kids.splice(gone, 1)
+    left.sizes.splice(gone, 1)
+    var order = []
+    ;(function walk(node) { if (node.kids) node.kids.forEach(walk); else order.push(node) })(next)
+    return { tree: clean(next), index: order.indexOf(held) }
 }
 // Moves the seam after `index` by a share of the row, never squeezing a side under 8%.
 function drag(root, path, index, by) {

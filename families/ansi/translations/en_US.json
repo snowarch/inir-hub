@@ -137,7 +137,6 @@
   "Shade": "Shade",
   "Shades": "Shades",
   "Shift and the arrows carry a part. Enter puts it on the line or takes it away.": "Shift and the arrows carry a part. Enter puts it on the line or takes it away.",
-  "Shift resize": "Shift resize",
   "Silence": "Silence",
   "Silenced": "Silenced",
   "Sixteen": "Sixteen",
@@ -371,7 +370,6 @@
   "Comes from": "Comes from",
   "Devices, volume of each app, alerts and ear protection": "Devices, volume of each app, alerts and ear protection",
   "Diskette": "Diskette",
-  "Drag a title onto another pane and they change places. Drag the line between two to share the room.": "Drag a title onto another pane and they change places. Drag the line between two to share the room.",
   "Drawn as": "Drawn as",
   "Falls slowly": "Falls slowly",
   "Forget this app": "Forget this app",
@@ -431,5 +429,10 @@
   "Words its title holds, for one kind of window of the app": "Words its title holds, for one kind of window of the app",
   "Written tall": "Written tall",
   "Your picture": "Your picture",
-  "Your words": "Your words"
+  "Your words": "Your words",
+  "Drop a pane in the middle of another to swap them, on an edge to stand beside it. Arrows choose, Shift resizes, Ctrl moves.": "Drop a pane in the middle of another to swap them, on an edge to stand beside it. Arrows choose, Shift resizes, Ctrl moves.",
+  "Each open window is a building. The sky is the one outside, and the traffic is your network's.": "Each open window is a building. The sky is the one outside, and the traffic is your network's.",
+  "Keep this one": "Keep this one",
+  "As in the dock": "As in the dock",
+  "As they come": "As they come"
 }

@@ -137,7 +137,6 @@
   "Shade": "צל",
   "Shades": "הצללות",
   "Shift and the arrows carry a part. Enter puts it on the line or takes it away.": "Shift עם החיצים נושא חלק. Enter מניח אותו על השורה או מסיר אותו.",
-  "Shift resize": "Shift משנה גודל",
   "Silence": "שקט",
   "Silenced": "מושתק",
   "Sixteen": "שישה עשר",
@@ -371,7 +370,6 @@
   "Comes from": "מגיע מ",
   "Devices, volume of each app, alerts and ear protection": "התקנים, עוצמה לכל יישום, התראות והגנה על האוזניים",
   "Diskette": "תקליטון",
-  "Drag a title onto another pane and they change places. Drag the line between two to share the room.": "גררו כותרת אל חלונית אחרת והן יתחלפו. גררו את הקו שבין שתיים כדי לחלק את המקום.",
   "Drawn as": "מצויר בתור",
   "Falls slowly": "נופל לאט",
   "Forget this app": "לשכוח את היישום הזה",
@@ -431,5 +429,10 @@
   "Words its title holds, for one kind of window of the app": "מילים שבכותרת, לסוג אחד של חלונות היישום",
   "Written tall": "כתוב בגדול",
   "Your picture": "התמונה שלך",
-  "Your words": "המילים שלך"
+  "Your words": "המילים שלך",
+  "Drop a pane in the middle of another to swap them, on an edge to stand beside it. Arrows choose, Shift resizes, Ctrl moves.": "שחררו חלונית במרכז של אחרת כדי להחליף ביניהן, או על שוליה כדי להציב לצידה. החצים בוחרים, Shift משנה גודל, Ctrl מזיז.",
+  "Each open window is a building. The sky is the one outside, and the traffic is your network's.": "כל חלון פתוח הוא בניין. השמיים הם אלה שבחוץ, והתנועה היא של הרשת שלכם.",
+  "Keep this one": "לשמור את זו",
+  "As in the dock": "כמו ב-Dock",
+  "As they come": "כמו שהם"
 }

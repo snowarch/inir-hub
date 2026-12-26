@@ -121,7 +121,7 @@ FocusScope {
         height: (reveal.rows + 4) * Tui.ch
         x: Math.round((root.width - width) / 2)
         y: root.place === "top" ? root.top0 : root.rising ? root.height - root.bottom0 - height : Math.round(root.top0 + (root.height - root.top0 - root.bottom0 - height) * 0.42)
-        MouseArea { anchors.fill: parent }
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
 
         TFrame {
             id: frame

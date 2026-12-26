@@ -151,7 +151,7 @@ FocusScope {
     }
     function closeMenu(): void { menu.active = false; root.menuClosed() }
 
-    MouseArea { anchors.fill: parent; enabled: menu.active; visible: enabled; onPressed: root.closeMenu(); onWheel: wheel => wheel.accepted = true }
+    MouseArea { anchors.fill: parent; enabled: menu.active; visible: enabled; acceptedButtons: Qt.AllButtons; onPressed: root.closeMenu(); onWheel: wheel => wheel.accepted = true }
     Loader {
         id: menu
         active: false

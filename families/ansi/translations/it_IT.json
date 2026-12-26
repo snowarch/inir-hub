@@ -137,7 +137,6 @@
   "Shade": "Ombra",
   "Shades": "Ombre",
   "Shift and the arrows carry a part. Enter puts it on the line or takes it away.": "Maiusc e le frecce portano una parte. Invio la mette sulla riga o la toglie.",
-  "Shift resize": "Maiusc ridimensiona",
   "Silence": "Silenzio",
   "Silenced": "Silenziate",
   "Sixteen": "Sedici",
@@ -371,7 +370,6 @@
   "Comes from": "Parte da",
   "Devices, volume of each app, alerts and ear protection": "Dispositivi, volume di ogni app, avvisi e protezione dell'udito",
   "Diskette": "Dischetto",
-  "Drag a title onto another pane and they change places. Drag the line between two to share the room.": "Trascina un titolo su un altro riquadro e si scambiano di posto. Trascina la linea tra due per dividere lo spazio.",
   "Drawn as": "Disegnato come",
   "Falls slowly": "Cade lentamente",
   "Forget this app": "Dimentica questa app",
@@ -431,5 +429,10 @@
   "Words its title holds, for one kind of window of the app": "Parole del titolo, per un solo tipo di finestra dell'app",
   "Written tall": "Scritto in grande",
   "Your picture": "La tua immagine",
-  "Your words": "Le tue parole"
+  "Your words": "Le tue parole",
+  "Drop a pane in the middle of another to swap them, on an edge to stand beside it. Arrows choose, Shift resizes, Ctrl moves.": "Lascia un riquadro al centro di un altro per scambiarli, su un bordo per affiancarlo. Frecce: scegli, Maiusc: misura, Ctrl: sposta.",
+  "Each open window is a building. The sky is the one outside, and the traffic is your network's.": "Ogni finestra aperta è un palazzo. Il cielo è quello di fuori e il traffico è quello della tua rete.",
+  "Keep this one": "Conserva questa",
+  "As in the dock": "Come nel dock",
+  "As they come": "Così come sono"
 }

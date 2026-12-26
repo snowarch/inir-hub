@@ -169,7 +169,7 @@ JsonObject {
         // "names", "numbers" or "dots".
         property string workspaceStyle: "numbers"
         property int titleLength: 48
-        // Tray icons: how many, how tall against a letter, and in their "own" colours or the "ink".
+        // Tray icons: how many, how tall against a letter, and drawn as the dock's ("own"), as they come ("clear") or in "ink".
         property int trayMax: 8
         property real traySize: 1.15
         property string trayLook: "own"
@@ -220,6 +220,8 @@ JsonObject {
         // The options at hand (Pins.qml), and the panes as the board keeps them; none is how it came.
         property var options: ["ansi.look.scheme", "ansi.look.fontSize", "ansi.look.opacity", "ansi.dock.enable", "do.nextWallpaper"]
         property var tree: ({})
+        // Arrangements the person kept: [{ root }]. Each is called after what it holds.
+        property var kept: []
     }
     // Modules of the person's own: [{ id, title, command, interval }]. What the command prints is the pane.
     property var commands: []

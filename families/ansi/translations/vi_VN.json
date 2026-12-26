@@ -137,7 +137,6 @@
   "Shade": "Bóng",
   "Shades": "Sắc độ",
   "Shift and the arrows carry a part. Enter puts it on the line or takes it away.": "Shift và mũi tên mang một phần đi. Enter đặt nó lên dòng hoặc lấy ra.",
-  "Shift resize": "Shift đổi cỡ",
   "Silence": "Im lặng",
   "Silenced": "Đã tắt tiếng",
   "Sixteen": "Mười sáu",
@@ -371,7 +370,6 @@
   "Comes from": "Đi từ",
   "Devices, volume of each app, alerts and ear protection": "Thiết bị, âm lượng từng ứng dụng, cảnh báo và bảo vệ tai",
   "Diskette": "Đĩa mềm",
-  "Drag a title onto another pane and they change places. Drag the line between two to share the room.": "Kéo tiêu đề sang ô khác để đổi chỗ. Kéo đường giữa hai ô để chia chỗ.",
   "Drawn as": "Vẽ thành",
   "Falls slowly": "Rơi chậm",
   "Forget this app": "Quên ứng dụng này",
@@ -431,5 +429,10 @@
   "Words its title holds, for one kind of window of the app": "Từ trong tiêu đề, cho một loại cửa sổ của ứng dụng",
   "Written tall": "Viết chữ lớn",
   "Your picture": "Ảnh của bạn",
-  "Your words": "Lời của bạn"
+  "Your words": "Lời của bạn",
+  "Drop a pane in the middle of another to swap them, on an edge to stand beside it. Arrows choose, Shift resizes, Ctrl moves.": "Thả ô vào giữa ô khác để đổi chỗ, vào mép để đứng cạnh. Mũi tên để chọn, Shift đổi cỡ, Ctrl di chuyển.",
+  "Each open window is a building. The sky is the one outside, and the traffic is your network's.": "Mỗi cửa sổ đang mở là một tòa nhà. Bầu trời là bầu trời bên ngoài, còn xe cộ là lưu lượng mạng của bạn.",
+  "Keep this one": "Giữ bố cục này",
+  "As in the dock": "Như trong Dock",
+  "As they come": "Giữ nguyên bản"
 }

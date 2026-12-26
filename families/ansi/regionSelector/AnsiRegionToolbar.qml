@@ -23,7 +23,7 @@ Item {
         if (![RegionSelection.SnipAction.Record, RegionSelection.SnipAction.RecordWithSound, RegionSelection.SnipAction.Pin].includes(root.action)) updates["regionSelector.lastAction"] = root.action
         Config.setNestedValues(updates)
     }
-    MouseArea { anchors.fill: parent }
+    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
     TFrame {
         anchors.fill: parent
         ground: true

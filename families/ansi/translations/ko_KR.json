@@ -137,7 +137,6 @@
   "Shade": "음영",
   "Shades": "농담",
   "Shift and the arrows carry a part. Enter puts it on the line or takes it away.": "Shift와 화살표로 항목을 옮깁니다. Enter로 줄에 놓거나 뺍니다.",
-  "Shift resize": "Shift로 크기 조절",
   "Silence": "무음",
   "Silenced": "알림 끔",
   "Sixteen": "열여섯 색",
@@ -371,7 +370,6 @@
   "Comes from": "나오는 곳",
   "Devices, volume of each app, alerts and ear protection": "장치, 앱별 음량, 알림음, 청력 보호",
   "Diskette": "디스켓",
-  "Drag a title onto another pane and they change places. Drag the line between two to share the room.": "제목을 다른 창으로 끌면 자리가 바뀝니다. 둘 사이의 선을 끌면 공간을 나눕니다.",
   "Drawn as": "그리는 방식",
   "Falls slowly": "천천히 떨어짐",
   "Forget this app": "이 앱 잊기",
@@ -431,5 +429,10 @@
   "Words its title holds, for one kind of window of the app": "제목에 든 단어, 앱의 한 가지 창에만 적용",
   "Written tall": "크게 쓸 내용",
   "Your picture": "내 사진",
-  "Your words": "내 문구"
+  "Your words": "내 문구",
+  "Drop a pane in the middle of another to swap them, on an edge to stand beside it. Arrows choose, Shift resizes, Ctrl moves.": "창을 다른 창 가운데에 놓으면 자리가 바뀌고, 가장자리에 놓으면 옆에 섭니다. 화살표로 선택, Shift로 크기 조절, Ctrl로 이동.",
+  "Each open window is a building. The sky is the one outside, and the traffic is your network's.": "열린 창 하나하나가 건물입니다. 하늘은 바깥 하늘이고, 차량은 네트워크 통신량입니다.",
+  "Keep this one": "이 배치 보관",
+  "As in the dock": "독과 같게",
+  "As they come": "원래대로"
 }

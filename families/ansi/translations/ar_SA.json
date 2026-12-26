@@ -137,7 +137,6 @@
   "Shade": "ظل",
   "Shades": "تدرجات",
   "Shift and the arrows carry a part. Enter puts it on the line or takes it away.": "Shift مع الأسهم ينقل جزءًا. Enter يضعه على السطر أو يزيله.",
-  "Shift resize": "Shift يغيّر الحجم",
   "Silence": "صمت",
   "Silenced": "صامت",
   "Sixteen": "ستة عشر",
@@ -371,7 +370,6 @@
   "Comes from": "يأتي من",
   "Devices, volume of each app, alerts and ear protection": "الأجهزة ومستوى صوت كل تطبيق والتنبيهات وحماية السمع",
   "Diskette": "قرص مرن",
-  "Drag a title onto another pane and they change places. Drag the line between two to share the room.": "اسحب عنوانًا إلى لوحة أخرى فتتبادلان المكان. اسحب الخط بين لوحتين لتقاسم المساحة.",
   "Drawn as": "يُرسم على شكل",
   "Falls slowly": "يسقط ببطء",
   "Forget this app": "نسيان هذا التطبيق",
@@ -431,5 +429,10 @@
   "Words its title holds, for one kind of window of the app": "كلمات في عنوانها، لنوع واحد من نوافذ التطبيق",
   "Written tall": "المكتوب بخط كبير",
   "Your picture": "صورتك",
-  "Your words": "كلماتك"
+  "Your words": "كلماتك",
+  "Drop a pane in the middle of another to swap them, on an edge to stand beside it. Arrows choose, Shift resizes, Ctrl moves.": "أفلت لوحة في وسط أخرى لتتبادلا المكان، أو على حافتها لتقف بجانبها. الأسهم تختار، وShift يغيّر الحجم، وCtrl ينقل.",
+  "Each open window is a building. The sky is the one outside, and the traffic is your network's.": "كل نافذة مفتوحة مبنى. السماء هي التي في الخارج، وحركة المرور هي حركة شبكتك.",
+  "Keep this one": "احتفظ بهذا",
+  "As in the dock": "كما في الـDock",
+  "As they come": "كما هي"
 }

@@ -75,7 +75,6 @@ FocusScope {
         onMoved: root.pointed()
         onClicked: { root.pointed(); root.settle(); if (["switch", "action"].includes(option.kind)) root.use() }
     }
-    TText { x: Tui.cw; visible: option.changed; say: "*"; color: Tui.accent; font.bold: true }
     TText {
         id: name
         x: Tui.cw * (root.row.deep ? 4 : 2)
@@ -86,6 +85,19 @@ FocusScope {
         say: option.label + (root.row.place ? " · " + Translation.tr(root.row.place) : "")
         color: option.missing ? Tui.dim : root.lit ? Tui.fg : option.changed ? Tui.fg : Tui.soft
         font.bold: root.lit
+    }
+
+    // The star of what was changed takes it back too: the only way with the pointer in a row too narrow for the word.
+    THand {
+        id: star
+        visible: option.changed
+        x: Tui.cw
+        width: Tui.cw
+        height: Tui.ch
+        onClicked: { root.pointed(); option.restore() }
+        Accessible.role: Accessible.Button
+        Accessible.name: Translation.tr("Restore the original value")
+        TText { say: "*"; color: star.over ? Tui.fg : Tui.accent; font.bold: true }
     }
 
     // The house every code page had: this one is on Home, or a press puts it there.
@@ -113,7 +125,7 @@ FocusScope {
     }
     TButton {
         id: undo
-        readonly property bool shown: option.changed && (root.here || undo.over)
+        readonly property bool shown: option.changed && root.cols >= 50 && (root.here || undo.over)
         visible: undo.shown
         anchors.right: parent.right
         focusable: false

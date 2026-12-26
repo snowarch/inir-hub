@@ -137,7 +137,6 @@
   "Shade": "Schatten",
   "Shades": "Schattierungen",
   "Shift and the arrows carry a part. Enter puts it on the line or takes it away.": "Umschalt und die Pfeile tragen ein Teil. Enter setzt es auf die Zeile oder nimmt es weg.",
-  "Shift resize": "Umschalt ändert die Größe",
   "Silence": "Stille",
   "Silenced": "Stumm",
   "Sixteen": "Sechzehn",
@@ -371,7 +370,6 @@
   "Comes from": "Kommt von",
   "Devices, volume of each app, alerts and ear protection": "Geräte, Lautstärke jeder App, Hinweise und Gehörschutz",
   "Diskette": "Diskette",
-  "Drag a title onto another pane and they change places. Drag the line between two to share the room.": "Zieh einen Titel auf einen anderen Bereich, dann tauschen sie die Plätze. Zieh die Linie zwischen zweien, um den Platz aufzuteilen.",
   "Drawn as": "Gezeichnet als",
   "Falls slowly": "Fällt langsam",
   "Forget this app": "Diese App vergessen",
@@ -431,5 +429,10 @@
   "Words its title holds, for one kind of window of the app": "Wörter im Titel, für nur eine Art von Fenster der App",
   "Written tall": "Groß geschrieben",
   "Your picture": "Dein Bild",
-  "Your words": "Deine Worte"
+  "Your words": "Deine Worte",
+  "Drop a pane in the middle of another to swap them, on an edge to stand beside it. Arrows choose, Shift resizes, Ctrl moves.": "In der Mitte eines Bereichs ablegen tauscht, am Rand stellt daneben. Pfeile wählen, Umschalt ändert die Größe, Strg verschiebt.",
+  "Each open window is a building. The sky is the one outside, and the traffic is your network's.": "Jedes offene Fenster ist ein Gebäude. Der Himmel ist der von draußen, der Verkehr der deines Netzwerks.",
+  "Keep this one": "Dieses behalten",
+  "As in the dock": "Wie im Dock",
+  "As they come": "Wie sie sind"
 }

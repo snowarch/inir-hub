@@ -57,6 +57,14 @@ FocusScope {
         root.show(page)
         return true
     }
+    // One step out of whatever is open here: a press beside the board does only that.
+    function stepOut(): bool {
+        if (!root.naming && !root.adding) return tiles.back()
+        root.naming = false
+        root.adding = false
+        root.take()
+        return true
+    }
     function pressed(event: var): bool { return root.paged(event) || tiles.pressed(event) || root.rest(event) }
     Keys.onPressed: event => event.accepted = root.rest(event)
 
@@ -81,7 +89,7 @@ FocusScope {
         height: Tui.ch
         open: root.open
         readonly property alias region: foot.region
-        MouseArea { anchors.fill: parent }
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
         Rectangle { anchors.fill: parent; color: Tui.ground }
         WheelHandler {
             property real travel: 0
@@ -119,7 +127,7 @@ FocusScope {
                 id: told
                 visible: (Config.options?.ansi?.board?.hints ?? true) && root.cols >= 96
                 elide: Text.ElideNone
-                say: Tui.say(tiles.editing ? Translation.tr("Arrows move") + "  " + Translation.tr("Shift resize") + "  n " + Translation.tr("New page") + "  r " + Translation.tr("Rename") + "  d " + Translation.tr("Delete page")
+                say: Tui.say(tiles.editing ? tiles.told || "a " + Translation.tr("Add") + "  m " + Translation.tr("Module") + "  u " + Translation.tr("Undo") + "  n " + Translation.tr("New page") + "  r " + Translation.tr("Rename") + "  d " + Translation.tr("Delete page")
                     : "tab " + Translation.tr("Next pane") + "  z " + Translation.tr("Zoom") + (AnsiState.pages.length > 1 ? "  1-" + AnsiState.pages.length + " " + Translation.tr("Page") : "")) + "  "
                 color: Tui.dim
                 THints { anchors.fill: parent; words: told.say; onHinted: (words, sign) => { const press = KeySigns.event(sign); if (press) root.pressed(press) } }
@@ -128,6 +136,7 @@ FocusScope {
         }
     }
 
+    MouseArea { anchors.fill: parent; z: 5; visible: root.adding; acceptedButtons: Qt.AllButtons; onPressed: root.adding = false; onWheel: wheel => wheel.accepted = true }
     Loader {
         active: root.adding
         z: 6

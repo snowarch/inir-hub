@@ -137,7 +137,6 @@
   "Shade": "Bayangan",
   "Shades": "Arsiran",
   "Shift and the arrows carry a part. Enter puts it on the line or takes it away.": "Shift dan panah membawa sebuah bagian. Enter menaruhnya di baris atau mengambilnya.",
-  "Shift resize": "Shift mengubah ukuran",
   "Silence": "Hening",
   "Silenced": "Dibisukan",
   "Sixteen": "Enam belas",
@@ -371,7 +370,6 @@
   "Comes from": "Datang dari",
   "Devices, volume of each app, alerts and ear protection": "Perangkat, volume tiap aplikasi, peringatan, dan perlindungan telinga",
   "Diskette": "Disket",
-  "Drag a title onto another pane and they change places. Drag the line between two to share the room.": "Seret judul ke panel lain dan keduanya bertukar tempat. Seret garis di antara dua panel untuk membagi ruang.",
   "Drawn as": "Digambar sebagai",
   "Falls slowly": "Jatuh perlahan",
   "Forget this app": "Lupakan aplikasi ini",
@@ -431,5 +429,10 @@
   "Words its title holds, for one kind of window of the app": "Kata dalam judulnya, untuk satu jenis jendela aplikasi",
   "Written tall": "Ditulis besar",
   "Your picture": "Gambar Anda",
-  "Your words": "Kata-kata Anda"
+  "Your words": "Kata-kata Anda",
+  "Drop a pane in the middle of another to swap them, on an edge to stand beside it. Arrows choose, Shift resizes, Ctrl moves.": "Lepas panel di tengah panel lain untuk bertukar, di tepi untuk di sampingnya. Panah memilih, Shift mengubah ukuran, Ctrl memindah.",
+  "Each open window is a building. The sky is the one outside, and the traffic is your network's.": "Setiap jendela terbuka adalah gedung. Langitnya langit di luar, dan lalu lintasnya dari jaringan Anda.",
+  "Keep this one": "Simpan yang ini",
+  "As in the dock": "Seperti di dok",
+  "As they come": "Apa adanya"
 }

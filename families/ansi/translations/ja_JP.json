@@ -137,7 +137,6 @@
   "Shade": "陰影",
   "Shades": "濃淡",
   "Shift and the arrows carry a part. Enter puts it on the line or takes it away.": "Shift と矢印で項目を運びます。Enter でラインに置くか外します。",
-  "Shift resize": "Shift でサイズ変更",
   "Silence": "無音",
   "Silenced": "消音中",
   "Sixteen": "16 色",
@@ -371,7 +370,6 @@
   "Comes from": "出てくる場所",
   "Devices, volume of each app, alerts and ear protection": "デバイス、アプリごとの音量、通知音、聴覚の保護",
   "Diskette": "フロッピー",
-  "Drag a title onto another pane and they change places. Drag the line between two to share the room.": "タイトルを別のペインへドラッグすると入れ替わります。間の線をドラッグすると広さを分け合います。",
   "Drawn as": "描き方",
   "Falls slowly": "ゆっくり落ちる",
   "Forget this app": "このアプリを忘れる",
@@ -431,5 +429,10 @@
   "Words its title holds, for one kind of window of the app": "タイトルに含まれる言葉。アプリの特定のウィンドウだけに",
   "Written tall": "大きく書くもの",
   "Your picture": "自分の画像",
-  "Your words": "自分の言葉"
+  "Your words": "自分の言葉",
+  "Drop a pane in the middle of another to swap them, on an edge to stand beside it. Arrows choose, Shift resizes, Ctrl moves.": "ペインを別のペインの中央に落とすと入れ替わり、端に落とすと隣に並びます。矢印で選択、Shift でサイズ変更、Ctrl で移動。",
+  "Each open window is a building. The sky is the one outside, and the traffic is your network's.": "開いているウィンドウがそれぞれ建物になります。空は外の空、車の流れはネットワークの通信量です。",
+  "Keep this one": "これを残す",
+  "As in the dock": "ドックと同じ",
+  "As they come": "元のまま"
 }

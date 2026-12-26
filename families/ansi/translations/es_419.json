@@ -137,7 +137,6 @@
   "Shade": "Sombra",
   "Shades": "Sombras",
   "Shift and the arrows carry a part. Enter puts it on the line or takes it away.": "Shift y las flechas llevan una parte. Enter la pone en la línea o la quita.",
-  "Shift resize": "Shift cambia el tamaño",
   "Silence": "Silencio",
   "Silenced": "En silencio",
   "Sixteen": "Dieciséis",
@@ -371,7 +370,6 @@
   "Comes from": "Sale de",
   "Devices, volume of each app, alerts and ear protection": "Dispositivos, volumen de cada app, avisos y protección del oído",
   "Diskette": "Disquete",
-  "Drag a title onto another pane and they change places. Drag the line between two to share the room.": "Arrastra un título a otro panel y cambian de lugar. Arrastra la línea entre dos para repartir el espacio.",
   "Drawn as": "Dibujado como",
   "Falls slowly": "Cae despacio",
   "Forget this app": "Olvidar esta app",
@@ -431,5 +429,10 @@
   "Words its title holds, for one kind of window of the app": "Palabras que lleva su título, para un solo tipo de ventana de la app",
   "Written tall": "Escrito en grande",
   "Your picture": "Tu imagen",
-  "Your words": "Tus palabras"
+  "Your words": "Tus palabras",
+  "Drop a pane in the middle of another to swap them, on an edge to stand beside it. Arrows choose, Shift resizes, Ctrl moves.": "Suelta un panel en medio de otro y se cambian, en un borde y queda al lado. Las flechas eligen, Shift da el tamaño, Ctrl mueve.",
+  "Each open window is a building. The sky is the one outside, and the traffic is your network's.": "Cada ventana abierta es un edificio. El cielo es el de afuera, y el tráfico es el de tu red.",
+  "Keep this one": "Guardar este",
+  "As in the dock": "Como en el dock",
+  "As they come": "Como vienen"
 }

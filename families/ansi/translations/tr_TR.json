@@ -137,7 +137,6 @@
   "Shade": "Gölge",
   "Shades": "Gölgeler",
   "Shift and the arrows carry a part. Enter puts it on the line or takes it away.": "Shift ve oklar bir parçayı taşır. Enter onu satıra koyar ya da kaldırır.",
-  "Shift resize": "Shift boyutlandırır",
   "Silence": "Sessizlik",
   "Silenced": "Sessizde",
   "Sixteen": "On altı",
@@ -371,7 +370,6 @@
   "Comes from": "Geldiği yer",
   "Devices, volume of each app, alerts and ear protection": "Aygıtlar, uygulama ses düzeyleri, uyarılar ve kulak koruması",
   "Diskette": "Disket",
-  "Drag a title onto another pane and they change places. Drag the line between two to share the room.": "Bir başlığı başka bir bölmeye sürükleyin, yer değiştirsinler. Alanı paylaştırmak için aradaki çizgiyi sürükleyin.",
   "Drawn as": "Çizim biçimi",
   "Falls slowly": "Yavaş düşer",
   "Forget this app": "Bu uygulamayı unut",
@@ -431,5 +429,10 @@
   "Words its title holds, for one kind of window of the app": "Uygulamanın tek tür penceresi için başlığında geçen sözcükler",
   "Written tall": "Büyük yazılan",
   "Your picture": "Resminiz",
-  "Your words": "Sözleriniz"
+  "Your words": "Sözleriniz",
+  "Drop a pane in the middle of another to swap them, on an edge to stand beside it. Arrows choose, Shift resizes, Ctrl moves.": "Yer değiştirmek için bölmeyi diğerinin ortasına, yanına koymak için kenarına bırakın. Oklar seçer, Shift boyutlandırır, Ctrl taşır.",
+  "Each open window is a building. The sky is the one outside, and the traffic is your network's.": "Her açık pencere bir binadır. Gökyüzü dışarıdaki gökyüzü, trafik ise ağınızın trafiğidir.",
+  "Keep this one": "Bunu sakla",
+  "As in the dock": "Dock'taki gibi",
+  "As they come": "Oldukları gibi"
 }

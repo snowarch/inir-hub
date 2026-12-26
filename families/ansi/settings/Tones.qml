@@ -118,7 +118,8 @@ Column {
                 }
             }
         }
-        TButton { plain: true; focusable: false; label: Translation.tr("Mix"); on: root.mixing; onClicked: { root.pointed(); root.use() } }
+        // The square of your own does the same, so a narrow row goes without the word.
+        TButton { visible: root.width >= plain.width + (root.names.length * root.swatch + 13) * Tui.cw + implicitWidth; plain: true; focusable: false; label: Translation.tr("Mix"); on: root.mixing; onClicked: { root.pointed(); root.use() } }
     }
     component Figure: Item {
         id: figure

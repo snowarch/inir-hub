@@ -141,7 +141,7 @@ FocusScope {
         // The tuner writes its number at the other end.
         width: Tui.snapW(root.width) - Tui.cw * 2 - (root.look === "tuner" ? Tui.cw * 34 : 0)
         height: Tui.ch + Tui.cw
-        MouseArea { anchors.fill: parent }
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
         TBox { anchors.fill: parent; tight: true }
         Item {
             x: Tui.cw * 2
