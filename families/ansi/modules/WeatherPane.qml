@@ -89,7 +89,7 @@ Pane {
         }
         Item { width: 1; height: Tui.ch; visible: root.rows >= 9 }
         Repeater {
-            model: root.rows >= 9 ? root.days.slice(0, Math.min(7, root.rows - 6)) : []
+            model: root.rows >= 9 ? root.days.slice(0, Math.min(7, root.rows - (root.narrow ? 7 : 6))) : []
             Item {
                 id: day
                 required property var modelData
