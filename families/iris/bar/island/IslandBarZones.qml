@@ -318,8 +318,11 @@ Item {
         required property int slotIndex
         readonly property var kinds: zones.entries[slotIndex]
         readonly property int springs: group.kinds.filter(id => IrisPieces.barKind(id) === "spacer").length
+        // itemAt() is a call, not a property: this brings the measure back when a face is there to be read.
+        property int built: 0
         // Measure the unexpanded faces. Measuring the Grid after stretching would feed back into the springs.
         readonly property real natural: {
+            void group.built
             let length = 0
             for (let i = 0; i < faces.count; i++) {
                 const entry = faces.itemAt(i)
@@ -350,6 +353,8 @@ Item {
         y: zones.vertical ? group.origin : Math.round(zones.laneTop + (zones.lane - height) / 2 + zones.liftY)
         Repeater {
             id: faces
+            onItemAdded: group.built++
+            onItemRemoved: group.built++
             model: ScriptModel { values: group.kinds }
             delegate: Loader {
                 id: entry
