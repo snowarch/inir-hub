@@ -3,6 +3,7 @@
   "version": "1.4.9",
   "changes": {
     "1.4.9": [
+      "Five bar zones with flexible spaces, module icons, a Weather page, event editing and a transparent shell",
       "The power menu opens on its own blurred surface and offers Hibernate",
       "No workspace popup as the shell starts",
       "Colour changes keep text and controls sharp and usable",
