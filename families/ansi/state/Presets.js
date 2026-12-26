@@ -5,6 +5,14 @@ var base = { "look.palette": "terminal", "look.accent": "wallpaper", "look.frame
     "look.pictureColours": "own", "look.wallpaper": "look", "look.wallpaperGrain": 0.75, "look.motion": "none", "look.scanlines": 0, "look.opacity": 0.9, "look.gap": 0, "look.heat": true, "look.opening": "draw",
     "look.cursor": "block", "look.leading": 1.1, "bar.style": "strip", "bar.separator": "pipe", "bar.names": "word", "bar.gauges": true, "bar.workspaceStyle": "numbers",
     "switcher.look": "panes" }
+// The colours over the palette and what each surface wears of its own: nothing, until the person says.
+var tones = ["ground", "ink", "red", "green", "yellow", "blue", "magenta", "cyan", "line", "title", "quiet", "figures", "gauge", "graph", "row", "calm", "warm", "hot"]
+var surfaces = ["bar", "dock", "board", "panes", "launcher", "menus", "switcher", "notices", "osd", "power", "widgets"]
+tones.forEach(function (name) { base["look.tones." + name] = "" })
+surfaces.forEach(function (part) {
+    ["frame", "line", "title", "accent", "ground"].forEach(function (key) { base["dress." + part + "." + key] = "" })
+    if (part !== "widgets") base["dress." + part + ".opacity"] = -1
+})
 var list = [
     { id: "box", label: "Box", note: "Round lines, your terminal's colours", values: {} },
     { id: "monitor", label: "System monitor", note: "Tabs in the lines, braille, heat", values: { "look.frame": "light", "look.title": "tab", "look.gauge": "bricks", "look.digits": "dots", "look.pictures": "braille", "bar.style": "float", "bar.separator": "dot" } },

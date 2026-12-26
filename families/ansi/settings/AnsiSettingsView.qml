@@ -8,6 +8,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.ansi.style
 import "Options.js" as Options
+import "root:modules/common/functions/Find.js" as Find
 
 // Settings as a program of the terminal: the pages down the side, one list of rows, and a line at the foot that explains
 // the row in hand. The same view is its own window (AnsiSettingsApp) and the one over the desktop (AnsiSettingsHost).
@@ -42,20 +43,47 @@ FocusScope {
             for (const spec of CompositorSettingRows.of(section.group)) rows.push({ type: "compositor", spec: spec, label: "", note: "", said: spec.label + " " + (spec.description ?? ""), page: page.title, section: section.title })
         const said = {}
         const tr = text => said[text] ?? (said[text] = Translation.tr(text))
+        // A page, and a block that is no row (what the bar holds, the person's commands), is found as the way into it.
+        for (const page of root.pages) {
+            rows.push(root.wayTo(page, page.title, page.summary, page.heading ?? "", page.keywords))
+            for (const section of page.sections ?? []) if (section.arrange || section.commands || section.calendars || section.autostart || section.own)
+                rows.push(root.wayTo(page, section.title, section.note ?? page.summary, page.title, section.keywords))
+        }
         return rows.concat(host.widgetRows).map(row => {
             const keywords = (row.widgetSpec?.keywords ?? []).concat(row.keywords ?? [])
-            return { row: row, title: tr(row.page) + " / " + tr(row.section), text: [row.said ?? "", row.label, row.page, row.key ?? "", tr(row.label), row.note ? tr(row.note) : "", tr(row.section), tr(row.page)]
-                .concat(keywords, keywords.map(word => tr(word.charAt(0).toUpperCase() + word.slice(1))), (row.options ?? []).map(option => tr(option.label ?? ""))).join(" ").toLowerCase() }
+            const options = (row.options ?? []).map(option => String(option.label ?? ""))
+            return { row: row, title: tr(row.page) + " / " + tr(row.section), find: Find.entry([row.said ?? "", row.label, tr(row.label)].join(" "),
+                keywords.concat(keywords.map(word => tr(word.charAt(0).toUpperCase() + word.slice(1))), options, options.map(tr), row.key ?? "").join(" "),
+                [row.section, row.page, tr(row.section), tr(row.page)].join(" "), row.note ? row.note + " " + tr(row.note) : "") }
         })
+    }
+    function wayTo(page: var, label: string, note: string, place: string, keywords: var): var {
+        return { type: "action", act: "page:" + page.id + label, label: label, note: note, page: place, section: "Pages", button: "Open it", keywords: keywords ?? [], run: () => { root.goTo(page.id); root.takeBody() } }
+    }
+    // An option that waits for another is found all the same, with the key that meets what it waits for.
+    function standIn(entry: var): var {
+        const row = entry.row
+        if (host.shown(row)) return row
+        const spec = row.widgetSpec
+        const need = spec?.showIf && !spec.showIf() ? "" : Find.unmet(spec ? spec.visibleWhen : row.when, condition => host.holds(condition))
+        if (!need) return null
+        const first = root.everyRow.find(item => (item.row.widgetSpec ? item.row.widgetSpec.path : item.row.base ? item.row.key : "ansi." + item.row.key) === need.path)?.row
+        if (!first) return null
+        const pick = (first.options ?? []).find(option => String(option.value) === String(need.value))
+        const page = root.pages.find(item => item.title === first.page)
+        return { type: "action", act: "need:" + (row.key ?? row.label), label: row.label, note: row.note ?? "", raw: true,
+            button: Translation.tr(first.label) + (need.value === undefined ? "" : ": " + (pick ? Translation.tr(pick.label) : need.value ? Translation.tr("On") : Translation.tr("Off"))),
+            run: () => { if (need.value !== undefined) Config.setNestedValue(need.path, pick ? pick.value : need.value); else if (page) root.goTo(page.id) } }
     }
     readonly property var found: {
         if (!root.searching) return []
-        const words = root.query.trim().toLowerCase().split(/\s+/)
+        Config.revision
         const sections = {}
-        for (const entry of root.everyRow) {
-            if (!words.every(word => entry.text.includes(word)) || !host.shown(entry.row)) continue
+        for (const entry of Find.among(root.everyRow, root.query).slice(0, 90)) {
+            const row = root.standIn(entry)
+            if (!row) continue
             const section = sections[entry.title] ?? (sections[entry.title] = { title: entry.title, raw: true, rows: [] })
-            section.rows.push(entry.row)
+            section.rows.push(row)
         }
         return Object.values(sections)
     }
@@ -270,6 +298,12 @@ FocusScope {
         id: host
         anchors.fill: parent
         focus: host.menuOpen
+        paged: true
+        onPageAsked: (page, section) => {
+            root.goTo(page)
+            const at = (root.page.sections ?? []).findIndex(item => item.title === section)
+            Qt.callLater(() => { root.takeBody(); if (at >= 0) body.item?.showSection?.(at) })
+        }
         onCloseAsked: root.closeRequested()
         onMenuClosed: root.takeBody()
     }

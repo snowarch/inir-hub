@@ -6,7 +6,7 @@ Canvas {
     id: root
 
     property string text: ""
-    property color tone: Tui.accent
+    property color tone: Tui.figureTone
     property string kind: Tui.digits
     // Half cells per dot.
     property int size: 1

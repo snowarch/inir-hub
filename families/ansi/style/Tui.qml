@@ -81,7 +81,7 @@ Singleton {
     readonly property string palette: root.oneOf(root.opt("palette", "terminal"), root.palettes)
     readonly property bool phosphor: Palettes.lights[root.palette] !== undefined
     // A colour written by hand ("#88c0d0"), or the one in its place.
-    function hand(key: string, otherwise: color): color { const asked = String(root.opt(key, "")).trim(); return /^#?[0-9a-f]{6}$/i.test(asked) ? "#" + asked.replace("#", "") : otherwise }
+    function hand(key: string, otherwise: color): color { return root.hex(root.opt(key, ""), otherwise) }
     function term(n: int, fallback: color): color {
         const value = root.terminal["term" + n]
         return value ? Qt.color(value) : fallback
@@ -124,11 +124,56 @@ Singleton {
     function accentOf(name: string, from: var): color {
         if (from.phosphor || name === "ink") return from.ink
         if (name === "own") return root.readable(root.ownAccent, from.ground, from.ink)
-        const at = ["red", "green", "yellow", "blue", "magenta", "cyan"].indexOf(name)
+        if (from.own?.[name]) return from.own[name]
+        const at = root.hueNames.indexOf(name)
         const primary = Appearance.colors.colPrimary
         return root.readable(at < 0 ? primary : from.written ? from.hues[at] : root.terminalFits ? root.term(at + 1, primary) : primary, from.ground, from.ink)
     }
-    readonly property var wearing: root.made(root.palette)
+    // The palette with the colours the person wrote over it (`look.tones`), and what each of them would be otherwise. In the
+    // other scheme a ground or an ink of theirs turns its lightness round.
+    readonly property var tones: root.look?.tones ?? ({})
+    readonly property bool edited: ["ground", "ink"].concat(root.hueNames).some(name => String(root.tones?.[name] ?? "").length > 0)
+    readonly property var hueNames: ["red", "green", "yellow", "blue", "magenta", "cyan"]
+    function editedFor(name: string, dark: bool): var {
+        const from = root.madeFor(name, dark)
+        const turned = (key, otherwise, low) => {
+            const c = root.hex(root.tones?.[key], otherwise)
+            return Qt.colorEqual(c, otherwise) || (ColorUtils.relativeLuminance(c) < 0.18) === low ? c : Qt.hsla(Math.max(0, c.hslHue), c.hslSaturation, 1 - c.hslLightness, 1)
+        }
+        const ground = turned("ground", from.ground, dark)
+        const ink = root.readable(turned("ink", from.ink, !dark), ground, dark ? "#ffffff" : "#000000")
+        const own = {}
+        const hues = from.hues.map((hue, i) => {
+            const asked = String(root.tones?.[root.hueNames[i]] ?? "")
+            const out = root.readable(root.hex(asked, hue), ground, ink)
+            if (asked.length > 0) own[root.hueNames[i]] = out
+            return out
+        })
+        return Object.assign({}, from, { ground: ground, ink: ink, hues: hues, own: own })
+    }
+    readonly property var wearing: root.edited ? root.editedFor(root.palette, root.dark) : root.made(root.palette)
+    function hex(value: var, otherwise: color): color { const s = String(value ?? "").trim(); return /^#?[0-9a-f]{6}$/i.test(s) ? "#" + s.replace("#", "") : otherwise }
+    // A colour as an option writes it: one of the look's by its name, "#rrggbb", or nothing, which is `otherwise`.
+    function tint(value: var, otherwise: color): color {
+        const s = String(value ?? "").trim()
+        const at = root.hueNames.indexOf(s)
+        return at >= 0 ? root.hues[at] : s === "accent" ? root.accent : s === "ink" ? root.fg : s === "soft" ? root.soft : s === "dim" ? root.dim : s === "ground" ? root.bg : root.hex(s, otherwise)
+    }
+    function role(name: string, otherwise: color): color { return root.tint(root.tones?.[name], otherwise) }
+    // What a surface wears: the look, with whatever it was given of its own (`dress`). Words keep reading on its ground.
+    readonly property var plain: ({ frame: root.frame, line: root.line, title: root.titleTone, accent: root.accent, ground: root.ground, solid: root.bg, own: false })
+    readonly property var surfaces: ({ "ansi-bar": "bar", "ansi-dock": "dock", "ansi-menu": "menus", "ansi-stage": "panes", "ansi-switcher": "switcher", "ansi-notices": "notices",
+        "ansi-osd": "osd", "ansi-power": "power" })
+    function dress(part: string): var {
+        const own = part.length > 0 ? Config.options?.ansi?.dress?.[part] : null
+        if (!own || !(own.frame || own.line || own.title || own.accent || own.ground || Number(own.opacity ?? -1) >= 0)) return root.plain
+        let solid = root.tint(own.ground, root.bg)
+        for (let i = 0; i < 12 && (ColorUtils.contrastRatio(root.fg, solid) < 7 || ColorUtils.contrastRatio(root.dim, solid) < 4.5) && !Qt.colorEqual(solid, root.bg); i++) solid = ColorUtils.mix(solid, root.bg, 0.8)
+        const thin = Number(own.opacity ?? -1)
+        return { own: true, frame: root.frames.includes(String(own.frame)) ? String(own.frame) : root.frame, line: root.tint(own.line, root.line),
+            title: own.title ? root.readable(root.tint(own.title, root.titleTone), solid, root.fg) : root.titleTone, accent: own.accent ? root.readable(root.tint(own.accent, root.accent), solid, root.fg) : root.accent,
+            solid: solid, ground: Qt.alpha(solid, thin >= 0 ? root.clamp(thin, root.floor, 1) : root.opacity) }
+    }
     // The colour, moved towards the ink until it reads 4.5:1 on the ground.
     function readable(c: color, ground: color, ink: color): color {
         let out = c
@@ -182,15 +227,25 @@ Singleton {
         while (share < 0.9 && ColorUtils.contrastRatio(ColorUtils.mix(root.rawInk, root.rawGround, share), root.rawGround) < 5.6) share += 0.03
         return share
     }
-    readonly property color soft: ColorUtils.mix(root.fg, root.bg, Math.max(0.78, root.quiet + 0.1))
-    readonly property color dim: ColorUtils.mix(root.fg, root.bg, root.quiet)
-    readonly property color line: ColorUtils.mix(root.fg, root.bg, root.dark ? 0.3 : 0.34)
+    readonly property color quietInk: String(root.tones?.quiet ?? "").length > 0 ? root.hueOr("quiet", root.fg) : root.fg
+    readonly property color soft: root.readable(ColorUtils.mix(root.quietInk, root.bg, Math.max(0.78, root.quiet + 0.1)), root.bg, root.fg)
+    readonly property color dim: root.readable(ColorUtils.mix(root.quietInk, root.bg, root.quiet), root.bg, root.fg)
+    readonly property color line: root.hueOr("line", ColorUtils.mix(root.fg, root.bg, root.dark ? 0.3 : 0.34))
+    // A role that `soft` and `dim` are made from cannot be one of them.
+    function hueOr(name: string, otherwise: color): color { const asked = String(root.tones?.[name] ?? ""); return ["soft", "dim"].includes(asked) ? otherwise : root.tint(asked, otherwise) }
+    readonly property color titleTone: String(root.tones?.title ?? "").length > 0 ? root.readable(root.role("title", root.soft), root.bg, root.fg) : root.soft
+    readonly property color gaugeTone: root.role("gauge", root.accent)
+    readonly property color graphTone: root.role("graph", root.accent)
+    readonly property color figureTone: root.readable(root.role("figures", root.accent), root.bg, root.fg)
+    readonly property color calm: root.role("calm", root.green)
+    readonly property color warm: root.role("warm", root.yellow)
+    readonly property color hot: root.role("hot", root.red)
     readonly property color track: ColorUtils.mix(root.fg, root.bg, root.dark ? 0.24 : 0.26)
     readonly property color hover: Qt.alpha(root.fg, 0.08)
-    readonly property color cursorRow: Qt.alpha(root.accent, root.dark ? 0.2 : 0.18)
+    readonly property color cursorRow: Qt.alpha(root.role("row", root.accent), root.dark ? 0.2 : 0.18)
     readonly property bool heat: Boolean(root.opt("heat", true))
     // How worrying a level is, as a colour: calm, warm, hot.
-    function heatOf(value: real): color { return !root.heat ? root.accent : value > 0.85 ? root.red : value > 0.6 ? root.yellow : root.green }
+    function heatOf(value: real): color { return !root.heat ? root.gaugeTone : value > 0.85 ? root.hot : value > 0.6 ? root.warm : root.calm }
 
     // The ground of a surface over the desktop, never thinner than its words need over the wallpaper.
     readonly property bool blur: Boolean(root.opt("blur", true)) && Appearance.effectsEnabled && !Appearance._gameModeDisablesEffects
@@ -217,7 +272,7 @@ Singleton {
             : Lume.frost(root.worst.dark, 0, 0, root.rawGround, root.dim, 4.5, 0, 0.96)
     }
     readonly property color ground: Qt.alpha(root.bg, root.opacity)
-    readonly property color deskGround: Qt.alpha(root.bg, root.clamp(Number(Config.options?.ansi?.widgets?.opacity ?? 0.9), root.floor, 1))
+    readonly property color deskGround: Qt.alpha(root.dress("widgets").solid, root.clamp(Number(Config.options?.ansi?.widgets?.opacity ?? 0.9), root.floor, 1))
 
     // ── Strokes ─────────────────────────────────────────────────────────
     readonly property var frames: ["round", "light", "heavy", "double", "dashed", "ascii", "block", "none"]

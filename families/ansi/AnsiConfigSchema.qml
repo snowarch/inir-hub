@@ -18,6 +18,28 @@ JsonObject {
         // "wallpaper", "red", "green", "yellow", "blue", "magenta", "cyan", "ink" or "own" (`accentOwn`, "#rrggbb").
         property string accent: "wallpaper"
         property string accentOwn: ""
+        // Colours of the person's over the palette's ("#rrggbb": the ground, the ink and the six hues) and over what each
+        // thing is written in (one of the look's by its name, or "#rrggbb"). Empty is how the look has it.
+        property JsonObject tones: JsonObject {
+            property string ground: ""
+            property string ink: ""
+            property string red: ""
+            property string green: ""
+            property string yellow: ""
+            property string blue: ""
+            property string magenta: ""
+            property string cyan: ""
+            property string line: ""
+            property string title: ""
+            property string quiet: ""
+            property string figures: ""
+            property string gauge: ""
+            property string graph: ""
+            property string row: ""
+            property string calm: ""
+            property string warm: ""
+            property string hot: ""
+        }
         property string font: "JetBrains Mono"
         property int fontSize: 13
         // How tall a row is, in lines of the font.
@@ -70,6 +92,21 @@ JsonObject {
         property string opening: "draw"
         property real speed: 1
     }
+    // What a surface wears instead of the look: its frame, the colour of its line, of its title, of the line and title in
+    // use and of its ground (as in `look.tones`), and how solid that ground is, -1 for the look's.
+    property JsonObject dress: JsonObject {
+        property JsonObject bar: JsonObject { property string frame: ""; property string line: ""; property string title: ""; property string accent: ""; property string ground: ""; property real opacity: -1 }
+        property JsonObject dock: JsonObject { property string frame: ""; property string line: ""; property string title: ""; property string accent: ""; property string ground: ""; property real opacity: -1 }
+        property JsonObject board: JsonObject { property string frame: ""; property string line: ""; property string title: ""; property string accent: ""; property string ground: ""; property real opacity: -1 }
+        property JsonObject panes: JsonObject { property string frame: ""; property string line: ""; property string title: ""; property string accent: ""; property string ground: ""; property real opacity: -1 }
+        property JsonObject launcher: JsonObject { property string frame: ""; property string line: ""; property string title: ""; property string accent: ""; property string ground: ""; property real opacity: -1 }
+        property JsonObject menus: JsonObject { property string frame: ""; property string line: ""; property string title: ""; property string accent: ""; property string ground: ""; property real opacity: -1 }
+        property JsonObject switcher: JsonObject { property string frame: ""; property string line: ""; property string title: ""; property string accent: ""; property string ground: ""; property real opacity: -1 }
+        property JsonObject notices: JsonObject { property string frame: ""; property string line: ""; property string title: ""; property string accent: ""; property string ground: ""; property real opacity: -1 }
+        property JsonObject osd: JsonObject { property string frame: ""; property string line: ""; property string title: ""; property string accent: ""; property string ground: ""; property real opacity: -1 }
+        property JsonObject power: JsonObject { property string frame: ""; property string line: ""; property string title: ""; property string accent: ""; property string ground: ""; property real opacity: -1 }
+        property JsonObject widgets: JsonObject { property string frame: ""; property string line: ""; property string title: ""; property string accent: ""; property string ground: "" }
+    }
     // Two status lines, each with what it holds from its start, its centre and its end (Modules.js names them).
     property JsonObject bar: JsonObject {
         // "strip" runs the whole side, "float" stands clear of it in a frame, "blocks" gives each part its own.
@@ -103,6 +140,8 @@ JsonObject {
         property int titleLength: 48
         property int trayMax: 8
         property bool date: true
+        // The colour of a part, by its name: { clock: "yellow", cpu: "#88c0d0" }.
+        property var tones: ({})
         // What the board key says; empty for "iNiR".
         property string mark: ""
     }

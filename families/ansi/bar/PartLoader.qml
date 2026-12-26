@@ -122,15 +122,15 @@ Loader {
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     onClicked: mouse => mouse.button === Qt.RightButton || space.here ? root.open("workspaces") : NiriService.switchToWorkspaceById(modelData.id)
                     Accessible.name: Translation.tr("Workspace %1").arg(spaces.wordOf(modelData))
-                    Rectangle { anchors.fill: parent; visible: spaces.kind !== "dots"; color: space.here ? Tui.accent : space.containsMouse ? Tui.hover : "transparent" }
+                    Rectangle { anchors.fill: parent; visible: spaces.kind !== "dots"; color: space.here ? spaces.accent : space.containsMouse ? Tui.hover : "transparent" }
                     Rectangle {
                         visible: spaces.kind === "dots"
                         anchors.centerIn: parent
                         width: space.here ? Tui.cw * 3 : Tui.cw
                         height: Math.round(Tui.ch * 0.4)
-                        color: space.here ? Tui.accent : space.containsMouse ? Tui.soft : Tui.line
+                        color: space.here ? spaces.accent : space.containsMouse ? Tui.soft : Tui.line
                     }
-                    TText { visible: spaces.kind !== "dots"; x: Tui.cw; elide: Text.ElideNone; say: spaces.wordOf(space.modelData); color: space.here ? Tui.inkOnAccent : space.modelData.is_urgent ? Tui.yellow : Tui.soft; font.bold: space.here }
+                    TText { visible: spaces.kind !== "dots"; x: Tui.cw; elide: Text.ElideNone; say: spaces.wordOf(space.modelData); color: space.here ? Tui.inkOn(spaces.accent) : space.modelData.is_urgent ? Tui.yellow : Tui.soft; font.bold: space.here }
                 }
             }
         }
@@ -159,7 +159,7 @@ Loader {
                     onClicked: mouse => mouse.button === Qt.MiddleButton ? NiriService.closeWindow(modelData.id) : MinimizedWindows.reach(modelData.id)
                     Accessible.name: String(modelData.title ?? "")
                     Rectangle { anchors.fill: parent; color: win.modelData.is_focused ? Tui.cursorRow : win.containsMouse ? Tui.hover : "transparent" }
-                    TText { x: Tui.cw; elide: Text.ElideNone; say: tabs.words[win.index] ?? ""; color: win.modelData.is_focused ? Tui.accent : Tui.soft; font.bold: win.modelData.is_focused }
+                    TText { x: Tui.cw; elide: Text.ElideNone; say: tabs.words[win.index] ?? ""; color: win.modelData.is_focused ? tabs.accent : Tui.soft; font.bold: win.modelData.is_focused }
                 }
             }
         }

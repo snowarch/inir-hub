@@ -49,14 +49,15 @@ FocusScope {
     function surprise(): void {
         const values = Object.assign({}, Presets.base)
         const one = list => list[Math.floor(Math.random() * list.length)]
-        for (const row of Options.allRows()) if (row.type === "choice" && Presets.keys.includes(row.key)) values[row.key] = one(row.options).value
+        for (const row of Options.allRows()) if (row.type === "choice" && Presets.keys.includes(row.key) && !row.key.startsWith("dress.")) values[row.key] = one(row.options).value
         values["look.heat"] = Math.random() < 0.6
         values["look.gap"] = one([0, 0, 1])
         values["look.scanlines"] = one([0, 0, 0, 0.4])
         root.host.writeAll(values)
         root.said = Translation.tr("If it is a good one, keep it")
     }
-    function copy(): void { Quickshell.clipboardText = "ansi " + JSON.stringify(root.now()); root.said = Translation.tr("This look is on the clipboard, as text") }
+    // As text it says only what is not how every look starts.
+    function copy(): void { const all = root.now(), said = {}; for (const key of Object.keys(all)) if (!/^(dress|look\.tones)\./.test(key) || all[key] !== Presets.base[key]) said[key] = all[key]; Quickshell.clipboardText = "ansi " + JSON.stringify(said); root.said = Translation.tr("This look is on the clipboard, as text") }
     function paste(): void {
         const text = String(Quickshell.clipboardText ?? "").trim()
         let read = null
@@ -64,7 +65,7 @@ FocusScope {
         const values = {}
         for (const key of Presets.kept) if (read && typeof read[key] === typeof root.host.factory(key)) values[key] = read[key]
         if (Object.keys(values).length < 5) { root.said = Translation.tr("There is no look on the clipboard"); return }
-        root.host.writeAll(values)
+        root.host.writeAll(Object.assign({}, Presets.base, values))
         root.said = ""
     }
     onAtChanged: { root.said = ""; root.show() }

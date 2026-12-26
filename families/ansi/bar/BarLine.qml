@@ -84,7 +84,7 @@ Item {
                 readonly property int after: !slot.wanted ? 0 : root.arrows ? (zone.back ? 1 : 2) : zone.on.length > 0 && zone.on[zone.on.length - 1] === slot && (root.blocks || root.separator === "bracket") ? 1 : 0
                 // Segments go by turns between two grounds; one written in reverse is all of its colour.
                 readonly property int nth: zone.on.indexOf(slot)
-                readonly property color paint: part.item?.filled ? part.item.tone : ColorUtils.mix(Tui.fg, Tui.bg, (zone.back ? zone.on.length - slot.nth : slot.nth) % 2 ? 0.1 : 0.2)
+                readonly property color paint: part.item?.filled ? part.item.ink : ColorUtils.mix(Tui.fg, Tui.bg, (zone.back ? zone.on.length - slot.nth : slot.nth) % 2 ? 0.1 : 0.2)
                 Item {
                     id: segment
                     readonly property Item next: zone.on[slot.nth + (zone.back ? -1 : 1)] ?? null
@@ -104,6 +104,7 @@ Item {
                 height: Tui.ch
                 // Its own frame, one cell of desktop between two.
                 TBox {
+                    part: "bar"
                     visible: root.blocks
                     tight: true
                     x: part.x - Tui.cw * 1.5

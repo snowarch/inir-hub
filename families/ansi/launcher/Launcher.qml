@@ -118,6 +118,7 @@ FocusScope {
 
         TFrame {
             id: frame
+            part: "launcher"
             anchors.fill: parent
             ground: true
             focused: true

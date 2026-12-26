@@ -165,9 +165,10 @@ FocusScope {
                     width: parent.width
                     height: parent.height
                     ground: true
-                    kind: slot.leaf.frame || Tui.frame
-                    tone: slot.here ? slot.own : slot.leaf.tone ? ColorUtils.mix(slot.own, Tui.bg, 0.55) : Tui.line
-                    titleTone: slot.here || slot.leaf.tone ? slot.own : Tui.soft
+                    part: "board"
+                    kind: slot.leaf.frame || host.wear.frame
+                    tone: slot.here ? slot.own : slot.leaf.tone ? ColorUtils.mix(slot.own, Tui.bg, 0.55) : host.wear.line
+                    titleTone: slot.here || slot.leaf.tone ? slot.own : host.wear.title
                     module: root.choosing && slot.here && picker.hovered.length > 0 ? picker.hovered : slot.leaf.module
                     live: root.open && (!root.zoomed || slot.here)
                     focused: slot.here

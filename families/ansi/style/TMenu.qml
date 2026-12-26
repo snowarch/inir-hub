@@ -65,7 +65,8 @@ FocusScope {
     TFrame {
         anchors.fill: parent
         ground: true
-        groundColor: Qt.alpha(Tui.bg, Math.max(0.96, Tui.opacity))
+        part: "menus"
+        groundColor: Qt.alpha(wear.solid, Math.max(0.96, Tui.opacity))
         focused: true
         padX: 0
         title: root.here ? root.here.text : root.title

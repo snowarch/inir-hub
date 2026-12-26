@@ -10,7 +10,7 @@ QtObject {
 
     // What the apps wear: the panes' ground, their ink and the accent, whole colours.
     readonly property bool forApps: Boolean(Tui.opt("forApps", true))
-    readonly property bool overTheme: Tui.palette !== "terminal" || Tui.accentName !== "wallpaper"
+    readonly property bool overTheme: Tui.palette !== "terminal" || Tui.accentName !== "wallpaper" || Tui.edited
     function layer(share: real): color { return ColorUtils.mix(Tui.rawGround, Tui.rawInk, share) }
     readonly property var appPalette: root.forApps ? ({
         colLayer0Base: Tui.rawGround, colLayer1Base: root.layer(0.95), colLayer2Base: root.layer(0.91),
@@ -22,9 +22,9 @@ QtObject {
     }) : null
     // The generated sixteen are already the terminals' own; a palette of one ink is written over them.
     readonly property var terminalPalette: {
-        if (!root.forApps || Tui.palette === "terminal") return null
+        if (!root.forApps || Tui.palette === "terminal" && !Tui.edited) return null
         const night = Tui.dark || Boolean(Config.options?.appearance?.wallpaperTheming?.terminalGenerationProps?.forceDarkMode)
-        const made = Tui.madeFor(Tui.palette, night)
+        const made = Tui.editedFor(Tui.palette, night)
         const step = share => ColorUtils.mix(made.ink, made.ground, share)
         const hues = Tui.palette !== "mono" ? made.hues : [0.7, 0.84, 0.93, 0.66, 0.76, 0.88].map(step)
         const bright = hues.map(hue => ColorUtils.mix(hue, made.ink, 0.5))

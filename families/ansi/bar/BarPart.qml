@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-
+import qs.modules.common
 import qs.modules.ansi.style
 
 // One part of a status line. It says how many cells it wants at each level of tightness, and the line gives every part
@@ -17,6 +17,10 @@ MouseArea {
     property real gauge: -1
     property color tone: Tui.fg
     property color gaugeTone: Tui.accent
+    // The colour the person gave this part, over what it would be written in.
+    readonly property string given: String(Config.options?.ansi?.bar?.tones?.[root.partId] ?? "")
+    readonly property color accent: Tui.tint(root.given, Tui.dress("bar").accent)
+    readonly property color ink: Tui.tint(root.given, root.tone)
     property bool strong: false
     property bool filled: false         // written in reverse
     property bool wanted: true
@@ -71,20 +75,20 @@ MouseArea {
         anchors.fill: parent
         anchors.leftMargin: root.filled ? 0 : -Tui.cw
         anchors.rightMargin: root.filled ? 0 : -Tui.cw
-        color: root.filled ? root.tone : root.open ? Tui.cursorRow : root.containsMouse ? Tui.hover : "transparent"
+        color: root.filled ? root.ink : root.open ? Tui.cursorRow : root.containsMouse ? Tui.hover : "transparent"
     }
     Row {
         visible: root.own < 0
         x: root.filled ? Tui.cw : 0
-        TText { id: word; visible: root.showsName; width: implicitWidth + Tui.cw; elide: Text.ElideNone; label: true; say: root.name; color: root.open ? Tui.accent : Tui.dim }
-        TGauge { visible: root.showsGauge; width: Tui.cw * 5; value: Math.max(0, root.gauge); tone: root.gaugeTone; end: root.gaugeTone }
+        TText { id: word; visible: root.showsName; width: implicitWidth + Tui.cw; elide: Text.ElideNone; label: true; say: root.name; color: root.open ? root.accent : Tui.dim }
+        TGauge { visible: root.showsGauge; width: Tui.cw * 5; value: Math.max(0, root.gauge); tone: Tui.tint(root.given, root.gaugeTone); end: tone }
         Item { visible: root.showsGauge; width: Tui.cw; height: 1 }
         TText {
             width: root.elastic ? Math.max(0, root.width - (word.visible ? word.width : 0)) : implicitWidth
             elide: root.elastic ? Text.ElideRight : Text.ElideNone
             label: !root.raw
             say: root.value
-            color: root.filled ? Tui.inkOn(root.tone) : root.open ? Tui.accent : root.tone
+            color: root.filled ? Tui.inkOn(root.ink) : root.open ? root.accent : root.ink
             font.bold: root.strong
         }
     }

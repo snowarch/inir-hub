@@ -80,8 +80,8 @@ Scope {
                             height: (Math.max(texts.rows, card.art.length > 0 ? 4 : 1) + 2) * Tui.ch
                             ground: true
                             focused: hand.hovered
-                            tone: card.critical ? Tui.red : pane.focused ? Tui.accent : Tui.line
-                            titleTone: card.critical ? Tui.red : Tui.accent
+                            tone: card.critical ? Tui.red : pane.focused ? pane.wear.accent : pane.wear.line
+                            titleTone: card.critical ? Tui.red : pane.wear.own ? pane.wear.title : Tui.accent
                             title: card.modelData.appName ?? ""
                             status: Qt.locale().toString(new Date(card.modelData.time), "HH:mm")
                             level: card.critical || Tui.motion <= 0 || hand.hovered ? -1 : card.remaining

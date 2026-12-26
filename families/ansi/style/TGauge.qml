@@ -9,8 +9,8 @@ Item {
     property real value: 0
     property real mark: -1
     property string kind: Tui.gauge
-    property color tone: Tui.accent
-    property color end: root.hot && Tui.heat ? Tui.red : root.tone
+    property color tone: Tui.gaugeTone
+    property color end: root.hot && Tui.heat ? Tui.hot : root.tone
     // Its cells warm up along the way: calm, warm, hot.
     property bool hot: false
     property color track: Tui.track
@@ -29,8 +29,8 @@ Item {
         property real mark: root.mark
         property vector2d box: Qt.vector2d(Math.round(width * root.dpr), Math.round(height * root.dpr))
         property vector2d cell: Qt.vector2d(Tui.cw * root.dpr, Tui.ch * root.dpr)
-        property color on: root.hot && Tui.heat ? Tui.green : root.tone
-        property color warm: root.hot && Tui.heat ? Tui.yellow : ColorUtils.mix(root.tone, root.end, 0.5)
+        property color on: root.hot && Tui.heat ? Tui.calm : root.tone
+        property color warm: root.hot && Tui.heat ? Tui.warm : ColorUtils.mix(root.tone, root.end, 0.5)
         property color end: root.end
         property color off: root.track
         fragmentShader: Qt.resolvedUrl("gauge.frag.qsb")

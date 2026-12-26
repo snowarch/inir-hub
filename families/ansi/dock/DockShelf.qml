@@ -96,8 +96,9 @@ Item {
         if (app.length > 0 && app !== root.before) TaskbarApps.movePin(app, root.before)
     }
 
-    TBox { anchors.fill: parent; visible: root.ground === "frame"; tight: true }
-    Rectangle { anchors.fill: parent; visible: root.ground === "bare"; color: Tui.ground }
+    readonly property var wear: Tui.dress("dock")
+    TBox { anchors.fill: parent; visible: root.ground === "frame"; tight: true; part: "dock" }
+    Rectangle { anchors.fill: parent; visible: root.ground === "bare"; color: root.wear.ground }
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: mouse => root.menuAsked(null, root.upright ? mouse.y : mouse.x) }
     Flickable {
         id: flick

@@ -14,18 +14,20 @@ Item {
     readonly property Item ground: root.strip ? root : AnsiBars.style === "float" ? box : null
     signal menu(var item, real at)
 
+    readonly property var wear: Tui.dress("bar")
     height: AnsiBars.space
-    Rectangle { anchors.fill: parent; visible: root.strip; color: Tui.ground }
+    Rectangle { anchors.fill: parent; visible: root.strip; color: root.wear.ground }
     // The one line that parts it from the desktop.
     Rectangle {
-        visible: root.strip && Tui.frame !== "none"
+        visible: root.strip && root.wear.frame !== "none"
         y: root.edge === "top" ? parent.height - height : 0
         width: parent.width
-        height: Tui.frame === "heavy" || Tui.frame === "block" ? 2 : 1
-        color: Tui.line
+        height: root.wear.frame === "heavy" || root.wear.frame === "block" ? 2 : 1
+        color: root.wear.line
     }
     TBox {
         id: box
+        part: "bar"
         visible: AnsiBars.style === "float"
         tight: true
         x: AnsiBars.margin
@@ -50,7 +52,7 @@ Item {
         y: line.y
         width: line.width
         height: Tui.ch
-        Rectangle { anchors.fill: parent; visible: root.ground === null; color: Tui.ground }
+        Rectangle { anchors.fill: parent; visible: root.ground === null; color: root.wear.ground }
         TText { id: told; label: true; say: message.said?.title ?? ""; color: Tui.accent; font.bold: true }
         TGauge {
             visible: message.level

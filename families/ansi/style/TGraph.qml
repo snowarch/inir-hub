@@ -6,7 +6,7 @@ Canvas {
 
     property var values: []
     property string kind: Tui.graph
-    property color tone: Tui.accent
+    property color tone: Tui.graphTone
     property bool heat: Tui.heat
     property real most: 1
     // Hangs from the top instead of standing on the floor.

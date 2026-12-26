@@ -14,6 +14,10 @@ function level(key, label, from, to, step, unit, note) {
 function text(key, label, placeholder, note) {
     return { type: "text", key: key, label: label, note: note || "", placeholder: placeholder || "" }
 }
+// A colour: one of the look's by its name, or one mixed by hand. `own` takes only the second.
+function tone(key, label, note, own) {
+    return { type: "tone", key: key, label: label, note: note || "", own: own === true, keywords: ["color"] }
+}
 // A choice of looks, each drawn as what it gives (Drawn.qml's `art`).
 function drawn(art, row) {
     row.draw = art

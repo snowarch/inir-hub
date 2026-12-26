@@ -11,7 +11,7 @@ Item {
     property bool wheelEnabled: true
     property bool focusable: true
     property string name: ""
-    property color fillColor: Tui.accent
+    property color fillColor: Tui.gaugeTone
     property bool lit: root.activeFocus
     property bool knob: false       // asked for by shared sheets; a gauge has none
     signal moved(real value)

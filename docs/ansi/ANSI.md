@@ -104,12 +104,17 @@ as a line of text and paste someone else's.
 **Settings › Appearance** changes each part of a look:
 
 - **Colours**: your terminal's, one ink, the phosphor of an old tube (amber, green or ice), the red light of a darkroom,
-  VGA, CGA, warm paper, or a ground and an ink of your own, with an accent to match.
+  VGA, CGA, warm paper, or a ground and an ink of your own, with an accent to match. Over any of them, each colour takes
+  one of yours, and so does what each thing is written in: lines, titles, big figures, gauges, graphs, the selected row.
 - **Lines and letters**: eight frames, five ways to write a title, any typeface of one width on your computer, its size
   and the letter case.
 - **Drawings**: gauges, graphs, clocks and big figures, and how pictures are written. Pictures show themselves whole
-  while the pointer rests on them.
+  while the pointer rests on them. Rain, swell, stars, sound and the pointer's lens go over pictures and videos alike.
 - **Glass and motion**: how much shows through, scan lines, the cursor and how surfaces open.
+
+**Settings › Each surface** gives the bar, the dock, the board, the panes, the launcher, the menus, the window switcher,
+notifications, the levels, the power menu and the widgets a frame, colours and a ground of their own. In **Settings ›
+Status lines**, **C** colours the part in hand.
 
 ## Keys
 

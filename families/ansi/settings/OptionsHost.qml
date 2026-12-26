@@ -19,6 +19,8 @@ FocusScope {
 
     signal closeAsked()             // an action that needs the surface out of the way
     signal menuClosed()
+    signal pageAsked(string page, string section)
+    property bool paged: false      // there are pages to go to
     readonly property bool menuOpen: menu.active
 
     AnsiConfigSchema { id: factoryValues }  // how ANSi came; never written to
@@ -81,6 +83,7 @@ FocusScope {
     function shown(row: var): bool {
         const spec = row.widgetSpec
         if (spec) return (!spec.visibleWhen || root.holds(spec.visibleWhen)) && (!spec.showIf || spec.showIf())
+        if (!root.paged && String(row.act ?? "").startsWith("dress:")) return false
         return String(row.when ?? "").split(" & ").every(condition => root.holds(condition))
     }
     readonly property var soundEventRows: Audio.eventRows.map(event => ({ type: "choice", base: true, key: "sounds.events." + event.key, label: event.label,
@@ -122,6 +125,8 @@ FocusScope {
         else if (name === "editLogin") MaterialThemeLoader.editLogin()
         else if (name === "previewSoundPack") Audio.previewEvent("notification", Audio.soundPack)
         else if (name === "resetBoard") Config.setNestedValues({ "ansi.board.pages": [], "ansi.board.page": 0 })
+        else if (name === "resetTones") { const none = {}; for (const tone of Presets.tones) none["look.tones." + tone] = ""; root.writeAll(none) }
+        else if (name.startsWith("dress:")) root.pageAsked("dress", name.slice(6))
         else if (name === "arrangeBoard") { root.closeAsked(); ShellExec.ipc("ansi", "arrange") }
         else if (name === "editWidgets") { root.closeAsked(); Quickshell.execDetached([inir, "background", "setEditMode", "true"]) }
     }

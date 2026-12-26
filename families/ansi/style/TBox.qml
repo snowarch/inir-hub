@@ -1,12 +1,16 @@
 import QtQuick
 import QtQuick.Window
+import Quickshell
+import Quickshell.Wayland
 
 // A ground and its drawn line. `tight` brings the line near the edge, for a surface one row tall.
 ShaderEffect {
     id: root
-    property string frame: Tui.frame
-    property color tone: Tui.line
-    property color paint: Tui.ground
+    property string part: Tui.surfaces[String(root.QsWindow.window?.WlrLayershell?.namespace ?? "").replace("quickshell:", "")] ?? ""
+    readonly property var wear: Tui.dress(root.part)
+    property string frame: root.wear.frame
+    property color tone: root.wear.line
+    property color paint: root.wear.ground
     property bool tight: false
     property real fill: -1
     property color fillTone: Tui.accent

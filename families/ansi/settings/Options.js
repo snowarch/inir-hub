@@ -11,10 +11,24 @@ var text = Rows.text
 var drawn = Rows.drawn
 var when = Rows.when
 var screens = Rows.screens
+var tone = Rows.tone
 var action = Rows.action
 var system = Rows.system
 // The palettes of one light have no accent to choose.
 var hued = "ansi.look.palette!=amber & ansi.look.palette!=green & ansi.look.palette!=ice & ansi.look.palette!=night"
+
+// What each surface may wear of its own, on one page and leading to it from the page of the thing itself.
+var frames = [["", "Like the rest"], ["round", "Round"], ["light", "Thin"], ["heavy", "Heavy"], ["double", "Double"], ["dashed", "Dashed"], ["ascii", "ASCII"], ["block", "Block"], ["none", "None"]]
+function dress(part, title, keywords) {
+    var titled = part !== "bar" && part !== "dock"
+    var rows = [choice("dress." + part + ".frame", "Frame", frames), tone("dress." + part + ".line", "Line")].concat(titled ? [tone("dress." + part + ".title", "Title")] : [],
+        tone("dress." + part + ".accent", "In use"), tone("dress." + part + ".ground", "Ground"))
+    if (part !== "widgets") rows.push(Object.assign(level("dress." + part + ".opacity", "Solid", 0, 1, 0.05, "percent", "Never thinner than the words need over your wallpaper"), { fit: -1, fitLabel: "Like the rest" }))
+    var said = { frame: ["border"], line: ["border", "color"], title: ["color"], accent: ["color", "selected", "focus"], ground: ["background", "color"], opacity: ["transparency", "background"] }
+    rows.forEach(function (row) { row.keywords = said[row.key.split(".")[2]].concat(keywords || []) })
+    return { title: title, rows: rows }
+}
+function toDress(section) { return Object.assign(action("dress:" + section, "Frame and colours of its own", "", "Open it"), { keywords: ["color", "border", "background"] }) }
 
 var pages = [
     { id: "home", title: "Home", summary: "", view: "home" },
@@ -25,12 +39,24 @@ var pages = [
             { title: "Colour", rows: [
                 choice("look.scheme", "Scheme", [["auto", "Automatic"], ["dark", "Dark"], ["light", "Light"]]),
                 drawn("palette", choice("look.palette", "Palette", [["terminal", "Terminal"], ["mono", "One ink"], ["amber", "Amber"], ["green", "Green"], ["ice", "Ice"], ["night", "Darkroom"], ["vga", "VGA"], ["cga", "CGA"], ["paper", "Paper"], ["own", "Custom"]], "Terminal takes the sixteen colours your wallpaper gives your terminals")),
-                when(text("look.ground", "Ground", "#10131a"), "ansi.look.palette=own"),
-                when(text("look.ink", "Ink", "#e6e1d6"), "ansi.look.palette=own"),
+                when(tone("look.ground", "Ground", "", true), "ansi.look.palette=own"),
+                when(tone("look.ink", "Ink", "", true), "ansi.look.palette=own"),
                 when(drawn("accent", choice("look.accent", "Accent", [["wallpaper", "Wallpaper"], ["red", "Red"], ["green", "Green"], ["yellow", "Yellow"], ["blue", "Blue"], ["magenta", "Magenta"], ["cyan", "Cyan"], ["ink", "Ink"], ["own", "Custom"]])), hued),
-                when(text("look.accentOwn", "Custom", "#88c0d0"), "ansi.look.accent=own & " + hued),
-                toggle("look.heat", "Levels warm up", "They turn yellow and red as they rise"),
+                when(tone("look.accentOwn", "Accent", "", true), "ansi.look.accent=own & " + hued),
                 toggle("look.forApps", "Apps wear them too", "Terminals, GTK, Qt and the browsers take this palette and accent")
+            ] },
+            { title: "Palette colours", rows: [
+                tone("look.tones.ground", "Ground", "", true),
+                tone("look.tones.ink", "Ink", "", true),
+                tone("look.tones.red", "Red", "", true), tone("look.tones.green", "Green", "", true), tone("look.tones.yellow", "Yellow", "", true),
+                tone("look.tones.blue", "Blue", "", true), tone("look.tones.magenta", "Magenta", "", true), tone("look.tones.cyan", "Cyan", "", true),
+                action("resetTones", "The palette as it came", "", "Bring back")
+            ] },
+            { title: "Colour by element", rows: [
+                tone("look.tones.line", "Lines"), tone("look.tones.title", "Titles"), tone("look.tones.quiet", "Quiet words"),
+                tone("look.tones.figures", "Big figures"), tone("look.tones.gauge", "Gauges"), tone("look.tones.graph", "Graphs"), tone("look.tones.row", "Selected row"),
+                toggle("look.heat", "Levels warm up", "They turn yellow and red as they rise"),
+                when(tone("look.tones.calm", "Low"), "ansi.look.heat"), when(tone("look.tones.warm", "Medium"), "ansi.look.heat"), when(tone("look.tones.hot", "High"), "ansi.look.heat")
             ] },
             { title: "Lines", rows: [
                 drawn("frame", choice("look.frame", "Frame", [["round", "Round"], ["light", "Thin"], ["heavy", "Heavy"], ["double", "Double"], ["dashed", "Dashed"], ["ascii", "ASCII"], ["block", "Block"], ["none", "None"]])),
@@ -74,6 +100,11 @@ var pages = [
         ]
     },
     {
+        id: "dress", title: "Each surface", summary: "Frame and colours of its own",
+        sections: [dress("bar", "Status lines", ["bar", "panel"]), dress("dock", "Dock"), dress("board", "Board"), dress("panes", "Panes", ["popup"]), dress("launcher", "Launcher"), dress("menus", "Menus"),
+            dress("switcher", "Window switcher", ["alt tab"]), dress("notices", "Notifications"), dress("osd", "Volume and brightness"), dress("power", "Power menu", ["session"]), dress("widgets", "Widgets")]
+    },
+    {
         id: "bar", title: "Status lines", summary: "What each line holds, and how it is written",
         sections: [
             { title: "What they hold", arrange: true, rows: [] },
@@ -85,7 +116,8 @@ var pages = [
                 toggle("bar.gauges", "Gauges"),
                 level("bar.padding", "Air above and below", 0, 16, 1, "px"),
                 when(level("bar.margin", "Space from the edge", 0, 40, 1, "px"), "ansi.bar.style!=strip"),
-                text("bar.mark", "Board key says", "iNiR")
+                text("bar.mark", "Board key says", "iNiR"),
+                toDress("Status lines")
             ] },
             { title: "Parts", rows: [
                 drawn("workspaces", choice("bar.workspaceStyle", "Workspaces", [["numbers", "Numbers"], ["names", "Names"], ["dots", "Dots"]])),
@@ -114,7 +146,8 @@ var pages = [
                 when(level("dock.iconSize", "Icon size", 2, 8, 1, "cells"), "ansi.dock.enable & ansi.dock.style!=names & ansi.dock.style!=letters"),
                 when(level("dock.gap", "Space between apps", 0, 4, 1, "cells"), "ansi.dock.enable"),
                 when(choice("dock.grain", "Cells", [["fine", "Fine"], ["medium", "Medium"], ["coarse", "Coarse"]]), "ansi.dock.enable & ansi.dock.style=icons"),
-                when(choice("dock.colours", "Their colours", [["look", "Like the pictures"], ["own", "Their own"], ["ink", "One ink"]]), "ansi.dock.enable & ansi.dock.style=icons")
+                when(choice("dock.colours", "Their colours", [["look", "Like the pictures"], ["own", "Their own"], ["ink", "One ink"]]), "ansi.dock.enable & ansi.dock.style=icons"),
+                when(toDress("Dock"), "ansi.dock.enable")
             ] },
             { title: "Apps", rows: [
                 when(choice("dock.show", "Which apps", [["all", "Kept and open"], ["kept", "Only kept"], ["open", "Only open"]], "Drag a kept app to move it"), "ansi.dock.enable"),
@@ -136,7 +169,8 @@ var pages = [
                 when(level("board.width", "Width", 0.4, 1, 0.02, "percent"), "ansi.board.place!=full"),
                 when(level("board.height", "Height", 0.4, 1, 0.02, "percent"), "ansi.board.place!=full"),
                 level("board.veil", "Dim the desktop behind", 0, 0.9, 0.05, "percent"),
-                toggle("board.hints", "Keys written on the pane in use")
+                toggle("board.hints", "Keys written on the pane in use"),
+                toDress("Board")
             ] },
             { title: "Your commands", commands: true, note: "What a command prints becomes a module: for the board, the bar and the desktop", rows: [] },
             { title: "Modules", rows: [
@@ -155,7 +189,8 @@ var pages = [
                 choice("launcher.home", "Before you write", [["recent", "Used most"], ["windows", "Open windows"]]),
                 system("search.engineBaseUrl", "Search the web with", "choice", "https://www.google.com/search?q=", { options: [["https://www.google.com/search?q=", "Google"], ["https://duckduckgo.com/?q=", "DuckDuckGo"],
                     ["https://search.brave.com/search?q=", "Brave"], ["https://www.bing.com/search?q=", "Bing"], ["https://www.startpage.com/do/search?q=", "Startpage"]], keywords: ["buscador", "search engine"] }),
-                system("search.sloppy", "Forgive typos", "switch", false)
+                system("search.sloppy", "Forgive typos", "switch", false),
+                toDress("Launcher")
             ] },
             { title: "Prefixes", rows: [
                 system("search.prefix.app", "Apps only", "text", ">", { short: true, placeholder: ">", note: "Typed first, leaves out everything but apps." }),
@@ -178,11 +213,13 @@ var pages = [
             { title: "Notifications", rows: [
                 choice("notifications.position", "Position", [["topRight", "Top right"], ["top", "Top"], ["topLeft", "Top left"], ["bottomRight", "Bottom right"], ["bottom", "Bottom"], ["bottomLeft", "Bottom left"], ["off", "Off"]]),
                 when(level("notifications.maxVisible", "Shown at once", 1, 8, 1), "ansi.notifications.position!=off"),
-                when(level("notifications.width", "Width", 28, 80, 2, "cells"), "ansi.notifications.position!=off")
+                when(level("notifications.width", "Width", 28, 80, 2, "cells"), "ansi.notifications.position!=off"),
+                toDress("Notifications")
             ] },
             { title: "Volume and brightness", rows: [
                 choice("osd.position", "Position", [["bottom", "Bottom"], ["center", "Centre"], ["top", "Top"], ["line", "On the status line"], ["off", "Off"]]),
-                when(level("osd.holdMs", "Stays for", 400, 5000, 100, "ms"), "ansi.osd.position!=off")
+                when(level("osd.holdMs", "Stays for", 400, 5000, 100, "ms"), "ansi.osd.position!=off"),
+                toDress("Volume and brightness")
             ] }
         ]
     },

@@ -12,7 +12,7 @@ FocusScope {
     required property var host
     property bool active: false
     signal pointed()
-    readonly property string help: Translation.tr("Shift and the arrows carry a part. Enter puts it on the line or takes it away.")
+    readonly property string help: Translation.tr("Shift and the arrows carry a part. Enter puts it on the line or takes it away.") + " " + Translation.tr("C changes its colour.")
 
     property string edge: "top"
     readonly property var zones: ["start", "center", "end"]
@@ -29,7 +29,14 @@ FocusScope {
     readonly property bool stacked: Tui.cols(root.width) < 70
     readonly property int spareRows: Math.min(root.stacked ? 6 : 12, root.spare.length)
     readonly property int tall: root.stacked ? root.most : Math.max(root.most, root.spareRows)
-    implicitHeight: (root.tall + 4 + (root.stacked ? root.spareRows + 2 : 0)) * Tui.ch
+    implicitHeight: (root.tall + 5 + (root.stacked ? root.spareRows + 2 : 0)) * Tui.ch + (tone.mixing ? tone.height : 0)
+    readonly property var tones: root.host.read("bar.tones") ?? ({})
+    function paint(id: string, value: string): void {
+        if (id.length === 0) return
+        const next = Object.assign({}, root.tones)
+        if (value.length > 0) next[id] = value; else delete next[id]
+        root.host.write("bar.tones", next)
+    }
     focus: true
     onActiveChanged: if (root.active) keys.forceActiveFocus()
 
@@ -79,6 +86,7 @@ FocusScope {
                 else if (step[1] < 0 && root.at === 0 || step[1] > 0 && root.at >= root.columns[root.col].length - 1) return
                 else root.walk(step[0], step[1])
             } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space || event.key === Qt.Key_Delete && root.col < 3) root.flip()
+            else if (event.key === Qt.Key_C) tone.walk(shift ? -1 : 1)
             else if (event.key === Qt.Key_T) root.edge = "top"
             else if (event.key === Qt.Key_B) root.edge = "bottom"
             else return
@@ -145,12 +153,28 @@ FocusScope {
                     onDoubleClicked: root.flip()
                     onCanceled: root.carried = ""
                     Rectangle { anchors.fill: parent; color: part.here && root.active ? Tui.cursorRow : part.over ? Tui.hover : "transparent" }
-                    TText { x: Tui.cw; width: parent.width - Tui.cw; label: !part.partId.startsWith("cmd:"); say: ModuleList.partLabel(part.partId); color: root.carried === part.partId ? Tui.dim : column.index === 3 ? Tui.soft : Tui.fg; font.bold: part.here && root.active }
+                    TText { x: Tui.cw; width: parent.width - Tui.cw; label: !part.partId.startsWith("cmd:"); say: ModuleList.partLabel(part.partId); color: root.carried === part.partId ? Tui.dim : root.tones[part.partId] ? Tui.tint(root.tones[part.partId], Tui.fg) : column.index === 3 ? Tui.soft : Tui.fg; font.bold: part.here && root.active }
                 }
             }
             // Where the carried one would land.
             Rectangle { visible: root.carried.length > 0 && root.toCol === column.index && column.index < 3; parent: column.body; y: Math.min(root.toAt, column.held.length) * Tui.ch - 1; width: parent.width; height: 2; color: Tui.accent }
         }
+    }
+    // The colour of the part in hand.
+    TText { id: whose; x: Tui.cw * 2; y: tone.y; width: Tui.cw * Math.min(22, Math.floor(Tui.cols(root.width) / 3)); label: true; say: root.idAt().length > 0 ? ModuleList.partLabel(root.idAt()) : Translation.tr("Colour"); color: Tui.soft }
+    Tones {
+        id: tone
+        x: whose.x + whose.width + Tui.cw
+        y: root.implicitHeight - height - Math.round(Tui.ch / 2)
+        width: Tui.snapW(root.width - x - Tui.cw)
+        enabled: root.idAt().length > 0
+        value: String(root.tones[root.idAt()] ?? "")
+        shown: Tui.tint(value, Tui.fg)
+        name: Translation.tr("Colour") + ", " + ModuleList.partLabel(root.idAt())
+        lit: tone.mixing && root.active
+        onPointed: root.pointed()
+        onPicked: value => root.paint(root.idAt(), value)
+        onDone: keys.forceActiveFocus()
     }
     property int toCol: 0
     property int toAt: 0

@@ -4,7 +4,8 @@ import qs.modules.common
 import qs.modules.common.widgets
 
 // A written picture kept as one texture, and what moves in its cells: `motion` and the real picture under the pointer. At
-// rest it draws the kept texture and nothing else; moving, it takes fifteen steps a second.
+// rest it draws the kept texture and nothing else; moving, it takes fifteen steps a second. A video goes straight to the
+// screen until something is asked over it: then the texture follows its frames.
 Item {
     id: root
 
@@ -12,14 +13,15 @@ Item {
     property string motion: "none"
     property real strength: 1
     property bool running: true
-    // The picture moves by itself (a video): it is drawn straight, with nothing over it.
+    // The picture moves by itself (a video).
     property bool live: false
     property point eye: Qt.point(0, 0)
     property bool looking: false
     readonly property Item texture: cache
 
     readonly property var motions: ["none", "rain", "swell", "stars", "sound"]
-    readonly property bool moves: root.motion !== "none" && !root.live && Appearance.animationsEnabled
+    readonly property bool moves: root.motion !== "none" && Appearance.animationsEnabled
+    readonly property bool straight: root.live && !effect.visible
     CavaProcess { id: sound; active: root.moves && root.running && root.motion === "sound"; sampleCount: 64 }
     function listen(): void {
         const points = sound.points, most = Math.max(1, sound.normalizationCeiling)
@@ -37,14 +39,14 @@ Item {
         id: cache
         anchors.fill: parent
         sourceItem: root.written
-        hideSource: !root.live
+        hideSource: !root.straight
         visible: !root.live && !effect.visible
-        live: !root.live
+        live: !root.straight
     }
     ShaderEffect {
         id: effect
         anchors.fill: parent
-        visible: !root.live && root.written.ready && (effect.amount > 0 || effect.lens > 1)
+        visible: root.written.ready && (effect.amount > 0 || effect.lens > 1)
         property variant cells: cache
         property variant real: root.written.texture
         // What was moving goes on until it has faded.

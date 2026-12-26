@@ -90,7 +90,7 @@ FocusScope {
         x: root.under ? Tui.cw * 2 : root.controlX
         y: root.under ? Math.ceil(name.height / Tui.ch) * Tui.ch : 0
         width: root.under ? Tui.snapW(root.width - Tui.cw * 3) : root.controlW
-        sourceComponent: root.drawn ? drawn : root.several ? marks : ({ "switch": toggle, level: level, text: text, action: action })[option.kind] ?? (root.wide ? picked : words)
+        sourceComponent: root.drawn ? drawn : root.several ? marks : ({ "switch": toggle, level: level, text: text, tone: tone, action: action })[option.kind] ?? (root.wide ? picked : words)
     }
     TButton {
         id: undo
@@ -188,6 +188,16 @@ FocusScope {
     Component { id: action; Item {
         implicitHeight: Tui.ch
         TButton { focusable: false; label: option.button; on: root.lit; onClicked: { root.pointed(); option.act() } }
+    } }
+    Component { id: tone; Tones {
+        value: String(option.value ?? "")
+        shown: option.tone
+        own: root.row.own === true
+        name: option.label
+        lit: root.lit
+        onPointed: root.pointed()
+        onPicked: value => option.write(value)
+        onDone: root.settle()
     } }
     Component { id: marks; Flow {
         id: chips

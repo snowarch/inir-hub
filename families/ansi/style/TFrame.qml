@@ -1,9 +1,11 @@
 import QtQuick
 import QtQuick.Window
+import Quickshell
+import Quickshell.Wayland
 import qs.modules.common.functions
 
 // A pane: its drawn line on the grid, its title in the line, and what it holds inside. `kind` wears a line of its own
-// (a sample in Settings); `ground` stands it on the desktop.
+// (a sample in Settings); `ground` stands it on the desktop. It dresses as the surface it is on, which its window says.
 Item {
     id: root
 
@@ -15,10 +17,12 @@ Item {
     signal hinted(string words)
     property bool focused: false
     property bool ground: false
-    property color groundColor: Tui.ground
-    property color tone: root.focused ? Tui.accent : Tui.line
-    property color titleTone: root.focused ? Tui.accent : Tui.soft
-    property string kind: Tui.frame
+    property string part: Tui.surfaces[String(root.QsWindow.window?.WlrLayershell?.namespace ?? "").replace("quickshell:", "")] ?? ""
+    readonly property var wear: Tui.dress(root.part)
+    property color groundColor: root.wear.ground
+    property color tone: root.focused ? root.wear.accent : root.wear.line
+    property color titleTone: root.focused ? root.wear.accent : root.wear.title
+    property string kind: root.wear.frame
     property string titleKind: Tui.title
     property string titleSide: Tui.titleAlign
     property bool raw: false        // the title is not the shell's own words

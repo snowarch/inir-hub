@@ -4,6 +4,7 @@ import qs.services
 import qs.services.deferred
 import qs.modules.common
 import qs.modules.shared.background.widgets
+import qs.modules.ansi.style
 import qs.modules.ansi.modules
 
 // One option: what it is called, what it holds, what it may hold and how it is written, wherever it lives: ANSi's own
@@ -20,7 +21,7 @@ QtObject {
     readonly property bool base: root.row.base === true
     // The screen a widget's own row is for; none, and it is for all of them.
     readonly property string output: String(root.row.output ?? "")
-    // "switch", "level", "choice", "text", "screens", "pieces" or "action".
+    // "switch", "level", "choice", "text", "tone", "screens", "pieces" or "action".
     readonly property string kind: root.spec ? (root.spec.kind === "range" ? "level" : root.spec.kind) : root.row.type === "range" ? "level" : root.row.type
     readonly property bool login: root.row.key === "lock.loginScreen" || root.row.key === "lock.loginStyle"
     readonly property bool missing: root.login && !MaterialThemeLoader.loginScreenInstalled
@@ -30,7 +31,7 @@ QtObject {
         : root.spec && !root.row.label ? String(root.spec.description ?? "")
         : root.widgetSpec?.picks ? Translation.tr(DesktopWidgetOptions.captionOf(root.widgetSpec, root.output)) : (root.row.note ?? "").length > 0 ? Translation.tr(root.row.note) : ""
     readonly property string placeholder: String(root.row.placeholder ?? root.widgetSpec?.placeholder ?? "")
-    readonly property string button: Translation.tr(root.widgetSpec?.button ?? root.row.button ?? "")
+    readonly property string button: root.row.raw === true ? root.row.button ?? "" : Translation.tr(root.widgetSpec?.button ?? root.row.button ?? "")
 
     // A fraction of the compositor's is shown as a percentage.
     readonly property real factor: root.widgetSpec ? Number(root.widgetSpec.scale ?? 1) : root.spec ? Number(root.spec.scale ?? (Number(root.spec.step ?? 1) < 1 ? 100 : 1)) : 1
@@ -65,6 +66,7 @@ QtObject {
         case "videoCodecs":
             Qt.callLater(RecorderStatus.requestRecordingCapabilities)
             return [{ value: "auto", label: Translation.tr("Auto") }].concat(RecorderStatus.recordingVideoCodecs.map(codec => ({ value: codec, label: ({ h264: "H.264", hevc: "H.265 / HEVC", av1: "AV1" })[codec] ?? codec })))
+        case "dates": return root.row.options.map(option => ({ value: option.value, label: DateTime.said(option.value) }))
         case "soundPacks": return Audio.packChoices.map(pack => ({ value: pack, label: Audio.packLabel(pack) }))
         // The compositor's own, where it has one, among ANSi's.
         case "switcher": return (CompositorService.niriNative ? [{ value: "niri", label: "Niri" }] : []).concat(said(root.row.options))
@@ -125,6 +127,16 @@ QtObject {
     function snapped(value: real): real {
         return Number(Math.max(root.from, Math.min(root.to, Math.round(value / root.step) * root.step)).toFixed(3))
     }
+    // What a colour comes out as, once it is legible where it goes.
+    readonly property color tone: {
+        if (root.kind !== "tone") return "transparent"
+        const at = String(root.row.key).split(".")
+        if (at[0] === "dress") { const wear = Tui.dress(at[1]); return at[2] === "ground" ? wear.solid : wear[at[2]] ?? Tui.fg }
+        const hue = Tui.hueNames.indexOf(at[2])
+        if (hue >= 0) return Tui.hues[hue]
+        return ({ ground: Tui.bg, ink: Tui.fg, line: Tui.line, title: Tui.titleTone, quiet: Tui.soft, figures: Tui.figureTone, gauge: Tui.gaugeTone, graph: Tui.graphTone,
+            row: Tui.role("row", Tui.accent), calm: Tui.calm, warm: Tui.warm, hot: Tui.hot })[at[2]] ?? (at[2] === undefined ? Tui.tint(root.value, root.row.key === "look.ground" ? Tui.bg : root.row.key === "look.ink" ? Tui.fg : Tui.accent) : Tui.fg)
+    }
     // One step of the arrows: the next choice, a little more, on or off.
     function nudge(by: int): void {
         if (root.kind === "switch") root.write(by > 0)
@@ -173,13 +185,14 @@ QtObject {
         case "times": return "x" + value.toFixed(2)
         case "cells": return Math.round(value) + " ch"
         case "days": return Translation.tr("%1 days").arg(Math.round(value))
-        case "px": case "ms": case "min": case "K": return Math.round(value) + " " + root.row.unit
+        case "px": case "ms": case "min": case "K": case "fps": return Math.round(value) + " " + root.row.unit
         }
         return String(Math.round(value * 100) / 100)
     }
     readonly property string said: {
         if (root.kind === "switch") return root.value === true ? Translation.tr("On") : Translation.tr("Off")
         if (root.kind === "level") return root.figure(Number(root.value))
+        if (root.kind === "tone") return !root.value ? Translation.tr("Default") : String(root.value).startsWith("#") ? root.value : Translation.tr(root.value.charAt(0).toUpperCase() + root.value.slice(1))
         if (root.kind === "choice") return root.choices[root.at]?.label ?? String(root.value ?? "")
         return Array.isArray(root.value) ? root.value.join(", ") : String(root.value ?? "")
     }

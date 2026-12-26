@@ -33,10 +33,14 @@ pane, change what it holds, swap two of them, resize, or add a page. The mouse d
 - **Looks**: fourteen to start from, each drawn as itself in Settings. Keep your own, let chance deal one, or copy yours as a
   line of text to give away.
 - **Appearance**: the palette and accent, eight frames, five ways to write a title, the face and its size, gauges,
-  graphs, figures, how pictures are written, glass, scan lines, the cursor and how surfaces open.
-- **Status lines**: one or two, along the edge, floating or in separate blocks, with any part in any place.
+  graphs, figures, how pictures are written, glass, scan lines, the cursor and how surfaces open. Every colour of the
+  palette takes one of your own, and so does what each thing is written in: lines, titles, gauges, graphs, the row in hand.
+- **Each surface**: a frame, a line, a title, a ground and a thickness of its own for the bar, the dock, the board, the
+  launcher, the menus, notifications and the rest. What you leave alone follows the look.
+- **Status lines**: one or two, along the edge, floating or in separate blocks, with any part in any place and in any colour.
 - **Wallpapers**: four ways to go through them. Slats that open, a map of the whole folder by colour, a tuner with a
   channel for each picture, or a list. **Ctrl+S** goes from one to the next.
+- **Video wallpapers** are written in characters too, with the same rain, swell, stars and pointer lens over them.
 - **Alt+Tab**: panes with the windows inside, a list, a stack, the status line itself, nothing, or Niri's own.
 - **Board**: your own pages and panes, and any command as a module with its own refresh.
 - **Desktop**: right click › Arrange the desktop. Widgets, looks, both lines and the places of notifications and levels,

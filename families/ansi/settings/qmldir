@@ -18,6 +18,7 @@ OptionRow 1.0 OptionRow.qml
 OptionsHost 1.0 OptionsHost.qml
 OptionsPage 1.0 OptionsPage.qml
 Poster 1.0 Poster.qml
+Tones 1.0 Tones.qml
 WidgetsView 1.0 WidgetsView.qml
 AutostartEditor 1.0 AutostartEditor.qml
 FamilyLine 1.0 FamilyLine.qml

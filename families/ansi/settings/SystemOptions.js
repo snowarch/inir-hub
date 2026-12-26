@@ -1,6 +1,6 @@
 .pragma library
 .import "Rows.js" as Rows
-.import "CaptureOptions.js" as Capture
+.import "root:modules/common/models/SharedOptions.js" as Shared
 
 // The pages of the computer itself: the same settings whichever family is worn.
 var toggle = Rows.toggle
@@ -111,7 +111,7 @@ var pages = [
             ] }
         ]
     },
-    Capture.page,
+    Shared.captures,
     {
         id: "power", summary: "Battery, sleep, lock and game mode", title: "Power and lock",
         sections: [
@@ -315,3 +315,4 @@ var pages = [
         ]
     }
 ]
+Shared.into("ansi", pages)

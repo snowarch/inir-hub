@@ -33,7 +33,7 @@ Item {
     // Seen: the desktop under it is on show. Anything that ticks follows this.
     readonly property bool moving: root.widget.powerActive && root.widget.visible && root.widget.motionActive
     readonly property bool plated: root.widget.showBackground !== false
-    readonly property bool framed: root.widget.showBorder !== false && Tui.frame !== "none"
+    readonly property bool framed: root.widget.showBorder !== false && Tui.dress("widgets").frame !== "none"
     function pick(key: string, fallback: var): var { return root.widget._readConfigKey(key) ?? fallback }
 
     // What the shared card decks ask of a face.
@@ -65,7 +65,8 @@ Item {
             live: root.moving
             desk: true
             padX: root.padX
-            kind: root.framed ? Tui.frame : "none"
+            part: "widgets"
+            kind: root.framed ? frame.wear.frame : "none"
             ground: root.plated
             groundColor: Tui.deskGround
             focused: root.widget.stackDropHint
