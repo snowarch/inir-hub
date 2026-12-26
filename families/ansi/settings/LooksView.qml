@@ -57,7 +57,7 @@ FocusScope {
         root.said = Translation.tr("If it is a good one, keep it")
     }
     // As text it says only what is not how every look starts.
-    function copy(): void { const all = root.now(), said = {}; for (const key of Object.keys(all)) if (!/^(dress|look\.tones)\./.test(key) || all[key] !== Presets.base[key]) said[key] = all[key]; Quickshell.clipboardText = "ansi " + JSON.stringify(said); root.said = Translation.tr("This look is on the clipboard, as text") }
+    function copy(): void { const all = root.now(), said = {}; for (const key of Object.keys(all)) if (!/^(dress|look\.tones|sound)\./.test(key) || all[key] !== Presets.base[key]) said[key] = all[key]; Quickshell.clipboardText = "ansi " + JSON.stringify(said); root.said = Translation.tr("This look is on the clipboard, as text") }
     function paste(): void {
         const text = String(Quickshell.clipboardText ?? "").trim()
         let read = null

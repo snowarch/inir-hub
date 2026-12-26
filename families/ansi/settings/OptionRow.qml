@@ -31,7 +31,7 @@ FocusScope {
     // Names of fonts, themes and places keep their case; the shell's own words follow the chosen one.
     readonly property bool named: root.row.raw === true || Boolean(root.row.source ?? root.row.widgetSpec?.choicesFrom) && root.row.widgetSpec?.choicesFrom !== "ansiModules"
     readonly property int markCols: option.choices.reduce((sum, pick) => sum + pick.label.length + 6, 0)
-    readonly property bool wide: option.choices.reduce((sum, pick) => sum + pick.label.length + 2, 0) * Tui.cw > root.controlW || option.choices.length > 6
+    readonly property bool wide: root.row.listed === true || option.choices.reduce((sum, pick) => sum + pick.label.length + 2, 0) * Tui.cw > root.controlW || option.choices.length > 6
     implicitHeight: Math.max(Math.ceil(name.height / Tui.ch) * Tui.ch, root.under ? 0 : control.height) + (root.under ? control.height + (root.drawn ? Tui.ch : 0) : 0)
     height: implicitHeight
 
@@ -56,6 +56,7 @@ FocusScope {
     function use(): void {
         if (control.item?.use) control.item.use()
         else if (option.kind === "switch") option.write(option.value !== true)
+        else if (root.row.menu) root.host.openMenu(option.label, root.row.menu(), control, 0)
         else if (option.kind === "action") option.act()
         else if (option.kind === "choice" && !root.drawn && (root.wide || option.choices.length > 3)) root.openMenu()
         else if (option.kind === "choice") { const next = option.choices[(option.at + 1) % Math.max(1, option.choices.length)]; if (next) option.write(next.value) }
@@ -77,9 +78,9 @@ FocusScope {
     TText { x: Tui.cw; visible: option.changed; say: "*"; color: Tui.accent; font.bold: true }
     TText {
         id: name
-        x: Tui.cw * 2
-        width: (root.under ? root.cols - 14 : root.nameCols) * Tui.cw
-        label: true
+        x: Tui.cw * (root.row.deep ? 4 : 2)
+        width: (root.under ? root.cols - 14 : root.nameCols) * Tui.cw - x + Tui.cw * 2
+        label: !root.row.proper
         wrapMode: Text.Wrap
         maximumLineCount: 3
         say: option.label + (root.row.place ? " · " + Translation.tr(root.row.place) : "")
@@ -167,8 +168,8 @@ FocusScope {
             value: option.fits ? option.from : Number(option.value)
             name: option.label
             // The compositor rewrites its file on each change: it takes the value where the drag ends.
-            onMoved: value => { root.pointed(); if (!option.spec && !option.widgetSpec) option.write(option.snapped(value)) }
-            onSeekRequested: value => { if (option.spec || option.widgetSpec) option.write(option.snapped(value)) }
+            onMoved: value => { root.pointed(); if (!option.spec && !option.widgetSpec && !root.row.settles) option.write(option.snapped(value)) }
+            onSeekRequested: value => { if (option.spec || option.widgetSpec || root.row.settles) option.write(option.snapped(value)) }
         }
         TText { x: slide.width + Tui.cw; width: root.controlW - x; label: !/\d/.test(say); say: option.figure(Number(option.value)); color: root.lit ? Tui.accent : Tui.fg; font.bold: root.lit }
     } }
@@ -205,7 +206,7 @@ FocusScope {
     Item { id: rest; focus: true }
     Component { id: action; Item {
         implicitHeight: Tui.ch
-        TButton { focusable: false; label: option.button; on: root.lit; onClicked: { root.pointed(); option.act() } }
+        TButton { width: Math.min(implicitWidth, root.controlW); focusable: false; danger: root.row.danger === true; label: option.button; on: root.lit; onClicked: { root.pointed(); root.use() } }
     } }
     Component { id: tone; Tones {
         value: String(option.value ?? "")

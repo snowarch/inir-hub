@@ -23,7 +23,7 @@ Flow {
 
     // Cells across and down of a sample.
     readonly property var room: ({ palette: [14, 2], accent: [8, 1], frame: [12, 3], title: [17, 3], gauge: [14, 1], graph: [16, 3], digits: [15, 3], clock: [15, 3], picture: [18, 5],
-        colours: [18, 5], cursor: [11, 1], bar: [20, 3], separator: [13, 1], workspaces: [14, 1], dockStyle: [18, 3], dockGround: [18, 3], dockMarks: [18, 3], motion: [18, 5], scene: [16, 5], sprite: [8, 3], switcher: [16, 5], gallery: [16, 5] })[root.art] ?? [12, 1]
+        colours: [18, 5], cursor: [11, 1], bar: [20, 3], separator: [13, 1], workspaces: [14, 1], dockStyle: [18, 3], dockGround: [18, 3], dockMarks: [18, 3], motion: [18, 5], sound: [18, 5], moves: [18, 4], width: [18, 5], tiling: [18, 5], scene: [16, 5], sprite: [8, 3], switcher: [16, 5], gallery: [16, 5] })[root.art] ?? [12, 1]
     readonly property var wave: Array.from({ length: 64 }, (_, i) => 0.42 + 0.3 * Math.sin(i / 4) + 0.2 * Math.sin(i / 1.7))
     rightPadding: 0
     spacing: Tui.cw * 2
@@ -48,8 +48,8 @@ Flow {
                 height: root.room[1] * Tui.ch
                 property string value: tile.value
                 sourceComponent: ({ palette: palette, accent: accent, frame: frame, title: title, gauge: gauge, graph: graph, digits: digits, clock: clock, picture: picture,
-                    colours: colours, cursor: cursor, bar: bar, separator: separator, workspaces: workspaces, dockStyle: dock, dockGround: dock, dockMarks: dock, motion: motion, scene: scene, sprite: sprite, switcher: switcher, gallery: gallery })[root.art] ?? null
-                onLoaded: item.value = Qt.binding(() => tile.value)
+                    colours: colours, cursor: cursor, bar: bar, separator: separator, workspaces: workspaces, dockStyle: dock, dockGround: dock, dockMarks: dock, motion: motion, sound: heard, moves: moves, width: widths, tiling: tiling, scene: scene, sprite: sprite, switcher: switcher, gallery: gallery })[root.art] ?? null
+                onLoaded: { item.value = Qt.binding(() => tile.value); item.awake = Qt.binding(() => tile.over) }
             }
             Rectangle {
                 y: root.room[1] * Tui.ch
@@ -71,7 +71,7 @@ Flow {
         }
     }
 
-    component Sample: Item { property string value: "" }
+    component Sample: Item { property string value: ""; property bool awake: false }
     Component { id: palette; Sample {
         id: tones
         readonly property var made: Tui.made(tones.value.length > 0 ? tones.value : "terminal")
@@ -104,6 +104,48 @@ Flow {
         TPicture { id: under; anchors.fill: parent; source: Wallpapers.effectiveWallpaperUrl; kind: Tui.wallpaper; grain: Tui.wallpaperGrain; answers: false }
         TAlive { anchors.fill: parent; written: under; motion: alive.value || "none" }
     } }
+    // Any one key of the sound as it would be, the rest as they are.
+    Component { id: heard; Sample {
+        id: loud
+        readonly property var keys: ({ form: ["columns", "wave", "ring", "ripples", "tear", "mosaic"], fill: ["light", "solid", "shades", "dots", "letters", "line"],
+            edge: ["bottom", "top", "left", "right", "both", "middle"], tint: ["picture", "accent", "ink", "heat", "hues", "own"] })
+        readonly property var asked: { const one = {}; for (const key of Object.keys(loud.keys)) if (loud.keys[key].includes(loud.value)) one[key] = loud.value; return one }
+        TPicture { id: below; anchors.fill: parent; source: Wallpapers.effectiveWallpaperUrl; kind: Tui.wallpaper; grain: 0.5; answers: false }
+        TAlive { anchors.fill: parent; written: below; motion: "sound"; sample: true; way: Object.assign({}, Tui.sound, { rate: 15 }, loud.asked) }
+    } }
+    // How a window arrives, as a line that rises, and a window that keeps doing it under the pointer.
+    Component { id: moves; Sample {
+        id: moving
+        readonly property var preset: NiriAnimationPresets.preset(moving.value)
+        readonly property var open: moving.preset?.types?.["window-open"] ?? null
+        readonly property var slide: moving.preset?.types?.["horizontal-view-movement"] ?? null
+        property real time: 0
+        TGraph { width: parent.width; height: Tui.ch * 3; kind: "line"; heat: false; tone: Tui.fg; most: 1.3; values: Array.from({ length: 36 }, (_, i) => moving.slide ? NiriAnimationPresets.springValue(moving.slide, i / 36 * 0.36) : i / 36) }
+        Rectangle { y: Tui.ch * 3 + 2; width: Tui.cw * 5; height: Tui.ch - 5; x: Math.round((parent.width - width) * Math.min(1.08, way)); color: Tui.accent
+            readonly property real way: { const lap = moving.time % 2.4; return !moving.slide ? 0 : lap < 1.2 ? NiriAnimationPresets.springValue(moving.slide, lap) : 1 - NiriAnimationPresets.springValue(moving.slide, lap - 1.2) } }
+        FrameAnimation { running: moving.awake && Tui.motion > 0; onTriggered: moving.time += frameTime }
+    } }
+    component Desk: Sample {
+        id: desk
+        property var panes: []      // [x, y, width, height, how lit], of the whole
+        TPicture { anchors.fill: parent; source: Wallpapers.effectiveWallpaperUrl; kind: Tui.wallpaper; grain: 0.5; answers: false; opacity: 0.7 }
+        Repeater {
+            model: desk.panes
+            Rectangle {
+                required property var modelData
+                x: Math.round(3 + modelData[0] * (desk.width - 6)) + 1
+                y: Math.round(3 + modelData[1] * (desk.height - 6)) + 1
+                width: Math.round(modelData[2] * (desk.width - 6)) - 2
+                height: Math.round(modelData[3] * (desk.height - 6)) - 2
+                color: modelData[4] ? Tui.accent : Tui.bg
+                border.width: 1
+                border.color: modelData[4] ? Tui.accent : Tui.soft
+            }
+        }
+    }
+    Component { id: widths; Desk { id: share; readonly property real part: Number(share.value) || 0.5; panes: [[0, 0, share.part, 1, 1]].concat(share.part < 0.9 ? [[share.part, 0, Math.min(share.part, 1 - share.part), 1, 0]] : []) } }
+    Component { id: tiling; Desk { id: tiled; panes: ({ scrolling: [[0, 0, 0.42, 1, 0], [0.42, 0, 0.42, 1, 1], [0.84, 0, 0.16, 1, 0]], dwindle: [[0, 0, 0.5, 1, 1], [0.5, 0, 0.5, 0.5, 0], [0.5, 0.5, 0.25, 0.5, 0], [0.75, 0.5, 0.25, 0.5, 0]],
+        master: [[0, 0, 0.6, 1, 1], [0.6, 0, 0.4, 0.34, 0], [0.6, 0.34, 0.4, 0.33, 0], [0.6, 0.67, 0.4, 0.33, 0]], monocle: [[0, 0, 1, 1, 1]], stacking: [[0.02, 0.05, 0.55, 0.6, 0], [0.3, 0.3, 0.6, 0.65, 1]] })[tiled.value] ?? [[0, 0, 1, 1, 1]] } }
     Component { id: scene; Sample {
         id: view
         TPicture { anchors.fill: parent; visible: view.value === "none"; source: Wallpapers.effectiveWallpaperUrl; kind: "letters"; answers: false }

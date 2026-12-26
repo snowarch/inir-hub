@@ -302,6 +302,16 @@ Singleton {
     readonly property real wallpaperGrain: root.clamp(Number(root.opt("wallpaperGrain", 0.75)), 0.25, 2)
     readonly property string wallpaperMotion: root.oneOf(root.opt("motion", "none"), ["none", "rain", "swell", "stars", "sound"])
     readonly property real wallpaperStrength: root.clamp(Number(root.opt("motionStrength", 0.8)), 0.1, 1)
+    // What the sound draws on it: every key of `ansi.sound`, made safe.
+    readonly property var sound: {
+        const own = Config.options?.ansi?.sound, deep = (value, list) => root.oneOf(value, list)
+        const number = (value, otherwise, low, high) => root.clamp(Number(value ?? otherwise), low, high)
+        return { form: deep(own?.form, ["columns", "wave", "ring", "ripples", "tear", "mosaic"]), fill: deep(own?.fill, ["light", "solid", "shades", "dots", "letters", "line"]),
+            edge: deep(own?.edge, ["bottom", "top", "left", "right", "both", "middle"]), tint: deep(own?.tint, ["picture", "accent", "ink", "heat", "hues", "own"]), low: String(own?.low ?? ""), high: String(own?.high ?? ""),
+            bass: deep(own?.bass, ["middle", "first", "last", "ends"]), reach: number(own?.reach, 0.62, 0.1, 1), wide: Math.round(number(own?.wide, 1, 1, 12)), space: Math.round(number(own?.space, 0, 0, 8)),
+            peaks: Boolean(own?.peaks ?? false), fall: number(own?.fall, 0.3, 0, 1), gain: number(own?.gain, 1, 0.25, 4), beat: number(own?.beat, 0, 0, 1), rate: Math.round(number(own?.rate, 15, 10, 60)),
+            breathes: Boolean(own?.breathes ?? false) }
+    }
     readonly property bool wallpaperLens: Boolean(root.opt("lens", false))
     readonly property var scenes: ["rain", "fire", "stars", "plasma", "ring", "globe", "lava", "sea"]
     readonly property real scanlines: Appearance.effectsEnabled ? root.clamp(Number(root.opt("scanlines", 0)), 0, 1) : 0

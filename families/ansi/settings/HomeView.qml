@@ -60,7 +60,7 @@ FocusScope {
     Row {
         visible: root.editing
         z: 1
-        anchors.right: parent.right
+        anchors { right: parent.right; rightMargin: Tui.cw }
         y: (head.visible ? root.headRows - 1 : 1) * Tui.ch
         TButton { focusable: false; hot: "h"; label: Translation.tr("Header"); on: root.dressing; onClicked: root.dressing = !root.dressing }
         TButton { focusable: false; hot: "l"; label: Translation.tr("Layouts"); on: root.laying; onClicked: root.laying = !root.laying }
@@ -82,8 +82,8 @@ FocusScope {
         loops: false
         ground: false
         part: ""
-        leastCols: 40
-        leastRows: 8
+        leastCols: 26
+        leastRows: 6
         offered: ModuleList.home
         within: root
         stored: Layouts.homeOf(root.opts?.tree)
@@ -98,12 +98,11 @@ FocusScope {
         x: Tui.cw
         y: root.headRows * Tui.ch
         width: Math.min(root.cols - 1, 100) * Tui.cw
-        height: Math.min(root.rows - root.headRows, Math.ceil((item?.asks ?? 0) / Tui.ch) + 3) * Tui.ch
+        height: Math.min(root.rows - root.headRows, 22) * Tui.ch
         onLoaded: item.forceActiveFocus()
         onActiveChanged: if (!active) tiles.take()
         sourceComponent: FocusScope {
             readonly property alias option: page.option
-            readonly property real asks: page.contentHeight
             MouseArea { anchors.fill: parent }
             TFrame {
                 anchors.fill: parent

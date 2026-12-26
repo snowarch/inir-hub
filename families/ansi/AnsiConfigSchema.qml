@@ -92,6 +92,34 @@ JsonObject {
         property string opening: "draw"
         property real speed: 1
     }
+    // What the sound draws on the wallpaper while `look.motion` is "sound".
+    property JsonObject sound: JsonObject {
+        // "columns", "wave", "ring", "ripples", "tear" or "mosaic".
+        property string form: "columns"
+        // What they are made of: "light", "solid", "shades", "dots", "letters" or "line".
+        property string fill: "light"
+        // Where they come from: "bottom", "top", "left", "right", "both" (top and bottom) or "middle".
+        property string edge: "bottom"
+        // "picture", "accent", "ink", "heat", "hues" or "own" (from `low` to `high`).
+        property string tint: "picture"
+        property string low: ""
+        property string high: ""
+        // Where the bass stands: "middle", "first", "last" or "ends".
+        property string bass: "middle"
+        property real reach: 0.62
+        // Cells of a column, and of the room after it.
+        property int wide: 1
+        property int space: 0
+        property bool peaks: false
+        // How slowly it falls, how much it hears, and how much the bass lights the whole picture.
+        property real fall: 0.3
+        property real gain: 1
+        property real beat: 0
+        // Steps a second.
+        property int rate: 15
+        // In silence: a slow swell instead of nothing.
+        property bool breathes: false
+    }
     // What a surface wears instead of the look: its frame, the colour of its line, of its title, of the line and title in
     // use and of its ground (as in `look.tones`), and how solid that ground is, -1 for the look's.
     property JsonObject dress: JsonObject {

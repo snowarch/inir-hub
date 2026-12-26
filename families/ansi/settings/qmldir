@@ -26,3 +26,6 @@ HomeHead 1.0 HomeHead.qml
 HomeLines 1.0 HomeLines.qml
 HomeOptions 1.0 HomeOptions.qml
 singleton Pins 1.0 Pins.qml
+LiveRows 1.0 LiveRows.qml
+ScreensDesk 1.0 ScreensDesk.qml
+ShortcutsView 1.0 ShortcutsView.qml

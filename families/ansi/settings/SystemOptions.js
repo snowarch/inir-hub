@@ -19,7 +19,8 @@ var pages = [
     {
         id: "screens", heading: "This computer", summary: "Resolution, refresh, rotation, colour and Night Light", title: "Screens",
         sections: [
-            { title: "Screen", screenPicker: true, group: "Screen", rows: [] },
+            { title: "Screen", screenPicker: true, group: "Screen", keywords: ["monitor", "display", "arrange", "position"], rows: [] },
+            { title: "Its workspaces", live: "workspaces", keywords: ["virtual desktops"], rows: [] },
             compositorGroup("Colour", "Colour"),
             compositorGroup("Graphics", "Graphics"),
             { title: "Night Light", rows: [
@@ -40,13 +41,14 @@ var pages = [
         id: "windows", summary: "Layout, borders, corners, tabs and motion", title: "Windows",
         sections: [
             compositorGroup("Arrangement", "Arrangement"),
-            compositorGroup("Layout", "Layout"),
+            { title: "Layout", group: "Layout", live: "width", keywords: ["column width", "ancho"], rows: [] },
+            { title: "How each app opens", live: "rules", keywords: ["window rules", "app rules", "floating", "workspace", "transparency", "reglas"], rows: [] },
             compositorGroup("Borders", "Borders"),
             compositorGroup("Shape", "Shape"),
             compositorGroup("Tabs", "Tabs"),
             compositorGroup("Title bars", "Title bars"),
             compositorGroup("Glass behind apps", "Glass behind apps"),
-            compositorGroup("Movement", "Movement"),
+            { title: "Movement", group: "Movement", live: "moves", keywords: ["animation", "animations", "preset"], rows: [] },
             compositorGroup("Hot corners", "Hot corners"),
             { title: "Closing", rows: [
                 system("closeConfirm.enabled", "Confirm before closing windows", "switch", false)
@@ -64,9 +66,14 @@ var pages = [
             compositorGroup("Touch screen", "Touch screen")
         ]
     },
+    { id: "shortcuts", title: "Shortcuts", summary: "What every key does, drawn on a keyboard", view: "shortcuts", keywords: ["keybinds", "keybindings", "hotkeys", "keyboard shortcuts", "atajos"] },
     {
-        id: "sound", summary: "Do Not Disturb, alerts and ear protection", title: "Sound and alerts",
+        id: "sound", summary: "Devices, volume of each app, alerts and ear protection", title: "Sound and alerts",
         sections: [
+            { title: "Output", live: "output", keywords: ["speakers", "headphones", "device", "volume"], rows: [] },
+            { title: "Microphone", live: "input", keywords: ["input", "device"], rows: [] },
+            { title: "Apps playing", live: "playing", keywords: ["mixer", "volume"], rows: [] },
+            { title: "Apps that notify", live: "notifying", keywords: ["mute", "block", "notifications"], rows: [] },
             { title: "Notifications", rows: [
                 system("notifications.silent", "Do Not Disturb", "switch", false),
                 system("notifications.quietHours.enable", "Quiet hours", "switch", false, { note: "Do Not Disturb by itself, every day" }),

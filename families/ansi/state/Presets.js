@@ -4,7 +4,8 @@ var base = { "look.palette": "terminal", "look.accent": "wallpaper", "look.frame
     "look.letterCase": "lower", "look.gauge": "blocks", "look.graph": "braille", "look.digits": "block", "look.clock": "digits", "look.pictures": "halves",
     "look.pictureColours": "own", "look.wallpaper": "look", "look.wallpaperGrain": 0.75, "look.motion": "none", "look.scanlines": 0, "look.opacity": 0.9, "look.gap": 0, "look.heat": true, "look.opening": "draw",
     "look.cursor": "block", "look.leading": 1.1, "bar.style": "strip", "bar.separator": "pipe", "bar.names": "word", "bar.gauges": true, "bar.workspaceStyle": "numbers",
-    "switcher.look": "panes" }
+    "switcher.look": "panes", "sound.form": "columns", "sound.fill": "light", "sound.edge": "bottom", "sound.tint": "picture", "sound.low": "", "sound.high": "", "sound.bass": "middle", "sound.reach": 0.62,
+    "sound.wide": 1, "sound.space": 0, "sound.peaks": false, "sound.fall": 0.3, "sound.gain": 1, "sound.beat": 0, "sound.rate": 15, "sound.breathes": false }
 // The colours over the palette and what each surface wears of its own: nothing, until the person says.
 var tones = ["ground", "ink", "red", "green", "yellow", "blue", "magenta", "cyan", "line", "title", "quiet", "figures", "gauge", "graph", "row", "calm", "warm", "hot"]
 var surfaces = ["bar", "dock", "board", "panes", "launcher", "menus", "switcher", "notices", "osd", "power", "widgets"]
