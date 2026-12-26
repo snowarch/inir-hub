@@ -299,13 +299,10 @@ PanelWindow {
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
                     spacing: 1
-                    readonly property int hour: DateTime.clock.date.getHours()
                     IrisText {
                         Layout.fillWidth: true
                         text: root.editing ? Translation.tr("Make it yours")
-                            : root.left ? (parent.hour < 5 ? Translation.tr("Good night")
-                                : parent.hour < 12 ? Translation.tr("Good morning")
-                                : parent.hour < 19 ? Translation.tr("Good afternoon") : Translation.tr("Good evening"))
+                            : root.left ? DateTime.greeting
                             : Translation.locale.toString(DateTime.clock.date, "dddd")
                         font.pixelSize: IrisStyle.typeTitle
                         font.weight: IrisStyle.weight(Font.Bold)

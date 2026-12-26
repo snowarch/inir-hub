@@ -15,13 +15,7 @@ Scope {
 
     property real line: 0           // how many lines have been written
     property bool leaving: false
-    readonly property string greeting: {
-        const hour = new Date().getHours()
-        if (hour < 6) return Translation.tr("Good night")
-        if (hour < 12) return Translation.tr("Good morning")
-        if (hour < 18) return Translation.tr("Good afternoon")
-        return Translation.tr("Good evening")
-    }
+    readonly property string greeting: DateTime.greeting
     readonly property string name: SystemInfo.displayName || SystemInfo.username
     readonly property string detail: [
         Config.options?.bootGreeting?.showDate ?? true ? Translation.locale.toString(new Date(), "dddd d MMMM") : "",

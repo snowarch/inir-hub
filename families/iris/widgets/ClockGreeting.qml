@@ -16,10 +16,7 @@ Item {
     required property string timeText
 
     readonly property bool label: view.face.nothing ?? false
-    readonly property int hour: view.now.getHours()
-    readonly property string greeting: view.hour >= 5 && view.hour < 12 ? Translation.tr("Good morning")
-        : view.hour >= 12 && view.hour < 18 ? Translation.tr("Good afternoon")
-        : view.hour >= 18 && view.hour < 22 ? Translation.tr("Good evening") : Translation.tr("Good night")
+    readonly property string greeting: DateTime.greetingAt(view.now)
     readonly property string dateLine: view.label
         ? Translation.locale.toString(view.now, view.face.small ? "ddd d MMM" : "dddd d MMMM yyyy").replace(/\./g, "").toUpperCase()
         : IrisFaceData.capitalized(Translation.locale.toString(view.now, view.face.small ? "ddd d MMM" : "dddd, d MMMM").replace(/\./g, ""))

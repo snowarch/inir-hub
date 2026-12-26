@@ -17,11 +17,7 @@ PrismFolder {
         const hostName = root.widget.showHostname ? String(SystemInfo.hostname ?? "") : ""
         return hostName.length > 0 ? hostName : distro.length > 0 && distro !== "unknown" ? distro : ""
     }
-    readonly property string greeting: {
-        const hour = DateTime.clock.date.getHours()
-        return hour < 5 ? Translation.tr("Good night") : hour < 12 ? Translation.tr("Good morning")
-            : hour < 19 ? Translation.tr("Good afternoon") : Translation.tr("Good evening")
-    }
+    readonly property string greeting: DateTime.greeting
     readonly property string shellName: String(Quickshell.env("SHELL") ?? "").split("/").pop() || "sh"
     readonly property bool avatar: Boolean(root.widget.showAvatar ?? true)
 

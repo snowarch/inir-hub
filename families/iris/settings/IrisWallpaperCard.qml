@@ -48,11 +48,7 @@ ClippingRectangle {
     }
     readonly property string name: SystemInfo.displayName || SystemInfo.username
     // The welcome: a greeting in time with the day, who and where you are.
-    readonly property date now: DateTime.clock.date
-    readonly property int hour: card.now.getHours()
-    readonly property string greeting: card.hour >= 5 && card.hour < 12 ? Translation.tr("Good morning")
-        : card.hour >= 12 && card.hour < 19 ? Translation.tr("Good afternoon")
-        : card.hour >= 19 && card.hour < 24 ? Translation.tr("Good evening") : Translation.tr("Good night")
+    readonly property string greeting: DateTime.greeting
     readonly property string who: SystemInfo.hostname.length > 0 ? SystemInfo.username + "@" + SystemInfo.hostname : SystemInfo.username
     readonly property string up: Translation.tr("Up %1").arg((DateTime.uptimeDisplay ?? DateTime.uptime))
     readonly property string whereabouts: card.who + "  ·  " + card.up

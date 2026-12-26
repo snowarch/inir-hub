@@ -22,13 +22,7 @@ Scope {
     property bool leaving: false
     readonly property bool motion: NihilStyle.motion > 0
 
-    readonly property string greeting: {
-        const hour = new Date().getHours()
-        if (hour < 6) return Translation.tr("Good night")
-        if (hour < 12) return Translation.tr("Good morning")
-        if (hour < 18) return Translation.tr("Good afternoon")
-        return Translation.tr("Good evening")
-    }
+    readonly property string greeting: DateTime.greeting
     readonly property string name: SystemInfo.displayName || SystemInfo.username
     readonly property bool showDate: Config.options?.bootGreeting?.showDate ?? true
     readonly property bool showWeather: (Config.options?.bootGreeting?.showWeather ?? true) && Weather.enabled

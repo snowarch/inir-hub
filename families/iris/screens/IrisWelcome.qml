@@ -22,13 +22,7 @@ Scope {
     property bool leaving: false
     readonly property int blades: 7
 
-    readonly property string greeting: {
-        const hour = new Date().getHours()
-        if (hour < 6) return Translation.tr("Good night")
-        if (hour < 12) return Translation.tr("Good morning")
-        if (hour < 18) return Translation.tr("Good afternoon")
-        return Translation.tr("Good evening")
-    }
+    readonly property string greeting: DateTime.greeting
     readonly property string name: SystemInfo.displayName || SystemInfo.username
 
     function openUp(): void {

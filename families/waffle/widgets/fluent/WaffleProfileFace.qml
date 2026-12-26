@@ -14,10 +14,7 @@ WaffleWidgetFace {
     id: root
 
     readonly property string name: SystemInfo.displayName || SystemInfo.username || ""
-    readonly property int hour: DateTime.clock.date.getHours()
-    readonly property string greeting: root.hour < 5 ? Translation.tr("Good night")
-        : root.hour < 12 ? Translation.tr("Good morning")
-        : root.hour < 19 ? Translation.tr("Good afternoon") : Translation.tr("Good evening")
+    readonly property string greeting: DateTime.greeting
     readonly property string machine: [(root.widget.showHostname ?? true) ? SystemInfo.hostname : "", SystemInfo.distroName].filter(value => value && value.length > 0).join(" · ")
     readonly property bool weather: root.large && (root.widget.showWeather ?? true) && Weather.enabled
         && !String(Weather.data?.temp ?? "--").startsWith("--")

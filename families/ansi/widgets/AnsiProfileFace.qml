@@ -11,12 +11,11 @@ import qs.modules.ansi.style
 AnsiFace {
     id: root
     readonly property string name: SystemInfo.displayName || SystemInfo.username || ""
-    readonly property int hour: DateTime.clock.date.getHours()
     readonly property bool pictured: root.widget.showAvatar ?? true
     readonly property bool wide: root.cols >= 30
     readonly property int pictureRows: !root.pictured ? 0 : root.large ? 9 : root.wide ? root.rows : Math.max(3, root.rows - 3)
     property int at: 0
-    title: root.hour < 5 ? Translation.tr("Good night") : root.hour < 12 ? Translation.tr("Good morning") : root.hour < 19 ? Translation.tr("Good afternoon") : Translation.tr("Good evening")
+    title: DateTime.greeting
     readonly property bool sky: (root.widget.showWeather ?? true) && Weather.enabled && !String(Weather.data?.temp ?? "--").startsWith("--")
     readonly property var facts: [
         ["os", SystemInfo.distroName], ["up", String(DateTime.uptimeDisplay ?? "")],

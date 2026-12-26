@@ -15,9 +15,7 @@ NScroller {
     required property var host
 
     readonly property var nihil: Config.options?.nihil
-    readonly property int hour: DateTime.clock.date.getHours()
-    readonly property string greeting: root.hour >= 5 && root.hour < 12 ? Translation.tr("Good morning")
-        : root.hour >= 12 && root.hour < 19 ? Translation.tr("Good afternoon") : Translation.tr("Good evening")
+    readonly property string greeting: DateTime.greeting
     readonly property string profileName: {
         const worn = Profiles.list.find(profile => profile.id === (root.nihil?.profile ?? "vertical"))
         return worn ? Translation.tr(worn.name) : Translation.tr("Custom")

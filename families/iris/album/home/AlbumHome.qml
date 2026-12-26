@@ -196,7 +196,6 @@ PanelWindow {
                         width: Math.min(parent.width - 2 * root.edge - (now.visible ? now.width + Math.round(40 * root.d) : 0), Math.round(900 * root.d))
                         spacing: Math.round(2 * root.d)
                         readonly property date at: DateTime.clock.date
-                        readonly property int hour: at.getHours()
                         AlbumWords {
                             width: parent.width
                             text: IrisFaceData.capitalized(Translation.locale.toString(parent.at, "dddd d MMMM"))
@@ -206,8 +205,7 @@ PanelWindow {
                         AlbumWords {
                             width: parent.width
                             voice: "page"
-                            text: parent.hour >= 5 && parent.hour < 12 ? Translation.tr("Good morning") : parent.hour >= 12 && parent.hour < 18 ? Translation.tr("Good afternoon")
-                                : parent.hour >= 18 && parent.hour < 22 ? Translation.tr("Good evening") : Translation.tr("Good night")
+                            text: DateTime.greetingAt(parent.at)
                             color: IrisTone.ink
                             font.pixelSize: Math.round(36 * root.d) // iris-literal: the page's one title, over a picture
                         }
