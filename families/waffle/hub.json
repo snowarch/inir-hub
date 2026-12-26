@@ -1,8 +1,8 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.34.60",
+    "version": "2.34.61",
     "changes": {
-    "2.34.60": [
+    "2.34.61": [
       "Settings gains Night light, shuffle, the theme schedule, the focus timer, search prefixes, updates and more that only other families had",
       "Escape no longer writes in the Settings search"
     ],
@@ -112,7 +112,7 @@
         "quickshell.outfoxxed.me",
         "startpage.com"
     ],
-    "minInir": "3.3.0",
+    "minInir": "3.3.1",
     "provides": "modules/waffle",
     "requires": [
         "ii"

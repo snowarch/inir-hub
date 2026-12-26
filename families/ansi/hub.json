@@ -1,8 +1,8 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "changes": {
-    "1.0.5": [
+    "1.0.6": [
       "Any colour, outline, ground and thickness can be yours: the palette, each surface and each part of the status lines",
       "Alt+Tab has seven styles on a page of its own, S changes them while it is open, and the dock shows the windows of an app",
       "The status line goes round all your players, tray icons are larger and their menus answer, and the wheel turns sliders and choices",
@@ -40,7 +40,7 @@
   "tags": [
     "family"
   ],
-  "minInir": "3.3.0",
+  "minInir": "3.3.1",
   "provides": "modules/ansi",
   "requires": [
     "ii"
