@@ -83,6 +83,16 @@
     "scheme": {
       "key": "ansi.look.scheme",
       "fallback": "auto"
+    },
+    "barAutoHide": {
+      "key": "ansi.bar.visibility",
+      "fallback": "always",
+      "on": "hover",
+      "off": "always"
+    },
+    "dockEnabled": {
+      "key": "ansi.dock.enable",
+      "fallback": true
     }
   },
   "enabledPanels": [

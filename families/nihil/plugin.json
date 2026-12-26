@@ -68,6 +68,12 @@
     "scheme": {
       "key": "nihil.look.scheme",
       "fallback": "dark"
+    },
+    "barAutoHide": {
+      "key": "nihil.panel.visibility",
+      "fallback": "always",
+      "on": "desktop",
+      "off": "always"
     }
   },
   "enabledPanels": [
