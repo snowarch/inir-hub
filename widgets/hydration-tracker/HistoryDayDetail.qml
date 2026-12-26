@@ -62,7 +62,7 @@ HistoryPanel {
             spacing: 6
             StyledText { font.family: Appearance.font.family.reading;
                 Layout.fillWidth: true
-                text: root.pending ? Translation.tr(("Remove %1 at %2?")).arg(H.amount(root.pending.ml, Qt.locale())).arg(H.timeLabel(root.pending.time)) : ""
+                text: root.pending ? Translation.tr("Remove %1 at %2?").arg(H.amount(root.pending.ml, Qt.locale())).arg(H.timeLabel(root.pending.time)) : ""
                 wrapMode: Text.WordWrap
                 color: root.model.readable(root.model.ink, root.model.plotBase)
             }
