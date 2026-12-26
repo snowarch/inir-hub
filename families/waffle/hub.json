@@ -1,7 +1,10 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.34.58",
+    "version": "2.34.59",
     "changes": {
+    "2.34.59": [
+      "Tray: apps with only a menu show it with a click"
+    ],
     "2.34.58": [
       "Settings opens with every family, drawn: press one to wear it, press its number to change its turn on the switch shortcut"
     ],

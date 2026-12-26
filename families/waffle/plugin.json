@@ -7,7 +7,7 @@
   "icon": "grid_view",
   "art": "panes",
   "glyph": "tile",
-  "version": "2.34.58",
+  "version": "2.34.59",
   "provides": "modules/waffle",
   "parts": {
     "critical": "critical/ShellWaffleCriticalPanels.qml",
