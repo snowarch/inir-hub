@@ -124,7 +124,6 @@
   "Row by row": "صفًا بعد صف",
   "Row height": "ارتفاع الصف",
   "Run again": "تشغيل مرة أخرى",
-  "Search this folder": "البحث في هذا المجلد",
   "Seek": "تقديم",
   "Shade": "ظل",
   "Shades": "تدرجات",
@@ -321,5 +320,7 @@
   "Nobody reads this line. Thanks for being the exception.": "لا أحد يقرأ هذا السطر. شكراً لأنك الاستثناء.",
   "Days without a restart: %1. The updates are waiting, and they keep count.": "أيام بلا إعادة تشغيل: %1. التحديثات تنتظر، وهي تعدّ.",
   "You have not touched a single option. Perfect taste, or you have not looked yet.": "لم تلمس أي خيار. ذوق مثالي، أو أنك لم تنظر بعد.",
-  "Options you made yours: %1. We only hold the desktop up by now.": "خيارات جعلتها لك: %1. لم يعد لنا إلا أن نسند سطح المكتب."
+  "Options you made yours: %1. We only hold the desktop up by now.": "خيارات جعلتها لك: %1. لم يعد لنا إلا أن نسند سطح المكتب.",
+  "Everything inside": "كل ما بالداخل",
+  "Complete the path": "إكمال المسار"
 }

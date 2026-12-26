@@ -124,7 +124,6 @@
   "Row by row": "Từng hàng một",
   "Row height": "Chiều cao hàng",
   "Run again": "Chạy lại",
-  "Search this folder": "Tìm trong thư mục này",
   "Seek": "Tua",
   "Shade": "Bóng",
   "Shades": "Sắc độ",
@@ -321,5 +320,7 @@
   "Nobody reads this line. Thanks for being the exception.": "Không ai đọc dòng này. Cảm ơn bạn đã là ngoại lệ.",
   "Days without a restart: %1. The updates are waiting, and they keep count.": "Số ngày chưa khởi động lại: %1. Các bản cập nhật đang chờ, và đang đếm.",
   "You have not touched a single option. Perfect taste, or you have not looked yet.": "Bạn chưa chạm vào tùy chọn nào. Gu hoàn hảo, hoặc bạn chưa xem.",
-  "Options you made yours: %1. We only hold the desktop up by now.": "Số tùy chọn bạn đã biến thành của mình: %1. Giờ chúng tôi chỉ giữ màn hình đứng vững."
+  "Options you made yours: %1. We only hold the desktop up by now.": "Số tùy chọn bạn đã biến thành của mình: %1. Giờ chúng tôi chỉ giữ màn hình đứng vững.",
+  "Everything inside": "Mọi thứ bên trong",
+  "Complete the path": "Hoàn tất đường dẫn"
 }

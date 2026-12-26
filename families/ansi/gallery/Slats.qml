@@ -13,6 +13,9 @@ Item {
     property bool open: false
     property int foot: 0
     property string hints: ""
+    property int drawer: 0
+    readonly property int spare: around.y - Tui.ch
+    signal pressed(string words)
     readonly property var blurs: []
     readonly property url backdrop: root.shelf ? Wallpapers.stillUrlFor(rest.path) : ""
     readonly property bool noisy: false
@@ -150,10 +153,12 @@ Item {
         width: (root.wide + 4) * Tui.cw
         height: (root.tall + 2) * Tui.ch
         visible: root.stands && (root.shelf?.files.length ?? 0) > 0
-        focused: true
+        focused: root.drawer === 0
         raw: true
+        pressable: true
+        onHinted: words => root.pressed(words)
         titleKind: "inverse"
-        title: root.shelf?.nameOf(root.here) ?? ""
+        title: root.shelf?.labelOf(root.here) ?? ""
         status: root.shelf && root.shelf.at >= 0 ? (root.shelf.at + 1) + "/" + root.shelf.files.length : ""
         footer: root.hints
     }

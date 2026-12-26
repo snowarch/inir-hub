@@ -13,6 +13,10 @@ Item {
     property bool open: false
     property int foot: 0
     property string hints: ""
+    property int drawer: 0
+    readonly property int spare: dial.y - Tui.ch
+    signal pressed(string words)
+    signal wrote(string text)
     readonly property var blurs: dial.blurs ? [dial.region] : []
     readonly property string here: root.shelf?.here ?? ""
     readonly property url backdrop: tuned.path.length > 0 ? Wallpapers.stillUrlFor(tuned.path) : ""
@@ -30,7 +34,7 @@ Item {
 
     property bool idle: false
     function stir(): void { root.idle = false; quiet.restart() }
-    Timer { id: quiet; interval: 4200; running: true; onTriggered: root.idle = true }
+    Timer { id: quiet; interval: 4200; running: root.drawer === 0; onTriggered: root.idle = true }
 
     // A number is written figure by figure and tuned when it is whole or the hand stops.
     property string typed: ""
@@ -51,6 +55,8 @@ Item {
             if (root.typed.length >= root.digits) { dialing.stop(); root.tune() } else dialing.restart()
             return true
         }
+        // A figure with a letter after it was a word all along.
+        if (root.typed.length > 0 && /^[^\s\d]$/.test(event.text)) { dialing.stop(); const word = root.typed + event.text; root.typed = ""; root.wrote(word); return true }
         if (root.typed.length > 0 && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) { dialing.stop(); root.tune(); return true }
         switch (event.key) {
         case Qt.Key_Up: case Qt.Key_Right: root.turn(1); return true
@@ -74,8 +80,7 @@ Item {
             hand.turned += wheel.angleDelta.y
             while (Math.abs(hand.turned) >= 120) { root.turn(hand.turned > 0 ? 1 : -1); hand.turned -= hand.turned > 0 ? 120 : -120 }
         }
-        onClicked: root.scanning ? root.scanning = false : root.stir()
-        onDoubleClicked: root.shelf.wear(false)
+        onClicked: root.drawer > 0 ? root.pressed("⇥") : root.scanning ? root.scanning = false : root.shelf.wear(false)
     }
 
     // ── The channel, as a set writes it over the picture ────────────────
@@ -107,7 +112,7 @@ Item {
             height: Tui.ch
             color: plate.color
             visible: root.channel > 0
-            TText { id: name; x: Tui.cw; width: parent.width - Tui.cw; say: root.shelf?.nameOf(root.here) ?? ""; font.bold: true }
+            TText { id: name; x: Tui.cw; width: parent.width - Tui.cw; say: root.shelf?.labelOf(root.here) ?? ""; font.bold: true }
         }
         Rectangle {
             anchors.right: plate.right
@@ -129,12 +134,15 @@ Item {
         y: root.height - root.foot - height
         width: Tui.snapW(root.width) - Tui.cw * 2
         height: Tui.ch * 5
+        MouseArea { anchors.fill: parent }
         TFrame {
             anchors.fill: parent
             ground: true
-            focused: true
+            focused: root.drawer === 0
             raw: true
-            title: root.shelf?.hearts ? Tui.say(Translation.tr("Favorites")) : root.shelf?.nameOf(root.shelf.folder) ?? ""
+            pressable: true
+            onHinted: words => words.startsWith("␣") ? root.scanning = !root.scanning : root.pressed(words)
+            title: root.shelf?.title ?? ""
             status: root.channel + "/" + root.count
             footer: root.hints + "  ␣ " + Tui.say(root.scanning ? Translation.tr("Stop") : Translation.tr("Run through"))
             Item {

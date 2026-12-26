@@ -124,7 +124,6 @@
   "Row by row": "Baris demi baris",
   "Row height": "Tinggi baris",
   "Run again": "Jalankan lagi",
-  "Search this folder": "Cari di folder ini",
   "Seek": "Geser",
   "Shade": "Bayangan",
   "Shades": "Arsiran",
@@ -321,5 +320,7 @@
   "Nobody reads this line. Thanks for being the exception.": "Tidak ada yang membaca baris ini. Terima kasih sudah jadi pengecualian.",
   "Days without a restart: %1. The updates are waiting, and they keep count.": "Hari tanpa mulai ulang: %1. Pembaruan menunggu, dan mereka menghitung.",
   "You have not touched a single option. Perfect taste, or you have not looked yet.": "Kamu belum menyentuh satu opsi pun. Selera sempurna, atau kamu belum melihat.",
-  "Options you made yours: %1. We only hold the desktop up by now.": "Opsi yang kamu jadikan milikmu: %1. Kini kami hanya menopang desktopnya."
+  "Options you made yours: %1. We only hold the desktop up by now.": "Opsi yang kamu jadikan milikmu: %1. Kini kami hanya menopang desktopnya.",
+  "Everything inside": "Semua isinya",
+  "Complete the path": "Lengkapi jalur"
 }

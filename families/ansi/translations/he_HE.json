@@ -124,7 +124,6 @@
   "Row by row": "שורה אחר שורה",
   "Row height": "גובה שורה",
   "Run again": "הרצה חוזרת",
-  "Search this folder": "חיפוש בתיקייה הזאת",
   "Seek": "דילוג",
   "Shade": "צל",
   "Shades": "הצללות",
@@ -321,5 +320,7 @@
   "Nobody reads this line. Thanks for being the exception.": "אף אחד לא קורא את השורה הזאת. תודה על היוצא מן הכלל.",
   "Days without a restart: %1. The updates are waiting, and they keep count.": "ימים בלי הפעלה מחדש: %1. העדכונים מחכים, וסופרים.",
   "You have not touched a single option. Perfect taste, or you have not looked yet.": "אף אפשרות לא השתנתה. טעם מושלם, או שעוד לא הסתכלת.",
-  "Options you made yours: %1. We only hold the desktop up by now.": "אפשרויות שהפכו לשלך: %1. אנחנו כבר רק מחזיקים את שולחן העבודה."
+  "Options you made yours: %1. We only hold the desktop up by now.": "אפשרויות שהפכו לשלך: %1. אנחנו כבר רק מחזיקים את שולחן העבודה.",
+  "Everything inside": "כל מה שבפנים",
+  "Complete the path": "השלמת הנתיב"
 }

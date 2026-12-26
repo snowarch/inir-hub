@@ -9,6 +9,7 @@ TFrame {
     property string module: ""
     property bool live: true
     property bool desk: false
+    property bool beside: false
     property var widget: null
     readonly property var spec: ModuleList.find(root.module)
     readonly property Pane pane: loader.item
@@ -21,6 +22,8 @@ TFrame {
 
     readonly property string named: root.pane && root.pane.title.length > 0 ? root.pane.title : ModuleList.title(root.module)
     readonly property string said: root.pane?.rawStatus ? root.pane.status : Tui.say(root.pane?.status ?? "")
+    pressable: root.pane?.pressable ?? false
+    onHinted: words => root.pane.hinted(words)
     title: root.named
     status: root.said
 
@@ -34,6 +37,7 @@ TFrame {
             item.active = Qt.binding(() => root.focused)
             item.live = Qt.binding(() => root.live)
             item.desk = Qt.binding(() => root.desk)
+            item.beside = Qt.binding(() => root.beside)
             item.widget = root.widget
         }
     }

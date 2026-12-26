@@ -124,7 +124,6 @@
   "Row by row": "逐行",
   "Row height": "行高",
   "Run again": "再次运行",
-  "Search this folder": "在此文件夹中搜索",
   "Seek": "跳转",
   "Shade": "阴影",
   "Shades": "灰阶",
@@ -321,5 +320,7 @@
   "Nobody reads this line. Thanks for being the exception.": "没人会读这一行。谢谢你成为例外。",
   "Days without a restart: %1. The updates are waiting, and they keep count.": "未重启天数：%1。更新在等着，而且在数着。",
   "You have not touched a single option. Perfect taste, or you have not looked yet.": "你一个选项都没动过。要么品味完美，要么还没看过。",
-  "Options you made yours: %1. We only hold the desktop up by now.": "已改成你自己的选项：%1。现在我们只负责撑着桌面。"
+  "Options you made yours: %1. We only hold the desktop up by now.": "已改成你自己的选项：%1。现在我们只负责撑着桌面。",
+  "Everything inside": "其中的所有内容",
+  "Complete the path": "补全路径"
 }

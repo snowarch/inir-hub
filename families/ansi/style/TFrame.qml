@@ -11,6 +11,8 @@ Item {
     property string status: ""      // at the other end of the top line
     property string footer: ""      // in the bottom line
     property string footerRight: ""
+    property bool pressable: false  // the keys in the bottom line can be pressed
+    signal hinted(string words)
     property bool focused: false
     property bool ground: false
     property color groundColor: Tui.ground
@@ -89,11 +91,29 @@ Item {
             color: tag.filled ? root.titleInk : tag.ink
             font.bold: tag.strong
         }
+        property bool keys: false
+        Repeater {
+            model: tag.keys && tag.visible ? tag.words.split("  ") : []
+            THand {
+                id: one
+                required property string modelData
+                required property int index
+                x: (tag.words.split("  ").slice(0, one.index).join("  ").length + (one.index > 0 ? 2 : 0) + (root.titleKind === "bracket" ? 2 : root.titleKind === "inverse" ? 1 : 0)) * Tui.cw
+                width: one.modelData.length * Tui.cw
+                height: Tui.ch
+                Accessible.role: Accessible.Button
+                Accessible.name: one.modelData.slice(one.modelData.indexOf(" ") + 1)
+                onClicked: root.hinted(one.modelData)
+                Rectangle { anchors.fill: parent; visible: one.over; color: Tui.accent }
+                TText { width: parent.width; visible: one.over; say: one.modelData; color: Tui.inkOnAccent }
+            }
+        }
     }
     // Hints that do not fit leave out whole keys, never half of one.
     function whole(words: string, most: real): string {
+        const room = most - (root.titleKind === "bracket" ? 4 : root.titleKind === "inverse" ? 2 : 0) * Tui.cw
         let said = words
-        while (said.length * Tui.cw > most && said.lastIndexOf("  ") > 0) said = said.slice(0, said.lastIndexOf("  ")).replace(/\s+$/, "")
+        while (said.length * Tui.cw > room && said.lastIndexOf("  ") > 0) said = said.slice(0, said.lastIndexOf("  ")).replace(/\s+$/, "")
         return said
     }
     // "plain" starts at the line itself; the others stand a little way in.
@@ -118,6 +138,7 @@ Item {
     }
     Tag {
         id: foot
+        keys: root.pressable
         words: root.whole(root.footer, foot.most)
         ink: Tui.dim
         most: Math.max(0, root.width - root.edge * 2 - (footEnd.words.length > 0 ? (footEnd.words.length + 3) * Tui.cw : 0))
@@ -126,6 +147,7 @@ Item {
     }
     Tag {
         id: footEnd
+        keys: root.pressable
         words: root.whole(root.footerRight, footEnd.most)
         ink: Tui.dim
         most: Math.max(0, root.width - root.edge * 2)

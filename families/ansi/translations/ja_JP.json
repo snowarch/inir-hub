@@ -124,7 +124,6 @@
   "Row by row": "1 行ずつ",
   "Row height": "行の高さ",
   "Run again": "もう一度実行",
-  "Search this folder": "このフォルダーを検索",
   "Seek": "シーク",
   "Shade": "陰影",
   "Shades": "濃淡",
@@ -321,5 +320,7 @@
   "Nobody reads this line. Thanks for being the exception.": "この行は誰も読みません。例外でいてくれてありがとう。",
   "Days without a restart: %1. The updates are waiting, and they keep count.": "再起動していない日数: %1。更新は待ちながら数えています。",
   "You have not touched a single option. Perfect taste, or you have not looked yet.": "まだ何も変えていません。完璧な趣味か、まだ見ていないかです。",
-  "Options you made yours: %1. We only hold the desktop up by now.": "あなた好みに変えた項目: %1。もう私たちはデスクトップを支えているだけです。"
+  "Options you made yours: %1. We only hold the desktop up by now.": "あなた好みに変えた項目: %1。もう私たちはデスクトップを支えているだけです。",
+  "Everything inside": "中のすべて",
+  "Complete the path": "パスを補完"
 }

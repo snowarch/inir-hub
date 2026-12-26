@@ -124,7 +124,6 @@
   "Row by row": "한 줄씩",
   "Row height": "줄 높이",
   "Run again": "다시 실행",
-  "Search this folder": "이 폴더에서 검색",
   "Seek": "탐색",
   "Shade": "음영",
   "Shades": "농담",
@@ -321,5 +320,7 @@
   "Nobody reads this line. Thanks for being the exception.": "이 줄은 아무도 읽지 않습니다. 예외가 되어 주셔서 감사합니다.",
   "Days without a restart: %1. The updates are waiting, and they keep count.": "재시작하지 않은 날: %1. 업데이트가 기다리며 날짜를 세고 있습니다.",
   "You have not touched a single option. Perfect taste, or you have not looked yet.": "옵션을 하나도 건드리지 않았습니다. 완벽한 취향이거나 아직 안 본 겁니다.",
-  "Options you made yours: %1. We only hold the desktop up by now.": "내 것으로 만든 옵션: %1. 이제 우리는 데스크톱을 받치고만 있습니다."
+  "Options you made yours: %1. We only hold the desktop up by now.": "내 것으로 만든 옵션: %1. 이제 우리는 데스크톱을 받치고만 있습니다.",
+  "Everything inside": "안의 모든 항목",
+  "Complete the path": "경로 완성"
 }

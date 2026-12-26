@@ -124,7 +124,6 @@
   "Row by row": "Строка за строкой",
   "Row height": "Высота строки",
   "Run again": "Запустить снова",
-  "Search this folder": "Искать в этой папке",
   "Seek": "Перемотка",
   "Shade": "Тень",
   "Shades": "Штриховка",
@@ -321,5 +320,7 @@
   "Nobody reads this line. Thanks for being the exception.": "Эту строку никто не читает. Спасибо, что вы исключение.",
   "Days without a restart: %1. The updates are waiting, and they keep count.": "Дней без перезагрузки: %1. Обновления ждут и ведут счёт.",
   "You have not touched a single option. Perfect taste, or you have not looked yet.": "Вы не тронули ни одного параметра. Идеальный вкус, или вы ещё не смотрели.",
-  "Options you made yours: %1. We only hold the desktop up by now.": "Параметров, ставших вашими: %1. Мы теперь только держим рабочий стол."
+  "Options you made yours: %1. We only hold the desktop up by now.": "Параметров, ставших вашими: %1. Мы теперь только держим рабочий стол.",
+  "Everything inside": "Всё содержимое",
+  "Complete the path": "Дополнить путь"
 }

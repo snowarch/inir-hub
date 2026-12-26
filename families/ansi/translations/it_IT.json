@@ -124,7 +124,6 @@
   "Row by row": "Riga per riga",
   "Row height": "Altezza della riga",
   "Run again": "Esegui di nuovo",
-  "Search this folder": "Cerca in questa cartella",
   "Seek": "Scorri",
   "Shade": "Ombra",
   "Shades": "Ombre",
@@ -321,5 +320,7 @@
   "Nobody reads this line. Thanks for being the exception.": "Questa riga non la legge nessuno. Grazie per essere l’eccezione.",
   "Days without a restart: %1. The updates are waiting, and they keep count.": "Giorni senza riavvio: %1. Gli aggiornamenti aspettano, e tengono il conto.",
   "You have not touched a single option. Perfect taste, or you have not looked yet.": "Non hai toccato una sola opzione. Gusto perfetto, o non hai ancora guardato.",
-  "Options you made yours: %1. We only hold the desktop up by now.": "Opzioni che hai fatto tue: %1. Ormai noi reggiamo soltanto il desktop."
+  "Options you made yours: %1. We only hold the desktop up by now.": "Opzioni che hai fatto tue: %1. Ormai noi reggiamo soltanto il desktop.",
+  "Everything inside": "Tutto il contenuto",
+  "Complete the path": "Completa il percorso"
 }

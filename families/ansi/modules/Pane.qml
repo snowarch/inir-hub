@@ -8,6 +8,7 @@ Item {
     property bool active: false     // the keys are here
     property bool live: true        // on show
     property bool desk: false       // on the desktop, with no keys
+    property bool beside: false     // other panes stand beside it, and Tab goes to them
     // The desktop widget it stands in, whose own options it follows.
     property var widget: null
     function pick(key: string, fallback: var): var { return root.widget ? root.widget._readConfigKey(key) ?? fallback : fallback }
@@ -15,6 +16,8 @@ Item {
     property string status: ""
     property bool rawStatus: false  // the status is not the shell's own words
     property string hints: ""
+    property bool pressable: false  // its hints do what they say
+    function hinted(words: string): void {}
     // Rows it needs when it stands alone beside the bar; 0 is what Modules.js says.
     property int wants: 0
     readonly property int cols: Tui.cols(root.width)

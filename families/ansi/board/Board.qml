@@ -171,6 +171,7 @@ FocusScope {
                     module: root.choosing && slot.here && picker.hovered.length > 0 ? picker.hovered : slot.leaf.module
                     live: root.open && (!root.zoomed || slot.here)
                     focused: slot.here
+                    beside: root.place.leaves.length > 1
                     footerRight: !slot.here ? "" : root.editing ? "" : (Config.options?.ansi?.board?.hints ?? true) ? Tui.say(host.pane?.hints ?? "") : ""
                     onLetGo: root.take()
                     onDone: root.finished()

@@ -15,9 +15,11 @@ ListView {
     property int total: 0
     onTotalChanged: root.stockUp()
     function stockUp(): void {
-        const more = root.total - stock.count
+        const more = root.total - stock.count, kept = root.currentIndex
         if (more > 0) stock.append(Array.from({ length: more }, () => ({ row: 0 })))
         else if (more < 0) stock.remove(root.total, -more)
+        // Rows added at a cursor set before they came push it down.
+        if (more > 0 && kept >= 0 && kept < root.total) root.currentIndex = kept
         if (root.currentIndex < 0 && root.total > 0) root.currentIndex = 0
     }
     // Another search, another list: back to its first row.
@@ -34,6 +36,7 @@ ListView {
     pixelAligned: true
     currentIndex: 0
     onCurrentIndexChanged: root.positionViewAtIndex(root.currentIndex, ListView.Contain)
+    onHeightChanged: { root.positionViewAtBeginning(); root.positionViewAtIndex(root.currentIndex, ListView.Contain) }
     onCountChanged: if (root.currentIndex >= root.count) root.currentIndex = Math.max(0, root.count - 1)
     function step(by: int): void {
         if (root.count === 0) return

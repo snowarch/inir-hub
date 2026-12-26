@@ -79,9 +79,20 @@ Wallpaper picker** draws all four.
   through them all. Left alone, only the picture stays.
 - **List**: the folder beside the picture, in a small pane.
 
-In all of them, writing searches the folder, **Tab** goes to other folders, **Enter** wears the picture, **Shift+Enter** wears it and
-stays, **Ctrl+F** keeps it with a heart, **Ctrl+R** picks one by chance, **Ctrl+D** changes between dark and light, and
-**Ctrl+W** searches the web.
+The line at the start says where you are, and finds the rest:
+
+- **Write a word** and it looks in the folder and in every folder inside it, by picture or by folder name.
+- **Write or paste a path** and it goes there: `~/Pictures/` lists what it holds, **Tab** completes it. The path of a
+  picture goes to that picture.
+- **Press a part of the path** to go to that folder. The last part opens the folders, and so does **Tab**.
+
+The folders show your favorites, the last ones worn, the usual places, the folders you pinned (**Ctrl+P**) and the ones
+inside, each with how many pictures it holds. **Everything inside** puts them all together. The right arrow goes in and
+the left one goes up.
+
+**Enter** or a click on the marked picture wears it, and **Shift+Enter** wears it and stays. **Ctrl+F** keeps it with a
+heart, **Ctrl+R** picks one by chance, **Ctrl+D** changes between dark and light, and **Ctrl+W** searches the web. The
+keys written under each picker can be pressed with the mouse too.
 
 ## Looks
 

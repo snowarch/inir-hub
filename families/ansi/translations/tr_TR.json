@@ -124,7 +124,6 @@
   "Row by row": "Satır satır",
   "Row height": "Satır yüksekliği",
   "Run again": "Yeniden çalıştır",
-  "Search this folder": "Bu klasörde ara",
   "Seek": "Sar",
   "Shade": "Gölge",
   "Shades": "Gölgeler",
@@ -321,5 +320,7 @@
   "Nobody reads this line. Thanks for being the exception.": "Bu satırı kimse okumuyor. İstisna olduğun için teşekkürler.",
   "Days without a restart: %1. The updates are waiting, and they keep count.": "Yeniden başlatmadan geçen gün: %1. Güncellemeler bekliyor ve sayıyor.",
   "You have not touched a single option. Perfect taste, or you have not looked yet.": "Tek bir seçeneğe dokunmadın. Ya zevkin kusursuz ya da henüz bakmadın.",
-  "Options you made yours: %1. We only hold the desktop up by now.": "Kendine göre değiştirdiğin seçenek: %1. Artık biz masaüstünü yalnızca ayakta tutuyoruz."
+  "Options you made yours: %1. We only hold the desktop up by now.": "Kendine göre değiştirdiğin seçenek: %1. Artık biz masaüstünü yalnızca ayakta tutuyoruz.",
+  "Everything inside": "İçindeki her şey",
+  "Complete the path": "Yolu tamamla"
 }

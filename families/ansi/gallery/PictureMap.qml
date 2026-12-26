@@ -14,6 +14,9 @@ Item {
     property bool open: false
     property int foot: 0
     property string hints: ""
+    property int drawer: 0          // what the folders take from the left
+    readonly property int spare: field.height
+    signal pressed(string words)
     readonly property url backdrop: ""
     readonly property bool noisy: false
     readonly property var blurs: [field.region, side.region, past.region]
@@ -80,10 +83,11 @@ Item {
         case Qt.Key_Down: root.goTo(at + down); return true
         case Qt.Key_Home: root.goTo(0); return true
         case Qt.Key_End: root.goTo(root.order.length - 1); return true
-        case Qt.Key_O: if (!(event.modifiers & Qt.ControlModifier)) return false; Config.setNestedValue("ansi.wallpapers.order", root.byColour ? "folder" : "colour"); return true
+        case Qt.Key_O: if (!(event.modifiers & Qt.ControlModifier)) return false; root.turnOrder(); return true
         }
         return false
     }
+    function turnOrder(): void { Config.setNestedValue("ansi.wallpapers.order", root.byColour ? "folder" : "colour") }
 
     Timer { id: rest; property string path: ""; interval: 70; onTriggered: { rest.path = root.here; settled.steady = false; settled.restart() } }
     Timer { id: settled; property bool steady: false; interval: 340; onTriggered: steady = true }
@@ -94,15 +98,18 @@ Item {
     TReveal {
         id: field
         open: root.open
-        x: Tui.cw
-        width: Tui.snapW(root.width) - (root.sideCols + 3) * Tui.cw
+        x: Tui.cw + root.drawer
+        width: Tui.snapW(root.width) - (root.sideCols + 3) * Tui.cw - root.drawer
         height: Tui.snapH(root.height - root.foot)
+        MouseArea { anchors.fill: parent }
         TFrame {
             anchors.fill: parent
             ground: true
-            focused: true
+            focused: root.drawer === 0
             raw: true
-            title: root.shelf?.hearts ? Tui.say(Translation.tr("Favorites")) : root.shelf?.nameOf(root.shelf.folder) ?? ""
+            pressable: true
+            onHinted: words => words.startsWith("^o") ? root.turnOrder() : root.pressed(words)
+            title: root.shelf?.title ?? ""
             status: String(root.count)
             footer: root.hints + "  ^o " + Tui.say(root.byColour ? Translation.tr("By folder") : Translation.tr("By color"))
             Item {
@@ -111,7 +118,7 @@ Item {
                 readonly property int cols: Tui.cols(width)
                 readonly property int rows: Tui.rows(height)
                 Repeater {
-                    model: root.shelf?.all ?? []
+                    model: ScriptModel { values: root.shelf?.all ?? [] }
                     Image {
                         id: block
                         required property string modelData
@@ -174,8 +181,9 @@ Item {
             anchors.fill: parent
             ground: true
             raw: true
-            title: root.shelf?.nameOf(root.here) ?? ""
+            title: root.shelf?.labelOf(root.here) ?? ""
             status: root.place >= 0 ? (root.shelf.at + 1) + "/" + root.count : ""
+            THand { anchors.fill: parent; Accessible.role: Accessible.Button; Accessible.name: Translation.tr("Wear"); onClicked: root.shelf.wear(false) }
             TPicture {
                 id: shown
                 width: parent.width
