@@ -34,7 +34,7 @@ FocusScope {
     property bool ready: false
     Timer { running: true; interval: 700; onTriggered: root.ready = true }
     readonly property var everyRow: {
-        if (!root.searching && !root.ready) return []
+        if (!root.ready && !root.searching) return []
         CompositorConfig.revision
         const rows = Options.allRows().concat(host.soundEventRows.map(row => Object.assign({ page: "Sound and alerts", section: "Event sounds" }, row)))
         for (const page of root.pages) for (const section of page.sections ?? []) if (section.group)

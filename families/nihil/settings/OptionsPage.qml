@@ -23,7 +23,8 @@ NScroller {
 
     Repeater {
         id: sections
-        model: root.selectedSection >= 0 ? [root.selectedSection] : root.sections.map((section, index) => index)
+        // Kept by its place: a search that finds more, or less, keeps the sections that stay.
+        model: ScriptModel { values: root.selectedSection >= 0 ? [root.selectedSection] : root.sections.map((section, index) => index) }
 
         // A section: its name, then its rows.
         delegate: Column {

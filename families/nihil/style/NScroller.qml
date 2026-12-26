@@ -14,6 +14,8 @@ Item {
     property real sidePad: 0
     readonly property alias contentY: flick.contentY
     readonly property real innerWidth: holder.width
+    // Less than a screen left under what shows.
+    readonly property bool nearEnd: flick.contentY + flick.height * 2 > flick.contentHeight
 
     function toTop(): void { jump.stop(); root.resumeAt = -1; flick.contentY = 0 }
     // Takes the column to `y` once its rows are laid out: a page built a moment ago has no height yet.

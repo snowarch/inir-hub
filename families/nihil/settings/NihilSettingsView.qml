@@ -67,20 +67,34 @@ Item {
     }
     Timer { id: pageChangedLater; interval: 0; onTriggered: pages.keep(entries.itemAt(root.pageIndex)?.key) }
     property string query: ""
-    onQueryChanged: { menu.close(); if (root.query.length > 0) root.subsection = -1 }
+    onQueryChanged: { menu.close(); root.foundRoom = root.foundStep; if (root.query.length > 0) root.subsection = -1 }
+    function look(): void { typed.stop(); root.query = search.text }
+    // One search for letters typed in a run.
+    Timer { id: typed; interval: 60; onTriggered: root.look() }
 
     readonly property var page: Options.pages.find(item => item.id === root.pageId) ?? Options.pages[0]
-    // Every row search can find: NiHiL's own, and each compositor group as the running compositor offers it.
+    // Every row search can find, with the words that find it: NiHiL's own, and each compositor group as the running
+    // compositor offers it. Put together once, soon after Settings opens or at the first letter, never per letter.
+    property bool ready: false
+    Timer { running: true; interval: 700; onTriggered: root.ready = true }
     readonly property var everyRow: {
-        if (!root.query.trim().length) return []
+        if (!root.ready && root.query.length === 0) return []
         CompositorConfig.revision
+        const said = {}
+        const tr = text => said[text] ?? (said[text] = Translation.tr(text))
         const rows = Options.allRows().concat(root.soundEventRows.map(row => Object.assign({}, row, { page: "Sound and alerts", section: "Event sounds" })))
         for (const page of Options.pages)
             for (const section of page.sections ?? [])
                 if (section.group)
                     for (const spec of CompositorSettingRows.of(section.group))
                         rows.push({ type: "compositor", spec: spec, label: spec.label, note: spec.description ?? "", page: page.title, section: section.title })
-        return rows.concat(root.widgetOptions).filter(row => root.shown(row))
+        return rows.concat(root.widgetOptions).map(row => {
+            const title = tr(row.page) + ", " + tr(row.section)
+            const keywords = (row.widgetSpec?.keywords ?? []).concat(row.keywords ?? [])
+            return { row: row, title: title, text: [title, tr(row.label), row.note ? tr(row.note) : "", row.label, row.page ?? "", row.key ?? ""]
+                .concat(keywords, keywords.map(word => tr(word.charAt(0).toUpperCase() + word.slice(1))), (row.options ?? []).map(option => tr(option.label)))
+                .join(" ").toLowerCase() }
+        })
     }
     readonly property var widgetOptions: {
         const offered = DesktopWidgetRegistry.entriesFor(Plugins.active).map(entry => entry.key)
@@ -98,23 +112,16 @@ Item {
         const words = root.query.trim().toLowerCase().split(/\s+/).filter(word => word.length > 0)
         if (words.length === 0)
             return []
-        return root.everyRow.filter(row => {
-            const text = [Translation.tr(row.label), Translation.tr(row.note), Translation.tr(row.section), Translation.tr(row.page), row.label, row.page ?? "", row.key ?? "", ...((row.widgetSpec?.keywords ?? []).concat(row.keywords ?? []).reduce((all, word) => all.concat([word, Translation.tr(word.charAt(0).toUpperCase() + word.slice(1))]), [])), ...(row.options ?? []).map(option => Translation.tr(option.label))].join(" ").toLowerCase()
-            return words.every(word => text.includes(word))
-        })
+        return root.everyRow.filter(entry => words.every(word => entry.text.includes(word)) && root.shown(entry.row))
     }
+    // One letter finds hundreds: the first are drawn at once and the rest a few at a time, a screen ahead of the scroll.
+    readonly property int foundStep: 8
+    property int foundRoom: root.foundStep
     readonly property var foundSections: {
-        const bySection = []
-        for (const row of root.found) {
-            const title = Translation.tr(row.page) + ", " + Translation.tr(row.section)
-            let section = bySection.find(item => item.title === title)
-            if (!section) {
-                section = { title: title, rows: [] }
-                bySection.push(section)
-            }
-            section.rows.push(row)
-        }
-        return bySection
+        const sections = {}
+        for (const entry of root.found.slice(0, root.foundRoom))
+            (sections[entry.title] ?? (sections[entry.title] = { title: entry.title, rows: [] })).rows.push(entry.row)
+        return Object.values(sections)
     }
 
     // A list option arrives as a QML list; rows compare and write plain arrays.
@@ -269,7 +276,7 @@ Item {
         if (!found)
             return
         search.clear()
-        root.query = ""
+        root.look()
         root.subsection = -1
         root.pageId = found.id
         body.item?.toTop?.()
@@ -397,14 +404,15 @@ Item {
             textWeight: Font.Normal
             placeholder: Translation.tr("Search options")
             clearable: true
-            onEdited: text => root.query = text
+            onEdited: text => text.length > 0 ? typed.restart() : root.look()
             // Down leaves the search: into what it found, or to the page on show in the side.
             onStepped: by => {
                 if (by < 0) return
+                root.look()
                 if (root.query.length > 0) body.item?.nextItemInFocusChain(true)?.forceActiveFocus()
                 else root.enterPage(Math.max(0, root.pageIndex))
             }
-            onEntered: if (root.query.length > 0) body.item?.nextItemInFocusChain(true)?.forceActiveFocus()
+            onEntered: { root.look(); if (root.query.length > 0) body.item?.nextItemInFocusChain(true)?.forceActiveFocus() }
         }
 
         NScroller {
@@ -649,8 +657,10 @@ Item {
     Component {
         id: foundPage
         OptionsPage {
+            id: results
             sections: root.foundSections
             host: root
+            Timer { running: results.nearEnd && root.foundRoom < root.found.length; interval: 16; repeat: true; onTriggered: root.foundRoom += root.foundStep }
         }
     }
     Component {
